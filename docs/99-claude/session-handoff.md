@@ -1,7 +1,7 @@
 ---
 title: "Current session handoff"
 type: reference
-status: implemented
+status: verified
 created: 2026-10-17
 updated: 2026-10-17
 tags: [chronos]
@@ -18,8 +18,12 @@ the JDK; there is still no desktop interface, network, Raft, or replay implement
 
 Read [status](../01-project/status.md), [ADR-0005](../05-decisions/0005-jdk-only-project.md),
 and the [engine contract](../02-architecture/deterministic-engine.md) before changing code.
-The older build ADR is superseded. Historical green CI does not validate this changed
-configuration; current JDK-only execution is pending in the new experiment record.
+The older build ADR is superseded. [JDK-only CI](https://github.com/Marioiubas/chronos/actions/runs/39069034508)
+passed at source revision `a1120e141ab542495a74eff86749610da0dea349`: 13 tests,
+JAR compilation/package, expected/repeated packaged output, and 55 Markdown files /
+188 local links. This was observed on Ubuntu 24.04.5 x64 with Temurin 25.0.4+1.
+The final handoff update changes notes only. Re-run verification after future code
+changes; a historical pass does not validate changed behavior.
 
 ## Build and verify
 

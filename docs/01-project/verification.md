@@ -1,7 +1,7 @@
 ---
 title: "Foundation verification evidence"
 type: reference
-status: implemented
+status: verified
 created: 2026-10-17
 updated: 2026-10-17
 tags: [chronos]
@@ -12,8 +12,26 @@ tags: [chronos]
 ## Current configuration
 
 The user requested a JDK-only project after the original verified bootstrap.
-The commands and results below are historical and do not validate the changed
-build/test tooling. Current JDK-only execution is pending; see
+The changed configuration has now passed [hosted verification](https://github.com/Marioiubas/chronos/actions/runs/39069034508)
+at source revision `a1120e141ab542495a74eff86749610da0dea349` on 2026-10-17
+(Europe/Athens). Environment: Ubuntu 24.04.5 x64, Temurin 25.0.4+1.
+
+Executed command: `java tools/Chronos.java verify`.
+
+| Stage | Actual result |
+|---|---|
+| Standard JDK compilation (`--release 25`, warnings as errors) | Passed |
+| Standalone `build/chronos.jar` packaging | Passed |
+| Explicit Java tests without a third-party runner | 13 passed, 0 failed, 13 total |
+| Java vault checker | 55 Markdown files, 188 local links; metadata present |
+| Two packaged JAR executions versus expected/repeated output | Passed |
+
+The current checkout has no external build configuration/wrapper, third-party Java
+libraries, or non-Java project scripts. No dependency download occurs in the Java
+utility. Native Obsidian/Claude Code were not launched and no local Java pass is
+claimed. No scheduler behavior changed during this conversion.
+
+Earlier commands/results below are preserved as historical evidence; see
 [EXP-0003](../06-experiments/EXP-0003-jdk-only-foundation.md) and
 [ADR-0005](../05-decisions/0005-jdk-only-project.md).
 
@@ -41,7 +59,7 @@ Local documentation check: `python3 scripts/check-vault.py` passed over 52 Markd
 files and 166 local file links, with required knowledge-note metadata present.
 GitHub metadata confirms `Marioiubas/chronos` is private.
 
-## Hosted execution — verified 2026-10-17
+## Original configuration — hosted execution, verified 2026-10-17
 
 - Run: [Foundation CI](https://github.com/Marioiubas/chronos/actions/runs/39067839236), conclusion **success**.
 - Source revision: `aeb94730c44bc9d8b99fb0a45f4ab806eda47178`; clean committed source checked out by CI.
