@@ -3,12 +3,28 @@ package chronos.simulation;
 import chronos.core.SimTime;
 import java.util.ArrayList;
 import java.util.List;
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+import chronos.testing.TestSupport.TestCase;
+import static chronos.testing.TestSupport.*;
 
-class DeterministicSchedulerTest {
-    @Test
-    void ordersByTimeThenInsertionSequence() {
+public final class DeterministicSchedulerTest {
+    public static List<TestCase> cases() {
+        var suite = new DeterministicSchedulerTest();
+        return List.of(
+                new TestCase("DeterministicSchedulerTest.ordersByTimeThenInsertionSequence", suite::ordersByTimeThenInsertionSequence),
+                new TestCase("DeterministicSchedulerTest.emptyStepDoesNotAdvanceTime", suite::emptyStepDoesNotAdvanceTime),
+                new TestCase("DeterministicSchedulerTest.stepExecutesExactlyOneEventAndExposesItsTime", suite::stepExecutesExactlyOneEventAndExposesItsTime),
+                new TestCase("DeterministicSchedulerTest.rejectsPastEventsWithoutChangingQueue", suite::rejectsPastEventsWithoutChangingQueue),
+                new TestCase("DeterministicSchedulerTest.nestedSameTickEventFollowsEventsAlreadyQueuedAtThatTick", suite::nestedSameTickEventFollowsEventsAlreadyQueuedAtThatTick),
+                new TestCase("DeterministicSchedulerTest.budgetStopsZeroTimeLoopsAndAllowsContinuation", suite::budgetStopsZeroTimeLoopsAndAllowsContinuation),
+                new TestCase("DeterministicSchedulerTest.actionFailurePropagatesAndFreezesFurtherMutation", suite::actionFailurePropagatesAndFreezesFurtherMutation),
+                new TestCase("DeterministicSchedulerTest.recursiveStepIsRejected", suite::recursiveStepIsRejected),
+                new TestCase("DeterministicSchedulerTest.recursiveDrainIsRejected", suite::recursiveDrainIsRejected),
+                new TestCase("DeterministicSchedulerTest.validatesArgumentsBeforeQueueMutation", suite::validatesArgumentsBeforeQueueMutation),
+                new TestCase("DeterministicSchedulerTest.deterministicScenarioProducesIdenticalTraces", suite::deterministicScenarioProducesIdenticalTraces)
+        );
+    }
+
+    private void ordersByTimeThenInsertionSequence() {
         var scheduler = new DeterministicScheduler();
         var trace = new ArrayList<String>();
         scheduler.scheduleAt(new SimTime(10), clock -> trace.add("10:first"));
@@ -20,16 +36,14 @@ class DeterministicSchedulerTest {
         assertEquals(0, scheduler.pendingEvents());
     }
 
-    @Test
-    void emptyStepDoesNotAdvanceTime() {
+    private void emptyStepDoesNotAdvanceTime() {
         var scheduler = new DeterministicScheduler();
         assertFalse(scheduler.step());
         assertEquals(SimTime.ZERO, scheduler.now());
         assertEquals(0, scheduler.runUntilIdle(1));
     }
 
-    @Test
-    void stepExecutesExactlyOneEventAndExposesItsTime() {
+    private void stepExecutesExactlyOneEventAndExposesItsTime() {
         var scheduler = new DeterministicScheduler();
         var times = new ArrayList<SimTime>();
         scheduler.scheduleAt(new SimTime(4), clock -> times.add(clock.now()));
@@ -39,8 +53,7 @@ class DeterministicSchedulerTest {
         assertEquals(1, scheduler.pendingEvents());
     }
 
-    @Test
-    void rejectsPastEventsWithoutChangingQueue() {
+    private void rejectsPastEventsWithoutChangingQueue() {
         var scheduler = new DeterministicScheduler();
         scheduler.scheduleAt(new SimTime(8), clock -> {});
         scheduler.step();
@@ -50,8 +63,7 @@ class DeterministicSchedulerTest {
         assertEquals(0, scheduler.pendingEvents());
     }
 
-    @Test
-    void nestedSameTickEventFollowsEventsAlreadyQueuedAtThatTick() {
+    private void nestedSameTickEventFollowsEventsAlreadyQueuedAtThatTick() {
         var scheduler = new DeterministicScheduler();
         var trace = new ArrayList<String>();
         scheduler.scheduleAt(SimTime.ZERO, clock -> {
@@ -63,8 +75,7 @@ class DeterministicSchedulerTest {
         assertEquals(List.of("parent", "sibling", "child"), trace);
     }
 
-    @Test
-    void budgetStopsZeroTimeLoopsAndAllowsContinuation() {
+    private void budgetStopsZeroTimeLoopsAndAllowsContinuation() {
         var scheduler = new DeterministicScheduler();
         SimulationAction repeat = new SimulationAction() {
             @Override
@@ -80,8 +91,7 @@ class DeterministicSchedulerTest {
         assertEquals(SimTime.ZERO, scheduler.now());
     }
 
-    @Test
-    void actionFailurePropagatesAndFreezesFurtherMutation() {
+    private void actionFailurePropagatesAndFreezesFurtherMutation() {
         var scheduler = new DeterministicScheduler();
         var failure = new IllegalArgumentException("scenario failure");
         scheduler.scheduleAt(new SimTime(3), clock -> { throw failure; });
@@ -96,24 +106,21 @@ class DeterministicSchedulerTest {
                 () -> scheduler.scheduleAt(new SimTime(6), clock -> {}));
     }
 
-    @Test
-    void recursiveStepIsRejected() {
+    private void recursiveStepIsRejected() {
         var scheduler = new DeterministicScheduler();
         scheduler.scheduleAt(SimTime.ZERO, clock -> scheduler.step());
         assertThrows(IllegalStateException.class, scheduler::step);
         assertTrue(scheduler.failed());
     }
 
-    @Test
-    void recursiveDrainIsRejected() {
+    private void recursiveDrainIsRejected() {
         var scheduler = new DeterministicScheduler();
         scheduler.scheduleAt(SimTime.ZERO, clock -> scheduler.runUntilIdle(1));
         assertThrows(IllegalStateException.class, scheduler::step);
         assertTrue(scheduler.failed());
     }
 
-    @Test
-    void validatesArgumentsBeforeQueueMutation() {
+    private void validatesArgumentsBeforeQueueMutation() {
         var scheduler = new DeterministicScheduler();
         assertThrows(NullPointerException.class, () -> scheduler.scheduleAt(null, clock -> {}));
         assertThrows(NullPointerException.class, () -> scheduler.scheduleAt(SimTime.ZERO, null));
@@ -123,8 +130,7 @@ class DeterministicSchedulerTest {
         assertEquals(SimTime.ZERO, scheduler.now());
     }
 
-    @Test
-    void deterministicScenarioProducesIdenticalTraces() {
+    private void deterministicScenarioProducesIdenticalTraces() {
         assertEquals(scenarioTrace(), scenarioTrace());
     }
 

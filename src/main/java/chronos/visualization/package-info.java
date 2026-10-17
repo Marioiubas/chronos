@@ -1,2 +1,2 @@
-/** Planned v0.5 JavaFX adapter; the simulation core must never depend on this package. */
+/** Planned v0.5 Swing/AWT adapter; the core must never depend on a UI toolkit. */
 package chronos.visualization;

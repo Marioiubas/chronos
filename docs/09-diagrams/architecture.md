@@ -19,7 +19,7 @@ flowchart TD
     Network[Future network adapter] -.-> Scheduler
     Raft[Future Raft node state machine] -.-> Network
     Raft -.-> Core
-    UI[Future JavaFX laboratory] -.-> Observations[Future immutable observations and commands]
+    UI[Future Swing/AWT laboratory] -.-> Observations[Future immutable observations and commands]
     Observations -.-> Scheduler
 ```
 

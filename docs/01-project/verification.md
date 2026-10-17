@@ -1,13 +1,21 @@
 ---
 title: "Foundation verification evidence"
 type: reference
-status: verified
+status: implemented
 created: 2026-10-17
 updated: 2026-10-17
 tags: [chronos]
 ---
 
 # Foundation verification evidence
+
+## Current configuration
+
+The user requested a JDK-only project after the original verified bootstrap.
+The commands and results below are historical and do not validate the changed
+build/test tooling. Current JDK-only execution is pending; see
+[EXP-0003](../06-experiments/EXP-0003-jdk-only-foundation.md) and
+[ADR-0005](../05-decisions/0005-jdk-only-project.md).
 
 ## Local bootstrap — 2026-10-17
 

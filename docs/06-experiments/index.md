@@ -17,6 +17,7 @@ and [template](../90-templates/experiment-template.md).
 |---|---|---|
 | [EXP-0001](EXP-0001-scheduler-determinism.md) | Does the foundation reproduce a fixed ordered trace? | See record |
 | [EXP-0002](EXP-0002-majority-partition.md) | Can a minority commit after a partition? | Planned; requires v0.4 |
+| [EXP-0003](EXP-0003-jdk-only-foundation.md) | Can the entire foundation build and verify with the JDK alone? | Pending current verification |
 
 Build duration is not a simulation benchmark. Deterministic repeatability is not
 Raft correctness, real distributed performance, or a production reliability claim.

@@ -18,7 +18,7 @@ baseline and what would disprove the expected behavior.
 
 ## Reproducibility envelope
 
-Record source commit, working-tree state, Java/Gradle/OS/architecture, full scenario
+Record source commit, working-tree state, JDK vendor/version, OS/architecture, full scenario
 configuration, node ordering, algorithm stage, RNG identity and seeds if applicable,
 event-schema version, command, and raw artifact path. A single seed without the
 revision/configuration does not define a replayable experiment.

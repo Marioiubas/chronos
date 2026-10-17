@@ -13,7 +13,7 @@ tags: [chronos]
 
 Read root [CLAUDE.md](../../CLAUDE.md), the [home map](../00-home.md), [current status](../01-project/status.md),
 [scope](../01-project/v0.1-scope.md), [handoff](session-handoff.md), and [backlog](backlog.md).
-Inspect repository changes and available Java/Gradle tooling. Do not overwrite user
+Inspect repository changes and available JDK tooling. Do not overwrite user
 changes or assume earlier checks still cover new code. Read relevant accepted ADRs.
 
 ## Change
@@ -25,7 +25,7 @@ The longer roadmap is context, not authorization to implement the whole product.
 
 ## Verify
 
-Use the wrapper build/tests, demo, and link checker in `CLAUDE.md`. Record exact
+Use the JDK-only verification command in `CLAUDE.md`. Record exact
 outcomes, counts, environment, and limitations. A failed prerequisite means tests
 were not executed. Do not call a repeat-run trace a benchmark or Raft safety proof.
 

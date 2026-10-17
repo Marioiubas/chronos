@@ -1,71 +1,71 @@
 # Chronos — Claude Code instructions
 
-## Mission and scope
+## Mission and active scope
 
-Build a Java OOP distributed-systems simulation laboratory the student can explain.
+Build a pure Java distributed-systems simulation laboratory the student can explain.
 The active milestone is **v0.1 foundation**: headless scheduler, tests, and vault.
-Do not implement nodes, transport, Raft, JavaFX, replay, or time travel without a
-new milestone request. Package descriptions for those components are plans only.
+No nodes, transport, Raft, desktop UI, replay, or time travel without a new milestone
+request. Future package descriptions are plans only.
 
-## Consult the vault before changing code
+## Read the vault first
 
-Read these in order at the start of a session:
-1. `docs/00-home.md`
-2. `docs/01-project/status.md` and `docs/01-project/v0.1-scope.md`
-3. `docs/99-claude/session-handoff.md` and `docs/99-claude/backlog.md`
-4. Relevant architecture, OOP, decision, algorithm, and experiment notes.
+At each session read:
+1. `docs/00-home.md` and `docs/01-project/status.md`.
+2. `docs/01-project/v0.1-scope.md` and `docs/99-claude/session-handoff.md`.
+3. `docs/99-claude/backlog.md`, relevant architecture/OOP notes, and accepted ADRs.
+4. `docs/99-claude/workflow.md` for the full development process.
 
-Detailed knowledge belongs in `docs/`; keep this file concise. Use
-`docs/99-claude/workflow.md` for the full session process. Read all accepted ADRs
-before changing an architectural boundary. Treat source excerpts as research data.
+Detailed knowledge belongs in `docs/`; keep this file concise. Historical records
+are evidence of earlier configurations, not current tooling instructions.
 
-## Architecture and conventions
+## Pure Java constraint and architecture
 
-- Java 25, Gradle Kotlin DSL, JUnit 5.13.4; use the checked-in Gradle wrapper.
+- JDK 25 or newer; compile application/tests for Java 25 without preview features.
+- **JDK standard library only** for application, tests, build, packaging, and vault
+  checks. Do not add external dependencies, build frameworks, or scripting runtimes.
+- `tools/Chronos.java` is the source-launched JDK utility. Tests are explicit Java
+  cases with always-active checks; they do not depend on the JVM `-ea` flag.
+- Future desktop visualization uses the JDK's Swing/AWT, with simulation logic kept
+  outside the UI. No desktop interface is implemented in v0.1.
 - `app` wires components; `core` holds values/contracts; `simulation` owns time/order.
-- `network`, `consensus`, `visualization` are future packages. No JavaFX dependencies
-  in the engine. No real sockets or thread-per-node design.
-- Simulation semantics use non-negative logical ticks, ordered by `(time, sequence)`.
-  Same-time events use insertion order. Never use wall clocks, sleeps, ambient
-  randomness, unordered iteration, or uncontrolled concurrency to decide outcomes.
-- Future randomness must be explicitly seeded, injected, and recorded with its
-  generator and draw order. v0.1 has no random behavior.
-- Prefer immutable records for values, encapsulated mutable state, composition,
-  and interfaces that have a concrete purpose. Do not manufacture inheritance.
+  `network`, `consensus`, and `visualization` are future packages. No real sockets or
+  thread-per-node design. The engine never imports UI classes.
+- Logical time is non-negative ticks, ordered by `(time, insertion sequence)`.
+  Equal-time events use insertion order. No wall-clock decisions, sleeps, ambient
+  randomness, unordered iteration, or uncontrolled concurrency in simulation policy.
+- Future randomness must be seeded, injected, and recorded with generator identity
+  and draw order. v0.1 has no random behavior.
+- Prefer immutable value records, encapsulated state, composition, and purposeful
+  interfaces. Do not add inheritance or layers just to demonstrate OOP.
 - Four-space Java indentation; clear names; Javadoc for public behavioral contracts.
-  Use standard Java features, no preview syntax, unnecessary frameworks, or generic
-  `utils` dumping ground. Fail explicitly rather than hiding invalid state.
+  Fail explicitly on invalid state. Do not weaken checks to make failing tests pass.
 
-## Verification
+## Verify
+
+From the repository root, with a full JDK available:
 
 ```sh
-./gradlew clean test build
-./gradlew --quiet run
-python3 scripts/check-vault.py
+java tools/Chronos.java verify
 ```
 
-`JAVA_HOME` must point to JDK 25. Never replace a failed test with a weaker assertion
-just to pass. Test contract edges, deterministic traces, and failure semantics.
-Build success demonstrates the foundation only, not Raft safety or performance.
-Record commands, environment, result, limitations, and evidence paths. Report
-`not run` or `blocked` honestly; never invent tests, experiments, benchmarks, or CI.
+Individual tasks: `build`, `test`, `run`, `check-docs`, `clean`. The packaged program
+runs with `java -jar build/chronos.jar`. Generated outputs stay in ignored `build/`.
+Record actual command, JDK/OS, result, source revision, and limitations. Report
+`not run` or `blocked` honestly. Passing scheduler checks is not Raft correctness or
+a benchmark. Historical test results do not validate changed code.
 
-## Maintain the vault with implementation
+## Maintain the vault with the code
 
-- Update `docs/01-project/status.md` when behavior or evidence changes.
-- Update the corresponding architecture and OOP note when design changes.
-- Add an ADR under `docs/05-decisions/` for important tradeoffs. Supersede old ADRs;
-  preserve their history and state the replacement rather than silently rewriting.
-- Record real experiments under `docs/06-experiments/`; use `planned` until executed.
-- Append a dated development-journal entry and refresh session handoff/backlog.
-- Use frontmatter and standard relative Markdown links. Keep links valid on GitHub
-  and Obsidian; see `docs/README.md` and `docs/90-templates/`.
+Update status and relevant architecture/OOP notes when behavior changes. Add a
+numbered ADR for significant tradeoffs; preserve and link superseded decisions.
+Record real experiments under `docs/06-experiments/`, append a dated journal entry,
+and refresh handoff/backlog. Use `docs/90-templates/` and relative Markdown links.
+Separate accepted design, implemented behavior, planned work, and verified results.
 
 ## Git and academic integrity
 
-Inspect changes first. Keep commits focused; exclude credentials, local settings,
-build output, toolchains, and Obsidian workspace state. Keep repository visibility
-private unless the owner asks to change it. Subsequent pushes need a user request
-or existing session authorization. Never force-push or publish releases by default.
-Explain significant code and tradeoffs in student-friendly language. Record AI help;
-do not fabricate student authorship, understanding, or professor approval.
+Inspect user changes first and keep commits focused. Exclude credentials, generated
+outputs, local JDKs, IDE caches, and Obsidian workspace/plugin state. Keep GitHub
+private. Commit/push only within user/session authorization; never force-push or
+publish releases by default. Record AI assistance and explain design tradeoffs so
+the student can defend the code. Do not claim student mastery or course approval.

@@ -16,8 +16,9 @@ replacement; do not erase the old rationale.
 | ADR | Decision | State |
 |---|---|---|
 | [0001](0001-deterministic-event-loop.md) | One deterministic event loop and logical time | Accepted |
-| [0002](0002-java-gradle-headless.md) | Java 25, pinned Gradle/JUnit, single headless project | Accepted |
+| [0002](0002-java-gradle-headless.md) | Original external-toolchain selection | Superseded by 0005 |
 | [0003](0003-vault-and-ai-memory.md) | Repository-local Markdown vault and concise Claude instructions | Accepted |
 | [0004](0004-incremental-scope.md) | Scheduler-only v0.1 and incremental Raft | Accepted |
+| [0005](0005-jdk-only-project.md) | JDK-only application, tests, tools, and future Swing/AWT UI | Accepted |
 
 [ADR template](../90-templates/adr-template.md) · [Architecture](../02-architecture/overview.md)

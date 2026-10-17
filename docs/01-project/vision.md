@@ -11,7 +11,7 @@ tags: [chronos]
 
 Build a small, understandable simulation engine first. Later use it to explore how
 virtual computers communicate, elect leaders, replicate logs, and respond to faults.
-A JavaFX laboratory should make those behaviors inspectable rather than conceal them.
+A Swing/AWT laboratory should make those behaviors inspectable rather than conceal them.
 
 The student should be able to explain the design, derive each important invariant,
 trace an event by hand, and reproduce an experiment. Portfolio value comes from

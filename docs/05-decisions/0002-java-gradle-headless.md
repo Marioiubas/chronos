@@ -1,13 +1,17 @@
 ---
 title: "ADR-0002 — Java 25 and a headless Gradle foundation"
 type: adr
-status: accepted
+status: superseded
 created: 2026-10-17
 updated: 2026-10-17
 tags: [chronos]
 ---
 
 # ADR-0002 — Java 25 and a headless Gradle foundation
+
+**Superseded by [ADR-0005](0005-jdk-only-project.md)** after the user requested
+a pure Java project. This record preserves the original choice; its tooling and
+UI selection are no longer current instructions.
 
 ## Context
 

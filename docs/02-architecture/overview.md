@@ -9,7 +9,7 @@ tags: [chronos]
 
 # Architecture overview
 
-Use one Gradle project with clear package boundaries. A multi-module build would
+Use one plain Java source tree with clear package boundaries. Separate modules would
 add coordination cost before there is enough behavior to justify it.
 
 The headless application composes a scheduler. `SimTime` is an immutable value;
@@ -19,7 +19,7 @@ state. No callback runs on a separate simulation thread.
 
 Dependencies point toward the core. Future network/consensus logic uses scheduling
 contracts; visualization consumes immutable observations through an adapter. The
-engine never imports JavaFX. See [package boundaries](package-boundaries.md) and
+engine never imports Swing/AWT. See [package boundaries](package-boundaries.md) and
 [architecture diagram](../09-diagrams/architecture.md).
 
 ## State ownership

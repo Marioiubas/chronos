@@ -1,5 +1,5 @@
 ---
-title: "Development environment and commands"
+title: "JDK-only environment and commands"
 type: reference
 status: accepted
 created: 2026-10-17
@@ -7,49 +7,51 @@ updated: 2026-10-17
 tags: [chronos]
 ---
 
-# Development environment and commands
+# JDK-only environment and commands
 
 ## Required environment
 
-Use a JDK 25 with `JAVA_HOME` pointing at its root (`Contents/Home` on macOS bundles).
-The wrapper pins Gradle 9.1.0 with a distribution SHA-256. JUnit is pinned to 5.13.4.
-These are reproducible baseline choices; upgrades require an explicit compatibility check.
-[Gradle's release notes](https://docs.gradle.org/9.1.0/release-notes.html) confirm Java 25 support.
+Install a full JDK 25 or newer and make its `java` command available. Application
+and tests compile with `--release 25` and no preview features. No dependency downloads,
+external build system, or scripting runtime is needed after the JDK is installed.
+
+Run from the repository root:
 
 ```sh
 java -version
-./gradlew --version
-./gradlew clean test build
-./gradlew --quiet run
-python3 scripts/check-vault.py
+java tools/Chronos.java verify
+java -jar build/chronos.jar
 ```
 
-Python 3 is needed only for the documentation-link check. Tests and application use
-Java. Reports are generated under `build/reports/tests/test/` and XML under
-`build/test-results/test/`; both are ignored by Git. Windows uses `gradlew.bat`.
+## Available tasks
 
-## Optional project-local JDK
+| Command suffix | Behavior |
+|---|---|
+| `verify` (default) | Clean, compile/package, run tests, check vault, compare two JAR runs |
+| `build` | Compile main sources and package `build/chronos.jar` |
+| `test` | Compile main/tests and run the explicit Java test suites |
+| `run` | Build and run the headless demo |
+| `check-docs` | Validate local Markdown file targets and required note metadata |
+| `clean` | Remove generated `build/` only |
 
-Keep a downloaded JDK under ignored `.tooling/` or another local directory. Obtain
-it from the vendor, compare its published SHA-256, and point only the current shell
-at it. Do not commit the JDK or machine-specific paths.
+For example: `java tools/Chronos.java test`. The same command syntax works on
+macOS, Linux, and Windows. The utility uses the current JDK's compiler and launches
+child Java processes from that same installation. It never calls another language.
 
-```sh
-export JAVA_HOME="$PWD/.tooling/jdk/Contents/Home"
-export PATH="$JAVA_HOME/bin:$PATH"
-./gradlew clean test build
-```
+The successful test report is `build/test-results.txt`; full verification also
+writes `build/demo-trace.txt`. Failed test output appears in the terminal/CI log.
+Classes and packaged JAR stay under `build/`, which is ignored by Git.
 
-The path above is an example: use the actual extracted path. The initial bootstrap attempted a checksum-verified JDK outside the repository,
-but local execution failed; see [verification evidence](verification.md).
+## Troubleshooting
 
-## Common failures
+- Missing runtime: install/configure a full JDK and check `java -version`.
+- A JRE without the compiler: use a full JDK; the utility requires `javac` via its API.
+- Wrong directory: run from the root containing `src/`, `tools/`, and `CLAUDE.md`.
+- Failed compilation/tests/docs: the utility exits nonzero; do not call later checks
+  passed if an earlier prerequisite failed.
+- Failed simulation callback: create a fresh scheduler; failure freeze is intentional.
 
-- “Unable to locate a Java Runtime”: configure JDK 25 before invoking the wrapper.
-- Wrong toolchain version: check both `java -version` and `JAVA_HOME`.
-- Dependency download failure: inspect the network/registry error; do not report tests
-  as executed if Gradle never launched them.
-- Failed callbacks: build a fresh scheduler; frozen failure state is intentional.
-
-Open `docs/` directly as the Obsidian vault. Start Claude Code from the repository
-root and use the [initialization prompt](../99-claude/initialization-prompt.md).
+The original bootstrap machine had no installed JDK and its temporary setup failed.
+See [verification](verification.md) for historical details and current hosted evidence.
+Open `docs/` as an Obsidian vault and start Claude Code at the repository root with
+its [initialization prompt](../99-claude/initialization-prompt.md).

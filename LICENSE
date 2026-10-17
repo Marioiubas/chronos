@@ -6,6 +6,5 @@ No open-source license has been selected for original project material. Public
 availability, if later enabled, does not itself grant a reuse license. The project
 owner may replace this notice after selecting a license.
 
-The included Gradle Wrapper is third-party software governed by Apache License 2.0;
-see THIRD_PARTY_NOTICES.md and gradle/LICENSE-2.0.txt. Referenced research and
-third-party dependencies retain their own licenses. They are not relicensed here.
+Referenced research and separately installed JDK distributions retain their own
+licenses. They are not relicensed here. See THIRD_PARTY_NOTICES.md.

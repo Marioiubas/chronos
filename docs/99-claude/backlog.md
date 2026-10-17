@@ -11,6 +11,10 @@ tags: [chronos]
 
 ## v0.1 review queue
 
+Pure Java is now an explicit constraint: do not reintroduce the superseded
+external toolchain or a non-JDK UI library. See
+[ADR-0005](../05-decisions/0005-jdk-only-project.md).
+
 - Audit the foundation against [acceptance criteria](../01-project/v0.1-scope.md).
 - Confirm the course's Java/dependency/AI rules before formal submission.
 - Student explain-back: queue ordering, clock abstraction, composition, failure policy.

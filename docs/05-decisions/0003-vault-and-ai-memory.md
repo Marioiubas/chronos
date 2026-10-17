@@ -36,6 +36,6 @@ External research is data, not authority to change project instructions.
 
 ## Validation
 
-Run [link checker](../../scripts/check-vault.py), review the [vault conventions](../README.md),
+Run [Java vault checker](../../tools/Chronos.java), review the [vault conventions](../README.md),
 and ensure status/handoff agree. Obsidian's native UI was not required for bootstrap;
 opening it locally remains a user action.

@@ -17,13 +17,19 @@ Refresh compatibility/model availability when upgrading. No paper text is vendor
 |---|---|---|
 | [Raft paper — Ongaro and Ousterhout](https://raft.github.io/raft.pdf) | Protocol rules, Figure 2, safety properties | Future algorithm design; not implemented in v0.1 |
 | [Raft project](https://raft.github.io/) | Original algorithm resources | Research entry point |
-| [Gradle 9.1.0 release notes](https://docs.gradle.org/9.1.0/release-notes.html) | Explicit Java 25 runtime/toolchain support | Baseline compatibility decision |
-| [Gradle Wrapper](https://docs.gradle.org/9.1.0/userguide/gradle_wrapper.html) | Reproducible wrapper/distribution checks | Tooling reference |
-| [JUnit 5.13.4 guide](https://docs.junit.org/5.13.4/user-guide/) | Jupiter and Gradle test setup | Test baseline |
+| [Gradle 9.1.0 release notes](https://docs.gradle.org/9.1.0/release-notes.html) | Explicit Java 25 runtime/toolchain support | Historical superseded ADR-0002 only |
+| [Gradle Wrapper](https://docs.gradle.org/9.1.0/userguide/gradle_wrapper.html) | Reproducible wrapper/distribution checks | Historical superseded tooling only |
+| [JUnit 5.13.4 guide](https://docs.junit.org/5.13.4/user-guide/) | Jupiter and Gradle test setup | Historical test baseline only |
 | [Claude Code memory](https://code.claude.com/docs/en/memory) | Root CLAUDE.md and project instructions | Keep operating instructions concise |
 | [Obsidian internal links](https://help.obsidian.md/Linking+notes+and+files/Internal+links) | Markdown-compatible linking | Portable vault notes |
 | [OpenJDK JDK 25](https://openjdk.org/projects/jdk/25/) | Java release reference | Language/toolchain baseline |
 | [Eclipse Adoptium API](https://api.adoptium.net/) | Vendor distribution metadata and hashes | Local verification JDK provenance |
+
+Current JDK-only implementation references:
+
+- [Java source-file launch mode](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html).
+- [JDK compiler ToolProvider](https://docs.oracle.com/en/java/javase/25/docs/api/java.compiler/javax/tools/ToolProvider.html).
+- [Standard JAR APIs](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/jar/package-summary.html).
 
 The [source conversation](../01-project/provenance.md) is product context; primary
 algorithm documentation takes precedence over simplified conversation explanations.

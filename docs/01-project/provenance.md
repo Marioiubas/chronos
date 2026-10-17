@@ -36,6 +36,14 @@ Package names were retained where meaningful; no generic `utils` package was add
 The vault uses the requested knowledge categories with numbered folders and relative
 Markdown links. The root `CLAUDE.md` is the operating manual, not a copy of every note.
 
+## Later user steering — pure Java
+
+The user subsequently requested “make it pure java.” Current requirements therefore
+use the JDK standard library alone for application, testing, build, packaging, and
+vault checks. The earlier build/testing selection is historical. The future UI
+option is JDK Swing/AWT. [ADR-0005](../05-decisions/0005-jdk-only-project.md) supersedes
+that earlier toolchain choice without expanding v0.1 functionality.
+
 ## Model and authorship boundaries
 
 “Opus 5.5” is the user's requested Claude Code model label. Its availability was not

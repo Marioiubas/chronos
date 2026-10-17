@@ -14,6 +14,7 @@ steps. Append new evidence; preserve failed attempts. Record the student's own
 explain-back observations separately from generated code explanations.
 
 - [2026-10-17 — Foundation bootstrap](2026-10-17-foundation.md)
+- [2026-10-17 — Pure Java conversion](2026-10-17-pure-java.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

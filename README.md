@@ -1,37 +1,44 @@
 # Chronos
 
-A Java distributed-systems simulation laboratory for learning object-oriented design,
-consensus, and fault tolerance through reproducible experiments.
+A **pure Java, JDK-only** distributed-systems simulation laboratory for learning
+object-oriented design, consensus, and fault tolerance through reproducible experiments.
 
-**Current milestone: v0.1 foundation.** The executable currently demonstrates only a
-headless deterministic event scheduler. Virtual nodes, networking, Raft, JavaFX,
-persistent replay, and time travel are future milestones.
+**Current milestone: v0.1 foundation.** The executable demonstrates a headless
+deterministic event scheduler. Virtual nodes, networking, Raft, a Swing/AWT interface,
+and persistent replay are future work.
 
-## Start here
+Application code, tests, build/packaging, and the vault checker use only the Java
+standard library. No external build system, library, test framework, or scripting
+runtime is required. Source and tests target Java 25 without preview features.
 
-- [Vault home](docs/00-home.md): the Obsidian-compatible knowledge base.
-- [Current status](docs/01-project/status.md): implementation and verification evidence.
-- [v0.1 scope](docs/01-project/v0.1-scope.md) and [roadmap](docs/01-project/roadmap.md).
-- [CLAUDE.md](CLAUDE.md): instructions automatically available to Claude Code.
-- [Claude Code initialization prompt](docs/99-claude/initialization-prompt.md).
+## Build, test, and run
 
-## Build and run
-
-Install a JDK 25 and set `JAVA_HOME` to its installation directory. Gradle is supplied
-by the checked-in wrapper; a system Gradle installation is unnecessary. The first
-wrapper/build invocation downloads the pinned distribution and test dependencies.
+Install a full JDK 25 (or newer), make its `java` command available, and run these
+commands from the repository root. The same Java commands work on macOS, Linux,
+and Windows; only the configured JDK is required.
 
 ```sh
 java -version
-./gradlew --version
-./gradlew clean test build
-./gradlew --quiet run
-python3 scripts/check-vault.py
+java tools/Chronos.java verify
+java -jar build/chronos.jar
 ```
 
-Windows: use `gradlew.bat` in place of `./gradlew`. Compilation targets Java 25 without
-preview features. Gradle 9.1.0 and JUnit 5.13.4 are intentionally pinned baseline
-versions, not a claim to be the newest releases.
+`verify` compiles the sources with compiler warnings treated as errors, packages a
+standalone JAR, runs the dependency-free tests, checks vault links/metadata, and
+compares two packaged demo runs against the expected trace. It does not download
+anything or contact a dependency registry. Other available tasks:
+
+```sh
+java tools/Chronos.java build
+java tools/Chronos.java test
+java tools/Chronos.java run
+java tools/Chronos.java check-docs
+java tools/Chronos.java clean
+```
+
+The small [Java utility](tools/Chronos.java) uses the JDK compiler and JAR APIs.
+The application itself runs normally with `java -jar`. Generated classes, JAR,
+successful test report, and demo trace stay under ignored `build/`.
 
 Expected application output (an ordering demo, not a network log):
 
@@ -41,31 +48,26 @@ tick=10 event=first-at-ten
 tick=10 event=second-at-ten
 ```
 
-See [setup](docs/01-project/setup.md) for a project-local JDK option and troubleshooting.
+## Project knowledge
 
-## Repository layout
+- [Vault home](docs/00-home.md): open `docs/` as an Obsidian vault.
+- [Current status](docs/01-project/status.md) and [verification evidence](docs/01-project/verification.md).
+- [v0.1 scope](docs/01-project/v0.1-scope.md) and [roadmap](docs/01-project/roadmap.md).
+- [CLAUDE.md](CLAUDE.md) and [Claude Code initialization prompt](docs/99-claude/initialization-prompt.md).
+- [Setup](docs/01-project/setup.md) and [JDK-only decision](docs/05-decisions/0005-jdk-only-project.md).
+
+## Layout
 
 ```text
-CLAUDE.md                       Claude Code operating instructions
-build.gradle.kts                Java 25, application, JUnit 5
-src/main/java/chronos/
-  app/                          Headless composition root
-  core/                         Immutable time and clock contract
-  simulation/                   Deterministic scheduler and action contract
-  network/                      Planned package boundary only
-  consensus/                    Planned package boundary only
-  visualization/                Planned package boundary only
-src/test/java/chronos/           Scheduler and time contract tests
-docs/                           Open this directory as an Obsidian vault
-scripts/check-vault.py           Local Markdown-link check
-.github/workflows/ci.yml         Foundation checks
+src/main/java/chronos/     Application, core values, and deterministic scheduler
+src/test/java/chronos/     Behavioral tests and a minimal explicit Java test runner
+tools/Chronos.java        JDK-only build, test, packaging, and documentation utility
+docs/                    Obsidian-compatible Markdown knowledge vault
+CLAUDE.md                Claude Code operating instructions
+.github/workflows/       Hosted verification with the JDK only
 ```
 
-## Working principles
-
-Keep the engine independent of JavaFX, use logical time, and build Raft in separately
-tested stages. Prefer composition and small purposeful interfaces. Documentation must
-distinguish design intent, implemented behavior, and observed results.
-
-This is educational simulation software, not a production consensus library.
-Original project material is reserved pending an owner-selected license; see [LICENSE](LICENSE).
+The engine stays independent of UI classes and uses logical time. Prefer composition
+and small purposeful interfaces. Document design intent, implementation, and observed
+results separately. This is educational simulation software. Original material remains
+reserved pending an owner-selected license; see [LICENSE](LICENSE).

@@ -23,7 +23,7 @@ seed set/generator, repetitions, event budget, time horizon, and stop rule.
 
 ## Reproducibility record
 
-Source revision and dirty state; Java/Gradle/OS/architecture; complete scenario
+Source revision and dirty state; JDK vendor/version, OS/architecture; complete scenario
 configuration; command; artifact paths/checksums; actual execution date.
 
 ## Observations

@@ -9,6 +9,9 @@ tags: [chronos]
 
 # EXP-0001 — Scheduler trace repeatability
 
+This record describes the original, now-superseded toolchain. Current pure-Java
+verification is recorded in [EXP-0003](EXP-0003-jdk-only-foundation.md).
+
 ## Question and hypothesis
 
 For fixed insertion order and deterministic callbacks, does the scheduler produce
