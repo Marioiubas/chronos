@@ -1,0 +1,40 @@
+# Build outputs and local toolchains
+.gradle/
+build/
+.tooling/
+.local/
+*.class
+*.log
+
+# IDE and OS state
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+.DS_Store
+
+# Credentials and machine-specific AI settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Obsidian: shared settings are tracked; workspace/plugin state is local
+**/.obsidian/workspace*.json
+**/.obsidian/cache/
+**/.obsidian/plugins/
+**/.obsidian/appearance.json
+**/.obsidian/hotkeys.json
+**/.obsidian/community-plugins.json
+**/.obsidian/graph.json
+**/.obsidian/bookmarks.json
+**/.obsidian/backup/
+**/.trash/
+
+# Local experiment output (curated evidence belongs in docs)
+experiments/runs/

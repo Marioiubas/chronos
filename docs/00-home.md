@@ -1,0 +1,41 @@
+---
+title: "Chronos knowledge map"
+type: reference
+status: accepted
+created: 2026-10-17
+updated: 2026-10-17
+tags: [chronos]
+---
+
+# Chronos knowledge map
+
+Chronos is a Java simulation laboratory built to make object-oriented design and
+distributed-systems behavior explainable through controlled experiments.
+
+**Active milestone: v0.1 foundation.** Read the [status](01-project/status.md) before
+assuming a feature exists. The current executable is a scheduler demonstration.
+
+## Begin a development session
+
+1. Read [scope](01-project/v0.1-scope.md), [status](01-project/status.md), and
+   [handoff](99-claude/session-handoff.md).
+2. Consult [architecture](02-architecture/overview.md), [engine contract](02-architecture/deterministic-engine.md),
+   and [accepted decisions](05-decisions/index.md).
+3. Choose a scoped item from the [backlog](99-claude/backlog.md), verify it, and
+   update the relevant notes and [journal](07-journal/index.md).
+
+## Knowledge paths
+
+| Goal | Reading path |
+|---|---|
+| Understand the product | [Vision](01-project/vision.md) → [Roadmap](01-project/roadmap.md) |
+| Build and verify | [Setup](01-project/setup.md) → [Testing](02-architecture/testing-strategy.md) |
+| Explain the Java design | [OOP objectives](03-java-oop/learning-objectives.md) → [Design mapping](03-java-oop/design-decisions.md) |
+| Study consensus | [System model](04-distributed-systems/system-model.md) → [Raft roadmap](04-distributed-systems/raft-roadmap.md) |
+| Run an experiment | [Methodology](06-experiments/methodology.md) → [Experiment index](06-experiments/index.md) |
+| Prepare a presentation | [Outline](10-presentation/presentation-outline.md) → [Defense questions](10-presentation/defense-questions.md) |
+| Initialize Claude Code | [Workflow](99-claude/workflow.md) → [Initialization prompt](99-claude/initialization-prompt.md) |
+
+[Source conversation and scope interpretation](01-project/provenance.md) ·
+[Primary sources](08-research/sources.md) · [Glossary](08-research/glossary.md) ·
+[Open questions](08-research/open-questions.md) · [Vault conventions](README.md)

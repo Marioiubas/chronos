@@ -1,0 +1,27 @@
+---
+title: "Open questions and constraints"
+type: reference
+status: open
+created: 2026-10-17
+updated: 2026-10-17
+tags: [chronos]
+---
+
+# Open questions and constraints
+
+These questions do not block the v0.1 foundation. Resolve them before affected work.
+
+| Question | Needed before | Default for now |
+|---|---|---|
+| Does the course allow Java 25 and external test/UI dependencies? | Formal submission / UI | Java 25 headless foundation; no claim of professor approval |
+| What AI assistance/disclosure rules apply? | Submission | Record Codex/Claude assistance, require student understanding |
+| Is inheritance specifically assessed? | Course rubric mapping | Prefer composition; do not add a fake hierarchy |
+| Is the user's requested Opus 5.5 model available? | Launching Claude Code with that model | Verify selector/account; do not invent an alias |
+| What license should original project code use? | Public licensing or external reuse | All rights reserved pending owner choice |
+| What physical duration should one tick represent? | Network/timer scenarios | Dimensionless integer ticks |
+| What RNG and stream partition scheme should be used? | Random latency/loss/elections | None in v0.1; decide and record for v0.2 |
+| What is the crash/durability model? | v0.4 recovery | Design and test before recovery claims |
+| What event schema enables replay? | Experiment/replay persistence | Lambdas remain in-memory only |
+
+Make each resolved architectural choice an ADR and update affected notes.
+[Decision register](../05-decisions/index.md) · [Roadmap](../01-project/roadmap.md)

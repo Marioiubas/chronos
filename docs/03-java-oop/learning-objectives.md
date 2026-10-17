@@ -1,0 +1,32 @@
+---
+title: "Java OOP learning objectives"
+type: reference
+status: accepted
+created: 2026-10-17
+updated: 2026-10-17
+tags: [chronos]
+---
+
+# Java OOP learning objectives
+
+| Principle | Current evidence | Student explanation / exercise |
+|---|---|---|
+| Encapsulation | Private queue/time/failure flags in scheduler | Explain why clients cannot reorder pending events |
+| Abstraction | `SimulationClock` read-only view | Explain why callbacks need time but no clock setter |
+| Polymorphism | `SimulationAction` lambdas / test implementation | Replace an action without changing scheduler code |
+| Interfaces | Clock and action contracts | Explain why neither needs an abstract base class |
+| Composition | Scheduler owns a queue and scheduled records | Compare ownership with inheritance from a queue |
+| Immutable values | `SimTime` record | Explain validation, equality, and stable ordering |
+| Invariants | Constructor, enqueue, advance guards | Predict behavior for invalid time and reentrancy |
+| State machines | Healthy/running/failed execution states | Trace a failed callback and why retry needs a new run |
+| Inheritance judgment | No artificial class hierarchy | Explain why changing Raft role should not change identity |
+| Dependency direction | Engine has no UI dependencies | Show how a future UI can consume observations |
+
+The goal is understanding and appropriate design, not checking every OOP keyword.
+An inheritance hierarchy is not required merely because this is an OOP course.
+If course assessment explicitly requires inheritance, document a meaningful use
+case and the tradeoff before adding it.
+
+After each substantial change, update [design decisions](design-decisions.md), add
+an explain-back exercise to the [study plan](study-plan.md), and record uncertainty.
+AI-authored explanations are study material; the student must verify understanding.

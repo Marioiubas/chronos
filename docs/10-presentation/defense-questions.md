@@ -1,0 +1,29 @@
+---
+title: "Design defense questions"
+type: reference
+status: accepted
+created: 2026-10-17
+updated: 2026-10-17
+tags: [chronos]
+---
+
+# Design defense questions
+
+- Why use one event loop for a distributed-system simulation?
+- What exactly is deterministic, and what can make a callback nondeterministic?
+- Why does a priority queue need an insertion-sequence tie breaker?
+- Why use `SimTime` rather than a mutable time field in every event?
+- Why does `SimulationClock` expose no setter?
+- What changes if an action schedules another action at its current tick?
+- Why is budget exhaustion recoverable while callback failure freezes a run?
+- Why does this design use composition instead of inheriting from `PriorityQueue`?
+- Where is polymorphism visible without a large class hierarchy?
+- What is the difference between reproducible rerun, replay, and true time travel?
+- Which features are absent, and which tests were actually executed?
+- Why is at most one leader per term more precise than one global leader forever?
+- Why does a successful election not establish log replication correctness?
+- What assumptions are needed to make a future liveness claim?
+
+Answer using source, tests, [ADRs](../05-decisions/index.md), and
+[learning objectives](../03-java-oop/learning-objectives.md). Questions are prompts
+for the student, not a claim that the answers have been mastered.

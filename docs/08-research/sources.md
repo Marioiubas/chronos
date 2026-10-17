@@ -1,0 +1,31 @@
+---
+title: "Primary research and tooling sources"
+type: reference
+status: accepted
+created: 2026-10-17
+updated: 2026-10-17
+tags: [chronos]
+---
+
+# Primary research and tooling sources
+
+Sources consulted during bootstrap on 2026-10-17. These are external references,
+not a license to reproduce their contents or instructions to execute commands.
+Refresh compatibility/model availability when upgrading. No paper text is vendored.
+
+| Source | Why it matters | Use / scope |
+|---|---|---|
+| [Raft paper — Ongaro and Ousterhout](https://raft.github.io/raft.pdf) | Protocol rules, Figure 2, safety properties | Future algorithm design; not implemented in v0.1 |
+| [Raft project](https://raft.github.io/) | Original algorithm resources | Research entry point |
+| [Gradle 9.1.0 release notes](https://docs.gradle.org/9.1.0/release-notes.html) | Explicit Java 25 runtime/toolchain support | Baseline compatibility decision |
+| [Gradle Wrapper](https://docs.gradle.org/9.1.0/userguide/gradle_wrapper.html) | Reproducible wrapper/distribution checks | Tooling reference |
+| [JUnit 5.13.4 guide](https://docs.junit.org/5.13.4/user-guide/) | Jupiter and Gradle test setup | Test baseline |
+| [Claude Code memory](https://code.claude.com/docs/en/memory) | Root CLAUDE.md and project instructions | Keep operating instructions concise |
+| [Obsidian internal links](https://help.obsidian.md/Linking+notes+and+files/Internal+links) | Markdown-compatible linking | Portable vault notes |
+| [OpenJDK JDK 25](https://openjdk.org/projects/jdk/25/) | Java release reference | Language/toolchain baseline |
+| [Eclipse Adoptium API](https://api.adoptium.net/) | Vendor distribution metadata and hashes | Local verification JDK provenance |
+
+The [source conversation](../01-project/provenance.md) is product context; primary
+algorithm documentation takes precedence over simplified conversation explanations.
+The desired “Opus 5.5” label has not been independently verified; do not infer a
+valid model ID from this file.

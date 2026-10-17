@@ -1,0 +1,23 @@
+---
+title: "Architecture decision register"
+type: reference
+status: accepted
+created: 2026-10-17
+updated: 2026-10-17
+tags: [chronos]
+---
+
+# Architecture decision register
+
+Use consecutive four-digit IDs. Each record preserves context, alternatives,
+consequences, and validation. New evidence may supersede a decision with a linked
+replacement; do not erase the old rationale.
+
+| ADR | Decision | State |
+|---|---|---|
+| [0001](0001-deterministic-event-loop.md) | One deterministic event loop and logical time | Accepted |
+| [0002](0002-java-gradle-headless.md) | Java 25, pinned Gradle/JUnit, single headless project | Accepted |
+| [0003](0003-vault-and-ai-memory.md) | Repository-local Markdown vault and concise Claude instructions | Accepted |
+| [0004](0004-incremental-scope.md) | Scheduler-only v0.1 and incremental Raft | Accepted |
+
+[ADR template](../90-templates/adr-template.md) · [Architecture](../02-architecture/overview.md)

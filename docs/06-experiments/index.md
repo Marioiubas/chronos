@@ -1,0 +1,22 @@
+---
+title: "Experiment register"
+type: reference
+status: accepted
+created: 2026-10-17
+updated: 2026-10-17
+tags: [chronos]
+---
+
+# Experiment register
+
+Experiments need a question, hypothesis, reproducible method, result, and limitations.
+Do not fill result fields from expectations. Use the [methodology](methodology.md)
+and [template](../90-templates/experiment-template.md).
+
+| ID | Question | State |
+|---|---|---|
+| [EXP-0001](EXP-0001-scheduler-determinism.md) | Does the foundation reproduce a fixed ordered trace? | See record |
+| [EXP-0002](EXP-0002-majority-partition.md) | Can a minority commit after a partition? | Planned; requires v0.4 |
+
+Build duration is not a simulation benchmark. Deterministic repeatability is not
+Raft correctness, real distributed performance, or a production reliability claim.
