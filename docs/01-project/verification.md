@@ -1,7 +1,7 @@
 ---
 title: "Foundation verification evidence"
 type: reference
-status: implemented
+status: verified
 created: 2026-10-17
 updated: 2026-10-17
 tags: [chronos]
@@ -33,13 +33,38 @@ Local documentation check: `python3 scripts/check-vault.py` passed over 52 Markd
 files and 166 local file links, with required knowledge-note metadata present.
 GitHub metadata confirms `Marioiubas/chronos` is private.
 
-## Hosted execution
+## Hosted execution — verified 2026-10-17
 
-Pending. The workflow will install Temurin Java 25, run
-`./gradlew clean test build --console=plain`, compare repeated `./gradlew --quiet run`
-output with the expected trace, and execute `python3 scripts/check-vault.py`.
-A committed workflow is not a successful run. Add run URL, revision, exact test
-counts, and outcome only after observing completion.
+- Run: [Foundation CI](https://github.com/Marioiubas/chronos/actions/runs/39067839236), conclusion **success**.
+- Source revision: `aeb94730c44bc9d8b99fb0a45f4ab806eda47178`; clean committed source checked out by CI.
+- Runner: Ubuntu 24.04.5 LTS x64, image `20261012.334.1`.
+- Java: Temurin `25.0.4+1`; Gradle wrapper `9.1.0`; JUnit `5.13.4`.
+
+| Executed check | Observed result |
+|---|---|
+| `./gradlew clean test build --console=plain` | Build/package succeeded; 13 tests passed, none failed or skipped |
+| First `./gradlew --quiet run` versus predefined expected trace | `diff` succeeded |
+| Second `./gradlew --quiet run` versus first run | `diff` succeeded; identical output |
+| `python3 scripts/check-vault.py` | 52 Markdown files and 166 local links passed; note metadata present |
+
+Observed test cases: two `SimTimeTest` cases and eleven
+`DeterministicSchedulerTest` cases. The hosted log prints each `PASSED` result.
+Compilation warnings are errors in this build. No runtime benchmark was collected.
+The console comparison verifies exactly this output:
+
+```text
+tick=2 event=earlier
+tick=10 event=first-at-ten
+tick=10 event=second-at-ten
+```
+
+The first successful run reported deprecated Node 20 action helpers. The handoff
+commit pins current official action release commits and fixes the runner to
+`ubuntu-24.04` instead of a moving `ubuntu-latest` label. This changes CI tooling,
+not Java behavior; its final hosted run is checked separately before delivery.
+GitHub metadata confirms the repository is private and its main revision matches
+the local pushed commit. Local wrapper checksum and documentation checks are
+separate from the hosted Java test evidence.
 
 ## Limits
 
