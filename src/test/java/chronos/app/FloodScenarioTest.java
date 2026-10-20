@@ -36,6 +36,8 @@ public final class FloodScenarioTest {
                         .computeIfAbsent(sent.message().source(), node -> new TreeSet<>())
                         .add(sent.time().ticks());
                 case TraceEvent.Dropped dropped -> throw new AssertionError("Unexpected drop " + dropped);
+                case TraceEvent.TimerFired _, TraceEvent.Observed _, TraceEvent.Crashed _ ->
+                        throw new AssertionError("The flood uses no timers, notes, or crashes: " + event);
             }
         }
         assertEquals(FloodScenario.topology().nodes(), List.copyOf(reached));
@@ -48,8 +50,11 @@ public final class FloodScenarioTest {
         for (NetworkConditions conditions : List.of(NetworkConditions.FIXED, SEEDED)) {
             var heardFrom = new TreeMap<NodeId, NodeId>();
             for (TraceEvent event : FloodScenario.run(conditions).trace()) {
-                var message = event.message();
-                switch (event) {
+                if (!(event instanceof TraceEvent.MessageEvent messageEvent)) {
+                    continue;
+                }
+                var message = messageEvent.message();
+                switch (messageEvent) {
                     case TraceEvent.Delivered _ -> heardFrom.putIfAbsent(message.destination(), message.source());
                     case TraceEvent.Sent _ -> {
                         if (!message.source().equals(FloodScenario.ORIGIN)) {

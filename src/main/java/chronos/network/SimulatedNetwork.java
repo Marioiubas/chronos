@@ -9,30 +9,43 @@ import java.util.List;
 import java.util.Objects;
 import java.util.OptionalLong;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Function;
 
 /**
  * Fixed-membership virtual network driven by one deterministic scheduler, which it
- * owns by composition. Nodes communicate only through {@link NodeContext#send}.
- * Under {@link NetworkConditions#FIXED}, each send on an existing link is delivered
- * exactly once at {@code sentAt + latency}. With seeded conditions, each link's own
- * stream may add jitter (which can reorder a link's messages) or lose the message.
- * Same-tick arrivals follow send order. A send on a missing link is recorded as sent,
- * then dropped. A callback failure freezes the run, as in the scheduler.
+ * owns by composition. Nodes act only inside their own callbacks (start, message,
+ * timer) and only through their {@link NodeContext}.
  *
- * <p>Not thread-safe. Traces are reproducible when behaviors are deterministic.
+ * <p>Delivery: under {@link NetworkConditions#FIXED}, each send on an existing link is
+ * delivered exactly once at {@code sentAt + latency}. With seeded conditions, each
+ * link's own stream may add jitter (which can reorder a link's messages) or lose the
+ * message. Same-tick arrivals follow send order. A send on a missing link is recorded
+ * as sent, then dropped.
+ *
+ * <p>Timers fire only if not superseded or cancelled (ADR-0008). Scenario control can
+ * crash a node: it then stops for good, and deliveries to it are dropped. A callback
+ * failure freezes the run, as in the scheduler. Not thread-safe; traces are
+ * reproducible when behaviors are deterministic.
  */
 public final class SimulatedNetwork {
-    /** Stream key domain for per-link streams; other domains will key other streams. */
+    /** Stream key domain for per-link streams (ADR-0007). */
     static final long LINK_DOMAIN = 1;
+    /** Stream key domain for per-node streams used by {@link NodeContext#draw} (ADR-0008). */
+    static final long NODE_DOMAIN = 2;
 
     private final DeterministicScheduler scheduler = new DeterministicScheduler();
     private final Topology topology;
     private final NetworkConditions conditions;
     private final TreeMap<NodeId, Node> nodes = new TreeMap<>();
     private final TreeMap<NodeId, TreeMap<NodeId, SplitMix64>> linkStreams = new TreeMap<>();
+    private final TreeMap<NodeId, SplitMix64> nodeStreams = new TreeMap<>();
+    /** Per node, the generation of each pending timer; any other generation is stale. */
+    private final TreeMap<NodeId, TreeMap<String, Long>> timers = new TreeMap<>();
+    private final TreeSet<NodeId> crashed = new TreeSet<>();
     private final List<TraceEvent> trace = new ArrayList<>();
     private long nextMessageId = 1;
+    private long nextTimerGeneration = 1;
     private boolean started;
     private NodeId activeNode;
 
@@ -64,16 +77,38 @@ public final class SimulatedNetwork {
             throw new IllegalStateException("Network already started");
         }
         started = true;
-        nodes.forEach((id, node) -> scheduler.scheduleAt(SimTime.ZERO,
-                clock -> runAs(id, () -> node.behavior().onStart(node.context()))));
+        nodes.forEach((id, node) -> scheduler.scheduleAt(SimTime.ZERO, clock -> {
+            if (!crashed.contains(id)) {
+                runAs(id, () -> node.behavior().onStart(node.context()));
+            }
+        }));
     }
 
-    /** Runs starts and deliveries until idle, under the scheduler's event-budget contract. */
+    /** Runs until no events remain, under the scheduler's event-budget contract. */
     public long runUntilIdle(long maxEvents) {
-        if (!started) {
-            throw new IllegalStateException("Start the network before running it");
-        }
+        requireStarted();
         return scheduler.runUntilIdle(maxEvents);
+    }
+
+    /** Runs events up to {@code horizon}, then advances the clock to it (ADR-0008). */
+    public long runUntil(SimTime horizon, long maxEvents) {
+        requireStarted();
+        return scheduler.runUntil(horizon, maxEvents);
+    }
+
+    /**
+     * Scenario control, not a node action: at {@code at} the node stops for good
+     * (crash-stop). Its timers go stale and later deliveries to it are dropped as
+     * {@link DropReason#NODE_DOWN}. Crashing an already crashed node does nothing.
+     */
+    public void scheduleCrash(SimTime at, NodeId node) {
+        if (activeNode != null) {
+            throw new IllegalStateException("Crashes are scenario control, not node actions");
+        }
+        if (!topology.contains(node)) {
+            throw new IllegalArgumentException("Unknown node " + node);
+        }
+        scheduler.scheduleAt(at, clock -> crash(node));
     }
 
     public SimTime now() {
@@ -85,6 +120,10 @@ public final class SimulatedNetwork {
         return scheduler.failed();
     }
 
+    public boolean isCrashed(NodeId node) {
+        return crashed.contains(Objects.requireNonNull(node, "node"));
+    }
+
     public Topology topology() {
         return topology;
     }
@@ -93,7 +132,7 @@ public final class SimulatedNetwork {
         return conditions;
     }
 
-    /** Total generator draws so far across all link streams; recorded in trace footers. */
+    /** Total generator draws so far across link and node streams; recorded in trace footers. */
     public long draws() {
         long total = 0;
         for (TreeMap<NodeId, SplitMix64> outgoing : linkStreams.values()) {
@@ -101,12 +140,21 @@ public final class SimulatedNetwork {
                 total += stream.draws();
             }
         }
+        for (SplitMix64 stream : nodeStreams.values()) {
+            total += stream.draws();
+        }
         return total;
     }
 
     /** Immutable snapshot of every observation so far, in recording order. */
     public List<TraceEvent> trace() {
         return List.copyOf(trace);
+    }
+
+    private void requireStarted() {
+        if (!started) {
+            throw new IllegalStateException("Start the network before running it");
+        }
     }
 
     private void runAs(NodeId id, Runnable callback) {
@@ -118,10 +166,14 @@ public final class SimulatedNetwork {
         }
     }
 
-    private void send(NodeId source, NodeId destination, MessageBody body) {
-        if (!source.equals(activeNode)) {
-            throw new IllegalStateException(source + " may send only during its own callback");
+    private void requireActive(NodeId node) {
+        if (!node.equals(activeNode)) {
+            throw new IllegalStateException(node + " may act only during its own callback");
         }
+    }
+
+    private void send(NodeId source, NodeId destination, MessageBody body) {
+        requireActive(source);
         Objects.requireNonNull(destination, "destination");
         if (!topology.contains(destination)) {
             throw new IllegalArgumentException("Unknown destination " + destination);
@@ -162,9 +214,73 @@ public final class SimulatedNetwork {
     }
 
     private void deliver(Message message) {
+        NodeId destination = message.destination();
+        if (crashed.contains(destination)) {
+            trace.add(new TraceEvent.Dropped(scheduler.now(), message, DropReason.NODE_DOWN));
+            return;
+        }
         trace.add(new TraceEvent.Delivered(scheduler.now(), message));
-        Node node = nodes.get(message.destination());
-        runAs(message.destination(), () -> node.behavior().onMessage(node.context(), message));
+        Node node = nodes.get(destination);
+        runAs(destination, () -> node.behavior().onMessage(node.context(), message));
+    }
+
+    private void startTimer(NodeId node, String name, long delayTicks) {
+        requireActive(node);
+        requireTimerName(name);
+        if (delayTicks < 1) {
+            throw new IllegalArgumentException("Timer delay must be at least one tick");
+        }
+        long generation = nextTimerGeneration;
+        nextTimerGeneration = Math.incrementExact(nextTimerGeneration);
+        timers.computeIfAbsent(node, id -> new TreeMap<>()).put(name, generation);
+        scheduler.scheduleAt(scheduler.now().plus(delayTicks), clock -> fireTimer(node, name, generation));
+    }
+
+    private void cancelTimer(NodeId node, String name) {
+        requireActive(node);
+        requireTimerName(name);
+        TreeMap<String, Long> pending = timers.get(node);
+        if (pending != null) {
+            pending.remove(name);
+        }
+    }
+
+    /** Ignores stale firings (superseded, cancelled, or after a crash); otherwise calls the node. */
+    private void fireTimer(NodeId node, String name, long generation) {
+        TreeMap<String, Long> pending = timers.get(node);
+        Long current = pending == null ? null : pending.get(name);
+        if (current == null || current != generation) {
+            return;
+        }
+        pending.remove(name);
+        trace.add(new TraceEvent.TimerFired(scheduler.now(), node, name));
+        Node target = nodes.get(node);
+        runAs(node, () -> target.behavior().onTimer(target.context(), name));
+    }
+
+    private static void requireTimerName(String name) {
+        Objects.requireNonNull(name, "timer name");
+        if (name.isBlank()) {
+            throw new IllegalArgumentException("Timer name must not be blank");
+        }
+    }
+
+    private long draw(NodeId node, long bound) {
+        requireActive(node);
+        return nodeStreams.computeIfAbsent(node,
+                id -> SplitMix64.stream(conditions.seed(), NODE_DOMAIN, id.number())).nextLong(bound);
+    }
+
+    private void observe(NodeId node, Observation observation) {
+        requireActive(node);
+        trace.add(new TraceEvent.Observed(scheduler.now(), node, Objects.requireNonNull(observation, "observation")));
+    }
+
+    private void crash(NodeId node) {
+        if (crashed.add(node)) {
+            timers.remove(node);
+            trace.add(new TraceEvent.Crashed(scheduler.now(), node));
+        }
     }
 
     private record Node(NodeBehavior behavior, NodeContext context) {}
@@ -197,6 +313,26 @@ public final class SimulatedNetwork {
         @Override
         public void send(NodeId destination, MessageBody body) {
             SimulatedNetwork.this.send(self, destination, body);
+        }
+
+        @Override
+        public void startTimer(String name, long delayTicks) {
+            SimulatedNetwork.this.startTimer(self, name, delayTicks);
+        }
+
+        @Override
+        public void cancelTimer(String name) {
+            SimulatedNetwork.this.cancelTimer(self, name);
+        }
+
+        @Override
+        public long draw(long bound) {
+            return SimulatedNetwork.this.draw(self, bound);
+        }
+
+        @Override
+        public void observe(Observation observation) {
+            SimulatedNetwork.this.observe(self, observation);
         }
     }
 }

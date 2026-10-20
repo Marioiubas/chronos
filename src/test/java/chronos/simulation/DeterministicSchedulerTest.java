@@ -22,8 +22,42 @@ public final class DeterministicSchedulerTest {
                 new TestCase("DeterministicSchedulerTest.recursiveStepIsRejected", suite::recursiveStepIsRejected),
                 new TestCase("DeterministicSchedulerTest.recursiveDrainIsRejected", suite::recursiveDrainIsRejected),
                 new TestCase("DeterministicSchedulerTest.validatesArgumentsBeforeQueueMutation", suite::validatesArgumentsBeforeQueueMutation),
-                new TestCase("DeterministicSchedulerTest.deterministicScenarioProducesIdenticalTraces", suite::deterministicScenarioProducesIdenticalTraces)
+                new TestCase("DeterministicSchedulerTest.deterministicScenarioProducesIdenticalTraces", suite::deterministicScenarioProducesIdenticalTraces),
+                new TestCase("DeterministicSchedulerTest.runUntilStopsAtHorizonAndAdvancesClock", suite::runUntilStopsAtHorizonAndAdvancesClock),
+                new TestCase("DeterministicSchedulerTest.runUntilRejectsPastHorizonAndKeepsBudgetRule", suite::runUntilRejectsPastHorizonAndKeepsBudgetRule)
         );
+    }
+
+    private void runUntilStopsAtHorizonAndAdvancesClock() {
+        var scheduler = new DeterministicScheduler();
+        var trace = new ArrayList<Long>();
+        for (long tick : new long[] {3, 5, 5, 8}) {
+            scheduler.scheduleAt(new SimTime(tick), clock -> trace.add(clock.now().ticks()));
+        }
+        assertEquals(3, scheduler.runUntil(new SimTime(5), 10));
+        assertEquals(List.of(3L, 5L, 5L), trace);
+        assertEquals(new SimTime(5), scheduler.now());
+        assertEquals(1, scheduler.pendingEvents());
+        assertEquals(0, scheduler.runUntil(new SimTime(7), 10));
+        assertEquals(new SimTime(7), scheduler.now());
+        assertThrows(IllegalArgumentException.class,
+                () -> scheduler.scheduleAt(new SimTime(6), clock -> {}));
+        assertEquals(1, scheduler.runUntil(new SimTime(8), 10));
+        assertEquals(List.of(3L, 5L, 5L, 8L), trace);
+    }
+
+    private void runUntilRejectsPastHorizonAndKeepsBudgetRule() {
+        var scheduler = new DeterministicScheduler();
+        for (long tick : new long[] {1, 2, 3}) {
+            scheduler.scheduleAt(new SimTime(tick), clock -> {});
+        }
+        assertThrows(IllegalStateException.class, () -> scheduler.runUntil(new SimTime(3), 2));
+        assertEquals(new SimTime(2), scheduler.now());
+        assertEquals(1, scheduler.pendingEvents());
+        assertThrows(IllegalArgumentException.class, () -> scheduler.runUntil(new SimTime(1), 5));
+        assertThrows(IllegalArgumentException.class, () -> scheduler.runUntil(new SimTime(9), 0));
+        assertThrows(NullPointerException.class, () -> scheduler.runUntil(null, 5));
+        assertEquals(1, scheduler.runUntil(new SimTime(3), 1));
     }
 
     private void ordersByTimeThenInsertionSequence() {

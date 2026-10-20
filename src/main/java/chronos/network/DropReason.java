@@ -5,7 +5,9 @@ public enum DropReason {
     /** No link joins the source to the destination. */
     NO_LINK("no-link"),
     /** The link's seeded loss draw discarded the message (ADR-0007). */
-    LOST("lost");
+    LOST("lost"),
+    /** The destination had crashed by delivery time (ADR-0008). */
+    NODE_DOWN("node-down");
 
     private final String label;
 

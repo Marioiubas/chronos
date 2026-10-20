@@ -54,7 +54,7 @@ public final class FloodScenario {
         var lines = new ArrayList<String>();
         lines.add(TraceFormat.header(NAME, network.topology(), network.conditions()));
         network.trace().forEach(event -> lines.add(TraceFormat.line(event)));
-        lines.add(TraceFormat.footer(network, events));
+        lines.add(TraceFormat.footer(network, "idle", events));
         return List.copyOf(lines);
     }
 

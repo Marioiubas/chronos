@@ -210,8 +210,11 @@ public final class SimulatedNetworkTest {
         for (TraceEvent event : network.trace()) {
             assertTrue(event.time().compareTo(previous) >= 0);
             previous = event.time();
-            Message message = event.message();
-            switch (event) {
+            if (!(event instanceof TraceEvent.MessageEvent messageEvent)) {
+                continue;
+            }
+            Message message = messageEvent.message();
+            switch (messageEvent) {
                 case TraceEvent.Sent sent -> {
                     sentIds.add(message.id());
                     assertEquals(message.sentAt(), sent.time());

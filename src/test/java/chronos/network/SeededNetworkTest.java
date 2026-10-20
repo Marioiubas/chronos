@@ -207,12 +207,15 @@ public final class SeededNetworkTest {
     private static TreeMap<String, String> outcomesTo(SimulatedNetwork network, NodeId destination) {
         var outcomes = new TreeMap<String, String>();
         for (TraceEvent event : network.trace()) {
-            Message message = event.message();
+            if (!(event instanceof TraceEvent.MessageEvent messageEvent)) {
+                continue;
+            }
+            Message message = messageEvent.message();
             if (!message.destination().equals(destination)) {
                 continue;
             }
             String text = message.body().toString();
-            switch (event) {
+            switch (messageEvent) {
                 case TraceEvent.Sent _ -> {}
                 case TraceEvent.Delivered delivered ->
                         outcomes.put(text, "delay=" + (delivered.time().ticks() - message.sentAt().ticks()));

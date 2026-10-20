@@ -4,6 +4,7 @@ import chronos.app.FloodScenarioTest;
 import chronos.core.NodeIdTest;
 import chronos.core.SimTimeTest;
 import chronos.network.NetworkValuesTest;
+import chronos.network.NodeFacilitiesTest;
 import chronos.network.SeededNetworkTest;
 import chronos.network.SimulatedNetworkTest;
 import chronos.network.TopologyTest;
@@ -27,6 +28,7 @@ public final class TestRunner {
         cases.addAll(TraceFormatTest.cases());
         cases.addAll(SimulatedNetworkTest.cases());
         cases.addAll(SeededNetworkTest.cases());
+        cases.addAll(NodeFacilitiesTest.cases());
         cases.addAll(FloodScenarioTest.cases());
         if (cases.isEmpty()) {
             throw new IllegalStateException("No tests registered");

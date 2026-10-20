@@ -72,6 +72,26 @@ public final class DeterministicScheduler implements SimulationClock {
      * Budget exhaustion preserves pending events and permits a later continuation.
      */
     public long runUntilIdle(long maxEvents) {
+        return drain(null, maxEvents);
+    }
+
+    /**
+     * Run every event at or before {@code horizon} under the same budget rule as
+     * {@link #runUntilIdle}, keep later events queued, then advance the clock to the
+     * horizon. For runs that never go idle, such as a cluster exchanging heartbeats.
+     */
+    public long runUntil(SimTime horizon, long maxEvents) {
+        Objects.requireNonNull(horizon, "horizon");
+        if (horizon.compareTo(now) < 0) {
+            throw new IllegalArgumentException("Horizon is in the past");
+        }
+        long processed = drain(horizon, maxEvents);
+        now = horizon;
+        return processed;
+    }
+
+    /** Executes events in order, up to {@code limit} if it is non-null, within the budget. */
+    private long drain(SimTime limit, long maxEvents) {
         if (maxEvents <= 0) {
             throw new IllegalArgumentException("Event budget must be positive");
         }
@@ -79,7 +99,7 @@ public final class DeterministicScheduler implements SimulationClock {
         advancing = true;
         try {
             long processed = 0;
-            while (!events.isEmpty()) {
+            while (!events.isEmpty() && (limit == null || events.peek().time().compareTo(limit) <= 0)) {
                 if (processed == maxEvents) {
                     throw new IllegalStateException("Event budget exhausted; events remain");
                 }
