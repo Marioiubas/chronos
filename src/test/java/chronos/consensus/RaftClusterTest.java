@@ -7,6 +7,7 @@ import chronos.network.Topology;
 import chronos.network.TraceEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import chronos.testing.TestSupport.TestCase;
@@ -26,8 +27,34 @@ public final class RaftClusterTest {
                 new TestCase("RaftClusterTest.recoveredFollowerCatchesUp", suite::recoveredFollowerCatchesUp),
                 new TestCase("RaftClusterTest.minorityLeaderCannotCommitAndIsOverwrittenAfterHealing", suite::minorityLeaderCannotCommitAndIsOverwrittenAfterHealing),
                 new TestCase("RaftClusterTest.safetyHoldsUnderEveryFaultWithCommands", suite::safetyHoldsUnderEveryFaultWithCommands),
-                new TestCase("RaftClusterTest.clusterRejectsUnknownNodes", suite::clusterRejectsUnknownNodes)
+                new TestCase("RaftClusterTest.clusterRejectsUnknownNodes", suite::clusterRejectsUnknownNodes),
+                new TestCase("RaftClusterTest.currentLeaderIgnoresCrashedNodes", suite::currentLeaderIgnoresCrashedNodes),
+                new TestCase("RaftClusterTest.violationsIncludeFinalLogChecks", suite::violationsIncludeFinalLogChecks)
         );
+    }
+
+    private void currentLeaderIgnoresCrashedNodes() {
+        var cluster = cluster(CONFIG, 2, NetworkConditions.FIXED);
+        cluster.network().runUntil(new SimTime(100), 100_000);
+        NodeId leader = cluster.currentLeader().orElseThrow();
+        cluster.network().scheduleCrash(new SimTime(100), leader);
+        cluster.network().runUntil(new SimTime(101), 100_000);
+        // The crashed node still believes it leads, but nobody can reach it.
+        assertEquals(Role.LEADER, cluster.node(leader).state().role());
+        assertTrue(cluster.currentLeader().isEmpty());
+        assertTrue(cluster.currentLeaderAmong(List.of(leader)).isEmpty());
+    }
+
+    private void violationsIncludeFinalLogChecks() {
+        // An impossible durable state: n1 and n2 hold different term-1 entries at index 1.
+        var impossible = Map.of(new NodeId(1), List.of(new LogEntry(1, "a")),
+                new NodeId(2), List.of(new LogEntry(1, "b")));
+        var cluster = new RaftCluster(Topology.fullMesh(5, 2), CONFIG, NetworkConditions.FIXED, impossible);
+        assertEquals(List.of("logs of n1 and n2 have the same term at index 1 but different entries up to it"),
+                cluster.violations());
+        assertEquals(List.of(new LogEntry(1, "b")), cluster.node(new NodeId(2)).log());
+        assertThrows(IllegalArgumentException.class, () -> new RaftCluster(Topology.fullMesh(5, 2), CONFIG,
+                NetworkConditions.FIXED, Map.of(new NodeId(6), List.of())));
     }
 
     private static RaftCluster cluster(RaftConfig config, long latency, NetworkConditions conditions) {

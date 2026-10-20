@@ -115,10 +115,24 @@ public final class RaftValuesTest {
         var leader = state(1, 1, 1, Role.LEADER, 1, 1);
         var mismatch = RaftInvariants.logViolations(
                 logs(List.of(e(1, "a"), e(2, "b")), List.of(e(1, "x"), e(2, "b")), List.of()), List.of(leader));
-        assertEquals(List.of("logs of n1 and n2 agree on the term at index 2 but differ before it"), mismatch);
+        assertEquals(List.of("logs of n1 and n2 have the same term at index 2 but different entries up to it"), mismatch);
         var minority = RaftInvariants.logViolations(
                 logs(List.of(e(1, "a")), List.of(), List.of()), List.of(leader, applied(2, 1, 1, 1, "a")));
         assertEquals(List.of("applied entry 1 LogEntry[term=1, command=a] is stored on only 1 of 3 logs"), minority);
+        // Half of an even cluster is not a majority.
+        var tie = RaftInvariants.logViolations(
+                logs(List.of(e(1, "a")), List.of(e(1, "a")), List.of(), List.of()), List.of(leader, applied(2, 1, 1, 1, "a")));
+        assertEquals(List.of("applied entry 1 LogEntry[term=1, command=a] is stored on only 2 of 4 logs"), tie);
+        // A log holds an entry only if the entry itself matches, not just the log's length.
+        var overwritten = RaftInvariants.logViolations(
+                logs(List.of(e(1, "a")), List.of(e(1, "x")), List.of(e(1, "x"))),
+                List.of(state(1, 2, 1, Role.LEADER, 2, 2), applied(2, 1, 1, 1, "a")));
+        assertEquals(List.of(
+                "logs of n1 and n2 have the same term at index 1 but different entries up to it",
+                "logs of n1 and n3 have the same term at index 1 but different entries up to it",
+                "applied entry 1 LogEntry[term=1, command=a] is stored on only 1 of 3 logs",
+                "applied entry 1 LogEntry[term=1, command=a] is missing from the log of n2, leader of term 1"),
+                overwritten);
         var missingFromLeader = RaftInvariants.logViolations(
                 logs(List.of(), List.of(e(1, "a")), List.of(e(1, "a"))), List.of(leader, applied(2, 2, 1, 1, "a")));
         assertEquals(List.of("applied entry 1 LogEntry[term=1, command=a] is missing from the log of n1, leader of term 1"),

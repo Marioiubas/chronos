@@ -7,6 +7,7 @@ import chronos.network.Topology;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -22,9 +23,25 @@ public final class RaftCluster {
     private final TreeMap<NodeId, RaftNode> nodes;
 
     public RaftCluster(Topology topology, RaftConfig config, NetworkConditions conditions) {
+        this(topology, config, conditions, new TreeMap<>());
+    }
+
+    /**
+     * Starts members from given durable logs (members not in the map start empty), for
+     * tests and experiments that begin from a recorded state. The logs are not checked
+     * against each other: an impossible starting state shows up in {@link #violations()}.
+     */
+    public RaftCluster(Topology topology, RaftConfig config, NetworkConditions conditions,
+            Map<NodeId, List<LogEntry>> initialLogs) {
+        var logs = new TreeMap<NodeId, List<LogEntry>>(initialLogs);
+        for (NodeId id : logs.keySet()) {
+            if (!topology.contains(id)) {
+                throw new IllegalArgumentException("Initial log for unknown node " + id);
+            }
+        }
         var created = new TreeMap<NodeId, RaftNode>();
         this.network = new SimulatedNetwork(topology, id -> {
-            var node = new RaftNode(config, topology.nodes());
+            var node = new RaftNode(config, topology.nodes(), logs.getOrDefault(id, List.of()));
             created.put(id, node);
             return node;
         }, conditions);

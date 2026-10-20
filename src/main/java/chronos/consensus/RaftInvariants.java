@@ -116,8 +116,8 @@ public final class RaftInvariants {
         for (int index = Math.min(firstLog.size(), secondLog.size()); index >= 1; index--) {
             if (firstLog.get(index - 1).term() == secondLog.get(index - 1).term()) {
                 if (!firstLog.subList(0, index).equals(secondLog.subList(0, index))) {
-                    errors.add("logs of " + first + " and " + second + " agree on the term at index "
-                            + index + " but differ before it");
+                    errors.add("logs of " + first + " and " + second + " have the same term at index "
+                            + index + " but different entries up to it");
                 }
                 return;
             }

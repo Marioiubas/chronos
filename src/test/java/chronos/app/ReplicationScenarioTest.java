@@ -20,16 +20,19 @@ public final class ReplicationScenarioTest {
     }
 
     private void everyNodeAppliesEveryCommandInOrder() {
-        var run = ReplicationScenario.run(NetworkConditions.FIXED);
-        var cluster = run.cluster();
-        NodeId leader = cluster.currentLeader().orElseThrow();
-        assertEquals(List.of(leader, leader, leader), run.targets());
-        assertFalse(leader.equals(run.follower()));
-        assertFalse(cluster.network().isCrashed(run.follower()));
-        assertEquals(List.of(), cluster.violations());
-        assertTrue(RaftReport.converged(cluster));
-        for (NodeId id : cluster.members()) {
-            assertEquals(List.of(RaftNode.NOOP, "x=1", "y=2", "x=3"), cluster.node(id).appliedCommands());
+        // Seeds 0-2 elect n1, n4, and n2: commands must follow whichever node leads.
+        for (long seed = 0; seed <= 2; seed++) {
+            var run = ReplicationScenario.run(new NetworkConditions(seed, 0, 0));
+            var cluster = run.cluster();
+            NodeId leader = cluster.currentLeader().orElseThrow();
+            assertEquals(List.of(leader, leader, leader), run.targets());
+            assertFalse(leader.equals(run.follower()));
+            assertFalse(cluster.network().isCrashed(run.follower()));
+            assertEquals(List.of(), cluster.violations());
+            assertTrue(RaftReport.converged(cluster));
+            for (NodeId id : cluster.members()) {
+                assertEquals(List.of(RaftNode.NOOP, "x=1", "y=2", "x=3"), cluster.node(id).appliedCommands());
+            }
         }
     }
 

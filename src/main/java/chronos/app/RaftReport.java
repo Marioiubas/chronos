@@ -60,14 +60,16 @@ final class RaftReport {
         return "invariants=" + (count == 0 ? "ok" : count + "-violations");
     }
 
-    /** True when every member holds the same log, has committed all of it, and applied it all. */
+    /**
+     * True when every member holds the same log and has applied all of it. Applying
+     * everything implies committing everything, since applied ≤ commit ≤ log length.
+     */
     static boolean converged(RaftCluster cluster) {
         var logs = cluster.logs();
         var first = logs.firstEntry().getValue();
         for (NodeId id : cluster.members()) {
             RaftNode node = cluster.node(id);
-            if (!node.log().equals(first) || node.commitIndex() != first.size()
-                    || node.appliedCommands().size() != first.size()) {
+            if (!node.log().equals(first) || node.appliedCommands().size() != first.size()) {
                 return false;
             }
         }

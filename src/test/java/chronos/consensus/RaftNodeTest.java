@@ -104,7 +104,9 @@ public final class RaftNodeTest {
                 new TestCase("RaftNodeTest.leaderBacksOffOneEntryButNeverBelowMatch", suite::leaderBacksOffOneEntryButNeverBelowMatch),
                 new TestCase("RaftNodeTest.leaderBatchesEntriesAndContinuesAfterReplies", suite::leaderBatchesEntriesAndContinuesAfterReplies),
                 new TestCase("RaftNodeTest.nonLeadersRejectCommandsVisibly", suite::nonLeadersRejectCommandsVisibly),
-                new TestCase("RaftNodeTest.recoveryKeepsDurableStateAndRebuildsTheStateMachine", suite::recoveryKeepsDurableStateAndRebuildsTheStateMachine)
+                new TestCase("RaftNodeTest.recoveryKeepsDurableStateAndRebuildsTheStateMachine", suite::recoveryKeepsDurableStateAndRebuildsTheStateMachine),
+                new TestCase("RaftNodeTest.recoveredLeaderReturnsAsAFollower", suite::recoveredLeaderReturnsAsAFollower),
+                new TestCase("RaftNodeTest.halfOfAnEvenClusterCannotCommit", suite::halfOfAnEvenClusterCannotCommit)
         );
     }
 
@@ -337,15 +339,17 @@ public final class RaftNodeTest {
                 new Planned(10, N1, new RaftMessage.AppendReply(1, false, 0)),
                 new Planned(11, N1, new RaftMessage.AppendReply(1, false, 0)),
                 new Planned(12, N1, new RaftMessage.AppendReply(1, true, 3)),
-                // A failure delayed past the success: must not undo the match.
-                new Planned(13, N1, new RaftMessage.AppendReply(1, false, 0)))));
-        cluster.network().runUntil(new SimTime(17), 1000);
+                // An older success and a failure, both delayed past the success: neither may
+                // lower the match, so the failure cannot push nextIndex below 4.
+                new Planned(13, N1, new RaftMessage.AppendReply(1, true, 1)),
+                new Planned(14, N1, new RaftMessage.AppendReply(1, false, 0)))));
+        cluster.network().runUntil(new SimTime(18), 1000);
         var toN2 = cluster.peers().get(N2).received;
         assertTrue(toN2.contains("t=11 AppendEntries[term=1, prevLogIndex=1, prevLogTerm=1, entries="
                 + entries("b", RaftNode.NOOP) + ", leaderCommit=0]"));
         assertTrue(toN2.contains("t=12 AppendEntries[term=1, prevLogIndex=0, prevLogTerm=0, entries="
                 + entries("a", "b", RaftNode.NOOP) + ", leaderCommit=0]"));
-        assertTrue(toN2.contains("t=15 AppendEntries[term=1, prevLogIndex=3, prevLogTerm=1, entries=[], leaderCommit=3]"));
+        assertTrue(toN2.contains("t=16 AppendEntries[term=1, prevLogIndex=3, prevLogTerm=1, entries=[], leaderCommit=3]"));
         for (String line : toN2) {
             if (line.contains("AppendEntries") && Long.parseLong(line.substring(2, line.indexOf(' '))) >= 14) {
                 assertTrue(line.contains("prevLogIndex=3"));
@@ -417,5 +421,43 @@ public final class RaftNodeTest {
                 "t=9 EntryApplied[index=1, term=1, command=a]",
                 "t=9 EntryApplied[index=2, term=1, command=b]"), observed(cluster, EntryApplied.class));
         assertEquals(List.of(), RaftInvariants.violations(cluster.network().trace(), 3));
+    }
+
+    private void recoveredLeaderReturnsAsAFollower() {
+        // n1 leads term 1 from t=8, crashes at t=9, and recovers at t=10.
+        var cluster = cluster(3, PROMPT, List.of(), Map.of(
+                N2, List.of(new Planned(7, N1, new RaftMessage.VoteReply(1, true)))));
+        cluster.network().scheduleCrash(new SimTime(9), N1);
+        cluster.network().scheduleRecover(new SimTime(10), N1);
+        cluster.network().runUntil(new SimTime(8), 1000);
+        assertEquals(Role.LEADER, cluster.subject().state().role());
+        cluster.network().runUntil(new SimTime(10), 1000);
+        // The vote and log are durable; leadership is not.
+        assertEquals(new RaftState(1, Role.FOLLOWER, N1, null), cluster.subject().state());
+        assertEquals(List.of(new LogEntry(1, RaftNode.NOOP)), cluster.subject().log());
+        // With no heartbeats it times out at t=16 like any follower and runs for term 2.
+        cluster.network().runUntil(new SimTime(17), 1000);
+        assertFalse(cluster.network().failed());
+        assertEquals(new RaftState(2, Role.CANDIDATE, N1, null), cluster.subject().state());
+        for (String line : cluster.peers().get(N2).received) {
+            long at = Long.parseLong(line.substring(2, line.indexOf(' ')));
+            assertFalse(at > 10 && line.contains("AppendEntries"));
+        }
+    }
+
+    private void halfOfAnEvenClusterCannotCommit() {
+        // Four members: n1 leads term 1 from t=8 with votes from n2 and n3 (3 of 4).
+        // n2's acknowledgement makes 2 of 4 copies of the no-op, a tie; n3's makes 3 of 4.
+        var cluster = cluster(4, PROMPT, List.of(), Map.of(
+                N2, List.of(new Planned(7, N1, new RaftMessage.VoteReply(1, true)),
+                        new Planned(9, N1, new RaftMessage.AppendReply(1, true, 1))),
+                N3, List.of(new Planned(7, N1, new RaftMessage.VoteReply(1, true)),
+                        new Planned(10, N1, new RaftMessage.AppendReply(1, true, 1)))));
+        cluster.network().runUntil(new SimTime(10), 1000);
+        assertEquals(Role.LEADER, cluster.subject().state().role());
+        assertEquals(0L, cluster.subject().commitIndex());
+        cluster.network().runUntil(new SimTime(11), 1000);
+        assertEquals(1L, cluster.subject().commitIndex());
+        assertEquals(List.of(RaftNode.NOOP), cluster.subject().appliedCommands());
     }
 }
