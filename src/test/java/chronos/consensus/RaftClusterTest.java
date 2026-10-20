@@ -3,9 +3,9 @@ package chronos.consensus;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.network.NetworkConditions;
-import chronos.network.SimulatedNetwork;
 import chronos.network.Topology;
 import chronos.network.TraceEvent;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -21,24 +21,26 @@ public final class RaftClusterTest {
         return List.of(
                 new TestCase("RaftClusterTest.electsOneStableLeaderUnderFixedLatency", suite::electsOneStableLeaderUnderFixedLatency),
                 new TestCase("RaftClusterTest.splitVotesOccurForSomeSeedsAndResolve", suite::splitVotesOccurForSomeSeedsAndResolve),
-                new TestCase("RaftClusterTest.safetyHoldsUnderLossJitterAndCrashes", suite::safetyHoldsUnderLossJitterAndCrashes)
+                new TestCase("RaftClusterTest.safetyHoldsUnderLossJitterAndCrashes", suite::safetyHoldsUnderLossJitterAndCrashes),
+                new TestCase("RaftClusterTest.replicatesCommandsToEveryNodeInOrder", suite::replicatesCommandsToEveryNodeInOrder),
+                new TestCase("RaftClusterTest.recoveredFollowerCatchesUp", suite::recoveredFollowerCatchesUp),
+                new TestCase("RaftClusterTest.minorityLeaderCannotCommitAndIsOverwrittenAfterHealing", suite::minorityLeaderCannotCommitAndIsOverwrittenAfterHealing),
+                new TestCase("RaftClusterTest.safetyHoldsUnderEveryFaultWithCommands", suite::safetyHoldsUnderEveryFaultWithCommands),
+                new TestCase("RaftClusterTest.clusterRejectsUnknownNodes", suite::clusterRejectsUnknownNodes)
         );
     }
 
-    private static SimulatedNetwork cluster(RaftConfig config, long latency, NetworkConditions conditions) {
-        var topology = Topology.fullMesh(5, latency);
-        var network = new SimulatedNetwork(topology, id -> new RaftNode(config, topology.nodes()), conditions);
-        network.start();
-        return network;
+    private static RaftCluster cluster(RaftConfig config, long latency, NetworkConditions conditions) {
+        return new RaftCluster(Topology.fullMesh(5, latency), config, conditions);
     }
 
     private void electsOneStableLeaderUnderFixedLatency() {
         // Timing assumption: latency 2 + heartbeat 8 < minimum timeout 20, no loss.
         for (long seed = 1; seed <= 10; seed++) {
-            var network = cluster(CONFIG, 2, new NetworkConditions(seed, 0, 0));
-            network.runUntil(new SimTime(400), 100_000);
-            var trace = network.trace();
-            assertEquals(List.of(), RaftInvariants.violations(trace, 5));
+            var cluster = cluster(CONFIG, 2, new NetworkConditions(seed, 0, 0));
+            cluster.network().runUntil(new SimTime(400), 100_000);
+            var trace = cluster.network().trace();
+            assertEquals(List.of(), cluster.violations());
             var leaders = RaftInvariants.leaders(trace);
             assertEquals(1, leaders.size());
             long leaderTerm = leaders.firstKey();
@@ -46,6 +48,7 @@ public final class RaftClusterTest {
             // Once elected, nobody starts another election: no observed term exceeds the leader's.
             assertEquals(leaderTerm, maxObservedTerm(trace));
             assertEquals(new TreeSet<>(List.of(leader)), finalLeaders(trace));
+            assertEquals(leader, cluster.currentLeader().orElseThrow());
         }
     }
 
@@ -54,10 +57,10 @@ public final class RaftClusterTest {
         var narrow = new RaftConfig(10, 11, 4);
         int splitRuns = 0;
         for (long seed = 1; seed <= 60; seed++) {
-            var network = cluster(narrow, 1, new NetworkConditions(seed, 0, 0));
-            network.runUntil(new SimTime(300), 100_000);
-            var trace = network.trace();
-            assertEquals(List.of(), RaftInvariants.violations(trace, 5));
+            var cluster = cluster(narrow, 1, new NetworkConditions(seed, 0, 0));
+            cluster.network().runUntil(new SimTime(300), 100_000);
+            var trace = cluster.network().trace();
+            assertEquals(List.of(), cluster.violations());
             var leaders = RaftInvariants.leaders(trace);
             assertFalse(leaders.isEmpty());
             if (hasLeaderlessTermWithSeveralCandidates(trace, leaders)) {
@@ -71,13 +74,123 @@ public final class RaftClusterTest {
     private void safetyHoldsUnderLossJitterAndCrashes() {
         // No liveness promise here: only that the invariants hold and nothing fails.
         for (long seed = 1; seed <= 25; seed++) {
-            var network = cluster(CONFIG, 2, new NetworkConditions(seed, 3, 200));
-            network.scheduleCrash(new SimTime(90), new NodeId((int) (seed % 5) + 1));
-            network.scheduleCrash(new SimTime(150), new NodeId((int) ((seed + 2) % 5) + 1));
-            network.runUntil(new SimTime(300), 100_000);
-            assertFalse(network.failed());
-            assertEquals(List.of(), RaftInvariants.violations(network.trace(), 5));
+            var cluster = cluster(CONFIG, 2, new NetworkConditions(seed, 3, 200));
+            cluster.network().scheduleCrash(new SimTime(90), new NodeId((int) (seed % 5) + 1));
+            cluster.network().scheduleCrash(new SimTime(150), new NodeId((int) ((seed + 2) % 5) + 1));
+            cluster.network().runUntil(new SimTime(300), 100_000);
+            assertFalse(cluster.network().failed());
+            assertEquals(List.of(), cluster.violations());
         }
+    }
+
+    private void replicatesCommandsToEveryNodeInOrder() {
+        for (long seed = 1; seed <= 5; seed++) {
+            var cluster = cluster(CONFIG, 2, new NetworkConditions(seed, 0, 0));
+            cluster.network().runUntil(new SimTime(100), 100_000);
+            NodeId leader = cluster.currentLeader().orElseThrow();
+            for (int i = 1; i <= 3; i++) {
+                cluster.network().scheduleInput(new SimTime(100 + i), leader, new ClientCommand("x" + i));
+            }
+            cluster.network().runUntil(new SimTime(200), 100_000);
+            assertEquals(List.of(), cluster.violations());
+            var expected = cluster.node(leader).log();
+            assertEquals(List.of(RaftNode.NOOP, "x1", "x2", "x3"), commands(expected));
+            for (NodeId id : cluster.members()) {
+                var node = cluster.node(id);
+                assertEquals(expected, node.log());
+                assertEquals((long) expected.size(), node.commitIndex());
+                assertEquals(commands(expected), node.appliedCommands());
+            }
+        }
+    }
+
+    private void recoveredFollowerCatchesUp() {
+        var cluster = cluster(CONFIG, 2, NetworkConditions.FIXED);
+        cluster.network().runUntil(new SimTime(100), 100_000);
+        NodeId leader = cluster.currentLeader().orElseThrow();
+        NodeId follower = cluster.members().stream().filter(id -> !id.equals(leader)).findFirst().orElseThrow();
+        cluster.network().scheduleCrash(new SimTime(100), follower);
+        cluster.network().scheduleInput(new SimTime(110), leader, new ClientCommand("a"));
+        cluster.network().scheduleInput(new SimTime(120), leader, new ClientCommand("b"));
+        cluster.network().scheduleRecover(new SimTime(150), follower);
+        cluster.network().runUntil(new SimTime(149), 100_000);
+        // Four of five members are a majority: commits continue while the follower is down.
+        assertEquals((long) cluster.node(leader).log().size(), cluster.node(leader).commitIndex());
+        assertEquals(List.of(RaftNode.NOOP), cluster.node(follower).appliedCommands());
+        cluster.network().runUntil(new SimTime(300), 100_000);
+        assertEquals(cluster.node(leader).log(), cluster.node(follower).log());
+        assertEquals(List.of(RaftNode.NOOP, "a", "b"), cluster.node(follower).appliedCommands());
+        assertEquals(List.of(), cluster.violations());
+    }
+
+    private void minorityLeaderCannotCommitAndIsOverwrittenAfterHealing() {
+        for (long seed = 1; seed <= 10; seed++) {
+            var cluster = cluster(CONFIG, 2, new NetworkConditions(seed, 0, 0));
+            cluster.network().runUntil(new SimTime(100), 100_000);
+            NodeId oldLeader = cluster.currentLeader().orElseThrow();
+            var minority = new TreeSet<NodeId>(List.of(oldLeader));
+            minority.add(cluster.members().stream().filter(id -> !id.equals(oldLeader)).findFirst().orElseThrow());
+            cluster.network().schedulePartition(new SimTime(100), minority);
+            cluster.network().scheduleInput(new SimTime(110), oldLeader, new ClientCommand("minority"));
+            cluster.network().runUntil(new SimTime(200), 100_000);
+            // The old leader appended the command but can reach only 2 of 5 members.
+            var oldLog = cluster.node(oldLeader).log();
+            assertEquals("minority", oldLog.get(oldLog.size() - 1).command());
+            assertTrue(cluster.node(oldLeader).commitIndex() < oldLog.size());
+            NodeId newLeader = cluster.currentLeader().orElseThrow();
+            assertFalse(minority.contains(newLeader));
+            cluster.network().scheduleInput(new SimTime(200), newLeader, new ClientCommand("majority"));
+            cluster.network().scheduleHeal(new SimTime(220));
+            cluster.network().runUntil(new SimTime(500), 100_000);
+            assertEquals(List.of(), cluster.violations());
+            var logs = cluster.logs();
+            for (var log : logs.values()) {
+                assertEquals(logs.firstEntry().getValue(), log);
+                assertTrue(commands(log).contains("majority"));
+                assertFalse(commands(log).contains("minority"));
+            }
+            for (TraceEvent event : cluster.network().trace()) {
+                if (event instanceof TraceEvent.Observed(_, _, EntryApplied applied)) {
+                    assertFalse(applied.command().equals("minority"));
+                }
+            }
+        }
+    }
+
+    private void safetyHoldsUnderEveryFaultWithCommands() {
+        // Loss, jitter, crashes, recoveries, partitions, and commands to arbitrary nodes.
+        for (long seed = 1; seed <= 25; seed++) {
+            var cluster = cluster(CONFIG, 2, new NetworkConditions(seed, 3, 150));
+            var network = cluster.network();
+            for (int i = 0; i < 20; i++) {
+                network.scheduleInput(new SimTime(30 + 15L * i), new NodeId((int) ((seed + i) % 5) + 1),
+                        new ClientCommand("s" + seed + "-c" + i));
+            }
+            NodeId first = new NodeId((int) (seed % 5) + 1);
+            NodeId second = new NodeId((int) ((seed + 2) % 5) + 1);
+            network.scheduleCrash(new SimTime(80), first);
+            network.schedulePartition(new SimTime(120), List.of(second, new NodeId((int) ((seed + 3) % 5) + 1)));
+            network.scheduleRecover(new SimTime(160), first);
+            network.scheduleCrash(new SimTime(200), second);
+            network.scheduleHeal(new SimTime(240));
+            network.scheduleRecover(new SimTime(260), second);
+            network.runUntil(new SimTime(450), 200_000);
+            assertFalse(network.failed());
+            assertEquals(List.of(), cluster.violations());
+        }
+    }
+
+    private void clusterRejectsUnknownNodes() {
+        var cluster = cluster(CONFIG, 2, NetworkConditions.FIXED);
+        assertThrows(IllegalArgumentException.class, () -> cluster.node(new NodeId(6)));
+        assertEquals(5, cluster.members().size());
+        assertTrue(cluster.currentLeader().isEmpty());
+    }
+
+    private static List<String> commands(List<LogEntry> log) {
+        var commands = new ArrayList<String>();
+        log.forEach(entry -> commands.add(entry.command()));
+        return commands;
     }
 
     private static long maxObservedTerm(List<TraceEvent> trace) {

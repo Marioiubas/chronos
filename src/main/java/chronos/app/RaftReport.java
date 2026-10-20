@@ -1,0 +1,76 @@
+package chronos.app;
+
+import chronos.consensus.LogEntry;
+import chronos.consensus.RaftCluster;
+import chronos.consensus.RaftInvariants;
+import chronos.consensus.RaftNode;
+import chronos.consensus.RaftState;
+import chronos.core.NodeId;
+import chronos.network.SimulatedNetwork;
+import chronos.network.TraceFormat;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+
+/** Text shared by the Raft demos: the trace, one state line per node, and monitor results. */
+final class RaftReport {
+    private RaftReport() {}
+
+    /** Header, every trace line, the footer, one line per node, and one line per violation. */
+    static List<String> body(String scenario, RaftCluster cluster, long events) {
+        SimulatedNetwork network = cluster.network();
+        var lines = new ArrayList<String>();
+        lines.add(TraceFormat.header(scenario, network.topology(), network.conditions()));
+        network.trace().forEach(event -> lines.add(TraceFormat.line(event)));
+        lines.add(TraceFormat.footer(network, "horizon", events));
+        for (NodeId id : cluster.members()) {
+            RaftNode node = cluster.node(id);
+            RaftState state = node.state();
+            lines.add("# node " + id + (network.isCrashed(id) ? " down" : " up") + " term=" + state.term()
+                    + " role=" + state.role() + " commit=" + node.commitIndex()
+                    + " applied=" + node.appliedCommands().size() + " log=" + entries(node.log()));
+        }
+        cluster.violations().forEach(violation -> lines.add("# violation " + violation));
+        return lines;
+    }
+
+    /** Each entry as {@code term:command}, e.g. {@code 1:noop,2:noop,2:b=2}; {@code -} when empty. */
+    static String entries(List<LogEntry> log) {
+        if (log.isEmpty()) {
+            return "-";
+        }
+        return log.stream().map(entry -> entry.term() + ":" + entry.command()).collect(Collectors.joining(","));
+    }
+
+    /** {@code term1:n1,term2:n3}, or {@code none}. */
+    static String leaders(RaftCluster cluster) {
+        TreeMap<Long, NodeId> leaders = RaftInvariants.leaders(cluster.network().trace());
+        if (leaders.isEmpty()) {
+            return "none";
+        }
+        return leaders.entrySet().stream()
+                .map(entry -> "term" + entry.getKey() + ":" + entry.getValue())
+                .collect(Collectors.joining(","));
+    }
+
+    /** {@code invariants=ok}, or the number of violations. */
+    static String invariants(RaftCluster cluster) {
+        int count = cluster.violations().size();
+        return "invariants=" + (count == 0 ? "ok" : count + "-violations");
+    }
+
+    /** True when every member holds the same log, has committed all of it, and applied it all. */
+    static boolean converged(RaftCluster cluster) {
+        var logs = cluster.logs();
+        var first = logs.firstEntry().getValue();
+        for (NodeId id : cluster.members()) {
+            RaftNode node = cluster.node(id);
+            if (!node.log().equals(first) || node.commitIndex() != first.size()
+                    || node.appliedCommands().size() != first.size()) {
+                return false;
+            }
+        }
+        return true;
+    }
+}

@@ -5,18 +5,31 @@ import chronos.core.SimTime;
 import chronos.network.TraceEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Checks Raft election invariants over the {@link RaftState} observations in a trace
- * (ADR-0008). This is evidence about one observed run, not a proof for all runs.
+ * Checks Raft invariants over a trace (ADR-0008, ADR-0009). This is evidence about one
+ * observed run, not a proof for all runs.
  *
+ * <p>{@link #violations} reads the observations in trace order:
  * <ul>
  *   <li>Election safety: at most one leader per term.</li>
  *   <li>Term monotonicity: a node's observed term never decreases.</li>
  *   <li>Vote discipline: within a term, a node's vote never changes once cast.</li>
  *   <li>Leader legitimacy: a node becomes leader only after a majority of the
  *       cluster was observed voting for it in that term.</li>
+ *   <li>State-machine safety: no two different entries are ever applied at one
+ *       index, across nodes and incarnations.</li>
+ *   <li>Apply order: each incarnation of a node applies indexes 1, 2, 3, ... with
+ *       no gaps or repeats; a recovery starts again from 1.</li>
+ * </ul>
+ *
+ * <p>{@link #logViolations} checks the durable logs at the end of a run:
+ * <ul>
+ *   <li>Log matching: two logs with the same term at an index are identical up to it.</li>
+ *   <li>Leader completeness (end-of-run form): every applied entry is stored in a
+ *       majority of logs and in the log of the last observed leader.</li>
  * </ul>
  */
 public final class RaftInvariants {
@@ -27,15 +40,110 @@ public final class RaftInvariants {
         if (clusterSize < 1) {
             throw new IllegalArgumentException("Cluster size must be positive");
         }
-        var errors = new ArrayList<String>();
-        var leaders = new TreeMap<Long, NodeId>();
-        var lastTerm = new TreeMap<NodeId, Long>();
-        var votes = new TreeMap<Long, TreeMap<NodeId, NodeId>>();
+        var checker = new TraceChecker(clusterSize);
         for (TraceEvent event : trace) {
-            if (!(event instanceof TraceEvent.Observed(SimTime time, NodeId node, RaftState state))) {
-                continue;
+            switch (event) {
+                case TraceEvent.Observed(SimTime time, NodeId node, RaftState state) ->
+                        checker.onState(time, node, state);
+                case TraceEvent.Observed(SimTime time, NodeId node, EntryApplied entry) ->
+                        checker.onApplied(time, node, entry);
+                case TraceEvent.Recovered(_, NodeId node) -> checker.onRecovered(node);
+                default -> { }
             }
-            String at = "t=" + time.ticks() + " " + node + ": ";
+        }
+        return List.copyOf(checker.errors);
+    }
+
+    /**
+     * Log matching and leader completeness over the final durable logs of every
+     * member, using the entries the trace shows as applied.
+     */
+    public static List<String> logViolations(Map<NodeId, List<LogEntry>> finalLogs, List<TraceEvent> trace) {
+        var logs = new TreeMap<NodeId, List<LogEntry>>(finalLogs);
+        var errors = new ArrayList<String>();
+        var nodes = List.copyOf(logs.keySet());
+        for (int i = 0; i < nodes.size(); i++) {
+            for (int j = i + 1; j < nodes.size(); j++) {
+                checkMatching(nodes.get(i), logs.get(nodes.get(i)), nodes.get(j), logs.get(nodes.get(j)), errors);
+            }
+        }
+        var lastLeader = leaders(trace).lastEntry();
+        if (lastLeader != null && !logs.containsKey(lastLeader.getValue())) {
+            throw new IllegalArgumentException("No final log for leader " + lastLeader.getValue());
+        }
+        for (Map.Entry<Long, LogEntry> applied : appliedEntries(trace).entrySet()) {
+            long index = applied.getKey();
+            LogEntry entry = applied.getValue();
+            long stored = logs.values().stream().filter(log -> holds(log, index, entry)).count();
+            if (stored * 2 <= logs.size()) {
+                errors.add("applied entry " + index + " " + entry + " is stored on only " + stored
+                        + " of " + logs.size() + " logs");
+            }
+            if (lastLeader != null && !holds(logs.get(lastLeader.getValue()), index, entry)) {
+                errors.add("applied entry " + index + " " + entry + " is missing from the log of "
+                        + lastLeader.getValue() + ", leader of term " + lastLeader.getKey());
+            }
+        }
+        return List.copyOf(errors);
+    }
+
+    /** The first observed leader of each term, in term order. */
+    public static TreeMap<Long, NodeId> leaders(List<TraceEvent> trace) {
+        var leaders = new TreeMap<Long, NodeId>();
+        for (TraceEvent event : trace) {
+            if (event instanceof TraceEvent.Observed(_, NodeId node, RaftState state)
+                    && state.role() == Role.LEADER) {
+                leaders.putIfAbsent(state.term(), node);
+            }
+        }
+        return leaders;
+    }
+
+    /** The first entry applied at each index anywhere in the trace. */
+    private static TreeMap<Long, LogEntry> appliedEntries(List<TraceEvent> trace) {
+        var applied = new TreeMap<Long, LogEntry>();
+        for (TraceEvent event : trace) {
+            if (event instanceof TraceEvent.Observed(_, _, EntryApplied entry)) {
+                applied.putIfAbsent(entry.index(), new LogEntry(entry.term(), entry.command()));
+            }
+        }
+        return applied;
+    }
+
+    /** The highest index where both logs hold the same term must head identical prefixes. */
+    private static void checkMatching(NodeId first, List<LogEntry> firstLog, NodeId second,
+            List<LogEntry> secondLog, List<String> errors) {
+        for (int index = Math.min(firstLog.size(), secondLog.size()); index >= 1; index--) {
+            if (firstLog.get(index - 1).term() == secondLog.get(index - 1).term()) {
+                if (!firstLog.subList(0, index).equals(secondLog.subList(0, index))) {
+                    errors.add("logs of " + first + " and " + second + " agree on the term at index "
+                            + index + " but differ before it");
+                }
+                return;
+            }
+        }
+    }
+
+    private static boolean holds(List<LogEntry> log, long index, LogEntry entry) {
+        return index <= log.size() && log.get(Math.toIntExact(index - 1)).equals(entry);
+    }
+
+    /** What the trace has shown so far, and the violations found in it. */
+    private static final class TraceChecker {
+        private final int clusterSize;
+        private final List<String> errors = new ArrayList<>();
+        private final TreeMap<Long, NodeId> leaders = new TreeMap<>();
+        private final TreeMap<NodeId, Long> lastTerm = new TreeMap<>();
+        private final TreeMap<Long, TreeMap<NodeId, NodeId>> votes = new TreeMap<>();
+        private final TreeMap<Long, LogEntry> applied = new TreeMap<>();
+        private final TreeMap<NodeId, Long> nextApply = new TreeMap<>();
+
+        private TraceChecker(int clusterSize) {
+            this.clusterSize = clusterSize;
+        }
+
+        void onState(SimTime time, NodeId node, RaftState state) {
+            String at = at(time, node);
             Long previousTerm = lastTerm.put(node, state.term());
             if (previousTerm != null && state.term() < previousTerm) {
                 errors.add(at + "term decreased from " + previousTerm + " to " + state.term());
@@ -60,18 +168,28 @@ public final class RaftInvariants {
                 }
             }
         }
-        return List.copyOf(errors);
-    }
 
-    /** The first observed leader of each term, in term order. */
-    public static TreeMap<Long, NodeId> leaders(List<TraceEvent> trace) {
-        var leaders = new TreeMap<Long, NodeId>();
-        for (TraceEvent event : trace) {
-            if (event instanceof TraceEvent.Observed(_, NodeId node, RaftState state)
-                    && state.role() == Role.LEADER) {
-                leaders.putIfAbsent(state.term(), node);
+        void onApplied(SimTime time, NodeId node, EntryApplied applied) {
+            String at = at(time, node);
+            long expected = nextApply.getOrDefault(node, 1L);
+            if (applied.index() != expected) {
+                errors.add(at + "applied index " + applied.index() + " but its next index was " + expected);
+            }
+            nextApply.put(node, applied.index() + 1);
+            var entry = new LogEntry(applied.term(), applied.command());
+            LogEntry first = this.applied.putIfAbsent(applied.index(), entry);
+            if (first != null && !first.equals(entry)) {
+                errors.add(at + "applied " + entry + " at index " + applied.index() + " where " + first
+                        + " was applied before");
             }
         }
-        return leaders;
+
+        void onRecovered(NodeId node) {
+            nextApply.remove(node);
+        }
+
+        private static String at(SimTime time, NodeId node) {
+            return "t=" + time.ticks() + " " + node + ": ";
+        }
     }
 }

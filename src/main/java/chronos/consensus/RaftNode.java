@@ -2,40 +2,53 @@ package chronos.consensus;
 
 import chronos.core.NodeId;
 import chronos.network.Message;
+import chronos.network.MessageBody;
 import chronos.network.NodeBehavior;
 import chronos.network.NodeContext;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * One Raft server for fixed membership: leader election and heartbeats (v0.3,
- * ADR-0008), following the election rules of the Raft paper's Figure 2.
+ * One Raft server for fixed membership, following the Raft paper's Figure 2: leader
+ * election and heartbeats (v0.3, ADR-0008), log replication, commitment, and a
+ * state machine, plus crash recovery (v0.4, ADR-0009).
  *
  * <p>The role is a field, not a subclass, because one server changes role without
- * changing identity. Durable state (term, vote, log) is kept apart from volatile
- * state (role, votes received, known leader) so that crash recovery can later keep
- * the first and reset the second. Invalid states fail explicitly instead of being
- * patched over. A {@link RaftState} observation is recorded on every change.
+ * changing identity. Durable state (term, vote, log) survives a crash; everything
+ * else is volatile and is reset by {@link #onRecover}. Invalid states fail
+ * explicitly instead of being patched over. Observations: a {@link RaftState} on
+ * every change, {@link EntryAppended} when a leader appends, {@link EntryApplied}
+ * for each applied entry, and {@link CommandRejected} when a non-leader refuses.
  */
 public final class RaftNode implements NodeBehavior {
     public static final String ELECTION_TIMER = "election";
     public static final String HEARTBEAT_TIMER = "heartbeat";
+    /** Command a new leader appends so entries from earlier terms can commit through it (Raft section 8). */
+    public static final String NOOP = "noop";
+    /** Upper bound on entries per AppendEntries; the rest follow on the next exchange. */
+    static final int MAX_ENTRIES_PER_MESSAGE = 16;
 
     private final RaftConfig config;
     private final List<NodeId> members;
 
-    // Durable state ("persistent state on all servers" in Figure 2).
+    // Durable state ("persistent state on all servers" in Figure 2): survives crash and recovery.
     private long currentTerm;
     private NodeId votedFor;
     private final List<LogEntry> log;
 
-    // Volatile state.
+    // Volatile state: onRecover resets all of it.
     private Role role = Role.FOLLOWER;
     private final TreeSet<NodeId> votesReceived = new TreeSet<>();
     private NodeId leader;
+    private long commitIndex;
+    private long lastApplied;
+    private final List<String> stateMachine = new ArrayList<>();
+    private final TreeMap<NodeId, Long> nextIndex = new TreeMap<>();
+    private final TreeMap<NodeId, Long> matchIndex = new TreeMap<>();
     private RaftState lastObserved;
 
     public RaftNode(RaftConfig config, Collection<NodeId> members) {
@@ -63,6 +76,20 @@ public final class RaftNode implements NodeBehavior {
         return new RaftState(currentTerm, role, votedFor, leader);
     }
 
+    /** A copy of the durable log. */
+    public List<LogEntry> log() {
+        return List.copyOf(log);
+    }
+
+    public long commitIndex() {
+        return commitIndex;
+    }
+
+    /** Commands applied to this incarnation's state machine, in log order. */
+    public List<String> appliedCommands() {
+        return List.copyOf(stateMachine);
+    }
+
     @Override
     public void onStart(NodeContext context) {
         if (!members.contains(context.self())) {
@@ -70,6 +97,34 @@ public final class RaftNode implements NodeBehavior {
         }
         resetElectionTimer(context);
         observe(context);
+    }
+
+    /** Keeps term, vote, and log; resets every volatile field, then starts as a follower. */
+    @Override
+    public void onRecover(NodeContext context) {
+        role = Role.FOLLOWER;
+        votesReceived.clear();
+        leader = null;
+        commitIndex = 0;
+        lastApplied = 0;
+        stateMachine.clear();
+        nextIndex.clear();
+        matchIndex.clear();
+        lastObserved = null;
+        onStart(context);
+    }
+
+    @Override
+    public void onInput(NodeContext context, MessageBody input) {
+        if (!(input instanceof ClientCommand(String command))) {
+            throw new IllegalArgumentException("Not a client command: " + input);
+        }
+        if (role != Role.LEADER) {
+            context.observe(new CommandRejected(command, leader));
+            return;
+        }
+        appendAsLeader(context, command);
+        replicateToAll(context);
     }
 
     @Override
@@ -80,7 +135,7 @@ public final class RaftNode implements NodeBehavior {
                 if (role != Role.LEADER) {
                     throw new IllegalStateException("Heartbeat timer fired on a " + role);
                 }
-                sendHeartbeats(context);
+                replicateToAll(context);
                 context.startTimer(HEARTBEAT_TIMER, config.heartbeatInterval());
             }
             default -> throw new IllegalArgumentException("Unknown timer " + timer);
@@ -107,7 +162,7 @@ public final class RaftNode implements NodeBehavior {
             case RaftMessage.RequestVote request -> onRequestVote(context, sender, request);
             case RaftMessage.VoteReply reply -> onVoteReply(context, sender, reply);
             case RaftMessage.AppendEntries append -> onAppendEntries(context, sender, append);
-            case RaftMessage.AppendReply _ -> { /* replication replies are handled in v0.4 */ }
+            case RaftMessage.AppendReply reply -> onAppendReply(context, sender, reply);
         }
         observe(context);
     }
@@ -149,8 +204,47 @@ public final class RaftNode implements NodeBehavior {
         }
         leader = sender;
         resetElectionTimer(context);
-        // v0.3 heartbeats carry no entries; the log-consistency check arrives with replication in v0.4.
-        context.send(sender, new RaftMessage.AppendReply(currentTerm, true, LogPosition.lastOf(log).index()));
+        // Consistency check: our log must contain the entry the leader's new entries follow.
+        if (!hasEntry(append.prevLogIndex(), append.prevLogTerm())) {
+            context.send(sender, new RaftMessage.AppendReply(currentTerm, false, 0));
+            return;
+        }
+        long index = append.prevLogIndex();
+        for (LogEntry entry : append.entries()) {
+            index++;
+            if (index <= log.size()) {
+                if (termAt(index) == entry.term()) {
+                    continue; // already present; never truncate a matching entry
+                }
+                truncateFrom(index);
+            }
+            log.add(entry);
+        }
+        long lastNewIndex = append.prevLogIndex() + append.entries().size();
+        if (append.leaderCommit() > commitIndex) {
+            commitIndex = Math.max(commitIndex, Math.min(append.leaderCommit(), lastNewIndex));
+            apply(context);
+        }
+        context.send(sender, new RaftMessage.AppendReply(currentTerm, true, lastNewIndex));
+    }
+
+    private void onAppendReply(NodeContext context, NodeId follower, RaftMessage.AppendReply reply) {
+        if (role != Role.LEADER || reply.term() != currentTerm) {
+            return; // stale reply from an earlier term or role
+        }
+        if (reply.success()) {
+            long match = Math.max(matchIndex.get(follower), reply.matchIndex());
+            matchIndex.put(follower, match);
+            nextIndex.put(follower, Math.max(nextIndex.get(follower), match + 1));
+            advanceCommitIndex(context);
+            if (nextIndex.get(follower) <= log.size()) {
+                sendAppendEntries(context, follower);
+            }
+        } else {
+            // Back off one entry and retry, never below what the follower already matches.
+            nextIndex.put(follower, Math.max(matchIndex.get(follower) + 1, nextIndex.get(follower) - 1));
+            sendAppendEntries(context, follower);
+        }
     }
 
     private void startElection(NodeContext context) {
@@ -178,7 +272,14 @@ public final class RaftNode implements NodeBehavior {
         role = Role.LEADER;
         leader = context.self();
         context.cancelTimer(ELECTION_TIMER);
-        sendHeartbeats(context);
+        nextIndex.clear();
+        matchIndex.clear();
+        for (NodeId peer : peers(context)) {
+            nextIndex.put(peer, log.size() + 1L);
+            matchIndex.put(peer, 0L);
+        }
+        appendAsLeader(context, NOOP);
+        replicateToAll(context);
         context.startTimer(HEARTBEAT_TIMER, config.heartbeatInterval());
     }
 
@@ -187,17 +288,79 @@ public final class RaftNode implements NodeBehavior {
         if (role == Role.LEADER) {
             context.cancelTimer(HEARTBEAT_TIMER);
             resetElectionTimer(context);
+            nextIndex.clear();
+            matchIndex.clear();
         }
         role = Role.FOLLOWER;
         votesReceived.clear();
         leader = newLeader;
     }
 
-    private void sendHeartbeats(NodeContext context) {
-        LogPosition last = LogPosition.lastOf(log);
+    private void appendAsLeader(NodeContext context, String command) {
+        log.add(new LogEntry(currentTerm, command));
+        context.observe(new EntryAppended(log.size(), currentTerm, command));
+        advanceCommitIndex(context);
+    }
+
+    private void replicateToAll(NodeContext context) {
         for (NodeId peer : peers(context)) {
-            context.send(peer, new RaftMessage.AppendEntries(currentTerm, last.index(), last.term(), List.of(), 0));
+            sendAppendEntries(context, peer);
         }
+    }
+
+    /** Entries from the peer's nextIndex (at most a batch), after the entry they must follow. */
+    private void sendAppendEntries(NodeContext context, NodeId peer) {
+        long previous = nextIndex.get(peer) - 1;
+        int from = Math.toIntExact(previous);
+        int to = Math.min(log.size(), from + MAX_ENTRIES_PER_MESSAGE);
+        var entries = List.copyOf(log.subList(from, to));
+        context.send(peer, new RaftMessage.AppendEntries(currentTerm, previous, termAt(previous), entries, commitIndex));
+    }
+
+    /**
+     * Commit the highest entry of the current term stored on a majority, counting this
+     * leader (Raft section 5.4.2). Earlier-term entries commit only underneath it.
+     */
+    private void advanceCommitIndex(NodeContext context) {
+        for (long n = log.size(); n > commitIndex && termAt(n) == currentTerm; n--) {
+            long stored = 1;
+            for (long match : matchIndex.values()) {
+                if (match >= n) {
+                    stored++;
+                }
+            }
+            if (stored * 2 > members.size()) {
+                commitIndex = n;
+                apply(context);
+                return;
+            }
+        }
+    }
+
+    /** Apply committed entries in index order. */
+    private void apply(NodeContext context) {
+        while (lastApplied < commitIndex) {
+            lastApplied++;
+            LogEntry entry = log.get(Math.toIntExact(lastApplied - 1));
+            stateMachine.add(entry.command());
+            context.observe(new EntryApplied(lastApplied, entry.term(), entry.command()));
+        }
+    }
+
+    private boolean hasEntry(long index, long term) {
+        return index == 0 || (index <= log.size() && termAt(index) == term);
+    }
+
+    private long termAt(long index) {
+        return index == 0 ? 0 : log.get(Math.toIntExact(index - 1)).term();
+    }
+
+    /** Drop the entry at {@code index} and everything after it; committed entries are never dropped. */
+    private void truncateFrom(long index) {
+        if (index <= commitIndex) {
+            throw new IllegalStateException("Refusing to truncate committed entry " + index);
+        }
+        log.subList(Math.toIntExact(index - 1), log.size()).clear();
     }
 
     private boolean hasMajority() {

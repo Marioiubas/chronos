@@ -16,7 +16,11 @@ public final class RaftValuesTest {
                 new TestCase("RaftValuesTest.logPositionImplementsTheUpToDateRule", suite::logPositionImplementsTheUpToDateRule),
                 new TestCase("RaftValuesTest.valuesRejectInvalidFields", suite::valuesRejectInvalidFields),
                 new TestCase("RaftValuesTest.monitorAcceptsALegitimateElection", suite::monitorAcceptsALegitimateElection),
-                new TestCase("RaftValuesTest.monitorReportsEachFabricatedViolation", suite::monitorReportsEachFabricatedViolation)
+                new TestCase("RaftValuesTest.monitorReportsEachFabricatedViolation", suite::monitorReportsEachFabricatedViolation),
+                new TestCase("RaftValuesTest.monitorAcceptsOrderedApplyAndRestartAfterRecovery", suite::monitorAcceptsOrderedApplyAndRestartAfterRecovery),
+                new TestCase("RaftValuesTest.monitorReportsStateMachineAndApplyOrderViolations", suite::monitorReportsStateMachineAndApplyOrderViolations),
+                new TestCase("RaftValuesTest.logMonitorAcceptsConsistentFinalLogs", suite::logMonitorAcceptsConsistentFinalLogs),
+                new TestCase("RaftValuesTest.logMonitorReportsEachFabricatedViolation", suite::logMonitorReportsEachFabricatedViolation)
         );
     }
 
@@ -63,6 +67,83 @@ public final class RaftValuesTest {
         assertThrows(IllegalArgumentException.class, () -> new RaftNode(config, List.of(new NodeId(1), new NodeId(1))));
         assertThrows(IllegalArgumentException.class,
                 () -> new RaftNode(config, members, List.of(new LogEntry(2, "a"), new LogEntry(1, "b"))));
+        assertThrows(IllegalArgumentException.class, () -> new EntryApplied(0, 1, "a"));
+        assertThrows(IllegalArgumentException.class, () -> new EntryApplied(1, 0, "a"));
+        assertThrows(NullPointerException.class, () -> new EntryApplied(1, 1, null));
+        assertThrows(IllegalArgumentException.class, () -> new EntryAppended(0, 1, "a"));
+        assertThrows(IllegalArgumentException.class, () -> new EntryAppended(1, 0, "a"));
+        assertThrows(NullPointerException.class, () -> new ClientCommand(null));
+        assertThrows(NullPointerException.class, () -> new CommandRejected(null, null));
+    }
+
+    private void monitorAcceptsOrderedApplyAndRestartAfterRecovery() {
+        var trace = List.of(
+                applied(1, 1, 1, 1, "a"),
+                applied(2, 2, 1, 1, "a"),
+                applied(3, 1, 2, 1, "b"),
+                new TraceEvent.Recovered(new SimTime(4), new NodeId(1)),
+                applied(5, 1, 1, 1, "a"),
+                applied(6, 1, 2, 1, "b"));
+        assertEquals(List.of(), RaftInvariants.violations(trace, 3));
+    }
+
+    private void monitorReportsStateMachineAndApplyOrderViolations() {
+        assertSingleViolation("applied LogEntry[term=1, command=z] at index 1 where LogEntry[term=1, command=a]",
+                List.of(applied(1, 1, 1, 1, "a"), applied(2, 2, 1, 1, "z")));
+        assertSingleViolation("applied LogEntry[term=2, command=a] at index 1 where LogEntry[term=1, command=a]",
+                List.of(applied(1, 1, 1, 1, "a"), applied(2, 2, 1, 2, "a")));
+        assertSingleViolation("applied index 2 but its next index was 1", List.of(applied(1, 1, 2, 1, "b")));
+        assertSingleViolation("applied index 1 but its next index was 2",
+                List.of(applied(1, 1, 1, 1, "a"), applied(2, 1, 1, 1, "a")));
+        // A recovery of another node does not restart this one.
+        assertSingleViolation("applied index 1 but its next index was 2", List.of(applied(1, 1, 1, 1, "a"),
+                new TraceEvent.Recovered(new SimTime(2), new NodeId(2)), applied(3, 1, 1, 1, "a")));
+    }
+
+    private void logMonitorAcceptsConsistentFinalLogs() {
+        var logs = logs(List.of(e(1, "a"), e(1, "b")), List.of(e(1, "a"), e(1, "b")), List.of(e(1, "a"), e(2, "x")));
+        var trace = List.of(
+                state(1, 1, 1, Role.LEADER, 1, 1),
+                applied(2, 1, 1, 1, "a"),
+                applied(3, 2, 2, 1, "b"));
+        // n3 holds an uncommitted entry x after the shared prefix [a]: allowed, since
+        // b is still on a majority (n1, n2) and in the last leader's log (n1).
+        assertEquals(List.of(), RaftInvariants.logViolations(logs, trace));
+    }
+
+    private void logMonitorReportsEachFabricatedViolation() {
+        var leader = state(1, 1, 1, Role.LEADER, 1, 1);
+        var mismatch = RaftInvariants.logViolations(
+                logs(List.of(e(1, "a"), e(2, "b")), List.of(e(1, "x"), e(2, "b")), List.of()), List.of(leader));
+        assertEquals(List.of("logs of n1 and n2 agree on the term at index 2 but differ before it"), mismatch);
+        var minority = RaftInvariants.logViolations(
+                logs(List.of(e(1, "a")), List.of(), List.of()), List.of(leader, applied(2, 1, 1, 1, "a")));
+        assertEquals(List.of("applied entry 1 LogEntry[term=1, command=a] is stored on only 1 of 3 logs"), minority);
+        var missingFromLeader = RaftInvariants.logViolations(
+                logs(List.of(), List.of(e(1, "a")), List.of(e(1, "a"))), List.of(leader, applied(2, 2, 1, 1, "a")));
+        assertEquals(List.of("applied entry 1 LogEntry[term=1, command=a] is missing from the log of n1, leader of term 1"),
+                missingFromLeader);
+        var withoutLeaderLog = new TreeMap<NodeId, List<LogEntry>>();
+        withoutLeaderLog.put(new NodeId(2), List.of());
+        assertThrows(IllegalArgumentException.class, () -> RaftInvariants.logViolations(withoutLeaderLog, List.of(leader)));
+    }
+
+    private static LogEntry e(long term, String command) {
+        return new LogEntry(term, command);
+    }
+
+    /** Final logs of n1, n2, n3, ... in argument order. */
+    @SafeVarargs
+    private static TreeMap<NodeId, List<LogEntry>> logs(List<LogEntry>... logs) {
+        var byNode = new TreeMap<NodeId, List<LogEntry>>();
+        for (int i = 0; i < logs.length; i++) {
+            byNode.put(new NodeId(i + 1), logs[i]);
+        }
+        return byNode;
+    }
+
+    private static TraceEvent applied(long tick, int node, long index, long term, String command) {
+        return new TraceEvent.Observed(new SimTime(tick), new NodeId(node), new EntryApplied(index, term, command));
     }
 
     private void monitorAcceptsALegitimateElection() {
