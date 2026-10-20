@@ -14,8 +14,11 @@ one process, delivery only by scheduled messages, static directed links with fix
 latency, and sends on missing links recorded as drops
 ([ADR-0006](../05-decisions/0006-virtual-network-model.md)). **Implemented in v0.2.1:**
 seeded per-link loss and jitter; jitter can reorder messages on a link
-([ADR-0007](../05-decisions/0007-seeded-variability.md)). Dynamic partitions,
-crashes, and recovery remain planned.
+([ADR-0007](../05-decisions/0007-seeded-variability.md)). **Implemented in v0.3:**
+crash-stop as scheduled scenario control. A crashed node never acts again, and
+later deliveries to it are dropped. Its in-flight sends still arrive
+([ADR-0008](../05-decisions/0008-timers-and-raft-elections.md)). Dynamic partitions
+and recovery remain planned for v0.4.
 
 A finite fixed-membership cluster executes inside a single process. Logical nodes
 communicate only by scheduled message delivery. Transport can eventually delay,

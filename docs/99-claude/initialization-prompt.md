@@ -38,27 +38,23 @@ FIRST READ
 Then inspect source, tests, current Git changes, and JDK availability. Existing
 status records describe earlier checks, not proof that your new edits work.
 
-ACTIVE SCOPE: v0.2 VIRTUAL NETWORK (v0.1 complete)
-Maintain the JDK-only Java 25 project, explicit Java test runner, immutable logical time,
-the headless scheduler ordered by (time, insertion sequence), and the v0.2 network
-in ADR-0006: fixed topology, fixed latency >= 1, exactly-once delivery on existing
-links, sent-then-dropped on missing links, callback-scoped NodeContext, and the
-chronos-trace/1 format. Preserve same-tick FIFO, rejection of past scheduling,
-bounded draining, no recursive advancement, and the failure freeze unless a
-documented, user-authorized design change supersedes them. There is no RNG yet;
-future randomness needs recorded seeds, generator identity, draw order, scenario
-configuration, and revision.
+ACTIVE SCOPE
+The current milestone, its authorization, and the next step are in
+docs/99-claude/session-handoff.md; the accepted ADRs define the behavior to preserve.
+Keep the JDK-only Java 25 project, explicit Java test runner, immutable logical time,
+and the headless scheduler ordered by (time, insertion sequence). Keep same-tick
+FIFO, rejection of past scheduling, bounded draining, no recursive advancement, and
+the failure freeze unless a documented, user-authorized change supersedes them.
+Randomness only through SplitMix64 keyed streams, with seed, generator identity,
+and draw order recorded (ADR-0007).
 
-Do not implement timers, faults, randomness, Raft, Swing/AWT, persistence, replay,
-cancellation, or true time travel merely because they appear on the roadmap. Do not
-add layers or inheritance merely to demonstrate OOP. Explain every significant
-abstraction using a concrete invariant, substitution need, or responsibility boundary.
+Implement only the milestone the handoff names, after its ADR. Do not add layers or
+inheritance merely to demonstrate OOP. Explain every significant abstraction with
+a concrete invariant, substitution need, or responsibility boundary.
 
 FIRST TASK
-Read the session handoff. Re-run verification on the current revision. Review v0.2
-against its acceptance list (A1–A21 in the v0.2 proposal) and fix clear defects with
-focused tests. Prepare questions/backlog for the next milestone only; wait for
-explicit authorization before implementing it.
+Read the session handoff. Re-run verification on the current revision and report
+the result. Then continue with the step the handoff names.
 
 VERIFY
 java tools/Chronos.java verify

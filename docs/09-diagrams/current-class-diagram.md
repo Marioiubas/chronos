@@ -158,8 +158,67 @@ classDiagram
     FloodScenario ..> TraceFormat
 ```
 
-`TraceEvent` has three nested records: `Sent`, `Delivered`, and `Dropped`.
-`FloodScenario` contains the private `FloodOnce` behavior and the `Rumor` body.
+`TraceEvent` contains the sealed `MessageEvent` group (`Sent`, `Delivered`,
+`Dropped`) plus `TimerFired`, `Observed`, and `Crashed` (v0.3). `FloodScenario`
+contains the private `FloodOnce` behavior and the `Rumor` body. `NodeContext` also
+offers `startTimer`, `cancelTimer`, `draw`, and `observe` since v0.3.
+
+## Raft elections (v0.3)
+
+```mermaid
+classDiagram
+    class NodeBehavior {
+        <<interface>>
+    }
+    class RaftNode {
+        -RaftConfig config
+        -List members
+        -long currentTerm
+        -NodeId votedFor
+        -List log
+        -Role role
+        -TreeSet votesReceived
+        -NodeId leader
+        +state() RaftState
+        +onStart(NodeContext) void
+        +onMessage(NodeContext, Message) void
+        +onTimer(NodeContext, String) void
+    }
+    class Role {
+        <<enum>>
+        FOLLOWER
+        CANDIDATE
+        LEADER
+    }
+    class RaftMessage {
+        <<sealed interface>>
+        +term() long
+    }
+    class RaftState {
+        <<record>>
+        +long term
+        +Role role
+        +NodeId votedFor
+        +NodeId leader
+    }
+    class LogPosition {
+        <<record>>
+        +isAtLeastAsUpToDateAs(LogPosition) boolean
+    }
+    class RaftInvariants {
+        +violations(List, int) List
+        +leaders(List) TreeMap
+    }
+    NodeBehavior <|.. RaftNode
+    RaftNode --> Role
+    RaftNode ..> RaftMessage : sends and switches over
+    RaftNode ..> RaftState : observes
+    RaftNode ..> LogPosition
+    RaftInvariants ..> RaftState : checks
+```
+
+`RaftMessage` permits `RequestVote`, `VoteReply`, `AppendEntries`, and `AppendReply`
+and extends the open `MessageBody`.
 
 [Domain model](../02-architecture/domain-model.md) ·
 [OOP mapping](../03-java-oop/design-decisions.md)

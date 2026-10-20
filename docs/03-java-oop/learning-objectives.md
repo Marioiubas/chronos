@@ -18,13 +18,14 @@ tags: [chronos]
 | Composition | Scheduler owns a queue and scheduled records | Compare ownership with inheritance from a queue |
 | Immutable values | `SimTime` record | Explain validation, equality, and stable ordering |
 | Invariants | Constructor, enqueue, advance guards | Predict behavior for invalid time and reentrancy |
-| State machines | Healthy/running/failed execution states | Trace a failed callback and why retry needs a new run |
+| State machines | Scheduler healthy/running/failed; `RaftNode` follower/candidate/leader (v0.3) | Trace one election by hand; name every transition and its trigger |
 | Inheritance judgment | No artificial class hierarchy | Explain why changing Raft role should not change identity |
 | Dependency direction | Engine has no UI dependencies; `check-architecture` | Show how a future UI can consume observations |
 | Strategy pattern (v0.2) | `NodeBehavior` implementations | Swap the flood behavior for a test probe without touching the network |
 | Least privilege (v0.2) | `NodeContext` capability, callback-scoped | Explain what breaks if a node could reach the scheduler |
 | Sealed vs open types (v0.2) | `TraceEvent` sealed, `MessageBody` open | Explain who may extend each type and why |
 | Record vs class (v0.2) | `Message`/`Link` records; `Topology` class | Explain why `Topology` is not a record |
+| Inheritance judgment (v0.3) | `Role` enum field instead of role subclasses | Explain what would go wrong with `LeaderNode extends RaftNode` |
 
 The goal is understanding and appropriate design, not checking every OOP keyword.
 An inheritance hierarchy is not required merely because this is an OOP course.

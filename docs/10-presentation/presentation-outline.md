@@ -3,7 +3,7 @@ title: "University presentation outline"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
@@ -20,10 +20,19 @@ tags: [chronos]
 6. Open one ADR and one experiment record to show rationale and evidence.
 7. Explain the next milestone without claiming it already exists.
 
+## Additions now available (headless)
+
+- **Five-node transport (v0.2):** predict the flood trace by hand, then run it.
+- **Seeded variability (v0.2.1):** run with the same seed twice and get identical
+  traces; change the seed and get a different one.
+- **Raft elections (v0.3):** walk through the `raft` trace, covering three
+  candidates, the term-1 winner, the leader crash, and the term-2 re-election. Show
+  the `invariants=ok` summary and one monitor test with a fabricated violation.
+
 ## Later presentation additions
 
-After implemented and verified: five-node transport; term/election visualization;
-replication under partitions; replay with a known seed/revision. Add only verified
+After implemented and verified: replication under partitions; the Swing/AWT
+laboratory; replay with a known seed and revision. Add only verified
 features to the live demonstration. Keep a known deterministic scenario and a
 headless fallback for UI issues.
 

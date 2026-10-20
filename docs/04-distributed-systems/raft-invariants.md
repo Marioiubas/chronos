@@ -1,16 +1,20 @@
 ---
 title: "Raft invariants and evidence boundaries"
 type: reference
-status: planned
+status: implemented
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
 # Raft invariants and evidence boundaries
 
-All checks below are future work. They summarize target properties from the Raft
-paper; the current scheduler does not implement or verify them.
+They summarize target properties from the Raft paper. **Monitored since v0.3**
+(`RaftInvariants`, over `RaftState` observations): election safety, term
+monotonicity, vote discipline, and **leader legitimacy**. Leader legitimacy is an
+extra check: a leader must have been observed holding a majority of votes in its
+term. The log properties below remain future work for v0.4. Evidence:
+[EXP-0008](../06-experiments/EXP-0008-raft-elections.md).
 
 | Property | Intended monitor / fixture |
 |---|---|

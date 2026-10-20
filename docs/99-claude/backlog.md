@@ -17,35 +17,46 @@ finish and verify each milestone before starting the next.
 ## Done
 
 - [x] v0.1 audit and Java 25 gate; see the [audit journal](../07-journal/2026-10-20-v0.1-audit.md).
-- [x] v0.2 fixed-latency network, A1–A21; see the [v0.2 journal](../07-journal/2026-10-20-v0.2-network.md).
+- [x] v0.2 fixed-latency network; see the [v0.2 journal](../07-journal/2026-10-20-v0.2-network.md).
 - [x] v0.2.1 seeded jitter and loss; see the [v0.2.1 journal](../07-journal/2026-10-20-v0.2.1-seeded-variability.md).
+- [x] v0.3 Raft elections and heartbeats; see the [v0.3 journal](../07-journal/2026-10-20-v0.3-raft-elections.md).
 
-## Next: v0.3 — timers and Raft elections (gates R0–R3)
+## Next: v0.4 — replication, durable state, recovery, partitions (gates R4–R5)
 
-1. ADR for node timers, per-node keyed streams, typed observations (trace schema 3),
-   crash-stop, and the `runUntil(horizon)` stop rule.
-2. Scheduler `runUntil(horizon, budget)`; network timers that supersede by name;
-   `NodeContext.draw(bound)` from a `(NODE_DOMAIN, node)` stream; typed
-   `Observation`s; crash-stop with `NODE_DOWN` drops.
-3. `chronos.consensus`: durable `(term, votedFor, log)` kept separate from volatile
-   role, votes, and leader; RequestVote with the log-freshness rule; vote replies;
-   empty AppendEntries heartbeats; higher-term step-down.
-4. Invariant monitor: one leader per term, term monotonicity, one vote per term.
-   Include negative fixtures that prove the monitor can fail.
-5. Scenarios: stable leader under heartbeats, re-election after the leader crashes,
-   and a split vote that resolves. Add a seeded `raft` demo with invariants in the footer.
+1. **ADR:**
+   - replication messages and rules: consistency check, conflict truncation,
+     `nextIndex` back-off, commit only by current-term majority, apply order;
+   - a no-op entry on election;
+   - recovery semantics (durable versus volatile);
+   - partitions as scenario control (`partitioned` drops);
+   - client commands as scenario input;
+   - trace schema 4.
+2. **Network:**
+   - `scheduleRecover`, with `NodeBehavior.onRecover`;
+   - `schedulePartition`/`scheduleHeal`, with `PARTITIONED` drops;
+   - `scheduleInput` for client commands, with `onInput`.
+3. **Raft:**
+   - AppendEntries with entries, `matchIndex`/`nextIndex`, `commitIndex`/`lastApplied`;
+   - `Applied` observations;
+   - recovery that resets volatile state;
+   - leaders reject commands they cannot accept, and non-leaders reject commands
+     visibly.
+4. **Monitors:** state-machine safety (no two different commands applied at one
+   index); log matching and leader completeness at the end of a run; commit and
+   apply discipline. Include fabricated negative fixtures.
+5. **Scenarios:** replication without faults first; then crash and recovery; then
+   [EXP-0002](../06-experiments/EXP-0002-majority-partition.md), a 3/2 partition with
+   commands on both sides and the old leader on either side, run over several seeds.
 
 ## Later milestones
 
-- **v0.4:** log replication, commit/apply, recovery of durable state, partitions,
-  and [EXP-0002](../06-experiments/EXP-0002-majority-partition.md).
-- **v0.5:** Swing/AWT laboratory over immutable observations.
-- **v1.0:** experiment runner, replay, charts, presentation.
+- **v0.5:** Swing/AWT laboratory over immutable observations, with headless parity.
+- **v1.0:** experiment runner, replay from recorded inputs, charts, presentation.
 
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
-- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–12.
+- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–14.
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.
 - [ ] Choose an original-code license before public licensing/reuse.
 - [ ] Verify requested Claude model availability in the user's own environment

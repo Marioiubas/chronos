@@ -9,18 +9,18 @@ tags: [chronos]
 
 # Architecture and future adapter boundary
 
-Solid edges show current code (v0.2). Dashed edges show proposed future dependencies.
+Solid edges show current code (v0.3). Dashed edges show proposed future dependencies.
 
 ```mermaid
 flowchart TD
-    App[app: ChronosApplication + FloodScenario] --> Network[network: SimulatedNetwork, Topology, TraceEvent]
+    App[app: ChronosApplication, FloodScenario, RaftScenario] --> Raft[consensus: RaftNode, RaftInvariants]
+    App --> Network[network: SimulatedNetwork, Topology, TraceEvent]
     App --> Scheduler
-    Network --> Scheduler[simulation: deterministic scheduler]
+    Raft --> Network
+    Raft --> Core
+    Network --> Scheduler[simulation: scheduler, SplitMix64]
     Network --> Core
     Scheduler --> Core[core: SimTime, NodeId, SimulationClock]
-    Scheduler --> Action[simulation: SimulationAction]
-    Raft[Future consensus: Raft NodeBehavior] -.-> Network
-    Raft -.-> Core
     UI[Future Swing/AWT laboratory] -.-> Observations[Future observation adapter over TraceEvent]
     Observations -.-> Network
 ```

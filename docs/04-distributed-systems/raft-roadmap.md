@@ -1,16 +1,24 @@
 ---
 title: "Incremental Raft development roadmap"
 type: reference
-status: planned
+status: implemented
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
 # Incremental Raft development roadmap
 
-Raft is entirely deferred from v0.1. Use the original Raft paper, especially Figure 2,
-as a protocol reference. Election-only behavior must be labeled as such.
+Use the original Raft paper, especially Figure 2, as the protocol reference.
+Election-only behavior must be labeled as such.
+
+**Status (2026-10-20):**
+- **R0–R3 are implemented** in v0.3 ([ADR-0008](../05-decisions/0008-timers-and-raft-elections.md),
+  evidence in [EXP-0008](../06-experiments/EXP-0008-raft-elections.md)): transport,
+  terms and votes with the log-freshness rule, seeded elections with split votes
+  and stale-reply handling, and heartbeats with re-election after a leader crash.
+- **R4–R6 remain planned** for v0.4 and later.
+- v0.3 is election-only: heartbeats are accepted without the log-consistency check.
 
 | Gate | Implement in order | Required evidence before moving on |
 |---|---|---|

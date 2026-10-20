@@ -21,7 +21,10 @@ Since v0.2, `SimulatedNetwork` **owns** one scheduler (composition) together wit
 immutable `Topology`, one `NodeBehavior` per node, and the trace. Nodes reach the
 network only through their `NodeContext`. Deliveries are ordinary scheduler events,
 so they inherit `(time, sequence)` ordering, the event budget, and the failure freeze.
-The application wires scenarios (`FloodScenario`) and prints `TraceFormat` lines.
+The application wires scenarios (`FloodScenario`, `RaftScenario`) and prints
+`TraceFormat` lines. Since v0.3, `chronos.consensus.RaftNode` is one more
+`NodeBehavior`: Raft needed no change to the network's message model, only timers,
+per-node randomness, observations, and crash-stop.
 
 Dependencies point toward the core: `app → network → simulation → core`. Future
 consensus logic will sit on the network contracts. Visualization will consume

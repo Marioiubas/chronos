@@ -24,6 +24,11 @@ tags: [chronos]
 | Keyed stream | A SplitMix64 stream derived from the seed plus keys (for example a link's endpoints), independent of other streams |
 | Jitter | Seeded extra latency in `[0, maxJitterTicks]` added per delivered message |
 | Golden master | A recorded expected output: detects change, but does not by itself prove the output correct |
+| Horizon run | Run all events up to a time, then set the clock to it; the stop rule for runs that never idle |
+| Timer generation | Number tagging each timer start; firings with an older number are stale and ignored |
+| Crash-stop | A node stops for good at a scheduled time; deliveries to it are dropped (recovery is v0.4) |
+| Election timeout | Randomized follower wait before becoming a candidate; drawn from the node's own stream |
+| Heartbeat | An empty AppendEntries a leader sends periodically to suppress elections |
 | Scenario | Initial state, configuration, commands, faults, randomness, and stop rule |
 | Trace | Ordered observations (`chronos-trace/1` lines in v0.2); comparable across reruns, not persisted replay |
 | Replay | Reconstructing a run from recorded deterministic inputs; future work |

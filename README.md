@@ -3,11 +3,14 @@
 A **pure Java, JDK-only** distributed-systems simulation laboratory for learning
 object-oriented design, consensus, and fault tolerance through reproducible experiments.
 
-**Current state: v0.2 virtual network complete.** Five virtual nodes exchange
+**Current state: v0.3 Raft elections complete.** Five virtual nodes exchange
 immutable messages over a fixed topology inside one deterministic event scheduler.
-Per-link latency is fixed, or varied with seeded jitter and loss (SplitMix64, one
-keyed stream per link). Every run with the same seed prints the same trace. Timers,
-crashes, Raft, a Swing/AWT interface, and persistent replay are future work.
+Per-link latency is fixed, or varied with seeded jitter and loss (SplitMix64 keyed
+streams). On top of that, five Raft nodes elect a leader with randomized timeouts,
+keep it with heartbeats, and elect a new one after a scheduled crash. An invariant
+monitor checks every run. The same seed always prints the same trace. Log
+replication, recovery, partitions, a Swing/AWT interface, and persistent replay are
+future work.
 
 Application code, tests, build/packaging, the architecture check, and the vault
 checker use only the Java standard library. No external build system, library, test
@@ -25,6 +28,7 @@ java -version
 java tools/Chronos.java verify
 java -jar build/chronos.jar
 java -jar build/chronos.jar flood seed=42 jitter=3 loss=150
+java -jar build/chronos.jar raft
 java -jar build/chronos.jar ordering
 ```
 
@@ -53,17 +57,33 @@ Default output: node n1 floods a rumor across five nodes. Shown abbreviated; the
 full expected trace is [src/test/fixtures/flood-once.trace](src/test/fixtures/flood-once.trace).
 
 ```text
-# chronos-trace/2 scenario=flood-once nodes=5 links=12 rng=splitmix64 seed=0 jitter=0 loss=0
+# chronos-trace/3 scenario=flood-once nodes=5 links=12 rng=splitmix64 seed=0 jitter=0 loss=0
 t=0 SENT #1 n1->n2 Rumor[text=hello, hops=1]
 t=0 SENT #2 n1->n3 Rumor[text=hello, hops=1]
 t=1 DELIVERED #1 n1->n2 Rumor[text=hello, hops=1]
 ...
 t=7 DELIVERED #5 n3->n1 Rumor[text=hello, hops=3]
-# idle t=7 events=13 sent=8 delivered=8 dropped=0 draws=0
+# idle t=7 events=13 sent=8 delivered=8 dropped=0 timers=0 notes=0 crashes=0 draws=0
 ```
 
 With `seed=42 jitter=3 loss=150`, two forwarded copies are lost and the rumor never
 reaches n4 or n5 ([fixture](src/test/fixtures/flood-seeded.trace)).
+
+`java -jar build/chronos.jar raft` elects a leader among five Raft nodes, crashes it
+at t=80, and re-elects ([fixture](src/test/fixtures/raft.trace), 335 lines):
+
+```text
+t=23 TIMER n1 election
+t=23 SENT #1 n1->n2 RequestVote[term=1, lastLogIndex=0, lastLogTerm=0]
+...
+t=27 NOTE n1 RaftState[term=1, role=LEADER, votedFor=n1, leader=n1]
+...
+t=80 CRASH n1
+...
+t=104 NOTE n2 RaftState[term=2, role=LEADER, votedFor=n2, leader=n2]
+...
+# raft crash=n1@80 leaders=term1:n1,term2:n2 invariants=ok
+```
 
 `java -jar build/chronos.jar ordering` prints the v0.1 scheduler ordering demo:
 

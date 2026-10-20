@@ -22,6 +22,7 @@ and [template](../90-templates/experiment-template.md).
 | [EXP-0005](EXP-0005-five-node-flood-trace.md) | Does the five-node trace match a hand prediction, every run? | Verified at `c92e786` |
 | [EXP-0006](EXP-0006-network-mutation-probe.md) | Do the tests detect injected network defects? | Verified at `c92e786` (25/25) |
 | [EXP-0007](EXP-0007-seeded-variability.md) | Are seeded jitter/loss rules exact, reproducible, and well tested? | Verified at `f36afa4` |
+| [EXP-0008](EXP-0008-raft-elections.md) | Do Raft elections keep their invariants and re-elect after a crash? | Verified at `757d184` |
 
 Build duration is not a simulation benchmark. Deterministic repeatability is not
 Raft correctness, real distributed performance, or a production reliability claim.

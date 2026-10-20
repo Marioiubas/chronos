@@ -114,11 +114,39 @@ change under a JDK upgrade, and code the student can explain line by line.
 `DropReason` is an enum rather than a boolean because each value has its own
 meaning and trace label, and v0.3 will add a third reason.
 
-## Planned role state rather than role inheritance
+## v0.3: role as state, not inheritance (implemented)
 
-A future Raft node can change follower → candidate → leader during one lifetime.
-Prefer explicit state and transitions, with composition if behavior grows complex.
-Do not use subclass changes as a substitute for state transition semantics.
+[RaftNode](../../src/main/java/chronos/consensus/RaftNode.java) changes
+follower → candidate → leader during one lifetime, so `Role` is an **enum field**,
+not a `FollowerNode`/`LeaderNode` hierarchy. With subclasses, every transition would
+need a new object, its identity and durable state would have to be copied across,
+and a stale reference could keep talking to the "old" role. Transitions are short
+private methods (`startElection`, `becomeLeader`, `stepDown`) that change the field
+and the timers together, which is where the invariants live.
+
+Fields are grouped by Raft's own distinction: **durable** (`currentTerm`,
+`votedFor`, `log`) versus **volatile** (`role`, `votesReceived`, `leader`). The
+grouping is documentation now and becomes behavior in v0.4: recovery keeps the
+first group and resets the second.
+
+## v0.3: closed message set inside an open extension point
+
+`MessageBody` stays open, so any package can define payloads. Consensus then
+declares its own **sealed** `RaftMessage extends MessageBody`. The network can carry
+anything, but `RaftNode.onMessage` switches over exactly four Raft messages, and
+the compiler checks that switch is complete. The same pattern made the network's
+`TraceEvent` gain a sealed `MessageEvent` group. Older code that switched over
+"all events" stopped compiling until it handled timers, notes, and crashes. That
+compile error is the point of sealing: the type system finds every place that
+must change.
+
+## v0.3: fail loudly on impossible states
+
+Some states should be impossible under the protocol, for example two leaders in one
+term or a leader's election timer firing. `RaftNode` throws instead of quietly
+"recovering". The scheduler then freezes the run, so a protocol bug cannot hide
+inside a long trace. Typed `RaftState` observations make the remaining invariants
+checkable by a separate monitor (`RaftInvariants`) rather than by parsing text.
 
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

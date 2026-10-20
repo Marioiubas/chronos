@@ -13,9 +13,9 @@ tags: [chronos]
 |---|---|---|---|
 | `chronos.core` | Java standard library | Simulation, network, UI, app | `SimTime`, `NodeId`, clock contract |
 | `chronos.simulation` | Core + Java collections | Network, Swing/AWT, sockets, wall-clock policy | Scheduler + actions |
-| `chronos.network` | Core + simulation | Consensus, visualization, app; hash-ordered iteration | v0.2 topology, messages, nodes, trace |
-| `chronos.app` | Everything below it | Algorithm implementation details | Composition root, flood and ordering demos |
-| `chronos.consensus` | Planned core/network contracts | Swing/AWT, real time, direct queue access | Package documentation only |
+| `chronos.network` | Core + simulation | Consensus, visualization, app; hash-ordered iteration | Topology, messages, seeded links, timers, observations, crash-stop, trace |
+| `chronos.consensus` | Core + network contracts | Visualization, app; direct scheduler access | v0.3 Raft elections, heartbeats, invariant monitor |
+| `chronos.app` | Everything below it | Algorithm implementation details | Composition root: flood, raft, and ordering demos |
 | `chronos.visualization` | Planned observation/control adapter | Owning consensus or transport state | Package documentation only |
 
 **Mechanical enforcement (since v0.2).** `java tools/Chronos.java check-architecture`,

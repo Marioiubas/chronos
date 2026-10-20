@@ -27,6 +27,18 @@ already-enqueued events for that tick.
 
 ## Execution and failure
 
+**Horizon runs (v0.3).** `runUntil(horizon, budget)` executes every event with time
+≤ horizon under the same budget rule. Later events stay queued, and the clock then
+advances to the horizon. That is the one case where time moves without an event.
+A horizon earlier than the clock is rejected. A Raft cluster with a leader never
+goes idle, so horizon runs are its stop rule.
+
+**Timers without cancellation (v0.3).** The scheduler still has no cancel
+operation. Network timers carry a generation number; restarting or cancelling a
+named timer makes older firings stale. A stale firing is an ordinary event that
+does nothing: it uses budget but is not traced
+([ADR-0008](../05-decisions/0008-timers-and-raft-elections.md)).
+
 `step()` executes at most one event and returns whether one existed.
 `runUntilIdle(maxEvents)` requires a positive budget, drains no more than that many
 events, and returns the count when empty. If work remains at the budget, it throws
@@ -59,8 +71,9 @@ to decide simulation behavior. Console display is an output sink in the demo onl
 **Randomness (v0.2.1, [ADR-0007](../05-decisions/0007-seeded-variability.md)).**
 The only generator is the project's own `SplitMix64`; ambient sources are banned
 by `check-architecture`. Each independent consumer owns a **keyed stream**
-`SplitMix64.stream(seed, domain, keys…)`. Today that means one stream per directed
-link; future timer randomness will use a node domain. Keying makes a consumer's
+`SplitMix64.stream(seed, domain, keys…)`: one per directed link (link domain), and
+since v0.3 one per node for `NodeContext.draw`, which Raft election timeouts use
+(node domain). Keying makes a consumer's
 draws independent of other consumers' activity and of creation order. Draw order
 inside a stream is part of the documented contract: for a linked send, the loss
 draw comes first, then the jitter draw. Traces record the generator identity and

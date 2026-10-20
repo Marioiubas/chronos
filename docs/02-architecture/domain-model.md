@@ -31,16 +31,27 @@ tags: [chronos]
 | `SimulatedNetwork` | Owns scheduler, topology, behaviors, trace; routes messages | Composition root of the simulator |
 | `TraceEvent` (`Sent`, `Delivered`, `Dropped(reason)`) | Observations | Sealed interface + records |
 | `TraceFormat` | Render `chronos-trace/2` lines, header, and footer | Presentation, separate from data |
+| `Observation` | Marker for typed node facts in the trace | Open interface (extension point) |
+| `TraceEvent.MessageEvent` | Sealed sub-group: `Sent`, `Delivered`, `Dropped` | Nested sealed hierarchy |
+| `TraceEvent.TimerFired` / `Observed` / `Crashed` | Timer, typed node fact, crash-stop | Records in the sealed set |
+| `RaftNode` | One Raft server: elections and heartbeats; durable vs volatile fields | Strategy implementation; role as state |
+| `Role` | Follower, candidate, leader | Enum used as state, not subclasses |
+| `RaftMessage` (`RequestVote`, `VoteReply`, `AppendEntries`, `AppendReply`) | Raft RPCs as one-way messages | Sealed sub-interface of the open `MessageBody` |
+| `LogEntry`, `LogPosition` | Log entry; last-entry position with the up-to-date rule | Value records with behavior |
+| `RaftConfig` | Election timeout range and heartbeat interval | Validated value record |
+| `RaftState` | Observed term, role, vote, leader | Value record implementing `Observation` |
+| `RaftInvariants` | Checks election safety, terms, votes, legitimacy over a trace | Stateless monitor (utility) |
 | `FloodScenario` | Demo topology, flood behavior, rendering | Application scenario |
+| `RaftScenario` | Five-node election, leader crash, re-election, summary | Application scenario |
 | `ChronosApplication` | Choose and run a demo | Entry point |
 
 [Current class diagram](../09-diagrams/current-class-diagram.md).
 
-## Planned v0.3+ concepts, not classes yet
+## Planned v0.4+ concepts, not classes yet
 
-- Timer events for nodes (needed for elections), with stale-timer handling.
-- `Scenario` configuration: seed/generator, fault schedule, stop rule.
-- `RaftNode` behavior and state: role, term, vote, log, commit/apply positions.
+- Replication state: `nextIndex`/`matchIndex`, commit index, applied state machine.
+- Recovery that keeps durable fields and resets volatile ones; dynamic partitions.
+- `Scenario` configuration as data (seed, fault schedule, commands, stop rule).
 - Observation adapter for the Swing/AWT laboratory.
 
 Choose interfaces when substitution or isolation is needed; do not pre-create every

@@ -45,6 +45,13 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
 12. **Seeded streams (v0.2.1):** explain what would change in
     `linkStreamIgnoresTrafficOnOtherLinks` if the whole network shared one stream.
     Then check the seeded demo's footer by hand: why is `draws=10`?
+13. **Trace an election (v0.3):** in `java -jar build/chronos.jar raft`, three nodes
+    become candidates in term 1. Explain from the trace why n1 wins and why every
+    other vote request in term 1 is refused. Then explain why n4 still shows
+    `votedFor=n4` after following n2 in term 2.
+14. **Even clusters (v0.3):** compute the majority for 4 nodes. Explain why `>=`
+    instead of `>` passes every 5-node test, and what `halfOfAnEvenClusterIsNotAMajority`
+    adds.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

@@ -30,6 +30,11 @@ tags: [chronos]
 - Why does every link get its own random stream instead of sharing one?
 - Why write SplitMix64 yourself instead of using `java.util.Random`?
 - What does a golden-master fixture prove, and what does it not prove?
+- Why is the Raft role an enum field instead of a class hierarchy?
+- How does a timer get "cancelled" when the scheduler has no cancel operation?
+- Why does a candidate refuse other candidates' votes in its own term?
+- Why must the invariant monitor be tested with traces that contain violations?
+- Which of your election results are safety evidence and which are liveness observations?
 - Which features are absent, and which tests were actually executed?
 - Why is at most one leader per term more precise than one global leader forever?
 - Why does a successful election not establish log replication correctness?

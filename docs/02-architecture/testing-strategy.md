@@ -76,10 +76,31 @@ The seeded packaged demo is a recorded **golden master**: it detects change but
 does not explain it. Details are in
 [EXP-0007](../06-experiments/EXP-0007-seeded-variability.md).
 
+## Election checks (v0.3, implemented)
+
+- **Engine:** horizon runs; timer supersede, cancel, and periodic restart; stale
+  firings are not traced; per-node streams; observation order; crash effects.
+- **Raft, scripted peers** (`RaftNodeTest`): one real node faces hand-written
+  messages, so each Figure 2 rule is tested alone:
+  - one vote per term, stale terms, and the log-freshness rule;
+  - step-down for a same-term leader or a higher term;
+  - stale and duplicate votes;
+  - majorities in odd **and even** clusters;
+  - foreign bodies and non-members.
+- **Raft, cluster runs** (`RaftClusterTest`): a stable leader over 10 seeds; split
+  votes found by searching seeds, then resolved; safety under loss, jitter, and
+  two crashes over 25 seeds.
+- **Monitor** (`RaftValuesTest`): fabricated traces with exactly one violation
+  each. A monitor that never reports anything proves nothing, so this shows it
+  can fail.
+
+Lesson from [EXP-0008](../06-experiments/EXP-0008-raft-elections.md): a majority
+rule written with `>=` behaves correctly for 3 and 5 nodes and only fails for even
+sizes. Choose test sizes that make off-by-one rules visible.
+
 ## Future staged checks
 
-v0.3: term monotonicity, one vote per term, stale message handling, split votes,
-and stale timeout suppression. v0.4: log matching, leader completeness, apply safety,
+v0.4: log matching, leader completeness, apply safety,
 majority commit, recovery state, divergent logs, and partition healing.
 
 The utility compiles tests against only main classes and the JDK. It packages a

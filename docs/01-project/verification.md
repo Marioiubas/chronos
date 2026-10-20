@@ -9,6 +9,30 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v0.3 Raft-election gate — 2026-10-20 (passed)
+
+Environment: same cloud session and Eclipse Temurin `25.0.4.1+1-LTS`. Source:
+clean `757d184d810ca88804b42dfce0834c7e8b2b07c2`. It contains the engine/network
+commit `12bf76a`, the Raft commit `2d6906d`, and one test commit. Tool and sources
+were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` | **Passed**, exit 0: 89 passed, 0 failed, 89 total; architecture rules hold in 28 sources; 66 Markdown files, 309 local links; four packaged demos matched their fixtures and repeated traces |
+| `java -jar build/chronos.jar raft` | Exit 0; 335 lines ending `# raft crash=n1@80 leaders=term1:n1,term2:n2 invariants=ok` |
+| `java -jar build/chronos.jar raft seed=3 jitter=2 loss=100` | `leaders=term1:n1,term2:n3 invariants=ok` (checked on the working tree before the commit) |
+
+Generated-file SHA-256:
+- `raft-trace.txt` `f77793a4…097b`, equal to the fixture;
+- `ordering-trace.txt` `df4e7972…8e97e`, unchanged since v0.1;
+- `demo-trace.txt` `e54644d3…7f`;
+- `seeded-trace.txt` `6dc03672…4d7`;
+- JAR `449c9505…9e005`.
+
+The flood fixtures changed only in their schema-3 header and footer lines.
+Experiment and mutation probe: [EXP-0008](../06-experiments/EXP-0008-raft-elections.md).
+Vault counts after these notes: [v0.3 journal](../07-journal/2026-10-20-v0.3-raft-elections.md).
+
 ## v0.2.1 seeded-variability gate — 2026-10-20 (passed)
 
 Environment: the same cloud session and Eclipse Temurin `25.0.4.1+1-LTS` as below.

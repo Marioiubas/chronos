@@ -3,15 +3,19 @@ title: "Planned election sequence"
 type: reference
 status: planned
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
 # Planned election sequence
 
-This is a simplified future illustration, not observed behavior. It omits log
-freshness checks, duplicate/stale responses, higher-term transitions, timer tokens,
-and failure paths that implementation tests must cover.
+This is a simplified illustration, not a recorded run. Elections are implemented
+since v0.3. For an observed sequence, including three simultaneous candidates and
+a re-election after a crash, read the `raft` demo fixture
+([raft.trace](../../src/test/fixtures/raft.trace)), analyzed in
+[EXP-0008](../06-experiments/EXP-0008-raft-elections.md). The diagram omits log
+freshness checks, duplicate and stale responses, higher-term transitions, and
+timer tokens, all of which the tests cover.
 
 ```mermaid
 sequenceDiagram

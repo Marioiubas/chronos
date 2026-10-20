@@ -22,6 +22,7 @@ java -version
 java tools/Chronos.java verify
 java -jar build/chronos.jar                                   # five-node flood, fixed latency
 java -jar build/chronos.jar flood seed=42 jitter=3 loss=150   # seeded jitter and loss (v0.2.1)
+java -jar build/chronos.jar raft                              # Raft election, crash, re-election (v0.3)
 java -jar build/chronos.jar ordering                          # v0.1 scheduler ordering demo
 ```
 
@@ -42,7 +43,7 @@ macOS, Linux, and Windows. The utility uses the current JDK's compiler and launc
 child Java processes from that same installation. It never calls another language.
 
 The successful test report is `build/test-results.txt`. Full verification also
-writes `build/demo-trace.txt`, `build/seeded-trace.txt`, and `build/ordering-trace.txt`, even when they differ
+writes `build/demo-trace.txt`, `build/seeded-trace.txt`, `build/raft-trace.txt`, and `build/ordering-trace.txt`, even when they differ
 from the fixtures in `src/test/fixtures/`, so a mismatch can be inspected. Failed
 test output appears in the terminal/CI log.
 Classes and packaged JAR stay under `build/`, which is ignored by Git.
