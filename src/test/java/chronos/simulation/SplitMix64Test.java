@@ -11,6 +11,7 @@ public final class SplitMix64Test {
         return List.of(
                 new TestCase("SplitMix64Test.matchesPublishedReferenceOutputs", suite::matchesPublishedReferenceOutputs),
                 new TestCase("SplitMix64Test.boundedDrawsStayInRangeAndAreRoughlyUniform", suite::boundedDrawsStayInRangeAndAreRoughlyUniform),
+                new TestCase("SplitMix64Test.rejectionSamplingRedrawsIncompleteBlocks", suite::rejectionSamplingRedrawsIncompleteBlocks),
                 new TestCase("SplitMix64Test.keyedStreamsDependOnlyOnSeedAndKeys", suite::keyedStreamsDependOnlyOnSeedAndKeys),
                 new TestCase("SplitMix64Test.countsEveryDraw", suite::countsEveryDraw)
         );
@@ -40,6 +41,18 @@ public final class SplitMix64Test {
         assertEquals(0, generator.nextLong(1));
         assertThrows(IllegalArgumentException.class, () -> generator.nextLong(0));
         assertThrows(IllegalArgumentException.class, () -> generator.nextLong(-5));
+    }
+
+    private void rejectionSamplingRedrawsIncompleteBlocks() {
+        // For bound 2^62 + 1, the 63-bit range holds one complete block and one block that is
+        // two values short, so about half of all raw draws must be rejected and redrawn.
+        long bound = (1L << 62) + 1;
+        var generator = new SplitMix64(99);
+        for (int i = 0; i < 1_000; i++) {
+            long value = generator.nextLong(bound);
+            assertTrue(value >= 0 && value < bound);
+        }
+        assertTrue(generator.draws() > 1_500 && generator.draws() < 2_500);
     }
 
     private void keyedStreamsDependOnlyOnSeedAndKeys() {

@@ -1,6 +1,7 @@
 package chronos.network;
 
 import chronos.core.NodeId;
+import chronos.simulation.SplitMix64;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +26,7 @@ public final class SeededNetworkTest {
                 new TestCase("SeededNetworkTest.jitterStaysWithinBoundsAndVaries", suite::jitterStaysWithinBoundsAndVaries),
                 new TestCase("SeededNetworkTest.lossExtremesLoseEverythingOrNothing", suite::lossExtremesLoseEverythingOrNothing),
                 new TestCase("SeededNetworkTest.lossRateIsPlausibleAndDrawOrderIsLossThenJitter", suite::lossRateIsPlausibleAndDrawOrderIsLossThenJitter),
+                new TestCase("SeededNetworkTest.outcomesMatchAnIndependentReplayOfTheDrawRules", suite::outcomesMatchAnIndependentReplayOfTheDrawRules),
                 new TestCase("SeededNetworkTest.sameSeedSameTraceDifferentSeedDifferentTrace", suite::sameSeedSameTraceDifferentSeedDifferentTrace),
                 new TestCase("SeededNetworkTest.linkStreamIgnoresTrafficOnOtherLinks", suite::linkStreamIgnoresTrafficOnOtherLinks),
                 new TestCase("SeededNetworkTest.jitterCanReorderMessagesOnOneLink", suite::jitterCanReorderMessagesOnOneLink),
@@ -77,6 +79,25 @@ public final class SeededNetworkTest {
         assertTrue(lost > 400 && lost < 600);
         // One loss draw per send, plus one jitter draw per delivered message.
         assertEquals(2000 + delivered, network.draws());
+    }
+
+    private void outcomesMatchAnIndependentReplayOfTheDrawRules() {
+        // Oracle: replay ADR-0007 by hand on the link's own keyed stream, in send order:
+        // loss draw nextLong(1000) < loss, then (if delivered) jitter draw nextLong(jitter + 1).
+        long seed = 31;
+        long jitter = 3;
+        int loss = 400;
+        var topology = Topology.of(List.of(N1, N2), List.of(new Link(N1, N2, 2)));
+        var network = run(topology, new NetworkConditions(seed, jitter, loss), Map.of(N1, notes(N2, "m", 200)));
+        var stream = SplitMix64.stream(seed, SimulatedNetwork.LINK_DOMAIN, N1.number(), N2.number());
+        var expected = new TreeMap<String, String>();
+        for (int i = 1; i <= 200; i++) {
+            boolean lost = stream.nextLong(1000) < loss;
+            expected.put(new Note("m" + i).toString(),
+                    lost ? DropReason.LOST.label() : "delay=" + (2 + stream.nextLong(jitter + 1)));
+        }
+        assertEquals(expected, outcomesTo(network, N2));
+        assertEquals(stream.draws(), network.draws());
     }
 
     private void sameSeedSameTraceDifferentSeedDifferentTrace() {
