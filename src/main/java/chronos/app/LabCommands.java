@@ -55,11 +55,8 @@ final class LabCommands {
     static String renderPng(LabScript script, Path png) {
         LabSession session = LabSession.replay(script);
         var image = new BufferedImage[1];
-        onEventDispatchThread(() -> {
-            var controller = new LabController(session);
-            session.leader().ifPresent(leader -> controller.select(leader, false));
-            image[0] = new LabPanel(controller).snapshot(RENDER_WIDTH, RENDER_HEIGHT);
-        });
+        onEventDispatchThread(() ->
+                image[0] = new LabPanel(controllerFor(session)).snapshot(RENDER_WIDTH, RENDER_HEIGHT));
         try {
             if (!ImageIO.write(image[0], "png", png.toFile())) {
                 throw new IllegalStateException("No PNG writer is available");
@@ -69,6 +66,13 @@ final class LabCommands {
         }
         return "# wrote " + png + " (" + RENDER_WIDTH + "x" + RENDER_HEIGHT + ") at t="
                 + session.now().ticks() + " after " + script.actions().size() + " actions";
+    }
+
+    /** A controller over the session with the current leader selected, so pictures show a log. */
+    static LabController controllerFor(LabSession session) {
+        var controller = new LabController(session);
+        session.leader().ifPresent(leader -> controller.select(leader, false));
+        return controller;
     }
 
     /** Opens the window on the Event Dispatch Thread; the program ends when it is closed. */

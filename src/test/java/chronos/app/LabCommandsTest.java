@@ -1,11 +1,15 @@
 package chronos.app;
 
+import chronos.core.NodeId;
 import chronos.visualization.LabScript;
+import chronos.visualization.LabSession;
+import chronos.visualization.LabSetup;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import javax.imageio.ImageIO;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
@@ -16,7 +20,8 @@ public final class LabCommandsTest {
         var suite = new LabCommandsTest();
         return List.of(
                 new TestCase("LabCommandsTest.scriptReplayPrintsTheRunAndItsSummary", suite::scriptReplayPrintsTheRunAndItsSummary),
-                new TestCase("LabCommandsTest.renderWritesAPictureOfTheEndState", suite::renderWritesAPictureOfTheEndState)
+                new TestCase("LabCommandsTest.renderWritesAPictureOfTheEndState", suite::renderWritesAPictureOfTheEndState),
+                new TestCase("LabCommandsTest.picturesSelectTheCurrentLeader", suite::picturesSelectTheCurrentLeader)
         );
     }
 
@@ -32,6 +37,14 @@ public final class LabCommandsTest {
         assertTrue(lines.contains("t=55 INPUT n1 ClientCommand[command=lost=1]"));
         assertEquals("# lab actions=7 leaders=term1:n1,term2:n5,term3:n3 converged=yes invariants=ok", lines.getLast());
         assertTrue(lines.stream().noneMatch(line -> line.startsWith("# node") && line.contains("lost=1")));
+    }
+
+    private void picturesSelectTheCurrentLeader() {
+        var session = LabSession.replay(fixture());
+        assertEquals(Set.of(new NodeId(3)), LabCommands.controllerFor(session).selection());
+        // With no leader yet (t=0), nothing is selected.
+        var empty = new LabSession(LabSetup.DEFAULT);
+        assertEquals(Set.of(), LabCommands.controllerFor(empty).selection());
     }
 
     private void renderWritesAPictureOfTheEndState() {

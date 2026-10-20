@@ -37,6 +37,8 @@ public final class CommandLineTest {
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("ordering", List.of("seed=1")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("script", List.of()));
         assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.select("script", List.of(FIXTURE_SCRIPT, FIXTURE_SCRIPT)));
+        assertThrows(IllegalArgumentException.class,
                 () -> ChronosApplication.select("script", List.of("src/test/fixtures/no-such.script")));
         // A malformed script is invalid input, reported before anything runs.
         assertThrows(IllegalArgumentException.class,

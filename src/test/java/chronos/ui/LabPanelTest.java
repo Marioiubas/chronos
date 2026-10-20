@@ -11,6 +11,7 @@ import java.awt.image.BufferedImage;
 import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import javax.swing.SwingUtilities;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
@@ -25,6 +26,7 @@ public final class LabPanelTest {
         var suite = new LabPanelTest();
         return List.of(
                 new TestCase("LabPanelTest.canvasPaintsEachStatusAndFindsNodes", () -> onEdt(suite::canvasPaintsEachStatusAndFindsNodes)),
+                new TestCase("LabPanelTest.eachStatusHasItsOwnColorAndCutsSeparateSides", () -> onEdt(suite::eachStatusHasItsOwnColorAndCutsSeparateSides)),
                 new TestCase("LabPanelTest.buttonsDriveTheControllerAndRefreshEveryPart", () -> onEdt(suite::buttonsDriveTheControllerAndRefreshEveryPart)),
                 new TestCase("LabPanelTest.playAdvancesOneTickPerTimerFiring", () -> onEdt(suite::playAdvancesOneTickPerTimerFiring)),
                 new TestCase("LabPanelTest.inspectorShowsTheSelectedLog", () -> onEdt(suite::inspectorShowsTheSelectedLog)),
@@ -90,6 +92,30 @@ public final class LabPanelTest {
         assertEquals(Optional.empty(), canvas.nodeAt(2, 2));
         // n1 sits at the top of the circle, the others clockwise.
         assertTrue(centers.get(N1).y < centers.get(N2).y && centers.get(N2).x > centers.get(N1).x);
+    }
+
+    private void eachStatusHasItsOwnColorAndCutsSeparateSides() {
+        assertEquals(ClusterCanvas.LEADER, ClusterCanvas.colorOf(NodeView.Status.LEADER));
+        assertEquals(ClusterCanvas.CANDIDATE, ClusterCanvas.colorOf(NodeView.Status.CANDIDATE));
+        assertEquals(ClusterCanvas.FOLLOWER, ClusterCanvas.colorOf(NodeView.Status.FOLLOWER));
+        assertEquals(ClusterCanvas.DOWN, ClusterCanvas.colorOf(NodeView.Status.DOWN));
+        assertEquals(4, Set.of(ClusterCanvas.LEADER, ClusterCanvas.CANDIDATE, ClusterCanvas.FOLLOWER,
+                ClusterCanvas.DOWN).size());
+        // At t=24 n1, n4, and n5 are candidates and n2, n3 followers: the pixels use the fixed colors.
+        var controller = new LabController(new LabSession(LabSetup.DEFAULT));
+        controller.step(24);
+        var canvas = new ClusterCanvas(controller.view());
+        var image = paint(canvas, 640, 520);
+        var centers = canvas.layout();
+        assertEquals(ClusterCanvas.CANDIDATE.getRGB(), image.getRGB(centers.get(N1).x, centers.get(N1).y - 24));
+        assertEquals(ClusterCanvas.FOLLOWER.getRGB(), image.getRGB(centers.get(N2).x, centers.get(N2).y - 24));
+        // A partition cuts exactly the links between its sides.
+        var side = List.of(N1, N2);
+        assertTrue(ClusterCanvas.isCut(side, N1, N3));
+        assertTrue(ClusterCanvas.isCut(side, N3, N2));
+        assertFalse(ClusterCanvas.isCut(side, N1, N2));
+        assertFalse(ClusterCanvas.isCut(side, N3, new NodeId(4)));
+        assertFalse(ClusterCanvas.isCut(List.of(), N1, N3));
     }
 
     private void buttonsDriveTheControllerAndRefreshEveryPart() {

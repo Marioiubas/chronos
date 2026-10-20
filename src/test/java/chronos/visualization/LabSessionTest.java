@@ -1,5 +1,6 @@
 package chronos.visualization;
 
+import chronos.consensus.ClientCommand;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.network.NetworkConditions;
@@ -88,7 +89,7 @@ public final class LabSessionTest {
         assertFalse(session.failed());
         // A command to a down node is allowed: the client's input is traced but not delivered.
         session.command(N2, "x=1");
-        assertEquals(new TraceEvent.Input(new SimTime(30), N2, new chronos.consensus.ClientCommand("x=1"), false),
+        assertEquals(new TraceEvent.Input(new SimTime(30), N2, new ClientCommand("x=1"), false),
                 session.cluster().network().trace().getLast());
     }
 
@@ -130,6 +131,10 @@ public final class LabSessionTest {
         var prefix = full.cluster().network().trace().stream()
                 .filter(event -> event.time().compareTo(new SimTime(60)) <= 0).toList();
         assertEquals(prefix, rewound.cluster().network().trace());
+        // An action exactly at the rewind tick happened "at" that tick, so it is kept.
+        var atPartition = full.rewoundTo(new SimTime(50));
+        assertEquals(full.actions().subList(0, 2), atPartition.actions());
+        assertEquals(List.of(N1, N2), atPartition.view().partitionSide());
         // Re-applying the dropped actions at their ticks rebuilds the identical run.
         for (LabAction action : full.actions().subList(3, full.actions().size())) {
             rewound.advanceTo(action.at());

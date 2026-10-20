@@ -134,11 +134,13 @@ public final class LabSession {
         return cluster.currentLeader();
     }
 
+    /**
+     * Schedules the action at the current tick, records it, and runs it at once. Both
+     * callers stamp the action with the current tick: the controls use {@link #now()},
+     * and {@link #replay} advances to the action's tick first.
+     */
     private void apply(LabAction action) {
         requireRunning();
-        if (!action.at().equals(now())) {
-            throw new IllegalStateException("Controls apply at the current tick t=" + now().ticks());
-        }
         SimulatedNetwork network = network();
         switch (action) {
             case LabAction.Crash crash -> {

@@ -2,6 +2,7 @@ package chronos.visualization;
 
 import chronos.core.NodeId;
 import chronos.core.SimTime;
+import chronos.network.NetworkConditions;
 import chronos.network.TraceFormat;
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +22,7 @@ public final class ClusterViewTest {
                 new TestCase("ClusterViewTest.logsMarkCommittedEntries", suite::logsMarkCommittedEntries),
                 new TestCase("ClusterViewTest.inFlightMessagesProgressAlongTheirLinks", suite::inFlightMessagesProgressAlongTheirLinks),
                 new TestCase("ClusterViewTest.partitionSideAndRecentEventsFollowTheTrace", suite::partitionSideAndRecentEventsFollowTheTrace),
+                new TestCase("ClusterViewTest.progressStaysAtOneWhileJitterDelaysAMessage", suite::progressStaysAtOneWhileJitterDelaysAMessage),
                 new TestCase("ClusterViewTest.viewValuesRejectInconsistentFields", suite::viewValuesRejectInconsistentFields)
         );
     }
@@ -107,6 +109,23 @@ public final class ClusterViewTest {
         assertEquals(ClusterView.RECENT_EVENTS, view.recentEvents().size());
         assertEquals(TraceFormat.line(trace.getLast()), view.recentEvents().getLast());
         assertEquals("t=200 HEAL", view.recentEvents().getLast());
+    }
+
+    private void progressStaysAtOneWhileJitterDelaysAMessage() {
+        // Latency 2 plus up to 6 ticks of jitter: some messages travel longer than their link's latency.
+        var session = new LabSession(LabSetup.DEFAULT.with(new NetworkConditions(9, 6, 0)));
+        int overdue = 0;
+        for (int tick = 1; tick <= 80; tick++) {
+            session.advance(1);
+            for (MessageView message : session.view().inFlight()) {
+                assertTrue(message.progress() >= 0 && message.progress() <= 1);
+                if (session.now().ticks() - message.sentAt().ticks() > 2) {
+                    assertTrue(message.progress() == 1.0);
+                    overdue++;
+                }
+            }
+        }
+        assertTrue(overdue > 0);
     }
 
     private void viewValuesRejectInconsistentFields() {

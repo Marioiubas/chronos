@@ -2,6 +2,7 @@ package chronos.ui;
 
 import chronos.core.NodeId;
 import chronos.visualization.LabAction;
+import chronos.visualization.LabScript;
 import chronos.visualization.LabSession;
 import chronos.visualization.LabSetup;
 import chronos.visualization.NodeView;
@@ -100,7 +101,7 @@ public final class LabControllerTest {
         controller.crashSelected();
         controller.crashSelected();
         assertEquals("n2 is already down", controller.message());
-        assertEquals(1, LabSession.replay(chronos.visualization.LabScript.parse(controller.script())).actions().size());
+        assertEquals(1, LabSession.replay(LabScript.parse(controller.script())).actions().size());
     }
 
     private void rewindAndResetStartOverDeterministically() {
@@ -129,6 +130,6 @@ public final class LabControllerTest {
         assertEquals(0L, controller.view().now().ticks());
         assertEquals("New run", controller.message());
         assertFalse(controller.script().contains("t=40"));
-        assertEquals(List.<LabAction>of(), chronos.visualization.LabScript.parse(controller.script()).actions());
+        assertEquals(List.<LabAction>of(), LabScript.parse(controller.script()).actions());
     }
 }

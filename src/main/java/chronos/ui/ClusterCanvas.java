@@ -107,6 +107,11 @@ final class ClusterCanvas {
         return Optional.empty();
     }
 
+    /** True when a partition separates the two nodes: exactly one of them is on its side. */
+    static boolean isCut(List<NodeId> side, NodeId first, NodeId second) {
+        return !side.isEmpty() && side.contains(first) != side.contains(second);
+    }
+
     static Color colorOf(NodeView.Status status) {
         return switch (status) {
             case LEADER -> LEADER;
@@ -138,7 +143,7 @@ final class ClusterCanvas {
         Stroke dashed = new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, new float[] {6f, 5f}, 0f);
         for (Map.Entry<NodeId, Point> from : centers.entrySet()) {
             for (Map.Entry<NodeId, Point> to : centers.tailMap(from.getKey(), false).entrySet()) {
-                boolean cut = !side.isEmpty() && side.contains(from.getKey()) != side.contains(to.getKey());
+                boolean cut = isCut(side, from.getKey(), to.getKey());
                 g.setColor(cut ? CUT : LINK);
                 g.setStroke(cut ? dashed : solid);
                 g.drawLine(from.getValue().x, from.getValue().y, to.getValue().x, to.getValue().y);
