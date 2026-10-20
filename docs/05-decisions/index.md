@@ -22,5 +22,6 @@ replacement; do not erase the old rationale.
 | [0005](0005-jdk-only-project.md) | JDK-only application, tests, tools, and future Swing/AWT UI | Accepted |
 | [0006](0006-virtual-network-model.md) | Fixed-latency virtual network, callback-scoped node contexts, trace schema v1 | Accepted |
 | [0007](0007-seeded-variability.md) | SplitMix64 keyed streams, seeded jitter and loss, trace schema v2 | Accepted |
+| [0008](0008-timers-and-raft-elections.md) | Node timers, typed observations, crash-stop, Raft elections, trace schema v3 | Accepted |
 
 [ADR template](../90-templates/adr-template.md) · [Architecture](../02-architecture/overview.md)
