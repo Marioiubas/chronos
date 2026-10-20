@@ -86,7 +86,9 @@ public final class SeededNetworkTest {
         // loss draw nextLong(1000) < loss, then (if delivered) jitter draw nextLong(jitter + 1).
         long seed = 31;
         long jitter = 3;
-        int loss = 400;
+        // Use the first loss draw itself as the threshold: draw == threshold must be delivered.
+        int loss = (int) SplitMix64.stream(seed, SimulatedNetwork.LINK_DOMAIN, N1.number(), N2.number()).nextLong(1000);
+        assertTrue(loss > 0);
         var topology = Topology.of(List.of(N1, N2), List.of(new Link(N1, N2, 2)));
         var network = run(topology, new NetworkConditions(seed, jitter, loss), Map.of(N1, notes(N2, "m", 200)));
         var stream = SplitMix64.stream(seed, SimulatedNetwork.LINK_DOMAIN, N1.number(), N2.number());
@@ -97,6 +99,7 @@ public final class SeededNetworkTest {
                     lost ? DropReason.LOST.label() : "delay=" + (2 + stream.nextLong(jitter + 1)));
         }
         assertEquals(expected, outcomesTo(network, N2));
+        assertFalse(outcomesTo(network, N2).get(new Note("m1").toString()).equals(DropReason.LOST.label()));
         assertEquals(stream.draws(), network.draws());
     }
 
