@@ -3,7 +3,7 @@ title: "Java OOP learning objectives"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
@@ -20,7 +20,11 @@ tags: [chronos]
 | Invariants | Constructor, enqueue, advance guards | Predict behavior for invalid time and reentrancy |
 | State machines | Healthy/running/failed execution states | Trace a failed callback and why retry needs a new run |
 | Inheritance judgment | No artificial class hierarchy | Explain why changing Raft role should not change identity |
-| Dependency direction | Engine has no UI dependencies | Show how a future UI can consume observations |
+| Dependency direction | Engine has no UI dependencies; `check-architecture` | Show how a future UI can consume observations |
+| Strategy pattern (v0.2) | `NodeBehavior` implementations | Swap the flood behavior for a test probe without touching the network |
+| Least privilege (v0.2) | `NodeContext` capability, callback-scoped | Explain what breaks if a node could reach the scheduler |
+| Sealed vs open types (v0.2) | `TraceEvent` sealed, `MessageBody` open | Explain who may extend each type and why |
+| Record vs class (v0.2) | `Message`/`Link` records; `Topology` class | Explain why `Topology` is not a record |
 
 The goal is understanding and appropriate design, not checking every OOP keyword.
 An inheritance hierarchy is not required merely because this is an OOP course.

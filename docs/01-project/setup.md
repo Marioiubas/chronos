@@ -20,17 +20,19 @@ Run from the repository root:
 ```sh
 java -version
 java tools/Chronos.java verify
-java -jar build/chronos.jar
+java -jar build/chronos.jar            # v0.2 five-node flood trace
+java -jar build/chronos.jar ordering   # v0.1 scheduler ordering demo
 ```
 
 ## Available tasks
 
 | Command suffix | Behavior |
 |---|---|
-| `verify` (default) | Clean, compile/package, run tests, check vault, compare two JAR runs |
+| `verify` (default) | Clean, compile/package, run tests, check architecture and vault, compare both demos with their fixtures twice |
 | `build` | Compile main sources and package `build/chronos.jar` |
 | `test` | Compile main/tests and run the explicit Java test suites |
-| `run` | Build and run the headless demo |
+| `run` | Build and run the default (flood) demo |
+| `check-architecture` | Forbid nondeterministic APIs and upward imports in deterministic packages |
 | `check-docs` | Validate local Markdown file targets and required note metadata |
 | `clean` | Remove generated `build/` only |
 
@@ -38,8 +40,10 @@ For example: `java tools/Chronos.java test`. The same command syntax works on
 macOS, Linux, and Windows. The utility uses the current JDK's compiler and launches
 child Java processes from that same installation. It never calls another language.
 
-The successful test report is `build/test-results.txt`; full verification also
-writes `build/demo-trace.txt`. Failed test output appears in the terminal/CI log.
+The successful test report is `build/test-results.txt`. Full verification also
+writes `build/demo-trace.txt` and `build/ordering-trace.txt`, even when they differ
+from the fixtures in `src/test/fixtures/`, so a mismatch can be inspected. Failed
+test output appears in the terminal/CI log.
 Classes and packaged JAR stay under `build/`, which is ignored by Git.
 
 ## Troubleshooting

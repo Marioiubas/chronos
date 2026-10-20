@@ -21,6 +21,12 @@ tags: [chronos]
 - Why does this design use composition instead of inheriting from `PriorityQueue`?
 - Where is polymorphism visible without a large class hierarchy?
 - What is the difference between reproducible rerun, replay, and true time travel?
+- Why does `SimulatedNetwork` contain a scheduler instead of extending it?
+- What can a node do with its `NodeContext`, and what is it deliberately unable to do?
+- Why is `TraceEvent` sealed while `MessageBody` is open?
+- Why is latency at least one tick? What would latency zero allow?
+- Why does n3 receive the rumor via n2 before the direct copy from n1?
+- Why are `HashMap` and `HashSet` banned from the simulation packages?
 - Which features are absent, and which tests were actually executed?
 - Why is at most one leader per term more precise than one global leader forever?
 - Why does a successful election not establish log replication correctness?

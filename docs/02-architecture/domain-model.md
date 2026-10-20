@@ -1,9 +1,9 @@
 ---
 title: "Domain model and state ownership"
 type: reference
-status: accepted
+status: implemented
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
@@ -13,24 +13,32 @@ tags: [chronos]
 
 | Type | Responsibility | OOP role |
 |---|---|---|
-| `SimTime` | Non-negative logical ticks; safe total comparison | Immutable value record |
+| `SimTime` | Non-negative logical ticks; safe comparison; checked `plus` | Immutable value record |
+| `NodeId` | Node identity `n1..nN`, numeric order | Immutable value record |
 | `SimulationClock` | Read logical time | Minimal interface and dependency boundary |
 | `SimulationAction` | Execute one synchronous deterministic action | Functional interface and polymorphism |
 | `DeterministicScheduler` | Enqueue, order, and advance events | Encapsulated state and composition |
 | private `ScheduledEvent` | Store time, sequence, action | Internal immutable record |
-| `ChronosApplication` | Wire an ordering example | Composition root |
+| `MessageBody` | Marker for immutable payload records | Open interface (extension point) |
+| `Message` | Envelope: id, source, destination, send time, body | Immutable value record |
+| `Link` | Directed link with fixed latency ≥ 1 | Immutable value record |
+| `Topology` | Membership, links, sorted neighbors, latency lookup | Immutable class with private index |
+| `NodeBehavior` | `onStart` / `onMessage` reactions of one node | Strategy interface |
+| `NodeContext` | `self`, `now`, `neighbors`, `send` for one node | Capability interface |
+| `SimulatedNetwork` | Owns scheduler, topology, behaviors, trace; routes messages | Composition root of the simulator |
+| `TraceEvent` (`Sent`, `Delivered`, `Dropped`) | Observations | Sealed interface + records |
+| `TraceFormat` | Render observations as `chronos-trace/1` lines | Presentation, separate from data |
+| `FloodScenario` | Demo topology, flood behavior, rendering | Application scenario |
+| `ChronosApplication` | Choose and run a demo | Entry point |
 
 [Current class diagram](../09-diagrams/current-class-diagram.md).
 
-## Planned v0.2+ concepts, not classes yet
+## Planned v0.3+ concepts, not classes yet
 
-- `NodeId`: stable value identity, separate from liveness and Raft role.
-- `VirtualNode`: owns behavior; does not own a real thread.
-- `MessageEnvelope`: source, destination, message ID, payload, logical send time.
-- `Transport`: schedules delivery using explicit topology and fault policy.
-- `Scenario`: topology, initial state, seed/generator, fault schedule, stop rule.
-- `Observation`: immutable trace/state data for tests and later visualization.
-- `RaftNode`/state: role, term, vote, log and commit/apply positions when introduced.
+- Timer events for nodes (needed for elections), with stale-timer handling.
+- `Scenario` configuration: seed/generator, fault schedule, stop rule.
+- `RaftNode` behavior and state: role, term, vote, log, commit/apply positions.
+- Observation adapter for the Swing/AWT laboratory.
 
 Choose interfaces when substitution or isolation is needed; do not pre-create every
 candidate. Raft follower/candidate/leader are changing roles of one logical node,

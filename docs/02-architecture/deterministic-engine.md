@@ -14,7 +14,9 @@ tags: [chronos]
 `SimTime` stores a non-negative signed `long` tick. Ticks have no physical duration
 in v0.1. Only the scheduler advances its clock, from zero to the next event's time.
 An empty step leaves time unchanged. Values are compared with `Long.compare`, never
-subtraction. There is no relative-time arithmetic API yet.
+subtraction. The only relative-time operation (added in v0.2 for message latency) is
+`SimTime.plus(delta)`: the delta must be non-negative, and overflow throws
+`ArithmeticException` instead of wrapping.
 
 Each enqueue assigns a strictly increasing insertion sequence. Priority is the
 lexicographic pair `(event.time, event.sequence)`. Sequence increment uses checked
@@ -59,7 +61,9 @@ recorded seed, generator identity/version, stable draw order, explicit scenario
 configuration, initial state, source revision, and event-schema version. A seed
 alone is insufficient when code or draw order changes.
 
-No serialization, cancellation, rewind, typed domain event stream, or bounded CPU
-execution of an individual callback is implemented. See [testing](testing-strategy.md),
+No serialization, cancellation, rewind, or bounded CPU execution of an individual
+callback is implemented. The v0.2 network adds a typed observation stream on top of
+the scheduler ([ADR-0006](../05-decisions/0006-virtual-network-model.md)); the
+scheduler itself is unchanged. See [testing](testing-strategy.md),
 [ADR-0001](../05-decisions/0001-deterministic-event-loop.md), and
 [determinism experiment](../06-experiments/EXP-0001-scheduler-determinism.md).

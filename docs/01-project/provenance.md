@@ -3,7 +3,7 @@ title: "Conversation provenance and interpretation"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
@@ -43,6 +43,15 @@ use the JDK standard library alone for application, testing, build, packaging, a
 vault checks. The earlier build/testing selection is historical. The future UI
 option is JDK Swing/AWT. [ADR-0005](../05-decisions/0005-jdk-only-project.md) supersedes
 that earlier toolchain choice without expanding v0.1 functionality.
+
+## Later user steering — v0.1 audit and v0.2 start (2026-10-20)
+
+In a Claude Code session, the user asked for a v0.1 audit and a v0.2 proposal
+(without implementation), then authorized pushes individually. After v0.1 passed
+on Java 25, the user wrote "start v2". Because the proposal's decision table was
+not answered item by item, its recommended defaults were adopted and recorded in
+[ADR-0006](../05-decisions/0006-virtual-network-model.md). The audit, v0.2 code,
+tests, and notes were produced with Claude Code assistance.
 
 ## Model and authorship boundaries
 

@@ -35,16 +35,35 @@ Tests live in [scheduler tests](../../src/test/java/chronos/simulation/Determini
 and [time tests](../../src/test/java/chronos/core/SimTimeTest.java). See
 [verification evidence](../01-project/verification.md) for actual executions.
 
+## Network checks (v0.2, implemented)
+
+Tests in `NodeIdTest`, `NetworkValuesTest`, `TopologyTest`, `TraceFormatTest`,
+`SimulatedNetworkTest`, and `FloodScenarioTest` cover proposal items A1–A19:
+- value validation;
+- sorted, defensively copied topology;
+- delivery exactly once at `sentAt + latency`;
+- per-link and cross-sender same-tick order;
+- sent-then-dropped for missing links;
+- explicit failure for invalid sends;
+- conservation (every send has one outcome) and causality;
+- callback-scoped contexts and failure freeze;
+- event budget on endless ping-pong;
+- immutable snapshots and repeatable traces.
+
+`verify` compares the packaged flood demo with a fixture predicted by hand (A20).
+[EXP-0006](../06-experiments/EXP-0006-network-mutation-probe.md) records the
+mutation probe (A21).
+
 ## Future staged checks
 
-v0.2: transport schedules delivery exactly once or records a defined drop; stable
-node iteration; seeded trace identity; directed partitions; explicit stop rule.
+v0.2 follow-ups: seeded latency/loss trace identity once an RNG ADR exists.
 v0.3: term monotonicity, one vote per term, stale message handling, split votes,
 and stale timeout suppression. v0.4: log matching, leader completeness, apply safety,
 majority commit, recovery state, divergent logs, and partition healing.
 
 The utility compiles tests against only main classes and the JDK. It packages a
-standalone JAR and verifies its expected/repeated output in separate JVM runs.
+standalone JAR and checks both demos, in separate JVM runs, against committed
+fixtures under `src/test/fixtures/` (line endings normalized), twice each.
 
 ## Checking that tests can fail
 

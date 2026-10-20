@@ -3,7 +3,7 @@ title: "Working glossary"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
@@ -11,13 +11,18 @@ tags: [chronos]
 
 | Term | Meaning in Chronos |
 |---|---|
-| Logical tick | Unit of simulated time; no physical duration in v0.1 |
+| Logical tick | Unit of simulated time; still dimensionless in v0.2 |
+| Virtual node | A `NodeId` plus its own `NodeBehavior`; no thread, socket, or shared state |
+| Topology | Fixed membership and directed links, each with a fixed latency in ticks |
+| Latency | Ticks between a send and its delivery on one link; at least 1 in v0.2 |
+| Drop | A send on a missing link: recorded as sent, then dropped, never delivered |
+| Node context | A node's capability object: identity, time, neighbors, send, valid only in its callbacks |
 | Discrete event | Action scheduled at a logical time with deterministic tie order |
 | Insertion sequence | Monotonic scheduler-local tie breaker |
 | Determinism | Same ordered inputs and deterministic behavior yield the same trace |
 | Seed | Initial RNG input; insufficient alone without generator/code/draw order |
 | Scenario | Initial state, configuration, commands, faults, randomness, and stop rule |
-| Trace | Ordered observations; console demo output is a small trace, not persisted replay |
+| Trace | Ordered observations (`chronos-trace/1` lines in v0.2); comparable across reruns, not persisted replay |
 | Replay | Reconstructing a run from recorded deterministic inputs; future work |
 | Time travel | Restoring an earlier state or reconstructing it; future work beyond basic replay |
 | Term | Raft's logical election epoch, distinct from simulation time |

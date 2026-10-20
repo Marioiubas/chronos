@@ -3,13 +3,17 @@ title: "Distributed-system and failure model"
 type: reference
 status: planned
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
 # Distributed-system and failure model
 
-This is the target model for v0.2 onward, not implemented behavior in v0.1.
+This is the target model for v0.2 onward. **Implemented in v0.2:** fixed membership,
+one process, delivery only by scheduled messages, static directed links with fixed
+latency, and sends on missing links recorded as drops
+([ADR-0006](../05-decisions/0006-virtual-network-model.md)). Loss, reordering beyond
+latency, dynamic partitions, crashes, and recovery remain planned.
 
 A finite fixed-membership cluster executes inside a single process. Logical nodes
 communicate only by scheduled message delivery. Transport can eventually delay,

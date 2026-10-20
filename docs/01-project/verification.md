@@ -9,6 +9,41 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v0.2 network gate — 2026-10-20 (passed)
+
+Environment: Claude Code cloud session; Ubuntu 24.04.5 LTS, Linux 6.18 x86_64;
+Eclipse Temurin `25.0.4.1+1-LTS` (the same checksum-verified download as the v0.1
+gate below). Source: clean checkout of `c92e786a39468a91b682233410fc3c89491789b1`.
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` | **Passed**, exit 0: JAR built; 42 passed, 0 failed, 42 total; architecture rules hold in 16 deterministic-package sources; 59 Markdown files, 245 local links, metadata present; packaged demos matched their fixtures and repeated traces |
+| `java -jar build/chronos.jar` | Exit 0; 18 lines ending `# idle t=7 events=13 sent=8 delivered=8 dropped=0` |
+| `java -jar build/chronos.jar ordering` | Exit 0; the three v0.1 ordering lines |
+| `java -jar build/chronos.jar bogus` | Exit 2 with a usage message (checked once on the working tree) |
+
+Generated-file SHA-256 (ignored `build/`):
+- `demo-trace.txt` `5cded30adc611e9ae3715d95e103bb12e3cd6de8c06911cd98f83def19c268f8`,
+  identical to `src/test/fixtures/flood-once.trace` and to the hash recorded for
+  the hand prediction **before** the first run;
+- `ordering-trace.txt` `df4e797220e1a224610afdf717dbe683ab7e1d2882e69a4293e0584840a8e97e`,
+  identical to the v0.1 demo trace;
+- test results `87e28e1d3ef17deea2db320dc45f5b5c8d32efc954c4fd6bee65293e96220fb5`;
+- JAR `6924900430afd420d61c2f13aab8144f09e89be5df77e0a0da16b39e0db19719`.
+
+`check-architecture` was also run on scratch copies with injected violations: a
+`HashMap` import in `network`, a `chronos.app` import in `network`, and
+`System.currentTimeMillis` in `simulation`. All three were rejected. A copy that
+mentioned `Thread` and `HashMap` only in a comment passed. Mutation probes:
+[EXP-0006](../06-experiments/EXP-0006-network-mutation-probe.md); trace prediction:
+[EXP-0005](../06-experiments/EXP-0005-five-node-flood-trace.md).
+
+Hosted CI was not used: the GitHub account's Actions spending-limit/payment block
+from run 5 still applies. The vault notes committed after `c92e786` change the
+Markdown counts; the final count is in the
+[v0.2 journal](../07-journal/2026-10-20-v0.2-network.md).
+
 ## Java 25 gate — 2026-10-20 (passed)
 
 Same Claude Code cloud session as the audit below, after the user widened its

@@ -52,6 +52,53 @@ throw one at runtime. The 2026-10-20 audit showed the narrower
 rethrow (Java 7+) lets `throw failure` compile without `throws Throwable`: the
 compiler knows the `try` block can only throw unchecked types.
 
+## v0.2: the network owns a scheduler instead of being one
+
+[SimulatedNetwork](../../src/main/java/chronos/network/SimulatedNetwork.java) holds a
+private `DeterministicScheduler` (composition). It does not extend it or expose it.
+If nodes could reach the scheduler, they could schedule arbitrary events or read the
+queue, and "nodes communicate only by messages" would be a convention rather than a
+guarantee. Deliveries are ordinary scheduler events, so ordering, budget, and failure
+behavior are reused without being re-implemented.
+
+## Strategy and capability: `NodeBehavior` and `NodeContext`
+
+[NodeBehavior](../../src/main/java/chronos/network/NodeBehavior.java) is a **strategy**.
+The network calls `onStart`/`onMessage` without knowing whether the node is the flood
+demo, a test probe, or (in v0.3) a Raft node, which is a real substitution need.
+[NodeContext](../../src/main/java/chronos/network/NodeContext.java) is a **capability**
+interface: a node receives exactly what it may use (`self`, `now`, `neighbors`, `send`).
+The private `Context` implementation also refuses to send outside that node's own
+callback, so a node cannot keep a context and act later, or act as another node.
+This is least privilege, enforced in code rather than by convention.
+
+Behaviors come from a factory (`Function<NodeId, NodeBehavior>`), one per node. The
+network rejects a shared instance, because two "nodes" sharing one object would
+share memory, which real distributed nodes cannot.
+
+## Values, records, and when not to use a record
+
+`NodeId`, `Message`, and `Link` are records: their identity is their values, and
+validation runs once in the compact constructor. `Topology` is a **final class**,
+because it keeps a derived private lookup index, and a record exposes all of its
+fields. It copies its inputs and exposes only sorted, unmodifiable lists. Changing a
+caller's list later cannot change the network.
+
+## Open versus sealed interfaces
+
+`MessageBody` is **open**: tests and future consensus code must add payload types.
+`TraceEvent` is **sealed**: the network owns the closed set `Sent`, `Delivered`,
+`Dropped`. `TraceFormat` and the tests use an exhaustive `switch` with record
+patterns, so adding an event kind becomes a compile error until every consumer
+handles it. Choosing between the two is a design decision about who is allowed to
+extend a type.
+
+## Data separate from presentation
+
+Trace events are plain data; [TraceFormat](../../src/main/java/chronos/network/TraceFormat.java)
+turns them into text. The future Swing view can present the same events differently
+without changing the network.
+
 ## Planned role state rather than role inheritance
 
 A future Raft node can change follower → candidate → leader during one lifetime.

@@ -11,51 +11,54 @@ tags: [chronos]
 
 ## Current state (2026-10-20)
 
-v0.1 is audited. Every acceptance criterion has implementation and test coverage.
-The audit fixed one scheduler defect and one test gap in commit `5d7a3d2` (15 registered
-cases). See [audit journal](../07-journal/2026-10-20-v0.1-audit.md) and
-[EXP-0004](../06-experiments/EXP-0004-foundation-audit-mutation-probe.md). There is
-still no node, network, Raft, desktop UI, persistence, or replay implementation.
+**v0.1 is complete; v0.2 (virtual network) is implemented and verified** on Eclipse
+Temurin 25.0.4.1+1 at clean code commit `c92e786`:
+- `verify` passed with 42/42 tests, the architecture check, and both demo fixtures;
+- the flood trace equals a hand prediction recorded before the first run;
+- the mutation probe killed 25/25 mutants.
 
-**v0.1 is complete.** The Java 25 gate passed on 2026-10-20 at `6c17477` (Temurin
-25.0.4.1+1, unmodified `verify` and `java -jar`), after the audit first recorded it
-as blocked. See [verification](../01-project/verification.md). The audit branch
-`claude/blissful-gates-63nq3i` is pushed; `main` is unchanged at `256022f`. Merging
-is the user's decision.
+See [status](../01-project/status.md), [ADR-0006](../05-decisions/0006-virtual-network-model.md),
+the [v0.2 journal](../07-journal/2026-10-20-v0.2-network.md),
+[EXP-0005](../06-experiments/EXP-0005-five-node-flood-trace.md), and
+[EXP-0006](../06-experiments/EXP-0006-network-mutation-probe.md).
 
-**Hosted CI is currently unavailable:** GitHub refused to start run 5 because of an
-account Actions spending-limit/payment block (billed $0). Do not re-run it
-repeatedly. Verify in the session instead.
+**Not implemented:** timers, crashes, loss, random latency, Raft, Swing/AWT UI,
+persistence, and replay.
 
-**Cloud sessions:** the base image has only JDK 21. A JDK 25 can be fetched only
-when the environment's network access allows the Adoptium API and GitHub release
-downloads. Put it in scratch space, verify the vendor SHA-256, and never commit it.
-A local session with an installed JDK 25 avoids this.
+**Git:** `origin/claude/blissful-gates-63nq3i` is at `6c17477`. Commits after it
+(`bec22bf`, `3dc5aed`, `c92e786`, and the vault commit) are local until the user
+says "push". `main` is unchanged at `256022f`; merging is the user's decision.
 
-Read [status](../01-project/status.md), [ADR-0005](../05-decisions/0005-jdk-only-project.md),
-and the [engine contract](../02-architecture/deterministic-engine.md) before changing code.
+**Hosted CI is unavailable:** GitHub refused to start run 5 (account Actions
+spending-limit/payment block, billed $0). Verify in the session instead.
+
+**Cloud sessions:** the base image has only JDK 21. JDK 25 can be fetched when the
+environment's network access allows the Adoptium API and GitHub release downloads.
+Put it in scratch space, verify the vendor SHA-256, and never commit it. A local
+session with an installed JDK 25 avoids this.
 
 ## Build and verify
 
 ```sh
 java tools/Chronos.java verify
 java -jar build/chronos.jar
+java -jar build/chronos.jar ordering
 ```
 
 Use a full JDK 25 or newer from the repository root. The utility refuses older JDKs
-by design; do not weaken that guard to make a run pass. If only an older JDK exists,
-a scratch copy with the guard/`--release` lowered is a **diagnostic**, never the
-acceptance gate. Refer to [setup](../01-project/setup.md) for individual tasks.
-
-Repository: [Marioiubas/chronos](https://github.com/Marioiubas/chronos), confirmed
-private 2026-10-20, default branch `main` at `256022f`. Preserve visibility and user
-changes; push only on explicit user instruction.
+by design; do not weaken that guard. Refer to [setup](../01-project/setup.md) for tasks.
+Repository: [Marioiubas/chronos](https://github.com/Marioiubas/chronos), private.
 
 ## Next step
 
-1. The user reviews the [v0.2 proposal](../01-project/v0.2-proposal.md) and answers
-   its decision table. Do **not** implement v0.2 before explicit authorization.
-2. The student works through the explain-back items in the [study plan](../03-java-oop/study-plan.md).
+1. The user decides what comes next. Do **not** start either option without
+   explicit authorization:
+   - **(a)** seeded latency/loss, which needs an RNG ADR first (generator, seed
+     recording, draw order);
+   - **(b)** v0.3 node timers and Raft elections, which need a timer/stale-timeout
+     design first.
+2. The student works through [study plan](../03-java-oop/study-plan.md) items 7–11
+   and the [defense questions](../10-presentation/defense-questions.md).
 
 Course policy, student understanding, and an original-code license remain open
 owner/course matters. Use the [initialization prompt](initialization-prompt.md) for

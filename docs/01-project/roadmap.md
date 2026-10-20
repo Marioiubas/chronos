@@ -13,8 +13,8 @@ Complete and review each stage before expanding scope. Versions are goals, not d
 
 | Version | Deliverable | Exit evidence | State |
 |---|---|---|---|
-| v0.1 | Headless scheduler, build, tests, vault | Ordering/failure contract tests, repeatable demo | Active foundation |
-| v0.2 | Five virtual nodes, messages, topology, fixed then seeded latency | Trace equality, message-routing/drop contracts | [Proposed](v0.2-proposal.md); awaiting authorization |
+| v0.1 | Headless scheduler, build, tests, vault | Ordering/failure contract tests, repeatable demo | Complete (Java 25, 2026-10-20) |
+| v0.2 | Five virtual nodes, messages, topology, fixed then seeded latency | Trace equality, message-routing/drop contracts | Fixed latency [implemented and verified](status.md); seeded latency needs an RNG ADR |
 | v0.3 | Fixed-membership Raft elections and heartbeats | Vote/term invariants, split votes, stale timeout tests | Planned |
 | v0.4 | Log replication, durable-state model, crashes/recovery, partitions | Safety checks under fault scenarios; no minority commit | Planned |
 | v0.5 | Swing/AWT laboratory, inspector, timeline, controls | UI/core separation and headless parity | Planned |

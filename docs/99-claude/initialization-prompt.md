@@ -3,7 +3,7 @@ title: "Claude Code initialization prompt"
 type: prompt
 status: accepted
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
@@ -28,7 +28,7 @@ and a Swing/AWT laboratory. Do not implement later milestones in this session.
 FIRST READ
 1. Root CLAUDE.md.
 2. docs/00-home.md and docs/README.md.
-3. docs/01-project/status.md, v0.1-scope.md, verification.md, and provenance.md.
+3. docs/01-project/status.md, v0.2-proposal.md, verification.md, and provenance.md.
 4. docs/99-claude/session-handoff.md and backlog.md.
 5. docs/02-architecture/overview.md, deterministic-engine.md, and testing-strategy.md.
 6. docs/03-java-oop/learning-objectives.md and design-decisions.md.
@@ -38,25 +38,27 @@ FIRST READ
 Then inspect source, tests, current Git changes, and JDK availability. Existing
 status records describe earlier checks, not proof that your new edits work.
 
-ACTIVE SCOPE: v0.1 ONLY
+ACTIVE SCOPE: v0.2 VIRTUAL NETWORK (v0.1 complete)
 Maintain the JDK-only Java 25 project, explicit Java test runner, immutable logical time,
-and a minimal headless scheduler ordered by (time, insertion sequence). Preserve
-same-tick FIFO, rejection of past scheduling, bounded draining, no recursive
-advancement, and explicit failed-callback freeze behavior unless a documented,
-user-authorized design change supersedes them. Determinism assumes deterministic
-callbacks and input order. v0.1 has no RNG; future randomness needs recorded seeds,
-generator identity, draw order, scenario configuration, and revision.
+the headless scheduler ordered by (time, insertion sequence), and the v0.2 network
+in ADR-0006: fixed topology, fixed latency >= 1, exactly-once delivery on existing
+links, sent-then-dropped on missing links, callback-scoped NodeContext, and the
+chronos-trace/1 format. Preserve same-tick FIFO, rejection of past scheduling,
+bounded draining, no recursive advancement, and the failure freeze unless a
+documented, user-authorized design change supersedes them. There is no RNG yet;
+future randomness needs recorded seeds, generator identity, draw order, scenario
+configuration, and revision.
 
-Do not implement nodes, transport, Raft, Swing/AWT, persistence, replay, cancellation,
-or true time travel merely because they appear on the roadmap. Do not add layers
-or inheritance merely to demonstrate OOP. Explain every significant abstraction
-using a concrete invariant, substitution need, or responsibility boundary.
+Do not implement timers, faults, randomness, Raft, Swing/AWT, persistence, replay,
+cancellation, or true time travel merely because they appear on the roadmap. Do not
+add layers or inheritance merely to demonstrate OOP. Explain every significant
+abstraction using a concrete invariant, substitution need, or responsibility boundary.
 
 FIRST TASK
-Audit the v0.1 foundation against its acceptance criteria. Report gaps in a compact
-checklist. Fix clear v0.1 defects with focused tests. If the foundation already meets
-its scope, summarize the evidence and stop at the milestone boundary. Prepare v0.2
-questions/backlog only; wait for authorization to implement v0.2.
+Read the session handoff. Re-run verification on the current revision. Review v0.2
+against its acceptance list (A1–A21 in the v0.2 proposal) and fix clear defects with
+focused tests. Prepare questions/backlog for the next milestone only; wait for
+explicit authorization before implementing it.
 
 VERIFY
 java tools/Chronos.java verify

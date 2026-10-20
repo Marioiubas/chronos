@@ -32,6 +32,16 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
 8. **Optional refactor exercise:** the scheduler encodes idle/advancing/failed with
    two booleans. Sketch an `enum` alternative and argue which is easier to defend.
    Do not merge it unless it makes an invariant clearer.
+9. **Predict the five-node trace (v0.2):** using only the link table in
+   [EXP-0005](../06-experiments/EXP-0005-five-node-flood-trace.md), write the flood
+   trace by hand, then compare with `java -jar build/chronos.jar`. Explain why n3
+   first hears the rumor via n2 and not directly from n1, and why #2, #4, #6 arrive
+   in that order at t=4.
+10. **Change one rule and predict (v0.2):** set the n1–n3 latency to 2 in a scratch
+    copy. Predict the new first path to n3 and the new message count, then run it.
+11. **Capabilities (v0.2):** explain why sending through a stashed or borrowed
+    `NodeContext` must throw (test `contextIsScopedToItsNodeAndCallback`), and what
+    real-world property of distributed nodes that protects.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

@@ -1,22 +1,25 @@
 ---
-title: "Current v0.1 UML class diagram"
+title: "Current UML class diagram"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
-# Current v0.1 UML class diagram
+# Current UML class diagram
 
-All types below exist in source; `ScheduledEvent` is private inside the scheduler.
-Future node/Raft classes are intentionally absent.
+All types below exist in source as of v0.2. `ScheduledEvent`, `Node`, and `Context`
+are private. Consensus and UI classes are intentionally absent.
+
+## Scheduler core (v0.1)
 
 ```mermaid
 classDiagram
     class SimTime {
         <<record>>
         +long ticks
+        +plus(long) SimTime
         +compareTo(SimTime) int
     }
     class SimulationClock {
@@ -45,16 +48,96 @@ classDiagram
         long sequence
         SimulationAction action
     }
-    class ChronosApplication {
-        +main(String[]) void
-    }
     SimulationClock <|.. DeterministicScheduler
     DeterministicScheduler *-- ScheduledEvent
     ScheduledEvent --> SimTime
     ScheduledEvent --> SimulationAction
     SimulationAction ..> SimulationClock
-    ChronosApplication ..> DeterministicScheduler
 ```
+
+## Virtual network (v0.2)
+
+```mermaid
+classDiagram
+    class NodeId {
+        <<record>>
+        +int number
+    }
+    class MessageBody {
+        <<interface>>
+    }
+    class Message {
+        <<record>>
+        +long id
+        +NodeId source
+        +NodeId destination
+        +SimTime sentAt
+        +MessageBody body
+    }
+    class Link {
+        <<record>>
+        +NodeId from
+        +NodeId to
+        +long latencyTicks
+    }
+    class Topology {
+        <<final>>
+        +of(Collection, Collection) Topology
+        +fullMesh(int, long) Topology
+        +nodes() List
+        +neighbors(NodeId) List
+        +latency(NodeId, NodeId) OptionalLong
+    }
+    class NodeBehavior {
+        <<interface>>
+        +onStart(NodeContext) void
+        +onMessage(NodeContext, Message) void
+    }
+    class NodeContext {
+        <<interface>>
+        +self() NodeId
+        +now() SimTime
+        +neighbors() List
+        +send(NodeId, MessageBody) void
+    }
+    class SimulatedNetwork {
+        -DeterministicScheduler scheduler
+        -List trace
+        -NodeId activeNode
+        +start() void
+        +runUntilIdle(long) long
+        +trace() List
+    }
+    class TraceEvent {
+        <<sealed interface>>
+        +time() SimTime
+        +message() Message
+    }
+    class TraceFormat {
+        +line(TraceEvent) String
+    }
+    class FloodScenario {
+        +topology() Topology
+        +render() List
+    }
+    Message --> MessageBody
+    Message --> NodeId
+    Topology o-- Link
+    SimulatedNetwork *-- DeterministicScheduler
+    SimulatedNetwork --> Topology
+    SimulatedNetwork o-- NodeBehavior : one per node
+    SimulatedNetwork ..> NodeContext : private Context per node
+    SimulatedNetwork *-- TraceEvent
+    NodeBehavior ..> NodeContext
+    NodeBehavior ..> Message
+    TraceEvent --> Message
+    TraceFormat ..> TraceEvent
+    FloodScenario ..> SimulatedNetwork
+    FloodScenario ..> TraceFormat
+```
+
+`TraceEvent` has three nested records: `Sent`, `Delivered`, and `Dropped`.
+`FloodScenario` contains the private `FloodOnce` behavior and the `Rumor` body.
 
 [Domain model](../02-architecture/domain-model.md) ·
 [OOP mapping](../03-java-oop/design-decisions.md)

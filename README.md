@@ -3,13 +3,15 @@
 A **pure Java, JDK-only** distributed-systems simulation laboratory for learning
 object-oriented design, consensus, and fault tolerance through reproducible experiments.
 
-**Current milestone: v0.1 foundation.** The executable demonstrates a headless
-deterministic event scheduler. Virtual nodes, networking, Raft, a Swing/AWT interface,
-and persistent replay are future work.
+**Current milestone: v0.2 virtual network.** Five virtual nodes exchange immutable
+messages over a fixed topology with fixed per-link latency, inside one deterministic
+event scheduler. Every run prints the same observable trace. Timers, faults,
+randomness, Raft, a Swing/AWT interface, and persistent replay are future work.
 
-Application code, tests, build/packaging, and the vault checker use only the Java
-standard library. No external build system, library, test framework, or scripting
-runtime is required. Source and tests target Java 25 without preview features.
+Application code, tests, build/packaging, the architecture check, and the vault
+checker use only the Java standard library. No external build system, library, test
+framework, or scripting runtime is required. Source and tests target Java 25
+without preview features.
 
 ## Build, test, and run
 
@@ -21,26 +23,44 @@ and Windows; only the configured JDK is required.
 java -version
 java tools/Chronos.java verify
 java -jar build/chronos.jar
+java -jar build/chronos.jar ordering
 ```
 
-`verify` compiles the sources with compiler warnings treated as errors, packages a
-standalone JAR, runs the dependency-free tests, checks vault links/metadata, and
-compares two packaged demo runs against the expected trace. It does not download
-anything or contact a dependency registry. Other available tasks:
+`verify`:
+- compiles the sources with compiler warnings treated as errors;
+- packages a standalone JAR and runs the dependency-free tests;
+- checks architecture rules and vault links/metadata;
+- runs both demos twice and compares them with committed fixtures.
+
+It does not download anything or contact a dependency registry. Other tasks:
 
 ```sh
 java tools/Chronos.java build
 java tools/Chronos.java test
 java tools/Chronos.java run
+java tools/Chronos.java check-architecture
 java tools/Chronos.java check-docs
 java tools/Chronos.java clean
 ```
 
 The small [Java utility](tools/Chronos.java) uses the JDK compiler and JAR APIs.
-The application itself runs normally with `java -jar`. Generated classes, JAR,
-successful test report, and demo trace stay under ignored `build/`.
+The application itself runs normally with `java -jar`. Generated classes, the JAR,
+the test report, and demo traces stay under ignored `build/`.
 
-Expected application output (an ordering demo, not a network log):
+Default output: node n1 floods a rumor across five nodes. Shown abbreviated; the
+full expected trace is [src/test/fixtures/flood-once.trace](src/test/fixtures/flood-once.trace).
+
+```text
+# chronos-trace/1 scenario=flood-once nodes=5 links=12
+t=0 SENT #1 n1->n2 Rumor[text=hello, hops=1]
+t=0 SENT #2 n1->n3 Rumor[text=hello, hops=1]
+t=1 DELIVERED #1 n1->n2 Rumor[text=hello, hops=1]
+...
+t=7 DELIVERED #5 n3->n1 Rumor[text=hello, hops=3]
+# idle t=7 events=13 sent=8 delivered=8 dropped=0
+```
+
+`java -jar build/chronos.jar ordering` prints the v0.1 scheduler ordering demo:
 
 ```text
 tick=2 event=earlier
@@ -52,19 +72,20 @@ tick=10 event=second-at-ten
 
 - [Vault home](docs/00-home.md): open `docs/` as an Obsidian vault.
 - [Current status](docs/01-project/status.md) and [verification evidence](docs/01-project/verification.md).
-- [v0.1 scope](docs/01-project/v0.1-scope.md) and [roadmap](docs/01-project/roadmap.md).
+- [v0.2 scope](docs/01-project/v0.2-proposal.md), [ADR-0006](docs/05-decisions/0006-virtual-network-model.md), and [roadmap](docs/01-project/roadmap.md).
 - [CLAUDE.md](CLAUDE.md) and [Claude Code initialization prompt](docs/99-claude/initialization-prompt.md).
 - [Setup](docs/01-project/setup.md) and [JDK-only decision](docs/05-decisions/0005-jdk-only-project.md).
 
 ## Layout
 
 ```text
-src/main/java/chronos/     Application, core values, and deterministic scheduler
+src/main/java/chronos/     core values, scheduler, virtual network, application demos
 src/test/java/chronos/     Behavioral tests and a minimal explicit Java test runner
-tools/Chronos.java        JDK-only build, test, packaging, and documentation utility
-docs/                    Obsidian-compatible Markdown knowledge vault
-CLAUDE.md                Claude Code operating instructions
-.github/workflows/       Hosted verification with the JDK only
+src/test/fixtures/         Expected demo traces compared by verify
+tools/Chronos.java         JDK-only build, test, packaging, architecture, and docs utility
+docs/                      Obsidian-compatible Markdown knowledge vault
+CLAUDE.md                  Claude Code operating instructions
+.github/workflows/         Hosted verification with the JDK only
 ```
 
 The engine stays independent of UI classes and uses logical time. Prefer composition
