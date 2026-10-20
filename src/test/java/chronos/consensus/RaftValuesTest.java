@@ -92,6 +92,14 @@ public final class RaftValuesTest {
                 state(1, 1, 1, Role.CANDIDATE, 1, 0),
                 state(2, 2, 1, Role.FOLLOWER, 1, 0),
                 state(3, 1, 1, Role.LEADER, 1, 1)));
+        // Half of an even cluster is a tie, not a majority.
+        var tie = List.of(
+                state(1, 1, 1, Role.CANDIDATE, 1, 0),
+                state(2, 2, 1, Role.FOLLOWER, 1, 0),
+                state(3, 1, 1, Role.LEADER, 1, 1));
+        List<String> violations = RaftInvariants.violations(tie, 4);
+        assertEquals(1, violations.size());
+        assertTrue(violations.get(0).contains("with only 2 observed votes of 4"));
     }
 
     private static void assertSingleViolation(String expectedFragment, List<TraceEvent> trace) {

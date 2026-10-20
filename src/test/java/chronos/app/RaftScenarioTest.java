@@ -3,9 +3,11 @@ package chronos.app;
 import chronos.consensus.RaftInvariants;
 import chronos.consensus.RaftState;
 import chronos.consensus.Role;
+import chronos.core.NodeId;
 import chronos.network.NetworkConditions;
 import chronos.network.TraceEvent;
 import java.util.List;
+import java.util.TreeMap;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
 
@@ -14,7 +16,8 @@ public final class RaftScenarioTest {
         var suite = new RaftScenarioTest();
         return List.of(
                 new TestCase("RaftScenarioTest.crashedLeaderIsReplacedInALaterTerm", suite::crashedLeaderIsReplacedInALaterTerm),
-                new TestCase("RaftScenarioTest.renderingRepeatsAndReportsInvariants", suite::renderingRepeatsAndReportsInvariants)
+                new TestCase("RaftScenarioTest.renderingRepeatsAndReportsInvariants", suite::renderingRepeatsAndReportsInvariants),
+                new TestCase("RaftScenarioTest.everyObservationReportsAChange", suite::everyObservationReportsAChange)
         );
     }
 
@@ -45,6 +48,16 @@ public final class RaftScenarioTest {
             assertEquals(newLeader, last.leader());
             assertEquals(node.equals(newLeader) ? Role.LEADER : Role.FOLLOWER, last.role());
         }
+    }
+
+    private void everyObservationReportsAChange() {
+        var lastSeen = new TreeMap<NodeId, RaftState>();
+        for (TraceEvent event : RaftScenario.run(NetworkConditions.FIXED).network().trace()) {
+            if (event instanceof TraceEvent.Observed(_, var node, RaftState state)) {
+                assertFalse(state.equals(lastSeen.put(node, state)));
+            }
+        }
+        assertEquals(5, lastSeen.size());
     }
 
     private void renderingRepeatsAndReportsInvariants() {

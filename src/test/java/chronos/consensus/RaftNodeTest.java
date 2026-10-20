@@ -88,6 +88,7 @@ public final class RaftNodeTest {
                 new TestCase("RaftNodeTest.leaderStepsDownOnHigherTermAndStopsHeartbeats", suite::leaderStepsDownOnHigherTermAndStopsHeartbeats),
                 new TestCase("RaftNodeTest.staleAndDuplicateVotesDoNotCount", suite::staleAndDuplicateVotesDoNotCount),
                 new TestCase("RaftNodeTest.majorityOfDistinctVotesElectsAndHeartbeatsAtOnce", suite::majorityOfDistinctVotesElectsAndHeartbeatsAtOnce),
+                new TestCase("RaftNodeTest.halfOfAnEvenClusterIsNotAMajority", suite::halfOfAnEvenClusterIsNotAMajority),
                 new TestCase("RaftNodeTest.rejectsForeignBodiesNonMembersAndOutsiders", suite::rejectsForeignBodiesNonMembersAndOutsiders)
         );
     }
@@ -175,6 +176,17 @@ public final class RaftNodeTest {
         assertEquals(new RaftState(1, Role.LEADER, N1, N1), cluster.subject().state());
         assertTrue(cluster.peers().get(new NodeId(4)).received.contains(
                 "t=8 AppendEntries[term=1, prevLogIndex=0, prevLogTerm=0, entries=[], leaderCommit=0]"));
+    }
+
+    private void halfOfAnEvenClusterIsNotAMajority() {
+        // Four members: self + n2 is 2 of 4, a tie, not a majority; n3's vote at t=8 makes 3 of 4.
+        var cluster = cluster(4, new RaftConfig(5, 5, 1), List.of(), Map.of(
+                N2, List.of(new Planned(6, N1, new RaftMessage.VoteReply(1, true))),
+                N3, List.of(new Planned(8, N1, new RaftMessage.VoteReply(1, true)))));
+        cluster.network().runUntil(new SimTime(8), 1000);
+        assertEquals(new RaftState(1, Role.CANDIDATE, N1, null), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(9), 1000);
+        assertEquals(new RaftState(1, Role.LEADER, N1, N1), cluster.subject().state());
     }
 
     private void rejectsForeignBodiesNonMembersAndOutsiders() {
