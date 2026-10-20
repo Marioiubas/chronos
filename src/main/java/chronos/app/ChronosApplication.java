@@ -7,12 +7,15 @@ import java.util.List;
 
 /**
  * Headless entry point. {@code flood} prints the five-node flood trace, {@code raft} the
- * five-node Raft election with a leader crash; both take {@code [seed=N] [jitter=TICKS]
- * [loss=PER_MILLE]} (all 0 by default). {@code ordering} prints the v0.1 demo.
+ * five-node Raft election with a leader crash, {@code replicate} Raft replication with a
+ * follower crash and recovery, and {@code partition minority-leader|majority-leader} a
+ * 2/3 partition with commands on both sides (EXP-0002). These take {@code [seed=N]
+ * [jitter=TICKS] [loss=PER_MILLE]} (all 0 by default). {@code ordering} prints the v0.1 demo.
  */
 public final class ChronosApplication {
     private static final String USAGE = "Usage: java -jar chronos.jar "
-            + "[flood|raft [seed=N] [jitter=TICKS] [loss=PER_MILLE] | ordering]";
+            + "[flood|raft|replicate|partition minority-leader|majority-leader] "
+            + "[seed=N] [jitter=TICKS] [loss=PER_MILLE] | ordering";
 
     private ChronosApplication() {}
 
@@ -32,7 +35,7 @@ public final class ChronosApplication {
     }
 
     /** Validates the command line before anything runs, so usage errors never mask run failures. */
-    private static Runnable select(String demo, List<String> options) {
+    static Runnable select(String demo, List<String> options) {
         return switch (demo) {
             case "flood" -> {
                 NetworkConditions conditions = conditions(options);
@@ -41,6 +44,18 @@ public final class ChronosApplication {
             case "raft" -> {
                 NetworkConditions conditions = conditions(options);
                 yield () -> RaftScenario.render(conditions).forEach(System.out::println);
+            }
+            case "replicate" -> {
+                NetworkConditions conditions = conditions(options);
+                yield () -> ReplicationScenario.render(conditions).forEach(System.out::println);
+            }
+            case "partition" -> {
+                if (options.isEmpty()) {
+                    throw new IllegalArgumentException("The partition demo needs minority-leader or majority-leader");
+                }
+                PartitionScenario.Placement placement = PartitionScenario.Placement.parse(options.get(0));
+                NetworkConditions conditions = conditions(options.subList(1, options.size()));
+                yield () -> PartitionScenario.render(placement, conditions).forEach(System.out::println);
             }
             case "ordering" -> {
                 if (!options.isEmpty()) {
