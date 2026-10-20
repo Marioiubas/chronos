@@ -111,7 +111,7 @@ The unmodified copy passed.
 |---|---|---|---|
 | `587bb4b` (176 cases) | 70 | 56 by `test`, 1 (M3) only by the `verify` fixture | P15, R3, M4, M6, M10, T11, B3, B5, B8, B9, B10, E2, V2 |
 | `3a7d8c8` (181 cases), survivors and new mutants | 16 | 16 by `test` | None |
-| `3a7d8c8`, full set | See the run history | | |
+| `3a7d8c8` (181 cases), full set | 75 (70 + 5 new) | 71 by `test`, none needing `verify` | None; 4 no longer apply because their code was removed (B1 replaced by B1b; B8, B9, V2) |
 
 | Mutant | Defect | Why it survived | Resolution |
 |---|---|---|---|
@@ -152,6 +152,7 @@ The unmodified copy passed.
 | 2026-10-20 | `92c9955` | H3 and H4 checked by hand |
 | 2026-10-20 | `587bb4b` | First probe: 57/70 killed, 13 survivors |
 | 2026-10-20 | `3a7d8c8` | 13 survivors resolved (10 tests, 3 removals); re-probe 16/16 killed |
+| 2026-10-20 | `3a7d8c8` | Full set re-run: 71/71 applicable mutants killed by `test`; 4 not applicable (code removed) |
 
 [ADR-0011](../05-decisions/0011-experiment-runner.md) ·
 [EXP-0011](EXP-0011-loss-and-elections.md) · [Methodology](methodology.md)
