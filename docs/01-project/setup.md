@@ -29,7 +29,15 @@ java -jar build/chronos.jar ordering                          # v0.1 scheduler o
 java -jar build/chronos.jar lab                               # Swing laboratory window (needs a display, v0.5)
 java -jar build/chronos.jar script src/test/fixtures/lab-session.script   # replay a lab script as a trace
 java -jar build/chronos.jar render src/test/fixtures/lab-session.script build/lab.png   # picture, no display needed
+java -jar build/chronos.jar experiment docs/06-experiments/data/exp-0011.plan          # one CSV row per run (v1.0)
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0011.plan build/report  # runs, summary, charts (v1.0)
 ```
+
+The `build` task writes the commit (`Chronos-Revision`, read from `.git` files)
+and a SHA-256 of `src/main/java` (`Chronos-Source-Digest`) into the JAR
+manifest. `report` copies both into the first line of each CSV it writes
+([ADR-0011](../05-decisions/0011-experiment-runner.md)). Presentation figures:
+[figures](../10-presentation/figures.md).
 
 To check the real window where there is no physical screen (for example in a
 cloud container with Xvfb installed):
@@ -42,11 +50,11 @@ xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalk
 
 | Command suffix | Behavior |
 |---|---|
-| `verify` (default) | Clean, compile/package, run tests, check architecture and vault, compare all eight demo runs with their fixtures twice |
+| `verify` (default) | Clean, compile/package, run tests, check architecture and vault, compare all nine packaged runs (eight demos and the smoke experiment) with their fixtures twice |
 | `build` | Compile main sources and package `build/chronos.jar` |
 | `test` | Compile main/tests and run the explicit Java test suites |
 | `run` | Build and run the default (flood) demo |
-| `check-architecture` | Forbid nondeterministic APIs and upward imports in deterministic packages |
+| `check-architecture` | Forbid nondeterministic APIs and upward imports in deterministic packages; separate rules for the AWT packages `ui` and `chart` |
 | `check-docs` | Validate local Markdown file targets and required note metadata |
 | `clean` | Remove generated `build/` only |
 

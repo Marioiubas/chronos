@@ -263,5 +263,70 @@ setup + actions + end tick, which is just data.
 - Turning commands into values is what makes "the window and the command line
   produce the same trace" a testable statement instead of a hope.
 
+## v1.0: the interface lives with its consumer
+
+[Scenario](../../src/main/java/chronos/experiment/Scenario.java) is declared in
+`experiment`, the package that *calls* it. The implementations live in `app`,
+which already owns the demos
+([ScenarioCatalog](../../src/main/java/chronos/app/ScenarioCatalog.java)).
+- If the interface lived in `app`, the runner would have to import `app`, the
+  composition root, and the dependency would point upward.
+- With the interface beside the runner, `app → experiment` is the only edge.
+  The runner can be tested with tiny fake scenarios, and it knows nothing about
+  partitions or lab scripts.
+
+This is dependency inversion as a concrete placement decision, not a layer.
+
+## v1.0: one small record instead of a class per scenario
+
+Four demos and any number of lab scripts must each become a `Scenario`. Instead
+of four adapter classes, `ScenarioCatalog.Named` is a record holding a name and a
+`Function<NetworkConditions, ScenarioRun>`, and it implements the interface by
+calling that function. Each demo is then one lambda.
+- The variation between scenarios is only *what runs*, which is exactly what a
+  function value expresses.
+- A class per scenario would add four files with one line of difference each.
+
+## v1.0: an enum whose constants are the vocabulary
+
+[Metric](../../src/main/java/chronos/experiment/Metric.java) is the list of
+everything a run can be measured by. Plans and charts name metrics by
+`column()` text, and `Metric.parse` turns it back into a constant, so a typo in a
+plan fails at load time with "Unknown metric". It does not fail later as an
+empty column.
+[RunMetrics](../../src/main/java/chronos/experiment/RunMetrics.java) stores the
+values in an `EnumMap` (declaration order, never hash order). Its constructor
+rejects a map that lacks any metric, so "every metric has a value or an explicit
+empty one" is an invariant, not a hope. A missing value is an
+`OptionalLong.empty()`, never a fake zero: a run with no leader has no "time to
+first leader".
+
+## v1.0: pattern matching over the trace
+
+`RunMetrics.of` computes every metric with one `switch` over the sealed
+`TraceEvent`, using record patterns such as
+`Observed(SimTime time, _, RaftState state)`. The compiler checks the switch
+against the sealed hierarchy, and metrics are computed from typed facts, never by
+parsing printed text. The same `RaftInvariants.leaders` method that the monitors
+use counts leader terms, so the metric and the safety check cannot disagree on
+what a leader is.
+
+## v1.0: a self-contained chart package
+
+[BarChart](../../src/main/java/chronos/chart/BarChart.java) draws only its own
+[ChartData](../../src/main/java/chronos/chart/ChartData.java) records, and
+`check-architecture` forbids `chart` from referencing any other chronos package.
+The conversion from experiment summaries to bars lives in `app`
+(`ExperimentCommands.chart`).
+- The chart can be tested with three hand-made bars, with no Raft at all.
+- The same class could draw any other bar data.
+- Its geometry (`plot()`, `y(value)`, `bar(index)`) is package-private and
+  tested by numbers. The pixels are tested by reading the image back.
+
+The v1.0 mutation probe also removed code: a whole-number branch and a
+floating-point tolerance changed no output for any value the app can produce.
+Code that no test or input can distinguish is code the student would have to
+defend without evidence.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

@@ -14,8 +14,10 @@ tags: [chronos]
 - v0.2 virtual network: complete (fixed latency; seeded jitter and loss, v0.2.1).
 - v0.3 Raft elections and heartbeats: complete.
 - v0.4 Raft log replication, recovery, partitions, and client commands: complete.
-- **v0.5 Swing/AWT laboratory: complete**, verified on Java 25 (2026-10-20; final
-  revision in [verification](verification.md)).
+- v0.5 Swing/AWT laboratory: complete.
+- **v1.0 experiment runner, datasets, charts, and presentation drafts:
+  complete**, verified on Java 25 (2026-10-20; final revision in
+  [verification](verification.md)). This finishes the roadmap.
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.
@@ -27,14 +29,39 @@ only the standard JDK.
 | Network | Topology, messages, seeded jitter/loss, named timers, `draw`, typed `Observation`s; crash, **recovery**, **partitions** (delivery-time rule), **client input**; trace schema 4 | Facility, fault, and seeded tests passed |
 | Raft | `RaftNode` (Figure 2 for fixed membership): elections, heartbeats, **replication** with consistency check and conflict-only truncation, current-term commit with a no-op, ordered apply, recovery, command rejection; `RaftCluster` wiring; `RaftInvariants` trace and final-log monitors | Scripted-peer, cluster, scenario, and monitor tests passed ([EXP-0009](../06-experiments/EXP-0009-raft-replication.md)) |
 | Laboratory (v0.5) | `visualization`: `LabSession` (controls at the current tick, recorded), `LabScript` (`chronos-lab/1`), `ClusterView` read model; `ui`: Swing window that owns its components, controller without Swing | Parity, script, read-model, controller, and headless Swing tests; real window under Xvfb ([EXP-0010](../06-experiments/EXP-0010-laboratory.md)) |
-| Demos and commands | `flood`, `raft`, `replicate`, `partition minority-leader\|majority-leader`, `ordering`; **`lab`**, **`script FILE`**, **`render FILE PNG`** | Eight packaged runs (including the `lab-session` script) matched fixtures twice |
-| Experiments | [EXP-0002](../06-experiments/EXP-0002-majority-partition.md): 2/3 partition, 2 placements × 20 seeds × 2 network conditions | 80 runs, 0 violations; minority-only command never applied |
-| Tests | Explicit runner, 153 registered cases | 153 passed, 0 failed; v0.5 probe in [EXP-0010](../06-experiments/EXP-0010-laboratory.md); v0.4: 127/127 ([EXP-0009](../06-experiments/EXP-0009-raft-replication.md)) |
-| Build tooling | `verify` = build, test, `check-architecture`, docs, demo fixtures; `tools/LabWalkthrough.java` for a real display | `verify` exit 0 (see [verification](verification.md)) |
-| Architecture rules | Deterministic rules for `core`/`simulation`/`network`/`consensus`/`visualization`; UI rules for `ui` | 42 deterministic and 6 UI sources passed; injected violations rejected |
+| Experiments (v1.0) | `experiment`: `ExperimentPlan` (`chronos-experiment/1`), `Scenario`, 14 `Metric`s computed from the trace, `ExperimentRunner`, `ResultTable` (CSV, summaries); `chart`: `BarChart`; `app`: scenario catalog (demos and `script:PATH`), provenance from the JAR manifest | Plan, metric, runner, table, chart, and command tests; smoke fixture; probe ([EXP-0012](../06-experiments/EXP-0012-experiment-runner.md)) |
+| Demos and commands | `flood`, `raft`, `replicate`, `partition minority-leader\|majority-leader`, `ordering`; `lab`, `script FILE`, `render FILE PNG`; **`experiment PLAN`**, **`report PLAN DIR`** | Nine packaged runs (eight demos and the smoke experiment) matched fixtures twice |
+| Experiment records | [EXP-0002](../06-experiments/EXP-0002-majority-partition.md) (80-run partition sweep, re-run through the runner); [EXP-0011](../06-experiments/EXP-0011-loss-and-elections.md) (150 runs, loss 0–300‰) | Committed datasets under `docs/06-experiments/data/` regenerate byte for byte; 0 violations in all 230 runs |
+| Tests | Explicit runner, 181 registered cases | 181 passed, 0 failed; v1.0 probe in [EXP-0012](../06-experiments/EXP-0012-experiment-runner.md); v0.5: 48/48 ([EXP-0010](../06-experiments/EXP-0010-laboratory.md)); v0.4: 127/127 ([EXP-0009](../06-experiments/EXP-0009-raft-replication.md)) |
+| Build tooling | `verify` = build, test, `check-architecture`, docs, packaged-run fixtures; the JAR manifest records the commit and a source digest; `tools/LabWalkthrough.java` for a real display | `verify` exit 0 (see [verification](verification.md)) |
+| Architecture rules | Deterministic rules for `core`/`simulation`/`network`/`consensus`/`experiment`/`visualization`; AWT rules for `ui` and `chart` | 50 deterministic and 9 AWT sources passed; injected violations rejected |
 | GitHub | [Marioiubas/chronos](https://github.com/Marioiubas/chronos), private | Work branch `claude/blissful-gates-63nq3i`, pushed under the user's standing authorization |
 | Hosted CI | Foundation CI (Temurin 25) | Not running: account Actions spending-limit/payment block |
-| Future | v1.0 experiment runner, charts, presentation | Not implemented |
+| Presentation | Draft deck outline with speaker notes, figure commands, live-demo plan, rehearsal checklist, defense questions | Figures regenerated; live-demo steps replayed through `LabController`. Not rehearsed by the student |
+| Future | No milestone after v1.0 is committed; candidates in the [backlog](../99-claude/backlog.md) | Not started |
+
+## What v1.0 does
+
+- **Plans as data.** A `chronos-experiment/1` file lists scenarios, network
+  conditions, seeds, and the metrics to chart. Every combination is one run on
+  a fresh cluster. A scenario is a demo or `script:PATH`, a lab script that
+  takes each run's seed and conditions.
+- **Metrics from typed facts.** Fourteen whole-number metrics (events, messages,
+  first leader tick, leader terms, final term, commands, rejected, accepted,
+  applied, accepted but never applied, converged, violations) are computed from
+  the trace's typed events and the final cluster. A missing value stays empty.
+- **Results bound to code.** `experiment PLAN` prints one CSV row per run.
+  `report PLAN DIR` writes that table and a summary (n, mean, minimum, maximum
+  per group). Each starts with a provenance line: experiment, run count, commit,
+  SHA-256 of the sources, and Java version. It also writes one bar chart per
+  `chart` line.
+- **Committed evidence.** The EXP-0002 and EXP-0011 datasets are in
+  `docs/06-experiments/data/`. EXP-0011's hypotheses were committed before its
+  run.
+- **Presentation drafts** in `docs/10-presentation/`. Every figure comes from a
+  command.
+
+Design: [ADR-0011](../05-decisions/0011-experiment-runner.md).
 
 ## What v0.5 does
 
@@ -96,6 +123,12 @@ Design: [ADR-0009](../05-decisions/0009-replication-recovery-partitions.md).
 - Durable writes are modeled as instantaneous and atomic; no disk faults.
 - Leader election and convergence are liveness observations under the stated
   timing; finite seeded runs are evidence, not proofs.
+- Experiment metrics are end-of-run summaries in ticks and counts. They are not
+  time series and not performance benchmarks. `converged` is a snapshot at the
+  horizon.
+- Plans vary seeds and network conditions only, not Raft timing or cluster size.
+- The presentation materials are drafts. They are not evidence that the student
+  understands the code, and the course has not approved them.
 
 Earlier evidence: [verification](verification.md) and experiments
 [EXP-0004](../06-experiments/EXP-0004-foundation-audit-mutation-probe.md) through

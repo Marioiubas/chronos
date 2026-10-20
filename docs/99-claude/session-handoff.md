@@ -11,13 +11,14 @@ tags: [chronos]
 
 ## Current state (2026-10-20)
 
-**v0.1 through v0.5 are complete.** The laboratory is verified; see
+**v0.1 through v1.0 are complete; the roadmap is finished.** For v1.0, see
 [verification](../01-project/verification.md) for the final revision and counts,
-[ADR-0010](../05-decisions/0010-swing-laboratory.md),
-[EXP-0010](../06-experiments/EXP-0010-laboratory.md), and the
-[v0.5 journal](../07-journal/2026-10-20-v0.5-laboratory.md). Earlier: v0.4
-replication ([EXP-0009](../06-experiments/EXP-0009-raft-replication.md),
-[EXP-0002](../06-experiments/EXP-0002-majority-partition.md)).
+[ADR-0011](../05-decisions/0011-experiment-runner.md),
+[EXP-0011](../06-experiments/EXP-0011-loss-and-elections.md),
+[EXP-0012](../06-experiments/EXP-0012-experiment-runner.md), the re-run
+[EXP-0002](../06-experiments/EXP-0002-majority-partition.md), and the
+[v1.0 journal](../07-journal/2026-10-20-v1.0-experiments.md). Earlier: the v0.5
+laboratory ([EXP-0010](../06-experiments/EXP-0010-laboratory.md)).
 
 **Standing authorization ([provenance](../01-project/provenance.md)):** progress
 through roadmap milestones independently and push the work branch
@@ -36,7 +37,14 @@ space from the Adoptium API, verify its SHA-256, and never commit it.
 java tools/Chronos.java verify
 java -jar build/chronos.jar script src/test/fixtures/lab-session.script
 java -jar build/chronos.jar render src/test/fixtures/lab-session.script build/lab.png
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0011.plan build/report
 ```
+
+Committed datasets: regenerate a plan with `experiment PLAN` and compare it with
+the dataset (minus the provenance line). Any difference means the simulation
+changed since the experiment: re-run the experiment and add a row to its run
+history; never edit a dataset by hand. Presentation figures:
+[figures](../10-presentation/figures.md).
 
 Other commands:
 - the demos `flood`, `raft`, `replicate`, and `partition minority-leader|majority-leader`
@@ -69,14 +77,16 @@ For each milestone:
 6. Run probes from a separate clean `git worktree`, so the working tree can be
    edited while they run (each mutant copies the probed tree).
 7. Write an experiment record, a journal entry, and status, then push.
+8. For a new experiment, commit and push the plan and hypotheses before the
+   first run (pre-registration, as in EXP-0011).
 
-## Next step: v1.0 (experiment runner, charts, presentation)
+## Next step: the owner's choice
 
-Planned in the [backlog](backlog.md). Write an ADR first, covering:
-- experiment definitions as data;
-- revision-bound result tables;
-- honest metrics in ticks, with no benchmark claims;
-- Java2D charts rendered headlessly;
-- the presentation's figures and a fallback plan.
+The roadmap ends at v1.0, so **no further milestone is authorized by it**. Ask
+the owner which candidate in the [backlog](backlog.md) comes next. PreVote is the
+natural one: EXP-0002 measured the disruptive rejoin it removes, so a before
+and after experiment is ready to design. Whatever is chosen gets an ADR first.
 
-Re-run EXP-0002 through the runner as the first dataset.
+Owner items still open: the student's explain-back (study plan items 1–24),
+rehearsing and rewriting the presentation, course rules, a license, CI billing,
+and a run of the laboratory on a real desktop.

@@ -22,36 +22,32 @@ finish and verify each milestone before starting the next.
 - [x] v0.3 Raft elections and heartbeats; see the [v0.3 journal](../07-journal/2026-10-20-v0.3-raft-elections.md).
 - [x] v0.4 replication, recovery, partitions, client commands, EXP-0002; see the [v0.4 journal](../07-journal/2026-10-20-v0.4-replication.md).
 - [x] v0.5 Swing/AWT laboratory with replayable scripts; see the [v0.5 journal](../07-journal/2026-10-20-v0.5-laboratory.md).
+- [x] v1.0 experiment runner, committed datasets (EXP-0002 re-run, EXP-0011), bar
+  charts, and draft presentation materials; see the [v1.0 journal](../07-journal/2026-10-20-v1.0-experiments.md).
+  A line chart was considered in this backlog; the ADR chose bar charts only.
 
-## Next: v1.0 — experiment runner, charts, presentation
+## Candidates after v1.0 (owner's choice; none started)
 
-1. **ADR first:**
-   - an experiment definition as data: which scripts or scenarios, which seeds
-     and network conditions, which metrics, and the horizon;
-   - result tables bound to a revision (CSV written by `app`, with the source
-     revision and JDK in a header);
-   - which metrics are honest to report. Examples: commits, elections, terms,
-     time to the first leader, time to converge, and minority commits (must be 0).
-     Ticks are not seconds, and nothing here is a performance benchmark.
-2. **Runner:** `java -jar build/chronos.jar experiment FILE` replaces the shell
-   loop used for EXP-0002, and re-runs it as the first dataset.
-3. **Charts:** small Java2D bar and line charts rendered to PNG, headless, from
-   the result tables. They are tested by pixels and data, like the laboratory.
-4. **Presentation:** the deck outline in `docs/10-presentation/`, with figures
-   produced by `render` and the chart command, plus a rehearsal checklist with a
-   headless fallback.
-5. **Owner items** stay open: the student's explain-back, course rules, and a
-   license.
+Each needs the owner's go-ahead and an ADR first.
 
-## Later milestones
-
-- **Deferred Raft work:** PreVote (EXP-0002 shows the disruptive rejoin), client
-  retries with deduplication, snapshots, membership change, linearizable reads.
+1. **PreVote.** A candidate first asks whether it *could* win before raising its
+   term. Test it with a before and after experiment on the EXP-0002 majority-leader
+   plan: final terms and deposed leaders after a heal. Safety metrics must stay at 0.
+2. **Time-series metrics.** For example, ticks without a leader, or time to
+   converge after the last fault. EXP-0011 showed that an end-of-run snapshot
+   cannot tell "settling" from "diverged".
+3. **Plans that vary Raft timing and cluster size** (election timeout range,
+   heartbeat, 3/5/7 nodes). ADR-0011 limits plans to seeds and network conditions.
+4. **Client retries with deduplication** (exactly-once commands).
+5. **Deferred Raft work:** snapshots and log compaction, membership change, and
+   linearizable reads.
 
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
-- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–20.
+- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–24.
+- [ ] Rewrite and rehearse the [presentation draft](../10-presentation/presentation-outline.md),
+  including the AI-assistance slide, using the [rehearsal checklist](../10-presentation/rehearsal-checklist.md).
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.
 - [ ] Run the laboratory on a real desktop display (only Xvfb has been used so far).
 - [ ] Choose an original-code license before public licensing/reuse.

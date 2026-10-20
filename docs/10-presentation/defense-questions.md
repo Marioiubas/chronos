@@ -51,6 +51,21 @@ tags: [chronos]
   extending them?
 - How is the UI tested without a screen, and what did the Xvfb walkthrough add?
 - Why is rewind a re-execution, and what does it cost as runs grow?
+- Why is an experiment a plan file (scenarios × conditions × seeds) and not a loop
+  in code?
+- Why is `Scenario` declared in `experiment` but implemented in `app`? Which
+  direction would the dependency point otherwise?
+- Why are metrics computed from typed trace events instead of the printed trace?
+- What does a dataset's provenance line bind it to, and what can it not detect
+  (an uncommitted change, a different JDK, a changed test)?
+- Why are the CSV datasets committed but the chart PNGs regenerated?
+- Why may `chart` not import `experiment`, and where are summaries turned into
+  chart data?
+- Why were EXP-0011's hypotheses committed before the first run?
+- What does the gap between `final_term` and `leader_terms` count?
+- How can `converged` be 0 in a run with no violations, and what would separate
+  "still settling" from "diverged"?
+- Why do runs execute one after another instead of on a thread pool?
 - Which features are absent, and which tests were actually executed?
 - Why is at most one leader per term more precise than one global leader forever?
 - Why does a successful election not establish log replication correctness?

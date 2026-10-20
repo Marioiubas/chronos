@@ -170,9 +170,35 @@ would hide.
   Play, screenshots, and a parity verdict
   ([EXP-0010](../06-experiments/EXP-0010-laboratory.md)).
 
+## Experiment checks (v1.0, implemented)
+
+- **Plans** (`ExperimentPlanTest`): an exact text round trip; run order
+  (scenario, then conditions, then seed); every malformed or inconsistent plan
+  rejected with a line number, including a misspelled `loss=` key.
+- **Metrics** (`RunMetricsTest`): hand-checked runs of the default cluster,
+  cross-checked against the trace footer's independent counts. They cover a
+  missing leader and an uncommitted entry, a recovered node observed last with
+  an old term, and equal commands at different indexes.
+- **Runner and tables** (`ExperimentRunnerTest`, `ResultTableTest`): plan order,
+  run independence (a row does not depend on its neighbors), repeatability,
+  unknown scenarios failing before anything runs, empty cells for missing
+  values, exact CSV quoting, and summary grouping.
+- **Charts** (`BarChartTest`): axis ends, bar geometry, pixels of bars,
+  whiskers, and background, label shortening, and validation. All are painted
+  headlessly.
+- **Commands** (`ExperimentCommandsTest`, `CommandLineTest`): the scenario
+  catalog, lab scripts taking each run's conditions, the report's files and
+  provenance line, chart data, and the committed plans and presentation
+  scripts still parsing.
+- **Packaged:** `verify` runs the smoke plan (`experiment-smoke.plan`) twice and
+  compares the CSV with `experiment-smoke.csv`.
+- **By hand:** revision reading and source digests, plus injected
+  architecture violations ([EXP-0012](../06-experiments/EXP-0012-experiment-runner.md)).
+
 The utility compiles tests against only main classes and the JDK. It packages a
-standalone JAR and checks all eight demo runs, in separate JVM runs, against committed
-fixtures under `src/test/fixtures/` (line endings normalized), twice each.
+standalone JAR and checks all nine packaged runs (eight demos and the smoke
+experiment), in separate JVM runs, against committed fixtures under
+`src/test/fixtures/` (line endings normalized), twice each.
 
 ## Checking that tests can fail
 

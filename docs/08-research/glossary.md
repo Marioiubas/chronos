@@ -31,7 +31,7 @@ tags: [chronos]
 | Heartbeat | An empty AppendEntries a leader sends periodically to suppress elections |
 | Scenario | Initial state, configuration, commands, faults, randomness, and stop rule |
 | Trace | Ordered observations (`chronos-trace/4` lines since v0.4); comparable across reruns, not persisted replay |
-| Replay | Reconstructing a run from recorded deterministic inputs; future work |
+| Replay | Reconstructing a run from recorded deterministic inputs: a lab script (v0.5) or a plan's seeded run (v1.0) |
 | Time travel | Restoring an earlier state or reconstructing it; future work beyond basic replay |
 | Term | Raft's logical election epoch, distinct from simulation time |
 | Quorum | Majority of fixed cluster membership in the initial Raft model |
@@ -53,6 +53,14 @@ tags: [chronos]
 | Read model / view | Immutable records (`ClusterView`, `NodeView`) the window draws; never simulation objects |
 | Event Dispatch Thread | Swing's single UI thread; all lab work runs on it, so the session has one writer |
 | Disruptive rejoin | A node that was cut off returns with a higher term and deposes a working leader; PreVote would prevent it (not implemented) |
+| Experiment plan | `chronos-experiment/1` text: scenarios × conditions lines × seeds, plus the metrics to chart; each run is a fresh cluster (v1.0) |
+| Metric | A whole-number measurement of one finished run, in counts or ticks, computed from the typed trace; may be explicitly missing |
+| Run table / summary | One CSV row per run; one row per scenario and conditions with n, mean, minimum, and maximum of every metric |
+| Provenance line | The first line of a result file: experiment, run count, commit, source digest, Java version |
+| Source digest | SHA-256 over the paths and bytes of `src/main/java`; identifies the code even in an uncommitted tree |
+| Dataset | A committed run table and summary under `docs/06-experiments/data/`, regenerable byte for byte at its revision |
+| Pre-registration | Committing an experiment's hypotheses and plan before the first run (EXP-0011) |
+| Converged (metric) | 1 when every node ends with the same, fully applied log at the horizon; a snapshot, so it can be 0 mid-election |
 
 [Engine contract](../02-architecture/deterministic-engine.md) ·
 [System model](../04-distributed-systems/system-model.md)

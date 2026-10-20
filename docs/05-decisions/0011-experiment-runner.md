@@ -161,3 +161,32 @@ Replay already exists: lab scripts (ADR-0010) and seeded demos rerun exactly.
 Builds on [ADR-0010](0010-swing-laboratory.md), [ADR-0009](0009-replication-recovery-partitions.md),
 and [ADR-0005](0005-jdk-only-project.md). Methodology:
 [experiment methodology](../06-experiments/methodology.md).
+
+## Implementation notes (2026-10-20)
+
+The decision stands. Details the code (`589324a`, `92c9955`, `3a7d8c8`) adds:
+
+- **Scenario adapters are one record.** `ScenarioCatalog.Named` holds a name and
+  a function from conditions to a run. Each demo and each `script:PATH` is one
+  lambda, not a class. Script paths resolve against the plan file's directory.
+- **Metric definitions.**
+  - `final_term` is the highest term any node reached, not the last one
+    observed: a recovered node can be observed last with an old term.
+  - `accepted` and `applied` key entries by (index, term, command), so equal
+    commands at different positions count twice.
+  - `leader_terms` reuses `RaftInvariants.leaders`, the same definition the
+    monitors use.
+  - `converged` is a snapshot at the horizon (EXP-0011 shows it can be 0 while
+    an election settles).
+- **Revision reading** handles a branch (loose or packed ref), a detached head,
+  a linked worktree (`gitdir:` with an absolute or relative path, plus
+  `commondir`), and a missing or unreadable `.git` (`unknown`). It was checked
+  by hand in a scratch clone (EXP-0012).
+- **`Provenance.of(attributes)`** makes the manifest reading testable. A missing
+  attribute is `unknown`.
+- **The mutation probe removed code** that changed no output for any value the
+  app can produce: a whole-number branch in `BarChart.number`, and a
+  floating-point tolerance (with an unreachable step) in `niceCeiling`.
+- **Presentation figures** come from three lab scripts in
+  `docs/10-presentation/figures/`. They are exactly what the live demo's button
+  presses record, and a test keeps them, and the committed plans, parseable.

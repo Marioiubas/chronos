@@ -15,13 +15,15 @@ tags: [chronos]
 | `chronos.simulation` | Core + Java collections | Network, Swing/AWT, sockets, wall-clock policy | Scheduler + actions |
 | `chronos.network` | Core + simulation | Consensus, visualization, app; hash-ordered iteration | Topology, messages, seeded links, timers, observations, crash and recovery, partitions, client input, trace |
 | `chronos.consensus` | Core + network contracts | Visualization, app; direct scheduler access | Raft (elections, replication, recovery), `RaftCluster` wiring, invariant monitors |
-| `chronos.visualization` | Core, simulation, network, consensus | UI toolkits, `ui`, `app`; everything `network` must avoid | Headless lab session, replayable scripts, immutable read model (v0.5) |
-| `chronos.ui` | Core and visualization only | Simulation, network, consensus, app; threads, I/O, wall time, randomness, hash order | Swing/AWT laboratory: controller, canvas, inspector, panel, window (v0.5) |
-| `chronos.app` | Everything below it | Algorithm implementation details | Composition root: demos, and the `lab`, `script`, and `render` commands |
+| `chronos.experiment` | Core, simulation, network, consensus | Visualization, chart, UI toolkits, `ui`, `app`; everything `network` must avoid | Plans, the `Scenario` interface, metrics, runner, result tables (v1.0) |
+| `chronos.visualization` | Core, simulation, network, consensus | UI toolkits, chart, `ui`, `app`; everything `network` must avoid | Headless lab session, replayable scripts, immutable read model (v0.5) |
+| `chronos.ui` | Core and visualization only | Simulation, network, consensus, experiment, chart, app; threads, I/O, wall time, randomness, hash order | Swing/AWT laboratory: controller, canvas, inspector, panel, window (v0.5) |
+| `chronos.chart` | Java standard library (AWT) only | Every other chronos package; threads, I/O (including `javax.imageio`), wall time, randomness, hash order | Bar charts drawn into an image from `ChartData` (v1.0) |
+| `chronos.app` | Everything below it | Algorithm implementation details | Composition root: demos; the `lab`, `script`, `render`, `experiment`, and `report` commands; the scenario catalog and provenance |
 
 **Mechanical enforcement (since v0.2).** `java tools/Chronos.java check-architecture`,
-also part of `verify`, scans `core`, `simulation`, `network`, `consensus`, and `visualization`
-sources (comments and strings removed). It fails on:
+also part of `verify`, scans `core`, `simulation`, `network`, `consensus`, `experiment`,
+and `visualization` sources (comments and strings removed). It fails on:
 - references to a higher package (for example `chronos.app` inside `network`);
 - `java.awt`, `javax.swing`, `java.net`, `java.io`, `java.nio`, `java.time`, or
   `java.util.concurrent`;
@@ -43,7 +45,15 @@ composition are enough.
   `java.util.concurrent`, `Thread`, `SwingWorker`, randomness, wall-clock reads,
   and hash-ordered collections are rejected.
 
-Injected violations of each kind were rejected when the rules were added.
+**Chart rules (since v1.0, [ADR-0011](../05-decisions/0011-experiment-runner.md)).**
+`chart` gets the same AWT rule set, and it may reference no other chronos
+package at all. `app` converts summaries into `ChartData` and writes the PNG
+files. `experiment` and `ui` may not reference `chart`.
+
+Injected violations of each kind were rejected when the rules were added (for
+v1.0: 11 of 11, including `chart` importing `core`, `experiment`, `javax.imageio`,
+`HashMap`, or `java.nio`; `experiment` importing `chart`, AWT, or `app`;
+`System.out` in `experiment`; and `ui` importing `chart` or `experiment`).
 
 UI actions enter at explicit logical boundaries: each control applies at the
 current tick and is recorded. Swing timer pacing decides only *when* the next tick

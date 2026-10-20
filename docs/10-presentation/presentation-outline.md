@@ -9,45 +9,197 @@ tags: [chronos]
 
 # University presentation outline
 
-## Current foundation demonstration
+A draft deck for about 20 minutes plus questions: one heading per slide, what the
+slide shows, and speaker notes. The draft is for the student to rehearse,
+reword, and cut. It is not evidence of understanding, and the course's own rules
+(length, AI disclosure, required sections) override it.
 
-1. State the question: how can we reproduce concurrent-looking events without real
-   timing races? Show the current scope and admit that Raft/networking are future work.
-2. Sketch the current UML and map interfaces, values, composition, and encapsulation.
-3. Predict the three-line ordering demo by hand, then run it.
-4. Show equal-time insertion order and nested enqueue tests.
-5. Explain failure freeze and bounded zero-time event generation.
-6. Open one ADR and one experiment record to show rationale and evidence.
-7. Explain the next milestone without claiming it already exists.
+Every figure comes from a command in [figures](figures.md). Every number names
+its source, so it can be refreshed from the latest `verify` output and
+experiment records. The [live-demo plan](live-demo.md) and
+[rehearsal checklist](rehearsal-checklist.md) go with this outline.
 
-## Additions now available (headless)
+## 1. Chronos: a deterministic laboratory for distributed systems
 
-- **Five-node transport (v0.2):** predict the flood trace by hand, then run it.
-- **Seeded variability (v0.2.1):** run with the same seed twice and get identical
-  traces; change the seed and get a different one.
-- **Raft elections (v0.3):** walk through the `raft` trace, covering three
-  candidates, the term-1 winner, the leader crash, and the term-2 re-election. Show
-  the `invariants=ok` summary and one monitor test with a fabricated violation.
-- **Replication and recovery (v0.4):** in `replicate`, show the `# node` lines, and
-  the follower that crashes, misses two commands, recovers, and catches up.
-- **Partitions (v0.4, EXP-0002):** run `partition minority-leader`. Show `a=1`
-  accepted by the cut-off leader, never applied, and overwritten after the heal.
-  Then run `majority-leader` to show the disruptive rejoin, and quote the 80-run
-  sweep result (no minority commit) with its limits.
-- **Laboratory (v0.5):** open `java -jar build/chronos.jar lab`.
-  - Play until a leader appears, send `x=1` to it, select two nodes, Partition,
-    and let the majority elect a second leader in a higher term.
-  - Heal, and show the Script tab.
-  - Then replay that script with `script` and show the same trace.
-  - Fallback without a working display: `render` a script to a PNG beforehand.
+**Shows:** title, name, course, the date, and "pure Java 25, JDK only".
 
-## Later presentation additions
+**Notes:**
+- One sentence: a single-process simulator for watching Raft under crashes,
+  partitions, and message loss, where every run can be repeated exactly.
 
-After implemented and verified: the v1.0 experiment runner and charts. Add only verified
-features to the live demonstration. Keep a known deterministic scenario and a
-headless fallback for UI issues.
+## 2. Why simulate?
 
-Include AI assistance disclosure required by the course. Show code the student can
-explain and avoid presenting generated text as proof of understanding.
+**Shows:** a bug that appears only when a message arrives late, and the question:
+can concurrent-looking behavior be made reproducible and explainable?
 
+**Notes:**
+- Real clusters run on real clocks and threads, so the same test can pass or fail
+  depending on timing.
+- The goal is not speed. It is runs you can repeat, inspect, and argue about.
+
+## 3. The core idea: one event loop, logical time
+
+**Shows:** the three-line `ordering` demo, with the hand prediction first.
+
+**Notes:**
+- Time is ticks, not seconds. Events run in `(time, insertion sequence)` order,
+  so ties are broken by the order of scheduling, never by chance.
+- Randomness is seeded and keyed (SplitMix64, one stream per consumer), so a
+  seed fixes the whole run.
+- Rule: no wall clock, no sleeps, no threads, and no hash-ordered iteration in
+  the simulation packages.
+
+## 4. Architecture and enforced boundaries
+
+**Shows:** the package diagram from [architecture](../09-diagrams/architecture.md):
+`core → simulation → network → consensus → experiment / visualization`, with
+`ui` and `chart` as the only Swing/AWT packages.
+
+**Notes:**
+- `check-architecture` fails the build if a deterministic package imports AWT,
+  I/O, threads, or a higher package. Show one rule in `tools/Chronos.java`.
+- The window sees only a read model (`visualization`), never a `RaftNode`.
+
+## 5. Object-oriented design choices
+
+**Shows:** four small code excerpts: a value record (`SimTime`), the sealed
+`TraceEvent`, composition (`SimulatedNetwork` has a scheduler), and the
+`Scenario` interface where it is consumed.
+
+**Notes:**
+- Immutable records for values, encapsulated mutable state where needed.
+- Polymorphism without a class tree: sealed interfaces and pattern matching
+  (`RunMetrics` switches over trace events), and enums with behavior (`Metric`).
+- Composition over inheritance: `LabPanel` owns Swing components and extends
+  none.
+- Prepare the "why not inheritance?" answer from
+  [design decisions](../03-java-oop/design-decisions.md).
+
+## 6. The virtual network
+
+**Shows:** a few lines of the `flood` trace and the fault list: crash, recover,
+partition, heal, loss, jitter.
+
+**Notes:**
+- Latency is at least one tick. Messages to a crashed node, or across a
+  partition at delivery time, are dropped and traced.
+- Each link draws from its own seeded stream, so changing one link's traffic
+  does not shift another link's randomness.
+
+## 7. Raft in Chronos
+
+**Shows:** roles and terms, AppendEntries with the consistency check, the commit
+rule (current term only, hence the no-op), and the monitors' list.
+
+**Notes:**
+- Implemented: elections, heartbeats, log replication, commitment, apply,
+  durable versus volatile state on crash and recovery.
+- Not implemented: PreVote, membership changes, snapshots, client retries.
+- The monitors check election safety, log matching, leader completeness, and
+  state-machine safety on every trace. They can find counterexamples; they do not
+  prove correctness.
+
+## 8. Live demo: a partition
+
+**Shows:** the [live-demo plan](live-demo.md), steps 1–4: the laboratory, a
+partition with a leader on the small side, then the heal.
+
+**Notes:**
+- Predict before clicking: the two-node side cannot commit, because it lacks a
+  majority.
+- If the window fails, switch to the pre-rendered figures (slide 9) without
+  apologizing at length.
+
+## 9. What the laboratory shows
+
+**Shows:** `elected.png`, `split.png`, and `healed.png` side by side
+([figures](figures.md)).
+
+**Notes:**
+- `split.png` (t=160): n1 still leads term 1 with `a=1` uncommitted, and n4 leads
+  term 2 with `b=2` committed. Two leaders, in different terms; this is allowed.
+- `healed.png` (t=200): n1 stepped down, `a=1` was overwritten, and every log is
+  `noop, noop, b=2`.
+- Every click is recorded at a tick, so the session is a script that replays the
+  same trace headlessly.
+
+## 10. From runs to experiments
+
+**Shows:** a plan file ([exp-0011.plan](../06-experiments/data/exp-0011.plan)), the
+pipeline plan → runs → metrics → CSV → summary → chart, and a provenance line.
+
+**Notes:**
+- A plan is scenarios × conditions × seeds. Each run is a fresh cluster.
+- Metrics are computed from the typed trace, never by parsing text.
+- Each result file starts with the commit and a SHA-256 of the sources, so the
+  numbers are bound to the code that produced them.
+
+## 11. Result 1: no minority commit (EXP-0002)
+
+**Shows:** the `accepted_not_applied` chart, plus the
+[EXP-0002](../06-experiments/EXP-0002-majority-partition.md) summary: 80 runs and
+0 violations.
+
+**Notes:**
+- In the minority-leader runs, exactly one accepted entry was never applied (the
+  cut-off leader's `a=1`). In the majority-leader runs, none was.
+- The runner rerun matched the earlier hand-counted shell sweep on every count.
+- Finding: a healed minority with a higher term deposes a working leader. That
+  is correct Raft without PreVote, at a cost in availability.
+
+## 12. Result 2: loss and elections (EXP-0011)
+
+**Shows:** the `first_leader_tick` and `leader_terms` charts
+([EXP-0011](../06-experiments/EXP-0011-loss-and-elections.md)).
+
+**Notes:**
+- The hypotheses were committed before the run, and all four held.
+- From 0‰ to 300‰ loss, the mean first leader moved from tick 27.1 to 49.2,
+  and leader terms went from exactly 1 to 3.9 on average. Lost heartbeats alone
+  depose leaders.
+- Caveat: `converged` is a snapshot at the horizon. The 12 non-converged runs
+  were all mid-election in their last 25 ticks.
+
+## 13. How it is verified
+
+**Shows:** the `verify` output (test count, architecture, docs, golden-master
+demos) and the mutation-probe totals from
+[verification](../01-project/verification.md).
+
+**Notes:**
+- Golden masters show that the same inputs give the same trace. Mutation probes
+  show that the tests notice injected defects.
+- Neither proves Raft correct for all executions. Finite seeded runs are
+  evidence, not proof.
+- Hosted CI is blocked by billing, so the runs are local and recorded with
+  revision and JDK.
+
+## 14. Limits and future work
+
+**Shows:** a short list: no PreVote, no membership changes or snapshots, ticks
+are not seconds, one cluster size, end-of-run metrics only, and a bar chart as
+the only chart.
+
+**Notes:**
+- Name the next experiment you would run (for example, PreVote against the
+  disruptive rejoin) and what would falsify it.
+
+## 15. AI assistance and my role
+
+**Shows:** the disclosure the course requires.
+
+**Notes:**
+- Write this slide yourself. Say which parts you designed, which were drafted
+  with AI assistance, and how you checked them (reading, tests, explanations).
+- Do not present generated text as proof of understanding.
+
+## 16. Questions
+
+**Shows:** the repository and the vault's start page.
+
+**Notes:**
+- Practice with the [defense questions](defense-questions.md).
+
+[Figures](figures.md) · [Live demo](live-demo.md) ·
+[Rehearsal checklist](rehearsal-checklist.md) ·
 [Defense questions](defense-questions.md) · [Status](../01-project/status.md)

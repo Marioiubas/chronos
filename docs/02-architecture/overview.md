@@ -31,11 +31,18 @@ scenarios run in phases: run to a time, inspect, schedule the next input or
 fault, and continue.
 
 Dependencies point toward the core:
-`app → ui → visualization → consensus → network → simulation → core`.
-Consensus sits on the network contracts. Since v0.5 the Swing window (`ui`) sees
-only the immutable `visualization` read model and a controller; the session it
-drives records every control as replayable data. The engine never imports
-Swing/AWT, and `check-architecture` enforces these rules mechanically. See
+`app → ui → visualization → consensus → network → simulation → core`, with
+`app → experiment → consensus` beside the visualization branch, and `app → chart`
+on its own.
+- Consensus sits on the network contracts.
+- Since v0.5 the Swing window (`ui`) sees only the immutable `visualization` read
+  model and a controller. The session it drives records every control as
+  replayable data.
+- Since v1.0 the experiment runner (`experiment`) runs plans over scenarios that
+  `app` provides through the `Scenario` interface. The bar charts (`chart`) know
+  only their own data records.
+- The engine never imports Swing/AWT, and `check-architecture` enforces these
+  rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).
 
 ## State ownership
@@ -52,12 +59,15 @@ Swing/AWT, and `check-architecture` enforces these rules mechanically. See
 | Lab run, recorded actions | `LabSession` (single writer, EDT only) | `ClusterView` snapshots; `LabScript` text |
 | Selection, message, play state | `LabController`, `LabPanel` | Swing widgets redrawn from the latest view |
 | Faults, inputs, and randomness | Scenario control on `SimulatedNetwork`; seeded keyed streams | Traced as `CRASH`/`RECOVER`/`PARTITION`/`HEAL`/`INPUT` lines; seed in the header |
+| Experiment plan, results | `ExperimentPlan` and `ResultTable` (immutable records); a fresh cluster per run | CSV text; the summary; chart data built in `app` |
+| Provenance | The JAR manifest written by `build` | `Provenance.current()`; the first line of each result file |
 
 The scheduler is an infrastructure primitive; the network is the first simulator
 layer on top of it. Lambda callbacks remain unsuitable for persisted replay. The
 trace is a typed, comparable observation stream (`chronos-trace/4` since v0.4), not a
 replay log. The replayable *inputs* are the laboratory's `chronos-lab/1` scripts
-(v0.5): setup, controls with their ticks, and an end tick.
+(v0.5): setup, controls with their ticks, and an end tick. They are also the
+`chronos-experiment/1` plans (v1.0): scenarios, conditions, and seeds.
 
 [Engine semantics](deterministic-engine.md) · [Domain model](domain-model.md) ·
 [Testing strategy](testing-strategy.md) · [ADRs](../05-decisions/index.md)

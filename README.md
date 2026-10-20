@@ -3,7 +3,8 @@
 A **pure Java, JDK-only** distributed-systems simulation laboratory for learning
 object-oriented design, consensus, and fault tolerance through reproducible experiments.
 
-**Current state: v0.5 laboratory complete.** Five virtual nodes exchange
+**Current state: v1.0 complete** (experiment runner, charts, presentation
+materials). Five virtual nodes exchange
 immutable messages over a fixed topology inside one deterministic event scheduler.
 Per-link latency is fixed, or varied with seeded jitter and loss (SplitMix64 keyed
 streams). On top of that, five Raft nodes:
@@ -15,7 +16,14 @@ streams). On top of that, five Raft nodes:
 Invariant monitors check every run, and the same seed always prints the same
 trace. A Swing/AWT laboratory window lets you step, play, crash, partition, and
 send commands. Every control is recorded as a script that replays to the identical
-trace from the command line. An experiment runner and charts are future work (v1.0).
+trace from the command line.
+
+An experiment runner executes plans (scenarios × network conditions × seeds). It
+writes per-run and summary CSV tables, each bound to the commit and a digest of
+the sources, and draws bar charts. The committed datasets
+([EXP-0002](docs/06-experiments/EXP-0002-majority-partition.md) and
+[EXP-0011](docs/06-experiments/EXP-0011-loss-and-elections.md)) regenerate byte
+for byte. Finite seeded runs are evidence, not proof, and ticks are not seconds.
 
 Application code, tests, build/packaging, the architecture check, and the vault
 checker use only the Java standard library. No external build system, library, test
@@ -40,13 +48,17 @@ java -jar build/chronos.jar ordering
 java -jar build/chronos.jar lab
 java -jar build/chronos.jar script src/test/fixtures/lab-session.script
 java -jar build/chronos.jar render src/test/fixtures/lab-session.script build/lab.png
+java -jar build/chronos.jar experiment docs/06-experiments/data/exp-0011.plan
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0011.plan build/report
 ```
 
 `verify`:
 - compiles the sources with compiler warnings treated as errors;
-- packages a standalone JAR and runs the dependency-free tests;
+- packages a standalone JAR (with the commit and source digest in its manifest)
+  and runs the dependency-free tests;
 - checks architecture rules and vault links/metadata;
-- runs every demo twice and compares it with a committed fixture.
+- runs every demo and a smoke experiment twice and compares each with a committed
+  fixture.
 
 It does not download anything or contact a dependency registry. Other tasks:
 
@@ -125,6 +137,20 @@ Its Script tab shows the run as `chronos-lab/1` text, for example
 `script FILE` replays such a script headlessly, and `render FILE PNG` paints the
 window's end state into an image without a display.
 
+`java -jar build/chronos.jar experiment PLAN` runs a `chronos-experiment/1` plan
+and prints one CSV row per run, for example
+[docs/06-experiments/data/exp-0011.plan](docs/06-experiments/data/exp-0011.plan),
+which has 150 runs at five loss levels. `report PLAN DIR` also writes the
+summary and one PNG bar chart per `chart` line. Every CSV starts with a
+provenance line:
+
+```text
+# chronos-results/1 experiment=exp-0011 runs=150 revision=1c19591… sources=f50b41ae… java=25.0.4.1+1-LTS
+```
+
+The presentation draft, with its figures and live-demo plan, is in
+[docs/10-presentation/](docs/10-presentation/presentation-outline.md).
+
 `java -jar build/chronos.jar ordering` prints the v0.1 scheduler ordering demo:
 
 ```text
@@ -137,19 +163,20 @@ tick=10 event=second-at-ten
 
 - [Vault home](docs/00-home.md): open `docs/` as an Obsidian vault.
 - [Current status](docs/01-project/status.md) and [verification evidence](docs/01-project/verification.md).
-- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0010](docs/05-decisions/0010-swing-laboratory.md), and the partition experiment [EXP-0002](docs/06-experiments/EXP-0002-majority-partition.md).
+- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0011](docs/05-decisions/0011-experiment-runner.md), and the [experiment register](docs/06-experiments/index.md).
 - [CLAUDE.md](CLAUDE.md) and [Claude Code initialization prompt](docs/99-claude/initialization-prompt.md).
 - [Setup](docs/01-project/setup.md) and [JDK-only decision](docs/05-decisions/0005-jdk-only-project.md).
 
 ## Layout
 
 ```text
-src/main/java/chronos/     core values, scheduler, virtual network, Raft, laboratory, application
+src/main/java/chronos/     core values, scheduler, virtual network, Raft, experiments, laboratory, charts, application
 src/test/java/chronos/     Behavioral tests and a minimal explicit Java test runner
-src/test/fixtures/         Expected demo traces compared by verify
+src/test/fixtures/         Expected demo traces and a smoke experiment, compared by verify
 tools/Chronos.java         JDK-only build, test, packaging, architecture, and docs utility
 tools/LabWalkthrough.java  Manual real-window check of the laboratory (needs a display)
 docs/                      Obsidian-compatible Markdown knowledge vault
+docs/06-experiments/data/  Experiment plans and committed result datasets (CSV)
 CLAUDE.md                  Claude Code operating instructions
 .github/workflows/         Hosted verification with the JDK only
 ```

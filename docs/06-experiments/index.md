@@ -26,6 +26,7 @@ and [template](../90-templates/experiment-template.md).
 | [EXP-0009](EXP-0009-raft-replication.md) | Do replication and recovery keep the log invariants, and do the tests catch defects? | Verified at `6e9483a` (127/127) |
 | [EXP-0010](EXP-0010-laboratory.md) | Does the laboratory replay exactly, stay separate from the simulation, and work on a real display? | Verified at `d3f9e41` (Xvfb walkthrough, parity, probe) |
 | [EXP-0011](EXP-0011-loss-and-elections.md) | How does message loss change Raft elections? | Verified at `1c19591`: 150 runs, no violations; loss delays the first leader and deposes working leaders ([data](data/exp-0011-summary.csv)) |
+| [EXP-0012](EXP-0012-experiment-runner.md) | Can the experiment runner's results be trusted (consistency, reproducibility, provenance, boundaries, test strength)? | Verified at `3a7d8c8`; see the record for the full-set probe |
 
 Build duration is not a simulation benchmark. Deterministic repeatability is not
 Raft correctness, real distributed performance, or a production reliability claim.

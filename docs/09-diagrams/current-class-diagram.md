@@ -9,8 +9,9 @@ tags: [chronos]
 
 # Current UML class diagram
 
-All types below exist in source as of v0.2. `ScheduledEvent`, `Node`, and `Context`
-are private. Consensus and UI classes are intentionally absent.
+All types below exist in source (v1.0), each section from the version that added
+it. `ScheduledEvent`, `Node`, and `Context` are private. Only the main members are
+shown.
 
 ## Scheduler core (v0.1)
 
@@ -367,6 +368,92 @@ classDiagram
 `visualization`. `LabController`, `LabPanel`, `ClusterCanvas`, `Inspector`, and
 `LabWindow` live in `ui`, and `LabCommands` in `app`. The `ui` classes own their
 Swing components; none extends one.
+
+## Experiments and charts (v1.0)
+
+```mermaid
+classDiagram
+    class Scenario {
+        <<interface>>
+        +name() String
+        +run(NetworkConditions) ScenarioRun
+    }
+    class ScenarioRun {
+        <<record>>
+        +RaftCluster cluster
+        +long events
+    }
+    class ExperimentPlan {
+        <<record>>
+        +runs() List~RunSpec~
+        +format() String
+        +parse(String)$ ExperimentPlan
+    }
+    class Metric {
+        <<enum>>
+        EVENTS
+        FIRST_LEADER_TICK
+        ACCEPTED_NOT_APPLIED
+        ...
+        +column() String
+    }
+    class RunMetrics {
+        <<record>>
+        +of(ScenarioRun)$ RunMetrics
+        +get(Metric) OptionalLong
+    }
+    class ExperimentRunner {
+        -TreeMap~String,Scenario~ catalog
+        +run(ExperimentPlan) ResultTable
+        +summarize(ResultTable)$ ResultTable
+    }
+    class ResultTable {
+        <<record>>
+        +toCsv() String
+        +summary(List, List) ResultTable
+    }
+    class ChartData {
+        <<record>>
+    }
+    class BarChart {
+        +render() BufferedImage
+    }
+    class ScenarioCatalog {
+        +demos()$ List~Scenario~
+        +runnerFor(ExperimentPlan, Path)$ ExperimentRunner
+    }
+    class Named {
+        <<record>>
+    }
+    class ExperimentCommands
+    class Provenance {
+        <<record>>
+        +current()$ Provenance
+        +line(String, int) String
+    }
+    Scenario <|.. Named
+    Scenario ..> ScenarioRun
+    ExperimentRunner o-- Scenario
+    ExperimentRunner ..> ExperimentPlan
+    ExperimentRunner ..> RunMetrics
+    ExperimentRunner ..> ResultTable
+    RunMetrics --> Metric
+    ScenarioCatalog ..> Named : builds
+    ScenarioCatalog ..> ExperimentRunner
+    ExperimentCommands ..> ScenarioCatalog
+    ExperimentCommands ..> ChartData : from the summary
+    ExperimentCommands ..> BarChart
+    ExperimentCommands ..> Provenance
+    BarChart --> ChartData
+```
+
+`Scenario`, `ScenarioRun`, `ExperimentPlan` (with `Variation` and `RunSpec`),
+`Metric`, `RunMetrics`, `ExperimentRunner`, and `ResultTable` live in
+`experiment`. `ChartData` (with `Bar`) and `BarChart` live in `chart`, which
+knows no other chronos type. `ScenarioCatalog`, its `Named` record,
+`ExperimentCommands`, and `Provenance` live in `app`. The interface is declared
+where it is consumed, and `app` implements it, so `experiment` never depends on
+`app`.
 
 [Domain model](../02-architecture/domain-model.md) ·
 [OOP mapping](../03-java-oop/design-decisions.md)

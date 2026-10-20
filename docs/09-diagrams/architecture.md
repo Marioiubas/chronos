@@ -9,11 +9,15 @@ tags: [chronos]
 
 # Architecture and package dependencies
 
-All edges show current code (v0.5). Each arrow means "may reference"; nothing points upward.
+All edges show current code (v1.0). Each arrow means "may reference"; nothing points upward.
 
 ```mermaid
 flowchart TD
-    App[app: ChronosApplication, scenarios, RaftReport, LabCommands] --> Raft[consensus: RaftNode, RaftCluster, RaftInvariants]
+    App[app: ChronosApplication, scenarios, RaftReport, LabCommands, ScenarioCatalog, ExperimentCommands, Provenance] --> Raft[consensus: RaftNode, RaftCluster, RaftInvariants]
+    App --> Experiment[experiment: ExperimentPlan, Scenario, Metric, RunMetrics, ExperimentRunner, ResultTable]
+    App --> Chart[chart: ChartData, BarChart]
+    Experiment --> Raft
+    Experiment --> Network
     App --> Network[network: SimulatedNetwork, Topology, TraceEvent, faults and inputs]
     App --> Scheduler
     Raft --> Network
@@ -34,6 +38,9 @@ The scheduler owns time and the network owns delivery. Nodes see only their
 (not `consensus`, `network`, or `simulation`). Its controls apply at the current
 tick and are recorded, and timer pacing cannot decide simulation ordering
 ([ADR-0010](../05-decisions/0010-swing-laboratory.md)).
+The experiment runner declares `Scenario` and runs whatever `app` registers. The
+chart package draws only its own `ChartData`, so it has no edge to any other
+package ([ADR-0011](../05-decisions/0011-experiment-runner.md)).
 `check-architecture` rejects edges that point upward.
 
 [Package rules](../02-architecture/package-boundaries.md) ·

@@ -74,6 +74,20 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     test checks it, and why does the step size not matter?
 20. **Rewind (v0.5):** explain why rewinding re-executes from tick 0 instead of
     restoring saved objects. What would have to be deep-copied otherwise?
+21. **Where an interface lives (v1.0):** `Scenario` is declared in `experiment`
+    but implemented in `app`. Draw the package arrows for both placements, and
+    explain which one `check-architecture` would reject and why.
+22. **A metric is a definition (v1.0):** read `finalTermIsTheHighestNotTheLastObserved`.
+    Explain why "the term of the last observation" is a different, wrong
+    definition, and which run produces the difference.
+23. **Reading a dataset (v1.0):** open
+    [exp-0011-summary.csv](../06-experiments/data/exp-0011-summary.csv). From
+    the columns alone, find the mean `first_leader_tick` at 300‰ and the number
+    of runs that did not converge. Then explain what the provenance line proves
+    and what it does not.
+24. **Pre-registration (v1.0):** explain why EXP-0011's hypotheses were committed
+    before the run, and why the 12 non-converged runs are reported instead of
+    being dropped.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

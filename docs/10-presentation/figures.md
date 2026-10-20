@@ -1,0 +1,57 @@
+---
+title: "Presentation figures"
+type: reference
+status: accepted
+created: 2026-10-20
+updated: 2026-10-20
+tags: [chronos]
+---
+
+# Presentation figures
+
+Every figure in the [deck](presentation-outline.md) is produced by a command from
+committed inputs, into the ignored `build/figures/` directory. Figures are
+regenerated, not committed ([ADR-0011](../05-decisions/0011-experiment-runner.md)):
+their pixels depend on the machine's fonts, while their inputs do not.
+
+## Regenerate everything
+
+From the repository root, with JDK 25:
+
+```sh
+java tools/Chronos.java verify
+mkdir -p build/figures
+java -jar build/chronos.jar render docs/10-presentation/figures/elected.script build/figures/elected.png
+java -jar build/chronos.jar render docs/10-presentation/figures/split.script build/figures/split.png
+java -jar build/chronos.jar render docs/10-presentation/figures/healed.script build/figures/healed.png
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0002.plan build/figures
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0011.plan build/figures
+```
+
+`report` also rewrites the CSVs in `build/figures/`. Their rows (every line
+after the provenance line) must equal the committed datasets in
+`docs/06-experiments/data/` while the simulation code is unchanged. If they
+differ, the code has changed since the experiment, so re-run the experiment
+before presenting its numbers.
+
+## Figure list
+
+| Figure | Input | Slide | What to point at |
+|---|---|---|---|
+| `elected.png` | [elected.script](figures/elected.script): default cluster, seed 0, t=60 | 9 | n1 leads term 1; every log is `1:noop`, committed |
+| `split.png` | [split.script](figures/split.script): `n1,n2` cut off at t=80; `a=1` to n1 at t=90, `b=2` to n4 at t=150; t=160 | 8–9 | Two leaders in different terms; n1's `a=1` uncommitted; n4's `b=2` committed on the three-node side; dashed cut links |
+| `healed.png` | [healed.script](figures/healed.script): the same, healed at t=170; t=200 | 9 | n1 is a follower; every log is `noop, noop, b=2`; `a=1` is gone |
+| `exp-0002-accepted_not_applied.png` | [exp-0002.plan](../06-experiments/data/exp-0002.plan) | 11 | 1.00 for every minority-leader group, 0.00 for every majority-leader group |
+| `exp-0002-final_term.png` | same plan | 11 (optional) | Higher terms after a majority-leader split: the disruptive rejoin |
+| `exp-0011-first_leader_tick.png` | [exp-0011.plan](../06-experiments/data/exp-0011.plan) | 12 | The mean rises with loss, and so does the spread (whiskers) |
+| `exp-0011-leader_terms.png` | same plan | 12 | Exactly 1 at 0‰; 3.93 on average at 300‰ |
+| Terminal: `java -jar build/chronos.jar ordering` | none | 3 | Three lines; predict them first |
+
+The three scripts follow the default-seed partition story of
+[EXP-0002](../06-experiments/EXP-0002-majority-partition.md), without its rejected
+`c=3`. They are exactly what the [live demo](live-demo.md)'s button presses record
+(checked by driving `LabController`, which the buttons call). Replay any of them
+as text with `java -jar build/chronos.jar script FILE`. The last line summarizes
+the leaders, convergence, and the monitors' result.
+
+[Deck outline](presentation-outline.md) · [Live demo](live-demo.md)

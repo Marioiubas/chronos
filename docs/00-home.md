@@ -12,17 +12,19 @@ tags: [chronos]
 Chronos is a Java simulation laboratory built to make object-oriented design and
 distributed-systems behavior explainable through controlled experiments.
 
-**v0.1 through v0.5 complete:**
+**v0.1 through v1.0 complete:**
 - the scheduler;
 - a seeded virtual network with crashes, recovery, partitions, and client input;
 - Raft elections, log replication, commitment, and recovery, with invariant
   monitors;
-- a Swing/AWT laboratory whose recorded scripts replay headlessly.
+- a Swing/AWT laboratory whose recorded scripts replay headlessly;
+- an experiment runner with revision-bound datasets, bar charts, and draft
+  presentation materials.
 
-The next roadmap milestone is v1.0: an experiment runner, charts, and the
-presentation. Read the [status](01-project/status.md) before assuming a feature
-exists. The executable prints the demo traces, opens the laboratory, and replays
-or renders lab scripts.
+No milestone after v1.0 is committed yet; see the [roadmap](01-project/roadmap.md).
+Read the [status](01-project/status.md) before assuming a feature exists. The
+executable prints the demo traces, opens the laboratory, replays or renders lab
+scripts, and runs experiment plans.
 
 ## Begin a development session
 
@@ -31,7 +33,8 @@ or renders lab scripts.
    [0007](05-decisions/0007-seeded-variability.md),
    [0008](05-decisions/0008-timers-and-raft-elections.md),
    [0009](05-decisions/0009-replication-recovery-partitions.md),
-   [0010](05-decisions/0010-swing-laboratory.md)).
+   [0010](05-decisions/0010-swing-laboratory.md),
+   [0011](05-decisions/0011-experiment-runner.md)).
 2. Consult [architecture](02-architecture/overview.md), [engine contract](02-architecture/deterministic-engine.md),
    and [accepted decisions](05-decisions/index.md).
 3. Choose a scoped item from the [backlog](99-claude/backlog.md), verify it, and
@@ -46,7 +49,7 @@ or renders lab scripts.
 | Explain the Java design | [OOP objectives](03-java-oop/learning-objectives.md) → [Design mapping](03-java-oop/design-decisions.md) |
 | Study consensus | [System model](04-distributed-systems/system-model.md) → [Raft roadmap](04-distributed-systems/raft-roadmap.md) |
 | Run an experiment | [Methodology](06-experiments/methodology.md) → [Experiment index](06-experiments/index.md) |
-| Prepare a presentation | [Outline](10-presentation/presentation-outline.md) → [Defense questions](10-presentation/defense-questions.md) |
+| Prepare a presentation | [Outline](10-presentation/presentation-outline.md) → [Figures](10-presentation/figures.md) → [Live demo](10-presentation/live-demo.md) → [Rehearsal](10-presentation/rehearsal-checklist.md) → [Defense questions](10-presentation/defense-questions.md) |
 | Initialize Claude Code | [Workflow](99-claude/workflow.md) → [Initialization prompt](99-claude/initialization-prompt.md) |
 
 [Source conversation and scope interpretation](01-project/provenance.md) ·
