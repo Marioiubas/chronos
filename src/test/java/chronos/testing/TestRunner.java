@@ -1,6 +1,10 @@
 package chronos.testing;
 
 import chronos.app.FloodScenarioTest;
+import chronos.app.RaftScenarioTest;
+import chronos.consensus.RaftClusterTest;
+import chronos.consensus.RaftNodeTest;
+import chronos.consensus.RaftValuesTest;
 import chronos.core.NodeIdTest;
 import chronos.core.SimTimeTest;
 import chronos.network.NetworkValuesTest;
@@ -30,6 +34,10 @@ public final class TestRunner {
         cases.addAll(SeededNetworkTest.cases());
         cases.addAll(NodeFacilitiesTest.cases());
         cases.addAll(FloodScenarioTest.cases());
+        cases.addAll(RaftValuesTest.cases());
+        cases.addAll(RaftNodeTest.cases());
+        cases.addAll(RaftClusterTest.cases());
+        cases.addAll(RaftScenarioTest.cases());
         if (cases.isEmpty()) {
             throw new IllegalStateException("No tests registered");
         }

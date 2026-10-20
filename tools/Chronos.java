@@ -138,6 +138,7 @@ public final class Chronos {
     private static void verifyDemos() throws IOException, InterruptedException {
         verifyDemo(List.of(), "flood-once.trace", "demo-trace.txt");
         verifyDemo(List.of("flood", "seed=42", "jitter=3", "loss=150"), "flood-seeded.trace", "seeded-trace.txt");
+        verifyDemo(List.of("raft"), "raft.trace", "raft-trace.txt");
         verifyDemo(List.of("ordering"), "ordering.trace", "ordering-trace.txt");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }

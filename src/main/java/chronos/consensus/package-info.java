@@ -1,2 +1,2 @@
-/** Planned v0.3+ Raft state transitions; no consensus algorithm in v0.1. */
+/** v0.3 Raft for fixed membership: elections, heartbeats, and an invariant monitor (ADR-0008). */
 package chronos.consensus;

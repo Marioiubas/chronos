@@ -6,12 +6,13 @@ import chronos.simulation.DeterministicScheduler;
 import java.util.List;
 
 /**
- * Headless entry point. {@code flood [seed=N] [jitter=TICKS] [loss=PER_MILLE]} prints the
- * five-node flood trace (fixed conditions by default); {@code ordering} prints the v0.1 demo.
+ * Headless entry point. {@code flood} prints the five-node flood trace, {@code raft} the
+ * five-node Raft election with a leader crash; both take {@code [seed=N] [jitter=TICKS]
+ * [loss=PER_MILLE]} (all 0 by default). {@code ordering} prints the v0.1 demo.
  */
 public final class ChronosApplication {
-    private static final String USAGE =
-            "Usage: java -jar chronos.jar [flood [seed=N] [jitter=TICKS] [loss=PER_MILLE] | ordering]";
+    private static final String USAGE = "Usage: java -jar chronos.jar "
+            + "[flood|raft [seed=N] [jitter=TICKS] [loss=PER_MILLE] | ordering]";
 
     private ChronosApplication() {}
 
@@ -36,6 +37,10 @@ public final class ChronosApplication {
             case "flood" -> {
                 NetworkConditions conditions = conditions(options);
                 yield () -> FloodScenario.render(conditions).forEach(System.out::println);
+            }
+            case "raft" -> {
+                NetworkConditions conditions = conditions(options);
+                yield () -> RaftScenario.render(conditions).forEach(System.out::println);
             }
             case "ordering" -> {
                 if (!options.isEmpty()) {
