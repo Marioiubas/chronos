@@ -55,8 +55,8 @@ public final class BarChart {
             throw new IllegalArgumentException("Expected a positive finite value");
         }
         double magnitude = StrictMath.pow(10, StrictMath.floor(StrictMath.log10(value)));
-        for (double step : new double[] {1, 2, 5, 10}) {
-            if (step * magnitude >= value * (1 - 1e-12)) {
+        for (double step : new double[] {1, 2, 5}) {
+            if (step * magnitude >= value) {
                 return step * magnitude;
             }
         }
@@ -171,7 +171,7 @@ public final class BarChart {
     }
 
     /** Shortens text with an ellipsis until it fits the width. */
-    private static String fit(String text, int width, FontMetrics metrics) {
+    static String fit(String text, int width, FontMetrics metrics) {
         if (metrics.stringWidth(text) <= width) {
             return text;
         }
@@ -182,11 +182,8 @@ public final class BarChart {
         return shortened + "…";
     }
 
-    /** Axis labels: whole numbers without decimals, others with up to two. */
+    /** Axis labels: at most two decimals, without trailing zeros (so whole numbers have none). */
     static String number(double value) {
-        if (value == Math.rint(value) && Math.abs(value) < 1e15) {
-            return Long.toString((long) value);
-        }
         String text = String.format(Locale.ROOT, "%.2f", value);
         return text.replaceAll("0+$", "").replaceAll("\\.$", "");
     }

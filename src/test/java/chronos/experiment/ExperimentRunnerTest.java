@@ -32,7 +32,8 @@ public final class ExperimentRunnerTest {
                 new TestCase("ExperimentRunnerTest.oneRowPerRunInPlanOrder", suite::oneRowPerRunInPlanOrder),
                 new TestCase("ExperimentRunnerTest.runsAreIndependentAndRepeatable", suite::runsAreIndependentAndRepeatable),
                 new TestCase("ExperimentRunnerTest.unknownScenariosFailBeforeAnythingRuns", suite::unknownScenariosFailBeforeAnythingRuns),
-                new TestCase("ExperimentRunnerTest.summaryHasOneRowPerScenarioAndConditions", suite::summaryHasOneRowPerScenarioAndConditions)
+                new TestCase("ExperimentRunnerTest.summaryHasOneRowPerScenarioAndConditions", suite::summaryHasOneRowPerScenarioAndConditions),
+                new TestCase("ExperimentRunnerTest.missingValuesAreEmptyCellsNotZeros", suite::missingValuesAreEmptyCellsNotZeros)
         );
     }
 
@@ -88,5 +89,26 @@ public final class ExperimentRunnerTest {
         assertEquals(List.of("command", "command", "quiet", "quiet"), summary.column("scenario"));
         assertEquals(List.of("1.00", "1.00", "0.00", "0.00"), summary.column("commands_mean"));
         assertEquals(List.of("0", "50", "0", "50"), summary.column("loss"));
+    }
+
+    private void missingValuesAreEmptyCellsNotZeros() {
+        // Stopped at t=10, before any election timeout: no leader was ever observed.
+        Scenario early = new Scenario() {
+            @Override
+            public String name() {
+                return "early";
+            }
+
+            @Override
+            public ScenarioRun run(NetworkConditions conditions) {
+                var cluster = RunMetricsTest.cluster(conditions);
+                return new ScenarioRun(cluster, cluster.network().runUntil(new SimTime(10), 100_000));
+            }
+        };
+        var table = new ExperimentRunner(List.of(early)).run(plan(List.of("early"), List.of(1L)));
+        assertEquals(List.of("", ""), table.column("first_leader_tick"));
+        var summary = ExperimentRunner.summarize(table);
+        assertEquals(List.of("0", "0"), summary.column("first_leader_tick_n"));
+        assertEquals(List.of("", ""), summary.column("first_leader_tick_mean"));
     }
 }

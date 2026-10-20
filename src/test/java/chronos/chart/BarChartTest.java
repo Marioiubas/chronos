@@ -17,7 +17,8 @@ public final class BarChartTest {
                 new TestCase("BarChartTest.axisEndsOnANiceNumber", suite::axisEndsOnANiceNumber),
                 new TestCase("BarChartTest.barsArePlacedAndScaledByValue", suite::barsArePlacedAndScaledByValue),
                 new TestCase("BarChartTest.paintsBarsWhiskersAndBackground", suite::paintsBarsWhiskersAndBackground),
-                new TestCase("BarChartTest.valuesAreValidated", suite::valuesAreValidated)
+                new TestCase("BarChartTest.valuesAreValidated", suite::valuesAreValidated),
+                new TestCase("BarChartTest.longLabelsAreShortenedWithAnEllipsis", suite::longLabelsAreShortenedWithAnEllipsis)
         );
     }
 
@@ -37,6 +38,10 @@ public final class BarChartTest {
         var negative = new BarChart(new ChartData("t", "v", List.of(new ChartData.Bar("n", -3, -4, 2))), 600, 400);
         assertEquals(-5.0, negative.axisMin());
         assertEquals(2.0, negative.axisMax());
+        // All below zero: the axis ends at zero, not at 1.
+        var below = new BarChart(new ChartData("t", "v", List.of(new ChartData.Bar("n", -3, -4, -1))), 600, 400);
+        assertEquals(-5.0, below.axisMin());
+        assertEquals(0.0, below.axisMax());
         assertEquals("3", BarChart.number(3.0));
         assertEquals("0.5", BarChart.number(0.5));
         assertEquals("2.25", BarChart.number(2.25));
@@ -56,6 +61,25 @@ public final class BarChartTest {
         assertEquals(0, c.height);
         assertTrue(a.x + a.width < b.x && b.x + b.width < c.x);
         assertEquals(a.width, b.width);
+        // A lone bar in a wide plot is capped at 90 pixels and centered.
+        var lone = new BarChart(new ChartData("t", "v", List.of(new ChartData.Bar("x", 1, 1, 1))), 600, 400);
+        var bar = lone.bar(0);
+        assertEquals(90, bar.width);
+        assertEquals(lone.plot().x + lone.plot().width / 2, bar.x + bar.width / 2);
+    }
+
+    private void longLabelsAreShortenedWithAnEllipsis() {
+        var graphics = new java.awt.image.BufferedImage(10, 10, java.awt.image.BufferedImage.TYPE_INT_RGB).createGraphics();
+        try {
+            var metrics = graphics.getFontMetrics();
+            assertEquals("short", BarChart.fit("short", 200, metrics));
+            String fitted = BarChart.fit("partition-minority-leader with a very long suffix", 60, metrics);
+            assertTrue(fitted.endsWith("…"));
+            assertTrue("partition-minority-leader with a very long suffix".startsWith(fitted.substring(0, fitted.length() - 1)));
+            assertTrue(metrics.stringWidth(fitted) <= 60);
+        } finally {
+            graphics.dispose();
+        }
     }
 
     private void paintsBarsWhiskersAndBackground() {

@@ -71,6 +71,9 @@ public final class ExperimentPlanTest {
         assertRejected("Line 2: At most 10000 seeds", "# chronos-experiment/1 name=x\nseeds 0-10000");
         assertRejected("Line 2: Expected conditions jitter=TICKS loss=PER_MILLE",
                 "# chronos-experiment/1 name=x\nconditions loss=0 jitter=0");
+        // A misspelled key is rejected, not read as loss: "lost=50" has the same length as "loss=".
+        assertRejected("Line 2: Expected conditions jitter=TICKS loss=PER_MILLE",
+                "# chronos-experiment/1 name=x\nconditions jitter=0 lost=50");
         assertRejected("Line 2: Loss must be within 0..1000", "# chronos-experiment/1 name=x\nconditions jitter=0 loss=1001");
         assertRejected("Line 2: Unknown metric speed", "# chronos-experiment/1 name=x\nchart speed");
     }

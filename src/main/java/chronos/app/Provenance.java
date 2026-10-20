@@ -16,15 +16,17 @@ record Provenance(String revision, String sourceDigest, String java) {
 
     static Provenance current() {
         try (InputStream in = ChronosApplication.class.getResourceAsStream("/META-INF/MANIFEST.MF")) {
-            if (in == null) {
-                return new Provenance(UNKNOWN, UNKNOWN, Runtime.version().toString());
-            }
-            Attributes main = new Manifest(in).getMainAttributes();
-            return new Provenance(orUnknown(main.getValue("Chronos-Revision")),
-                    orUnknown(main.getValue("Chronos-Source-Digest")), Runtime.version().toString());
+            Attributes main = in == null ? new Attributes() : new Manifest(in).getMainAttributes();
+            return of(main, Runtime.version().toString());
         } catch (IOException unreadable) {
             throw new UncheckedIOException("Cannot read the JAR manifest", unreadable);
         }
+    }
+
+    /** The provenance written into a manifest's main attributes; a missing attribute is {@code unknown}. */
+    static Provenance of(Attributes main, String java) {
+        return new Provenance(orUnknown(main.getValue("Chronos-Revision")),
+                orUnknown(main.getValue("Chronos-Source-Digest")), java);
     }
 
     /** The first line of a result file, for example {@code # chronos-results/1 experiment=x runs=80 ...}. */
@@ -34,6 +36,6 @@ record Provenance(String revision, String sourceDigest, String java) {
     }
 
     private static String orUnknown(String value) {
-        return value == null || value.isBlank() ? UNKNOWN : value;
+        return value == null ? UNKNOWN : value;
     }
 }

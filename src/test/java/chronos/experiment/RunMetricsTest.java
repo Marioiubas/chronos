@@ -24,7 +24,9 @@ public final class RunMetricsTest {
         return List.of(
                 new TestCase("RunMetricsTest.countsMatchTheTraceAndTheRun", suite::countsMatchTheTraceAndTheRun),
                 new TestCase("RunMetricsTest.missingLeaderAndUncommittedEntriesAreVisible", suite::missingLeaderAndUncommittedEntriesAreVisible),
-                new TestCase("RunMetricsTest.everyMetricHasAValueSlot", suite::everyMetricHasAValueSlot)
+                new TestCase("RunMetricsTest.everyMetricHasAValueSlot", suite::everyMetricHasAValueSlot),
+                new TestCase("RunMetricsTest.finalTermIsTheHighestNotTheLastObserved", suite::finalTermIsTheHighestNotTheLastObserved),
+                new TestCase("RunMetricsTest.equalCommandsAtDifferentIndexesAreDistinctEntries", suite::equalCommandsAtDifferentIndexesAreDistinctEntries)
         );
     }
 
@@ -80,6 +82,8 @@ public final class RunMetricsTest {
         network.scheduleInput(new SimTime(41), N1, new ClientCommand("lost=1"));
         events += network.runUntil(new SimTime(120), 100_000);
         var metrics = RunMetrics.of(new ScenarioRun(split, events));
+        // The first leader, not the latest (n5 at t=86).
+        assertEquals(27L, value(metrics, Metric.FIRST_LEADER_TICK));
         assertEquals(1L, value(metrics, Metric.ACCEPTED));
         assertEquals(0L, value(metrics, Metric.APPLIED));
         assertEquals(1L, value(metrics, Metric.ACCEPTED_NOT_APPLIED));
@@ -93,9 +97,40 @@ public final class RunMetricsTest {
         var metrics = RunMetrics.of(new ScenarioRun(cluster(NetworkConditions.FIXED), 0));
         assertEquals(Metric.values().length, metrics.values().size());
         assertEquals(List.of(Metric.values()), List.copyOf(metrics.values().keySet()));
-        assertThrows(IllegalArgumentException.class, () -> new RunMetrics(java.util.Map.of()));
+        // Not empty (EnumMap's own copy rejects an empty map) but incomplete.
+        assertThrows(IllegalArgumentException.class,
+                () -> new RunMetrics(java.util.Map.of(Metric.EVENTS, OptionalLong.of(1))));
         assertThrows(IllegalArgumentException.class, () -> new ScenarioRun(cluster(NetworkConditions.FIXED), -1));
         assertEquals(Metric.FIRST_LEADER_TICK, Metric.parse("first_leader_tick"));
         assertThrows(IllegalArgumentException.class, () -> Metric.parse("FIRST_LEADER_TICK"));
+    }
+
+    private void finalTermIsTheHighestNotTheLastObserved() {
+        // n1 leads term 1 and crashes at t=40; n5 wins term 3 at t=86 (after a split vote in
+        // term 2). n1 recovers at t=100 with its durable term 1, the trace's last observation.
+        var cluster = cluster(NetworkConditions.FIXED);
+        var network = cluster.network();
+        network.scheduleCrash(new SimTime(40), N1);
+        network.scheduleRecover(new SimTime(100), N1);
+        long events = network.runUntil(new SimTime(100), 100_000);
+        var last = network.trace().getLast();
+        assertEquals("Observed[time=SimTime[ticks=100], node=n1, observation=RaftState[term=1, role=FOLLOWER, "
+                + "votedFor=n1, leader=null]]", last.toString());
+        var metrics = RunMetrics.of(new ScenarioRun(cluster, events));
+        assertEquals(3L, value(metrics, Metric.FINAL_TERM));
+        assertEquals(2L, value(metrics, Metric.LEADER_TERMS));
+    }
+
+    private void equalCommandsAtDifferentIndexesAreDistinctEntries() {
+        var cluster = cluster(NetworkConditions.FIXED);
+        var network = cluster.network();
+        long events = network.runUntil(new SimTime(40), 100_000);
+        network.scheduleInput(new SimTime(40), N1, new ClientCommand("x=1"));
+        network.scheduleInput(new SimTime(41), N1, new ClientCommand("x=1"));
+        events += network.runUntil(new SimTime(80), 100_000);
+        var metrics = RunMetrics.of(new ScenarioRun(cluster, events));
+        assertEquals(2L, value(metrics, Metric.ACCEPTED));
+        assertEquals(2L, value(metrics, Metric.APPLIED));
+        assertEquals(0L, value(metrics, Metric.ACCEPTED_NOT_APPLIED));
     }
 }

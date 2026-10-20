@@ -18,9 +18,11 @@ public final class ResultTableTest {
         var table = new ResultTable(List.of("name", "note"), List.of(
                 List.of("plain", "a,b"),
                 List.of("say \"hi\"", ""),
-                List.of("line", "one\ntwo")));
-        assertEquals("name,note\nplain,\"a,b\"\n\"say \"\"hi\"\"\",\nline,\"one\ntwo\"\n", table.toCsv());
-        assertEquals(List.of("a,b", "", "one\ntwo"), table.column("note"));
+                List.of("line", "one\ntwo"),
+                List.of("return", "one\rtwo")));
+        assertEquals("name,note\nplain,\"a,b\"\n\"say \"\"hi\"\"\",\nline,\"one\ntwo\"\nreturn,\"one\rtwo\"\n",
+                table.toCsv());
+        assertEquals(List.of("a,b", "", "one\ntwo", "one\rtwo"), table.column("note"));
     }
 
     private void summarizesGroupsInOrderOfFirstAppearance() {

@@ -24,7 +24,8 @@ public final class ExperimentCommandsTest {
                 new TestCase("ExperimentCommandsTest.scriptScenariosTakeEachRunsConditions", suite::scriptScenariosTakeEachRunsConditions),
                 new TestCase("ExperimentCommandsTest.badPlansAreInvalidInput", suite::badPlansAreInvalidInput),
                 new TestCase("ExperimentCommandsTest.reportWritesTablesWithProvenanceAndCharts", suite::reportWritesTablesWithProvenanceAndCharts),
-                new TestCase("ExperimentCommandsTest.chartsShowEachGroupsMeanAndRange", suite::chartsShowEachGroupsMeanAndRange)
+                new TestCase("ExperimentCommandsTest.chartsShowEachGroupsMeanAndRange", suite::chartsShowEachGroupsMeanAndRange),
+                new TestCase("ExperimentCommandsTest.committedPlansAndFigureScriptsStillLoad", suite::committedPlansAndFigureScriptsStillLoad)
         );
     }
 
@@ -89,6 +90,12 @@ public final class ExperimentCommandsTest {
             assertTrue(Files.exists(dir.resolve("smoke-accepted_not_applied.png")));
             // Outside a JAR the build's manifest is absent.
             assertEquals(Provenance.UNKNOWN, Provenance.current().revision());
+            var attributes = new java.util.jar.Attributes();
+            attributes.putValue("Chronos-Revision", "r1");
+            attributes.putValue("Chronos-Source-Digest", "d1");
+            assertEquals(new Provenance("r1", "d1", "25"), Provenance.of(attributes, "25"));
+            attributes.remove(new java.util.jar.Attributes.Name("Chronos-Source-Digest"));
+            assertEquals(new Provenance("r1", Provenance.UNKNOWN, "25"), Provenance.of(attributes, "25"));
         } catch (IOException failed) {
             throw new AssertionError(failed);
         }
@@ -103,6 +110,7 @@ public final class ExperimentCommandsTest {
         assertEquals(8, data.bars().size());
         var first = data.bars().getFirst();
         assertEquals("raft\njitter 0 · loss 0‰", first.label());
+        assertEquals("raft\njitter 2 · loss 50‰", data.bars().get(1).label());
         assertEquals(Double.parseDouble(summary.column("final_term_mean").getFirst()), first.value());
         assertEquals(Double.parseDouble(summary.column("final_term_min").getFirst()), first.low());
         assertEquals(Double.parseDouble(summary.column("final_term_max").getFirst()), first.high());
@@ -112,5 +120,29 @@ public final class ExperimentCommandsTest {
         var bars = ExperimentCommands.chart(plan, empty, Metric.FIRST_LEADER_TICK).bars();
         assertEquals("s\njitter 0 · loss 0‰\n(no data)", bars.getFirst().label());
         assertEquals(0.0, bars.getFirst().value());
+    }
+
+    /** The experiment plans and presentation scripts in docs/ are inputs too; they must keep parsing. */
+    private void committedPlansAndFigureScriptsStillLoad() {
+        String data = "docs/06-experiments/data/";
+        assertEquals(List.of("exp-0002.plan", "exp-0011.plan"), files(data, ".plan"));
+        for (String plan : files(data, ".plan")) {
+            ExperimentCommands.load(data + plan);
+        }
+        String figures = "docs/10-presentation/figures/";
+        assertEquals(List.of("elected.script", "healed.script", "split.script"), files(figures, ".script"));
+        for (String script : files(figures, ".script")) {
+            LabCommands.read(figures + script);
+        }
+    }
+
+    /** File names (not paths, which differ by platform) in one directory, sorted. */
+    private static List<String> files(String directory, String suffix) {
+        try (var listing = Files.list(Path.of(directory))) {
+            return listing.map(path -> path.getFileName().toString()).filter(name -> name.endsWith(suffix)).sorted()
+                    .toList();
+        } catch (IOException failed) {
+            throw new AssertionError(failed);
+        }
     }
 }
