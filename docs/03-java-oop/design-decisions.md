@@ -99,6 +99,21 @@ Trace events are plain data; [TraceFormat](../../src/main/java/chronos/network/T
 turns them into text. The future Swing view can present the same events differently
 without changing the network.
 
+## v0.2.1: randomness as an owned, injected object
+
+[SplitMix64](../../src/main/java/chronos/simulation/SplitMix64.java) is a small class
+that encapsulates one mutable `state`. Nobody reaches for a global generator: the
+network creates a keyed stream per link and keeps it private, and `NetworkConditions`
+(a validated record) is passed in through the constructor (dependency injection
+without a framework). The `FIXED` constant is a named, ready-made configuration,
+so callers never pass "magic zeros".
+
+The generator is written out in the project rather than borrowed from the JDK. That
+is a deliberate trade: fifteen more lines in exchange for output that can never
+change under a JDK upgrade, and code the student can explain line by line.
+`DropReason` is an enum rather than a boolean because each value has its own
+meaning and trace label, and v0.3 will add a third reason.
+
 ## Planned role state rather than role inheritance
 
 A future Raft node can change follower → candidate → leader during one lifetime.

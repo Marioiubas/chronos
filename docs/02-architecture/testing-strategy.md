@@ -54,9 +54,30 @@ Tests in `NodeIdTest`, `NetworkValuesTest`, `TopologyTest`, `TraceFormatTest`,
 [EXP-0006](../06-experiments/EXP-0006-network-mutation-probe.md) records the
 mutation probe (A21).
 
+## Seeded-variability checks (v0.2.1, implemented)
+
+`SplitMix64Test` and `SeededNetworkTest` cover:
+- published reference outputs;
+- bounded-draw range and rough uniformity;
+- rejection sampling for a huge bound;
+- keyed-stream independence;
+- `FIXED` making zero draws;
+- jitter bounds, loss extremes, loss rate, and the draw count;
+- seed sensitivity, cross-link independence, and same-link reordering;
+- same-tick send order.
+
+Two techniques are worth reusing:
+- **Independent oracle.** `outcomesMatchAnIndependentReplayOfTheDrawRules`
+  re-implements the written ADR rules in the test and compares every outcome.
+- **Forced boundary.** The loss threshold is set to an actual draw, so `<` versus
+  `<=` is detectable.
+
+The seeded packaged demo is a recorded **golden master**: it detects change but
+does not explain it. Details are in
+[EXP-0007](../06-experiments/EXP-0007-seeded-variability.md).
+
 ## Future staged checks
 
-v0.2 follow-ups: seeded latency/loss trace identity once an RNG ADR exists.
 v0.3: term monotonicity, one vote per term, stale message handling, split votes,
 and stale timeout suppression. v0.4: log matching, leader completeness, apply safety,
 majority commit, recovery state, divergent logs, and partition healing.

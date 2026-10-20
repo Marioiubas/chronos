@@ -12,9 +12,10 @@ tags: [chronos]
 Chronos is a Java simulation laboratory built to make object-oriented design and
 distributed-systems behavior explainable through controlled experiments.
 
-**Active milestone: v0.2 virtual network** (v0.1 foundation complete). Read the
-[status](01-project/status.md) before assuming a feature exists. The executable prints
-a five-node message trace; the v0.1 ordering demo remains available.
+**v0.1 and v0.2 complete** (v0.2.1 added seeded jitter and loss). The next roadmap
+milestone is v0.3 (timers and Raft elections). Read the [status](01-project/status.md)
+before assuming a feature exists. The executable prints five-node message traces;
+the v0.1 ordering demo remains available.
 
 ## Begin a development session
 

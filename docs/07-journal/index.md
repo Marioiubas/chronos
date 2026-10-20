@@ -17,6 +17,7 @@ explain-back observations separately from generated code explanations.
 - [2026-10-17 — Pure Java conversion](2026-10-17-pure-java.md)
 - [2026-10-20 — v0.1 foundation audit](2026-10-20-v0.1-audit.md)
 - [2026-10-20 — v0.2 virtual network](2026-10-20-v0.2-network.md)
+- [2026-10-20 — v0.2.1 seeded jitter and loss](2026-10-20-v0.2.1-seeded-variability.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

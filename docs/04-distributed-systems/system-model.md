@@ -12,8 +12,10 @@ tags: [chronos]
 This is the target model for v0.2 onward. **Implemented in v0.2:** fixed membership,
 one process, delivery only by scheduled messages, static directed links with fixed
 latency, and sends on missing links recorded as drops
-([ADR-0006](../05-decisions/0006-virtual-network-model.md)). Loss, reordering beyond
-latency, dynamic partitions, crashes, and recovery remain planned.
+([ADR-0006](../05-decisions/0006-virtual-network-model.md)). **Implemented in v0.2.1:**
+seeded per-link loss and jitter; jitter can reorder messages on a link
+([ADR-0007](../05-decisions/0007-seeded-variability.md)). Dynamic partitions,
+crashes, and recovery remain planned.
 
 A finite fixed-membership cluster executes inside a single process. Logical nodes
 communicate only by scheduled message delivery. Transport can eventually delay,

@@ -21,6 +21,9 @@ tags: [chronos]
 | Insertion sequence | Monotonic scheduler-local tie breaker |
 | Determinism | Same ordered inputs and deterministic behavior yield the same trace |
 | Seed | Initial RNG input; insufficient alone without generator/code/draw order |
+| Keyed stream | A SplitMix64 stream derived from the seed plus keys (for example a link's endpoints), independent of other streams |
+| Jitter | Seeded extra latency in `[0, maxJitterTicks]` added per delivered message |
+| Golden master | A recorded expected output: detects change, but does not by itself prove the output correct |
 | Scenario | Initial state, configuration, commands, faults, randomness, and stop rule |
 | Trace | Ordered observations (`chronos-trace/1` lines in v0.2); comparable across reruns, not persisted replay |
 | Replay | Reconstructing a run from recorded deterministic inputs; future work |

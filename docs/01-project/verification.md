@@ -9,6 +9,30 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v0.2.1 seeded-variability gate — 2026-10-20 (passed)
+
+Environment: the same cloud session and Eclipse Temurin `25.0.4.1+1-LTS` as below.
+Source: clean `f36afa4`, which includes the code commit `87edd72` and two test
+commits. Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` | **Passed**, exit 0: 60 passed, 0 failed, 60 total; architecture rules hold in 19 sources; 63 Markdown files, 283 local links; three packaged demos matched their fixtures and repeated traces |
+| `java -jar build/chronos.jar flood seed=42 jitter=3 loss=150` | Exit 0; ends `# idle t=7 events=9 sent=6 delivered=4 dropped=2 draws=10` |
+| `java -jar build/chronos.jar flood loss=5000` | Exit 2: `Loss must be within 0..1000 per mille` plus usage (checked on the working tree) |
+
+Generated-file SHA-256:
+- `demo-trace.txt` `4ce4c862…3740b` (fixed flood, schema 2);
+- `seeded-trace.txt` `33f53a03…737a`, equal to `src/test/fixtures/flood-seeded.trace`;
+- `ordering-trace.txt` `df4e7972…8e97e`, unchanged since v0.1;
+- JAR `27e74a7a…00767`.
+
+The fixed-flood fixture changed only in its schema-2 header and footer; its 16
+event lines are byte-identical to the v0.2 hand prediction.
+Mutation probe and generator cross-checks:
+[EXP-0007](../06-experiments/EXP-0007-seeded-variability.md). Vault counts after
+these notes: see the [v0.2.1 journal](../07-journal/2026-10-20-v0.2.1-seeded-variability.md).
+
 ## v0.2 network gate — 2026-10-20 (passed)
 
 Environment: Claude Code cloud session; Ubuntu 24.04.5 LTS, Linux 6.18 x86_64;

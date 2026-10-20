@@ -56,10 +56,17 @@ This does not make arbitrary lambdas deterministic: callers must not use wall ti
 ambient randomness, real I/O outcomes, concurrency races, or unordered map iteration
 to decide simulation behavior. Console display is an output sink in the demo only.
 
-v0.1 has no random component. Future random latency/loss/election timeouts need a
-recorded seed, generator identity/version, stable draw order, explicit scenario
-configuration, initial state, source revision, and event-schema version. A seed
-alone is insufficient when code or draw order changes.
+**Randomness (v0.2.1, [ADR-0007](../05-decisions/0007-seeded-variability.md)).**
+The only generator is the project's own `SplitMix64`; ambient sources are banned
+by `check-architecture`. Each independent consumer owns a **keyed stream**
+`SplitMix64.stream(seed, domain, keys…)`. Today that means one stream per directed
+link; future timer randomness will use a node domain. Keying makes a consumer's
+draws independent of other consumers' activity and of creation order. Draw order
+inside a stream is part of the documented contract: for a linked send, the loss
+draw comes first, then the jitter draw. Traces record the generator identity and
+seed in the header and the total draw count in the footer. A seed alone is still
+insufficient: a replayable run also needs the source revision, configuration,
+schema version, and initial state.
 
 No serialization, cancellation, rewind, or bounded CPU execution of an individual
 callback is implemented. The v0.2 network adds a typed observation stream on top of

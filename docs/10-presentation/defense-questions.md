@@ -27,6 +27,9 @@ tags: [chronos]
 - Why is latency at least one tick? What would latency zero allow?
 - Why does n3 receive the rumor via n2 before the direct copy from n1?
 - Why are `HashMap` and `HashSet` banned from the simulation packages?
+- Why does every link get its own random stream instead of sharing one?
+- Why write SplitMix64 yourself instead of using `java.util.Random`?
+- What does a golden-master fixture prove, and what does it not prove?
 - Which features are absent, and which tests were actually executed?
 - Why is at most one leader per term more precise than one global leader forever?
 - Why does a successful election not establish log replication correctness?

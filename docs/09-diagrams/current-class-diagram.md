@@ -113,6 +113,25 @@ classDiagram
         +time() SimTime
         +message() Message
     }
+    class NetworkConditions {
+        <<record>>
+        +long seed
+        +long maxJitterTicks
+        +int lossPerMille
+        +isFixed() boolean
+    }
+    class SplitMix64 {
+        -long state
+        -long draws
+        +stream(long, long...) SplitMix64
+        +nextLong() long
+        +nextLong(long) long
+    }
+    class DropReason {
+        <<enum>>
+        NO_LINK
+        LOST
+    }
     class TraceFormat {
         +line(TraceEvent) String
     }
@@ -131,6 +150,9 @@ classDiagram
     NodeBehavior ..> NodeContext
     NodeBehavior ..> Message
     TraceEvent --> Message
+    TraceEvent ..> DropReason : Dropped
+    SimulatedNetwork --> NetworkConditions
+    SimulatedNetwork *-- SplitMix64 : one per link
     TraceFormat ..> TraceEvent
     FloodScenario ..> SimulatedNetwork
     FloodScenario ..> TraceFormat

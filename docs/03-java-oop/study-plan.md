@@ -42,6 +42,9 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
 11. **Capabilities (v0.2):** explain why sending through a stashed or borrowed
     `NodeContext` must throw (test `contextIsScopedToItsNodeAndCallback`), and what
     real-world property of distributed nodes that protects.
+12. **Seeded streams (v0.2.1):** explain what would change in
+    `linkStreamIgnoresTrafficOnOtherLinks` if the whole network shared one stream.
+    Then check the seeded demo's footer by hand: why is `draws=10`?
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

@@ -3,7 +3,7 @@ title: "Open questions and constraints"
 type: reference
 status: open
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
@@ -19,7 +19,7 @@ These questions do not block the v0.1 foundation. Resolve them before affected w
 | Is the user's requested Opus 5.5 model available? | Launching Claude Code with that model | Verify selector/account; do not invent an alias |
 | What license should original project code use? | Public licensing or external reuse | All rights reserved pending owner choice |
 | What physical duration should one tick represent? | Network/timer scenarios | Dimensionless integer ticks |
-| What RNG and stream partition scheme should be used? | Random latency/loss/elections | None in v0.1; decide and record for v0.2 |
+| What RNG and stream partition scheme should be used? | Random latency/loss/elections | **Resolved** by [ADR-0007](../05-decisions/0007-seeded-variability.md): SplitMix64, keyed streams per consumer |
 | What is the crash/durability model? | v0.4 recovery | Design and test before recovery claims |
 | What event schema enables replay? | Experiment/replay persistence | Lambdas remain in-memory only |
 

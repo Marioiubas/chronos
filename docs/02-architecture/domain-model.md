@@ -19,6 +19,9 @@ tags: [chronos]
 | `SimulationAction` | Execute one synchronous deterministic action | Functional interface and polymorphism |
 | `DeterministicScheduler` | Enqueue, order, and advance events | Encapsulated state and composition |
 | private `ScheduledEvent` | Store time, sequence, action | Internal immutable record |
+| `SplitMix64` | Seeded 64-bit stream, unbiased bounded draws, keyed derivation, draw count | Encapsulated mutable state behind a small API |
+| `NetworkConditions` | Seed, max jitter, loss per mille; `FIXED` constant | Validated value record |
+| `DropReason` | `NO_LINK` or `LOST`, with trace label | Enum with behavior (label) |
 | `MessageBody` | Marker for immutable payload records | Open interface (extension point) |
 | `Message` | Envelope: id, source, destination, send time, body | Immutable value record |
 | `Link` | Directed link with fixed latency ≥ 1 | Immutable value record |
@@ -26,8 +29,8 @@ tags: [chronos]
 | `NodeBehavior` | `onStart` / `onMessage` reactions of one node | Strategy interface |
 | `NodeContext` | `self`, `now`, `neighbors`, `send` for one node | Capability interface |
 | `SimulatedNetwork` | Owns scheduler, topology, behaviors, trace; routes messages | Composition root of the simulator |
-| `TraceEvent` (`Sent`, `Delivered`, `Dropped`) | Observations | Sealed interface + records |
-| `TraceFormat` | Render observations as `chronos-trace/1` lines | Presentation, separate from data |
+| `TraceEvent` (`Sent`, `Delivered`, `Dropped(reason)`) | Observations | Sealed interface + records |
+| `TraceFormat` | Render `chronos-trace/2` lines, header, and footer | Presentation, separate from data |
 | `FloodScenario` | Demo topology, flood behavior, rendering | Application scenario |
 | `ChronosApplication` | Choose and run a demo | Entry point |
 

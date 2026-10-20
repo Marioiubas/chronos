@@ -53,6 +53,13 @@ not answered item by item, its recommended defaults were adopted and recorded in
 [ADR-0006](../05-decisions/0006-virtual-network-model.md). The audit, v0.2 code,
 tests, and notes were produced with Claude Code assistance.
 
+Later the same day the user gave **standing authorization**: "push and move on
+through the spec independently; you have my authority to push and move on versions
+yourself." From then on, milestones follow the [roadmap](roadmap.md) in order. Each
+one is finished, verified on JDK 25, recorded, and pushed to the work branch
+`claude/blissful-gates-63nq3i` before the next begins. Merging into `main` and
+changing repository visibility are not part of that authorization.
+
 ## Model and authorship boundaries
 
 “Opus 5.5” is the user's requested Claude Code model label. Its availability was not
