@@ -1,0 +1,3 @@
+tick=2 event=earlier
+tick=10 event=first-at-ten
+tick=10 event=second-at-ten

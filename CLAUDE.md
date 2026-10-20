@@ -3,9 +3,10 @@
 ## Mission and active scope
 
 Build a pure Java distributed-systems simulation laboratory the student can explain.
-The active milestone is **v0.1 foundation**: headless scheduler, tests, and vault.
-No nodes, transport, Raft, desktop UI, replay, or time travel without a new milestone
-request. Future package descriptions are plans only.
+The active milestone is **v0.2 virtual network**: five virtual nodes, immutable
+messages, a fixed-latency topology, and observable traces on the v0.1 scheduler
+(ADR-0006). No timers, faults, randomness, Raft, desktop UI, replay, or time travel
+without a new milestone request. Future package descriptions are plans only.
 
 ## Read the vault first
 
@@ -27,14 +28,15 @@ are evidence of earlier configurations, not current tooling instructions.
   cases with always-active checks; they do not depend on the JVM `-ea` flag.
 - Future desktop visualization uses the JDK's Swing/AWT, with simulation logic kept
   outside the UI. No desktop interface is implemented in v0.1.
-- `app` wires components; `core` holds values/contracts; `simulation` owns time/order.
-  `network`, `consensus`, and `visualization` are future packages. No real sockets or
-  thread-per-node design. The engine never imports UI classes.
+- `app` wires components and demos; `core` holds values/contracts; `simulation` owns
+  time/order; `network` owns virtual nodes, links, delivery, and traces. `consensus`
+  and `visualization` are future packages. No real sockets or thread-per-node design.
+  The engine never imports UI classes; `check-architecture` enforces package rules.
 - Logical time is non-negative ticks, ordered by `(time, insertion sequence)`.
   Equal-time events use insertion order. No wall-clock decisions, sleeps, ambient
   randomness, unordered iteration, or uncontrolled concurrency in simulation policy.
 - Future randomness must be seeded, injected, and recorded with generator identity
-  and draw order. v0.1 has no random behavior.
+  and draw order. v0.2 has no random behavior.
 - Prefer immutable value records, encapsulated state, composition, and purposeful
   interfaces. Do not add inheritance or layers just to demonstrate OOP.
 - Four-space Java indentation; clear names; Javadoc for public behavioral contracts.
@@ -48,8 +50,9 @@ From the repository root, with a full JDK available:
 java tools/Chronos.java verify
 ```
 
-Individual tasks: `build`, `test`, `run`, `check-docs`, `clean`. The packaged program
-runs with `java -jar build/chronos.jar`. Generated outputs stay in ignored `build/`.
+Individual tasks: `build`, `test`, `run`, `check-architecture`, `check-docs`, `clean`.
+The packaged program runs with `java -jar build/chronos.jar` (five-node flood trace)
+or `java -jar build/chronos.jar ordering` (v0.1 ordering demo). Generated outputs stay in ignored `build/`.
 Record actual command, JDK/OS, result, source revision, and limitations. Report
 `not run` or `blocked` honestly. Passing scheduler checks is not Raft correctness or
 a benchmark. Historical test results do not validate changed code.

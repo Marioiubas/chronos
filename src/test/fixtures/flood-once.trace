@@ -1,0 +1,18 @@
+# chronos-trace/1 scenario=flood-once nodes=5 links=12
+t=0 SENT #1 n1->n2 Rumor[text=hello, hops=1]
+t=0 SENT #2 n1->n3 Rumor[text=hello, hops=1]
+t=1 DELIVERED #1 n1->n2 Rumor[text=hello, hops=1]
+t=1 SENT #3 n2->n3 Rumor[text=hello, hops=2]
+t=1 SENT #4 n2->n4 Rumor[text=hello, hops=2]
+t=3 DELIVERED #3 n2->n3 Rumor[text=hello, hops=2]
+t=3 SENT #5 n3->n1 Rumor[text=hello, hops=3]
+t=3 SENT #6 n3->n5 Rumor[text=hello, hops=3]
+t=4 DELIVERED #2 n1->n3 Rumor[text=hello, hops=1]
+t=4 DELIVERED #4 n2->n4 Rumor[text=hello, hops=2]
+t=4 SENT #7 n4->n5 Rumor[text=hello, hops=3]
+t=4 DELIVERED #6 n3->n5 Rumor[text=hello, hops=3]
+t=4 SENT #8 n5->n4 Rumor[text=hello, hops=4]
+t=6 DELIVERED #7 n4->n5 Rumor[text=hello, hops=3]
+t=6 DELIVERED #8 n5->n4 Rumor[text=hello, hops=4]
+t=7 DELIVERED #5 n3->n1 Rumor[text=hello, hops=3]
+# idle t=7 events=13 sent=8 delivered=8 dropped=0

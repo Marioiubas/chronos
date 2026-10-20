@@ -8,6 +8,7 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
@@ -23,8 +24,20 @@ public final class Chronos {
     private static final Path MAIN = BUILD.resolve("classes/main");
     private static final Path TEST = BUILD.resolve("classes/test");
     private static final Path JAR = BUILD.resolve("chronos.jar");
+    private static final Path FIXTURES = ROOT.resolve("src/test/fixtures");
     private static final String APP = "chronos.app.ChronosApplication";
     private static final Set<String> EXCLUDED = Set.of(".git", "build", ".tooling", ".local");
+    /** Deterministic packages and the chronos packages each must not reference. */
+    private static final Map<String, String> DETERMINISTIC_PACKAGES = Map.of(
+            "core", "simulation|network|consensus|visualization|app",
+            "simulation", "network|consensus|visualization|app",
+            "network", "consensus|visualization|app",
+            "consensus", "visualization|app");
+    /** UI, sockets, I/O, wall time, concurrency, randomness, and hash-ordered collections. */
+    private static final Pattern NONDETERMINISTIC = Pattern.compile(
+            "java\\.awt|javax\\.swing|java\\.net|java\\.io|java\\.nio|java\\.time|java\\.util\\.concurrent"
+            + "|\\b(Random|SecureRandom|ThreadLocalRandom|Thread|HashMap|HashSet|IdentityHashMap)\\b"
+            + "|currentTimeMillis|nanoTime|parallelStream|System\\.(in|out|err)\\b");
 
     private Chronos() {}
 
@@ -44,18 +57,20 @@ public final class Chronos {
                 case "build" -> build();
                 case "test" -> { compileMain(); test(); }
                 case "run" -> { build(); System.out.print(runJava(List.of("-jar", JAR.toString()))); }
+                case "check-architecture" -> checkArchitecture();
                 case "check-docs" -> checkDocs();
                 case "clean" -> deleteTree(BUILD);
                 case "verify" -> {
                     deleteTree(BUILD);
                     build();
                     test();
+                    checkArchitecture();
                     checkDocs();
-                    verifyDemo();
-                    System.out.println("PASS: complete JDK-only foundation verification");
+                    verifyDemos();
+                    System.out.println("PASS: complete JDK-only verification");
                 }
                 default -> throw new IllegalArgumentException(
-                        "Tasks: verify, build, test, run, check-docs, clean");
+                        "Tasks: verify, build, test, run, check-architecture, check-docs, clean");
             }
         } catch (Exception failure) {
             System.err.println("ERROR: " + failure.getMessage());
@@ -120,17 +135,64 @@ public final class Chronos {
         System.out.print(output);
     }
 
-    private static void verifyDemo() throws IOException, InterruptedException {
-        String expected = String.join(System.lineSeparator(), "tick=2 event=earlier",
-                "tick=10 event=first-at-ten", "tick=10 event=second-at-ten")
-                + System.lineSeparator();
-        String first = runJava(List.of("-jar", JAR.toString()));
-        String second = runJava(List.of("-jar", JAR.toString()));
+    private static void verifyDemos() throws IOException, InterruptedException {
+        verifyDemo(List.of(), "flood-once.trace", "demo-trace.txt");
+        verifyDemo(List.of("ordering"), "ordering.trace", "ordering-trace.txt");
+        System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
+    }
+
+    /** Runs the JAR twice; both outputs must equal the committed fixture (line endings normalized). */
+    private static void verifyDemo(List<String> demoArguments, String fixture, String report)
+            throws IOException, InterruptedException {
+        var command = new ArrayList<>(List.of("-jar", JAR.toString()));
+        command.addAll(demoArguments);
+        String expected = normalize(Files.readString(FIXTURES.resolve(fixture), StandardCharsets.UTF_8));
+        String first = normalize(runJava(command));
+        String second = normalize(runJava(command));
+        Files.writeString(BUILD.resolve(report), first, StandardCharsets.UTF_8);
         if (!expected.equals(first) || !first.equals(second)) {
-            throw new IllegalStateException("Packaged demo output differs from expected/repeated trace");
+            throw new IllegalStateException("Packaged demo differs from src/test/fixtures/" + fixture
+                    + " or between runs; actual output is in build/" + report);
         }
-        Files.writeString(BUILD.resolve("demo-trace.txt"), first, StandardCharsets.UTF_8);
-        System.out.println("PASS: packaged demo matched expected output and repeated trace");
+    }
+
+    private static String normalize(String text) {
+        return text.replace("\r\n", "\n");
+    }
+
+    /**
+     * Text-level guard for the determinism rules in deterministic packages: no UI,
+     * sockets, I/O, wall time, concurrency, randomness, hash-ordered collections, or
+     * references to higher-level chronos packages. Comments and strings are ignored.
+     * A heuristic, not a compiler-accurate analysis.
+     */
+    private static void checkArchitecture() throws IOException {
+        var errors = new ArrayList<String>();
+        int checked = 0;
+        for (var rule : new java.util.TreeMap<>(DETERMINISTIC_PACKAGES).entrySet()) {
+            Path directory = ROOT.resolve("src/main/java/chronos").resolve(rule.getKey());
+            if (!Files.isDirectory(directory)) {
+                continue;
+            }
+            Pattern upward = Pattern.compile("\\bchronos\\.(" + rule.getValue() + ")\\b");
+            for (Path source : filesUnder(directory, ".java")) {
+                checked++;
+                String code = Files.readString(source, StandardCharsets.UTF_8)
+                        .replaceAll("(?s)/\\*.*?\\*/", "")
+                        .replaceAll("//[^\\n]*", "")
+                        .replaceAll("\"(?:\\\\.|[^\"\\\\])*\"", "\"\"");
+                for (Pattern forbidden : List.of(NONDETERMINISTIC, upward)) {
+                    var match = forbidden.matcher(code);
+                    if (match.find()) {
+                        errors.add(ROOT.relativize(source) + ": forbidden reference " + match.group());
+                    }
+                }
+            }
+        }
+        if (!errors.isEmpty()) {
+            throw new IllegalStateException(String.join(System.lineSeparator(), errors));
+        }
+        System.out.printf("PASS: architecture rules hold in %d deterministic-package sources%n", checked);
     }
 
     private static String runJava(List<String> arguments) throws IOException, InterruptedException {

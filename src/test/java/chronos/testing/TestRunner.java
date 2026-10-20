@@ -1,6 +1,12 @@
 package chronos.testing;
 
+import chronos.app.FloodScenarioTest;
+import chronos.core.NodeIdTest;
 import chronos.core.SimTimeTest;
+import chronos.network.NetworkValuesTest;
+import chronos.network.SimulatedNetworkTest;
+import chronos.network.TopologyTest;
+import chronos.network.TraceFormatTest;
 import chronos.simulation.DeterministicSchedulerTest;
 import java.util.ArrayList;
 
@@ -11,7 +17,13 @@ public final class TestRunner {
     public static void main(String[] args) {
         var cases = new ArrayList<TestSupport.TestCase>();
         cases.addAll(SimTimeTest.cases());
+        cases.addAll(NodeIdTest.cases());
         cases.addAll(DeterministicSchedulerTest.cases());
+        cases.addAll(NetworkValuesTest.cases());
+        cases.addAll(TopologyTest.cases());
+        cases.addAll(TraceFormatTest.cases());
+        cases.addAll(SimulatedNetworkTest.cases());
+        cases.addAll(FloodScenarioTest.cases());
         if (cases.isEmpty()) {
             throw new IllegalStateException("No tests registered");
         }

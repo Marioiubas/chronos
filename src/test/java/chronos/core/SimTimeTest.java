@@ -9,8 +9,20 @@ public final class SimTimeTest {
         var suite = new SimTimeTest();
         return List.of(
                 new TestCase("SimTimeTest.rejectsNegativeTime", suite::rejectsNegativeTime),
-                new TestCase("SimTimeTest.comparesFullRangeWithoutOverflow", suite::comparesFullRangeWithoutOverflow)
+                new TestCase("SimTimeTest.comparesFullRangeWithoutOverflow", suite::comparesFullRangeWithoutOverflow),
+                new TestCase("SimTimeTest.plusAddsNonNegativeDeltas", suite::plusAddsNonNegativeDeltas),
+                new TestCase("SimTimeTest.plusRejectsNegativeDeltaAndOverflow", suite::plusRejectsNegativeDeltaAndOverflow)
         );
+    }
+
+    private void plusAddsNonNegativeDeltas() {
+        assertEquals(new SimTime(7), new SimTime(3).plus(4));
+        assertEquals(new SimTime(3), new SimTime(3).plus(0));
+    }
+
+    private void plusRejectsNegativeDeltaAndOverflow() {
+        assertThrows(IllegalArgumentException.class, () -> new SimTime(3).plus(-1));
+        assertThrows(ArithmeticException.class, () -> new SimTime(Long.MAX_VALUE).plus(1));
     }
 
     private void rejectsNegativeTime() {

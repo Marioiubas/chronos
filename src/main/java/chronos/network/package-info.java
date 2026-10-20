@@ -1,2 +1,2 @@
-/** Planned v0.2 virtual transport and fault policies; no implementation in v0.1. */
+/** v0.2 virtual network: fixed topology, fixed-latency delivery, node contracts, and traces. */
 package chronos.network;

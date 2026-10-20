@@ -10,6 +10,14 @@ public record SimTime(long ticks) implements Comparable<SimTime> {
         }
     }
 
+    /** This time advanced by a non-negative tick delta; overflow throws instead of wrapping. */
+    public SimTime plus(long deltaTicks) {
+        if (deltaTicks < 0) {
+            throw new IllegalArgumentException("Tick delta must be non-negative");
+        }
+        return new SimTime(Math.addExact(ticks, deltaTicks));
+    }
+
     @Override
     public int compareTo(SimTime other) {
         return Long.compare(ticks, other.ticks);
