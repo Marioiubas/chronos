@@ -162,7 +162,7 @@ public final class SimulatedNetworkTest {
         assertEquals(2, network.runUntilIdle(10));
         var message = new Message(1, N1, N2, SimTime.ZERO, new Note("lost"));
         assertEquals(List.of(new TraceEvent.Sent(SimTime.ZERO, message),
-                new TraceEvent.Dropped(SimTime.ZERO, message)), network.trace());
+                new TraceEvent.Dropped(SimTime.ZERO, message, DropReason.NO_LINK)), network.trace());
         assertEquals(List.of(), receiver.received);
         assertFalse(network.failed());
     }
@@ -224,6 +224,7 @@ public final class SimulatedNetworkTest {
                 }
                 case TraceEvent.Dropped drop -> {
                     outcomeIds.add(message.id());
+                    assertEquals(DropReason.NO_LINK, drop.reason());
                     assertTrue(topology.latency(message.source(), message.destination()).isEmpty());
                     assertEquals(message.sentAt(), drop.time());
                 }

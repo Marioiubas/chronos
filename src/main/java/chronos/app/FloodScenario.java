@@ -4,16 +4,16 @@ import chronos.core.NodeId;
 import chronos.network.Link;
 import chronos.network.Message;
 import chronos.network.MessageBody;
+import chronos.network.NetworkConditions;
 import chronos.network.NodeBehavior;
 import chronos.network.NodeContext;
 import chronos.network.SimulatedNetwork;
 import chronos.network.Topology;
-import chronos.network.TraceEvent;
 import chronos.network.TraceFormat;
 import java.util.ArrayList;
 import java.util.List;
 
-/** v0.2 demonstration: n1 floods one rumor across a fixed five-node topology. */
+/** v0.2 demonstration: n1 floods one rumor across five nodes, with optional seeded conditions. */
 public final class FloodScenario {
     public static final String NAME = "flood-once";
     static final NodeId ORIGIN = new NodeId(1);
@@ -39,40 +39,27 @@ public final class FloodScenario {
     }
 
     /** A network that has run the scenario until idle. */
-    static SimulatedNetwork run() {
-        var network = create();
+    static SimulatedNetwork run(NetworkConditions conditions) {
+        var network = create(conditions);
         network.start();
         network.runUntilIdle(EVENT_BUDGET);
         return network;
     }
 
     /** Schema header, one line per trace event, and a summary footer. */
-    public static List<String> render() {
-        var network = create();
+    public static List<String> render(NetworkConditions conditions) {
+        var network = create(conditions);
         network.start();
         long events = network.runUntilIdle(EVENT_BUDGET);
-        var topology = network.topology();
         var lines = new ArrayList<String>();
-        lines.add("# " + TraceFormat.SCHEMA + " scenario=" + NAME + " nodes=" + topology.nodes().size()
-                + " links=" + topology.links().size());
-        long sent = 0;
-        long delivered = 0;
-        long dropped = 0;
-        for (TraceEvent event : network.trace()) {
-            lines.add(TraceFormat.line(event));
-            switch (event) {
-                case TraceEvent.Sent _ -> sent++;
-                case TraceEvent.Delivered _ -> delivered++;
-                case TraceEvent.Dropped _ -> dropped++;
-            }
-        }
-        lines.add("# idle t=" + network.now().ticks() + " events=" + events + " sent=" + sent
-                + " delivered=" + delivered + " dropped=" + dropped);
+        lines.add(TraceFormat.header(NAME, network.topology(), network.conditions()));
+        network.trace().forEach(event -> lines.add(TraceFormat.line(event)));
+        lines.add(TraceFormat.footer(network, events));
         return List.copyOf(lines);
     }
 
-    private static SimulatedNetwork create() {
-        return new SimulatedNetwork(topology(), id -> new FloodOnce(id.equals(ORIGIN)));
+    private static SimulatedNetwork create(NetworkConditions conditions) {
+        return new SimulatedNetwork(topology(), id -> new FloodOnce(id.equals(ORIGIN)), conditions);
     }
 
     /** Rumor payload; {@code hops} counts the links it has crossed. */

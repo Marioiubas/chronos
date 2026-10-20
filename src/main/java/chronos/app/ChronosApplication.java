@@ -1,22 +1,70 @@
 package chronos.app;
 
 import chronos.core.SimTime;
+import chronos.network.NetworkConditions;
 import chronos.simulation.DeterministicScheduler;
+import java.util.List;
 
-/** Headless entry point: the v0.2 five-node flood trace (default) or the v0.1 ordering demo. */
+/**
+ * Headless entry point. {@code flood [seed=N] [jitter=TICKS] [loss=PER_MILLE]} prints the
+ * five-node flood trace (fixed conditions by default); {@code ordering} prints the v0.1 demo.
+ */
 public final class ChronosApplication {
+    private static final String USAGE =
+            "Usage: java -jar chronos.jar [flood [seed=N] [jitter=TICKS] [loss=PER_MILLE] | ordering]";
+
     private ChronosApplication() {}
 
     public static void main(String[] args) {
-        if (args.length > 1) {
-            usage();
+        String demo = args.length == 0 ? "flood" : args[0];
+        List<String> options = args.length == 0 ? List.of() : List.of(args).subList(1, args.length);
+        Runnable selected;
+        try {
+            selected = select(demo, options);
+        } catch (IllegalArgumentException invalid) {
+            System.err.println(invalid.getMessage());
+            System.err.println(USAGE);
+            System.exit(2);
             return;
         }
-        switch (args.length == 0 ? "flood" : args[0]) {
-            case "flood" -> FloodScenario.render().forEach(System.out::println);
-            case "ordering" -> orderingDemo();
-            default -> usage();
+        selected.run();
+    }
+
+    /** Validates the command line before anything runs, so usage errors never mask run failures. */
+    private static Runnable select(String demo, List<String> options) {
+        return switch (demo) {
+            case "flood" -> {
+                NetworkConditions conditions = conditions(options);
+                yield () -> FloodScenario.render(conditions).forEach(System.out::println);
+            }
+            case "ordering" -> {
+                if (!options.isEmpty()) {
+                    throw new IllegalArgumentException("The ordering demo takes no options");
+                }
+                yield ChronosApplication::orderingDemo;
+            }
+            default -> throw new IllegalArgumentException("Unknown demo " + demo);
+        };
+    }
+
+    /** Parses {@code key=value} options; unknown keys and malformed numbers are rejected. */
+    static NetworkConditions conditions(List<String> options) {
+        long seed = 0;
+        long jitter = 0;
+        int loss = 0;
+        for (String option : options) {
+            String[] parts = option.split("=", 2);
+            if (parts.length != 2) {
+                throw new IllegalArgumentException("Expected key=value but got " + option);
+            }
+            switch (parts[0]) {
+                case "seed" -> seed = Long.parseLong(parts[1]);
+                case "jitter" -> jitter = Long.parseLong(parts[1]);
+                case "loss" -> loss = Integer.parseInt(parts[1]);
+                default -> throw new IllegalArgumentException("Unknown option " + parts[0]);
+            }
         }
+        return new NetworkConditions(seed, jitter, loss);
     }
 
     private static void orderingDemo() {
@@ -28,10 +76,5 @@ public final class ChronosApplication {
         scheduler.scheduleAt(new SimTime(10), clock ->
                 System.out.println("tick=" + clock.now().ticks() + " event=second-at-ten"));
         scheduler.runUntilIdle(100);
-    }
-
-    private static void usage() {
-        System.err.println("Usage: java -jar chronos.jar [flood|ordering]");
-        System.exit(2);
     }
 }

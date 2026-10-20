@@ -1,0 +1,20 @@
+package chronos.network;
+
+/** Why a sent message was never delivered. */
+public enum DropReason {
+    /** No link joins the source to the destination. */
+    NO_LINK("no-link"),
+    /** The link's seeded loss draw discarded the message (ADR-0007). */
+    LOST("lost");
+
+    private final String label;
+
+    DropReason(String label) {
+        this.label = label;
+    }
+
+    /** Spelling used in trace lines. */
+    public String label() {
+        return label;
+    }
+}

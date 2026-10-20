@@ -17,8 +17,20 @@ public final class NetworkValuesTest {
         return List.of(
                 new TestCase("NetworkValuesTest.messageRejectsInvalidFields", suite::messageRejectsInvalidFields),
                 new TestCase("NetworkValuesTest.linkRejectsSelfLoopAndNonPositiveLatency", suite::linkRejectsSelfLoopAndNonPositiveLatency),
-                new TestCase("NetworkValuesTest.bidirectionalCreatesOneLinkEachWay", suite::bidirectionalCreatesOneLinkEachWay)
+                new TestCase("NetworkValuesTest.bidirectionalCreatesOneLinkEachWay", suite::bidirectionalCreatesOneLinkEachWay),
+                new TestCase("NetworkValuesTest.conditionsValidateRangesAndReportFixed", suite::conditionsValidateRangesAndReportFixed)
         );
+    }
+
+    private void conditionsValidateRangesAndReportFixed() {
+        assertTrue(NetworkConditions.FIXED.isFixed());
+        assertTrue(new NetworkConditions(99, 0, 0).isFixed());
+        assertFalse(new NetworkConditions(0, 1, 0).isFixed());
+        assertFalse(new NetworkConditions(0, 0, 1).isFixed());
+        assertThrows(IllegalArgumentException.class, () -> new NetworkConditions(0, -1, 0));
+        assertThrows(IllegalArgumentException.class, () -> new NetworkConditions(0, Long.MAX_VALUE, 0));
+        assertThrows(IllegalArgumentException.class, () -> new NetworkConditions(0, 0, -1));
+        assertThrows(IllegalArgumentException.class, () -> new NetworkConditions(0, 0, 1001));
     }
 
     private void messageRejectsInvalidFields() {

@@ -4,9 +4,11 @@
 
 Build a pure Java distributed-systems simulation laboratory the student can explain.
 The active milestone is **v0.2 virtual network**: five virtual nodes, immutable
-messages, a fixed-latency topology, and observable traces on the v0.1 scheduler
-(ADR-0006). No timers, faults, randomness, Raft, desktop UI, replay, or time travel
-without a new milestone request. Future package descriptions are plans only.
+messages, a topology with fixed latency (ADR-0006), and seeded per-link jitter and
+loss (v0.2.1, ADR-0007), with observable traces on the v0.1 scheduler. The user has
+authorized autonomous progress through the roadmap and pushing the work branch;
+finish and verify each milestone before starting the next. Future package
+descriptions are plans only.
 
 ## Read the vault first
 
@@ -35,8 +37,9 @@ are evidence of earlier configurations, not current tooling instructions.
 - Logical time is non-negative ticks, ordered by `(time, insertion sequence)`.
   Equal-time events use insertion order. No wall-clock decisions, sleeps, ambient
   randomness, unordered iteration, or uncontrolled concurrency in simulation policy.
-- Future randomness must be seeded, injected, and recorded with generator identity
-  and draw order. v0.2 has no random behavior.
+- Randomness must be seeded, injected, and recorded with generator identity and draw
+  order: use `SplitMix64` keyed streams (ADR-0007), never `java.util.Random` or
+  ambient sources. Give each independent consumer its own keyed stream.
 - Prefer immutable value records, encapsulated state, composition, and purposeful
   interfaces. Do not add inheritance or layers just to demonstrate OOP.
 - Four-space Java indentation; clear names; Javadoc for public behavioral contracts.
@@ -51,8 +54,9 @@ java tools/Chronos.java verify
 ```
 
 Individual tasks: `build`, `test`, `run`, `check-architecture`, `check-docs`, `clean`.
-The packaged program runs with `java -jar build/chronos.jar` (five-node flood trace)
-or `java -jar build/chronos.jar ordering` (v0.1 ordering demo). Generated outputs stay in ignored `build/`.
+The packaged program runs with `java -jar build/chronos.jar` (five-node flood trace),
+`java -jar build/chronos.jar flood seed=42 jitter=3 loss=150` (seeded variant), or
+`java -jar build/chronos.jar ordering` (v0.1 ordering demo). Generated outputs stay in ignored `build/`.
 Record actual command, JDK/OS, result, source revision, and limitations. Report
 `not run` or `blocked` honestly. Passing scheduler checks is not Raft correctness or
 a benchmark. Historical test results do not validate changed code.

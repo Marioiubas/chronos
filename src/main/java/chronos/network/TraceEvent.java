@@ -29,11 +29,12 @@ public sealed interface TraceEvent {
         }
     }
 
-    /** The network discarded the message because no link joins source to destination. */
-    record Dropped(SimTime time, Message message) implements TraceEvent {
+    /** The network discarded the message: no link joins the endpoints, or a seeded loss. */
+    record Dropped(SimTime time, Message message, DropReason reason) implements TraceEvent {
         public Dropped {
             Objects.requireNonNull(time, "time");
             Objects.requireNonNull(message, "message");
+            Objects.requireNonNull(reason, "reason");
         }
     }
 }

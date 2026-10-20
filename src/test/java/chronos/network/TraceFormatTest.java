@@ -12,7 +12,8 @@ public final class TraceFormatTest {
     public static List<TestCase> cases() {
         var suite = new TraceFormatTest();
         return List.of(
-                new TestCase("TraceFormatTest.rendersEachEventKindOnOneLine", suite::rendersEachEventKindOnOneLine)
+                new TestCase("TraceFormatTest.rendersEachEventKindOnOneLine", suite::rendersEachEventKindOnOneLine),
+                new TestCase("TraceFormatTest.headerRecordsTopologyGeneratorAndConditions", suite::headerRecordsTopologyGeneratorAndConditions)
         );
     }
 
@@ -23,7 +24,15 @@ public final class TraceFormatTest {
         assertEquals("t=6 DELIVERED #7 n3->n5 Note[text=hi]",
                 TraceFormat.line(new TraceEvent.Delivered(new SimTime(6), message)));
         assertEquals("t=4 DROPPED #7 n3->n5 Note[text=hi] no-link",
-                TraceFormat.line(new TraceEvent.Dropped(new SimTime(4), message)));
-        assertEquals("chronos-trace/1", TraceFormat.SCHEMA);
+                TraceFormat.line(new TraceEvent.Dropped(new SimTime(4), message, DropReason.NO_LINK)));
+        assertEquals("t=4 DROPPED #7 n3->n5 Note[text=hi] lost",
+                TraceFormat.line(new TraceEvent.Dropped(new SimTime(4), message, DropReason.LOST)));
+        assertEquals("chronos-trace/2", TraceFormat.SCHEMA);
+    }
+
+    private void headerRecordsTopologyGeneratorAndConditions() {
+        var topology = Topology.fullMesh(3, 2);
+        assertEquals("# chronos-trace/2 scenario=demo nodes=3 links=6 rng=splitmix64 seed=42 jitter=3 loss=150",
+                TraceFormat.header("demo", topology, new NetworkConditions(42, 3, 150)));
     }
 }

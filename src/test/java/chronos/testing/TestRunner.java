@@ -4,10 +4,12 @@ import chronos.app.FloodScenarioTest;
 import chronos.core.NodeIdTest;
 import chronos.core.SimTimeTest;
 import chronos.network.NetworkValuesTest;
+import chronos.network.SeededNetworkTest;
 import chronos.network.SimulatedNetworkTest;
 import chronos.network.TopologyTest;
 import chronos.network.TraceFormatTest;
 import chronos.simulation.DeterministicSchedulerTest;
+import chronos.simulation.SplitMix64Test;
 import java.util.ArrayList;
 
 /** Explicitly registered, dependency-free test suites; nonzero exit on any failure. */
@@ -19,10 +21,12 @@ public final class TestRunner {
         cases.addAll(SimTimeTest.cases());
         cases.addAll(NodeIdTest.cases());
         cases.addAll(DeterministicSchedulerTest.cases());
+        cases.addAll(SplitMix64Test.cases());
         cases.addAll(NetworkValuesTest.cases());
         cases.addAll(TopologyTest.cases());
         cases.addAll(TraceFormatTest.cases());
         cases.addAll(SimulatedNetworkTest.cases());
+        cases.addAll(SeededNetworkTest.cases());
         cases.addAll(FloodScenarioTest.cases());
         if (cases.isEmpty()) {
             throw new IllegalStateException("No tests registered");
