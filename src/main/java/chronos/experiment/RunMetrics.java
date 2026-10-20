@@ -1,0 +1,98 @@
+package chronos.experiment;
+
+import chronos.consensus.CommandRejected;
+import chronos.consensus.EntryAppended;
+import chronos.consensus.EntryApplied;
+import chronos.consensus.LogEntry;
+import chronos.consensus.RaftCluster;
+import chronos.consensus.RaftInvariants;
+import chronos.consensus.RaftNode;
+import chronos.consensus.RaftState;
+import chronos.consensus.Role;
+import chronos.core.SimTime;
+import chronos.network.TraceEvent;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.OptionalLong;
+import java.util.TreeSet;
+
+/**
+ * Every {@link Metric} of one finished run, computed from the typed trace and the final
+ * cluster, never from text. A value is missing only where a metric says so.
+ */
+public record RunMetrics(Map<Metric, OptionalLong> values) {
+    public RunMetrics {
+        if (values.size() != Metric.values().length) {
+            throw new IllegalArgumentException("Every metric needs a value (or an explicit empty one)");
+        }
+        values = Collections.unmodifiableMap(new EnumMap<>(values));
+    }
+
+    public OptionalLong get(Metric metric) {
+        return values.get(metric);
+    }
+
+    /** Measures a finished run. */
+    public static RunMetrics of(ScenarioRun run) {
+        RaftCluster cluster = run.cluster();
+        long sent = 0;
+        long delivered = 0;
+        long dropped = 0;
+        long commands = 0;
+        long rejected = 0;
+        long finalTerm = 0;
+        SimTime firstLeader = null;
+        // Entries as (index, term, command) so equal commands at different positions stay distinct.
+        var accepted = new TreeSet<String>();
+        var applied = new TreeSet<String>();
+        for (TraceEvent event : cluster.network().trace()) {
+            switch (event) {
+                case TraceEvent.Sent _ -> sent++;
+                case TraceEvent.Delivered _ -> delivered++;
+                case TraceEvent.Dropped _ -> dropped++;
+                case TraceEvent.Input _ -> commands++;
+                case TraceEvent.Observed(SimTime time, _, RaftState state) -> {
+                    finalTerm = Math.max(finalTerm, state.term());
+                    if (state.role() == Role.LEADER && firstLeader == null) {
+                        firstLeader = time;
+                    }
+                }
+                case TraceEvent.Observed(_, _, CommandRejected _) -> rejected++;
+                case TraceEvent.Observed(_, _, EntryAppended entry) -> {
+                    if (!entry.command().equals(RaftNode.NOOP)) {
+                        accepted.add(key(entry.index(), new LogEntry(entry.term(), entry.command())));
+                    }
+                }
+                case TraceEvent.Observed(_, _, EntryApplied entry) -> {
+                    if (!entry.command().equals(RaftNode.NOOP)) {
+                        applied.add(key(entry.index(), new LogEntry(entry.term(), entry.command())));
+                    }
+                }
+                default -> { }
+            }
+        }
+        long neverApplied = accepted.stream().filter(entry -> !applied.contains(entry)).count();
+        var values = new EnumMap<Metric, OptionalLong>(Metric.class);
+        values.put(Metric.EVENTS, OptionalLong.of(run.events()));
+        values.put(Metric.SENT, OptionalLong.of(sent));
+        values.put(Metric.DELIVERED, OptionalLong.of(delivered));
+        values.put(Metric.DROPPED, OptionalLong.of(dropped));
+        values.put(Metric.FIRST_LEADER_TICK,
+                firstLeader == null ? OptionalLong.empty() : OptionalLong.of(firstLeader.ticks()));
+        values.put(Metric.LEADER_TERMS, OptionalLong.of(RaftInvariants.leaders(cluster.network().trace()).size()));
+        values.put(Metric.FINAL_TERM, OptionalLong.of(finalTerm));
+        values.put(Metric.COMMANDS, OptionalLong.of(commands));
+        values.put(Metric.REJECTED, OptionalLong.of(rejected));
+        values.put(Metric.ACCEPTED, OptionalLong.of(accepted.size()));
+        values.put(Metric.APPLIED, OptionalLong.of(applied.size()));
+        values.put(Metric.ACCEPTED_NOT_APPLIED, OptionalLong.of(neverApplied));
+        values.put(Metric.CONVERGED, OptionalLong.of(cluster.converged() ? 1 : 0));
+        values.put(Metric.VIOLATIONS, OptionalLong.of(cluster.violations().size()));
+        return new RunMetrics(values);
+    }
+
+    private static String key(long index, LogEntry entry) {
+        return index + ":" + entry.term() + ":" + entry.command();
+    }
+}

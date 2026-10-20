@@ -95,6 +95,20 @@ public final class RaftCluster {
         return logs;
     }
 
+    /**
+     * True when every member holds the same log and has applied all of it. Applying
+     * everything implies committing everything, since applied ≤ commit ≤ log length.
+     */
+    public boolean converged() {
+        List<LogEntry> first = nodes.firstEntry().getValue().log();
+        for (RaftNode node : nodes.values()) {
+            if (!node.log().equals(first) || node.appliedCommands().size() != first.size()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Trace-order violations followed by final-log violations; empty when all checks pass. */
     public List<String> violations() {
         var trace = network.trace();

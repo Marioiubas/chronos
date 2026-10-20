@@ -97,7 +97,7 @@ public final class PartitionScenario {
                 + " commands=" + run.sent().stream().map(Sent::toString).collect(Collectors.joining(","))
                 + " outcome=" + String.join(",", outcomes)
                 + " leaders=" + RaftReport.leaders(run.cluster())
-                + " converged=" + (RaftReport.converged(run.cluster()) ? "yes" : "no")
+                + " converged=" + (run.cluster().converged() ? "yes" : "no")
                 + " " + RaftReport.invariants(run.cluster()));
         return List.copyOf(lines);
     }

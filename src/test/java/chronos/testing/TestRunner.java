@@ -11,6 +11,10 @@ import chronos.consensus.RaftNodeTest;
 import chronos.consensus.RaftValuesTest;
 import chronos.core.NodeIdTest;
 import chronos.core.SimTimeTest;
+import chronos.experiment.ExperimentPlanTest;
+import chronos.experiment.ExperimentRunnerTest;
+import chronos.experiment.ResultTableTest;
+import chronos.experiment.RunMetricsTest;
 import chronos.network.FaultsAndInputsTest;
 import chronos.network.NetworkValuesTest;
 import chronos.network.NodeFacilitiesTest;
@@ -58,6 +62,10 @@ public final class TestRunner {
         cases.addAll(LabControllerTest.cases());
         cases.addAll(LabPanelTest.cases());
         cases.addAll(LabCommandsTest.cases());
+        cases.addAll(ExperimentPlanTest.cases());
+        cases.addAll(ResultTableTest.cases());
+        cases.addAll(RunMetricsTest.cases());
+        cases.addAll(ExperimentRunnerTest.cases());
         if (cases.isEmpty()) {
             throw new IllegalStateException("No tests registered");
         }

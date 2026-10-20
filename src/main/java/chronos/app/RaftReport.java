@@ -59,20 +59,4 @@ final class RaftReport {
         int count = cluster.violations().size();
         return "invariants=" + (count == 0 ? "ok" : count + "-violations");
     }
-
-    /**
-     * True when every member holds the same log and has applied all of it. Applying
-     * everything implies committing everything, since applied ≤ commit ≤ log length.
-     */
-    static boolean converged(RaftCluster cluster) {
-        var logs = cluster.logs();
-        var first = logs.firstEntry().getValue();
-        for (NodeId id : cluster.members()) {
-            RaftNode node = cluster.node(id);
-            if (!node.log().equals(first) || node.appliedCommands().size() != first.size()) {
-                return false;
-            }
-        }
-        return true;
-    }
 }

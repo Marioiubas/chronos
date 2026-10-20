@@ -29,7 +29,7 @@ public final class ReplicationScenarioTest {
             assertFalse(leader.equals(run.follower()));
             assertFalse(cluster.network().isCrashed(run.follower()));
             assertEquals(List.of(), cluster.violations());
-            assertTrue(RaftReport.converged(cluster));
+            assertTrue(cluster.converged());
             for (NodeId id : cluster.members()) {
                 assertEquals(List.of(RaftNode.NOOP, "x=1", "y=2", "x=3"), cluster.node(id).appliedCommands());
             }

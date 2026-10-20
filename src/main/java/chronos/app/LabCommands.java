@@ -43,7 +43,7 @@ final class LabCommands {
         LabSession session = LabSession.replay(script);
         var lines = RaftReport.body(SCENARIO, session.cluster(), session.events());
         lines.add("# lab actions=" + script.actions().size() + " leaders=" + RaftReport.leaders(session.cluster())
-                + " converged=" + (RaftReport.converged(session.cluster()) ? "yes" : "no")
+                + " converged=" + (session.cluster().converged() ? "yes" : "no")
                 + " " + RaftReport.invariants(session.cluster()));
         return List.copyOf(lines);
     }

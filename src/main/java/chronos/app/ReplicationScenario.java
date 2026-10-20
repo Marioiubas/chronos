@@ -58,7 +58,7 @@ public final class ReplicationScenario {
                 + " crash=" + run.follower() + "@" + CRASH_AT.ticks()
                 + " recover=" + run.follower() + "@" + RECOVER_AT.ticks()
                 + " leaders=" + RaftReport.leaders(run.cluster())
-                + " converged=" + (RaftReport.converged(run.cluster()) ? "yes" : "no")
+                + " converged=" + (run.cluster().converged() ? "yes" : "no")
                 + " " + RaftReport.invariants(run.cluster()));
         return List.copyOf(lines);
     }

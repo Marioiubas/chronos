@@ -29,11 +29,12 @@ public final class Chronos {
     private static final Set<String> EXCLUDED = Set.of(".git", "build", ".tooling", ".local");
     /** Deterministic packages and the chronos packages each must not reference. */
     private static final Map<String, String> DETERMINISTIC_PACKAGES = Map.of(
-            "core", "simulation|network|consensus|visualization|ui|app",
-            "simulation", "network|consensus|visualization|ui|app",
-            "network", "consensus|visualization|ui|app",
-            "consensus", "visualization|ui|app",
-            "visualization", "ui|app");
+            "core", "simulation|network|consensus|experiment|visualization|chart|ui|app",
+            "simulation", "network|consensus|experiment|visualization|chart|ui|app",
+            "network", "consensus|experiment|visualization|chart|ui|app",
+            "consensus", "experiment|visualization|chart|ui|app",
+            "experiment", "visualization|chart|ui|app",
+            "visualization", "chart|ui|app");
     /** UI, sockets, I/O, wall time, concurrency, randomness, and hash-ordered collections. */
     private static final Pattern NONDETERMINISTIC = Pattern.compile(
             "java\\.awt|javax\\.swing|java\\.net|java\\.io|java\\.nio|java\\.time|java\\.util\\.concurrent"

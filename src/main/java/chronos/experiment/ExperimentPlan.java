@@ -1,0 +1,214 @@
+package chronos.experiment;
+
+import chronos.network.NetworkConditions;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.TreeSet;
+
+/**
+ * What to run and what to chart (ADR-0011), in the line-based {@value #SCHEMA} format:
+ *
+ * <pre>
+ * # chronos-experiment/1 name=majority-partition
+ * scenario partition-minority-leader
+ * seeds 1-20
+ * conditions jitter=0 loss=0
+ * chart accepted_not_applied
+ * </pre>
+ *
+ * The runs are every scenario, then every conditions line, then every seed, in that
+ * order. Scenario names are resolved by the runner, not here.
+ */
+public record ExperimentPlan(String name, List<String> scenarios, List<Long> seeds,
+        List<Variation> variations, List<Metric> charts) {
+    public static final String SCHEMA = "chronos-experiment/1";
+    /** An upper bound that keeps a mistyped range from running for hours. */
+    public static final int MAX_SEEDS = 10_000;
+
+    /** The network conditions of one group of runs, without the seed. */
+    public record Variation(long jitter, int loss) {
+        public Variation {
+            // Validate through the type that will use the values.
+            new NetworkConditions(0, jitter, loss);
+        }
+
+        public NetworkConditions withSeed(long seed) {
+            return new NetworkConditions(seed, jitter, loss);
+        }
+    }
+
+    /** One run of the plan. */
+    public record RunSpec(String scenario, long seed, Variation variation) {
+        public NetworkConditions conditions() {
+            return variation.withSeed(seed);
+        }
+    }
+
+    public ExperimentPlan {
+        if (!name.matches("[a-z0-9]+(-[a-z0-9]+)*")) {
+            throw new IllegalArgumentException("A plan name is lowercase words joined by hyphens: " + name);
+        }
+        scenarios = List.copyOf(scenarios);
+        seeds = List.copyOf(seeds);
+        variations = List.copyOf(variations);
+        charts = List.copyOf(charts);
+        requireDistinctAndPresent("scenario", scenarios);
+        requireDistinctAndPresent("seed", seeds);
+        requireDistinctAndPresent("conditions", variations);
+        if (new TreeSet<>(charts).size() != charts.size()) {
+            throw new IllegalArgumentException("Each chart metric may appear once");
+        }
+        for (long seed : seeds) {
+            if (seed < 0) {
+                throw new IllegalArgumentException("Seeds are non-negative");
+            }
+        }
+    }
+
+    /** Every run in plan order: scenarios, then conditions, then seeds. */
+    public List<RunSpec> runs() {
+        var runs = new ArrayList<RunSpec>();
+        for (String scenario : scenarios) {
+            for (Variation variation : variations) {
+                for (long seed : seeds) {
+                    runs.add(new RunSpec(scenario, seed, variation));
+                }
+            }
+        }
+        return List.copyOf(runs);
+    }
+
+    /** The plan as text, with seeds written as ranges where they are consecutive. */
+    public String format() {
+        var text = new StringBuilder("# " + SCHEMA + " name=" + name + "\n");
+        scenarios.forEach(scenario -> text.append("scenario ").append(scenario).append('\n'));
+        text.append("seeds ").append(ranges(seeds)).append('\n');
+        variations.forEach(variation -> text.append("conditions jitter=").append(variation.jitter())
+                .append(" loss=").append(variation.loss()).append('\n'));
+        charts.forEach(metric -> text.append("chart ").append(metric.column()).append('\n'));
+        return text.toString();
+    }
+
+    /** Reads a plan; blank lines and {@code #} comments after the header are ignored. */
+    public static ExperimentPlan parse(String text) {
+        String name = null;
+        var scenarios = new ArrayList<String>();
+        List<Long> seeds = null;
+        var variations = new ArrayList<Variation>();
+        var charts = new ArrayList<Metric>();
+        List<String> lines = text.replace("\r\n", "\n").lines().toList();
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            try {
+                if (name == null) {
+                    if (!line.isBlank()) {
+                        name = parseHeader(line);
+                    }
+                    continue;
+                }
+                if (line.isBlank() || line.startsWith("#")) {
+                    continue;
+                }
+                String[] parts = line.split(" ", 2);
+                String argument = parts.length == 2 ? parts[1] : "";
+                switch (parts[0]) {
+                    case "scenario" -> scenarios.add(requireToken(argument, "scenario NAME"));
+                    case "seeds" -> {
+                        if (seeds != null) {
+                            throw new IllegalArgumentException("Only one seeds line is allowed");
+                        }
+                        seeds = parseSeeds(argument);
+                    }
+                    case "conditions" -> variations.add(parseVariation(argument));
+                    case "chart" -> charts.add(Metric.parse(requireToken(argument, "chart METRIC")));
+                    default -> throw new IllegalArgumentException("Unknown directive " + parts[0]);
+                }
+            } catch (IllegalArgumentException invalid) {
+                throw new IllegalArgumentException("Line " + (i + 1) + ": " + invalid.getMessage(), invalid);
+            }
+        }
+        if (name == null) {
+            throw new IllegalArgumentException("Missing the " + SCHEMA + " header");
+        }
+        if (seeds == null) {
+            throw new IllegalArgumentException("Missing the seeds line, for example seeds 1-20");
+        }
+        return new ExperimentPlan(name, scenarios, seeds, variations, charts);
+    }
+
+    private static String parseHeader(String line) {
+        String prefix = "# " + SCHEMA + " name=";
+        if (!line.startsWith(prefix) || line.substring(prefix.length()).contains(" ")) {
+            throw new IllegalArgumentException("Expected the header " + prefix + "NAME");
+        }
+        return line.substring(prefix.length());
+    }
+
+    private static String requireToken(String argument, String usage) {
+        if (argument.isEmpty() || argument.contains(" ")) {
+            throw new IllegalArgumentException("Expected " + usage);
+        }
+        return argument;
+    }
+
+    /** {@code 1-5,9,12-13}: ranges and single seeds, ascending and without overlaps. */
+    private static List<Long> parseSeeds(String argument) {
+        var seeds = new ArrayList<Long>();
+        for (String part : argument.split(",", -1)) {
+            String[] bounds = part.split("-", -1);
+            if (bounds.length > 2 || part.isEmpty()) {
+                throw new IllegalArgumentException("Expected seeds like 1-20 or 1,4,9 but got " + argument);
+            }
+            long from = Long.parseLong(bounds[0]);
+            long to = bounds.length == 2 ? Long.parseLong(bounds[1]) : from;
+            if (to < from) {
+                throw new IllegalArgumentException("A seed range must not run backwards: " + part);
+            }
+            for (long seed = from; seed <= to; seed++) {
+                if (!seeds.isEmpty() && seed <= seeds.getLast()) {
+                    throw new IllegalArgumentException("Seeds must be ascending without repeats: " + argument);
+                }
+                seeds.add(seed);
+                if (seeds.size() > MAX_SEEDS) {
+                    throw new IllegalArgumentException("At most " + MAX_SEEDS + " seeds per plan");
+                }
+            }
+        }
+        return seeds;
+    }
+
+    private static Variation parseVariation(String argument) {
+        String[] pairs = argument.split(" ");
+        if (pairs.length != 2 || !pairs[0].startsWith("jitter=") || !pairs[1].startsWith("loss=")) {
+            throw new IllegalArgumentException("Expected conditions jitter=TICKS loss=PER_MILLE");
+        }
+        return new Variation(Long.parseLong(pairs[0].substring("jitter=".length())),
+                Integer.parseInt(pairs[1].substring("loss=".length())));
+    }
+
+    private static String ranges(List<Long> seeds) {
+        var parts = new ArrayList<String>();
+        int start = 0;
+        for (int i = 1; i <= seeds.size(); i++) {
+            if (i == seeds.size() || seeds.get(i) != seeds.get(i - 1) + 1) {
+                long from = seeds.get(start);
+                long to = seeds.get(i - 1);
+                parts.add(from == to ? Long.toString(from) : from + "-" + to);
+                start = i;
+            }
+        }
+        return String.join(",", parts);
+    }
+
+    private static <T> void requireDistinctAndPresent(String what, List<T> values) {
+        if (values.isEmpty()) {
+            throw new IllegalArgumentException("A plan needs at least one " + what + " line");
+        }
+        for (int i = 0; i < values.size(); i++) {
+            if (values.indexOf(values.get(i)) != i) {
+                throw new IllegalArgumentException("Repeated " + what + ": " + values.get(i));
+            }
+        }
+    }
+}

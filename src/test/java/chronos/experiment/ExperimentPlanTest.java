@@ -1,0 +1,103 @@
+package chronos.experiment;
+
+import chronos.experiment.ExperimentPlan.Variation;
+import java.util.List;
+import chronos.testing.TestSupport.TestCase;
+import static chronos.testing.TestSupport.*;
+
+public final class ExperimentPlanTest {
+    private static final String TEXT = """
+            # chronos-experiment/1 name=majority-partition
+            scenario partition-minority-leader
+            scenario partition-majority-leader
+            seeds 1-3,7,9-10
+            conditions jitter=0 loss=0
+            conditions jitter=2 loss=50
+            chart accepted_not_applied
+            chart final_term
+            """;
+
+    public static List<TestCase> cases() {
+        var suite = new ExperimentPlanTest();
+        return List.of(
+                new TestCase("ExperimentPlanTest.parsesAndFormatsExactly", suite::parsesAndFormatsExactly),
+                new TestCase("ExperimentPlanTest.runsGoScenarioThenConditionsThenSeed", suite::runsGoScenarioThenConditionsThenSeed),
+                new TestCase("ExperimentPlanTest.rejectsMalformedPlansWithLineNumbers", suite::rejectsMalformedPlansWithLineNumbers),
+                new TestCase("ExperimentPlanTest.rejectsInconsistentPlans", suite::rejectsInconsistentPlans)
+        );
+    }
+
+    private void parsesAndFormatsExactly() {
+        var plan = ExperimentPlan.parse(TEXT);
+        assertEquals("majority-partition", plan.name());
+        assertEquals(List.of("partition-minority-leader", "partition-majority-leader"), plan.scenarios());
+        assertEquals(List.of(1L, 2L, 3L, 7L, 9L, 10L), plan.seeds());
+        assertEquals(List.of(new Variation(0, 0), new Variation(2, 50)), plan.variations());
+        assertEquals(List.of(Metric.ACCEPTED_NOT_APPLIED, Metric.FINAL_TERM), plan.charts());
+        assertEquals(TEXT, plan.format());
+        assertEquals(plan, ExperimentPlan.parse(plan.format()));
+        // Comments and blank lines are ignored; Windows line endings are accepted.
+        var commented = ExperimentPlan.parse("\r\n# chronos-experiment/1 name=x\r\n\r\n# note\r\nscenario a\r\nseeds 0\r\nconditions jitter=0 loss=0\r\n");
+        assertEquals(List.of(0L), commented.seeds());
+        assertEquals(List.of(), commented.charts());
+    }
+
+    private void runsGoScenarioThenConditionsThenSeed() {
+        var plan = new ExperimentPlan("p", List.of("a", "b"), List.of(1L, 2L),
+                List.of(new Variation(0, 0), new Variation(3, 100)), List.of());
+        var runs = plan.runs();
+        assertEquals(8, runs.size());
+        assertEquals(new ExperimentPlan.RunSpec("a", 1, new Variation(0, 0)), runs.get(0));
+        assertEquals(new ExperimentPlan.RunSpec("a", 2, new Variation(0, 0)), runs.get(1));
+        assertEquals(new ExperimentPlan.RunSpec("a", 1, new Variation(3, 100)), runs.get(2));
+        assertEquals(new ExperimentPlan.RunSpec("b", 2, new Variation(3, 100)), runs.get(7));
+        assertEquals(new chronos.network.NetworkConditions(2, 3, 100), runs.get(7).conditions());
+    }
+
+    private void rejectsMalformedPlansWithLineNumbers() {
+        assertRejected("Missing the chronos-experiment/1 header", "");
+        assertRejected("Line 1: Expected the header", "# chronos-experiment/2 name=x\nseeds 1");
+        assertRejected("Line 1: Expected the header", "# chronos-experiment/1 name=x y\nseeds 1");
+        assertRejected("Missing the seeds line", "# chronos-experiment/1 name=x\nscenario a");
+        assertRejected("Line 2: Unknown directive scenarios", "# chronos-experiment/1 name=x\nscenarios a");
+        assertRejected("Line 2: Expected scenario NAME", "# chronos-experiment/1 name=x\nscenario a b");
+        assertRejected("Line 2: Expected scenario NAME", "# chronos-experiment/1 name=x\nscenario");
+        assertRejected("Line 3: Only one seeds line", "# chronos-experiment/1 name=x\nseeds 1\nseeds 2");
+        assertRejected("Line 2: Seeds must be ascending", "# chronos-experiment/1 name=x\nseeds 3,1");
+        assertRejected("Line 2: Seeds must be ascending", "# chronos-experiment/1 name=x\nseeds 1-3,3");
+        assertRejected("Line 2: A seed range must not run backwards", "# chronos-experiment/1 name=x\nseeds 5-2");
+        assertRejected("Line 2: Expected seeds like", "# chronos-experiment/1 name=x\nseeds 1,,2");
+        assertRejected("Line 2: Expected seeds like", "# chronos-experiment/1 name=x\nseeds 1-2-3");
+        assertRejected("Line 2: At most 10000 seeds", "# chronos-experiment/1 name=x\nseeds 0-10000");
+        assertRejected("Line 2: Expected conditions jitter=TICKS loss=PER_MILLE",
+                "# chronos-experiment/1 name=x\nconditions loss=0 jitter=0");
+        assertRejected("Line 2: Loss must be within 0..1000", "# chronos-experiment/1 name=x\nconditions jitter=0 loss=1001");
+        assertRejected("Line 2: Unknown metric speed", "# chronos-experiment/1 name=x\nchart speed");
+    }
+
+    private void rejectsInconsistentPlans() {
+        String base = "# chronos-experiment/1 name=x\nseeds 1\n";
+        assertRejected("at least one scenario", base + "conditions jitter=0 loss=0\n");
+        assertRejected("at least one conditions", base + "scenario a\n");
+        assertRejected("Repeated scenario: a", base + "scenario a\nscenario a\nconditions jitter=0 loss=0\n");
+        assertRejected("Repeated conditions", base + "scenario a\nconditions jitter=0 loss=0\nconditions jitter=0 loss=0\n");
+        assertRejected("Each chart metric may appear once",
+                base + "scenario a\nconditions jitter=0 loss=0\nchart events\nchart events\n");
+        assertThrows(IllegalArgumentException.class, () -> new ExperimentPlan("Bad Name", List.of("a"), List.of(1L),
+                List.of(new Variation(0, 0)), List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new ExperimentPlan("p", List.of("a"), List.of(-1L),
+                List.of(new Variation(0, 0)), List.of()));
+    }
+
+    private static void assertRejected(String expectedFragment, String text) {
+        try {
+            ExperimentPlan.parse(text);
+        } catch (IllegalArgumentException rejected) {
+            if (!rejected.getMessage().contains(expectedFragment)) {
+                throw new AssertionError("Expected '" + expectedFragment + "' in: " + rejected.getMessage());
+            }
+            return;
+        }
+        throw new AssertionError("Expected rejection containing: " + expectedFragment);
+    }
+}

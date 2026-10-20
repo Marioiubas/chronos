@@ -39,7 +39,7 @@ public final class PartitionScenarioTest {
             if (PartitionScenario.applied(cluster, "b=2")) {
                 majorityCommitted++;
             }
-            assertTrue(RaftReport.converged(cluster));
+            assertTrue(cluster.converged());
             for (List<LogEntry> log : cluster.logs().values()) {
                 assertTrue(log.stream().noneMatch(entry -> entry.command().equals("a=1")));
             }
@@ -62,7 +62,7 @@ public final class PartitionScenarioTest {
             assertTrue(PartitionScenario.applied(cluster, "a=1"));
             assertTrue(PartitionScenario.applied(cluster, "b=2"));
             assertFalse(PartitionScenario.applied(cluster, "c=3"));
-            assertTrue(RaftReport.converged(cluster));
+            assertTrue(cluster.converged());
             assertTrue(cluster.network().trace().stream().anyMatch(event ->
                     event instanceof TraceEvent.Observed(_, _, CommandRejected rejected)
                             && rejected.command().equals("c=3")));
