@@ -1,0 +1,116 @@
+package chronos.app;
+
+import chronos.experiment.ExperimentPlan;
+import chronos.experiment.ExperimentRunner;
+import chronos.experiment.Metric;
+import chronos.network.NetworkConditions;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import javax.imageio.ImageIO;
+import chronos.testing.TestSupport.TestCase;
+import static chronos.testing.TestSupport.*;
+
+/** The experiment commands: loading plans, the scenario catalog, reports, and charts. */
+public final class ExperimentCommandsTest {
+    private static final String SMOKE = "src/test/fixtures/experiment-smoke.plan";
+
+    public static List<TestCase> cases() {
+        var suite = new ExperimentCommandsTest();
+        return List.of(
+                new TestCase("ExperimentCommandsTest.catalogNamesTheDemosAndResolvesScripts", suite::catalogNamesTheDemosAndResolvesScripts),
+                new TestCase("ExperimentCommandsTest.scriptScenariosTakeEachRunsConditions", suite::scriptScenariosTakeEachRunsConditions),
+                new TestCase("ExperimentCommandsTest.badPlansAreInvalidInput", suite::badPlansAreInvalidInput),
+                new TestCase("ExperimentCommandsTest.reportWritesTablesWithProvenanceAndCharts", suite::reportWritesTablesWithProvenanceAndCharts),
+                new TestCase("ExperimentCommandsTest.chartsShowEachGroupsMeanAndRange", suite::chartsShowEachGroupsMeanAndRange)
+        );
+    }
+
+    private void catalogNamesTheDemosAndResolvesScripts() {
+        assertEquals(List.of("raft", "replicate", "partition-minority-leader", "partition-majority-leader"),
+                ScenarioCatalog.demos().stream().map(scenario -> scenario.name()).toList());
+        var loaded = ExperimentCommands.load(SMOKE);
+        assertEquals(List.of("partition-majority-leader", "partition-minority-leader", "raft", "replicate",
+                "script:lab-session.script"), loaded.runner().scenarioNames());
+        // The demo adapters return the demo's own run.
+        var run = ScenarioCatalog.demos().get(1).run(NetworkConditions.FIXED);
+        assertEquals(ReplicationScenario.run(NetworkConditions.FIXED).cluster().network().trace(),
+                run.cluster().network().trace());
+    }
+
+    private void scriptScenariosTakeEachRunsConditions() {
+        var script = LabCommands.read("src/test/fixtures/lab-session.script");
+        var scenario = ScenarioCatalog.script("script:x", script);
+        var conditions = new NetworkConditions(7, 2, 50);
+        var run = scenario.run(conditions);
+        assertEquals(conditions, run.cluster().network().conditions());
+        assertEquals(200L, run.cluster().network().now().ticks());
+        // With the script's own (fixed) conditions it is the recorded run.
+        var own = scenario.run(NetworkConditions.FIXED);
+        assertEquals(LabCommands.render(script).getLast(),
+                "# lab actions=7 leaders=term1:n1,term2:n5,term3:n3 converged=" + (own.cluster().converged() ? "yes" : "no")
+                        + " invariants=ok");
+    }
+
+    private void badPlansAreInvalidInput() {
+        assertThrows(IllegalArgumentException.class, () -> ExperimentCommands.load("src/test/fixtures/no-such.plan"));
+        assertThrows(IllegalArgumentException.class, () -> ExperimentCommands.load("src/test/fixtures/lab-session.script"));
+        Path dir = Path.of("build", "experiment-commands-test");
+        try {
+            Files.createDirectories(dir);
+            Path unknown = dir.resolve("unknown.plan");
+            Files.writeString(unknown, "# chronos-experiment/1 name=u\nscenario gossip\nseeds 1\nconditions jitter=0 loss=0\n");
+            assertThrows(IllegalArgumentException.class, () -> ExperimentCommands.load(unknown.toString()));
+            Path missingScript = dir.resolve("missing-script.plan");
+            Files.writeString(missingScript, "# chronos-experiment/1 name=m\nscenario script:none.script\nseeds 1\nconditions jitter=0 loss=0\n");
+            assertThrows(IllegalArgumentException.class, () -> ExperimentCommands.load(missingScript.toString()));
+        } catch (IOException failed) {
+            throw new AssertionError(failed);
+        }
+    }
+
+    private void reportWritesTablesWithProvenanceAndCharts() {
+        Path dir = Path.of("build", "experiment-commands-test", "report");
+        try {
+            var loaded = ExperimentCommands.load(SMOKE);
+            var provenance = new Provenance("abc", "def", "25");
+            var lines = ExperimentCommands.report(loaded, dir, provenance);
+            assertEquals(4, lines.size());
+            String runs = Files.readString(dir.resolve("smoke-runs.csv"), StandardCharsets.UTF_8);
+            assertEquals("# chronos-results/1 experiment=smoke runs=16 revision=abc sources=def java=25\n"
+                    + ExperimentCommands.csv(loaded), runs);
+            List<String> summary = Files.readAllLines(dir.resolve("smoke-summary.csv"), StandardCharsets.UTF_8);
+            assertEquals(1 + 1 + 8, summary.size());
+            assertTrue(summary.get(1).startsWith("scenario,jitter,loss,runs,events_n,events_mean,"));
+            var image = ImageIO.read(dir.resolve("smoke-final_term.png").toFile());
+            assertEquals(ExperimentCommands.CHART_WIDTH, image.getWidth());
+            assertTrue(Files.exists(dir.resolve("smoke-accepted_not_applied.png")));
+            // Outside a JAR the build's manifest is absent.
+            assertEquals(Provenance.UNKNOWN, Provenance.current().revision());
+        } catch (IOException failed) {
+            throw new AssertionError(failed);
+        }
+    }
+
+    private void chartsShowEachGroupsMeanAndRange() {
+        var loaded = ExperimentCommands.load(SMOKE);
+        ExperimentPlan plan = loaded.plan();
+        var summary = ExperimentRunner.summarize(loaded.runner().run(plan));
+        var data = ExperimentCommands.chart(plan, summary, Metric.FINAL_TERM);
+        assertEquals("smoke: final_term", data.title());
+        assertEquals(8, data.bars().size());
+        var first = data.bars().getFirst();
+        assertEquals("raft\njitter 0 · loss 0‰", first.label());
+        assertEquals(Double.parseDouble(summary.column("final_term_mean").getFirst()), first.value());
+        assertEquals(Double.parseDouble(summary.column("final_term_min").getFirst()), first.low());
+        assertEquals(Double.parseDouble(summary.column("final_term_max").getFirst()), first.high());
+        // A metric with no values in a group (no leader ever) is drawn as an empty bar, labeled.
+        var empty = new chronos.experiment.ResultTable(List.of("scenario", "jitter", "loss", "first_leader_tick_mean",
+                "first_leader_tick_min", "first_leader_tick_max"), List.of(List.of("s", "0", "0", "", "", "")));
+        var bars = ExperimentCommands.chart(plan, empty, Metric.FIRST_LEADER_TICK).bars();
+        assertEquals("s\njitter 0 · loss 0‰\n(no data)", bars.getFirst().label());
+        assertEquals(0.0, bars.getFirst().value());
+    }
+}

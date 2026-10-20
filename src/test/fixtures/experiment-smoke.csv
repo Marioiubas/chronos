@@ -1,0 +1,17 @@
+scenario,seed,jitter,loss,events,sent,delivered,dropped,first_leader_tick,leader_terms,final_term,commands,rejected,accepted,applied,accepted_not_applied,converged,violations
+raft,1,0,0,201,131,118,9,26,2,2,0,0,0,0,0,0,0
+raft,2,0,0,185,124,108,12,30,2,3,0,0,0,0,0,0,0
+raft,1,2,50,177,117,99,15,28,2,2,0,0,0,0,0,0,0
+raft,2,2,50,188,126,111,14,32,2,2,0,0,0,0,0,0,0
+replicate,1,0,0,340,214,206,8,26,1,1,3,0,3,3,0,1,0
+replicate,2,0,0,322,207,196,7,30,1,1,3,0,3,3,0,1,0
+replicate,1,2,50,316,205,187,15,28,1,1,3,0,3,3,0,1,0
+replicate,2,2,50,319,215,196,15,32,1,1,3,0,3,3,0,1,0
+partition-minority-leader,1,0,0,505,330,270,56,26,2,2,3,1,2,1,1,1,0
+partition-minority-leader,2,0,0,492,320,261,59,30,2,3,3,1,2,1,1,1,0
+partition-minority-leader,1,2,50,481,323,253,67,28,2,2,3,1,2,1,1,1,0
+partition-minority-leader,2,2,50,489,332,261,67,32,2,2,3,1,2,1,1,1,0
+script:lab-session.script,1,0,0,286,187,150,33,26,2,4,3,3,0,0,0,1,0
+script:lab-session.script,2,0,0,337,226,176,46,30,3,3,3,2,1,1,0,1,0
+script:lab-session.script,1,2,50,260,175,132,39,28,2,4,3,3,0,0,0,1,0
+script:lab-session.script,2,2,50,314,216,159,54,32,3,4,3,2,1,1,0,1,0

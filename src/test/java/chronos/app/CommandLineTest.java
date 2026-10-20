@@ -25,6 +25,8 @@ public final class CommandLineTest {
         assertTrue(ChronosApplication.select("ordering", List.of()) != null);
         assertTrue(ChronosApplication.select("script", List.of(FIXTURE_SCRIPT)) != null);
         assertTrue(ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.png")) != null);
+        assertTrue(ChronosApplication.select("experiment", List.of("src/test/fixtures/experiment-smoke.plan")) != null);
+        assertTrue(ChronosApplication.select("report", List.of("src/test/fixtures/experiment-smoke.plan", "build/report")) != null);
     }
 
     private void invalidCommandLinesAreRejected() {
@@ -47,6 +49,13 @@ public final class CommandLineTest {
         assertThrows(IllegalArgumentException.class,
                 () -> ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.txt")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("lab", List.of("speed=2")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("experiment", List.of()));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("experiment",
+                List.of("src/test/fixtures/experiment-smoke.plan", "extra")));
+        assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.select("experiment", List.of(FIXTURE_SCRIPT)));
+        assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.select("report", List.of("src/test/fixtures/experiment-smoke.plan")));
         // Without a display the window cannot open; with one, lab is selected (and not run here).
         if (GraphicsEnvironment.isHeadless()) {
             assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("lab", List.of()));

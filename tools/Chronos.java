@@ -40,11 +40,16 @@ public final class Chronos {
             "java\\.awt|javax\\.swing|java\\.net|java\\.io|java\\.nio|java\\.time|java\\.util\\.concurrent"
             + "|\\b(Random|SecureRandom|ThreadLocalRandom|Thread|HashMap|HashSet|IdentityHashMap)\\b"
             + "|currentTimeMillis|nanoTime|parallelStream|System\\.(in|out|err)\\b");
-    /** The Swing shell (ADR-0010) may see only core values and the visualization read model. */
-    private static final String UI_PACKAGE = "ui";
-    private static final String UI_FORBIDDEN_PACKAGES = "simulation|network|consensus|app";
-    /** Swing/AWT is allowed in the UI; threads, I/O, wall time, randomness, and hash order are not. */
-    private static final Pattern UI_FORBIDDEN = Pattern.compile(
+    /**
+     * Packages that may use Swing/AWT, and the chronos packages each must not reference:
+     * the Swing shell sees only core values and the visualization read model (ADR-0010);
+     * the chart package sees no other chronos package at all (ADR-0011).
+     */
+    private static final Map<String, String> AWT_PACKAGES = Map.of(
+            "ui", "simulation|network|consensus|experiment|chart|app",
+            "chart", "core|simulation|network|consensus|experiment|visualization|ui|app");
+    /** Swing/AWT is allowed there; threads, I/O, wall time, randomness, and hash order are not. */
+    private static final Pattern AWT_FORBIDDEN = Pattern.compile(
             "java\\.net|java\\.io|java\\.nio|java\\.time|java\\.util\\.concurrent|javax\\.imageio"
             + "|\\b(Random|SecureRandom|ThreadLocalRandom|Thread|SwingWorker|HashMap|HashSet|IdentityHashMap)\\b"
             + "|currentTimeMillis|nanoTime|parallelStream|System\\.(in|out|err)\\b");
@@ -93,7 +98,11 @@ public final class Chronos {
         var manifest = new Manifest();
         manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
         manifest.getMainAttributes().put(Attributes.Name.MAIN_CLASS, APP);
-        manifest.getMainAttributes().put(Attributes.Name.IMPLEMENTATION_VERSION, "0.1.0-SNAPSHOT");
+        manifest.getMainAttributes().put(Attributes.Name.IMPLEMENTATION_VERSION, "1.0.0-SNAPSHOT");
+        String revision = revision();
+        String digest = sourceDigest();
+        manifest.getMainAttributes().putValue("Chronos-Revision", revision);
+        manifest.getMainAttributes().putValue("Chronos-Source-Digest", digest);
         try (var jar = new JarOutputStream(Files.newOutputStream(JAR))) {
             var header = new JarEntry("META-INF/MANIFEST.MF");
             header.setTime(0L);
@@ -108,7 +117,76 @@ public final class Chronos {
                 jar.closeEntry();
             }
         }
-        System.out.println("Built build/chronos.jar");
+        System.out.println("Built build/chronos.jar (revision " + revision + ", sources " + digest + ")");
+    }
+
+    /**
+     * The commit checked out, read from {@code .git} files without running git (ADR-0011):
+     * a branch ref (loose or packed), a detached head, or a linked worktree. Returns
+     * {@code unknown} when there is no readable repository. It cannot see uncommitted
+     * changes; {@link #sourceDigest()} identifies the sources themselves.
+     */
+    static String revision() {
+        return revision(ROOT.resolve(".git"));
+    }
+
+    static String revision(Path dotGit) {
+        try {
+            Path gitDir = dotGit;
+            if (Files.isRegularFile(dotGit)) {
+                String pointer = Files.readString(dotGit, StandardCharsets.UTF_8).trim();
+                if (!pointer.startsWith("gitdir: ")) {
+                    return "unknown";
+                }
+                gitDir = dotGit.getParent().resolve(pointer.substring("gitdir: ".length())).normalize();
+            }
+            if (!Files.isRegularFile(gitDir.resolve("HEAD"))) {
+                return "unknown";
+            }
+            String head = Files.readString(gitDir.resolve("HEAD"), StandardCharsets.UTF_8).trim();
+            if (!head.startsWith("ref: ")) {
+                return head.matches("[0-9a-f]{40}") ? head : "unknown";
+            }
+            String ref = head.substring("ref: ".length());
+            Path common = gitDir;
+            if (Files.isRegularFile(gitDir.resolve("commondir"))) {
+                common = gitDir.resolve(Files.readString(gitDir.resolve("commondir"), StandardCharsets.UTF_8).trim())
+                        .normalize();
+            }
+            for (Path base : List.of(gitDir, common)) {
+                Path loose = base.resolve(ref);
+                if (Files.isRegularFile(loose)) {
+                    return Files.readString(loose, StandardCharsets.UTF_8).trim();
+                }
+            }
+            Path packed = common.resolve("packed-refs");
+            if (Files.isRegularFile(packed)) {
+                for (String line : Files.readAllLines(packed, StandardCharsets.UTF_8)) {
+                    if (line.endsWith(" " + ref)) {
+                        return line.substring(0, line.indexOf(' '));
+                    }
+                }
+            }
+            return "unknown";
+        } catch (IOException unreadable) {
+            return "unknown";
+        }
+    }
+
+    /** SHA-256 over every main source file: its path relative to the root, then its bytes. */
+    static String sourceDigest() throws IOException {
+        try {
+            var sha = java.security.MessageDigest.getInstance("SHA-256");
+            for (Path file : filesUnder(ROOT.resolve("src/main/java"), ".java")) {
+                sha.update(ROOT.relativize(file).toString().replace('\\', '/').getBytes(StandardCharsets.UTF_8));
+                sha.update((byte) 0);
+                sha.update(Files.readAllBytes(file));
+                sha.update((byte) 0);
+            }
+            return java.util.HexFormat.of().formatHex(sha.digest());
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException("Every JDK provides SHA-256", impossible);
+        }
     }
 
     private static void compileMain() throws IOException {
@@ -157,6 +235,8 @@ public final class Chronos {
         verifyDemo(List.of("script", "src/test/fixtures/lab-session.script"), "lab-session.trace",
                 "lab-session-trace.txt");
         verifyDemo(List.of("ordering"), "ordering.trace", "ordering-trace.txt");
+        verifyDemo(List.of("experiment", "src/test/fixtures/experiment-smoke.plan"), "experiment-smoke.csv",
+                "experiment-smoke.csv");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 
@@ -183,7 +263,8 @@ public final class Chronos {
      * Text-level guard for the determinism rules in deterministic packages: no UI,
      * sockets, I/O, wall time, concurrency, randomness, hash-ordered collections, or
      * references to higher-level chronos packages. The {@code ui} package may use
-     * Swing/AWT but sees only {@code core} and {@code visualization} (ADR-0010).
+     * Swing/AWT but sees only {@code core} and {@code visualization} (ADR-0010); the
+     * {@code chart} package may use AWT and sees no other chronos package (ADR-0011).
      * Comments and strings are ignored. A heuristic, not a compiler-accurate analysis.
      */
     private static void checkArchitecture() throws IOException {
@@ -192,12 +273,15 @@ public final class Chronos {
         for (var rule : new java.util.TreeMap<>(DETERMINISTIC_PACKAGES).entrySet()) {
             checked += checkPackage(rule.getKey(), NONDETERMINISTIC, rule.getValue(), errors);
         }
-        int ui = checkPackage(UI_PACKAGE, UI_FORBIDDEN, UI_FORBIDDEN_PACKAGES, errors);
+        int awt = 0;
+        for (var rule : new java.util.TreeMap<>(AWT_PACKAGES).entrySet()) {
+            awt += checkPackage(rule.getKey(), AWT_FORBIDDEN, rule.getValue(), errors);
+        }
         if (!errors.isEmpty()) {
             throw new IllegalStateException(String.join(System.lineSeparator(), errors));
         }
-        System.out.printf("PASS: architecture rules hold in %d deterministic-package sources and %d UI sources%n",
-                checked, ui);
+        System.out.printf("PASS: architecture rules hold in %d deterministic-package sources and %d Swing/AWT sources%n",
+                checked, awt);
     }
 
     /** Checks every source under one package directory; returns how many were checked. */

@@ -1,11 +1,13 @@
 package chronos.testing;
 
 import chronos.app.CommandLineTest;
+import chronos.app.ExperimentCommandsTest;
 import chronos.app.FloodScenarioTest;
 import chronos.app.LabCommandsTest;
 import chronos.app.PartitionScenarioTest;
 import chronos.app.RaftScenarioTest;
 import chronos.app.ReplicationScenarioTest;
+import chronos.chart.BarChartTest;
 import chronos.consensus.RaftClusterTest;
 import chronos.consensus.RaftNodeTest;
 import chronos.consensus.RaftValuesTest;
@@ -66,6 +68,8 @@ public final class TestRunner {
         cases.addAll(ResultTableTest.cases());
         cases.addAll(RunMetricsTest.cases());
         cases.addAll(ExperimentRunnerTest.cases());
+        cases.addAll(BarChartTest.cases());
+        cases.addAll(ExperimentCommandsTest.cases());
         if (cases.isEmpty()) {
             throw new IllegalStateException("No tests registered");
         }

@@ -1,0 +1,10 @@
+# chronos-experiment/1 name=smoke
+scenario raft
+scenario replicate
+scenario partition-minority-leader
+scenario script:lab-session.script
+seeds 1-2
+conditions jitter=0 loss=0
+conditions jitter=2 loss=50
+chart final_term
+chart accepted_not_applied
