@@ -3,7 +3,7 @@ title: "Chronos knowledge map"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
@@ -12,13 +12,14 @@ tags: [chronos]
 Chronos is a Java simulation laboratory built to make object-oriented design and
 distributed-systems behavior explainable through controlled experiments.
 
-**Active milestone: v0.1 foundation.** Read the [status](01-project/status.md) before
-assuming a feature exists. The current executable is a scheduler demonstration.
+**Active milestone: v0.2 virtual network** (v0.1 foundation complete). Read the
+[status](01-project/status.md) before assuming a feature exists. The executable prints
+a five-node message trace; the v0.1 ordering demo remains available.
 
 ## Begin a development session
 
-1. Read [scope](01-project/v0.1-scope.md), [status](01-project/status.md), and
-   [handoff](99-claude/session-handoff.md).
+1. Read [v0.2 scope](01-project/v0.2-proposal.md), [ADR-0006](05-decisions/0006-virtual-network-model.md),
+   [status](01-project/status.md), and [handoff](99-claude/session-handoff.md).
 2. Consult [architecture](02-architecture/overview.md), [engine contract](02-architecture/deterministic-engine.md),
    and [accepted decisions](05-decisions/index.md).
 3. Choose a scoped item from the [backlog](99-claude/backlog.md), verify it, and
