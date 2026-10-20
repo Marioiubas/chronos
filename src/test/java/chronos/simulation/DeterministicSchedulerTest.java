@@ -16,7 +16,9 @@ public final class DeterministicSchedulerTest {
                 new TestCase("DeterministicSchedulerTest.rejectsPastEventsWithoutChangingQueue", suite::rejectsPastEventsWithoutChangingQueue),
                 new TestCase("DeterministicSchedulerTest.nestedSameTickEventFollowsEventsAlreadyQueuedAtThatTick", suite::nestedSameTickEventFollowsEventsAlreadyQueuedAtThatTick),
                 new TestCase("DeterministicSchedulerTest.budgetStopsZeroTimeLoopsAndAllowsContinuation", suite::budgetStopsZeroTimeLoopsAndAllowsContinuation),
+                new TestCase("DeterministicSchedulerTest.budgetExecutesExactlyMaxEventsBeforeStopping", suite::budgetExecutesExactlyMaxEventsBeforeStopping),
                 new TestCase("DeterministicSchedulerTest.actionFailurePropagatesAndFreezesFurtherMutation", suite::actionFailurePropagatesAndFreezesFurtherMutation),
+                new TestCase("DeterministicSchedulerTest.undeclaredCheckedFailureAlsoFreezes", suite::undeclaredCheckedFailureAlsoFreezes),
                 new TestCase("DeterministicSchedulerTest.recursiveStepIsRejected", suite::recursiveStepIsRejected),
                 new TestCase("DeterministicSchedulerTest.recursiveDrainIsRejected", suite::recursiveDrainIsRejected),
                 new TestCase("DeterministicSchedulerTest.validatesArgumentsBeforeQueueMutation", suite::validatesArgumentsBeforeQueueMutation),
@@ -91,6 +93,21 @@ public final class DeterministicSchedulerTest {
         assertEquals(SimTime.ZERO, scheduler.now());
     }
 
+    private void budgetExecutesExactlyMaxEventsBeforeStopping() {
+        var scheduler = new DeterministicScheduler();
+        var times = new ArrayList<SimTime>();
+        for (long tick : new long[] {1, 2, 3}) {
+            scheduler.scheduleAt(new SimTime(tick), clock -> times.add(clock.now()));
+        }
+        assertThrows(IllegalStateException.class, () -> scheduler.runUntilIdle(2));
+        assertEquals(List.of(new SimTime(1), new SimTime(2)), times);
+        assertEquals(new SimTime(2), scheduler.now());
+        assertEquals(1, scheduler.pendingEvents());
+        assertFalse(scheduler.failed());
+        assertEquals(1, scheduler.runUntilIdle(1));
+        assertEquals(List.of(new SimTime(1), new SimTime(2), new SimTime(3)), times);
+    }
+
     private void actionFailurePropagatesAndFreezesFurtherMutation() {
         var scheduler = new DeterministicScheduler();
         var failure = new IllegalArgumentException("scenario failure");
@@ -104,6 +121,27 @@ public final class DeterministicSchedulerTest {
         assertThrows(IllegalStateException.class, () -> scheduler.runUntilIdle(1));
         assertThrows(IllegalStateException.class,
                 () -> scheduler.scheduleAt(new SimTime(6), clock -> {}));
+    }
+
+    private void undeclaredCheckedFailureAlsoFreezes() {
+        var scheduler = new DeterministicScheduler();
+        var failure = new Exception("checked scenario failure");
+        scheduler.scheduleAt(new SimTime(3), clock -> throwUndeclared(failure));
+        scheduler.scheduleAt(new SimTime(5), clock -> {});
+        assertSame(failure, assertThrows(Exception.class, scheduler::step));
+        assertTrue(scheduler.failed());
+        assertEquals(new SimTime(3), scheduler.now());
+        assertEquals(1, scheduler.pendingEvents());
+        assertThrows(IllegalStateException.class, scheduler::step);
+    }
+
+    /**
+     * The JVM does not enforce checked-exception declarations; generic rethrows,
+     * reflection, and other JVM languages can throw them through any interface.
+     */
+    @SuppressWarnings("unchecked")
+    private static <T extends Throwable> void throwUndeclared(Throwable failure) throws T {
+        throw (T) failure;
     }
 
     private void recursiveStepIsRejected() {

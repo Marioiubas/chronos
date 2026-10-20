@@ -11,6 +11,10 @@ import java.util.PriorityQueue;
  * The queue owns logical time. Callbacks may schedule more events, including at
  * the current tick, but may not recursively advance the scheduler.
  *
+ * <p>If an action throws anything, including a checked exception it did not
+ * declare, the event stays consumed, the original failure propagates unchanged,
+ * and the scheduler permanently rejects scheduling and advancement.
+ *
  * <p>Determinism requires deterministic callers/actions and insertion order.
  * This class is not thread-safe. Actions are not serializable replay records.
  */
@@ -34,6 +38,7 @@ public final class DeterministicScheduler implements SimulationClock {
         return events.size();
     }
 
+    /** True after an action failure; a failed scheduler cannot be resumed. */
     public boolean failed() {
         return failed;
     }
@@ -95,8 +100,10 @@ public final class DeterministicScheduler implements SimulationClock {
         now = event.time();
         try {
             event.action().execute(this);
-        } catch (RuntimeException | Error failure) {
-            // Partial callback mutations cannot be rolled back safely.
+        } catch (Throwable failure) {
+            // Partial callback mutations cannot be rolled back safely. Catching
+            // Throwable also covers checked exceptions the compiler never saw;
+            // precise rethrow lets this method still declare no checked exceptions.
             failed = true;
             throw failure;
         }
