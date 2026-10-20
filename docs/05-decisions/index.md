@@ -23,5 +23,6 @@ replacement; do not erase the old rationale.
 | [0006](0006-virtual-network-model.md) | Fixed-latency virtual network, callback-scoped node contexts, trace schema v1 | Accepted |
 | [0007](0007-seeded-variability.md) | SplitMix64 keyed streams, seeded jitter and loss, trace schema v2 | Accepted |
 | [0008](0008-timers-and-raft-elections.md) | Node timers, typed observations, crash-stop, Raft elections, trace schema v3 | Accepted |
+| [0009](0009-replication-recovery-partitions.md) | Raft log replication, recovery, partitions, client input, trace schema v4 | Accepted |
 
 [ADR template](../90-templates/adr-template.md) · [Architecture](../02-architecture/overview.md)
