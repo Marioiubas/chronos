@@ -16,7 +16,7 @@ and [template](../90-templates/experiment-template.md).
 | ID | Question | State |
 |---|---|---|
 | [EXP-0001](EXP-0001-scheduler-determinism.md) | Does the foundation reproduce a fixed ordered trace? | See record |
-| [EXP-0002](EXP-0002-majority-partition.md) | Can a minority commit after a partition? | Verified at `beb036f`: no minority commit in 80 runs |
+| [EXP-0002](EXP-0002-majority-partition.md) | Can a minority commit after a partition? | Verified at `beb036f`: no minority commit in 80 runs; re-run through the runner at `1c19591` with the same counts ([data](data/exp-0002-summary.csv)) |
 | [EXP-0003](EXP-0003-jdk-only-foundation.md) | Can the entire foundation build and verify with the JDK alone? | Verified in hosted CI at `a1120e1` |
 | [EXP-0004](EXP-0004-foundation-audit-mutation-probe.md) | Do the tests detect injected scheduler/time defects? | Verified on Java 25 at `6c17477` |
 | [EXP-0005](EXP-0005-five-node-flood-trace.md) | Does the five-node trace match a hand prediction, every run? | Verified at `c92e786` |
@@ -25,7 +25,7 @@ and [template](../90-templates/experiment-template.md).
 | [EXP-0008](EXP-0008-raft-elections.md) | Do Raft elections keep their invariants and re-elect after a crash? | Verified at `757d184` |
 | [EXP-0009](EXP-0009-raft-replication.md) | Do replication and recovery keep the log invariants, and do the tests catch defects? | Verified at `6e9483a` (127/127) |
 | [EXP-0010](EXP-0010-laboratory.md) | Does the laboratory replay exactly, stay separate from the simulation, and work on a real display? | Verified at `d3f9e41` (Xvfb walkthrough, parity, probe) |
-| [EXP-0011](EXP-0011-loss-and-elections.md) | How does message loss change Raft elections? | Planned |
+| [EXP-0011](EXP-0011-loss-and-elections.md) | How does message loss change Raft elections? | Verified at `1c19591`: 150 runs, no violations; loss delays the first leader and deposes working leaders ([data](data/exp-0011-summary.csv)) |
 
 Build duration is not a simulation benchmark. Deterministic repeatability is not
 Raft correctness, real distributed performance, or a production reliability claim.

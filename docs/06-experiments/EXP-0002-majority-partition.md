@@ -62,6 +62,20 @@ java -jar build/chronos.jar partition <minority-leader|majority-leader> seed=<1.
 Default-seed golden masters: `partition-minority-leader.trace` (773 lines, SHA-256
 `bfd69ff7…a6a6`) and `partition-majority-leader.trace` (760 lines, `fd71e254…6a6`).
 
+**Runner rerun (v1.0, [ADR-0011](../05-decisions/0011-experiment-runner.md)).** The same
+80 runs as a plan, [exp-0002.plan](data/exp-0002.plan), committed before the run.
+2026-10-20, same machine and JDK, clean revision `1c19591` (source digest
+`f50b41ae…d044`; JAR SHA-256 `cd785872…ce75`, built by `verify` at that revision):
+
+```sh
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0002.plan docs/06-experiments/data
+```
+
+Datasets, each starting with its provenance line:
+[exp-0002-runs.csv](data/exp-0002-runs.csv) (80 rows, SHA-256 `a2d0b35e…77fd`) and
+[exp-0002-summary.csv](data/exp-0002-summary.csv) (4 groups, `833ecac1…d59d`).
+`experiment` on the same plan reprints the same rows byte for byte.
+
 ## Observations
 
 **Sweep (last line of each run, aggregated):**
@@ -77,6 +91,21 @@ In all four runs where `b=2` was not applied (minority-leader; seeds 5 and 9
 without loss, seeds 7 and 20 with loss), the trace shows
 `CommandRejected[command=b=2, leaderHint=null]`: the 3-node side had no leader yet
 at t=150.
+
+**Runner rerun compared with the sweep.** The runner's metrics count entries, not
+named commands, so each sweep count is matched through what it implies per run.
+Every one agrees:
+
+| Group | Sweep (by hand, `beb036f`) | Runner (`1c19591`, from the dataset) |
+|---|---|---|
+| minority-leader, both conditions | `a=1` accepted, never applied; `c=3` rejected; `b=2` applied in 18/20 | every run: `accepted_not_applied`=1; `applied` sums to 18; `rejected`=1, except `rejected`=2, `accepted`=1, `applied`=0 in seeds 5 and 9 (no loss) and 7 and 20 (loss) |
+| majority-leader, both conditions | `a=1` and `b=2` applied, `c=3` rejected, in 20/20 | every run: `accepted`=2, `applied`=2, `rejected`=1, `accepted_not_applied`=0 |
+| all 80 runs | converged 80, violations 0 | `converged`=1 and `violations`=0 in every row |
+| final term | the distributions in the table above | `final_term` has exactly the same distribution in all four groups |
+
+`final_term` is the highest term any node reached, and the sweep column is the
+final leader's term. Their distributions coincide here (the sweep kept no
+per-run terms to compare row by row), but they are different definitions.
 
 **Default seed, minority-leader, checked by hand:**
 
@@ -138,6 +167,7 @@ at t=150.
 | 2026-10-17 | — | Planned; required v0.4 |
 | 2026-10-20 | `beb036f` | 80 runs: H1 and H2 supported in all; H3 in 76/80 (4 visible rejections from a leaderless majority side) |
 | 2026-10-20 | `6e9483a` | Not re-swept. `RaftNode` and the network are unchanged since `beb036f`; only monitor message text, a `RaftCluster` constructor, and a redundant report check changed. Both default-seed fixtures are byte-identical (same SHA-256) under `verify` |
+| 2026-10-20 | `1c19591` | Re-run through the experiment runner (80 runs, committed datasets). Every sweep count agrees; H1–H3 unchanged |
 
 [Methodology](methodology.md) · [Raft invariants](../04-distributed-systems/raft-invariants.md) ·
 [EXP-0009](EXP-0009-raft-replication.md)
