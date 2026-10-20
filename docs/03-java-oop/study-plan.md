@@ -3,7 +3,7 @@ title: "Explain-back study plan"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
@@ -24,6 +24,14 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
    invalid input. Explain why only callback failure freezes the run.
 6. **Future state machines:** draw a Raft term/role transition and identify durable
    versus volatile state without writing Raft yet.
+7. **Exceptions and test strength (2026-10-20 audit):** explain why
+   `throwUndeclared` in the scheduler test compiles even though it throws a checked
+   exception through a lambda that declares none. Then change `processed == maxEvents`
+   to `processed > maxEvents` in a scratch copy, predict which test fails, and run
+   it. Explain why the older zero-time-loop test could not detect that bug.
+8. **Optional refactor exercise:** the scheduler encodes idle/advancing/failed with
+   two booleans. Sketch an `enum` alternative and argue which is easier to defend.
+   Do not merge it unless it makes an invariant clearer.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

@@ -3,7 +3,7 @@ title: "Development journal"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
@@ -15,6 +15,7 @@ explain-back observations separately from generated code explanations.
 
 - [2026-10-17 — Foundation bootstrap](2026-10-17-foundation.md)
 - [2026-10-17 — Pure Java conversion](2026-10-17-pure-java.md)
+- [2026-10-20 — v0.1 foundation audit](2026-10-20-v0.1-audit.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

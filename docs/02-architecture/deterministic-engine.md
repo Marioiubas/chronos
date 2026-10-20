@@ -3,7 +3,7 @@ title: "Deterministic event engine contract"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
@@ -30,13 +30,22 @@ already-enqueued events for that tick.
 events, and returns the count when empty. If work remains at the budget, it throws
 before consuming another event. The queue is preserved and continuation is allowed.
 This protects against an infinite chain of events at one tick without imposing a
-physical timeout or claiming termination for arbitrary callbacks.
+physical timeout or claiming termination for arbitrary callbacks. A budget equal to
+the remaining work returns normally; exactly `maxEvents` events run before the throw.
 
 Recursive step/drain calls from an action are rejected. Scheduling from an action
-is allowed. If an action throws `RuntimeException` or `Error`, the event is consumed,
-its logical time remains current, the original failure propagates, and the scheduler
-is permanently frozen for writes/advancement. Pending count/time remain inspectable.
+is allowed. If an action throws anything — `RuntimeException`, `Error`, or a checked
+exception thrown without declaration — the event is consumed, its logical time
+remains current, the original failure propagates unchanged, and the scheduler is
+permanently frozen for writes/advancement. Pending count/time remain inspectable.
 There is no rollback of callback side effects; create a fresh scenario to retry.
+
+Java checks `throws` clauses only at compile time. Generic rethrows, reflection, and
+other JVM languages can throw a checked exception through `SimulationAction`, which
+declares none. Until the 2026-10-20 audit the scheduler caught only
+`RuntimeException | Error`, so such a failure escaped without freezing. It now
+catches `Throwable`; Java's precise rethrow keeps the method free of `throws`
+declarations. See [EXP-0004](../06-experiments/EXP-0004-foundation-audit-mutation-probe.md).
 
 ## Determinism boundary
 

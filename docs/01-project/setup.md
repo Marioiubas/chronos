@@ -3,7 +3,7 @@ title: "JDK-only environment and commands"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
@@ -45,6 +45,9 @@ Classes and packaged JAR stay under `build/`, which is ignored by Git.
 ## Troubleshooting
 
 - Missing runtime: install/configure a full JDK and check `java -version`.
+- JDK older than 25: the utility exits with `Chronos requires JDK 25 or newer`.
+  Install JDK 25; do not lower the guard in the project. A lowered scratch copy is
+  only a diagnostic (see [verification](verification.md), 2026-10-20).
 - A JRE without the compiler: use a full JDK; the utility requires `javac` via its API.
 - Wrong directory: run from the root containing `src/`, `tools/`, and `CLAUDE.md`.
 - Failed compilation/tests/docs: the utility exits nonzero; do not call later checks

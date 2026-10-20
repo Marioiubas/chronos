@@ -3,13 +3,60 @@ title: "Foundation verification evidence"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
 # Foundation verification evidence
 
-## Current configuration
+## v0.1 audit — 2026-10-20 (Java 25 gate blocked)
+
+Environment: Claude Code cloud session; Ubuntu 24.04.5 LTS, Linux 6.18 x86_64;
+OpenJDK 21.0.12.1 (Ubuntu build `21.0.12.1+1-1-24.04.4-Ubuntu`) was the only JDK.
+No JDK 25 was installed or available from the OS package index. The session's
+network policy denied `api.adoptium.net`, GitHub release downloads,
+`download.java.net`, and other vendor JDK hosts, so no JDK 25 was obtained.
+
+Required commands at clean revision `5d7a3d24714c0385782157f9ff569a4870b2d11c`:
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` | **Blocked**: exit 1, `ERROR: Chronos requires JDK 25 or newer (targets Java 25)` |
+| `java -jar build/chronos.jar` | **Blocked**: exit 1, `Unable to access jarfile build/chronos.jar` (never built) |
+
+The same outcomes occurred at the base revision `256022f` before any change.
+
+**Diagnostic only — not the acceptance gate.** A scratch copy of the utility was
+changed in exactly three lines (version guard 25 → 21, `--release 25` → `--release 21`,
+build directory moved to scratch) and run as `java <scratch>/Chronos.java verify`
+from the repository root:
+
+| Stage | Base `256022f` | Audited `5d7a3d2` |
+|---|---|---|
+| Compile with `-Xlint:all -Werror` and package JAR | Passed | Passed |
+| Registered tests | 13 passed, 0 failed | 15 passed, 0 failed |
+| Vault checker | 55 Markdown files, 188 local links | 55 Markdown files, 188 local links |
+| Two packaged JAR runs vs expected trace | Passed | Passed |
+
+Diagnostic report SHA-256 at `5d7a3d2`: test results
+`22abc94cb1e1a58764c4cd2550fd1184849d3e55d4826d333143b330aba79a61`; demo trace
+`df4e797220e1a224610afdf717dbe683ab7e1d2882e69a4293e0584840a8e97e` (scratch files,
+not committed). The vault notes added afterwards change the Markdown counts; the
+final count is recorded in the [audit journal](../07-journal/2026-10-20-v0.1-audit.md).
+Mutation-probe evidence is in [EXP-0004](../06-experiments/EXP-0004-foundation-audit-mutation-probe.md).
+
+These runs show the changed code compiles and behaves as specified on Java 21
+bytecode. They do not show it compiles with `--release 25`. Hosted
+[Foundation CI](../../.github/workflows/ci.yml) (Temurin 25) on the next authorized
+push is the intended closing check.
+
+GitHub metadata read on 2026-10-20: `Marioiubas/chronos` is **private**, default
+branch `main` at `256022f`. Hosted Foundation CI
+[run 4](https://github.com/Marioiubas/chronos/actions/runs/39069166109) concluded
+`success` at `256022f` (notes-only change after `a1120e1`). The audit commits are
+local and unpushed.
+
+## JDK-only configuration — hosted verification, 2026-10-17
 
 The user requested a JDK-only project after the original verified bootstrap.
 The changed configuration has now passed [hosted verification](https://github.com/Marioiubas/chronos/actions/runs/39069034508)

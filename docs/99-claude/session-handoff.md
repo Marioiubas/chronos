@@ -1,29 +1,30 @@
 ---
 title: "Current session handoff"
 type: reference
-status: verified
+status: implemented
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Current task and constraint
+## Current state (2026-10-20)
 
-The user requested **pure Java**. Application, tests, build/package utility, and
-vault checker now use the JDK only. The scheduler's public behavior and all 13
-original behavioral cases are preserved. The future UI plan uses Swing/AWT from
-the JDK; there is still no desktop interface, network, Raft, or replay implementation.
+v0.1 is audited. Every acceptance criterion has implementation and test coverage.
+The audit fixed one scheduler defect and one test gap in commit `5d7a3d2` (15 registered
+cases). See [audit journal](../07-journal/2026-10-20-v0.1-audit.md) and
+[EXP-0004](../06-experiments/EXP-0004-foundation-audit-mutation-probe.md). There is
+still no node, network, Raft, desktop UI, persistence, or replay implementation.
+
+**Open gate:** `5d7a3d2` has **not** been compiled or run on JDK 25. The audit
+container had only OpenJDK 21 and could not download a JDK. JDK 21 diagnostic runs
+passed and are labeled as such in [verification](../01-project/verification.md).
+The audit commits are **local only**: the user has not authorized a push. Hosted
+Foundation CI (Temurin 25) runs automatically on the next push to any branch.
 
 Read [status](../01-project/status.md), [ADR-0005](../05-decisions/0005-jdk-only-project.md),
 and the [engine contract](../02-architecture/deterministic-engine.md) before changing code.
-The older build ADR is superseded. [JDK-only CI](https://github.com/Marioiubas/chronos/actions/runs/39069034508)
-passed at source revision `a1120e141ab542495a74eff86749610da0dea349`: 13 tests,
-JAR compilation/package, expected/repeated packaged output, and 55 Markdown files /
-188 local links. This was observed on Ubuntu 24.04.5 x64 with Temurin 25.0.4+1.
-The final handoff update changes notes only. Re-run verification after future code
-changes; a historical pass does not validate changed behavior.
 
 ## Build and verify
 
@@ -32,16 +33,21 @@ java tools/Chronos.java verify
 java -jar build/chronos.jar
 ```
 
-Use a full JDK 25 or newer from the repository root. No external dependency manager,
-library, test framework, or scripting runtime is needed. Inspect generated outputs
-under ignored `build/`. Refer to [setup](../01-project/setup.md) for individual tasks.
+Use a full JDK 25 or newer from the repository root. The utility refuses older JDKs
+by design; do not weaken that guard to make a run pass. If only an older JDK exists,
+a scratch copy with the guard/`--release` lowered is a **diagnostic**, never the
+acceptance gate. Refer to [setup](../01-project/setup.md) for individual tasks.
 
-Repository: [Marioiubas/chronos](https://github.com/Marioiubas/chronos), private,
-default branch `main`. Preserve visibility and user changes. The bootstrap machine
-had no installed JDK; prior temporary downloads were removed after setup failures.
-Use hosted verification rather than pretending local Java ran successfully.
+Repository: [Marioiubas/chronos](https://github.com/Marioiubas/chronos), confirmed
+private 2026-10-20, default branch `main` at `256022f`. Preserve visibility and user
+changes; push only on explicit user instruction.
 
-Use the [Claude initialization prompt](initialization-prompt.md) to audit v0.1,
-maintain the vault, and stop before implementing v0.2. Opus 5.5 availability has not
-been verified and Claude Code has not been launched. Course policy, student
-understanding, and an original-code license remain open owner/course matters.
+## Next step
+
+1. Obtain a Java 25 pass for the audit revision (authorized push → CI, or a local JDK 25).
+2. The user reviews the [v0.2 proposal](../01-project/v0.2-proposal.md) and answers
+   its decision table. Do **not** implement v0.2 before explicit authorization.
+
+Course policy, student understanding, and an original-code license remain open
+owner/course matters. Use the [initialization prompt](initialization-prompt.md) for
+new sessions.

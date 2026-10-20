@@ -3,7 +3,7 @@ title: "Design defense questions"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
@@ -16,6 +16,8 @@ tags: [chronos]
 - Why does `SimulationClock` expose no setter?
 - What changes if an action schedules another action at its current tick?
 - Why is budget exhaustion recoverable while callback failure freezes a run?
+- Why does the scheduler catch `Throwable`, and why is that not "swallowing" errors?
+- How do you know your tests would fail if the budget check had an off-by-one?
 - Why does this design use composition instead of inheriting from `PriorityQueue`?
 - Where is polymorphism visible without a large class hierarchy?
 - What is the difference between reproducible rerun, replay, and true time travel?

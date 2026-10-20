@@ -3,7 +3,7 @@ title: "Experiment register"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-20
 tags: [chronos]
 ---
 
@@ -17,7 +17,8 @@ and [template](../90-templates/experiment-template.md).
 |---|---|---|
 | [EXP-0001](EXP-0001-scheduler-determinism.md) | Does the foundation reproduce a fixed ordered trace? | See record |
 | [EXP-0002](EXP-0002-majority-partition.md) | Can a minority commit after a partition? | Planned; requires v0.4 |
-| [EXP-0003](EXP-0003-jdk-only-foundation.md) | Can the entire foundation build and verify with the JDK alone? | Verified in hosted CI |
+| [EXP-0003](EXP-0003-jdk-only-foundation.md) | Can the entire foundation build and verify with the JDK alone? | Verified in hosted CI at `a1120e1` |
+| [EXP-0004](EXP-0004-foundation-audit-mutation-probe.md) | Do the tests detect injected scheduler/time defects? | Executed; JDK 21 diagnostic only |
 
 Build duration is not a simulation benchmark. Deterministic repeatability is not
 Raft correctness, real distributed performance, or a production reliability claim.
