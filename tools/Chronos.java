@@ -29,14 +29,23 @@ public final class Chronos {
     private static final Set<String> EXCLUDED = Set.of(".git", "build", ".tooling", ".local");
     /** Deterministic packages and the chronos packages each must not reference. */
     private static final Map<String, String> DETERMINISTIC_PACKAGES = Map.of(
-            "core", "simulation|network|consensus|visualization|app",
-            "simulation", "network|consensus|visualization|app",
-            "network", "consensus|visualization|app",
-            "consensus", "visualization|app");
+            "core", "simulation|network|consensus|visualization|ui|app",
+            "simulation", "network|consensus|visualization|ui|app",
+            "network", "consensus|visualization|ui|app",
+            "consensus", "visualization|ui|app",
+            "visualization", "ui|app");
     /** UI, sockets, I/O, wall time, concurrency, randomness, and hash-ordered collections. */
     private static final Pattern NONDETERMINISTIC = Pattern.compile(
             "java\\.awt|javax\\.swing|java\\.net|java\\.io|java\\.nio|java\\.time|java\\.util\\.concurrent"
             + "|\\b(Random|SecureRandom|ThreadLocalRandom|Thread|HashMap|HashSet|IdentityHashMap)\\b"
+            + "|currentTimeMillis|nanoTime|parallelStream|System\\.(in|out|err)\\b");
+    /** The Swing shell (ADR-0010) may see only core values and the visualization read model. */
+    private static final String UI_PACKAGE = "ui";
+    private static final String UI_FORBIDDEN_PACKAGES = "simulation|network|consensus|app";
+    /** Swing/AWT is allowed in the UI; threads, I/O, wall time, randomness, and hash order are not. */
+    private static final Pattern UI_FORBIDDEN = Pattern.compile(
+            "java\\.net|java\\.io|java\\.nio|java\\.time|java\\.util\\.concurrent|javax\\.imageio"
+            + "|\\b(Random|SecureRandom|ThreadLocalRandom|Thread|SwingWorker|HashMap|HashSet|IdentityHashMap)\\b"
             + "|currentTimeMillis|nanoTime|parallelStream|System\\.(in|out|err)\\b");
 
     private Chronos() {}
@@ -170,36 +179,47 @@ public final class Chronos {
     /**
      * Text-level guard for the determinism rules in deterministic packages: no UI,
      * sockets, I/O, wall time, concurrency, randomness, hash-ordered collections, or
-     * references to higher-level chronos packages. Comments and strings are ignored.
-     * A heuristic, not a compiler-accurate analysis.
+     * references to higher-level chronos packages. The {@code ui} package may use
+     * Swing/AWT but sees only {@code core} and {@code visualization} (ADR-0010).
+     * Comments and strings are ignored. A heuristic, not a compiler-accurate analysis.
      */
     private static void checkArchitecture() throws IOException {
         var errors = new ArrayList<String>();
         int checked = 0;
         for (var rule : new java.util.TreeMap<>(DETERMINISTIC_PACKAGES).entrySet()) {
-            Path directory = ROOT.resolve("src/main/java/chronos").resolve(rule.getKey());
-            if (!Files.isDirectory(directory)) {
-                continue;
-            }
-            Pattern upward = Pattern.compile("\\bchronos\\.(" + rule.getValue() + ")\\b");
-            for (Path source : filesUnder(directory, ".java")) {
-                checked++;
-                String code = Files.readString(source, StandardCharsets.UTF_8)
-                        .replaceAll("(?s)/\\*.*?\\*/", "")
-                        .replaceAll("//[^\\n]*", "")
-                        .replaceAll("\"(?:\\\\.|[^\"\\\\])*\"", "\"\"");
-                for (Pattern forbidden : List.of(NONDETERMINISTIC, upward)) {
-                    var match = forbidden.matcher(code);
-                    if (match.find()) {
-                        errors.add(ROOT.relativize(source) + ": forbidden reference " + match.group());
-                    }
-                }
-            }
+            checked += checkPackage(rule.getKey(), NONDETERMINISTIC, rule.getValue(), errors);
         }
+        int ui = checkPackage(UI_PACKAGE, UI_FORBIDDEN, UI_FORBIDDEN_PACKAGES, errors);
         if (!errors.isEmpty()) {
             throw new IllegalStateException(String.join(System.lineSeparator(), errors));
         }
-        System.out.printf("PASS: architecture rules hold in %d deterministic-package sources%n", checked);
+        System.out.printf("PASS: architecture rules hold in %d deterministic-package sources and %d UI sources%n",
+                checked, ui);
+    }
+
+    /** Checks every source under one package directory; returns how many were checked. */
+    private static int checkPackage(String name, Pattern forbiddenApis, String forbiddenPackages,
+            List<String> errors) throws IOException {
+        Path directory = ROOT.resolve("src/main/java/chronos").resolve(name);
+        if (!Files.isDirectory(directory)) {
+            return 0;
+        }
+        Pattern packages = Pattern.compile("\\bchronos\\.(" + forbiddenPackages + ")\\b");
+        int checked = 0;
+        for (Path source : filesUnder(directory, ".java")) {
+            checked++;
+            String code = Files.readString(source, StandardCharsets.UTF_8)
+                    .replaceAll("(?s)/\\*.*?\\*/", "")
+                    .replaceAll("//[^\\n]*", "")
+                    .replaceAll("\"(?:\\\\.|[^\"\\\\])*\"", "\"\"");
+            for (Pattern forbidden : List.of(forbiddenApis, packages)) {
+                var match = forbidden.matcher(code);
+                if (match.find()) {
+                    errors.add(ROOT.relativize(source) + ": forbidden reference " + match.group());
+                }
+            }
+        }
+        return checked;
     }
 
     private static String runJava(List<String> arguments) throws IOException, InterruptedException {

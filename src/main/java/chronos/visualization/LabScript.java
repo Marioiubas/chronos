@@ -1,0 +1,191 @@
+package chronos.visualization;
+
+import chronos.consensus.RaftConfig;
+import chronos.core.NodeId;
+import chronos.core.SimTime;
+import chronos.network.NetworkConditions;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.TreeMap;
+
+/**
+ * The complete input of a lab run (ADR-0010): the setup, the actions in tick order,
+ * and the tick the run ends at. {@link #format()} and {@link #parse(String)} use the
+ * line-based {@value #SCHEMA} format, for example:
+ *
+ * <pre>
+ * # chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8 seed=0 jitter=0 loss=0
+ * t=50 partition n1,n2
+ * t=120 heal
+ * t=200 end
+ * </pre>
+ */
+public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
+    public static final String SCHEMA = "chronos-lab/1";
+    private static final List<String> HEADER_KEYS =
+            List.of("nodes", "latency", "timeout", "heartbeat", "seed", "jitter", "loss");
+
+    public LabScript {
+        Objects.requireNonNull(setup, "setup");
+        Objects.requireNonNull(end, "end");
+        actions = List.copyOf(actions);
+        SimTime previous = SimTime.ZERO;
+        for (LabAction action : actions) {
+            if (action.at().compareTo(previous) < 0) {
+                throw new IllegalArgumentException("Actions must be in tick order: " + action.line());
+            }
+            previous = action.at();
+            for (NodeId node : nodesOf(action)) {
+                if (node.number() > setup.nodes()) {
+                    throw new IllegalArgumentException("Unknown node " + node + " in: " + action.line());
+                }
+            }
+        }
+        if (end.compareTo(previous) < 0) {
+            throw new IllegalArgumentException("The end tick " + end.ticks() + " precedes the last action");
+        }
+    }
+
+    /** The script as text: header, one line per action, and the end line, each ending in a newline. */
+    public String format() {
+        var text = new StringBuilder(header(setup)).append('\n');
+        for (LabAction action : actions) {
+            text.append(action.line()).append('\n');
+        }
+        return text.append("t=").append(end.ticks()).append(" end\n").toString();
+    }
+
+    /**
+     * Reads a script. Blank lines and {@code #} comment lines after the header are
+     * ignored; every other problem is reported with its line number.
+     */
+    public static LabScript parse(String text) {
+        List<String> lines = text.replace("\r\n", "\n").lines().toList();
+        LabSetup setup = null;
+        var actions = new ArrayList<LabAction>();
+        SimTime end = null;
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            int number = i + 1;
+            try {
+                if (setup == null) {
+                    if (!line.isBlank()) {
+                        setup = parseHeader(line);
+                    }
+                } else if (!line.isBlank() && !line.startsWith("#")) {
+                    if (end != null) {
+                        throw new IllegalArgumentException("Nothing may follow the end line");
+                    }
+                    String[] parts = line.split(" ", 2);
+                    SimTime at = parseTick(parts[0]);
+                    String rest = parts.length == 2 ? parts[1] : "";
+                    if (rest.equals("end")) {
+                        end = at;
+                    } else {
+                        actions.add(parseAction(at, rest));
+                    }
+                }
+            } catch (IllegalArgumentException invalid) {
+                throw new IllegalArgumentException("Line " + number + ": " + invalid.getMessage(), invalid);
+            }
+        }
+        if (setup == null) {
+            throw new IllegalArgumentException("Missing the " + SCHEMA + " header");
+        }
+        if (end == null) {
+            throw new IllegalArgumentException("Missing the end line, for example t=200 end");
+        }
+        return new LabScript(setup, actions, end);
+    }
+
+    static String header(LabSetup setup) {
+        RaftConfig config = setup.config();
+        NetworkConditions conditions = setup.conditions();
+        return "# " + SCHEMA + " nodes=" + setup.nodes() + " latency=" + setup.latency()
+                + " timeout=" + config.electionTimeoutMin() + "-" + config.electionTimeoutMax()
+                + " heartbeat=" + config.heartbeatInterval() + " seed=" + conditions.seed()
+                + " jitter=" + conditions.maxJitterTicks() + " loss=" + conditions.lossPerMille();
+    }
+
+    private static LabSetup parseHeader(String line) {
+        String[] tokens = line.split(" ");
+        if (tokens.length < 2 || !tokens[0].equals("#") || !tokens[1].equals(SCHEMA)) {
+            throw new IllegalArgumentException("Expected a header starting with # " + SCHEMA);
+        }
+        var values = new TreeMap<String, String>();
+        for (int i = 2; i < tokens.length; i++) {
+            String[] pair = tokens[i].split("=", 2);
+            if (pair.length != 2 || !HEADER_KEYS.contains(pair[0]) || values.put(pair[0], pair[1]) != null) {
+                throw new IllegalArgumentException("Unexpected or repeated header field " + tokens[i]);
+            }
+        }
+        if (values.size() != HEADER_KEYS.size()) {
+            throw new IllegalArgumentException("The header needs " + String.join(", ", HEADER_KEYS));
+        }
+        String[] timeout = values.get("timeout").split("-", 2);
+        if (timeout.length != 2) {
+            throw new IllegalArgumentException("Expected timeout=MIN-MAX");
+        }
+        var config = new RaftConfig(Long.parseLong(timeout[0]), Long.parseLong(timeout[1]),
+                Long.parseLong(values.get("heartbeat")));
+        var conditions = new NetworkConditions(Long.parseLong(values.get("seed")),
+                Long.parseLong(values.get("jitter")), Integer.parseInt(values.get("loss")));
+        return new LabSetup(Integer.parseInt(values.get("nodes")), Long.parseLong(values.get("latency")),
+                config, conditions);
+    }
+
+    private static SimTime parseTick(String token) {
+        if (!token.startsWith("t=")) {
+            throw new IllegalArgumentException("Expected t=TICK but got " + token);
+        }
+        return new SimTime(Long.parseLong(token.substring(2)));
+    }
+
+    private static LabAction parseAction(SimTime at, String rest) {
+        String[] words = rest.split(" ", 2);
+        String argument = words.length == 2 ? words[1] : "";
+        return switch (words[0]) {
+            case "crash" -> new LabAction.Crash(at, parseNode(argument));
+            case "recover" -> new LabAction.Recover(at, parseNode(argument));
+            case "heal" -> {
+                if (!argument.isEmpty()) {
+                    throw new IllegalArgumentException("heal takes no argument");
+                }
+                yield new LabAction.Heal(at);
+            }
+            case "partition" -> {
+                var side = new ArrayList<NodeId>();
+                for (String node : argument.split(",", -1)) {
+                    side.add(parseNode(node));
+                }
+                yield new LabAction.Partition(at, side);
+            }
+            case "command" -> {
+                String[] target = argument.split(" ", 2);
+                if (target.length != 2) {
+                    throw new IllegalArgumentException("Expected command NODE TEXT");
+                }
+                yield new LabAction.Command(at, parseNode(target[0]), target[1]);
+            }
+            default -> throw new IllegalArgumentException("Unknown action " + words[0]);
+        };
+    }
+
+    private static NodeId parseNode(String token) {
+        if (!token.matches("n[1-9][0-9]*")) {
+            throw new IllegalArgumentException("Expected a node like n3 but got '" + token + "'");
+        }
+        return new NodeId(Integer.parseInt(token.substring(1)));
+    }
+
+    private static List<NodeId> nodesOf(LabAction action) {
+        return switch (action) {
+            case LabAction.Crash crash -> List.of(crash.node());
+            case LabAction.Recover recover -> List.of(recover.node());
+            case LabAction.Partition partition -> partition.side();
+            case LabAction.Heal _ -> List.of();
+            case LabAction.Command command -> List.of(command.node());
+        };
+    }
+}

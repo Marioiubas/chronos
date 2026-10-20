@@ -19,6 +19,9 @@ import chronos.network.TopologyTest;
 import chronos.network.TraceFormatTest;
 import chronos.simulation.DeterministicSchedulerTest;
 import chronos.simulation.SplitMix64Test;
+import chronos.visualization.ClusterViewTest;
+import chronos.visualization.LabScriptTest;
+import chronos.visualization.LabSessionTest;
 import java.util.ArrayList;
 
 /** Explicitly registered, dependency-free test suites; nonzero exit on any failure. */
@@ -46,6 +49,9 @@ public final class TestRunner {
         cases.addAll(ReplicationScenarioTest.cases());
         cases.addAll(PartitionScenarioTest.cases());
         cases.addAll(CommandLineTest.cases());
+        cases.addAll(LabScriptTest.cases());
+        cases.addAll(LabSessionTest.cases());
+        cases.addAll(ClusterViewTest.cases());
         if (cases.isEmpty()) {
             throw new IllegalStateException("No tests registered");
         }

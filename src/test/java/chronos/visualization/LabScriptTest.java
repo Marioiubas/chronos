@@ -1,0 +1,109 @@
+package chronos.visualization;
+
+import chronos.consensus.RaftConfig;
+import chronos.core.NodeId;
+import chronos.core.SimTime;
+import chronos.network.NetworkConditions;
+import java.util.List;
+import chronos.testing.TestSupport.TestCase;
+import static chronos.testing.TestSupport.*;
+
+public final class LabScriptTest {
+    private static final String HEADER =
+            "# chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8 seed=0 jitter=0 loss=0";
+
+    public static List<TestCase> cases() {
+        var suite = new LabScriptTest();
+        return List.of(
+                new TestCase("LabScriptTest.formatsAndParsesEveryAction", suite::formatsAndParsesEveryAction),
+                new TestCase("LabScriptTest.headerCarriesTheWholeSetup", suite::headerCarriesTheWholeSetup),
+                new TestCase("LabScriptTest.ignoresBlankAndCommentLines", suite::ignoresBlankAndCommentLines),
+                new TestCase("LabScriptTest.rejectsMalformedScriptsWithLineNumbers", suite::rejectsMalformedScriptsWithLineNumbers),
+                new TestCase("LabScriptTest.rejectsInconsistentScripts", suite::rejectsInconsistentScripts)
+        );
+    }
+
+    private void formatsAndParsesEveryAction() {
+        var script = new LabScript(LabSetup.DEFAULT, List.of(
+                new LabAction.Command(new SimTime(40), new NodeId(1), "x=1"),
+                new LabAction.Partition(new SimTime(50), List.of(new NodeId(2), new NodeId(1), new NodeId(2))),
+                new LabAction.Command(new SimTime(55), new NodeId(1), "set key to two words"),
+                new LabAction.Crash(new SimTime(110), new NodeId(5)),
+                new LabAction.Heal(new SimTime(120)),
+                new LabAction.Recover(new SimTime(120), new NodeId(5))), new SimTime(200));
+        String text = script.format();
+        assertEquals(HEADER + "\n"
+                + "t=40 command n1 x=1\n"
+                + "t=50 partition n1,n2\n"
+                + "t=55 command n1 set key to two words\n"
+                + "t=110 crash n5\n"
+                + "t=120 heal\n"
+                + "t=120 recover n5\n"
+                + "t=200 end\n", text);
+        assertEquals(script, LabScript.parse(text));
+    }
+
+    private void headerCarriesTheWholeSetup() {
+        var setup = new LabSetup(3, 4, new RaftConfig(30, 45, 10), new NetworkConditions(7, 2, 150));
+        var script = new LabScript(setup, List.of(), new SimTime(9));
+        assertEquals("# chronos-lab/1 nodes=3 latency=4 timeout=30-45 heartbeat=10 seed=7 jitter=2 loss=150\n"
+                + "t=9 end\n", script.format());
+        assertEquals(script, LabScript.parse(script.format()));
+        // Field order does not matter when reading.
+        assertEquals(setup, LabScript.parse(
+                "# chronos-lab/1 loss=150 jitter=2 seed=7 heartbeat=10 timeout=30-45 latency=4 nodes=3\nt=9 end").setup());
+    }
+
+    private void ignoresBlankAndCommentLines() {
+        var parsed = LabScript.parse("\n" + HEADER + "\r\n\r\n# a comment\r\nt=3 heal\r\n\r\nt=4 end\r\n");
+        assertEquals(List.of(new LabAction.Heal(new SimTime(3))), parsed.actions());
+        assertEquals(new SimTime(4), parsed.end());
+    }
+
+    private void rejectsMalformedScriptsWithLineNumbers() {
+        assertRejected("Missing the chronos-lab/1 header", "");
+        assertRejected("Line 1: Expected a header", "# chronos-lab/2 nodes=5\nt=1 end");
+        assertRejected("Line 1: The header needs", "# chronos-lab/1 nodes=5\nt=1 end");
+        assertRejected("Line 1: Unexpected or repeated header field nodes=5", HEADER + " nodes=5\nt=1 end");
+        assertRejected("Line 1: Unexpected or repeated header field speed=3",
+                HEADER.replace("loss=0", "speed=3") + "\nt=1 end");
+        assertRejected("Line 1: Expected timeout=MIN-MAX", HEADER.replace("20-40", "20") + "\nt=1 end");
+        assertRejected("Missing the end line", HEADER + "\nt=1 heal");
+        assertRejected("Line 2: Expected t=TICK", HEADER + "\n5 heal\nt=6 end");
+        assertRejected("Line 2: Unknown action explode", HEADER + "\nt=5 explode n1\nt=6 end");
+        assertRejected("Line 2: Expected a node like n3 but got 'x3'", HEADER + "\nt=5 crash x3\nt=6 end");
+        assertRejected("Line 2: Expected a node like n3 but got 'n0'", HEADER + "\nt=5 crash n0\nt=6 end");
+        assertRejected("Line 2: Expected a node like n3 but got ''", HEADER + "\nt=5 partition n1,\nt=6 end");
+        assertRejected("Line 2: heal takes no argument", HEADER + "\nt=5 heal n1\nt=6 end");
+        assertRejected("Line 2: Expected command NODE TEXT", HEADER + "\nt=5 command n1\nt=6 end");
+        assertRejected("Line 2: A command is non-empty text", HEADER + "\nt=5 command n1 x=1 \nt=6 end");
+        assertRejected("Line 3: Nothing may follow the end line", HEADER + "\nt=5 end\nt=6 heal");
+        assertRejected("Line 2: ", HEADER + "\nt=-1 heal\nt=6 end");
+    }
+
+    private void rejectsInconsistentScripts() {
+        assertRejected("Actions must be in tick order: t=4 heal", HEADER + "\nt=5 heal\nt=4 heal\nt=6 end");
+        assertRejected("The end tick 4 precedes the last action", HEADER + "\nt=5 heal\nt=4 end");
+        assertRejected("Unknown node n6 in: t=5 crash n6", HEADER + "\nt=5 crash n6\nt=6 end");
+        assertThrows(IllegalArgumentException.class,
+                () -> new LabAction.Partition(SimTime.ZERO, List.of()));
+        assertThrows(IllegalArgumentException.class,
+                () -> new LabAction.Command(SimTime.ZERO, new NodeId(1), " x"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new LabAction.Command(SimTime.ZERO, new NodeId(1), "a\nb"));
+        assertThrows(IllegalArgumentException.class, () -> new LabSetup(0, 2, LabSetup.DEFAULT.config(),
+                NetworkConditions.FIXED));
+        assertThrows(IllegalArgumentException.class, () -> new LabSetup(5, 0, LabSetup.DEFAULT.config(),
+                NetworkConditions.FIXED));
+    }
+
+    private static void assertRejected(String expectedFragment, String text) {
+        try {
+            LabScript.parse(text);
+        } catch (IllegalArgumentException rejected) {
+            assertTrue(rejected.getMessage().contains(expectedFragment));
+            return;
+        }
+        throw new AssertionError("Expected rejection containing: " + expectedFragment);
+    }
+}
