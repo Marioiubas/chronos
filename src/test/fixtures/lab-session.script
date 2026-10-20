@@ -1,0 +1,9 @@
+# chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8 seed=0 jitter=0 loss=0
+t=40 command n1 x=1
+t=50 partition n1,n2
+t=55 command n1 lost=1
+t=100 command n5 y=2
+t=110 crash n5
+t=120 heal
+t=150 recover n5
+t=200 end

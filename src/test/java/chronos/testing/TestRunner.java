@@ -2,6 +2,7 @@ package chronos.testing;
 
 import chronos.app.CommandLineTest;
 import chronos.app.FloodScenarioTest;
+import chronos.app.LabCommandsTest;
 import chronos.app.PartitionScenarioTest;
 import chronos.app.RaftScenarioTest;
 import chronos.app.ReplicationScenarioTest;
@@ -19,6 +20,8 @@ import chronos.network.TopologyTest;
 import chronos.network.TraceFormatTest;
 import chronos.simulation.DeterministicSchedulerTest;
 import chronos.simulation.SplitMix64Test;
+import chronos.ui.LabControllerTest;
+import chronos.ui.LabPanelTest;
 import chronos.visualization.ClusterViewTest;
 import chronos.visualization.LabScriptTest;
 import chronos.visualization.LabSessionTest;
@@ -52,6 +55,9 @@ public final class TestRunner {
         cases.addAll(LabScriptTest.cases());
         cases.addAll(LabSessionTest.cases());
         cases.addAll(ClusterViewTest.cases());
+        cases.addAll(LabControllerTest.cases());
+        cases.addAll(LabPanelTest.cases());
+        cases.addAll(LabCommandsTest.cases());
         if (cases.isEmpty()) {
             throw new IllegalStateException("No tests registered");
         }

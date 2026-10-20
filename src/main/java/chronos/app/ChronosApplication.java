@@ -3,19 +3,31 @@ package chronos.app;
 import chronos.core.SimTime;
 import chronos.network.NetworkConditions;
 import chronos.simulation.DeterministicScheduler;
+import chronos.visualization.LabScript;
+import chronos.visualization.LabSetup;
+import java.awt.GraphicsEnvironment;
+import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Headless entry point. {@code flood} prints the five-node flood trace, {@code raft} the
- * five-node Raft election with a leader crash, {@code replicate} Raft replication with a
- * follower crash and recovery, and {@code partition minority-leader|majority-leader} a
+ * Entry point. Headless demos: {@code flood} prints the five-node flood trace, {@code raft}
+ * the five-node Raft election with a leader crash, {@code replicate} Raft replication with
+ * a follower crash and recovery, and {@code partition minority-leader|majority-leader} a
  * 2/3 partition with commands on both sides (EXP-0002). These take {@code [seed=N]
  * [jitter=TICKS] [loss=PER_MILLE]} (all 0 by default). {@code ordering} prints the v0.1 demo.
+ *
+ * <p>Laboratory (ADR-0010): {@code lab} opens the Swing window (with the same options),
+ * {@code script FILE} replays a {@code chronos-lab/1} script as a trace, and
+ * {@code render FILE PNG} writes a picture of the laboratory at the script's end.
  */
 public final class ChronosApplication {
-    private static final String USAGE = "Usage: java -jar chronos.jar "
-            + "[flood|raft|replicate|partition minority-leader|majority-leader] "
-            + "[seed=N] [jitter=TICKS] [loss=PER_MILLE] | ordering";
+    private static final String USAGE = String.join(System.lineSeparator(),
+            "Usage: java -jar chronos.jar [flood|raft|replicate] [seed=N] [jitter=TICKS] [loss=PER_MILLE]",
+            "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE]",
+            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE]",
+            "       java -jar chronos.jar script FILE",
+            "       java -jar chronos.jar render FILE PNG",
+            "       java -jar chronos.jar ordering");
 
     private ChronosApplication() {}
 
@@ -56,6 +68,29 @@ public final class ChronosApplication {
                 PartitionScenario.Placement placement = PartitionScenario.Placement.parse(options.get(0));
                 NetworkConditions conditions = conditions(options.subList(1, options.size()));
                 yield () -> PartitionScenario.render(placement, conditions).forEach(System.out::println);
+            }
+            case "lab" -> {
+                NetworkConditions conditions = conditions(options);
+                if (GraphicsEnvironment.isHeadless()) {
+                    throw new IllegalArgumentException("No display is available for the lab window;"
+                            + " use 'script FILE' or 'render FILE PNG' instead");
+                }
+                yield () -> LabCommands.open(LabSetup.DEFAULT.with(conditions));
+            }
+            case "script" -> {
+                if (options.size() != 1) {
+                    throw new IllegalArgumentException("The script command needs one script file");
+                }
+                LabScript script = LabCommands.read(options.get(0));
+                yield () -> LabCommands.render(script).forEach(System.out::println);
+            }
+            case "render" -> {
+                if (options.size() != 2 || !options.get(1).endsWith(".png")) {
+                    throw new IllegalArgumentException("The render command needs a script file and a .png file");
+                }
+                LabScript script = LabCommands.read(options.get(0));
+                Path png = Path.of(options.get(1));
+                yield () -> System.out.println(LabCommands.renderPng(script, png));
             }
             case "ordering" -> {
                 if (!options.isEmpty()) {

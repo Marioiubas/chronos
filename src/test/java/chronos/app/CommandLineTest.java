@@ -1,11 +1,14 @@
 package chronos.app;
 
+import java.awt.GraphicsEnvironment;
 import java.util.List;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
 
 /** The command line is validated before any demo runs. */
 public final class CommandLineTest {
+    private static final String FIXTURE_SCRIPT = "src/test/fixtures/lab-session.script";
+
     public static List<TestCase> cases() {
         var suite = new CommandLineTest();
         return List.of(
@@ -20,6 +23,8 @@ public final class CommandLineTest {
         assertTrue(ChronosApplication.select("replicate", List.of("loss=100")) != null);
         assertTrue(ChronosApplication.select("partition", List.of("majority-leader", "seed=4")) != null);
         assertTrue(ChronosApplication.select("ordering", List.of()) != null);
+        assertTrue(ChronosApplication.select("script", List.of(FIXTURE_SCRIPT)) != null);
+        assertTrue(ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.png")) != null);
     }
 
     private void invalidCommandLinesAreRejected() {
@@ -30,5 +35,21 @@ public final class CommandLineTest {
                 () -> ChronosApplication.select("partition", List.of("minority-leader", "seed=x")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("replicate", List.of("minority-leader")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("ordering", List.of("seed=1")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("script", List.of()));
+        assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.select("script", List.of("src/test/fixtures/no-such.script")));
+        // A malformed script is invalid input, reported before anything runs.
+        assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.select("script", List.of("src/test/fixtures/flood-once.trace")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("render", List.of(FIXTURE_SCRIPT)));
+        assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.txt")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("lab", List.of("speed=2")));
+        // Without a display the window cannot open; with one, lab is selected (and not run here).
+        if (GraphicsEnvironment.isHeadless()) {
+            assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("lab", List.of()));
+        } else {
+            assertTrue(ChronosApplication.select("lab", List.of("seed=3")) != null);
+        }
     }
 }

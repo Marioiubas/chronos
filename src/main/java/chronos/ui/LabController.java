@@ -1,0 +1,184 @@
+package chronos.ui;
+
+import chronos.core.NodeId;
+import chronos.core.SimTime;
+import chronos.visualization.ClusterView;
+import chronos.visualization.LabSession;
+import chronos.visualization.NodeView;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+
+/**
+ * The laboratory's UI state and the only place buttons reach the session (ADR-0010).
+ * It holds the current {@link LabSession}, the node selection, the latest
+ * {@link ClusterView}, and a one-line message. It uses no Swing, so it can be tested
+ * without a display. Must be used on one thread (the Event Dispatch Thread in the window).
+ *
+ * <p>A rejected control does not throw to the caller: its reason becomes the message,
+ * the session is unchanged, and listeners are told to refresh.
+ */
+public final class LabController {
+    private LabSession session;
+    private final TreeSet<NodeId> selection = new TreeSet<>();
+    private final List<Runnable> listeners = new ArrayList<>();
+    private ClusterView view;
+    private String message = "";
+
+    public LabController(LabSession session) {
+        this.session = Objects.requireNonNull(session, "session");
+        this.view = session.view();
+    }
+
+    /** Runs after every change, so the window can redraw from {@link #view()}. */
+    public void addListener(Runnable listener) {
+        listeners.add(Objects.requireNonNull(listener, "listener"));
+    }
+
+    public ClusterView view() {
+        return view;
+    }
+
+    public Set<NodeId> selection() {
+        return Set.copyOf(selection);
+    }
+
+    /** The last outcome worth telling the user, for example why a control was refused. */
+    public String message() {
+        return message;
+    }
+
+    /** The current session's script, ready to copy into a file for {@code script} or {@code render}. */
+    public String script() {
+        return session.script().format();
+    }
+
+    /** Selects one node, or with {@code extend} toggles it in a multi-node selection. */
+    public void select(NodeId node, boolean extend) {
+        if (!extend) {
+            selection.clear();
+            selection.add(node);
+        } else if (!selection.remove(node)) {
+            selection.add(node);
+        }
+        changed("");
+    }
+
+    public void clearSelection() {
+        selection.clear();
+        changed("");
+    }
+
+    public void step(long ticks) {
+        attempt(() -> session.advance(ticks), "");
+    }
+
+    /** Re-executes the run up to {@code ticks} earlier; actions after that point are dropped. */
+    public void rewind(long ticks) {
+        long target = Math.max(0, session.now().ticks() - ticks);
+        attempt(() -> session = session.rewoundTo(new SimTime(target)), "Rewound to t=" + target);
+    }
+
+    /** A new run with the same setup and no actions. */
+    public void reset() {
+        session = new LabSession(session.setup());
+        changed("New run");
+    }
+
+    public boolean canCrash() {
+        return single().filter(node -> view.node(node).status() != NodeView.Status.DOWN).isPresent() && !view.failed();
+    }
+
+    public void crashSelected() {
+        attempt(() -> session.crash(only()), "Crashed " + selectionText());
+    }
+
+    public boolean canRecover() {
+        return single().filter(node -> view.node(node).status() == NodeView.Status.DOWN).isPresent() && !view.failed();
+    }
+
+    public void recoverSelected() {
+        attempt(() -> session.recover(only()), "Recovered " + selectionText());
+    }
+
+    /** True when the selection is a non-empty proper subset of the nodes. */
+    public boolean canPartition() {
+        return !selection.isEmpty() && selection.size() < view.nodes().size() && !view.failed();
+    }
+
+    public void partitionSelected() {
+        attempt(() -> session.partition(selection), "Partitioned " + selectionText() + " from the rest");
+    }
+
+    public boolean canHeal() {
+        return !view.partitionSide().isEmpty() && !view.failed();
+    }
+
+    public void heal() {
+        attempt(session::heal, "Healed");
+    }
+
+    /** Sends to whichever node leads now and records that node; refuses if nobody leads. */
+    public void sendToLeader(String command) {
+        Optional<NodeId> leader = view.leader();
+        if (leader.isEmpty()) {
+            changed("No leader now: select a node to send the command anyway");
+            return;
+        }
+        send(leader.get(), command);
+    }
+
+    public boolean canSendToSelected() {
+        return single().isPresent() && !view.failed();
+    }
+
+    public void sendToSelected(String command) {
+        if (single().isEmpty()) {
+            changed("Select exactly one node first");
+            return;
+        }
+        send(only(), command);
+    }
+
+    private void send(NodeId node, String command) {
+        String text = command.strip();
+        if (text.isEmpty()) {
+            changed("Type a command first, for example x=1");
+            return;
+        }
+        attempt(() -> session.command(node, text), "Sent " + text + " to " + node);
+    }
+
+    private Optional<NodeId> single() {
+        return selection.size() == 1 ? Optional.of(selection.first()) : Optional.empty();
+    }
+
+    private NodeId only() {
+        if (selection.size() != 1) {
+            throw new IllegalStateException("Select exactly one node first");
+        }
+        return selection.first();
+    }
+
+    private String selectionText() {
+        return selection.toString().replace("[", "").replace("]", "");
+    }
+
+    private void attempt(Runnable change, String success) {
+        try {
+            change.run();
+            changed(success);
+        } catch (IllegalArgumentException | IllegalStateException refused) {
+            changed(refused.getMessage());
+        }
+    }
+
+    private void changed(String newMessage) {
+        message = newMessage;
+        view = session.view();
+        listeners.forEach(Runnable::run);
+    }
+}

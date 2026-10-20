@@ -1,0 +1,134 @@
+package chronos.ui;
+
+import chronos.core.NodeId;
+import chronos.visualization.LabAction;
+import chronos.visualization.LabSession;
+import chronos.visualization.LabSetup;
+import chronos.visualization.NodeView;
+import java.util.List;
+import java.util.Set;
+import chronos.testing.TestSupport.TestCase;
+import static chronos.testing.TestSupport.*;
+
+/** The UI state without Swing: selection, enablement, controls, messages, rewind. */
+public final class LabControllerTest {
+    private static final NodeId N1 = new NodeId(1);
+    private static final NodeId N2 = new NodeId(2);
+
+    public static List<TestCase> cases() {
+        var suite = new LabControllerTest();
+        return List.of(
+                new TestCase("LabControllerTest.selectionDecidesWhichControlsApply", suite::selectionDecidesWhichControlsApply),
+                new TestCase("LabControllerTest.controlsReachTheSessionAndNotifyListeners", suite::controlsReachTheSessionAndNotifyListeners),
+                new TestCase("LabControllerTest.refusalsBecomeMessagesNotExceptions", suite::refusalsBecomeMessagesNotExceptions),
+                new TestCase("LabControllerTest.rewindAndResetStartOverDeterministically", suite::rewindAndResetStartOverDeterministically)
+        );
+    }
+
+    private static LabController controller() {
+        return new LabController(new LabSession(LabSetup.DEFAULT));
+    }
+
+    private void selectionDecidesWhichControlsApply() {
+        var controller = controller();
+        assertFalse(controller.canCrash());
+        assertFalse(controller.canPartition());
+        assertFalse(controller.canSendToSelected());
+        assertFalse(controller.canHeal());
+        controller.select(N2, false);
+        assertEquals(Set.of(N2), controller.selection());
+        assertTrue(controller.canCrash());
+        assertFalse(controller.canRecover());
+        assertTrue(controller.canPartition());
+        assertTrue(controller.canSendToSelected());
+        controller.select(N1, true);
+        assertEquals(Set.of(N1, N2), controller.selection());
+        assertFalse(controller.canCrash());
+        assertTrue(controller.canPartition());
+        controller.select(N1, true);
+        assertEquals(Set.of(N2), controller.selection());
+        controller.select(N1, false);
+        assertEquals(Set.of(N1), controller.selection());
+        for (int i = 2; i <= 5; i++) {
+            controller.select(new NodeId(i), true);
+        }
+        assertFalse(controller.canPartition());
+        controller.clearSelection();
+        assertEquals(Set.of(), controller.selection());
+    }
+
+    private void controlsReachTheSessionAndNotifyListeners() {
+        var controller = controller();
+        int[] refreshes = {0};
+        controller.addListener(() -> refreshes[0]++);
+        controller.step(30);
+        assertEquals(30L, controller.view().now().ticks());
+        assertEquals(1, refreshes[0]);
+        controller.select(N2, false);
+        controller.crashSelected();
+        assertEquals(NodeView.Status.DOWN, controller.view().node(N2).status());
+        assertEquals("Crashed n2", controller.message());
+        assertTrue(controller.canRecover());
+        controller.recoverSelected();
+        assertEquals(NodeView.Status.FOLLOWER, controller.view().node(N2).status());
+        controller.partitionSelected();
+        assertEquals(List.of(N2), controller.view().partitionSide());
+        assertTrue(controller.canHeal());
+        controller.heal();
+        assertEquals(List.of(), controller.view().partitionSide());
+        // n1 leads from t=27; surrounding whitespace is not part of the command.
+        controller.sendToLeader("  y=2 ");
+        assertEquals("Sent y=2 to n1", controller.message());
+        controller.sendToSelected("z=3");
+        assertTrue(controller.script().endsWith("t=30 command n1 y=2\nt=30 command n2 z=3\nt=30 end\n"));
+        assertEquals(8, refreshes[0]);
+    }
+
+    private void refusalsBecomeMessagesNotExceptions() {
+        var controller = controller();
+        controller.sendToLeader("x=1");
+        assertEquals("No leader now: select a node to send the command anyway", controller.message());
+        controller.sendToSelected("x=1");
+        assertEquals("Select exactly one node first", controller.message());
+        controller.select(N2, false);
+        controller.sendToSelected("   ");
+        assertEquals("Type a command first, for example x=1", controller.message());
+        controller.recoverSelected();
+        assertEquals("n2 is not down", controller.message());
+        controller.heal();
+        assertEquals("There is no partition to heal", controller.message());
+        controller.crashSelected();
+        controller.crashSelected();
+        assertEquals("n2 is already down", controller.message());
+        assertEquals(1, LabSession.replay(chronos.visualization.LabScript.parse(controller.script())).actions().size());
+    }
+
+    private void rewindAndResetStartOverDeterministically() {
+        var controller = controller();
+        controller.step(40);
+        controller.sendToLeader("x=1");
+        controller.step(20);
+        controller.select(N2, false);
+        controller.crashSelected();
+        String before = controller.script();
+        controller.rewind(10);
+        assertEquals(50L, controller.view().now().ticks());
+        assertEquals("Rewound to t=50", controller.message());
+        assertTrue(controller.script().contains("t=40 command n1 x=1"));
+        assertFalse(controller.script().contains("crash"));
+        // The selection survives a rewind; n2 is up again in the re-executed run.
+        assertEquals(Set.of(N2), controller.selection());
+        assertTrue(controller.canCrash());
+        controller.step(10);
+        controller.crashSelected();
+        assertEquals(before, controller.script());
+        controller.rewind(1000);
+        assertEquals(0L, controller.view().now().ticks());
+        controller.step(5);
+        controller.reset();
+        assertEquals(0L, controller.view().now().ticks());
+        assertEquals("New run", controller.message());
+        assertFalse(controller.script().contains("t=40"));
+        assertEquals(List.<LabAction>of(), chronos.visualization.LabScript.parse(controller.script()).actions());
+    }
+}

@@ -1,0 +1,92 @@
+package chronos.app;
+
+import chronos.ui.LabController;
+import chronos.ui.LabPanel;
+import chronos.ui.LabWindow;
+import chronos.visualization.LabScript;
+import chronos.visualization.LabSession;
+import chronos.visualization.LabSetup;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.lang.reflect.InvocationTargetException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import javax.imageio.ImageIO;
+import javax.swing.SwingUtilities;
+
+/**
+ * The laboratory's command-line side (ADR-0010): open the window, replay a script as a
+ * trace, or render a script's end state to a PNG. File and image I/O stay here, out of
+ * the UI and the deterministic packages.
+ */
+final class LabCommands {
+    static final String SCENARIO = "lab-script";
+    static final int RENDER_WIDTH = 1280;
+    static final int RENDER_HEIGHT = 800;
+
+    private LabCommands() {}
+
+    /** Reads and parses a script file; any problem is reported as invalid input. */
+    static LabScript read(String file) {
+        try {
+            return LabScript.parse(Files.readString(Path.of(file), StandardCharsets.UTF_8));
+        } catch (IOException unreadable) {
+            throw new IllegalArgumentException("Cannot read script " + file + ": " + unreadable.getMessage(), unreadable);
+        }
+    }
+
+    /** The replayed run: header, trace, footer, per-node lines, and a summary with the monitor result. */
+    static List<String> render(LabScript script) {
+        LabSession session = LabSession.replay(script);
+        var lines = RaftReport.body(SCENARIO, session.cluster(), session.events());
+        lines.add("# lab actions=" + script.actions().size() + " leaders=" + RaftReport.leaders(session.cluster())
+                + " converged=" + (RaftReport.converged(session.cluster()) ? "yes" : "no")
+                + " " + RaftReport.invariants(session.cluster()));
+        return List.copyOf(lines);
+    }
+
+    /**
+     * Replays the script and writes a picture of the laboratory at its end tick, leader
+     * selected. Returns a one-line summary for the console.
+     */
+    static String renderPng(LabScript script, Path png) {
+        LabSession session = LabSession.replay(script);
+        var image = new BufferedImage[1];
+        onEventDispatchThread(() -> {
+            var controller = new LabController(session);
+            session.leader().ifPresent(leader -> controller.select(leader, false));
+            image[0] = new LabPanel(controller).snapshot(RENDER_WIDTH, RENDER_HEIGHT);
+        });
+        try {
+            if (!ImageIO.write(image[0], "png", png.toFile())) {
+                throw new IllegalStateException("No PNG writer is available");
+            }
+        } catch (IOException failed) {
+            throw new UncheckedIOException("Cannot write " + png, failed);
+        }
+        return "# wrote " + png + " (" + RENDER_WIDTH + "x" + RENDER_HEIGHT + ") at t="
+                + session.now().ticks() + " after " + script.actions().size() + " actions";
+    }
+
+    /** Opens the window on the Event Dispatch Thread; the program ends when it is closed. */
+    static void open(LabSetup setup) {
+        SwingUtilities.invokeLater(() -> LabWindow.open(new LabController(new LabSession(setup))));
+    }
+
+    private static void onEventDispatchThread(Runnable work) {
+        try {
+            SwingUtilities.invokeAndWait(work);
+        } catch (InvocationTargetException failed) {
+            if (failed.getCause() instanceof RuntimeException runtime) {
+                throw runtime;
+            }
+            throw new IllegalStateException(failed.getCause());
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while rendering", interrupted);
+        }
+    }
+}

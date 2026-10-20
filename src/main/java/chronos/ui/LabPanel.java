@@ -1,0 +1,204 @@
+package chronos.ui;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.Point;
+import java.awt.image.BufferedImage;
+import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JSeparator;
+import javax.swing.JTabbedPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+import javax.swing.Timer;
+
+/**
+ * The whole laboratory view (ADR-0010): toolbar, cluster canvas, inspector, event log,
+ * and the current script, all redrawn from the controller's latest view. It does not
+ * need a frame, so it can be laid out and painted without a display ({@link #snapshot}).
+ *
+ * <p>Play is a {@link Timer} on the Event Dispatch Thread that advances one tick per
+ * firing: wall-clock time only decides when the next tick is requested.
+ */
+public final class LabPanel {
+    /** Milliseconds between ticks while playing. */
+    static final int PLAY_DELAY_MS = 120;
+
+    private final LabController controller;
+    private final JPanel root = new JPanel(new BorderLayout());
+    private final ClusterCanvas canvas;
+    private final Inspector inspector = new Inspector();
+    private final JTextArea events = new JTextArea(9, 90);
+    private final JScrollPane eventsScroll = new JScrollPane(events);
+    private final JTextArea script = new JTextArea(9, 90);
+    private final JLabel clock = new JLabel();
+    private final JLabel message = new JLabel(" ");
+    private final Timer timer = new Timer(PLAY_DELAY_MS, event -> playTick());
+    final JButton step = new JButton("Step");
+    final JButton stepTen = new JButton("+10");
+    final JButton play = new JButton("Play");
+    final JButton rewind = new JButton("Rewind 10");
+    final JButton reset = new JButton("Reset");
+    final JButton crash = new JButton("Crash");
+    final JButton recover = new JButton("Recover");
+    final JButton partition = new JButton("Partition");
+    final JButton heal = new JButton("Heal");
+    final JTextField command = new JTextField("x=1", 8);
+    final JButton toLeader = new JButton("Send to leader");
+    final JButton toSelected = new JButton("Send to selected");
+
+    public LabPanel(LabController controller) {
+        this.controller = controller;
+        this.canvas = new ClusterCanvas(controller.view());
+        canvas.onNodeClick(controller::select);
+        step.addActionListener(event -> controller.step(1));
+        stepTen.addActionListener(event -> controller.step(10));
+        play.addActionListener(event -> togglePlay());
+        rewind.addActionListener(event -> controller.rewind(10));
+        reset.addActionListener(event -> controller.reset());
+        crash.addActionListener(event -> controller.crashSelected());
+        recover.addActionListener(event -> controller.recoverSelected());
+        partition.addActionListener(event -> controller.partitionSelected());
+        heal.addActionListener(event -> controller.heal());
+        toLeader.addActionListener(event -> controller.sendToLeader(command.getText()));
+        toSelected.addActionListener(event -> controller.sendToSelected(command.getText()));
+        controller.addListener(this::refresh);
+
+        var toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        clock.setFont(clock.getFont().deriveFont(Font.BOLD, 14f));
+        toolbar.add(clock);
+        for (JComponent control : List.of(step, stepTen, play, rewind, reset, separator(), crash, recover,
+                partition, heal, separator(), new JLabel("command"), command, toLeader, toSelected)) {
+            toolbar.add(control);
+        }
+        for (JTextArea area : List.of(events, script)) {
+            area.setEditable(false);
+            area.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        }
+        var tabs = new JTabbedPane();
+        tabs.addTab("Events", eventsScroll);
+        tabs.addTab("Script", new JScrollPane(script));
+        var south = new JPanel(new BorderLayout());
+        south.add(tabs, BorderLayout.CENTER);
+        message.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
+        south.add(message, BorderLayout.SOUTH);
+        root.add(toolbar, BorderLayout.NORTH);
+        root.add(canvas.component(), BorderLayout.CENTER);
+        root.add(inspector.component(), BorderLayout.EAST);
+        root.add(south, BorderLayout.SOUTH);
+        refresh();
+    }
+
+    public JComponent component() {
+        return root;
+    }
+
+    /** Lays the panel out at the given size and paints it into an image; needs no display. */
+    public BufferedImage snapshot(int width, int height) {
+        root.setSize(width, height);
+        layOut(root);
+        // Without a display nothing scrolls by itself: show the newest events, as the window does.
+        var viewport = eventsScroll.getViewport();
+        viewport.setViewPosition(new Point(0, Math.max(0,
+                viewport.getViewSize().height - viewport.getExtentSize().height)));
+        var image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = image.createGraphics();
+        try {
+            root.paint(graphics);
+        } finally {
+            graphics.dispose();
+        }
+        return image;
+    }
+
+    boolean playing() {
+        return timer.isRunning();
+    }
+
+    void togglePlay() {
+        if (timer.isRunning()) {
+            timer.stop();
+        } else {
+            timer.start();
+        }
+        refresh();
+    }
+
+    /** One timer firing: one tick. Playing stops by itself if the run fails. */
+    void playTick() {
+        controller.step(1);
+        if (controller.view().failed() && timer.isRunning()) {
+            togglePlay();
+        }
+    }
+
+    ClusterCanvas canvas() {
+        return canvas;
+    }
+
+    Inspector inspector() {
+        return inspector;
+    }
+
+    String eventsText() {
+        return events.getText();
+    }
+
+    String scriptText() {
+        return script.getText();
+    }
+
+    String messageText() {
+        return message.getText();
+    }
+
+    private void refresh() {
+        var view = controller.view();
+        canvas.show(view, controller.selection());
+        inspector.show(view, controller.selection());
+        clock.setText("t=" + view.now().ticks() + "   leader " + view.leader().map(Object::toString).orElse("none"));
+        events.setText(String.join("\n", view.recentEvents()));
+        events.setCaretPosition(events.getDocument().getLength());
+        script.setText(controller.script());
+        String text = view.failed() ? "The run failed: rewind or reset. " + controller.message() : controller.message();
+        message.setText(text.isEmpty() ? " " : text);
+        boolean running = !view.failed();
+        step.setEnabled(running);
+        stepTen.setEnabled(running);
+        play.setEnabled(running || timer.isRunning());
+        play.setText(timer.isRunning() ? "Pause" : "Play");
+        crash.setEnabled(controller.canCrash());
+        recover.setEnabled(controller.canRecover());
+        partition.setEnabled(controller.canPartition());
+        heal.setEnabled(controller.canHeal());
+        toLeader.setEnabled(running && view.leader().isPresent());
+        toSelected.setEnabled(controller.canSendToSelected());
+    }
+
+    private static JComponent separator() {
+        var separator = new JSeparator(SwingConstants.VERTICAL);
+        separator.setPreferredSize(new Dimension(2, 22));
+        return separator;
+    }
+
+    /** Headless layout: every container lays out its children at their assigned sizes. */
+    private static void layOut(Component component) {
+        if (component instanceof Container container) {
+            container.doLayout();
+            for (Component child : container.getComponents()) {
+                layOut(child);
+            }
+        }
+    }
+}

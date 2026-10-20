@@ -1,0 +1,184 @@
+package chronos.ui;
+
+import chronos.core.NodeId;
+import chronos.visualization.LabSession;
+import chronos.visualization.LabSetup;
+import chronos.visualization.NodeView;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.Point;
+import java.awt.image.BufferedImage;
+import java.lang.reflect.InvocationTargetException;
+import java.util.List;
+import java.util.Optional;
+import javax.swing.SwingUtilities;
+import chronos.testing.TestSupport.TestCase;
+import static chronos.testing.TestSupport.*;
+
+/** Swing components on the Event Dispatch Thread, painted into images: no display needed. */
+public final class LabPanelTest {
+    private static final NodeId N1 = new NodeId(1);
+    private static final NodeId N2 = new NodeId(2);
+    private static final NodeId N3 = new NodeId(3);
+
+    public static List<TestCase> cases() {
+        var suite = new LabPanelTest();
+        return List.of(
+                new TestCase("LabPanelTest.canvasPaintsEachStatusAndFindsNodes", () -> onEdt(suite::canvasPaintsEachStatusAndFindsNodes)),
+                new TestCase("LabPanelTest.buttonsDriveTheControllerAndRefreshEveryPart", () -> onEdt(suite::buttonsDriveTheControllerAndRefreshEveryPart)),
+                new TestCase("LabPanelTest.playAdvancesOneTickPerTimerFiring", () -> onEdt(suite::playAdvancesOneTickPerTimerFiring)),
+                new TestCase("LabPanelTest.inspectorShowsTheSelectedLog", () -> onEdt(suite::inspectorShowsTheSelectedLog)),
+                new TestCase("LabPanelTest.snapshotLaysOutAndPaintsWithoutADisplay", () -> onEdt(suite::snapshotLaysOutAndPaintsWithoutADisplay))
+        );
+    }
+
+    /** Runs a test body on the Event Dispatch Thread and rethrows its failure here. */
+    private static void onEdt(Runnable body) {
+        try {
+            SwingUtilities.invokeAndWait(body);
+        } catch (InvocationTargetException failed) {
+            if (failed.getCause() instanceof RuntimeException runtime) {
+                throw runtime;
+            }
+            if (failed.getCause() instanceof Error error) {
+                throw error;
+            }
+            throw new IllegalStateException(failed.getCause());
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(interrupted);
+        }
+    }
+
+    /** n1 leads term 1 from t=27; at t=30 n3 is crashed and n2 selected. */
+    private static LabController atThirtyWithN3Down() {
+        var controller = new LabController(new LabSession(LabSetup.DEFAULT));
+        controller.step(30);
+        controller.select(N3, false);
+        controller.crashSelected();
+        controller.select(N2, false);
+        return controller;
+    }
+
+    private static BufferedImage paint(ClusterCanvas canvas, int width, int height) {
+        canvas.component().setSize(width, height);
+        var image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = image.createGraphics();
+        canvas.component().paint(graphics);
+        graphics.dispose();
+        return image;
+    }
+
+    private void canvasPaintsEachStatusAndFindsNodes() {
+        var controller = atThirtyWithN3Down();
+        var canvas = new ClusterCanvas(controller.view());
+        canvas.show(controller.view(), controller.selection());
+        var image = paint(canvas, 640, 520);
+        var centers = canvas.layout();
+        for (NodeView node : controller.view().nodes()) {
+            Point center = centers.get(node.id());
+            // Inside the circle, above the label text.
+            assertEquals(ClusterCanvas.colorOf(node.status()).getRGB(), image.getRGB(center.x, center.y - 24));
+            assertEquals(Optional.of(node.id()), canvas.nodeAt(center.x + 20, center.y + 20));
+        }
+        assertEquals(ClusterCanvas.LEADER.getRGB(), image.getRGB(centers.get(N1).x, centers.get(N1).y - 24));
+        assertEquals(ClusterCanvas.DOWN.getRGB(), image.getRGB(centers.get(N3).x, centers.get(N3).y - 24));
+        // The selected node (n2) gets a black ring just outside its circle.
+        Point n2 = centers.get(N2);
+        assertEquals(Color.BLACK.getRGB(), image.getRGB(n2.x, n2.y - 38));
+        assertEquals(ClusterCanvas.BACKGROUND.getRGB(), image.getRGB(n2.x, n2.y - 60));
+        assertEquals(Optional.empty(), canvas.nodeAt(2, 2));
+        // n1 sits at the top of the circle, the others clockwise.
+        assertTrue(centers.get(N1).y < centers.get(N2).y && centers.get(N2).x > centers.get(N1).x);
+    }
+
+    private void buttonsDriveTheControllerAndRefreshEveryPart() {
+        var controller = new LabController(new LabSession(LabSetup.DEFAULT));
+        var panel = new LabPanel(controller);
+        assertFalse(panel.crash.isEnabled());
+        assertFalse(panel.toLeader.isEnabled());
+        panel.step.doClick();
+        assertEquals(1L, controller.view().now().ticks());
+        panel.stepTen.doClick();
+        panel.stepTen.doClick();
+        panel.stepTen.doClick();
+        assertEquals(31L, controller.view().now().ticks());
+        assertTrue(panel.toLeader.isEnabled());
+        controller.select(N2, false);
+        assertTrue(panel.crash.isEnabled());
+        assertFalse(panel.recover.isEnabled());
+        panel.crash.doClick();
+        assertEquals(NodeView.Status.DOWN, controller.view().node(N2).status());
+        assertEquals("Node n2", panel.inspector().heading());
+        assertEquals("down", panel.inspector().value("status"));
+        assertEquals("Crashed n2", panel.messageText());
+        assertTrue(panel.scriptText().contains("t=31 crash n2\nt=31 end"));
+        assertTrue(panel.eventsText().endsWith("t=31 CRASH n2"));
+        assertTrue(panel.recover.isEnabled());
+        assertFalse(panel.crash.isEnabled());
+        panel.command.setText("x=1");
+        panel.toLeader.doClick();
+        assertEquals("Sent x=1 to n1", panel.messageText());
+        assertTrue(panel.partition.isEnabled());
+        panel.partition.doClick();
+        assertTrue(panel.heal.isEnabled());
+        panel.heal.doClick();
+        assertFalse(panel.heal.isEnabled());
+        panel.rewind.doClick();
+        assertEquals(21L, controller.view().now().ticks());
+        panel.reset.doClick();
+        assertEquals(0L, controller.view().now().ticks());
+    }
+
+    private void playAdvancesOneTickPerTimerFiring() {
+        var controller = new LabController(new LabSession(LabSetup.DEFAULT));
+        var panel = new LabPanel(controller);
+        assertFalse(panel.playing());
+        panel.play.doClick();
+        assertTrue(panel.playing());
+        assertEquals("Pause", panel.play.getText());
+        panel.playTick();
+        panel.playTick();
+        panel.playTick();
+        assertEquals(3L, controller.view().now().ticks());
+        panel.play.doClick();
+        assertFalse(panel.playing());
+        assertEquals("Play", panel.play.getText());
+    }
+
+    private void inspectorShowsTheSelectedLog() {
+        var controller = new LabController(new LabSession(LabSetup.DEFAULT));
+        var panel = new LabPanel(controller);
+        assertEquals("Select a node", panel.inspector().heading());
+        controller.step(40);
+        controller.sendToLeader("x=1");
+        controller.step(5);
+        controller.select(N1, false);
+        var inspector = panel.inspector();
+        assertEquals("leader", inspector.value("status"));
+        assertEquals("1", inspector.value("term"));
+        assertEquals("2", inspector.value("commit"));
+        assertEquals(2, inspector.rows());
+        assertEquals(List.of(2L, 1L, "x=1", "yes"),
+                List.of(inspector.cell(1, 0), inspector.cell(1, 1), inspector.cell(1, 2), inspector.cell(1, 3)));
+        controller.select(N2, true);
+        assertEquals("2 nodes selected", inspector.heading());
+        assertEquals(0, inspector.rows());
+        assertEquals("", inspector.value("term"));
+    }
+
+    private void snapshotLaysOutAndPaintsWithoutADisplay() {
+        var controller = atThirtyWithN3Down();
+        var panel = new LabPanel(controller);
+        var image = panel.snapshot(1280, 800);
+        assertEquals(1280, image.getWidth());
+        assertEquals(800, image.getHeight());
+        // The canvas got a real place in the layout, so its leader is painted where expected.
+        var canvas = panel.canvas().component();
+        assertTrue(canvas.getWidth() > 400 && canvas.getHeight() > 300);
+        Point n1 = panel.canvas().layout().get(N1);
+        assertEquals(ClusterCanvas.LEADER.getRGB(), image.getRGB(canvas.getX() + n1.x, canvas.getY() + n1.y - 24));
+        // The inspector sits to the right of the canvas.
+        assertTrue(panel.inspector().component().getX() >= canvas.getX() + canvas.getWidth());
+    }
+}
