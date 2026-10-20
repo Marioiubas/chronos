@@ -25,5 +25,6 @@ replacement; do not erase the old rationale.
 | [0008](0008-timers-and-raft-elections.md) | Node timers, typed observations, crash-stop, Raft elections, trace schema v3 | Accepted |
 | [0009](0009-replication-recovery-partitions.md) | Raft log replication, recovery, partitions, client input, trace schema v4 | Accepted |
 | [0010](0010-swing-laboratory.md) | Swing/AWT laboratory: headless session and read model, `ui` package rules, replayable `chronos-lab/1` scripts | Accepted |
+| [0011](0011-experiment-runner.md) | Experiment plans as data, metrics, revision-bound datasets, Java2D charts, presentation materials | Accepted |
 
 [ADR template](../90-templates/adr-template.md) · [Architecture](../02-architecture/overview.md)
