@@ -24,6 +24,7 @@ and [template](../90-templates/experiment-template.md).
 | [EXP-0007](EXP-0007-seeded-variability.md) | Are seeded jitter/loss rules exact, reproducible, and well tested? | Verified at `f36afa4` |
 | [EXP-0008](EXP-0008-raft-elections.md) | Do Raft elections keep their invariants and re-elect after a crash? | Verified at `757d184` |
 | [EXP-0009](EXP-0009-raft-replication.md) | Do replication and recovery keep the log invariants, and do the tests catch defects? | Verified at `6e9483a` (127/127) |
+| [EXP-0010](EXP-0010-laboratory.md) | Does the laboratory replay exactly, stay separate from the simulation, and work on a real display? | Verified at `d3f9e41` (Xvfb walkthrough, parity, probe) |
 
 Build duration is not a simulation benchmark. Deterministic repeatability is not
 Raft correctness, real distributed performance, or a production reliability claim.

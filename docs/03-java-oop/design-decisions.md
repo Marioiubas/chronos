@@ -203,5 +203,65 @@ the scenario share one source of truth.
 
 A new fact about a node needs a new record, not a new string format.
 
+## v0.5: owning Swing components instead of extending them
+
+The usual Swing tutorial writes `class LabPanel extends JPanel`. Chronos does not.
+[LabPanel](../../src/main/java/chronos/ui/LabPanel.java),
+[ClusterCanvas](../../src/main/java/chronos/ui/ClusterCanvas.java), and
+[Inspector](../../src/main/java/chronos/ui/Inspector.java) are plain classes that
+*own* their components and hand them out through `component()`.
+
+- **Inheritance would expose too much.** A `JPanel` subclass inherits hundreds of
+  public methods. Any caller could resize it, re-parent it, or replace its
+  layout, behind the class's back. Composition exposes only what the laboratory
+  means: `show`, `snapshot`, `nodeAt`.
+- **The compiler agreed.** Swing components are `Serializable`, so a subclass
+  with ordinary fields fails `-Xlint:all -Werror`. A one-file probe showed this
+  before any UI code existed.
+- **Overriding is still allowed where it is the real extension point.** Custom
+  painting overrides `paintComponent` in one small anonymous `JComponent` that
+  calls back into the canvas.
+- **A lesson from this exact spot.** The first version called the canvas method
+  `paint`. Inside the anonymous class, that name resolved to the component's
+  *own* inherited `paint`, so painting recursed until the stack overflowed. The
+  first headless `render` caught it, and the method is now called `draw`.
+  Inheritance brings names into scope that you did not write.
+
+## v0.5: a controller without Swing
+
+[LabController](../../src/main/java/chronos/ui/LabController.java) owns the
+UI's state: the session, the selection, the latest view, and a message. It has
+methods such as `crashSelected()` and `canHeal()`, and it imports no Swing
+class. The buttons only call it.
+- So every rule ("Crash needs exactly one live node selected") is tested
+  without a display.
+- The panel becomes a thin binding from buttons to methods and from views to
+  widgets.
+
+This is the model–view–controller split, applied only as far as it pays.
+
+## v0.5: a view model, not the domain model
+
+The window never sees a `RaftNode`. It sees
+[ClusterView](../../src/main/java/chronos/visualization/ClusterView.java) and
+`NodeView` records, built fresh after each change. `NodeView.Status` merges the
+Raft role with the crash state (leader, candidate, follower, *down*), because
+that is what the canvas colors. It is a concept of the view, not a copy of
+`Role`.
+
+The package rules enforce the boundary: `ui` may not import `consensus`,
+`network`, or `simulation`, so it *cannot* reach around the read model.
+
+## v0.5: user input as data
+
+Each control the user applies becomes a sealed
+[LabAction](../../src/main/java/chronos/visualization/LabAction.java) record. The
+session's [LabScript](../../src/main/java/chronos/visualization/LabScript.java) is
+setup + actions + end tick, which is just data.
+- It can be printed, saved, parsed, replayed headlessly, or rewound by
+  re-execution.
+- Turning commands into values is what makes "the window and the command line
+  produce the same trace" a testable statement instead of a hope.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

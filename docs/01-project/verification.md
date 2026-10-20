@@ -9,6 +9,33 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v0.5 laboratory gate — 2026-10-20 (passed)
+
+Environment: same cloud session and Eclipse Temurin `25.0.4.1+1-LTS`, Linux 6.18
+x86_64. Source: clean `d3f9e41e2b45f692bc14c80f3ee994076541b921` in a separate
+`git worktree`. It contains ADR-0010 `45fbe75`, the headless model `8109744`,
+the window and commands `b11c056`, the walkthrough tool `71fedc7`, and the
+survivor tests `d3f9e41`. Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `d3f9e41` | **Passed**, exit 0: 153 passed, 0 failed, 153 total; architecture rules hold in 42 deterministic-package sources and 6 UI sources; 72 Markdown files, 387 local links (before these notes); eight packaged runs matched their fixtures and repeated traces |
+| `java tools/Chronos.java verify` at `71fedc7` | **Passed**, exit 0 with 150 tests (the first gate, before the mutation probe) |
+| `java -jar build/chronos.jar script src/test/fixtures/lab-session.script` | Exit 0; ends `# lab actions=7 leaders=term1:n1,term2:n5,term3:n3 converged=yes invariants=ok` |
+| `java -jar build/chronos.jar render src/test/fixtures/lab-session.script build/lab.png` | Exit 0; `# wrote build/lab.png (1280x800) at t=200 after 7 actions`, with no display |
+| `java -jar build/chronos.jar lab` (no display) and `script` (no file) | Exit 2 with a message and the usage text |
+| `xvfb-run … java -cp build/classes/main tools/LabWalkthrough.java OUT` at `71fedc7` | Exit 0: five screenshots; parity `true` ([EXP-0010](../06-experiments/EXP-0010-laboratory.md)) |
+
+Generated-file SHA-256 at `d3f9e41`:
+- `lab-session-trace.txt` `ad43e1c9…c79c`, equal to the fixture;
+- `raft-trace.txt` `15885f02…fdcc` and `replicate-trace.txt` `dcf1ff89…aef6`,
+  unchanged since v0.4;
+- JAR `577c1492…e42f`.
+
+`check-architecture` also rejected scratch copies with injected UI and
+visualization violations; see EXP-0010. Vault counts after these notes:
+[v0.5 journal](../07-journal/2026-10-20-v0.5-laboratory.md).
+
 ## v0.4 replication gate — 2026-10-20 (passed)
 
 Environment: same cloud session and Eclipse Temurin `25.0.4.1+1-LTS`, Linux 6.18

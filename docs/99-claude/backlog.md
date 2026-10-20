@@ -21,38 +21,39 @@ finish and verify each milestone before starting the next.
 - [x] v0.2.1 seeded jitter and loss; see the [v0.2.1 journal](../07-journal/2026-10-20-v0.2.1-seeded-variability.md).
 - [x] v0.3 Raft elections and heartbeats; see the [v0.3 journal](../07-journal/2026-10-20-v0.3-raft-elections.md).
 - [x] v0.4 replication, recovery, partitions, client commands, EXP-0002; see the [v0.4 journal](../07-journal/2026-10-20-v0.4-replication.md).
+- [x] v0.5 Swing/AWT laboratory with replayable scripts; see the [v0.5 journal](../07-journal/2026-10-20-v0.5-laboratory.md).
 
-## Next: v0.5 — Swing/AWT laboratory (headless parity)
+## Next: v1.0 — experiment runner, charts, presentation
 
 1. **ADR first:**
-   - how the UI reads the simulation (immutable snapshots or observations through
-     an adapter in `visualization`) and how it sends commands (a deterministic
-     command queue, consumed only at explicit logical boundaries);
-   - single-writer scheduler; Swing work only on the Event Dispatch Thread; no
-     frame timing in simulation ordering;
-   - what "headless parity" means: the same scenario and inputs give the same
-     trace with and without the UI.
-2. **Visualization package:** a read model built from `TraceEvent`s (node roles,
-   terms, logs, in-flight messages at a tick), testable without Swing.
-3. **Swing/AWT shell:** node view, timeline, inspector, step/run-to/pause controls,
-   scenario picker for the existing demos.
-4. **Checks:** read-model tests; a parity test comparing UI-driven stepping with
-   the headless trace; `check-architecture` rules for `visualization`
-   (no consensus/network mutation, no `java.util.concurrent` in the read model).
-5. **Experiment:** record the parity check and a manual UI walkthrough honestly
-   (screenshots only if a display is available; otherwise say so).
+   - an experiment definition as data: which scripts or scenarios, which seeds
+     and network conditions, which metrics, and the horizon;
+   - result tables bound to a revision (CSV written by `app`, with the source
+     revision and JDK in a header);
+   - which metrics are honest to report. Examples: commits, elections, terms,
+     time to the first leader, time to converge, and minority commits (must be 0).
+     Ticks are not seconds, and nothing here is a performance benchmark.
+2. **Runner:** `java -jar build/chronos.jar experiment FILE` replaces the shell
+   loop used for EXP-0002, and re-runs it as the first dataset.
+3. **Charts:** small Java2D bar and line charts rendered to PNG, headless, from
+   the result tables. They are tested by pixels and data, like the laboratory.
+4. **Presentation:** the deck outline in `docs/10-presentation/`, with figures
+   produced by `render` and the chart command, plus a rehearsal checklist with a
+   headless fallback.
+5. **Owner items** stay open: the student's explain-back, course rules, and a
+   license.
 
 ## Later milestones
 
 - **Deferred Raft work:** PreVote (EXP-0002 shows the disruptive rejoin), client
   retries with deduplication, snapshots, membership change, linearizable reads.
-- **v1.0:** experiment runner, replay from recorded inputs, charts, presentation.
 
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
-- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–17.
+- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–20.
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.
+- [ ] Run the laboratory on a real desktop display (only Xvfb has been used so far).
 - [ ] Choose an original-code license before public licensing/reuse.
 - [ ] Verify requested Claude model availability in the user's own environment
   (reported in session chat 2026-10-20; model identifiers are not recorded here).

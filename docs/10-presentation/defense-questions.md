@@ -44,6 +44,13 @@ tags: [chronos]
 - Why did the healed minority depose a working leader, and what would PreVote change?
 - Why can a 3-node majority side stay leaderless longer than a 5-node cluster?
 - What does `RaftCluster` do, and why does it have no method that changes a node?
+- Why does the laboratory window never see a `RaftNode`, and what enforces that?
+- If a user clicks buttons at random wall-clock moments, why is the run still
+  reproducible exactly?
+- Why do `LabPanel` and `ClusterCanvas` own Swing components instead of
+  extending them?
+- How is the UI tested without a screen, and what did the Xvfb walkthrough add?
+- Why is rewind a re-execution, and what does it cost as runs grow?
 - Which features are absent, and which tests were actually executed?
 - Why is at most one leader per term more precise than one global leader forever?
 - Why does a successful election not establish log replication correctness?

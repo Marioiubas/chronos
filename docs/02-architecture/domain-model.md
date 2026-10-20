@@ -50,17 +50,25 @@ tags: [chronos]
 | `ReplicationScenario` | Commands to the leader, follower crash and recovery | Application scenario (phased script) |
 | `PartitionScenario` (+ `Placement` enum) | EXP-0002: 2/3 split, commands on both sides, heal | Application scenario (phased script) |
 | `RaftReport` | Shared per-node and summary lines for the Raft demos | Package-private presentation helper |
-| `ChronosApplication` | Choose and run a demo | Entry point |
+| `ChronosApplication` | Choose and run a demo or lab command | Entry point |
+| `LabSetup` | Nodes, latency, Raft timing, network conditions of a lab run | Validated value record |
+| `LabAction` (`Crash`, `Recover`, `Partition`, `Heal`, `Command`) | One recorded control with its tick and script line | Sealed interface + records |
+| `LabScript` | Setup + actions + end tick; `chronos-lab/1` format and parse | Value record with a parser |
+| `LabSession` | Single-writer lab run: advance, controls at the current tick, replay, rewind | Controller over a `RaftCluster` (composition) |
+| `ClusterView`, `NodeView` (+ `Status`), `EntryView`, `MessageView` | Immutable snapshot for the window | View-model records |
+| `LabController` | Selection, message, enablement, and the only path from buttons to the session | Plain class in `ui`, no Swing |
+| `ClusterCanvas`, `Inspector`, `LabPanel`, `LabWindow` | Draw the view, show a node's log, the whole window, the frame | Classes that own Swing components |
+| `LabCommands` | `lab`, `script`, `render` on the command line; file and image I/O | Application helper |
 
 [Current class diagram](../09-diagrams/current-class-diagram.md).
 
-## Planned v0.5+ concepts, not classes yet
+## Planned v1.0 concepts, not classes yet
 
-- A read model for the Swing/AWT laboratory, built from `TraceEvent`s in
-  `visualization` (node roles, terms, logs, in-flight messages at a tick).
-- A deterministic command queue for UI actions, consumed at logical boundaries.
-- `Scenario` configuration as data (seed, fault schedule, commands, stop rule),
-  for the v1.0 experiment runner and replay. Today the scenarios are code.
+- An experiment runner that sweeps scripts or scenarios over seeds and conditions
+  and writes revision-bound result tables (today EXP-0002's sweep is a shell loop).
+- Scenario configuration as data for the code-written demos (`replicate`,
+  `partition`), building on `LabScript`.
+- Charts of experiment results, drawn with Java2D.
 
 Choose interfaces when substitution or isolation is needed; do not pre-create every
 candidate. Raft follower/candidate/leader are changing roles of one logical node,

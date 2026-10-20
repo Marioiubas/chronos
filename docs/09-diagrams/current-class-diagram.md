@@ -292,5 +292,81 @@ message between nodes). The three observation records implement `Observation`.
 `RaftScenario`, `ReplicationScenario`, and `PartitionScenario` share
 `RaftReport` for the per-node and summary lines.
 
+## Laboratory (v0.5)
+
+```mermaid
+classDiagram
+    class LabSession {
+        -LabSetup setup
+        -RaftCluster cluster
+        -List~LabAction~ actions
+        +replay(LabScript)$ LabSession
+        +rewoundTo(SimTime) LabSession
+        +advance(long) void
+        +crash(NodeId) void
+        +recover(NodeId) void
+        +partition(Collection) void
+        +heal() void
+        +command(NodeId, String) void
+        +script() LabScript
+        +view() ClusterView
+    }
+    class LabAction {
+        <<sealed interface>>
+        +at() SimTime
+        +line() String
+    }
+    class LabScript {
+        <<record>>
+        +format() String
+        +parse(String)$ LabScript
+    }
+    class ClusterView {
+        <<record>>
+        +of(RaftCluster)$ ClusterView
+        +node(NodeId) NodeView
+    }
+    class NodeView {
+        <<record>>
+        Status status
+    }
+    class LabController {
+        -LabSession session
+        -TreeSet selection
+        +select(NodeId, boolean) void
+        +crashSelected() void
+        +canHeal() boolean
+        +rewind(long) void
+    }
+    class LabPanel {
+        -JPanel root
+        -Timer timer
+        +component() JComponent
+        +snapshot(int, int) BufferedImage
+    }
+    class ClusterCanvas {
+        -JComponent component
+        +nodeAt(int, int) Optional
+    }
+    LabSession *-- RaftCluster
+    LabSession ..> LabAction : records
+    LabScript o-- LabAction
+    LabSession ..> ClusterView : builds
+    ClusterView o-- NodeView
+    LabController --> LabSession
+    LabPanel --> LabController
+    LabPanel *-- ClusterCanvas
+    LabPanel *-- Inspector
+    LabWindow ..> LabPanel
+    LabCommands ..> LabSession
+    LabCommands ..> LabPanel : render
+```
+
+`LabAction` permits `Crash`, `Recover`, `Partition`, `Heal`, and `Command`.
+`LabSession`, `LabScript`, `ClusterView`, and the view records live in
+`visualization`. `LabController`, `LabPanel`, `ClusterCanvas`, `Inspector`, and
+`LabWindow` live in `ui`, and `LabCommands` in `app`. The `ui` classes own their
+Swing components; none extends one.
+
 [Domain model](../02-architecture/domain-model.md) ·
 [OOP mapping](../03-java-oop/design-decisions.md)

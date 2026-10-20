@@ -5,8 +5,9 @@
 Build a pure Java distributed-systems simulation laboratory the student can explain.
 Done: v0.1 scheduler; v0.2 virtual network (ADR-0006, ADR-0007); v0.3 Raft
 elections (ADR-0008); v0.4 Raft replication, recovery, partitions, and client
-commands (ADR-0009, EXP-0002, EXP-0009). **Next: v0.5 Swing/AWT laboratory** with
-headless parity; write its ADR first. The user has authorized autonomous progress
+commands (ADR-0009, EXP-0002, EXP-0009); v0.5 Swing/AWT laboratory with replayable
+scripts (ADR-0010, EXP-0010). **Next: v1.0** experiment runner, charts, and
+presentation; write its ADR first. The user has authorized autonomous progress
 through the roadmap and pushing the work branch; finish and verify each milestone
 before starting the next. Future package descriptions are plans only.
 
@@ -28,11 +29,12 @@ are evidence of earlier configurations, not current tooling instructions.
   checks. Do not add external dependencies, build frameworks, or scripting runtimes.
 - `tools/Chronos.java` is the source-launched JDK utility. Tests are explicit Java
   cases with always-active checks; they do not depend on the JVM `-ea` flag.
-- Future desktop visualization uses the JDK's Swing/AWT, with simulation logic kept
-  outside the UI. No desktop interface exists yet (planned for v0.5).
+- The desktop laboratory uses the JDK's Swing/AWT (`ui`), with simulation logic kept
+  outside the UI: it sees only the `visualization` read model and runs on the EDT.
 - `app` wires components and demos; `core` holds values/contracts; `simulation` owns
   time/order; `network` owns virtual nodes, links, delivery, timers, faults, and traces;
-  `consensus` holds Raft and `RaftCluster`. `visualization` is a future package.
+  `consensus` holds Raft and `RaftCluster`; `visualization` holds the headless lab
+  session, scripts, and read model; `ui` holds the Swing shell.
   No real sockets or thread-per-node design.
   The engine never imports UI classes; `check-architecture` enforces package rules.
 - Logical time is non-negative ticks, ordered by `(time, insertion sequence)`.
@@ -59,8 +61,10 @@ The packaged program runs with `java -jar build/chronos.jar` (five-node flood tr
 `java -jar build/chronos.jar flood seed=42 jitter=3 loss=150` (seeded variant),
 `java -jar build/chronos.jar raft` (Raft election, leader crash, re-election),
 `java -jar build/chronos.jar replicate` (commands, follower crash and recovery),
-`java -jar build/chronos.jar partition minority-leader` (or `majority-leader`; EXP-0002), or
-`java -jar build/chronos.jar ordering` (v0.1 ordering demo). Generated outputs stay in ignored `build/`.
+`java -jar build/chronos.jar partition minority-leader` (or `majority-leader`; EXP-0002),
+`java -jar build/chronos.jar ordering` (v0.1 ordering demo), `lab` (window; needs a display),
+`script FILE` (replay a lab script), or `render FILE PNG`. Generated outputs stay in ignored `build/`.
+`tools/LabWalkthrough.java` checks the real window manually (Xvfb in the cloud session).
 Record actual command, JDK/OS, result, source revision, and limitations. Report
 `not run` or `blocked` honestly. Passing scheduler checks is not Raft correctness or
 a benchmark. Finite seeded runs are evidence, not proof. Historical test results do

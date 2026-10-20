@@ -174,3 +174,25 @@ Builds on [ADR-0009](0009-replication-recovery-partitions.md),
 [ADR-0005](0005-jdk-only-project.md), and [ADR-0001](0001-deterministic-event-loop.md).
 [Package boundaries](../02-architecture/package-boundaries.md) ·
 [Roadmap](../01-project/roadmap.md)
+
+## Implementation notes (2026-10-20)
+
+The decision stands. Details the code (`8109744`, `b11c056`, `71fedc7`) adds:
+
+- **Composition, not Swing inheritance.** `ClusterCanvas`, `Inspector`, and
+  `LabPanel` are plain classes that *own* their Swing components. Only an
+  anonymous `JComponent` overrides `paintComponent`.
+  - With `-Xlint:all -Werror`, a `JPanel` subclass with ordinary fields fails
+    the `[serial]` lint: Swing components are `Serializable`. A probe compile
+    showed this before the UI was written.
+  - Composition also keeps the classes small and their state ordinary.
+- **`LabController`** lives in `ui` but imports no Swing. It holds the selection,
+  the latest view, and a one-line message, so all button logic is testable
+  without a display. A refused control becomes the message instead of an
+  exception on the Event Dispatch Thread.
+- **`render`** selects the current leader before painting, so the picture
+  includes a log in the inspector.
+- **Manual walkthrough.** [`tools/LabWalkthrough.java`](../../tools/LabWalkthrough.java)
+  drives the real window with `java.awt.Robot` on any display (Xvfb in the cloud
+  session). It exits non-zero unless the recorded script replays headlessly to
+  the same view.

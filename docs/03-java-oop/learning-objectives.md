@@ -28,6 +28,9 @@ tags: [chronos]
 | Inheritance judgment (v0.3) | `Role` enum field instead of role subclasses | Explain what would go wrong with `LeaderNode extends RaftNode` |
 | Durable vs volatile state (v0.4) | `RaftNode` field groups and `onRecover` | Name what survives a crash, and predict a recovered node's first `RaftState` |
 | Facade by composition (v0.4) | `RaftCluster` read-only views | Explain why it has no method that changes a node |
+| Composition over inheritance (v0.5) | `LabPanel`, `ClusterCanvas`, `Inspector` own Swing components | Explain what a `JPanel` subclass would expose, and what `-Xlint:serial` reported |
+| Model–view–controller (v0.5) | `LabSession` / `ClusterView` / `LabController` + `LabPanel` | Name which class may change the run, which only reads, and why the controller has no Swing |
+| Event Dispatch Thread (v0.5) | All UI work and the session on one thread; Play is a Swing timer | Explain why no background thread is needed, and what could race if one were added |
 
 The goal is understanding and appropriate design, not checking every OOP keyword.
 An inheritance hierarchy is not required merely because this is an OOP course.

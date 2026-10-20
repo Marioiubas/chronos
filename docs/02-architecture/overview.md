@@ -30,10 +30,12 @@ and client input as scenario control on the network. `RaftCluster` wires one
 scenarios run in phases: run to a time, inspect, schedule the next input or
 fault, and continue.
 
-Dependencies point toward the core: `app → consensus → network → simulation → core`.
-Consensus sits on the network contracts. Visualization will consume
-immutable observations through an adapter. The engine never imports Swing/AWT, and
-`check-architecture` enforces these rules mechanically. See
+Dependencies point toward the core:
+`app → ui → visualization → consensus → network → simulation → core`.
+Consensus sits on the network contracts. Since v0.5 the Swing window (`ui`) sees
+only the immutable `visualization` read model and a controller; the session it
+drives records every control as replayable data. The engine never imports
+Swing/AWT, and `check-architecture` enforces these rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).
 
 ## State ownership
@@ -47,12 +49,15 @@ immutable observations through an adapter. The engine never imports Swing/AWT, a
 | Per-node state | Each node's own `NodeBehavior` instance | None; distinct instances enforced |
 | Demo output | `ChronosApplication` and the scenarios (`RaftReport` for Raft lines) | Console only |
 | Per-node Raft state (durable and volatile) | Each `RaftNode` | Copies via `state()`, `log()`, `commitIndex()`, `appliedCommands()`; typed observations in the trace |
+| Lab run, recorded actions | `LabSession` (single writer, EDT only) | `ClusterView` snapshots; `LabScript` text |
+| Selection, message, play state | `LabController`, `LabPanel` | Swing widgets redrawn from the latest view |
 | Faults, inputs, and randomness | Scenario control on `SimulatedNetwork`; seeded keyed streams | Traced as `CRASH`/`RECOVER`/`PARTITION`/`HEAL`/`INPUT` lines; seed in the header |
 
 The scheduler is an infrastructure primitive; the network is the first simulator
 layer on top of it. Lambda callbacks remain unsuitable for persisted replay. The
-trace is a typed, comparable observation stream (`chronos-trace/4` since v0.4), but it is
-not yet a replay log.
+trace is a typed, comparable observation stream (`chronos-trace/4` since v0.4), not a
+replay log. The replayable *inputs* are the laboratory's `chronos-lab/1` scripts
+(v0.5): setup, controls with their ticks, and an end tick.
 
 [Engine semantics](deterministic-engine.md) · [Domain model](domain-model.md) ·
 [Testing strategy](testing-strategy.md) · [ADRs](../05-decisions/index.md)

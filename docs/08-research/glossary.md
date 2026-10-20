@@ -46,6 +46,12 @@ tags: [chronos]
 | Applied | A committed entry handed to the state machine, strictly in index order (`EntryApplied`) |
 | No-op entry | The `noop` command a new leader appends so earlier-term entries can commit underneath it |
 | Delivery-time rule | Whether a message arrives is decided when it would arrive: a crashed or cut-off destination drops it then |
+| Lab session | An interactive Raft run whose controls apply at the current tick and are recorded (v0.5) |
+| Lab script | `chronos-lab/1` text: setup header, one control per line with its tick, an end tick; replays the identical trace |
+| Headless parity | The window and the command line produce the same trace from the same script |
+| Rewind | Re-execution from tick 0 with the recorded controls up to a tick; later controls are dropped |
+| Read model / view | Immutable records (`ClusterView`, `NodeView`) the window draws; never simulation objects |
+| Event Dispatch Thread | Swing's single UI thread; all lab work runs on it, so the session has one writer |
 | Disruptive rejoin | A node that was cut off returns with a higher term and deposes a working leader; PreVote would prevent it (not implemented) |
 
 [Engine contract](../02-architecture/deterministic-engine.md) ·

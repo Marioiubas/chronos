@@ -34,11 +34,16 @@ tags: [chronos]
   accepted by the cut-off leader, never applied, and overwritten after the heal.
   Then run `majority-leader` to show the disruptive rejoin, and quote the 80-run
   sweep result (no minority commit) with its limits.
+- **Laboratory (v0.5):** open `java -jar build/chronos.jar lab`.
+  - Play until a leader appears, send `x=1` to it, select two nodes, Partition,
+    and let the majority elect a second leader in a higher term.
+  - Heal, and show the Script tab.
+  - Then replay that script with `script` and show the same trace.
+  - Fallback without a working display: `render` a script to a PNG beforehand.
 
 ## Later presentation additions
 
-After implemented and verified: the Swing/AWT laboratory; replay with a known
-seed and revision. Add only verified
+After implemented and verified: the v1.0 experiment runner and charts. Add only verified
 features to the live demonstration. Keep a known deterministic scenario and a
 headless fallback for UI issues.
 

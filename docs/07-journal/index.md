@@ -20,6 +20,7 @@ explain-back observations separately from generated code explanations.
 - [2026-10-20 — v0.2.1 seeded jitter and loss](2026-10-20-v0.2.1-seeded-variability.md)
 - [2026-10-20 — v0.3 Raft elections and heartbeats](2026-10-20-v0.3-raft-elections.md)
 - [2026-10-20 — v0.4 Raft replication, recovery, and partitions](2026-10-20-v0.4-replication.md)
+- [2026-10-20 — v0.5 Swing/AWT laboratory](2026-10-20-v0.5-laboratory.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

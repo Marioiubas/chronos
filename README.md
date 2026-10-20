@@ -3,7 +3,7 @@
 A **pure Java, JDK-only** distributed-systems simulation laboratory for learning
 object-oriented design, consensus, and fault tolerance through reproducible experiments.
 
-**Current state: v0.4 Raft replication complete.** Five virtual nodes exchange
+**Current state: v0.5 laboratory complete.** Five virtual nodes exchange
 immutable messages over a fixed topology inside one deterministic event scheduler.
 Per-link latency is fixed, or varied with seeded jitter and loss (SplitMix64 keyed
 streams). On top of that, five Raft nodes:
@@ -13,7 +13,9 @@ streams). On top of that, five Raft nodes:
 - handle partitions; in every tested run, a minority never committed.
 
 Invariant monitors check every run, and the same seed always prints the same
-trace. A Swing/AWT interface and persistent replay are future work.
+trace. A Swing/AWT laboratory window lets you step, play, crash, partition, and
+send commands. Every control is recorded as a script that replays to the identical
+trace from the command line. An experiment runner and charts are future work (v1.0).
 
 Application code, tests, build/packaging, the architecture check, and the vault
 checker use only the Java standard library. No external build system, library, test
@@ -35,6 +37,9 @@ java -jar build/chronos.jar raft
 java -jar build/chronos.jar replicate
 java -jar build/chronos.jar partition minority-leader
 java -jar build/chronos.jar ordering
+java -jar build/chronos.jar lab
+java -jar build/chronos.jar script src/test/fixtures/lab-session.script
+java -jar build/chronos.jar render src/test/fixtures/lab-session.script build/lab.png
 ```
 
 `verify`:
@@ -110,6 +115,16 @@ t=170 HEAL
 catches up ([fixture](src/test/fixtures/replicate.trace)). The 80-run partition
 sweep is in [EXP-0002](docs/06-experiments/EXP-0002-majority-partition.md).
 
+`java -jar build/chronos.jar lab` opens the laboratory window (it needs a display):
+- nodes are colored by role, and messages travel along the links;
+- the inspector shows the selected node's log;
+- the toolbar has Step, Play, Rewind, Crash, Recover, Partition, Heal, and Send.
+
+Its Script tab shows the run as `chronos-lab/1` text, for example
+[src/test/fixtures/lab-session.script](src/test/fixtures/lab-session.script).
+`script FILE` replays such a script headlessly, and `render FILE PNG` paints the
+window's end state into an image without a display.
+
 `java -jar build/chronos.jar ordering` prints the v0.1 scheduler ordering demo:
 
 ```text
@@ -122,17 +137,18 @@ tick=10 event=second-at-ten
 
 - [Vault home](docs/00-home.md): open `docs/` as an Obsidian vault.
 - [Current status](docs/01-project/status.md) and [verification evidence](docs/01-project/verification.md).
-- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0009](docs/05-decisions/0009-replication-recovery-partitions.md), and the partition experiment [EXP-0002](docs/06-experiments/EXP-0002-majority-partition.md).
+- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0010](docs/05-decisions/0010-swing-laboratory.md), and the partition experiment [EXP-0002](docs/06-experiments/EXP-0002-majority-partition.md).
 - [CLAUDE.md](CLAUDE.md) and [Claude Code initialization prompt](docs/99-claude/initialization-prompt.md).
 - [Setup](docs/01-project/setup.md) and [JDK-only decision](docs/05-decisions/0005-jdk-only-project.md).
 
 ## Layout
 
 ```text
-src/main/java/chronos/     core values, scheduler, virtual network, Raft, application demos
+src/main/java/chronos/     core values, scheduler, virtual network, Raft, laboratory, application
 src/test/java/chronos/     Behavioral tests and a minimal explicit Java test runner
 src/test/fixtures/         Expected demo traces compared by verify
 tools/Chronos.java         JDK-only build, test, packaging, architecture, and docs utility
+tools/LabWalkthrough.java  Manual real-window check of the laboratory (needs a display)
 docs/                      Obsidian-compatible Markdown knowledge vault
 CLAUDE.md                  Claude Code operating instructions
 .github/workflows/         Hosted verification with the JDK only

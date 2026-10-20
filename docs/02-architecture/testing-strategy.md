@@ -136,8 +136,42 @@ mutation table. Scripted peers make one-tick timing exact, so a test can assert
 "commit index is still 0 at t=12" and catch commit-rule slips that cluster runs
 would hide.
 
+## Laboratory checks (v0.5, implemented)
+
+- **Script format** (`LabScriptTest`): an exact text round trip for every action
+  kind and the whole setup header; blank and comment lines; every malformed or
+  inconsistent script rejected, with a line number where one applies.
+- **Session** (`LabSessionTest`):
+  - controls apply at the current tick and are recorded; invalid controls fail
+    and are not recorded;
+  - **headless parity**: an interactive-style session equals the replay of its
+    script, in objects and through the text format, including seeded loss and
+    jitter;
+  - the run is identical whether it advances 1, 7, or 1000 ticks at a time;
+  - rewind re-executes the prefix exactly.
+- **Read model** (`ClusterViewTest`): statuses, commit marks, in-flight
+  messages and their progress, and the partition side, checked against
+  hand-predicted ticks of the default run.
+- **UI without a display.**
+  - `LabControllerTest` checks selection, enablement, refusals turned into
+    messages, rewind, and reset, with no Swing at all.
+  - `LabPanelTest` runs on the Event Dispatch Thread. It paints the canvas
+    into an image and checks the exact status color at each node center and
+    the selection ring. It also checks hit-testing, real button clicks
+    (`doClick`), the play timer's one-tick firings, the inspector's table, and
+    the layout of a full snapshot.
+- **Command line** (`LabCommandsTest`, `CommandLineTest`): script replay text,
+  PNG rendering, and argument validation. The `lab` check adapts to whether a
+  display exists.
+- **Packaged:** `verify` replays `src/test/fixtures/lab-session.script` twice
+  and compares the trace with its fixture.
+- **Manual, real window:** [`tools/LabWalkthrough.java`](../../tools/LabWalkthrough.java)
+  under Xvfb or a real display. It uses the mouse, the keyboard, wall-clock
+  Play, screenshots, and a parity verdict
+  ([EXP-0010](../06-experiments/EXP-0010-laboratory.md)).
+
 The utility compiles tests against only main classes and the JDK. It packages a
-standalone JAR and checks all seven demo runs, in separate JVM runs, against committed
+standalone JAR and checks all eight demo runs, in separate JVM runs, against committed
 fixtures under `src/test/fixtures/` (line endings normalized), twice each.
 
 ## Checking that tests can fail

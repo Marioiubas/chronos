@@ -64,6 +64,16 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     `java -jar build/chronos.jar partition minority-leader`, n1 appends `a=1`, and
     the entry later disappears. Explain why that is not a safety violation, what
     n1's commit index was, and which test would fail if a minority could commit.
+18. **Composition over Swing inheritance (v0.5):** explain why `LabPanel` owns a
+    `JPanel` instead of extending one. Then explain the stack overflow that
+    happened when the canvas method was called `paint` inside the anonymous
+    `JComponent`: which `paint` did the call resolve to, and why?
+19. **Headless parity (v0.5):** run `java -jar build/chronos.jar script
+    src/test/fixtures/lab-session.script` and explain why pressing the same
+    buttons at the same ticks in the window must give this exact trace. Which
+    test checks it, and why does the step size not matter?
+20. **Rewind (v0.5):** explain why rewinding re-executes from tick 0 instead of
+    restoring saved objects. What would have to be deep-copied otherwise?
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.
