@@ -9,12 +9,12 @@ tags: [chronos]
 
 # Architecture and future adapter boundary
 
-Solid edges show current code (v0.3). Dashed edges show proposed future dependencies.
+Solid edges show current code (v0.4). Dashed edges show proposed future dependencies.
 
 ```mermaid
 flowchart TD
-    App[app: ChronosApplication, FloodScenario, RaftScenario] --> Raft[consensus: RaftNode, RaftInvariants]
-    App --> Network[network: SimulatedNetwork, Topology, TraceEvent]
+    App[app: ChronosApplication, Flood/Raft/Replication/PartitionScenario, RaftReport] --> Raft[consensus: RaftNode, RaftCluster, RaftInvariants]
+    App --> Network[network: SimulatedNetwork, Topology, TraceEvent, faults and inputs]
     App --> Scheduler
     Raft --> Network
     Raft --> Core

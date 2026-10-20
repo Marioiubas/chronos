@@ -12,54 +12,66 @@ tags: [chronos]
 **Current configuration: pure Java, JDK-only.**
 - v0.1 scheduler: complete.
 - v0.2 virtual network: complete (fixed latency; seeded jitter and loss, v0.2.1).
-- **v0.3 Raft elections and heartbeats: complete**, verified on Java 25 at
-  `757d184` (2026-10-20).
+- v0.3 Raft elections and heartbeats: complete.
+- **v0.4 Raft log replication, recovery, partitions, and client commands:
+  complete**, verified on Java 25 at `6e9483a` (2026-10-20).
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.
 
 | Area | Current implementation | Observed verification (Temurin 25.0.4.1+1) |
 |---|---|---|
-| Scheduler | `(time, sequence)` order, bounded drain, `Throwable` freeze, `runUntil(horizon)` | Tests pass at `757d184` |
+| Scheduler | `(time, sequence)` order, bounded drain, `Throwable` freeze, `runUntil(horizon)` | Tests pass at `6e9483a` |
 | Randomness | Project-owned `SplitMix64`; keyed streams per link and per node | Published vectors reproduced |
-| Network | Topology, messages, seeded jitter/loss, named timers (generation tokens), `draw`, typed `Observation`s, crash-stop; trace schema 3 | A1–A20, seeded and facility tests passed |
-| Raft (v0.3) | `RaftNode` elections and heartbeats; sealed `RaftMessage`; `LogPosition` freshness rule; `RaftState`; `RaftInvariants` | Scripted-peer, cluster, and monitor tests passed ([EXP-0008](../06-experiments/EXP-0008-raft-elections.md)) |
-| Demos | `flood` (fixed or seeded), `raft` (election, leader crash, re-election), `ordering` | Four demos matched fixtures twice; Raft run checked by hand |
-| Tests | Explicit runner, 89 registered cases | 89 passed, 0 failed; 71/71 non-equivalent mutants killed by `test` |
-| Build tooling | `verify` = build, test, `check-architecture`, docs, demo fixtures | `verify` exit 0 at clean `757d184` |
-| Architecture rules | Text-level check of `core`/`simulation`/`network`/`consensus` | 28 sources passed |
+| Network | Topology, messages, seeded jitter/loss, named timers, `draw`, typed `Observation`s; crash, **recovery**, **partitions** (delivery-time rule), **client input**; trace schema 4 | Facility, fault, and seeded tests passed |
+| Raft | `RaftNode` (Figure 2 for fixed membership): elections, heartbeats, **replication** with consistency check and conflict-only truncation, current-term commit with a no-op, ordered apply, recovery, command rejection; `RaftCluster` wiring; `RaftInvariants` trace and final-log monitors | Scripted-peer, cluster, scenario, and monitor tests passed ([EXP-0009](../06-experiments/EXP-0009-raft-replication.md)) |
+| Demos | `flood` (fixed or seeded), `raft`, **`replicate`**, **`partition minority-leader\|majority-leader`**, `ordering` | Seven demos matched fixtures twice; Raft demos checked by hand |
+| Experiments | [EXP-0002](../06-experiments/EXP-0002-majority-partition.md): 2/3 partition, 2 placements × 20 seeds × 2 network conditions | 80 runs, 0 violations; minority-only command never applied |
+| Tests | Explicit runner, 124 registered cases | 124 passed, 0 failed; 127/127 non-equivalent mutants killed ([EXP-0009](../06-experiments/EXP-0009-raft-replication.md)) |
+| Build tooling | `verify` = build, test, `check-architecture`, docs, demo fixtures | `verify` exit 0 at clean `6e9483a` |
+| Architecture rules | Text-level check of `core`/`simulation`/`network`/`consensus` | 33 sources passed |
 | GitHub | [Marioiubas/chronos](https://github.com/Marioiubas/chronos), private | Work branch `claude/blissful-gates-63nq3i`, pushed under the user's standing authorization |
 | Hosted CI | Foundation CI (Temurin 25) | Not running: account Actions spending-limit/payment block |
-| Future | v0.4 log replication, recovery, partitions; v0.5 Swing/AWT; v1.0 experiments/replay | Not implemented |
+| Future | v0.5 Swing/AWT laboratory; v1.0 experiment runner and replay | Not implemented |
 
-## What v0.3 does
+## What v0.4 does
 
-- **Election.** Five `RaftNode`s elect a leader with randomized timeouts drawn from
-  each node's own keyed stream. They follow the Raft Figure 2 election rules:
-  - higher-term step-down;
-  - one vote per term, granted only to candidates whose logs are at least as up
-    to date;
-  - votes counted by distinct sender, for the current term only.
-- **Heartbeats.** The leader sends empty heartbeats at once and then every
-  interval. A candidate that sees a leader of its own term follows it. A leader
-  that sees another leader of its term fails explicitly.
-- **Faults.** Scenario control crashes the current leader, and the survivors elect
-  a new one.
-- **Monitoring.** Each node reports `RaftState` changes. `RaftInvariants` checks:
-  one leader per term, non-decreasing terms, one vote per term, and majority
-  support for every leader.
+- **Replication.**
+  - Client commands reach a node as scenario input. A leader appends each one
+    and replicates it with AppendEntries, at most 16 entries per message.
+  - A follower accepts entries only after the consistency check on
+    `prevLogIndex`/`prevLogTerm`. It truncates only a conflicting suffix, so a
+    late or duplicated message never erases anything.
+  - The leader backs off `nextIndex` one entry at a time, never below what the
+    follower already matches.
+- **Commitment.**
+  - The leader commits the highest entry **of its current term** stored on a
+    majority.
+  - A new leader appends a `noop` entry, so entries from earlier terms commit
+    through it.
+  - Committed entries are applied in index order and observed as `EntryApplied`.
+- **Faults.**
+  - Recovery keeps term, vote, and log, and resets everything else; the state
+    machine is rebuilt from index 1.
+  - Partitions drop messages at delivery time.
+  - Non-leaders reject commands visibly (`CommandRejected` with a leader hint).
+- **Monitoring.** In addition to the v0.3 election checks, `RaftInvariants` checks:
+  - state-machine safety (one entry per index, across nodes and incarnations);
+  - apply order (1, 2, 3, … per incarnation);
+  - log matching and leader completeness on the final logs.
 
-Design: [ADR-0008](../05-decisions/0008-timers-and-raft-elections.md).
+Design: [ADR-0009](../05-decisions/0009-replication-recovery-partitions.md).
 
 ## Not claimed
 
-- No log replication, commitment, state machine, recovery, or dynamic partitions:
-  those are v0.4.
-- Heartbeats are accepted without the log-consistency check.
-- Leader election is a liveness observation under stated timing assumptions; it
-  is not guaranteed under loss.
-- Finite seeded runs are evidence, not proofs.
+- No PreVote or leadership transfer. A healed minority with higher terms deposes a
+  working leader; this is observed and documented in EXP-0002.
+- Fixed membership only. No snapshots, log compaction, linearizable reads, or
+  client retries (so no exactly-once semantics).
+- Durable writes are modeled as instantaneous and atomic; no disk faults.
+- Leader election and convergence are liveness observations under the stated
+  timing; finite seeded runs are evidence, not proofs.
 
 Earlier evidence: [verification](verification.md) and experiments
 [EXP-0004](../06-experiments/EXP-0004-foundation-audit-mutation-probe.md) through
-[EXP-0008](../06-experiments/EXP-0008-raft-elections.md).
+[EXP-0009](../06-experiments/EXP-0009-raft-replication.md).

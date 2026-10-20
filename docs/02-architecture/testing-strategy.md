@@ -98,13 +98,46 @@ Lesson from [EXP-0008](../06-experiments/EXP-0008-raft-elections.md): a majority
 rule written with `>=` behaves correctly for 3 and 5 nodes and only fails for even
 sizes. Choose test sizes that make off-by-one rules visible.
 
-## Future staged checks
+## Replication checks (v0.4, implemented)
 
-v0.4: log matching, leader completeness, apply safety,
-majority commit, recovery state, divergent logs, and partition healing.
+- **Network faults** (`FaultsAndInputsTest`): recovery restarts a node and resumes
+  delivery; partitions drop messages at delivery time and healing restores them;
+  inputs reach live nodes and are traced, but not delivered, for down nodes; fault
+  control is validated.
+- **Raft, scripted peers** (`RaftNodeTest`), one rule per test:
+  - the consistency check (gap, term mismatch);
+  - conflict truncation that keeps matching entries, even when an older message
+    arrives late;
+  - follower commit bounded by the last entry the message vouches for;
+  - refusal to truncate a committed entry;
+  - the current-term commit rule through the no-op, including a stale-term
+    acknowledgement that must not count;
+  - back-off by one, never below `matchIndex + 1`;
+  - batches of at most 16 entries, continued after each reply;
+  - visible rejection by non-leaders;
+  - recovery that keeps durable state and rebuilds the state machine.
+- **Raft, cluster runs** (`RaftClusterTest`):
+  - replication to every node over 5 seeds;
+  - a recovered follower catching up;
+  - a minority-side leader that cannot commit and is overwritten after healing
+    (10 seeds);
+  - safety under loss, jitter, crashes, recoveries, partitions, and commands to
+    arbitrary nodes (25 seeds).
+- **Monitor** (`RaftValuesTest`): fabricated traces and final logs, each with one
+  state-machine, apply-order, log-matching, majority-storage, or
+  leader-completeness violation.
+- **Scenarios** (`ReplicationScenarioTest`, `PartitionScenarioTest`): convergence,
+  commits while a follower is down, and the EXP-0002 properties over 10 seeds per
+  placement. `CommandLineTest` checks that every invalid command line is rejected
+  before anything runs.
+
+Lessons from [EXP-0009](../06-experiments/EXP-0009-raft-replication.md): see its
+mutation table. Scripted peers make one-tick timing exact, so a test can assert
+"commit index is still 0 at t=12" and catch commit-rule slips that cluster runs
+would hide.
 
 The utility compiles tests against only main classes and the JDK. It packages a
-standalone JAR and checks both demos, in separate JVM runs, against committed
+standalone JAR and checks all seven demo runs, in separate JVM runs, against committed
 fixtures under `src/test/fixtures/` (line endings normalized), twice each.
 
 ## Checking that tests can fail

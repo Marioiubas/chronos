@@ -3,14 +3,17 @@
 A **pure Java, JDK-only** distributed-systems simulation laboratory for learning
 object-oriented design, consensus, and fault tolerance through reproducible experiments.
 
-**Current state: v0.3 Raft elections complete.** Five virtual nodes exchange
+**Current state: v0.4 Raft replication complete.** Five virtual nodes exchange
 immutable messages over a fixed topology inside one deterministic event scheduler.
 Per-link latency is fixed, or varied with seeded jitter and loss (SplitMix64 keyed
-streams). On top of that, five Raft nodes elect a leader with randomized timeouts,
-keep it with heartbeats, and elect a new one after a scheduled crash. An invariant
-monitor checks every run. The same seed always prints the same trace. Log
-replication, recovery, partitions, a Swing/AWT interface, and persistent replay are
-future work.
+streams). On top of that, five Raft nodes:
+- elect a leader and keep it with heartbeats;
+- replicate client commands and commit them only through a majority;
+- recover from crashes with their durable state;
+- handle partitions; in every tested run, a minority never committed.
+
+Invariant monitors check every run, and the same seed always prints the same
+trace. A Swing/AWT interface and persistent replay are future work.
 
 Application code, tests, build/packaging, the architecture check, and the vault
 checker use only the Java standard library. No external build system, library, test
@@ -29,6 +32,8 @@ java tools/Chronos.java verify
 java -jar build/chronos.jar
 java -jar build/chronos.jar flood seed=42 jitter=3 loss=150
 java -jar build/chronos.jar raft
+java -jar build/chronos.jar replicate
+java -jar build/chronos.jar partition minority-leader
 java -jar build/chronos.jar ordering
 ```
 
@@ -36,7 +41,7 @@ java -jar build/chronos.jar ordering
 - compiles the sources with compiler warnings treated as errors;
 - packages a standalone JAR and runs the dependency-free tests;
 - checks architecture rules and vault links/metadata;
-- runs both demos twice and compares them with committed fixtures.
+- runs every demo twice and compares it with a committed fixture.
 
 It does not download anything or contact a dependency registry. Other tasks:
 
@@ -57,20 +62,20 @@ Default output: node n1 floods a rumor across five nodes. Shown abbreviated; the
 full expected trace is [src/test/fixtures/flood-once.trace](src/test/fixtures/flood-once.trace).
 
 ```text
-# chronos-trace/3 scenario=flood-once nodes=5 links=12 rng=splitmix64 seed=0 jitter=0 loss=0
+# chronos-trace/4 scenario=flood-once nodes=5 links=12 rng=splitmix64 seed=0 jitter=0 loss=0
 t=0 SENT #1 n1->n2 Rumor[text=hello, hops=1]
 t=0 SENT #2 n1->n3 Rumor[text=hello, hops=1]
 t=1 DELIVERED #1 n1->n2 Rumor[text=hello, hops=1]
 ...
 t=7 DELIVERED #5 n3->n1 Rumor[text=hello, hops=3]
-# idle t=7 events=13 sent=8 delivered=8 dropped=0 timers=0 notes=0 crashes=0 draws=0
+# idle t=7 events=13 sent=8 delivered=8 dropped=0 timers=0 notes=0 inputs=0 faults=0 draws=0
 ```
 
 With `seed=42 jitter=3 loss=150`, two forwarded copies are lost and the rumor never
 reaches n4 or n5 ([fixture](src/test/fixtures/flood-seeded.trace)).
 
 `java -jar build/chronos.jar raft` elects a leader among five Raft nodes, crashes it
-at t=80, and re-elects ([fixture](src/test/fixtures/raft.trace), 335 lines):
+at t=80, and re-elects ([fixture](src/test/fixtures/raft.trace), 351 lines):
 
 ```text
 t=23 TIMER n1 election
@@ -85,6 +90,26 @@ t=104 NOTE n2 RaftState[term=2, role=LEADER, votedFor=n2, leader=n2]
 # raft crash=n1@80 leaders=term1:n1,term2:n2 invariants=ok
 ```
 
+`java -jar build/chronos.jar partition minority-leader` cuts the leader n1 and one
+follower off from the other three at t=80
+([fixture](src/test/fixtures/partition-minority-leader.trace)). n1 accepts a
+command it can never commit. The other three elect n4, commit their own command,
+and after the heal at t=170 everyone converges on n4's log:
+
+```text
+t=90 NOTE n1 EntryAppended[index=2, term=1, command=a=1]
+...
+t=150 NOTE n2 CommandRejected[command=c=3, leaderHint=n1]
+...
+t=170 HEAL
+...
+# node n1 up term=2 role=FOLLOWER commit=3 applied=3 log=1:noop,2:noop,2:b=2
+```
+
+`replicate` sends three commands while a follower crashes and recovers; it then
+catches up ([fixture](src/test/fixtures/replicate.trace)). The 80-run partition
+sweep is in [EXP-0002](docs/06-experiments/EXP-0002-majority-partition.md).
+
 `java -jar build/chronos.jar ordering` prints the v0.1 scheduler ordering demo:
 
 ```text
@@ -97,14 +122,14 @@ tick=10 event=second-at-ten
 
 - [Vault home](docs/00-home.md): open `docs/` as an Obsidian vault.
 - [Current status](docs/01-project/status.md) and [verification evidence](docs/01-project/verification.md).
-- [v0.2 scope](docs/01-project/v0.2-proposal.md), [ADR-0006](docs/05-decisions/0006-virtual-network-model.md), and [roadmap](docs/01-project/roadmap.md).
+- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0009](docs/05-decisions/0009-replication-recovery-partitions.md), and the partition experiment [EXP-0002](docs/06-experiments/EXP-0002-majority-partition.md).
 - [CLAUDE.md](CLAUDE.md) and [Claude Code initialization prompt](docs/99-claude/initialization-prompt.md).
 - [Setup](docs/01-project/setup.md) and [JDK-only decision](docs/05-decisions/0005-jdk-only-project.md).
 
 ## Layout
 
 ```text
-src/main/java/chronos/     core values, scheduler, virtual network, application demos
+src/main/java/chronos/     core values, scheduler, virtual network, Raft, application demos
 src/test/java/chronos/     Behavioral tests and a minimal explicit Java test runner
 src/test/fixtures/         Expected demo traces compared by verify
 tools/Chronos.java         JDK-only build, test, packaging, architecture, and docs utility

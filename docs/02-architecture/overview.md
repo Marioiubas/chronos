@@ -24,10 +24,14 @@ so they inherit `(time, sequence)` ordering, the event budget, and the failure f
 The application wires scenarios (`FloodScenario`, `RaftScenario`) and prints
 `TraceFormat` lines. Since v0.3, `chronos.consensus.RaftNode` is one more
 `NodeBehavior`: Raft needed no change to the network's message model, only timers,
-per-node randomness, observations, and crash-stop.
+per-node randomness, observations, and crash-stop. v0.4 added recovery, partitions,
+and client input as scenario control on the network. `RaftCluster` wires one
+`RaftNode` per member and offers read-only views. The `replicate` and `partition`
+scenarios run in phases: run to a time, inspect, schedule the next input or
+fault, and continue.
 
-Dependencies point toward the core: `app → network → simulation → core`. Future
-consensus logic will sit on the network contracts. Visualization will consume
+Dependencies point toward the core: `app → consensus → network → simulation → core`.
+Consensus sits on the network contracts. Visualization will consume
 immutable observations through an adapter. The engine never imports Swing/AWT, and
 `check-architecture` enforces these rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).
@@ -41,13 +45,13 @@ immutable observations through an adapter. The engine never imports Swing/AWT, a
 | Membership, links, latencies | Immutable `Topology` | Sorted read-only lists and lookups |
 | Message ids, trace, active node | `SimulatedNetwork` (private) | Immutable trace snapshots |
 | Per-node state | Each node's own `NodeBehavior` instance | None; distinct instances enforced |
-| Demo output | `ChronosApplication` / `FloodScenario` | Console only |
-| Future per-node Raft state | Planned consensus behavior | Planned immutable observations |
-| Future faults and randomness | Planned scenario composition | Planned explicit scenario inputs |
+| Demo output | `ChronosApplication` and the scenarios (`RaftReport` for Raft lines) | Console only |
+| Per-node Raft state (durable and volatile) | Each `RaftNode` | Copies via `state()`, `log()`, `commitIndex()`, `appliedCommands()`; typed observations in the trace |
+| Faults, inputs, and randomness | Scenario control on `SimulatedNetwork`; seeded keyed streams | Traced as `CRASH`/`RECOVER`/`PARTITION`/`HEAL`/`INPUT` lines; seed in the header |
 
 The scheduler is an infrastructure primitive; the network is the first simulator
 layer on top of it. Lambda callbacks remain unsuitable for persisted replay. The
-v0.2 trace is a typed, comparable observation stream (`chronos-trace/1`), but it is
+trace is a typed, comparable observation stream (`chronos-trace/4` since v0.4), but it is
 not yet a replay log.
 
 [Engine semantics](deterministic-engine.md) · [Domain model](domain-model.md) ·

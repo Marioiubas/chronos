@@ -12,18 +12,23 @@ tags: [chronos]
 Chronos is a Java simulation laboratory built to make object-oriented design and
 distributed-systems behavior explainable through controlled experiments.
 
-**v0.1, v0.2, and v0.3 complete:** the scheduler, a seeded virtual network, and
-Raft elections with heartbeats, crash-stop, and an invariant monitor. The next
-roadmap milestone is v0.4 (log replication, recovery, partitions). Read the
+**v0.1 through v0.4 complete:**
+- the scheduler;
+- a seeded virtual network with crashes, recovery, partitions, and client input;
+- Raft elections, log replication, commitment, and recovery, with invariant
+  monitors.
+
+The next roadmap milestone is v0.5, the Swing/AWT laboratory. Read the
 [status](01-project/status.md) before assuming a feature exists. The executable
-prints flood, Raft, and ordering traces.
+prints flood, Raft election, replication, partition, and ordering traces.
 
 ## Begin a development session
 
 1. Read [status](01-project/status.md), [handoff](99-claude/session-handoff.md), and
    the latest ADRs ([0006](05-decisions/0006-virtual-network-model.md),
    [0007](05-decisions/0007-seeded-variability.md),
-   [0008](05-decisions/0008-timers-and-raft-elections.md)).
+   [0008](05-decisions/0008-timers-and-raft-elections.md),
+   [0009](05-decisions/0009-replication-recovery-partitions.md)).
 2. Consult [architecture](02-architecture/overview.md), [engine contract](02-architecture/deterministic-engine.md),
    and [accepted decisions](05-decisions/index.md).
 3. Choose a scoped item from the [backlog](99-claude/backlog.md), verify it, and

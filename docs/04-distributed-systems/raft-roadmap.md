@@ -17,8 +17,18 @@ Election-only behavior must be labeled as such.
   evidence in [EXP-0008](../06-experiments/EXP-0008-raft-elections.md)): transport,
   terms and votes with the log-freshness rule, seeded elections with split votes
   and stale-reply handling, and heartbeats with re-election after a leader crash.
-- **R4–R6 remain planned** for v0.4 and later.
-- v0.3 is election-only: heartbeats are accepted without the log-consistency check.
+- **R4–R5 are implemented** in v0.4 ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md),
+  evidence in [EXP-0009](../06-experiments/EXP-0009-raft-replication.md) and
+  [EXP-0002](../06-experiments/EXP-0002-majority-partition.md)):
+  - replication with the consistency check, conflict-only truncation, and
+    `nextIndex`/`matchIndex`;
+  - the current-term commit rule with a no-op, and ordered apply;
+  - crash recovery with durable term, vote, and log;
+  - partitions with healing, and no minority commit.
+- **R6 is partly done.** EXP-0002 is a revision-bound fault scenario with recorded
+  sweeps. A reusable experiment runner and metrics are v1.0.
+- Log indexes are **one-based**, with index 0 and term 0 meaning "before the first
+  entry" (no sentinel entry is stored).
 
 | Gate | Implement in order | Required evidence before moving on |
 |---|---|---|

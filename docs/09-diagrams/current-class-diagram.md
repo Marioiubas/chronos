@@ -159,9 +159,12 @@ classDiagram
 ```
 
 `TraceEvent` contains the sealed `MessageEvent` group (`Sent`, `Delivered`,
-`Dropped`) plus `TimerFired`, `Observed`, and `Crashed` (v0.3). `FloodScenario`
+`Dropped`), `TimerFired`, `Observed`, and `Input`, plus the sealed `FaultEvent` group
+(`Crashed`, `Recovered`, `Partitioned`, `Healed`; v0.4). `FloodScenario`
 contains the private `FloodOnce` behavior and the `Rumor` body. `NodeContext` also
-offers `startTimer`, `cancelTimer`, `draw`, and `observe` since v0.3.
+offers `startTimer`, `cancelTimer`, `draw`, and `observe` since v0.3. `SimulatedNetwork`
+also offers `scheduleRecover`, `schedulePartition`, `scheduleHeal`, and `scheduleInput`
+since v0.4, and `NodeBehavior` gained `onRecover` and `onInput`.
 
 ## Raft elections (v0.3)
 
@@ -219,6 +222,75 @@ classDiagram
 
 `RaftMessage` permits `RequestVote`, `VoteReply`, `AppendEntries`, and `AppendReply`
 and extends the open `MessageBody`.
+
+## Replication, recovery, and the cluster facade (v0.4)
+
+```mermaid
+classDiagram
+    class RaftNode {
+        -long currentTerm
+        -NodeId votedFor
+        -List~LogEntry~ log
+        -long commitIndex
+        -long lastApplied
+        -List~String~ stateMachine
+        -TreeMap nextIndex
+        -TreeMap matchIndex
+        +log() List
+        +commitIndex() long
+        +appliedCommands() List
+        +onRecover(NodeContext) void
+        +onInput(NodeContext, MessageBody) void
+    }
+    class RaftCluster {
+        -SimulatedNetwork network
+        -TreeMap~NodeId,RaftNode~ nodes
+        +network() SimulatedNetwork
+        +node(NodeId) RaftNode
+        +currentLeader() Optional
+        +currentLeaderAmong(Collection) Optional
+        +logs() TreeMap
+        +violations() List
+    }
+    class RaftInvariants {
+        +violations(List, int) List
+        +logViolations(Map, List) List
+        +leaders(List) TreeMap
+    }
+    class ClientCommand {
+        <<record>>
+        +String command
+    }
+    class EntryAppended {
+        <<record>>
+    }
+    class EntryApplied {
+        <<record>>
+    }
+    class CommandRejected {
+        <<record>>
+    }
+    class RaftReport
+    class ReplicationScenario
+    class PartitionScenario
+    RaftCluster *-- RaftNode : one per member
+    RaftCluster *-- SimulatedNetwork
+    RaftCluster ..> RaftInvariants
+    RaftNode ..> ClientCommand : onInput
+    RaftNode ..> EntryAppended : observes
+    RaftNode ..> EntryApplied : observes
+    RaftNode ..> CommandRejected : observes
+    RaftInvariants ..> EntryApplied : checks
+    ReplicationScenario ..> RaftCluster
+    PartitionScenario ..> RaftCluster
+    RaftReport ..> RaftCluster
+```
+
+`ClientCommand` implements `MessageBody` (it arrives as scenario input, not as a
+message between nodes). The three observation records implement `Observation`.
+`PartitionScenario.Placement` is an enum with `label()` and `parse()`.
+`RaftScenario`, `ReplicationScenario`, and `PartitionScenario` share
+`RaftReport` for the per-node and summary lines.
 
 [Domain model](../02-architecture/domain-model.md) ·
 [OOP mapping](../03-java-oop/design-decisions.md)

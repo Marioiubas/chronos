@@ -1,7 +1,7 @@
 ---
 title: "Distributed-system and failure model"
 type: reference
-status: planned
+status: implemented
 created: 2026-10-17
 updated: 2026-10-20
 tags: [chronos]
@@ -17,8 +17,17 @@ seeded per-link loss and jitter; jitter can reorder messages on a link
 ([ADR-0007](../05-decisions/0007-seeded-variability.md)). **Implemented in v0.3:**
 crash-stop as scheduled scenario control. A crashed node never acts again, and
 later deliveries to it are dropped. Its in-flight sends still arrive
-([ADR-0008](../05-decisions/0008-timers-and-raft-elections.md)). Dynamic partitions
-and recovery remain planned for v0.4.
+([ADR-0008](../05-decisions/0008-timers-and-raft-elections.md)). **Implemented in
+v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
+- **Recovery.** A recovered node keeps the fields its behavior documents as
+  durable (for Raft: term, vote, log) and resets the volatile ones. Durable
+  writes are instantaneous and atomic.
+- **Partitions.** A partition splits the nodes into two sides that cannot reach
+  each other in either direction, until a heal. Whether a message arrives is
+  decided at its delivery time, so a message in flight across a new cut is
+  dropped as `partitioned`.
+- **Client input.** Clients hand commands to nodes as scenario input. Clients are
+  not nodes, so input does not cross links.
 
 A finite fixed-membership cluster executes inside a single process. Logical nodes
 communicate only by scheduled message delivery. Transport can eventually delay,

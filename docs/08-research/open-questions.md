@@ -20,7 +20,8 @@ These questions do not block the v0.1 foundation. Resolve them before affected w
 | What license should original project code use? | Public licensing or external reuse | All rights reserved pending owner choice |
 | What physical duration should one tick represent? | Network/timer scenarios | Dimensionless integer ticks |
 | What RNG and stream partition scheme should be used? | Random latency/loss/elections | **Resolved** by [ADR-0007](../05-decisions/0007-seeded-variability.md): SplitMix64, keyed streams per consumer |
-| What is the crash/durability model? | v0.4 recovery | Design and test before recovery claims |
+| What is the crash/durability model? | v0.4 recovery | **Resolved** by [ADR-0009](../05-decisions/0009-replication-recovery-partitions.md): the behavior object is disk plus memory; documented durable fields survive, `onRecover` resets the rest; writes are atomic |
+| Should Raft add PreVote? | Availability experiments | Not implemented; EXP-0002 documents the disruptive rejoin it would prevent |
 | What event schema enables replay? | Experiment/replay persistence | Lambdas remain in-memory only |
 
 Make each resolved architectural choice an ADR and update affected notes.

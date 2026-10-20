@@ -35,6 +35,15 @@ tags: [chronos]
 - Why does a candidate refuse other candidates' votes in its own term?
 - Why must the invariant monitor be tested with traces that contain violations?
 - Which of your election results are safety evidence and which are liveness observations?
+- Why can the two-node side of a 2/3 split never commit, even with a leader?
+- Why may a leader commit an entry from an earlier term only underneath one from
+  its own term?
+- Why does a new leader append a no-op entry?
+- Which fields survive a crash, which are reset, and why is `commitIndex` volatile?
+- Why can a delayed or duplicated AppendEntries never erase an entry?
+- Why did the healed minority depose a working leader, and what would PreVote change?
+- Why can a 3-node majority side stay leaderless longer than a 5-node cluster?
+- What does `RaftCluster` do, and why does it have no method that changes a node?
 - Which features are absent, and which tests were actually executed?
 - Why is at most one leader per term more precise than one global leader forever?
 - Why does a successful election not establish log replication correctness?

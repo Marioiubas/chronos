@@ -9,6 +9,38 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v0.4 replication gate — 2026-10-20 (passed)
+
+Environment: same cloud session and Eclipse Temurin `25.0.4.1+1-LTS`, Linux 6.18
+x86_64. Final source: clean `6e9483acedbc98795ba8b9e2e1d5c5d23a37dfa4`. It contains
+the network commit `c7f47e0`, the Raft commit `777be7c`, the demo commit `beb036f`,
+and the survivor-test commit `6e9483a`. Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `6e9483a` | **Passed**, exit 0: 124 passed, 0 failed, 124 total; architecture rules hold in 33 sources; 69 Markdown files, 340 local links (before these notes); seven packaged demos matched their fixtures and repeated traces |
+| `java tools/Chronos.java verify` at `beb036f` | **Passed**, exit 0 with 120 tests (the first gate, before the mutation probe) |
+| `java tools/Chronos.java verify` at `777be7c` | **Passed**, exit 0 with 112 tests and four demos, in a clean worktree, to show that commit is green alone |
+| `java -jar build/chronos.jar replicate` | Exit 0; 528 lines ending `converged=yes invariants=ok` |
+| `java -jar build/chronos.jar partition minority-leader` / `majority-leader` | Exit 0; `a=1:not-applied` / `a=1:applied`, both `converged=yes invariants=ok` |
+| `java -jar build/chronos.jar partition` and `partition sideways` | Exit 2 with a usage message |
+
+Generated-file SHA-256 at `6e9483a` (each equal to its fixture):
+- `raft-trace.txt` `15885f02…fdcc` (351 lines);
+- `replicate-trace.txt` `dcf1ff89…aef6`;
+- `partition-minority-leader-trace.txt` `bfd69ff7…a6a6`;
+- `partition-majority-leader-trace.txt` `fd71e254…6a6`;
+- `demo-trace.txt` `dbaa1647…25d0` and `seeded-trace.txt` `1810c31d…b1bf` (flood, schema 4);
+- `ordering-trace.txt` `df4e7972…8e97e`, unchanged since v0.1;
+- JAR `2a75c80c…6268`.
+
+The re-recorded `raft` fixture keeps the v0.3 timeline: the event, message,
+drop, timer, and draw counts are identical; message contents and notes changed.
+Experiments: [EXP-0009](../06-experiments/EXP-0009-raft-replication.md) (mutation
+probe) and [EXP-0002](../06-experiments/EXP-0002-majority-partition.md) (80-run
+partition sweep at `beb036f`). Vault counts after these notes:
+[v0.4 journal](../07-journal/2026-10-20-v0.4-replication.md).
+
 ## v0.3 Raft-election gate — 2026-10-20 (passed)
 
 Environment: same cloud session and Eclipse Temurin `25.0.4.1+1-LTS`. Source:

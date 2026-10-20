@@ -9,26 +9,28 @@ tags: [chronos]
 
 # Raft invariants and evidence boundaries
 
-They summarize target properties from the Raft paper. **Monitored since v0.3**
-(`RaftInvariants`, over `RaftState` observations): election safety, term
-monotonicity, vote discipline, and **leader legitimacy**. Leader legitimacy is an
-extra check: a leader must have been observed holding a majority of votes in its
-term. The log properties below remain future work for v0.4. Evidence:
-[EXP-0008](../06-experiments/EXP-0008-raft-elections.md).
+They summarize target properties from the Raft paper. The **Monitored** column
+says how `RaftInvariants` checks each one. Trace checks run over the typed
+observations (`RaftState`, `EntryApplied`). Final-log checks run over every
+member's durable log at the end of a run. Evidence:
+[EXP-0008](../06-experiments/EXP-0008-raft-elections.md) (elections) and
+[EXP-0009](../06-experiments/EXP-0009-raft-replication.md) (logs).
 
-| Property | Intended monitor / fixture |
-|---|---|
-| Election safety | At most one elected leader per term; votes counted by distinct member ID |
-| Term monotonicity | Current term never decreases through messages or recovery |
-| Vote discipline | A member grants at most one candidate its vote in a term, retaining it across recovery |
-| Leader append-only | Leader does not overwrite/remove its own log entries |
-| Log matching | Same index+term implies matching prefix |
-| Leader completeness | Committed entry is retained in leaders elected in later terms |
-| State-machine safety | No two nodes apply different commands at the same log index |
-| Commit/apply discipline | Applied index ≤ commit index ≤ last local log index; monotonic advancement |
+| Property | Meaning | Monitored |
+|---|---|---|
+| Election safety | At most one elected leader per term; votes counted by distinct member ID | Trace, since v0.3; `RaftNode` also fails on a second same-term leader |
+| Leader legitimacy | A leader was observed holding a majority of votes in its term (an extra check) | Trace, since v0.3 |
+| Term monotonicity | Current term never decreases through messages or recovery | Trace, since v0.3 |
+| Vote discipline | A member grants at most one candidate its vote in a term, retaining it across recovery | Trace, since v0.3 (recovery tested since v0.4) |
+| Leader append-only | Leader does not overwrite/remove its own log entries | By construction (only followers truncate); not separately monitored |
+| Log matching | Same index+term implies matching prefix | Final logs, since v0.4 |
+| Leader completeness | Committed entry is retained in leaders elected in later terms | Final logs, end-of-run form: every applied entry is on a majority and in the last leader's log |
+| State-machine safety | No two nodes apply different commands at the same log index | Trace, since v0.4, across nodes and incarnations |
+| Commit/apply discipline | Applied index ≤ commit index ≤ last local log index; monotonic advancement | Apply order is traced (1, 2, 3, … per incarnation); commit bounds are enforced in `RaftNode` and checked by scripted-peer tests |
 
-Index conventions (zero/one-based log, sentinel entry) must be selected and documented
-before replication tests. Empty logs and stale replies need explicit fixtures.
+Indexes are one-based; index 0 with term 0 means "before the first entry". Empty
+logs, stale replies, reordered replies, and even-sized clusters each have explicit
+fixtures.
 
 A finite test suite is evidence over tested executions, not a universal proof. A
 scenario where a majority elects a leader is a liveness observation under its

@@ -21,38 +21,46 @@ tags: [chronos]
 | private `ScheduledEvent` | Store time, sequence, action | Internal immutable record |
 | `SplitMix64` | Seeded 64-bit stream, unbiased bounded draws, keyed derivation, draw count | Encapsulated mutable state behind a small API |
 | `NetworkConditions` | Seed, max jitter, loss per mille; `FIXED` constant | Validated value record |
-| `DropReason` | `NO_LINK` or `LOST`, with trace label | Enum with behavior (label) |
+| `DropReason` | `NO_LINK`, `LOST`, `NODE_DOWN`, or `PARTITIONED`, with trace label | Enum with behavior (label) |
 | `MessageBody` | Marker for immutable payload records | Open interface (extension point) |
 | `Message` | Envelope: id, source, destination, send time, body | Immutable value record |
 | `Link` | Directed link with fixed latency ≥ 1 | Immutable value record |
 | `Topology` | Membership, links, sorted neighbors, latency lookup | Immutable class with private index |
-| `NodeBehavior` | `onStart` / `onMessage` reactions of one node | Strategy interface |
-| `NodeContext` | `self`, `now`, `neighbors`, `send` for one node | Capability interface |
+| `NodeBehavior` | `onStart`, `onMessage`, `onTimer`, `onRecover`, `onInput` reactions of one node | Strategy interface with defaults |
+| `NodeContext` | `self`, `now`, `neighbors`, `send`, timers, `draw`, `observe` for one node | Capability interface |
 | `SimulatedNetwork` | Owns scheduler, topology, behaviors, trace; routes messages | Composition root of the simulator |
 | `TraceEvent` (`Sent`, `Delivered`, `Dropped(reason)`) | Observations | Sealed interface + records |
-| `TraceFormat` | Render `chronos-trace/2` lines, header, and footer | Presentation, separate from data |
+| `TraceFormat` | Render `chronos-trace/4` lines, header, and footer | Presentation, separate from data |
 | `Observation` | Marker for typed node facts in the trace | Open interface (extension point) |
 | `TraceEvent.MessageEvent` | Sealed sub-group: `Sent`, `Delivered`, `Dropped` | Nested sealed hierarchy |
-| `TraceEvent.TimerFired` / `Observed` / `Crashed` | Timer, typed node fact, crash-stop | Records in the sealed set |
-| `RaftNode` | One Raft server: elections and heartbeats; durable vs volatile fields | Strategy implementation; role as state |
+| `TraceEvent.TimerFired` / `Observed` / `Input` | Timer, typed node fact, client input | Records in the sealed set |
+| `TraceEvent.FaultEvent` (`Crashed`, `Recovered`, `Partitioned`, `Healed`) | Scenario faults | Nested sealed sub-group |
+| `RaftNode` | One Raft server: elections, heartbeats, replication, commit, apply, recovery; durable vs volatile fields | Strategy implementation; role as state |
 | `Role` | Follower, candidate, leader | Enum used as state, not subclasses |
 | `RaftMessage` (`RequestVote`, `VoteReply`, `AppendEntries`, `AppendReply`) | Raft RPCs as one-way messages | Sealed sub-interface of the open `MessageBody` |
 | `LogEntry`, `LogPosition` | Log entry; last-entry position with the up-to-date rule | Value records with behavior |
 | `RaftConfig` | Election timeout range and heartbeat interval | Validated value record |
 | `RaftState` | Observed term, role, vote, leader | Value record implementing `Observation` |
-| `RaftInvariants` | Checks election safety, terms, votes, legitimacy over a trace | Stateless monitor (utility) |
+| `RaftInvariants` | Election, state-machine, and apply-order checks over a trace; log matching and completeness over final logs | Stateless monitor (utility) with a private checker |
+| `ClientCommand` | A client command given to a node as input | Value record implementing `MessageBody` |
+| `EntryAppended`, `EntryApplied`, `CommandRejected` | Leader appended; entry applied; non-leader refused | Value records implementing `Observation` |
+| `RaftCluster` | One `RaftNode` per member on one network; leader lookup, logs, combined monitor | Read-only facade (composition) |
 | `FloodScenario` | Demo topology, flood behavior, rendering | Application scenario |
 | `RaftScenario` | Five-node election, leader crash, re-election, summary | Application scenario |
+| `ReplicationScenario` | Commands to the leader, follower crash and recovery | Application scenario (phased script) |
+| `PartitionScenario` (+ `Placement` enum) | EXP-0002: 2/3 split, commands on both sides, heal | Application scenario (phased script) |
+| `RaftReport` | Shared per-node and summary lines for the Raft demos | Package-private presentation helper |
 | `ChronosApplication` | Choose and run a demo | Entry point |
 
 [Current class diagram](../09-diagrams/current-class-diagram.md).
 
-## Planned v0.4+ concepts, not classes yet
+## Planned v0.5+ concepts, not classes yet
 
-- Replication state: `nextIndex`/`matchIndex`, commit index, applied state machine.
-- Recovery that keeps durable fields and resets volatile ones; dynamic partitions.
-- `Scenario` configuration as data (seed, fault schedule, commands, stop rule).
-- Observation adapter for the Swing/AWT laboratory.
+- A read model for the Swing/AWT laboratory, built from `TraceEvent`s in
+  `visualization` (node roles, terms, logs, in-flight messages at a tick).
+- A deterministic command queue for UI actions, consumed at logical boundaries.
+- `Scenario` configuration as data (seed, fault schedule, commands, stop rule),
+  for the v1.0 experiment runner and replay. Today the scenarios are code.
 
 Choose interfaces when substitution or isolation is needed; do not pre-create every
 candidate. Raft follower/candidate/leader are changing roles of one logical node,

@@ -26,6 +26,8 @@ tags: [chronos]
 | Sealed vs open types (v0.2) | `TraceEvent` sealed, `MessageBody` open | Explain who may extend each type and why |
 | Record vs class (v0.2) | `Message`/`Link` records; `Topology` class | Explain why `Topology` is not a record |
 | Inheritance judgment (v0.3) | `Role` enum field instead of role subclasses | Explain what would go wrong with `LeaderNode extends RaftNode` |
+| Durable vs volatile state (v0.4) | `RaftNode` field groups and `onRecover` | Name what survives a crash, and predict a recovered node's first `RaftState` |
+| Facade by composition (v0.4) | `RaftCluster` read-only views | Explain why it has no method that changes a node |
 
 The goal is understanding and appropriate design, not checking every OOP keyword.
 An inheritance hierarchy is not required merely because this is an OOP course.

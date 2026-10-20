@@ -28,11 +28,17 @@ tags: [chronos]
 - **Raft elections (v0.3):** walk through the `raft` trace, covering three
   candidates, the term-1 winner, the leader crash, and the term-2 re-election. Show
   the `invariants=ok` summary and one monitor test with a fabricated violation.
+- **Replication and recovery (v0.4):** in `replicate`, show the `# node` lines, and
+  the follower that crashes, misses two commands, recovers, and catches up.
+- **Partitions (v0.4, EXP-0002):** run `partition minority-leader`. Show `a=1`
+  accepted by the cut-off leader, never applied, and overwritten after the heal.
+  Then run `majority-leader` to show the disruptive rejoin, and quote the 80-run
+  sweep result (no minority commit) with its limits.
 
 ## Later presentation additions
 
-After implemented and verified: replication under partitions; the Swing/AWT
-laboratory; replay with a known seed and revision. Add only verified
+After implemented and verified: the Swing/AWT laboratory; replay with a known
+seed and revision. Add only verified
 features to the live demonstration. Keep a known deterministic scenario and a
 headless fallback for UI issues.
 

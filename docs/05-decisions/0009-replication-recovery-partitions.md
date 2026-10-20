@@ -151,3 +151,33 @@ Builds on [ADR-0008](0008-timers-and-raft-elections.md), [ADR-0007](0007-seeded-
 and [ADR-0006](0006-virtual-network-model.md). Protocol source:
 [Raft paper](https://raft.github.io/raft.pdf) Figure 2, §5.3, §5.4, §8.
 [Invariants](../04-distributed-systems/raft-invariants.md)
+
+## Implementation notes (2026-10-20)
+
+The decision stands as written. Recorded here are the details where the
+implementation (`777be7c`, `beb036f`, `6e9483a`) is more precise than the text above, so a
+reader can match ADR to code.
+
+- **Observation names.** `Appended`, `Applied`, and `Rejected` are the records
+  `EntryAppended(index, term, command)`, `EntryApplied(index, term, command)`, and
+  `CommandRejected(command, leaderHint)`. They live in `chronos.consensus` next to
+  `ClientCommand`.
+- **`nextIndex` after a success** is `max(nextIndex, matchIndex + 1)`. A reordered,
+  older success reply never moves `nextIndex` backwards.
+- **Follower commit** uses the index of the last entry *this message* vouches for
+  (`prevLogIndex + entries`), never the local log length. Entries after it may be
+  stale leftovers that the leader has not checked.
+- **Truncation guard.** A follower that would truncate an entry at or below its
+  own `commitIndex` throws `IllegalStateException`. Under Raft this cannot happen,
+  so it would expose a protocol bug.
+- **Monitor signature.** `RaftInvariants.logViolations(finalLogs, trace)` takes
+  every member's final durable log (crashed members included). "The final leader"
+  is the first observed leader of the highest observed term.
+- **Wiring.** `RaftCluster` (in `consensus`) creates one `RaftNode` per topology
+  node and offers read-only views (`currentLeader`, `logs`, `violations`) for the
+  demos and tests. It never steers the protocol. Since `6e9483a`, a second
+  constructor starts members from given durable logs; the tests use it to show
+  that an impossible starting state is reported.
+- **Demo output.** Each Raft demo prints one `# node` line per member: up/down,
+  term, role, commit index, applied count, and the log as `term:command` entries.
+  The final summary line reports convergence and the combined monitor result.

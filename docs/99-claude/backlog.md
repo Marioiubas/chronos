@@ -20,43 +20,38 @@ finish and verify each milestone before starting the next.
 - [x] v0.2 fixed-latency network; see the [v0.2 journal](../07-journal/2026-10-20-v0.2-network.md).
 - [x] v0.2.1 seeded jitter and loss; see the [v0.2.1 journal](../07-journal/2026-10-20-v0.2.1-seeded-variability.md).
 - [x] v0.3 Raft elections and heartbeats; see the [v0.3 journal](../07-journal/2026-10-20-v0.3-raft-elections.md).
+- [x] v0.4 replication, recovery, partitions, client commands, EXP-0002; see the [v0.4 journal](../07-journal/2026-10-20-v0.4-replication.md).
 
-## Next: v0.4 — replication, durable state, recovery, partitions (gates R4–R5)
+## Next: v0.5 — Swing/AWT laboratory (headless parity)
 
-1. **ADR:**
-   - replication messages and rules: consistency check, conflict truncation,
-     `nextIndex` back-off, commit only by current-term majority, apply order;
-   - a no-op entry on election;
-   - recovery semantics (durable versus volatile);
-   - partitions as scenario control (`partitioned` drops);
-   - client commands as scenario input;
-   - trace schema 4.
-2. **Network:**
-   - `scheduleRecover`, with `NodeBehavior.onRecover`;
-   - `schedulePartition`/`scheduleHeal`, with `PARTITIONED` drops;
-   - `scheduleInput` for client commands, with `onInput`.
-3. **Raft:**
-   - AppendEntries with entries, `matchIndex`/`nextIndex`, `commitIndex`/`lastApplied`;
-   - `Applied` observations;
-   - recovery that resets volatile state;
-   - leaders reject commands they cannot accept, and non-leaders reject commands
-     visibly.
-4. **Monitors:** state-machine safety (no two different commands applied at one
-   index); log matching and leader completeness at the end of a run; commit and
-   apply discipline. Include fabricated negative fixtures.
-5. **Scenarios:** replication without faults first; then crash and recovery; then
-   [EXP-0002](../06-experiments/EXP-0002-majority-partition.md), a 3/2 partition with
-   commands on both sides and the old leader on either side, run over several seeds.
+1. **ADR first:**
+   - how the UI reads the simulation (immutable snapshots or observations through
+     an adapter in `visualization`) and how it sends commands (a deterministic
+     command queue, consumed only at explicit logical boundaries);
+   - single-writer scheduler; Swing work only on the Event Dispatch Thread; no
+     frame timing in simulation ordering;
+   - what "headless parity" means: the same scenario and inputs give the same
+     trace with and without the UI.
+2. **Visualization package:** a read model built from `TraceEvent`s (node roles,
+   terms, logs, in-flight messages at a tick), testable without Swing.
+3. **Swing/AWT shell:** node view, timeline, inspector, step/run-to/pause controls,
+   scenario picker for the existing demos.
+4. **Checks:** read-model tests; a parity test comparing UI-driven stepping with
+   the headless trace; `check-architecture` rules for `visualization`
+   (no consensus/network mutation, no `java.util.concurrent` in the read model).
+5. **Experiment:** record the parity check and a manual UI walkthrough honestly
+   (screenshots only if a display is available; otherwise say so).
 
 ## Later milestones
 
-- **v0.5:** Swing/AWT laboratory over immutable observations, with headless parity.
+- **Deferred Raft work:** PreVote (EXP-0002 shows the disruptive rejoin), client
+  retries with deduplication, snapshots, membership change, linearizable reads.
 - **v1.0:** experiment runner, replay from recorded inputs, charts, presentation.
 
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
-- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–14.
+- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–17.
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.
 - [ ] Choose an original-code license before public licensing/reuse.
 - [ ] Verify requested Claude model availability in the user's own environment

@@ -23,6 +23,8 @@ java tools/Chronos.java verify
 java -jar build/chronos.jar                                   # five-node flood, fixed latency
 java -jar build/chronos.jar flood seed=42 jitter=3 loss=150   # seeded jitter and loss (v0.2.1)
 java -jar build/chronos.jar raft                              # Raft election, crash, re-election (v0.3)
+java -jar build/chronos.jar replicate                         # commands, follower crash and recovery (v0.4)
+java -jar build/chronos.jar partition minority-leader         # EXP-0002: 2/3 split, heal (or majority-leader)
 java -jar build/chronos.jar ordering                          # v0.1 scheduler ordering demo
 ```
 
@@ -30,7 +32,7 @@ java -jar build/chronos.jar ordering                          # v0.1 scheduler o
 
 | Command suffix | Behavior |
 |---|---|
-| `verify` (default) | Clean, compile/package, run tests, check architecture and vault, compare both demos with their fixtures twice |
+| `verify` (default) | Clean, compile/package, run tests, check architecture and vault, compare all seven demo runs with their fixtures twice |
 | `build` | Compile main sources and package `build/chronos.jar` |
 | `test` | Compile main/tests and run the explicit Java test suites |
 | `run` | Build and run the default (flood) demo |

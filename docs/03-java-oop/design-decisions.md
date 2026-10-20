@@ -112,7 +112,8 @@ The generator is written out in the project rather than borrowed from the JDK. T
 is a deliberate trade: fifteen more lines in exchange for output that can never
 change under a JDK upgrade, and code the student can explain line by line.
 `DropReason` is an enum rather than a boolean because each value has its own
-meaning and trace label, and v0.3 will add a third reason.
+meaning and trace label; v0.3 and v0.4 added `node-down` and `partitioned` without
+touching existing code paths.
 
 ## v0.3: role as state, not inheritance (implemented)
 
@@ -126,7 +127,7 @@ and the timers together, which is where the invariants live.
 
 Fields are grouped by Raft's own distinction: **durable** (`currentTerm`,
 `votedFor`, `log`) versus **volatile** (`role`, `votesReceived`, `leader`). The
-grouping is documentation now and becomes behavior in v0.4: recovery keeps the
+grouping was documentation in v0.3 and became behavior in v0.4: recovery keeps the
 first group and resets the second.
 
 ## v0.3: closed message set inside an open extension point
@@ -147,6 +148,60 @@ term or a leader's election timer firing. `RaftNode` throws instead of quietly
 "recovering". The scheduler then freezes the run, so a protocol bug cannot hide
 inside a long trace. Typed `RaftState` observations make the remaining invariants
 checkable by a separate monitor (`RaftInvariants`) rather than by parsing text.
+
+## v0.4: durable versus volatile, made real by one method
+
+In v0.3 the field grouping in `RaftNode` was only documentation. Since v0.4 it is
+behavior, with a single place to read it. The network keeps the behavior object
+across a crash, because the object stands for the node's disk plus its memory, and
+calls `onRecover`. That method resets exactly the volatile fields:
+- role, votes, and known leader;
+- `commitIndex`, `lastApplied`, and the state machine;
+- `nextIndex` and `matchIndex`.
+
+It keeps `currentTerm`, `votedFor`, and `log`. The test
+`recoveryKeepsDurableStateAndRebuildsTheStateMachine` checks both groups. The
+mutation probe deleted the reset lines for the commit index, applied index, state
+machine, leader, and role one at a time. The tests caught each one; the role
+needed a new test, `recoveredLeaderReturnsAsAFollower`. The alternative
+would be a separate `Disk` object, which is more realistic. It would also add I/O
+modeling before anything needs it
+([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)).
+
+## v0.4: a facade that composes but never steers
+
+[RaftCluster](../../src/main/java/chronos/consensus/RaftCluster.java) owns one
+`SimulatedNetwork` and one `RaftNode` per member (composition). It offers read-only
+views: `currentLeader`, `logs`, `violations`. Three demos and the cluster tests
+needed the same wiring and the same "who leads now?" question, so the class
+removes real duplication. It is not a layer added for its own sake. It has no
+method that sends a message or changes a node. Scenario control still goes
+through the network, so the protocol cannot be "helped" by the harness. A second
+constructor starts members from given durable logs. The mutation probe showed
+why it is needed: without an impossible starting state, no test could show that
+`violations()` includes the final-log checks. It lives in
+`consensus` rather than `app` because tests in `consensus` use it and the package
+rules forbid `consensus → app`.
+
+## v0.4: scenarios as phased scripts
+
+`ReplicationScenario` and `PartitionScenario` run to a time and inspect the state
+reached so far. They then schedule the next fault or command, and run again. This
+is how a client that "finds the leader" is modeled without giving nodes any
+knowledge of the script. Each decision uses only the past, so the run stays
+deterministic, and the trace shows every input as an `INPUT` line.
+`Placement` is an enum with behavior (`label`, `parse`). The command-line text and
+the scenario share one source of truth.
+
+## v0.4: typed observations as the test oracle
+
+`EntryAppended`, `EntryApplied`, and `CommandRejected` are records implementing
+`Observation`. The same objects feed three consumers:
+- the trace text (`NOTE` lines);
+- the invariant monitor (state-machine safety and apply order);
+- the tests, which assert on observations instead of parsing strings.
+
+A new fact about a node needs a new record, not a new string format.
 
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

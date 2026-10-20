@@ -26,19 +26,27 @@ tags: [chronos]
 | Golden master | A recorded expected output: detects change, but does not by itself prove the output correct |
 | Horizon run | Run all events up to a time, then set the clock to it; the stop rule for runs that never idle |
 | Timer generation | Number tagging each timer start; firings with an older number are stale and ignored |
-| Crash-stop | A node stops for good at a scheduled time; deliveries to it are dropped (recovery is v0.4) |
+| Crash | A node stops at a scheduled time; deliveries to it are dropped as `node-down` until a recovery |
 | Election timeout | Randomized follower wait before becoming a candidate; drawn from the node's own stream |
 | Heartbeat | An empty AppendEntries a leader sends periodically to suppress elections |
 | Scenario | Initial state, configuration, commands, faults, randomness, and stop rule |
-| Trace | Ordered observations (`chronos-trace/1` lines in v0.2); comparable across reruns, not persisted replay |
+| Trace | Ordered observations (`chronos-trace/4` lines since v0.4); comparable across reruns, not persisted replay |
 | Replay | Reconstructing a run from recorded deterministic inputs; future work |
 | Time travel | Restoring an earlier state or reconstructing it; future work beyond basic replay |
 | Term | Raft's logical election epoch, distinct from simulation time |
 | Quorum | Majority of fixed cluster membership in the initial Raft model |
 | Safety | Something invalid never happens under the model |
 | Liveness | Useful progress eventually occurs under explicitly stated assumptions |
-| Partition | Loss of selected directed communication paths |
+| Partition | Two sides that cannot reach each other in either direction until a heal (v0.4) |
 | Durable state | State retained by the modeled crash/recovery boundary |
+| Recovery | A crashed node restarts with its durable state (term, vote, log); everything else is reset (v0.4) |
+| Client command | A `ClientCommand` handed to a node as scenario input; only a leader accepts it, others reject it visibly |
+| Consistency check | A follower accepts AppendEntries only if its log has an entry at `prevLogIndex` with `prevLogTerm` |
+| Commit index | Highest log index known to be stored on a majority with a current-term entry at or above it; volatile |
+| Applied | A committed entry handed to the state machine, strictly in index order (`EntryApplied`) |
+| No-op entry | The `noop` command a new leader appends so earlier-term entries can commit underneath it |
+| Delivery-time rule | Whether a message arrives is decided when it would arrive: a crashed or cut-off destination drops it then |
+| Disruptive rejoin | A node that was cut off returns with a higher term and deposes a working leader; PreVote would prevent it (not implemented) |
 
 [Engine contract](../02-architecture/deterministic-engine.md) ·
 [System model](../04-distributed-systems/system-model.md)

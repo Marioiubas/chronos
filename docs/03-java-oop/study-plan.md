@@ -52,6 +52,18 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
 14. **Even clusters (v0.3):** compute the majority for 4 nodes. Explain why `>=`
     instead of `>` passes every 5-node test, and what `halfOfAnEvenClusterIsNotAMajority`
     adds.
+15. **Catch-up after recovery (v0.4):** in `java -jar build/chronos.jar replicate`,
+    find `RECOVER n2` at t=120. Explain from the durable state why n2's first
+    AppendEntries at t=125 (with `prevLogIndex=2`) succeeds at once, and why n2
+    then applies four entries starting from index 1 again.
+16. **The current-term rule (v0.4):** read `leaderCommitsEarlierTermsOnlyThroughItsNoop`.
+    At t=12, index 1 is stored on n1 and n3, a majority of 3. Explain why the
+    leader must still not commit it by counting, and what the no-op changes
+    (Raft paper, Figure 8).
+17. **A write that was never committed (v0.4):** in
+    `java -jar build/chronos.jar partition minority-leader`, n1 appends `a=1`, and
+    the entry later disappears. Explain why that is not a safety violation, what
+    n1's commit index was, and which test would fail if a minority could commit.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.
