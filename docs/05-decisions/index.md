@@ -24,5 +24,6 @@ replacement; do not erase the old rationale.
 | [0007](0007-seeded-variability.md) | SplitMix64 keyed streams, seeded jitter and loss, trace schema v2 | Accepted |
 | [0008](0008-timers-and-raft-elections.md) | Node timers, typed observations, crash-stop, Raft elections, trace schema v3 | Accepted |
 | [0009](0009-replication-recovery-partitions.md) | Raft log replication, recovery, partitions, client input, trace schema v4 | Accepted |
+| [0010](0010-swing-laboratory.md) | Swing/AWT laboratory: headless session and read model, `ui` package rules, replayable `chronos-lab/1` scripts | Accepted |
 
 [ADR template](../90-templates/adr-template.md) · [Architecture](../02-architecture/overview.md)
