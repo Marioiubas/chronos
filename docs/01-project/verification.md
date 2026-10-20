@@ -9,6 +9,42 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.0 experiment gate — 2026-10-20 (passed)
+
+Environment: same cloud session and Eclipse Temurin `25.0.4.1+1-LTS`, Linux 6.18
+x86_64. Source: clean `b84267e79fb02a5626dfd55ccad1fae77183470c` in a separate
+`git worktree`. It contains:
+- ADR-0011 `56ec260`;
+- the experiment package `589324a`;
+- charts, provenance, and commands `92c9955`;
+- the pre-registered plans `1c19591` and the datasets `587bb4b`;
+- the survivor tests `3a7d8c8`;
+- the notes `b84267e`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `b84267e` | **Passed**, exit 0: 181 passed, 0 failed, 181 total; architecture rules hold in 50 deterministic-package sources and 9 Swing/AWT sources; 81 Markdown files, 540 local links (before these notes); nine packaged runs (eight demos and the smoke experiment) matched their fixtures and repeated output |
+| `java tools/Chronos.java verify` at `1c19591` | **Passed**, exit 0 with 176 tests: the build that produced both datasets |
+| `report docs/06-experiments/data/exp-0002.plan` and `exp-0011.plan` at `b84267e` | Exit 0. Every row of both run tables and both summaries equals the committed datasets (recorded at `1c19591`); only the provenance line differs |
+| `render` of the three presentation scripts | Exit 0; 1280x800 PNGs at t=60, 160, and 200 |
+| `script docs/10-presentation/figures/healed.script` | Ends `# lab actions=4 leaders=term1:n1,term2:n4 converged=yes invariants=ok` |
+| `report` (no arguments), `experiment no-such.plan` | Exit 2 with a message (and the usage text) |
+
+The JAR built by this gate (SHA-256 `2d5c64ff…6f70`) records:
+- `Chronos-Revision: b84267e7…470c`;
+- `Chronos-Source-Digest: 014858f9…d735`.
+
+The digest differs from the datasets' `f50b41ae…d044` because `3a7d8c8` changed
+`BarChart` and `Provenance`. The simulation code did not change, which is why
+the rows are equal.
+
+Revision reading, the source digest, and injected architecture violations were
+checked by hand. The mutation probe is recorded with them in
+[EXP-0012](../06-experiments/EXP-0012-experiment-runner.md). Vault counts after
+these notes: [v1.0 journal](../07-journal/2026-10-20-v1.0-experiments.md).
+
 ## v0.5 laboratory gate — 2026-10-20 (passed)
 
 Environment: same cloud session and Eclipse Temurin `25.0.4.1+1-LTS`, Linux 6.18
