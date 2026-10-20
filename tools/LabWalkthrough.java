@@ -1,0 +1,248 @@
+import chronos.ui.LabController;
+import chronos.ui.LabWindow;
+import chronos.visualization.ClusterView;
+import chronos.visualization.LabScript;
+import chronos.visualization.LabSession;
+import chronos.visualization.LabSetup;
+import java.awt.AWTException;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.GraphicsEnvironment;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.Robot;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
+import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
+import javax.imageio.ImageIO;
+import javax.swing.AbstractButton;
+import javax.swing.JComponent;
+import javax.swing.JFrame;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+
+/**
+ * Manual laboratory walkthrough on a real (possibly virtual) display, outside {@code verify}:
+ *
+ * <pre>
+ * java tools/Chronos.java build
+ * xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR
+ * </pre>
+ *
+ * It opens the window, then acts like a user: the mouse pointer clicks nodes and buttons,
+ * the keyboard types a command, and Play runs on wall-clock time. It saves a screenshot
+ * after each step, the recorded script, and a parity verdict: the script replayed
+ * headlessly must give the same view (nodes, partition, messages in flight, and the last
+ * trace lines) as the window shows.
+ */
+public final class LabWalkthrough {
+    private final Robot robot;
+    private final Path out;
+    private final List<String> log = new ArrayList<>();
+    private LabController controller;
+    private JFrame frame;
+    private int shot;
+
+    private LabWalkthrough(Path out) throws AWTException {
+        this.robot = new Robot();
+        this.robot.setAutoDelay(40);
+        this.out = out;
+    }
+
+    public static void main(String[] args) throws Exception {
+        if (args.length != 1 || GraphicsEnvironment.isHeadless()) {
+            System.err.println("Usage (needs a display, e.g. xvfb-run): java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR");
+            System.exit(2);
+        }
+        Path out = Path.of(args[0]);
+        Files.createDirectories(out);
+        new LabWalkthrough(out).run();
+    }
+
+    private void run() throws Exception {
+        onEdt(() -> {
+            controller = new LabController(new LabSession(LabSetup.DEFAULT));
+            frame = LabWindow.open(controller);
+            frame.setLocation(20, 20);
+        });
+        settle();
+        screenshot("open");
+
+        click(button("Play"));
+        robot.delay(4000);
+        click(button("Pause"));
+        settle();
+        note("after Play for about 4 s");
+        screenshot("elected");
+
+        clickNode(1, false);
+        clickInto(textField());
+        selectAllAndType("x=1");
+        click(button("Send to leader"));
+        click(button("+10"));
+        settle();
+        note("sent x=1 to the leader, then +10");
+        screenshot("committed");
+
+        clickNode(1, false);
+        clickNode(2, true);
+        click(button("Partition"));
+        click(button("Play"));
+        robot.delay(7000);
+        click(button("Pause"));
+        settle();
+        note("partitioned n1,n2 from the rest, then Play for about 7 s");
+        screenshot("partitioned");
+
+        click(button("Heal"));
+        click(button("+10"));
+        click(button("+10"));
+        click(button("+10"));
+        settle();
+        note("healed, then +30");
+        screenshot("healed");
+
+        var script = new AtomicReference<String>();
+        var shown = new AtomicReference<ClusterView>();
+        onEdt(() -> {
+            script.set(controller.script());
+            shown.set(controller.view());
+        });
+        Files.writeString(out.resolve("walkthrough.script"), script.get(), StandardCharsets.UTF_8);
+        ClusterView replayed = LabSession.replay(LabScript.parse(script.get())).view();
+        boolean parity = replayed.equals(shown.get());
+        note("parity: headless replay of the recorded script gives the same view: " + parity);
+        Files.write(out.resolve("walkthrough.log"), log, StandardCharsets.UTF_8);
+        onEdt(frame::dispose);
+        System.exit(parity ? 0 : 1);
+    }
+
+    private void note(String text) throws Exception {
+        var state = new AtomicReference<String>();
+        onEdt(() -> state.set("t=" + controller.view().now().ticks() + " leader="
+                + controller.view().leader().map(Object::toString).orElse("none") + " message='"
+                + controller.message() + "'"));
+        log.add(text + " -> " + state.get());
+        System.out.println(log.getLast());
+    }
+
+    private void screenshot(String name) throws Exception {
+        var bounds = new AtomicReference<Rectangle>();
+        onEdt(() -> {
+            Container content = frame.getContentPane();
+            bounds.set(new Rectangle(content.getLocationOnScreen(), content.getSize()));
+        });
+        String file = String.format("%02d-%s.png", ++shot, name);
+        ImageIO.write(robot.createScreenCapture(bounds.get()), "png", out.resolve(file).toFile());
+        log.add("screenshot " + file);
+    }
+
+    /** Node centers follow the canvas's circle layout: n1 at the top, clockwise. */
+    private void clickNode(int number, boolean extend) throws Exception {
+        var canvas = new AtomicReference<JComponent>();
+        onEdt(() -> canvas.set(find(frame.getContentPane(), component -> component.getClass().getName()
+                .startsWith("chronos.ui.ClusterCanvas"))));
+        JComponent surface = canvas.get();
+        Point origin = surface.getLocationOnScreen();
+        int width = surface.getWidth();
+        int height = surface.getHeight();
+        int nodes = 5;
+        double cx = width / 2.0;
+        double cy = (height - 30) / 2.0 + 10;
+        double ring = Math.max(10, Math.min(width, height - 30) / 2.0 - 34 - 24);
+        double angle = -Math.PI / 2 + 2 * Math.PI * (number - 1) / nodes;
+        int x = origin.x + (int) Math.round(cx + ring * Math.cos(angle));
+        int y = origin.y + (int) Math.round(cy + ring * Math.sin(angle)) - 20;
+        if (extend) {
+            robot.keyPress(KeyEvent.VK_CONTROL);
+        }
+        robot.mouseMove(x, y);
+        robot.mousePress(InputEvent.BUTTON1_DOWN_MASK);
+        robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK);
+        if (extend) {
+            robot.keyRelease(KeyEvent.VK_CONTROL);
+        }
+        settle();
+    }
+
+    private void click(Component component) throws Exception {
+        clickInto(component);
+        settle();
+    }
+
+    private void clickInto(Component component) throws Exception {
+        var center = new AtomicReference<Point>();
+        onEdt(() -> {
+            Point origin = component.getLocationOnScreen();
+            center.set(new Point(origin.x + component.getWidth() / 2, origin.y + component.getHeight() / 2));
+        });
+        robot.mouseMove(center.get().x, center.get().y);
+        robot.mousePress(InputEvent.BUTTON1_DOWN_MASK);
+        robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK);
+        settle();
+    }
+
+    private void selectAllAndType(String text) {
+        robot.keyPress(KeyEvent.VK_CONTROL);
+        robot.keyPress(KeyEvent.VK_A);
+        robot.keyRelease(KeyEvent.VK_A);
+        robot.keyRelease(KeyEvent.VK_CONTROL);
+        for (char c : text.toCharArray()) {
+            int code = switch (c) {
+                case '=' -> KeyEvent.VK_EQUALS;
+                default -> KeyEvent.getExtendedKeyCodeForChar(c);
+            };
+            robot.keyPress(code);
+            robot.keyRelease(code);
+        }
+    }
+
+    private AbstractButton button(String text) throws Exception {
+        var found = new AtomicReference<AbstractButton>();
+        onEdt(() -> found.set((AbstractButton) find(frame.getContentPane(),
+                component -> component instanceof AbstractButton button && button.getText().equals(text))));
+        return found.get();
+    }
+
+    private JTextField textField() throws Exception {
+        var found = new AtomicReference<JTextField>();
+        onEdt(() -> found.set((JTextField) find(frame.getContentPane(), component -> component instanceof JTextField)));
+        return found.get();
+    }
+
+    private static JComponent find(Container root, java.util.function.Predicate<Component> wanted) {
+        for (Component child : root.getComponents()) {
+            if (wanted.test(child)) {
+                return (JComponent) child;
+            }
+            if (child instanceof Container container) {
+                JComponent match = find(container, wanted);
+                if (match != null) {
+                    return match;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Lets the window handle the input and repaint. Not {@code Robot.waitForIdle}: while
+     * Play runs, the Swing timer keeps the event queue busy, so it would never be idle.
+     */
+    private void settle() throws Exception {
+        robot.delay(300);
+        onEdt(() -> { });
+        robot.delay(150);
+    }
+
+    private static void onEdt(Runnable work) throws InterruptedException, InvocationTargetException {
+        SwingUtilities.invokeAndWait(work);
+    }
+}
