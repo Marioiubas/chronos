@@ -9,7 +9,40 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v0.1 audit — 2026-10-20 (Java 25 gate blocked)
+## Java 25 gate — 2026-10-20 (passed)
+
+Same Claude Code cloud session as the audit below, after the user widened its
+network access. JDK: Eclipse Temurin `25.0.4.1+1-LTS` (Linux x64), downloaded from
+the Adoptium API/GitHub release into a scratch directory outside the repository.
+Archive SHA-256 `dbb698396d478e7fa2b1e50f4103324b2a99b90569ee27c33f2261f9215cf41e`
+matched both the Adoptium API value and the release's published `.sha256.txt`.
+OS: Ubuntu 24.04.5 LTS, Linux 6.18 x86_64.
+
+Source: clean checkout of `6c17477561d054ee395284581149e3c5ae9d2e04`, which equals the
+pushed `origin/claude/blissful-gates-63nq3i`. It contains the audited code commit
+`5d7a3d2` plus notes. Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` | **Passed**, exit 0: JAR built; 15 passed, 0 failed, 15 total; 58 Markdown files, 227 local links, metadata present; packaged demo matched expected and repeated trace |
+| `java -jar build/chronos.jar` | **Passed**, exit 0: `tick=2 event=earlier`, `tick=10 event=first-at-ten`, `tick=10 event=second-at-ten` |
+
+Generated report SHA-256 (ignored `build/`, not committed): test results
+`22abc94cb1e1a58764c4cd2550fd1184849d3e55d4826d333143b330aba79a61` and demo trace
+`df4e797220e1a224610afdf717dbe683ab7e1d2882e69a4293e0584840a8e97e`. Both are
+identical to the JDK 21 diagnostic below. JAR
+`37fa80b6ef03bb9919c2dd6668ab325a4de95954e474423fb47b4d8efa4e4669`. The mutation probe
+was repeated with the unmodified utility on this JDK; see
+[EXP-0004](../06-experiments/EXP-0004-foundation-audit-mutation-probe.md).
+
+Hosted Foundation CI [run 5](https://github.com/Marioiubas/chronos/actions/runs/39401967980)
+at `6c17477` **did not execute**. Both attempts ended in 1–2 seconds with no runner
+assigned and no log. GitHub's annotation, as relayed by the user: "The job was not
+started because recent account payments have failed or your spending limit needs
+to be increased." The account's billed Actions amount was $0. This is an account
+billing state, not a Chronos failure, and is not counted as evidence either way.
+
+## v0.1 audit — 2026-10-20 (Java 25 gate initially blocked)
 
 Environment: Claude Code cloud session; Ubuntu 24.04.5 LTS, Linux 6.18 x86_64;
 OpenJDK 21.0.12.1 (Ubuntu build `21.0.12.1+1-1-24.04.4-Ubuntu`) was the only JDK.

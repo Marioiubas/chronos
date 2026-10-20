@@ -1,7 +1,7 @@
 ---
 title: "EXP-0004 — Foundation audit mutation probe"
 type: experiment
-status: executed
+status: verified
 created: 2026-10-20
 updated: 2026-10-20
 tags: [chronos]
@@ -44,7 +44,11 @@ installed and the session's network policy denied JDK download hosts. The probe
 therefore used a scratch copy of `tools/Chronos.java` changed in exactly three
 places: version guard 25 → 21, `--release 25` → `--release 21`, and the build
 directory. Command per mutant: `java <scratch>/Chronos.java test` from the mutant copy.
-This is diagnostic evidence on Java 21 bytecode, not the Java 25 acceptance check.
+Runs 1–2 are diagnostic evidence on Java 21 bytecode, not the Java 25 acceptance check.
+
+Run 3 repeated the probe the same day after the session obtained Eclipse Temurin
+25.0.4.1+1 (checksum-verified). It used the **unmodified** `tools/Chronos.java test`
+at `6c17477`, plus an unmutated control copy (comment-only change).
 
 ## Observations
 
@@ -72,14 +76,18 @@ propagated unchanged but did not freeze the scheduler. The new budget case passe
 | M9 | killed | killed | `rejectsNegativeTime` |
 | M10 | not probed | killed | `undeclaredCheckedFailureAlsoFreezes` |
 
+**Run 3 — `6c17477` (code identical to `5d7a3d2`), Java 25, unmodified utility:**
+the control passed 15/15. All ten mutants were killed, with the same pass/fail
+counts per mutant as run 2.
+
 ## Analysis and limitations
 
 The hypothesis was rejected for the original suite (M1) and supported for the fixed
-suite at `5d7a3d2` for these ten hand-chosen mutants. Ten mutants are not an
-exhaustive mutation analysis; other defects can still escape. M3 is detected by one
-test whose failure depends on `PriorityQueue` heap layout for three events; a
-different heap implementation could mask it. Java 25 compilation and execution of
-this revision remain unverified; see [verification](../01-project/verification.md).
+suite at `5d7a3d2` for these ten hand-chosen mutants, on Java 21 and Java 25. Ten
+mutants are not an exhaustive mutation analysis; other defects can still escape. M3
+is detected by one test whose failure depends on `PriorityQueue` heap layout for
+three events; a different heap implementation could mask it. Java 25 gate evidence
+is in [verification](../01-project/verification.md).
 
 ## Run history
 
@@ -87,6 +95,7 @@ this revision remain unverified; see [verification](../01-project/verification.m
 |---|---|---|
 | 2026-10-20 | `256022f` | M1 survived; 8 of 9 probed mutants killed (JDK 21 diagnostic) |
 | 2026-10-20 | `5d7a3d2` | 10 of 10 mutants killed (JDK 21 diagnostic) |
+| 2026-10-20 | `6c17477` | Control passed; 10 of 10 mutants killed (Temurin 25, unmodified utility) |
 
 [Methodology](methodology.md) · [Engine contract](../02-architecture/deterministic-engine.md) ·
 [Testing strategy](../02-architecture/testing-strategy.md)

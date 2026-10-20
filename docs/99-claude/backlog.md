@@ -16,8 +16,10 @@ toolchain or a non-JDK UI library. See [ADR-0005](../05-decisions/0005-jdk-only-
 
 - [x] Audit the foundation against [acceptance criteria](../01-project/v0.1-scope.md)
   — done 2026-10-20; see [audit journal](../07-journal/2026-10-20-v0.1-audit.md).
-- [ ] **Java 25 pass for audit commit `5d7a3d2`** (blocked locally; needs an
-  authorized push for hosted CI, or a machine with JDK 25).
+- [x] Java 25 pass for the audit code — `verify` passed at `6c17477` on Temurin
+  25.0.4.1+1, 2026-10-20 ([verification](../01-project/verification.md)).
+- [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block
+  (owner action), then re-run Foundation CI run 5 as an independent check.
 - [ ] Student explain-back: queue ordering, clock abstraction, composition, failure
   policy, plus [study plan](../03-java-oop/study-plan.md) items 7–8.
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.
