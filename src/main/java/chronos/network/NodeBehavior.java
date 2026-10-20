@@ -15,4 +15,17 @@ public interface NodeBehavior {
 
     /** Called when this node's current timer with the given name fires. */
     default void onTimer(NodeContext context, String timer) {}
+
+    /**
+     * Called when the crashed node restarts (ADR-0009). Durable fields survive; this
+     * method must reset every volatile field. The default simply starts again.
+     */
+    default void onRecover(NodeContext context) {
+        onStart(context);
+    }
+
+    /** Called with a client's input; behaviors that accept no input keep this default. */
+    default void onInput(NodeContext context, MessageBody input) {
+        throw new UnsupportedOperationException(context.self() + " accepts no client input: " + input);
+    }
 }

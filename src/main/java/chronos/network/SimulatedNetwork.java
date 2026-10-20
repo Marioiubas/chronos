@@ -5,6 +5,7 @@ import chronos.core.SimTime;
 import chronos.simulation.DeterministicScheduler;
 import chronos.simulation.SplitMix64;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.OptionalLong;
@@ -24,9 +25,11 @@ import java.util.function.Function;
  * as sent, then dropped.
  *
  * <p>Timers fire only if not superseded or cancelled (ADR-0008). Scenario control can
- * crash a node: it then stops for good, and deliveries to it are dropped. A callback
- * failure freezes the run, as in the scheduler. Not thread-safe; traces are
- * reproducible when behaviors are deterministic.
+ * crash and recover nodes, partition and heal the network, and hand nodes client
+ * input (ADR-0009). A message is delivered only if, at delivery time, its destination
+ * is up and not partitioned from its source. A callback failure freezes the run, as
+ * in the scheduler. Not thread-safe; traces are reproducible when behaviors are
+ * deterministic.
  */
 public final class SimulatedNetwork {
     /** Stream key domain for per-link streams (ADR-0007). */
@@ -43,6 +46,8 @@ public final class SimulatedNetwork {
     /** Per node, the generation of each pending timer; any other generation is stale. */
     private final TreeMap<NodeId, TreeMap<String, Long>> timers = new TreeMap<>();
     private final TreeSet<NodeId> crashed = new TreeSet<>();
+    /** One side of the current partition; empty when the network is whole. */
+    private TreeSet<NodeId> partitionSide = new TreeSet<>();
     private final List<TraceEvent> trace = new ArrayList<>();
     private long nextMessageId = 1;
     private long nextTimerGeneration = 1;
@@ -102,13 +107,48 @@ public final class SimulatedNetwork {
      * {@link DropReason#NODE_DOWN}. Crashing an already crashed node does nothing.
      */
     public void scheduleCrash(SimTime at, NodeId node) {
-        if (activeNode != null) {
-            throw new IllegalStateException("Crashes are scenario control, not node actions");
-        }
-        if (!topology.contains(node)) {
-            throw new IllegalArgumentException("Unknown node " + node);
-        }
+        requireScenarioControl();
+        requireKnown(node);
         scheduler.scheduleAt(at, clock -> crash(node));
+    }
+
+    /**
+     * Scenario control: at {@code at} the crashed node restarts, keeping whatever its
+     * behavior holds as durable state, and {@link NodeBehavior#onRecover} runs.
+     * Recovering a node that is up does nothing.
+     */
+    public void scheduleRecover(SimTime at, NodeId node) {
+        requireScenarioControl();
+        requireKnown(node);
+        scheduler.scheduleAt(at, clock -> recover(node));
+    }
+
+    /**
+     * Scenario control: from {@code at}, {@code side} and the other nodes cannot reach
+     * each other in either direction, until a heal or a new partition replaces it.
+     */
+    public void schedulePartition(SimTime at, Collection<NodeId> side) {
+        requireScenarioControl();
+        var copy = new TreeSet<NodeId>(side);
+        copy.forEach(this::requireKnown);
+        if (copy.isEmpty() || copy.size() == topology.nodes().size()) {
+            throw new IllegalArgumentException("A partition side must be a non-empty proper subset of the nodes");
+        }
+        scheduler.scheduleAt(at, clock -> partition(copy));
+    }
+
+    /** Scenario control: from {@code at} the network is whole again. */
+    public void scheduleHeal(SimTime at) {
+        requireScenarioControl();
+        scheduler.scheduleAt(at, clock -> heal());
+    }
+
+    /** Scenario control: at {@code at} a client hands {@code input} to the node, if it is up. */
+    public void scheduleInput(SimTime at, NodeId node, MessageBody input) {
+        requireScenarioControl();
+        requireKnown(node);
+        Objects.requireNonNull(input, "input");
+        scheduler.scheduleAt(at, clock -> input(node, input));
     }
 
     public SimTime now() {
@@ -149,6 +189,22 @@ public final class SimulatedNetwork {
     /** Immutable snapshot of every observation so far, in recording order. */
     public List<TraceEvent> trace() {
         return List.copyOf(trace);
+    }
+
+    private void requireScenarioControl() {
+        if (activeNode != null) {
+            throw new IllegalStateException("Faults and inputs are scenario control, not node actions");
+        }
+    }
+
+    private void requireKnown(NodeId node) {
+        if (!topology.contains(node)) {
+            throw new IllegalArgumentException("Unknown node " + node);
+        }
+    }
+
+    private boolean separated(NodeId first, NodeId second) {
+        return !partitionSide.isEmpty() && partitionSide.contains(first) != partitionSide.contains(second);
     }
 
     private void requireStarted() {
@@ -219,6 +275,10 @@ public final class SimulatedNetwork {
             trace.add(new TraceEvent.Dropped(scheduler.now(), message, DropReason.NODE_DOWN));
             return;
         }
+        if (separated(message.source(), destination)) {
+            trace.add(new TraceEvent.Dropped(scheduler.now(), message, DropReason.PARTITIONED));
+            return;
+        }
         trace.add(new TraceEvent.Delivered(scheduler.now(), message));
         Node node = nodes.get(destination);
         runAs(destination, () -> node.behavior().onMessage(node.context(), message));
@@ -280,6 +340,41 @@ public final class SimulatedNetwork {
         if (crashed.add(node)) {
             timers.remove(node);
             trace.add(new TraceEvent.Crashed(scheduler.now(), node));
+        }
+    }
+
+    private void recover(NodeId node) {
+        if (crashed.remove(node)) {
+            trace.add(new TraceEvent.Recovered(scheduler.now(), node));
+            Node target = nodes.get(node);
+            runAs(node, () -> target.behavior().onRecover(target.context()));
+        }
+    }
+
+    private void partition(TreeSet<NodeId> side) {
+        partitionSide = side;
+        var rest = new ArrayList<NodeId>();
+        for (NodeId node : topology.nodes()) {
+            if (!side.contains(node)) {
+                rest.add(node);
+            }
+        }
+        trace.add(new TraceEvent.Partitioned(scheduler.now(), List.copyOf(side), rest));
+    }
+
+    private void heal() {
+        if (!partitionSide.isEmpty()) {
+            partitionSide = new TreeSet<>();
+            trace.add(new TraceEvent.Healed(scheduler.now()));
+        }
+    }
+
+    private void input(NodeId node, MessageBody body) {
+        boolean up = !crashed.contains(node);
+        trace.add(new TraceEvent.Input(scheduler.now(), node, body, up));
+        if (up) {
+            Node target = nodes.get(node);
+            runAs(node, () -> target.behavior().onInput(target.context(), body));
         }
     }
 

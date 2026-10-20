@@ -2,6 +2,7 @@ package chronos.network;
 
 import chronos.core.NodeId;
 import chronos.core.SimTime;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -60,11 +61,47 @@ public sealed interface TraceEvent {
         }
     }
 
-    /** Scenario control stopped the node for good (crash-stop). */
-    record Crashed(SimTime time, NodeId node) implements TraceEvent {
+    /** Scenario control changed which nodes are up or which can reach each other. */
+    sealed interface FaultEvent extends TraceEvent {}
+
+    /** The node stopped; it does nothing until a recovery. */
+    record Crashed(SimTime time, NodeId node) implements FaultEvent {
         public Crashed {
             Objects.requireNonNull(time, "time");
             Objects.requireNonNull(node, "node");
+        }
+    }
+
+    /** The crashed node restarted with its durable state (ADR-0009). */
+    record Recovered(SimTime time, NodeId node) implements FaultEvent {
+        public Recovered {
+            Objects.requireNonNull(time, "time");
+            Objects.requireNonNull(node, "node");
+        }
+    }
+
+    /** From now on, {@code side} and {@code rest} cannot reach each other in either direction. */
+    record Partitioned(SimTime time, List<NodeId> side, List<NodeId> rest) implements FaultEvent {
+        public Partitioned {
+            Objects.requireNonNull(time, "time");
+            side = List.copyOf(side);
+            rest = List.copyOf(rest);
+        }
+    }
+
+    /** Every node can reach every linked node again. */
+    record Healed(SimTime time) implements FaultEvent {
+        public Healed {
+            Objects.requireNonNull(time, "time");
+        }
+    }
+
+    /** A client handed the node an input; {@code delivered} is false if the node was down. */
+    record Input(SimTime time, NodeId node, MessageBody input, boolean delivered) implements TraceEvent {
+        public Input {
+            Objects.requireNonNull(time, "time");
+            Objects.requireNonNull(node, "node");
+            Objects.requireNonNull(input, "input");
         }
     }
 }

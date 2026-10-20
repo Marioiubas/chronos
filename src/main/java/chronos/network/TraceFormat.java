@@ -3,16 +3,19 @@ package chronos.network;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.simulation.SplitMix64;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Renders traces as stable text (schema {@value #SCHEMA}); presentation stays out of
  * the event records. Schema 2 (ADR-0007) added drop reasons, seeded conditions, and
  * the draw count. Schema 3 (ADR-0008) adds TIMER, NOTE, and CRASH lines and a footer
- * that names its stop rule.
+ * that names its stop rule. Schema 4 (ADR-0009) adds RECOVER, PARTITION, HEAL, and
+ * INPUT lines, the {@code partitioned} drop reason, and input/fault footer counts.
  */
 public final class TraceFormat {
     /** Version of the format below; change it whenever the format changes. */
-    public static final String SCHEMA = "chronos-trace/3";
+    public static final String SCHEMA = "chronos-trace/4";
 
     private TraceFormat() {}
 
@@ -28,7 +31,17 @@ public final class TraceFormat {
             case TraceEvent.Observed(SimTime time, NodeId node, Observation observation) ->
                     "t=" + time.ticks() + " NOTE " + node + " " + observation;
             case TraceEvent.Crashed(SimTime time, NodeId node) -> "t=" + time.ticks() + " CRASH " + node;
+            case TraceEvent.Recovered(SimTime time, NodeId node) -> "t=" + time.ticks() + " RECOVER " + node;
+            case TraceEvent.Partitioned(SimTime time, List<NodeId> side, List<NodeId> rest) ->
+                    "t=" + time.ticks() + " PARTITION " + names(side) + " | " + names(rest);
+            case TraceEvent.Healed(SimTime time) -> "t=" + time.ticks() + " HEAL";
+            case TraceEvent.Input(SimTime time, NodeId node, MessageBody input, boolean delivered) ->
+                    "t=" + time.ticks() + " INPUT " + node + " " + input + (delivered ? "" : " node-down");
         };
+    }
+
+    private static String names(List<NodeId> nodes) {
+        return nodes.stream().map(NodeId::toString).collect(Collectors.joining(","));
     }
 
     /** First line of a run: schema, scenario, topology size, generator, and conditions. */
@@ -49,7 +62,8 @@ public final class TraceFormat {
         long dropped = 0;
         long timers = 0;
         long notes = 0;
-        long crashes = 0;
+        long inputs = 0;
+        long faults = 0;
         for (TraceEvent event : network.trace()) {
             switch (event) {
                 case TraceEvent.Sent _ -> sent++;
@@ -57,12 +71,13 @@ public final class TraceFormat {
                 case TraceEvent.Dropped _ -> dropped++;
                 case TraceEvent.TimerFired _ -> timers++;
                 case TraceEvent.Observed _ -> notes++;
-                case TraceEvent.Crashed _ -> crashes++;
+                case TraceEvent.Input _ -> inputs++;
+                case TraceEvent.FaultEvent _ -> faults++;
             }
         }
         return "# " + stop + " t=" + network.now().ticks() + " events=" + events + " sent=" + sent
                 + " delivered=" + delivered + " dropped=" + dropped + " timers=" + timers
-                + " notes=" + notes + " crashes=" + crashes + " draws=" + network.draws();
+                + " notes=" + notes + " inputs=" + inputs + " faults=" + faults + " draws=" + network.draws();
     }
 
     private static String line(SimTime time, String kind, Message message) {

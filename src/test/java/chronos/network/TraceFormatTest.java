@@ -37,12 +37,22 @@ public final class TraceFormatTest {
         assertEquals("t=9 NOTE n2 Mood[value=calm]",
                 TraceFormat.line(new TraceEvent.Observed(new SimTime(9), new NodeId(2), new Mood("calm"))));
         assertEquals("t=11 CRASH n4", TraceFormat.line(new TraceEvent.Crashed(new SimTime(11), new NodeId(4))));
-        assertEquals("chronos-trace/3", TraceFormat.SCHEMA);
+        assertEquals("t=12 RECOVER n4", TraceFormat.line(new TraceEvent.Recovered(new SimTime(12), new NodeId(4))));
+        assertEquals("t=13 PARTITION n1,n2 | n3,n4,n5", TraceFormat.line(new TraceEvent.Partitioned(new SimTime(13),
+                List.of(new NodeId(1), new NodeId(2)), List.of(new NodeId(3), new NodeId(4), new NodeId(5)))));
+        assertEquals("t=14 HEAL", TraceFormat.line(new TraceEvent.Healed(new SimTime(14))));
+        assertEquals("t=15 INPUT n2 Note[text=go]",
+                TraceFormat.line(new TraceEvent.Input(new SimTime(15), new NodeId(2), new Note("go"), true)));
+        assertEquals("t=15 INPUT n2 Note[text=go] node-down",
+                TraceFormat.line(new TraceEvent.Input(new SimTime(15), new NodeId(2), new Note("go"), false)));
+        assertEquals("t=16 DROPPED #7 n3->n5 Note[text=hi] partitioned",
+                TraceFormat.line(new TraceEvent.Dropped(new SimTime(16), message, DropReason.PARTITIONED)));
+        assertEquals("chronos-trace/4", TraceFormat.SCHEMA);
     }
 
     private void headerRecordsTopologyGeneratorAndConditions() {
         var topology = Topology.fullMesh(3, 2);
-        assertEquals("# chronos-trace/3 scenario=demo nodes=3 links=6 rng=splitmix64 seed=42 jitter=3 loss=150",
+        assertEquals("# chronos-trace/4 scenario=demo nodes=3 links=6 rng=splitmix64 seed=42 jitter=3 loss=150",
                 TraceFormat.header("demo", topology, new NetworkConditions(42, 3, 150)));
     }
 
@@ -63,8 +73,10 @@ public final class TraceFormatTest {
         });
         network.start();
         network.scheduleCrash(new SimTime(5), new NodeId(2));
+        network.scheduleInput(new SimTime(6), new NodeId(2), new Note("ignored"));
+        network.schedulePartition(new SimTime(7), List.of(new NodeId(1)));
         long events = network.runUntil(new SimTime(10), 100);
-        assertEquals("# horizon t=10 events=4 sent=1 delivered=0 dropped=1 timers=1 notes=1 crashes=1 draws=0",
+        assertEquals("# horizon t=10 events=6 sent=1 delivered=0 dropped=1 timers=1 notes=1 inputs=1 faults=2 draws=0",
                 TraceFormat.footer(network, "horizon", events));
     }
 }

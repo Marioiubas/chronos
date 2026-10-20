@@ -7,6 +7,7 @@ import chronos.consensus.RaftNodeTest;
 import chronos.consensus.RaftValuesTest;
 import chronos.core.NodeIdTest;
 import chronos.core.SimTimeTest;
+import chronos.network.FaultsAndInputsTest;
 import chronos.network.NetworkValuesTest;
 import chronos.network.NodeFacilitiesTest;
 import chronos.network.SeededNetworkTest;
@@ -33,6 +34,7 @@ public final class TestRunner {
         cases.addAll(SimulatedNetworkTest.cases());
         cases.addAll(SeededNetworkTest.cases());
         cases.addAll(NodeFacilitiesTest.cases());
+        cases.addAll(FaultsAndInputsTest.cases());
         cases.addAll(FloodScenarioTest.cases());
         cases.addAll(RaftValuesTest.cases());
         cases.addAll(RaftNodeTest.cases());

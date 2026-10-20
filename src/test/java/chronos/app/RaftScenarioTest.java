@@ -6,6 +6,7 @@ import chronos.consensus.Role;
 import chronos.core.NodeId;
 import chronos.network.NetworkConditions;
 import chronos.network.TraceEvent;
+import chronos.network.TraceFormat;
 import java.util.List;
 import java.util.TreeMap;
 import chronos.testing.TestSupport.TestCase;
@@ -63,7 +64,7 @@ public final class RaftScenarioTest {
     private void renderingRepeatsAndReportsInvariants() {
         var first = RaftScenario.render(NetworkConditions.FIXED);
         assertEquals(first, RaftScenario.render(NetworkConditions.FIXED));
-        assertTrue(first.get(0).startsWith("# chronos-trace/3 scenario=raft-election nodes=5 links=20"));
+        assertTrue(first.get(0).startsWith("# " + TraceFormat.SCHEMA + " scenario=raft-election nodes=5 links=20"));
         String summary = first.get(first.size() - 1);
         assertTrue(summary.startsWith("# raft crash=n"));
         assertTrue(summary.endsWith("invariants=ok"));

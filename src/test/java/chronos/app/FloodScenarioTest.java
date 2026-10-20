@@ -36,8 +36,8 @@ public final class FloodScenarioTest {
                         .computeIfAbsent(sent.message().source(), node -> new TreeSet<>())
                         .add(sent.time().ticks());
                 case TraceEvent.Dropped dropped -> throw new AssertionError("Unexpected drop " + dropped);
-                case TraceEvent.TimerFired _, TraceEvent.Observed _, TraceEvent.Crashed _ ->
-                        throw new AssertionError("The flood uses no timers, notes, or crashes: " + event);
+                case TraceEvent.TimerFired _, TraceEvent.Observed _, TraceEvent.Input _, TraceEvent.FaultEvent _ ->
+                        throw new AssertionError("The flood uses no timers, notes, inputs, or faults: " + event);
             }
         }
         assertEquals(FloodScenario.topology().nodes(), List.copyOf(reached));

@@ -1,4 +1,4 @@
-# chronos-trace/3 scenario=raft-election nodes=5 links=20 rng=splitmix64 seed=0 jitter=0 loss=0
+# chronos-trace/4 scenario=raft-election nodes=5 links=20 rng=splitmix64 seed=0 jitter=0 loss=0
 t=0 NOTE n1 RaftState[term=0, role=FOLLOWER, votedFor=null, leader=null]
 t=0 NOTE n2 RaftState[term=0, role=FOLLOWER, votedFor=null, leader=null]
 t=0 NOTE n3 RaftState[term=0, role=FOLLOWER, votedFor=null, leader=null]
@@ -331,5 +331,5 @@ t=160 SENT #144 n2->n1 AppendEntries[term=2, prevLogIndex=0, prevLogTerm=0, entr
 t=160 SENT #145 n2->n3 AppendEntries[term=2, prevLogIndex=0, prevLogTerm=0, entries=[], leaderCommit=0]
 t=160 SENT #146 n2->n4 AppendEntries[term=2, prevLogIndex=0, prevLogTerm=0, entries=[], leaderCommit=0]
 t=160 SENT #147 n2->n5 AppendEntries[term=2, prevLogIndex=0, prevLogTerm=0, entries=[], leaderCommit=0]
-# horizon t=160 events=217 sent=147 delivered=134 dropped=9 timers=18 notes=23 crashes=1 draws=63
+# horizon t=160 events=217 sent=147 delivered=134 dropped=9 timers=18 notes=23 inputs=0 faults=1 draws=63
 # raft crash=n1@80 leaders=term1:n1,term2:n2 invariants=ok
