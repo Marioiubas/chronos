@@ -535,6 +535,15 @@ public final class RaftValuesTest {
         assertThrows(IllegalArgumentException.class, () -> Snapshot.of(3, 1, values, sessions, 4));
         assertThrows(IllegalArgumentException.class, () -> Snapshot.of(3, 1, values, sessions, -1));
         assertEquals(3L, Snapshot.of(3, 1, values, sessions, 3).executed());
+        // The record's own constructor copies too, so a caller's map cannot change it later.
+        var callers = new TreeMap<String, String>(java.util.Map.of("k", "1"));
+        var callersSessions = new TreeMap<NodeId, java.util.SortedSet<Long>>();
+        callersSessions.put(n6, new java.util.TreeSet<>(List.of(1L)));
+        var direct = new Snapshot(1, 1, callers, callersSessions, 1);
+        callers.put("k", "2");
+        callersSessions.get(n6).add(2L);
+        assertEquals("1", direct.values().get("k"));
+        assertEquals(List.of(1L), List.copyOf(direct.sessions().get(n6)));
         // Any set of sequence numbers will do; the snapshot keeps them sorted.
         assertEquals(List.of(1L, 2L, 5L), List.copyOf(Snapshot.of(3, 1, values, java.util.Map.of(n6, java.util.Set.of(5L, 1L, 2L)),
                 3).sessions().get(n6)));
