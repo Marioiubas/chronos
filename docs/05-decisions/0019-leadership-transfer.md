@@ -242,6 +242,10 @@ item 9 made before any experiment ran:
   transfer starts it afresh, so a recovery does not reset it.
 - **Plans keep a set of optional metric groups** (`measured()`, with
   `measures(group)`); plan files are unchanged.
+- **`Transfers` matches an abort by its term,** since a term has one leader. A
+  cut-off leader can abort after a later leader was already observed; the
+  transfer then keeps its earlier decision (found by a test the mutation probe
+  asked for, `5484e52`).
 - **The window:** the toolbar gains **Transfer here** after **Heal**. Under
   Xvfb at 1440×960 the whole toolbar shows, and the walkthrough's transfer
   replays to the same view.

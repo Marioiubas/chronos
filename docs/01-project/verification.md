@@ -9,6 +9,63 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.8 leadership-transfer gate — 2026-10-21
+
+**Mutation probe** at `9e25ab7`, from a clean worktree, with a no-op control
+that passed both `test` and `verify`. The new mutants replaced whole files and
+ran with a 300-second limit on `test` (`probe4.sh`): mutants that remove the
+abort make the `handover` scenario wait for ever, and a hang counts as
+detected. The earlier mutants were rebuilt from their patterns (v1.7) or
+re-targeted to their current lines (v1.5 and v1.6). Three lists ran side by
+side; each mutant ran once.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| `RaftNode` (refusals and hints, rejections, the start, the catch-up, `TimeoutNow` once, the abort timer, step-down and recovery, the target's election) | 36 | 32 (3 by a hang, 1 by `verify` only) |
+| `RaftMessage` and the transfer records (term and null checks) | 8 | 8 |
+| `RaftInvariants` (the discipline check: appends, starts, ends) | 8 | 8 |
+| `Transfers` (aborts, later leaders, results, open transfers, undecided ones) | 10 | 8 |
+| `RunMetrics`, `ExperimentPlan`, `ExperimentRunner` (transfer columns, the set of groups) | 12 | 10 |
+| `HandoverScenario`, `ScenarioCatalog`, `ChronosApplication` (target, variants, crash and recovery ticks, sizes, summary, catalog, CLI) | 19 | 18 (2 by a hang) |
+| Laboratory (`LabAction`, `LabScript`, `LabSession`, `LabController`, `LabPanel`) | 12 | 10 |
+| **v1.8 total** | **105** | **94** |
+| v1.7 mutants rebuilt from their patterns, with seven written anew where v1.8 changed the code (regression) | 58 | 56 |
+| v1.5 and v1.6 mutants re-targeted to the current lines (regression) | 79 | 78 |
+
+The eleven v1.8 survivors:
+- **Tests were missing (7).** Each new test was checked against its mutant at
+  `5484e52`, together with three new mutants of the rewritten abort rule; all
+  ten were killed.
+  - `X8`: a decided transfer decided again by a still later leader.
+  - `E2`: a failed transfer counted as aborted; the test uses EXP-0023's seed
+    116 at 100‰, where n2 stood but lost votes and n3 led first.
+  - `P8`: a plan that does not copy the set of groups it is given.
+  - `T27`: a stepped-down leader that keeps its target, so its refusals point
+    at it.
+  - `T36`: a second transfer after an abort that never sends `TimeoutNow`.
+  - `H18`: the leader's delay ignored. **Its test found a defect:** under 300‰
+    a cut-off leader aborted its transfer after a later leader had been
+    observed, and `Transfers` threw instead of keeping the earlier decision.
+    Fixed in `5484e52`. No EXP-0023 run had this case, or its report would have
+    stopped.
+  - `L12`: a lab transfer action without a target.
+- **Redundant code, removed (2).** `X2`: an abort was matched by leader and
+  term, but a term has one leader. `L6`: the session checked the node a
+  transfer is handed to, which the network already checks (the same check on
+  commands went too).
+- **Equivalent, and kept (2).** `T21`: the handover check runs on the target's
+  replies only, and no other reply can change the target's match index; the
+  condition keeps the rule readable. `T25`: the transfer timer's check that it
+  fires on a transferring leader can never fail, because stepping down cancels
+  the timer; it stays so that `T26` (a timer left running) fails loudly, as it
+  did.
+
+Regression: v1.7's `Q17` and `Q18` survive as before (equivalent, kept). The
+v1.5 mutant `S4` does not compile (its lambda's parameter shadows a local
+variable); its twin `S4b`, which does, was killed.
+
+Gate: pending.
+
 ## v1.7 read-only query gate — 2026-10-21 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
