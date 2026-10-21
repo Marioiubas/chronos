@@ -408,5 +408,13 @@ public final class RaftValuesTest {
         var reversed = List.of(write(1, 1, 9, "x=1", false), write(2, 2, 8, "x=2", false), completed(3, 8, "x=2"),
                 completed(4, 9, "x=1"), read(6, "x", "1", 1, ReadMode.LOCAL, 5));
         assertEquals(2L, Reads.of(reversed).getFirst().acknowledgedIndex());
+        // A command run twice (at least once, under two request numbers) counts from its first execution:
+        // a read between the two executions already sees it.
+        var twice = List.of(write(1, 1, 9, "x=1", false), write(2, 2, 8, "y=1", false),
+                new TraceEvent.Observed(new SimTime(3), new NodeId(1),
+                        new EntryApplied(3, 1, "x=1", new RequestId(new NodeId(9), 2), false)),
+                completed(4, 9, "x=1"), read(6, "x", "1", 2, ReadMode.READ_INDEX, 5));
+        assertEquals(1L, Reads.of(twice).getFirst().acknowledgedIndex());
+        assertEquals(List.of(), RaftInvariants.violations(twice, 3));
     }
 }

@@ -453,11 +453,12 @@ public final class RaftNode implements NodeBehavior {
             resetElectionTimer(context);
             nextIndex.clear();
             matchIndex.clear();
+            // A leader steps down on seeing a higher term, before its successor's first message: no hint yet.
             for (PendingRead read : awaitingCommit) {
-                context.send(read.client, QueryReply.refused(read.query.sequence(), newLeader));
+                context.send(read.client, QueryReply.refused(read.query.sequence(), null));
             }
             for (PendingRead read : awaitingConfirmation) {
-                context.send(read.client, QueryReply.refused(read.query.sequence(), newLeader));
+                context.send(read.client, QueryReply.refused(read.query.sequence(), null));
             }
             awaitingCommit.clear();
             awaitingConfirmation.clear();

@@ -66,8 +66,6 @@ public final class RaftClient implements NodeBehavior {
     private final long start;
     private final long timeout;
 
-    /** Whether the client has begun: its start tick passed, or it had nothing to start with. */
-    private boolean started;
     /** The operation being performed; {@code operations.size()} when all are done. */
     private int current;
     /** The tick the current operation was first sent at. */
@@ -140,21 +138,22 @@ public final class RaftClient implements NodeBehavior {
         if (servers.contains(context.self())) {
             throw new IllegalStateException(context.self() + " cannot be its own server");
         }
-        if (operations.isEmpty()) {
-            started = true;
-        } else {
+        if (!operations.isEmpty()) {
             context.startTimer(START_TIMER, start);
         }
     }
 
-    /** A further operation from the scenario: performed at once if the client is idle, else queued. */
+    /**
+     * A further operation from the scenario: performed at once if the client is idle, else queued.
+     * Before the start tick a client with operations is never idle: its first one is still waiting.
+     */
     @Override
     public void onInput(NodeContext context, MessageBody input) {
         if (!(input instanceof ClientCommand(String operation))) {
             throw new IllegalArgumentException("Not a client operation: " + input);
         }
         add(operation);
-        if (started && target == null && current == operations.size() - 1) {
+        if (target == null && current == operations.size() - 1) {
             send(context, true);
         }
     }
@@ -168,10 +167,7 @@ public final class RaftClient implements NodeBehavior {
     @Override
     public void onTimer(NodeContext context, String timer) {
         switch (timer) {
-            case START_TIMER -> {
-                started = true;
-                send(context, true);
-            }
+            case START_TIMER -> send(context, true);
             case REQUEST_TIMER -> {
                 if (target == null) {
                     throw new IllegalStateException("A retry timeout fired with no request outstanding");

@@ -221,6 +221,9 @@ The decision stands. Details the code (`f338746`) adds:
 - **`Reads`** judges reads incrementally (`accept`), so the monitor reports in
   trace order and the metrics reuse the same definition. **`KeyValue`** is the
   shared key-value view.
+- **A stepping-down leader refuses with no hint.** It steps down on seeing a
+  higher term, before any message from its successor, so it never knows one
+  yet; the mutation probe showed the hint was always empty (item 5 allowed it).
 - **`RaftClient`** keeps `commands()` as the writes only, so the v1.5 client
   metrics are unchanged; `operations()` lists everything.
 - **Catalog:** `stale-read-local` and `stale-read-read-index` in the four
