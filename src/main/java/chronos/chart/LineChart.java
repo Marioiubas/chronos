@@ -66,8 +66,18 @@ public final class LineChart {
         this.yMax = highest > 0 ? BarChart.niceCeiling(highest) : (yMin < 0 ? 0 : 1);
     }
 
+    double yMin() {
+        return yMin;
+    }
+
     double yMax() {
         return yMax;
+    }
+
+    /** Where line {@code line}'s sample stroke starts in the legend, right of the plot. */
+    Point legendSample(int line) {
+        Rectangle plot = plot();
+        return new Point(plot.x + plot.width + 20, plot.y + 8 + line * 22);
     }
 
     /** The area between the axes; the legend sits to its right. */
@@ -178,18 +188,16 @@ public final class LineChart {
     }
 
     private void drawLegend(Graphics2D g) {
-        Rectangle plot = plot();
-        int left = plot.x + plot.width + 20;
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
         FontMetrics metrics = g.getFontMetrics();
         for (int i = 0; i < data.lines().size(); i++) {
-            int row = plot.y + 8 + i * 22;
+            Point sample = legendSample(i);
             g.setColor(color(i));
             g.setStroke(stroke(i));
-            g.drawLine(left, row, left + 32, row);
+            g.drawLine(sample.x, sample.y, sample.x + 32, sample.y);
             g.setColor(Color.BLACK);
             String label = BarChart.fit(data.lines().get(i).label(), LEGEND - 60, metrics);
-            g.drawString(label, left + 40, row + metrics.getAscent() / 2 - 1);
+            g.drawString(label, sample.x + 40, sample.y + metrics.getAscent() / 2 - 1);
         }
     }
 }

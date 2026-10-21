@@ -49,6 +49,12 @@ public final class LineChartTest {
         var single = new LineChart(new LineData("t", "s", "x", List.of(line("only", 5, 0))), 900, 400);
         assertEquals(1.0, single.yMax());
         assertEquals(single.plot().x, single.point(0, 0).x);
+        // Negative values extend the axis below zero, to a nice number.
+        var negative = new LineChart(new LineData("t", "s", "x", List.of(line("dip", 0, -3, 1, 2))), 900, 400);
+        assertEquals(-5.0, negative.yMin());
+        assertEquals(2.0, negative.yMax());
+        assertEquals(negative.plot().y, negative.point(0, 1).y);
+        assertEquals(0.0, chart.yMin());
     }
 
     private void everyLineHasItsOwnColorAndDash() {
@@ -75,6 +81,24 @@ public final class LineChartTest {
             found |= image.getRGB(middle.x, middle.y + dy) == LineChart.color(0).getRGB();
         }
         assertTrue(found);
+        // The legend shows each line's own stroke, in data order.
+        assertTrue(hasColorNear(image, chart.legendSample(0), LineChart.color(0)));
+        assertTrue(hasColorNear(image, chart.legendSample(1), LineChart.color(1)));
+        // A line of one point is drawn as a dot.
+        var dot = new LineChart(new LineData("t", "s", "x", List.of(line("one", 3, 1))), 900, 400);
+        assertTrue(hasColorNear(dot.render(), dot.point(0, 0), LineChart.color(0)));
+    }
+
+    /** True if a pixel of exactly this color lies within two pixels of the point, along its row. */
+    private static boolean hasColorNear(java.awt.image.BufferedImage image, java.awt.Point point, Color color) {
+        for (int dx = 0; dx <= 4; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                if (image.getRGB(point.x + dx, point.y + dy) == color.getRGB()) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void dataAndSizeAreValidated() {

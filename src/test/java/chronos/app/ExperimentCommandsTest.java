@@ -199,6 +199,17 @@ public final class ExperimentCommandsTest {
             assertEquals(0.0, raft.getFirst().x());
             assertEquals(10.0, raft.get(1).x() - raft.get(0).x());
             assertEquals(160.0, raft.getLast().x());
+            // Each point's height is the sample's mean, not its minimum or maximum.
+            var means = new java.util.ArrayList<Double>();
+            var mins = new java.util.ArrayList<Double>();
+            for (List<String> row : results.series().rows()) {
+                if (row.subList(0, 4).equals(List.of("raft", "0", "0", "term"))) {
+                    means.add(Double.parseDouble(row.get(6)));
+                    mins.add(Double.parseDouble(row.get(7)));
+                }
+            }
+            assertEquals(means, raft.stream().map(point -> point.y()).toList());
+            assertFalse(means.equals(mins));
             // A plan with series lines may chart at most eight scenarios; it fails before running.
             Path wide = dir.resolve("wide.plan");
             var text = new StringBuilder("# chronos-experiment/1 name=wide\n");
