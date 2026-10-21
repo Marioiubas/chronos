@@ -1,7 +1,7 @@
 ---
 title: "EXP-0024 — Snapshots for a server that recovers far behind"
 type: experiment
-status: proposed
+status: verified
 created: 2026-10-21
 updated: 2026-10-21
 tags: [chronos]
@@ -163,8 +163,84 @@ Counterexamples:
 
 ## Results
 
-Not run yet.
+Run at `47dc664` from a clean worktree, Temurin 25.0.4.1+1, Linux 6.18; 1500
+runs in about 5 seconds. Datasets: `exp-0024-*.csv` (runs, summary, timeline,
+timeline summary, series) in [data](data/), committed at `3cb9588`. All 30
+charts were looked at.
+
+| Hypothesis | Result |
+|---|---|
+| H0 safety | **Supported:** 0 violations in 1500 runs |
+| H1 bounded logs, same service | **Supported:** all 1000 loss-free runs converged with 36 of 36 writes; `max_log` 37 at `T` = 0, 1 at `T` = 4, and 5 at `T` = 8, 16, and 32 |
+| H2 a large threshold changes nothing on the wire | **Supported:** all 100 jitter-0 seeds qualified (first leader by t=37); `T` = 32 sent, delivered, and carried exactly what `T` = 0 did, with no snapshot |
+| H3 one install catches up | **Supported:** one install in 100 of 100 seeds at `T` = 8 and 16; at `T` = 4, two in 87 and one in 13 |
+| H4 fewer entries | **Supported:** no counterexample in 600 pairs; means ordered at both jitters (below) |
+| H5 more snapshots with a smaller threshold | **Supported:** ordered in 100 of 100 seeds; means 55.0, 44.8, 26.8, and 0 |
+
+**Entries carried (`entries_sent`), mean over 100 seeds, and the paired saving
+against `T` = 0:**
+
+| Condition | `T` = 0 | `T` = 4 | `T` = 8 | `T` = 16 | `T` = 32 |
+|---|---|---|---|---|---|
+| jitter 0, no loss | 896.5 | 264.0 (saves 621–640) | 297.7 (591–602) | 483.4 (399–418) | 896.5 (0) |
+| jitter 1, no loss | 903.5 | 286.4 (573–679) | 319.5 (543–628) | 513.7 (349–423) | 903.3 (0–2) |
+| jitter 1, 100‰ | 500.2 | 196.6 (90–567) | 251.6 (32–534) | 438.1 (0–341) | 500.2 (0–3) |
+
+Without loss the compacting arms carry 29–57% of the entries. Most of the
+saving is the outage: every message to C carried up to 16 entries without
+snapshots, and an `InstallSnapshot` instead once the leader had compacted past
+C's next index.
+
+**Snapshots taken in all, jitter 0:** 38.1 (`T` = 4), 17 (8), 9 (16), and 5
+(32): each live server's ⌊37/`T`⌋, plus what C took after its install.
+
+**Exploratory answers:**
+- **At jitter 1, followers one reply behind get snapshots.** Installs per run
+  ranged 1–7 at `T` = 4 (one in 35 runs), 1–4 at `T` = 8 (one in 65), and 1–3
+  at `T` = 16 (one in 75). At `T` = 32, 14 runs installed one or two, all at
+  t=351–358, just after the compaction at 32: C had caught up long before.
+  - In seed 108, the leader n3 compacted at 32 at t=349 while n2's reply
+    acknowledging 32 was still in flight. Its heartbeat at t=350 had to be a
+    snapshot, and n2, which had not yet learned that 32 was committed,
+    installed it at t=352.
+  - The recipient was a follower that had never crashed in 11 of the 14 runs,
+    and C itself, long caught up, in 3.
+  - So a threshold reached while a follower is a few ticks behind costs a
+    snapshot where an `AppendEntries` with zero to two entries would have done.
+- **Under 100‰ loss:**
+  - Only 24–26 of 100 runs per arm converged, and about 20.7 of 36 writes
+    completed in every arm. Loss slows the nearly saturated writer, and the
+    runs end with work in flight.
+  - Paired by seed, `T` = 4 and `T` = 8 each converged in one run that `T` = 0
+    did not, and failed in three that it did. These are too few to explain.
+  - `max_log` stayed at or below `T` (`T` = 4, 8, 16); `T` = 0 averaged 24.5.
+  - The saving shrank (39–88% of the entries carried) and varied much more: at
+    `T` = 16 some pairs saved nothing.
+- **Catch-up speed is not visible at this resolution.** The `applied_spread`
+  series samples every 10 ticks. At jitter 0, every arm is back to its usual
+  0–1 by t=310, ten ticks after C recovers. At jitter 1 the largest spread left
+  at t=310 was 10 (`T` = 0), 4 (`T` = 4 and 8), 12 (`T` = 16), and 10 (`T` =
+  32).
 
 ## Findings and limitations
 
-Not run yet.
+- **The mechanisms held,** including the double install at `T` = 4: the leader
+  compacted at 28 while C's reply was in flight, in 87 of 100 seeds.
+- **The jitter-1 extra installs were predicted only as a possibility,** and the
+  trace shows the mechanism. Their recipients were not all live followers: in 3
+  of the 14 `T` = 32 runs it was C, after it had caught up.
+- **Entries carried include messages to a crashed server.** The leader keeps
+  sending to C while it is down. Most of `T` = 0's 896 entries went nowhere.
+  Snapshots, sent just as often, cost one message each but no entries in this
+  model. Chronos has no message sizes, so a snapshot of four keys and one
+  session costs the same as a heartbeat. With real sizes a snapshot can be far
+  larger than the entries it replaces; this experiment says nothing about that
+  tradeoff.
+- **The charts are per threshold** and scale their own axes, so bar heights
+  cannot be compared across charts; the tables above can.
+- **One scenario,** one cluster size, latency 2, one writer, one crash. The
+  restore path (a server starting from its own snapshot) never runs here; the
+  unit tests and the development sweeps cover it.
+- **Finite seeded runs are evidence, not proof.**
+- **AI assistance:** design, code, plan, analysis, and this record were produced
+  in a Claude Code session. The student has not yet explained them back.
