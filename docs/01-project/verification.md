@@ -9,6 +9,56 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.3 time-series gate — 2026-10-21 (passed)
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `149582b`, checked out in a separate `git worktree`. It
+contains:
+- ADR-0014 `2021dd6`;
+- the timelines `fd2e3c6`;
+- the line charts and outputs `bab51e7`;
+- the pre-registered experiments `cdf713f`;
+- the datasets `6aaa410`;
+- the survivor tests `9f75dcd` and `149582b`;
+- the notes `1eb08fb`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `149582b` | **Passed**, exit 0. 226 passed, 0 failed, 226 total. Architecture rules hold in 53 deterministic-package sources and 11 Swing/AWT sources. 93 Markdown files and 737 local links (before these notes). Twelve packaged runs matched their fixtures and repeated their output: ten demos, the smoke experiment's run table, and its new timeline table |
+| `experiment` on all eight committed plans at `149582b` | Every run row equals the committed datasets: EXP-0002, 0011, 0013, 0014, 0015, 0016, 0017, and 0018 (2290 runs) |
+| `timeline`, and `report`'s series and summary tables, for EXP-0017 and EXP-0018 | Every row equals the committed tables below the provenance line |
+| `verify` at `cdf713f` | **Passed**, exit 0 with 226 tests. This is the build that produced the EXP-0017 and EXP-0018 datasets |
+
+**Hashes at `149582b`:** JAR SHA-256 `2859b535…c177`, with
+`Chronos-Source-Digest` `1a4d942b…7499`. New fixture:
+`experiment-smoke-timeline.csv`.
+
+**Mutation probe.** 39 single-edit mutants plus a control. They cover:
+- the timeline's rules and time metrics;
+- the runner's grouping and sampling;
+- the plan's `series` directive;
+- the report's new outputs and the `timeline` command;
+- the line chart.
+
+| Revision | Mutants | Killed | Survivors |
+|---|---|---|---|
+| `6aaa410` (226 cases) | 39 | 32 by `test`; 1 (L9) only by the timeline fixture | L4, L8, X4, C3, C5, C6 |
+| `149582b` (226 cases), full set | Running when this table was first committed; the result replaces this row | | |
+
+| Mutant | Defect | Resolution |
+|---|---|---|
+| L4 | A tie counts as a majority | A four-node case: two of four up is not available |
+| L8 | The applied spread includes crashed nodes | The crashed node now holds the highest index, so counting it would widen the spread |
+| L9 | A heal is ignored | Healed before anyone else stood, the old leader is available again |
+| X4 | Line charts plot the minimum, not the mean | Every point must equal the sample's mean, and the test checks that means and minimums differ in its data |
+| C3 | No axis below zero | Negative values extend the axis to a nice number |
+| C5 | No legend | Each legend sample is drawn in its line's color |
+| C6 | A one-point line is not drawn | The point is drawn as a dot |
+
 ## v1.2 CheckQuorum gate — 2026-10-21 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
