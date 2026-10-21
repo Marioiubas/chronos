@@ -1,0 +1,18 @@
+# chronos-experiment/1 name=exp-0022
+scenario stale-read-local
+scenario stale-read-read-index
+scenario stale-read-local-prevote
+scenario stale-read-read-index-prevote
+scenario stale-read-local-checkquorum
+scenario stale-read-read-index-checkquorum
+scenario stale-read-local-prevote-checkquorum
+scenario stale-read-read-index-prevote-checkquorum
+seeds 1-30
+conditions jitter=0 loss=0
+conditions jitter=2 loss=0
+conditions jitter=0 loss=100
+conditions jitter=0 loss=200
+chart stale_reads
+chart read_ticks
+metrics clients
+metrics reads
