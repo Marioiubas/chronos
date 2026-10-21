@@ -1,0 +1,176 @@
+package chronos.app;
+
+import chronos.consensus.AddServer;
+import chronos.consensus.Membership;
+import chronos.consensus.RaftCluster;
+import chronos.consensus.RaftConfig;
+import chronos.consensus.RaftState;
+import chronos.consensus.RemoveServer;
+import chronos.consensus.Role;
+import chronos.core.NodeId;
+import chronos.core.SimTime;
+import chronos.experiment.Metric;
+import chronos.experiment.RunMetrics;
+import chronos.experiment.ScenarioRun;
+import chronos.network.NetworkConditions;
+import chronos.network.Topology;
+import chronos.network.TraceEvent;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+import chronos.testing.TestSupport.TestCase;
+import static chronos.testing.TestSupport.*;
+
+/** The membership demo (ADR-0021): a spare added, a follower removed, and a leader removing itself. */
+public final class MembershipScenarioTest {
+    private static final NodeId N1 = new NodeId(1);
+    private static final NodeId N2 = new NodeId(2);
+    private static final NodeId N5 = new NodeId(5);
+    private static final RaftConfig LEASED = RaftScenario.CONFIG.withVoteLease(true);
+
+    public static List<TestCase> cases() {
+        var suite = new MembershipScenarioTest();
+        return List.of(
+                new TestCase("MembershipScenarioTest.aSpareIsCaughtUpAndAdded", suite::aSpareIsCaughtUpAndAdded),
+                new TestCase("MembershipScenarioTest.aRemovedServerDisruptsUnlessTheLeaseOrPreVoteStopsIt", suite::aRemovedServerDisruptsUnlessTheLeaseOrPreVoteStopsIt),
+                new TestCase("MembershipScenarioTest.theLeaderRemovesItselfAndNeverStandsAgain", suite::theLeaderRemovesItselfAndNeverStandsAgain),
+                new TestCase("MembershipScenarioTest.everyVariantOverSeedsAndConfigurations", suite::everyVariantOverSeedsAndConfigurations),
+                new TestCase("MembershipScenarioTest.runsOnOtherClusterSizesAndParsesItsVariants", suite::runsOnOtherClusterSizesAndParsesItsVariants),
+                new TestCase("MembershipScenarioTest.changesListRefusalsAndAborts", suite::changesListRefusalsAndAborts)
+        );
+    }
+
+    private static List<Long> membershipMetrics(MembershipScenario.Run run) {
+        var metrics = RunMetrics.of(new ScenarioRun(run.cluster(), run.events()));
+        return Stream.of(Metric.MEMBERSHIP_CHANGES, Metric.MEMBERSHIP_COMMITTED, Metric.MEMBERSHIP_ABORTED,
+                Metric.MEMBERSHIP_TICKS, Metric.ACCEPTED, Metric.APPLIED).map(metric -> metrics.get(metric).orElseThrow())
+                .toList();
+    }
+
+    /** Roles {@code node} was observed in from {@code from} on. */
+    private static List<Role> rolesOf(RaftCluster cluster, NodeId node, long from) {
+        return cluster.network().trace().stream()
+                .filter(event -> event.time().ticks() >= from
+                        && event instanceof TraceEvent.Observed(_, NodeId at, RaftState _) && at.equals(node))
+                .map(event -> ((RaftState) ((TraceEvent.Observed) event).observation()).role()).toList();
+    }
+
+    private void aSpareIsCaughtUpAndAdded() {
+        var run = MembershipScenario.run(MembershipScenario.Variant.ADD, RaftScenario.CONFIG, NetworkConditions.FIXED);
+        var cluster = run.cluster();
+        assertEquals(N1, run.leader());
+        assertEquals(new AddServer(N5), run.change());
+        assertEquals(new SimTime(60), run.at());
+        assertEquals(Membership.of(List.of(N1, N2, new NodeId(3), new NodeId(4))), cluster.bootstrap());
+        // n5 stood for nothing before it was a member, and follows from then on.
+        assertEquals(List.of(Role.FOLLOWER), rolesOf(cluster, N5, 0).stream().distinct().toList());
+        assertEquals(Membership.of(cluster.members()), cluster.committedMembership());
+        assertEquals(Membership.of(cluster.members()), cluster.node(N5).membership());
+        assertEquals(cluster.node(N1).log(), cluster.node(N5).log());
+        assertTrue(cluster.converged());
+        assertEquals(List.of(), cluster.violations());
+        // One change, committed 8 ticks after it started; the configuration entry is not a client command.
+        assertEquals(List.of(1L, 1L, 0L, 8L, 30L, 30L), membershipMetrics(run));
+    }
+
+    private void aRemovedServerDisruptsUnlessTheLeaseOrPreVoteStopsIt() {
+        // n2 is removed before it receives the new configuration, so it keeps standing, in ever higher terms.
+        var plain = MembershipScenario.render(MembershipScenario.Variant.REMOVE, RaftScenario.CONFIG, NetworkConditions.FIXED);
+        assertEquals("# membership variant=remove request=remove-n2@60 changes=n1:remove-n2@60:committed@64"
+                + " membership=n1,n3,n4,n5 unavailable=92 final-term=10 writes=24/30"
+                + " leaders=term1:n1,term3:n4,term5:n1,term7:n3,term9:n5 converged=no invariants=ok", plain.getLast());
+        // The lease keeps its terms from reaching the members; PreVote keeps it from raising its term at all.
+        assertEquals("# membership variant=remove request=remove-n2@60 changes=n1:remove-n2@60:committed@64"
+                + " membership=n1,n3,n4,n5 unavailable=0 final-term=10 writes=30/30 leaders=term1:n1 converged=yes"
+                + " invariants=ok", MembershipScenario.render(MembershipScenario.Variant.REMOVE, LEASED,
+                        NetworkConditions.FIXED).getLast());
+        assertEquals("# membership variant=remove request=remove-n2@60 changes=n1:remove-n2@60:committed@64"
+                + " membership=n1,n3,n4,n5 unavailable=0 final-term=1 writes=30/30 leaders=term1:n1 converged=yes"
+                + " invariants=ok", MembershipScenario.render(MembershipScenario.Variant.REMOVE,
+                        RaftScenario.CONFIG.withPreVote(true), NetworkConditions.FIXED).getLast());
+        assertTrue(plain.getFirst().contains("scenario=raft-membership-remove "));
+        assertTrue(MembershipScenario.render(MembershipScenario.Variant.REMOVE, LEASED, NetworkConditions.FIXED).getFirst()
+                .contains("scenario=raft-membership-remove-leasevote "));
+        // The removed server's log stops where it was cut off: it never learns that it was removed.
+        var run = MembershipScenario.run(MembershipScenario.Variant.REMOVE, LEASED, NetworkConditions.FIXED);
+        assertEquals(new RemoveServer(N2), run.change());
+        assertEquals(3, run.cluster().node(N2).log().size());
+        assertTrue(run.cluster().node(N2).membership().contains(N2));
+    }
+
+    private void theLeaderRemovesItselfAndNeverStandsAgain() {
+        var run = MembershipScenario.run(MembershipScenario.Variant.REMOVE_LEADER, RaftScenario.CONFIG,
+                NetworkConditions.FIXED);
+        var cluster = run.cluster();
+        assertEquals(new RemoveServer(N1), run.change());
+        // From its removal's commit at t=64, n1 only follows.
+        assertEquals(List.of(Role.FOLLOWER), rolesOf(cluster, N1, 64));
+        assertEquals(Membership.of(List.of(N2, new NodeId(3), new NodeId(4), N5)), cluster.committedMembership());
+        assertEquals(new NodeId(4), cluster.currentLeader().orElseThrow());
+        assertTrue(cluster.converged());
+        // x=3 is accepted twice: at index 5 just before n1 steps down, and at index 7 when the client retries it
+        // with n4, which ignores it as a duplicate.
+        assertEquals(List.of(1L, 1L, 0L, 4L, 31L, 31L), membershipMetrics(run));
+        assertEquals("# membership variant=remove-leader request=remove-n1@60 changes=n1:remove-n1@60:committed@64"
+                + " membership=n2,n3,n4,n5 unavailable=28 final-term=2 writes=30/30 leaders=term1:n1,term2:n4"
+                + " converged=yes invariants=ok", MembershipScenario.render(MembershipScenario.Variant.REMOVE_LEADER,
+                        RaftScenario.CONFIG, NetworkConditions.FIXED).getLast());
+    }
+
+    private void everyVariantOverSeedsAndConfigurations() {
+        // Safety in every configuration under jitter and loss; liveness is not claimed, so no counts here.
+        var configs = new java.util.ArrayList<RaftConfig>();
+        for (RaftConfig config : ScenarioCatalog.CONFIGS) {
+            configs.add(config);
+            configs.add(config.withSnapshotThreshold(4));
+        }
+        for (MembershipScenario.Variant variant : MembershipScenario.Variant.values()) {
+            for (RaftConfig config : configs) {
+                for (long seed = 1; seed <= 3; seed++) {
+                    var run = MembershipScenario.run(variant, config, new NetworkConditions(seed, 2, 100));
+                    assertEquals(List.of(), run.cluster().violations());
+                }
+            }
+        }
+    }
+
+    private void runsOnOtherClusterSizesAndParsesItsVariants() {
+        var timing = new RaftConfig(30, 50, 12);
+        for (MembershipScenario.Variant variant : MembershipScenario.Variant.values()) {
+            for (int nodes : new int[] {3, 7}) {
+                var run = MembershipScenario.run(variant, nodes, 3, timing, NetworkConditions.FIXED);
+                assertEquals(nodes, run.cluster().members().size());
+                assertEquals(List.of(), run.cluster().violations());
+                assertEquals(1L, (long) membershipMetrics(run).get(1));
+            }
+            assertThrows(IllegalArgumentException.class,
+                    () -> MembershipScenario.run(variant, 2, 3, timing, NetworkConditions.FIXED));
+            assertEquals(variant, MembershipScenario.Variant.parse(variant.label()));
+        }
+        assertEquals("remove-leader", MembershipScenario.Variant.REMOVE_LEADER.label());
+        assertThrows(IllegalArgumentException.class, () -> MembershipScenario.Variant.parse("replace"));
+        assertEquals("add-n4", MembershipScenario.label(new AddServer(new NodeId(4))));
+        assertEquals("remove-n2", MembershipScenario.label(new RemoveServer(N2)));
+    }
+
+    private void changesListRefusalsAndAborts() {
+        // n3 is a spare that is down: a follower refuses to add it, and the leader's attempt times out.
+        var cluster = RaftCluster.withSpares(Topology.fullMesh(3, 2), RaftScenario.CONFIG, NetworkConditions.FIXED,
+                Map.of(), List.of(new NodeId(3)));
+        cluster.network().runUntil(new SimTime(100), 100_000);
+        NodeId leader = cluster.currentLeader().orElseThrow();
+        NodeId follower = leader.equals(N1) ? N2 : N1;
+        cluster.network().scheduleCrash(new SimTime(100), new NodeId(3));
+        cluster.network().scheduleInput(new SimTime(100), follower, new AddServer(new NodeId(3)));
+        cluster.network().scheduleInput(new SimTime(101), leader, new AddServer(new NodeId(3)));
+        assertEquals("none", MembershipScenario.changes(cluster));
+        cluster.network().runUntil(new SimTime(150), 100_000);
+        assertEquals(follower + ":add-n3:rejected-not-leader@100," + leader + ":add-n3@101:aborted-timeout@121",
+                MembershipScenario.changes(cluster));
+        // A change still open when the run ends shows only its start.
+        cluster.network().scheduleRecover(new SimTime(150), new NodeId(3));
+        cluster.network().scheduleInput(new SimTime(151), leader, new AddServer(new NodeId(3)));
+        cluster.network().runUntil(new SimTime(151), 100_000);
+        assertTrue(MembershipScenario.changes(cluster).endsWith("," + leader + ":add-n3@151"));
+    }
+}

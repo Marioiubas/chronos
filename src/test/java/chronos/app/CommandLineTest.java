@@ -60,6 +60,16 @@ public final class CommandLineTest {
                 ChronosApplication.labSetup(ChronosApplication.raftOptions(List.of("snapshot=8", "seed=4"))));
         assertTrue(ChronosApplication.select("catch-up", List.of("snapshot=8", "checkquorum=on", "loss=100")) != null);
         assertTrue(ChronosApplication.select("client", List.of("exactly-once", "snapshot=1")) != null);
+        // ADR-0021: leasevote=on|off sets only the vote lease, for the Raft demos and the lab; the membership demo
+        // takes a variant first.
+        assertEquals(RaftScenario.CONFIG.withVoteLease(true).withCheckQuorum(true),
+                ChronosApplication.raftOptions(List.of("leasevote=on", "checkquorum=on")).config());
+        assertEquals(RaftScenario.CONFIG, ChronosApplication.raftOptions(List.of("leasevote=on", "leasevote=off")).config());
+        assertEquals(LabSetup.DEFAULT.withVoteLease(true),
+                ChronosApplication.labSetup(ChronosApplication.raftOptions(List.of("leasevote=on"))));
+        for (String variant : List.of("add", "remove", "remove-leader")) {
+            assertTrue(ChronosApplication.select("membership", List.of(variant, "leasevote=on", "snapshot=4")) != null);
+        }
         assertTrue(ChronosApplication.select("ordering", List.of()) != null);
         assertTrue(ChronosApplication.select("script", List.of(FIXTURE_SCRIPT)) != null);
         assertTrue(ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.png")) != null);
@@ -103,6 +113,12 @@ public final class CommandLineTest {
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("raft", List.of("snapshot=all")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("snapshot=8")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("catch-up", List.of("transfer")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("membership", List.of()));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("membership", List.of("replace")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("membership", List.of("leasevote=on")));
+        assertEquals("Expected leasevote=on or leasevote=off but got leasevote=1", assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.select("membership", List.of("add", "leasevote=1"))).getMessage());
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("leasevote=on")));
         var invalid = assertThrows(IllegalArgumentException.class,
                 () -> ChronosApplication.select("stale-leader", List.of("checkquorum=yes")));
         assertEquals("Expected checkquorum=on or checkquorum=off but got checkquorum=yes", invalid.getMessage());

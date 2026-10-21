@@ -1,6 +1,8 @@
 package chronos.experiment;
 
 import chronos.consensus.EntryApplied;
+import chronos.consensus.Membership;
+import chronos.consensus.MembershipAdopted;
 import chronos.consensus.RaftState;
 import chronos.consensus.Role;
 import chronos.consensus.SnapshotInstalled;
@@ -31,7 +33,8 @@ public final class TimelineTest {
                 new TestCase("TimelineTest.aHigherTermOnTheLeadersSideMakesItUnavailable", suite::aHigherTermOnTheLeadersSideMakesItUnavailable),
                 new TestCase("TimelineTest.timeMetricsCountFromTheFirstAvailableLeader", suite::timeMetricsCountFromTheFirstAvailableLeader),
                 new TestCase("TimelineTest.missingValuesWhenNoLeaderIsAvailable", suite::missingValuesWhenNoLeaderIsAvailable),
-                new TestCase("TimelineTest.inconsistentTracesAreRejected", suite::inconsistentTracesAreRejected)
+                new TestCase("TimelineTest.inconsistentTracesAreRejected", suite::inconsistentTracesAreRejected),
+                new TestCase("TimelineTest.availabilityCountsTheLeadersOwnMembership", suite::availabilityCountsTheLeadersOwnMembership)
         );
     }
 
@@ -188,5 +191,33 @@ public final class TimelineTest {
         // Two leaders of one term, both able to commit, would contradict election safety.
         assertThrows(IllegalStateException.class, () -> Timeline.of(
                 List.of(state(1, 1, 1, Role.LEADER), state(1, 2, 1, Role.LEADER)), THREE, 1));
+    }
+
+    private static TraceEvent adopted(long tick, int node, long index, int... members) {
+        var nodes = new ArrayList<NodeId>();
+        for (int member : members) {
+            nodes.add(n(member));
+        }
+        return new TraceEvent.Observed(new SimTime(tick), n(node), new MembershipAdopted(index, Membership.of(nodes)));
+    }
+
+    private void availabilityCountsTheLeadersOwnMembership() {
+        // n1 to n3 are members and n4 a spare. With n3 down, n1 and n2 are two of three (t=2). Once n1's membership
+        // has n4 too, n4 counts (t=3), and its crash leaves two of four (t=4). Removing n3 makes two of three again
+        // (t=5), and n3's higher term no longer counts against n1 once n3 is not a member (t=6).
+        var three = Membership.of(THREE);
+        var bootstraps = new java.util.TreeMap<NodeId, Membership>(java.util.Map.of(n(1), three, n(2), three, n(3), three,
+                n(4), Membership.EMPTY));
+        var trace = List.of(
+                state(1, 1, 1, Role.LEADER),
+                new TraceEvent.Crashed(new SimTime(2), n(3)),
+                adopted(3, 1, 2, 1, 2, 3, 4),
+                new TraceEvent.Crashed(new SimTime(4), n(4)),
+                adopted(5, 1, 3, 1, 2, 4),
+                new TraceEvent.Recovered(new SimTime(6), n(3)),
+                state(6, 3, 9, Role.CANDIDATE));
+        var timeline = Timeline.of(trace, bootstraps, 6);
+        assertEquals(List.of(0L, 1L, 1L, 1L, 0L, 1L, 1L), values(timeline, Series.AVAILABLE));
+        assertThrows(IllegalArgumentException.class, () -> Timeline.of(trace, java.util.Map.of(), 6));
     }
 }

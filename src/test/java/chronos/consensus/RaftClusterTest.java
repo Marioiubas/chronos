@@ -43,7 +43,10 @@ public final class RaftClusterTest {
                 new TestCase("RaftClusterTest.sessionsKeepAnImpatientClientsCommandsToOneExecution", suite::sessionsKeepAnImpatientClientsCommandsToOneExecution),
                 new TestCase("RaftClusterTest.linearizableReadsNeverMissAnAcknowledgedWrite", suite::linearizableReadsNeverMissAnAcknowledgedWrite),
                 new TestCase("RaftClusterTest.aSingleServerConfirmsReadsAlone", suite::aSingleServerConfirmsReadsAlone),
-                new TestCase("RaftClusterTest.convergedComparesTheEntriesMembersKeep", suite::convergedComparesTheEntriesMembersKeep)
+                new TestCase("RaftClusterTest.convergedComparesTheEntriesMembersKeep", suite::convergedComparesTheEntriesMembersKeep),
+                new TestCase("RaftClusterTest.sparesJoinAndALeaderLeavesThroughTheLog", suite::sparesJoinAndALeaderLeavesThroughTheLog),
+                new TestCase("RaftClusterTest.sparesAreValidatedServers", suite::sparesAreValidatedServers),
+                new TestCase("RaftClusterTest.membershipChangesKeepEveryInvariantUnderFaults", suite::membershipChangesKeepEveryInvariantUnderFaults)
         );
     }
 
@@ -543,5 +546,107 @@ public final class RaftClusterTest {
         assertEquals(1, outcomes.size());
         assertEquals(new QueryAnswered("x", null, 1, ReadMode.READ_INDEX, 40, 1), outcomes.getFirst().read());
         assertEquals(4L, outcomes.getFirst().ticks());
+    }
+
+    /** n1 to n3 are members, n4 and n5 spares, and n6 a client writing {@code writes} commands from t=40. */
+    private static RaftCluster withSpares(RaftConfig config, NetworkConditions conditions, int writes) {
+        var servers = List.of(new NodeId(1), new NodeId(2), new NodeId(3), new NodeId(4), new NodeId(5));
+        var commands = new ArrayList<String>();
+        for (int write = 1; write <= writes; write++) {
+            commands.add("x=" + write);
+        }
+        return RaftCluster.withSpares(Topology.fullMesh(6, 2), config, conditions, Map.of(new NodeId(6),
+                new RaftClient(servers, commands, RaftClient.Mode.EXACTLY_ONCE, 40, 20)), List.of(new NodeId(4), new NodeId(5)));
+    }
+
+    /** Hands {@code change} to the current leader at {@code at}, or at the first tick after with one, up to 100 later. */
+    private static boolean change(RaftCluster cluster, long at, java.util.function.Function<NodeId, MembershipChange> change) {
+        for (long tick = at; tick < at + 100; tick++) {
+            cluster.network().runUntil(new SimTime(tick), 100_000);
+            var leader = cluster.currentLeader();
+            if (leader.isPresent()) {
+                cluster.network().scheduleInput(new SimTime(tick), leader.get(), change.apply(leader.get()));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void sparesJoinAndALeaderLeavesThroughTheLog() {
+        var n4 = new NodeId(4);
+        var n5 = new NodeId(5);
+        var cluster = withSpares(CONFIG, NetworkConditions.FIXED, 30);
+        assertEquals(Membership.of(List.of(new NodeId(1), new NodeId(2), new NodeId(3))), cluster.bootstrap());
+        assertEquals(5, cluster.members().size());
+        assertEquals(Membership.EMPTY, cluster.node(n4).membership());
+        cluster.network().runUntil(new SimTime(100), 100_000);
+        // The spares never stand: they are followers in term 0, having heard from nobody.
+        assertEquals(new RaftState(0, Role.FOLLOWER, null, null), cluster.node(n4).state());
+        assertEquals(new RaftState(0, Role.FOLLOWER, null, null), cluster.node(n5).state());
+        assertEquals(cluster.bootstrap(), cluster.committedMembership());
+        assertTrue(change(cluster, 100, leader -> new AddServer(n4)));
+        assertTrue(change(cluster, 200, leader -> new AddServer(n5)));
+        cluster.network().runUntil(new SimTime(300), 100_000);
+        var all = Membership.of(cluster.members());
+        assertEquals(all, cluster.committedMembership());
+        for (NodeId id : cluster.members()) {
+            assertEquals(all, cluster.node(id).membership());
+        }
+        assertTrue(cluster.converged());
+        assertEquals(List.of(), cluster.violations());
+        // The leader removes itself; the others elect one of them, and the removed server no longer counts.
+        NodeId leaving = cluster.currentLeader().orElseThrow();
+        assertTrue(change(cluster, 300, leader -> new RemoveServer(leader)));
+        cluster.network().runUntil(new SimTime(600), 100_000);
+        assertEquals(all.without(leaving), cluster.committedMembership());
+        NodeId next = cluster.currentLeader().orElseThrow();
+        assertFalse(next.equals(leaving));
+        assertEquals(Role.FOLLOWER, cluster.node(leaving).state().role());
+        assertTrue(cluster.node(leaving).lastIndex() < cluster.node(next).lastIndex());
+        assertTrue(cluster.converged());
+        assertEquals(List.of(), cluster.violations());
+    }
+
+    private void sparesAreValidatedServers() {
+        var three = List.of(new NodeId(1), new NodeId(2), new NodeId(3));
+        assertThrows(IllegalArgumentException.class, () -> RaftCluster.withSpares(Topology.fullMesh(3, 2), CONFIG,
+                NetworkConditions.FIXED, Map.of(), List.of(new NodeId(4))));
+        assertThrows(IllegalArgumentException.class, () -> RaftCluster.withSpares(Topology.fullMesh(3, 2), CONFIG,
+                NetworkConditions.FIXED, Map.of(), three));
+        // A client knows every server, spares included.
+        var membersOnly = new RaftClient(List.of(new NodeId(1), new NodeId(2)), List.of("a"), RaftClient.Mode.EXACTLY_ONCE, 40, 20);
+        assertThrows(IllegalArgumentException.class, () -> RaftCluster.withSpares(Topology.fullMesh(4, 2), CONFIG,
+                NetworkConditions.FIXED, Map.of(new NodeId(4), membersOnly), List.of(new NodeId(3))));
+        var cluster = RaftCluster.withSpares(Topology.fullMesh(3, 2), CONFIG, NetworkConditions.FIXED, Map.of(),
+                List.of(new NodeId(3)));
+        assertEquals(Membership.of(List.of(new NodeId(1), new NodeId(2))), cluster.bootstrap());
+        // Without spares, every server is an initial member.
+        assertEquals(Membership.of(three), new RaftCluster(Topology.fullMesh(3, 2), CONFIG, NetworkConditions.FIXED).bootstrap());
+    }
+
+    private void membershipChangesKeepEveryInvariantUnderFaults() {
+        // Two additions, a follower's removal, and the leader's own, under loss, jitter, and a crash, in all eight
+        // configurations: the monitors must find nothing, and changes must actually happen.
+        var configs = new ArrayList<RaftConfig>(ALL);
+        ALL.forEach(config -> configs.add(config.withVoteLease(true)));
+        long committed = 0;
+        for (RaftConfig config : configs) {
+            for (long seed = 1; seed <= 4; seed++) {
+                var cluster = withSpares(config, new NetworkConditions(seed, 2, 50), 40);
+                var n3 = new NodeId(3);
+                cluster.network().scheduleCrash(new SimTime(150), n3);
+                cluster.network().scheduleRecover(new SimTime(260), n3);
+                change(cluster, 80, leader -> new AddServer(new NodeId(4)));
+                change(cluster, 200, leader -> new AddServer(new NodeId(5)));
+                change(cluster, 340, leader -> new RemoveServer(leader.equals(new NodeId(2)) ? new NodeId(1) : new NodeId(2)));
+                change(cluster, 460, RemoveServer::new);
+                cluster.network().runUntil(new SimTime(800), 1_000_000);
+                assertEquals(List.of(), cluster.violations());
+                committed += cluster.network().trace().stream()
+                        .filter(event -> event instanceof TraceEvent.Observed(_, _, MembershipChangeCommitted _)).count();
+            }
+        }
+        // Every one of the 32 runs commits all four changes.
+        assertEquals(128L, committed);
     }
 }

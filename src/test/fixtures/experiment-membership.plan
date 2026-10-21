@@ -1,0 +1,9 @@
+# chronos-experiment/1 name=membership
+scenario membership-add
+scenario membership-remove
+scenario membership-remove-leasevote
+scenario membership-remove-leader-prevote
+seeds 1-2
+conditions jitter=0 loss=0
+conditions jitter=1 loss=100
+metrics membership

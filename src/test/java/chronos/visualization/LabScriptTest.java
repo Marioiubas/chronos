@@ -95,6 +95,19 @@ public final class LabScriptTest {
         assertRejected("Line 1: For input string", HEADER + " snapshot=many\nt=1 end");
         assertRejected("Line 1: Unexpected or repeated header field snapshot=2",
                 HEADER + " snapshot=1 snapshot=2\nt=1 end");
+        // The vote lease (ADR-0021) is written only when on, after CheckQuorum and before the threshold.
+        var leased = new LabScript(setup.withCheckQuorum(true).withVoteLease(true).withSnapshotThreshold(4), List.of(),
+                new SimTime(9));
+        assertEquals("# chronos-lab/1 nodes=3 latency=4 timeout=30-45 heartbeat=10 seed=7 jitter=2 loss=150"
+                + " checkquorum=on leasevote=on snapshot=4\nt=9 end\n", leased.format());
+        assertEquals(leased, LabScript.parse(leased.format()));
+        assertTrue(LabScript.parse(leased.format()).setup().config().voteLease());
+        assertEquals(setup, LabScript.parse(
+                "# chronos-lab/1 leasevote=off nodes=3 latency=4 timeout=30-45 heartbeat=10 seed=7 jitter=2 loss=150\n"
+                        + "t=9 end").setup());
+        assertRejected("Line 1: Expected leasevote=on or leasevote=off but got yes", HEADER + " leasevote=yes\nt=1 end");
+        assertRejected("Line 1: Unexpected or repeated header field leasevote=on",
+                HEADER + " leasevote=on leasevote=on\nt=1 end");
     }
 
     private void ignoresBlankAndCommentLines() {
