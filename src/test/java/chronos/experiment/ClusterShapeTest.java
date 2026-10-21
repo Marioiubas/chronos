@@ -83,7 +83,8 @@ public final class ClusterShapeTest {
 
         assertThrows(IllegalArgumentException.class, () -> plain.withLatency(0));
         assertThrows(IllegalArgumentException.class, () -> plain.withLatency(-2));
-        assertThrows(NullPointerException.class, () -> new ClusterShape(5, 20, 40, 8, null));
+        assertEquals("latency", assertThrows(NullPointerException.class, () -> new ClusterShape(5, 20, 40, 8, null))
+                .getMessage());
         for (String bad : List.of("nodes=5 timeout=20-40 heartbeat=8 latency=0", "nodes=5 timeout=20-40 heartbeat=8 latency=",
                 "nodes=5 timeout=20-40 heartbeat=8 latency=two", "nodes=5 timeout=20-40 heartbeat=8 delay=2",
                 "nodes=5 timeout=20-40 latency=2 heartbeat=8", "latency=2 nodes=5 timeout=20-40 heartbeat=8",
