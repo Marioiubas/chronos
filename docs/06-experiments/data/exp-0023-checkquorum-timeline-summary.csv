@@ -1,0 +1,20 @@
+# chronos-results/1 experiment=exp-0023-checkquorum runs=1800 revision=42d39edc2e2e4bcd3cee45d705d0ce80a9c04f9e sources=0fde7294765ec7bacbd6b1757483c5a2ced819f9f0a7a9d46d86040ef3d5bc5e java=25.0.4.1+1-LTS
+scenario,jitter,loss,runs,unavailable_ticks_n,unavailable_ticks_mean,unavailable_ticks_min,unavailable_ticks_max,stale_ticks_n,stale_ticks_mean,stale_ticks_min,stale_ticks_max,settled_tick_n,settled_tick_mean,settled_tick_min,settled_tick_max
+handover-transfer-checkquorum,0,0,100,100,4.00,4,4,100,2.00,2,2,100,126.00,126,126
+handover-transfer-checkquorum,1,0,100,100,4.77,4,6,100,2.49,2,3,100,128.25,126,133
+handover-transfer-checkquorum,1,100,100,100,10.30,4,48,100,2.94,0,12,99,150.80,126,402
+handover-crash-checkquorum,0,0,100,100,27.61,19,60,100,0.00,0,0,100,147.61,139,180
+handover-crash-checkquorum,1,0,100,100,30.55,21,78,100,0.00,0,0,100,150.55,141,198
+handover-crash-checkquorum,1,100,100,100,37.92,14,101,100,0.27,0,10,100,167.03,134,398
+handover-lost-target-checkquorum,0,0,100,100,36.87,19,98,100,0.00,0,0,100,177.87,160,239
+handover-lost-target-checkquorum,1,0,100,100,43.46,22,113,100,0.00,0,0,100,184.46,163,254
+handover-lost-target-checkquorum,1,100,100,100,56.51,12,117,100,0.28,0,5,98,210.00,153,413
+handover-transfer-prevote-checkquorum,0,0,100,100,4.00,4,4,100,2.00,2,2,100,126.00,126,126
+handover-transfer-prevote-checkquorum,1,0,100,100,4.82,4,6,100,2.55,2,3,100,128.45,126,132
+handover-transfer-prevote-checkquorum,1,100,100,100,10.09,4,68,100,2.70,0,8,100,136.17,126,222
+handover-crash-prevote-checkquorum,0,0,100,100,32.96,23,74,100,0.00,0,0,100,152.96,143,194
+handover-crash-prevote-checkquorum,1,0,100,100,38.18,26,95,100,0.00,0,0,100,158.18,146,215
+handover-crash-prevote-checkquorum,1,100,100,100,42.79,27,115,100,0.00,0,0,100,162.79,147,235
+handover-lost-target-prevote-checkquorum,0,0,100,100,44.99,23,100,100,0.00,0,0,100,185.99,164,241
+handover-lost-target-prevote-checkquorum,1,0,100,100,46.09,26,110,100,0.00,0,0,100,187.09,167,251
+handover-lost-target-prevote-checkquorum,1,100,100,100,61.25,26,145,100,0.03,0,3,100,204.30,167,291
