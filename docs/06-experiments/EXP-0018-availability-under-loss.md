@@ -1,7 +1,7 @@
 ---
 title: "EXP-0018 — Availability under message loss"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-21
 updated: 2026-10-21
 tags: [chronos]
@@ -78,26 +78,88 @@ Counterexamples:
 
 ## Reproducibility record
 
-Not executed.
+- 2026-10-21, Claude Code cloud session, Linux 6.18 x86_64, Eclipse Temurin
+  25.0.4.1+1.
+- **The run:** the same clean revision and JAR as EXP-0017: `cdf713f`, JAR
+  SHA-256 `49527d21…772c`.
+- Datasets, each starting with its provenance line:
+  - [exp-0018-runs.csv](data/exp-0018-runs.csv) (600 rows, SHA-256 `0f0cea7f…2cfff6fc`);
+  - [exp-0018-summary.csv](data/exp-0018-summary.csv) (20 groups, `956d1f1d…331b2b68`);
+  - [exp-0018-timeline.csv](data/exp-0018-timeline.csv) (600 rows, `273715e6…500aedc0`);
+  - [exp-0018-series.csv](data/exp-0018-series.csv) (1640 samples, `e4746d95…52076701`).
 
 ## Observations
 
-Not executed.
+Mean `unavailable_ticks` over 30 seeds, with minimum–maximum. Below it: runs
+whose last leader was still available at t=400 (`settled_tick` present).
+
+| Loss | Plain | PreVote | CheckQuorum | PreVote + CheckQuorum |
+|---|---|---|---|---|
+| 0‰ | 0.00 | 0.00 | 0.00 | 0.00 |
+| 50‰ | 0.13 (0–4) | 0.00 | 0.13 (0–4) | 0.00 |
+| 100‰ | 2.13 (0–24) | 0.00 | 2.13 (0–24) | 0.00 |
+| 200‰ | 16.80 (0–63) | 0.00 | 19.23 (0–63) | **2.87 (0–67)** |
+| 300‰ | **57.80 (0–148)** | **0.00** | 59.50 (4–148) | **22.83 (0–114)** |
+| settled at 300‰ | 24/30 | 30/30 | 24/30 | 28/30 |
+
+- **`stale_ticks`:**
+  - 0 in every run with PreVote, with or without CheckQuorum, at every level;
+  - without PreVote, means of 4.43 and 10.80 at 200‰ and 300‰, and 4.37 and
+    10.10 with CheckQuorum alone.
+
+  A leader that steps down under CheckQuorum is never stale. Staleness here
+  comes only from a leader that has not yet heard of a higher term.
+- **Shape over time at 300‰** (`available`, mean over 30 seeds):
+  - with PreVote, the curve reaches 1.00 by t=160 and stays there;
+  - without it, the curve hovers between about 0.7 and 0.9 after the first
+    elections;
+  - PreVote with CheckQuorum lies in between, with dips where leaders gave way.
+- **EXP-0011's 12 runs** (no PreVote, no CheckQuorum, not converged): no
+  available leader at t=400 in 3 (seeds 2, 15, and 22 at 300‰). The other 9
+  settled at t=379 to t=400.
+- **Exploratory, the other arms:**
+  - CheckQuorum alone left 12 runs not converged as well, partly different
+    seeds (7 and 27 instead of 6 and 15 at 300‰). Each has no available
+    leader at the end (3) or settled at t=379 or later (9);
+  - PreVote alone has no non-converged run;
+  - PreVote with CheckQuorum has one (seed 8 at 300‰), with no available
+    leader at t=400.
 
 ## Analysis and limitations
 
-Not executed. Known limits in advance:
-- `available` uses the partition's sides, not message loss. Here there is no
-  partition, so it means "an up leader with the highest term among up nodes",
-  even if its messages are being lost;
-- one cluster size, one timing configuration, and one horizon;
-- 30 seeds per group are evidence, not proof.
+- **H0 supported:** 600 of 600 rows equal EXP-0016's.
+- **H1 supported:** at 0‰, no gap and no stale tick in 120 runs, and every run
+  settled exactly at its first leader tick.
+- **H2 supported, more strongly than predicted:** with PreVote alone, not one
+  tick without an available leader after the first, in all 150 runs at every
+  loss level. The prediction was "at most a tenth" of the plain arm's 57.80.
+- **H3 supported:** at 0–100‰, every CheckQuorum run's timeline equals its
+  twin's (180 pairs).
+- **H4 supported:** at 300‰, 22.83 ticks with PreVote and CheckQuorum against
+  0.00 with PreVote alone. That is the cost of the 12 step-downs found in
+  EXP-0016, now in ticks.
+- **H5 supported:** the timeline reproduces EXP-0011's manual replays
+  automatically. All 12 non-converged runs either had an election running at
+  the horizon or had a leader for at most 21 ticks.
+  - The answer to EXP-0011's open question: these runs were *settling* when the
+    horizon cut them off. None had a long-settled leader with diverged logs.
+  - The same holds for every non-converged run of the other arms.
+- **What PreVote buys, in ticks:** at 300‰, an unprotected cluster spends about
+  58 of its ~350 ticks after the first election with no leader able to commit;
+  with PreVote it spends none.
+- **Limits:**
+  - `available` uses partitions, not message loss. With no partition here, it
+    means "an up leader with the highest term among up nodes", even while its
+    messages are being lost;
+  - one cluster size, one timing configuration, and one horizon;
+  - 30 seeds per group are evidence, not proof.
 
 ## Run history
 
 | Date | Revision | Outcome |
 |---|---|---|
 | 2026-10-21 | — | Planned; hypotheses committed before the first run |
+| 2026-10-21 | `cdf713f` | 600 runs: H0–H5 supported. With PreVote, an available leader at every tick after the first at every loss level; at 300 per mille 57.80 unavailable ticks without it; EXP-0011's non-converged runs were settling |
 
 [EXP-0011](EXP-0011-loss-and-elections.md) · [EXP-0016](EXP-0016-checkquorum-loss.md) ·
 [EXP-0017](EXP-0017-stale-leader-time.md) · [ADR-0014](../05-decisions/0014-time-series-metrics.md) ·

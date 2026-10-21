@@ -1,7 +1,7 @@
 ---
 title: "EXP-0017 — How long a stale leader lasts"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-21
 updated: 2026-10-21
 tags: [chronos]
@@ -100,26 +100,92 @@ Counterexamples:
 
 ## Reproducibility record
 
-Not executed.
+- 2026-10-21, Claude Code cloud session, Linux 6.18 x86_64, Eclipse Temurin
+  25.0.4.1+1.
+- **The run:** clean revision `cdf713f`, the pre-registration commit, in a
+  separate worktree (source digest `a875dd3a…0107`). Its JAR has SHA-256
+  `49527d21…772c`, built by `verify` (226 tests) at that revision.
+- Datasets, each starting with its provenance line:
+  - [exp-0017-runs.csv](data/exp-0017-runs.csv) (160 rows, SHA-256 `086b6c3d…49321172`);
+  - [exp-0017-summary.csv](data/exp-0017-summary.csv) (8 groups, `4a5985be…89d8f02c`);
+  - [exp-0017-timeline.csv](data/exp-0017-timeline.csv) (160 rows, `10457cd2…d90cafbb`);
+  - [exp-0017-series.csv](data/exp-0017-series.csv) (504 samples, `cdb989f7…e63d2c62`).
+- Line charts are not committed; `report` draws them (ADR-0011).
 
 ## Observations
 
-Not executed.
+Means over 20 seeds, with minimum–maximum. C is the cut tick: t=80, or t=101
+for the one delayed run.
+
+| Scenario | Conditions | `stale_ticks` | `unavailable_ticks` | `settled_tick` − C |
+|---|---|---|---|---|
+| stale-leader | no loss | 93.40 (90–97) | 24.30 (19–47) | 24.30 (19–47) |
+| stale-leader-prevote | no loss | 92.50 (90–96) | 33.15 (21–64) | 33.15 (21–64) |
+| stale-leader-checkquorum | no loss | **30.75 (26–37)** | **44.65 (19–58)** | **91.15 (19–127)** |
+| stale-leader-prevote-checkquorum | no loss | **31.30 (28–36)** | 33.15 (21–64) | 33.15 (21–64) |
+| stale-leader | 50‰ | 93.40 (90–99) | 28.55 (18–69) | 34.05 (18–159) |
+| stale-leader-prevote | 50‰ | 93.45 (90–97) | 37.95 (0–100) | 39.40 (27–100) |
+| stale-leader-checkquorum | 50‰ | **32.85 (27–47)** | **51.35 (22–85)** | **93.40 (22–159)** |
+| stale-leader-prevote-checkquorum | 50‰ | **25.50 (15–35)** | 39.65 (0–100) | 42.10 (27–100) |
+
+- **Shape over time** (`leaders`, mean without loss):
+  - without CheckQuorum, two nodes believe they lead for most of the cut, and
+    the mean is 2.00 from about t=130 to t=160;
+  - with CheckQuorum it never rises much above 1;
+  - with CheckQuorum alone it drops to 0.30 around t=180–190. This is the
+    election that follows the disruptive rejoin.
+- **The two extreme PreVote runs at 50‰:**
+  - **Seed 15 (100 unavailable ticks):** the four-node side split its votes
+    from the cut to t=180, as in EXP-0015, where its `y=1` was refused.
+  - **Seed 14 (0 unavailable ticks):** this is the delayed run. Its first
+    leader appeared at t=101 and was cut off in the same tick, so no leader was
+    available at the end of any tick before the other side elected one at
+    t=130. "From the first available tick" therefore starts at t=130, and the
+    29 leaderless ticks before it are not counted. That is an edge of the
+    metric's definition, not a measurement of zero.
 
 ## Analysis and limitations
 
-Not executed. Known limits in advance:
-- `available` uses the partition's sides, not message loss: a leader whose
-  messages are all lost still counts (ADR-0014);
-- the series table samples every 10 ticks, while the time metrics use every
-  tick;
-- one schedule, one cluster size, and one timing configuration.
+- **H0 supported:** 160 of 160 rows equal EXP-0015's. Measuring timelines
+  changed no run.
+- **H1 supported:** without CheckQuorum, the stale leader lasted 90 to 99 ticks
+  in all 80 runs. The lower bound of 90 was met exactly.
+- **H2 supported:** without loss, 28 to 36 ticks with PreVote and CheckQuorum
+  (bound 21–40), and 26 to 37 with CheckQuorum alone (bound 21–60).
+  - The allowance for a post-heal episode was not needed in the CheckQuorum
+    arm.
+  - The 26-tick minimum is below the PreVote arm's 28. Each arm's own election
+    timing shifts where its check windows fall.
+- **H3 supported:** at 50‰, mean 32.85 against 93.40, and 25.50 against
+  93.45.
+- **H4 supported:** without loss, all 20 PreVote-and-CheckQuorum runs have the
+  same `unavailable_ticks` and `settled_tick` as PreVote alone.
+- **H5 supported:**
+  - every run settled;
+  - without loss, every run of the three other arms settled before the heal;
+  - all 26 CheckQuorum-alone runs with a third leader term settled after it.
+- **H6 supported:** CheckQuorum alone raised the mean unavailable time from
+  24.30 to 44.65 ticks, and from 28.55 to 51.35. The disruptive rejoin costs
+  about 20 ticks without a leader.
+- **Synthesis with EXP-0015:**
+  - CheckQuorum cuts a stale leader's life from at least 90 ticks to about 30;
+  - with PreVote, it does so without adding a single unavailable tick (H4);
+  - without PreVote, it trades the stale leader for about 20 more leaderless
+    ticks after the heal.
+- **Limits:**
+  - `available` uses the partition's sides, not message loss; a leader whose
+    messages are all lost still counts (ADR-0014);
+  - "from the first available tick" misses a leaderless stretch that comes
+    before any available leader (seed 14 above);
+  - the series table samples every 10 ticks; the time metrics use every tick;
+  - one schedule, one cluster size, and one timing configuration.
 
 ## Run history
 
 | Date | Revision | Outcome |
 |---|---|---|
 | 2026-10-21 | — | Planned; hypotheses committed before the first run |
+| 2026-10-21 | `cdf713f` | 160 runs: H0–H6 supported. Stale leader 90–99 ticks without CheckQuorum, about 30 with it; with PreVote, no extra unavailable tick |
 
 [EXP-0015](EXP-0015-checkquorum-stale-leader.md) · [EXP-0018](EXP-0018-availability-under-loss.md) ·
 [ADR-0014](../05-decisions/0014-time-series-metrics.md) · [Methodology](methodology.md)
