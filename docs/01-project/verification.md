@@ -9,6 +9,52 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.7 read-only query gate — 2026-10-21
+
+**Mutation probe** at `19538a9`, from a clean worktree, with a no-op control that
+passed both `test` and `verify`. The new mutants replaced whole files
+(`probe3.sh`); the earlier ones were re-targeted to their current lines
+(`probe2.sh`). The two lists ran side by side; each mutant ran once.
+
+| Area | Mutants | Killed by tests |
+|---|---|---|
+| `RaftNode` (query refusal and hints, both modes, the commit wait, rounds, echoes, the majority, step-down and recovery, step 4) | 19 | 13 |
+| `RaftMessage` (the probe printed only when nonzero, the negative probe) | 2 | 2 |
+| `RaftClient` (read retries and numbering, `invokedAt`, input while idle or before the start, read mode, commands, reply kinds) | 11 | 10 |
+| `Reads` and `KeyValue` (first executions, acknowledgement order, the stale rule, value matching, ticks) | 10 | 9 |
+| `RaftInvariants` (the stale check, the mode, the value check) | 3 | 3 |
+| `RunMetrics`, `ExperimentRunner`, `ExperimentPlan` (read columns, `metrics reads`, charts, format) | 7 | 7 |
+| `StaleReadScenario`, `ScenarioCatalog`, `ChronosApplication` (the cut, the timing, the deadline, the clients, the catalog, the CLI) | 11 | 9 |
+| v1.5 and v1.6 mutants re-targeted to the current lines (regression) | 87 | 87 |
+| **Total** | **150** | **140** |
+
+The ten survivors:
+- **Tests were missing (5).** Each new test was checked against its mutant.
+  - `Q8`: half of an even cluster counted as a majority for a read
+    (`halfOfAnEvenClusterDoesNotConfirmARead`).
+  - `Q14` and `Q15`: waiting reads kept across a step-down or a recovery
+    (`readsDoNotOutliveTheLeadershipThatTookThem`).
+  - `R2`: a write's latest execution used instead of its first (a case in
+    `readsAreJudgedAgainstAcknowledgedWrites`).
+  - `D4`: the scenario's deadline ignoring a late first leader
+    (`theDeadlineMovesWithALateLeader`, a rule over thirty lossy seeds, some of
+    which need the moved deadline).
+- **Equivalent, and the code was simplified (3).**
+  - `Q19`: a stepping-down leader's refusal hint was always empty, because it
+    steps down on a higher term before hearing from its successor. It now
+    refuses with no hint (`0aba155`).
+  - `C5`: the client's `started` flag repeated what its operation list tells
+    (`0aba155`).
+  - `D8`: the scenario checked that the *writer* completed `x=2`; only the
+    writer writes, so the check names no client now (`42d765c`).
+- **Equivalent, and kept (2).** `Q17` (answer at the commit index) and `Q18`
+  (no check that the state machine reached the read index): the leader applies
+  as it commits, so both indexes are always equal. The answer still reports the
+  applied index, which is what it read, and step 4 stays checked so a later
+  change that applies asynchronously fails loudly instead of answering early.
+
+Gate: pending.
+
 ## v1.6 latency gate — 2026-10-21 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
