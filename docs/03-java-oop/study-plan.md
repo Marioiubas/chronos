@@ -179,6 +179,17 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
 45. **CheckQuorum against ReadIndex (v1.7):** EXP-0022 found no stale `LOCAL`
     read with CheckQuorum. Explain the timing window that still allows one,
     and why ReadIndex's guarantee does not depend on timing.
+46. **A handover by hand (v1.8):** run `java -jar build/chronos.jar handover
+    transfer` and find t=120 (the request and `TimeoutNow`), t=122 (n2 stands;
+    n1 refuses `x=9` with hint n2), t=124 (n1 steps down), and t=126 (n2
+    leads). Why could n1 send `TimeoutNow` at once, and why does n2 not need a
+    pre-vote?
+47. **A lost target by hand (v1.8):** run `handover lost-target` and explain
+    t=122 (the dropped `TimeoutNow`), t=140 (the abort), and why the election
+    after t=141 split. Why does `TimeoutNow` go out only once?
+48. **The cost measured (v1.8):** EXP-0023 found a transfer unavailable for 4–6
+    ticks and a crash for 19–95. Derive both bounds from the timing, and say
+    why the timeline counts a transferring leader as available.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

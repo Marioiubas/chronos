@@ -116,6 +116,14 @@ tags: [chronos]
   weaker guarantee than ReadIndex's?
 - EXP-0022's H2 failed in one run of 120. What happened, and what did EXP-0020
   already teach about deadlines?
+- What are the three steps of a leadership transfer, and why must the leader
+  stop accepting client requests during it?
+- Why does the target skip PreVote, and why does an ordinary vote request still
+  work while followers hear the old leader?
+- What happens if `TimeoutNow` is lost, and why is it not sent again?
+- Why is a transfer not a new role of `RaftNode`?
+- EXP-0023: why did a lost target cost more than a crash, although the
+  dissertation's text suggests the same cost?
 - Why can a 3-node majority side stay leaderless longer than a 5-node cluster?
 - What does `RaftCluster` do, and why does it have no method that changes a node?
 - Why does the laboratory window never see a `RaftNode`, and what enforces that?

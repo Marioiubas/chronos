@@ -53,7 +53,10 @@ on its own.
   as a `NodeBehavior` like a server. `RaftCluster.withClients` keeps it out of
   the membership. Since v1.7 clients also read, and a scenario can hand them
   operations as input; `Reads` (in `consensus`) judges every answered read for
-  both the monitor and the metrics. The network, trace, and experiment code gained no special
+  both the monitor and the metrics. Since v1.8 a scenario or the laboratory can
+  hand a leader a transfer request as input (`TransferLeadership`); `Transfers`
+  (in `consensus`) decides each transfer's outcome, again for the demo and the
+  metrics alike. The network, trace, and experiment code gained no special
   case for it.
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See

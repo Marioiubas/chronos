@@ -98,8 +98,9 @@ rule (current term only, hence the no-op), and the monitors' list.
   Since v1.4, experiments can vary the heartbeat and the cluster size (slide 12e).
   Since v1.5, a client on the network can retry, exactly once (slide 12f).
   Since v1.6, experiments can also set the link latency (slide 12g). Since
-  v1.7, clients can read, stale or linearizable (slide 12h).
-- Not implemented: leadership transfer, membership changes, snapshots,
+  v1.7, clients can read, stale or linearizable (slide 12h). Since v1.8, a
+  leader can hand over before maintenance (slide 12i).
+- Not implemented: membership changes, snapshots (both committed next),
   lease-based and follower reads.
 - The monitors check election safety, log matching, leader completeness, and
   state-machine safety on every trace. They can find counterexamples; they do not
@@ -311,6 +312,25 @@ run twice as long), side by side; then cluster W (40–80, heartbeat 8).
 - **Honest result:** one prediction failed in 1 of 120 runs, on the scenario's
   deadline, the same lesson as EXP-0020.
 
+## 12i. Result 10: leadership transfer (EXP-0023)
+
+**Shows:** the `transfers_completed` bar chart of
+[EXP-0023](../06-experiments/EXP-0023-leadership-transfer.md), and the
+`handover transfer` trace from t=120 to t=126.
+
+**Notes:**
+- **New in v1.8:** a leader that must go down hands over first (Ongaro §3.10).
+  It stops taking client requests, catches the target up, and sends one
+  `TimeoutNow`; the target stands at once, without a pre-vote.
+- **The saving:** without loss a transfer left the cluster without an available
+  leader for 4–6 ticks, a crash for 19–95, in all 800 pairs.
+- **When it fails:** a lost `TimeoutNow` means an abort after the minimum
+  timeout; at 100‰ about one transfer in seven did not complete. A transfer to
+  a server that is already down always aborts, and then costs more than a crash.
+- **Honest result:** the dissertation never evaluated the extension, so there
+  are no published numbers to compare with; the first expectation for a lost
+  target was wrong, and a hand-checked trace showed why.
+
 ## 13. How it is verified
 
 **Shows:** the `verify` output (test count, architecture, docs, golden-master
@@ -330,7 +350,7 @@ demos) and the mutation-probe totals from
 **Shows:** a short list: no membership changes or snapshots; ticks are not
 seconds; loss is independent per message; "available" sees partitions, not
 loss; latency is the same on every link; one request at a time per client;
-reads only at the leader.
+reads only at the leader; one leadership transfer at a time, to a named target.
 
 **Notes:**
 - Name the next experiment you would run (for example, latency that differs per

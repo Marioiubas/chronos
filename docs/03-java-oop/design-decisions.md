@@ -652,5 +652,47 @@ the one in progress.
   and hint rules; only the retry decision differs (a read is always retried,
   with a new number, because it changes nothing).
 
+## v1.8: a transfer is two fields of the leader
+
+A leader in the middle of a transfer is still a leader, so the transfer is not a
+new `Role`. `RaftNode` keeps `transferTarget` (null when none) and
+`timeoutNowSent`.
+- **Why not a role:** every rule about leaders (heartbeats, commit, CheckQuorum,
+  the monitor's one-leader-per-term check) still applies while transferring. A
+  new role would have to copy them all.
+- **One question for every client path:** `acceptsClients()` (leads and is not
+  transferring) and `hint()` (the target while transferring, else the known
+  leader) serve requests, queries, and commands alike.
+- **The end of a leadership ends the transfer:** `stepDown` cancels the
+  `transfer` timer and clears the target, so the timer can never fire on a
+  follower, and that would be an invalid state that fails loudly.
+
+## v1.8: a request as input, an order as a message
+
+`TransferLeadership` is scenario input, like `ClientCommand`; `TimeoutNow` is a
+`RaftMessage` between servers.
+- **Who decides:** an operator (the scenario or the lab user) decides *that*
+  leadership should move; the protocol decides *how*. Input keeps that line.
+- **Rejections are observations, not exceptions:** the node can only judge the
+  request when it arrives (is it still the leader? is it busy?), so it records
+  `TransferRejected` with a reason. A target outside the cluster is invalid
+  input and throws.
+- **The sealed `RaftMessage`** made the compiler list every `switch` that had to
+  learn the new message.
+
+## v1.8: a set of optional metric groups
+
+With a third optional group, `ExperimentPlan` replaced its two booleans
+(`measureClients`, `measureReads`) by a set of `Metric.Group`s and
+`measures(group)`.
+- **Why:** one flag per group meant a new constructor and a new branch in every
+  consumer each time; a set needs neither, and the plan file format did not
+  change.
+- **The run group is never in the set:** it is always measured, and the record
+  rejects it, so there is one way to say "run metrics".
+- **The same order everywhere:** `format()` writes the `metrics` lines in the
+  enum's order, whatever order a file used, so a plan prints the same way after
+  a round trip.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

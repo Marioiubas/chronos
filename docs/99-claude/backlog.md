@@ -54,9 +54,11 @@ After v1.7 the session proposed four milestones; the owner chose all four, in
 this order. Each still gets its ADR first and is finished and verified before
 the next starts.
 
-- [ ] **v1.8 leadership transfer** (Ongaro 2014, §3.10): a leader hands over to a
+- [x] **v1.8 leadership transfer** (Ongaro 2014, §3.10): a leader hands over to a
   caught-up follower with `TimeoutNow`, so a planned step-down costs no
-  election timeout; it aborts after about an election timeout.
+  election timeout; it aborts after about an election timeout;
+  [ADR-0019](../05-decisions/0019-leadership-transfer.md), EXP-0023, and the
+  [v1.8 journal](../07-journal/2026-10-21-v1.8-leadership-transfer.md).
 - [ ] **v1.9 snapshots and log compaction** (§5): a server compacts its applied
   prefix into a snapshot; a leader sends `InstallSnapshot` to a follower too far
   behind.

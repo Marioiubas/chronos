@@ -716,3 +716,55 @@ client's observations. `ClientScenario` (in `app`) builds the `client` demo;
 
 [Domain model](../02-architecture/domain-model.md) ·
 [OOP mapping](../03-java-oop/design-decisions.md)
+
+## Leadership transfer (v1.8)
+
+```mermaid
+classDiagram
+    class TransferLeadership {
+        <<record>>
+        +NodeId target
+    }
+    class TimeoutNow {
+        <<record>>
+        +long term
+    }
+    class TransferStarted {
+        <<record>>
+        +long term
+        +NodeId target
+    }
+    class TransferAborted {
+        <<record>>
+        +long term
+        +NodeId target
+    }
+    class TransferRejected {
+        <<record>>
+        +NodeId target
+        +Reason reason
+    }
+    class Transfers {
+        +of(List~TraceEvent~)$ List~Outcome~
+    }
+    class RaftNode {
+        -NodeId transferTarget
+        -boolean timeoutNowSent
+        -acceptsClients() boolean
+        -hint() NodeId
+    }
+    class HandoverScenario {
+        +render(Variant, RaftConfig, NetworkConditions)$ List~String~
+    }
+    RaftNode ..> TransferLeadership : takes as input
+    RaftNode ..> TimeoutNow : sends
+    RaftNode ..> TransferStarted : observes
+    Transfers ..> TransferStarted : decides
+    RunMetrics ..> Transfers
+    HandoverScenario ..> Transfers
+    RaftInvariants ..> TransferStarted : checks discipline
+```
+
+`TimeoutNow` is one of the sealed `RaftMessage` records; `ExperimentPlan` keeps a
+set of optional `Metric.Group`s; `LabAction.Transfer` is the lab's new action
+([ADR-0019](../05-decisions/0019-leadership-transfer.md)).

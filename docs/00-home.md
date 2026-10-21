@@ -12,7 +12,7 @@ tags: [chronos]
 Chronos is a Java simulation laboratory built to make object-oriented design and
 distributed-systems behavior explainable through controlled experiments.
 
-**v0.1 through v1.7 complete:**
+**v0.1 through v1.8 complete:**
 - the scheduler;
 - a seeded virtual network with crashes, recovery, partitions, and client input;
 - Raft elections, log replication, commitment, and recovery, with invariant
@@ -24,11 +24,12 @@ distributed-systems behavior explainable through controlled experiments.
 - opt-in PreVote and CheckQuorum, each with before/after experiments (v1.1,
   v1.2);
 - clients on the network that retry, with per-client sessions for exactly-once
-  execution (v1.5), and that read, stale or linearizable (v1.7).
+  execution (v1.5), and that read, stale or linearizable (v1.7);
+- leadership transfer before maintenance (v1.8).
 
 The owner chose four milestones after v1.7, in order: v1.8 leadership
-transfer, v1.9 snapshots and log compaction, v1.10 membership changes, and
-v1.11 client features. See the [roadmap](01-project/roadmap.md).
+transfer (complete), v1.9 snapshots and log compaction, v1.10 membership
+changes, and v1.11 client features. See the [roadmap](01-project/roadmap.md).
 Read the [status](01-project/status.md) before assuming a feature exists. The
 executable prints the demo traces, opens the laboratory, replays or renders lab
 scripts, and runs experiment plans.
@@ -48,7 +49,8 @@ scripts, and runs experiment plans.
    [0015](05-decisions/0015-cluster-shapes-in-plans.md),
    [0016](05-decisions/0016-client-retries-and-deduplication.md),
    [0017](05-decisions/0017-latency-in-cluster-lines.md),
-   [0018](05-decisions/0018-read-only-queries.md)).
+   [0018](05-decisions/0018-read-only-queries.md),
+   [0019](05-decisions/0019-leadership-transfer.md)).
 2. Consult [architecture](02-architecture/overview.md), [engine contract](02-architecture/deterministic-engine.md),
    and [accepted decisions](05-decisions/index.md).
 3. Choose a scoped item from the [backlog](99-claude/backlog.md), verify it, and

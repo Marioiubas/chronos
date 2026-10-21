@@ -11,8 +11,12 @@ tags: [chronos]
 
 ## Current state (2026-10-21)
 
-**v0.1 through v1.7 are complete.** The owner chose each milestone after the
+**v0.1 through v1.8 are complete.** The owner chose each milestone after the
 original roadmap ended at v1.0.
+- **v1.8 leadership transfer:**
+  [ADR-0019](../05-decisions/0019-leadership-transfer.md),
+  [EXP-0023](../06-experiments/EXP-0023-leadership-transfer.md), and the
+  [v1.8 journal](../07-journal/2026-10-21-v1.8-leadership-transfer.md).
 - **v1.7 read-only queries with several clients:**
   [ADR-0018](../05-decisions/0018-read-only-queries.md),
   [EXP-0022](../06-experiments/EXP-0022-stale-reads.md), and the
@@ -73,7 +77,8 @@ history; never edit a dataset by hand. Presentation figures:
 [figures](../10-presentation/figures.md).
 
 Other commands:
-- the demos `flood`, `raft`, `replicate`, and `partition minority-leader|majority-leader`
+- the demos `flood`, `raft`, `replicate`, `partition minority-leader|majority-leader`,
+  `stale-leader`, `client MODE`, `stale-read MODE`, and `handover VARIANT`
   (with `seed=… jitter=… loss=…`), and `ordering`;
 - `lab`, which needs a display.
 
@@ -105,16 +110,33 @@ For each milestone:
 7. Write an experiment record, a journal entry, and status, then push.
 8. For a new experiment, commit and push the plan and hypotheses before the
    first run (pre-registration, as in EXP-0011).
+9. Give probe mutants that can stop a scenario's progress a timeout
+   (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
+   detected failure.
 
-## Next step: v1.8 leadership transfer
+## Next step: v1.9 snapshots and log compaction
 
 After v1.7 the owner chose four milestones, in order ("lets do 1 through 4 in
-order"): v1.8 leadership transfer, v1.9 snapshots and log compaction, v1.10
+order"). v1.8 is complete; next are v1.9 snapshots and log compaction, v1.10
 membership changes, and v1.11 client features (follower reads, several requests
 per client, clients in the laboratory). See the [backlog](backlog.md). Each gets
-its ADR first and is finished and verified before the next starts. Start v1.8
-with ADR-0019, from Ongaro 2014, §3.10 (and §4.2.3's permission flag, which
-matters once v1.10 adds the lease rule on real votes).
+its ADR first and is finished and verified before the next starts. Start v1.9
+with ADR-0020, from Ongaro 2014, chapter 5 (snapshotting the state machine,
+`InstallSnapshot`), and decide what a snapshot holds here: the applied commands
+and the client sessions (ADR-0016), since both are state-machine state.
+
+**Lessons from v1.8:**
+- Trace the first hand-checked run of every variant before writing hypotheses.
+  ADR-0019 expected a lost target to cost what a crash does; the trace showed a
+  split vote among three survivors, and the experiment confirmed a larger cost.
+- A scenario's load can drift: with jitter, writes handed every 10 ticks took up
+  to 12 each, so the "target is caught up" claim failed in about a quarter of
+  the jitter runs. Derive the load's own timing, not only the protocol's.
+- Check a plan with `report` limits before registering it: `report` refuses
+  more than eight scenarios with series lines. The split was recorded as an
+  amendment before any run.
+- Anchor a scenario's later ticks to the event they follow (here the crash), so
+  a plan's longer timeouts cannot reorder them.
 
 **Lessons from v1.7:**
 - A deadline in a scenario is a branch of every hypothesis. EXP-0020 and

@@ -365,6 +365,41 @@ would hide.
   plan, in `verify`.
 - **Experiment:** EXP-0022.
 
+## Transfer checks (v1.8, implemented)
+
+- **Values** (`RaftValuesTest`): `TimeoutNow`, the three observations, and the
+  input validate their fields and print as expected.
+- **The monitor** (`RaftValuesTest`): hand-built traces with an append during a
+  transfer (a violation), appends after an abort or after leadership ended
+  (fine), a same-term leader state that keeps the transfer going, and transfers
+  started by a follower, by a leader of another term, and by a node never seen
+  (each a violation).
+- **The outcomes** (`RaftValuesTest`): `Transfers` decides completed, aborted,
+  failed, and undecided transfers; keeps two at once in start order; matches an
+  abort to its own term; and rejects an abort with no start.
+- **Server rules** (`RaftNodeTest`, scripted peers and client): `TimeoutNow`
+  at once to a caught-up target and only once; requests, queries, and commands
+  refused with the target as hint; the abort after the minimum timeout and the
+  return to accepting; a lagging target caught up first (an immediate
+  `AppendEntries`, then `TimeoutNow` only when its reply shows the whole log);
+  `TimeoutNow` starting a real election at once with and without PreVote, also
+  from a pre-candidate; a stale one ignored; one at a leader or a candidate of
+  its term failing; rejections for each reason; a step-down cancelling the
+  timer; a recovery forgetting the transfer.
+- **Demo** (`HandoverScenarioTest`): the three variants hand-checked; all three
+  over seeds and configurations, with the abort bounding the wait; transfers
+  under loss; 3 and 7 servers, a long timeout, and the minimum sizes; the
+  summary line and the transfer metrics.
+- **Experiments and command line:** `metrics transfers` parses, formats in
+  group order, and guards charts; the runner adds the columns only then;
+  `handover VARIANT`; the catalog's thirteen demos per configuration.
+- **Laboratory:** the script line round-trips and is validated; a recorded
+  transfer replays to the same trace; the controller and the button; the window
+  under Xvfb (`tools/LabWalkthrough.java`).
+- **Fixtures:** the `transfer` and `lost-target` traces, hand-checked hop by hop,
+  and a transfers plan, in `verify`.
+- **Experiment:** EXP-0023.
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action

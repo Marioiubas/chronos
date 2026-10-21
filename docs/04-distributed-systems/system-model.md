@@ -38,6 +38,12 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   acknowledged writes: a read is stale when it misses a write whose client heard
   it completed before the read began. Every node shares one logical clock, so
   the model cannot show the clock-drift risk of lease-based reads.
+- **Leadership transfer (v1.8, ADR-0019).** An operator, modeled as scenario or
+  lab input, may ask a leader to hand over to a named server. `TimeoutNow` has
+  the same effect as the target's election timer firing, so it needs no new
+  safety argument: any server may time out early. Voters have no rule against
+  real votes while they hear from a leader (§4.2.3 is not modeled), so a
+  transfer's election needs no permission flag.
 
 **Since v1.6** an experiment can set the fixed latency of every link per
 cluster ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).
