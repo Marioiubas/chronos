@@ -582,6 +582,9 @@ public final class RaftNode implements NodeBehavior {
             }
             if (follower.equals(learner)) {
                 catchUp(context, match > before);
+                if (!nextIndex.containsKey(follower)) {
+                    return; // its addition was aborted
+                }
             }
             if (lastIndex() > last) {
                 replicateToAll(context); // a configuration entry was appended (ADR-0021)

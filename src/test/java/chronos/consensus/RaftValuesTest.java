@@ -30,7 +30,12 @@ public final class RaftValuesTest {
                 new TestCase("RaftValuesTest.transfersAreDecidedByWhatHappensFirst", suite::transfersAreDecidedByWhatHappensFirst),
                 new TestCase("RaftValuesTest.snapshotValuesValidateCopyAndPrintRanges", suite::snapshotValuesValidateCopyAndPrintRanges),
                 new TestCase("RaftValuesTest.monitorChecksSnapshots", suite::monitorChecksSnapshots),
-                new TestCase("RaftValuesTest.logMonitorComparesOnlyWhatBothLogsKeep", suite::logMonitorComparesOnlyWhatBothLogsKeep)
+                new TestCase("RaftValuesTest.logMonitorComparesOnlyWhatBothLogsKeep", suite::logMonitorComparesOnlyWhatBothLogsKeep),
+                new TestCase("RaftValuesTest.membershipsCountOnlyMembersAndChangeByOneServer", suite::membershipsCountOnlyMembersAndChangeByOneServer),
+                new TestCase("RaftValuesTest.membershipValuesValidateAndPrintOnlyWhenSet", suite::membershipValuesValidateAndPrintOnlyWhenSet),
+                new TestCase("RaftValuesTest.monitorCountsVotesOverTheLeadersOwnMembership", suite::monitorCountsVotesOverTheLeadersOwnMembership),
+                new TestCase("RaftValuesTest.monitorChecksConfigurationDiscipline", suite::monitorChecksConfigurationDiscipline),
+                new TestCase("RaftValuesTest.logMonitorCountsTheLatestCommittedMembership", suite::logMonitorCountsTheLatestCommittedMembership)
         );
     }
 
@@ -627,5 +632,257 @@ public final class RaftValuesTest {
         // Every log needs an offset, and no offset is without a log.
         var partial = new TreeMap<NodeId, Long>(java.util.Map.of(new NodeId(1), 2L));
         assertThrows(IllegalArgumentException.class, () -> RaftInvariants.logViolations(logs, partial, trace));
+    }
+
+    private static final NodeId M1 = new NodeId(1);
+    private static final NodeId M2 = new NodeId(2);
+    private static final NodeId M3 = new NodeId(3);
+    private static final NodeId M4 = new NodeId(4);
+    private static final NodeId M5 = new NodeId(5);
+
+    private static Membership members(NodeId... nodes) {
+        return Membership.of(List.of(nodes));
+    }
+
+    private void membershipsCountOnlyMembersAndChangeByOneServer() {
+        var three = members(M3, M1, M2);
+        assertEquals("n1,n2,n3", three.toString());
+        assertEquals("-", Membership.EMPTY.toString());
+        assertEquals(3, three.size());
+        assertTrue(three.contains(M2));
+        assertFalse(three.contains(M4));
+        assertTrue(Membership.EMPTY.isEmpty());
+        assertFalse(three.isEmpty());
+        // A majority counts members only: other servers never help, and half of an even membership is a tie.
+        assertTrue(three.isMajority(List.of(M1, M2)));
+        assertFalse(three.isMajority(List.of(M1)));
+        assertFalse(three.isMajority(List.of(M1, M4, M5)));
+        assertTrue(three.isMajority(List.of(M1, M2, M4, M5)));
+        var four = three.with(M4);
+        assertEquals("n1,n2,n3,n4", four.toString());
+        assertFalse(four.isMajority(List.of(M1, M2)));
+        assertTrue(four.isMajority(List.of(M1, M2, M3)));
+        assertFalse(Membership.EMPTY.isMajority(List.of(M1)));
+        assertTrue(members(M1).isMajority(List.of(M1)));
+        // Changes: one server, which must change the membership.
+        assertEquals(members(M1, M3), three.without(M2));
+        assertThrows(IllegalArgumentException.class, () -> three.with(M1));
+        assertThrows(IllegalArgumentException.class, () -> three.without(M4));
+        assertTrue(three.differsByOne(four));
+        assertTrue(four.differsByOne(three));
+        assertTrue(three.differsByOne(members(M1, M2)));
+        assertFalse(three.differsByOne(three));
+        assertFalse(three.differsByOne(members(M1, M2, M4)));
+        assertFalse(three.differsByOne(four.with(M5)));
+        assertFalse(three.differsByOne(members(M1)));
+        // Immutable: a copy of the given set, which cannot be changed through the value.
+        var source = new java.util.TreeSet<>(List.of(M1, M2));
+        var copied = new Membership(source);
+        source.add(M3);
+        assertEquals("n1,n2", copied.toString());
+        assertThrows(UnsupportedOperationException.class, () -> copied.members().add(M4));
+        assertThrows(NullPointerException.class, () -> new Membership(null));
+        // The two changes.
+        var add = new AddServer(M4);
+        assertTrue(add.changes(three));
+        assertFalse(add.changes(four));
+        assertEquals(four, add.applyTo(three));
+        var remove = new RemoveServer(M3);
+        assertTrue(remove.changes(three));
+        assertFalse(remove.changes(members(M1, M2)));
+        assertEquals(members(M1, M2), remove.applyTo(three));
+        assertThrows(NullPointerException.class, () -> new AddServer(null));
+        assertThrows(NullPointerException.class, () -> new RemoveServer(null));
+    }
+
+    private void membershipValuesValidateAndPrintOnlyWhenSet() {
+        var two = members(M1, M2);
+        // Configuration entries carry a membership, and only they print one.
+        var config = LogEntry.configuration(2, two);
+        assertEquals("LogEntry[term=2, command=config, membership=n1,n2]", config.toString());
+        assertEquals(new LogEntry(2, RaftNode.CONFIG, null, two), config);
+        assertEquals("LogEntry[term=1, command=a]", new LogEntry(1, "a").toString());
+        assertEquals(null, new LogEntry(1, "a", null).membership());
+        assertThrows(IllegalArgumentException.class, () -> new LogEntry(1, "a", null, two));
+        assertThrows(IllegalArgumentException.class,
+                () -> new LogEntry(1, RaftNode.CONFIG, new RequestId(new NodeId(9), 1), two));
+        assertThrows(NullPointerException.class, () -> LogEntry.configuration(1, null));
+        assertEquals("EntryAppended[index=3, term=2, command=config, membership=n1,n2]",
+                new EntryAppended(3, 2, RaftNode.CONFIG, two).toString());
+        assertEquals("EntryAppended[index=3, term=2, command=a]", new EntryAppended(3, 2, "a").toString());
+        assertThrows(IllegalArgumentException.class, () -> new EntryAppended(3, 2, "a", two));
+        var applied = new EntryApplied(3, 2, RaftNode.CONFIG, null, false, two);
+        assertEquals("EntryApplied[index=3, term=2, command=config, membership=n1,n2]", applied.toString());
+        assertEquals(config, applied.entry());
+        assertEquals(new LogEntry(1, "a"), new EntryApplied(1, 1, "a").entry());
+        assertThrows(IllegalArgumentException.class, () -> new EntryApplied(3, 2, "a", null, false, two));
+        assertThrows(IllegalArgumentException.class,
+                () -> new EntryApplied(3, 2, RaftNode.CONFIG, new RequestId(new NodeId(9), 1), false, two));
+        // The transfer flag prints only when set.
+        assertEquals("RequestVote[term=2, lastLogIndex=1, lastLogTerm=1]", new RaftMessage.RequestVote(2, 1, 1).toString());
+        assertEquals(new RaftMessage.RequestVote(2, 1, 1, false), new RaftMessage.RequestVote(2, 1, 1));
+        assertEquals("RequestVote[term=2, lastLogIndex=1, lastLogTerm=1, transfer=true]",
+                new RaftMessage.RequestVote(2, 1, 1, true).toString());
+        // A snapshot keeps the membership of a compacted configuration entry, and prints it only then.
+        var values = new TreeMap<String, String>(java.util.Map.of("x", "1"));
+        var sessions = new TreeMap<NodeId, java.util.TreeSet<Long>>();
+        assertEquals("Snapshot[index=2, term=1, values={x=1}, sessions={}, executed=2]",
+                Snapshot.of(2, 1, values, sessions, 2).toString());
+        var withMembers = Snapshot.of(2, 1, values, sessions, 2, two);
+        assertEquals("Snapshot[index=2, term=1, values={x=1}, sessions={}, executed=2, membership=n1,n2]",
+                withMembers.toString());
+        assertEquals(two, withMembers.membership());
+        assertEquals(null, Snapshot.of(2, 1, values, sessions, 2).membership());
+        // The vote lease is off by default, and every switch keeps the others.
+        var plain = new RaftConfig(20, 40, 8);
+        assertFalse(plain.voteLease());
+        assertEquals(new RaftConfig(20, 40, 8, false, false, 0, false), plain);
+        assertEquals(new RaftConfig(20, 40, 8, false, false, 0, true), plain.withVoteLease(true));
+        var leased = plain.withVoteLease(true);
+        assertTrue(leased.withPreVote(true).withCheckQuorum(true).withSnapshotThreshold(4).voteLease());
+        assertEquals(new RaftConfig(20, 40, 8, true, true, 4, false),
+                leased.withPreVote(true).withCheckQuorum(true).withSnapshotThreshold(4).withVoteLease(false));
+        // Observations validate their fields.
+        var change = new AddServer(M3);
+        for (Runnable invalid : List.<Runnable>of(
+                () -> new MembershipAdopted(-1, two),
+                () -> new MembershipChangeStarted(0, change),
+                () -> new MembershipChangeCommitted(0, change, 1),
+                () -> new MembershipChangeCommitted(1, change, 0),
+                () -> new MembershipChangeAborted(0, change, MembershipChangeAborted.Reason.TIMEOUT))) {
+            assertThrows(IllegalArgumentException.class, invalid::run);
+        }
+        for (Runnable missing : List.<Runnable>of(
+                () -> new MembershipAdopted(0, null),
+                () -> new MembershipChangeStarted(1, null),
+                () -> new MembershipChangeCommitted(1, null, 1),
+                () -> new MembershipChangeAborted(1, change, null),
+                () -> new MembershipChangeRejected(null, MembershipChangeRejected.Reason.BUSY),
+                () -> new MembershipChangeRejected(change, null))) {
+            assertThrows(NullPointerException.class, missing::run);
+        }
+        assertEquals("MembershipAdopted[index=0, membership=-]", new MembershipAdopted(0, Membership.EMPTY).toString());
+    }
+
+    /** Bootstrap memberships: n1 to n3 are members, n4 and n5 spares. */
+    private static java.util.Map<NodeId, Membership> bootstraps() {
+        var three = members(M1, M2, M3);
+        return java.util.Map.of(M1, three, M2, three, M3, three, M4, Membership.EMPTY, M5, Membership.EMPTY);
+    }
+
+    private static List<String> membershipViolations(List<TraceEvent> trace) {
+        return RaftInvariants.violations(trace, bootstraps());
+    }
+
+    private void monitorCountsVotesOverTheLeadersOwnMembership() {
+        // n1 leads with its own vote and n2's: two of its three members.
+        var elected = List.of(state(1, 1, 1, Role.CANDIDATE, 1, 0), state(2, 2, 1, Role.FOLLOWER, 1, 0),
+                state(3, 1, 1, Role.LEADER, 1, 1));
+        assertEquals(List.of(), membershipViolations(elected));
+        // A spare's vote does not count.
+        var spareVote = List.of(state(1, 1, 1, Role.CANDIDATE, 1, 0), state(2, 4, 1, Role.FOLLOWER, 1, 0),
+                state(3, 1, 1, Role.LEADER, 1, 1));
+        assertEquals(List.of("t=3 n1: leader in term 1 with only 1 observed votes of 3"), membershipViolations(spareVote));
+        // Once n4's membership has four members, n4 needs three of their votes; its own counts.
+        var grown = observed(1, 4, new MembershipAdopted(2, members(M1, M2, M3, M4)));
+        var twoOfFour = List.of(grown, state(2, 4, 2, Role.CANDIDATE, 4, 0), state(3, 1, 2, Role.FOLLOWER, 4, 0),
+                state(4, 4, 2, Role.LEADER, 4, 4));
+        assertEquals(List.of("t=4 n4: leader in term 2 with only 2 observed votes of 4"), membershipViolations(twoOfFour));
+        var threeOfFour = List.of(grown, state(2, 4, 2, Role.CANDIDATE, 4, 0), state(3, 1, 2, Role.FOLLOWER, 4, 0),
+                state(3, 2, 2, Role.FOLLOWER, 4, 0), state(4, 4, 2, Role.LEADER, 4, 4));
+        assertEquals(List.of(), membershipViolations(threeOfFour));
+        // A leader outside its own membership: its own vote does not count.
+        var outside = List.of(observed(1, 1, new MembershipAdopted(2, members(M2, M3))), state(2, 1, 2, Role.CANDIDATE, 1, 0),
+                state(3, 2, 2, Role.FOLLOWER, 1, 0), state(4, 1, 2, Role.LEADER, 1, 1));
+        assertEquals(List.of("t=4 n1: leader in term 2 with only 1 observed votes of 2"), membershipViolations(outside));
+        // Without a bootstrap for a server, or without any, the monitor refuses to guess.
+        assertThrows(IllegalArgumentException.class, () -> membershipViolations(List.of(state(1, 6, 1, Role.LEADER, 6, 6))));
+        assertThrows(IllegalArgumentException.class, () -> RaftInvariants.violations(elected, java.util.Map.of()));
+    }
+
+    /** n1 leads term 1 of n1 to n3 and has applied its no-op at index 1. */
+    private static List<TraceEvent> leadingAndApplied() {
+        return List.of(state(1, 1, 1, Role.CANDIDATE, 1, 0), state(2, 2, 1, Role.FOLLOWER, 1, 0),
+                state(3, 1, 1, Role.LEADER, 1, 1), observed(3, 1, new EntryAppended(1, 1, RaftNode.NOOP)),
+                applied(4, 1, 1, 1, RaftNode.NOOP));
+    }
+
+    private static TraceEvent configAppended(long tick, int node, long index, long term, Membership membership) {
+        return observed(tick, node, new EntryAppended(index, term, RaftNode.CONFIG, membership));
+    }
+
+    private void monitorChecksConfigurationDiscipline() {
+        var four = members(M1, M2, M3, M4);
+        var adding = append(append(leadingAndApplied(), configAppended(5, 1, 2, 1, four)),
+                observed(5, 1, new MembershipAdopted(2, four)));
+        assertEquals(List.of(), membershipViolations(adding));
+        // Two servers at once.
+        assertEquals(List.of("t=5 n1: appended configuration n1,n2,n3,n4,n5 at index 2, not one server apart from n1,n2,n3"),
+                membershipViolations(append(leadingAndApplied(), configAppended(5, 1, 2, 1, four.with(M5)))));
+        // Before an entry of its term was applied (the 2015 fix): here nothing was applied yet.
+        var notApplied = leadingAndApplied().subList(0, 4);
+        assertEquals(List.of("t=5 n1: appended configuration entry 2 in term 1 before applying an entry of that term"),
+                membershipViolations(append(notApplied, configAppended(5, 1, 2, 1, four))));
+        // An entry of an earlier term does not count.
+        var earlier = List.of(applied(1, 1, 1, 1, "a"), state(2, 1, 2, Role.CANDIDATE, 1, 0),
+                state(3, 2, 2, Role.FOLLOWER, 1, 0), state(4, 1, 2, Role.LEADER, 1, 1));
+        assertEquals(List.of("t=5 n1: appended configuration entry 2 in term 2 before applying an entry of that term"),
+                membershipViolations(append(earlier, configAppended(5, 1, 2, 2, four))));
+        // Before applying the entry its membership comes from: a second change while the first is uncommitted.
+        var five = four.with(M5);
+        assertEquals(List.of("t=6 n1: appended configuration entry 3 having applied through 1, before its configuration entry 2"),
+                membershipViolations(append(adding, configAppended(6, 1, 3, 1, five))));
+        var appliedConfig = new TraceEvent.Observed(new SimTime(6), M1, new EntryApplied(2, 1, RaftNode.CONFIG, null, false, four));
+        assertEquals(List.of(), membershipViolations(append(append(adding, appliedConfig), configAppended(7, 1, 3, 1, five))));
+        // A recovery forgets what the incarnation applied; a snapshot counts as applied, with its term.
+        var recovered = append(leadingAndApplied(), new TraceEvent.Recovered(new SimTime(5), M1));
+        assertEquals(List.of("t=6 n1: appended configuration entry 2 in term 1 before applying an entry of that term"),
+                membershipViolations(append(recovered, configAppended(6, 1, 2, 1, four))));
+        var restored = append(recovered, observed(5, 1, new SnapshotRestored(1, 1)));
+        assertEquals(List.of(), membershipViolations(append(restored, configAppended(6, 1, 2, 1, four))));
+        // Memberships are durable: after a crash n1's is still n1 to n4, so adding n5 is one server apart.
+        var adopted = append(append(adding, appliedConfig), new TraceEvent.Recovered(new SimTime(8), M1));
+        var reapplied = new TraceEvent.Observed(new SimTime(9), M1, new EntryApplied(2, 1, RaftNode.CONFIG, null, false, four));
+        var afterRecovery = append(append(adopted, applied(9, 1, 1, 1, RaftNode.NOOP)), reapplied);
+        assertEquals(List.of(), membershipViolations(append(afterRecovery, configAppended(10, 1, 3, 1, five))));
+        // Without memberships the monitor cannot judge a configuration entry.
+        assertEquals(List.of("t=5 n1: appended configuration entry 2 without a known membership"),
+                RaftInvariants.violations(append(leadingAndApplied(), configAppended(5, 1, 2, 1, four)), 3));
+    }
+
+    private void logMonitorCountsTheLatestCommittedMembership() {
+        var three = members(M1, M2, M3);
+        var four = members(M1, M2, M3, M4);
+        var leader = state(1, 1, 1, Role.LEADER, 1, 1);
+        var config = new TraceEvent.Observed(new SimTime(3), M1, new EntryApplied(2, 1, RaftNode.CONFIG, null, false, four));
+        var trace = List.of(leader, applied(2, 1, 1, 1, "a"), config, applied(4, 1, 3, 1, "b"));
+        assertEquals(three, RaftInvariants.committedMembership(List.of(leader, applied(2, 1, 1, 1, "a")), three));
+        assertEquals(four, RaftInvariants.committedMembership(trace, three));
+        // A later configuration at a lower index does not replace the highest one.
+        var lower = new TraceEvent.Observed(new SimTime(5), M2, new EntryApplied(1, 1, RaftNode.CONFIG, null, false, three));
+        assertEquals(four, RaftInvariants.committedMembership(append(trace, lower), Membership.EMPTY));
+        var full = List.of(e(1, "a"), LogEntry.configuration(1, four), e(1, "b"));
+        var stale = List.of(e(1, "a"));
+        var offsets = new TreeMap<NodeId, Long>();
+        for (int node = 1; node <= 5; node++) {
+            offsets.put(new NodeId(node), 0L);
+        }
+        // Three of the four members store entry 3: a majority of the committed membership.
+        assertEquals(List.of(), RaftInvariants.logViolations(logs(full, full, stale, full, stale), offsets, three, trace));
+        // Two of four is not, and a spare's log (n5) does not count however complete.
+        assertEquals(List.of("applied entry 2 LogEntry[term=1, command=config, membership=n1,n2,n3,n4] is stored on only"
+                + " 2 of 4 logs", "applied entry 3 LogEntry[term=1, command=b] is stored on only 2 of 4 logs"),
+                RaftInvariants.logViolations(logs(full, stale, stale, full, full), offsets, three, trace));
+        // Without a bootstrap, every log's node is a member until a configuration entry applies: then it counts.
+        assertEquals(RaftInvariants.logViolations(logs(full, stale, stale, full, full), offsets, three, trace),
+                RaftInvariants.logViolations(logs(full, stale, stale, full, full), offsets, trace));
+        var unchanged = List.of(leader, applied(2, 1, 1, 1, "a"));
+        assertEquals(List.of(), RaftInvariants.logViolations(logs(full, stale, stale, full, full), offsets, unchanged));
+        assertEquals(List.of("applied entry 1 LogEntry[term=1, command=a] is stored on only 2 of 5 logs"),
+                RaftInvariants.logViolations(logs(full, List.of(), List.of(), full, List.of()), offsets, unchanged));
+        // Every member of the committed membership needs a final log.
+        var missing = new TreeMap<NodeId, List<LogEntry>>(logs(full, full, full));
+        var threeOffsets = new TreeMap<NodeId, Long>(java.util.Map.of(M1, 0L, M2, 0L, M3, 0L));
+        assertThrows(IllegalArgumentException.class, () -> RaftInvariants.logViolations(missing, threeOffsets, three, trace));
     }
 }
