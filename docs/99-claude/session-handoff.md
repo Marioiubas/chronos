@@ -98,16 +98,17 @@ For each milestone:
 8. For a new experiment, commit and push the plan and hypotheses before the
    first run (pre-registration, as in EXP-0011).
 
-## Next step: the owner's choice
+## Next step: v1.6, then v1.7
 
-v1.5 completed the two milestones the owner chose after v1.3 ("go ahead with
-the two candidates"). **No further milestone is authorized.** Ask the owner
-which [backlog](backlog.md) candidate comes next; whatever is chosen gets an ADR
-first. Candidates the last two milestones opened:
-- timing beyond the heartbeat ratio (a longer minimum timeout; latency in the
-  cluster shape);
-- several clients and concurrent requests, session expiry, read-only queries,
-  and clients in the laboratory.
+After v1.5 the owner chose the two candidates proposed in the session ("lets go
+for both candidates", 2026-10-21):
+- **v1.6 timing beyond the heartbeat ratio:** latency in cluster lines, and an
+  experiment that tells the window's length from the ratios
+  ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).
+- **v1.7 read-only queries with several clients:** ADR-0018 first.
+
+Finish, verify, and record v1.6 before starting v1.7. No milestone after v1.7
+is authorized.
 
 **Lessons from v1.5:**
 - Derive a hypothesis's mechanism through every branch of the scenario, not

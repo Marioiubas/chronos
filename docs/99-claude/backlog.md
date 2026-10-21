@@ -36,24 +36,30 @@ finish and verify each milestone before starting the next.
 - [x] v1.5 client retries with deduplication (the owner's choice, 2026-10-21), with
   EXP-0020; see the [v1.5 journal](../07-journal/2026-10-21-v1.5-client-retries.md).
 
+## Chosen (2026-10-21: "lets go for both candidates")
+
+- [ ] **v1.6 timing beyond the ratio** (from EXP-0019): latency in cluster lines
+  (ADR-0015 left it out) and a longer minimum timeout at the same heartbeat, to
+  tell the window's length from the heartbeat ratio;
+  [ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md).
+- [ ] **v1.7 read-only queries with several clients** (from ADR-0016 and
+  EXP-0020): linearizable and possibly stale reads, a reader and a writer on
+  the network at once; ADR-0018 first.
+
 ## Candidates (owner's choice; none started)
 
 Each needs the owner's go-ahead and an ADR first.
 
-1. **Timing beyond the ratio** (from EXP-0019): a longer minimum timeout at the
-   same heartbeat, and latency as a cluster property (ADR-0015 left it out), to
-   tell the window length from the heartbeat ratio.
-2. **Clients beyond v1.5** (from ADR-0016 and EXP-0020): several clients and
-   several requests outstanding per client (the dissertation's set of
-   sequence numbers with an acknowledged floor), session expiry, read-only
-   queries (linearizable reads), and clients in the laboratory and lab scripts.
-   A client scenario whose fault does not depend on the client's progress would
-   make loss sweeps cleaner (EXP-0020's H3 and H4).
-3. **Availability under loss in `available`.** It sees partitions, not message
+1. **Clients beyond v1.7:** several requests outstanding per client (the
+   dissertation's set of sequence numbers with an acknowledged floor), session
+   expiry, and clients in the laboratory and lab scripts. A client scenario
+   whose fault does not depend on the client's progress would make loss sweeps
+   cleaner (EXP-0020's H3 and H4).
+2. **Availability under loss in `available`.** It sees partitions, not message
    loss (ADR-0014). A link-level view would need per-link delivery facts in the
    timeline.
-4. **Deferred Raft work:** snapshots and log compaction, membership change (with
-   the §4.2.3 lease rule on real votes), leadership transfer, and linearizable
+3. **Deferred Raft work:** snapshots and log compaction, membership change (with
+   the §4.2.3 lease rule on real votes), leadership transfer, and lease-based
    reads.
 
 ## Open owner and course items

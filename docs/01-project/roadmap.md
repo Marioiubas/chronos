@@ -24,6 +24,8 @@ Complete and review each stage before expanding scope. Versions are goals, not d
 | v1.3 | Time-series metrics (chosen with v1.2, to follow it) | Per-tick measurements that tell settling from diverged | Complete (ADR-0014, [EXP-0017](../06-experiments/EXP-0017-stale-leader-time.md), [EXP-0018](../06-experiments/EXP-0018-availability-under-loss.md)) |
 | v1.4 | Cluster size and Raft timing in plans (chosen by the owner after v1.3) | Earlier datasets unchanged; PreVote's and CheckQuorum's costs measured across heartbeats and sizes | Complete ([ADR-0015](../05-decisions/0015-cluster-shapes-in-plans.md), [EXP-0019](../06-experiments/EXP-0019-timing-and-size.md)) |
 | v1.5 | Client retries with deduplication (chosen with v1.4, to follow it) | A command retried after a rejection or a timeout is applied exactly once | Complete ([ADR-0016](../05-decisions/0016-client-retries-and-deduplication.md), [EXP-0020](../06-experiments/EXP-0020-client-retries.md)) |
+| v1.6 | Timing beyond the heartbeat ratio: latency in cluster lines (chosen by the owner after v1.5) | Earlier datasets unchanged; the window's length told apart from the ratios of heartbeat and latency to it | In progress ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)) |
+| v1.7 | Read-only queries with several clients (chosen with v1.6, to follow it) | A linearizable read never returns a value older than a write acknowledged before it began | Planned (ADR-0018 first) |
 
 v0.4 was built in that order: replication without faults, then crash recovery,
 then partitions. Do not use finite seeded runs to claim consensus correctness for
@@ -33,8 +35,9 @@ revision-bound and reproducible from recorded inputs.
 Membership changes, snapshots/log compaction, linearizable client reads, and true
 backward time travel require separate designs and remain beyond v1.0.
 
-**After v1.5** no milestone is committed. The other candidates, each needing
-the owner's choice and its own ADR, are listed in the
+**After v1.5** the owner chose v1.6 and v1.7 ("lets go for both candidates").
+No milestone after v1.7 is committed. The other candidates, each needing the
+owner's choice and its own ADR, are listed in the
 [backlog](../99-claude/backlog.md).
 
 [Raft development gates](../04-distributed-systems/raft-roadmap.md) ·

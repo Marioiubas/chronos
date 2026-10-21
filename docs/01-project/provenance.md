@@ -72,7 +72,11 @@ the [backlog](../99-claude/backlog.md):
 - after v1.3, "go ahead with the two candidates" selected the two candidates
   proposed in the session: plans that vary Raft timing and cluster size as v1.4
   ([ADR-0015](../05-decisions/0015-cluster-shapes-in-plans.md)), then client
-  retries with deduplication as v1.5, in that order.
+  retries with deduplication as v1.5, in that order;
+- after v1.5, "lets go for both candidates" selected the two candidates proposed
+  in the session: timing beyond the heartbeat ratio (latency in cluster lines) as
+  v1.6 ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)), then
+  read-only queries with several clients as v1.7, in that order.
 
 The standing authorization above covers each of them: finish, verify, record,
 and push each one before starting the next.

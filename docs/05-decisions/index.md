@@ -31,5 +31,6 @@ replacement; do not erase the old rationale.
 | [0014](0014-time-series-metrics.md) | Time-series metrics: a per-run timeline from the typed trace (available, leaders, term, applied spread), three time metrics, `series` plan lines, separate CSVs, and line charts | Accepted |
 | [0015](0015-cluster-shapes-in-plans.md) | Cluster size and Raft timing in plans: `cluster` lines, scenarios on any size they make sense on, identity columns only when clusters vary, charts per cluster, a timeline summary | Accepted |
 | [0016](0016-client-retries-and-deduplication.md) | Client retries with deduplication: a client node on the network, `ClientRequest`/`ClientReply`, request IDs in log entries, per-client sessions in the state machine, three client modes, the `client` demo, optional client metrics | Accepted |
+| [0017](0017-latency-in-cluster-lines.md) | Latency in cluster lines: an optional `latency=L` field, all lines or none, a `latency` column only then, and an experiment that separates the window's length from the ratios | Accepted |
 
 [ADR template](../90-templates/adr-template.md) · [Architecture](../02-architecture/overview.md)

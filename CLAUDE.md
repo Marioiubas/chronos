@@ -11,8 +11,10 @@ presentation (ADR-0011, EXP-0011, EXP-0012); v1.1 opt-in PreVote (ADR-0012,
 EXP-0013, EXP-0014); v1.2 opt-in CheckQuorum (ADR-0013, EXP-0015, EXP-0016); v1.3
 time-series metrics (ADR-0014, EXP-0017, EXP-0018); v1.4 cluster size and Raft
 timing in plans (ADR-0015, EXP-0019); v1.5 client retries with deduplication
-(ADR-0016, EXP-0020). **No milestone after v1.5 is committed:** the owner chooses
-the next one from the backlog, and it gets an ADR first. The user has authorized
+(ADR-0016, EXP-0020). The owner then chose v1.6 timing beyond the heartbeat
+ratio (ADR-0017) and v1.7 read-only queries with several clients (ADR-0018 first),
+in that order. **No milestone after v1.7 is committed:** the owner chooses the
+next one from the backlog, and it gets an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are
 plans only.
