@@ -9,9 +9,34 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.6 latency gate — 2026-10-21
+## v1.6 latency gate — 2026-10-21 (passed)
 
-The gate run follows this probe record.
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `88a697c`, checked out in a separate `git worktree`. It
+contains:
+- the owner's choice and ADR-0017 `cbabca9`;
+- latency in cluster lines, the fixture, and tests `1214867`;
+- EXP-0021's pre-registration `1f42719` and its datasets `6116674`;
+- the null-latency test `6e7487c`, the notes `8e82346`, the redundant check
+  removed `0f67aaf`, and the probe record `88a697c`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `88a697c` | **Passed**, exit 0. 275 passed, 0 failed, 275 total. Architecture rules hold in 60 deterministic-package sources and 11 Swing/AWT sources. 102 Markdown files and 872 local links. Eighteen packaged runs matched their fixtures and repeated their output |
+| `report` on all twelve committed plans at `88a697c`, compared below the provenance line | All 37 committed CSVs equal: EXP-0002, 0011, 0013 to 0020, and both EXP-0021 plans (6570 runs) |
+| `verify` on the working tree then committed as `1214867` | **Passed**, exit 0. 275 passed, 0 failed. Eighteen packaged runs, including the new latency plan |
+| `report` on all ten earlier plans, same working tree | All 27 earlier CSVs unchanged (4570 runs): plans without a latency write exactly what they wrote before |
+| `report` for both EXP-0021 plans at `1f42719`, from a clean worktree | 2000 runs in about 4 seconds; the datasets in [EXP-0021](../06-experiments/EXP-0021-window-and-ratios.md) |
+
+**Hashes at `88a697c`:** JAR SHA-256 `030ffa4a…1c3953a9`, with
+`Chronos-Source-Digest` `f177ec3c…9ac643`. The digest differs from EXP-0021's
+(`fc8e4e95…`) because `0f67aaf` removed a redundant check; EXP-0021's 2000 rows
+regenerate unchanged. New fixtures: `experiment-latency.plan` and
+`experiment-latency.csv`.
 
 **Mutation probe** at `6e7487c` from a clean worktree (`probe2.sh`; a no-op
 control passed both `test` and `verify`). The list was split in two halves
