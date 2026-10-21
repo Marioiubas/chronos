@@ -2,6 +2,7 @@ package chronos.consensus;
 
 import chronos.network.MessageBody;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * The Raft RPCs as one-way messages (Raft paper Figure 2). Sealed because consensus
@@ -112,6 +113,21 @@ public sealed interface RaftMessage extends MessageBody {
         public TimeoutNow {
             if (term < 1) {
                 throw new IllegalArgumentException("Leaders exist only in terms >= 1");
+            }
+        }
+    }
+
+    /**
+     * A leader sends a peer its snapshot when the peer needs entries the leader has already
+     * compacted (ADR-0020; Ongaro 2014, Figure 5.3). One message: the model has no sizes, so no
+     * chunks.
+     */
+    record InstallSnapshot(long term, Snapshot snapshot) implements RaftMessage {
+        public InstallSnapshot {
+            Objects.requireNonNull(snapshot, "snapshot");
+            if (snapshot.term() > term) {
+                throw new IllegalArgumentException("A leader of term " + term + " cannot hold a snapshot of term "
+                        + snapshot.term());
             }
         }
     }

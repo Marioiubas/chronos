@@ -28,6 +28,8 @@ public final class ExperimentPlanTest {
                 new TestCase("ExperimentPlanTest.rejectsInconsistentPlans", suite::rejectsInconsistentPlans),
                 new TestCase("ExperimentPlanTest.clusterLinesParseFormatAndOrderRuns", suite::clusterLinesParseFormatAndOrderRuns),
                 new TestCase("ExperimentPlanTest.clusterLatenciesAreAllOrNone", suite::clusterLatenciesAreAllOrNone),
+                new TestCase("ExperimentPlanTest.clusterSnapshotThresholdsAreAllOrNoneAndMetricsSnapshotsIsAGroup",
+                        suite::clusterSnapshotThresholdsAreAllOrNoneAndMetricsSnapshotsIsAGroup),
                 new TestCase("ExperimentPlanTest.metricsClientsLineIsOptionalAndGuardsClientCharts", suite::metricsClientsLineIsOptionalAndGuardsClientCharts)
         );
     }
@@ -174,6 +176,22 @@ public final class ExperimentPlanTest {
                 base + "cluster nodes=3 timeout=20-40 heartbeat=8 latency=0\n");
         assertRejected("Line 5: Expected cluster nodes=N timeout=MIN-MAX heartbeat=TICKS [latency=TICKS]",
                 base + "cluster nodes=3 timeout=20-40 latency=2 heartbeat=8\n");
+    }
+
+    private void clusterSnapshotThresholdsAreAllOrNoneAndMetricsSnapshotsIsAGroup() {
+        // ADR-0020: a threshold ends a cluster line, in every line or in none, like a latency.
+        String base = "# chronos-experiment/1 name=x\nscenario a\nseeds 1\nconditions jitter=0 loss=0\n";
+        var plan = ExperimentPlan.parse(base + "cluster nodes=3 timeout=20-40 heartbeat=8 latency=2 snapshot=0\n"
+                + "cluster nodes=3 timeout=20-40 heartbeat=8 latency=2 snapshot=8\nmetrics snapshots\nchart max_log\n");
+        assertEquals(List.of(new ClusterShape(3, 20, 40, 8).withLatency(2).withSnapshot(0),
+                new ClusterShape(3, 20, 40, 8).withLatency(2).withSnapshot(8)), plan.clusters());
+        assertEquals(List.of("nodes", "timeout_min", "timeout_max", "heartbeat", "latency", "snapshot"), plan.clusterColumns());
+        assertEquals(java.util.Set.of(Metric.Group.SNAPSHOTS), plan.measured());
+        assertEquals(plan, ExperimentPlan.parse(plan.format()));
+        assertTrue(plan.format().contains("metrics snapshots\n"));
+        assertRejected("Either every cluster line names a snapshot threshold or none does", base
+                + "cluster nodes=3 timeout=20-40 heartbeat=8 snapshot=4\ncluster nodes=5 timeout=20-40 heartbeat=8\n");
+        assertRejected("Charting snapshots_sent needs the line metrics snapshots", base + "chart snapshots_sent\n");
     }
 
     private void metricsClientsLineIsOptionalAndGuardsClientCharts() {

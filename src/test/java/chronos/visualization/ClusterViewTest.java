@@ -20,6 +20,7 @@ public final class ClusterViewTest {
         return List.of(
                 new TestCase("ClusterViewTest.statusesFollowRolesAndCrashes", suite::statusesFollowRolesAndCrashes),
                 new TestCase("ClusterViewTest.logsMarkCommittedEntries", suite::logsMarkCommittedEntries),
+                new TestCase("ClusterViewTest.logsAfterASnapshotKeepTheirIndexes", suite::logsAfterASnapshotKeepTheirIndexes),
                 new TestCase("ClusterViewTest.inFlightMessagesProgressAlongTheirLinks", suite::inFlightMessagesProgressAlongTheirLinks),
                 new TestCase("ClusterViewTest.partitionSideAndRecentEventsFollowTheTrace", suite::partitionSideAndRecentEventsFollowTheTrace),
                 new TestCase("ClusterViewTest.progressStaysAtOneWhileJitterDelaysAMessage", suite::progressStaysAtOneWhileJitterDelaysAMessage),
@@ -72,6 +73,29 @@ public final class ClusterViewTest {
         assertEquals(2, leader.applied());
         // A follower learns the new commit index with the next heartbeat.
         assertEquals(1L, session.view().node(N2).commitIndex());
+    }
+
+    private void logsAfterASnapshotKeepTheirIndexes() {
+        // ADR-0020, threshold 2: the first acknowledgement commits x=1 and compacts through it (the no-op and x=1);
+        // the second commits y=2, one short of the next snapshot. A third command follows.
+        var session = new LabSession(LabSetup.DEFAULT.withSnapshotThreshold(2));
+        session.advanceTo(new SimTime(40));
+        session.command(N1, "x=1");
+        session.command(N1, "y=2");
+        session.advanceTo(new SimTime(50));
+        session.command(N1, "z=3");
+        var leader = session.view().node(N1);
+        assertEquals(2L, leader.snapshotIndex());
+        assertEquals(List.of(new EntryView(3, 1, "y=2", true), new EntryView(4, 1, "z=3", false)), leader.log());
+        assertEquals(3L, leader.commitIndex());
+        assertEquals(3, leader.applied());
+        // Without a snapshot the index is 0, as in every earlier view.
+        assertEquals(0L, new LabSession(LabSetup.DEFAULT).view().node(N1).snapshotIndex());
+        // The view checks the log against the snapshot: a commit index below the snapshot is inconsistent.
+        assertThrows(IllegalArgumentException.class,
+                () -> new NodeView(N1, NodeView.Status.FOLLOWER, 1, null, null, List.of(), 2, 0, 3));
+        assertThrows(IllegalArgumentException.class,
+                () -> new NodeView(N1, NodeView.Status.FOLLOWER, 1, null, null, List.of(), 0, 0, -1));
     }
 
     private void inFlightMessagesProgressAlongTheirLinks() {
@@ -131,11 +155,11 @@ public final class ClusterViewTest {
     private void viewValuesRejectInconsistentFields() {
         var entries = List.of(new EntryView(1, 1, "noop", true));
         assertThrows(IllegalArgumentException.class,
-                () -> new NodeView(N1, NodeView.Status.FOLLOWER, 1, null, null, entries, 2, 0));
+                () -> new NodeView(N1, NodeView.Status.FOLLOWER, 1, null, null, entries, 2, 0, 0));
         assertThrows(IllegalArgumentException.class,
-                () -> new NodeView(N1, NodeView.Status.FOLLOWER, 1, null, null, entries, 0, 1));
+                () -> new NodeView(N1, NodeView.Status.FOLLOWER, 1, null, null, entries, 0, 1, 0));
         assertThrows(IllegalArgumentException.class,
-                () -> new NodeView(N1, NodeView.Status.FOLLOWER, -1, null, null, entries, 1, 1));
+                () -> new NodeView(N1, NodeView.Status.FOLLOWER, -1, null, null, entries, 1, 1, 0));
         assertThrows(IllegalArgumentException.class, () -> new EntryView(0, 1, "x", false));
         assertThrows(IllegalArgumentException.class,
                 () -> new MessageView(1, N1, N2, "RequestVote", SimTime.ZERO, 1.5));

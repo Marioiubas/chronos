@@ -145,8 +145,9 @@ final class ExperimentCommands {
     }
 
     /**
-     * {@code -n5-t20-40-h8} for a plan cluster ({@code -n5-t20-40-h8-lat2} with a latency), and
-     * nothing without one, as in the earlier file names.
+     * {@code -n5-t20-40-h8} for a plan cluster ({@code -n5-t20-40-h8-lat2} with a latency, and
+     * {@code -snap16} after it with a snapshot threshold), and nothing without one, as in the
+     * earlier file names.
      */
     static String tag(Optional<ClusterShape> cluster) {
         return cluster.map(shape -> "-" + shape.tag()).orElse("");

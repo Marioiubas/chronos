@@ -7,6 +7,7 @@ import chronos.consensus.LogEntry;
 import chronos.consensus.RaftClient;
 import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftConfig;
+import chronos.consensus.RaftNode;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.network.NetworkConditions;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * v1.5 demonstration (ADR-0016) of the case in Ongaro's dissertation, §6.3: a leader commits
@@ -125,10 +127,23 @@ public final class ClientScenario {
         return (int) executed.values().stream().filter(Boolean::booleanValue).count();
     }
 
-    /** True when a majority of members (more than half) store an entry with this command. */
+    /**
+     * True when a majority of members (more than half) store an entry with this command. A member
+     * whose snapshot covers an index where the command was applied stores it too (ADR-0020): a
+     * snapshot covers only applied entries, so its log no longer holds them.
+     */
     static boolean storedOnMajority(RaftCluster cluster, String command) {
-        long storing = cluster.logs().values().stream()
-                .filter(log -> log.stream().map(LogEntry::command).anyMatch(command::equals)).count();
+        var appliedAt = new TreeSet<Long>();
+        for (TraceEvent event : cluster.network().trace()) {
+            if (event instanceof TraceEvent.Observed(_, _, EntryApplied applied) && applied.command().equals(command)) {
+                appliedAt.add(applied.index());
+            }
+        }
+        long storing = cluster.members().stream().filter(member -> {
+            RaftNode node = cluster.node(member);
+            return node.log().stream().map(LogEntry::command).anyMatch(command::equals)
+                    || (!appliedAt.isEmpty() && appliedAt.first() <= node.snapshotIndex());
+        }).count();
         return storing * 2 > cluster.members().size();
     }
 }

@@ -81,6 +81,20 @@ public final class LabScriptTest {
         assertRejected("Line 1: Expected checkquorum=on or checkquorum=off but got 1", HEADER + " checkquorum=1\nt=1 end");
         assertRejected("Line 1: Unexpected or repeated header field checkquorum=on",
                 HEADER + " checkquorum=on checkquorum=on\nt=1 end");
+        // A snapshot threshold (ADR-0020) is written only when above 0, after the options; 0 is read too.
+        var compacting = new LabScript(setup.withPreVote(true).withSnapshotThreshold(16), List.of(), new SimTime(9));
+        assertEquals("# chronos-lab/1 nodes=3 latency=4 timeout=30-45 heartbeat=10 seed=7 jitter=2 loss=150"
+                + " prevote=on snapshot=16\nt=9 end\n", compacting.format());
+        assertEquals(compacting, LabScript.parse(compacting.format()));
+        assertEquals(16, compacting.setup().config().snapshotThreshold());
+        assertEquals(setup, LabScript.parse(
+                "# chronos-lab/1 snapshot=0 nodes=3 latency=4 timeout=30-45 heartbeat=10 seed=7 jitter=2 loss=150\n"
+                        + "t=9 end").setup());
+        assertEquals(script.format(), new LabScript(setup.withSnapshotThreshold(0), List.of(), new SimTime(9)).format());
+        assertRejected("Line 1: The snapshot threshold is 0 (never) or a number of entries", HEADER + " snapshot=-1\nt=1 end");
+        assertRejected("Line 1: For input string", HEADER + " snapshot=many\nt=1 end");
+        assertRejected("Line 1: Unexpected or repeated header field snapshot=2",
+                HEADER + " snapshot=1 snapshot=2\nt=1 end");
     }
 
     private void ignoresBlankAndCommentLines() {

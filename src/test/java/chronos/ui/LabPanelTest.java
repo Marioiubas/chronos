@@ -218,6 +218,18 @@ public final class LabPanelTest {
         assertEquals(2, inspector.rows());
         assertEquals(List.of(2L, 1L, "x=1", "yes"),
                 List.of(inspector.cell(1, 0), inspector.cell(1, 1), inspector.cell(1, 2), inspector.cell(1, 3)));
+        assertEquals("-", inspector.value("snapshot"));
+        // ADR-0020: with a threshold of 1 the leader has compacted both entries; the rows keep absolute indexes.
+        var compacting = new LabController(new LabSession(LabSetup.DEFAULT.withSnapshotThreshold(1)));
+        var compactingPanel = new LabPanel(compacting);
+        compacting.step(40);
+        compacting.sendToLeader("x=1");
+        compacting.step(5);
+        compacting.sendToLeader("y=2");
+        compacting.select(N1, false);
+        assertEquals("2", compactingPanel.inspector().value("snapshot"));
+        assertEquals("2", compactingPanel.inspector().value("applied"));
+        assertEquals(List.of(3L, "y=2"), List.of(compactingPanel.inspector().cell(0, 0), compactingPanel.inspector().cell(0, 2)));
         controller.select(N2, true);
         assertEquals("2 nodes selected", inspector.heading());
         assertEquals(0, inspector.rows());

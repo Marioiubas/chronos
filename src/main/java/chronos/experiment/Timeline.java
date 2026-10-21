@@ -3,6 +3,8 @@ package chronos.experiment;
 import chronos.consensus.EntryApplied;
 import chronos.consensus.RaftState;
 import chronos.consensus.Role;
+import chronos.consensus.SnapshotInstalled;
+import chronos.consensus.SnapshotRestored;
 import chronos.core.NodeId;
 import chronos.network.TraceEvent;
 import java.util.ArrayList;
@@ -18,7 +20,8 @@ import java.util.TreeSet;
  * How one run unfolded (ADR-0014): every {@link Series} at the end of every tick from 0
  * to the run's last tick, after all events of that tick, and the {@link TimeMetric}s
  * computed from them. It replays the typed trace's observations and faults, never its
- * text, so it adds nothing to the simulation itself.
+ * text, so it adds nothing to the simulation itself. A node's applied index follows its
+ * applied entries, and jumps to a snapshot's index when it installs or restores one (ADR-0020).
  */
 public final class Timeline {
     private final long end;
@@ -107,6 +110,10 @@ public final class Timeline {
                         highestTerm = Math.max(highestTerm, state.term());
                     }
                     case TraceEvent.Observed(_, NodeId node, EntryApplied applied) -> known(nodes, node).applied = applied.index();
+                    case TraceEvent.Observed(_, NodeId node, SnapshotInstalled installed) ->
+                            known(nodes, node).applied = installed.index();
+                    case TraceEvent.Observed(_, NodeId node, SnapshotRestored restored) ->
+                            known(nodes, node).applied = restored.index();
                     case TraceEvent.Crashed(_, NodeId node) -> known(nodes, node).up = false;
                     case TraceEvent.Recovered(_, NodeId node) -> {
                         NodeState known = known(nodes, node);

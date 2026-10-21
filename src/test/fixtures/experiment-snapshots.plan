@@ -1,0 +1,10 @@
+# chronos-experiment/1 name=snapshots
+scenario catch-up
+scenario replicate-prevote
+scenario client-exactly-once-checkquorum
+cluster nodes=5 timeout=20-40 heartbeat=8 snapshot=0
+cluster nodes=5 timeout=20-40 heartbeat=8 snapshot=4
+seeds 1-2
+conditions jitter=0 loss=0
+conditions jitter=1 loss=100
+metrics snapshots

@@ -3,6 +3,9 @@ package chronos.experiment;
 import chronos.consensus.EntryApplied;
 import chronos.consensus.RaftState;
 import chronos.consensus.Role;
+import chronos.consensus.SnapshotInstalled;
+import chronos.consensus.SnapshotRestored;
+import chronos.consensus.SnapshotTaken;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.network.TraceEvent;
@@ -22,6 +25,7 @@ public final class TimelineTest {
         return List.of(
                 new TestCase("TimelineTest.samplesAreTheStateAtTheEndOfEachTick", suite::samplesAreTheStateAtTheEndOfEachTick),
                 new TestCase("TimelineTest.crashesRemoveNodesAndRecoveryResetsTheAppliedIndex", suite::crashesRemoveNodesAndRecoveryResetsTheAppliedIndex),
+                new TestCase("TimelineTest.loadingASnapshotMovesTheAppliedIndex", suite::loadingASnapshotMovesTheAppliedIndex),
                 new TestCase("TimelineTest.aLeaderCutOffFromTheMajorityIsStale", suite::aLeaderCutOffFromTheMajorityIsStale),
                 new TestCase("TimelineTest.crashedNodesDoNotMakeAMajority", suite::crashedNodesDoNotMakeAMajority),
                 new TestCase("TimelineTest.aHigherTermOnTheLeadersSideMakesItUnavailable", suite::aHigherTermOnTheLeadersSideMakesItUnavailable),
@@ -79,6 +83,19 @@ public final class TimelineTest {
         // With every node down there is no spread to measure.
         var allDown = Timeline.of(List.of(new TraceEvent.Crashed(new SimTime(0), n(1))), List.of(n(1)), 1);
         assertEquals(List.of(0L, 0L), values(allDown, Series.APPLIED_SPREAD));
+    }
+
+    private void loadingASnapshotMovesTheAppliedIndex() {
+        // ADR-0020: n2 installs a snapshot at 5 while the others applied 5; n1 recovers and restores one at 4.
+        var timeline = Timeline.of(List.of(
+                applied(1, 1, 5), applied(1, 3, 5),
+                new TraceEvent.Observed(new SimTime(2), n(2), new SnapshotInstalled(5, 1)),
+                new TraceEvent.Crashed(new SimTime(3), n(1)),
+                new TraceEvent.Recovered(new SimTime(4), n(1)),
+                new TraceEvent.Observed(new SimTime(4), n(1), new SnapshotRestored(4, 1)),
+                new TraceEvent.Observed(new SimTime(5), n(1), new SnapshotTaken(4, 1))), THREE, 5);
+        // Taking a snapshot moves nothing: only installing or restoring one does.
+        assertEquals(List.of(0L, 5L, 0L, 0L, 1L, 1L), values(timeline, Series.APPLIED_SPREAD));
     }
 
     private void aLeaderCutOffFromTheMajorityIsStale() {

@@ -58,13 +58,13 @@ public final class ExperimentCommandsTest {
     }
 
     private void catalogNamesTheDemosAndResolvesScripts() {
-        // Thirteen demos in each of four configurations, in this order.
+        // Fourteen demos in each of four configurations, in this order.
         var names = new java.util.ArrayList<String>();
         for (String suffix : List.of("", "-prevote", "-checkquorum", "-prevote-checkquorum")) {
             for (String demo : List.of("raft", "replicate", "partition-minority-leader", "partition-majority-leader",
                     "stale-leader", "client-at-most-once", "client-at-least-once", "client-exactly-once",
                     "stale-read-local", "stale-read-read-index", "handover-transfer", "handover-crash",
-                    "handover-lost-target")) {
+                    "handover-lost-target", "catch-up")) {
                 names.add(demo + suffix);
             }
         }
@@ -285,10 +285,10 @@ public final class ExperimentCommandsTest {
         for (Scenario demo : demos) {
             assertEquals(ScenarioCatalog.DEMO_SHAPE, demo.shape());
         }
-        assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5),
-                demos.subList(0, 13).stream().map(Scenario::minimumNodes).toList());
-        assertEquals(demos.subList(0, 13).stream().map(Scenario::minimumNodes).toList(),
-                demos.subList(39, 52).stream().map(Scenario::minimumNodes).toList());
+        assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3),
+                demos.subList(0, 14).stream().map(Scenario::minimumNodes).toList());
+        assertEquals(demos.subList(0, 14).stream().map(Scenario::minimumNodes).toList(),
+                demos.subList(42, 56).stream().map(Scenario::minimumNodes).toList());
         // On a plan's cluster a demo takes its nodes and timing, and keeps its PreVote and CheckQuorum.
         var conditions = new NetworkConditions(3, 1, 100);
         var seven = new ClusterShape(7, 30, 50, 12);
@@ -310,6 +310,13 @@ public final class ExperimentCommandsTest {
                     own(demo("client-" + mode.label()), NetworkConditions.FIXED).cluster().network().trace());
         }
         assertEquals(7, demo("stale-leader-checkquorum").run(conditions, seven).cluster().members().size());
+        // ADR-0020: a cluster's snapshot threshold replaces the demo's 0; without one the demo keeps it.
+        assertEquals(CatchUpScenario.run(7, RaftScenario.LATENCY, timing.withCheckQuorum(true).withSnapshotThreshold(4),
+                conditions).cluster().network().trace(),
+                demo("catch-up-checkquorum").run(conditions, seven.withSnapshot(4)).cluster().network().trace());
+        assertEquals(CatchUpScenario.run(7, RaftScenario.LATENCY, timing, conditions).cluster().network().trace(),
+                demo("catch-up").run(conditions, seven).cluster().network().trace());
+        assertThrows(IllegalArgumentException.class, () -> demo("catch-up").run(conditions, new ClusterShape(2, 20, 40, 8)));
         // The cluster is used, not ignored: three nodes give a different run than five.
         var three = demo("raft").run(conditions, new ClusterShape(3, 20, 40, 8));
         assertEquals(3, three.cluster().members().size());

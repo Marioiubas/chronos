@@ -2,13 +2,14 @@ package chronos.experiment;
 
 import chronos.consensus.RaftConfig;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.OptionalLong;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
 
 /**
  * The cluster a plan names (ADR-0015): its checks, its text, and the timing it gives a
- * configuration; and its optional latency (ADR-0017).
+ * configuration; its optional latency (ADR-0017); and its optional snapshot threshold (ADR-0020).
  */
 public final class ClusterShapeTest {
     public static List<TestCase> cases() {
@@ -17,7 +18,8 @@ public final class ClusterShapeTest {
                 new TestCase("ClusterShapeTest.validatesNodesAndTiming", suite::validatesNodesAndTiming),
                 new TestCase("ClusterShapeTest.replacesOnlyTheTimingOfAConfiguration", suite::replacesOnlyTheTimingOfAConfiguration),
                 new TestCase("ClusterShapeTest.formatsParsesAndNamesItself", suite::formatsParsesAndNamesItself),
-                new TestCase("ClusterShapeTest.carriesAnOptionalLatency", suite::carriesAnOptionalLatency)
+                new TestCase("ClusterShapeTest.carriesAnOptionalLatency", suite::carriesAnOptionalLatency),
+                new TestCase("ClusterShapeTest.carriesAnOptionalSnapshotThreshold", suite::carriesAnOptionalSnapshotThreshold)
         );
     }
 
@@ -68,7 +70,7 @@ public final class ClusterShapeTest {
         assertEquals(ClusterShape.COLUMNS, plain.columns());
 
         var slow = plain.withLatency(4);
-        assertEquals(new ClusterShape(5, 20, 40, 8, OptionalLong.of(4)), slow);
+        assertEquals(new ClusterShape(5, 20, 40, 8, OptionalLong.of(4), OptionalInt.empty()), slow);
         assertFalse(slow.equals(plain));
         assertEquals(4L, slow.latencyOr(2));
         assertEquals(plain.applyTo(new RaftConfig(30, 60, 12, true, true)),
@@ -83,12 +85,47 @@ public final class ClusterShapeTest {
 
         assertThrows(IllegalArgumentException.class, () -> plain.withLatency(0));
         assertThrows(IllegalArgumentException.class, () -> plain.withLatency(-2));
-        assertEquals("latency", assertThrows(NullPointerException.class, () -> new ClusterShape(5, 20, 40, 8, null))
+        assertEquals("latency", assertThrows(NullPointerException.class, () -> new ClusterShape(5, 20, 40, 8, null, OptionalInt.empty()))
                 .getMessage());
         for (String bad : List.of("nodes=5 timeout=20-40 heartbeat=8 latency=0", "nodes=5 timeout=20-40 heartbeat=8 latency=",
                 "nodes=5 timeout=20-40 heartbeat=8 latency=two", "nodes=5 timeout=20-40 heartbeat=8 delay=2",
                 "nodes=5 timeout=20-40 latency=2 heartbeat=8", "latency=2 nodes=5 timeout=20-40 heartbeat=8",
                 "nodes=5 timeout=20-40 heartbeat=8 latency=2 latency=2", "nodes=5 timeout=20-40 heartbeat=8 latency=2 ")) {
+            assertThrows(IllegalArgumentException.class, () -> ClusterShape.parse(bad));
+        }
+    }
+
+    private void carriesAnOptionalSnapshotThreshold() {
+        var plain = new ClusterShape(5, 20, 40, 8);
+        var base = new RaftConfig(30, 60, 12, true, false);
+        assertEquals(OptionalInt.empty(), plain.snapshot());
+        // Without a threshold a configuration keeps its own; with one, the shape's replaces it, 0 included.
+        assertEquals(3, plain.applyTo(base.withSnapshotThreshold(3)).snapshotThreshold());
+        var compacting = plain.withSnapshot(8);
+        assertEquals(new ClusterShape(5, 20, 40, 8, OptionalLong.empty(), OptionalInt.of(8)), compacting);
+        assertEquals(new RaftConfig(20, 40, 8, true, false, 8), compacting.applyTo(base.withSnapshotThreshold(3)));
+        assertEquals(0, plain.withSnapshot(0).applyTo(base.withSnapshotThreshold(3)).snapshotThreshold());
+        assertEquals("nodes=5 timeout=20-40 heartbeat=8 snapshot=8", compacting.format());
+        assertEquals(compacting, ClusterShape.parse(compacting.format()));
+        assertEquals("n5-t20-40-h8-snap8", compacting.tag());
+        assertEquals(List.of("5", "20", "40", "8", "8"), compacting.cells());
+        assertEquals(List.of("nodes", "timeout_min", "timeout_max", "heartbeat", "snapshot"), compacting.columns());
+        // With a latency too, the threshold comes last everywhere.
+        var both = plain.withLatency(2).withSnapshot(16);
+        assertEquals(both, plain.withSnapshot(16).withLatency(2));
+        assertEquals("nodes=5 timeout=20-40 heartbeat=8 latency=2 snapshot=16", both.format());
+        assertEquals(both, ClusterShape.parse(both.format()));
+        assertEquals("n5-t20-40-h8-lat2-snap16", both.tag());
+        assertEquals(List.of("5", "20", "40", "8", "2", "16"), both.cells());
+        assertEquals(List.of("nodes", "timeout_min", "timeout_max", "heartbeat", "latency", "snapshot"), both.columns());
+
+        assertThrows(IllegalArgumentException.class, () -> plain.withSnapshot(-1));
+        assertEquals("snapshot", assertThrows(NullPointerException.class,
+                () -> new ClusterShape(5, 20, 40, 8, OptionalLong.empty(), null)).getMessage());
+        for (String bad : List.of("nodes=5 timeout=20-40 heartbeat=8 snapshot=-1", "nodes=5 timeout=20-40 heartbeat=8 snapshot=",
+                "nodes=5 timeout=20-40 heartbeat=8 snapshot=x", "nodes=5 timeout=20-40 heartbeat=8 snapshot=8 latency=2",
+                "nodes=5 timeout=20-40 heartbeat=8 snapshot=8 snapshot=8", "nodes=5 timeout=20-40 heartbeat=8 snapshot=8 ",
+                "nodes=5 timeout=20-40 snapshot=8 heartbeat=8")) {
             assertThrows(IllegalArgumentException.class, () -> ClusterShape.parse(bad));
         }
     }

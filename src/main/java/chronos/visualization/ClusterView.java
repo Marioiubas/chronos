@@ -86,12 +86,13 @@ public record ClusterView(SimTime now, List<NodeView> nodes, List<NodeId> partit
         };
         List<LogEntry> log = node.log();
         long commit = node.commitIndex();
+        long first = node.snapshotIndex() + 1;
         var entries = new ArrayList<EntryView>();
         for (int i = 0; i < log.size(); i++) {
-            entries.add(new EntryView(i + 1, log.get(i).term(), log.get(i).command(), i + 1 <= commit));
+            entries.add(new EntryView(first + i, log.get(i).term(), log.get(i).command(), first + i <= commit));
         }
         return new NodeView(id, status, state.term(), state.votedFor(), state.leader(), entries, commit,
-                node.appliedCommands().size());
+                Math.toIntExact(node.executedCount()), node.snapshotIndex());
     }
 
     /** Sent messages not yet delivered or dropped, in message-id order. */

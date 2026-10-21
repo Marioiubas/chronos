@@ -6,6 +6,7 @@ import chronos.network.SimulatedNetwork;
 import chronos.network.Topology;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -123,23 +124,36 @@ public final class RaftCluster {
         return Optional.ofNullable(best);
     }
 
-    /** Every member's durable log, crashed members included. */
+    /** Every member's durable log, crashed members included: the entries after its snapshot index. */
     public TreeMap<NodeId, List<LogEntry>> logs() {
         var logs = new TreeMap<NodeId, List<LogEntry>>();
         nodes.forEach((id, node) -> logs.put(id, node.log()));
         return logs;
     }
 
+    /** Every member's snapshot index (ADR-0020), 0 without a snapshot: where its log starts. */
+    public TreeMap<NodeId, Long> snapshotIndexes() {
+        var indexes = new TreeMap<NodeId, Long>();
+        nodes.forEach((id, node) -> indexes.put(id, node.snapshotIndex()));
+        return indexes;
+    }
+
     /**
-     * True when every member holds the same log and has applied all of it. Applying
-     * everything implies committing everything, since applied ≤ commit ≤ log length. The
-     * applied index counts ignored duplicates (ADR-0016), so it is compared, not the state
-     * machine's size.
+     * True when every member has the same last index and term, has applied through it, and holds
+     * the same entry wherever two members both keep one (ADR-0020); without snapshots, every
+     * member holds the same log and has applied all of it. Applying everything implies
+     * committing everything, since applied ≤ commit ≤ last index. The applied index counts
+     * ignored duplicates (ADR-0016), so it is compared, not the state machine's size.
      */
     public boolean converged() {
-        List<LogEntry> first = nodes.firstEntry().getValue().log();
+        // The member keeping the most entries keeps every index any other member keeps.
+        RaftNode longest = nodes.values().stream().min(Comparator.comparingLong(RaftNode::snapshotIndex)).orElseThrow();
         for (RaftNode node : nodes.values()) {
-            if (!node.log().equals(first) || node.appliedIndex() != first.size()) {
+            if (!node.last().equals(longest.last()) || node.appliedIndex() != node.lastIndex()) {
+                return false;
+            }
+            int skipped = Math.toIntExact(node.snapshotIndex() - longest.snapshotIndex());
+            if (!node.log().equals(longest.log().subList(skipped, longest.log().size()))) {
                 return false;
             }
         }
@@ -150,7 +164,7 @@ public final class RaftCluster {
     public List<String> violations() {
         var trace = network.trace();
         var all = new ArrayList<String>(RaftInvariants.violations(trace, nodes.size()));
-        all.addAll(RaftInvariants.logViolations(logs(), trace));
+        all.addAll(RaftInvariants.logViolations(logs(), snapshotIndexes(), trace));
         return List.copyOf(all);
     }
 }

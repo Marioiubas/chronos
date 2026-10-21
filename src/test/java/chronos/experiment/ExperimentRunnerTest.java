@@ -360,7 +360,8 @@ public final class ExperimentRunnerTest {
         assertEquals(java.util.Arrays.stream(Metric.values()).filter(metric -> metric.group() == Metric.Group.RUN
                 || metric.group() == Metric.Group.READS).toList(), ExperimentRunner.metrics(reading));
         var all = new ExperimentPlan("p", List.of("quiet"), List.of(1L), List.of(new Variation(0, 0)), List.of(),
-                List.of(), List.of(), java.util.Set.of(Metric.Group.TRANSFERS, Metric.Group.READS, Metric.Group.CLIENTS));
+                List.of(), List.of(), java.util.Set.of(Metric.Group.SNAPSHOTS, Metric.Group.TRANSFERS, Metric.Group.READS,
+                        Metric.Group.CLIENTS));
         assertEquals(List.of(Metric.values()), ExperimentRunner.metrics(all));
         // ADR-0019: the transfer metrics come last, and only with metrics transfers; 0 without transfers.
         var transferring = runner(calls).run(new ExperimentPlan("p", List.of("quiet"), List.of(1L),
@@ -374,5 +375,13 @@ public final class ExperimentRunnerTest {
                 read.columns().subList(read.columns().size() - 3, read.columns().size()));
         assertEquals(List.of("0", "0", "0"), read.rows().getFirst().subList(read.columns().size() - 3, read.columns().size()));
         assertFalse(table.columns().contains("stale_reads"));
+        // ADR-0020: the snapshot metrics come last, and only with metrics snapshots; 0 snapshots without a threshold.
+        var compacting = runner(calls).run(new ExperimentPlan("p", List.of("quiet"), List.of(1L),
+                List.of(new Variation(0, 0)), List.of(), List.of(), List.of(), java.util.Set.of(Metric.Group.SNAPSHOTS)));
+        int columns = compacting.columns().size();
+        assertEquals(List.of("snapshots_taken", "snapshots_sent", "snapshots_installed", "entries_sent", "max_log"),
+                compacting.columns().subList(columns - 5, columns));
+        assertEquals(List.of("0", "0", "0"), compacting.rows().getFirst().subList(columns - 5, columns - 2));
+        assertFalse(table.columns().contains("max_log"));
     }
 }

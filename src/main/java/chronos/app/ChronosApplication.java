@@ -23,10 +23,12 @@ import java.util.List;
  * leader crashes before answering (ADR-0016), {@code stale-read local|read-index} a
  * reader cut off with the old leader while a writer writes elsewhere (ADR-0018), and
  * {@code handover transfer|crash|lost-target} a leader going down for maintenance, after a
- * leadership transfer or without one (ADR-0019). These take
+ * leadership transfer or without one (ADR-0019), and {@code catch-up} a server that recovers
+ * far behind, caught up with entries or, with snapshots, a snapshot (ADR-0020). These take
  * {@code [seed=N] [jitter=TICKS] [loss=PER_MILLE]} (all 0 by default); the Raft demos and
  * {@code lab} also take {@code [prevote=on|off]} (ADR-0012) and {@code [checkquorum=on|off]}
- * (ADR-0013), both off by default. {@code ordering} prints the v0.1 demo.
+ * (ADR-0013), both off by default, and {@code [snapshot=ENTRIES]}, a snapshot threshold
+ * (ADR-0020), 0 (never) by default. {@code ordering} prints the v0.1 demo.
  *
  * <p>Laboratory (ADR-0010): {@code lab} opens the Swing window (with the same options),
  * {@code script FILE} replays a {@code chronos-lab/1} script as a trace, and
@@ -41,12 +43,12 @@ import java.util.List;
 public final class ChronosApplication {
     private static final String USAGE = String.join(System.lineSeparator(),
             "Usage: java -jar chronos.jar [flood] [seed=N] [jitter=TICKS] [loss=PER_MILLE]",
-            "       java -jar chronos.jar raft|replicate|stale-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off]",
-            "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off]",
-            "       java -jar chronos.jar client at-most-once|at-least-once|exactly-once [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off]",
-            "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off]",
-            "       java -jar chronos.jar handover transfer|crash|lost-target [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off]",
-            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off]",
+            "       java -jar chronos.jar raft|replicate|stale-leader|catch-up [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [snapshot=ENTRIES]",
+            "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [snapshot=ENTRIES]",
+            "       java -jar chronos.jar client at-most-once|at-least-once|exactly-once [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [snapshot=ENTRIES]",
+            "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [snapshot=ENTRIES]",
+            "       java -jar chronos.jar handover transfer|crash|lost-target [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [snapshot=ENTRIES]",
+            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [snapshot=ENTRIES]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
             "       java -jar chronos.jar experiment PLAN",
@@ -118,6 +120,10 @@ public final class ChronosApplication {
                 RaftOptions raft = raftOptions(options.subList(1, options.size()));
                 yield () -> HandoverScenario.render(variant, raft.config(), raft.conditions()).forEach(System.out::println);
             }
+            case "catch-up" -> {
+                RaftOptions raft = raftOptions(options);
+                yield () -> CatchUpScenario.render(raft.config(), raft.conditions()).forEach(System.out::println);
+            }
             case "stale-leader" -> {
                 RaftOptions raft = raftOptions(options);
                 yield () -> StaleLeaderScenario.render(raft.config(), raft.conditions()).forEach(System.out::println);
@@ -179,16 +185,22 @@ public final class ChronosApplication {
         };
     }
 
-    /** A Raft demo's options: the demos' timing with PreVote and CheckQuorum on or off, and the network conditions. */
+    /**
+     * A Raft demo's options: the demos' timing with PreVote and CheckQuorum on or off and a
+     * snapshot threshold, and the network conditions.
+     */
     record RaftOptions(RaftConfig config, NetworkConditions conditions) {}
 
-    /** The lab's setup: the default cluster with these network conditions, PreVote, and CheckQuorum settings. */
+    /** The lab's setup: the default cluster with these network conditions, options, and threshold. */
     static LabSetup labSetup(RaftOptions raft) {
         return LabSetup.DEFAULT.with(raft.conditions()).withPreVote(raft.config().preVote())
-                .withCheckQuorum(raft.config().checkQuorum());
+                .withCheckQuorum(raft.config().checkQuorum()).withSnapshotThreshold(raft.config().snapshotThreshold());
     }
 
-    /** Like {@link #conditions}, plus {@code prevote=on|off} (ADR-0012) and {@code checkquorum=on|off} (ADR-0013). */
+    /**
+     * Like {@link #conditions}, plus {@code prevote=on|off} (ADR-0012), {@code checkquorum=on|off}
+     * (ADR-0013), and {@code snapshot=ENTRIES} (ADR-0020).
+     */
     static RaftOptions raftOptions(List<String> options) {
         RaftConfig config = RaftScenario.CONFIG;
         var network = new ArrayList<String>();
@@ -197,6 +209,8 @@ public final class ChronosApplication {
                 config = config.withPreVote(isOn(option));
             } else if (option.startsWith("checkquorum=")) {
                 config = config.withCheckQuorum(isOn(option));
+            } else if (option.startsWith("snapshot=")) {
+                config = config.withSnapshotThreshold(Integer.parseInt(option.substring("snapshot=".length())));
             } else {
                 network.add(option);
             }

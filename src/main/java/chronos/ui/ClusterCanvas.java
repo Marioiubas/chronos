@@ -201,7 +201,9 @@ final class ClusterCanvas {
         String detail = node.status() == NodeView.Status.DOWN ? "down" : "term " + node.term();
         centered(g, detail, center.x, center.y + 12);
         g.setColor(Color.DARK_GRAY);
-        centered(g, "log " + node.log().size() + " · commit " + node.commitIndex(), center.x, center.y + RADIUS + 16);
+        // With a snapshot (ADR-0020): "log 32+5", the snapshot's index plus the entries kept after it.
+        String log = (node.snapshotIndex() == 0 ? "" : node.snapshotIndex() + "+") + node.log().size();
+        centered(g, "log " + log + " · commit " + node.commitIndex(), center.x, center.y + RADIUS + 16);
     }
 
     /** The legend's name for a status, for example {@code pre-candidate}. */

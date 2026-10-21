@@ -21,7 +21,8 @@ import javax.swing.table.DefaultTableModel;
 
 /** Details and the log of the selected node; a hint when zero or several nodes are selected. */
 final class Inspector {
-    private static final List<String> FIELDS = List.of("status", "term", "voted for", "leader", "commit", "applied");
+    private static final List<String> FIELDS = List.of("status", "term", "voted for", "leader", "commit", "applied",
+            "snapshot");
 
     private final JPanel panel = new JPanel(new BorderLayout(0, 8));
     private final JLabel heading = new JLabel();
@@ -67,7 +68,8 @@ final class Inspector {
         List<String> texts = List.of(node.status().name().toLowerCase(Locale.ROOT), String.valueOf(node.term()),
                 String.valueOf(node.votedFor() == null ? "-" : node.votedFor()),
                 String.valueOf(node.leader() == null ? "-" : node.leader()),
-                String.valueOf(node.commitIndex()), String.valueOf(node.applied()));
+                String.valueOf(node.commitIndex()), String.valueOf(node.applied()),
+                node.snapshotIndex() == 0 ? "-" : String.valueOf(node.snapshotIndex()));
         for (int i = 0; i < texts.size(); i++) {
             values.get(i).setText(texts.get(i));
         }

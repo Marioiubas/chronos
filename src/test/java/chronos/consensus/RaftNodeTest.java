@@ -147,7 +147,13 @@ public final class RaftNodeTest {
                 new TestCase("RaftNodeTest.laggingTargetIsCaughtUpBeforeItIsToldToTimeOut", suite::laggingTargetIsCaughtUpBeforeItIsToldToTimeOut),
                 new TestCase("RaftNodeTest.timeoutNowStartsARealElectionAtOnce", suite::timeoutNowStartsARealElectionAtOnce),
                 new TestCase("RaftNodeTest.transferRequestsAreRejectedUnlessALeaderCanHandOver", suite::transferRequestsAreRejectedUnlessALeaderCanHandOver),
-                new TestCase("RaftNodeTest.aTransferEndsWithItsLeadership", suite::aTransferEndsWithItsLeadership)
+                new TestCase("RaftNodeTest.aTransferEndsWithItsLeadership", suite::aTransferEndsWithItsLeadership),
+                new TestCase("RaftNodeTest.followerCompactsOnlyAppliedEntriesAtTheThreshold", suite::followerCompactsOnlyAppliedEntriesAtTheThreshold),
+                new TestCase("RaftNodeTest.consistencyCheckWorksAcrossTheSnapshot", suite::consistencyCheckWorksAcrossTheSnapshot),
+                new TestCase("RaftNodeTest.leaderSendsItsSnapshotOnlyToPeersThatNeedCompactedEntries", suite::leaderSendsItsSnapshotOnlyToPeersThatNeedCompactedEntries),
+                new TestCase("RaftNodeTest.installKeepsAMatchingSuffixAndOtherwiseDiscardsTheLog", suite::installKeepsAMatchingSuffixAndOtherwiseDiscardsTheLog),
+                new TestCase("RaftNodeTest.coveredOrStaleSnapshotsChangeNothing", suite::coveredOrStaleSnapshotsChangeNothing),
+                new TestCase("RaftNodeTest.recoveryStartsFromTheSnapshotWithItsSessions", suite::recoveryStartsFromTheSnapshotWithItsSessions)
         );
     }
 
@@ -1200,5 +1206,163 @@ public final class RaftNodeTest {
         assertEquals(new RaftState(2, Role.LEADER, N1, N1), crashed.subject().state());
         assertEquals(fromClient(2, "a", 1), crashed.subject().log().getLast());
         assertEquals(List.of(), receivedOfKind(crashed, N4, "ClientReply"));
+    }
+
+    /** A snapshot with no sessions. */
+    private static Snapshot snapshot(long index, long term, Map<String, String> values, long executed) {
+        return Snapshot.of(index, term, values, Map.of(), executed);
+    }
+
+    private void followerCompactsOnlyAppliedEntriesAtTheThreshold() {
+        // Threshold 2: three entries arrive at t=2, two commit at t=3, the third at t=4.
+        var cluster = cluster(3, PATIENT.withSnapshotThreshold(2), List.of(), Map.of(N2, List.of(
+                new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, entries("a=1", "b=2", "c=3"), 0)),
+                new Planned(2, N1, new RaftMessage.AppendEntries(1, 3, 1, List.of(), 2)),
+                new Planned(3, N1, new RaftMessage.AppendEntries(1, 3, 1, List.of(), 3)))));
+        cluster.network().runUntil(new SimTime(2), 1000);
+        assertTrue(cluster.subject().snapshot().isEmpty());
+        cluster.network().runUntil(new SimTime(3), 1000);
+        // Two applied entries reach the threshold: the snapshot covers them, not the uncommitted third.
+        assertEquals(snapshot(2, 1, Map.of("a", "1", "b", "2"), 2), cluster.subject().snapshot().orElseThrow());
+        assertEquals(entries("c=3"), cluster.subject().log());
+        assertEquals(2L, cluster.subject().snapshotIndex());
+        assertEquals(3L, cluster.subject().lastIndex());
+        assertEquals(List.of(), cluster.subject().appliedCommands());
+        cluster.network().runUntil(new SimTime(10), 1000);
+        // One more applied entry is below the threshold: no second snapshot.
+        assertEquals(List.of("t=3 SnapshotTaken[index=2, term=1]"), observed(cluster, SnapshotTaken.class));
+        assertEquals(List.of("c=3"), cluster.subject().appliedCommands());
+        assertEquals(3L, cluster.subject().executedCount());
+        assertEquals(3L, cluster.subject().appliedIndex());
+        assertEquals(List.of(), RaftInvariants.violations(cluster.network().trace(), 3));
+    }
+
+    private void consistencyCheckWorksAcrossTheSnapshot() {
+        // As above, n1 holds a snapshot at 2 (term 1) and entry 3 by t=4.
+        var cluster = cluster(3, PATIENT.withSnapshotThreshold(2), List.of(), Map.of(N2, List.of(
+                new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, entries("a=1", "b=2", "c=3"), 2)),
+                // Follows the snapshot's own index and term: accepted, entry 3 kept, entry 4 added.
+                new Planned(4, N1, new RaftMessage.AppendEntries(1, 2, 1, entries("c=3", "d=4"), 2)),
+                // Follows an entry the snapshot replaced: committed here, so the same; entries up to 2 are skipped.
+                new Planned(5, N1, new RaftMessage.AppendEntries(1, 1, 1, entries("b=2", "c=3"), 2)),
+                // Claims another term at the snapshot's index: refused like any mismatch.
+                new Planned(6, N1, new RaftMessage.AppendEntries(1, 2, 2, entries("x"), 2)))));
+        cluster.network().runUntil(new SimTime(10), 1000);
+        assertEquals(List.of(
+                "t=3 AppendReply[term=1, success=true, matchIndex=3]",
+                "t=6 AppendReply[term=1, success=true, matchIndex=4]",
+                "t=7 AppendReply[term=1, success=true, matchIndex=3]",
+                "t=8 AppendReply[term=1, success=false, matchIndex=0]"), cluster.peers().get(N2).received);
+        assertEquals(entries("c=3", "d=4"), cluster.subject().log());
+        assertEquals(2L, cluster.subject().snapshotIndex());
+        assertFalse(cluster.network().failed());
+    }
+
+    private void leaderSendsItsSnapshotOnlyToPeersThatNeedCompactedEntries() {
+        // n1 holds x=5 and leads term 1 from t=7 with its no-op at 2; threshold 1. n2 acknowledges both at t=9,
+        // which commits them, and n1 compacts at once. n3 never answered, so it still needs entry 2.
+        var cluster = cluster(4, SERVERS, PROMPT.withSnapshotThreshold(1), List.of(new LogEntry(1, "x=5")), Map.of(
+                N2, voteThenAnswer(new Planned(8, N1, new RaftMessage.AppendReply(1, true, 2))),
+                N3, List.of(new Planned(12, N1, new RaftMessage.AppendReply(1, true, 2))),
+                N4, List.of(new Planned(10, N1, query(1, ReadMode.LOCAL)))));
+        cluster.network().runUntil(new SimTime(12), 1000);
+        assertEquals(List.of("t=9 SnapshotTaken[index=2, term=1]"), observed(cluster, SnapshotTaken.class));
+        assertEquals(List.of(), cluster.subject().log());
+        // The heartbeat at t=11: n3 gets the snapshot, n2 an AppendEntries anchored on the snapshot's term.
+        assertEquals(List.of("t=12 InstallSnapshot[term=1, snapshot=Snapshot[index=2, term=1, values={x=5}, sessions={}, executed=2]]"),
+                receivedOfKind(cluster, N3, "InstallSnapshot"));
+        assertTrue(cluster.peers().get(N2).received.contains(
+                "t=12 AppendEntries[term=1, prevLogIndex=2, prevLogTerm=1, entries=[], leaderCommit=2]"));
+        assertEquals(List.of(), receivedOfKind(cluster, N2, "InstallSnapshot"));
+        // A read is answered from the snapshot's state.
+        assertEquals(List.of("t=12 QueryReply[sequence=1, answered=true, value=5, index=2, leaderHint=n1]"),
+                receivedOfKind(cluster, N4, "QueryReply"));
+        // n3's reply, whose match is the snapshot's index, ends the snapshots: the next heartbeat is an AppendEntries.
+        cluster.network().runUntil(new SimTime(16), 1000);
+        assertEquals(1, receivedOfKind(cluster, N3, "InstallSnapshot").size());
+        assertTrue(cluster.peers().get(N3).received.contains(
+                "t=16 AppendEntries[term=1, prevLogIndex=2, prevLogTerm=1, entries=[], leaderCommit=2]"));
+    }
+
+    private void installKeepsAMatchingSuffixAndOtherwiseDiscardsTheLog() {
+        var offered = snapshot(2, 1, Map.of("a", "1", "b", "2"), 2);
+        // n1 holds a, b, c uncommitted; the snapshot ends with its entry 2, so entry 3 stays.
+        var matching = cluster(3, PATIENT, entries("a=1", "b=2", "c=3"), Map.of(N2, List.of(
+                new Planned(1, N1, new RaftMessage.InstallSnapshot(1, offered)))));
+        matching.network().runUntil(new SimTime(5), 1000);
+        assertEquals(entries("c=3"), matching.subject().log());
+        assertEquals(offered, matching.subject().snapshot().orElseThrow());
+        assertEquals(2L, matching.subject().commitIndex());
+        assertEquals(2L, matching.subject().appliedIndex());
+        assertEquals(2L, matching.subject().executedCount());
+        assertEquals(List.of("t=2 SnapshotInstalled[index=2, term=1]"), observed(matching, SnapshotInstalled.class));
+        assertEquals(List.of("t=3 AppendReply[term=1, success=true, matchIndex=2]"), matching.peers().get(N2).received);
+        assertEquals(new RaftState(1, Role.FOLLOWER, null, N2), matching.subject().state());
+        // Here n1's entry 2 has term 1 but the term-2 leader's snapshot ends with a term-2 entry: the whole log goes.
+        var conflicting = cluster(3, PATIENT, entries("a=1", "x=9", "c=3"), Map.of(N2, List.of(
+                new Planned(1, N1, new RaftMessage.InstallSnapshot(2, snapshot(2, 2, Map.of("a", "1", "b", "2"), 2))))));
+        conflicting.network().runUntil(new SimTime(5), 1000);
+        assertEquals(List.of(), conflicting.subject().log());
+        assertEquals(2L, conflicting.subject().lastIndex());
+        // So does a log that ends before the snapshot.
+        var behind = cluster(3, PATIENT, entries("a=1"), Map.of(N2, List.of(
+                new Planned(1, N1, new RaftMessage.InstallSnapshot(1, offered)))));
+        behind.network().runUntil(new SimTime(5), 1000);
+        assertEquals(List.of(), behind.subject().log());
+        assertEquals(2L, behind.subject().commitIndex());
+    }
+
+    private void coveredOrStaleSnapshotsChangeNothing() {
+        var cluster = cluster(3, PATIENT, List.of(), Map.of(
+                N2, List.of(new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, entries("a=1", "b=2"), 2)),
+                        // n1 already committed index 1: it keeps its log and only acknowledges.
+                        new Planned(2, N1, new RaftMessage.InstallSnapshot(1, snapshot(1, 1, Map.of("a", "1"), 1))),
+                        // After n3 leads term 2, a term-1 snapshot is refused with the current term.
+                        new Planned(4, N1, new RaftMessage.InstallSnapshot(1, snapshot(2, 1, Map.of("a", "1", "b", "2"), 2)))),
+                N3, List.of(new Planned(3, N1, new RaftMessage.AppendEntries(2, 2, 1, List.of(), 2)))));
+        cluster.network().runUntil(new SimTime(10), 1000);
+        assertEquals(List.of(
+                "t=3 AppendReply[term=1, success=true, matchIndex=2]",
+                "t=4 AppendReply[term=1, success=true, matchIndex=1]",
+                "t=6 AppendReply[term=2, success=false, matchIndex=0]"), cluster.peers().get(N2).received);
+        assertTrue(cluster.subject().snapshot().isEmpty());
+        assertEquals(entries("a=1", "b=2"), cluster.subject().log());
+        assertEquals(List.of(), observed(cluster, SnapshotInstalled.class));
+        assertEquals(new RaftState(2, Role.FOLLOWER, null, N3), cluster.subject().state());
+    }
+
+    private void recoveryStartsFromTheSnapshotWithItsSessions() {
+        // Threshold 2: client n4's requests 1-3; n1 snapshots at 2 (sessions n4:1-2), applies 3, then crashes.
+        var requests = List.of(fromClient(1, "a=1", 1), fromClient(1, "b=2", 2), fromClient(1, "c=3", 3));
+        var cluster = cluster(4, SERVERS, PATIENT.withSnapshotThreshold(2), List.of(), Map.of(N2, List.of(
+                new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, requests, 2)),
+                new Planned(2, N1, new RaftMessage.AppendEntries(1, 3, 1, List.of(), 3)),
+                // After the recovery: request 1 again, appended by a retry, commits with entry 3.
+                new Planned(8, N1, new RaftMessage.AppendEntries(1, 3, 1, List.of(fromClient(1, "a=1", 1)), 4)))));
+        cluster.network().scheduleCrash(new SimTime(5), N1);
+        cluster.network().scheduleRecover(new SimTime(7), N1);
+        cluster.network().runUntil(new SimTime(7), 1000);
+        // Restored: the snapshot's state, applied and committed through its index; the log after it kept.
+        assertEquals(List.of("t=7 SnapshotRestored[index=2, term=1]"), observed(cluster, SnapshotRestored.class));
+        assertEquals(2L, cluster.subject().commitIndex());
+        assertEquals(2L, cluster.subject().appliedIndex());
+        assertEquals(List.of(), cluster.subject().appliedCommands());
+        assertEquals(2L, cluster.subject().executedCount());
+        assertEquals(List.of(fromClient(1, "c=3", 3)), cluster.subject().log());
+        cluster.network().runUntil(new SimTime(10), 1000);
+        // It applies only the later entries, and its sessions remember request 1 from the snapshot.
+        assertEquals(List.of(
+                "t=2 EntryApplied[index=1, term=1, command=a=1, request=n4#1, duplicate=false]",
+                "t=2 EntryApplied[index=2, term=1, command=b=2, request=n4#2, duplicate=false]",
+                "t=3 EntryApplied[index=3, term=1, command=c=3, request=n4#3, duplicate=false]",
+                "t=9 EntryApplied[index=3, term=1, command=c=3, request=n4#3, duplicate=false]",
+                "t=9 EntryApplied[index=4, term=1, command=a=1, request=n4#1, duplicate=true]"),
+                observed(cluster, EntryApplied.class));
+        // Entries 3 and 4 reach the threshold again: the new snapshot counts the duplicate as applied, not executed.
+        assertEquals(List.of("t=2 SnapshotTaken[index=2, term=1]", "t=9 SnapshotTaken[index=4, term=1]"),
+                observed(cluster, SnapshotTaken.class));
+        assertEquals(Snapshot.of(4, 1, Map.of("a", "1", "b", "2", "c", "3"),
+                Map.of(N4, new java.util.TreeSet<>(List.of(1L, 2L, 3L))), 3), cluster.subject().snapshot().orElseThrow());
+        assertEquals(List.of(), RaftInvariants.violations(cluster.network().trace(), 3));
     }
 }

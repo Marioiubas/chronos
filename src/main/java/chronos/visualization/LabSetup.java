@@ -39,4 +39,9 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
     public LabSetup withCheckQuorum(boolean enabled) {
         return new LabSetup(nodes, latency, config.withCheckQuorum(enabled), conditions);
     }
+
+    /** The same setup with another snapshot threshold (ADR-0020); 0 never compacts. */
+    public LabSetup withSnapshotThreshold(int entries) {
+        return new LabSetup(nodes, latency, config.withSnapshotThreshold(entries), conditions);
+    }
 }

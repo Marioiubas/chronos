@@ -27,7 +27,8 @@ public final class ClientScenarioTest {
                 new TestCase("ClientScenarioTest.renderingRepeatsAndSummarizes", suite::renderingRepeatsAndSummarizes),
                 new TestCase("ClientScenarioTest.clientMetricsOfTheHandCheckedRuns", suite::clientMetricsOfTheHandCheckedRuns),
                 new TestCase("ClientScenarioTest.halfOfAnEvenClusterIsNoMajority", suite::halfOfAnEvenClusterIsNoMajority),
-                new TestCase("ClientScenarioTest.theCrashRuleNeedsTwoTicksOfLatency", suite::theCrashRuleNeedsTwoTicksOfLatency)
+                new TestCase("ClientScenarioTest.theCrashRuleNeedsTwoTicksOfLatency", suite::theCrashRuleNeedsTwoTicksOfLatency),
+                new TestCase("ClientScenarioTest.aSnapshotCoveringTheCommandCountsAsStoringIt", suite::aSnapshotCoveringTheCommandCountsAsStoringIt)
         );
     }
 
@@ -141,6 +142,21 @@ public final class ClientScenarioTest {
                 NetworkConditions.FIXED, java.util.Map.of(new NodeId(1), stored, new NodeId(2), stored, new NodeId(3), stored));
         assertTrue(ClientScenario.storedOnMajority(three, "x=3"));
         assertFalse(ClientScenario.storedOnMajority(three, "x=4"));
+    }
+
+    /** ADR-0020: compaction removes applied commands from the logs, but the snapshots still store them. */
+    private void aSnapshotCoveringTheCommandCountsAsStoringIt() {
+        for (Mode mode : Mode.values()) {
+            var compacting = ClientScenario.run(mode, RaftScenario.CONFIG.withSnapshotThreshold(1), NetworkConditions.FIXED);
+            var cluster = compacting.cluster();
+            assertTrue(cluster.logs().values().stream()
+                    .noneMatch(log -> log.stream().anyMatch(entry -> entry.command().equals("x=1"))));
+            assertTrue(ClientScenario.storedOnMajority(cluster, "x=1"));
+            assertFalse(ClientScenario.storedOnMajority(cluster, "x=9"));
+            // The rule keeps its meaning: the leader is crashed at the same tick as without snapshots.
+            assertEquals(ClientScenario.run(mode, RaftScenario.CONFIG, NetworkConditions.FIXED).crashAt(), compacting.crashAt());
+            assertEquals(List.of(), cluster.violations());
+        }
     }
 
     /** Commands, requests, completed, executed, and duplicates of the default-seed run in each mode. */

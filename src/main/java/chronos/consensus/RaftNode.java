@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -46,6 +47,13 @@ import java.util.TreeSet;
  * once, without a pre-vote. If the transfer has not ended after the minimum election timeout,
  * the leader aborts it and accepts client operations again. Observations:
  * {@link TransferStarted}, {@link TransferAborted}, and {@link TransferRejected}.
+ *
+ * <p>With a positive {@link RaftConfig#snapshotThreshold()} (v1.9, ADR-0020; Ongaro 2014, §5.1), a
+ * server compacts its applied entries into a durable {@link Snapshot} of its key-value state and
+ * sessions, and keeps only the entries after it; indexes stay absolute. A leader sends a peer
+ * that needs compacted entries an {@link RaftMessage.InstallSnapshot}; a recovered server starts
+ * from its snapshot. Observations: {@link SnapshotTaken}, {@link SnapshotInstalled}, and
+ * {@link SnapshotRestored}.
  */
 public final class RaftNode implements NodeBehavior {
     public static final String ELECTION_TIMER = "election";
@@ -65,7 +73,10 @@ public final class RaftNode implements NodeBehavior {
     // Durable state ("persistent state on all servers" in Figure 2): survives crash and recovery.
     private long currentTerm;
     private NodeId votedFor;
+    /** The entries after the snapshot (all of them without one), at absolute indexes from {@link #snapshotIndex()} + 1. */
     private final List<LogEntry> log;
+    /** The latest snapshot, which replaces every entry up to its index; null until the first (ADR-0020). */
+    private Snapshot snapshot;
 
     // Volatile state: onRecover resets all of it.
     private Role role = Role.FOLLOWER;
@@ -76,9 +87,14 @@ public final class RaftNode implements NodeBehavior {
     private SimTime lastLeaderContact;
     private long commitIndex;
     private long lastApplied;
+    /** The commands executed since the snapshot (all of them without one); the state's history, not the state. */
     private final List<String> stateMachine = new ArrayList<>();
+    /** The state machine itself (ADR-0020): each key's value, rebuilt from the snapshot and the log. */
+    private final TreeMap<String, String> values = new TreeMap<>();
     /** Each client's executed sequence numbers: part of the state machine, rebuilt by applying the log. */
     private final TreeMap<NodeId, TreeSet<Long>> sessions = new TreeMap<>();
+    /** How many commands the snapshot had executed; 0 without one. */
+    private long snapshotExecuted;
     private final TreeMap<NodeId, Long> nextIndex = new TreeMap<>();
     private final TreeMap<NodeId, Long> matchIndex = new TreeMap<>();
     /** Peers whose AppendReply of this leader's term arrived since its last quorum check; each leadership starts it empty. */
@@ -137,18 +153,41 @@ public final class RaftNode implements NodeBehavior {
         return new RaftState(currentTerm, role, votedFor, leader);
     }
 
-    /** A copy of the durable log. */
+    /** A copy of the durable log's entries after the snapshot: all of them without one. */
     public List<LogEntry> log() {
         return List.copyOf(log);
+    }
+
+    /** The durable snapshot, if this server has taken or installed one (ADR-0020). */
+    public Optional<Snapshot> snapshot() {
+        return Optional.ofNullable(snapshot);
+    }
+
+    /** The index of the last entry the snapshot replaces; 0 without one. */
+    public long snapshotIndex() {
+        return snapshot == null ? 0 : snapshot.index();
+    }
+
+    /** The index of the last entry, in the log or else in the snapshot; 0 when there is none. */
+    public long lastIndex() {
+        return snapshotIndex() + log.size();
     }
 
     public long commitIndex() {
         return commitIndex;
     }
 
-    /** Commands applied to this incarnation's state machine, in log order; ignored duplicates are absent. */
+    /**
+     * Commands this incarnation executed since its latest snapshot (all of them without one), in log
+     * order; ignored duplicates are absent.
+     */
     public List<String> appliedCommands() {
         return List.copyOf(stateMachine);
+    }
+
+    /** Commands executed in all, those the snapshot covers included. */
+    public long executedCount() {
+        return snapshotExecuted + stateMachine.size();
     }
 
     /** The index of the last entry this incarnation applied, ignored duplicates included. */
@@ -165,17 +204,17 @@ public final class RaftNode implements NodeBehavior {
         observe(context);
     }
 
-    /** Keeps term, vote, and log; resets every volatile field, then starts as a follower. */
+    /**
+     * Keeps term, vote, log, and snapshot; resets every volatile field, loads the snapshot's state,
+     * then starts as a follower.
+     */
     @Override
     public void onRecover(NodeContext context) {
         role = Role.FOLLOWER;
         votesReceived.clear();
         leader = null;
         lastLeaderContact = null;
-        commitIndex = 0;
-        lastApplied = 0;
-        stateMachine.clear();
-        sessions.clear();
+        loadSnapshotState();
         nextIndex.clear();
         matchIndex.clear();
         heardSinceCheck.clear();
@@ -185,6 +224,9 @@ public final class RaftNode implements NodeBehavior {
         transferTarget = null;
         lastObserved = null;
         onStart(context);
+        if (snapshot != null) {
+            context.observe(new SnapshotRestored(snapshot.index(), snapshot.term()));
+        }
     }
 
     @Override
@@ -273,6 +315,7 @@ public final class RaftNode implements NodeBehavior {
             case RaftMessage.AppendEntries append -> onAppendEntries(context, sender, append);
             case RaftMessage.AppendReply reply -> onAppendReply(context, sender, reply);
             case RaftMessage.TimeoutNow request -> onTimeoutNow(context, request);
+            case RaftMessage.InstallSnapshot install -> onInstallSnapshot(context, sender, install);
         }
         observe(context);
     }
@@ -281,7 +324,7 @@ public final class RaftNode implements NodeBehavior {
         var candidateLog = new LogPosition(request.lastLogIndex(), request.lastLogTerm());
         boolean grant = request.term() == currentTerm
                 && (votedFor == null || votedFor.equals(candidate))
-                && candidateLog.isAtLeastAsUpToDateAs(LogPosition.lastOf(log));
+                && candidateLog.isAtLeastAsUpToDateAs(last());
         if (grant) {
             votedFor = candidate;
             if (role == Role.PRE_CANDIDATE) {
@@ -311,7 +354,7 @@ public final class RaftNode implements NodeBehavior {
     private void onPreVote(NodeContext context, NodeId candidate, RaftMessage.PreVote request) {
         var candidateLog = new LogPosition(request.lastLogIndex(), request.lastLogTerm());
         boolean grant = request.term() > currentTerm
-                && candidateLog.isAtLeastAsUpToDateAs(LogPosition.lastOf(log))
+                && candidateLog.isAtLeastAsUpToDateAs(last())
                 && !hearsFromLeader(context);
         context.send(candidate, new RaftMessage.PreVoteReply(grant ? request.term() : currentTerm, grant));
     }
@@ -362,16 +405,7 @@ public final class RaftNode implements NodeBehavior {
             context.send(sender, new RaftMessage.AppendReply(currentTerm, false, 0, append.probe()));
             return;
         }
-        if (role == Role.LEADER || (leader != null && !leader.equals(sender))) {
-            throw new IllegalStateException("Two leaders in term " + currentTerm + ": "
-                    + (role == Role.LEADER ? context.self() : leader) + " and " + sender);
-        }
-        if (role == Role.CANDIDATE || role == Role.PRE_CANDIDATE) {
-            stepDown(context, sender);
-        }
-        leader = sender;
-        lastLeaderContact = context.now();
-        resetElectionTimer(context);
+        followLeader(context, sender);
         // Consistency check: our log must contain the entry the leader's new entries follow.
         if (!hasEntry(append.prevLogIndex(), append.prevLogTerm())) {
             context.send(sender, new RaftMessage.AppendReply(currentTerm, false, 0, append.probe()));
@@ -380,7 +414,10 @@ public final class RaftNode implements NodeBehavior {
         long index = append.prevLogIndex();
         for (LogEntry entry : append.entries()) {
             index++;
-            if (index <= log.size()) {
+            if (index <= snapshotIndex()) {
+                continue; // committed and compacted here, so the leader's entry is the same
+            }
+            if (index <= lastIndex()) {
                 if (termAt(index) == entry.term()) {
                     continue; // already present; never truncate a matching entry
                 }
@@ -396,6 +433,46 @@ public final class RaftNode implements NodeBehavior {
         context.send(sender, new RaftMessage.AppendReply(currentTerm, true, lastNewIndex, append.probe()));
     }
 
+    /** The sender leads this node's term: a candidate or pre-candidate steps down, and the election timer restarts. */
+    private void followLeader(NodeContext context, NodeId sender) {
+        if (role == Role.LEADER || (leader != null && !leader.equals(sender))) {
+            throw new IllegalStateException("Two leaders in term " + currentTerm + ": "
+                    + (role == Role.LEADER ? context.self() : leader) + " and " + sender);
+        }
+        if (role == Role.CANDIDATE || role == Role.PRE_CANDIDATE) {
+            stepDown(context, sender);
+        }
+        leader = sender;
+        lastLeaderContact = context.now();
+        resetElectionTimer(context);
+    }
+
+    /**
+     * ADR-0020 (Figure 5.3): a leader's snapshot is accepted like an AppendEntries of its term. If it
+     * goes beyond what this node has committed, the node keeps the entries after it when its log
+     * holds the snapshot's last entry, else discards its whole log, and loads the snapshot's state.
+     * The reply's match index is the snapshot's index either way.
+     */
+    private void onInstallSnapshot(NodeContext context, NodeId sender, RaftMessage.InstallSnapshot install) {
+        if (install.term() < currentTerm) {
+            context.send(sender, new RaftMessage.AppendReply(currentTerm, false, 0));
+            return;
+        }
+        followLeader(context, sender);
+        Snapshot offered = install.snapshot();
+        if (offered.index() > commitIndex) {
+            if (offered.index() <= lastIndex() && termAt(offered.index()) == offered.term()) {
+                log.subList(0, Math.toIntExact(offered.index() - snapshotIndex())).clear();
+            } else {
+                log.clear();
+            }
+            snapshot = offered;
+            loadSnapshotState();
+            context.observe(new SnapshotInstalled(offered.index(), offered.term()));
+        }
+        context.send(sender, new RaftMessage.AppendReply(currentTerm, true, offered.index()));
+    }
+
     private void onAppendReply(NodeContext context, NodeId follower, RaftMessage.AppendReply reply) {
         if (role != Role.LEADER || reply.term() != currentTerm) {
             return; // stale reply from an earlier term or role
@@ -407,7 +484,7 @@ public final class RaftNode implements NodeBehavior {
             matchIndex.put(follower, match);
             nextIndex.put(follower, Math.max(nextIndex.get(follower), match + 1));
             advanceCommitIndex(context);
-            if (nextIndex.get(follower) <= log.size()) {
+            if (nextIndex.get(follower) <= lastIndex()) {
                 sendAppendEntries(context, follower);
             } else if (follower.equals(transferTarget)) {
                 handOverIfCaughtUp(context);
@@ -433,7 +510,7 @@ public final class RaftNode implements NodeBehavior {
             startElection(context);
             return;
         }
-        LogPosition last = LogPosition.lastOf(log);
+        LogPosition last = last();
         long proposed = Math.incrementExact(currentTerm);
         for (NodeId peer : peers(context)) {
             context.send(peer, new RaftMessage.PreVote(proposed, last.index(), last.term()));
@@ -452,7 +529,7 @@ public final class RaftNode implements NodeBehavior {
             becomeLeader(context);
             return;
         }
-        LogPosition last = LogPosition.lastOf(log);
+        LogPosition last = last();
         for (NodeId peer : peers(context)) {
             context.send(peer, new RaftMessage.RequestVote(currentTerm, last.index(), last.term()));
         }
@@ -465,7 +542,7 @@ public final class RaftNode implements NodeBehavior {
         nextIndex.clear();
         matchIndex.clear();
         for (NodeId peer : peers(context)) {
-            nextIndex.put(peer, log.size() + 1L);
+            nextIndex.put(peer, lastIndex() + 1);
             matchIndex.put(peer, 0L);
         }
         appendAsLeader(context, NOOP);
@@ -539,7 +616,7 @@ public final class RaftNode implements NodeBehavior {
         timeoutNowSent = false;
         context.observe(new TransferStarted(currentTerm, target));
         context.startTimer(TRANSFER_TIMER, config.electionTimeoutMin());
-        if (matchIndex.get(target) < log.size()) {
+        if (matchIndex.get(target) < lastIndex()) {
             sendAppendEntries(context, target); // its reply hands over once it shows the target caught up
         }
         handOverIfCaughtUp(context);
@@ -547,7 +624,7 @@ public final class RaftNode implements NodeBehavior {
 
     /** Step 3 of §3.10: once the target stores this leader's whole log, tell it to time out, once. */
     private void handOverIfCaughtUp(NodeContext context) {
-        if (!timeoutNowSent && matchIndex.get(transferTarget) == log.size()) {
+        if (!timeoutNowSent && matchIndex.get(transferTarget) == lastIndex()) {
             timeoutNowSent = true;
             context.send(transferTarget, new RaftMessage.TimeoutNow(currentTerm));
         }
@@ -638,8 +715,8 @@ public final class RaftNode implements NodeBehavior {
         if (lastApplied < read.readIndex) {
             throw new IllegalStateException("Applied index " + lastApplied + " is behind read index " + read.readIndex);
         }
-        context.send(read.client, QueryReply.answer(read.query.sequence(), KeyValue.valueOf(stateMachine, read.query.key()),
-                lastApplied, context.self()));
+        context.send(read.client, QueryReply.answer(read.query.sequence(), values.get(read.query.key()), lastApplied,
+                context.self()));
     }
 
     private void appendAsLeader(NodeContext context, String command) {
@@ -648,7 +725,7 @@ public final class RaftNode implements NodeBehavior {
 
     private void appendAsLeader(NodeContext context, String command, RequestId request) {
         log.add(new LogEntry(currentTerm, command, request));
-        context.observe(new EntryAppended(log.size(), currentTerm, command));
+        context.observe(new EntryAppended(lastIndex(), currentTerm, command));
         advanceCommitIndex(context);
     }
 
@@ -658,10 +735,17 @@ public final class RaftNode implements NodeBehavior {
         }
     }
 
-    /** Entries from the peer's nextIndex (at most a batch), after the entry they must follow. */
+    /**
+     * Entries from the peer's nextIndex (at most a batch), after the entry they must follow; the
+     * snapshot instead when the peer needs entries it replaced (ADR-0020).
+     */
     private void sendAppendEntries(NodeContext context, NodeId peer) {
+        if (nextIndex.get(peer) <= snapshotIndex()) {
+            context.send(peer, new RaftMessage.InstallSnapshot(currentTerm, snapshot));
+            return;
+        }
         long previous = nextIndex.get(peer) - 1;
-        int from = Math.toIntExact(previous);
+        int from = Math.toIntExact(previous - snapshotIndex());
         int to = Math.min(log.size(), from + MAX_ENTRIES_PER_MESSAGE);
         var entries = List.copyOf(log.subList(from, to));
         long probe = awaitingConfirmation.isEmpty() ? 0 : probeRound;
@@ -674,7 +758,7 @@ public final class RaftNode implements NodeBehavior {
      * leader (Raft section 5.4.2). Earlier-term entries commit only underneath it.
      */
     private void advanceCommitIndex(NodeContext context) {
-        for (long n = log.size(); n > commitIndex && termAt(n) == currentTerm; n--) {
+        for (long n = lastIndex(); n > commitIndex && termAt(n) == currentTerm; n--) {
             long stored = 1;
             for (long match : matchIndex.values()) {
                 if (match >= n) {
@@ -697,31 +781,85 @@ public final class RaftNode implements NodeBehavior {
     /**
      * Apply committed entries in index order. A request its client's session has already
      * executed is ignored (ADR-0016). The leader that appended a request's entry, which is an
-     * entry of its own term, answers the client.
+     * entry of its own term, answers the client. Then compact, if the threshold is reached.
      */
     private void apply(NodeContext context) {
         while (lastApplied < commitIndex) {
             lastApplied++;
-            LogEntry entry = log.get(Math.toIntExact(lastApplied - 1));
+            LogEntry entry = entryAt(lastApplied);
             RequestId request = entry.request();
             boolean duplicate = request != null
                     && !sessions.computeIfAbsent(request.client(), client -> new TreeSet<>()).add(request.sequence());
             if (!duplicate) {
                 stateMachine.add(entry.command());
+                KeyValue.apply(values, entry.command());
             }
             context.observe(new EntryApplied(lastApplied, entry.term(), entry.command(), request, duplicate));
             if (request != null && role == Role.LEADER && entry.term() == currentTerm) {
                 context.send(request.client(), new ClientReply(request.sequence(), true, context.self()));
             }
         }
+        compactIfDue(context);
     }
 
+    /**
+     * ADR-0020: once {@link RaftConfig#snapshotThreshold()} entries were applied since the last
+     * snapshot, take one at the applied index and discard every entry up to it.
+     */
+    private void compactIfDue(NodeContext context) {
+        if (config.snapshotThreshold() == 0 || lastApplied - snapshotIndex() < config.snapshotThreshold()) {
+            return;
+        }
+        var taken = Snapshot.of(lastApplied, termAt(lastApplied), values, sessions, executedCount());
+        log.subList(0, Math.toIntExact(lastApplied - snapshotIndex())).clear();
+        snapshot = taken;
+        snapshotExecuted = taken.executed();
+        stateMachine.clear();
+        context.observe(new SnapshotTaken(taken.index(), taken.term()));
+    }
+
+    /** The state machine as the snapshot left it (empty without one), applied and committed through its index. */
+    private void loadSnapshotState() {
+        values.clear();
+        sessions.clear();
+        stateMachine.clear();
+        if (snapshot != null) {
+            values.putAll(snapshot.values());
+            snapshot.sessions().forEach((client, sequences) -> sessions.put(client, new TreeSet<>(sequences)));
+        }
+        snapshotExecuted = snapshot == null ? 0 : snapshot.executed();
+        commitIndex = snapshotIndex();
+        lastApplied = snapshotIndex();
+    }
+
+    /**
+     * Whether this log holds the entry at {@code index} with {@code term}. An index below the
+     * snapshot is committed here, so a leader's entry there is the same one.
+     */
     private boolean hasEntry(long index, long term) {
-        return index == 0 || (index <= log.size() && termAt(index) == term);
+        return index < snapshotIndex() || (index <= lastIndex() && termAt(index) == term);
     }
 
+    /** The entry at {@code index}; one the snapshot replaced, or beyond the log, is an invalid request. */
+    private LogEntry entryAt(long index) {
+        if (index <= snapshotIndex() || index > lastIndex()) {
+            throw new IllegalStateException("No entry " + index + " in a log holding " + (snapshotIndex() + 1) + ".."
+                    + lastIndex());
+        }
+        return log.get(Math.toIntExact(index - snapshotIndex() - 1));
+    }
+
+    /** The term at {@code index}: the snapshot's at its own index (0 at 0 without one), else the entry's. */
     private long termAt(long index) {
-        return index == 0 ? 0 : log.get(Math.toIntExact(index - 1)).term();
+        if (index == snapshotIndex()) {
+            return snapshot == null ? 0 : snapshot.term();
+        }
+        return entryAt(index).term();
+    }
+
+    /** The position of the last entry, in the log or else in the snapshot. */
+    LogPosition last() {
+        return lastIndex() == 0 ? LogPosition.EMPTY : new LogPosition(lastIndex(), termAt(lastIndex()));
     }
 
     /** Drop the entry at {@code index} and everything after it; committed entries are never dropped. */
@@ -729,7 +867,7 @@ public final class RaftNode implements NodeBehavior {
         if (index <= commitIndex) {
             throw new IllegalStateException("Refusing to truncate committed entry " + index);
         }
-        log.subList(Math.toIntExact(index - 1), log.size()).clear();
+        log.subList(Math.toIntExact(index - snapshotIndex() - 1), log.size()).clear();
     }
 
     private boolean hasMajority() {

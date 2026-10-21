@@ -24,6 +24,7 @@ import java.util.stream.Collectors;
  * metrics clients
  * metrics reads
  * metrics transfers
+ * metrics snapshots
  * </pre>
  *
  * The runs are every scenario, then every cluster, then every conditions line, then every
@@ -31,9 +32,9 @@ import java.util.stream.Collectors;
  * lines (ADR-0014), {@code cluster} lines (ADR-0015), and {@code metrics} lines are optional:
  * a plan without them means what it meant before, and without {@code cluster} lines each
  * scenario runs on its own cluster. Either every {@code cluster} line names a latency or none
- * does (ADR-0017). Each {@code metrics} line adds one optional {@link Metric.Group}: clients
- * (ADR-0016), reads (ADR-0018), or transfers (ADR-0019); only a plan that measures a group may
- * chart its metrics.
+ * does (ADR-0017), and likewise a snapshot threshold (ADR-0020). Each {@code metrics} line adds
+ * one optional {@link Metric.Group}: clients (ADR-0016), reads (ADR-0018), transfers (ADR-0019),
+ * or snapshots (ADR-0020); only a plan that measures a group may chart its metrics.
  */
 public record ExperimentPlan(String name, List<String> scenarios, List<Long> seeds,
         List<Variation> variations, List<Metric> charts, List<Series> series, List<ClusterShape> clusters,
@@ -89,6 +90,9 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         }
         if (clusters.stream().map(cluster -> cluster.latency().isPresent()).distinct().count() > 1) {
             throw new IllegalArgumentException("Either every cluster line names a latency or none does");
+        }
+        if (clusters.stream().map(cluster -> cluster.snapshot().isPresent()).distinct().count() > 1) {
+            throw new IllegalArgumentException("Either every cluster line names a snapshot threshold or none does");
         }
         measured = Set.copyOf(measured);
         if (measured.contains(Metric.Group.RUN)) {

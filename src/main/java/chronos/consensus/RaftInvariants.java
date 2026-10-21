@@ -6,6 +6,7 @@ import chronos.network.TraceEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -28,10 +29,16 @@ import java.util.TreeSet;
  *   <li>State-machine safety: no two different entries are ever applied at one
  *       index, across nodes and incarnations.</li>
  *   <li>Apply order: each incarnation of a node applies indexes 1, 2, 3, ... with
- *       no gaps or repeats; a recovery starts again from 1.</li>
+ *       no gaps or repeats; a recovery starts again from 1. After installing or restoring a
+ *       snapshot at {@code k} (ADR-0020), the next applied index is {@code k + 1}.</li>
  *   <li>Exactly-once execution (ADR-0016): each incarnation of a node executes a client
  *       request at most once, and ignores a request as a duplicate only after executing
- *       it. A recovery starts again, because the node applies its log again.</li>
+ *       it. A recovery starts again, because the node applies its log again. Installing or
+ *       restoring a snapshot at {@code k} sets the requests executed to those of the entries
+ *       applied, anywhere, at indexes up to {@code k}.</li>
+ *   <li>Snapshots (ADR-0020): a node takes a snapshot only at the index it applied last, and
+ *       every snapshot taken, installed, or restored at {@code k} has the term of the entry
+ *       applied at {@code k}.</li>
  *   <li>Read values (ADR-0018): an answered read's value is the key's value in the
  *       executed log at the read's index.</li>
  *   <li>Linearizable reads (ADR-0018): a {@link ReadMode#READ_INDEX} read is never stale
@@ -41,11 +48,14 @@ import java.util.TreeSet;
  *       or by any observation of it not leading that term.</li>
  * </ul>
  *
- * <p>{@link #logViolations} checks the durable logs at the end of a run:
+ * <p>{@link #logViolations} checks the durable logs at the end of a run. A log holds the entries
+ * after its node's snapshot index (ADR-0020), 0 without a snapshot:
  * <ul>
- *   <li>Log matching: two logs with the same term at an index are identical up to it.</li>
+ *   <li>Log matching: two logs with the same term at an index are identical up to it, among
+ *       the indexes both keep.</li>
  *   <li>Leader completeness (end-of-run form): every applied entry is stored in a
- *       majority of logs and in the log of the last observed leader.</li>
+ *       majority of logs and in the log of the last observed leader. A log whose snapshot
+ *       covers the index counts as storing it: the snapshot rules above check its term.</li>
  * </ul>
  */
 public final class RaftInvariants {
@@ -70,6 +80,12 @@ public final class RaftInvariants {
                 case TraceEvent.Observed(SimTime time, NodeId node, TransferStarted transfer) ->
                         checker.onTransferStarted(time, node, transfer);
                 case TraceEvent.Observed(_, NodeId node, TransferAborted _) -> checker.onTransferAborted(node);
+                case TraceEvent.Observed(SimTime time, NodeId node, SnapshotTaken taken) ->
+                        checker.onSnapshotTaken(time, node, taken);
+                case TraceEvent.Observed(SimTime time, NodeId node, SnapshotInstalled installed) ->
+                        checker.onSnapshotLoaded(time, node, "installed", installed.index(), installed.term());
+                case TraceEvent.Observed(SimTime time, NodeId node, SnapshotRestored restored) ->
+                        checker.onSnapshotLoaded(time, node, "restored", restored.index(), restored.term());
                 case TraceEvent.Recovered(_, NodeId node) -> checker.onRecovered(node);
                 default -> { }
             }
@@ -79,15 +95,32 @@ public final class RaftInvariants {
 
     /**
      * Log matching and leader completeness over the final durable logs of every
-     * member, using the entries the trace shows as applied.
+     * member, using the entries the trace shows as applied. Every log starts at index 1.
      */
     public static List<String> logViolations(Map<NodeId, List<LogEntry>> finalLogs, List<TraceEvent> trace) {
+        var offsets = new TreeMap<NodeId, Long>();
+        finalLogs.keySet().forEach(node -> offsets.put(node, 0L));
+        return logViolations(finalLogs, offsets, trace);
+    }
+
+    /**
+     * Like {@link #logViolations(Map, List)}, for logs that start after their node's snapshot
+     * index (ADR-0020): {@code offsets} gives it for every node with a log.
+     */
+    public static List<String> logViolations(Map<NodeId, List<LogEntry>> finalLogs, Map<NodeId, Long> offsets,
+            List<TraceEvent> trace) {
         var logs = new TreeMap<NodeId, List<LogEntry>>(finalLogs);
+        if (!offsets.keySet().equals(logs.keySet())) {
+            throw new IllegalArgumentException("Offsets for " + offsets.keySet() + " but logs for " + logs.keySet());
+        }
         var errors = new ArrayList<String>();
         var nodes = List.copyOf(logs.keySet());
         for (int i = 0; i < nodes.size(); i++) {
             for (int j = i + 1; j < nodes.size(); j++) {
-                checkMatching(nodes.get(i), logs.get(nodes.get(i)), nodes.get(j), logs.get(nodes.get(j)), errors);
+                NodeId first = nodes.get(i);
+                NodeId second = nodes.get(j);
+                checkMatching(first, logs.get(first), offsets.get(first), second, logs.get(second), offsets.get(second),
+                        errors);
             }
         }
         var lastLeader = leaders(trace).lastEntry();
@@ -97,12 +130,13 @@ public final class RaftInvariants {
         for (Map.Entry<Long, LogEntry> applied : appliedEntries(trace).entrySet()) {
             long index = applied.getKey();
             LogEntry entry = applied.getValue();
-            long stored = logs.values().stream().filter(log -> holds(log, index, entry)).count();
+            long stored = nodes.stream().filter(node -> holds(logs.get(node), offsets.get(node), index, entry)).count();
             if (stored * 2 <= logs.size()) {
                 errors.add("applied entry " + index + " " + entry + " is stored on only " + stored
                         + " of " + logs.size() + " logs");
             }
-            if (lastLeader != null && !holds(logs.get(lastLeader.getValue()), index, entry)) {
+            NodeId leader = lastLeader == null ? null : lastLeader.getValue();
+            if (leader != null && !holds(logs.get(leader), offsets.get(leader), index, entry)) {
                 errors.add("applied entry " + index + " " + entry + " is missing from the log of "
                         + lastLeader.getValue() + ", leader of term " + lastLeader.getKey());
             }
@@ -133,22 +167,36 @@ public final class RaftInvariants {
         return applied;
     }
 
-    /** The highest index where both logs hold the same term must head identical prefixes. */
-    private static void checkMatching(NodeId first, List<LogEntry> firstLog, NodeId second,
-            List<LogEntry> secondLog, List<String> errors) {
-        for (int index = Math.min(firstLog.size(), secondLog.size()); index >= 1; index--) {
-            if (firstLog.get(index - 1).term() == secondLog.get(index - 1).term()) {
-                if (!firstLog.subList(0, index).equals(secondLog.subList(0, index))) {
-                    errors.add("logs of " + first + " and " + second + " have the same term at index "
-                            + index + " but different entries up to it");
+    /**
+     * Among the indexes both logs keep, the highest where they hold the same term must head
+     * identical entries from the first index both keep.
+     */
+    private static void checkMatching(NodeId first, List<LogEntry> firstLog, long firstOffset, NodeId second,
+            List<LogEntry> secondLog, long secondOffset, List<String> errors) {
+        long from = Math.max(firstOffset, secondOffset) + 1;
+        for (long index = Math.min(firstOffset + firstLog.size(), secondOffset + secondLog.size()); index >= from;
+                index--) {
+            if (entry(firstLog, firstOffset, index).term() == entry(secondLog, secondOffset, index).term()) {
+                for (long earlier = from; earlier <= index; earlier++) {
+                    if (!entry(firstLog, firstOffset, earlier).equals(entry(secondLog, secondOffset, earlier))) {
+                        errors.add("logs of " + first + " and " + second + " have the same term at index "
+                                + index + " but different entries up to it");
+                        return;
+                    }
                 }
                 return;
             }
         }
     }
 
-    private static boolean holds(List<LogEntry> log, long index, LogEntry entry) {
-        return index <= log.size() && log.get(Math.toIntExact(index - 1)).equals(entry);
+    /** The entry at absolute {@code index} of a log that starts after {@code offset}. */
+    private static LogEntry entry(List<LogEntry> log, long offset, long index) {
+        return log.get(Math.toIntExact(index - offset - 1));
+    }
+
+    /** Whether the log holds {@code entry} at {@code index}; an index its snapshot covers counts as held. */
+    private static boolean holds(List<LogEntry> log, long offset, long index, LogEntry entry) {
+        return index <= offset || (index <= offset + log.size() && entry(log, offset, index).equals(entry));
     }
 
     /** What the trace has shown so far, and the violations found in it. */
@@ -277,6 +325,34 @@ public final class RaftInvariants {
         void onRecovered(NodeId node) {
             nextApply.remove(node);
             executed.remove(node);
+        }
+
+        /** Taken only at the node's last applied index, with the term applied there. */
+        void onSnapshotTaken(SimTime time, NodeId node, SnapshotTaken taken) {
+            long lastApplied = nextApply.getOrDefault(node, 1L) - 1;
+            if (taken.index() != lastApplied) {
+                errors.add(at(time, node) + "took a snapshot at index " + taken.index() + " after applying through "
+                        + lastApplied);
+            }
+            checkSnapshotTerm(time, node, "took", taken.index(), taken.term());
+        }
+
+        /** Installed or restored: the node continues after the snapshot, having executed what it covers. */
+        void onSnapshotLoaded(SimTime time, NodeId node, String verb, long index, long term) {
+            checkSnapshotTerm(time, node, verb, index, term);
+            nextApply.put(node, index + 1);
+            var requests = new TreeSet<RequestId>();
+            applied.headMap(index, true).values().stream().map(LogEntry::request).filter(Objects::nonNull)
+                    .forEach(requests::add);
+            executed.put(node, requests);
+        }
+
+        private void checkSnapshotTerm(SimTime time, NodeId node, String verb, long index, long term) {
+            LogEntry entry = applied.get(index);
+            if (entry == null || entry.term() != term) {
+                errors.add(at(time, node) + verb + " a snapshot at index " + index + " of term " + term + " where "
+                        + (entry == null ? "nothing" : "an entry of term " + entry.term()) + " was applied");
+            }
         }
 
         private static String at(SimTime time, NodeId node) {

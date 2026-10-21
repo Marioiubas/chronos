@@ -5,8 +5,9 @@ import java.util.Locale;
 /**
  * The whole-number measurements of one run (ADR-0011): counts, or ticks of logical
  * time. Ticks are not seconds, and none of these is a performance benchmark. The
- * {@link Group#CLIENTS} metrics (ADR-0016), the {@link Group#READS} metrics (ADR-0018), and the
- * {@link Group#TRANSFERS} metrics (ADR-0019) are columns only in plans that ask for them.
+ * {@link Group#CLIENTS} metrics (ADR-0016), the {@link Group#READS} metrics (ADR-0018), the
+ * {@link Group#TRANSFERS} metrics (ADR-0019), and the {@link Group#SNAPSHOTS} metrics (ADR-0020)
+ * are columns only in plans that ask for them.
  */
 public enum Metric {
     /** Scheduler events processed. */
@@ -60,14 +61,24 @@ public enum Metric {
     /** Transfers their leader aborted after the transfer timeout. */
     TRANSFERS_ABORTED(Group.TRANSFERS),
     /** Ticks from a transfer's start to its target leading, summed over completed transfers. */
-    TRANSFER_TICKS(Group.TRANSFERS);
+    TRANSFER_TICKS(Group.TRANSFERS),
+    /** Snapshots servers took of their own state (ADR-0020). */
+    SNAPSHOTS_TAKEN(Group.SNAPSHOTS),
+    /** InstallSnapshot messages handed to the network. */
+    SNAPSHOTS_SENT(Group.SNAPSHOTS),
+    /** Snapshots servers installed from a leader. */
+    SNAPSHOTS_INSTALLED(Group.SNAPSHOTS),
+    /** Log entries carried by the AppendEntries messages handed to the network. */
+    ENTRIES_SENT(Group.SNAPSHOTS),
+    /** The most entries any server keeps in its log at the end, after its snapshot. */
+    MAX_LOG(Group.SNAPSHOTS);
 
     /**
      * Which metrics a plan gets: always {@link #RUN}; each other group with the plan line
      * {@code metrics LABEL}, for example {@code metrics clients}.
      */
     public enum Group {
-        RUN, CLIENTS, READS, TRANSFERS;
+        RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS;
 
         /** The name a {@code metrics} line uses, for example {@code clients}. */
         public String label() {

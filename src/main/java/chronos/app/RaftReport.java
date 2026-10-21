@@ -20,13 +20,19 @@ final class RaftReport {
 
     /**
      * The scenario name in a trace header: {@code -prevote} is appended when PreVote is on
-     * (ADR-0012), then {@code -checkquorum} when CheckQuorum is on (ADR-0013).
+     * (ADR-0012), then {@code -checkquorum} when CheckQuorum is on (ADR-0013), then
+     * {@code -snapshotN} with a snapshot threshold of N (ADR-0020).
      */
     static String name(String base, RaftConfig config) {
-        return base + (config.preVote() ? "-prevote" : "") + (config.checkQuorum() ? "-checkquorum" : "");
+        return base + (config.preVote() ? "-prevote" : "") + (config.checkQuorum() ? "-checkquorum" : "")
+                + (config.snapshotThreshold() > 0 ? "-snapshot" + config.snapshotThreshold() : "");
     }
 
-    /** Header, every trace line, the footer, one line per node, and one line per violation. */
+    /**
+     * Header, every trace line, the footer, one line per node, and one line per violation. A
+     * node line counts every command executed, its snapshot's included, and shows the snapshot
+     * only when there is one; the log is the entries after it.
+     */
     static List<String> body(String scenario, RaftCluster cluster, long events) {
         SimulatedNetwork network = cluster.network();
         var lines = new ArrayList<String>();
@@ -38,7 +44,9 @@ final class RaftReport {
             RaftState state = node.state();
             lines.add("# node " + id + (network.isCrashed(id) ? " down" : " up") + " term=" + state.term()
                     + " role=" + state.role() + " commit=" + node.commitIndex()
-                    + " applied=" + node.appliedCommands().size() + " log=" + entries(node.log()));
+                    + " applied=" + node.executedCount()
+                    + node.snapshot().map(snapshot -> " snapshot=" + snapshot).orElse("")
+                    + " log=" + entries(node.log()));
         }
         cluster.violations().forEach(violation -> lines.add("# violation " + violation));
         return lines;

@@ -8,11 +8,14 @@ import chronos.consensus.EntryApplied;
 import chronos.consensus.LogEntry;
 import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftInvariants;
+import chronos.consensus.RaftMessage;
 import chronos.consensus.RaftNode;
-import chronos.consensus.Reads;
-import chronos.consensus.Transfers;
 import chronos.consensus.RaftState;
+import chronos.consensus.Reads;
 import chronos.consensus.Role;
+import chronos.consensus.SnapshotInstalled;
+import chronos.consensus.SnapshotTaken;
+import chronos.consensus.Transfers;
 import chronos.core.SimTime;
 import chronos.network.Message;
 import chronos.network.TraceEvent;
@@ -26,8 +29,9 @@ import java.util.TreeSet;
 
 /**
  * Every {@link Metric} of one finished run, computed from the typed trace and the final
- * cluster, never from text. A value is missing only where a metric says so. Client, read, and
- * transfer metrics (ADR-0016, ADR-0018, ADR-0019) are 0 in a run without them.
+ * cluster, never from text. A value is missing only where a metric says so. Client, read,
+ * transfer, and snapshot metrics (ADR-0016, ADR-0018, ADR-0019, ADR-0020) are 0 in a run without
+ * them; {@link Metric#ENTRIES_SENT} and {@link Metric#MAX_LOG} are measured in every run.
  */
 public record RunMetrics(Map<Metric, OptionalLong> values) {
     public RunMetrics {
@@ -56,14 +60,21 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         var applied = new TreeSet<String>();
         long requests = 0;
         long completed = 0;
+        long snapshotsTaken = 0;
+        long snapshotsSent = 0;
+        long snapshotsInstalled = 0;
+        long entriesSent = 0;
         // Each log index applied for a client request, once: whether it executed, and which command it was.
         var clientEntries = new TreeMap<Long, EntryApplied>();
         for (TraceEvent event : cluster.network().trace()) {
             switch (event) {
                 case TraceEvent.Sent(_, Message message) -> {
                     sent++;
-                    if (message.body() instanceof ClientRequest) {
-                        requests++;
+                    switch (message.body()) {
+                        case ClientRequest _ -> requests++;
+                        case RaftMessage.InstallSnapshot _ -> snapshotsSent++;
+                        case RaftMessage.AppendEntries append -> entriesSent += append.entries().size();
+                        default -> { }
                     }
                 }
                 case TraceEvent.Delivered _ -> delivered++;
@@ -77,6 +88,8 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                 }
                 case TraceEvent.Observed(_, _, CommandRejected _) -> rejected++;
                 case TraceEvent.Observed(_, _, CommandCompleted _) -> completed++;
+                case TraceEvent.Observed(_, _, SnapshotTaken _) -> snapshotsTaken++;
+                case TraceEvent.Observed(_, _, SnapshotInstalled _) -> snapshotsInstalled++;
                 case TraceEvent.Observed(_, _, EntryAppended entry) -> {
                     if (!entry.command().equals(RaftNode.NOOP)) {
                         accepted.add(key(entry.index(), new LogEntry(entry.term(), entry.command())));
@@ -135,6 +148,11 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         values.put(Metric.TRANSFERS_ABORTED, OptionalLong.of(transfers.stream()
                 .filter(transfer -> transfer.result() == Transfers.Result.ABORTED).count()));
         values.put(Metric.TRANSFER_TICKS, OptionalLong.of(handedOver.stream().mapToLong(Transfers.Outcome::ticks).sum()));
+        values.put(Metric.SNAPSHOTS_TAKEN, OptionalLong.of(snapshotsTaken));
+        values.put(Metric.SNAPSHOTS_SENT, OptionalLong.of(snapshotsSent));
+        values.put(Metric.SNAPSHOTS_INSTALLED, OptionalLong.of(snapshotsInstalled));
+        values.put(Metric.ENTRIES_SENT, OptionalLong.of(entriesSent));
+        values.put(Metric.MAX_LOG, OptionalLong.of(cluster.logs().values().stream().mapToLong(List::size).max().orElse(0)));
         return new RunMetrics(values);
     }
 

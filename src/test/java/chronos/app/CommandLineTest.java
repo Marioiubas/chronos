@@ -53,6 +53,13 @@ public final class CommandLineTest {
         assertEquals(LabSetup.DEFAULT, ChronosApplication.labSetup(ChronosApplication.raftOptions(List.of())));
         assertEquals(LabSetup.DEFAULT.withCheckQuorum(true),
                 ChronosApplication.labSetup(ChronosApplication.raftOptions(List.of("checkquorum=on"))));
+        // ADR-0020: snapshot=N sets the threshold of the Raft demos and the lab; the catch-up demo takes it too.
+        assertEquals(RaftScenario.CONFIG.withPreVote(true).withSnapshotThreshold(8),
+                ChronosApplication.raftOptions(List.of("snapshot=8", "prevote=on", "seed=4")).config());
+        assertEquals(LabSetup.DEFAULT.withSnapshotThreshold(8).with(new NetworkConditions(4, 0, 0)),
+                ChronosApplication.labSetup(ChronosApplication.raftOptions(List.of("snapshot=8", "seed=4"))));
+        assertTrue(ChronosApplication.select("catch-up", List.of("snapshot=8", "checkquorum=on", "loss=100")) != null);
+        assertTrue(ChronosApplication.select("client", List.of("exactly-once", "snapshot=1")) != null);
         assertTrue(ChronosApplication.select("ordering", List.of()) != null);
         assertTrue(ChronosApplication.select("script", List.of(FIXTURE_SCRIPT)) != null);
         assertTrue(ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.png")) != null);
@@ -92,6 +99,10 @@ public final class CommandLineTest {
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("lab", List.of("speed=2")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("raft", List.of("prevote=yes")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("lab", List.of("prevote=")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("catch-up", List.of("snapshot=-1")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("raft", List.of("snapshot=all")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("snapshot=8")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("catch-up", List.of("transfer")));
         var invalid = assertThrows(IllegalArgumentException.class,
                 () -> ChronosApplication.select("stale-leader", List.of("checkquorum=yes")));
         assertEquals("Expected checkquorum=on or checkquorum=off but got checkquorum=yes", invalid.getMessage());

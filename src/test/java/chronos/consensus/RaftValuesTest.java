@@ -27,7 +27,10 @@ public final class RaftValuesTest {
                 new TestCase("RaftValuesTest.readsAreJudgedAgainstAcknowledgedWrites", suite::readsAreJudgedAgainstAcknowledgedWrites),
                 new TestCase("RaftValuesTest.transferValuesValidate", suite::transferValuesValidate),
                 new TestCase("RaftValuesTest.monitorChecksTransferDiscipline", suite::monitorChecksTransferDiscipline),
-                new TestCase("RaftValuesTest.transfersAreDecidedByWhatHappensFirst", suite::transfersAreDecidedByWhatHappensFirst)
+                new TestCase("RaftValuesTest.transfersAreDecidedByWhatHappensFirst", suite::transfersAreDecidedByWhatHappensFirst),
+                new TestCase("RaftValuesTest.snapshotValuesValidateCopyAndPrintRanges", suite::snapshotValuesValidateCopyAndPrintRanges),
+                new TestCase("RaftValuesTest.monitorChecksSnapshots", suite::monitorChecksSnapshots),
+                new TestCase("RaftValuesTest.logMonitorComparesOnlyWhatBothLogsKeep", suite::logMonitorComparesOnlyWhatBothLogsKeep)
         );
     }
 
@@ -512,5 +515,99 @@ public final class RaftValuesTest {
         assertThrows(IllegalArgumentException.class, () -> Transfers.of(List.of(observed(6, 1, new TransferAborted(1, n2)))));
         assertThrows(IllegalArgumentException.class, () -> new Transfers.Outcome(new SimTime(5), new NodeId(1),
                 new TransferStarted(1, n2), Transfers.Result.COMPLETED, null));
+    }
+
+    private void snapshotValuesValidateCopyAndPrintRanges() {
+        var n6 = new NodeId(6);
+        var values = new TreeMap<String, String>(java.util.Map.of("a", "1"));
+        var sessions = new TreeMap<NodeId, java.util.TreeSet<Long>>();
+        sessions.put(n6, new java.util.TreeSet<>(List.of(1L, 2L, 3L, 5L, 7L, 8L)));
+        var snapshot = Snapshot.of(9, 2, values, sessions, 7);
+        // A copy: later changes to the live state do not reach it.
+        values.put("a", "2");
+        sessions.get(n6).add(4L);
+        assertEquals("1", snapshot.values().get("a"));
+        assertEquals("Snapshot[index=9, term=2, values={a=1}, sessions={n6:1-3,5,7-8}, executed=7]", snapshot.toString());
+        assertThrows(UnsupportedOperationException.class, () -> snapshot.values().put("b", "1"));
+        assertThrows(UnsupportedOperationException.class, () -> snapshot.sessions().get(n6).add(9L));
+        assertThrows(IllegalArgumentException.class, () -> Snapshot.of(0, 1, values, sessions, 0));
+        assertThrows(IllegalArgumentException.class, () -> Snapshot.of(1, 0, values, sessions, 0));
+        assertThrows(IllegalArgumentException.class, () -> Snapshot.of(3, 1, values, sessions, 4));
+        assertThrows(IllegalArgumentException.class, () -> Snapshot.of(3, 1, values, sessions, -1));
+        assertEquals(3L, Snapshot.of(3, 1, values, sessions, 3).executed());
+        // A leader cannot hold a snapshot of a later term than its own.
+        assertThrows(IllegalArgumentException.class, () -> new RaftMessage.InstallSnapshot(1, snapshot));
+        assertThrows(NullPointerException.class, () -> new RaftMessage.InstallSnapshot(2, null));
+        for (var invalid : List.<Runnable>of(() -> new SnapshotTaken(0, 1), () -> new SnapshotInstalled(1, 0),
+                () -> new SnapshotRestored(0, 1))) {
+            assertThrows(IllegalArgumentException.class, invalid::run);
+        }
+        assertThrows(IllegalArgumentException.class, () -> new RaftConfig(20, 40, 8).withSnapshotThreshold(-1));
+        // The options keep the threshold.
+        var config = new RaftConfig(20, 40, 8).withSnapshotThreshold(5);
+        assertEquals(5, config.withPreVote(true).withCheckQuorum(true).snapshotThreshold());
+        assertEquals(0, new RaftConfig(20, 40, 8, true, true).snapshotThreshold());
+    }
+
+    private void monitorChecksSnapshots() {
+        // n1 applies 1 and 2 and snapshots at 2; n2 installs it and applies 3; n1 recovers from its snapshot and applies 3.
+        var good = List.of(applied(1, 1, 1, 1, "a"), applied(2, 1, 2, 1, "b"),
+                observed(2, 1, new SnapshotTaken(2, 1)), observed(3, 2, new SnapshotInstalled(2, 1)),
+                applied(4, 1, 3, 1, "c"), applied(4, 2, 3, 1, "c"),
+                new TraceEvent.Recovered(new SimTime(5), new NodeId(1)), observed(5, 1, new SnapshotRestored(2, 1)),
+                applied(6, 1, 3, 1, "c"));
+        assertEquals(List.of(), RaftInvariants.violations(good, 3));
+        // A snapshot is taken only at the last applied index.
+        assertSingleViolation("t=2 n1: took a snapshot at index 1 after applying through 2",
+                List.of(applied(1, 1, 1, 1, "a"), applied(2, 1, 2, 1, "b"), observed(2, 1, new SnapshotTaken(1, 1))));
+        // Its term is the applied entry's, and an index nobody applied cannot be covered.
+        assertSingleViolation("t=2 n1: took a snapshot at index 1 of term 2 where an entry of term 1 was applied",
+                List.of(applied(1, 1, 1, 1, "a"), observed(2, 1, new SnapshotTaken(1, 2))));
+        assertSingleViolation("t=3 n2: installed a snapshot at index 5 of term 1 where nothing was applied",
+                List.of(applied(1, 1, 1, 1, "a"), observed(3, 2, new SnapshotInstalled(5, 1)), applied(4, 2, 6, 1, "x")));
+        assertSingleViolation("t=3 n1: restored a snapshot at index 1 of term 3 where an entry of term 1 was applied",
+                List.of(applied(1, 1, 1, 1, "a"), new TraceEvent.Recovered(new SimTime(2), new NodeId(1)),
+                        observed(3, 1, new SnapshotRestored(1, 3))));
+        // After a snapshot at k the next applied index is k + 1, not 1 and not beyond.
+        assertSingleViolation("t=4 n2: applied index 1 but its next index was 3",
+                List.of(applied(1, 1, 1, 1, "a"), applied(2, 1, 2, 1, "b"), observed(3, 2, new SnapshotInstalled(2, 1)),
+                        applied(4, 2, 1, 1, "a")));
+        // Exactly-once: an installed snapshot counts the requests it covers as executed, and only those.
+        var covered = List.of(request(1, 1, 1, 1, false), request(2, 1, 2, 2, false),
+                observed(3, 2, new SnapshotInstalled(1, 1)));
+        assertEquals(List.of(), RaftInvariants.violations(append(covered, request(4, 2, 2, 2, false)), 3));
+        assertSingleViolation("t=4 n2: ignored request n9#2 at index 2 without having executed it",
+                append(covered, request(4, 2, 2, 2, true)));
+        var repeated = List.of(request(1, 1, 1, 1, false), request(2, 1, 2, 1, true),
+                observed(3, 2, new SnapshotInstalled(1, 1)));
+        assertEquals(List.of(), RaftInvariants.violations(append(repeated, request(4, 2, 2, 1, true)), 3));
+        assertSingleViolation("t=4 n2: executed request n9#1 again at index 2", append(repeated, request(4, 2, 2, 1, false)));
+    }
+
+    private void logMonitorComparesOnlyWhatBothLogsKeep() {
+        var leader = state(1, 1, 1, Role.LEADER, 1, 1);
+        var trace = List.of(leader, applied(2, 1, 1, 1, "a"), applied(2, 1, 2, 1, "b"), applied(3, 2, 1, 1, "a"),
+                applied(3, 2, 2, 1, "b"));
+        // n1 keeps 3..4 after a snapshot at 2, n2 keeps 1..3, n3 keeps nothing after a snapshot at 3.
+        var logs = logs(List.of(e(1, "c"), e(1, "d")), List.of(e(1, "a"), e(1, "b"), e(1, "c")), List.of());
+        var offsets = new TreeMap<NodeId, Long>(java.util.Map.of(new NodeId(1), 2L, new NodeId(2), 0L, new NodeId(3), 3L));
+        assertEquals(List.of(), RaftInvariants.logViolations(logs, offsets, trace));
+        // The same logs read from index 1 contradict each other at index 1.
+        assertEquals("logs of n1 and n2 have the same term at index 2 but different entries up to it",
+                RaftInvariants.logViolations(logs, trace).getFirst());
+        // Index 3 differs where n1 and n2 overlap.
+        var differing = logs(List.of(e(1, "x"), e(1, "d")), List.of(e(1, "a"), e(1, "b"), e(1, "c")), List.of());
+        assertEquals(List.of("logs of n1 and n2 have the same term at index 3 but different entries up to it"),
+                RaftInvariants.logViolations(differing, offsets, trace));
+        // A snapshot covering an applied index counts as storing it; without one, only n2 stores entry 1.
+        var bare = logs(List.of(e(1, "c")), List.of(e(1, "a"), e(1, "b"), e(1, "c")), List.of(e(1, "c")));
+        var noSnapshots = new TreeMap<NodeId, Long>(java.util.Map.of(new NodeId(1), 2L, new NodeId(2), 0L, new NodeId(3), 2L));
+        assertEquals(List.of(), RaftInvariants.logViolations(bare, noSnapshots, trace));
+        var shifted = new TreeMap<NodeId, Long>(java.util.Map.of(new NodeId(1), 0L, new NodeId(2), 0L, new NodeId(3), 0L));
+        assertTrue(RaftInvariants.logViolations(bare, shifted, trace).contains(
+                "applied entry 1 LogEntry[term=1, command=a] is missing from the log of n1, leader of term 1"));
+        // Every log needs an offset, and no offset is without a log.
+        var partial = new TreeMap<NodeId, Long>(java.util.Map.of(new NodeId(1), 2L));
+        assertThrows(IllegalArgumentException.class, () -> RaftInvariants.logViolations(logs, partial, trace));
     }
 }

@@ -42,7 +42,8 @@ public final class RaftClusterTest {
                 new TestCase("RaftClusterTest.clientsAreNodesButNotMembers", suite::clientsAreNodesButNotMembers),
                 new TestCase("RaftClusterTest.sessionsKeepAnImpatientClientsCommandsToOneExecution", suite::sessionsKeepAnImpatientClientsCommandsToOneExecution),
                 new TestCase("RaftClusterTest.linearizableReadsNeverMissAnAcknowledgedWrite", suite::linearizableReadsNeverMissAnAcknowledgedWrite),
-                new TestCase("RaftClusterTest.aSingleServerConfirmsReadsAlone", suite::aSingleServerConfirmsReadsAlone)
+                new TestCase("RaftClusterTest.aSingleServerConfirmsReadsAlone", suite::aSingleServerConfirmsReadsAlone),
+                new TestCase("RaftClusterTest.convergedComparesTheEntriesMembersKeep", suite::convergedComparesTheEntriesMembersKeep)
         );
     }
 
@@ -68,6 +69,39 @@ public final class RaftClusterTest {
         assertEquals(List.of(new LogEntry(1, "b")), cluster.node(new NodeId(2)).log());
         assertThrows(IllegalArgumentException.class, () -> new RaftCluster(Topology.fullMesh(5, 2), CONFIG,
                 NetworkConditions.FIXED, Map.of(new NodeId(6), List.of())));
+    }
+
+    private void convergedComparesTheEntriesMembersKeep() {
+        // An impossible start: n2's first entry differs, but every log has term 1 at index 2, so the
+        // consistency check never repairs it. Every member ends at the same last index and term, applied.
+        var first = List.of(new LogEntry(1, "a"), new LogEntry(1, "c"));
+        var odd = List.of(new LogEntry(1, "b"), new LogEntry(1, "c"));
+        var cluster = new RaftCluster(Topology.fullMesh(5, 2), CONFIG, NetworkConditions.FIXED, Map.of(new NodeId(1), first,
+                new NodeId(2), odd, new NodeId(3), first, new NodeId(4), first, new NodeId(5), first));
+        cluster.network().runUntil(new SimTime(200), 100_000);
+        for (NodeId id : cluster.members()) {
+            assertEquals(cluster.node(new NodeId(1)).lastIndex(), cluster.node(id).lastIndex());
+            assertEquals(cluster.node(id).lastIndex(), cluster.node(id).appliedIndex());
+        }
+        assertFalse(cluster.converged());
+        assertFalse(cluster.violations().isEmpty());
+        // Without snapshots every member starts its log at 1.
+        assertEquals(new java.util.TreeMap<>(Map.of(new NodeId(1), 0L, new NodeId(2), 0L, new NodeId(3), 0L,
+                new NodeId(4), 0L, new NodeId(5), 0L)), cluster.snapshotIndexes());
+        // With snapshots a member keeps only the entries after its own: after this run every member has compacted.
+        var compacting = new RaftCluster(Topology.fullMesh(5, 2), CONFIG.withSnapshotThreshold(2), NetworkConditions.FIXED);
+        compacting.network().runUntil(new SimTime(60), 100_000);
+        NodeId leader = compacting.currentLeader().orElseThrow();
+        for (int i = 1; i <= 5; i++) {
+            compacting.network().scheduleInput(new SimTime(60 + i), leader, new ClientCommand("x=" + i));
+        }
+        compacting.network().runUntil(new SimTime(200), 100_000);
+        // The no-op and five commands: snapshots at 2, 4, and 6 leave every log empty, yet the members agree.
+        assertEquals(new java.util.TreeMap<>(Map.of(new NodeId(1), 6L, new NodeId(2), 6L, new NodeId(3), 6L,
+                new NodeId(4), 6L, new NodeId(5), 6L)), compacting.snapshotIndexes());
+        assertTrue(compacting.logs().values().stream().allMatch(List::isEmpty));
+        assertTrue(compacting.converged());
+        assertEquals(List.of(), compacting.violations());
     }
 
     private static RaftCluster cluster(RaftConfig config, long latency, NetworkConditions conditions) {
