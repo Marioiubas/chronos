@@ -36,10 +36,10 @@ public final class RaftNodeTest {
     private record Note(String text) implements MessageBody {}
 
     /** A message a scripted peer sends at tick {@code at} (at >= 1). */
-    private record Planned(long at, NodeId to, MessageBody body) {}
+    record Planned(long at, NodeId to, MessageBody body) {}
 
     /** Sends its plan via timers and records what it receives. */
-    private static final class Peer implements NodeBehavior {
+    static final class Peer implements NodeBehavior {
         private final List<Planned> plan;
         private final List<String> received = new ArrayList<>();
 
@@ -66,12 +66,16 @@ public final class RaftNodeTest {
         }
     }
 
-    private record Cluster(SimulatedNetwork network, RaftNode subject, Map<NodeId, Peer> peers) {}
+    record Cluster(SimulatedNetwork network, RaftNode subject, Map<NodeId, Peer> peers) {}
 
     /** n1 is the RaftNode under test; n2..nN are scripted peers. All links have latency 1. */
     private static Cluster cluster(int size, List<NodeId> members, RaftConfig config, List<LogEntry> log,
             Map<NodeId, List<Planned>> plans) {
-        var subject = new RaftNode(config, members, log);
+        return cluster(size, new RaftNode(config, members, log), plans);
+    }
+
+    /** {@code subject} on n1 of a full mesh of {@code size} with latency 1; n2..nN are scripted peers. */
+    static Cluster cluster(int size, RaftNode subject, Map<NodeId, List<Planned>> plans) {
         var peers = new TreeMap<NodeId, Peer>();
         var network = new SimulatedNetwork(Topology.fullMesh(size, 1), id -> {
             if (id.equals(N1)) {
@@ -160,13 +164,13 @@ public final class RaftNodeTest {
     }
 
     /** Lines a peer received whose body starts with {@code kind}. */
-    private static List<String> receivedOfKind(Cluster cluster, NodeId peer, String kind) {
+    static List<String> receivedOfKind(Cluster cluster, NodeId peer, String kind) {
         return cluster.peers().get(peer).received.stream()
                 .filter(line -> line.substring(line.indexOf(' ') + 1).startsWith(kind + "[")).toList();
     }
 
     /** n1's observations of one kind, rendered with their time, in trace order. */
-    private static List<String> observed(Cluster cluster, Class<? extends Observation> kind) {
+    static List<String> observed(Cluster cluster, Class<? extends Observation> kind) {
         var notes = new ArrayList<String>();
         for (TraceEvent event : cluster.network().trace()) {
             if (event instanceof TraceEvent.Observed(SimTime time, NodeId node, Observation observation)
@@ -1139,9 +1143,11 @@ public final class RaftNodeTest {
                             // A request from an earlier term is stale.
                             new Planned(6, N1, new RaftMessage.TimeoutNow(1)))));
             cluster.network().runUntil(new SimTime(8), 1000);
-            // A candidate of term 2 at once, with a real vote request even under PreVote.
+            // A candidate of term 2 at once, with a real vote request even under PreVote, flagged as a transfer's
+            // (ADR-0021).
             assertEquals(new RaftState(2, Role.CANDIDATE, N1, null), cluster.subject().state());
-            assertEquals(List.of("t=5 RequestVote[term=2, lastLogIndex=0, lastLogTerm=0]"), receivedOfKind(cluster, N3, "RequestVote"));
+            assertEquals(List.of("t=5 RequestVote[term=2, lastLogIndex=0, lastLogTerm=0, transfer=true]"),
+                    receivedOfKind(cluster, N3, "RequestVote"));
             assertEquals(List.of(), receivedOfKind(cluster, N3, "PreVote"));
         }
         // A pre-candidate of the term is told too: n1's timer fires at t=8 and the request arrives at t=9.

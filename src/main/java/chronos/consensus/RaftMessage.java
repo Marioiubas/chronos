@@ -11,13 +11,28 @@ import java.util.Objects;
 public sealed interface RaftMessage extends MessageBody {
     long term();
 
-    /** A candidate asks for a vote, describing its last log entry. */
-    record RequestVote(long term, long lastLogIndex, long lastLogTerm) implements RaftMessage {
+    /**
+     * A candidate asks for a vote, describing its last log entry. {@code transfer} marks an
+     * election a leadership transfer started (ADR-0021; Ongaro 2014, §4.2.3), which the vote lease
+     * does not refuse; printed only when set.
+     */
+    record RequestVote(long term, long lastLogIndex, long lastLogTerm, boolean transfer) implements RaftMessage {
         public RequestVote {
             if (term < 1) {
                 throw new IllegalArgumentException("Elections happen in terms >= 1");
             }
             new LogPosition(lastLogIndex, lastLogTerm); // validates the index/term pair
+        }
+
+        /** A request from an election the candidate's own timer started. */
+        public RequestVote(long term, long lastLogIndex, long lastLogTerm) {
+            this(term, lastLogIndex, lastLogTerm, false);
+        }
+
+        @Override
+        public String toString() {
+            return "RequestVote[term=" + term + ", lastLogIndex=" + lastLogIndex + ", lastLogTerm=" + lastLogTerm
+                    + (transfer ? ", transfer=true" : "") + "]";
         }
     }
 

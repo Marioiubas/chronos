@@ -360,8 +360,8 @@ public final class ExperimentRunnerTest {
         assertEquals(java.util.Arrays.stream(Metric.values()).filter(metric -> metric.group() == Metric.Group.RUN
                 || metric.group() == Metric.Group.READS).toList(), ExperimentRunner.metrics(reading));
         var all = new ExperimentPlan("p", List.of("quiet"), List.of(1L), List.of(new Variation(0, 0)), List.of(),
-                List.of(), List.of(), java.util.Set.of(Metric.Group.SNAPSHOTS, Metric.Group.TRANSFERS, Metric.Group.READS,
-                        Metric.Group.CLIENTS));
+                List.of(), List.of(), java.util.Set.of(Metric.Group.MEMBERSHIP, Metric.Group.SNAPSHOTS,
+                        Metric.Group.TRANSFERS, Metric.Group.READS, Metric.Group.CLIENTS));
         assertEquals(List.of(Metric.values()), ExperimentRunner.metrics(all));
         // ADR-0019: the transfer metrics come last, and only with metrics transfers; 0 without transfers.
         var transferring = runner(calls).run(new ExperimentPlan("p", List.of("quiet"), List.of(1L),
@@ -383,5 +383,13 @@ public final class ExperimentRunnerTest {
                 compacting.columns().subList(columns - 5, columns));
         assertEquals(List.of("0", "0", "0"), compacting.rows().getFirst().subList(columns - 5, columns - 2));
         assertFalse(table.columns().contains("max_log"));
+        // ADR-0021: the membership metrics come last, and only with metrics membership; 0 without changes.
+        var changing = runner(calls).run(new ExperimentPlan("p", List.of("quiet"), List.of(1L),
+                List.of(new Variation(0, 0)), List.of(), List.of(), List.of(), java.util.Set.of(Metric.Group.MEMBERSHIP)));
+        int changeColumns = changing.columns().size();
+        assertEquals(List.of("membership_changes", "membership_committed", "membership_aborted", "membership_ticks"),
+                changing.columns().subList(changeColumns - 4, changeColumns));
+        assertEquals(List.of("0", "0", "0", "0"), changing.rows().getFirst().subList(changeColumns - 4, changeColumns));
+        assertFalse(compacting.columns().contains("membership_changes"));
     }
 }

@@ -62,12 +62,12 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
     }
 
     /**
-     * {@code config} with this shape's timing, and its threshold when it names one; the PreVote and
-     * CheckQuorum settings stay, and so does the threshold otherwise.
+     * {@code config} with this shape's timing, and its threshold when it names one; the PreVote,
+     * CheckQuorum, and vote lease settings stay, and so does the threshold otherwise.
      */
     public RaftConfig applyTo(RaftConfig config) {
         return new RaftConfig(timeoutMin, timeoutMax, heartbeat, config.preVote(), config.checkQuorum(),
-                snapshot.orElse(config.snapshotThreshold()));
+                snapshot.orElse(config.snapshotThreshold()), config.voteLease());
     }
 
     /**

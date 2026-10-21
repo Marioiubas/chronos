@@ -69,7 +69,7 @@ requests until the no-op entry is committed."
    whoever sends them (§4.1); a server only checks that a sender is a server.
 5. **Elections:** a server with an empty membership never times out. A server
    outside its own non-empty membership still stands, without voting for
-   itself (§4.2.2), and asks the members.
+   itself (§4.2.2; implementation note 1), and asks the members.
 
 ### Changes
 
@@ -171,10 +171,45 @@ requests until the no-op entry is committed."
 - New types: `Membership`, `AddServer`, `RemoveServer`, `MembershipAdopted`,
   `MembershipChangeStarted`, `MembershipChangeCommitted`,
   `MembershipChangeAborted`, `MembershipChangeRejected`.
-- `LogEntry`, `Snapshot`, and `RequestVote` gain an optional field each.
+- `LogEntry`, `Snapshot`, and `RequestVote` gain an optional field each, and so
+  do `EntryAppended` and `EntryApplied` (implementation note 4).
 - **Limits:** one change at a time, single-server changes only, no automatic
   replacement, no client-side discovery of new servers (clients know every
   server, spares included), no membership controls in the laboratory yet.
+
+## Implementation notes
+
+Settled while implementing, on 2026-10-21, before any result was seen. The
+dissertation's wording was checked in its source (`membership/availability.tex`
+in Ongaro's public dissertation repository).
+1. **Standing (decision 5).** "Without voting for itself" means its own vote does
+   not count: "It does not count its own vote in elections unless it is part of
+   its latest configuration". Like every candidate it still votes for itself, so it
+   cannot vote for another in that term. Such a server stands because "it might
+   still be needed until the C_new entry is committed"; one that knows its
+   exclusion is committed no longer stands. A leader outside its committed
+   membership steps down, which also covers a removed server that wins an election
+   before it learns that its removal committed.
+2. **Refusals (decision 6).** Two more cases: `LAST_MEMBER` for removing the only
+   member, and `BUSY` also for a leader outside its own membership. A transfer is
+   refused with `BUSY` during a change, and with a new `NOT_MEMBER` for a server
+   outside the membership (before, a non-member target failed as an input error).
+3. **The wait for the previous configuration (decision 8)** follows from the wait
+   for an entry of the term, under one change at a time. An earlier leader's
+   configuration entry precedes this term's entries, and this leader's own changes
+   end only when their entries commit. The server therefore checks it as an
+   invariant (an `IllegalStateException`), and the monitor checks both waits
+   independently.
+4. **Entry observations.** `EntryAppended` and `EntryApplied` also carry a
+   configuration entry's membership (printed only then), so the monitor rebuilds
+   the exact entry for its log checks.
+5. **The `add` demo (decision 17)** runs on the demos' five-node cluster, like
+   every other demo (ADR-0015): four members and a spare n5.
+6. **Earlier output.** The transfer flag prints in the elections a transfer
+   starts. So the `handover-transfer` golden master and one `RaftNodeTest`
+   expectation gain `, transfer=true` on those `RequestVote` lines. Every other
+   fixture, and all 54 committed datasets, are unchanged (regenerated and
+   compared).
 
 ## Validation
 

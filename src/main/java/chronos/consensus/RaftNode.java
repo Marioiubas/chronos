@@ -8,14 +8,16 @@ import chronos.network.NodeBehavior;
 import chronos.network.NodeContext;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * One Raft server for fixed membership, following the Raft paper's Figure 2: leader
+ * One Raft server, following the Raft paper's Figure 2: leader
  * election and heartbeats (v0.3, ADR-0008), log replication, commitment, and a
  * state machine, plus crash recovery (v0.4, ADR-0009). With {@link RaftConfig#preVote()},
  * an election starts with a pre-vote phase (v1.1, ADR-0012). With
@@ -54,6 +56,19 @@ import java.util.TreeSet;
  * that needs compacted entries an {@link RaftMessage.InstallSnapshot}; a recovered server starts
  * from its snapshot. Observations: {@link SnapshotTaken}, {@link SnapshotInstalled}, and
  * {@link SnapshotRestored}.
+ *
+ * <p>Membership changes, one server at a time (v1.10, ADR-0021; Ongaro 2014, chapter 4): a server's
+ * membership is the latest one in its log, else its snapshot's, else its bootstrap membership
+ * (empty for a spare), committed or not. Every majority counts members only, and the server itself
+ * only if it is one; messages are processed whichever server sends them. A leader handed an
+ * {@link AddServer} first catches the new server up as a non-voting learner, in rounds; a
+ * {@link RemoveServer} needs no catching up. Once the change is ready and an entry of the leader's
+ * term has committed, the leader appends a configuration entry with the new membership, which takes
+ * effect at once; the change ends when that entry commits, and a leader outside its committed
+ * membership steps down. With {@link RaftConfig#voteLease()}, a server that hears from a leader
+ * refuses votes, unless a transfer started the election. Observations: {@link MembershipAdopted},
+ * {@link MembershipChangeStarted}, {@link MembershipChangeCommitted}, {@link MembershipChangeAborted},
+ * and {@link MembershipChangeRejected}.
  */
 public final class RaftNode implements NodeBehavior {
     public static final String ELECTION_TIMER = "election";
@@ -62,13 +77,22 @@ public final class RaftNode implements NodeBehavior {
     public static final String QUORUM_TIMER = "quorum";
     /** How long a leader waits for its transfer to end before aborting it (ADR-0019). */
     public static final String TRANSFER_TIMER = "transfer";
+    /** How long a leader waits for a new server to make progress before aborting its addition (ADR-0021). */
+    public static final String CATCHUP_TIMER = "catchup";
     /** Command a new leader appends so entries from earlier terms can commit through it (Raft section 8). */
     public static final String NOOP = "noop";
+    /** Command of a configuration entry (ADR-0021); only such an entry carries a membership. */
+    public static final String CONFIG = "config";
     /** Upper bound on entries per AppendEntries; the rest follow on the next exchange. */
     static final int MAX_ENTRIES_PER_MESSAGE = 16;
+    /** Catch-up rounds a new server gets before its addition is aborted (Ongaro 2014, §4.2.1). */
+    static final int CATCHUP_ROUNDS = 10;
 
     private final RaftConfig config;
-    private final List<NodeId> members;
+    /** Every server that may send this one Raft messages, member or not; clients are not among them. */
+    private final SortedSet<NodeId> servers;
+    /** The membership before any configuration entry (ADR-0021): the initial members, or none for a spare. */
+    private final Membership bootstrap;
 
     // Durable state ("persistent state on all servers" in Figure 2): survives crash and recovery.
     private long currentTerm;
@@ -77,6 +101,13 @@ public final class RaftNode implements NodeBehavior {
     private final List<LogEntry> log;
     /** The latest snapshot, which replaces every entry up to its index; null until the first (ADR-0020). */
     private Snapshot snapshot;
+    /**
+     * The latest membership in the log, else the snapshot's, else the bootstrap (ADR-0021), and the
+     * index it comes from: its configuration entry's, the snapshot's, or 0. Derived from the durable
+     * state above, so it survives a crash; after a compaction it keeps the compacted entry's index.
+     */
+    private Membership membership;
+    private long membershipIndex;
 
     // Volatile state: onRecover resets all of it.
     private Role role = Role.FOLLOWER;
@@ -112,6 +143,18 @@ public final class RaftNode implements NodeBehavior {
      * Read only while {@link #transferTarget} is set, and each transfer starts it afresh.
      */
     private boolean timeoutNowSent;
+    /** The membership change this leader is making, as started; null when none (ADR-0021). */
+    private MembershipChangeStarted pendingChange;
+    /** The server an addition is catching up, until its configuration entry is appended; null otherwise. */
+    private NodeId learner;
+    /** The learner's catch-up round, from 1, when it started, and the leader's last index then. */
+    private int round;
+    private SimTime roundStart;
+    private long roundTarget;
+    /** Whether the change may append its configuration entry: a removal at once, an addition once caught up. */
+    private boolean ready;
+    /** The index of the change's configuration entry once appended; 0 before. */
+    private long changeIndex;
     private RaftState lastObserved;
 
     /** A query a leader holds until it may answer: who asked, its round, its read index, and who confirmed it. */
@@ -128,24 +171,38 @@ public final class RaftNode implements NodeBehavior {
         }
     }
 
+    /** A member of a cluster of {@code members}, all of them in its bootstrap membership. */
     public RaftNode(RaftConfig config, Collection<NodeId> members) {
         this(config, members, List.of());
     }
 
-    /** Starts with an existing durable log; its terms must never decrease. */
+    /** Like {@link #RaftNode(RaftConfig, Collection)}, with an existing durable log; its terms must never decrease. */
     public RaftNode(RaftConfig config, Collection<NodeId> members, List<LogEntry> initialLog) {
+        this(config, members, Membership.of(members), initialLog);
+    }
+
+    /**
+     * One of {@code servers}, starting from {@code bootstrap} (ADR-0021): the initial members for a
+     * member, empty for a spare. Its configuration entries, if any, take precedence.
+     */
+    public RaftNode(RaftConfig config, Collection<NodeId> servers, Membership bootstrap, List<LogEntry> initialLog) {
         this.config = Objects.requireNonNull(config, "config");
-        var sorted = new TreeSet<NodeId>(members);
-        if (sorted.isEmpty() || sorted.size() != members.size()) {
-            throw new IllegalArgumentException("Members must be a non-empty set of distinct nodes");
+        var sorted = new TreeSet<NodeId>(servers);
+        if (sorted.isEmpty() || sorted.size() != servers.size()) {
+            throw new IllegalArgumentException("Servers must be a non-empty set of distinct nodes");
         }
-        this.members = List.copyOf(sorted);
+        if (!sorted.containsAll(bootstrap.members())) {
+            throw new IllegalArgumentException("Bootstrap members " + bootstrap + " must be among the servers " + sorted);
+        }
+        this.servers = Collections.unmodifiableSortedSet(sorted);
+        this.bootstrap = bootstrap;
         this.log = new ArrayList<>(initialLog);
         for (int i = 1; i < log.size(); i++) {
             if (log.get(i).term() < log.get(i - 1).term()) {
                 throw new IllegalArgumentException("Log terms must never decrease");
             }
         }
+        loadMembership();
     }
 
     /** The current term, role, vote, and known leader. */
@@ -195,10 +252,15 @@ public final class RaftNode implements NodeBehavior {
         return lastApplied;
     }
 
+    /** The latest membership this server knows, committed or not (ADR-0021). */
+    public Membership membership() {
+        return membership;
+    }
+
     @Override
     public void onStart(NodeContext context) {
-        if (!members.contains(context.self())) {
-            throw new IllegalStateException(context.self() + " is not a cluster member");
+        if (!servers.contains(context.self())) {
+            throw new IllegalStateException(context.self() + " is not one of the servers " + servers);
         }
         resetElectionTimer(context);
         observe(context);
@@ -222,6 +284,7 @@ public final class RaftNode implements NodeBehavior {
         awaitingConfirmation.clear();
         probeRound = 0;
         transferTarget = null;
+        clearChange();
         lastObserved = null;
         onStart(context);
         if (snapshot != null) {
@@ -241,7 +304,9 @@ public final class RaftNode implements NodeBehavior {
                 replicateToAll(context);
             }
             case TransferLeadership(NodeId target) -> startTransfer(context, target);
-            default -> throw new IllegalArgumentException("Not a client command or a transfer: " + input);
+            case MembershipChange change -> startChange(context, change);
+            default -> throw new IllegalArgumentException("Not a client command, a transfer, or a membership change: "
+                    + input);
         }
     }
 
@@ -249,8 +314,9 @@ public final class RaftNode implements NodeBehavior {
     public void onTimer(NodeContext context, String timer) {
         switch (timer) {
             case ELECTION_TIMER -> {
-                if (role == Role.LEADER) {
-                    throw new IllegalStateException("A leader's election timer fired");
+                if (role == Role.LEADER || !stands(context)) {
+                    throw new IllegalStateException("Election timer fired on a " + role + " that "
+                            + (stands(context) ? "leads" : "may not stand"));
                 }
                 if (config.preVote()) {
                     startPreVote(context);
@@ -278,6 +344,12 @@ public final class RaftNode implements NodeBehavior {
                 context.observe(new TransferAborted(currentTerm, transferTarget));
                 transferTarget = null;
             }
+            case CATCHUP_TIMER -> {
+                if (role != Role.LEADER || learner == null || ready) {
+                    throw new IllegalStateException("Catch-up timer fired on a " + role + " catching no server up");
+                }
+                abortChange(context, MembershipChangeAborted.Reason.TIMEOUT);
+            }
             default -> throw new IllegalArgumentException("Unknown timer " + timer);
         }
         observe(context);
@@ -297,8 +369,15 @@ public final class RaftNode implements NodeBehavior {
             throw new IllegalArgumentException("Not a Raft message: " + message.body());
         }
         NodeId sender = message.source();
-        if (!members.contains(sender)) {
-            throw new IllegalArgumentException("Message from non-member " + sender);
+        if (!servers.contains(sender)) {
+            throw new IllegalArgumentException("Message from " + sender + ", which is not a server");
+        }
+        // The vote lease (ADR-0021; Ongaro 2014, §4.2.3): while this server hears from a leader, it
+        // neither adopts a candidate's term nor grants its vote, unless a transfer started the election.
+        if (config.voteLease() && body instanceof RaftMessage.RequestVote request && !request.transfer()
+                && hearsFromLeader(context)) {
+            context.send(sender, new RaftMessage.VoteReply(currentTerm, false));
+            return;
         }
         // Any newer term: adopt it, forget the old vote, and follow. A pre-vote request
         // proposes a term nobody holds yet, and a grant echoes it, so neither counts.
@@ -374,18 +453,19 @@ public final class RaftNode implements NodeBehavior {
 
     /**
      * ADR-0019: the leader of this term has handed this node its whole log; start an election
-     * now, as if the election timer had fired. Not a pre-vote: the others still hear from that
-     * leader, so they would refuse one. A request from an earlier term is stale. In its own term
-     * this node can only be a follower or a pre-candidate, so anything else fails.
+     * now, as if the election timer had fired, with the transfer flag (ADR-0021). Not a pre-vote:
+     * the others still hear from that leader, so they would refuse one. A request from an earlier
+     * term is stale, and a node that may not stand ignores it. In its own term this node can only
+     * be a follower or a pre-candidate, so anything else fails.
      */
     private void onTimeoutNow(NodeContext context, RaftMessage.TimeoutNow request) {
-        if (request.term() < currentTerm) {
+        if (request.term() < currentTerm || !stands(context)) {
             return;
         }
         if (role == Role.LEADER || role == Role.CANDIDATE) {
             throw new IllegalStateException("A " + role + " of term " + currentTerm + " was told to time out");
         }
-        startElection(context);
+        startElection(context, true);
     }
 
     /** True for a leader, or for a node that accepted a leader's AppendEntries within the minimum timeout. */
@@ -406,12 +486,14 @@ public final class RaftNode implements NodeBehavior {
             return;
         }
         followLeader(context, sender);
+        boolean stood = stands(context);
         // Consistency check: our log must contain the entry the leader's new entries follow.
         if (!hasEntry(append.prevLogIndex(), append.prevLogTerm())) {
             context.send(sender, new RaftMessage.AppendReply(currentTerm, false, 0, append.probe()));
             return;
         }
         long index = append.prevLogIndex();
+        boolean reconfigured = false;
         for (LogEntry entry : append.entries()) {
             index++;
             if (index <= snapshotIndex()) {
@@ -421,15 +503,21 @@ public final class RaftNode implements NodeBehavior {
                 if (termAt(index) == entry.term()) {
                     continue; // already present; never truncate a matching entry
                 }
+                reconfigured |= membershipIndex >= index; // falls back to an earlier membership
                 truncateFrom(index);
             }
             log.add(entry);
+            reconfigured |= entry.membership() != null;
+        }
+        if (reconfigured) {
+            reloadMembership(context);
         }
         long lastNewIndex = append.prevLogIndex() + append.entries().size();
         if (append.leaderCommit() > commitIndex) {
             commitIndex = Math.max(commitIndex, Math.min(append.leaderCommit(), lastNewIndex));
             apply(context);
         }
+        restand(context, stood);
         context.send(sender, new RaftMessage.AppendReply(currentTerm, true, lastNewIndex, append.probe()));
     }
 
@@ -459,6 +547,7 @@ public final class RaftNode implements NodeBehavior {
             return;
         }
         followLeader(context, sender);
+        boolean stood = stands(context);
         Snapshot offered = install.snapshot();
         if (offered.index() > commitIndex) {
             if (offered.index() <= lastIndex() && termAt(offered.index()) == offered.term()) {
@@ -469,22 +558,34 @@ public final class RaftNode implements NodeBehavior {
             snapshot = offered;
             loadSnapshotState();
             context.observe(new SnapshotInstalled(offered.index(), offered.term()));
+            reloadMembership(context);
         }
+        restand(context, stood);
         context.send(sender, new RaftMessage.AppendReply(currentTerm, true, offered.index()));
     }
 
     private void onAppendReply(NodeContext context, NodeId follower, RaftMessage.AppendReply reply) {
-        if (role != Role.LEADER || reply.term() != currentTerm) {
-            return; // stale reply from an earlier term or role
+        if (role != Role.LEADER || reply.term() != currentTerm || !nextIndex.containsKey(follower)) {
+            return; // stale: from an earlier term or role, or from a server no longer replicated to (ADR-0021)
         }
         heardSinceCheck.add(follower); // a refusal counts too: the follower accepted this leader
         confirmReads(context, follower, reply.probe());
         if (reply.success()) {
-            long match = Math.max(matchIndex.get(follower), reply.matchIndex());
+            long before = matchIndex.get(follower);
+            long match = Math.max(before, reply.matchIndex());
             matchIndex.put(follower, match);
             nextIndex.put(follower, Math.max(nextIndex.get(follower), match + 1));
+            long last = lastIndex();
             advanceCommitIndex(context);
-            if (nextIndex.get(follower) <= lastIndex()) {
+            if (role != Role.LEADER) {
+                return; // it committed a membership without itself and stepped down (ADR-0021)
+            }
+            if (follower.equals(learner)) {
+                catchUp(context, match > before);
+            }
+            if (lastIndex() > last) {
+                replicateToAll(context); // a configuration entry was appended (ADR-0021)
+            } else if (nextIndex.get(follower) <= lastIndex()) {
                 sendAppendEntries(context, follower);
             } else if (follower.equals(transferTarget)) {
                 handOverIfCaughtUp(context);
@@ -512,12 +613,21 @@ public final class RaftNode implements NodeBehavior {
         }
         LogPosition last = last();
         long proposed = Math.incrementExact(currentTerm);
-        for (NodeId peer : peers(context)) {
+        for (NodeId peer : voters(context)) {
             context.send(peer, new RaftMessage.PreVote(proposed, last.index(), last.term()));
         }
     }
 
     private void startElection(NodeContext context) {
+        startElection(context, false);
+    }
+
+    /**
+     * Raise the term, vote for this node, and ask the other members for votes; {@code transfer}
+     * marks an election a {@link RaftMessage.TimeoutNow} started (ADR-0021). The node's own vote
+     * counts only if it is a member (Ongaro 2014, §4.2.2).
+     */
+    private void startElection(NodeContext context, boolean transfer) {
         currentTerm = Math.incrementExact(currentTerm);
         role = Role.CANDIDATE;
         votedFor = context.self();
@@ -530,8 +640,8 @@ public final class RaftNode implements NodeBehavior {
             return;
         }
         LogPosition last = last();
-        for (NodeId peer : peers(context)) {
-            context.send(peer, new RaftMessage.RequestVote(currentTerm, last.index(), last.term()));
+        for (NodeId peer : voters(context)) {
+            context.send(peer, new RaftMessage.RequestVote(currentTerm, last.index(), last.term(), transfer));
         }
     }
 
@@ -541,7 +651,7 @@ public final class RaftNode implements NodeBehavior {
         context.cancelTimer(ELECTION_TIMER);
         nextIndex.clear();
         matchIndex.clear();
-        for (NodeId peer : peers(context)) {
+        for (NodeId peer : voters(context)) {
             nextIndex.put(peer, lastIndex() + 1);
             matchIndex.put(peer, 0L);
         }
@@ -555,12 +665,14 @@ public final class RaftNode implements NodeBehavior {
     }
 
     /**
-     * CheckQuorum (ADR-0013): with replies from a majority (counting this leader) since the
-     * last check, check again after another minimum timeout; otherwise step down in this
-     * term, keeping the vote, so later commands are rejected instead of silently lost.
+     * CheckQuorum (ADR-0013): with replies from a majority (counting this leader if a member,
+     * ADR-0021) since the last check, check again after another minimum timeout; otherwise step
+     * down in this term, keeping the vote, so later commands are rejected instead of silently lost.
      */
     private void checkQuorum(NodeContext context) {
-        if ((heardSinceCheck.size() + 1) * 2 > members.size()) {
+        var heard = new TreeSet<NodeId>(heardSinceCheck);
+        heard.add(context.self());
+        if (membership.isMajority(heard)) {
             heardSinceCheck.clear();
             context.startTimer(QUORUM_TIMER, config.electionTimeoutMin());
         } else {
@@ -569,8 +681,8 @@ public final class RaftNode implements NodeBehavior {
     }
 
     /**
-     * Become a follower; a former leader stops heartbeats, quorum checks, and any transfer, and
-     * needs an election timer again.
+     * Become a follower; a former leader stops heartbeats, quorum checks, any transfer, and any
+     * membership change, and needs an election timer again if it may stand.
      */
     private void stepDown(NodeContext context, NodeId newLeader) {
         if (role == Role.LEADER) {
@@ -578,6 +690,9 @@ public final class RaftNode implements NodeBehavior {
             context.cancelTimer(QUORUM_TIMER);
             context.cancelTimer(TRANSFER_TIMER);
             transferTarget = null;
+            if (pendingChange != null) {
+                abortChange(context, MembershipChangeAborted.Reason.LEADERSHIP_LOST);
+            }
             resetElectionTimer(context);
             nextIndex.clear();
             matchIndex.clear();
@@ -597,17 +712,18 @@ public final class RaftNode implements NodeBehavior {
     }
 
     /**
-     * ADR-0019: a leader not already transferring hands its leadership to another member. It
-     * stops accepting client operations, and tells the target to time out once it is caught up;
-     * the transfer timer bounds the wait.
+     * ADR-0019: a leader not already transferring, nor changing the membership (ADR-0021), hands
+     * its leadership to another member. It stops accepting client operations, and tells the target
+     * to time out once it is caught up; the transfer timer bounds the wait.
      */
     private void startTransfer(NodeContext context, NodeId target) {
-        if (!members.contains(target)) {
-            throw new IllegalArgumentException("Transfer to non-member " + target);
+        if (!servers.contains(target)) {
+            throw new IllegalArgumentException("Transfer to " + target + ", which is not a server");
         }
         TransferRejected.Reason refusal = role != Role.LEADER ? TransferRejected.Reason.NOT_LEADER
-                : transferTarget != null ? TransferRejected.Reason.BUSY
-                : target.equals(context.self()) ? TransferRejected.Reason.SELF : null;
+                : transferTarget != null || pendingChange != null ? TransferRejected.Reason.BUSY
+                : target.equals(context.self()) ? TransferRejected.Reason.SELF
+                : !membership.contains(target) ? TransferRejected.Reason.NOT_MEMBER : null;
         if (refusal != null) {
             context.observe(new TransferRejected(target, refusal));
             return;
@@ -630,6 +746,120 @@ public final class RaftNode implements NodeBehavior {
         }
     }
 
+    /**
+     * ADR-0021: a leader with no change or transfer in progress, and in its own membership, starts
+     * a change that changes the membership, unless it would remove the last member. An addition
+     * first catches the new server up from the first entry (or the snapshot), in rounds; a
+     * removal is ready at once.
+     */
+    private void startChange(NodeContext context, MembershipChange requested) {
+        if (!servers.contains(requested.server())) {
+            throw new IllegalArgumentException("Membership change for " + requested.server() + ", which is not a server");
+        }
+        MembershipChangeRejected.Reason refusal = role != Role.LEADER ? MembershipChangeRejected.Reason.NOT_LEADER
+                : pendingChange != null || transferTarget != null || !membership.contains(context.self())
+                        ? MembershipChangeRejected.Reason.BUSY
+                : !requested.changes(membership) ? MembershipChangeRejected.Reason.NO_CHANGE
+                : requested instanceof RemoveServer && membership.size() == 1 ? MembershipChangeRejected.Reason.LAST_MEMBER
+                : null;
+        if (refusal != null) {
+            context.observe(new MembershipChangeRejected(requested, refusal));
+            return;
+        }
+        pendingChange = new MembershipChangeStarted(currentTerm, requested);
+        context.observe(pendingChange);
+        switch (requested) {
+            case AddServer(NodeId server) -> {
+                learner = server;
+                nextIndex.put(server, 1L); // the leader cannot know its log, so it starts from the beginning
+                matchIndex.put(server, 0L);
+                round = 1;
+                roundStart = context.now();
+                roundTarget = lastIndex();
+                context.startTimer(CATCHUP_TIMER, config.electionTimeoutMin());
+                sendAppendEntries(context, server);
+            }
+            case RemoveServer _ -> {
+                ready = true;
+                if (appendConfigurationIfReady(context)) {
+                    replicateToAll(context);
+                }
+            }
+        }
+    }
+
+    /**
+     * §4.2.1: the learner's progress restarts the catch-up timer. A round ends once the learner
+     * holds the leader's last index from the round's start: within the minimum election timeout,
+     * the learner is ready; otherwise the next round starts, unless this was the last, which
+     * aborts the change.
+     */
+    private void catchUp(NodeContext context, boolean progressed) {
+        if (ready) {
+            return; // caught up; the configuration entry waits for a commit in this term
+        }
+        if (progressed) {
+            context.startTimer(CATCHUP_TIMER, config.electionTimeoutMin());
+        }
+        while (learner != null && !ready && matchIndex.get(learner) >= roundTarget) {
+            if (context.now().ticks() - roundStart.ticks() < config.electionTimeoutMin()) {
+                ready = true;
+                context.cancelTimer(CATCHUP_TIMER);
+                appendConfigurationIfReady(context);
+            } else if (round == CATCHUP_ROUNDS) {
+                abortChange(context, MembershipChangeAborted.Reason.TIMEOUT);
+            } else {
+                round++;
+                roundStart = context.now();
+                roundTarget = lastIndex();
+            }
+        }
+    }
+
+    /**
+     * Appends the change's configuration entry once the change is ready and an entry of this
+     * term has committed (Ongaro, raft-dev, 10 July 2015). The previous configuration entry is
+     * then committed too: an earlier leader appended it before this term's entries, and this
+     * leader's own changes end only when theirs commit. A removed server gets no more entries.
+     * Returns whether it appended.
+     */
+    private boolean appendConfigurationIfReady(NodeContext context) {
+        if (pendingChange == null || !ready || changeIndex != 0 || termAt(commitIndex) != currentTerm) {
+            return false;
+        }
+        if (membershipIndex > commitIndex) {
+            throw new IllegalStateException("Configuration entry " + membershipIndex + " is not committed at "
+                    + commitIndex);
+        }
+        Membership next = pendingChange.change().applyTo(membership);
+        if (pendingChange.change() instanceof RemoveServer(NodeId removed) && !removed.equals(context.self())) {
+            nextIndex.remove(removed);
+            matchIndex.remove(removed);
+        }
+        learner = null; // an added server is a member from now on
+        changeIndex = lastIndex() + 1;
+        appendAsLeader(context, LogEntry.configuration(currentTerm, next));
+        return true;
+    }
+
+    /** Ends the change in progress without committing it; a learner is no longer replicated to. */
+    private void abortChange(NodeContext context, MembershipChangeAborted.Reason reason) {
+        context.observe(new MembershipChangeAborted(pendingChange.term(), pendingChange.change(), reason));
+        context.cancelTimer(CATCHUP_TIMER);
+        if (learner != null) {
+            nextIndex.remove(learner);
+            matchIndex.remove(learner);
+        }
+        clearChange();
+    }
+
+    private void clearChange() {
+        pendingChange = null;
+        learner = null;
+        ready = false;
+        changeIndex = 0;
+    }
+
     /** True while this node takes client operations: it leads and is not transferring. */
     private boolean acceptsClients() {
         return role == Role.LEADER && transferTarget == null;
@@ -642,8 +872,8 @@ public final class RaftNode implements NodeBehavior {
 
     /** A leader appends the request; anyone else answers with its leader hint (ADR-0016). */
     private void onClientRequest(NodeContext context, NodeId client, ClientRequest request) {
-        if (members.contains(client)) {
-            throw new IllegalArgumentException("Client request from member " + client);
+        if (servers.contains(client)) {
+            throw new IllegalArgumentException("Client request from server " + client);
         }
         if (!acceptsClients()) {
             context.send(client, new ClientReply(request.sequence(), false, hint()));
@@ -659,8 +889,8 @@ public final class RaftNode implements NodeBehavior {
      * Ongaro's §6.4) and a majority has confirmed a probe round started for it (steps 2-3).
      */
     private void onClientQuery(NodeContext context, NodeId client, ClientQuery query) {
-        if (members.contains(client)) {
-            throw new IllegalArgumentException("Client query from member " + client);
+        if (servers.contains(client)) {
+            throw new IllegalArgumentException("Client query from server " + client);
         }
         if (!acceptsClients()) {
             context.send(client, QueryReply.refused(query.sequence(), hint()));
@@ -692,7 +922,8 @@ public final class RaftNode implements NodeBehavior {
 
     /**
      * A reply in this leader's term echoing round {@code probe} confirms every waiting query of
-     * that round or earlier; a query confirmed by a majority, counting this leader, is answered.
+     * that round or earlier; a query confirmed by a majority, counting this leader if a member
+     * (ADR-0021), is answered.
      */
     private void confirmReads(NodeContext context, NodeId peer, long probe) {
         var answered = new ArrayList<PendingRead>();
@@ -700,7 +931,9 @@ public final class RaftNode implements NodeBehavior {
             if (read.round <= probe) {
                 read.confirmed.add(peer);
             }
-            if ((read.confirmed.size() + 1) * 2 > members.size()) {
+            var confirmed = new TreeSet<NodeId>(read.confirmed);
+            confirmed.add(context.self());
+            if (membership.isMajority(confirmed)) {
                 answered.add(read);
             }
         }
@@ -724,13 +957,24 @@ public final class RaftNode implements NodeBehavior {
     }
 
     private void appendAsLeader(NodeContext context, String command, RequestId request) {
-        log.add(new LogEntry(currentTerm, command, request));
-        context.observe(new EntryAppended(lastIndex(), currentTerm, command));
+        appendAsLeader(context, new LogEntry(currentTerm, command, request));
+    }
+
+    /** Appends an entry of this term; a configuration entry's membership takes effect at once (ADR-0021). */
+    private void appendAsLeader(NodeContext context, LogEntry entry) {
+        log.add(entry);
+        context.observe(new EntryAppended(lastIndex(), currentTerm, entry.command(), entry.membership()));
+        if (entry.membership() != null) {
+            membership = entry.membership();
+            membershipIndex = lastIndex();
+            context.observe(new MembershipAdopted(membershipIndex, membership));
+        }
         advanceCommitIndex(context);
     }
 
+    /** To every server this leader replicates to: the other members, and a learner (ADR-0021). */
     private void replicateToAll(NodeContext context) {
-        for (NodeId peer : peers(context)) {
+        for (NodeId peer : List.copyOf(nextIndex.keySet())) {
             sendAppendEntries(context, peer);
         }
     }
@@ -754,18 +998,20 @@ public final class RaftNode implements NodeBehavior {
     }
 
     /**
-     * Commit the highest entry of the current term stored on a majority, counting this
-     * leader (Raft section 5.4.2). Earlier-term entries commit only underneath it.
+     * Commit the highest entry of the current term stored on a majority of the membership,
+     * counting this leader if a member (Raft section 5.4.2; ADR-0021). Earlier-term entries commit
+     * only underneath it.
      */
     private void advanceCommitIndex(NodeContext context) {
         for (long n = lastIndex(); n > commitIndex && termAt(n) == currentTerm; n--) {
-            long stored = 1;
-            for (long match : matchIndex.values()) {
-                if (match >= n) {
-                    stored++;
+            var stored = new TreeSet<NodeId>();
+            stored.add(context.self());
+            for (var peer : matchIndex.entrySet()) {
+                if (peer.getValue() >= n) {
+                    stored.add(peer.getKey());
                 }
             }
-            if (stored * 2 > members.size()) {
+            if (membership.isMajority(stored)) {
                 commitIndex = n;
                 apply(context);
                 if (!awaitingCommit.isEmpty()) {
@@ -773,9 +1019,27 @@ public final class RaftNode implements NodeBehavior {
                     awaitingCommit.clear();
                     startProbe(context, reads);
                 }
+                afterCommit(context);
                 return;
             }
         }
+    }
+
+    /**
+     * ADR-0021: the change whose configuration entry committed ends; a leader outside its
+     * committed membership steps down (§4.2.2); and a change waiting for a commit in this term
+     * appends its entry.
+     */
+    private void afterCommit(NodeContext context) {
+        if (pendingChange != null && changeIndex != 0 && changeIndex <= commitIndex) {
+            context.observe(new MembershipChangeCommitted(pendingChange.term(), pendingChange.change(), changeIndex));
+            clearChange();
+        }
+        if (!membership.contains(context.self()) && membershipIndex <= commitIndex) {
+            stepDown(context, null);
+            return;
+        }
+        appendConfigurationIfReady(context);
     }
 
     /**
@@ -794,7 +1058,8 @@ public final class RaftNode implements NodeBehavior {
                 stateMachine.add(entry.command());
                 KeyValue.apply(values, entry.command());
             }
-            context.observe(new EntryApplied(lastApplied, entry.term(), entry.command(), request, duplicate));
+            context.observe(new EntryApplied(lastApplied, entry.term(), entry.command(), request, duplicate,
+                    entry.membership()));
             if (request != null && role == Role.LEADER && entry.term() == currentTerm) {
                 context.send(request.client(), new ClientReply(request.sequence(), true, context.self()));
             }
@@ -810,7 +1075,8 @@ public final class RaftNode implements NodeBehavior {
         if (config.snapshotThreshold() == 0 || lastApplied - snapshotIndex() < config.snapshotThreshold()) {
             return;
         }
-        var taken = Snapshot.of(lastApplied, termAt(lastApplied), values, sessions, executedCount());
+        var taken = Snapshot.of(lastApplied, termAt(lastApplied), values, sessions, executedCount(),
+                configurationAt(lastApplied));
         log.subList(0, Math.toIntExact(lastApplied - snapshotIndex())).clear();
         snapshot = taken;
         snapshotExecuted = taken.executed();
@@ -830,6 +1096,57 @@ public final class RaftNode implements NodeBehavior {
         snapshotExecuted = snapshot == null ? 0 : snapshot.executed();
         commitIndex = snapshotIndex();
         lastApplied = snapshotIndex();
+    }
+
+    /** The membership of the latest configuration entry at or below {@code index}, kept or compacted; null if none. */
+    private Membership configurationAt(long index) {
+        for (long i = index; i > snapshotIndex(); i--) {
+            if (entryAt(i).membership() != null) {
+                return entryAt(i).membership();
+            }
+        }
+        return snapshot == null ? null : snapshot.membership();
+    }
+
+    /** The latest membership in the log, else the snapshot's, else the bootstrap's, and where it comes from. */
+    private void loadMembership() {
+        for (long index = lastIndex(); index > snapshotIndex(); index--) {
+            if (entryAt(index).membership() != null) {
+                membership = entryAt(index).membership();
+                membershipIndex = index;
+                return;
+            }
+        }
+        boolean fromSnapshot = snapshot != null && snapshot.membership() != null;
+        membership = fromSnapshot ? snapshot.membership() : bootstrap;
+        membershipIndex = fromSnapshot ? snapshot.index() : 0;
+    }
+
+    /** Loads the membership again after the log or snapshot changed, observing it if it changed. */
+    private void reloadMembership(NodeContext context) {
+        Membership before = membership;
+        long beforeIndex = membershipIndex;
+        loadMembership();
+        if (!membership.equals(before) || membershipIndex != beforeIndex) {
+            context.observe(new MembershipAdopted(membershipIndex, membership));
+        }
+    }
+
+    /**
+     * Whether this server may start elections (ADR-0021): it knows a membership, and is a member
+     * or does not know that membership to be committed. Until then a server outside its own
+     * membership may still be needed to elect a leader, but it does not count its own vote
+     * (Ongaro 2014, §4.2.2).
+     */
+    private boolean stands(NodeContext context) {
+        return !membership.isEmpty() && (membership.contains(context.self()) || membershipIndex > commitIndex);
+    }
+
+    /** A follower whose standing changed while handling a message starts or cancels its election timer. */
+    private void restand(NodeContext context, boolean stood) {
+        if (stands(context) != stood) {
+            resetElectionTimer(context);
+        }
     }
 
     /**
@@ -871,17 +1188,25 @@ public final class RaftNode implements NodeBehavior {
     }
 
     private boolean hasMajority() {
-        return votesReceived.size() * 2 > members.size();
+        return membership.isMajority(votesReceived);
     }
 
-    /** A fresh timeout drawn uniformly from [min, max] on this node's own stream. */
+    /**
+     * A fresh timeout drawn uniformly from [min, max] on this node's own stream; none, and no
+     * draw, for a node that may not stand (ADR-0021).
+     */
     private void resetElectionTimer(NodeContext context) {
+        if (!stands(context)) {
+            context.cancelTimer(ELECTION_TIMER);
+            return;
+        }
         long spread = config.electionTimeoutMax() - config.electionTimeoutMin() + 1;
         context.startTimer(ELECTION_TIMER, config.electionTimeoutMin() + context.draw(spread));
     }
 
-    private List<NodeId> peers(NodeContext context) {
-        return members.stream().filter(member -> !member.equals(context.self())).toList();
+    /** The members other than this node: whom it asks for votes (ADR-0021). */
+    private List<NodeId> voters(NodeContext context) {
+        return membership.members().stream().filter(member -> !member.equals(context.self())).toList();
     }
 
     private void observe(NodeContext context) {

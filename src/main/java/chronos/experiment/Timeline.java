@@ -1,6 +1,8 @@
 package chronos.experiment;
 
 import chronos.consensus.EntryApplied;
+import chronos.consensus.Membership;
+import chronos.consensus.MembershipAdopted;
 import chronos.consensus.RaftState;
 import chronos.consensus.Role;
 import chronos.consensus.SnapshotInstalled;
@@ -11,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalLong;
 import java.util.TreeMap;
@@ -22,6 +25,8 @@ import java.util.TreeSet;
  * computed from them. It replays the typed trace's observations and faults, never its
  * text, so it adds nothing to the simulation itself. A node's applied index follows its
  * applied entries, and jumps to a snapshot's index when it installs or restores one (ADR-0020).
+ * A node's membership starts as its bootstrap membership and follows its
+ * {@link MembershipAdopted} observations (ADR-0021).
  */
 public final class Timeline {
     private final long end;
@@ -37,6 +42,11 @@ public final class Timeline {
         Role role = Role.FOLLOWER;
         boolean up = true;
         long applied;
+        Membership membership;
+
+        NodeState(Membership membership) {
+            this.membership = membership;
+        }
     }
 
     private Timeline(long end) {
@@ -46,20 +56,38 @@ public final class Timeline {
     /** The timeline of a finished run, up to the tick it ended at. */
     public static Timeline of(ScenarioRun run) {
         var network = run.cluster().network();
-        return of(network.trace(), run.cluster().members(), network.now().ticks());
+        Membership bootstrap = run.cluster().bootstrap();
+        var bootstraps = new TreeMap<NodeId, Membership>();
+        run.cluster().members().forEach(id -> bootstraps.put(id, bootstrap.contains(id) ? bootstrap : Membership.EMPTY));
+        return of(network.trace(), bootstraps, network.now().ticks());
     }
 
     /**
-     * The timeline of a trace of these members, sampled up to {@code end}. The trace must
-     * be in time order, end no later than {@code end}, and name only these members.
+     * The timeline of a trace of these members, whose membership never changes, sampled up to
+     * {@code end}. The trace must be in time order, end no later than {@code end}, and name only
+     * these members.
      */
     public static Timeline of(List<TraceEvent> trace, Collection<NodeId> members, long end) {
+        if (members.isEmpty()) {
+            throw new IllegalArgumentException("A timeline needs members and a non-negative end tick");
+        }
+        var bootstraps = new TreeMap<NodeId, Membership>();
+        Membership all = Membership.of(members);
+        members.forEach(id -> bootstraps.put(id, all));
+        return of(trace, bootstraps, end);
+    }
+
+    /**
+     * Like {@link #of(List, Collection, long)}, for servers starting from {@code bootstraps}, each
+     * server's bootstrap membership (ADR-0021); a spare's is empty.
+     */
+    public static Timeline of(List<TraceEvent> trace, Map<NodeId, Membership> bootstraps, long end) {
         Objects.requireNonNull(trace, "trace");
-        if (members.isEmpty() || end < 0) {
+        if (bootstraps.isEmpty() || end < 0) {
             throw new IllegalArgumentException("A timeline needs members and a non-negative end tick");
         }
         var timeline = new Timeline(end);
-        timeline.replay(trace, new TreeSet<>(members));
+        timeline.replay(trace, new TreeMap<>(bootstraps));
         return timeline;
     }
 
@@ -80,9 +108,9 @@ public final class Timeline {
         return metrics.get(metric);
     }
 
-    private void replay(List<TraceEvent> trace, TreeSet<NodeId> members) {
+    private void replay(List<TraceEvent> trace, TreeMap<NodeId, Membership> bootstraps) {
         var nodes = new TreeMap<NodeId, NodeState>();
-        members.forEach(id -> nodes.put(id, new NodeState()));
+        bootstraps.forEach((id, membership) -> nodes.put(id, new NodeState(membership)));
         for (Series series : Series.values()) {
             samples.put(series, new long[Math.toIntExact(end + 1)]);
         }
@@ -114,6 +142,8 @@ public final class Timeline {
                             known(nodes, node).applied = installed.index();
                     case TraceEvent.Observed(_, NodeId node, SnapshotRestored restored) ->
                             known(nodes, node).applied = restored.index();
+                    case TraceEvent.Observed(_, NodeId node, MembershipAdopted adopted) ->
+                            known(nodes, node).membership = adopted.membership();
                     case TraceEvent.Crashed(_, NodeId node) -> known(nodes, node).up = false;
                     case TraceEvent.Recovered(_, NodeId node) -> {
                         NodeState known = known(nodes, node);
@@ -125,7 +155,7 @@ public final class Timeline {
                     default -> { }
                 }
             }
-            Leadership available = available(nodes, side, members.size(), tick);
+            Leadership available = available(nodes, side, tick);
             long leaders = nodes.values().stream().filter(state -> state.up && state.role == Role.LEADER).count();
             int index = Math.toIntExact(tick);
             samples.get(Series.AVAILABLE)[index] = available == null ? 0 : 1;
@@ -155,10 +185,10 @@ public final class Timeline {
     }
 
     /**
-     * The up leader whose side's up nodes are a majority of the members and hold no higher
-     * term, or null. Two at once would contradict election safety, so that fails loudly.
+     * The up leader whose side's up members of its own membership are a majority of it and hold
+     * no higher term, or null. Two at once would contradict election safety, so that fails loudly.
      */
-    private static Leadership available(TreeMap<NodeId, NodeState> nodes, TreeSet<NodeId> side, int members, long tick) {
+    private static Leadership available(TreeMap<NodeId, NodeState> nodes, TreeSet<NodeId> side, long tick) {
         var found = new ArrayList<Leadership>();
         for (var entry : nodes.entrySet()) {
             NodeState leader = entry.getValue();
@@ -166,16 +196,16 @@ public final class Timeline {
                 continue;
             }
             boolean onSide = side != null && side.contains(entry.getKey());
-            long reachable = 0;
+            var reachable = new TreeSet<NodeId>();
             long highest = 0;
             for (var other : nodes.entrySet()) {
                 boolean sameSide = side == null || side.contains(other.getKey()) == onSide;
-                if (other.getValue().up && sameSide) {
-                    reachable++;
+                if (other.getValue().up && sameSide && leader.membership.contains(other.getKey())) {
+                    reachable.add(other.getKey());
                     highest = Math.max(highest, other.getValue().term);
                 }
             }
-            if (reachable * 2 > members && leader.term >= highest) {
+            if (leader.membership.isMajority(reachable) && leader.term >= highest) {
                 found.add(new Leadership(entry.getKey(), leader.term));
             }
         }

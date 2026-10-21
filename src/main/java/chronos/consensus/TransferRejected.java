@@ -10,10 +10,12 @@ public record TransferRejected(NodeId target, Reason reason) implements Observat
     public enum Reason {
         /** The node does not lead. */
         NOT_LEADER,
-        /** The leader is already transferring. */
+        /** The leader is already transferring, or changing the membership (ADR-0021). */
         BUSY,
         /** The target is the leader itself. */
-        SELF
+        SELF,
+        /** The target is a server outside the leader's membership (ADR-0021). */
+        NOT_MEMBER
     }
 
     public TransferRejected {

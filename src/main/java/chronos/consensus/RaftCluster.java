@@ -14,16 +14,18 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * A fixed-membership Raft cluster: one {@link RaftNode} per member, on one started
- * {@link SimulatedNetwork}. Every topology node is a member, except the nodes given to
- * {@link #withClients} as clients (ADR-0016). It only wires the nodes and offers read-only
- * views for scenarios, tests, and the monitors; it never steers the protocol. Scenario
- * control (faults, inputs, running) goes through {@link #network()}.
+ * A Raft cluster: one {@link RaftNode} per server, on one started {@link SimulatedNetwork}. Every
+ * topology node is a server, except the nodes given to {@link #withClients} as clients
+ * (ADR-0016). Every server starts in the initial membership, except the spares given to
+ * {@link #withSpares}, which start with none and may be added later (ADR-0021). It only wires the
+ * nodes and offers read-only views for scenarios, tests, and the monitors; it never steers the
+ * protocol. Scenario control (faults, inputs, running) goes through {@link #network()}.
  */
 public final class RaftCluster {
     private final SimulatedNetwork network;
     private final TreeMap<NodeId, RaftNode> nodes;
     private final TreeMap<NodeId, RaftClient> clients;
+    private final Membership bootstrap;
 
     public RaftCluster(Topology topology, RaftConfig config, NetworkConditions conditions) {
         this(topology, config, conditions, new TreeMap<>());
@@ -35,7 +37,17 @@ public final class RaftCluster {
      */
     public static RaftCluster withClients(Topology topology, RaftConfig config, NetworkConditions conditions,
             Map<NodeId, RaftClient> clients) {
-        return new RaftCluster(topology, config, conditions, Map.of(), clients);
+        return withSpares(topology, config, conditions, clients, List.of());
+    }
+
+    /**
+     * Like {@link #withClients}, with {@code spares}: servers outside the initial membership,
+     * with an empty membership and log (ADR-0021). At least one server must be a member. Each
+     * client's servers must be every server, spares included.
+     */
+    public static RaftCluster withSpares(Topology topology, RaftConfig config, NetworkConditions conditions,
+            Map<NodeId, RaftClient> clients, Collection<NodeId> spares) {
+        return new RaftCluster(topology, config, conditions, Map.of(), clients, spares);
     }
 
     /**
@@ -45,25 +57,35 @@ public final class RaftCluster {
      */
     public RaftCluster(Topology topology, RaftConfig config, NetworkConditions conditions,
             Map<NodeId, List<LogEntry>> initialLogs) {
-        this(topology, config, conditions, initialLogs, Map.of());
+        this(topology, config, conditions, initialLogs, Map.of(), List.of());
     }
 
     private RaftCluster(Topology topology, RaftConfig config, NetworkConditions conditions,
-            Map<NodeId, List<LogEntry>> initialLogs, Map<NodeId, RaftClient> clients) {
+            Map<NodeId, List<LogEntry>> initialLogs, Map<NodeId, RaftClient> clients, Collection<NodeId> spares) {
         var logs = new TreeMap<NodeId, List<LogEntry>>(initialLogs);
         this.clients = new TreeMap<>(clients);
-        var members = new TreeSet<>(topology.nodes());
-        members.removeAll(this.clients.keySet());
+        var servers = new TreeSet<>(topology.nodes());
+        servers.removeAll(this.clients.keySet());
         for (NodeId id : this.clients.keySet()) {
             if (!topology.contains(id)) {
                 throw new IllegalArgumentException("Client on unknown node " + id);
             }
-            if (!this.clients.get(id).servers().equals(List.copyOf(members))) {
-                throw new IllegalArgumentException("Client " + id + " must know exactly the members " + members);
+            if (!this.clients.get(id).servers().equals(List.copyOf(servers))) {
+                throw new IllegalArgumentException("Client " + id + " must know exactly the servers " + servers);
             }
         }
+        var initial = new TreeSet<>(servers);
+        for (NodeId id : spares) {
+            if (!initial.remove(id)) {
+                throw new IllegalArgumentException("Spare " + id + " is not a server");
+            }
+        }
+        if (initial.isEmpty()) {
+            throw new IllegalArgumentException("At least one server must be an initial member");
+        }
+        this.bootstrap = Membership.of(initial);
         for (NodeId id : logs.keySet()) {
-            if (!members.contains(id)) {
+            if (!servers.contains(id)) {
                 throw new IllegalArgumentException("Initial log for unknown node " + id);
             }
         }
@@ -72,7 +94,8 @@ public final class RaftCluster {
             if (this.clients.containsKey(id)) {
                 return this.clients.get(id);
             }
-            var node = new RaftNode(config, members, logs.getOrDefault(id, List.of()));
+            var node = new RaftNode(config, servers, bootstrap.contains(id) ? bootstrap : Membership.EMPTY,
+                    logs.getOrDefault(id, List.of()));
             created.put(id, node);
             return node;
         }, conditions);
@@ -92,9 +115,22 @@ public final class RaftCluster {
         return node;
     }
 
-    /** Members in node order. */
+    /** Every server in node order, spares and removed servers included. */
     public List<NodeId> members() {
         return List.copyOf(nodes.keySet());
+    }
+
+    /** The initial membership: every server but the spares (ADR-0021). */
+    public Membership bootstrap() {
+        return bootstrap;
+    }
+
+    /**
+     * The membership of the configuration entry at the highest index applied so far, anywhere;
+     * the initial membership before any (ADR-0021).
+     */
+    public Membership committedMembership() {
+        return RaftInvariants.committedMembership(network.trace(), bootstrap);
     }
 
     /** The clients by node, in node order; empty for a cluster without clients. */
@@ -139,16 +175,18 @@ public final class RaftCluster {
     }
 
     /**
-     * True when every member has the same last index and term, has applied through it, and holds
-     * the same entry wherever two members both keep one (ADR-0020); without snapshots, every
-     * member holds the same log and has applied all of it. Applying everything implies
-     * committing everything, since applied ≤ commit ≤ last index. The applied index counts
-     * ignored duplicates (ADR-0016), so it is compared, not the state machine's size.
+     * True when every member of the {@link #committedMembership()} has the same last index and
+     * term, has applied through it, and holds the same entry wherever two members both keep one
+     * (ADR-0020, ADR-0021); without snapshots, every member holds the same log and has applied
+     * all of it. Spares and removed servers do not count. Applying everything implies committing
+     * everything, since applied ≤ commit ≤ last index. The applied index counts ignored
+     * duplicates (ADR-0016), so it is compared, not the state machine's size.
      */
     public boolean converged() {
+        List<RaftNode> counted = committedMembership().members().stream().map(nodes::get).toList();
         // The member keeping the most entries keeps every index any other member keeps.
-        RaftNode longest = nodes.values().stream().min(Comparator.comparingLong(RaftNode::snapshotIndex)).orElseThrow();
-        for (RaftNode node : nodes.values()) {
+        RaftNode longest = counted.stream().min(Comparator.comparingLong(RaftNode::snapshotIndex)).orElseThrow();
+        for (RaftNode node : counted) {
             if (!node.last().equals(longest.last()) || node.appliedIndex() != node.lastIndex()) {
                 return false;
             }
@@ -163,8 +201,10 @@ public final class RaftCluster {
     /** Trace-order violations followed by final-log violations; empty when all checks pass. */
     public List<String> violations() {
         var trace = network.trace();
-        var all = new ArrayList<String>(RaftInvariants.violations(trace, nodes.size()));
-        all.addAll(RaftInvariants.logViolations(logs(), snapshotIndexes(), trace));
+        var bootstraps = new TreeMap<NodeId, Membership>();
+        nodes.keySet().forEach(id -> bootstraps.put(id, bootstrap.contains(id) ? bootstrap : Membership.EMPTY));
+        var all = new ArrayList<String>(RaftInvariants.violations(trace, bootstraps));
+        all.addAll(RaftInvariants.logViolations(logs(), snapshotIndexes(), bootstrap, trace));
         return List.copyOf(all);
     }
 }

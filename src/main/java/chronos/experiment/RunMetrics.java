@@ -6,6 +6,9 @@ import chronos.consensus.CommandRejected;
 import chronos.consensus.EntryAppended;
 import chronos.consensus.EntryApplied;
 import chronos.consensus.LogEntry;
+import chronos.consensus.MembershipChangeAborted;
+import chronos.consensus.MembershipChangeCommitted;
+import chronos.consensus.MembershipChangeStarted;
 import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftInvariants;
 import chronos.consensus.RaftMessage;
@@ -30,8 +33,10 @@ import java.util.TreeSet;
 /**
  * Every {@link Metric} of one finished run, computed from the typed trace and the final
  * cluster, never from text. A value is missing only where a metric says so. Client, read,
- * transfer, and snapshot metrics (ADR-0016, ADR-0018, ADR-0019, ADR-0020) are 0 in a run without
- * them; {@link Metric#ENTRIES_SENT} and {@link Metric#MAX_LOG} are measured in every run.
+ * transfer, snapshot, and membership metrics (ADR-0016, ADR-0018, ADR-0019, ADR-0020, ADR-0021)
+ * are 0 in a run without them; {@link Metric#ENTRIES_SENT} and {@link Metric#MAX_LOG} are measured
+ * in every run. No-op and configuration entries are not client commands, so the accepted and
+ * applied counts leave them out.
  */
 public record RunMetrics(Map<Metric, OptionalLong> values) {
     public RunMetrics {
@@ -64,6 +69,12 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         long snapshotsSent = 0;
         long snapshotsInstalled = 0;
         long entriesSent = 0;
+        long changes = 0;
+        long changesCommitted = 0;
+        long changesAborted = 0;
+        long changeTicks = 0;
+        // When the change of each term started; a term has one leader, which makes one change at a time.
+        var changeStarts = new TreeMap<Long, SimTime>();
         // Each log index applied for a client request, once: whether it executed, and which command it was.
         var clientEntries = new TreeMap<Long, EntryApplied>();
         for (TraceEvent event : cluster.network().trace()) {
@@ -90,13 +101,25 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                 case TraceEvent.Observed(_, _, CommandCompleted _) -> completed++;
                 case TraceEvent.Observed(_, _, SnapshotTaken _) -> snapshotsTaken++;
                 case TraceEvent.Observed(_, _, SnapshotInstalled _) -> snapshotsInstalled++;
+                case TraceEvent.Observed(SimTime time, _, MembershipChangeStarted started) -> {
+                    changes++;
+                    changeStarts.put(started.term(), time);
+                }
+                case TraceEvent.Observed(SimTime time, _, MembershipChangeCommitted committed) -> {
+                    changesCommitted++;
+                    changeTicks += time.ticks() - changeStarts.remove(committed.term()).ticks();
+                }
+                case TraceEvent.Observed(_, _, MembershipChangeAborted aborted) -> {
+                    changesAborted++;
+                    changeStarts.remove(aborted.term());
+                }
                 case TraceEvent.Observed(_, _, EntryAppended entry) -> {
-                    if (!entry.command().equals(RaftNode.NOOP)) {
+                    if (isCommand(entry.command(), entry.membership() != null)) {
                         accepted.add(key(entry.index(), new LogEntry(entry.term(), entry.command())));
                     }
                 }
                 case TraceEvent.Observed(_, _, EntryApplied entry) -> {
-                    if (!entry.command().equals(RaftNode.NOOP)) {
+                    if (isCommand(entry.command(), entry.membership() != null)) {
                         applied.add(key(entry.index(), new LogEntry(entry.term(), entry.command())));
                     }
                     if (entry.request() != null) {
@@ -153,7 +176,16 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         values.put(Metric.SNAPSHOTS_INSTALLED, OptionalLong.of(snapshotsInstalled));
         values.put(Metric.ENTRIES_SENT, OptionalLong.of(entriesSent));
         values.put(Metric.MAX_LOG, OptionalLong.of(cluster.logs().values().stream().mapToLong(List::size).max().orElse(0)));
+        values.put(Metric.MEMBERSHIP_CHANGES, OptionalLong.of(changes));
+        values.put(Metric.MEMBERSHIP_COMMITTED, OptionalLong.of(changesCommitted));
+        values.put(Metric.MEMBERSHIP_ABORTED, OptionalLong.of(changesAborted));
+        values.put(Metric.MEMBERSHIP_TICKS, OptionalLong.of(changeTicks));
         return new RunMetrics(values);
+    }
+
+    /** A client command or scenario input: neither a no-op nor a configuration entry. */
+    private static boolean isCommand(String command, boolean configuration) {
+        return !command.equals(RaftNode.NOOP) && !configuration;
     }
 
     private static String key(long index, LogEntry entry) {

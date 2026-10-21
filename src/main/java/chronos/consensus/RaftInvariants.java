@@ -20,7 +20,8 @@ import java.util.TreeSet;
  *   <li>Term monotonicity: a node's observed term never decreases.</li>
  *   <li>Vote discipline: within a term, a node's vote never changes once cast.</li>
  *   <li>Leader legitimacy: a node becomes leader only after a majority of the
- *       cluster was observed voting for it in that term.</li>
+ *       cluster was observed voting for it in that term; with memberships (ADR-0021), a
+ *       majority of the members of its own latest membership.</li>
  *   <li>Pre-vote keeps the term (ADR-0012): a node becomes a pre-candidate only in
  *       the term of its previous observation.</li>
  *   <li>One leadership per term (ADR-0013): once a node is observed in a term as
@@ -46,6 +47,10 @@ import java.util.TreeSet;
  *   <li>Transfer discipline (ADR-0019): a node starts a leadership transfer only while it is
  *       observed leading that term, and appends nothing until the transfer ends, by an abort
  *       or by any observation of it not leading that term.</li>
+ *   <li>Configuration discipline (ADR-0021): a node appends a configuration entry only one
+ *       server apart from its latest membership, after applying the entry that membership comes
+ *       from and an entry of the new entry's term. Each node's membership starts as its bootstrap
+ *       membership and follows its {@link MembershipAdopted} observations, across crashes.</li>
  * </ul>
  *
  * <p>{@link #logViolations} checks the durable logs at the end of a run. A log holds the entries
@@ -53,20 +58,39 @@ import java.util.TreeSet;
  * <ul>
  *   <li>Log matching: two logs with the same term at an index are identical up to it, among
  *       the indexes both keep.</li>
- *   <li>Leader completeness (end-of-run form): every applied entry is stored in a
- *       majority of logs and in the log of the last observed leader. A log whose snapshot
- *       covers the index counts as storing it: the snapshot rules above check its term.</li>
+ *   <li>Leader completeness (end-of-run form): every applied entry is stored in the logs of a
+ *       majority of the latest committed membership (the membership of the last configuration
+ *       entry applied anywhere, else the initial one; every node, without memberships) and in the
+ *       log of the last observed leader. A log whose snapshot covers the index counts as storing
+ *       it: the snapshot rules above check its term.</li>
  * </ul>
  */
 public final class RaftInvariants {
     private RaftInvariants() {}
 
-    /** Violations in observation order; empty when every check passes. */
+    /**
+     * Violations in observation order, for a cluster of {@code clusterSize} whose membership never
+     * changes; empty when every check passes.
+     */
     public static List<String> violations(List<TraceEvent> trace, int clusterSize) {
         if (clusterSize < 1) {
             throw new IllegalArgumentException("Cluster size must be positive");
         }
-        var checker = new TraceChecker(clusterSize);
+        return violations(trace, new TraceChecker(clusterSize, Map.of()));
+    }
+
+    /**
+     * Violations in observation order for servers starting from {@code bootstraps}, every server's
+     * bootstrap membership (ADR-0021); empty when every check passes.
+     */
+    public static List<String> violations(List<TraceEvent> trace, Map<NodeId, Membership> bootstraps) {
+        if (bootstraps.isEmpty()) {
+            throw new IllegalArgumentException("Bootstrap memberships for at least one server");
+        }
+        return violations(trace, new TraceChecker(0, bootstraps));
+    }
+
+    private static List<String> violations(List<TraceEvent> trace, TraceChecker checker) {
         var reads = new Reads();
         for (TraceEvent event : trace) {
             reads.accept(event).ifPresent(checker::onRead);
@@ -86,6 +110,7 @@ public final class RaftInvariants {
                         checker.onSnapshotLoaded(time, node, "installed", installed.index(), installed.term());
                 case TraceEvent.Observed(SimTime time, NodeId node, SnapshotRestored restored) ->
                         checker.onSnapshotLoaded(time, node, "restored", restored.index(), restored.term());
+                case TraceEvent.Observed(_, NodeId node, MembershipAdopted adopted) -> checker.onAdopted(node, adopted);
                 case TraceEvent.Recovered(_, NodeId node) -> checker.onRecovered(node);
                 default -> { }
             }
@@ -95,7 +120,8 @@ public final class RaftInvariants {
 
     /**
      * Log matching and leader completeness over the final durable logs of every
-     * member, using the entries the trace shows as applied. Every log starts at index 1.
+     * member of a cluster whose membership never changes, using the entries the trace shows as
+     * applied. Every log starts at index 1.
      */
     public static List<String> logViolations(Map<NodeId, List<LogEntry>> finalLogs, List<TraceEvent> trace) {
         var offsets = new TreeMap<NodeId, Long>();
@@ -109,9 +135,23 @@ public final class RaftInvariants {
      */
     public static List<String> logViolations(Map<NodeId, List<LogEntry>> finalLogs, Map<NodeId, Long> offsets,
             List<TraceEvent> trace) {
+        return logViolations(finalLogs, offsets, Membership.of(finalLogs.keySet()), trace);
+    }
+
+    /**
+     * Like {@link #logViolations(Map, Map, List)}, for a cluster that started with the members of
+     * {@code bootstrap} and may have changed them (ADR-0021): an applied entry must be stored in
+     * the logs of a majority of the latest committed membership.
+     */
+    public static List<String> logViolations(Map<NodeId, List<LogEntry>> finalLogs, Map<NodeId, Long> offsets,
+            Membership bootstrap, List<TraceEvent> trace) {
         var logs = new TreeMap<NodeId, List<LogEntry>>(finalLogs);
         if (!offsets.keySet().equals(logs.keySet())) {
             throw new IllegalArgumentException("Offsets for " + offsets.keySet() + " but logs for " + logs.keySet());
+        }
+        Membership committed = committedMembership(trace, bootstrap);
+        if (!logs.keySet().containsAll(committed.members())) {
+            throw new IllegalArgumentException("No final log for every member of " + committed);
         }
         var errors = new ArrayList<String>();
         var nodes = List.copyOf(logs.keySet());
@@ -130,10 +170,11 @@ public final class RaftInvariants {
         for (Map.Entry<Long, LogEntry> applied : appliedEntries(trace).entrySet()) {
             long index = applied.getKey();
             LogEntry entry = applied.getValue();
-            long stored = nodes.stream().filter(node -> holds(logs.get(node), offsets.get(node), index, entry)).count();
-            if (stored * 2 <= logs.size()) {
+            var storing = nodes.stream().filter(node -> holds(logs.get(node), offsets.get(node), index, entry)).toList();
+            if (!committed.isMajority(storing)) {
+                long stored = storing.stream().filter(committed::contains).count();
                 errors.add("applied entry " + index + " " + entry + " is stored on only " + stored
-                        + " of " + logs.size() + " logs");
+                        + " of " + committed.size() + " logs");
             }
             NodeId leader = lastLeader == null ? null : lastLeader.getValue();
             if (leader != null && !holds(logs.get(leader), offsets.get(leader), index, entry)) {
@@ -156,12 +197,29 @@ public final class RaftInvariants {
         return leaders;
     }
 
+    /**
+     * The membership of the configuration entry at the highest index applied anywhere in the
+     * trace, else {@code bootstrap} (ADR-0021).
+     */
+    public static Membership committedMembership(List<TraceEvent> trace, Membership bootstrap) {
+        Membership committed = bootstrap;
+        long highest = 0;
+        for (TraceEvent event : trace) {
+            if (event instanceof TraceEvent.Observed(_, _, EntryApplied entry) && entry.membership() != null
+                    && entry.index() > highest) {
+                committed = entry.membership();
+                highest = entry.index();
+            }
+        }
+        return committed;
+    }
+
     /** The first entry applied at each index anywhere in the trace. */
     private static TreeMap<Long, LogEntry> appliedEntries(List<TraceEvent> trace) {
         var applied = new TreeMap<Long, LogEntry>();
         for (TraceEvent event : trace) {
             if (event instanceof TraceEvent.Observed(_, _, EntryApplied entry)) {
-                applied.putIfAbsent(entry.index(), new LogEntry(entry.term(), entry.command(), entry.request()));
+                applied.putIfAbsent(entry.index(), entry.entry());
             }
         }
         return applied;
@@ -201,7 +259,13 @@ public final class RaftInvariants {
 
     /** What the trace has shown so far, and the violations found in it. */
     private static final class TraceChecker {
+        /** The cluster size without memberships; 0 when every server has a bootstrap membership. */
         private final int clusterSize;
+        /** Each server's latest membership and the index it comes from (ADR-0021); empty without memberships. */
+        private final TreeMap<NodeId, Membership> memberships = new TreeMap<>();
+        private final TreeMap<NodeId, Long> membershipIndexes = new TreeMap<>();
+        /** The term of the entry each node incarnation applied last, its snapshot's after loading one. */
+        private final TreeMap<NodeId, Long> lastAppliedTerm = new TreeMap<>();
         private final List<String> errors = new ArrayList<>();
         private final TreeMap<Long, NodeId> leaders = new TreeMap<>();
         private final TreeMap<NodeId, Long> lastTerm = new TreeMap<>();
@@ -217,8 +281,21 @@ public final class RaftInvariants {
         /** The transfer each leader is making now, if any. */
         private final TreeMap<NodeId, TransferStarted> transferring = new TreeMap<>();
 
-        private TraceChecker(int clusterSize) {
+        private TraceChecker(int clusterSize, Map<NodeId, Membership> bootstraps) {
             this.clusterSize = clusterSize;
+            bootstraps.forEach((node, membership) -> {
+                memberships.put(node, Objects.requireNonNull(membership, "membership"));
+                membershipIndexes.put(node, 0L);
+            });
+        }
+
+        /** The node's latest membership, or null without memberships. */
+        private Membership membershipOf(NodeId node) {
+            Membership membership = memberships.get(node);
+            if (membership == null && clusterSize == 0) {
+                throw new IllegalArgumentException("No bootstrap membership for " + node);
+            }
+            return membership;
         }
 
         void onState(SimTime time, NodeId node, RaftState state) {
@@ -256,10 +333,14 @@ public final class RaftInvariants {
                 if (existing != null && !existing.equals(node)) {
                     errors.add(at + "second leader in term " + state.term() + " (first: " + existing + ")");
                 }
-                long supporters = votesInTerm.values().stream().filter(node::equals).count();
-                if (existing == null && supporters * 2 <= clusterSize) {
-                    errors.add(at + "leader in term " + state.term() + " with only " + supporters
-                            + " observed votes of " + clusterSize);
+                var supporters = votesInTerm.entrySet().stream().filter(vote -> vote.getValue().equals(node))
+                        .map(Map.Entry::getKey).toList();
+                Membership own = membershipOf(node);
+                boolean majority = own == null ? supporters.size() * 2 > clusterSize : own.isMajority(supporters);
+                if (existing == null && !majority) {
+                    errors.add(at + "leader in term " + state.term() + " with only "
+                            + (own == null ? supporters.size() : supporters.stream().filter(own::contains).count())
+                            + " observed votes of " + (own == null ? clusterSize : own.size()));
                 }
             }
         }
@@ -271,6 +352,7 @@ public final class RaftInvariants {
                 errors.add(at + "applied index " + applied.index() + " but its next index was " + expected);
             }
             nextApply.put(node, applied.index() + 1);
+            lastAppliedTerm.put(node, applied.term());
             if (applied.request() != null) {
                 boolean first = executed.computeIfAbsent(node, id -> new TreeSet<>()).add(applied.request());
                 if (applied.executed() && !first) {
@@ -281,7 +363,7 @@ public final class RaftInvariants {
                             + " without having executed it");
                 }
             }
-            var entry = new LogEntry(applied.term(), applied.command(), applied.request());
+            LogEntry entry = applied.entry();
             LogEntry first = this.applied.putIfAbsent(applied.index(), entry);
             if (first != null && !first.equals(entry)) {
                 errors.add(at + "applied " + entry + " at index " + applied.index() + " where " + first
@@ -295,6 +377,40 @@ public final class RaftInvariants {
                 errors.add(at(time, node) + "appended entry " + entry.index() + " while transferring to "
                         + transfer.target());
             }
+            if (entry.membership() != null) {
+                checkConfiguration(at(time, node), node, entry);
+            }
+        }
+
+        /**
+         * ADR-0021: one server apart from the node's membership, after applying the entry that
+         * membership comes from and an entry of this term (Ongaro, raft-dev, 10 July 2015).
+         */
+        private void checkConfiguration(String at, NodeId node, EntryAppended entry) {
+            Membership previous = membershipOf(node);
+            if (previous == null) {
+                errors.add(at + "appended configuration entry " + entry.index() + " without a known membership");
+                return;
+            }
+            if (!previous.differsByOne(entry.membership())) {
+                errors.add(at + "appended configuration " + entry.membership() + " at index " + entry.index()
+                        + ", not one server apart from " + previous);
+            }
+            long applied = nextApply.getOrDefault(node, 1L) - 1;
+            if (applied < membershipIndexes.get(node)) {
+                errors.add(at + "appended configuration entry " + entry.index() + " having applied through " + applied
+                        + ", before its configuration entry " + membershipIndexes.get(node));
+            }
+            Long appliedTerm = lastAppliedTerm.get(node);
+            if (appliedTerm == null || appliedTerm != entry.term()) {
+                errors.add(at + "appended configuration entry " + entry.index() + " in term " + entry.term()
+                        + " before applying an entry of that term");
+            }
+        }
+
+        void onAdopted(NodeId node, MembershipAdopted adopted) {
+            memberships.put(node, adopted.membership());
+            membershipIndexes.put(node, adopted.index());
         }
 
         void onTransferStarted(SimTime time, NodeId node, TransferStarted transfer) {
@@ -325,6 +441,7 @@ public final class RaftInvariants {
         void onRecovered(NodeId node) {
             nextApply.remove(node);
             executed.remove(node);
+            lastAppliedTerm.remove(node);
         }
 
         /** Taken only at the node's last applied index, with the term applied there. */
@@ -341,6 +458,7 @@ public final class RaftInvariants {
         void onSnapshotLoaded(SimTime time, NodeId node, String verb, long index, long term) {
             checkSnapshotTerm(time, node, verb, index, term);
             nextApply.put(node, index + 1);
+            lastAppliedTerm.put(node, term);
             var requests = new TreeSet<RequestId>();
             applied.headMap(index, true).values().stream().map(LogEntry::request).filter(Objects::nonNull)
                     .forEach(requests::add);

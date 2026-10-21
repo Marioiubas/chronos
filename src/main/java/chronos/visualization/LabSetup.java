@@ -40,6 +40,11 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
         return new LabSetup(nodes, latency, config.withCheckQuorum(enabled), conditions);
     }
 
+    /** The same setup with the vote lease switched on or off (ADR-0021). */
+    public LabSetup withVoteLease(boolean enabled) {
+        return new LabSetup(nodes, latency, config.withVoteLease(enabled), conditions);
+    }
+
     /** The same setup with another snapshot threshold (ADR-0020); 0 never compacts. */
     public LabSetup withSnapshotThreshold(int entries) {
         return new LabSetup(nodes, latency, config.withSnapshotThreshold(entries), conditions);

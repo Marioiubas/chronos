@@ -6,8 +6,8 @@ import java.util.Locale;
  * The whole-number measurements of one run (ADR-0011): counts, or ticks of logical
  * time. Ticks are not seconds, and none of these is a performance benchmark. The
  * {@link Group#CLIENTS} metrics (ADR-0016), the {@link Group#READS} metrics (ADR-0018), the
- * {@link Group#TRANSFERS} metrics (ADR-0019), and the {@link Group#SNAPSHOTS} metrics (ADR-0020)
- * are columns only in plans that ask for them.
+ * {@link Group#TRANSFERS} metrics (ADR-0019), the {@link Group#SNAPSHOTS} metrics (ADR-0020), and
+ * the {@link Group#MEMBERSHIP} metrics (ADR-0021) are columns only in plans that ask for them.
  */
 public enum Metric {
     /** Scheduler events processed. */
@@ -28,13 +28,16 @@ public enum Metric {
     COMMANDS,
     /** Commands refused by a non-leader or, since ADR-0019, by a transferring leader. */
     REJECTED,
-    /** Client commands a leader appended to its log (no-op entries excluded). */
+    /** Client commands a leader appended to its log (no-op and configuration entries excluded). */
     ACCEPTED,
     /** Distinct client entries applied by at least one node. */
     APPLIED,
     /** Accepted entries never applied anywhere, for example accepted by a cut-off leader. */
     ACCEPTED_NOT_APPLIED,
-    /** 1 when every node ends with the same, fully applied log; otherwise 0. */
+    /**
+     * 1 when every node ends with the same, fully applied log; otherwise 0. Since ADR-0021,
+     * every member of the latest committed membership.
+     */
     CONVERGED,
     /** Invariant violations reported by both monitors; 0 in a correct run. */
     VIOLATIONS,
@@ -71,14 +74,22 @@ public enum Metric {
     /** Log entries carried by the AppendEntries messages handed to the network. */
     ENTRIES_SENT(Group.SNAPSHOTS),
     /** The most entries any server keeps in its log at the end, after its snapshot. */
-    MAX_LOG(Group.SNAPSHOTS);
+    MAX_LOG(Group.SNAPSHOTS),
+    /** Membership changes leaders started (ADR-0021). */
+    MEMBERSHIP_CHANGES(Group.MEMBERSHIP),
+    /** Changes whose configuration entry committed while their leader still led. */
+    MEMBERSHIP_COMMITTED(Group.MEMBERSHIP),
+    /** Changes aborted: a new server that did not catch up in time, or a leader that stopped leading. */
+    MEMBERSHIP_ABORTED(Group.MEMBERSHIP),
+    /** Ticks from a change's start to its commit, summed over committed changes. */
+    MEMBERSHIP_TICKS(Group.MEMBERSHIP);
 
     /**
      * Which metrics a plan gets: always {@link #RUN}; each other group with the plan line
      * {@code metrics LABEL}, for example {@code metrics clients}.
      */
     public enum Group {
-        RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS;
+        RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP;
 
         /** The name a {@code metrics} line uses, for example {@code clients}. */
         public String label() {

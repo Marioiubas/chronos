@@ -26,9 +26,9 @@ import java.util.TreeMap;
  * {@code heal}, {@code command NODE TEXT}, and, since ADR-0019, {@code transfer NODE TARGET}.
  *
  * <p>The header may end with {@code prevote=on} (ADR-0012), {@code checkquorum=on}
- * (ADR-0013), and {@code snapshot=N}, a snapshot threshold (ADR-0020); without them both
- * options are off and the threshold is 0, so scripts written before any of them keep their
- * meaning and their exact text.
+ * (ADR-0013), {@code leasevote=on} (ADR-0021), and {@code snapshot=N}, a snapshot threshold
+ * (ADR-0020); without them the options are off and the threshold is 0, so scripts written
+ * before any of them keep their meaning and their exact text.
  */
 public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     public static final String SCHEMA = "chronos-lab/1";
@@ -37,9 +37,10 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     /** The optional header fields, each {@code on} or {@code off} (the default). */
     private static final String PREVOTE = "prevote";
     private static final String CHECKQUORUM = "checkquorum";
+    private static final String LEASEVOTE = "leasevote";
     /** The optional snapshot threshold, a number of entries; 0 (the default) never compacts. */
     private static final String SNAPSHOT = "snapshot";
-    private static final List<String> OPTIONAL_KEYS = List.of(PREVOTE, CHECKQUORUM, SNAPSHOT);
+    private static final List<String> OPTIONAL_KEYS = List.of(PREVOTE, CHECKQUORUM, LEASEVOTE, SNAPSHOT);
 
     public LabScript {
         Objects.requireNonNull(setup, "setup");
@@ -134,6 +135,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 + " jitter=" + conditions.maxJitterTicks() + " loss=" + conditions.lossPerMille()
                 + (config.preVote() ? " " + PREVOTE + "=on" : "")
                 + (config.checkQuorum() ? " " + CHECKQUORUM + "=on" : "")
+                + (config.voteLease() ? " " + LEASEVOTE + "=on" : "")
                 + (config.snapshotThreshold() > 0 ? " " + SNAPSHOT + "=" + config.snapshotThreshold() : "");
     }
 
@@ -152,6 +154,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         }
         boolean preVote = isOn(PREVOTE, values.remove(PREVOTE));
         boolean checkQuorum = isOn(CHECKQUORUM, values.remove(CHECKQUORUM));
+        boolean voteLease = isOn(LEASEVOTE, values.remove(LEASEVOTE));
         String snapshot = values.remove(SNAPSHOT);
         if (values.size() != HEADER_KEYS.size()) {
             throw new IllegalArgumentException("The header needs " + String.join(", ", HEADER_KEYS));
@@ -162,7 +165,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         }
         var config = new RaftConfig(Long.parseLong(timeout[0]), Long.parseLong(timeout[1]),
                 Long.parseLong(values.get("heartbeat"))).withPreVote(preVote).withCheckQuorum(checkQuorum)
-                .withSnapshotThreshold(snapshot == null ? 0 : Integer.parseInt(snapshot));
+                .withVoteLease(voteLease).withSnapshotThreshold(snapshot == null ? 0 : Integer.parseInt(snapshot));
         var conditions = new NetworkConditions(Long.parseLong(values.get("seed")),
                 Long.parseLong(values.get("jitter")), Integer.parseInt(values.get("loss")));
         return new LabSetup(Integer.parseInt(values.get("nodes")), Long.parseLong(values.get("latency")),

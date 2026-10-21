@@ -17,15 +17,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BiFunction;
+import java.util.stream.Stream;
 
 /**
  * The scenarios experiments can name (ADR-0011): the Raft demos (since v1.5 also
  * {@code client-at-most-once}, {@code client-at-least-once}, and {@code client-exactly-once};
  * ADR-0016; since v1.7 {@code stale-read-local} and {@code stale-read-read-index}; ADR-0018;
  * since v1.8 {@code handover-transfer}, {@code handover-crash}, and {@code handover-lost-target};
- * ADR-0019; since v1.9 {@code catch-up}; ADR-0020), each also with PreVote as
- * {@code NAME-prevote} (ADR-0012), with CheckQuorum as {@code NAME-checkquorum} (ADR-0013), and
- * with both as {@code NAME-prevote-checkquorum}; and {@code script:PATH} for a lab script, whose
+ * ADR-0019; since v1.9 {@code catch-up}; ADR-0020; since v1.10 {@code membership-add},
+ * {@code membership-remove}, and {@code membership-remove-leader}; ADR-0021), each also with
+ * PreVote as {@code NAME-prevote} (ADR-0012), with CheckQuorum as {@code NAME-checkquorum}
+ * (ADR-0013), with both as {@code NAME-prevote-checkquorum}, and each of these four with the vote
+ * lease as {@code ...-leasevote} (ADR-0021); and {@code script:PATH} for a lab script, whose
  * setup keeps its cluster and options but takes each run's seed and conditions. A plan's
  * {@code cluster} lines replace the nodes and timing of either kind (ADR-0015), and the
  * latency (ADR-0017) and the snapshot threshold (ADR-0020) if they name them.
@@ -54,15 +57,20 @@ final class ScenarioCatalog {
     static final ClusterShape DEMO_SHAPE = ClusterShape.of(RaftScenario.NODES, RaftScenario.CONFIG);
 
     /** The demos' four configurations: neither option, PreVote, CheckQuorum, and both. */
-    static final List<RaftConfig> CONFIGS = List.of(RaftScenario.CONFIG, RaftScenario.CONFIG.withPreVote(true),
+    private static final List<RaftConfig> OPTIONS = List.of(RaftScenario.CONFIG, RaftScenario.CONFIG.withPreVote(true),
             RaftScenario.CONFIG.withCheckQuorum(true), RaftScenario.CONFIG.withPreVote(true).withCheckQuorum(true));
 
+    /** The demos' eight configurations: {@link #OPTIONS}, then each of them with the vote lease (ADR-0021). */
+    static final List<RaftConfig> CONFIGS = Stream.concat(OPTIONS.stream(),
+            OPTIONS.stream().map(config -> config.withVoteLease(true))).toList();
+
     /**
-     * The built-in demos by the names plans use, all fourteen in each of {@link #CONFIGS}, in that
-     * order. Each runs on {@link #DEMO_SHAPE} unless a plan names a cluster, whose timing then
-     * replaces the configuration's and keeps its PreVote and CheckQuorum settings. Its latency,
-     * if it names one, replaces {@link RaftScenario#LATENCY} (ADR-0017), and its snapshot
-     * threshold, if it names one, the configuration's 0 (ADR-0020).
+     * The built-in demos by the names plans use, all seventeen in each of {@link #CONFIGS}, in
+     * that order. Each runs on {@link #DEMO_SHAPE} unless a plan names a cluster, whose timing
+     * then replaces the configuration's and keeps its PreVote,
+     * CheckQuorum, and vote lease settings. Its latency, if it names one, replaces
+     * {@link RaftScenario#LATENCY} (ADR-0017), and its snapshot threshold, if it names one, the
+     * configuration's 0 (ADR-0020).
      */
     static List<Scenario> demos() {
         var demos = new ArrayList<Scenario>();
@@ -117,6 +125,14 @@ final class ScenarioCatalog {
                                 shape.applyTo(config), conditions);
                         return new ScenarioRun(run.cluster(), run.events());
                     }));
+            for (MembershipScenario.Variant variant : MembershipScenario.Variant.values()) {
+                demos.add(new Named(RaftReport.name("membership-" + variant.label(), config), DEMO_SHAPE,
+                        MembershipScenario.MINIMUM_NODES, (conditions, shape) -> {
+                            var run = MembershipScenario.run(variant, shape.nodes(),
+                                    shape.latencyOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
+                            return new ScenarioRun(run.cluster(), run.events());
+                        }));
+            }
         }
         return List.copyOf(demos);
     }
@@ -125,7 +141,8 @@ final class ScenarioCatalog {
      * A lab script replayed with each run's seed and conditions instead of its own. Its own
      * cluster is its header's nodes and timing; on a plan's cluster it takes that cluster's
      * nodes and timing, its latency if it names one (ADR-0017), and its snapshot threshold if it
-     * names one (ADR-0020), and keeps its PreVote and CheckQuorum settings, actions, and end.
+     * names one (ADR-0020), and keeps its PreVote, CheckQuorum, and vote lease settings, actions,
+     * and end.
      */
     static Scenario script(String name, LabScript script) {
         LabSetup setup = script.setup();

@@ -21,17 +21,20 @@ final class RaftReport {
     /**
      * The scenario name in a trace header: {@code -prevote} is appended when PreVote is on
      * (ADR-0012), then {@code -checkquorum} when CheckQuorum is on (ADR-0013), then
-     * {@code -snapshotN} with a snapshot threshold of N (ADR-0020).
+     * {@code -leasevote} when the vote lease is on (ADR-0021), then {@code -snapshotN} with a
+     * snapshot threshold of N (ADR-0020).
      */
     static String name(String base, RaftConfig config) {
         return base + (config.preVote() ? "-prevote" : "") + (config.checkQuorum() ? "-checkquorum" : "")
+                + (config.voteLease() ? "-leasevote" : "")
                 + (config.snapshotThreshold() > 0 ? "-snapshot" + config.snapshotThreshold() : "");
     }
 
     /**
      * Header, every trace line, the footer, one line per node, and one line per violation. A
      * node line counts every command executed, its snapshot's included, and shows the snapshot
-     * only when there is one; the log is the entries after it.
+     * only when there is one; the log is the entries after it. It shows the node's membership
+     * only when that differs from the initial one (ADR-0021).
      */
     static List<String> body(String scenario, RaftCluster cluster, long events) {
         SimulatedNetwork network = cluster.network();
@@ -46,18 +49,23 @@ final class RaftReport {
                     + " role=" + state.role() + " commit=" + node.commitIndex()
                     + " applied=" + node.executedCount()
                     + node.snapshot().map(snapshot -> " snapshot=" + snapshot).orElse("")
+                    + (node.membership().equals(cluster.bootstrap()) ? "" : " membership=" + node.membership())
                     + " log=" + entries(node.log()));
         }
         cluster.violations().forEach(violation -> lines.add("# violation " + violation));
         return lines;
     }
 
-    /** Each entry as {@code term:command}, e.g. {@code 1:noop,2:noop,2:b=2}; {@code -} when empty. */
+    /**
+     * Each entry as {@code term:command}, e.g. {@code 1:noop,2:noop,2:b=2}, and a configuration
+     * entry with its membership, e.g. {@code 2:config[n1,n2,n3,n4]}; {@code -} when empty.
+     */
     static String entries(List<LogEntry> log) {
         if (log.isEmpty()) {
             return "-";
         }
-        return log.stream().map(entry -> entry.term() + ":" + entry.command()).collect(Collectors.joining(","));
+        return log.stream().map(entry -> entry.term() + ":" + entry.command()
+                + (entry.membership() == null ? "" : "[" + entry.membership() + "]")).collect(Collectors.joining(","));
     }
 
     /** {@code term1:n1,term2:n3}, or {@code none}. */
