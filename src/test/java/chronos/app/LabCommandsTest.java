@@ -37,6 +37,12 @@ public final class LabCommandsTest {
         assertTrue(lines.contains("t=55 INPUT n1 ClientCommand[command=lost=1]"));
         assertEquals("# lab actions=7 leaders=term1:n1,term2:n5,term3:n3 converged=yes invariants=ok", lines.getLast());
         assertTrue(lines.stream().noneMatch(line -> line.startsWith("# node") && line.contains("lost=1")));
+        // A script with prevote=on runs PreVote, and its trace says so in the scenario name.
+        var preVote = new LabScript(fixture().setup().withPreVote(true), fixture().actions(), fixture().end());
+        var preVoteLines = LabCommands.render(preVote);
+        assertTrue(preVoteLines.getFirst().startsWith("# chronos-trace/4 scenario=lab-script-prevote nodes=5"));
+        assertTrue(preVoteLines.contains("t=23 NOTE n1 RaftState[term=0, role=PRE_CANDIDATE, votedFor=null, leader=null]"));
+        assertTrue(preVoteLines.getLast().endsWith("invariants=ok"));
     }
 
     private void picturesSelectTheCurrentLeader() {

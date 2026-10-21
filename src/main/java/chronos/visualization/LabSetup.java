@@ -29,4 +29,9 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
     public LabSetup with(NetworkConditions newConditions) {
         return new LabSetup(nodes, latency, config, newConditions);
     }
+
+    /** The same setup with PreVote switched on or off (ADR-0012). */
+    public LabSetup withPreVote(boolean enabled) {
+        return new LabSetup(nodes, latency, config.withPreVote(enabled), conditions);
+    }
 }

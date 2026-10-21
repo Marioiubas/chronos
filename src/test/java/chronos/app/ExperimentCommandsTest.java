@@ -4,6 +4,7 @@ import chronos.experiment.ExperimentPlan;
 import chronos.experiment.ExperimentRunner;
 import chronos.experiment.Metric;
 import chronos.network.NetworkConditions;
+import chronos.network.TraceFormat;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -30,15 +31,23 @@ public final class ExperimentCommandsTest {
     }
 
     private void catalogNamesTheDemosAndResolvesScripts() {
-        assertEquals(List.of("raft", "replicate", "partition-minority-leader", "partition-majority-leader"),
-                ScenarioCatalog.demos().stream().map(scenario -> scenario.name()).toList());
+        assertEquals(List.of("raft", "replicate", "partition-minority-leader", "partition-majority-leader",
+                "raft-prevote", "replicate-prevote", "partition-minority-leader-prevote",
+                "partition-majority-leader-prevote"), ScenarioCatalog.demos().stream().map(scenario -> scenario.name()).toList());
         var loaded = ExperimentCommands.load(SMOKE);
-        assertEquals(List.of("partition-majority-leader", "partition-minority-leader", "raft", "replicate",
+        assertEquals(List.of("partition-majority-leader", "partition-majority-leader-prevote", "partition-minority-leader",
+                "partition-minority-leader-prevote", "raft", "raft-prevote", "replicate", "replicate-prevote",
                 "script:lab-session.script"), loaded.runner().scenarioNames());
-        // The demo adapters return the demo's own run.
+        // The demo adapters return the demo's own run, with PreVote exactly in the -prevote twins.
         var run = ScenarioCatalog.demos().get(1).run(NetworkConditions.FIXED);
-        assertEquals(ReplicationScenario.run(NetworkConditions.FIXED).cluster().network().trace(),
+        assertEquals(ReplicationScenario.run(RaftScenario.CONFIG, NetworkConditions.FIXED).cluster().network().trace(),
                 run.cluster().network().trace());
+        var twin = ScenarioCatalog.demos().get(7).run(NetworkConditions.FIXED);
+        assertEquals(PartitionScenario.run(PartitionScenario.Placement.MAJORITY_LEADER, RaftScenario.CONFIG.withPreVote(true),
+                NetworkConditions.FIXED).cluster().network().trace(), twin.cluster().network().trace());
+        assertTrue(twin.cluster().network().trace().stream().anyMatch(event -> TraceFormat.line(event).contains("PreVote[")));
+        assertFalse(ScenarioCatalog.demos().get(3).run(NetworkConditions.FIXED).cluster().network().trace().stream()
+                .anyMatch(event -> TraceFormat.line(event).contains("PreVote[")));
     }
 
     private void scriptScenariosTakeEachRunsConditions() {

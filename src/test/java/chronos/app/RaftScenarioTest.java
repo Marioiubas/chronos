@@ -23,7 +23,7 @@ public final class RaftScenarioTest {
     }
 
     private void crashedLeaderIsReplacedInALaterTerm() {
-        var run = RaftScenario.run(NetworkConditions.FIXED);
+        var run = RaftScenario.run(RaftScenario.CONFIG, NetworkConditions.FIXED);
         var trace = run.network().trace();
         assertTrue(run.crashedLeader().isPresent());
         var crashed = run.crashedLeader().get();
@@ -53,7 +53,7 @@ public final class RaftScenarioTest {
 
     private void everyObservationReportsAChange() {
         var lastSeen = new TreeMap<NodeId, RaftState>();
-        for (TraceEvent event : RaftScenario.run(NetworkConditions.FIXED).network().trace()) {
+        for (TraceEvent event : RaftScenario.run(RaftScenario.CONFIG, NetworkConditions.FIXED).network().trace()) {
             if (event instanceof TraceEvent.Observed(_, var node, RaftState state)) {
                 assertFalse(state.equals(lastSeen.put(node, state)));
             }
@@ -62,13 +62,13 @@ public final class RaftScenarioTest {
     }
 
     private void renderingRepeatsAndReportsInvariants() {
-        var first = RaftScenario.render(NetworkConditions.FIXED);
-        assertEquals(first, RaftScenario.render(NetworkConditions.FIXED));
+        var first = RaftScenario.render(RaftScenario.CONFIG, NetworkConditions.FIXED);
+        assertEquals(first, RaftScenario.render(RaftScenario.CONFIG, NetworkConditions.FIXED));
         assertTrue(first.get(0).startsWith("# " + TraceFormat.SCHEMA + " scenario=raft-election nodes=5 links=20"));
         String summary = first.get(first.size() - 1);
         assertTrue(summary.startsWith("# raft crash=n"));
         assertTrue(summary.endsWith("invariants=ok"));
-        var lossy = RaftScenario.render(new NetworkConditions(5, 2, 150));
+        var lossy = RaftScenario.render(RaftScenario.CONFIG, new NetworkConditions(5, 2, 150));
         assertTrue(lossy.get(lossy.size() - 1).endsWith("invariants=ok"));
     }
 }

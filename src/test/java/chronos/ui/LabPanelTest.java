@@ -99,8 +99,17 @@ public final class LabPanelTest {
         assertEquals(ClusterCanvas.CANDIDATE, ClusterCanvas.colorOf(NodeView.Status.CANDIDATE));
         assertEquals(ClusterCanvas.FOLLOWER, ClusterCanvas.colorOf(NodeView.Status.FOLLOWER));
         assertEquals(ClusterCanvas.DOWN, ClusterCanvas.colorOf(NodeView.Status.DOWN));
-        assertEquals(4, Set.of(ClusterCanvas.LEADER, ClusterCanvas.CANDIDATE, ClusterCanvas.FOLLOWER,
-                ClusterCanvas.DOWN).size());
+        assertEquals(ClusterCanvas.PRE_CANDIDATE, ClusterCanvas.colorOf(NodeView.Status.PRE_CANDIDATE));
+        assertEquals(5, Set.of(ClusterCanvas.LEADER, ClusterCanvas.CANDIDATE, ClusterCanvas.PRE_CANDIDATE,
+                ClusterCanvas.FOLLOWER, ClusterCanvas.DOWN).size());
+        // With PreVote, n1 is still a pre-candidate at t=24 (it asked at t=23; replies arrive at t=27).
+        var preVote = new LabController(new LabSession(LabSetup.DEFAULT.withPreVote(true)));
+        preVote.step(24);
+        assertEquals(NodeView.Status.PRE_CANDIDATE, preVote.view().node(N1).status());
+        var preVoteCanvas = new ClusterCanvas(preVote.view());
+        var preVoteImage = paint(preVoteCanvas, 640, 520);
+        var preVoteCenter = preVoteCanvas.layout().get(N1);
+        assertEquals(ClusterCanvas.PRE_CANDIDATE.getRGB(), preVoteImage.getRGB(preVoteCenter.x, preVoteCenter.y - 24));
         // At t=24 n1, n4, and n5 are candidates and n2, n3 followers: the pixels use the fixed colors.
         var controller = new LabController(new LabSession(LabSetup.DEFAULT));
         controller.step(24);

@@ -22,7 +22,7 @@ public final class ReplicationScenarioTest {
     private void everyNodeAppliesEveryCommandInOrder() {
         // Seeds 0-2 elect n1, n4, and n2: commands must follow whichever node leads.
         for (long seed = 0; seed <= 2; seed++) {
-            var run = ReplicationScenario.run(new NetworkConditions(seed, 0, 0));
+            var run = ReplicationScenario.run(RaftScenario.CONFIG, new NetworkConditions(seed, 0, 0));
             var cluster = run.cluster();
             NodeId leader = cluster.currentLeader().orElseThrow();
             assertEquals(List.of(leader, leader, leader), run.targets());
@@ -37,7 +37,7 @@ public final class ReplicationScenarioTest {
     }
 
     private void commitsContinueWhileTheFollowerIsDown() {
-        var run = ReplicationScenario.run(NetworkConditions.FIXED);
+        var run = ReplicationScenario.run(RaftScenario.CONFIG, NetworkConditions.FIXED);
         long appliedWhileDown = 0;
         for (TraceEvent event : run.cluster().network().trace()) {
             if (event instanceof TraceEvent.Observed(var time, var node, EntryApplied entry)
@@ -52,13 +52,13 @@ public final class ReplicationScenarioTest {
     }
 
     private void renderingRepeatsAndSummarizes() {
-        var first = ReplicationScenario.render(NetworkConditions.FIXED);
-        assertEquals(first, ReplicationScenario.render(NetworkConditions.FIXED));
+        var first = ReplicationScenario.render(RaftScenario.CONFIG, NetworkConditions.FIXED);
+        assertEquals(first, ReplicationScenario.render(RaftScenario.CONFIG, NetworkConditions.FIXED));
         String summary = first.get(first.size() - 1);
         assertTrue(summary.startsWith("# replicate commands=x=1@n"));
         assertTrue(summary.endsWith("converged=yes invariants=ok"));
         assertTrue(first.contains("# node n2 up term=1 role=FOLLOWER commit=4 applied=4 log=1:noop,1:x=1,1:y=2,1:x=3"));
-        var lossy = ReplicationScenario.render(new NetworkConditions(3, 2, 100));
+        var lossy = ReplicationScenario.render(RaftScenario.CONFIG, new NetworkConditions(3, 2, 100));
         assertTrue(lossy.get(lossy.size() - 1).endsWith("invariants=ok"));
     }
 }

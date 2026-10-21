@@ -35,8 +35,8 @@ public final class RaftScenario {
     }
 
     /** Runs to {@link #CRASH_AT}, crashes whichever node then leads, and continues to {@link #HORIZON}. */
-    static Run run(NetworkConditions conditions) {
-        var cluster = new RaftCluster(topology(), CONFIG, conditions);
+    static Run run(RaftConfig config, NetworkConditions conditions) {
+        var cluster = new RaftCluster(topology(), config, conditions);
         long events = cluster.network().runUntil(CRASH_AT, EVENT_BUDGET);
         Optional<NodeId> leader = cluster.currentLeader();
         leader.ifPresent(id -> cluster.network().scheduleCrash(CRASH_AT, id));
@@ -45,9 +45,9 @@ public final class RaftScenario {
     }
 
     /** The trace, per-node states, and a Raft summary with the invariant result. */
-    public static List<String> render(NetworkConditions conditions) {
-        Run run = run(conditions);
-        var lines = RaftReport.body(NAME, run.cluster(), run.events());
+    public static List<String> render(RaftConfig config, NetworkConditions conditions) {
+        Run run = run(config, conditions);
+        var lines = RaftReport.body(RaftReport.name(NAME, config), run.cluster(), run.events());
         lines.add("# raft crash=" + run.crashedLeader().map(id -> id + "@" + CRASH_AT.ticks()).orElse("none")
                 + " leaders=" + RaftReport.leaders(run.cluster()) + " " + RaftReport.invariants(run.cluster()));
         return List.copyOf(lines);

@@ -1,5 +1,6 @@
 package chronos.app;
 
+import chronos.network.NetworkConditions;
 import java.awt.GraphicsEnvironment;
 import java.util.List;
 import chronos.testing.TestSupport.TestCase;
@@ -22,6 +23,14 @@ public final class CommandLineTest {
         assertTrue(ChronosApplication.select("raft", List.of()) != null);
         assertTrue(ChronosApplication.select("replicate", List.of("loss=100")) != null);
         assertTrue(ChronosApplication.select("partition", List.of("majority-leader", "seed=4")) != null);
+        assertTrue(ChronosApplication.select("partition", List.of("majority-leader", "prevote=on")) != null);
+        assertTrue(ChronosApplication.select("raft", List.of("prevote=off", "seed=2")) != null);
+        // prevote=on|off sets only PreVote; the rest are network conditions, as before.
+        var options = ChronosApplication.raftOptions(List.of("seed=3", "prevote=on", "loss=50"));
+        assertEquals(RaftScenario.CONFIG.withPreVote(true), options.config());
+        assertEquals(new NetworkConditions(3, 0, 50), options.conditions());
+        assertEquals(RaftScenario.CONFIG, ChronosApplication.raftOptions(List.of()).config());
+        assertEquals(RaftScenario.CONFIG, ChronosApplication.raftOptions(List.of("prevote=on", "prevote=off")).config());
         assertTrue(ChronosApplication.select("ordering", List.of()) != null);
         assertTrue(ChronosApplication.select("script", List.of(FIXTURE_SCRIPT)) != null);
         assertTrue(ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.png")) != null);
@@ -49,6 +58,10 @@ public final class CommandLineTest {
         assertThrows(IllegalArgumentException.class,
                 () -> ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.txt")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("lab", List.of("speed=2")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("raft", List.of("prevote=yes")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("lab", List.of("prevote=")));
+        // The flood demo has no Raft, so PreVote is an unknown option there.
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("prevote=on")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("experiment", List.of()));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("experiment",
                 List.of("src/test/fixtures/experiment-smoke.plan", "extra")));

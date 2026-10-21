@@ -1,5 +1,6 @@
 package chronos.app;
 
+import chronos.consensus.RaftConfig;
 import chronos.experiment.ExperimentPlan;
 import chronos.experiment.ExperimentRunner;
 import chronos.experiment.Scenario;
@@ -14,8 +15,9 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * The scenarios experiments can name (ADR-0011): the Raft demos, and {@code script:PATH}
- * for a lab script, whose setup keeps its cluster but takes each run's seed and conditions.
+ * The scenarios experiments can name (ADR-0011): the Raft demos, each also with PreVote as
+ * {@code NAME-prevote} (ADR-0012), and {@code script:PATH} for a lab script, whose setup keeps
+ * its cluster and PreVote setting but takes each run's seed and conditions.
  */
 final class ScenarioCatalog {
     static final String SCRIPT_PREFIX = "script:";
@@ -35,22 +37,25 @@ final class ScenarioCatalog {
         }
     }
 
-    /** The built-in demos, by the names plans use. */
+    /** The built-in demos by the names plans use, first without PreVote, then each with {@code -prevote}. */
     static List<Scenario> demos() {
-        return List.of(
-                new Named("raft", conditions -> {
-                    var run = RaftScenario.run(conditions);
-                    return new ScenarioRun(run.cluster(), run.events());
-                }),
-                new Named("replicate", conditions -> {
-                    var run = ReplicationScenario.run(conditions);
-                    return new ScenarioRun(run.cluster(), run.events());
-                }),
-                partition(PartitionScenario.Placement.MINORITY_LEADER),
-                partition(PartitionScenario.Placement.MAJORITY_LEADER));
+        var demos = new ArrayList<Scenario>();
+        for (RaftConfig config : List.of(RaftScenario.CONFIG, RaftScenario.CONFIG.withPreVote(true))) {
+            demos.add(new Named(RaftReport.name("raft", config), conditions -> {
+                var run = RaftScenario.run(config, conditions);
+                return new ScenarioRun(run.cluster(), run.events());
+            }));
+            demos.add(new Named(RaftReport.name("replicate", config), conditions -> {
+                var run = ReplicationScenario.run(config, conditions);
+                return new ScenarioRun(run.cluster(), run.events());
+            }));
+            demos.add(partition(PartitionScenario.Placement.MINORITY_LEADER, config));
+            demos.add(partition(PartitionScenario.Placement.MAJORITY_LEADER, config));
+        }
+        return List.copyOf(demos);
     }
 
-    /** A lab script replayed with each run's seed and conditions instead of its own. */
+    /** A lab script replayed with each run's seed and conditions instead of its own; it keeps its PreVote setting. */
     static Scenario script(String name, LabScript script) {
         return new Named(name, conditions -> {
             var replay = new LabScript(script.setup().with(conditions), script.actions(), script.end());
@@ -76,9 +81,9 @@ final class ScenarioCatalog {
         return runner;
     }
 
-    private static Scenario partition(PartitionScenario.Placement placement) {
-        return new Named("partition-" + placement.label(), conditions -> {
-            var run = PartitionScenario.run(placement, conditions);
+    private static Scenario partition(PartitionScenario.Placement placement, RaftConfig config) {
+        return new Named(RaftReport.name("partition-" + placement.label(), config), conditions -> {
+            var run = PartitionScenario.run(placement, config, conditions);
             return new ScenarioRun(run.cluster(), run.events());
         });
     }

@@ -2,6 +2,7 @@ package chronos.app;
 
 import chronos.consensus.LogEntry;
 import chronos.consensus.RaftCluster;
+import chronos.consensus.RaftConfig;
 import chronos.consensus.RaftInvariants;
 import chronos.consensus.RaftNode;
 import chronos.consensus.RaftState;
@@ -16,6 +17,11 @@ import java.util.stream.Collectors;
 /** Text shared by the Raft demos: the trace, one state line per node, and monitor results. */
 final class RaftReport {
     private RaftReport() {}
+
+    /** The scenario name in a trace header: {@code -prevote} is appended when PreVote is on (ADR-0012). */
+    static String name(String base, RaftConfig config) {
+        return config.preVote() ? base + "-prevote" : base;
+    }
 
     /** Header, every trace line, the footer, one line per node, and one line per violation. */
     static List<String> body(String scenario, RaftCluster cluster, long events) {

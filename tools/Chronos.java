@@ -232,6 +232,8 @@ public final class Chronos {
                 "partition-minority-leader-trace.txt");
         verifyDemo(List.of("partition", "majority-leader"), "partition-majority-leader.trace",
                 "partition-majority-leader-trace.txt");
+        verifyDemo(List.of("partition", "majority-leader", "prevote=on"), "partition-majority-leader-prevote.trace",
+                "partition-majority-leader-prevote-trace.txt");
         verifyDemo(List.of("script", "src/test/fixtures/lab-session.script"), "lab-session.trace",
                 "lab-session-trace.txt");
         verifyDemo(List.of("ordering"), "ordering.trace", "ordering-trace.txt");

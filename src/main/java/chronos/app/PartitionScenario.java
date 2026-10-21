@@ -3,6 +3,7 @@ package chronos.app;
 import chronos.consensus.ClientCommand;
 import chronos.consensus.EntryApplied;
 import chronos.consensus.RaftCluster;
+import chronos.consensus.RaftConfig;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.network.NetworkConditions;
@@ -60,8 +61,8 @@ public final class PartitionScenario {
     record Run(RaftCluster cluster, long events, NodeId oldLeader, List<NodeId> minority, List<Sent> sent) {}
 
     /** Runs the phases in time order; each decision uses only the state reached so far. */
-    static Run run(Placement placement, NetworkConditions conditions) {
-        var cluster = new RaftCluster(RaftScenario.topology(), RaftScenario.CONFIG, conditions);
+    static Run run(Placement placement, RaftConfig config, NetworkConditions conditions) {
+        var cluster = new RaftCluster(RaftScenario.topology(), config, conditions);
         var network = cluster.network();
         long events = network.runUntil(PARTITION_AT, RaftScenario.EVENT_BUDGET);
         NodeId oldLeader = cluster.currentLeader().orElseThrow(() -> new IllegalStateException(
@@ -85,9 +86,9 @@ public final class PartitionScenario {
     }
 
     /** The trace, per-node states, and a partition summary with the invariant result. */
-    public static List<String> render(Placement placement, NetworkConditions conditions) {
-        Run run = run(placement, conditions);
-        var lines = RaftReport.body(NAME + "-" + placement.label(), run.cluster(), run.events());
+    public static List<String> render(Placement placement, RaftConfig config, NetworkConditions conditions) {
+        Run run = run(placement, config, conditions);
+        var lines = RaftReport.body(RaftReport.name(NAME + "-" + placement.label(), config), run.cluster(), run.events());
         var outcomes = new ArrayList<String>();
         for (Sent sent : run.sent()) {
             outcomes.add(sent.command() + ":" + (applied(run.cluster(), sent.command()) ? "applied" : "not-applied"));

@@ -2,6 +2,7 @@ package chronos.app;
 
 import chronos.consensus.ClientCommand;
 import chronos.consensus.RaftCluster;
+import chronos.consensus.RaftConfig;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.network.NetworkConditions;
@@ -27,8 +28,8 @@ public final class ReplicationScenario {
     record Run(RaftCluster cluster, long events, List<NodeId> targets, NodeId follower) {}
 
     /** Runs the phases in time order; each decision uses only the state reached so far. */
-    static Run run(NetworkConditions conditions) {
-        var cluster = new RaftCluster(RaftScenario.topology(), RaftScenario.CONFIG, conditions);
+    static Run run(RaftConfig config, NetworkConditions conditions) {
+        var cluster = new RaftCluster(RaftScenario.topology(), config, conditions);
         var network = cluster.network();
         var targets = new ArrayList<NodeId>();
         long events = network.runUntil(COMMAND_TIMES.get(0), RaftScenario.EVENT_BUDGET);
@@ -47,9 +48,9 @@ public final class ReplicationScenario {
     }
 
     /** The trace, per-node states, and a replication summary with the invariant result. */
-    public static List<String> render(NetworkConditions conditions) {
-        Run run = run(conditions);
-        var lines = RaftReport.body(NAME, run.cluster(), run.events());
+    public static List<String> render(RaftConfig config, NetworkConditions conditions) {
+        Run run = run(config, conditions);
+        var lines = RaftReport.body(RaftReport.name(NAME, config), run.cluster(), run.events());
         var sent = new ArrayList<String>();
         for (int i = 0; i < COMMANDS.size(); i++) {
             sent.add(COMMANDS.get(i) + "@" + run.targets().get(i) + "@" + COMMAND_TIMES.get(i).ticks());

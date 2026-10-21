@@ -41,7 +41,7 @@ final class LabCommands {
     /** The replayed run: header, trace, footer, per-node lines, and a summary with the monitor result. */
     static List<String> render(LabScript script) {
         LabSession session = LabSession.replay(script);
-        var lines = RaftReport.body(SCENARIO, session.cluster(), session.events());
+        var lines = RaftReport.body(RaftReport.name(SCENARIO, script.setup().config()), session.cluster(), session.events());
         lines.add("# lab actions=" + script.actions().size() + " leaders=" + RaftReport.leaders(session.cluster())
                 + " converged=" + (session.cluster().converged() ? "yes" : "no")
                 + " " + RaftReport.invariants(session.cluster()));

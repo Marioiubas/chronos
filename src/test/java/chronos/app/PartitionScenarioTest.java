@@ -25,7 +25,7 @@ public final class PartitionScenarioTest {
     private void minorityLeaderCommandIsNeverApplied() {
         int majorityCommitted = 0;
         for (long seed = 1; seed <= 10; seed++) {
-            var run = PartitionScenario.run(Placement.MINORITY_LEADER, new NetworkConditions(seed, 0, 0));
+            var run = PartitionScenario.run(Placement.MINORITY_LEADER, RaftScenario.CONFIG, new NetworkConditions(seed, 0, 0));
             var cluster = run.cluster();
             assertTrue(run.minority().contains(run.oldLeader()));
             assertEquals(List.of(), cluster.violations());
@@ -55,7 +55,7 @@ public final class PartitionScenarioTest {
 
     private void majorityLeaderKeepsCommittingAndMinorityRejects() {
         for (long seed = 1; seed <= 10; seed++) {
-            var run = PartitionScenario.run(Placement.MAJORITY_LEADER, new NetworkConditions(seed, 0, 0));
+            var run = PartitionScenario.run(Placement.MAJORITY_LEADER, RaftScenario.CONFIG, new NetworkConditions(seed, 0, 0));
             var cluster = run.cluster();
             assertFalse(run.minority().contains(run.oldLeader()));
             assertEquals(List.of(), cluster.violations());
@@ -74,8 +74,8 @@ public final class PartitionScenarioTest {
         assertEquals(Placement.MAJORITY_LEADER, Placement.parse("majority-leader"));
         assertThrows(IllegalArgumentException.class, () -> Placement.parse("MINORITY_LEADER"));
         for (Placement placement : Placement.values()) {
-            var first = PartitionScenario.render(placement, NetworkConditions.FIXED);
-            assertEquals(first, PartitionScenario.render(placement, NetworkConditions.FIXED));
+            var first = PartitionScenario.render(placement, RaftScenario.CONFIG, NetworkConditions.FIXED);
+            assertEquals(first, PartitionScenario.render(placement, RaftScenario.CONFIG, NetworkConditions.FIXED));
             assertTrue(first.get(0).contains(" scenario=raft-partition-" + placement.label() + " "));
             String summary = first.get(first.size() - 1);
             assertTrue(summary.startsWith("# partition placement=" + placement.label() + " old-leader=n"));

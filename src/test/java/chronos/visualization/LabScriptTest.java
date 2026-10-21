@@ -52,6 +52,18 @@ public final class LabScriptTest {
         // Field order does not matter when reading.
         assertEquals(setup, LabScript.parse(
                 "# chronos-lab/1 loss=150 jitter=2 seed=7 heartbeat=10 timeout=30-45 latency=4 nodes=3\nt=9 end").setup());
+        // PreVote (ADR-0012): written only when on, so older scripts keep their exact text; "off" is read too.
+        var withPreVote = new LabScript(setup.withPreVote(true), List.of(), new SimTime(9));
+        assertEquals("# chronos-lab/1 nodes=3 latency=4 timeout=30-45 heartbeat=10 seed=7 jitter=2 loss=150"
+                + " prevote=on\nt=9 end\n", withPreVote.format());
+        assertEquals(withPreVote, LabScript.parse(withPreVote.format()));
+        assertEquals(setup, LabScript.parse(
+                "# chronos-lab/1 prevote=off nodes=3 latency=4 timeout=30-45 heartbeat=10 seed=7 jitter=2 loss=150\n"
+                        + "t=9 end").setup());
+        assertRejected("Line 1: Expected prevote=on or prevote=off but got yes", HEADER + " prevote=yes\nt=1 end");
+        assertRejected("Line 1: Unexpected or repeated header field prevote=on",
+                HEADER + " prevote=off prevote=on\nt=1 end");
+        assertRejected("Line 1: The header needs", "# chronos-lab/1 prevote=on\nt=1 end");
     }
 
     private void ignoresBlankAndCommentLines() {
