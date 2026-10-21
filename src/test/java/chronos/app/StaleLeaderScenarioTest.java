@@ -34,8 +34,16 @@ public final class StaleLeaderScenarioTest {
             for (long seed = 1; seed <= 10; seed++) {
                 var run = StaleLeaderScenario.run(config, new NetworkConditions(seed, 0, 0));
                 assertEquals(List.of(), run.cluster().violations());
+                // The cut leaves the old leader alone, with nobody on its side.
+                assertTrue(run.cluster().network().trace().stream().anyMatch(event ->
+                        event instanceof TraceEvent.Partitioned(_, List<NodeId> side, _)
+                                && side.equals(List.of(run.oldLeader()))));
                 // It accepts all eight and can commit none; after the heal they are overwritten.
                 assertEquals(java.util.Collections.nCopies(8, "lost"), oldLeaderOutcomes(run));
+                // y=1 goes to the other side's leader, which commits it.
+                var side = run.sent().stream().filter(sent -> sent.command().equals("y=1")).findFirst().orElseThrow();
+                assertFalse(side.target().equals(run.oldLeader()));
+                assertEquals("applied", StaleLeaderScenario.outcome(run.cluster(), "y=1"));
                 assertTrue(run.sent().stream().allMatch(sent -> sent.command().equals("y=1")
                         || sent.target().equals(run.oldLeader())));
                 assertTrue(run.cluster().converged());

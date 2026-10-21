@@ -108,6 +108,15 @@ public final class ExperimentCommandsTest {
             assertTrue(summary.get(1).startsWith("scenario,jitter,loss,runs,events_n,events_mean,"));
             var image = ImageIO.read(dir.resolve("smoke-final_term.png").toFile());
             assertEquals(ExperimentCommands.CHART_WIDTH, image.getWidth());
+            // Eleven groups: the report draws the chart wider, so each bar keeps its slot.
+            var plan = new StringBuilder("# chronos-experiment/1 name=wide\nscenario raft\nseeds 1\n");
+            for (int loss = 0; loss <= 10; loss++) {
+                plan.append("conditions jitter=0 loss=").append(loss).append('\n');
+            }
+            Path widePlan = dir.resolve("wide.plan");
+            Files.writeString(widePlan, plan.append("chart final_term\n").toString(), StandardCharsets.UTF_8);
+            ExperimentCommands.report(ExperimentCommands.load(widePlan.toString()), dir, provenance);
+            assertEquals(ExperimentCommands.chartWidth(11), ImageIO.read(dir.resolve("wide-final_term.png").toFile()).getWidth());
             assertTrue(Files.exists(dir.resolve("smoke-accepted_not_applied.png")));
             // Outside a JAR the build's manifest is absent.
             assertEquals(Provenance.UNKNOWN, Provenance.current().revision());

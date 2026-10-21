@@ -127,6 +127,7 @@ public final class RaftNodeTest {
                 new TestCase("RaftNodeTest.leaderWithoutAMajorityOfRepliesStepsDownInItsTerm", suite::leaderWithoutAMajorityOfRepliesStepsDownInItsTerm),
                 new TestCase("RaftNodeTest.majorityKeepsTheLeaderAndEachWindowStartsEmpty", suite::majorityKeepsTheLeaderAndEachWindowStartsEmpty),
                 new TestCase("RaftNodeTest.refusalsCountButEarlierTermRepliesAndRepeatsDoNot", suite::refusalsCountButEarlierTermRepliesAndRepeatsDoNot),
+                new TestCase("RaftNodeTest.halfOfAnEvenClusterIsNoQuorum", suite::halfOfAnEvenClusterIsNoQuorum),
                 new TestCase("RaftNodeTest.withoutCheckQuorumALeaderNeedsNoReplies", suite::withoutCheckQuorumALeaderNeedsNoReplies),
                 new TestCase("RaftNodeTest.singleNodeNeverStepsDown", suite::singleNodeNeverStepsDown),
                 new TestCase("RaftNodeTest.newLeadershipStartsUncheckedAndAHigherTermCancelsTheCheck", suite::newLeadershipStartsUncheckedAndAHigherTermCancelsTheCheck),
@@ -739,6 +740,18 @@ public final class RaftNodeTest {
         assertEquals(new RaftState(1, Role.FOLLOWER, N1, null), cluster.subject().state());
     }
 
+    private void halfOfAnEvenClusterIsNoQuorum() {
+        // Four members: n1 leads with n2's, n3's, and n4's votes. Only n2 answers in the first
+        // window: n1 and n2 are 2 of 4, a tie, not a majority, so n1 steps down at t=12.
+        var cluster = cluster(4, CHECKING, List.of(), Map.of(
+                N2, voteThenAnswer(new Planned(9, N1, new RaftMessage.AppendReply(1, true, 1))),
+                N3, voteThenAnswer(), N4, voteThenAnswer()));
+        cluster.network().runUntil(new SimTime(11), 1000);
+        assertEquals(new RaftState(1, Role.LEADER, N1, N1), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(12), 1000);
+        assertEquals(new RaftState(1, Role.FOLLOWER, N1, null), cluster.subject().state());
+    }
+
     private void withoutCheckQuorumALeaderNeedsNoReplies() {
         // The same election without CheckQuorum: nobody answers, and n1 leads on with no quorum timer.
         var cluster = cluster(5, new RaftConfig(5, 5, 1), List.of(), Map.of(N2, voteThenAnswer(), N3, voteThenAnswer()));
@@ -753,6 +766,17 @@ public final class RaftNodeTest {
         alone.network().runUntil(new SimTime(60), 1000);
         assertEquals(new RaftState(1, Role.LEADER, N1, N1), alone.subject().state());
         assertEquals(List.of(10L, 15L, 20L, 25L, 30L, 35L, 40L, 45L, 50L, 55L, 60L), quorumChecks(alone));
+        // With timeouts drawn from [5, 9], the window is the minimum: a check every 5 ticks from
+        // the tick it became leader, never the maximum.
+        var spread = cluster(1, new RaftConfig(5, 9, 1).withCheckQuorum(true), List.of(), Map.of());
+        spread.network().runUntil(new SimTime(60), 1000);
+        long elected = observed(spread, RaftState.class).stream().filter(line -> line.contains("role=LEADER"))
+                .map(line -> Long.parseLong(line.substring(2, line.indexOf(' ')))).findFirst().orElseThrow();
+        var expected = new ArrayList<Long>();
+        for (long tick = elected + 5; tick <= 60; tick += 5) {
+            expected.add(tick);
+        }
+        assertEquals(expected, quorumChecks(spread));
     }
 
     private void newLeadershipStartsUncheckedAndAHigherTermCancelsTheCheck() {
