@@ -51,6 +51,7 @@ public final class CommandLineTest {
         assertTrue(ChronosApplication.select("script", List.of(FIXTURE_SCRIPT)) != null);
         assertTrue(ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.png")) != null);
         assertTrue(ChronosApplication.select("experiment", List.of("src/test/fixtures/experiment-smoke.plan")) != null);
+        assertTrue(ChronosApplication.select("timeline", List.of("src/test/fixtures/experiment-smoke.plan")) != null);
         assertTrue(ChronosApplication.select("report", List.of("src/test/fixtures/experiment-smoke.plan", "build/report")) != null);
     }
 
@@ -84,6 +85,10 @@ public final class CommandLineTest {
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("prevote=on")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("checkquorum=on")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("experiment", List.of()));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("timeline", List.of()));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("timeline",
+                List.of("src/test/fixtures/experiment-smoke.plan", "extra")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("timeline", List.of(FIXTURE_SCRIPT)));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("experiment",
                 List.of("src/test/fixtures/experiment-smoke.plan", "extra")));
         assertThrows(IllegalArgumentException.class,

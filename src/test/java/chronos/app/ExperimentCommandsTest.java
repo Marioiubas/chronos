@@ -3,6 +3,7 @@ package chronos.app;
 import chronos.experiment.ExperimentPlan;
 import chronos.experiment.ExperimentRunner;
 import chronos.experiment.Metric;
+import chronos.experiment.Series;
 import chronos.network.NetworkConditions;
 import chronos.network.TraceFormat;
 import java.io.IOException;
@@ -26,7 +27,8 @@ public final class ExperimentCommandsTest {
                 new TestCase("ExperimentCommandsTest.badPlansAreInvalidInput", suite::badPlansAreInvalidInput),
                 new TestCase("ExperimentCommandsTest.reportWritesTablesWithProvenanceAndCharts", suite::reportWritesTablesWithProvenanceAndCharts),
                 new TestCase("ExperimentCommandsTest.chartsShowEachGroupsMeanAndRange", suite::chartsShowEachGroupsMeanAndRange),
-                new TestCase("ExperimentCommandsTest.committedPlansAndFigureScriptsStillLoad", suite::committedPlansAndFigureScriptsStillLoad)
+                new TestCase("ExperimentCommandsTest.committedPlansAndFigureScriptsStillLoad", suite::committedPlansAndFigureScriptsStillLoad),
+                new TestCase("ExperimentCommandsTest.seriesPlansAlsoWriteTimelinesSeriesAndLineCharts", suite::seriesPlansAlsoWriteTimelinesSeriesAndLineCharts)
         );
     }
 
@@ -164,6 +166,56 @@ public final class ExperimentCommandsTest {
     }
 
     /** The experiment plans and presentation scripts in docs/ are inputs too; they must keep parsing. */
+    private void seriesPlansAlsoWriteTimelinesSeriesAndLineCharts() {
+        Path dir = Path.of("build", "experiment-commands-test", "series");
+        try {
+            Files.createDirectories(dir);
+            Path planFile = dir.resolve("timed.plan");
+            Files.writeString(planFile, "# chronos-experiment/1 name=timed\nscenario raft\nscenario replicate\nseeds 1-2\n"
+                    + "conditions jitter=0 loss=0\nconditions jitter=2 loss=50\nseries available\nseries term\n",
+                    StandardCharsets.UTF_8);
+            var loaded = ExperimentCommands.load(planFile.toString());
+            var provenance = new Provenance("abc", "def", "25");
+            var lines = ExperimentCommands.report(loaded, dir, provenance);
+            // Runs and summary as before, no bar charts, then the timeline, the series, and one line
+            // chart per series and conditions.
+            assertEquals(2 + 2 + 2 * 2, lines.size());
+            String header = "# chronos-results/1 experiment=timed runs=8 revision=abc sources=def java=25\n";
+            assertEquals(header + ExperimentCommands.timelineCsv(loaded),
+                    Files.readString(dir.resolve("timed-timeline.csv"), StandardCharsets.UTF_8));
+            List<String> series = Files.readAllLines(dir.resolve("timed-series.csv"), StandardCharsets.UTF_8);
+            assertEquals("scenario,jitter,loss,series,tick,runs,mean,min,max", series.get(1));
+            for (String png : List.of("timed-available-j0-l0.png", "timed-available-j2-l50.png", "timed-term-j0-l0.png",
+                    "timed-term-j2-l50.png")) {
+                assertEquals(ExperimentCommands.CHART_WIDTH, ImageIO.read(dir.resolve(png).toFile()).getWidth());
+            }
+            // One line per scenario, in plan order, through the sampled means.
+            var results = loaded.runner().execute(loaded.plan());
+            var data = ExperimentCommands.lines(loaded.plan(), results.series(), Series.TERM,
+                    loaded.plan().variations().getFirst());
+            assertEquals("timed: term", data.title());
+            assertEquals(List.of("raft", "replicate"), data.lines().stream().map(line -> line.label()).toList());
+            var raft = data.lines().getFirst().points();
+            assertEquals(0.0, raft.getFirst().x());
+            assertEquals(10.0, raft.get(1).x() - raft.get(0).x());
+            assertEquals(160.0, raft.getLast().x());
+            // A plan with series lines may chart at most eight scenarios; it fails before running.
+            Path wide = dir.resolve("wide.plan");
+            var text = new StringBuilder("# chronos-experiment/1 name=wide\n");
+            for (String demo : List.of("raft", "replicate", "partition-minority-leader", "partition-majority-leader",
+                    "stale-leader", "raft-prevote", "replicate-prevote", "stale-leader-prevote", "stale-leader-checkquorum")) {
+                text.append("scenario ").append(demo).append('\n');
+            }
+            Files.writeString(wide, text.append("seeds 1\nconditions jitter=0 loss=0\nseries term\n").toString(),
+                    StandardCharsets.UTF_8);
+            assertThrows(IllegalArgumentException.class,
+                    () -> ExperimentCommands.report(ExperimentCommands.load(wide.toString()), dir, provenance));
+            assertFalse(Files.exists(dir.resolve("wide-runs.csv")));
+        } catch (IOException failed) {
+            throw new AssertionError(failed);
+        }
+    }
+
     private void committedPlansAndFigureScriptsStillLoad() {
         String data = "docs/06-experiments/data/";
         assertEquals(List.of("exp-0002.plan", "exp-0011.plan", "exp-0013.plan", "exp-0014.plan", "exp-0015.plan",

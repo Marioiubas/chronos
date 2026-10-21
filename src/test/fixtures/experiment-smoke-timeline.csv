@@ -1,0 +1,17 @@
+scenario,seed,jitter,loss,end_tick,unavailable_ticks,stale_ticks,settled_tick
+raft,1,0,0,160,24,0,104
+raft,2,0,0,160,47,0,127
+raft,1,2,50,160,28,0,108
+raft,2,2,50,160,34,0,114
+replicate,1,0,0,200,0,0,26
+replicate,2,0,0,200,0,0,30
+replicate,1,2,50,200,0,0,28
+replicate,2,2,50,200,0,0,32
+partition-minority-leader,1,0,0,300,25,91,105
+partition-minority-leader,2,0,0,300,47,97,127
+partition-minority-leader,1,2,50,300,28,94,108
+partition-minority-leader,2,2,50,300,19,94,99
+script:lab-session.script,1,0,0,200,18,16,128
+script:lab-session.script,2,0,0,200,47,80,134
+script:lab-session.script,1,2,50,200,24,19,134
+script:lab-session.script,2,2,50,200,74,75,142

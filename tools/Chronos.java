@@ -241,6 +241,8 @@ public final class Chronos {
         verifyDemo(List.of("ordering"), "ordering.trace", "ordering-trace.txt");
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-smoke.plan"), "experiment-smoke.csv",
                 "experiment-smoke.csv");
+        verifyDemo(List.of("timeline", "src/test/fixtures/experiment-smoke.plan"), "experiment-smoke-timeline.csv",
+                "experiment-smoke-timeline.csv");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 

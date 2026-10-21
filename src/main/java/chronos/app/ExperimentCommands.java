@@ -2,10 +2,13 @@ package chronos.app;
 
 import chronos.chart.BarChart;
 import chronos.chart.ChartData;
+import chronos.chart.LineChart;
+import chronos.chart.LineData;
 import chronos.experiment.ExperimentPlan;
 import chronos.experiment.ExperimentRunner;
 import chronos.experiment.Metric;
 import chronos.experiment.ResultTable;
+import chronos.experiment.Series;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -52,10 +55,24 @@ final class ExperimentCommands {
         return loaded.runner().run(loaded.plan()).toCsv();
     }
 
-    /** Runs the plan and writes its files into {@code directory}; returns one line per file written. */
+    /** The per-run timeline table as CSV (ADR-0014), like {@link #csv}: no provenance. */
+    static String timelineCsv(Loaded loaded) {
+        return loaded.runner().execute(loaded.plan()).timelines().toCsv();
+    }
+
+    /**
+     * Runs the plan and writes its files into {@code directory}; returns one line per file
+     * written. A plan with {@code series} lines also gets its timeline and series tables and
+     * one line chart per series and conditions (ADR-0014).
+     */
     static List<String> report(Loaded loaded, Path directory, Provenance provenance) {
         ExperimentPlan plan = loaded.plan();
-        ResultTable runs = loaded.runner().run(plan);
+        if (!plan.series().isEmpty() && plan.scenarios().size() > LineData.MAX_LINES) {
+            throw new IllegalArgumentException("A plan with series lines can chart at most " + LineData.MAX_LINES
+                    + " scenarios, not " + plan.scenarios().size());
+        }
+        ExperimentRunner.Results results = loaded.runner().execute(plan);
+        ResultTable runs = results.runs();
         ResultTable summary = ExperimentRunner.summarize(runs);
         String header = provenance.line(plan.name(), runs.rows().size()) + "\n";
         var written = new ArrayList<String>();
@@ -76,6 +93,26 @@ final class ExperimentCommands {
                 }
                 written.add("# wrote " + png + " (chart of " + metric.column() + ")");
             }
+            if (!plan.series().isEmpty()) {
+                Path timelineFile = directory.resolve(plan.name() + "-timeline.csv");
+                Files.writeString(timelineFile, header + results.timelines().toCsv(), StandardCharsets.UTF_8);
+                written.add("# wrote " + timelineFile + " (" + results.timelines().rows().size() + " runs)");
+                Path seriesFile = directory.resolve(plan.name() + "-series.csv");
+                Files.writeString(seriesFile, header + results.series().toCsv(), StandardCharsets.UTF_8);
+                written.add("# wrote " + seriesFile + " (" + results.series().rows().size() + " samples)");
+                for (Series series : plan.series()) {
+                    for (ExperimentPlan.Variation variation : plan.variations()) {
+                        Path png = directory.resolve(plan.name() + "-" + series.column() + "-j" + variation.jitter()
+                                + "-l" + variation.loss() + ".png");
+                        var image = new LineChart(lines(plan, results.series(), series, variation), CHART_WIDTH,
+                                CHART_HEIGHT).render();
+                        if (!ImageIO.write(image, "png", png.toFile())) {
+                            throw new IllegalStateException("No PNG writer is available");
+                        }
+                        written.add("# wrote " + png + " (line chart of " + series.column() + ")");
+                    }
+                }
+            }
         } catch (IOException failed) {
             throw new UncheckedIOException("Cannot write the report into " + directory, failed);
         }
@@ -88,6 +125,25 @@ final class ExperimentCommands {
      */
     static int chartWidth(int bars) {
         return Math.max(CHART_WIDTH, CHART_WIDTH * bars / FULL_WIDTH_BARS);
+    }
+
+    /** One line per scenario: the series' mean over the group's runs at each sampled tick. */
+    static LineData lines(ExperimentPlan plan, ResultTable series, Series which, ExperimentPlan.Variation variation) {
+        String jitter = Long.toString(variation.jitter());
+        String loss = Integer.toString(variation.loss());
+        var lines = new ArrayList<LineData.Line>();
+        for (String scenario : plan.scenarios()) {
+            var points = new ArrayList<LineData.Point>();
+            for (List<String> row : series.rows()) {
+                if (row.subList(0, 4).equals(List.of(scenario, jitter, loss, which.column()))) {
+                    points.add(new LineData.Point(Double.parseDouble(row.get(4)), Double.parseDouble(row.get(6))));
+                }
+            }
+            lines.add(new LineData.Line(scenario, points));
+        }
+        return new LineData(plan.name() + ": " + which.column(), "jitter " + jitter + ", loss " + loss
+                + "‰; mean over " + plan.seeds().size() + " seeds, every " + ExperimentRunner.SERIES_STEP + " ticks",
+                "tick", lines);
     }
 
     /** One bar per group: the metric's mean, with a whisker from its minimum to its maximum. */

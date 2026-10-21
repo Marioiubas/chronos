@@ -9,6 +9,7 @@ import chronos.app.RaftScenarioTest;
 import chronos.app.ReplicationScenarioTest;
 import chronos.app.StaleLeaderScenarioTest;
 import chronos.chart.BarChartTest;
+import chronos.chart.LineChartTest;
 import chronos.consensus.RaftClusterTest;
 import chronos.consensus.RaftNodeTest;
 import chronos.consensus.RaftValuesTest;
@@ -73,6 +74,7 @@ public final class TestRunner {
         cases.addAll(TimelineTest.cases());
         cases.addAll(ExperimentRunnerTest.cases());
         cases.addAll(BarChartTest.cases());
+        cases.addAll(LineChartTest.cases());
         cases.addAll(ExperimentCommandsTest.cases());
         if (cases.isEmpty()) {
             throw new IllegalStateException("No tests registered");

@@ -26,8 +26,10 @@ import java.util.List;
  * {@code render FILE PNG} writes a picture of the laboratory at the script's end.
  *
  * <p>Experiments (ADR-0011): {@code experiment PLAN} prints one CSV row per run of a
- * {@code chronos-experiment/1} plan, and {@code report PLAN DIR} writes the run table,
- * the summary (both with provenance), and the plan's charts.
+ * {@code chronos-experiment/1} plan, {@code timeline PLAN} one row per run of its time
+ * metrics (ADR-0014), and {@code report PLAN DIR} writes the run table, the summary (both
+ * with provenance), and the plan's charts; with {@code series} lines, also the timeline
+ * and series tables and line charts.
  */
 public final class ChronosApplication {
     private static final String USAGE = String.join(System.lineSeparator(),
@@ -38,6 +40,7 @@ public final class ChronosApplication {
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
             "       java -jar chronos.jar experiment PLAN",
+            "       java -jar chronos.jar timeline PLAN",
             "       java -jar chronos.jar report PLAN DIR",
             "       java -jar chronos.jar ordering");
 
@@ -115,6 +118,13 @@ public final class ChronosApplication {
                 }
                 ExperimentCommands.Loaded loaded = ExperimentCommands.load(options.get(0));
                 yield () -> System.out.print(ExperimentCommands.csv(loaded));
+            }
+            case "timeline" -> {
+                if (options.size() != 1) {
+                    throw new IllegalArgumentException("The timeline command needs one plan file");
+                }
+                ExperimentCommands.Loaded loaded = ExperimentCommands.load(options.get(0));
+                yield () -> System.out.print(ExperimentCommands.timelineCsv(loaded));
             }
             case "report" -> {
                 if (options.size() != 2) {
