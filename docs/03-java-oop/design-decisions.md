@@ -437,5 +437,52 @@ copied.
   experiments' control arms, byte-identical to EXP-0002, show the partition runs
   did not change.
 
+## v1.3: measure after the fact, from facts already recorded
+
+A `Timeline` is computed from a *finished* run's typed trace. Nothing is
+sampled while the simulation runs.
+- **The engine stays unaware of measurement.** No hook, callback, or counter
+  was added to `network` or `consensus`. Every series is a function of facts
+  the trace already holds: state observations, applied entries, crashes,
+  recoveries, partitions, and heals.
+- **The same run gives both views.** `ExperimentRunner.execute` runs each
+  scenario once, then measures the finished run twice: end-of-run metrics and
+  the timeline. Running twice would cost time and could hide nondeterminism.
+
+## v1.3: one class with a tiny private state machine
+
+`Timeline` keeps a small mutable `NodeState` per node while it replays.
+- **The mutable part stays private.** The replay loop is the only writer.
+  Callers get read-only answers: `value(series, tick)` and `metric(...)`.
+- **Why not a record:** a record would expose its arrays, and arrays inside
+  records are not immutable.
+- **One deliberate exception fails loudly:** two leaders able to commit at
+  once. That would contradict election safety, so the timeline refuses to
+  continue instead of choosing one.
+
+## v1.3: new outputs beside old ones, not inside them
+
+The time metrics could have been extra columns in the run table. They went into
+a separate `timeline` table instead:
+- all six earlier datasets still regenerate byte for byte;
+- `experiment PLAN` prints what it always printed;
+- a plan opts in to the new files with `series` lines.
+
+Extending without modifying is the open–closed principle applied to file
+formats.
+
+## v1.3: a definition is a decision
+
+`available` means: the up nodes on the leader's side are a majority of all
+members, and none of them holds a higher term.
+- **The definition was chosen before the data**, in ADR-0014, along with what
+  it cannot see: message loss.
+- **The data then found an edge of a related definition:** "unavailable ticks
+  are counted from the first available tick" (EXP-0017, seed 14). It was
+  recorded, not quietly redefined after the run.
+- **Validated against independent evidence:**
+  - the golden master's hand-checked trace;
+  - EXP-0011's manual replays of 12 runs.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

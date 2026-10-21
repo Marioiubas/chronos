@@ -176,3 +176,30 @@ Extends [ADR-0011](0011-experiment-runner.md), whose limits ("no time series";
 "the bar chart is the only chart type") it lifts for plans that ask. It uses the
 scenarios of [ADR-0012](0012-prevote.md) and
 [ADR-0013](0013-checkquorum.md).
+
+## Implementation notes (2026-10-21)
+
+The decision stands. Details the code (`fd2e3c6`, `bab51e7`) adds:
+
+- **`Timeline` is a final class, not a record.** It keeps one array per series
+  and a private `NodeState` per node during the replay, and exposes only
+  `value(series, tick)` and `metric(...)`.
+- **Validation:**
+  - the trace must be in time order, end by the end tick, and name only
+    members;
+  - two available leaders at once fail loudly.
+- **The runner groups timelines** in the order groups first appear, like the
+  summary. A sample's `runs` counts the runs that reached the tick, because a
+  delayed run ends later.
+- **The report rejects a plan** with `series` lines and more than eight
+  scenarios before anything runs.
+- **An edge of `unavailable_ticks`,** found by EXP-0017: counting starts at the
+  first available tick. A leader cut off in the tick it was elected was never
+  available, so the leaderless stretch before the next leader is not counted
+  (seed 14). The definition stays as decided; the record states the edge.
+- **Results:**
+  - [EXP-0017](../06-experiments/EXP-0017-stale-leader-time.md): stale leader
+    90–99 ticks without CheckQuorum, about 30 with it;
+  - [EXP-0018](../06-experiments/EXP-0018-availability-under-loss.md): with
+    PreVote, an available leader at every tick after the first; EXP-0011's
+    non-converged runs were settling.

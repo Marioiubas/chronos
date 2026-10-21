@@ -114,6 +114,18 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     - Explain the mechanism from the seed-1 trace in EXP-0015.
     - Explain why the pre-registered estimate was too low.
     - Explain which configuration value would lower the cost.
+31. **A timeline by hand (v1.3):** for `stale-leader prevote=on checkquorum=on`,
+    predict from the trace the ticks without an available leader (24), the
+    stale ticks (31), and the settled tick (104). Then check them with
+    `timeline` on a one-run plan. Why does the cut at t=80 count as
+    unavailable *at* t=80?
+32. **"Available" is a definition (v1.3):** in `Timeline.available`, explain each
+    condition: up, majority of all members on the same side, and no higher
+    term. Which test fails if the term check is removed? What can the
+    definition *not* see (ADR-0014)?
+33. **Settling or diverged? (v1.3):** using EXP-0018's timeline table, show for
+    EXP-0011's 12 non-converged runs that each was settling when the horizon
+    cut it off. Why was this a manual replay in v1.0 and a query now?
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

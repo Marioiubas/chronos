@@ -29,13 +29,8 @@ finish and verify each milestone before starting the next.
   see the [v1.1 journal](../07-journal/2026-10-21-v1.1-prevote.md).
 - [x] v1.2 CheckQuorum (the owner's choice, 2026-10-21), opt-in, with EXP-0015 and EXP-0016;
   see the [v1.2 journal](../07-journal/2026-10-21-v1.2-checkquorum.md).
-
-## Committed by the owner (2026-10-21)
-
-- [ ] **v1.3 Time-series metrics**, in progress. For example, ticks without a
-  leader, or time to converge after the last fault. EXP-0011 showed that an
-  end-of-run snapshot cannot tell "settling" from "diverged". Design:
-  [ADR-0014](../05-decisions/0014-time-series-metrics.md).
+- [x] v1.3 time-series metrics (the owner's choice, 2026-10-21), with EXP-0017 and EXP-0018;
+  see the [v1.3 journal](../07-journal/2026-10-21-v1.3-time-series.md).
 
 ## Candidates after v1.3 (owner's choice; none started)
 
@@ -45,16 +40,20 @@ Each needs the owner's go-ahead and an ADR first.
    heartbeat, 3/5/7 nodes). ADR-0011 limits plans to seeds and network conditions.
    EXP-0014 and EXP-0016 used one ratio of heartbeat (8) to minimum timeout (20).
    Varying it would show how far PreVote's leader stability, and CheckQuorum's
-   cost under loss, depend on that ratio.
-2. **Client retries with deduplication** (exactly-once commands).
-3. **Deferred Raft work:** snapshots and log compaction, membership change (with
+   cost under loss, depend on that ratio. The v1.3 timelines can now measure the
+   cost in ticks.
+2. **Availability under loss in `available`.** It sees partitions, not message
+   loss (ADR-0014). A link-level view would need per-link delivery facts in the
+   timeline.
+3. **Client retries with deduplication** (exactly-once commands).
+4. **Deferred Raft work:** snapshots and log compaction, membership change (with
    the §4.2.3 lease rule on real votes), leadership transfer, and linearizable
    reads.
 
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
-- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–30.
+- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–33.
 - [ ] Rewrite and rehearse the [presentation draft](../10-presentation/presentation-outline.md),
   including the AI-assistance slide, using the [rehearsal checklist](../10-presentation/rehearsal-checklist.md).
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.

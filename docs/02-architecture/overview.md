@@ -41,6 +41,9 @@ on its own.
 - Since v1.0 the experiment runner (`experiment`) runs plans over scenarios that
   `app` provides through the `Scenario` interface. The bar charts (`chart`) know
   only their own data records.
+- Since v1.3 a `Timeline` replays each finished run's typed trace into per-tick
+  series and time metrics. It adds no code to the simulation. The line charts
+  are in `chart`, under the same rules as the bar charts.
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).

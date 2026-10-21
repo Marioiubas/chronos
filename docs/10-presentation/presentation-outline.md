@@ -208,6 +208,25 @@ pipeline plan → runs → metrics → CSV → summary → chart, and a provenan
 - **Cost:** none up to 10% message loss. At 30%, 12 of 30 runs had a working
   leader step down although nothing had failed.
 
+## 12d. Result 5: over time (EXP-0017, EXP-0018)
+
+**Shows:** the `leaders` line chart of
+[EXP-0017](../06-experiments/EXP-0017-stale-leader-time.md) without loss, and the
+`available` line chart of
+[EXP-0018](../06-experiments/EXP-0018-availability-under-loss.md) at 300‰.
+
+**Notes:**
+- **New measurement:** each run's trace, replayed tick by tick. At every tick:
+  is there a leader that could commit, and does anyone still believe it leads
+  without being able to?
+- **Stale leader:** it lasts 90 to 99 ticks without CheckQuorum and about 30
+  with it. With PreVote, CheckQuorum adds no tick without a leader.
+- **Availability under loss:** at 30% loss, an unprotected cluster has no
+  leader able to commit for about 58 ticks per run. With PreVote it never
+  lacks one after the first election.
+- **An old question answered:** EXP-0011's non-converged runs were still
+  settling when the run ended. A manual analysis is now a table lookup.
+
 ## 13. How it is verified
 
 **Shows:** the `verify` output (test count, architecture, docs, golden-master

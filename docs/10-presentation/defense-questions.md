@@ -65,6 +65,15 @@ tags: [chronos]
 - EXP-0015's H5 failed in one pair of 40. What happened, and why is that
   reported as "not supported" instead of being explained away?
 - Why is CheckQuorum free at 100‰ loss but not at 300‰ (EXP-0016)?
+- What does "available" mean in the timeline, and what can it not see?
+- Why are time metrics in a separate table instead of new columns in the run
+  table?
+- Why is a timeline computed from the finished trace instead of sampled while
+  the run happens?
+- How did you check that the timeline measures what it claims (golden master,
+  EXP-0011's replays)?
+- EXP-0017's seed 14 shows 0 unavailable ticks. Why is that an edge of the
+  definition and not a fact about availability?
 - Why can a 3-node majority side stay leaderless longer than a 5-node cluster?
 - What does `RaftCluster` do, and why does it have no method that changes a node?
 - Why does the laboratory window never see a `RaftNode`, and what enforces that?

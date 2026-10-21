@@ -200,6 +200,41 @@ would hide.
   row for row). They also compare each CheckQuorum run with its twin run
   without it, in every column but `events`.
 
+## Time-series checks (v1.3, implemented)
+
+- **Timeline** (`TimelineTest`): hand-built traces, one rule per test:
+  - the state at the end of each tick;
+  - crashes remove nodes, and a recovery resets the applied index;
+  - a leader cut off from the majority is stale, and a heal restores the
+    leader;
+  - crashed nodes make no majority;
+  - a higher term on the leader's side makes it unavailable;
+  - the time metrics, and missing values when no leader is available;
+  - inconsistent traces and two available leaders are rejected.
+- **Golden run** (`StaleLeaderScenarioTest`): the timeline of the hand-checked
+  `stale-leader` trace equals ADR-0014's prediction: 24 unavailable ticks, 31
+  stale ticks, settled at t=104.
+- **Runner and plan:**
+  - `execute` runs each scenario once;
+  - its run table equals `run`;
+  - its timeline rows match each run measured alone;
+  - its series samples are the group's runs at every tenth tick;
+  - `series` lines parse, format, and reject unknown names and repeats.
+- **Line chart** (`LineChartTest`): point scaling, distinct colors and dashes,
+  pixels painted without a display, and validation (at most eight lines; x
+  strictly increasing).
+- **Report and command line:**
+  - a plan with `series` writes the timeline and series tables and one chart
+    per series and conditions;
+  - a plan without `series` writes exactly what it wrote before;
+  - more than eight scenarios with `series` fail before anything runs;
+  - `timeline PLAN` is accepted and validated.
+- **Fixture:** `timeline` on the smoke plan, in `verify`.
+- **Experiments:**
+  - EXP-0017's and EXP-0018's run tables equal EXP-0015's and EXP-0016's row
+    for row;
+  - EXP-0018 checks the timeline against EXP-0011's manual replays.
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action
@@ -260,8 +295,8 @@ would hide.
   architecture violations ([EXP-0012](../06-experiments/EXP-0012-experiment-runner.md)).
 
 The utility compiles tests against only main classes and the JDK. It packages a
-standalone JAR and checks all eleven packaged runs (ten demos, one with PreVote,
-one with PreVote and CheckQuorum, and the smoke experiment), in separate JVM runs, against committed fixtures under
+standalone JAR and checks all twelve packaged runs (ten demos, one with PreVote,
+one with PreVote and CheckQuorum; the smoke experiment's run and timeline tables), in separate JVM runs, against committed fixtures under
 `src/test/fixtures/` (line endings normalized), twice each.
 
 ## Checking that tests can fail

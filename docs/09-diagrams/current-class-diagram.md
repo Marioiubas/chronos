@@ -468,5 +468,61 @@ knows no other chronos type. `ScenarioCatalog`, its `Named` record,
 where it is consumed, and `app` implements it, so `experiment` never depends on
 `app`.
 
+## Timelines and line charts (v1.3)
+
+```mermaid
+classDiagram
+    class Timeline {
+        -long end
+        -EnumMap~Series,long[]~ samples
+        -EnumMap~TimeMetric,OptionalLong~ metrics
+        +of(ScenarioRun)$ Timeline
+        +of(List, Collection, long)$ Timeline
+        +value(Series, long) long
+        +metric(TimeMetric) OptionalLong
+    }
+    class Series {
+        <<enum>>
+        AVAILABLE
+        LEADERS
+        TERM
+        APPLIED_SPREAD
+    }
+    class TimeMetric {
+        <<enum>>
+        UNAVAILABLE_TICKS
+        STALE_TICKS
+        SETTLED_TICK
+    }
+    class Results {
+        <<record>>
+        +ResultTable runs
+        +ResultTable timelines
+        +ResultTable series
+    }
+    class ExperimentRunner {
+        +execute(ExperimentPlan) Results
+    }
+    class LineData {
+        <<record>>
+    }
+    class LineChart {
+        +render() BufferedImage
+    }
+    Timeline --> Series
+    Timeline --> TimeMetric
+    ExperimentRunner ..> Timeline : one per run
+    ExperimentRunner ..> Results
+    ExperimentCommands ..> LineData : from the series table
+    ExperimentCommands ..> LineChart
+    LineChart --> LineData
+```
+
+`Timeline` keeps a private, mutable `NodeState` per node while it replays a
+finished run's trace. Callers see only `value` and `metric`. `ExperimentPlan`
+gains an optional list of `Series` (`series` lines). `LineData` (with `Line`
+and `Point`) and `LineChart` live in `chart` under the same rules as the bar
+chart ([ADR-0014](../05-decisions/0014-time-series-metrics.md)).
+
 [Domain model](../02-architecture/domain-model.md) ·
 [OOP mapping](../03-java-oop/design-decisions.md)

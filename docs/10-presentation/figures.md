@@ -32,6 +32,8 @@ java -jar build/chronos.jar partition majority-leader prevote=on > build/figures
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0015.plan build/figures
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0016.plan build/figures
 java -jar build/chronos.jar stale-leader prevote=on checkquorum=on > build/figures/checkquorum-trace.txt
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0017.plan build/figures
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0018.plan build/figures
 ```
 
 `report` also rewrites the CSVs in `build/figures/`. Their rows (every line
@@ -59,6 +61,8 @@ before presenting its numbers.
 | `exp-0015-leader_terms.png` | same plan | 12c (interaction) | 2.70 and 2.60 with CheckQuorum alone; 2.00 and 2.05 with PreVote as well |
 | `exp-0016-leader_terms.png` | [exp-0016.plan](../06-experiments/data/exp-0016.plan) | 12c (cost) | 20 bars, drawn wider: the CheckQuorum bars equal their twins up to 100‰; 1.07 and 1.40 at 200‰ and 300‰ with PreVote |
 | `checkquorum-trace.txt` | `stale-leader prevote=on checkquorum=on` | 12c | t=111: n1's quorum check fails and it steps down in term 1; t=120: `x=4` refused with no hint; the last line shows the outcomes |
+| `exp-0017-leaders-j0-l0.png` | [exp-0017.plan](../06-experiments/data/exp-0017.plan) | 12d | Without CheckQuorum the mean reaches 2.00 (a stale leader beside the real one) during the cut; with it, about 1; CheckQuorum alone dips to 0.30 after the heal |
+| `exp-0018-available-j0-l300.png` | [exp-0018.plan](../06-experiments/data/exp-0018.plan) | 12d | PreVote reaches 1.00 by t=160 and stays; without it the curve hovers at 0.7–0.9 |
 | Terminal: `java -jar build/chronos.jar ordering` | none | 3 | Three lines; predict them first |
 
 The three scripts follow the default-seed partition story of

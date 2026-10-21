@@ -32,6 +32,7 @@ java -jar build/chronos.jar lab                               # Swing laboratory
 java -jar build/chronos.jar script src/test/fixtures/lab-session.script   # replay a lab script as a trace
 java -jar build/chronos.jar render src/test/fixtures/lab-session.script build/lab.png   # picture, no display needed
 java -jar build/chronos.jar experiment docs/06-experiments/data/exp-0011.plan          # one CSV row per run (v1.0)
+java -jar build/chronos.jar timeline docs/06-experiments/data/exp-0018.plan            # time metrics per run (v1.3)
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0011.plan build/report  # runs, summary, charts (v1.0)
 ```
 
@@ -52,7 +53,7 @@ xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalk
 
 | Command suffix | Behavior |
 |---|---|
-| `verify` (default) | Clean, compile/package, run tests, check architecture and vault, compare all eleven packaged runs (ten demos, one with PreVote, one with PreVote and CheckQuorum, and the smoke experiment) with their fixtures twice |
+| `verify` (default) | Clean, compile/package, run tests, check architecture and vault, compare all twelve packaged runs (ten demos, one with PreVote, one with PreVote and CheckQuorum; the smoke experiment's run table and its timeline table) with their fixtures twice |
 | `build` | Compile main sources and package `build/chronos.jar` |
 | `test` | Compile main/tests and run the explicit Java test suites |
 | `run` | Build and run the default (flood) demo |

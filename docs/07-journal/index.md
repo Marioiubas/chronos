@@ -24,6 +24,7 @@ explain-back observations separately from generated code explanations.
 - [2026-10-20 — v1.0 experiment runner, charts, presentation](2026-10-20-v1.0-experiments.md)
 - [2026-10-21 — v1.1 PreVote](2026-10-21-v1.1-prevote.md)
 - [2026-10-21 — v1.2 CheckQuorum](2026-10-21-v1.2-checkquorum.md)
+- [2026-10-21 — v1.3 time-series metrics](2026-10-21-v1.3-time-series.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

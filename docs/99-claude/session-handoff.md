@@ -11,8 +11,12 @@ tags: [chronos]
 
 ## Current state (2026-10-21)
 
-**v0.1 through v1.2 are complete.** The owner chose each milestone after the
+**v0.1 through v1.3 are complete.** The owner chose each milestone after the
 original roadmap ended at v1.0.
+- **v1.3 time-series metrics:** [ADR-0014](../05-decisions/0014-time-series-metrics.md),
+  [EXP-0017](../06-experiments/EXP-0017-stale-leader-time.md),
+  [EXP-0018](../06-experiments/EXP-0018-availability-under-loss.md), and the
+  [v1.3 journal](../07-journal/2026-10-21-v1.3-time-series.md).
 - **v1.2 opt-in CheckQuorum:** [ADR-0013](../05-decisions/0013-checkquorum.md),
   [EXP-0015](../06-experiments/EXP-0015-checkquorum-stale-leader.md),
   [EXP-0016](../06-experiments/EXP-0016-checkquorum-loss.md), and the
@@ -86,16 +90,24 @@ For each milestone:
 8. For a new experiment, commit and push the plan and hypotheses before the
    first run (pre-registration, as in EXP-0011).
 
-## Next step: v1.3 time-series metrics (in progress)
+## Next step: the owner's choice
 
-The owner committed v1.3 on 2026-10-21, together with v1.2. The design is
-[ADR-0014](../05-decisions/0014-time-series-metrics.md):
-- a timeline per run, replayed from the typed trace;
-- four series and three time metrics;
-- new CSVs and line charts, written only for plans with `series` lines, so the
-  committed datasets stay byte for byte.
+v1.3 completed the milestones the owner committed on 2026-10-21. **No further
+milestone is authorized.** Ask the owner which [backlog](backlog.md) candidate
+comes next; whatever is chosen gets an ADR first.
+- Plans that vary timing would show how PreVote's and CheckQuorum's costs depend
+  on the window, and v1.3's timelines can now measure them in ticks.
+- Client retries would turn EXP-0015's "rejected" commands into applied ones.
 
-After v1.3, ask the owner which [backlog](backlog.md) candidate comes next.
+**Lessons from v1.3:**
+- Keep new measurements out of committed tables. The timeline and series
+  tables are separate files, so all six earlier datasets still regenerate byte
+  for byte.
+- Check a new measure against an independent one. The timeline reproduced
+  EXP-0011's manual replays, and the golden master's hand-checked trace pinned
+  its exact values.
+- Look for edge cases of a metric's definition in the data (EXP-0017, seed 14),
+  and record them rather than redefining the metric after the run.
 
 **Lessons from v1.2:**
 - Design the scenario that can show a feature's *benefit* together with the
@@ -113,6 +125,6 @@ After v1.3, ask the owner which [backlog](backlog.md) candidate comes next.
   original test. Write a separate test that asserts safety and records the
   liveness outcome exactly.
 
-Owner items still open: the student's explain-back (study plan items 1–30),
+Owner items still open: the student's explain-back (study plan items 1–33),
 rehearsing and rewriting the presentation, course rules, a license, CI billing,
 and a run of the laboratory on a real desktop.

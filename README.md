@@ -3,8 +3,9 @@
 A **pure Java, JDK-only** distributed-systems simulation laboratory for learning
 object-oriented design, consensus, and fault tolerance through reproducible experiments.
 
-**Current state: v1.2 complete** (opt-in CheckQuorum and PreVote, after the
-v1.0 experiment runner, charts, and presentation materials). Five virtual nodes exchange
+**Current state: v1.3 complete** (time-series metrics, after opt-in PreVote
+and CheckQuorum, the v1.0 experiment runner, charts, and presentation
+materials). Five virtual nodes exchange
 immutable messages over a fixed topology inside one deterministic event scheduler.
 Per-link latency is fixed, or varied with seeded jitter and loss (SplitMix64 keyed
 streams). On top of that, five Raft nodes:
@@ -25,10 +26,14 @@ trace from the command line.
 
 An experiment runner executes plans (scenarios × network conditions × seeds). It
 writes per-run and summary CSV tables, each bound to the commit and a digest of
-the sources, and draws bar charts. The committed datasets regenerate byte for
-byte: [EXP-0002](docs/06-experiments/EXP-0002-majority-partition.md) and
-[EXP-0011](docs/06-experiments/EXP-0011-loss-and-elections.md), and the PreVote
-and CheckQuorum comparisons, EXP-0013 to EXP-0016. Finite seeded runs are evidence, not proof, and ticks are not seconds.
+the sources, and draws bar charts. On request it also follows each run over
+time: whether a leader that could commit existed at every tick, and how long
+stale leaders lasted. Those results go into timeline and series tables and line
+charts. The committed datasets regenerate byte for byte:
+- [EXP-0002](docs/06-experiments/EXP-0002-majority-partition.md) and
+  [EXP-0011](docs/06-experiments/EXP-0011-loss-and-elections.md);
+- the PreVote and CheckQuorum comparisons, EXP-0013 to EXP-0016;
+- the time-series measurements, EXP-0017 and EXP-0018. Finite seeded runs are evidence, not proof, and ticks are not seconds.
 
 Application code, tests, build/packaging, the architecture check, and the vault
 checker use only the Java standard library. No external build system, library, test
@@ -193,8 +198,15 @@ window's end state into an image without a display.
 and prints one CSV row per run, for example
 [docs/06-experiments/data/exp-0011.plan](docs/06-experiments/data/exp-0011.plan),
 which has 150 runs at five loss levels. `report PLAN DIR` also writes the
-summary and one PNG bar chart per `chart` line. Every CSV starts with a
-provenance line:
+summary and one PNG bar chart per `chart` line. A plan with `series` lines
+(v1.3, [ADR-0014](docs/05-decisions/0014-time-series-metrics.md)) also gets:
+- a timeline table, with per run the ticks without an available leader, the
+  ticks with a stale leader, and the tick it settled;
+- a series table, sampled every 10 ticks;
+- one line chart per series and per set of conditions.
+
+`timeline PLAN` prints the timeline table. Every CSV starts with a provenance
+line:
 
 ```text
 # chronos-results/1 experiment=exp-0011 runs=150 revision=1c19591… sources=f50b41ae… java=25.0.4.1+1-LTS
@@ -215,7 +227,7 @@ tick=10 event=second-at-ten
 
 - [Vault home](docs/00-home.md): open `docs/` as an Obsidian vault.
 - [Current status](docs/01-project/status.md) and [verification evidence](docs/01-project/verification.md).
-- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0013](docs/05-decisions/0013-checkquorum.md), and the [experiment register](docs/06-experiments/index.md).
+- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0014](docs/05-decisions/0014-time-series-metrics.md), and the [experiment register](docs/06-experiments/index.md).
 - [CLAUDE.md](CLAUDE.md) and [Claude Code initialization prompt](docs/99-claude/initialization-prompt.md).
 - [Setup](docs/01-project/setup.md) and [JDK-only decision](docs/05-decisions/0005-jdk-only-project.md).
 

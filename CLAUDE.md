@@ -8,9 +8,9 @@ elections (ADR-0008); v0.4 Raft replication, recovery, partitions, and client
 commands (ADR-0009, EXP-0002, EXP-0009); v0.5 Swing/AWT laboratory with replayable
 scripts (ADR-0010, EXP-0010); v1.0 experiment runner, datasets, charts, and draft
 presentation (ADR-0011, EXP-0011, EXP-0012); v1.1 opt-in PreVote (ADR-0012,
-EXP-0013, EXP-0014); v1.2 opt-in CheckQuorum (ADR-0013, EXP-0015, EXP-0016).
-**Committed by the owner (2026-10-21), in progress:** v1.3 time-series metrics
-(ADR-0014). After v1.3, the owner chooses the next milestone from the backlog. The user has authorized
+EXP-0013, EXP-0014); v1.2 opt-in CheckQuorum (ADR-0013, EXP-0015, EXP-0016); v1.3
+time-series metrics (ADR-0014, EXP-0017, EXP-0018). **No milestone after v1.3 is
+committed:** the owner chooses the next one from the backlog, and it gets an ADR first. After v1.3, the owner chooses the next milestone from the backlog. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are
 plans only.
@@ -39,7 +39,7 @@ are evidence of earlier configurations, not current tooling instructions.
   time/order; `network` owns virtual nodes, links, delivery, timers, faults, and traces;
   `consensus` holds Raft and `RaftCluster`; `experiment` holds plans, metrics, and
   the runner; `visualization` holds the headless lab session, scripts, and read
-  model; `ui` holds the Swing shell; `chart` draws bar charts and sees no other
+  model; `ui` holds the Swing shell; `chart` draws bar and line charts and sees no other
   chronos package.
   No real sockets or thread-per-node design.
   The engine never imports UI classes; `check-architecture` enforces package rules.
@@ -71,8 +71,9 @@ The packaged program runs with `java -jar build/chronos.jar` (five-node flood tr
 `java -jar build/chronos.jar stale-leader` (a cut-off leader; ADR-0013; the Raft demos
 and `lab` also take `prevote=on` and `checkquorum=on`),
 `java -jar build/chronos.jar ordering` (v0.1 ordering demo), `lab` (window; needs a display),
-`script FILE` (replay a lab script), `render FILE PNG`, `experiment PLAN` (CSV rows), or
-`report PLAN DIR` (CSVs with provenance, and charts). Generated outputs stay in ignored `build/`;
+`script FILE` (replay a lab script), `render FILE PNG`, `experiment PLAN` (CSV rows),
+`timeline PLAN` (time metrics per run), or `report PLAN DIR` (CSVs with provenance, and
+charts; plans with `series` lines also get timeline and series tables and line charts). Generated outputs stay in ignored `build/`;
 committed datasets live in `docs/06-experiments/data/` and are regenerated at a clean revision.
 `tools/LabWalkthrough.java` checks the real window manually (Xvfb in the cloud session).
 Record actual command, JDK/OS, result, source revision, and limitations. Report
