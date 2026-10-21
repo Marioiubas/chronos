@@ -81,6 +81,7 @@ public record ClusterView(SimTime now, List<NodeView> nodes, List<NodeId> partit
         NodeView.Status status = down ? NodeView.Status.DOWN : switch (state.role()) {
             case LEADER -> NodeView.Status.LEADER;
             case CANDIDATE -> NodeView.Status.CANDIDATE;
+            case PRE_CANDIDATE -> NodeView.Status.PRE_CANDIDATE;
             case FOLLOWER -> NodeView.Status.FOLLOWER;
         };
         List<LogEntry> log = node.log();

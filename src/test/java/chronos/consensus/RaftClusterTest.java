@@ -16,6 +16,8 @@ import static chronos.testing.TestSupport.*;
 /** Five real RaftNodes: liveness observations under stated timing, and safety checks. */
 public final class RaftClusterTest {
     private static final RaftConfig CONFIG = new RaftConfig(20, 40, 8);
+    /** Every safety test runs with and without PreVote (ADR-0012). */
+    private static final List<RaftConfig> BOTH = List.of(CONFIG, CONFIG.withPreVote(true));
 
     public static List<TestCase> cases() {
         var suite = new RaftClusterTest();
@@ -29,7 +31,9 @@ public final class RaftClusterTest {
                 new TestCase("RaftClusterTest.safetyHoldsUnderEveryFaultWithCommands", suite::safetyHoldsUnderEveryFaultWithCommands),
                 new TestCase("RaftClusterTest.clusterRejectsUnknownNodes", suite::clusterRejectsUnknownNodes),
                 new TestCase("RaftClusterTest.currentLeaderIgnoresCrashedNodes", suite::currentLeaderIgnoresCrashedNodes),
-                new TestCase("RaftClusterTest.violationsIncludeFinalLogChecks", suite::violationsIncludeFinalLogChecks)
+                new TestCase("RaftClusterTest.violationsIncludeFinalLogChecks", suite::violationsIncludeFinalLogChecks),
+                new TestCase("RaftClusterTest.preVoteStopsTheDisruptiveRejoin", suite::preVoteStopsTheDisruptiveRejoin),
+                new TestCase("RaftClusterTest.preVoteMinorityStillCannotCommit", suite::preVoteMinorityStillCannotCommit)
         );
     }
 
@@ -100,13 +104,15 @@ public final class RaftClusterTest {
 
     private void safetyHoldsUnderLossJitterAndCrashes() {
         // No liveness promise here: only that the invariants hold and nothing fails.
-        for (long seed = 1; seed <= 25; seed++) {
-            var cluster = cluster(CONFIG, 2, new NetworkConditions(seed, 3, 200));
-            cluster.network().scheduleCrash(new SimTime(90), new NodeId((int) (seed % 5) + 1));
-            cluster.network().scheduleCrash(new SimTime(150), new NodeId((int) ((seed + 2) % 5) + 1));
-            cluster.network().runUntil(new SimTime(300), 100_000);
-            assertFalse(cluster.network().failed());
-            assertEquals(List.of(), cluster.violations());
+        for (RaftConfig config : BOTH) {
+            for (long seed = 1; seed <= 25; seed++) {
+                var cluster = cluster(config, 2, new NetworkConditions(seed, 3, 200));
+                cluster.network().scheduleCrash(new SimTime(90), new NodeId((int) (seed % 5) + 1));
+                cluster.network().scheduleCrash(new SimTime(150), new NodeId((int) ((seed + 2) % 5) + 1));
+                cluster.network().runUntil(new SimTime(300), 100_000);
+                assertFalse(cluster.network().failed());
+                assertEquals(List.of(), cluster.violations());
+            }
         }
     }
 
@@ -186,24 +192,91 @@ public final class RaftClusterTest {
 
     private void safetyHoldsUnderEveryFaultWithCommands() {
         // Loss, jitter, crashes, recoveries, partitions, and commands to arbitrary nodes.
-        for (long seed = 1; seed <= 25; seed++) {
-            var cluster = cluster(CONFIG, 2, new NetworkConditions(seed, 3, 150));
-            var network = cluster.network();
-            for (int i = 0; i < 20; i++) {
-                network.scheduleInput(new SimTime(30 + 15L * i), new NodeId((int) ((seed + i) % 5) + 1),
-                        new ClientCommand("s" + seed + "-c" + i));
+        for (RaftConfig config : BOTH) {
+            for (long seed = 1; seed <= 25; seed++) {
+                var cluster = cluster(config, 2, new NetworkConditions(seed, 3, 150));
+                var network = cluster.network();
+                for (int i = 0; i < 20; i++) {
+                    network.scheduleInput(new SimTime(30 + 15L * i), new NodeId((int) ((seed + i) % 5) + 1),
+                            new ClientCommand("s" + seed + "-c" + i));
+                }
+                NodeId first = new NodeId((int) (seed % 5) + 1);
+                NodeId second = new NodeId((int) ((seed + 2) % 5) + 1);
+                network.scheduleCrash(new SimTime(80), first);
+                network.schedulePartition(new SimTime(120), List.of(second, new NodeId((int) ((seed + 3) % 5) + 1)));
+                network.scheduleRecover(new SimTime(160), first);
+                network.scheduleCrash(new SimTime(200), second);
+                network.scheduleHeal(new SimTime(240));
+                network.scheduleRecover(new SimTime(260), second);
+                network.runUntil(new SimTime(450), 200_000);
+                assertFalse(network.failed());
+                assertEquals(List.of(), cluster.violations());
             }
-            NodeId first = new NodeId((int) (seed % 5) + 1);
-            NodeId second = new NodeId((int) ((seed + 2) % 5) + 1);
-            network.scheduleCrash(new SimTime(80), first);
-            network.schedulePartition(new SimTime(120), List.of(second, new NodeId((int) ((seed + 3) % 5) + 1)));
-            network.scheduleRecover(new SimTime(160), first);
-            network.scheduleCrash(new SimTime(200), second);
-            network.scheduleHeal(new SimTime(240));
-            network.scheduleRecover(new SimTime(260), second);
-            network.runUntil(new SimTime(450), 200_000);
-            assertFalse(network.failed());
+        }
+    }
+
+    private void preVoteMinorityStillCannotCommit() {
+        // The minority-leader split above, with PreVote. Safety holds in every seed. Liveness is
+        // not promised: the three-node side needs all three votes, and granting a pre-vote does
+        // not reset the voter's timer, so in seed 10 its candidates split again and again and it
+        // has no leader until after the heal (an observation, recorded exactly).
+        var leaderlessAt200 = new ArrayList<Long>();
+        for (long seed = 1; seed <= 10; seed++) {
+            var cluster = cluster(CONFIG.withPreVote(true), 2, new NetworkConditions(seed, 0, 0));
+            cluster.network().runUntil(new SimTime(100), 100_000);
+            NodeId oldLeader = cluster.currentLeader().orElseThrow();
+            var minority = new TreeSet<NodeId>(List.of(oldLeader));
+            minority.add(cluster.members().stream().filter(id -> !id.equals(oldLeader)).findFirst().orElseThrow());
+            var majority = cluster.members().stream().filter(id -> !minority.contains(id)).toList();
+            cluster.network().schedulePartition(new SimTime(100), minority);
+            cluster.network().scheduleInput(new SimTime(110), oldLeader, new ClientCommand("minority"));
+            cluster.network().runUntil(new SimTime(200), 100_000);
+            assertTrue(cluster.node(oldLeader).commitIndex() < cluster.node(oldLeader).log().size());
+            var newLeader = cluster.currentLeaderAmong(majority);
+            if (newLeader.isPresent()) {
+                cluster.network().scheduleInput(new SimTime(200), newLeader.get(), new ClientCommand("majority"));
+            } else {
+                leaderlessAt200.add(seed);
+            }
+            cluster.network().scheduleHeal(new SimTime(220));
+            cluster.network().runUntil(new SimTime(500), 100_000);
             assertEquals(List.of(), cluster.violations());
+            var logs = cluster.logs();
+            for (var log : logs.values()) {
+                assertEquals(logs.firstEntry().getValue(), log);
+                assertEquals(newLeader.isPresent(), commands(log).contains("majority"));
+                assertFalse(commands(log).contains("minority"));
+            }
+        }
+        assertEquals(List.of(10L), leaderlessAt200);
+    }
+
+    private void preVoteStopsTheDisruptiveRejoin() {
+        // The leader keeps three of five; the other two are cut off for 100 ticks, then rejoin.
+        // Without PreVote they come back with higher terms and depose it in every seed tried;
+        // with PreVote their terms never move, and the first leader is the only one.
+        for (long seed = 1; seed <= 10; seed++) {
+            for (RaftConfig config : BOTH) {
+                var cluster = cluster(config, 2, new NetworkConditions(seed, 0, 0));
+                var network = cluster.network();
+                network.runUntil(new SimTime(100), 100_000);
+                NodeId leader = cluster.currentLeader().orElseThrow();
+                long term = cluster.node(leader).state().term();
+                var cutOff = cluster.members().stream().filter(id -> !id.equals(leader)).limit(2).toList();
+                network.schedulePartition(new SimTime(100), cutOff);
+                network.scheduleHeal(new SimTime(200));
+                network.runUntil(new SimTime(400), 100_000);
+                assertEquals(List.of(), cluster.violations());
+                var leaders = RaftInvariants.leaders(network.trace());
+                if (config.preVote()) {
+                    assertEquals(Map.of(term, leader), Map.copyOf(leaders));
+                    for (NodeId id : cluster.members()) {
+                        assertEquals(term, cluster.node(id).state().term());
+                    }
+                } else {
+                    assertTrue(leaders.size() >= 2 && leaders.lastKey() > term);
+                }
+            }
         }
     }
 

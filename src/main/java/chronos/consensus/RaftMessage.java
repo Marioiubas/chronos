@@ -27,6 +27,27 @@ public sealed interface RaftMessage extends MessageBody {
         }
     }
 
+    /**
+     * A pre-candidate asks whether it would get a vote in {@code term}, its current
+     * term plus one, describing its last log entry (ADR-0012). The term is a proposal:
+     * nobody holds it yet, so receiving it changes no one's term.
+     */
+    record PreVote(long term, long lastLogIndex, long lastLogTerm) implements RaftMessage {
+        public PreVote {
+            if (term < 1) {
+                throw new IllegalArgumentException("Elections happen in terms >= 1");
+            }
+            new LogPosition(lastLogIndex, lastLogTerm); // validates the index/term pair
+        }
+    }
+
+    /** A pre-vote answer: a grant echoes the proposed term; a refusal carries the voter's current term. */
+    record PreVoteReply(long term, boolean granted) implements RaftMessage {
+        public PreVoteReply {
+            requireTerm(term);
+        }
+    }
+
     /** Leader heartbeat or replication request; v0.3 sends only empty heartbeats. */
     record AppendEntries(long term, long prevLogIndex, long prevLogTerm, List<LogEntry> entries,
             long leaderCommit) implements RaftMessage {

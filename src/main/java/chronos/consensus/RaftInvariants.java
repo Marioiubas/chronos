@@ -19,6 +19,8 @@ import java.util.TreeMap;
  *   <li>Vote discipline: within a term, a node's vote never changes once cast.</li>
  *   <li>Leader legitimacy: a node becomes leader only after a majority of the
  *       cluster was observed voting for it in that term.</li>
+ *   <li>Pre-vote keeps the term (ADR-0012): a node becomes a pre-candidate only in
+ *       the term of its previous observation.</li>
  *   <li>State-machine safety: no two different entries are ever applied at one
  *       index, across nodes and incarnations.</li>
  *   <li>Apply order: each incarnation of a node applies indexes 1, 2, 3, ... with
@@ -147,6 +149,10 @@ public final class RaftInvariants {
             Long previousTerm = lastTerm.put(node, state.term());
             if (previousTerm != null && state.term() < previousTerm) {
                 errors.add(at + "term decreased from " + previousTerm + " to " + state.term());
+            }
+            if (state.role() == Role.PRE_CANDIDATE && (previousTerm == null || state.term() != previousTerm)) {
+                errors.add(at + "became a pre-candidate in term " + state.term()
+                        + (previousTerm == null ? " without an earlier state" : " after term " + previousTerm));
             }
             var votesInTerm = votes.computeIfAbsent(state.term(), term -> new TreeMap<>());
             if (state.votedFor() != null) {

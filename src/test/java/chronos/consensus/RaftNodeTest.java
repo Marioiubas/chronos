@@ -26,6 +26,9 @@ public final class RaftNodeTest {
     private static final RaftConfig PATIENT = new RaftConfig(50, 60, 10);
     /** n1 times out at exactly t=6 after any reset and heartbeats every 4 ticks as leader. */
     private static final RaftConfig PROMPT = new RaftConfig(6, 6, 4);
+    private static final RaftConfig PRE_PROMPT = PROMPT.withPreVote(true);
+    private static final RaftConfig PRE_PATIENT = PATIENT.withPreVote(true);
+    private static final NodeId N4 = new NodeId(4);
     private static final String NOOP_1 = new LogEntry(1, RaftNode.NOOP).toString();
 
     private record Note(String text) implements MessageBody {}
@@ -106,8 +109,24 @@ public final class RaftNodeTest {
                 new TestCase("RaftNodeTest.nonLeadersRejectCommandsVisibly", suite::nonLeadersRejectCommandsVisibly),
                 new TestCase("RaftNodeTest.recoveryKeepsDurableStateAndRebuildsTheStateMachine", suite::recoveryKeepsDurableStateAndRebuildsTheStateMachine),
                 new TestCase("RaftNodeTest.recoveredLeaderReturnsAsAFollower", suite::recoveredLeaderReturnsAsAFollower),
-                new TestCase("RaftNodeTest.halfOfAnEvenClusterCannotCommit", suite::halfOfAnEvenClusterCannotCommit)
+                new TestCase("RaftNodeTest.halfOfAnEvenClusterCannotCommit", suite::halfOfAnEvenClusterCannotCommit),
+                new TestCase("RaftNodeTest.majorityOfPreVotesStartsTheRealElection", suite::majorityOfPreVotesStartsTheRealElection),
+                new TestCase("RaftNodeTest.grantingAPreVoteChangesNothing", suite::grantingAPreVoteChangesNothing),
+                new TestCase("RaftNodeTest.voterRefusesEachPreVoteConditionAlone", suite::voterRefusesEachPreVoteConditionAlone),
+                new TestCase("RaftNodeTest.refusalWithAHigherTermIsAdoptedButGrantsAreNot", suite::refusalWithAHigherTermIsAdoptedButGrantsAreNot),
+                new TestCase("RaftNodeTest.staleAndDuplicatePreVotesDoNotCount", suite::staleAndDuplicatePreVotesDoNotCount),
+                new TestCase("RaftNodeTest.preCandidateFollowsItsTermsLeaderAndIgnoresLateGrants", suite::preCandidateFollowsItsTermsLeaderAndIgnoresLateGrants),
+                new TestCase("RaftNodeTest.preCandidateThatGrantsARealVoteFollows", suite::preCandidateThatGrantsARealVoteFollows),
+                new TestCase("RaftNodeTest.splitElectionRestartsWithAPreVote", suite::splitElectionRestartsWithAPreVote),
+                new TestCase("RaftNodeTest.recoveryForgetsLeaderContact", suite::recoveryForgetsLeaderContact),
+                new TestCase("RaftNodeTest.singleNodePassesItsOwnPreVote", suite::singleNodePassesItsOwnPreVote)
         );
+    }
+
+    /** Lines a peer received whose body starts with {@code kind}. */
+    private static List<String> receivedOfKind(Cluster cluster, NodeId peer, String kind) {
+        return cluster.peers().get(peer).received.stream()
+                .filter(line -> line.substring(line.indexOf(' ') + 1).startsWith(kind + "[")).toList();
     }
 
     /** n1's observations of one kind, rendered with their time, in trace order. */
@@ -459,5 +478,156 @@ public final class RaftNodeTest {
         cluster.network().runUntil(new SimTime(11), 1000);
         assertEquals(1L, cluster.subject().commitIndex());
         assertEquals(List.of(RaftNode.NOOP), cluster.subject().appliedCommands());
+    }
+
+    private void majorityOfPreVotesStartsTheRealElection() {
+        // n1 times out at t=6 and asks for pre-votes for term 1; n2's grant arrives at t=8 (2 of 3).
+        var cluster = cluster(3, PRE_PROMPT, List.of(), Map.of(
+                N2, List.of(new Planned(7, N1, new RaftMessage.PreVoteReply(1, true)))));
+        cluster.network().runUntil(new SimTime(7), 1000);
+        // The term and the vote are unchanged, and nobody has been asked for a real vote.
+        assertEquals(new RaftState(0, Role.PRE_CANDIDATE, null, null), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(9), 1000);
+        assertEquals(new RaftState(1, Role.CANDIDATE, N1, null), cluster.subject().state());
+        assertEquals(List.of("t=7 PreVote[term=1, lastLogIndex=0, lastLogTerm=0]",
+                "t=9 RequestVote[term=1, lastLogIndex=0, lastLogTerm=0]"), cluster.peers().get(N3).received);
+        assertEquals(List.of("t=0 RaftState[term=0, role=FOLLOWER, votedFor=null, leader=null]",
+                "t=6 RaftState[term=0, role=PRE_CANDIDATE, votedFor=null, leader=null]",
+                "t=8 RaftState[term=1, role=CANDIDATE, votedFor=n1, leader=null]"), observed(cluster, RaftState.class));
+        assertEquals(List.of(), RaftInvariants.violations(cluster.network().trace(), 3));
+    }
+
+    private void grantingAPreVoteChangesNothing() {
+        // n2 asks at t=1 whether n1 would vote for it in term 1; n1 has heard from no leader.
+        var cluster = cluster(3, PRE_PROMPT, List.of(), Map.of(
+                N2, List.of(new Planned(1, N1, new RaftMessage.PreVote(1, 0, 0)))));
+        cluster.network().runUntil(new SimTime(5), 1000);
+        assertEquals(List.of("t=3 PreVoteReply[term=1, granted=true]"), cluster.peers().get(N2).received);
+        // Not the term, not the vote, and not the timer: a reset at t=2 would move the timeout to t=8.
+        assertEquals(new RaftState(0, Role.FOLLOWER, null, null), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(6), 1000);
+        assertEquals(new RaftState(0, Role.PRE_CANDIDATE, null, null), cluster.subject().state());
+    }
+
+    private void voterRefusesEachPreVoteConditionAlone() {
+        // The proposed term is not above n1's: n2's real election already moved n1 to term 3.
+        var notHigher = cluster(3, PRE_PATIENT, List.of(), Map.of(
+                N2, List.of(new Planned(1, N1, new RaftMessage.RequestVote(3, 0, 0))),
+                N3, List.of(new Planned(2, N1, new RaftMessage.PreVote(3, 0, 0)),
+                        new Planned(3, N1, new RaftMessage.PreVote(4, 0, 0)))));
+        notHigher.network().runUntil(new SimTime(10), 1000);
+        assertEquals(List.of("t=4 PreVoteReply[term=3, granted=false]", "t=5 PreVoteReply[term=4, granted=true]"),
+                notHigher.peers().get(N3).received);
+        // The log is behind: n1's last entry has term 2; the same request with term 2 is granted.
+        var behind = cluster(3, PRE_PATIENT, List.of(new LogEntry(2, "x")), Map.of(
+                N3, List.of(new Planned(1, N1, new RaftMessage.PreVote(5, 1, 1)),
+                        new Planned(2, N1, new RaftMessage.PreVote(5, 1, 2)))));
+        behind.network().runUntil(new SimTime(10), 1000);
+        assertEquals(List.of("t=3 PreVoteReply[term=0, granted=false]", "t=4 PreVoteReply[term=5, granted=true]"),
+                behind.peers().get(N3).received);
+        // A leader was heard: n2's heartbeat reaches n1 at t=2, and the minimum timeout is 50,
+        // so a pre-vote arriving at t=51 is refused and one arriving at t=52 is granted.
+        var lease = cluster(3, PRE_PATIENT, List.of(), Map.of(
+                N2, List.of(new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(), 0))),
+                N3, List.of(new Planned(50, N1, new RaftMessage.PreVote(2, 0, 0)),
+                        new Planned(51, N1, new RaftMessage.PreVote(2, 0, 0)))));
+        lease.network().runUntil(new SimTime(53), 1000);
+        assertEquals(List.of("t=52 PreVoteReply[term=1, granted=false]", "t=53 PreVoteReply[term=2, granted=true]"),
+                receivedOfKind(lease, N3, "PreVoteReply"));
+        // A leader refuses: n1 leads term 1 from t=7 (it uses no PreVote itself).
+        var leading = cluster(5, new RaftConfig(5, 5, 1), List.of(), Map.of(
+                N2, List.of(new Planned(6, N1, new RaftMessage.VoteReply(1, true))),
+                N3, List.of(new Planned(6, N1, new RaftMessage.VoteReply(1, true))),
+                N4, List.of(new Planned(8, N1, new RaftMessage.PreVote(2, 1, 1)))));
+        leading.network().runUntil(new SimTime(10), 1000);
+        assertEquals(Role.LEADER, leading.subject().state().role());
+        assertEquals(List.of("t=10 PreVoteReply[term=1, granted=false]"), receivedOfKind(leading, N4, "PreVoteReply"));
+    }
+
+    private void refusalWithAHigherTermIsAdoptedButGrantsAreNot() {
+        // n1 asks for term 1 at t=6. A grant for another proposal (term 5) is neither counted
+        // nor adopted; a refusal from a voter already in term 4 makes n1 a follower of term 4.
+        var cluster = cluster(3, PRE_PROMPT, List.of(), Map.of(
+                N2, List.of(new Planned(7, N1, new RaftMessage.PreVoteReply(5, true))),
+                N3, List.of(new Planned(8, N1, new RaftMessage.PreVoteReply(4, false)))));
+        cluster.network().runUntil(new SimTime(8), 1000);
+        assertEquals(new RaftState(0, Role.PRE_CANDIDATE, null, null), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(9), 1000);
+        assertEquals(new RaftState(4, Role.FOLLOWER, null, null), cluster.subject().state());
+    }
+
+    private void staleAndDuplicatePreVotesDoNotCount() {
+        // Five members: n1 needs 3 pre-votes for term 1. n2 grants twice and n3 grants another
+        // proposal (term 2); only n4's grant at t=10 makes the third.
+        var cluster = cluster(5, PRE_PROMPT, List.of(), Map.of(
+                N2, List.of(new Planned(7, N1, new RaftMessage.PreVoteReply(1, true)),
+                        new Planned(8, N1, new RaftMessage.PreVoteReply(1, true))),
+                N3, List.of(new Planned(7, N1, new RaftMessage.PreVoteReply(2, true))),
+                N4, List.of(new Planned(9, N1, new RaftMessage.PreVoteReply(1, true)))));
+        cluster.network().runUntil(new SimTime(9), 1000);
+        assertEquals(new RaftState(0, Role.PRE_CANDIDATE, null, null), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(10), 1000);
+        assertEquals(new RaftState(1, Role.CANDIDATE, N1, null), cluster.subject().state());
+    }
+
+    private void preCandidateFollowsItsTermsLeaderAndIgnoresLateGrants() {
+        // n1 votes for n2 in term 1 at t=2, so its timer next fires at t=8: a pre-candidate in
+        // term 1, still backing n2. n2, now leader of term 1, reaches it at t=10. Two grants for
+        // n1's proposal arrive at t=11, when it is a follower again, and change nothing.
+        var cluster = cluster(3, PRE_PROMPT, List.of(), Map.of(
+                N2, List.of(new Planned(1, N1, new RaftMessage.RequestVote(1, 0, 0)),
+                        new Planned(9, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(), 0)),
+                        new Planned(10, N1, new RaftMessage.PreVoteReply(2, true))),
+                N3, List.of(new Planned(10, N1, new RaftMessage.PreVoteReply(2, true)))));
+        cluster.network().runUntil(new SimTime(9), 1000);
+        assertEquals(new RaftState(1, Role.PRE_CANDIDATE, N2, null), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(12), 1000);
+        assertEquals(new RaftState(1, Role.FOLLOWER, N2, N2), cluster.subject().state());
+        assertEquals(List.of(), RaftInvariants.violations(cluster.network().trace(), 3));
+    }
+
+    private void preCandidateThatGrantsARealVoteFollows() {
+        // n2's refusal carries term 1, so n1 follows term 1 without a vote. Its timer still fires
+        // at t=6, making it a pre-candidate of term 1. n3, a candidate of term 1, asks for its vote
+        // at t=7: n1 grants it and now backs n3 as a follower.
+        var cluster = cluster(3, PRE_PROMPT, List.of(), Map.of(
+                N2, List.of(new Planned(1, N1, new RaftMessage.VoteReply(1, false))),
+                N3, List.of(new Planned(6, N1, new RaftMessage.RequestVote(1, 0, 0)))));
+        cluster.network().runUntil(new SimTime(6), 1000);
+        assertEquals(new RaftState(1, Role.PRE_CANDIDATE, null, null), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(8), 1000);
+        assertEquals(new RaftState(1, Role.FOLLOWER, N3, null), cluster.subject().state());
+        assertEquals(List.of("t=8 VoteReply[term=1, granted=true]"), receivedOfKind(cluster, N3, "VoteReply"));
+    }
+
+    private void splitElectionRestartsWithAPreVote() {
+        // n1 passes its pre-vote at t=8 but wins no votes. At t=14 it times out as a candidate of
+        // term 1 and asks for pre-votes for term 2, keeping its term-1 vote for itself.
+        var cluster = cluster(3, PRE_PROMPT, List.of(), Map.of(
+                N2, List.of(new Planned(7, N1, new RaftMessage.PreVoteReply(1, true)))));
+        cluster.network().runUntil(new SimTime(14), 1000);
+        assertEquals(new RaftState(1, Role.PRE_CANDIDATE, N1, null), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(15), 1000);
+        assertEquals(List.of("t=7 PreVote[term=1, lastLogIndex=0, lastLogTerm=0]",
+                "t=15 PreVote[term=2, lastLogIndex=0, lastLogTerm=0]"), receivedOfKind(cluster, N3, "PreVote"));
+        assertEquals(List.of(), RaftInvariants.violations(cluster.network().trace(), 3));
+    }
+
+    private void recoveryForgetsLeaderContact() {
+        // n2's heartbeat reaches n1 at t=2. n1 crashes at t=3 and recovers at t=4 without that
+        // memory, so n3's pre-vote arriving at t=6 (well within the 50-tick minimum) is granted.
+        var cluster = cluster(3, PRE_PATIENT, List.of(), Map.of(
+                N2, List.of(new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(), 0))),
+                N3, List.of(new Planned(5, N1, new RaftMessage.PreVote(2, 0, 0)))));
+        cluster.network().scheduleCrash(new SimTime(3), N1);
+        cluster.network().scheduleRecover(new SimTime(4), N1);
+        cluster.network().runUntil(new SimTime(10), 1000);
+        assertEquals(List.of("t=7 PreVoteReply[term=2, granted=true]"), receivedOfKind(cluster, N3, "PreVoteReply"));
+    }
+
+    private void singleNodePassesItsOwnPreVote() {
+        var alone = cluster(1, PRE_PROMPT, List.of(), Map.of());
+        alone.network().runUntil(new SimTime(6), 1000);
+        assertEquals(new RaftState(1, Role.LEADER, N1, N1), alone.subject().state());
     }
 }

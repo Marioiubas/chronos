@@ -16,7 +16,7 @@ public record NodeView(NodeId id, Status status, long term, NodeId votedFor, Nod
      * because a crashed node is drawn the same whatever role it last had.
      */
     public enum Status {
-        LEADER, CANDIDATE, FOLLOWER, DOWN
+        LEADER, CANDIDATE, PRE_CANDIDATE, FOLLOWER, DOWN
     }
 
     public NodeView {

@@ -56,6 +56,12 @@ public final class RaftValuesTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new RaftMessage.AppendEntries(1, 0, 0, List.of(), -1));
         assertThrows(IllegalArgumentException.class, () -> new RaftMessage.AppendReply(1, true, -1));
+        assertThrows(IllegalArgumentException.class, () -> new RaftMessage.PreVote(0, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> new RaftMessage.PreVote(1, 2, 0));
+        assertThrows(IllegalArgumentException.class, () -> new RaftMessage.PreVoteReply(-1, false));
+        assertThrows(IllegalArgumentException.class, () -> new RaftConfig(10, 20, 10, true));
+        assertEquals(new RaftConfig(10, 20, 5, false), new RaftConfig(10, 20, 5));
+        assertEquals(new RaftConfig(10, 20, 5, true), new RaftConfig(10, 20, 5).withPreVote(true));
         assertThrows(IllegalArgumentException.class, () -> new RaftState(-1, Role.FOLLOWER, null, null));
         var mutable = new ArrayList<LogEntry>(List.of(new LogEntry(1, "a")));
         var append = new RaftMessage.AppendEntries(1, 0, 0, mutable, 0);
@@ -183,6 +189,12 @@ public final class RaftValuesTest {
         assertSingleViolation("term decreased from 1 to 0", append(legitimate, state(4, 2, 0, Role.FOLLOWER, 0, 0)));
         assertSingleViolation("changed its term-1 vote from n1 to n4",
                 append(legitimate, state(4, 3, 1, Role.FOLLOWER, 4, 0)));
+        // PreVote (ADR-0012): a pre-candidate keeps the term of its previous state.
+        assertEquals(List.of(), RaftInvariants.violations(append(legitimate, state(4, 2, 1, Role.PRE_CANDIDATE, 1, 0)), 5));
+        assertSingleViolation("became a pre-candidate in term 2 after term 1",
+                append(legitimate, state(4, 2, 2, Role.PRE_CANDIDATE, 0, 0)));
+        assertSingleViolation("became a pre-candidate in term 1 without an earlier state",
+                append(legitimate, state(4, 4, 1, Role.PRE_CANDIDATE, 0, 0)));
         assertSingleViolation("with only 2 observed votes of 5", List.of(
                 state(1, 1, 1, Role.CANDIDATE, 1, 0),
                 state(2, 2, 1, Role.FOLLOWER, 1, 0),

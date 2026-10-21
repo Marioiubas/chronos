@@ -1,6 +1,7 @@
 package chronos.consensus;
 
 import chronos.core.NodeId;
+import chronos.core.SimTime;
 import chronos.network.Message;
 import chronos.network.MessageBody;
 import chronos.network.NodeBehavior;
@@ -15,7 +16,8 @@ import java.util.TreeSet;
 /**
  * One Raft server for fixed membership, following the Raft paper's Figure 2: leader
  * election and heartbeats (v0.3, ADR-0008), log replication, commitment, and a
- * state machine, plus crash recovery (v0.4, ADR-0009).
+ * state machine, plus crash recovery (v0.4, ADR-0009). With {@link RaftConfig#preVote()},
+ * an election starts with a pre-vote phase (v1.1, ADR-0012).
  *
  * <p>The role is a field, not a subclass, because one server changes role without
  * changing identity. Durable state (term, vote, log) survives a crash; everything
@@ -42,8 +44,11 @@ public final class RaftNode implements NodeBehavior {
 
     // Volatile state: onRecover resets all of it.
     private Role role = Role.FOLLOWER;
+    /** Votes as a candidate, or pre-votes as a pre-candidate; each phase starts it afresh. */
     private final TreeSet<NodeId> votesReceived = new TreeSet<>();
     private NodeId leader;
+    /** When this node last accepted a leader's AppendEntries; null if never (this incarnation). */
+    private SimTime lastLeaderContact;
     private long commitIndex;
     private long lastApplied;
     private final List<String> stateMachine = new ArrayList<>();
@@ -105,6 +110,7 @@ public final class RaftNode implements NodeBehavior {
         role = Role.FOLLOWER;
         votesReceived.clear();
         leader = null;
+        lastLeaderContact = null;
         commitIndex = 0;
         lastApplied = 0;
         stateMachine.clear();
@@ -130,7 +136,13 @@ public final class RaftNode implements NodeBehavior {
     @Override
     public void onTimer(NodeContext context, String timer) {
         switch (timer) {
-            case ELECTION_TIMER -> startElection(context);
+            case ELECTION_TIMER -> {
+                if (config.preVote()) {
+                    startPreVote(context);
+                } else {
+                    startElection(context);
+                }
+            }
             case HEARTBEAT_TIMER -> {
                 if (role != Role.LEADER) {
                     throw new IllegalStateException("Heartbeat timer fired on a " + role);
@@ -152,8 +164,9 @@ public final class RaftNode implements NodeBehavior {
         if (!members.contains(sender)) {
             throw new IllegalArgumentException("Message from non-member " + sender);
         }
-        // Any newer term: adopt it, forget the old vote, and follow.
-        if (body.term() > currentTerm) {
+        // Any newer term: adopt it, forget the old vote, and follow. A pre-vote request
+        // proposes a term nobody holds yet, and a grant echoes it, so neither counts.
+        if (body.term() > currentTerm && !isProposal(body)) {
             currentTerm = body.term();
             votedFor = null;
             stepDown(context, null);
@@ -161,6 +174,8 @@ public final class RaftNode implements NodeBehavior {
         switch (body) {
             case RaftMessage.RequestVote request -> onRequestVote(context, sender, request);
             case RaftMessage.VoteReply reply -> onVoteReply(context, sender, reply);
+            case RaftMessage.PreVote request -> onPreVote(context, sender, request);
+            case RaftMessage.PreVoteReply reply -> onPreVoteReply(context, sender, reply);
             case RaftMessage.AppendEntries append -> onAppendEntries(context, sender, append);
             case RaftMessage.AppendReply reply -> onAppendReply(context, sender, reply);
         }
@@ -174,6 +189,9 @@ public final class RaftNode implements NodeBehavior {
                 && candidateLog.isAtLeastAsUpToDateAs(LogPosition.lastOf(log));
         if (grant) {
             votedFor = candidate;
+            if (role == Role.PRE_CANDIDATE) {
+                stepDown(context, null); // it now backs a candidate of its own term
+            }
             resetElectionTimer(context);
         }
         context.send(candidate, new RaftMessage.VoteReply(currentTerm, grant));
@@ -190,6 +208,43 @@ public final class RaftNode implements NodeBehavior {
         }
     }
 
+    /**
+     * Answers a pre-vote without changing anything here: not the term, not the vote,
+     * not the election timer (ADR-0012). A grant needs a higher proposed term, a log at
+     * least as up-to-date as ours, and no leader heard from within the minimum timeout.
+     */
+    private void onPreVote(NodeContext context, NodeId candidate, RaftMessage.PreVote request) {
+        var candidateLog = new LogPosition(request.lastLogIndex(), request.lastLogTerm());
+        boolean grant = request.term() > currentTerm
+                && candidateLog.isAtLeastAsUpToDateAs(LogPosition.lastOf(log))
+                && !hearsFromLeader(context);
+        context.send(candidate, new RaftMessage.PreVoteReply(grant ? request.term() : currentTerm, grant));
+    }
+
+    private void onPreVoteReply(NodeContext context, NodeId voter, RaftMessage.PreVoteReply reply) {
+        // Only grants for this pre-candidate's current proposal; voters count once. A refusal
+        // with a higher term was already adopted above, like any newer term.
+        if (role != Role.PRE_CANDIDATE || !reply.granted() || reply.term() != currentTerm + 1) {
+            return;
+        }
+        votesReceived.add(voter);
+        if (hasMajority()) {
+            startElection(context);
+        }
+    }
+
+    /** True for a leader, or for a node that accepted a leader's AppendEntries within the minimum timeout. */
+    private boolean hearsFromLeader(NodeContext context) {
+        return role == Role.LEADER || (lastLeaderContact != null
+                && context.now().ticks() - lastLeaderContact.ticks() < config.electionTimeoutMin());
+    }
+
+    /** A pre-vote request, or a grant echoing it: the term is proposed, not held by anyone. */
+    private static boolean isProposal(RaftMessage body) {
+        return body instanceof RaftMessage.PreVote
+                || (body instanceof RaftMessage.PreVoteReply(_, boolean granted) && granted);
+    }
+
     private void onAppendEntries(NodeContext context, NodeId sender, RaftMessage.AppendEntries append) {
         if (append.term() < currentTerm) {
             context.send(sender, new RaftMessage.AppendReply(currentTerm, false, 0));
@@ -199,10 +254,11 @@ public final class RaftNode implements NodeBehavior {
             throw new IllegalStateException("Two leaders in term " + currentTerm + ": "
                     + (role == Role.LEADER ? context.self() : leader) + " and " + sender);
         }
-        if (role == Role.CANDIDATE) {
+        if (role == Role.CANDIDATE || role == Role.PRE_CANDIDATE) {
             stepDown(context, sender);
         }
         leader = sender;
+        lastLeaderContact = context.now();
         resetElectionTimer(context);
         // Consistency check: our log must contain the entry the leader's new entries follow.
         if (!hasEntry(append.prevLogIndex(), append.prevLogTerm())) {
@@ -244,6 +300,30 @@ public final class RaftNode implements NodeBehavior {
             // Back off one entry and retry, never below what the follower already matches.
             nextIndex.put(follower, Math.max(matchIndex.get(follower) + 1, nextIndex.get(follower) - 1));
             sendAppendEntries(context, follower);
+        }
+    }
+
+    /**
+     * PreVote (ADR-0012): ask whether a majority would vote for {@code currentTerm + 1},
+     * keeping the term and the vote; only a majority of grants starts the election.
+     */
+    private void startPreVote(NodeContext context) {
+        if (role == Role.LEADER) {
+            throw new IllegalStateException("A leader's election timer fired");
+        }
+        role = Role.PRE_CANDIDATE;
+        leader = null;
+        votesReceived.clear();
+        votesReceived.add(context.self());
+        resetElectionTimer(context);
+        if (hasMajority()) {
+            startElection(context);
+            return;
+        }
+        LogPosition last = LogPosition.lastOf(log);
+        long proposed = Math.incrementExact(currentTerm);
+        for (NodeId peer : peers(context)) {
+            context.send(peer, new RaftMessage.PreVote(proposed, last.index(), last.term()));
         }
     }
 

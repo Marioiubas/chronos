@@ -33,6 +33,7 @@ import javax.swing.JComponent;
 final class ClusterCanvas {
     static final Color LEADER = new Color(0xE0, 0xA1, 0x00);
     static final Color CANDIDATE = new Color(0xE0, 0x5A, 0x2B);
+    static final Color PRE_CANDIDATE = new Color(0x9C, 0x6A, 0xDE);
     static final Color FOLLOWER = new Color(0x3C, 0x7D, 0xD9);
     static final Color DOWN = new Color(0x9A, 0x9A, 0x9A);
     static final Color BACKGROUND = new Color(0xFA, 0xFA, 0xF7);
@@ -116,6 +117,7 @@ final class ClusterCanvas {
         return switch (status) {
             case LEADER -> LEADER;
             case CANDIDATE -> CANDIDATE;
+            case PRE_CANDIDATE -> PRE_CANDIDATE;
             case FOLLOWER -> FOLLOWER;
             case DOWN -> DOWN;
         };
@@ -176,7 +178,7 @@ final class ClusterCanvas {
             return APPEND;
         }
         return switch (kind) {
-            case "RequestVote", "VoteReply" -> VOTE;
+            case "RequestVote", "VoteReply", "PreVote", "PreVoteReply" -> VOTE;
             case "AppendReply" -> REPLY;
             default -> INPUT_OTHER;
         };
@@ -209,7 +211,7 @@ final class ClusterCanvas {
             g.setColor(colorOf(status));
             g.fillOval(x, y - 9, 10, 10);
             g.setColor(Color.DARK_GRAY);
-            String label = status.name().toLowerCase(Locale.ROOT);
+            String label = status.name().toLowerCase(Locale.ROOT).replace('_', '-');
             g.drawString(label, x + 14, y);
             x += 24 + g.getFontMetrics().stringWidth(label);
         }
