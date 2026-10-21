@@ -9,27 +9,35 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.5 client gate — 2026-10-21
+## v1.5 client gate — 2026-10-21 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
 Linux 6.18 x86_64.
 
-**Source:** the notes commit below, checked out clean in a separate
-`git worktree`. It contains:
+**Source:** clean `46c416a`, checked out in a separate `git worktree`. It
+contains:
 - ADR-0016 `95fa252`;
 - the clients, sessions, demo, metrics, and tests `624c599`;
 - EXP-0020's pre-registration `e0cc076` and its datasets `3eedce7`;
-- the notes `088fdf3`, the survivor tests `2f6c6d4` and `1013754`, and this
-  record.
+- the notes `088fdf3`, the survivor tests `2f6c6d4` and `1013754`, and the
+  probe record `46c416a`.
+
+Tool and sources were unmodified.
 
 | Command | Actual result |
 |---|---|
-| `java tools/Chronos.java verify` at the notes commit | Running when this table was first committed; the result replaces this row |
-| `experiment` on all ten committed plans | Running when this table was first committed; the result replaces this row |
-| `timeline`, and `report`'s summary, series, and timeline-summary tables, for EXP-0017, EXP-0018, and EXP-0019 | Running when this table was first committed; the result replaces this row |
+| `java tools/Chronos.java verify` at `46c416a` | **Passed**, exit 0. 268 passed, 0 failed, 268 total. Architecture rules hold in 60 deterministic-package sources and 11 Swing/AWT sources. 99 Markdown files and 820 local links. Seventeen packaged runs matched their fixtures and repeated their output |
+| `experiment` on all ten committed plans at `46c416a` | Every run row equals the committed datasets: EXP-0002, 0011, 0013 to 0020 (4570 runs) |
+| `timeline`, and `report`'s summary, series, and timeline-summary tables, for EXP-0017 to EXP-0019, and EXP-0020's summary | Every row equals the committed tables below the provenance line |
 | `verify` on the working tree then committed as `624c599` | **Passed**, exit 0. 267 passed, 0 failed. 60 deterministic and 11 Swing/AWT sources. Seventeen packaged runs matched their fixtures twice, including the three `client` traces and the client plan |
 | `experiment` on all nine earlier plans, same working tree | Every run row unchanged, and EXP-0017 to EXP-0019's timeline tables too: the request field prints nothing when absent |
 | `report` for EXP-0020 at `e0cc076`, from a clean worktree | 480 runs in about a second; the datasets in [EXP-0020](../06-experiments/EXP-0020-client-retries.md) |
+
+**Hashes at `46c416a`:** JAR SHA-256 `f34bfb62…3904`, with
+`Chronos-Source-Digest` `17c8b6d4…bef6df8`. The digest differs from EXP-0020's
+(`462d032c…`) because `1013754` made one helper package-private for a test;
+EXP-0020's 480 rows regenerate unchanged. New fixtures: the three `client`
+traces, `experiment-clients.plan`, and `experiment-clients.csv`.
 
 **Mutation probe,** first round at `3eedce7` from a clean worktree
 (`probe2.sh`; a no-op control passed both `test` and `verify`):
