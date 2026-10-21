@@ -1,0 +1,15 @@
+# chronos-experiment/1 name=exp-0025-removal
+scenario membership-remove
+scenario membership-remove-prevote
+scenario membership-remove-leasevote
+scenario membership-remove-prevote-leasevote
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+conditions jitter=1 loss=100
+chart leader_terms
+chart final_term
+chart client_completed
+series available
+metrics clients
+metrics membership
