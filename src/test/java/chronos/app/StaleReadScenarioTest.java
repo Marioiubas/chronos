@@ -22,6 +22,7 @@ public final class StaleReadScenarioTest {
                 new TestCase("StaleReadScenarioTest.aReadIndexReadWaitsForTheHealAndSeesTheWrite", suite::aReadIndexReadWaitsForTheHealAndSeesTheWrite),
                 new TestCase("StaleReadScenarioTest.readIndexIsNeverStaleOverSeedsAndConfigurations", suite::readIndexIsNeverStaleOverSeedsAndConfigurations),
                 new TestCase("StaleReadScenarioTest.theDeadlineSendsTheSecondReadAnyway", suite::theDeadlineSendsTheSecondReadAnyway),
+                new TestCase("StaleReadScenarioTest.theDeadlineMovesWithALateLeader", suite::theDeadlineMovesWithALateLeader),
                 new TestCase("StaleReadScenarioTest.runsOnOtherClusterSizes", suite::runsOnOtherClusterSizes),
                 new TestCase("StaleReadScenarioTest.renderingRepeatsAndSummarizes", suite::renderingRepeatsAndSummarizes),
                 new TestCase("StaleReadScenarioTest.readMetricsOfTheHandCheckedRuns", suite::readMetricsOfTheHandCheckedRuns)
@@ -39,7 +40,7 @@ public final class StaleReadScenarioTest {
         assertEquals(new NodeId(7), run.reader());
         assertEquals(0L, run.delay());
         // x=2 was acknowledged at t=133; the reader asked the old leader at t=134 and heard x=1, at index 2.
-        assertTrue(StaleReadScenario.completed(run.cluster(), run.writer(), StaleReadScenario.SECOND));
+        assertTrue(StaleReadScenario.completed(run.cluster(), StaleReadScenario.SECOND));
         assertEquals(new SimTime(134), run.secondReadAt());
         var reads = reads(run);
         assertEquals(List.of("1", "1"), reads.stream().map(outcome -> outcome.read().value()).toList());
@@ -97,6 +98,28 @@ public final class StaleReadScenarioTest {
                 SimTime time, NodeId node, chronos.consensus.CommandCompleted done) && node.equals(run.writer())
                 && done.command().equals(StaleReadScenario.SECOND) && time.compareTo(StaleReadScenario.DEADLINE) <= 0));
         assertEquals(List.of(), run.cluster().violations());
+    }
+
+    /**
+     * The second read comes one tick after x=2 completes or after the deadline, whichever is
+     * first, and the deadline moves with a late first leader. Some of these runs need the moved
+     * deadline: the leader was late and x=2 had not completed by the unmoved one.
+     */
+    private void theDeadlineMovesWithALateLeader() {
+        int moved = 0;
+        for (long seed = 1; seed <= 30; seed++) {
+            var run = StaleReadScenario.run(ReadMode.READ_INDEX, RaftScenario.CONFIG, new NetworkConditions(seed, 0, 300));
+            long deadline = StaleReadScenario.DEADLINE.ticks() + run.delay();
+            long completedAt = run.cluster().network().trace().stream()
+                    .filter(event -> event instanceof chronos.network.TraceEvent.Observed(_, _,
+                            chronos.consensus.CommandCompleted done) && done.command().equals(StaleReadScenario.SECOND))
+                    .mapToLong(event -> event.time().ticks()).findFirst().orElse(Long.MAX_VALUE);
+            assertEquals(Math.min(completedAt, deadline) + 1, run.secondReadAt().ticks());
+            if (run.delay() > 0 && completedAt > StaleReadScenario.DEADLINE.ticks()) {
+                moved++;
+            }
+        }
+        assertTrue(moved > 0);
     }
 
     private void runsOnOtherClusterSizes() {

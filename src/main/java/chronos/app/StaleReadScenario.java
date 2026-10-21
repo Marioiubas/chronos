@@ -78,7 +78,7 @@ public final class StaleReadScenario {
         network.scheduleInput(start.at().plus(1), writer, new ClientCommand(SECOND));
         SimTime tick = start.at();
         SimTime deadline = DEADLINE.plus(delay);
-        while (tick.compareTo(deadline) < 0 && !completed(cluster, writer, SECOND)) {
+        while (tick.compareTo(deadline) < 0 && !completed(cluster, SECOND)) {
             tick = tick.plus(1);
             events += network.runUntil(tick, RaftScenario.EVENT_BUDGET);
         }
@@ -114,11 +114,10 @@ public final class StaleReadScenario {
                 + (outcome.stale() ? ":stale" : "")).collect(Collectors.joining(","));
     }
 
-    /** True once {@code client} has observed {@code command} completed. */
-    static boolean completed(RaftCluster cluster, NodeId client, String command) {
+    /** True once a client has observed {@code command} completed; only the writer writes. */
+    static boolean completed(RaftCluster cluster, String command) {
         for (TraceEvent event : cluster.network().trace()) {
-            if (event instanceof TraceEvent.Observed(_, NodeId node, CommandCompleted done)
-                    && node.equals(client) && done.command().equals(command)) {
+            if (event instanceof TraceEvent.Observed(_, _, CommandCompleted done) && done.command().equals(command)) {
                 return true;
             }
         }
