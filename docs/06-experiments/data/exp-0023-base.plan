@@ -1,16 +1,10 @@
-# chronos-experiment/1 name=exp-0023
+# chronos-experiment/1 name=exp-0023-base
 scenario handover-transfer
 scenario handover-crash
 scenario handover-lost-target
 scenario handover-transfer-prevote
 scenario handover-crash-prevote
 scenario handover-lost-target-prevote
-scenario handover-transfer-checkquorum
-scenario handover-crash-checkquorum
-scenario handover-lost-target-checkquorum
-scenario handover-transfer-prevote-checkquorum
-scenario handover-crash-prevote-checkquorum
-scenario handover-lost-target-prevote-checkquorum
 seeds 101-200
 conditions jitter=0 loss=0
 conditions jitter=1 loss=0

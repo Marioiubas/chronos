@@ -141,9 +141,17 @@ Counterexamples:
 
 ## Method and controls
 
-- Plan: [exp-0023.plan](data/exp-0023.plan). Twelve arms; jitter 0 and 1
-  without loss, and 100‰ with jitter 1; seeds 101–200: 3600 runs. Five servers,
-  the demos' timing, latency 2.
+- Plans: [exp-0023-base.plan](data/exp-0023-base.plan) (the arms without
+  options and with PreVote) and
+  [exp-0023-checkquorum.plan](data/exp-0023-checkquorum.plan) (with CheckQuorum,
+  alone and with PreVote). Twelve arms in all; jitter 0 and 1 without loss, and
+  100‰ with jitter 1; seeds 101–200: 3600 runs. Five servers, the demos' timing,
+  latency 2.
+- **Amendment before any run:** the design was first committed as one plan
+  (`ed46078`). `report` refused it before running anything: a plan with
+  `series` lines charts at most eight scenarios. It was split into the two
+  plans above with the same arms, seeds, conditions, and measures; the
+  hypotheses are unchanged.
 - The plan measures clients and transfers (`metrics clients`, `metrics
   transfers`), and the `available` series, so the report also writes the
   timeline table (`unavailable_ticks`) and the series.
