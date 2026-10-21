@@ -22,6 +22,7 @@ explain-back observations separately from generated code explanations.
 - [2026-10-20 — v0.4 Raft replication, recovery, and partitions](2026-10-20-v0.4-replication.md)
 - [2026-10-20 — v0.5 Swing/AWT laboratory](2026-10-20-v0.5-laboratory.md)
 - [2026-10-20 — v1.0 experiment runner, charts, presentation](2026-10-20-v1.0-experiments.md)
+- [2026-10-21 — v1.1 PreVote](2026-10-21-v1.1-prevote.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

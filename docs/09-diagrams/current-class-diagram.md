@@ -3,7 +3,7 @@ title: "Current UML class diagram"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -191,6 +191,7 @@ classDiagram
     class Role {
         <<enum>>
         FOLLOWER
+        PRE_CANDIDATE
         CANDIDATE
         LEADER
     }
@@ -222,7 +223,9 @@ classDiagram
 ```
 
 `RaftMessage` permits `RequestVote`, `VoteReply`, `AppendEntries`, and `AppendReply`
-and extends the open `MessageBody`.
+(plus `PreVote` and `PreVoteReply` since v1.1) and extends the open `MessageBody`.
+`PRE_CANDIDATE` (v1.1) exists only when `RaftConfig.preVote()` is on; `RaftConfig`
+is a record of three timing values and that flag ([ADR-0012](../05-decisions/0012-prevote.md)).
 
 ## Replication, recovery, and the cluster facade (v0.4)
 

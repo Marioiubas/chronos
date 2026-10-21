@@ -3,8 +3,8 @@
 A **pure Java, JDK-only** distributed-systems simulation laboratory for learning
 object-oriented design, consensus, and fault tolerance through reproducible experiments.
 
-**Current state: v1.0 complete** (experiment runner, charts, presentation
-materials). Five virtual nodes exchange
+**Current state: v1.1 complete** (opt-in PreVote, after the v1.0 experiment
+runner, charts, and presentation materials). Five virtual nodes exchange
 immutable messages over a fixed topology inside one deterministic event scheduler.
 Per-link latency is fixed, or varied with seeded jitter and loss (SplitMix64 keyed
 streams). On top of that, five Raft nodes:
@@ -12,6 +12,8 @@ streams). On top of that, five Raft nodes:
 - replicate client commands and commit them only through a majority;
 - recover from crashes with their durable state;
 - handle partitions; in every tested run, a minority never committed.
+- optionally run a PreVote phase first (`prevote=on`), so that a node that was
+  cut off cannot depose a working leader when it returns.
 
 Invariant monitors check every run, and the same seed always prints the same
 trace. A Swing/AWT laboratory window lets you step, play, crash, partition, and
@@ -44,6 +46,7 @@ java -jar build/chronos.jar flood seed=42 jitter=3 loss=150
 java -jar build/chronos.jar raft
 java -jar build/chronos.jar replicate
 java -jar build/chronos.jar partition minority-leader
+java -jar build/chronos.jar partition majority-leader prevote=on
 java -jar build/chronos.jar ordering
 java -jar build/chronos.jar lab
 java -jar build/chronos.jar script src/test/fixtures/lab-session.script
@@ -127,6 +130,24 @@ t=170 HEAL
 catches up ([fixture](src/test/fixtures/replicate.trace)). The 80-run partition
 sweep is in [EXP-0002](docs/06-experiments/EXP-0002-majority-partition.md).
 
+With `prevote=on` (v1.1, [ADR-0012](docs/05-decisions/0012-prevote.md)), the
+nodes cut off by `partition majority-leader` never raise their term. After the
+heal, the leader's heartbeat returns them to follower in the same term, so the
+first leader is the only one
+([fixture](src/test/fixtures/partition-majority-leader-prevote.trace)):
+
+```text
+t=110 NOTE n2 RaftState[term=1, role=PRE_CANDIDATE, votedFor=n1, leader=null]
+...
+t=177 NOTE n2 RaftState[term=1, role=FOLLOWER, votedFor=n1, leader=n1]
+...
+# partition placement=majority-leader old-leader=n1 minority=n2,n3 ... leaders=term1:n1 converged=yes invariants=ok
+```
+
+[EXP-0013](docs/06-experiments/EXP-0013-prevote-partition.md) and
+[EXP-0014](docs/06-experiments/EXP-0014-prevote-loss.md) compare 460 runs with
+and without PreVote.
+
 `java -jar build/chronos.jar lab` opens the laboratory window (it needs a display):
 - nodes are colored by role, and messages travel along the links;
 - the inspector shows the selected node's log;
@@ -163,7 +184,7 @@ tick=10 event=second-at-ten
 
 - [Vault home](docs/00-home.md): open `docs/` as an Obsidian vault.
 - [Current status](docs/01-project/status.md) and [verification evidence](docs/01-project/verification.md).
-- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0011](docs/05-decisions/0011-experiment-runner.md), and the [experiment register](docs/06-experiments/index.md).
+- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0012](docs/05-decisions/0012-prevote.md), and the [experiment register](docs/06-experiments/index.md).
 - [CLAUDE.md](CLAUDE.md) and [Claude Code initialization prompt](docs/99-claude/initialization-prompt.md).
 - [Setup](docs/01-project/setup.md) and [JDK-only decision](docs/05-decisions/0005-jdk-only-project.md).
 

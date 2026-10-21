@@ -3,22 +3,23 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Current state (2026-10-20)
+## Current state (2026-10-21)
 
-**v0.1 through v1.0 are complete; the roadmap is finished.** For v1.0, see
+**v0.1 through v1.1 are complete.** v1.1 is opt-in PreVote, which the owner chose
+after the original roadmap ended at v1.0. For v1.1, see
 [verification](../01-project/verification.md) for the final revision and counts,
-[ADR-0011](../05-decisions/0011-experiment-runner.md),
-[EXP-0011](../06-experiments/EXP-0011-loss-and-elections.md),
-[EXP-0012](../06-experiments/EXP-0012-experiment-runner.md), the re-run
-[EXP-0002](../06-experiments/EXP-0002-majority-partition.md), and the
-[v1.0 journal](../07-journal/2026-10-20-v1.0-experiments.md). Earlier: the v0.5
-laboratory ([EXP-0010](../06-experiments/EXP-0010-laboratory.md)).
+[ADR-0012](../05-decisions/0012-prevote.md),
+[EXP-0013](../06-experiments/EXP-0013-prevote-partition.md),
+[EXP-0014](../06-experiments/EXP-0014-prevote-loss.md), and the
+[v1.1 journal](../07-journal/2026-10-21-v1.1-prevote.md). Earlier: v1.0's
+experiment runner ([ADR-0011](../05-decisions/0011-experiment-runner.md),
+[EXP-0012](../06-experiments/EXP-0012-experiment-runner.md)).
 
 **Standing authorization ([provenance](../01-project/provenance.md)):** progress
 through roadmap milestones independently and push the work branch
@@ -82,11 +83,21 @@ For each milestone:
 
 ## Next step: the owner's choice
 
-The roadmap ends at v1.0, so **no further milestone is authorized by it**. Ask
-the owner which candidate in the [backlog](backlog.md) comes next. PreVote is the
-natural one: EXP-0002 measured the disruptive rejoin it removes, so a before
-and after experiment is ready to design. Whatever is chosen gets an ADR first.
+v1.1 (PreVote) was the owner's choice after v1.0 and is complete. **No further
+milestone is authorized.** Ask the owner which candidate in the
+[backlog](backlog.md) comes next; whatever is chosen gets an ADR first.
+- Time-series metrics would sharpen EXP-0011 and EXP-0014.
+- CheckQuorum would complete PreVote's story about leaders on the wrong side of
+  a partition.
 
-Owner items still open: the student's explain-back (study plan items 1–24),
+**Lessons from v1.1:**
+- When an experiment's scenario cannot proceed (no leader to place a partition
+  around), record the aborted attempt and the deviation before rerunning. Never
+  drop the run quietly.
+- When a test's liveness premise fails under a new option, do not weaken the
+  original test. Write a separate test that asserts safety and records the
+  liveness outcome exactly.
+
+Owner items still open: the student's explain-back (study plan items 1–27),
 rehearsing and rewriting the presentation, course rules, a license, CI billing,
 and a run of the laboratory on a real desktop.

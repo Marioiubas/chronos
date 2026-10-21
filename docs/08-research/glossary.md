@@ -3,7 +3,7 @@ title: "Working glossary"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -52,7 +52,11 @@ tags: [chronos]
 | Rewind | Re-execution from tick 0 with the recorded controls up to a tick; later controls are dropped |
 | Read model / view | Immutable records (`ClusterView`, `NodeView`) the window draws; never simulation objects |
 | Event Dispatch Thread | Swing's single UI thread; all lab work runs on it, so the session has one writer |
-| Disruptive rejoin | A node that was cut off returns with a higher term and deposes a working leader; PreVote would prevent it (not implemented) |
+| Disruptive rejoin | A node that was cut off returns with a higher term and deposes a working leader; opt-in PreVote prevents it (v1.1, EXP-0013) |
+| PreVote | An election phase in which a node asks whether a majority would vote for it before it raises its term (Ongaro 2014, section 9.6; ADR-0012) |
+| Pre-candidate | The role of a node collecting pre-votes: same term, same vote, no known leader (`PRE_CANDIDATE`) |
+| Lease rule | A voter refuses a pre-vote while it has heard from a leader within the minimum election timeout |
+| Proposed term | The term a pre-vote asks about (current + 1); nobody holds it, so no node adopts it |
 | Experiment plan | `chronos-experiment/1` text: scenarios × conditions lines × seeds, plus the metrics to chart; each run is a fresh cluster (v1.0) |
 | Metric | A whole-number measurement of one finished run, in counts or ticks, computed from the typed trace; may be explicitly missing |
 | Run table / summary | One CSV row per run; one row per scenario and conditions with n, mean, minimum, and maximum of every metric |

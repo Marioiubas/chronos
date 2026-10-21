@@ -3,7 +3,7 @@ title: "Rehearsal checklist"
 type: reference
 status: accepted
 created: 2026-10-20
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -25,9 +25,9 @@ template.
       pointing at the code or test that supports the answer. Mark the ones you
       could not answer, and study those first
       ([study plan](../03-java-oop/study-plan.md)).
-- [ ] Be ready to say what is **not** shown: no PreVote, no membership changes,
-      no snapshots; ticks are not seconds; finite seeded runs are evidence, not
-      proof.
+- [ ] Be ready to say what is **not** shown: PreVote is opt-in and there is no
+      CheckQuorum; no membership changes or snapshots; ticks are not seconds;
+      finite seeded runs are evidence, not proof.
 
 ## Machine (the day before, and again on the day)
 
@@ -50,8 +50,8 @@ template.
 - [ ] Time the whole talk; target about 20 minutes, leaving room for questions.
 - [ ] Practice the fallback: present slides 8–9 from the PNGs and the terminal
       replay alone.
-- [ ] Practice one sentence for "what would you do next?" (for example, PreVote,
-      with the disruptive-rejoin experiment as its test).
+- [ ] Practice one sentence for "what would you do next?" (for example,
+      CheckQuorum, tested on the cut-off leader that still accepts commands).
 
 [Deck outline](presentation-outline.md) · [Live demo](live-demo.md) ·
 [Figures](figures.md)

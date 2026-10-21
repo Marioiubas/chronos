@@ -3,7 +3,7 @@ title: "Presentation figures"
 type: reference
 status: accepted
 created: 2026-10-20
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -26,6 +26,9 @@ java -jar build/chronos.jar render docs/10-presentation/figures/split.script bui
 java -jar build/chronos.jar render docs/10-presentation/figures/healed.script build/figures/healed.png
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0002.plan build/figures
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0011.plan build/figures
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0013.plan build/figures
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0014.plan build/figures
+java -jar build/chronos.jar partition majority-leader prevote=on > build/figures/prevote-trace.txt
 ```
 
 `report` also rewrites the CSVs in `build/figures/`. Their rows (every line
@@ -45,6 +48,10 @@ before presenting its numbers.
 | `exp-0002-final_term.png` | same plan | 11 (optional) | Higher terms after a majority-leader split: the disruptive rejoin |
 | `exp-0011-first_leader_tick.png` | [exp-0011.plan](../06-experiments/data/exp-0011.plan) | 12 | The mean rises with loss, and so does the spread (whiskers) |
 | `exp-0011-leader_terms.png` | same plan | 12 | Exactly 1 at 0‰; 3.93 on average at 300‰ |
+| `exp-0013-leader_terms.png` | [exp-0013.plan](../06-experiments/data/exp-0013.plan) | 12b | 2.00 or 2.10 in every group without PreVote; 1.00 in both majority-leader groups with it |
+| `exp-0013-rejected.png` | same plan | 12b (cost) | Minority-leader with PreVote at 50‰: 1.25, against 1.10; the extra refusals are leaderless three-node sides |
+| `exp-0014-leader_terms.png` | [exp-0014.plan](../06-experiments/data/exp-0014.plan) | 12b | The EXP-0011 bars on the left; 1.00 at every loss level with PreVote on the right |
+| `prevote-trace.txt` | `partition majority-leader prevote=on` | 12b | t=110: n2 becomes a pre-candidate in term 1; t=177: back to follower in term 1; the last line shows one leader |
 | Terminal: `java -jar build/chronos.jar ordering` | none | 3 | Three lines; predict them first |
 
 The three scripts follow the default-seed partition story of

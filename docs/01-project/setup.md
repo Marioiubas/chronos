@@ -3,7 +3,7 @@ title: "JDK-only environment and commands"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -25,6 +25,7 @@ java -jar build/chronos.jar flood seed=42 jitter=3 loss=150   # seeded jitter an
 java -jar build/chronos.jar raft                              # Raft election, crash, re-election (v0.3)
 java -jar build/chronos.jar replicate                         # commands, follower crash and recovery (v0.4)
 java -jar build/chronos.jar partition minority-leader         # EXP-0002: 2/3 split, heal (or majority-leader)
+java -jar build/chronos.jar partition majority-leader prevote=on  # the same with PreVote (v1.1): no disruptive rejoin
 java -jar build/chronos.jar ordering                          # v0.1 scheduler ordering demo
 java -jar build/chronos.jar lab                               # Swing laboratory window (needs a display, v0.5)
 java -jar build/chronos.jar script src/test/fixtures/lab-session.script   # replay a lab script as a trace
@@ -50,7 +51,7 @@ xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalk
 
 | Command suffix | Behavior |
 |---|---|
-| `verify` (default) | Clean, compile/package, run tests, check architecture and vault, compare all nine packaged runs (eight demos and the smoke experiment) with their fixtures twice |
+| `verify` (default) | Clean, compile/package, run tests, check architecture and vault, compare all ten packaged runs (nine demos, one with PreVote, and the smoke experiment) with their fixtures twice |
 | `build` | Compile main sources and package `build/chronos.jar` |
 | `test` | Compile main/tests and run the explicit Java test suites |
 | `run` | Build and run the default (flood) demo |

@@ -3,7 +3,7 @@ title: "Open questions and constraints"
 type: reference
 status: open
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -21,7 +21,8 @@ These questions do not block the v0.1 foundation. Resolve them before affected w
 | What physical duration should one tick represent? | Network/timer scenarios | Dimensionless integer ticks |
 | What RNG and stream partition scheme should be used? | Random latency/loss/elections | **Resolved** by [ADR-0007](../05-decisions/0007-seeded-variability.md): SplitMix64, keyed streams per consumer |
 | What is the crash/durability model? | v0.4 recovery | **Resolved** by [ADR-0009](../05-decisions/0009-replication-recovery-partitions.md): the behavior object is disk plus memory; documented durable fields survive, `onRecover` resets the rest; writes are atomic |
-| Should Raft add PreVote? | Availability experiments | Not implemented; EXP-0002 documents the disruptive rejoin it would prevent |
+| Should Raft add PreVote? | Availability experiments | Answered in v1.1: opt-in PreVote removes the disruptive rejoin (EXP-0013) and leader churn under loss (EXP-0014), at the cost of an extra round trip and more split elections on a three-node side |
+| Should a leader step down without a majority (CheckQuorum)? | Availability experiments | Open; with PreVote a cut-off leader still accepts commands it can never commit (EXP-0013) |
 | What event schema enables replay? | Experiment/replay persistence | Lambdas remain in-memory only |
 
 Make each resolved architectural choice an ADR and update affected notes.

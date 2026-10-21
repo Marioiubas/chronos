@@ -3,7 +3,7 @@ title: "Explain-back study plan"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -88,6 +88,18 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
 24. **Pre-registration (v1.0):** explain why EXP-0011's hypotheses were committed
     before the run, and why the 12 non-converged runs are reported instead of
     being dropped.
+25. **PreVote by hand (v1.1):** run `java -jar build/chronos.jar partition
+    majority-leader prevote=on` and find t=110 and t=177 in the trace. Explain why
+    n2 and n3 never raise their term while cut off, and why the leader's
+    heartbeat after the heal returns them to follower *in the same term*. Then
+    run it without `prevote=on` and compare the final terms.
+26. **A proposal is not a term (v1.1):** in `RaftNode.onMessage`, explain why a
+    `PreVote` with a higher term must not be adopted, while a refused
+    `PreVoteReply` with a higher term must be. Which test fails if either is
+    swapped?
+27. **The cost (v1.1):** with PreVote and no loss, why is the first leader exactly
+    4 ticks later in every seed (EXP-0014)? Why can two pre-candidates both pass
+    and then split the real vote, and where did that cost show up in EXP-0013?
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

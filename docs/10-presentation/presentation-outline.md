@@ -3,7 +3,7 @@ title: "University presentation outline"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -94,7 +94,8 @@ rule (current term only, hence the no-op), and the monitors' list.
 **Notes:**
 - Implemented: elections, heartbeats, log replication, commitment, apply,
   durable versus volatile state on crash and recovery.
-- Not implemented: PreVote, membership changes, snapshots, client retries.
+- Opt-in since v1.1: PreVote (slide 12b).
+- Not implemented: CheckQuorum, membership changes, snapshots, client retries.
 - The monitors check election safety, log matching, leader completeness, and
   state-machine safety on every trace. They can find counterexamples; they do not
   prove correctness.
@@ -160,6 +161,27 @@ pipeline plan → runs → metrics → CSV → summary → chart, and a provenan
 - Caveat: `converged` is a snapshot at the horizon. The 12 non-converged runs
   were all mid-election in their last 25 ticks.
 
+## 12b. Result 3: PreVote before and after (EXP-0013, EXP-0014)
+
+**Shows:** the `leader_terms` charts of
+[EXP-0013](../06-experiments/EXP-0013-prevote-partition.md) and
+[EXP-0014](../06-experiments/EXP-0014-prevote-loss.md), and two lines of the
+`partition majority-leader prevote=on` trace (t=110 and t=177).
+
+**Notes:**
+- **Source:** the rule comes from Ongaro's dissertation, section 9.6. A node
+  asks "would you vote for me?" before raising its term. Voters say no while
+  they still hear a leader, and asking changes nothing.
+- **Results:** with PreVote, the leader elected before the partition was the
+  only leader in 40 of 40 runs, against 0 of 40 without. Under 30% message loss,
+  no leader was ever deposed (3.9 leader terms on average without PreVote).
+- **Cost:**
+  - exactly 4 more ticks before the first leader without loss (one round trip);
+  - more split elections when only three nodes can vote (7 of 40 runs
+    leaderless when a command arrived, against 4).
+- **Honesty:** the hypotheses were committed first. One aborted attempt and its
+  fix are in the record.
+
 ## 13. How it is verified
 
 **Shows:** the `verify` output (test count, architecture, docs, golden-master
@@ -176,13 +198,13 @@ demos) and the mutation-probe totals from
 
 ## 14. Limits and future work
 
-**Shows:** a short list: no PreVote, no membership changes or snapshots, ticks
-are not seconds, one cluster size, end-of-run metrics only, and a bar chart as
-the only chart.
+**Shows:** a short list: PreVote is opt-in and there is no CheckQuorum; no
+membership changes or snapshots; ticks are not seconds; one cluster size;
+end-of-run metrics only; a bar chart as the only chart.
 
 **Notes:**
-- Name the next experiment you would run (for example, PreVote against the
-  disruptive rejoin) and what would falsify it.
+- Name the next experiment you would run (for example, CheckQuorum against a
+  cut-off leader that still accepts commands) and what would falsify it.
 
 ## 15. AI assistance and my role
 

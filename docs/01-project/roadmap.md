@@ -3,7 +3,7 @@ title: "Milestone roadmap"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -19,6 +19,7 @@ Complete and review each stage before expanding scope. Versions are goals, not d
 | v0.4 | Log replication, durable-state model, crashes/recovery, partitions | Safety checks under fault scenarios; no minority commit | Complete (ADR-0009, [EXP-0009](../06-experiments/EXP-0009-raft-replication.md), [EXP-0002](../06-experiments/EXP-0002-majority-partition.md)) |
 | v0.5 | Swing/AWT laboratory, inspector, timeline, controls | UI/core separation and headless parity | Complete (ADR-0010, [EXP-0010](../06-experiments/EXP-0010-laboratory.md)); the timeline is the event log plus rewind |
 | v1.0 | Repeatable experiment runner, replay, charts, presentation | Revision-bound datasets and reproducible analyses | Complete (ADR-0011, [EXP-0011](../06-experiments/EXP-0011-loss-and-elections.md), [EXP-0012](../06-experiments/EXP-0012-experiment-runner.md), EXP-0002 re-run); presentation materials are drafts for the student |
+| v1.1 | PreVote (chosen by the owner after v1.0) | No disruptive rejoin; safety unchanged; the cost measured | Complete (ADR-0012, [EXP-0013](../06-experiments/EXP-0013-prevote-partition.md), [EXP-0014](../06-experiments/EXP-0014-prevote-loss.md)) |
 
 v0.4 was built in that order: replication without faults, then crash recovery,
 then partitions. Do not use finite seeded runs to claim consensus correctness for
@@ -28,13 +29,14 @@ revision-bound and reproducible from recorded inputs.
 Membership changes, snapshots/log compaction, linearizable client reads, and true
 backward time travel require separate designs and remain beyond v1.0.
 
-**After v1.0** no milestone is committed. Candidates, each needing the owner's
+**After v1.1** no milestone is committed. Candidates, each needing the owner's
 choice and its own ADR, are listed in the [backlog](../99-claude/backlog.md):
-- PreVote, tested against the disruptive rejoin seen in EXP-0002;
 - client retries with deduplication;
 - time-series metrics, to tell a run that is still settling from one that
   diverged (EXP-0011);
-- larger clusters and other timing configurations in plans.
+- larger clusters and other timing configurations in plans;
+- CheckQuorum (a leader steps down without a majority), which PreVote does not
+  cover.
 
 [Raft development gates](../04-distributed-systems/raft-roadmap.md) ·
 [Future UI boundary](../02-architecture/package-boundaries.md) ·

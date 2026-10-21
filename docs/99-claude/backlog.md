@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -25,19 +25,22 @@ finish and verify each milestone before starting the next.
 - [x] v1.0 experiment runner, committed datasets (EXP-0002 re-run, EXP-0011), bar
   charts, and draft presentation materials; see the [v1.0 journal](../07-journal/2026-10-20-v1.0-experiments.md).
   A line chart was considered in this backlog; the ADR chose bar charts only.
+- [x] v1.1 PreVote (the owner's choice, 2026-10-21), opt-in, with EXP-0013 and EXP-0014;
+  see the [v1.1 journal](../07-journal/2026-10-21-v1.1-prevote.md).
 
-## Candidates after v1.0 (owner's choice; none started)
+## Candidates after v1.1 (owner's choice; none started)
 
 Each needs the owner's go-ahead and an ADR first.
 
-1. **PreVote.** A candidate first asks whether it *could* win before raising its
-   term. Test it with a before and after experiment on the EXP-0002 majority-leader
-   plan: final terms and deposed leaders after a heal. Safety metrics must stay at 0.
-2. **Time-series metrics.** For example, ticks without a leader, or time to
+1. **Time-series metrics.** For example, ticks without a leader, or time to
    converge after the last fault. EXP-0011 showed that an end-of-run snapshot
    cannot tell "settling" from "diverged".
-3. **Plans that vary Raft timing and cluster size** (election timeout range,
+2. **Plans that vary Raft timing and cluster size** (election timeout range,
    heartbeat, 3/5/7 nodes). ADR-0011 limits plans to seeds and network conditions.
+   EXP-0014 used one ratio of heartbeat (8) to minimum timeout (20); varying it
+   would show how far PreVote's leader stability depends on that ratio.
+3. **CheckQuorum.** A leader that cannot reach a majority steps down. EXP-0013
+   shows a cut-off leader still accepting commands it can never commit.
 4. **Client retries with deduplication** (exactly-once commands).
 5. **Deferred Raft work:** snapshots and log compaction, membership change, and
    linearizable reads.
@@ -45,7 +48,7 @@ Each needs the owner's go-ahead and an ADR first.
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
-- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–24.
+- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–27.
 - [ ] Rewrite and rehearse the [presentation draft](../10-presentation/presentation-outline.md),
   including the AI-assistance slide, using the [rehearsal checklist](../10-presentation/rehearsal-checklist.md).
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.

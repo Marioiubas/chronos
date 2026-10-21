@@ -3,7 +3,7 @@ title: "OOP design decisions mapped to code"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -327,6 +327,50 @@ The v1.0 mutation probe also removed code: a whole-number branch and a
 floating-point tolerance changed no output for any value the app can produce.
 Code that no test or input can distinguish is code the student would have to
 defend without evidence.
+
+## v1.1: one immutable flag, two experiment arms
+
+PreVote is a component of the [RaftConfig](../../src/main/java/chronos/consensus/RaftConfig.java)
+record, not a subclass such as `PreVoteRaftNode`. That choice has consequences:
+- **The old constructor keeps its meaning.** `new RaftConfig(20, 40, 8)` means
+  "off", so every earlier call site, trace, and dataset is unchanged. The
+  experiments' control arms prove it row for row.
+- **`withPreVote(true)` returns a new record.** It is a "wither", the usual way
+  to "change" an immutable value. No caller can switch PreVote on behind a
+  running cluster's back.
+- **One class, one code path.** With a subclass, the election logic would be
+  split across two classes that must agree on every other rule. With a flag,
+  the difference is one `if` in `onTimer` and the methods it reaches.
+
+## v1.1: a new role, found by the compiler
+
+`PRE_CANDIDATE` is a fourth `Role` constant, and `PreVote`/`PreVoteReply` are
+two more records in the sealed `RaftMessage`.
+- Adding them did not compile until every exhaustive `switch` handled them: in
+  `RaftNode.onMessage`, in the read model's role-to-status mapping, and in the
+  canvas colors.
+- The type system listed the places that had to change. A boolean flag such as
+  `boolean preVoting` would have compiled everywhere and been wrong in the
+  window.
+
+## v1.1: a proposal is not a term
+
+Raft's universal rule ("a message with a higher term makes you adopt it")
+would be wrong for a pre-vote: the term it carries is a question, not a fact.
+- The exception lives in one small predicate, `isProposal(body)`, used in the
+  one place the rule is applied. It is not scattered through the handlers.
+- A test checks each side: a grant for another proposal is neither adopted nor
+  counted, and a refusal carrying a real higher term *is* adopted.
+
+## v1.1: answering a question changes nothing
+
+`onPreVote` only computes a yes or no and sends it. It changes no term, vote,
+or timer. This is command–query separation inside a protocol: asking "would you
+vote for me?" must not have the side effects of a vote.
+- The test `grantingAPreVoteChangesNothing` checks the timer too: a reset would
+  move the node's own timeout from t=6 to t=8.
+- That non-effect has a measurable cost. Two pre-candidates can both pass and
+  split the real vote, which EXP-0013 and EXP-0014 quantify.
 
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

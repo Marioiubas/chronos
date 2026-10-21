@@ -3,7 +3,7 @@ title: "Testing and evidence strategy"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -136,6 +136,37 @@ mutation table. Scripted peers make one-tick timing exact, so a test can assert
 "commit index is still 0 at t=12" and catch commit-rule slips that cluster runs
 would hide.
 
+## PreVote checks (v1.1, implemented)
+
+- **Scripted peers** (`RaftNodeTest`), one rule per test:
+  - a pre-candidate keeps its term and vote, and only a majority of grants
+    starts the real election;
+  - granting changes nothing, including the voter's timer;
+  - each of the voter's three conditions refused on its own, including the
+    lease boundary (refused at 49 ticks, granted at 50);
+  - proposals are not adopted, but higher-term refusals are;
+  - stale, duplicate, and late grants;
+  - return to follower on a same-term leader or a real vote;
+  - a split election restarting with a pre-vote;
+  - recovery forgetting leader contact;
+  - a single-node cluster.
+- **Monitor** (`RaftValuesTest`): a fabricated pre-candidate that changed its
+  term is reported.
+- **Cluster runs** (`RaftClusterTest`):
+  - both safety sweeps run with and without PreVote;
+  - the disruptive rejoin is gone in 10 of 10 seeds (with a control: present in
+    all 10 without PreVote);
+  - the minority-leader split with PreVote asserts safety in every seed and
+    records the one leaderless seed exactly, instead of assuming liveness.
+- **Surface:**
+  - the `prevote=on|off` option and the optional lab header field;
+  - the catalog's `-prevote` twins;
+  - the pre-candidate color in the window;
+  - a partition schedule that waits for a leader;
+  - a golden master, `partition majority-leader prevote=on`, in `verify`.
+- **Experiments:** EXP-0013 and EXP-0014 carry their own controls. The PreVote-off
+  arm must equal the earlier dataset row for row.
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action
@@ -196,8 +227,8 @@ would hide.
   architecture violations ([EXP-0012](../06-experiments/EXP-0012-experiment-runner.md)).
 
 The utility compiles tests against only main classes and the JDK. It packages a
-standalone JAR and checks all nine packaged runs (eight demos and the smoke
-experiment), in separate JVM runs, against committed fixtures under
+standalone JAR and checks all ten packaged runs (nine demos, one with PreVote,
+and the smoke experiment), in separate JVM runs, against committed fixtures under
 `src/test/fixtures/` (line endings normalized), twice each.
 
 ## Checking that tests can fail

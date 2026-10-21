@@ -153,6 +153,8 @@ per-run terms to compare row by row), but they are different definitions.
   election (final terms 5–8). This is correct Raft without PreVote: safety
   holds (the minority's shorter logs lose the votes), but availability suffers.
   PreVote is out of scope ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)).
+  Since v1.1, opt-in PreVote removes it: see [EXP-0013](EXP-0013-prevote-partition.md),
+  which re-runs these 80 runs with and without PreVote.
 - **Limits:**
   - 80 finite runs are evidence, not proof.
   - The placement of the old leader depends on which node led at t=80.

@@ -193,3 +193,35 @@ Builds on [ADR-0008](0008-timers-and-raft-elections.md),
 [ADR-0011](0011-experiment-runner.md). Source:
 [Ongaro, *Consensus: Bridging Theory and Practice*, 2014](../08-research/sources.md),
 §9.6 and §4.2.3.
+
+## Implementation notes (2026-10-21)
+
+The decision stands. Details the code (`bf9bb8a`, `9cc451e`, `3053ad2`) adds:
+
+- **A pre-candidate that grants a real vote** (to a candidate of its own term)
+  returns to follower, as granting a vote already resets a follower's timer. It
+  now backs that candidate, and continuing its own pre-vote could depose the
+  very election it voted in.
+- **One vote set for both phases.** `votesReceived` holds pre-votes while the
+  node is a pre-candidate and real votes while it is a candidate; each phase
+  clears it. Grants are counted only in the matching role and for the matching
+  term, so a late pre-vote grant can never count as a vote.
+- **The liveness cost appeared before the experiments**, in a cluster test: in
+  one minority-leader seed, the three-node side split its votes until after the
+  heal. That test now asserts safety in every seed and records the leaderless
+  seed exactly. It does not assert liveness.
+- **The partition scenario waits for a leader.** EXP-0013's first attempt found
+  a run (PreVote, 50‰ loss, seed 14) with no leader at t=80. The scenario now
+  starts its schedule at the first tick with a leader and reports the wait as
+  `delay=N`. Runs with a leader at t=80, including every run without PreVote,
+  are unchanged.
+- **Chart labels:** long scenario names (the `-prevote` twins) are wrapped, not
+  cut off. Jitter and loss sit on their own lines, and the chart's bottom margin
+  grows to fit.
+- **Results:**
+  - [EXP-0013](../06-experiments/EXP-0013-prevote-partition.md): the disruptive
+    rejoin is gone in 40/40 runs. The three-node side was leaderless when its
+    command arrived in 7/40 runs against 4/40.
+  - [EXP-0014](../06-experiments/EXP-0014-prevote-loss.md): no leader was
+    deposed at any loss level, and the first leader came +4 ticks later without
+    loss.

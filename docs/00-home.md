@@ -3,7 +3,7 @@ title: "Chronos knowledge map"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -12,16 +12,17 @@ tags: [chronos]
 Chronos is a Java simulation laboratory built to make object-oriented design and
 distributed-systems behavior explainable through controlled experiments.
 
-**v0.1 through v1.0 complete:**
+**v0.1 through v1.1 complete:**
 - the scheduler;
 - a seeded virtual network with crashes, recovery, partitions, and client input;
 - Raft elections, log replication, commitment, and recovery, with invariant
   monitors;
 - a Swing/AWT laboratory whose recorded scripts replay headlessly;
 - an experiment runner with revision-bound datasets, bar charts, and draft
-  presentation materials.
+  presentation materials;
+- opt-in PreVote, with before/after experiments (v1.1).
 
-No milestone after v1.0 is committed yet; see the [roadmap](01-project/roadmap.md).
+No milestone after v1.1 is committed yet; see the [roadmap](01-project/roadmap.md).
 Read the [status](01-project/status.md) before assuming a feature exists. The
 executable prints the demo traces, opens the laboratory, replays or renders lab
 scripts, and runs experiment plans.
@@ -34,7 +35,8 @@ scripts, and runs experiment plans.
    [0008](05-decisions/0008-timers-and-raft-elections.md),
    [0009](05-decisions/0009-replication-recovery-partitions.md),
    [0010](05-decisions/0010-swing-laboratory.md),
-   [0011](05-decisions/0011-experiment-runner.md)).
+   [0011](05-decisions/0011-experiment-runner.md),
+   [0012](05-decisions/0012-prevote.md)).
 2. Consult [architecture](02-architecture/overview.md), [engine contract](02-architecture/deterministic-engine.md),
    and [accepted decisions](05-decisions/index.md).
 3. Choose a scoped item from the [backlog](99-claude/backlog.md), verify it, and

@@ -3,7 +3,7 @@ title: "Current implementation and verification status"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -15,9 +15,10 @@ tags: [chronos]
 - v0.3 Raft elections and heartbeats: complete.
 - v0.4 Raft log replication, recovery, partitions, and client commands: complete.
 - v0.5 Swing/AWT laboratory: complete.
-- **v1.0 experiment runner, datasets, charts, and presentation drafts:
-  complete**, verified on Java 25 (2026-10-20; final revision in
-  [verification](verification.md)). This finishes the roadmap.
+- v1.0 experiment runner, datasets, charts, and presentation drafts: complete
+  (the end of the original roadmap).
+- **v1.1 PreVote: complete**, chosen by the owner after v1.0, and verified on
+  Java 25 (2026-10-21; final revision in [verification](verification.md)).
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.
@@ -27,18 +28,37 @@ only the standard JDK.
 | Scheduler | `(time, sequence)` order, bounded drain, `Throwable` freeze, `runUntil(horizon)` | Tests pass at `6e9483a` |
 | Randomness | Project-owned `SplitMix64`; keyed streams per link and per node | Published vectors reproduced |
 | Network | Topology, messages, seeded jitter/loss, named timers, `draw`, typed `Observation`s; crash, **recovery**, **partitions** (delivery-time rule), **client input**; trace schema 4 | Facility, fault, and seeded tests passed |
-| Raft | `RaftNode` (Figure 2 for fixed membership): elections, heartbeats, **replication** with consistency check and conflict-only truncation, current-term commit with a no-op, ordered apply, recovery, command rejection; `RaftCluster` wiring; `RaftInvariants` trace and final-log monitors | Scripted-peer, cluster, scenario, and monitor tests passed ([EXP-0009](../06-experiments/EXP-0009-raft-replication.md)) |
+| Raft | `RaftNode` (Figure 2 for fixed membership): elections, heartbeats, replication with consistency check and conflict-only truncation, current-term commit with a no-op, ordered apply, recovery, command rejection; **opt-in PreVote** (`RaftConfig.preVote`: a pre-candidate role, the voter's lease rule; ADR-0012); `RaftCluster` wiring; `RaftInvariants` trace and final-log monitors, including "a pre-candidate keeps its term" | Scripted-peer, cluster, scenario, and monitor tests passed ([EXP-0009](../06-experiments/EXP-0009-raft-replication.md); PreVote: [EXP-0013](../06-experiments/EXP-0013-prevote-partition.md), [EXP-0014](../06-experiments/EXP-0014-prevote-loss.md)) |
 | Laboratory (v0.5) | `visualization`: `LabSession` (controls at the current tick, recorded), `LabScript` (`chronos-lab/1`), `ClusterView` read model; `ui`: Swing window that owns its components, controller without Swing | Parity, script, read-model, controller, and headless Swing tests; real window under Xvfb ([EXP-0010](../06-experiments/EXP-0010-laboratory.md)) |
 | Experiments (v1.0) | `experiment`: `ExperimentPlan` (`chronos-experiment/1`), `Scenario`, 14 `Metric`s computed from the trace, `ExperimentRunner`, `ResultTable` (CSV, summaries); `chart`: `BarChart`; `app`: scenario catalog (demos and `script:PATH`), provenance from the JAR manifest | Plan, metric, runner, table, chart, and command tests; smoke fixture; probe ([EXP-0012](../06-experiments/EXP-0012-experiment-runner.md)) |
-| Demos and commands | `flood`, `raft`, `replicate`, `partition minority-leader\|majority-leader`, `ordering`; `lab`, `script FILE`, `render FILE PNG`; **`experiment PLAN`**, **`report PLAN DIR`** | Nine packaged runs (eight demos and the smoke experiment) matched fixtures twice |
-| Experiment records | [EXP-0002](../06-experiments/EXP-0002-majority-partition.md) (80-run partition sweep, re-run through the runner); [EXP-0011](../06-experiments/EXP-0011-loss-and-elections.md) (150 runs, loss 0–300‰) | Committed datasets under `docs/06-experiments/data/` regenerate byte for byte; 0 violations in all 230 runs |
+| Demos and commands | `flood`, `raft`, `replicate`, `partition minority-leader\|majority-leader`, `ordering`; `lab`, `script FILE`, `render FILE PNG`; `experiment PLAN`, `report PLAN DIR`; **`prevote=on\|off`** for the Raft demos and `lab` | Ten packaged runs (nine demos, one with PreVote, and the smoke experiment) matched fixtures twice |
+| Experiment records | [EXP-0002](../06-experiments/EXP-0002-majority-partition.md) (80-run partition sweep); [EXP-0011](../06-experiments/EXP-0011-loss-and-elections.md) (150 runs, loss 0–300‰); [EXP-0013](../06-experiments/EXP-0013-prevote-partition.md) and [EXP-0014](../06-experiments/EXP-0014-prevote-loss.md) (PreVote before and after, 160 and 300 runs) | Committed datasets under `docs/06-experiments/data/` regenerate byte for byte; 0 violations in all 690 rows (the control arms of EXP-0013 and EXP-0014 repeat EXP-0002 and EXP-0011) |
 | Tests | Explicit runner, 181 registered cases | 181 passed, 0 failed; v1.0 probe in [EXP-0012](../06-experiments/EXP-0012-experiment-runner.md); v0.5: 48/48 ([EXP-0010](../06-experiments/EXP-0010-laboratory.md)); v0.4: 127/127 ([EXP-0009](../06-experiments/EXP-0009-raft-replication.md)) |
 | Build tooling | `verify` = build, test, `check-architecture`, docs, packaged-run fixtures; the JAR manifest records the commit and a source digest; `tools/LabWalkthrough.java` for a real display | `verify` exit 0 (see [verification](verification.md)) |
 | Architecture rules | Deterministic rules for `core`/`simulation`/`network`/`consensus`/`experiment`/`visualization`; AWT rules for `ui` and `chart` | 50 deterministic and 9 AWT sources passed; injected violations rejected |
 | GitHub | [Marioiubas/chronos](https://github.com/Marioiubas/chronos), private | Work branch `claude/blissful-gates-63nq3i`, pushed under the user's standing authorization |
 | Hosted CI | Foundation CI (Temurin 25) | Not running: account Actions spending-limit/payment block |
 | Presentation | Draft deck outline with speaker notes, figure commands, live-demo plan, rehearsal checklist, defense questions | Figures regenerated; live-demo steps replayed through `LabController`. Not rehearsed by the student |
-| Future | No milestone after v1.0 is committed; candidates in the [backlog](../99-claude/backlog.md) | Not started |
+| Future | No milestone after v1.1 is committed; candidates in the [backlog](../99-claude/backlog.md) | Not started |
+
+## What v1.1 does
+
+- **PreVote, opt-in** (`RaftConfig.preVote`, `prevote=on`, or `prevote=on` in a
+  lab script's header). A node whose election timer fires becomes a
+  **pre-candidate** in its own term. It keeps its vote and asks whether a
+  majority would vote for it in the next term, and only a majority of grants
+  starts the real election.
+- **The voter's rule:** grant only for a higher proposed term and an up-to-date
+  log, and only if no leader was heard within the minimum election timeout.
+  Answering changes nothing at the voter.
+- **Evidence:**
+  - with PreVote, the disruptive rejoin of EXP-0002 is gone (40/40 runs) and no
+    leader is deposed by message loss (EXP-0014);
+  - the cost: one extra round trip before every election (+4 ticks), and more
+    split elections on a three-node side (EXP-0013).
+- With PreVote off, every earlier trace and dataset is unchanged.
+
+Design: [ADR-0012](../05-decisions/0012-prevote.md).
 
 ## What v1.0 does
 
@@ -116,8 +136,9 @@ Design: [ADR-0009](../05-decisions/0009-replication-recovery-partitions.md).
 - The laboratory has been run on a virtual display (Xvfb) only, not yet on a
   physical desktop. Its "timeline" is the event log plus rewind, not a graphical
   time axis.
-- No PreVote or leadership transfer. A healed minority with higher terms deposes a
-  working leader; this is observed and documented in EXP-0002.
+- PreVote is opt-in and off by default, so the demos still show the disruptive
+  rejoin unless `prevote=on`. No CheckQuorum or leadership transfer: a cut-off
+  leader keeps believing it leads until it hears a higher term.
 - Fixed membership only. No snapshots, log compaction, linearizable reads, or
   client retries (so no exactly-once semantics).
 - Durable writes are modeled as instantaneous and atomic; no disk faults.

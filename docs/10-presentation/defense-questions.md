@@ -3,7 +3,7 @@ title: "Design defense questions"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -42,6 +42,18 @@ tags: [chronos]
 - Which fields survive a crash, which are reset, and why is `commitIndex` volatile?
 - Why can a delayed or duplicated AppendEntries never erase an entry?
 - Why did the healed minority depose a working leader, and what would PreVote change?
+- What exactly does a voter check before granting a pre-vote, and why does
+  answering change nothing, not even its timer?
+- Why is a pre-candidate a new role and not a flag on a follower?
+- Why does PreVote help against message loss (EXP-0014) and not only against
+  partitions?
+- What does PreVote cost, and why can it make a three-node majority slower to
+  elect (EXP-0013)?
+- Why is PreVote opt-in, and how do the experiments prove that "off" changed
+  nothing?
+- EXP-0013's first attempt aborted. What happened, what changed, and why is that
+  recorded instead of hidden?
+- What problem does PreVote *not* solve that CheckQuorum would?
 - Why can a 3-node majority side stay leaderless longer than a 5-node cluster?
 - What does `RaftCluster` do, and why does it have no method that changes a node?
 - Why does the laboratory window never see a `RaftNode`, and what enforces that?
