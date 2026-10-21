@@ -589,6 +589,62 @@ shape may carry a link latency (`latency`, `latencyOr`); the plan's
 `clusterColumns()` and the shape's `columns()` decide the identity columns
 ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).
 
+## Read-only queries (v1.7)
+
+```mermaid
+classDiagram
+    class RaftClient {
+        +ReadMode readMode
+        +operations() List~String~
+        +commands() List~String~
+        +onInput(NodeContext, MessageBody)
+    }
+    class ReadMode {
+        <<enumeration>>
+        LOCAL
+        READ_INDEX
+    }
+    class ClientQuery {
+        <<record>>
+        +long sequence
+        +String key
+        +ReadMode mode
+    }
+    class QueryReply {
+        <<record>>
+        +boolean answered
+        +String value
+        +long index
+        +NodeId leaderHint
+    }
+    class QueryAnswered {
+        <<record>>
+        +String key
+        +String value
+        +long index
+        +long invokedAt
+    }
+    class Reads {
+        +of(List~TraceEvent~)$ List~Outcome~
+        +accept(TraceEvent) Optional~Outcome~
+    }
+    class RaftNode {
+        -List~PendingRead~ awaitingCommit
+        -List~PendingRead~ awaitingConfirmation
+        -long probeRound
+    }
+    RaftClient ..> ClientQuery : sends
+    RaftNode ..> QueryReply : answers
+    RaftClient ..> QueryAnswered : observes
+    Reads ..> QueryAnswered : judges
+    RaftInvariants ..> Reads
+    RunMetrics ..> Reads
+```
+
+`AppendEntries` and `AppendReply` carry the `probe` round; `KeyValue` reads the
+applied commands as a key-value store
+([ADR-0018](../05-decisions/0018-read-only-queries.md)).
+
 ## Clients on the network (v1.5)
 
 ```mermaid

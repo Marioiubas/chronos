@@ -97,9 +97,10 @@ rule (current term only, hence the no-op), and the monitors' list.
 - Opt-in since v1.1: PreVote (slide 12b); since v1.2: CheckQuorum (slide 12c).
   Since v1.4, experiments can vary the heartbeat and the cluster size (slide 12e).
   Since v1.5, a client on the network can retry, exactly once (slide 12f).
-  Since v1.6, experiments can also set the link latency (slide 12g).
+  Since v1.6, experiments can also set the link latency (slide 12g). Since
+  v1.7, clients can read, stale or linearizable (slide 12h).
 - Not implemented: leadership transfer, membership changes, snapshots,
-  read-only queries.
+  lease-based and follower reads.
 - The monitors check election safety, log matching, leader completeness, and
   state-machine safety on every trace. They can find counterexamples; they do not
   prove correctness.
@@ -292,6 +293,24 @@ run twice as long), side by side; then cluster W (40–80, heartbeat 8).
   often CheckQuorum stepped down: a leader counts replies per window, and
   latency only shifts them.
 
+## 12h. Result 9: stale reads and ReadIndex (EXP-0022)
+
+**Shows:** the `stale_reads` bar chart of
+[EXP-0022](../06-experiments/EXP-0022-stale-reads.md), and the
+`stale-read local` trace around t=133–138.
+
+**Notes:**
+- **New in v1.7:** clients read as well as write. A leader cut off with a
+  reader, after the majority elected a new leader and committed `x=2`, answers
+  `x=1`: the stale read of Ongaro's §6.4.
+- **ReadIndex** answers only after a majority has confirmed, after the read
+  arrived, that nobody replaced the leader. No stale read in 480 runs; the
+  price is waiting (about 150 ticks here, for the heal).
+- **CheckQuorum** also prevented every stale read, but by timing: the old
+  leader stepped down before the read arrived, once by a single tick.
+- **Honest result:** one prediction failed in 1 of 120 runs, on the scenario's
+  deadline, the same lesson as EXP-0020.
+
 ## 13. How it is verified
 
 **Shows:** the `verify` output (test count, architecture, docs, golden-master
@@ -310,8 +329,8 @@ demos) and the mutation-probe totals from
 
 **Shows:** a short list: no membership changes or snapshots; ticks are not
 seconds; loss is independent per message; "available" sees partitions, not
-loss; latency is the same on every link; one client with one request at a
-time, and no read-only queries (v1.7 is planned).
+loss; latency is the same on every link; one request at a time per client;
+reads only at the leader.
 
 **Notes:**
 - Name the next experiment you would run (for example, latency that differs per

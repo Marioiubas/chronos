@@ -332,6 +332,39 @@ would hide.
 - **Regeneration:** all earlier datasets unchanged.
 - **Experiment:** EXP-0021's control cluster equals EXP-0019's rows.
 
+## Read checks (v1.7, implemented)
+
+- **Values** (`RaftValuesTest`): the read mode, query, reply, and observation
+  validate their fields; `AppendEntries` and `AppendReply` print exactly as
+  before with probe 0, and show a set probe.
+- **The judge and the monitor** (`RaftValuesTest`): hand-built traces with a
+  fresh read, a stale `LOCAL` read (measured, not a violation), a write
+  acknowledged at the read's own first tick (not counted), an unset key, an
+  ignored duplicate that sets nothing, a stale `READ_INDEX` read and a wrong
+  value (each a violation), and acknowledgements out of index order.
+- **Server rules** (`RaftNodeTest`, scripted peers and client): `LOCAL` answered
+  at once only by a leader; a member may not query; `READ_INDEX` waits for a
+  commit in the leader's term, starts a round sent to every peer at once, and
+  is answered when a majority echoes it; old rounds, earlier terms, and probe 0
+  confirm nothing, while a refusal echoing the round does; followers echo the
+  probe in all three replies; a step-down refuses waiting reads.
+- **Client policy** (`RaftClientTest`): reads as queries with their answer
+  observed; reads retried in every mode with new numbers, keeping the first
+  tick; inputs queued behind the current operation, also before the start
+  tick; validation of keys and of which reply answers which operation.
+- **Clusters** (`RaftClusterTest`): a writer and a reader in all four
+  configurations under loss, every read judged; a single server confirming
+  alone.
+- **Demo** (`StaleReadScenarioTest`): the stale `LOCAL` read hand-checked and
+  over 20 seeds; the `READ_INDEX` read waiting for the heal; no stale
+  `READ_INDEX` read over seeds, losses, and configurations; the deadline path;
+  3 and 7 nodes; the hand-checked read metrics.
+- **Experiments and command line:** `metrics reads` parses, formats, and guards
+  read charts; the runner adds the columns only then; `stale-read MODE`.
+- **Fixtures:** both `stale-read` traces, hand-checked hop by hop, and a reads
+  plan, in `verify`.
+- **Experiment:** EXP-0022.
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action

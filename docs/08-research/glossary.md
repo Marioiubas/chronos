@@ -59,6 +59,9 @@ tags: [chronos]
 | Available (timeline) | At the end of a tick, some up leader's side holds a majority of all members and nobody there has a higher term: a command could commit now. It does not see message loss (ADR-0014) |
 | Timeline | A run's state at the end of every tick, replayed from its typed trace; the source of the series and time metrics (v1.3, ADR-0014) |
 | Cluster (plan) | A `cluster nodes=N timeout=MIN-MAX heartbeat=H` line: every scenario of the plan also runs on that many members with that timing, keeping its own latency and options (v1.4, ADR-0015); an optional `latency=L` sets every link's latency too, in all lines of a plan or none (v1.6, ADR-0017) |
+| Stale read | A read that misses a write whose client heard it completed before the read began (ADR-0018); a cut-off leader serving `LOCAL` reads can produce one |
+| ReadIndex | Ongaro's linearizable read (2014, §6.4): after a commit in its term, the leader notes its commit index, confirms by a majority's echo of a heartbeat round that it still leads, and answers from its applied state |
+| Probe round | The number a leader puts on its heartbeats while reads wait, echoed in the replies, so it knows a reply answers a heartbeat sent after the read arrived |
 | Timing ratio | A timing value divided by the minimum election timeout, such as heartbeats per timeout or latency per timeout. EXP-0021 found that results under loss follow these ratios, not the tick unit |
 | Session (client) | A server's record of which sequence numbers it has executed for each client; a request already in it is applied but not executed again (Ongaro 2014, section 6.3; ADR-0016) |
 | At-least-once / exactly-once | A client that retries with a new sequence number can have a command run twice (at-least-once); one that reuses the number lets the sessions filter the repeat (exactly-once). An at-most-once client never retries and may lose commands |

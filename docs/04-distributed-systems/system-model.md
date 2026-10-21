@@ -33,6 +33,11 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   be lost, delayed, partitioned, or sent to a crashed server. Clients are not
   members: they never vote and do not count for majorities. They do not crash
   in the scenarios, and keep nothing on disk.
+- **Reads (v1.7, ADR-0018).** A client's read is answered by a leader from its
+  applied state, never through the log. Consistency is judged against
+  acknowledged writes: a read is stale when it misses a write whose client heard
+  it completed before the read began. Every node shares one logical clock, so
+  the model cannot show the clock-drift risk of lease-based reads.
 
 **Since v1.6** an experiment can set the fixed latency of every link per
 cluster ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).

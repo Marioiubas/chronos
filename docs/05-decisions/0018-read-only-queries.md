@@ -205,3 +205,26 @@ the dissertation's example.
 Extends [ADR-0016](0016-client-retries-and-deduplication.md) (clients),
 [ADR-0013](0013-checkquorum.md) (the stale-leader scenario), and
 [ADR-0011](0011-experiment-runner.md) (metrics). Source: Ongaro 2014, §6.4.
+
+## Implementation notes (2026-10-21)
+
+The decision stands. Details the code (`f338746`) adds:
+
+- **Waiting reads** live in two lists on the leader, `awaitingCommit` and
+  `awaitingConfirmation`, of a small private class with the round, the read
+  index, and the peers that confirmed it. Both are volatile.
+- **Rounds:** `probeRound` only grows within an incarnation; every
+  `AppendEntries` carries the latest round while any read waits, so later
+  heartbeats can confirm a read whose first round was lost.
+- **Step 4** is checked, not assumed: the leader applies as it commits, and
+  answering below the read index would throw.
+- **`Reads`** judges reads incrementally (`accept`), so the monitor reports in
+  trace order and the metrics reuse the same definition. **`KeyValue`** is the
+  shared key-value view.
+- **`RaftClient`** keeps `commands()` as the writes only, so the v1.5 client
+  metrics are unchanged; `operations()` lists everything.
+- **Catalog:** `stale-read-local` and `stale-read-read-index` in the four
+  configurations, on any cluster of at least three servers and any latency.
+- **Result:** [EXP-0022](../06-experiments/EXP-0022-stale-reads.md). No stale
+  `READ_INDEX` read; `LOCAL` stale whenever the designed story happened without
+  CheckQuorum; CheckQuorum prevented stale reads by a timing margin.

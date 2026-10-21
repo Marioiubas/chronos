@@ -51,10 +51,13 @@ current-term entry restriction; do not commit old-term entries solely by countin
 replicas. Persist term/vote/log before protocol actions that depend on durability.
 Detailed transition tables and tests are required when each gate begins.
 
-No dynamic membership, snapshots/log compaction, or linearizable read protocol is
-included. Exactly-once execution of client commands (per-client sessions, Ongaro
-2014, §6.3) arrived in v1.5 ([ADR-0016](../05-decisions/0016-client-retries-and-deduplication.md))
-for clients that reuse a sequence number when they retry.
+No dynamic membership or snapshots/log compaction is included. Exactly-once
+execution of client commands (per-client sessions, Ongaro 2014, §6.3) arrived in
+v1.5 ([ADR-0016](../05-decisions/0016-client-retries-and-deduplication.md)) for
+clients that reuse a sequence number when they retry. Linearizable read-only
+queries (ReadIndex, §6.4) arrived in v1.7
+([ADR-0018](../05-decisions/0018-read-only-queries.md)), at the leader only; no
+lease-based or follower reads.
 
 [Invariants](raft-invariants.md) · [System model](system-model.md) ·
 [Planned election diagram](../09-diagrams/future-election-sequence.md)

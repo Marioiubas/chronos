@@ -3,10 +3,10 @@
 A **pure Java, JDK-only** distributed-systems simulation laboratory for learning
 object-oriented design, consensus, and fault tolerance through reproducible experiments.
 
-**Current state: v1.6 complete** (latency in cluster lines, after client
-retries with deduplication, cluster size and Raft timing in plans, time-series
-metrics, opt-in PreVote and CheckQuorum, the v1.0 experiment runner, charts, and
-presentation materials). Five virtual nodes exchange
+**Current state: v1.7 complete** (read-only queries with several clients, after
+latency in cluster lines, client retries with deduplication, cluster size and
+Raft timing in plans, time-series metrics, opt-in PreVote and CheckQuorum, the
+v1.0 experiment runner, charts, and presentation materials). Five virtual nodes exchange
 immutable messages over a fixed topology inside one deterministic event scheduler.
 Per-link latency is fixed, or varied with seeded jitter and loss (SplitMix64 keyed
 streams). On top of that, five Raft nodes:
@@ -22,7 +22,11 @@ streams). On top of that, five Raft nodes:
 - serve clients that run on their own node and retry: with the same sequence
   number on a retry, per-client sessions make each command run exactly once
   (`client exactly-once`); with a new number, a retried command can run twice
-  (`client at-least-once`).
+  (`client at-least-once`);
+- answer clients' reads: at once from a leader's own state (`local`), which a
+  cut-off leader can serve stale, or after confirming its leadership with a
+  majority (`read-index`, Ongaro's ReadIndex), which never is
+  (`stale-read local|read-index`).
 
 Invariant monitors check every run, and the same seed always prints the same
 trace. A Swing/AWT laboratory window lets you step, play, crash, partition, and
@@ -43,7 +47,8 @@ charts. The committed datasets regenerate byte for byte:
 - the time-series measurements, EXP-0017 and EXP-0018;
 - heartbeat and cluster size under loss, EXP-0019;
 - client retries with and without deduplication, EXP-0020;
-- the window's length against the ratios of heartbeat and latency, EXP-0021.
+- the window's length against the ratios of heartbeat and latency, EXP-0021;
+- stale reads and ReadIndex, EXP-0022.
 
 Finite seeded runs are evidence, not proof, and ticks are not seconds.
 
@@ -228,7 +233,9 @@ with a `metrics clients` line (v1.5,
 client columns: commands, requests, acknowledged, executed, and duplicate
 executions. A cluster line may end with `latency=L` (v1.6,
 [ADR-0017](docs/05-decisions/0017-latency-in-cluster-lines.md)), in every line
-of a plan or in none; the tables then gain a `latency` column.
+of a plan or in none; the tables then gain a `latency` column. A `metrics reads`
+line (v1.7, [ADR-0018](docs/05-decisions/0018-read-only-queries.md)) adds three
+read columns: reads answered, stale reads, and read ticks.
 
 `timeline PLAN` prints the timeline table. Every CSV starts with a provenance
 line:
@@ -252,7 +259,7 @@ tick=10 event=second-at-ten
 
 - [Vault home](docs/00-home.md): open `docs/` as an Obsidian vault.
 - [Current status](docs/01-project/status.md) and [verification evidence](docs/01-project/verification.md).
-- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0017](docs/05-decisions/0017-latency-in-cluster-lines.md), and the [experiment register](docs/06-experiments/index.md).
+- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0018](docs/05-decisions/0018-read-only-queries.md), and the [experiment register](docs/06-experiments/index.md).
 - [CLAUDE.md](CLAUDE.md) and [Claude Code initialization prompt](docs/99-claude/initialization-prompt.md).
 - [Setup](docs/01-project/setup.md) and [JDK-only decision](docs/05-decisions/0005-jdk-only-project.md).
 

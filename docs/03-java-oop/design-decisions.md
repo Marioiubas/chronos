@@ -612,5 +612,45 @@ The demos' `run` methods and `RaftScenario.cluster` take the latency as a
   to an `int` implicitly. The order is a small, free guard against a mistake no
   test would notice on the default values.
 
+## v1.7: an echo instead of a guess
+
+ReadIndex needs to know that a reply answers a heartbeat sent *after* a read
+arrived. `AppendEntries` and `AppendReply` gained a `probe` number that the
+follower copies.
+- **Why not count replies by time:** with jitter a late reply can answer an
+  earlier heartbeat. An echo makes the question exact.
+- **Compatibility by printing:** a record prints every component, so the field
+  would have changed every golden trace. As with `LogEntry`'s request (v1.5),
+  an overridden `toString` prints the old text when the probe is 0, and a
+  second constructor keeps the old call sites.
+- **State that waits:** a leader keeps its waiting reads in two lists
+  (`awaitingCommit`, `awaitingConfirmation`) of a small private class. They are
+  volatile: a crash loses them and a step-down refuses them, so no read
+  outlives the leadership that accepted it.
+
+## v1.7: one judge for two consumers
+
+Whether a read was stale is a definition, and two places need it: the monitor
+(a `READ_INDEX` read must never be stale) and the metrics (`stale_reads`).
+- **`Reads`** computes every read's outcome from the trace once, in
+  `consensus`, and both use it. A second copy of the rule in `experiment` could
+  drift from the monitor's.
+- **It reads the trace incrementally** (`accept(event)`), so the monitor can
+  report each violation in trace order, and the metrics simply collect all
+  outcomes (`Reads.of`).
+- **The key-value view is one helper** (`KeyValue.valueOf`), used by the
+  servers to answer and by the judge to check.
+
+## v1.7: a client that takes input
+
+A client now also accepts operations as `ClientCommand` input, queued behind
+the one in progress.
+- **Why:** the scenario must decide *when* a user asks (after the write was
+  acknowledged), while the client decides *how* (whom to ask, when to retry).
+  This mirrors how scenarios already hand commands to servers.
+- **One policy for both kinds:** reads reuse the write path's guess, timeout,
+  and hint rules; only the retry decision differs (a read is always retried,
+  with a new number, because it changes nothing).
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

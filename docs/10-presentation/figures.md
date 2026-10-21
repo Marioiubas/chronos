@@ -38,6 +38,7 @@ java -jar build/chronos.jar report docs/06-experiments/data/exp-0019.plan build/
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0020.plan build/figures
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0021-short.plan build/figures
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0021-long.plan build/figures
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0022.plan build/figures
 java -jar build/chronos.jar client exactly-once > build/figures/client-trace.txt
 ```
 
@@ -75,6 +76,7 @@ before presenting its numbers.
 | `exp-0021-short-leader_terms-n5-t20-40-h8-lat2.png` | [exp-0021-short.plan](../06-experiments/data/exp-0021-short.plan) | 12g | Cluster C: 2.68 and 3.80 without options, 1.00 with PreVote, 1.06 and 1.46 with PreVote and CheckQuorum |
 | `exp-0021-long-leader_terms-n5-t40-80-h16-lat4.png` | [exp-0021-long.plan](../06-experiments/data/exp-0021-long.plan) | 12g | Cluster D, every length doubled: 2.28 and 3.64, 1.00 and 1.02, 1.08 and 1.42; the same picture as C |
 | `exp-0021-long-leader_terms-n5-t40-80-h8-lat2.png` | same plan | 12g | Cluster W: 1.02 and 1.28 without options, 1.00 in every other bar; its own vertical scale (0–5) |
+| `exp-0022-stale_reads.png` | [exp-0022.plan](../06-experiments/data/exp-0022.plan) | 12h | 32 bars: only the `LOCAL` arms without CheckQuorum are above 0 (1.00, 1.00, 0.83, 0.30 and 1.00, 0.97, 0.73, 0.30) |
 | `client-trace.txt` | `client exactly-once` | 12f | t=61: n1 crashes before learning that x=3 is on a majority; t=100: the retry reaches n2; t=106: `duplicate=true`, and n2 answers |
 | Terminal: `java -jar build/chronos.jar ordering` | none | 3 | Three lines; predict them first |
 

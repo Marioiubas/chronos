@@ -105,6 +105,17 @@ tags: [chronos]
   fixed before the run, and what would a failure at that size have meant?
 - Why does the `client` demo need at least two ticks of latency, and why was the
   demo not changed to work on one?
+- Why can a leader serve a stale read? What does ReadIndex check, step by step,
+  and why must it wait for a commit in its own term?
+- Why does a heartbeat reply need to echo a probe round? What could go wrong
+  with jitter if any reply after the read counted?
+- Why are reads never logged, and why do they need no session?
+- What makes a read stale in `Reads`, and why is a write acknowledged at the
+  read's own first tick not counted?
+- Why did CheckQuorum prevent every stale read in EXP-0022, and why is that a
+  weaker guarantee than ReadIndex's?
+- EXP-0022's H2 failed in one run of 120. What happened, and what did EXP-0020
+  already teach about deadlines?
 - Why can a 3-node majority side stay leaderless longer than a 5-node cluster?
 - What does `RaftCluster` do, and why does it have no method that changes a node?
 - Why does the laboratory window never see a `RaftNode`, and what enforces that?

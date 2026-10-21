@@ -51,7 +51,9 @@ on its own.
   latency, which `app` uses to build the mesh.
 - Since v1.5 a client can run on its own node (`RaftClient`, in `consensus`),
   as a `NodeBehavior` like a server. `RaftCluster.withClients` keeps it out of
-  the membership. The network, trace, and experiment code gained no special
+  the membership. Since v1.7 clients also read, and a scenario can hand them
+  operations as input; `Reads` (in `consensus`) judges every answered read for
+  both the monitor and the metrics. The network, trace, and experiment code gained no special
   case for it.
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See

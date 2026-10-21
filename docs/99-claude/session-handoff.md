@@ -11,8 +11,12 @@ tags: [chronos]
 
 ## Current state (2026-10-21)
 
-**v0.1 through v1.6 are complete.** The owner chose each milestone after the
+**v0.1 through v1.7 are complete.** The owner chose each milestone after the
 original roadmap ended at v1.0.
+- **v1.7 read-only queries with several clients:**
+  [ADR-0018](../05-decisions/0018-read-only-queries.md),
+  [EXP-0022](../06-experiments/EXP-0022-stale-reads.md), and the
+  [v1.7 journal](../07-journal/2026-10-21-v1.7-read-only-queries.md).
 - **v1.6 timing beyond the heartbeat ratio (latency in cluster lines):**
   [ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md),
   [EXP-0021](../06-experiments/EXP-0021-window-and-ratios.md), and the
@@ -102,12 +106,27 @@ For each milestone:
 8. For a new experiment, commit and push the plan and hypotheses before the
    first run (pre-registration, as in EXP-0011).
 
-## Next step: v1.7
+## Next step: the owner's choice
 
-After v1.5 the owner chose the two candidates proposed in the session ("lets go
-for both candidates", 2026-10-21). v1.6 is done; next is **v1.7 read-only
-queries with several clients**, with ADR-0018 first. No milestone after v1.7 is
-authorized.
+v1.7 completed the two milestones the owner chose after v1.5 ("lets go for both
+candidates"). **No further milestone is authorized.** Ask the owner which
+[backlog](backlog.md) candidate comes next; whatever is chosen gets an ADR
+first. Candidates the last two milestones opened:
+- follower reads, several requests per client, and clients and reads in the
+  laboratory;
+- lease-based reads with clocks that drift;
+- client scenarios whose faults do not depend on the clients' progress.
+
+**Lessons from v1.7:**
+- A deadline in a scenario is a branch of every hypothesis. EXP-0020 and
+  EXP-0022 both lost a hypothesis to a deadline the ADR itself described. Before
+  registering, list the scenario's branches and say for each which way it
+  pushes the measure.
+- A timing window derived on paper is a claim to measure. EXP-0022 measured
+  the window CheckQuorum leaves for a stale read (the closest margin was one
+  tick) instead of reporting only that no stale read occurred.
+- When a protocol needs to know which request a reply answers, carry an echo.
+  The probe field printed only when set kept every earlier trace unchanged.
 
 **Lessons from v1.6:**
 - When a feature generalizes a constant, run every scenario on the new values.

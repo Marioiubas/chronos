@@ -168,6 +168,18 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     it crashes. Which line of `ClientScenario` assumes two ticks, and why was it
     not changed?
 
+43. **The stale read by hand (v1.7):** run `java -jar build/chronos.jar
+    stale-read local` and find t=80 (the cut), t=133 (`x=2` acknowledged), and
+    t=136 (n1 answers `x=1`). Explain why n1 still believes it leads, and why
+    the read is stale by the definition in `Reads`.
+44. **ReadIndex by hand (v1.7):** run `stale-read read-index` and follow the
+    first read at t=60–68 (`probe=1` to every peer, two echoes) and the second
+    read from t=114 to t=286. Why can n1 not answer at t=116, and why do its
+    refusals at t=263 change nothing for the reader?
+45. **CheckQuorum against ReadIndex (v1.7):** EXP-0022 found no stale `LOCAL`
+    read with CheckQuorum. Explain the timing window that still allows one,
+    and why ReadIndex's guarantee does not depend on timing.
+
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.
 
