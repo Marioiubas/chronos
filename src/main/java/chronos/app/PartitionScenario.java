@@ -64,6 +64,33 @@ public final class PartitionScenario {
      */
     record Run(RaftCluster cluster, long events, long delay, NodeId oldLeader, List<NodeId> minority, List<Sent> sent) {}
 
+    /** The tick a fault schedule starts at, and the scheduler events run to reach it. */
+    record Start(SimTime at, long events) {
+        /** How many ticks later than {@code planned} the schedule starts. */
+        long delay(SimTime planned) {
+            return at.ticks() - planned.ticks();
+        }
+    }
+
+    /**
+     * Runs to {@code planned}, then tick by tick until some node leads, and returns that tick.
+     * Liveness is not guaranteed (ADR-0012), so a run with no leader by {@code limit} fails.
+     */
+    static Start runToFirstLeader(RaftCluster cluster, SimTime planned, SimTime limit) {
+        var network = cluster.network();
+        long events = network.runUntil(planned, RaftScenario.EVENT_BUDGET);
+        SimTime start = planned;
+        while (cluster.currentLeader().isEmpty()) {
+            if (start.compareTo(limit) >= 0) {
+                throw new IllegalStateException("No leader from t=" + planned.ticks() + " to t="
+                        + limit.ticks() + " to place the partition around");
+            }
+            start = start.plus(1);
+            events += network.runUntil(start, RaftScenario.EVENT_BUDGET);
+        }
+        return new Start(start, events);
+    }
+
     /**
      * Runs the phases in time order; each decision uses only the state reached so far.
      * Liveness is not guaranteed (ADR-0012): if no node leads at {@link #PARTITION_AT}, the
@@ -73,24 +100,16 @@ public final class PartitionScenario {
     static Run run(Placement placement, RaftConfig config, NetworkConditions conditions) {
         var cluster = new RaftCluster(RaftScenario.topology(), config, conditions);
         var network = cluster.network();
-        long events = network.runUntil(PARTITION_AT, RaftScenario.EVENT_BUDGET);
-        SimTime start = PARTITION_AT;
-        while (cluster.currentLeader().isEmpty()) {
-            if (start.compareTo(HORIZON) >= 0) {
-                throw new IllegalStateException("No leader from t=" + PARTITION_AT.ticks() + " to t="
-                        + HORIZON.ticks() + " to place the partition around");
-            }
-            start = start.plus(1);
-            events += network.runUntil(start, RaftScenario.EVENT_BUDGET);
-        }
-        long delay = start.ticks() - PARTITION_AT.ticks();
+        Start start = runToFirstLeader(cluster, PARTITION_AT, HORIZON);
+        long events = start.events();
+        long delay = start.delay(PARTITION_AT);
         NodeId oldLeader = cluster.currentLeader().orElseThrow();
         List<NodeId> others = cluster.members().stream().filter(id -> !id.equals(oldLeader)).toList();
         List<NodeId> minority = placement == Placement.MINORITY_LEADER
                 ? List.copyOf(new TreeSet<>(List.of(oldLeader, others.get(0))))
                 : List.of(others.get(0), others.get(1));
         List<NodeId> majority = cluster.members().stream().filter(id -> !minority.contains(id)).toList();
-        network.schedulePartition(start, minority);
+        network.schedulePartition(start.at(), minority);
         var sent = new ArrayList<Sent>();
         SimTime oldLeaderCommandAt = OLD_LEADER_COMMAND_AT.plus(delay);
         events += network.runUntil(oldLeaderCommandAt, RaftScenario.EVENT_BUDGET);
@@ -134,7 +153,8 @@ public final class PartitionScenario {
         return false;
     }
 
-    private static Sent send(RaftCluster cluster, String command, NodeId target, SimTime at) {
+    /** Schedules the command as client input to the target at that tick. */
+    static Sent send(RaftCluster cluster, String command, NodeId target, SimTime at) {
         cluster.network().scheduleInput(at, target, new ClientCommand(command));
         return new Sent(command, target, at);
     }

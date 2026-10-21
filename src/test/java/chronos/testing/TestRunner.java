@@ -7,6 +7,7 @@ import chronos.app.LabCommandsTest;
 import chronos.app.PartitionScenarioTest;
 import chronos.app.RaftScenarioTest;
 import chronos.app.ReplicationScenarioTest;
+import chronos.app.StaleLeaderScenarioTest;
 import chronos.chart.BarChartTest;
 import chronos.consensus.RaftClusterTest;
 import chronos.consensus.RaftNodeTest;
@@ -57,6 +58,7 @@ public final class TestRunner {
         cases.addAll(RaftScenarioTest.cases());
         cases.addAll(ReplicationScenarioTest.cases());
         cases.addAll(PartitionScenarioTest.cases());
+        cases.addAll(StaleLeaderScenarioTest.cases());
         cases.addAll(CommandLineTest.cases());
         cases.addAll(LabScriptTest.cases());
         cases.addAll(LabSessionTest.cases());

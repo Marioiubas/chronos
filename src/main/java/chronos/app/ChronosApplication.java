@@ -14,10 +14,12 @@ import java.util.List;
 /**
  * Entry point. Headless demos: {@code flood} prints the five-node flood trace, {@code raft}
  * the five-node Raft election with a leader crash, {@code replicate} Raft replication with
- * a follower crash and recovery, and {@code partition minority-leader|majority-leader} a
- * 2/3 partition with commands on both sides (EXP-0002). These take {@code [seed=N]
- * [jitter=TICKS] [loss=PER_MILLE]} (all 0 by default); the Raft demos and {@code lab} also
- * take {@code [prevote=on|off]} (off by default, ADR-0012). {@code ordering} prints the v0.1 demo.
+ * a follower crash and recovery, {@code partition minority-leader|majority-leader} a 2/3
+ * partition with commands on both sides (EXP-0002), and {@code stale-leader} a leader cut
+ * off alone while a client keeps sending it commands (ADR-0013). These take
+ * {@code [seed=N] [jitter=TICKS] [loss=PER_MILLE]} (all 0 by default); the Raft demos and
+ * {@code lab} also take {@code [prevote=on|off]} (ADR-0012) and {@code [checkquorum=on|off]}
+ * (ADR-0013), both off by default. {@code ordering} prints the v0.1 demo.
  *
  * <p>Laboratory (ADR-0010): {@code lab} opens the Swing window (with the same options),
  * {@code script FILE} replays a {@code chronos-lab/1} script as a trace, and
@@ -30,9 +32,9 @@ import java.util.List;
 public final class ChronosApplication {
     private static final String USAGE = String.join(System.lineSeparator(),
             "Usage: java -jar chronos.jar [flood] [seed=N] [jitter=TICKS] [loss=PER_MILLE]",
-            "       java -jar chronos.jar raft|replicate [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off]",
-            "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off]",
-            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off]",
+            "       java -jar chronos.jar raft|replicate|stale-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off]",
+            "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off]",
+            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
             "       java -jar chronos.jar experiment PLAN",
@@ -78,6 +80,10 @@ public final class ChronosApplication {
                 PartitionScenario.Placement placement = PartitionScenario.Placement.parse(options.get(0));
                 RaftOptions raft = raftOptions(options.subList(1, options.size()));
                 yield () -> PartitionScenario.render(placement, raft.config(), raft.conditions()).forEach(System.out::println);
+            }
+            case "stale-leader" -> {
+                RaftOptions raft = raftOptions(options);
+                yield () -> StaleLeaderScenario.render(raft.config(), raft.conditions()).forEach(System.out::println);
             }
             case "lab" -> {
                 RaftOptions raft = raftOptions(options);
@@ -129,30 +135,39 @@ public final class ChronosApplication {
         };
     }
 
-    /** A Raft demo's options: the demos' timing with PreVote on or off, and the network conditions. */
+    /** A Raft demo's options: the demos' timing with PreVote and CheckQuorum on or off, and the network conditions. */
     record RaftOptions(RaftConfig config, NetworkConditions conditions) {}
 
-    /** The lab's setup: the default cluster with these network conditions and PreVote setting. */
+    /** The lab's setup: the default cluster with these network conditions, PreVote, and CheckQuorum settings. */
     static LabSetup labSetup(RaftOptions raft) {
-        return LabSetup.DEFAULT.with(raft.conditions()).withPreVote(raft.config().preVote());
+        return LabSetup.DEFAULT.with(raft.conditions()).withPreVote(raft.config().preVote())
+                .withCheckQuorum(raft.config().checkQuorum());
     }
 
-    /** Like {@link #conditions}, plus {@code prevote=on|off} (ADR-0012). */
+    /** Like {@link #conditions}, plus {@code prevote=on|off} (ADR-0012) and {@code checkquorum=on|off} (ADR-0013). */
     static RaftOptions raftOptions(List<String> options) {
-        boolean preVote = false;
+        RaftConfig config = RaftScenario.CONFIG;
         var network = new ArrayList<String>();
         for (String option : options) {
             if (option.startsWith("prevote=")) {
-                preVote = switch (option.substring("prevote=".length())) {
-                    case "on" -> true;
-                    case "off" -> false;
-                    default -> throw new IllegalArgumentException("Expected prevote=on or prevote=off but got " + option);
-                };
+                config = config.withPreVote(isOn(option));
+            } else if (option.startsWith("checkquorum=")) {
+                config = config.withCheckQuorum(isOn(option));
             } else {
                 network.add(option);
             }
         }
-        return new RaftOptions(RaftScenario.CONFIG.withPreVote(preVote), conditions(network));
+        return new RaftOptions(config, conditions(network));
+    }
+
+    /** {@code KEY=on} is true and {@code KEY=off} is false; any other value is invalid. */
+    private static boolean isOn(String option) {
+        String key = option.substring(0, option.indexOf('='));
+        return switch (option.substring(key.length() + 1)) {
+            case "on" -> true;
+            case "off" -> false;
+            default -> throw new IllegalArgumentException("Expected " + key + "=on or " + key + "=off but got " + option);
+        };
     }
 
     /** Parses {@code key=value} options; unknown keys and malformed numbers are rejected. */

@@ -21,15 +21,18 @@ import java.util.TreeMap;
  * t=200 end
  * </pre>
  *
- * <p>The header may end with {@code prevote=on} (ADR-0012); without it PreVote is off,
- * so scripts written before PreVote keep their meaning and their exact text.
+ * <p>The header may end with {@code prevote=on} (ADR-0012) and {@code checkquorum=on}
+ * (ADR-0013); without them both are off, so scripts written before either option keep
+ * their meaning and their exact text.
  */
 public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     public static final String SCHEMA = "chronos-lab/1";
     private static final List<String> HEADER_KEYS =
             List.of("nodes", "latency", "timeout", "heartbeat", "seed", "jitter", "loss");
-    /** The one optional header field: {@code on} or {@code off} (the default). */
+    /** The optional header fields, each {@code on} or {@code off} (the default). */
     private static final String PREVOTE = "prevote";
+    private static final String CHECKQUORUM = "checkquorum";
+    private static final List<String> OPTIONAL_KEYS = List.of(PREVOTE, CHECKQUORUM);
 
     public LabScript {
         Objects.requireNonNull(setup, "setup");
@@ -111,7 +114,8 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 + " timeout=" + config.electionTimeoutMin() + "-" + config.electionTimeoutMax()
                 + " heartbeat=" + config.heartbeatInterval() + " seed=" + conditions.seed()
                 + " jitter=" + conditions.maxJitterTicks() + " loss=" + conditions.lossPerMille()
-                + (config.preVote() ? " " + PREVOTE + "=on" : "");
+                + (config.preVote() ? " " + PREVOTE + "=on" : "")
+                + (config.checkQuorum() ? " " + CHECKQUORUM + "=on" : "");
     }
 
     private static LabSetup parseHeader(String line) {
@@ -122,12 +126,13 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         var values = new TreeMap<String, String>();
         for (int i = 2; i < tokens.length; i++) {
             String[] pair = tokens[i].split("=", 2);
-            boolean known = pair.length == 2 && (HEADER_KEYS.contains(pair[0]) || pair[0].equals(PREVOTE));
+            boolean known = pair.length == 2 && (HEADER_KEYS.contains(pair[0]) || OPTIONAL_KEYS.contains(pair[0]));
             if (!known || values.put(pair[0], pair[1]) != null) {
                 throw new IllegalArgumentException("Unexpected or repeated header field " + tokens[i]);
             }
         }
-        String preVote = values.remove(PREVOTE);
+        boolean preVote = isOn(PREVOTE, values.remove(PREVOTE));
+        boolean checkQuorum = isOn(CHECKQUORUM, values.remove(CHECKQUORUM));
         if (values.size() != HEADER_KEYS.size()) {
             throw new IllegalArgumentException("The header needs " + String.join(", ", HEADER_KEYS));
         }
@@ -135,17 +140,21 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         if (timeout.length != 2) {
             throw new IllegalArgumentException("Expected timeout=MIN-MAX");
         }
-        boolean preVoteOn = switch (preVote == null ? "off" : preVote) {
-            case "on" -> true;
-            case "off" -> false;
-            default -> throw new IllegalArgumentException("Expected prevote=on or prevote=off but got " + preVote);
-        };
         var config = new RaftConfig(Long.parseLong(timeout[0]), Long.parseLong(timeout[1]),
-                Long.parseLong(values.get("heartbeat"))).withPreVote(preVoteOn);
+                Long.parseLong(values.get("heartbeat"))).withPreVote(preVote).withCheckQuorum(checkQuorum);
         var conditions = new NetworkConditions(Long.parseLong(values.get("seed")),
                 Long.parseLong(values.get("jitter")), Integer.parseInt(values.get("loss")));
         return new LabSetup(Integer.parseInt(values.get("nodes")), Long.parseLong(values.get("latency")),
                 config, conditions);
+    }
+
+    /** An optional field's value: missing or {@code off} is false, {@code on} is true. */
+    private static boolean isOn(String key, String value) {
+        return switch (value == null ? "off" : value) {
+            case "on" -> true;
+            case "off" -> false;
+            default -> throw new IllegalArgumentException("Expected " + key + "=on or " + key + "=off but got " + value);
+        };
     }
 
     private static SimTime parseTick(String token) {

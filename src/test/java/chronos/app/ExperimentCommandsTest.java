@@ -31,18 +31,30 @@ public final class ExperimentCommandsTest {
     }
 
     private void catalogNamesTheDemosAndResolvesScripts() {
-        assertEquals(List.of("raft", "replicate", "partition-minority-leader", "partition-majority-leader",
-                "raft-prevote", "replicate-prevote", "partition-minority-leader-prevote",
-                "partition-majority-leader-prevote"), ScenarioCatalog.demos().stream().map(scenario -> scenario.name()).toList());
+        // Five demos in each of four configurations, in this order.
+        var names = new java.util.ArrayList<String>();
+        for (String suffix : List.of("", "-prevote", "-checkquorum", "-prevote-checkquorum")) {
+            for (String demo : List.of("raft", "replicate", "partition-minority-leader", "partition-majority-leader",
+                    "stale-leader")) {
+                names.add(demo + suffix);
+            }
+        }
+        assertEquals(names, ScenarioCatalog.demos().stream().map(scenario -> scenario.name()).toList());
         var loaded = ExperimentCommands.load(SMOKE);
-        assertEquals(List.of("partition-majority-leader", "partition-majority-leader-prevote", "partition-minority-leader",
-                "partition-minority-leader-prevote", "raft", "raft-prevote", "replicate", "replicate-prevote",
-                "script:lab-session.script"), loaded.runner().scenarioNames());
-        // The demo adapters return the demo's own run, with PreVote exactly in the -prevote twins.
+        var known = new java.util.TreeSet<>(names);
+        known.add("script:lab-session.script");
+        assertEquals(List.copyOf(known), loaded.runner().scenarioNames());
+        // The demo adapters return the demo's own run, with each option exactly in its twins.
         var run = ScenarioCatalog.demos().get(1).run(NetworkConditions.FIXED);
         assertEquals(ReplicationScenario.run(RaftScenario.CONFIG, NetworkConditions.FIXED).cluster().network().trace(),
                 run.cluster().network().trace());
-        var twin = ScenarioCatalog.demos().get(7).run(NetworkConditions.FIXED);
+        var quorum = ScenarioCatalog.demos().get(19).run(NetworkConditions.FIXED);
+        assertEquals(StaleLeaderScenario.run(RaftScenario.CONFIG.withPreVote(true).withCheckQuorum(true),
+                NetworkConditions.FIXED).cluster().network().trace(), quorum.cluster().network().trace());
+        assertTrue(quorum.cluster().network().trace().stream().anyMatch(event -> TraceFormat.line(event).contains(" quorum")));
+        assertFalse(ScenarioCatalog.demos().get(9).run(NetworkConditions.FIXED).cluster().network().trace().stream()
+                .anyMatch(event -> TraceFormat.line(event).contains(" quorum")));
+        var twin = ScenarioCatalog.demos().get(8).run(NetworkConditions.FIXED);
         assertEquals(PartitionScenario.run(PartitionScenario.Placement.MAJORITY_LEADER, RaftScenario.CONFIG.withPreVote(true),
                 NetworkConditions.FIXED).cluster().network().trace(), twin.cluster().network().trace());
         assertTrue(twin.cluster().network().trace().stream().anyMatch(event -> TraceFormat.line(event).contains("PreVote[")));

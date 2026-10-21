@@ -26,15 +26,27 @@ public final class CommandLineTest {
         assertTrue(ChronosApplication.select("partition", List.of("majority-leader", "seed=4")) != null);
         assertTrue(ChronosApplication.select("partition", List.of("majority-leader", "prevote=on")) != null);
         assertTrue(ChronosApplication.select("raft", List.of("prevote=off", "seed=2")) != null);
+        assertTrue(ChronosApplication.select("stale-leader", List.of()) != null);
+        assertTrue(ChronosApplication.select("stale-leader", List.of("checkquorum=on", "prevote=on", "loss=50")) != null);
+        assertTrue(ChronosApplication.select("partition", List.of("minority-leader", "checkquorum=on")) != null);
         // prevote=on|off sets only PreVote; the rest are network conditions, as before.
         var options = ChronosApplication.raftOptions(List.of("seed=3", "prevote=on", "loss=50"));
         assertEquals(RaftScenario.CONFIG.withPreVote(true), options.config());
         assertEquals(new NetworkConditions(3, 0, 50), options.conditions());
         assertEquals(RaftScenario.CONFIG, ChronosApplication.raftOptions(List.of()).config());
         assertEquals(RaftScenario.CONFIG, ChronosApplication.raftOptions(List.of("prevote=on", "prevote=off")).config());
+        // checkquorum=on|off sets only CheckQuorum, in any order with PreVote.
+        assertEquals(RaftScenario.CONFIG.withCheckQuorum(true),
+                ChronosApplication.raftOptions(List.of("checkquorum=on", "seed=3")).config());
+        assertEquals(RaftScenario.CONFIG.withPreVote(true).withCheckQuorum(true),
+                ChronosApplication.raftOptions(List.of("checkquorum=on", "prevote=on")).config());
+        assertEquals(RaftScenario.CONFIG.withPreVote(true),
+                ChronosApplication.raftOptions(List.of("prevote=on", "checkquorum=on", "checkquorum=off")).config());
         // The lab window gets the same setting (built here so it can be checked without a display).
         assertEquals(LabSetup.DEFAULT.with(new NetworkConditions(3, 0, 50)).withPreVote(true), ChronosApplication.labSetup(options));
         assertEquals(LabSetup.DEFAULT, ChronosApplication.labSetup(ChronosApplication.raftOptions(List.of())));
+        assertEquals(LabSetup.DEFAULT.withCheckQuorum(true),
+                ChronosApplication.labSetup(ChronosApplication.raftOptions(List.of("checkquorum=on"))));
         assertTrue(ChronosApplication.select("ordering", List.of()) != null);
         assertTrue(ChronosApplication.select("script", List.of(FIXTURE_SCRIPT)) != null);
         assertTrue(ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.png")) != null);
@@ -64,8 +76,13 @@ public final class CommandLineTest {
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("lab", List.of("speed=2")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("raft", List.of("prevote=yes")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("lab", List.of("prevote=")));
+        var invalid = assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.select("stale-leader", List.of("checkquorum=yes")));
+        assertEquals("Expected checkquorum=on or checkquorum=off but got checkquorum=yes", invalid.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("stale-leader", List.of("minority-leader")));
         // The flood demo has no Raft, so PreVote is an unknown option there.
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("prevote=on")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("checkquorum=on")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("experiment", List.of()));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("experiment",
                 List.of("src/test/fixtures/experiment-smoke.plan", "extra")));

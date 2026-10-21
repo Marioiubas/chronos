@@ -1,0 +1,94 @@
+package chronos.app;
+
+import chronos.consensus.RaftConfig;
+import chronos.core.NodeId;
+import chronos.core.SimTime;
+import chronos.network.NetworkConditions;
+import chronos.network.TraceEvent;
+import java.util.List;
+import chronos.testing.TestSupport.TestCase;
+import static chronos.testing.TestSupport.*;
+
+/** The stale-leader demo (ADR-0013): what happens to commands sent to a leader cut off alone. */
+public final class StaleLeaderScenarioTest {
+    private static final RaftConfig CHECKING = RaftScenario.CONFIG.withCheckQuorum(true);
+
+    public static List<TestCase> cases() {
+        var suite = new StaleLeaderScenarioTest();
+        return List.of(
+                new TestCase("StaleLeaderScenarioTest.withoutCheckQuorumEveryCommandToTheOldLeaderIsLost", suite::withoutCheckQuorumEveryCommandToTheOldLeaderIsLost),
+                new TestCase("StaleLeaderScenarioTest.withCheckQuorumTheOldLeaderRefusesTheLaterCommands", suite::withCheckQuorumTheOldLeaderRefusesTheLaterCommands),
+                new TestCase("StaleLeaderScenarioTest.renderingRepeatsAndNamesTheOptions", suite::renderingRepeatsAndNamesTheOptions),
+                new TestCase("StaleLeaderScenarioTest.scheduleWaitsForTheFirstLeader", suite::scheduleWaitsForTheFirstLeader)
+        );
+    }
+
+    /** The outcome of each command to the old leader, x=1 to x=8. */
+    private static List<String> oldLeaderOutcomes(StaleLeaderScenario.Run run) {
+        return run.sent().stream().filter(sent -> sent.command().startsWith("x="))
+                .map(sent -> StaleLeaderScenario.outcome(run.cluster(), sent.command())).toList();
+    }
+
+    private void withoutCheckQuorumEveryCommandToTheOldLeaderIsLost() {
+        for (RaftConfig config : List.of(RaftScenario.CONFIG, RaftScenario.CONFIG.withPreVote(true))) {
+            for (long seed = 1; seed <= 10; seed++) {
+                var run = StaleLeaderScenario.run(config, new NetworkConditions(seed, 0, 0));
+                assertEquals(List.of(), run.cluster().violations());
+                // It accepts all eight and can commit none; after the heal they are overwritten.
+                assertEquals(java.util.Collections.nCopies(8, "lost"), oldLeaderOutcomes(run));
+                assertTrue(run.sent().stream().allMatch(sent -> sent.command().equals("y=1")
+                        || sent.target().equals(run.oldLeader())));
+                assertTrue(run.cluster().converged());
+            }
+        }
+    }
+
+    private void withCheckQuorumTheOldLeaderRefusesTheLaterCommands() {
+        // The old leader steps down within two windows (40 ticks) of the cut, and the commands
+        // arrive 10, 20, ..., 80 ticks after it: the first is always accepted (the window that
+        // holds the cut still has replies), at most the first four are, and the rest are refused.
+        for (RaftConfig config : List.of(CHECKING, CHECKING.withPreVote(true))) {
+            for (long seed = 1; seed <= 10; seed++) {
+                var run = StaleLeaderScenario.run(config, new NetworkConditions(seed, 0, 0));
+                assertEquals(List.of(), run.cluster().violations());
+                List<String> outcomes = oldLeaderOutcomes(run);
+                long lost = outcomes.stream().takeWhile("lost"::equals).count();
+                assertTrue(lost >= 1 && lost <= 4);
+                assertEquals(java.util.Collections.nCopies(8 - (int) lost, "rejected"),
+                        outcomes.subList((int) lost, 8));
+                assertTrue(run.cluster().converged());
+            }
+        }
+    }
+
+    private void renderingRepeatsAndNamesTheOptions() {
+        var both = CHECKING.withPreVote(true);
+        var first = StaleLeaderScenario.render(both, NetworkConditions.FIXED);
+        assertEquals(first, StaleLeaderScenario.render(both, NetworkConditions.FIXED));
+        assertTrue(first.get(0).contains(" scenario=raft-stale-leader-prevote-checkquorum "));
+        assertTrue(StaleLeaderScenario.render(RaftScenario.CONFIG, NetworkConditions.FIXED).get(0)
+                .contains(" scenario=raft-stale-leader "));
+        String summary = first.getLast();
+        assertTrue(summary.startsWith("# stale-leader old-leader=n"));
+        assertTrue(summary.contains(" outcome=x=1:lost,"));
+        assertTrue(summary.contains(",x=8:rejected leaders="));
+        assertTrue(summary.endsWith("converged=yes invariants=ok"));
+    }
+
+    private void scheduleWaitsForTheFirstLeader() {
+        // The seed of EXP-0013's aborted attempt: with PreVote and 50 per mille loss, n4 first
+        // leads at t=101, so every time moves 21 ticks later, as in the partition scenario.
+        var run = StaleLeaderScenario.run(RaftScenario.CONFIG.withPreVote(true), new NetworkConditions(14, 2, 50));
+        assertEquals(21L, run.delay());
+        assertEquals(new NodeId(4), run.oldLeader());
+        assertEquals(List.of(111L, 121L, 131L, 141L, 151L, 161L, 171L, 171L, 181L),
+                run.sent().stream().map(sent -> sent.at().ticks()).toList());
+        assertEquals("y=1", run.sent().get(7).command());
+        var faults = run.cluster().network().trace().stream()
+                .filter(event -> event instanceof TraceEvent.FaultEvent).map(TraceEvent::time).toList();
+        assertEquals(List.of(new SimTime(101), new SimTime(191)), faults);
+        assertEquals(new SimTime(321), run.cluster().network().now());
+        assertTrue(StaleLeaderScenario.render(RaftScenario.CONFIG.withPreVote(true), new NetworkConditions(14, 2, 50))
+                .getLast().startsWith("# stale-leader delay=21 old-leader=n4 "));
+    }
+}

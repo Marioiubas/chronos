@@ -64,6 +64,21 @@ public final class LabScriptTest {
         assertRejected("Line 1: Unexpected or repeated header field prevote=on",
                 HEADER + " prevote=off prevote=on\nt=1 end");
         assertRejected("Line 1: The header needs", "# chronos-lab/1 prevote=on\nt=1 end");
+        // CheckQuorum (ADR-0013) works the same way, alone or after prevote=on.
+        var withCheckQuorum = new LabScript(setup.withCheckQuorum(true), List.of(), new SimTime(9));
+        assertEquals("# chronos-lab/1 nodes=3 latency=4 timeout=30-45 heartbeat=10 seed=7 jitter=2 loss=150"
+                + " checkquorum=on\nt=9 end\n", withCheckQuorum.format());
+        assertEquals(withCheckQuorum, LabScript.parse(withCheckQuorum.format()));
+        var withBoth = new LabScript(setup.withPreVote(true).withCheckQuorum(true), List.of(), new SimTime(9));
+        assertEquals("# chronos-lab/1 nodes=3 latency=4 timeout=30-45 heartbeat=10 seed=7 jitter=2 loss=150"
+                + " prevote=on checkquorum=on\nt=9 end\n", withBoth.format());
+        assertEquals(withBoth, LabScript.parse(withBoth.format()));
+        assertEquals(setup, LabScript.parse(
+                "# chronos-lab/1 checkquorum=off nodes=3 latency=4 timeout=30-45 heartbeat=10 seed=7 jitter=2 loss=150\n"
+                        + "t=9 end").setup());
+        assertRejected("Line 1: Expected checkquorum=on or checkquorum=off but got 1", HEADER + " checkquorum=1\nt=1 end");
+        assertRejected("Line 1: Unexpected or repeated header field checkquorum=on",
+                HEADER + " checkquorum=on checkquorum=on\nt=1 end");
     }
 
     private void ignoresBlankAndCommentLines() {

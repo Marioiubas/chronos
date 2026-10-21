@@ -18,9 +18,12 @@ import java.util.stream.Collectors;
 final class RaftReport {
     private RaftReport() {}
 
-    /** The scenario name in a trace header: {@code -prevote} is appended when PreVote is on (ADR-0012). */
+    /**
+     * The scenario name in a trace header: {@code -prevote} is appended when PreVote is on
+     * (ADR-0012), then {@code -checkquorum} when CheckQuorum is on (ADR-0013).
+     */
     static String name(String base, RaftConfig config) {
-        return config.preVote() ? base + "-prevote" : base;
+        return base + (config.preVote() ? "-prevote" : "") + (config.checkQuorum() ? "-checkquorum" : "");
     }
 
     /** Header, every trace line, the footer, one line per node, and one line per violation. */

@@ -34,4 +34,9 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
     public LabSetup withPreVote(boolean enabled) {
         return new LabSetup(nodes, latency, config.withPreVote(enabled), conditions);
     }
+
+    /** The same setup with CheckQuorum switched on or off (ADR-0013). */
+    public LabSetup withCheckQuorum(boolean enabled) {
+        return new LabSetup(nodes, latency, config.withCheckQuorum(enabled), conditions);
+    }
 }
