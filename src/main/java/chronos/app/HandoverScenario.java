@@ -6,7 +6,6 @@ import chronos.consensus.CommandCompleted;
 import chronos.consensus.RaftClient;
 import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftConfig;
-import chronos.consensus.RaftState;
 import chronos.consensus.Role;
 import chronos.consensus.TransferAborted;
 import chronos.consensus.TransferLeadership;
@@ -118,10 +117,9 @@ public final class HandoverScenario {
             if (variant == Variant.LOST_TARGET) {
                 network.scheduleCrash(at, target);
             }
-            long term = cluster.node(leader).state().term();
             network.scheduleInput(at, leader, new TransferLeadership(target));
             events += network.runUntil(at, RaftScenario.EVENT_BUDGET);
-            while (leads(cluster, leader, term) && !aborted(cluster, leader, term)) {
+            while (leads(cluster, leader) && !aborted(cluster)) {
                 crashAt = crashAt.plus(1);
                 events += network.runUntil(crashAt, RaftScenario.EVENT_BUDGET);
             }
@@ -173,15 +171,17 @@ public final class HandoverScenario {
                 .filter(event -> event instanceof TraceEvent.Observed(_, _, CommandCompleted _)).count();
     }
 
-    /** True while {@code node} leads {@code term}; the scenario crashes it only after the transfer. */
-    private static boolean leads(RaftCluster cluster, NodeId node, long term) {
-        RaftState state = cluster.node(node).state();
-        return state.role() == Role.LEADER && state.term() == term;
+    /**
+     * True while {@code node} leads. Checked every tick: a leader that steps down cannot lead
+     * again within the same tick, so this is the term it led at the maintenance.
+     */
+    private static boolean leads(RaftCluster cluster, NodeId node) {
+        return cluster.node(node).state().role() == Role.LEADER;
     }
 
-    /** True once {@code node} has observed its transfer of {@code term} aborted. */
-    private static boolean aborted(RaftCluster cluster, NodeId node, long term) {
-        return cluster.network().trace().stream().anyMatch(event -> event instanceof TraceEvent.Observed(
-                _, NodeId observer, TransferAborted abort) && observer.equals(node) && abort.term() == term);
+    /** True once the transfer has been aborted; the scenario starts only one. */
+    private static boolean aborted(RaftCluster cluster) {
+        return cluster.network().trace().stream()
+                .anyMatch(event -> event instanceof TraceEvent.Observed(_, _, TransferAborted _));
     }
 }
