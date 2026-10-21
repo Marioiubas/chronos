@@ -47,7 +47,7 @@ Tool and sources were unmodified.
 | Revision | Mutants | Killed | Survivors |
 |---|---|---|---|
 | `6aaa410` (226 cases) | 39 | 32 by `test`; 1 (L9) only by the timeline fixture | L4, L8, X4, C3, C5, C6 |
-| `149582b` (226 cases), full set | Running when this table was first committed; the result replaces this row | | |
+| `149582b` (226 cases), full set | 39 | **39 by `test`**, including L9, which only the fixture caught before | None |
 
 | Mutant | Defect | Resolution |
 |---|---|---|
