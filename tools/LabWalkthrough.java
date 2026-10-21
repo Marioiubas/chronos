@@ -34,7 +34,7 @@ import javax.swing.SwingUtilities;
  *
  * <pre>
  * java tools/Chronos.java build
- * xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR
+ * xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR [snapshot=N]
  * </pre>
  *
  * It opens the window, then acts like a user: the mouse pointer clicks nodes and buttons,
@@ -42,35 +42,44 @@ import javax.swing.SwingUtilities;
  * transfer its leadership to the next node. It saves a screenshot
  * after each step, the recorded script, and a parity verdict: the script replayed
  * headlessly must give the same view (nodes, partition, messages in flight, and the last
- * trace lines) as the window shows.
+ * trace lines) as the window shows. With {@code snapshot=N} the lab compacts every N applied
+ * entries (ADR-0020), so the inspector and canvas show a snapshot and the script's header
+ * carries the threshold.
  */
 public final class LabWalkthrough {
     private final Robot robot;
     private final Path out;
+    private final LabSetup setup;
     private final List<String> log = new ArrayList<>();
     private LabController controller;
     private JFrame frame;
     private int shot;
 
-    private LabWalkthrough(Path out) throws AWTException {
+    private LabWalkthrough(Path out, LabSetup setup) throws AWTException {
         this.robot = new Robot();
         this.robot.setAutoDelay(40);
         this.out = out;
+        this.setup = setup;
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 1 || GraphicsEnvironment.isHeadless()) {
-            System.err.println("Usage (needs a display, e.g. xvfb-run): java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR");
+        if (args.length < 1 || args.length > 2 || (args.length == 2 && !args[1].startsWith("snapshot="))
+                || GraphicsEnvironment.isHeadless()) {
+            System.err.println("Usage (needs a display, e.g. xvfb-run): java -cp build/classes/main tools/LabWalkthrough.java"
+                    + " OUT_DIR [snapshot=N]");
             System.exit(2);
         }
         Path out = Path.of(args[0]);
         Files.createDirectories(out);
-        new LabWalkthrough(out).run();
+        LabSetup setup = args.length == 2
+                ? LabSetup.DEFAULT.withSnapshotThreshold(Integer.parseInt(args[1].substring("snapshot=".length())))
+                : LabSetup.DEFAULT;
+        new LabWalkthrough(out, setup).run();
     }
 
     private void run() throws Exception {
         onEdt(() -> {
-            controller = new LabController(new LabSession(LabSetup.DEFAULT));
+            controller = new LabController(new LabSession(setup));
             frame = LabWindow.open(controller);
             frame.setLocation(20, 20);
         });
@@ -139,8 +148,9 @@ public final class LabWalkthrough {
     private void note(String text) throws Exception {
         var state = new AtomicReference<String>();
         onEdt(() -> state.set("t=" + controller.view().now().ticks() + " leader="
-                + controller.view().leader().map(Object::toString).orElse("none") + " message='"
-                + controller.message() + "'"));
+                + controller.view().leader().map(Object::toString).orElse("none") + " snapshot="
+                + controller.view().leader().map(id -> controller.view().node(id).snapshotIndex()).orElse(0L)
+                + " message='" + controller.message() + "'"));
         log.add(text + " -> " + state.get());
         System.out.println(log.getLast());
     }
