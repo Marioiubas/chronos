@@ -1,0 +1,11 @@
+# chronos-experiment/1 name=exp-0013
+scenario partition-minority-leader
+scenario partition-minority-leader-prevote
+scenario partition-majority-leader
+scenario partition-majority-leader-prevote
+seeds 1-20
+conditions jitter=0 loss=0
+conditions jitter=2 loss=50
+chart leader_terms
+chart final_term
+chart rejected

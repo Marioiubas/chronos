@@ -134,7 +134,7 @@ public final class ExperimentCommandsTest {
     /** The experiment plans and presentation scripts in docs/ are inputs too; they must keep parsing. */
     private void committedPlansAndFigureScriptsStillLoad() {
         String data = "docs/06-experiments/data/";
-        assertEquals(List.of("exp-0002.plan", "exp-0011.plan"), files(data, ".plan"));
+        assertEquals(List.of("exp-0002.plan", "exp-0011.plan", "exp-0013.plan", "exp-0014.plan"), files(data, ".plan"));
         for (String plan : files(data, ".plan")) {
             ExperimentCommands.load(data + plan);
         }

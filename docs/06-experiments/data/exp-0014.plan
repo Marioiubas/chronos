@@ -1,0 +1,12 @@
+# chronos-experiment/1 name=exp-0014
+scenario script:elections-only.script
+scenario script:elections-only-prevote.script
+seeds 1-30
+conditions jitter=0 loss=0
+conditions jitter=0 loss=50
+conditions jitter=0 loss=100
+conditions jitter=0 loss=200
+conditions jitter=0 loss=300
+chart first_leader_tick
+chart leader_terms
+chart final_term
