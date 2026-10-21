@@ -1,0 +1,26 @@
+# chronos-results/1 experiment=exp-0021-long runs=1200 revision=1f4271911c870dd8180ce21a8acc9cde3c76077d sources=fc8e4e95cdd24629b50cb3c11efaaac83f0d01e5aa81513d20410cd418147733 java=25.0.4.1+1-LTS
+scenario,nodes,timeout_min,timeout_max,heartbeat,latency,jitter,loss,runs,unavailable_ticks_n,unavailable_ticks_mean,unavailable_ticks_min,unavailable_ticks_max,stale_ticks_n,stale_ticks_mean,stale_ticks_min,stale_ticks_max,settled_tick_n,settled_tick_mean,settled_tick_min,settled_tick_max
+script:elections-long.script,5,40,80,16,2,0,200,50,50,14.12,0,103,50,3.86,0,20,49,455.41,44,789
+script:elections-long.script,5,40,80,16,2,0,300,50,50,88.52,4,325,50,11.78,2,38,40,664.45,444,798
+script:elections-long.script,5,40,80,16,4,0,200,50,50,19.86,0,138,50,7.04,0,28,48,441.63,48,799
+script:elections-long.script,5,40,80,16,4,0,300,50,50,97.10,8,277,50,16.12,4,36,38,691.29,454,799
+script:elections-long.script,5,40,80,8,2,0,200,50,50,0.08,0,4,50,0.04,0,2,50,67.36,44,246
+script:elections-long.script,5,40,80,8,2,0,300,50,50,10.72,0,190,50,1.54,0,13,49,196.24,44,768
+script:elections-long-prevote.script,5,40,80,16,2,0,200,50,50,0.00,0,0,50,0.00,0,0,50,72.34,48,266
+script:elections-long-prevote.script,5,40,80,16,2,0,300,50,50,0.00,0,0,50,0.00,0,0,50,97.42,48,240
+script:elections-long-prevote.script,5,40,80,16,4,0,200,50,50,0.00,0,0,50,0.00,0,0,50,79.68,56,151
+script:elections-long-prevote.script,5,40,80,16,4,0,300,50,50,0.16,0,8,50,0.08,0,4,50,123.58,56,624
+script:elections-long-prevote.script,5,40,80,8,2,0,200,50,50,0.00,0,0,50,0.00,0,0,50,72.34,48,266
+script:elections-long-prevote.script,5,40,80,8,2,0,300,50,50,0.00,0,0,50,0.00,0,0,50,97.42,48,240
+script:elections-long-checkquorum.script,5,40,80,16,2,0,200,50,50,14.58,0,103,50,3.82,0,20,49,455.31,44,789
+script:elections-long-checkquorum.script,5,40,80,16,2,0,300,50,50,93.52,4,325,50,10.38,0,35,41,652.56,336,798
+script:elections-long-checkquorum.script,5,40,80,16,4,0,200,50,50,22.80,0,138,50,6.70,0,28,49,439.53,48,799
+script:elections-long-checkquorum.script,5,40,80,16,4,0,300,50,50,112.18,8,311,50,16.10,4,46,33,692.27,454,791
+script:elections-long-checkquorum.script,5,40,80,8,2,0,200,50,50,0.08,0,4,50,0.04,0,2,50,67.36,44,246
+script:elections-long-checkquorum.script,5,40,80,8,2,0,300,50,50,10.72,0,190,50,1.40,0,13,49,190.10,44,768
+script:elections-long-prevote-checkquorum.script,5,40,80,16,2,0,200,50,50,1.78,0,89,50,0.00,0,0,50,78.92,48,380
+script:elections-long-prevote-checkquorum.script,5,40,80,16,2,0,300,50,50,31.54,0,182,50,0.00,0,0,44,278.23,48,768
+script:elections-long-prevote-checkquorum.script,5,40,80,16,4,0,200,50,50,4.26,0,60,50,0.00,0,0,50,123.94,56,720
+script:elections-long-prevote-checkquorum.script,5,40,80,16,4,0,300,50,50,55.70,0,321,50,0.00,0,0,45,249.42,56,734
+script:elections-long-prevote-checkquorum.script,5,40,80,8,2,0,200,50,50,0.00,0,0,50,0.00,0,0,50,72.34,48,266
+script:elections-long-prevote-checkquorum.script,5,40,80,8,2,0,300,50,50,0.00,0,0,50,0.00,0,0,50,97.42,48,240

@@ -1,0 +1,18 @@
+# chronos-results/1 experiment=exp-0021-short runs=800 revision=1f4271911c870dd8180ce21a8acc9cde3c76077d sources=fc8e4e95cdd24629b50cb3c11efaaac83f0d01e5aa81513d20410cd418147733 java=25.0.4.1+1-LTS
+scenario,nodes,timeout_min,timeout_max,heartbeat,latency,jitter,loss,runs,unavailable_ticks_n,unavailable_ticks_mean,unavailable_ticks_min,unavailable_ticks_max,stale_ticks_n,stale_ticks_mean,stale_ticks_min,stale_ticks_max,settled_tick_n,settled_tick_mean,settled_tick_min,settled_tick_max
+script:elections-only.script,5,20,40,8,2,0,200,50,50,16.36,0,63,50,4.44,0,11,48,243.08,25,396
+script:elections-only.script,5,20,40,8,2,0,300,50,50,61.52,0,194,50,9.92,0,34,43,308.12,51,400
+script:elections-only.script,5,20,40,8,4,0,200,50,50,29.20,0,164,50,9.56,0,31,46,251.72,28,400
+script:elections-only.script,5,20,40,8,4,0,300,50,50,77.70,0,251,50,16.28,0,33,39,310.90,57,392
+script:elections-only-prevote.script,5,20,40,8,2,0,200,50,50,0.00,0,0,50,0.00,0,0,50,39.58,28,83
+script:elections-only-prevote.script,5,20,40,8,2,0,300,50,50,0.00,0,0,50,0.00,0,0,50,48.58,28,151
+script:elections-only-prevote.script,5,20,40,8,4,0,200,50,50,0.00,0,0,50,0.00,0,0,50,50.52,36,147
+script:elections-only-prevote.script,5,20,40,8,4,0,300,50,50,0.00,0,0,50,0.00,0,0,50,71.28,36,206
+script:elections-only-checkquorum.script,5,20,40,8,2,0,200,50,50,19.28,0,73,50,4.40,0,11,49,253.12,25,396
+script:elections-only-checkquorum.script,5,20,40,8,2,0,300,50,50,64.24,4,194,50,9.66,2,33,41,323.68,156,400
+script:elections-only-checkquorum.script,5,20,40,8,4,0,200,50,50,30.06,0,164,50,9.32,0,31,47,250.94,28,400
+script:elections-only-checkquorum.script,5,20,40,8,4,0,300,50,50,80.12,0,253,50,15.44,0,33,35,328.17,57,398
+script:elections-only-prevote-checkquorum.script,5,20,40,8,2,0,200,50,50,2.24,0,67,50,0.00,0,0,50,52.62,28,347
+script:elections-only-prevote-checkquorum.script,5,20,40,8,2,0,300,50,50,22.52,0,114,50,0.00,0,0,47,116.85,28,385
+script:elections-only-prevote-checkquorum.script,5,20,40,8,4,0,200,50,50,0.60,0,30,50,0.00,0,0,50,56.72,36,348
+script:elections-only-prevote-checkquorum.script,5,20,40,8,4,0,300,50,50,32.00,0,177,50,0.00,0,0,47,167.26,36,389
