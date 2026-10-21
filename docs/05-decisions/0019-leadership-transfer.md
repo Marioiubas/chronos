@@ -119,17 +119,19 @@ Two existing rules meet the transfer:
    - In `transfer` and `lost-target`, L is crashed one tick after it stops
      leading its term or observes the abort, whichever comes first. The abort
      timer bounds this wait, so no other deadline is needed.
-   - Every crashed server recovers 80 ticks after the maintenance tick; the run
-     ends 180 ticks after it. Each later tick moves with a late leader.
+   - Every crashed server recovers 80 ticks after L's crash; the run ends 280
+     ticks after it. The writes keep their ticks whatever happens.
    - Expected without loss: `transfer` costs about two message latencies
      without an available leader (the target's vote round). `crash` costs an
      election timeout and an election. `lost-target` refuses clients for the
-     abort timeout and then costs what `crash` does.
+     abort timeout and then costs what `crash` does, or more: with the target
+     down too, the servers left must all vote for the same candidate.
 
    It runs in the three variants and the four PreVote/CheckQuorum
    configurations (`handover-transfer`, `handover-crash-prevote`, and so on), on
-   any cluster of at least three servers (ADR-0015, ADR-0017). From the
-   command line it is `handover transfer|crash|lost-target`.
+   any cluster of at least three servers, or five for `lost-target` so that
+   three are left (ADR-0015, ADR-0017). From the command line it is
+   `handover transfer|crash|lost-target`.
 10. **Transfer metrics, as optional columns.** A plan line `metrics transfers`
     adds four columns, only then:
     - `transfers`: transfers started;
@@ -211,3 +213,35 @@ inputs), [ADR-0012](0012-prevote.md) (which the target skips),
 [ADR-0010](0010-swing-laboratory.md) (the laboratory), and
 [ADR-0011](0011-experiment-runner.md) (metrics). Source: Ongaro 2014, §3.10
 and §4.2.3.
+
+## Implementation notes (2026-10-21)
+
+The decision stands. Details the code (`c3e784f`) adds, and three changes to
+item 9 made before any experiment ran:
+
+- **Item 9 changed three ways.**
+  - Recovery and the run's end count from L's crash, not from the maintenance
+    tick. A plan's cluster line can make the election timeout longer than 80
+    ticks, and a recovery must never come before the crash.
+  - The run ends 280 ticks after the crash, not 180. A hand-checked run with
+    two split elections ended with the client's last write still in flight.
+  - `lost-target` needs five servers, not three. On three or four, the two
+    servers down leave no majority.
+- **The hand-checked runs** (seed 0, no loss), traced line by line:
+  - `transfer`: `TimeoutNow` left at t=120, since n2 was caught up. n2 stood at
+    t=122, n1 stepped down at t=124 and was crashed at t=125, and n2 led at
+    t=126. Unavailable for 4 ticks; the transfer took 6.
+  - `crash`: unavailable for 21 ticks.
+  - `lost-target`: the `TimeoutNow` was dropped at the crashed target, n1
+    aborted at t=140 and was crashed at t=141. n4 and n5 then timed out in the
+    same tick and split term 2, so n3 led only at t=207: unavailable for 66
+    ticks. With two servers down, the three left must all vote alike.
+- **The timeline counts a transferring leader as available.** ADR-0014's
+  definition is a leader that could commit. Its refusals show only to clients.
+- **`timeoutNowSent`** is read only while a transfer is in progress, and each
+  transfer starts it afresh, so a recovery does not reset it.
+- **Plans keep a set of optional metric groups** (`measured()`, with
+  `measures(group)`); plan files are unchanged.
+- **The window:** the toolbar gains **Transfer here** after **Heal**. Under
+  Xvfb at 1440×960 the whole toolbar shows, and the walkthrough's transfer
+  replays to the same view.
