@@ -32,5 +32,6 @@ replacement; do not erase the old rationale.
 | [0015](0015-cluster-shapes-in-plans.md) | Cluster size and Raft timing in plans: `cluster` lines, scenarios on any size they make sense on, identity columns only when clusters vary, charts per cluster, a timeline summary | Accepted |
 | [0016](0016-client-retries-and-deduplication.md) | Client retries with deduplication: a client node on the network, `ClientRequest`/`ClientReply`, request IDs in log entries, per-client sessions in the state machine, three client modes, the `client` demo, optional client metrics | Accepted |
 | [0017](0017-latency-in-cluster-lines.md) | Latency in cluster lines: an optional `latency=L` field, all lines or none, a `latency` column only then, and an experiment that separates the window's length from the ratios | Accepted |
+| [0018](0018-read-only-queries.md) | Read-only queries with several clients: `ClientQuery`/`QueryReply`, `LOCAL` and `READ_INDEX` reads (Ongaro §6.4) with an echoed probe round, reads mixed into clients' operations, stale-read checks, the `stale-read` demo, optional read metrics | Accepted |
 
 [ADR template](../90-templates/adr-template.md) · [Architecture](../02-architecture/overview.md)
