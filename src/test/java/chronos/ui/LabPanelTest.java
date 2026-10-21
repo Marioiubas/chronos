@@ -118,6 +118,18 @@ public final class LabPanelTest {
         var centers = canvas.layout();
         assertEquals(ClusterCanvas.CANDIDATE.getRGB(), image.getRGB(centers.get(N1).x, centers.get(N1).y - 24));
         assertEquals(ClusterCanvas.FOLLOWER.getRGB(), image.getRGB(centers.get(N2).x, centers.get(N2).y - 24));
+        assertEquals("pre-candidate", ClusterCanvas.legendLabel(NodeView.Status.PRE_CANDIDATE));
+        assertEquals("leader", ClusterCanvas.legendLabel(NodeView.Status.LEADER));
+        // Message dots: pre-votes are vote traffic like real votes (ADR-0012).
+        for (String kind : List.of("RequestVote", "VoteReply", "PreVote", "PreVoteReply")) {
+            assertEquals(ClusterCanvas.VOTE, ClusterCanvas.messageColor(kind));
+        }
+        assertEquals(ClusterCanvas.APPEND, ClusterCanvas.messageColor("AppendEntries"));
+        assertEquals(ClusterCanvas.APPEND, ClusterCanvas.messageColor("AppendEntries+3"));
+        assertEquals(ClusterCanvas.REPLY, ClusterCanvas.messageColor("AppendReply"));
+        assertEquals(ClusterCanvas.INPUT_OTHER, ClusterCanvas.messageColor("Rumor"));
+        assertEquals(4, Set.of(ClusterCanvas.VOTE, ClusterCanvas.APPEND, ClusterCanvas.REPLY,
+                ClusterCanvas.INPUT_OTHER).size());
         // A partition cuts exactly the links between its sides.
         var side = List.of(N1, N2);
         assertTrue(ClusterCanvas.isCut(side, N1, N3));

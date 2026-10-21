@@ -39,10 +39,10 @@ final class ClusterCanvas {
     static final Color BACKGROUND = new Color(0xFA, 0xFA, 0xF7);
     private static final Color LINK = new Color(0xD8, 0xD8, 0xD8);
     private static final Color CUT = new Color(0xC6, 0x28, 0x28);
-    private static final Color VOTE = new Color(0x7B, 0x1F, 0xA2);
-    private static final Color APPEND = new Color(0x2E, 0x7D, 0x32);
-    private static final Color REPLY = new Color(0x00, 0x83, 0x8F);
-    private static final Color INPUT_OTHER = new Color(0x60, 0x60, 0x60);
+    static final Color VOTE = new Color(0x7B, 0x1F, 0xA2);
+    static final Color APPEND = new Color(0x2E, 0x7D, 0x32);
+    static final Color REPLY = new Color(0x00, 0x83, 0x8F);
+    static final Color INPUT_OTHER = new Color(0x60, 0x60, 0x60);
     private static final int RADIUS = 34;
 
     private final JComponent component = new JComponent() {
@@ -173,7 +173,8 @@ final class ClusterCanvas {
         g.fillOval(x - size / 2, y - size / 2, size, size);
     }
 
-    private static Color messageColor(String kind) {
+    /** Message dots by kind: votes (including pre-votes), appends, replies, and anything else. */
+    static Color messageColor(String kind) {
         if (kind.startsWith("AppendEntries")) {
             return APPEND;
         }
@@ -203,6 +204,11 @@ final class ClusterCanvas {
         centered(g, "log " + node.log().size() + " · commit " + node.commitIndex(), center.x, center.y + RADIUS + 16);
     }
 
+    /** The legend's name for a status, for example {@code pre-candidate}. */
+    static String legendLabel(NodeView.Status status) {
+        return status.name().toLowerCase(Locale.ROOT).replace('_', '-');
+    }
+
     private void paintLegend(Graphics2D g) {
         g.setFont(g.getFont().deriveFont(Font.PLAIN, 11f));
         int x = 10;
@@ -211,7 +217,7 @@ final class ClusterCanvas {
             g.setColor(colorOf(status));
             g.fillOval(x, y - 9, 10, 10);
             g.setColor(Color.DARK_GRAY);
-            String label = status.name().toLowerCase(Locale.ROOT).replace('_', '-');
+            String label = legendLabel(status);
             g.drawString(label, x + 14, y);
             x += 24 + g.getFontMetrics().stringWidth(label);
         }
