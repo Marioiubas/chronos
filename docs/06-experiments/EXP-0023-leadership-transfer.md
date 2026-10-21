@@ -1,7 +1,7 @@
 ---
 title: "EXP-0023 — Leadership transfer before maintenance"
 type: experiment
-status: proposed
+status: verified
 created: 2026-10-21
 updated: 2026-10-21
 tags: [chronos]
@@ -163,4 +163,92 @@ Counterexamples:
 
 ## Results
 
-Pending.
+Run at `42d39ed` from a clean worktree, Temurin 25.0.4.1+1, Linux 6.18; 3600
+runs in about 7 seconds. Datasets: `exp-0023-base-*.csv` and
+`exp-0023-checkquorum-*.csv` (runs, summary, timeline, timeline summary,
+series) in [data](data/). Every chart was looked at.
+
+| Hypothesis | Result |
+|---|---|
+| H0 safety | **Supported:** 0 violations in 3600 runs |
+| H1 transfers complete | **Supported:** 800 of 800 loss-free transfers completed |
+| H2 a transfer beats a crash | **Supported:** in all 800 pairs; `transfer` was unavailable for 4–6 ticks, `crash` for 19–95; the smallest margin was 15 ticks |
+| H3 a transfer is quick | **Supported:** the longest took 13 ticks (bound 15) |
+| H4 a lost target aborts | **Supported:** 800 of 800 aborted, none completed |
+| H5 loss sometimes stops a transfer | **Supported:** 15, 13, 15, and 13 of 100 did not complete (plain, PreVote, CheckQuorum, both) |
+
+**Unavailable ticks after the maintenance, mean (standard deviation), 100 runs
+each:**
+
+| Condition | Arm | `transfer` | `crash` | `lost-target` |
+|---|---|---|---|---|
+| jitter 0, no loss | plain or CheckQuorum | 4.00 (0.00) | 27.61 (8.01) | 36.87 (18.78) |
+| jitter 0, no loss | PreVote, with or without CheckQuorum | 4.00 (0.00) | 32.96 (10.00) | 44.99 (21.08) |
+| jitter 1, no loss | plain or CheckQuorum | 4.77 (0.55) | 30.55 (9.55) | 43.46 (21.54) |
+| jitter 1, no loss | PreVote, with or without CheckQuorum | 4.82 (0.50) | 38.18 (12.33) | 46.09 (21.90) |
+| jitter 1, 100‰ | plain | 10.04 (10.34) | 37.53 (17.26) | 55.15 (28.27) |
+| jitter 1, 100‰ | PreVote | 9.75 (12.43) | 42.79 (16.80) | 58.11 (29.92) |
+| jitter 1, 100‰ | CheckQuorum | 10.30 (10.54) | 37.92 (17.28) | 56.51 (28.69) |
+| jitter 1, 100‰ | both | 10.09 (12.76) | 42.79 (16.80) | 61.25 (29.03) |
+
+Without loss, CheckQuorum changes nothing: no leader ever misses its quorum.
+Its arms repeat the plain and PreVote arms in every timeline row, and in every
+run-table column except `events`, which counts the quorum timer.
+
+**Paired savings (`crash` minus `transfer`):** 23.6 ticks on average without
+loss at jitter 0, 25.8 at jitter 1. A crash costs more with PreVote (5.4 ticks
+more at jitter 0, 7.6 at jitter 1), since every election starts with a pre-vote
+round trip, so the savings grow to 29.0 and 33.4. At 100‰ the savings average
+27.5 to 33.0, but in 6 or 7 pairs per arm the transfer did not come out ahead. An
+aborted transfer is followed by a crash anyway, and loss then decides the two
+elections differently.
+
+**How the transfers ended at 100‰:**
+- 13, 12, 13, and 12 aborted, and 2, 1, 2, and 1 failed (another node led
+  first), per arm.
+- Each uncompleted transfer cost about what a crash does: 18 to 68 unavailable
+  ticks.
+- The completed ones averaged 6.3 unavailable ticks and 8.7 ticks to complete,
+  with a tail up to 45 and 43, where a vote round lost messages.
+- Every `lost-target` transfer aborted, so the case H4 left out (the recovered
+  target leading first) did not happen.
+
+**Exploratory answers:**
+- **A lost target costs more than a crash, by about 10 ticks without loss.**
+  - Paired difference: +11.1 ticks (plain), +10.0 (PreVote).
+  - Higher in 130 and 112 of 200 pairs, lower in 60 and 81.
+  - My estimate of "a small increase" was too low. With three survivors, a
+    split round always fails; the 21 ticks of the abort show only to clients.
+- **The client:**
+  - Without loss every write completed in every arm. The client sent 22–24
+    requests in `transfer`, 24–25 in `crash`, and 27–28 in `lost-target`
+    (where the refusals point at a server that is down).
+  - At 100‰ more writes were still unfinished at the end: on average 18.6–18.7
+    of 20 completed in `transfer`, 16.7–17.3 in `crash`, and 15.9–16.6 in
+    `lost-target`.
+- **Convergence at 100‰:** 279, 215, and 177 of 400 runs ended converged
+  (`transfer`, `crash`, `lost-target`); the others ended with work in flight.
+  Without loss all 2400 runs converged.
+
+## Findings and limitations
+
+- **A derived claim was wrong, and the bound covered it.** The record said the
+  target is caught up at `M` without loss. With jitter 1 a write can take up to
+  12 ticks from hand-in to reply, so the client's writes drift behind their
+  10-tick hand-ins. In 94 of the 400 loss-free jitter-1 runs a transfer took
+  longer than 9 ticks: a write had reached L just before `M` (seed 142: `x=8`
+  reached n2 at t=120, n3 was caught up and told to time out at t=125). H3's
+  bound included that round trip, so it held, but the mechanism as written was
+  incomplete.
+- **The line charts hide the transfer's gap.** They sample every 10 ticks, so a
+  4–6-tick gap mostly falls between samples; the timeline table counts every
+  tick. The legend also truncates the longest arm names.
+- **A transferring leader counts as available** in the timeline (ADR-0014). Its
+  refusals show only in the client's requests.
+- **Finite seeded runs are evidence, not proof.** One cluster size, one timing,
+  latency 2, and one writer.
+- **The dissertation gives no numbers to compare with:** it did not evaluate
+  the extension.
+- **AI assistance:** design, code, plans, analysis, and this record were
+  produced in a Claude Code session. The student has not yet explained them
+  back.
