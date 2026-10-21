@@ -3,7 +3,7 @@ title: "Primary research and tooling sources"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -17,6 +17,7 @@ Refresh compatibility/model availability when upgrading. No paper text is vendor
 |---|---|---|
 | [Raft paper — Ongaro and Ousterhout](https://raft.github.io/raft.pdf) | Protocol rules, Figure 2, safety properties | Future algorithm design; not implemented in v0.1 |
 | [Raft project](https://raft.github.io/) | Original algorithm resources | Research entry point |
+| [Ongaro, *Consensus: Bridging Theory and Practice*, PhD dissertation, Stanford, 2014](https://web.stanford.edu/~ouster/cgi-bin/papers/OngaroPhD.pdf) | §9.6 defines PreVote; §4.2.3 the lease rule for disruptive servers | [ADR-0012](../05-decisions/0012-prevote.md); read 2026-10-21 (PDF SHA-256 `c9b8a814…d9d0b6`, 5 282 166 bytes) |
 | [Gradle 9.1.0 release notes](https://docs.gradle.org/9.1.0/release-notes.html) | Explicit Java 25 runtime/toolchain support | Historical superseded ADR-0002 only |
 | [Gradle Wrapper](https://docs.gradle.org/9.1.0/userguide/gradle_wrapper.html) | Reproducible wrapper/distribution checks | Historical superseded tooling only |
 | [JUnit 5.13.4 guide](https://docs.junit.org/5.13.4/user-guide/) | Jupiter and Gradle test setup | Historical test baseline only |

@@ -26,5 +26,6 @@ replacement; do not erase the old rationale.
 | [0009](0009-replication-recovery-partitions.md) | Raft log replication, recovery, partitions, client input, trace schema v4 | Accepted |
 | [0010](0010-swing-laboratory.md) | Swing/AWT laboratory: headless session and read model, `ui` package rules, replayable `chronos-lab/1` scripts | Accepted |
 | [0011](0011-experiment-runner.md) | Experiment plans as data, metrics, revision-bound datasets, Java2D charts, presentation materials | Accepted |
+| [0012](0012-prevote.md) | PreVote (opt-in): a pre-candidate role, the voter's lease rule, a term-keeping monitor check, and before/after experiments | Accepted |
 
 [ADR template](../90-templates/adr-template.md) · [Architecture](../02-architecture/overview.md)
