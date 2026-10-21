@@ -98,10 +98,11 @@ For each milestone:
 
 After v1.3 the owner chose two milestones: "go ahead with the two candidates".
 v1.4 is done.
-- **v1.5: client retries with deduplication**, with ADR-0016 first. It would
-  turn EXP-0015's "rejected" commands into applied ones. The draft design: a
-  client as a node on the network (so replies can be lost), request IDs in log
-  entries, and per-client sessions in the state machine (Ongaro 2014, §6.3).
+- **v1.5: client retries with deduplication**
+  ([ADR-0016](../05-decisions/0016-client-retries-and-deduplication.md)). In
+  progress. A client is a node on the network (so replies can be lost), log
+  entries carry request IDs, and the state machine keeps per-client sessions
+  (Ongaro 2014, §6.3).
 
 After v1.5 no milestone is authorized: ask the owner.
 

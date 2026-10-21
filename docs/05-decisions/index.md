@@ -30,5 +30,6 @@ replacement; do not erase the old rationale.
 | [0013](0013-checkquorum.md) | CheckQuorum (opt-in): a leader steps down without a majority's replies in a window; a one-stretch-per-term monitor check; the `stale-leader` scenario | Accepted |
 | [0014](0014-time-series-metrics.md) | Time-series metrics: a per-run timeline from the typed trace (available, leaders, term, applied spread), three time metrics, `series` plan lines, separate CSVs, and line charts | Accepted |
 | [0015](0015-cluster-shapes-in-plans.md) | Cluster size and Raft timing in plans: `cluster` lines, scenarios on any size they make sense on, identity columns only when clusters vary, charts per cluster, a timeline summary | Accepted |
+| [0016](0016-client-retries-and-deduplication.md) | Client retries with deduplication: a client node on the network, `ClientRequest`/`ClientReply`, request IDs in log entries, per-client sessions in the state machine, three client modes, the `client` demo, optional client metrics | Accepted |
 
 [ADR template](../90-templates/adr-template.md) · [Architecture](../02-architecture/overview.md)
