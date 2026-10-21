@@ -55,7 +55,7 @@ xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalk
 
 | Command suffix | Behavior |
 |---|---|
-| `verify` (default) | Clean, compile/package, run tests, check architecture and vault, compare all seventeen packaged runs (ten demos, one with PreVote, one with PreVote and CheckQuorum; the smoke experiment's run table and its timeline table; a cluster plan's run table; the `client` demo in three modes; a client plan's run table) with their fixtures twice |
+| `verify` (default) | Clean, compile/package, run tests, check architecture and vault, compare all eighteen packaged runs (ten demos, one with PreVote, one with PreVote and CheckQuorum; the smoke experiment's run table and its timeline table; a cluster plan's run table; the `client` demo in three modes; a client plan's run table; a latency plan's run table) with their fixtures twice |
 | `build` | Compile main sources and package `build/chronos.jar` |
 | `test` | Compile main/tests and run the explicit Java test suites |
 | `run` | Build and run the default (flood) demo |

@@ -3,9 +3,10 @@
 A **pure Java, JDK-only** distributed-systems simulation laboratory for learning
 object-oriented design, consensus, and fault tolerance through reproducible experiments.
 
-**Current state: v1.5 complete** (client retries with deduplication, after
-cluster size and Raft timing in plans, time-series metrics, opt-in PreVote and
-CheckQuorum, the v1.0 experiment runner, charts, and presentation materials). Five virtual nodes exchange
+**Current state: v1.6 complete** (latency in cluster lines, after client
+retries with deduplication, cluster size and Raft timing in plans, time-series
+metrics, opt-in PreVote and CheckQuorum, the v1.0 experiment runner, charts, and
+presentation materials). Five virtual nodes exchange
 immutable messages over a fixed topology inside one deterministic event scheduler.
 Per-link latency is fixed, or varied with seeded jitter and loss (SplitMix64 keyed
 streams). On top of that, five Raft nodes:
@@ -29,7 +30,8 @@ send commands. Every control is recorded as a script that replays to the identic
 trace from the command line.
 
 An experiment runner executes plans (scenarios × clusters × network conditions ×
-seeds); a plan may run the demos on other cluster sizes and timings. It
+seeds); a plan may run the demos on other cluster sizes, timings, and link
+latencies. It
 writes per-run and summary CSV tables, each bound to the commit and a digest of
 the sources, and draws bar charts. On request it also follows each run over
 time: whether a leader that could commit existed at every tick, and how long
@@ -40,7 +42,8 @@ charts. The committed datasets regenerate byte for byte:
 - the PreVote and CheckQuorum comparisons, EXP-0013 to EXP-0016;
 - the time-series measurements, EXP-0017 and EXP-0018;
 - heartbeat and cluster size under loss, EXP-0019;
-- client retries with and without deduplication, EXP-0020.
+- client retries with and without deduplication, EXP-0020;
+- the window's length against the ratios of heartbeat and latency, EXP-0021.
 
 Finite seeded runs are evidence, not proof, and ticks are not seconds.
 
@@ -223,7 +226,9 @@ cluster. The partition demos need at least five nodes, the other demos three. A 
 with a `metrics clients` line (v1.5,
 [ADR-0016](docs/05-decisions/0016-client-retries-and-deduplication.md)) adds five
 client columns: commands, requests, acknowledged, executed, and duplicate
-executions.
+executions. A cluster line may end with `latency=L` (v1.6,
+[ADR-0017](docs/05-decisions/0017-latency-in-cluster-lines.md)), in every line
+of a plan or in none; the tables then gain a `latency` column.
 
 `timeline PLAN` prints the timeline table. Every CSV starts with a provenance
 line:
@@ -247,7 +252,7 @@ tick=10 event=second-at-ten
 
 - [Vault home](docs/00-home.md): open `docs/` as an Obsidian vault.
 - [Current status](docs/01-project/status.md) and [verification evidence](docs/01-project/verification.md).
-- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0016](docs/05-decisions/0016-client-retries-and-deduplication.md), and the [experiment register](docs/06-experiments/index.md).
+- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0017](docs/05-decisions/0017-latency-in-cluster-lines.md), and the [experiment register](docs/06-experiments/index.md).
 - [CLAUDE.md](CLAUDE.md) and [Claude Code initialization prompt](docs/99-claude/initialization-prompt.md).
 - [Setup](docs/01-project/setup.md) and [JDK-only decision](docs/05-decisions/0005-jdk-only-project.md).
 

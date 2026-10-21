@@ -305,6 +305,33 @@ would hide.
 - **Fixtures:** the three `client` traces and a client plan, in `verify`.
 - **Experiment:** EXP-0020.
 
+## Latency checks (v1.6, implemented)
+
+- **Shape** (`ClusterShapeTest`): an optional latency of at least 1 tick, a
+  null one rejected naming the field; `latencyOr`, `columns`, `cells`, the
+  `-lat` tag, and a text round trip; eight malformed latency fields.
+- **Plan** (`ExperimentPlanTest`): latency lines parse and format, the
+  all-or-none rule in both orders, and `clusterColumns()` with and without
+  clusters and latencies.
+- **Runner** (`ExperimentRunnerTest`): the `latency` column after `heartbeat` in
+  all four tables and both summaries; each row is that run on that latency; a
+  latency equal to the scenario's own changes no cell but adds the column.
+- **Catalog and report** (`ExperimentCommandsTest`):
+  - every one of the 32 demos builds its mesh with the cluster's latency, and
+    on latency 2 equals its own run; the client's links too;
+  - five demos on seven nodes with latency 3 equal the demo run directly;
+  - a script takes the cluster's latency and keeps its options;
+  - the smoke plan on the demos' shape with `latency=2` gives the same rows
+    plus the column (EXP-0021's control in miniature);
+  - chart file names (`-lat1`, `-lat4`), captions, and per-latency groups.
+- **The client demo's limit** (`ClientScenarioTest`): with latency 1 the
+  leader answers before it crashes and the third command runs once; with 2 and
+  3 it runs twice in at-least-once mode.
+- **Fixture:** `experiment` on a latency plan (`experiment-latency.plan`, 24
+  runs on latencies 1 and 4), in `verify`.
+- **Regeneration:** all earlier datasets unchanged.
+- **Experiment:** EXP-0021's control cluster equals EXP-0019's rows.
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action

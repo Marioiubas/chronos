@@ -58,7 +58,8 @@ tags: [chronos]
 | Stale leader | A node that still believes it leads but can no longer reach a majority, so it accepts commands it can never commit; CheckQuorum bounds how long this lasts (EXP-0015, EXP-0017) |
 | Available (timeline) | At the end of a tick, some up leader's side holds a majority of all members and nobody there has a higher term: a command could commit now. It does not see message loss (ADR-0014) |
 | Timeline | A run's state at the end of every tick, replayed from its typed trace; the source of the series and time metrics (v1.3, ADR-0014) |
-| Cluster (plan) | A `cluster nodes=N timeout=MIN-MAX heartbeat=H` line: every scenario of the plan also runs on that many members with that timing, keeping its own latency and options (v1.4, ADR-0015) |
+| Cluster (plan) | A `cluster nodes=N timeout=MIN-MAX heartbeat=H` line: every scenario of the plan also runs on that many members with that timing, keeping its own latency and options (v1.4, ADR-0015); an optional `latency=L` sets every link's latency too, in all lines of a plan or none (v1.6, ADR-0017) |
+| Timing ratio | A timing value divided by the minimum election timeout, such as heartbeats per timeout or latency per timeout. EXP-0021 found that results under loss follow these ratios, not the tick unit |
 | Session (client) | A server's record of which sequence numbers it has executed for each client; a request already in it is applied but not executed again (Ongaro 2014, section 6.3; ADR-0016) |
 | At-least-once / exactly-once | A client that retries with a new sequence number can have a command run twice (at-least-once); one that reuses the number lets the sessions filter the repeat (exactly-once). An at-most-once client never retries and may lose commands |
 | Settled tick | The first tick from which the same leader (node and term) stays available until the end of the run; missing if none is available at the end |

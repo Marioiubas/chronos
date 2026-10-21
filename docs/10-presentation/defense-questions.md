@@ -93,6 +93,18 @@ tags: [chronos]
 - Why are sessions volatile, and how can servers still agree on them?
 - EXP-0020's H3 and H4 failed. What did the pre-registration miss, and why is it
   reported instead of being redefined?
+- Why is the latency a field of a `cluster` line and not of a `conditions` line?
+  What would crossing latencies with clusters have cost EXP-0021?
+- Why must every cluster line of a plan name a latency, or none? Why is that
+  checked by the plan and not by the line?
+- EXP-0021 doubled every length and ran twice as long. Why is that the same
+  cluster in another time unit, and what two details keep it from being exact?
+- Why does latency delay elections but not change how often CheckQuorum steps
+  down?
+- H2's tolerances are three standard errors taken from EXP-0019. Why were they
+  fixed before the run, and what would a failure at that size have meant?
+- Why does the `client` demo need at least two ticks of latency, and why was the
+  demo not changed to work on one?
 - Why can a 3-node majority side stay leaderless longer than a 5-node cluster?
 - What does `RaftCluster` do, and why does it have no method that changes a node?
 - Why does the laboratory window never see a `RaftNode`, and what enforces that?

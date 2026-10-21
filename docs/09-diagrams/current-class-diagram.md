@@ -537,8 +537,12 @@ classDiagram
         +long timeoutMin
         +long timeoutMax
         +long heartbeat
+        +OptionalLong latency
         +of(int, RaftConfig)$ ClusterShape
+        +withLatency(long) ClusterShape
+        +latencyOr(long) long
         +applyTo(RaftConfig) RaftConfig
+        +columns() List~String~
         +cells() List~String~
         +format() String
         +tag() String
@@ -548,6 +552,7 @@ classDiagram
         <<record>>
         +List~ClusterShape~ clusters
         +runs() List~RunSpec~
+        +clusterColumns() List~String~
     }
     class RunSpec {
         <<record>>
@@ -579,7 +584,10 @@ classDiagram
 A run without a plan cluster uses its scenario's `shape()`. `ClusterShape`
 lives in `experiment`; `Named` (in `app`) holds each demo's own cluster
 (`DEMO_SHAPE`: five nodes, 20–40, 8) or a script's header cluster
-([ADR-0015](../05-decisions/0015-cluster-shapes-in-plans.md)).
+([ADR-0015](../05-decisions/0015-cluster-shapes-in-plans.md)). Since v1.6 a
+shape may carry a link latency (`latency`, `latencyOr`); the plan's
+`clusterColumns()` and the shape's `columns()` decide the identity columns
+([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).
 
 ## Clients on the network (v1.5)
 

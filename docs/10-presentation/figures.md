@@ -36,6 +36,8 @@ java -jar build/chronos.jar report docs/06-experiments/data/exp-0017.plan build/
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0018.plan build/figures
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0019.plan build/figures
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0020.plan build/figures
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0021-short.plan build/figures
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0021-long.plan build/figures
 java -jar build/chronos.jar client exactly-once > build/figures/client-trace.txt
 ```
 
@@ -70,6 +72,9 @@ before presenting its numbers.
 | `exp-0019-available-n5-t20-40-h12-j0-l300.png` | same plan | 12e | PreVote alone near 1.00 with small dips; the other three arms, PreVote with CheckQuorum included, hover at about 0.5–0.9 |
 | `exp-0019-leader_terms-n5-t20-40-h12.png` | same plan | 12e (optional) | 3.07 with PreVote and CheckQuorum at 300‰ against 1.13 with PreVote alone; its own vertical scale |
 | `exp-0020-client_duplicates.png` | [exp-0020.plan](../06-experiments/data/exp-0020.plan) | 12f | 1.00, 1.53, 1.63, and 0.80 for at-least-once; 0.00 in every other bar |
+| `exp-0021-short-leader_terms-n5-t20-40-h8-lat2.png` | [exp-0021-short.plan](../06-experiments/data/exp-0021-short.plan) | 12g | Cluster C: 2.68 and 3.80 without options, 1.00 with PreVote, 1.06 and 1.46 with PreVote and CheckQuorum |
+| `exp-0021-long-leader_terms-n5-t40-80-h16-lat4.png` | [exp-0021-long.plan](../06-experiments/data/exp-0021-long.plan) | 12g | Cluster D, every length doubled: 2.28 and 3.64, 1.00 and 1.02, 1.08 and 1.42; the same picture as C |
+| `exp-0021-long-leader_terms-n5-t40-80-h8-lat2.png` | same plan | 12g | Cluster W: 1.02 and 1.28 without options, 1.00 in every other bar; its own vertical scale (0–5) |
 | `client-trace.txt` | `client exactly-once` | 12f | t=61: n1 crashes before learning that x=3 is on a majority; t=100: the retry reaches n2; t=106: `duplicate=true`, and n2 answers |
 | Terminal: `java -jar build/chronos.jar ordering` | none | 3 | Three lines; predict them first |
 

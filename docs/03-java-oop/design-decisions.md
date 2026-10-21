@@ -580,5 +580,37 @@ whether a retry gets a new sequence number.
   exactly-once runs identical in traffic, pair by pair, because nothing else
   differs.
 
+## v1.6: an optional component in a value object
+
+`ClusterShape` gained an `OptionalLong latency`.
+- **Why optional here, when v1.5 used null:** a missing latency is a normal
+  case with a meaning ("keep the scenario's own"), asked for by every caller.
+  `latencyOr(own)` names that rule once, so the six scenario functions cannot
+  each spell it differently. `RequestId` stayed nullable because the records
+  around it already used null.
+- **A second constructor keeps old call sites.** The four-number constructor
+  means "no latency", as the shape meant before, so v1.4's code and tests did
+  not change.
+- **Equality includes the latency:** the same timing on latency 2 and on
+  latency 4 are different clusters, and a plan may list both.
+
+## v1.6: a rule over a list belongs to the list's owner
+
+"Every cluster line names a latency, or none does" is checked in
+`ExperimentPlan`'s constructor, not in `ClusterShape.parse`.
+- **One line cannot know the others.** The rule is about the plan, so the plan
+  enforces it, and a plan built in code is checked like a parsed one.
+- **One place decides the columns:** `ExperimentPlan.clusterColumns()`. The
+  runner and the report ask the plan or the shape (`columns()`, `cells()`),
+  and never assume four columns.
+
+## v1.6: parameters that cannot be swapped silently
+
+The demos' `run` methods and `RaftScenario.cluster` take the latency as a
+`long`, after the node count and minimum (`int`s).
+- A call with the two swapped would not compile: Java does not narrow a `long`
+  to an `int` implicitly. The order is a small, free guard against a mistake no
+  test would notice on the default values.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

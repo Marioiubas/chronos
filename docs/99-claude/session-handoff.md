@@ -11,8 +11,12 @@ tags: [chronos]
 
 ## Current state (2026-10-21)
 
-**v0.1 through v1.5 are complete.** The owner chose each milestone after the
+**v0.1 through v1.6 are complete.** The owner chose each milestone after the
 original roadmap ended at v1.0.
+- **v1.6 timing beyond the heartbeat ratio (latency in cluster lines):**
+  [ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md),
+  [EXP-0021](../06-experiments/EXP-0021-window-and-ratios.md), and the
+  [v1.6 journal](../07-journal/2026-10-21-v1.6-latency.md).
 - **v1.5 client retries with deduplication:**
   [ADR-0016](../05-decisions/0016-client-retries-and-deduplication.md),
   [EXP-0020](../06-experiments/EXP-0020-client-retries.md), and the
@@ -98,17 +102,22 @@ For each milestone:
 8. For a new experiment, commit and push the plan and hypotheses before the
    first run (pre-registration, as in EXP-0011).
 
-## Next step: v1.6, then v1.7
+## Next step: v1.7
 
 After v1.5 the owner chose the two candidates proposed in the session ("lets go
-for both candidates", 2026-10-21):
-- **v1.6 timing beyond the heartbeat ratio:** latency in cluster lines, and an
-  experiment that tells the window's length from the ratios
-  ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).
-- **v1.7 read-only queries with several clients:** ADR-0018 first.
+for both candidates", 2026-10-21). v1.6 is done; next is **v1.7 read-only
+queries with several clients**, with ADR-0018 first. No milestone after v1.7 is
+authorized.
 
-Finish, verify, and record v1.6 before starting v1.7. No milestone after v1.7
-is authorized.
+**Lessons from v1.6:**
+- When a feature generalizes a constant, run every scenario on the new values.
+  The `client` demo's crash rule silently assumed two ticks of latency; a test
+  over latencies 1–3 found it.
+- A "no difference" hypothesis needs a tolerance fixed before the run. EXP-0021
+  took three standard errors from EXP-0019's spread and stated the chance of a
+  false failure (about 3% over 12 comparisons).
+- To compare across time scales, scale the run length too. Two plans kept every
+  cluster at 20 minimum timeouts per run, with no unmatched runs.
 
 **Lessons from v1.5:**
 - Derive a hypothesis's mechanism through every branch of the scenario, not

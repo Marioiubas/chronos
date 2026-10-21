@@ -38,10 +38,11 @@ finish and verify each milestone before starting the next.
 
 ## Chosen (2026-10-21: "lets go for both candidates")
 
-- [ ] **v1.6 timing beyond the ratio** (from EXP-0019): latency in cluster lines
+- [x] **v1.6 timing beyond the ratio** (from EXP-0019): latency in cluster lines
   (ADR-0015 left it out) and a longer minimum timeout at the same heartbeat, to
   tell the window's length from the heartbeat ratio;
-  [ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md).
+  [ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md), EXP-0021, and the
+  [v1.6 journal](../07-journal/2026-10-21-v1.6-latency.md).
 - [ ] **v1.7 read-only queries with several clients** (from ADR-0016 and
   EXP-0020): linearizable and possibly stale reads, a reader and a writer on
   the network at once; ADR-0018 first.

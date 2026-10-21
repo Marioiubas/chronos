@@ -22,9 +22,11 @@ tags: [chronos]
 - v1.3 time-series metrics: complete, chosen by the owner with v1.2.
 - v1.4 cluster size and Raft timing in plans: complete, chosen by the owner
   after v1.3.
-- **v1.5 client retries with deduplication: complete**, chosen with v1.4, and
-  verified on Java 25 (2026-10-21; final revision in
-  [verification](verification.md)).
+- v1.5 client retries with deduplication: complete, chosen with v1.4.
+- **v1.6 timing beyond the heartbeat ratio (latency in cluster lines):
+  complete**, chosen by the owner after v1.5, and verified on Java 25
+  (2026-10-21; final revision in [verification](verification.md)).
+- v1.7 read-only queries with several clients: chosen with v1.6, not started.
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.
@@ -36,16 +38,38 @@ only the standard JDK.
 | Network | Topology, messages, seeded jitter/loss, named timers, `draw`, typed `Observation`s; crash, **recovery**, **partitions** (delivery-time rule), **client input**; trace schema 4 | Facility, fault, and seeded tests passed |
 | Raft | `RaftNode` (Figure 2 for fixed membership): elections, heartbeats, replication with consistency check and conflict-only truncation, current-term commit with a no-op, ordered apply, recovery, command rejection; **client requests with per-client sessions** (ADR-0016) and **`RaftClient`** (three retry modes); opt-in PreVote (`RaftConfig.preVote`: a pre-candidate role, the voter's lease rule; ADR-0012); **opt-in CheckQuorum** (`RaftConfig.checkQuorum`: a `quorum` timer every `electionTimeoutMin`, step-down in the same term; ADR-0013); `RaftCluster` wiring; `RaftInvariants` trace and final-log monitors, including "a pre-candidate keeps its term", "a node leads a term at most once", and "a request runs at most once per incarnation" | Scripted-peer, cluster, scenario, and monitor tests passed ([EXP-0009](../06-experiments/EXP-0009-raft-replication.md); PreVote: [EXP-0013](../06-experiments/EXP-0013-prevote-partition.md), [EXP-0014](../06-experiments/EXP-0014-prevote-loss.md); CheckQuorum: [EXP-0015](../06-experiments/EXP-0015-checkquorum-stale-leader.md), [EXP-0016](../06-experiments/EXP-0016-checkquorum-loss.md)) |
 | Laboratory (v0.5) | `visualization`: `LabSession` (controls at the current tick, recorded), `LabScript` (`chronos-lab/1`), `ClusterView` read model; `ui`: Swing window that owns its components, controller without Swing | Parity, script, read-model, controller, and headless Swing tests; real window under Xvfb ([EXP-0010](../06-experiments/EXP-0010-laboratory.md)) |
-| Experiments (v1.0, v1.3, v1.4) | `experiment`: `ExperimentPlan` (`chronos-experiment/1`, optional `series` and **`cluster`** lines), `Scenario` (own cluster, minimum size), **`ClusterShape`**, 14 `Metric`s computed from the trace, `Timeline` (4 `Series` at every tick, 3 `TimeMetric`s), `ExperimentRunner` (one execution, three tables, cluster columns only when clusters vary), `ResultTable` (CSV, summaries, `rowsWhere`); `chart`: `BarChart`, `LineChart`; `app`: scenario catalog (demos on any size they make sense on, and `script:PATH`), provenance from the JAR manifest | Plan, shape, metric, timeline, runner, table, chart, and command tests; smoke fixtures (run and timeline tables) and a cluster fixture; probes ([EXP-0012](../06-experiments/EXP-0012-experiment-runner.md); v1.3 and v1.4 in [verification](verification.md)) |
-| Demos and commands | `flood`, `raft`, `replicate`, `partition minority-leader\|majority-leader`, `stale-leader`, **`client at-most-once\|at-least-once\|exactly-once`**, `ordering`; `lab`, `script FILE`, `render FILE PNG`; `experiment PLAN`, **`timeline PLAN`**, `report PLAN DIR`; `prevote=on\|off` and `checkquorum=on\|off` for the Raft demos and `lab` | Seventeen packaged runs (ten demos, one with PreVote, one with PreVote and CheckQuorum; the smoke experiment's run and timeline tables; a cluster plan's run table; the `client` demo in three modes; a client plan's run table) matched fixtures twice |
-| Experiment records | [EXP-0002](../06-experiments/EXP-0002-majority-partition.md) (80-run partition sweep); [EXP-0011](../06-experiments/EXP-0011-loss-and-elections.md) (150 runs, loss 0–300‰); [EXP-0013](../06-experiments/EXP-0013-prevote-partition.md) and [EXP-0014](../06-experiments/EXP-0014-prevote-loss.md) (PreVote before and after, 160 and 300 runs); [EXP-0015](../06-experiments/EXP-0015-checkquorum-stale-leader.md) and [EXP-0016](../06-experiments/EXP-0016-checkquorum-loss.md) (CheckQuorum, 240 and 600 runs); [EXP-0017](../06-experiments/EXP-0017-stale-leader-time.md) and [EXP-0018](../06-experiments/EXP-0018-availability-under-loss.md) (time series, 160 and 600 runs, with timeline and series tables); [EXP-0019](../06-experiments/EXP-0019-timing-and-size.md) (five clusters, 1800 runs); [EXP-0020](../06-experiments/EXP-0020-client-retries.md) (client retries, 480 runs) | Committed datasets under `docs/06-experiments/data/` regenerate byte for byte; 0 violations in every row (each control arm repeats an earlier dataset row for row) |
-| Tests | Explicit runner, 268 registered cases | 268 passed, 0 failed; v1.5, v1.4, v1.3, v1.2, and v1.1 probes in [verification](verification.md); v1.0 probe in [EXP-0012](../06-experiments/EXP-0012-experiment-runner.md); v0.5: 48/48 ([EXP-0010](../06-experiments/EXP-0010-laboratory.md)); v0.4: 127/127 ([EXP-0009](../06-experiments/EXP-0009-raft-replication.md)) |
+| Experiments (v1.0, v1.3, v1.4, v1.6) | `experiment`: `ExperimentPlan` (`chronos-experiment/1`, optional `series` and `cluster` lines, **a cluster's optional latency**), `Scenario` (own cluster, minimum size), `ClusterShape`, 14 `Metric`s computed from the trace, `Timeline` (4 `Series` at every tick, 3 `TimeMetric`s), `ExperimentRunner` (one execution, three tables, cluster columns only when clusters vary), `ResultTable` (CSV, summaries, `rowsWhere`); `chart`: `BarChart`, `LineChart`; `app`: scenario catalog (demos on any size they make sense on, and `script:PATH`), provenance from the JAR manifest | Plan, shape, metric, timeline, runner, table, chart, and command tests; smoke fixtures (run and timeline tables), a cluster fixture, and a latency fixture; probes ([EXP-0012](../06-experiments/EXP-0012-experiment-runner.md); v1.3, v1.4, and v1.6 in [verification](verification.md)) |
+| Demos and commands | `flood`, `raft`, `replicate`, `partition minority-leader\|majority-leader`, `stale-leader`, **`client at-most-once\|at-least-once\|exactly-once`**, `ordering`; `lab`, `script FILE`, `render FILE PNG`; `experiment PLAN`, **`timeline PLAN`**, `report PLAN DIR`; `prevote=on\|off` and `checkquorum=on\|off` for the Raft demos and `lab` | Eighteen packaged runs (ten demos, one with PreVote, one with PreVote and CheckQuorum; the smoke experiment's run and timeline tables; a cluster plan's run table; the `client` demo in three modes; a client plan's run table; a latency plan's run table) matched fixtures twice |
+| Experiment records | [EXP-0002](../06-experiments/EXP-0002-majority-partition.md) (80-run partition sweep); [EXP-0011](../06-experiments/EXP-0011-loss-and-elections.md) (150 runs, loss 0–300‰); [EXP-0013](../06-experiments/EXP-0013-prevote-partition.md) and [EXP-0014](../06-experiments/EXP-0014-prevote-loss.md) (PreVote before and after, 160 and 300 runs); [EXP-0015](../06-experiments/EXP-0015-checkquorum-stale-leader.md) and [EXP-0016](../06-experiments/EXP-0016-checkquorum-loss.md) (CheckQuorum, 240 and 600 runs); [EXP-0017](../06-experiments/EXP-0017-stale-leader-time.md) and [EXP-0018](../06-experiments/EXP-0018-availability-under-loss.md) (time series, 160 and 600 runs, with timeline and series tables); [EXP-0019](../06-experiments/EXP-0019-timing-and-size.md) (five clusters, 1800 runs); [EXP-0020](../06-experiments/EXP-0020-client-retries.md) (client retries, 480 runs); [EXP-0021](../06-experiments/EXP-0021-window-and-ratios.md) (the window against the ratios, two plans, 2000 runs) | Committed datasets under `docs/06-experiments/data/` regenerate byte for byte; 0 violations in every row (each control arm repeats an earlier dataset row for row) |
+| Tests | Explicit runner, 275 registered cases | 275 passed, 0 failed; v1.6, v1.5, v1.4, v1.3, v1.2, and v1.1 probes in [verification](verification.md); v1.0 probe in [EXP-0012](../06-experiments/EXP-0012-experiment-runner.md); v0.5: 48/48 ([EXP-0010](../06-experiments/EXP-0010-laboratory.md)); v0.4: 127/127 ([EXP-0009](../06-experiments/EXP-0009-raft-replication.md)) |
 | Build tooling | `verify` = build, test, `check-architecture`, docs, packaged-run fixtures; the JAR manifest records the commit and a source digest; `tools/LabWalkthrough.java` for a real display | `verify` exit 0 (see [verification](verification.md)) |
 | Architecture rules | Deterministic rules for `core`/`simulation`/`network`/`consensus`/`experiment`/`visualization`; AWT rules for `ui` and `chart` | 60 deterministic and 11 AWT sources passed; injected violations rejected |
 | GitHub | [Marioiubas/chronos](https://github.com/Marioiubas/chronos), private | Work branch `claude/blissful-gates-63nq3i`, pushed under the user's standing authorization |
 | Hosted CI | Foundation CI (Temurin 25) | Not running: account Actions spending-limit/payment block |
 | Presentation | Draft deck outline with speaker notes, figure commands, live-demo plan, rehearsal checklist, defense questions | Figures regenerated; live-demo steps replayed through `LabController`. Not rehearsed by the student |
-| Future | No milestone after v1.5 is committed; candidates in the [backlog](../99-claude/backlog.md) | Not started |
+| Future | v1.7 read-only queries with several clients (chosen); later candidates in the [backlog](../99-claude/backlog.md) | Not started |
+
+## What v1.6 does
+
+- **A cluster line may name a latency:**
+  `cluster nodes=N timeout=MIN-MAX heartbeat=H latency=L`. Either every line in
+  a plan names one or none does. The demos then build their mesh with that
+  latency instead of 2 ticks, and a lab script takes it instead of its header's.
+- **A `latency` column** after `heartbeat`, in all four tables, only in plans
+  whose cluster lines name a latency; chart files are tagged `-lat2` and so on.
+  Every committed dataset regenerates unchanged.
+- **A limit found on the way:** the `client` demo's crash rule needs at least
+  two ticks of latency. With one, the acknowledgements arrive at the crash tick
+  and are delivered first, so the leader answers before it crashes. A test pins
+  this.
+- **Evidence (EXP-0021):** doubling every length (timeouts, heartbeat, latency,
+  and the run) changed no mean beyond its pre-registered tolerance; doubling the
+  latency alone delayed the first leader and lengthened unavailability without
+  changing CheckQuorum's step-downs; a 40-tick window at heartbeat 8 behaved
+  like EXP-0019's heartbeat 4. In this model the ratios set the result, not the
+  tick unit.
+
+Design: [ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md).
 
 ## What v1.5 does
 
@@ -77,7 +101,8 @@ Design: [ADR-0016](../05-decisions/0016-client-retries-and-deduplication.md).
 - **Plans may name clusters:** `cluster nodes=N timeout=MIN-MAX heartbeat=H`.
   Every scenario then runs on every listed cluster (scenarios, then clusters,
   then conditions, then seeds). PreVote and CheckQuorum stay the scenario's
-  own; latency stays 2 ticks for the demos and the script's own for scripts.
+  own; latency stays 2 ticks for the demos and the script's own for scripts
+  (v1.6 lets a cluster line set it).
 - **Demos on other sizes.** `raft`, `replicate`, and `stale-leader` need at least
   3 nodes; the partition demos keep a two-node side and need 5. A lab script
   needs as many nodes as the highest it names. The runner checks every pair

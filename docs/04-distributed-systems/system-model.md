@@ -34,6 +34,11 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   members: they never vote and do not count for majorities. They do not crash
   in the scenarios, and keep nothing on disk.
 
+**Since v1.6** an experiment can set the fixed latency of every link per
+cluster ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).
+EXP-0021 found that results under loss follow the ratios of heartbeat and
+latency to the election timeout, not the tick unit.
+
 A finite fixed-membership cluster executes inside a single process. Logical nodes
 communicate only by scheduled message delivery. Transport can eventually delay,
 drop, reorder, and partition directed links. Delivery order is an explicit scenario

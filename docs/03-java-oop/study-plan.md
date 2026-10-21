@@ -155,6 +155,19 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     by pair. Then explain why H3 and H4 failed under loss, and what the
     pre-registration should have considered.
 
+40. **The latency field (v1.6):** write a plan with two `cluster` lines, one
+    with `latency=2` and one without, and explain the error. Then explain why
+    the rule lives in `ExperimentPlan` and not in `ClusterShape.parse`, and why
+    `latencyOr` exists.
+41. **Only ratios matter (v1.6):** using EXP-0021, explain why cluster D (every
+    length doubled, run twice as long) matched cluster C within tolerance, why
+    H2 compares half of D's unavailable ticks, and what in the code keeps a
+    simulation from being exactly scale-free (the timeout draws, ties).
+42. **Latency and the client demo (v1.6):** with `latency=1`, run the client
+    demo (for example through a plan) and explain why the leader answers before
+    it crashes. Which line of `ClientScenario` assumes two ticks, and why was it
+    not changed?
+
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.
 

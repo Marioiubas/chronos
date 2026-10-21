@@ -132,3 +132,30 @@ Extends [ADR-0015](0015-cluster-shapes-in-plans.md) (cluster lines) and uses
 the network of [ADR-0006](0006-virtual-network-model.md) and
 [ADR-0007](0007-seeded-variability.md). Motivated by
 [EXP-0019](../06-experiments/EXP-0019-timing-and-size.md)'s limits.
+
+## Implementation notes (2026-10-21)
+
+The decision stands. Details the code (`1214867`) adds:
+
+- **`ClusterShape`** carries an `OptionalLong latency`. The four-number
+  constructor means "no latency", so v1.4's call sites did not change.
+  `latencyOr(own)` names the fallback once; `columns()` and `cells()` add the
+  fifth column only when a latency is present.
+- **The all-or-none rule** is in `ExperimentPlan`'s constructor, and
+  `ExperimentPlan.clusterColumns()` is the one place that says which identity
+  columns a plan's clusters add.
+- **`RaftScenario.LATENCY`** (2) is the demos' own latency. Each demo's `run`
+  and `RaftScenario.cluster` take a latency after the node count; the client's
+  links use it too.
+- **A limit found by a test:** the `client` demo crashes the leader one tick
+  after a majority stores the third command. With latency 1 the
+  acknowledgements arrive at that tick and are delivered first, because they
+  were scheduled earlier, so the leader commits and answers before it crashes.
+  The demo was designed for 2 ticks (item 5) and stays as it is;
+  `ClientScenarioTest.theCrashRuleNeedsTwoTicksOfLatency` pins the behavior.
+- **A packaged fixture** (`experiment-latency.plan`) runs three scenarios on
+  latencies 1 and 4 in `verify`.
+- **Result:** [EXP-0021](../06-experiments/EXP-0021-window-and-ratios.md).
+  Doubling every length changed no mean beyond its tolerance, latency delayed
+  elections without changing CheckQuorum's step-downs, and a 40-tick window at
+  heartbeat 8 behaved like EXP-0019's heartbeat 4.

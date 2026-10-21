@@ -97,8 +97,9 @@ rule (current term only, hence the no-op), and the monitors' list.
 - Opt-in since v1.1: PreVote (slide 12b); since v1.2: CheckQuorum (slide 12c).
   Since v1.4, experiments can vary the heartbeat and the cluster size (slide 12e).
   Since v1.5, a client on the network can retry, exactly once (slide 12f).
-- Not implemented: leadership transfer, membership changes, snapshots, client
-  retries.
+  Since v1.6, experiments can also set the link latency (slide 12g).
+- Not implemented: leadership transfer, membership changes, snapshots,
+  read-only queries.
 - The monitors check election safety, log matching, leader completeness, and
   state-machine safety on every trace. They can find counterexamples; they do not
   prove correctness.
@@ -269,6 +270,28 @@ heartbeat 4 and heartbeat 12 (five nodes), side by side.
 - **Honest result:** two of the six predictions failed under loss, because the
   scenario's crash did not always happen. The record says why.
 
+## 12g. Result 8: the window against the ratios (EXP-0021)
+
+**Shows:** the `leader_terms` bar charts of
+[EXP-0021](../06-experiments/EXP-0021-window-and-ratios.md) for cluster C
+(timeouts 20–40, heartbeat 8, latency 2) and cluster D (every length doubled,
+run twice as long), side by side; then cluster W (40–80, heartbeat 8).
+
+**Notes:**
+- **New in v1.6:** a cluster line can set the link latency, so an experiment
+  can double every length at once.
+- **Ticks are only a unit.** Doubling the timeouts, heartbeat, latency, and run
+  length changed no mean beyond its pre-registered tolerance (12 of 12
+  comparisons). What matters are ratios: heartbeats per timeout, and latency
+  per timeout.
+- **EXP-0019's heartbeat effect is a ratio effect.** A 40-tick window at
+  heartbeat 8 (five heartbeats per timeout) behaved like heartbeat 4 with a
+  20-tick window: about one leader per run, and CheckQuorum free.
+- **Latency costs time, not leaders.** Doubling the latency alone delayed the
+  first leader by 7 to 23 ticks and lengthened outages, but did not change how
+  often CheckQuorum stepped down: a leader counts replies per window, and
+  latency only shifts them.
+
 ## 13. How it is verified
 
 **Shows:** the `verify` output (test count, architecture, docs, golden-master
@@ -287,13 +310,12 @@ demos) and the mutation-probe totals from
 
 **Shows:** a short list: no membership changes or snapshots; ticks are not
 seconds; loss is independent per message; "available" sees partitions, not
-loss; latency is fixed at 2 ticks in every experiment; one client with one
-request at a time, and no read-only queries.
+loss; latency is the same on every link; one client with one request at a
+time, and no read-only queries (v1.7 is planned).
 
 **Notes:**
-- Name the next experiment you would run (for example, a longer minimum
-  timeout at the same heartbeat, to separate the window from the ratio) and
-  what would falsify it.
+- Name the next experiment you would run (for example, latency that differs per
+  link, or a read issued during a partition) and what would falsify it.
 
 ## 15. AI assistance and my role
 

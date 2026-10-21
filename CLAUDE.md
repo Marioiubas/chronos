@@ -11,9 +11,9 @@ presentation (ADR-0011, EXP-0011, EXP-0012); v1.1 opt-in PreVote (ADR-0012,
 EXP-0013, EXP-0014); v1.2 opt-in CheckQuorum (ADR-0013, EXP-0015, EXP-0016); v1.3
 time-series metrics (ADR-0014, EXP-0017, EXP-0018); v1.4 cluster size and Raft
 timing in plans (ADR-0015, EXP-0019); v1.5 client retries with deduplication
-(ADR-0016, EXP-0020). The owner then chose v1.6 timing beyond the heartbeat
-ratio (ADR-0017) and v1.7 read-only queries with several clients (ADR-0018 first),
-in that order. **No milestone after v1.7 is committed:** the owner chooses the
+(ADR-0016, EXP-0020); v1.6 latency in cluster lines, timing beyond the heartbeat
+ratio (ADR-0017, EXP-0021). The owner chose v1.7 read-only queries with several
+clients with v1.6 (ADR-0018 first). **No milestone after v1.7 is committed:** the owner chooses the
 next one from the backlog, and it gets an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are
@@ -80,7 +80,8 @@ client on the network retries after a leader crash; ADR-0016),
 `script FILE` (replay a lab script), `render FILE PNG`, `experiment PLAN` (CSV rows),
 `timeline PLAN` (time metrics per run), or `report PLAN DIR` (CSVs with provenance, and
 charts; plans with `series` lines also get timeline, timeline-summary, and series tables
-and line charts; `cluster` lines run every scenario on other sizes and timings, ADR-0015;
+and line charts; `cluster` lines run every scenario on other sizes and timings, ADR-0015,
+and latencies, ADR-0017;
 `metrics clients` adds client columns, ADR-0016). Generated outputs stay in ignored `build/`;
 committed datasets live in `docs/06-experiments/data/` and are regenerated at a clean revision.
 `tools/LabWalkthrough.java` checks the real window manually (Xvfb in the cloud session).
