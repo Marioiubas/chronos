@@ -6,13 +6,14 @@ import chronos.network.TraceEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Every leadership transfer of a trace and how it ended (ADR-0019), for the demos and the
  * metrics alike. A transfer is decided by whichever comes first after it starts: its leader's
  * {@link TransferAborted}, or the first leader observed in a later term, which completes it if
- * that leader is the target and fails it otherwise. A transfer still undecided when the trace
- * ends has failed too.
+ * that leader is the target and fails it otherwise. A later event changes nothing. A transfer
+ * still undecided when the trace ends has failed too.
  */
 public final class Transfers {
     private Transfers() {}
@@ -63,11 +64,16 @@ public final class Transfers {
                     outcomes.add(new Outcome(time, node, transfer, Result.FAILED, null));
                 }
                 case TraceEvent.Observed(SimTime time, NodeId node, TransferAborted aborted) -> {
-                    Integer position = open.stream().filter(index -> outcomes.get(index).leader().equals(node)
-                            && outcomes.get(index).transfer().term() == aborted.term()).findFirst()
-                            .orElseThrow(() -> new IllegalArgumentException(node + " aborted a transfer it never started"));
-                    open.remove(position);
-                    outcomes.set(position, decide(outcomes.get(position), Result.ABORTED, time));
+                    // A term has one leader, so the term names the transfer. A cut-off leader may abort after
+                    // a later leader was already observed; the transfer then stays decided, since that came first.
+                    Optional<Integer> position = open.stream()
+                            .filter(index -> outcomes.get(index).transfer().term() == aborted.term()).findFirst();
+                    if (position.isPresent()) {
+                        open.remove(position.get());
+                        outcomes.set(position.get(), decide(outcomes.get(position.get()), Result.ABORTED, time));
+                    } else if (outcomes.stream().noneMatch(outcome -> outcome.transfer().term() == aborted.term())) {
+                        throw new IllegalArgumentException(node + " aborted a transfer it never started");
+                    }
                 }
                 case TraceEvent.Observed(SimTime time, NodeId node, RaftState state) when state.role() == Role.LEADER -> {
                     for (Integer position : List.copyOf(open)) {

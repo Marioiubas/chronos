@@ -170,12 +170,10 @@ public final class LabSession {
                 }
                 network.scheduleHeal(now());
             }
-            case LabAction.Command command -> {
-                requireKnown(command.node());
-                network.scheduleInput(now(), command.node(), new ClientCommand(command.command()));
-            }
+            // The network rejects input for an unknown node; a transfer's target it cannot know about.
+            case LabAction.Command command ->
+                    network.scheduleInput(now(), command.node(), new ClientCommand(command.command()));
             case LabAction.Transfer transfer -> {
-                requireKnown(transfer.node());
                 requireKnown(transfer.target());
                 network.scheduleInput(now(), transfer.node(), new TransferLeadership(transfer.target()));
             }

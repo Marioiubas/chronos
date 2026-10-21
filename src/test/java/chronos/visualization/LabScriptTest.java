@@ -132,6 +132,8 @@ public final class LabScriptTest {
                 () -> new LabAction.Command(SimTime.ZERO, new NodeId(1), " x"));
         assertThrows(IllegalArgumentException.class,
                 () -> new LabAction.Command(SimTime.ZERO, new NodeId(1), "a\nb"));
+        assertThrows(NullPointerException.class, () -> new LabAction.Transfer(SimTime.ZERO, new NodeId(1), null));
+        assertThrows(NullPointerException.class, () -> new LabAction.Transfer(SimTime.ZERO, null, new NodeId(1)));
         assertThrows(IllegalArgumentException.class, () -> new LabSetup(0, 2, LabSetup.DEFAULT.config(),
                 NetworkConditions.FIXED));
         assertThrows(IllegalArgumentException.class, () -> new LabSetup(5, 0, LabSetup.DEFAULT.config(),

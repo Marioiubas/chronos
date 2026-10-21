@@ -154,6 +154,17 @@ public final class HandoverScenarioTest {
         // The target is the server after the leader, wrapping around: on three servers, n3's is n1.
         var wrapped = HandoverScenario.run(Variant.CRASH, 3, RaftScenario.LATENCY, RaftScenario.CONFIG, new NetworkConditions(4, 0, 0));
         assertEquals(new NodeId(wrapped.leader().number() % 3 + 1), wrapped.target());
+        // A late leader moves the maintenance: some lossy runs had no leader at t=120.
+        int late = 0;
+        for (long seed = 1; seed <= 30; seed++) {
+            var lossy = HandoverScenario.run(Variant.TRANSFER, RaftScenario.CONFIG, new NetworkConditions(seed, 0, 300));
+            assertEquals(new SimTime(HandoverScenario.MAINTENANCE_AT.ticks() + lossy.delay()),
+                    transfers(lossy).getFirst().startedAt());
+            if (lossy.delay() > 0) {
+                late++;
+            }
+        }
+        assertTrue(late > 0);
         // A long timeout keeps the recovery after the crash: both are counted from the crash.
         var slow = HandoverScenario.run(Variant.LOST_TARGET, 5, 3, new RaftConfig(100, 150, 30), NetworkConditions.FIXED);
         assertEquals(Transfers.Result.ABORTED, transfers(slow).getFirst().result());
@@ -198,5 +209,13 @@ public final class HandoverScenarioTest {
             assertEquals(expected.get(variant), List.of(Metric.TRANSFERS, Metric.TRANSFERS_COMPLETED, Metric.TRANSFERS_ABORTED,
                     Metric.TRANSFER_TICKS).stream().map(metric -> metrics.get(metric).orElseThrow()).toList());
         }
+        // Seed 116 at 100 per mille (EXP-0023): n2 stood at t=124 but lost votes, n1 stepped down, and n3 led
+        // term 3 first at t=156. Failed, so neither completed nor aborted.
+        var failed = HandoverScenario.run(Variant.TRANSFER, RaftScenario.CONFIG, new NetworkConditions(116, 1, 100));
+        assertEquals(Transfers.Result.FAILED, transfers(failed).getFirst().result());
+        assertEquals(new SimTime(156), transfers(failed).getFirst().endedAt());
+        var metrics = RunMetrics.of(new ScenarioRun(failed.cluster(), failed.events()));
+        assertEquals(List.of(1L, 0L, 0L, 0L), List.of(Metric.TRANSFERS, Metric.TRANSFERS_COMPLETED, Metric.TRANSFERS_ABORTED,
+                Metric.TRANSFER_TICKS).stream().map(metric -> metrics.get(metric).orElseThrow()).toList());
     }
 }

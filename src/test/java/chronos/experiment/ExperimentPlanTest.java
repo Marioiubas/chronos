@@ -225,6 +225,12 @@ public final class ExperimentPlanTest {
         assertRejected("Line 6: Only one metrics transfers line", base + "metrics transfers\nmetrics transfers\n");
         assertThrows(IllegalArgumentException.class, () -> new ExperimentPlan("p", List.of("a"), List.of(1L),
                 List.of(new Variation(0, 0)), List.of(), List.of(), List.of(), java.util.Set.of(Metric.Group.RUN)));
+        // The plan is a value: it keeps a copy of the groups it was given, as it does of its lists.
+        var groups = java.util.EnumSet.of(Metric.Group.CLIENTS);
+        var copied = new ExperimentPlan("p", List.of("a"), List.of(1L), List.of(new Variation(0, 0)), List.of(), List.of(),
+                List.of(), groups);
+        groups.add(Metric.Group.READS);
+        assertFalse(copied.measures(Metric.Group.READS));
     }
 
     private static void assertRejected(String expectedFragment, String text) {

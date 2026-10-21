@@ -483,6 +483,9 @@ public final class RaftValuesTest {
         assertEquals(List.of(new Transfers.Outcome(new SimTime(5), new NodeId(1), new TransferStarted(1, n2),
                 Transfers.Result.COMPLETED, new SimTime(9))), completed);
         assertEquals(4L, completed.getFirst().ticks());
+        // Once decided, a transfer stays decided: a leader of a still later term changes nothing.
+        assertEquals(completed, Transfers.of(List.of(state(3, 1, 1, Role.LEADER, 1, 1),
+                observed(5, 1, new TransferStarted(1, n2)), state(9, 2, 2, Role.LEADER, 2, 2), state(30, 3, 3, Role.LEADER, 3, 3))));
         // Aborted before anyone else leads: a later win by the target does not change that.
         var aborted = Transfers.of(List.of(observed(5, 1, new TransferStarted(1, n3)), observed(11, 1, new TransferAborted(1, n3)),
                 state(30, 3, 2, Role.LEADER, 3, 3)));
@@ -496,13 +499,16 @@ public final class RaftValuesTest {
         assertEquals(Transfers.Result.FAILED, undecided.getFirst().result());
         assertEquals(null, undecided.getFirst().endedAt());
         assertThrows(IllegalStateException.class, () -> undecided.getFirst().ticks());
-        // Two at once stay in the order they started, whichever is decided first; each abort matches its own leader and term.
+        // Two at once stay in the order they started, whichever is decided first; each abort matches its own term.
         var two = Transfers.of(List.of(observed(5, 1, new TransferStarted(1, n2)), observed(6, 3, new TransferStarted(2, n2)),
                 observed(12, 3, new TransferAborted(2, n2)), state(14, 2, 3, Role.LEADER, 2, 2)));
         assertEquals(List.of(new NodeId(1), n3), two.stream().map(Transfers.Outcome::leader).toList());
         assertEquals(List.of(Transfers.Result.COMPLETED, Transfers.Result.ABORTED), two.stream().map(Transfers.Outcome::result).toList());
         assertThrows(IllegalArgumentException.class, () -> Transfers.of(List.of(observed(5, 1, new TransferStarted(1, n2)),
                 observed(6, 1, new TransferAborted(2, n2)))));
+        // A cut-off leader may abort after a later leader was observed: the earlier decision stands.
+        assertEquals(failed, Transfers.of(List.of(observed(5, 1, new TransferStarted(1, n2)), state(9, 3, 2, Role.LEADER, 3, 3),
+                observed(25, 1, new TransferAborted(1, n2)))));
         assertThrows(IllegalArgumentException.class, () -> Transfers.of(List.of(observed(6, 1, new TransferAborted(1, n2)))));
         assertThrows(IllegalArgumentException.class, () -> new Transfers.Outcome(new SimTime(5), new NodeId(1),
                 new TransferStarted(1, n2), Transfers.Result.COMPLETED, null));

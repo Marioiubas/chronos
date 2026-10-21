@@ -1092,6 +1092,15 @@ public final class RaftNodeTest {
         assertEquals(new RaftState(1, Role.LEADER, N1, N1), cluster.subject().state());
         assertEquals(List.of(new LogEntry(1, RaftNode.NOOP), fromClient(1, "c", 2), new LogEntry(1, "d")),
                 cluster.subject().log());
+        // A new transfer after an abort starts afresh: it sends its own TimeoutNow.
+        var again = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
+                N2, voteThenAnswer(new Planned(8, N1, new RaftMessage.AppendReply(1, true, 1)))));
+        again.network().scheduleInput(new SimTime(10), N1, new TransferLeadership(N2));
+        again.network().scheduleInput(new SimTime(17), N1, new TransferLeadership(N2));
+        again.network().runUntil(new SimTime(18), 1000);
+        assertEquals(List.of("t=10 TransferStarted[term=1, target=n2]", "t=17 TransferStarted[term=1, target=n2]"),
+                observed(again, TransferStarted.class));
+        assertEquals(List.of("t=11 TimeoutNow[term=1]", "t=18 TimeoutNow[term=1]"), receivedOfKind(again, N2, "TimeoutNow"));
     }
 
     private void laggingTargetIsCaughtUpBeforeItIsToldToTimeOut() {
@@ -1170,12 +1179,16 @@ public final class RaftNodeTest {
         // votes for it; the transfer timer is cancelled, so it never fires on a follower (that would throw).
         var handedOver = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
                 N2, voteThenAnswer(new Planned(8, N1, new RaftMessage.AppendReply(1, true, 1)),
-                        new Planned(11, N1, new RaftMessage.RequestVote(2, 1, 1)))));
+                        new Planned(11, N1, new RaftMessage.RequestVote(2, 1, 1))),
+                N4, List.of(new Planned(13, N1, new ClientRequest(1, "a")))));
         handedOver.network().scheduleInput(new SimTime(10), N1, new TransferLeadership(N2));
         handedOver.network().runUntil(new SimTime(17), 1000);
         assertEquals(new RaftState(2, Role.FOLLOWER, N2, null), handedOver.subject().state());
         assertEquals(List.of("t=13 VoteReply[term=2, granted=true]"), receivedOfKind(handedOver, N2, "VoteReply"));
         assertEquals(List.of(), observed(handedOver, TransferAborted.class));
+        // The transfer is forgotten too: as a follower that knows no leader yet, n1 refuses with no hint.
+        assertEquals(List.of("t=15 ClientReply[sequence=1, applied=false, leaderHint=null]"),
+                receivedOfKind(handedOver, N4, "ClientReply"));
         // A crash ends one too: recovered, n1 leads term 2 from t=19 and appends the client's request.
         var crashed = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
                 N2, voteThenAnswer(new Planned(18, N1, new RaftMessage.VoteReply(2, true))),
