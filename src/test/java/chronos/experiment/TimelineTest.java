@@ -68,10 +68,11 @@ public final class TimelineTest {
     private void crashesRemoveNodesAndRecoveryResetsTheAppliedIndex() {
         var timeline = Timeline.of(List.of(
                 state(1, 1, 1, Role.LEADER),
-                applied(2, 1, 3), applied(2, 2, 1), applied(2, 3, 3),
+                applied(2, 1, 3), applied(2, 2, 1), applied(2, 3, 2),
                 new TraceEvent.Crashed(new SimTime(3), n(1)),
                 new TraceEvent.Recovered(new SimTime(4), n(2))), THREE, 5);
-        assertEquals(List.of(0L, 0L, 2L, 2L, 3L, 3L), values(timeline, Series.APPLIED_SPREAD));
+        // The crashed n1 held the highest index; only up nodes count, so the spread narrows.
+        assertEquals(List.of(0L, 0L, 2L, 1L, 2L, 2L), values(timeline, Series.APPLIED_SPREAD));
         // The crashed leader no longer counts, and nobody else leads.
         assertEquals(List.of(0L, 1L, 1L, 0L, 0L, 0L), values(timeline, Series.LEADERS));
         assertEquals(List.of(0L, 1L, 1L, 0L, 0L, 0L), values(timeline, Series.AVAILABLE));
@@ -93,6 +94,12 @@ public final class TimelineTest {
         assertEquals(OptionalLong.of(5), timeline.metric(TimeMetric.STALE_TICKS));
         assertEquals(OptionalLong.of(2), timeline.metric(TimeMetric.UNAVAILABLE_TICKS));
         assertEquals(OptionalLong.of(4), timeline.metric(TimeMetric.SETTLED_TICK));
+        // Healed before anyone else stood, the old leader can commit again.
+        var healed = Timeline.of(List.of(
+                state(1, 1, 1, Role.LEADER),
+                new TraceEvent.Partitioned(new SimTime(2), List.of(n(1), n(2)), List.of(n(3), n(4), n(5))),
+                new TraceEvent.Healed(new SimTime(4))), FIVE, 5);
+        assertEquals(List.of(0L, 1L, 0L, 0L, 1L, 1L), values(healed, Series.AVAILABLE));
         // The same cut with the leader on the three-node side changes nothing.
         var majority = Timeline.of(List.of(
                 state(1, 1, 1, Role.LEADER),
@@ -108,6 +115,11 @@ public final class TimelineTest {
         // Three of five up is a majority; two of five is not.
         assertEquals(List.of(0L, 1L, 1L, 0L), values(timeline, Series.AVAILABLE));
         assertEquals(List.of(0L, 1L, 1L, 1L), values(timeline, Series.LEADERS));
+        // Two of four is a tie, not a majority.
+        var even = Timeline.of(List.of(
+                state(1, 1, 1, Role.LEADER), new TraceEvent.Crashed(new SimTime(2), n(4)),
+                new TraceEvent.Crashed(new SimTime(3), n(3))), List.of(n(1), n(2), n(3), n(4)), 3);
+        assertEquals(List.of(0L, 1L, 1L, 0L), values(even, Series.AVAILABLE));
     }
 
     private void aHigherTermOnTheLeadersSideMakesItUnavailable() {
