@@ -2,6 +2,7 @@ package chronos.visualization;
 
 import chronos.consensus.ClientCommand;
 import chronos.consensus.RaftCluster;
+import chronos.consensus.TransferLeadership;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.network.SimulatedNetwork;
@@ -129,6 +130,11 @@ public final class LabSession {
         apply(new LabAction.Command(now(), node, command));
     }
 
+    /** Asks {@code node} to transfer its leadership to {@code target} (ADR-0019); a non-leader rejects it visibly. */
+    public void transfer(NodeId node, NodeId target) {
+        apply(new LabAction.Transfer(now(), node, target));
+    }
+
     /** The highest-term live node that believes it leads, if any. */
     public Optional<NodeId> leader() {
         return cluster.currentLeader();
@@ -167,6 +173,11 @@ public final class LabSession {
             case LabAction.Command command -> {
                 requireKnown(command.node());
                 network.scheduleInput(now(), command.node(), new ClientCommand(command.command()));
+            }
+            case LabAction.Transfer transfer -> {
+                requireKnown(transfer.node());
+                requireKnown(transfer.target());
+                network.scheduleInput(now(), transfer.node(), new TransferLeadership(transfer.target()));
             }
         }
         actions.add(action);

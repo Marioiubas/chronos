@@ -30,7 +30,8 @@ public final class LabScriptTest {
                 new LabAction.Command(new SimTime(55), new NodeId(1), "set key to two words"),
                 new LabAction.Crash(new SimTime(110), new NodeId(5)),
                 new LabAction.Heal(new SimTime(120)),
-                new LabAction.Recover(new SimTime(120), new NodeId(5))), new SimTime(200));
+                new LabAction.Recover(new SimTime(120), new NodeId(5)),
+                new LabAction.Transfer(new SimTime(150), new NodeId(3), new NodeId(4))), new SimTime(200));
         String text = script.format();
         assertEquals(HEADER + "\n"
                 + "t=40 command n1 x=1\n"
@@ -39,6 +40,7 @@ public final class LabScriptTest {
                 + "t=110 crash n5\n"
                 + "t=120 heal\n"
                 + "t=120 recover n5\n"
+                + "t=150 transfer n3 n4\n"
                 + "t=200 end\n", text);
         assertEquals(script, LabScript.parse(text));
     }
@@ -104,6 +106,9 @@ public final class LabScriptTest {
         assertRejected("Line 2: heal takes no argument", HEADER + "\nt=5 heal n1\nt=6 end");
         assertRejected("Line 2: Expected command NODE TEXT", HEADER + "\nt=5 command n1\nt=6 end");
         assertRejected("Line 2: A command is non-empty text", HEADER + "\nt=5 command n1 x=1 \nt=6 end");
+        assertRejected("Line 2: Expected transfer NODE TARGET", HEADER + "\nt=5 transfer n1\nt=6 end");
+        assertRejected("Line 2: Expected transfer NODE TARGET", HEADER + "\nt=5 transfer n1 n2 n3\nt=6 end");
+        assertRejected("Line 2: Expected a node like n3 but got 'x2'", HEADER + "\nt=5 transfer n1 x2\nt=6 end");
         assertRejected("Line 3: Nothing may follow the end line", HEADER + "\nt=5 end\nt=6 heal");
         assertRejected("Line 2: ", HEADER + "\nt=-1 heal\nt=6 end");
     }
@@ -117,6 +122,10 @@ public final class LabScriptTest {
         assertEquals(4, LabScript.parse(HEADER + "\nt=5 partition n1,n4\nt=6 crash n2\nt=7 end").minimumNodes());
         assertEquals(5, LabScript.parse(HEADER + "\nt=5 command n5 x=1\nt=6 recover n3\nt=7 end").minimumNodes());
         assertEquals(3, LabScript.parse(HEADER + "\nt=5 recover n3\nt=7 end").minimumNodes());
+        // A transfer names two nodes; either may be the highest.
+        assertEquals(4, LabScript.parse(HEADER + "\nt=5 transfer n1 n4\nt=7 end").minimumNodes());
+        assertEquals(4, LabScript.parse(HEADER + "\nt=5 transfer n4 n2\nt=7 end").minimumNodes());
+        assertRejected("Unknown node n6 in: t=5 transfer n1 n6", HEADER + "\nt=5 transfer n1 n6\nt=6 end");
         assertThrows(IllegalArgumentException.class,
                 () -> new LabAction.Partition(SimTime.ZERO, List.of()));
         assertThrows(IllegalArgumentException.class,

@@ -22,7 +22,8 @@ public final class LabSessionTest {
                 new TestCase("LabSessionTest.invalidControlsFailAndAreNotRecorded", suite::invalidControlsFailAndAreNotRecorded),
                 new TestCase("LabSessionTest.replayingTheScriptReproducesTheTrace", suite::replayingTheScriptReproducesTheTrace),
                 new TestCase("LabSessionTest.stepSizeDoesNotChangeTheRun", suite::stepSizeDoesNotChangeTheRun),
-                new TestCase("LabSessionTest.rewindReexecutesAndDropsLaterActions", suite::rewindReexecutesAndDropsLaterActions)
+                new TestCase("LabSessionTest.rewindReexecutesAndDropsLaterActions", suite::rewindReexecutesAndDropsLaterActions),
+                new TestCase("LabSessionTest.aTransferIsRecordedAndReplayed", suite::aTransferIsRecordedAndReplayed)
         );
     }
 
@@ -144,6 +145,7 @@ public final class LabSessionTest {
                 case LabAction.Recover recover -> rewound.recover(recover.node());
                 case LabAction.Partition partition -> rewound.partition(partition.side());
                 case LabAction.Heal _ -> rewound.heal();
+                case LabAction.Transfer transfer -> rewound.transfer(transfer.node(), transfer.target());
             }
         }
         rewound.advanceTo(new SimTime(200));
@@ -151,5 +153,26 @@ public final class LabSessionTest {
         // The original session is untouched by rewinding.
         assertEquals(new SimTime(200), full.now());
         assertEquals(7, full.actions().size());
+    }
+
+    private void aTransferIsRecordedAndReplayed() {
+        // n1 leads term 1 from t=27; asked at t=40, it hands over to n3, which leads term 2.
+        var session = new LabSession(LabSetup.DEFAULT);
+        session.advanceTo(new SimTime(40));
+        session.transfer(N1, new NodeId(3));
+        assertEquals(List.of(new LabAction.Transfer(new SimTime(40), N1, new NodeId(3))), session.actions());
+        session.advanceTo(new SimTime(60));
+        assertEquals(java.util.Optional.of(new NodeId(3)), session.leader());
+        assertEquals(List.of(), session.cluster().violations());
+        assertEquals(session.cluster().network().trace(),
+                LabSession.replay(LabScript.parse(session.script().format())).cluster().network().trace());
+        // A non-leader rejects it in the trace; an unknown node is refused before anything is recorded.
+        session.transfer(N2, N1);
+        assertTrue(session.cluster().network().trace().stream().anyMatch(event -> event instanceof TraceEvent.Observed(
+                SimTime time, NodeId node, chronos.consensus.TransferRejected rejected) && node.equals(N2)
+                && rejected.reason() == chronos.consensus.TransferRejected.Reason.NOT_LEADER));
+        assertThrows(IllegalArgumentException.class, () -> session.transfer(N1, new NodeId(9)));
+        assertThrows(IllegalArgumentException.class, () -> session.transfer(new NodeId(9), N1));
+        assertEquals(2, session.actions().size());
     }
 }

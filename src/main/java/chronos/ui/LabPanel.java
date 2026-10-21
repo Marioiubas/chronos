@@ -54,6 +54,7 @@ public final class LabPanel {
     final JButton recover = new JButton("Recover");
     final JButton partition = new JButton("Partition");
     final JButton heal = new JButton("Heal");
+    final JButton transfer = new JButton("Transfer here");
     final JTextField command = new JTextField("x=1", 8);
     final JButton toLeader = new JButton("Send to leader");
     final JButton toSelected = new JButton("Send to selected");
@@ -71,6 +72,7 @@ public final class LabPanel {
         recover.addActionListener(event -> controller.recoverSelected());
         partition.addActionListener(event -> controller.partitionSelected());
         heal.addActionListener(event -> controller.heal());
+        transfer.addActionListener(event -> controller.transferToSelected());
         toLeader.addActionListener(event -> controller.sendToLeader(command.getText()));
         toSelected.addActionListener(event -> controller.sendToSelected(command.getText()));
         controller.addListener(this::refresh);
@@ -79,7 +81,7 @@ public final class LabPanel {
         clock.setFont(clock.getFont().deriveFont(Font.BOLD, 14f));
         toolbar.add(clock);
         for (JComponent control : List.of(step, stepTen, play, rewind, reset, separator(), crash, recover,
-                partition, heal, separator(), new JLabel("command"), command, toLeader, toSelected)) {
+                partition, heal, transfer, separator(), new JLabel("command"), command, toLeader, toSelected)) {
             toolbar.add(control);
         }
         for (JTextArea area : List.of(events, script)) {
@@ -182,6 +184,7 @@ public final class LabPanel {
         recover.setEnabled(controller.canRecover());
         partition.setEnabled(controller.canPartition());
         heal.setEnabled(controller.canHeal());
+        transfer.setEnabled(controller.canTransferToSelected());
         toLeader.setEnabled(running && view.leader().isPresent());
         toSelected.setEnabled(controller.canSendToSelected());
     }

@@ -257,6 +257,11 @@ public final class Chronos {
         }
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-reads.plan"), "experiment-reads.csv",
                 "experiment-reads.csv");
+        for (String variant : List.of("transfer", "lost-target")) {
+            verifyDemo(List.of("handover", variant), "handover-" + variant + ".trace", "handover-" + variant + "-trace.txt");
+        }
+        verifyDemo(List.of("experiment", "src/test/fixtures/experiment-transfers.plan"), "experiment-transfers.csv",
+                "experiment-transfers.csv");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 

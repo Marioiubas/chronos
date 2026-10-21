@@ -86,4 +86,18 @@ public sealed interface LabAction {
             return "t=" + at.ticks() + " command " + node + " " + command;
         }
     }
+
+    /** {@code node} is asked to transfer its leadership to {@code target} (ADR-0019); only a leader accepts. */
+    record Transfer(SimTime at, NodeId node, NodeId target) implements LabAction {
+        public Transfer {
+            Objects.requireNonNull(at, "at");
+            Objects.requireNonNull(node, "node");
+            Objects.requireNonNull(target, "target");
+        }
+
+        @Override
+        public String line() {
+            return "t=" + at.ticks() + " transfer " + node + " " + target;
+        }
+    }
 }

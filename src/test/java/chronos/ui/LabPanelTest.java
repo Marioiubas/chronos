@@ -171,8 +171,18 @@ public final class LabPanelTest {
         assertTrue(panel.heal.isEnabled());
         panel.heal.doClick();
         assertFalse(panel.heal.isEnabled());
+        // ADR-0019: with n2 selected and n1 leading, the leader hands over to it.
+        controller.select(N2, false);
+        panel.recover.doClick();
+        assertTrue(panel.transfer.isEnabled());
+        panel.transfer.doClick();
+        assertEquals("Asked n1 to transfer to n2", panel.messageText());
+        assertTrue(panel.scriptText().contains("t=31 transfer n1 n2\nt=31 end"));
+        // n2 has just recovered, so n1 starts by catching it up: the event log shows both.
+        assertTrue(panel.eventsText().contains("t=31 NOTE n1 TransferStarted[term=1, target=n2]\nt=31 SENT"));
         panel.rewind.doClick();
         assertEquals(21L, controller.view().now().ticks());
+        assertFalse(panel.transfer.isEnabled());
         panel.reset.doClick();
         assertEquals(0L, controller.view().now().ticks());
     }

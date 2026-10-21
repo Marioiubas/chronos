@@ -18,8 +18,12 @@ import java.util.TreeMap;
  * # chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8 seed=0 jitter=0 loss=0
  * t=50 partition n1,n2
  * t=120 heal
+ * t=150 transfer n3 n4
  * t=200 end
  * </pre>
+ *
+ * <p>Actions: {@code crash NODE}, {@code recover NODE}, {@code partition NODES},
+ * {@code heal}, {@code command NODE TEXT}, and, since ADR-0019, {@code transfer NODE TARGET}.
  *
  * <p>The header may end with {@code prevote=on} (ADR-0012) and {@code checkquorum=on}
  * (ADR-0013); without them both are off, so scripts written before either option keep
@@ -201,6 +205,13 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 }
                 yield new LabAction.Command(at, parseNode(target[0]), target[1]);
             }
+            case "transfer" -> {
+                String[] pair = argument.split(" ", -1);
+                if (pair.length != 2) {
+                    throw new IllegalArgumentException("Expected transfer NODE TARGET");
+                }
+                yield new LabAction.Transfer(at, parseNode(pair[0]), parseNode(pair[1]));
+            }
             default -> throw new IllegalArgumentException("Unknown action " + words[0]);
         };
     }
@@ -219,6 +230,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
             case LabAction.Partition partition -> partition.side();
             case LabAction.Heal _ -> List.of();
             case LabAction.Command command -> List.of(command.node());
+            case LabAction.Transfer transfer -> List.of(transfer.node(), transfer.target());
         };
     }
 }

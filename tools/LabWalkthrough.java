@@ -1,3 +1,4 @@
+import chronos.core.NodeId;
 import chronos.ui.LabController;
 import chronos.ui.LabWindow;
 import chronos.visualization.ClusterView;
@@ -37,7 +38,8 @@ import javax.swing.SwingUtilities;
  * </pre>
  *
  * It opens the window, then acts like a user: the mouse pointer clicks nodes and buttons,
- * the keyboard types a command, and Play runs on wall-clock time. It saves a screenshot
+ * the keyboard types a command, Play runs on wall-clock time, and the leader is asked to
+ * transfer its leadership to the next node. It saves a screenshot
  * after each step, the recorded script, and a parity verdict: the script replayed
  * headlessly must give the same view (nodes, partition, messages in flight, and the last
  * trace lines) as the window shows.
@@ -108,6 +110,16 @@ public final class LabWalkthrough {
         settle();
         note("healed, then +30");
         screenshot("healed");
+
+        var leader = new AtomicReference<Integer>();
+        onEdt(() -> leader.set(controller.view().leader().map(NodeId::number).orElse(1)));
+        int target = leader.get() % 5 + 1;
+        clickNode(target, false);
+        click(button("Transfer here"));
+        click(button("+10"));
+        settle();
+        note("asked the leader to transfer to n" + target + " (ADR-0019), then +10");
+        screenshot("transferred");
 
         var script = new AtomicReference<String>();
         var shown = new AtomicReference<ClusterView>();

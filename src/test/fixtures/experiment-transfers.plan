@@ -1,0 +1,8 @@
+# chronos-experiment/1 name=transfers
+scenario handover-transfer
+scenario handover-crash-prevote
+scenario handover-lost-target-checkquorum
+seeds 1-2
+conditions jitter=0 loss=0
+conditions jitter=1 loss=100
+metrics transfers

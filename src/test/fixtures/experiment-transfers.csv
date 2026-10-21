@@ -1,0 +1,13 @@
+scenario,seed,jitter,loss,events,sent,delivered,dropped,first_leader_tick,leader_terms,final_term,commands,rejected,accepted,applied,accepted_not_applied,converged,violations,transfers,transfers_completed,transfers_aborted,transfer_ticks
+handover-transfer,1,0,0,1086,684,661,23,26,2,2,21,0,20,20,0,1,0,1,1,0,6
+handover-transfer,2,0,0,1122,708,689,19,30,2,2,21,0,20,20,0,1,0,1,1,0,6
+handover-transfer,1,1,100,952,650,567,83,28,2,2,21,0,20,20,0,1,0,1,1,0,7
+handover-transfer,2,1,100,861,588,510,71,32,2,2,21,0,16,15,1,0,0,1,1,0,7
+handover-crash-prevote,1,0,0,1021,649,628,21,30,2,2,20,0,20,20,0,1,0,0,0,0,0
+handover-crash-prevote,2,0,0,1085,695,676,15,34,2,2,20,0,20,20,0,1,0,0,0,0,0
+handover-crash-prevote,1,1,100,891,620,543,77,33,2,3,20,0,20,20,0,1,0,0,0,0,0
+handover-crash-prevote,2,1,100,872,604,528,75,36,2,2,20,0,15,15,0,1,0,0,0,0,0
+handover-lost-target-checkquorum,1,0,0,983,606,583,23,26,2,4,21,0,20,20,0,1,0,1,0,1,0
+handover-lost-target-checkquorum,2,0,0,1146,712,680,32,30,2,2,21,0,20,20,0,1,0,1,0,1,0
+handover-lost-target-checkquorum,1,1,100,1030,691,597,93,28,2,2,21,0,22,22,0,1,0,1,0,1,0
+handover-lost-target-checkquorum,2,1,100,884,606,520,82,32,3,3,21,0,17,17,0,1,0,1,0,1,0

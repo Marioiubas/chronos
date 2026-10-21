@@ -9,6 +9,7 @@ import chronos.app.RaftScenarioTest;
 import chronos.app.ReplicationScenarioTest;
 import chronos.app.ClientScenarioTest;
 import chronos.app.StaleReadScenarioTest;
+import chronos.app.HandoverScenarioTest;
 import chronos.app.StaleLeaderScenarioTest;
 import chronos.chart.BarChartTest;
 import chronos.chart.LineChartTest;
@@ -68,6 +69,7 @@ public final class TestRunner {
         cases.addAll(StaleLeaderScenarioTest.cases());
         cases.addAll(ClientScenarioTest.cases());
         cases.addAll(StaleReadScenarioTest.cases());
+        cases.addAll(HandoverScenarioTest.cases());
         cases.addAll(CommandLineTest.cases());
         cases.addAll(LabScriptTest.cases());
         cases.addAll(LabSessionTest.cases());

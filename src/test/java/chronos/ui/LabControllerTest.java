@@ -56,6 +56,13 @@ public final class LabControllerTest {
         assertFalse(controller.canPartition());
         controller.clearSelection();
         assertEquals(Set.of(), controller.selection());
+        // A transfer needs one selected node and a leader to hand over from (ADR-0019).
+        controller.select(N2, false);
+        assertFalse(controller.canTransferToSelected());
+        controller.step(30);
+        assertTrue(controller.canTransferToSelected());
+        controller.select(N1, true);
+        assertFalse(controller.canTransferToSelected());
     }
 
     private void controlsReachTheSessionAndNotifyListeners() {
@@ -83,6 +90,12 @@ public final class LabControllerTest {
         controller.sendToSelected("z=3");
         assertTrue(controller.script().endsWith("t=30 command n1 y=2\nt=30 command n2 z=3\nt=30 end\n"));
         assertEquals(8, refreshes[0]);
+        // The leader, n1, is asked to hand over to the selected node.
+        controller.transferToSelected();
+        assertEquals("Asked n1 to transfer to n2", controller.message());
+        assertTrue(controller.script().endsWith("t=30 transfer n1 n2\nt=30 end\n"));
+        controller.step(20);
+        assertEquals(java.util.Optional.of(N2), controller.view().leader());
     }
 
     private void refusalsBecomeMessagesNotExceptions() {
@@ -98,6 +111,13 @@ public final class LabControllerTest {
         assertEquals("n2 is not down", controller.message());
         controller.heal();
         assertEquals("There is no partition to heal", controller.message());
+        controller.transferToSelected();
+        assertEquals("No leader now to transfer from", controller.message());
+        controller.step(30);
+        controller.clearSelection();
+        controller.transferToSelected();
+        assertEquals("Select exactly one node first", controller.message());
+        controller.select(N2, false);
         controller.crashSelected();
         controller.crashSelected();
         assertEquals("n2 is already down", controller.message());

@@ -143,6 +143,25 @@ public final class LabController {
         send(only(), command);
     }
 
+    public boolean canTransferToSelected() {
+        return single().isPresent() && view.leader().isPresent() && !view.failed();
+    }
+
+    /** Asks whichever node leads now to hand its leadership to the selected node (ADR-0019). */
+    public void transferToSelected() {
+        Optional<NodeId> leader = view.leader();
+        if (leader.isEmpty()) {
+            changed("No leader now to transfer from");
+            return;
+        }
+        if (single().isEmpty()) {
+            changed("Select exactly one node first");
+            return;
+        }
+        NodeId target = only();
+        attempt(() -> session.transfer(leader.get(), target), "Asked " + leader.get() + " to transfer to " + target);
+    }
+
     private void send(NodeId node, String command) {
         String text = command.strip();
         if (text.isEmpty()) {

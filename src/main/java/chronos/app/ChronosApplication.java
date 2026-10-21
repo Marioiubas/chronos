@@ -20,8 +20,10 @@ import java.util.List;
  * partition with commands on both sides (EXP-0002), {@code stale-leader} a leader cut
  * off alone while a client keeps sending it commands (ADR-0013), and
  * {@code client at-most-once|at-least-once|exactly-once} a client on the network whose
- * leader crashes before answering (ADR-0016), and {@code stale-read local|read-index} a
- * reader cut off with the old leader while a writer writes elsewhere (ADR-0018). These take
+ * leader crashes before answering (ADR-0016), {@code stale-read local|read-index} a
+ * reader cut off with the old leader while a writer writes elsewhere (ADR-0018), and
+ * {@code handover transfer|crash|lost-target} a leader going down for maintenance, after a
+ * leadership transfer or without one (ADR-0019). These take
  * {@code [seed=N] [jitter=TICKS] [loss=PER_MILLE]} (all 0 by default); the Raft demos and
  * {@code lab} also take {@code [prevote=on|off]} (ADR-0012) and {@code [checkquorum=on|off]}
  * (ADR-0013), both off by default. {@code ordering} prints the v0.1 demo.
@@ -43,6 +45,7 @@ public final class ChronosApplication {
             "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off]",
             "       java -jar chronos.jar client at-most-once|at-least-once|exactly-once [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off]",
             "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off]",
+            "       java -jar chronos.jar handover transfer|crash|lost-target [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off]",
             "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
@@ -106,6 +109,14 @@ public final class ChronosApplication {
                 ReadMode mode = ReadMode.parse(options.get(0));
                 RaftOptions raft = raftOptions(options.subList(1, options.size()));
                 yield () -> StaleReadScenario.render(mode, raft.config(), raft.conditions()).forEach(System.out::println);
+            }
+            case "handover" -> {
+                if (options.isEmpty()) {
+                    throw new IllegalArgumentException("The handover demo needs transfer, crash, or lost-target");
+                }
+                HandoverScenario.Variant variant = HandoverScenario.Variant.parse(options.get(0));
+                RaftOptions raft = raftOptions(options.subList(1, options.size()));
+                yield () -> HandoverScenario.render(variant, raft.config(), raft.conditions()).forEach(System.out::println);
             }
             case "stale-leader" -> {
                 RaftOptions raft = raftOptions(options);
