@@ -35,6 +35,8 @@ java -jar build/chronos.jar stale-leader prevote=on checkquorum=on > build/figur
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0017.plan build/figures
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0018.plan build/figures
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0019.plan build/figures
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0020.plan build/figures
+java -jar build/chronos.jar client exactly-once > build/figures/client-trace.txt
 ```
 
 `report` also rewrites the CSVs in `build/figures/`. Their rows (every line
@@ -67,6 +69,8 @@ before presenting its numbers.
 | `exp-0019-available-n5-t20-40-h4-j0-l300.png` | [exp-0019.plan](../06-experiments/data/exp-0019.plan) | 12e | Only two lines are visible: each CheckQuorum arm lies under its twin; all reach 1.00 by about t=160 |
 | `exp-0019-available-n5-t20-40-h12-j0-l300.png` | same plan | 12e | PreVote alone near 1.00 with small dips; the other three arms, PreVote with CheckQuorum included, hover at about 0.5–0.9 |
 | `exp-0019-leader_terms-n5-t20-40-h12.png` | same plan | 12e (optional) | 3.07 with PreVote and CheckQuorum at 300‰ against 1.13 with PreVote alone; its own vertical scale |
+| `exp-0020-client_duplicates.png` | [exp-0020.plan](../06-experiments/data/exp-0020.plan) | 12f | 1.00, 1.53, 1.63, and 0.80 for at-least-once; 0.00 in every other bar |
+| `client-trace.txt` | `client exactly-once` | 12f | t=61: n1 crashes before learning that x=3 is on a majority; t=100: the retry reaches n2; t=106: `duplicate=true`, and n2 answers |
 | Terminal: `java -jar build/chronos.jar ordering` | none | 3 | Three lines; predict them first |
 
 The three scripts follow the default-seed partition story of

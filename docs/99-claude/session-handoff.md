@@ -11,8 +11,12 @@ tags: [chronos]
 
 ## Current state (2026-10-21)
 
-**v0.1 through v1.4 are complete.** The owner chose each milestone after the
+**v0.1 through v1.5 are complete.** The owner chose each milestone after the
 original roadmap ended at v1.0.
+- **v1.5 client retries with deduplication:**
+  [ADR-0016](../05-decisions/0016-client-retries-and-deduplication.md),
+  [EXP-0020](../06-experiments/EXP-0020-client-retries.md), and the
+  [v1.5 journal](../07-journal/2026-10-21-v1.5-client-retries.md).
 - **v1.4 cluster size and Raft timing in plans:**
   [ADR-0015](../05-decisions/0015-cluster-shapes-in-plans.md),
   [EXP-0019](../06-experiments/EXP-0019-timing-and-size.md), and the
@@ -94,17 +98,26 @@ For each milestone:
 8. For a new experiment, commit and push the plan and hypotheses before the
    first run (pre-registration, as in EXP-0011).
 
-## Next step: v1.5
+## Next step: the owner's choice
 
-After v1.3 the owner chose two milestones: "go ahead with the two candidates".
-v1.4 is done.
-- **v1.5: client retries with deduplication**
-  ([ADR-0016](../05-decisions/0016-client-retries-and-deduplication.md)). In
-  progress. A client is a node on the network (so replies can be lost), log
-  entries carry request IDs, and the state machine keeps per-client sessions
-  (Ongaro 2014, §6.3).
+v1.5 completed the two milestones the owner chose after v1.3 ("go ahead with
+the two candidates"). **No further milestone is authorized.** Ask the owner
+which [backlog](backlog.md) candidate comes next; whatever is chosen gets an ADR
+first. Candidates the last two milestones opened:
+- timing beyond the heartbeat ratio (a longer minimum timeout; latency in the
+  cluster shape);
+- several clients and concurrent requests, session expiry, read-only queries,
+  and clients in the laboratory.
 
-After v1.5 no milestone is authorized: ask the owner.
+**Lessons from v1.5:**
+- Derive a hypothesis's mechanism through every branch of the scenario, not
+  only the designed one. EXP-0020's H3 and H4 failed because the crash
+  deadline, written in the ADR, was left out of the derivation.
+- When two arms differ in one decision only, predict that everything else is
+  equal. H5 (identical traffic in 120 pairs) is the experiment's strongest
+  evidence that deduplication is free here.
+- Keep compatibility visible: overriding `toString` kept every golden trace,
+  and the tests pin both the old and the new form.
 
 **Lessons from v1.4:**
 - When a feature generalizes a fixed value, make the old value a control arm:
@@ -142,6 +155,6 @@ After v1.5 no milestone is authorized: ask the owner.
   original test. Write a separate test that asserts safety and records the
   liveness outcome exactly.
 
-Owner items still open: the student's explain-back (study plan items 1–36),
+Owner items still open: the student's explain-back (study plan items 1–39),
 rehearsing and rewriting the presentation, course rules, a license, CI billing,
 and a run of the laboratory on a real desktop.

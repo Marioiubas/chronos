@@ -271,6 +271,40 @@ would hide.
 - **Experiment:** EXP-0019's control cluster equals EXP-0016's and EXP-0018's
   rows.
 
+## Client checks (v1.5, implemented)
+
+- **Values** (`RaftValuesTest`): `RequestId`, the two messages, and the client
+  notes validate their fields; entries and applied notes without a request
+  print exactly as before, and with one they show it.
+- **Monitor** (`RaftValuesTest`): hand-built traces for "executed twice in one
+  incarnation", "ignored before executed", recovery resetting the record, and
+  the state-machine check comparing requests.
+- **Server rules** (`RaftNodeTest`, scripted peers and a scripted client):
+  - a non-leader answers with its hint (or none) and appends nothing;
+  - a member may not send a client request;
+  - a leader appends requests with their IDs; the session executes request 1
+    once and ignores its repeat, and a new number with the same command runs;
+  - the leader that appended an entry answers every copy; a later leader that
+    commits it, and every follower, stay silent;
+  - after a recovery the sessions are rebuilt to the same decisions.
+- **Client policy** (`RaftClientTest`, a real client and scripted servers):
+  success from any server, refusals to the hint or the next server, timeouts
+  to the next server with the same number, at-least-once's new numbers (any of
+  which completes the command), at-most-once giving up, stale answers ignored,
+  and its validation (including that it does not recover).
+- **Clusters** (`RaftClusterTest`): clients are nodes but not members; a client
+  with a one-tick timeout makes the leader append copies, which every server
+  ignores while converging (in all four configurations); the same client in
+  at-least-once mode runs the copies.
+- **Demo** (`ClientScenarioTest`): the crash falls before the leader learns
+  of the majority; each mode's outcome over seeds and configurations, and on 3
+  and 7 nodes; the hand-checked client metrics of the default seed.
+- **Experiments and command line:** `metrics clients` parses, formats, and
+  guards client charts; the runner adds the five columns only then; `client
+  MODE` is accepted and validated.
+- **Fixtures:** the three `client` traces and a client plan, in `verify`.
+- **Experiment:** EXP-0020.
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action
@@ -331,9 +365,10 @@ would hide.
   architecture violations ([EXP-0012](../06-experiments/EXP-0012-experiment-runner.md)).
 
 The utility compiles tests against only main classes and the JDK. It packages a
-standalone JAR and checks all thirteen packaged runs (ten demos, one with PreVote,
+standalone JAR and checks all seventeen packaged runs (ten demos, one with PreVote,
 one with PreVote and CheckQuorum; the smoke experiment's run and timeline tables;
-a cluster plan's run table), in separate JVM runs, against committed fixtures under
+a cluster plan's run table; the `client` demo in three modes and a client plan's
+run table), in separate JVM runs, against committed fixtures under
 `src/test/fixtures/` (line endings normalized), twice each.
 
 ## Checking that tests can fail

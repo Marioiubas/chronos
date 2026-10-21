@@ -26,8 +26,13 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   each other in either direction, until a heal. Whether a message arrives is
   decided at its delivery time, so a message in flight across a new cut is
   dropped as `partitioned`.
-- **Client input.** Clients hand commands to nodes as scenario input. Clients are
-  not nodes, so input does not cross links.
+- **Client input.** Scenarios hand commands to nodes as input, which does not
+  cross links.
+- **Clients on the network (v1.5, ADR-0016).** A `RaftClient` runs on its own
+  node and talks to the servers by messages, so its requests and the answers can
+  be lost, delayed, partitioned, or sent to a crashed server. Clients are not
+  members: they never vote and do not count for majorities. They do not crash
+  in the scenarios, and keep nothing on disk.
 
 A finite fixed-membership cluster executes inside a single process. Logical nodes
 communicate only by scheduled message delivery. Transport can eventually delay,

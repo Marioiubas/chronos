@@ -529,5 +529,56 @@ The four cluster columns appear only in plans with `cluster` lines.
   `groupColumns(plan)` are the only places that decide which one, and charts
   find columns by name (`ResultTable.rowsWhere`), not by position.
 
+## v1.5: a client is just another node behavior
+
+`RaftClient` implements the same `NodeBehavior` interface as `RaftNode`.
+- **No new mechanism in the network.** Its requests are messages, its retry
+  timeout is a named timer, and its outcomes are observations. Loss, crashes,
+  partitions, and the trace treat it like any node.
+- **Polymorphism without a hierarchy.** The network calls `onMessage` and
+  `onTimer` without knowing whether a server or a client answers.
+- **`RaftCluster` decides who is a member.** A factory method
+  (`withClients`) names the client nodes; every other node gets a `RaftNode`.
+  Majorities, logs, and monitors keep counting members only.
+
+## v1.5: a value that may be absent, printed as before
+
+`LogEntry` and `EntryApplied` gained a nullable `RequestId`.
+- **Why nullable, not `Optional`:** the code base already uses null for "none"
+  in value records (`RaftState.leader`, `CommandRejected.leaderHint`), and the
+  constructors validate everything else.
+- **Overridden `toString`:** a record prints all its components. Without an
+  override, every golden trace would have changed by `, request=null`. The
+  override prints exactly the old text when there is no request, and the
+  tests pin both forms.
+- **Equality includes the request:** two entries with the same command from
+  different requests are different entries, which the monitor's state-machine
+  check relies on.
+
+## v1.5: state that is derived, not stored
+
+The sessions (each client's executed sequence numbers) live in the state
+machine, next to the list of applied commands.
+- **Volatile on purpose:** a recovery clears them and rebuilds them by applying
+  the log again. Because every server applies the same log in the same order,
+  every server reaches the same decisions, with nothing extra on disk.
+- **One observation per applied index:** `EntryApplied` carries a `duplicate`
+  flag rather than a second note. The monitor can then judge each index on its
+  own: "executed twice in one incarnation" and "ignored before ever executed"
+  are both violations.
+- **A changed definition kept compatible:** `converged()` now compares the
+  applied index with the log length. Without duplicates the old and new
+  definitions agree, so no earlier result moved.
+
+## v1.5: one policy, three modes
+
+The client's three modes differ in two decisions only: whether to retry, and
+whether a retry gets a new sequence number.
+- **An enum, not three classes.** The policy is one small state machine; a
+  hierarchy would duplicate it to vary two lines.
+- **Comparable by construction:** EXP-0020 found at-least-once and
+  exactly-once runs identical in traffic, pair by pair, because nothing else
+  differs.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

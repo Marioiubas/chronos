@@ -141,6 +141,19 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     explain why a three-node cluster pays more for CheckQuorum than a
     seven-node one, while a seven-node cluster without options loses more
     leaders.
+37. **The lost acknowledgement by hand (v1.5):** run `java -jar build/chronos.jar
+    client at-least-once` and find t=58 (n1 appends x=3), t=60 (the followers
+    store it), and t=61 (n1 crashes). Explain why the new leader must hold x=3,
+    why it commits it without answering, and why x=3 then runs twice. Run
+    `client exactly-once` and find `duplicate=true`.
+38. **Sessions (v1.5):** in `RaftNode.apply`, explain why the sessions are
+    rebuilt after a recovery instead of being stored, and why every server
+    still makes the same decisions. Which monitor rule would catch a session
+    that forgot a request?
+39. **Same traffic, different outcome (v1.5):** explain why EXP-0020 found
+    at-least-once and exactly-once runs identical in every message count, pair
+    by pair. Then explain why H3 and H4 failed under loss, and what the
+    pre-registration should have considered.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

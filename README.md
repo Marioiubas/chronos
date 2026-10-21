@@ -3,9 +3,9 @@
 A **pure Java, JDK-only** distributed-systems simulation laboratory for learning
 object-oriented design, consensus, and fault tolerance through reproducible experiments.
 
-**Current state: v1.4 complete** (cluster size and Raft timing in plans, after
-time-series metrics, opt-in PreVote and CheckQuorum, the v1.0 experiment runner,
-charts, and presentation materials). Five virtual nodes exchange
+**Current state: v1.5 complete** (client retries with deduplication, after
+cluster size and Raft timing in plans, time-series metrics, opt-in PreVote and
+CheckQuorum, the v1.0 experiment runner, charts, and presentation materials). Five virtual nodes exchange
 immutable messages over a fixed topology inside one deterministic event scheduler.
 Per-link latency is fixed, or varied with seeded jitter and loss (SplitMix64 keyed
 streams). On top of that, five Raft nodes:
@@ -17,7 +17,11 @@ streams). On top of that, five Raft nodes:
   cut off cannot depose a working leader when it returns;
 - optionally let a leader step down when no majority has answered it for an
   election timeout (`checkquorum=on`), so that a cut-off leader refuses commands
-  instead of silently losing them.
+  instead of silently losing them;
+- serve clients that run on their own node and retry: with the same sequence
+  number on a retry, per-client sessions make each command run exactly once
+  (`client exactly-once`); with a new number, a retried command can run twice
+  (`client at-least-once`).
 
 Invariant monitors check every run, and the same seed always prints the same
 trace. A Swing/AWT laboratory window lets you step, play, crash, partition, and
@@ -35,7 +39,8 @@ charts. The committed datasets regenerate byte for byte:
   [EXP-0011](docs/06-experiments/EXP-0011-loss-and-elections.md);
 - the PreVote and CheckQuorum comparisons, EXP-0013 to EXP-0016;
 - the time-series measurements, EXP-0017 and EXP-0018;
-- heartbeat and cluster size under loss, EXP-0019.
+- heartbeat and cluster size under loss, EXP-0019;
+- client retries with and without deduplication, EXP-0020.
 
 Finite seeded runs are evidence, not proof, and ticks are not seconds.
 
@@ -214,7 +219,11 @@ A plan with `cluster nodes=N timeout=MIN-MAX heartbeat=H` lines (v1.4,
 [ADR-0015](docs/05-decisions/0015-cluster-shapes-in-plans.md)) runs every
 scenario on every listed cluster. Its tables gain four columns (`nodes`,
 `timeout_min`, `timeout_max`, `heartbeat`), and each chart is drawn once per
-cluster. The partition demos need at least five nodes, the other demos three.
+cluster. The partition demos need at least five nodes, the other demos three. A plan
+with a `metrics clients` line (v1.5,
+[ADR-0016](docs/05-decisions/0016-client-retries-and-deduplication.md)) adds five
+client columns: commands, requests, acknowledged, executed, and duplicate
+executions.
 
 `timeline PLAN` prints the timeline table. Every CSV starts with a provenance
 line:
@@ -238,7 +247,7 @@ tick=10 event=second-at-ten
 
 - [Vault home](docs/00-home.md): open `docs/` as an Obsidian vault.
 - [Current status](docs/01-project/status.md) and [verification evidence](docs/01-project/verification.md).
-- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0015](docs/05-decisions/0015-cluster-shapes-in-plans.md), and the [experiment register](docs/06-experiments/index.md).
+- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0016](docs/05-decisions/0016-client-retries-and-deduplication.md), and the [experiment register](docs/06-experiments/index.md).
 - [CLAUDE.md](CLAUDE.md) and [Claude Code initialization prompt](docs/99-claude/initialization-prompt.md).
 - [Setup](docs/01-project/setup.md) and [JDK-only decision](docs/05-decisions/0005-jdk-only-project.md).
 

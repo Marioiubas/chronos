@@ -581,5 +581,74 @@ lives in `experiment`; `Named` (in `app`) holds each demo's own cluster
 (`DEMO_SHAPE`: five nodes, 20–40, 8) or a script's header cluster
 ([ADR-0015](../05-decisions/0015-cluster-shapes-in-plans.md)).
 
+## Clients on the network (v1.5)
+
+```mermaid
+classDiagram
+    class NodeBehavior {
+        <<interface>>
+        +onStart(NodeContext)
+        +onMessage(NodeContext, Message)
+        +onTimer(NodeContext, String)
+    }
+    class RaftNode {
+        -TreeMap~NodeId,TreeSet~ sessions
+        +appliedIndex() long
+    }
+    class RaftClient {
+        -List~NodeId~ servers
+        -List~String~ commands
+        -Mode mode
+        +commands() List~String~
+    }
+    class Mode {
+        <<enum>>
+        AT_MOST_ONCE
+        AT_LEAST_ONCE
+        EXACTLY_ONCE
+    }
+    class RaftCluster {
+        +withClients(Topology, RaftConfig, NetworkConditions, Map)$ RaftCluster
+        +clients() TreeMap~NodeId,RaftClient~
+    }
+    class LogEntry {
+        <<record>>
+        +long term
+        +String command
+        +RequestId request
+    }
+    class RequestId {
+        <<record>>
+        +NodeId client
+        +long sequence
+    }
+    class ClientRequest {
+        <<record>>
+    }
+    class ClientReply {
+        <<record>>
+    }
+    class EntryApplied {
+        <<record>>
+        +RequestId request
+        +boolean duplicate
+    }
+    NodeBehavior <|.. RaftNode
+    NodeBehavior <|.. RaftClient
+    RaftClient --> Mode
+    RaftCluster o-- RaftNode : members
+    RaftCluster o-- RaftClient : clients
+    LogEntry --> RequestId
+    EntryApplied --> RequestId
+    RaftClient ..> ClientRequest : sends
+    RaftNode ..> ClientReply : sends
+```
+
+`ClientRequest` and `ClientReply` are `MessageBody` records without a term, so
+they are not `RaftMessage`s. `CommandCompleted` and `CommandAbandoned` are the
+client's observations. `ClientScenario` (in `app`) builds the `client` demo;
+`Metric` gains a `CLIENTS` group, reported only with `metrics clients`
+([ADR-0016](../05-decisions/0016-client-retries-and-deduplication.md)).
+
 [Domain model](../02-architecture/domain-model.md) ·
 [OOP mapping](../03-java-oop/design-decisions.md)

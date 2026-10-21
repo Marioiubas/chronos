@@ -48,6 +48,10 @@ on its own.
   `Scenario` states its own cluster and the smallest one its schedule makes
   sense on, and the runner checks every pair before running. Only `app` knows
   how a demo is built on a given size.
+- Since v1.5 a client can run on its own node (`RaftClient`, in `consensus`),
+  as a `NodeBehavior` like a server. `RaftCluster.withClients` keeps it out of
+  the membership. The network, trace, and experiment code gained no special
+  case for it.
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).

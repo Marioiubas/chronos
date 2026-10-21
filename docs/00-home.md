@@ -12,7 +12,7 @@ tags: [chronos]
 Chronos is a Java simulation laboratory built to make object-oriented design and
 distributed-systems behavior explainable through controlled experiments.
 
-**v0.1 through v1.4 complete:**
+**v0.1 through v1.5 complete:**
 - the scheduler;
 - a seeded virtual network with crashes, recovery, partitions, and client input;
 - Raft elections, log replication, commitment, and recovery, with invariant
@@ -22,10 +22,12 @@ distributed-systems behavior explainable through controlled experiments.
   per-tick timelines (v1.3), plans that vary cluster size and Raft timing
   (v1.4), and draft presentation materials;
 - opt-in PreVote and CheckQuorum, each with before/after experiments (v1.1,
-  v1.2).
+  v1.2);
+- clients on the network that retry, with per-client sessions for exactly-once
+  execution (v1.5).
 
-The owner chose client retries with deduplication as v1.5; nothing after it is
-committed yet. See the [roadmap](01-project/roadmap.md).
+No milestone after v1.5 is committed yet; the owner chooses the next one. See
+the [roadmap](01-project/roadmap.md).
 Read the [status](01-project/status.md) before assuming a feature exists. The
 executable prints the demo traces, opens the laboratory, replays or renders lab
 scripts, and runs experiment plans.
@@ -42,7 +44,8 @@ scripts, and runs experiment plans.
    [0012](05-decisions/0012-prevote.md),
    [0013](05-decisions/0013-checkquorum.md),
    [0014](05-decisions/0014-time-series-metrics.md),
-   [0015](05-decisions/0015-cluster-shapes-in-plans.md)).
+   [0015](05-decisions/0015-cluster-shapes-in-plans.md),
+   [0016](05-decisions/0016-client-retries-and-deduplication.md)).
 2. Consult [architecture](02-architecture/overview.md), [engine contract](02-architecture/deterministic-engine.md),
    and [accepted decisions](05-decisions/index.md).
 3. Choose a scoped item from the [backlog](99-claude/backlog.md), verify it, and

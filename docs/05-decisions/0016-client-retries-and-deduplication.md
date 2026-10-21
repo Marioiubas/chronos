@@ -207,3 +207,29 @@ Extends [ADR-0009](0009-replication-recovery-partitions.md) (client input),
 [ADR-0011](0011-experiment-runner.md) (metrics), and
 [ADR-0015](0015-cluster-shapes-in-plans.md) (optional columns, clusters).
 Source: Ongaro 2014, §6.3.
+
+## Implementation notes (2026-10-21)
+
+The decision stands, with the one revision recorded in item 6. Details the
+code (`624c599`) adds:
+
+- **`RaftCluster.withClients`** is a factory method: a fourth constructor
+  argument would have clashed by erasure with the initial-logs constructor.
+  Each client must name exactly the members as its servers.
+- **The client's matching rules:** a success counts for the current command by
+  any sequence number it used for it; a refusal counts only from the server the
+  client last asked, for its latest number. The first guess is the first
+  server; after a success the guess is the answering leader.
+- **The client refuses to recover** from a crash: it keeps nothing on disk. No
+  scenario crashes it.
+- **`RaftNode.appliedIndex()`** is new; `converged()` uses it.
+- **Catalog:** the three modes in the four configurations, on any cluster of at
+  least three servers; the client runs on the node after the servers.
+- **Metrics:** `Metric.Group.CLIENTS`; `ExperimentRunner.metrics(plan)` decides
+  the columns. Executions are counted per distinct log index, then per client
+  and command text.
+- **Result:** [EXP-0020](../06-experiments/EXP-0020-client-retries.md).
+  Exactly-once had no duplicate in 240 runs, at-least-once ran 149 commands
+  again, and the two sent identical traffic. Under loss the demo's crash often
+  missed the third command (the deadline path in item 15), which the
+  pre-registration overlooked.

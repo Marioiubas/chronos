@@ -96,6 +96,7 @@ rule (current term only, hence the no-op), and the monitors' list.
   durable versus volatile state on crash and recovery.
 - Opt-in since v1.1: PreVote (slide 12b); since v1.2: CheckQuorum (slide 12c).
   Since v1.4, experiments can vary the heartbeat and the cluster size (slide 12e).
+  Since v1.5, a client on the network can retry, exactly once (slide 12f).
 - Not implemented: leadership transfer, membership changes, snapshots, client
   retries.
 - The monitors check election safety, log matching, leader completeness, and
@@ -249,6 +250,25 @@ heartbeat 4 and heartbeat 12 (five nodes), side by side.
   (a leader needs its only two peers' replies). The second difference was
   small and is reported as narrow.
 
+## 12f. Result 7: retries and exactly-once (EXP-0020)
+
+**Shows:** the `client_duplicates` bar chart of
+[EXP-0020](../06-experiments/EXP-0020-client-retries.md), and the
+`client exactly-once` trace around t=58–111.
+
+**Notes:**
+- **New in v1.5:** a client on its own node, which can lose answers. A leader
+  that commits a command and crashes before answering leaves the client in the
+  dark, so the client retries.
+- **The problem:** retrying with a new sequence number ran 149 commands a
+  second time in 120 runs. Not retrying lost commands instead.
+- **The fix (Ongaro 2014, section 6.3):** each server remembers, per client,
+  which sequence numbers it executed, and ignores a repeat. With the same
+  number on every retry: no duplicate in 240 runs, and exactly the same
+  messages as the naive client.
+- **Honest result:** two of the six predictions failed under loss, because the
+  scenario's crash did not always happen. The record says why.
+
 ## 13. How it is verified
 
 **Shows:** the `verify` output (test count, architecture, docs, golden-master
@@ -267,8 +287,8 @@ demos) and the mutation-probe totals from
 
 **Shows:** a short list: no membership changes or snapshots; ticks are not
 seconds; loss is independent per message; "available" sees partitions, not
-loss; latency is fixed at 2 ticks in every experiment; clients do not retry
-(until v1.5).
+loss; latency is fixed at 2 ticks in every experiment; one client with one
+request at a time, and no read-only queries.
 
 **Notes:**
 - Name the next experiment you would run (for example, a longer minimum

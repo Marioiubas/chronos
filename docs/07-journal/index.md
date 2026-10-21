@@ -26,6 +26,7 @@ explain-back observations separately from generated code explanations.
 - [2026-10-21 — v1.2 CheckQuorum](2026-10-21-v1.2-checkquorum.md)
 - [2026-10-21 — v1.3 time-series metrics](2026-10-21-v1.3-time-series.md)
 - [2026-10-21 — v1.4 cluster size and Raft timing in plans](2026-10-21-v1.4-cluster-shapes.md)
+- [2026-10-21 — v1.5 client retries with deduplication](2026-10-21-v1.5-client-retries.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

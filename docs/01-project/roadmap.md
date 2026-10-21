@@ -23,7 +23,7 @@ Complete and review each stage before expanding scope. Versions are goals, not d
 | v1.2 | CheckQuorum (chosen by the owner after v1.1) | A cut-off leader steps down and later commands are rejected; safety unchanged; the cost measured | Complete (ADR-0013, [EXP-0015](../06-experiments/EXP-0015-checkquorum-stale-leader.md), [EXP-0016](../06-experiments/EXP-0016-checkquorum-loss.md)) |
 | v1.3 | Time-series metrics (chosen with v1.2, to follow it) | Per-tick measurements that tell settling from diverged | Complete (ADR-0014, [EXP-0017](../06-experiments/EXP-0017-stale-leader-time.md), [EXP-0018](../06-experiments/EXP-0018-availability-under-loss.md)) |
 | v1.4 | Cluster size and Raft timing in plans (chosen by the owner after v1.3) | Earlier datasets unchanged; PreVote's and CheckQuorum's costs measured across heartbeats and sizes | Complete ([ADR-0015](../05-decisions/0015-cluster-shapes-in-plans.md), [EXP-0019](../06-experiments/EXP-0019-timing-and-size.md)) |
-| v1.5 | Client retries with deduplication (chosen with v1.4, to follow it) | A command retried after a rejection or a timeout is applied exactly once | In progress ([ADR-0016](../05-decisions/0016-client-retries-and-deduplication.md)) |
+| v1.5 | Client retries with deduplication (chosen with v1.4, to follow it) | A command retried after a rejection or a timeout is applied exactly once | Complete ([ADR-0016](../05-decisions/0016-client-retries-and-deduplication.md), [EXP-0020](../06-experiments/EXP-0020-client-retries.md)) |
 
 v0.4 was built in that order: replication without faults, then crash recovery,
 then partitions. Do not use finite seeded runs to claim consensus correctness for

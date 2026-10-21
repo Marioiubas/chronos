@@ -84,6 +84,15 @@ tags: [chronos]
   PreVote at heartbeat 12? What does that suggest for choosing a heartbeat?
 - Why did H6 (three nodes pay more for CheckQuorum than seven) pass only
   narrowly, and what would make the answer firmer?
+- Why is the client a node on the network rather than scenario input? Which
+  failure could not happen otherwise?
+- Why does only the leader that appended an entry answer its client? What would
+  change if any leader answered on apply?
+- Why are duplicates filtered when an entry is applied, not when a request
+  arrives?
+- Why are sessions volatile, and how can servers still agree on them?
+- EXP-0020's H3 and H4 failed. What did the pre-registration miss, and why is it
+  reported instead of being redefined?
 - Why can a 3-node majority side stay leaderless longer than a 5-node cluster?
 - What does `RaftCluster` do, and why does it have no method that changes a node?
 - Why does the laboratory window never see a `RaftNode`, and what enforces that?
