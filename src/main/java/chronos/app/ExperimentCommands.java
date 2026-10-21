@@ -21,8 +21,10 @@ import javax.imageio.ImageIO;
  * line, and one bar chart per {@code chart} line. File and image I/O stay here.
  */
 final class ExperimentCommands {
+    /** The width of a chart with up to {@link #FULL_WIDTH_BARS} bars; wider charts keep their slot (see {@link #chartWidth}). */
     static final int CHART_WIDTH = 1100;
     static final int CHART_HEIGHT = 560;
+    static final int FULL_WIDTH_BARS = 10;
     /** Characters per label line; one line fits a bar's slot in a ten-bar chart. */
     static final int LABEL_LINE = 16;
 
@@ -67,7 +69,8 @@ final class ExperimentCommands {
             written.add("# wrote " + summaryFile + " (" + summary.rows().size() + " groups)");
             for (Metric metric : plan.charts()) {
                 Path png = directory.resolve(plan.name() + "-" + metric.column() + ".png");
-                var image = new BarChart(chart(plan, summary, metric), CHART_WIDTH, CHART_HEIGHT).render();
+                ChartData data = chart(plan, summary, metric);
+                var image = new BarChart(data, chartWidth(data.bars().size()), CHART_HEIGHT).render();
                 if (!ImageIO.write(image, "png", png.toFile())) {
                     throw new IllegalStateException("No PNG writer is available");
                 }
@@ -77,6 +80,14 @@ final class ExperimentCommands {
             throw new UncheckedIOException("Cannot write the report into " + directory, failed);
         }
         return List.copyOf(written);
+    }
+
+    /**
+     * {@link #CHART_WIDTH}, widened in proportion beyond {@link #FULL_WIDTH_BARS} bars so every
+     * bar keeps the slot of a ten-bar chart and a {@link #LABEL_LINE}-character line still fits.
+     */
+    static int chartWidth(int bars) {
+        return Math.max(CHART_WIDTH, CHART_WIDTH * bars / FULL_WIDTH_BARS);
     }
 
     /** One bar per group: the metric's mean, with a whisker from its minimum to its maximum. */

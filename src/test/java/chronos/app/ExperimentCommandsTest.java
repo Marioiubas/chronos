@@ -137,6 +137,11 @@ public final class ExperimentCommandsTest {
         assertEquals("partition-\nmajority-leader-\nprevote", ExperimentCommands.wrap("partition-majority-leader-prevote"));
         assertEquals("partition-\nminority-leader", ExperimentCommands.wrap("partition-minority-leader"));
         assertEquals("averyverylongnamewithoutbreaks", ExperimentCommands.wrap("averyverylongnamewithoutbreaks"));
+        // Up to ten bars a chart keeps its width; beyond, every bar keeps a ten-bar chart's slot.
+        assertEquals(ExperimentCommands.CHART_WIDTH, ExperimentCommands.chartWidth(1));
+        assertEquals(ExperimentCommands.CHART_WIDTH, ExperimentCommands.chartWidth(10));
+        assertEquals(1320, ExperimentCommands.chartWidth(12));
+        assertEquals(2200, ExperimentCommands.chartWidth(20));
         assertEquals("raft\njitter 2\nloss 50‰", data.bars().get(1).label());
         assertEquals(Double.parseDouble(summary.column("final_term_mean").getFirst()), first.value());
         assertEquals(Double.parseDouble(summary.column("final_term_min").getFirst()), first.low());
