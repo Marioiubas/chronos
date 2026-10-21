@@ -22,7 +22,8 @@ distributed-systems behavior explainable through controlled experiments.
   presentation materials;
 - opt-in PreVote, with before/after experiments (v1.1).
 
-No milestone after v1.1 is committed yet; see the [roadmap](01-project/roadmap.md).
+In progress: v1.2 CheckQuorum, then v1.3 time-series metrics, both chosen by the
+owner; see the [roadmap](01-project/roadmap.md).
 Read the [status](01-project/status.md) before assuming a feature exists. The
 executable prints the demo traces, opens the laboratory, replays or renders lab
 scripts, and runs experiment plans.
@@ -36,7 +37,8 @@ scripts, and runs experiment plans.
    [0009](05-decisions/0009-replication-recovery-partitions.md),
    [0010](05-decisions/0010-swing-laboratory.md),
    [0011](05-decisions/0011-experiment-runner.md),
-   [0012](05-decisions/0012-prevote.md)).
+   [0012](05-decisions/0012-prevote.md),
+   [0013](05-decisions/0013-checkquorum.md)).
 2. Consult [architecture](02-architecture/overview.md), [engine contract](02-architecture/deterministic-engine.md),
    and [accepted decisions](05-decisions/index.md).
 3. Choose a scoped item from the [backlog](99-claude/backlog.md), verify it, and

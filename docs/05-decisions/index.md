@@ -27,5 +27,6 @@ replacement; do not erase the old rationale.
 | [0010](0010-swing-laboratory.md) | Swing/AWT laboratory: headless session and read model, `ui` package rules, replayable `chronos-lab/1` scripts | Accepted |
 | [0011](0011-experiment-runner.md) | Experiment plans as data, metrics, revision-bound datasets, Java2D charts, presentation materials | Accepted |
 | [0012](0012-prevote.md) | PreVote (opt-in): a pre-candidate role, the voter's lease rule, a term-keeping monitor check, and before/after experiments | Accepted |
+| [0013](0013-checkquorum.md) | CheckQuorum (opt-in): a leader steps down without a majority's replies in a window; a one-stretch-per-term monitor check; the `stale-leader` scenario | Accepted |
 
 [ADR template](../90-templates/adr-template.md) · [Architecture](../02-architecture/overview.md)

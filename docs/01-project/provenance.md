@@ -3,7 +3,7 @@ title: "Conversation provenance and interpretation"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -59,6 +59,19 @@ yourself." From then on, milestones follow the [roadmap](roadmap.md) in order. E
 one is finished, verified on JDK 25, recorded, and pushed to the work branch
 `claude/blissful-gates-63nq3i` before the next begins. Merging into `main` and
 changing repository visibility are not part of that authorization.
+
+## Later user steering — milestones after v1.0 (2026-10-21)
+
+The roadmap ended at v1.0. From then on, the owner chooses each milestone from
+the [backlog](../99-claude/backlog.md):
+- "prevote it is then!" selected PreVote as v1.1
+  ([ADR-0012](../05-decisions/0012-prevote.md));
+- after v1.1, "start with checkquorum and continue with time series metrics"
+  selected CheckQuorum as v1.2 ([ADR-0013](../05-decisions/0013-checkquorum.md))
+  and time-series metrics as v1.3, in that order.
+
+The standing authorization above covers both: finish, verify, record, and push
+each one before starting the next.
 
 ## Model and authorship boundaries
 

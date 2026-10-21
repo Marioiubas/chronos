@@ -28,21 +28,25 @@ finish and verify each milestone before starting the next.
 - [x] v1.1 PreVote (the owner's choice, 2026-10-21), opt-in, with EXP-0013 and EXP-0014;
   see the [v1.1 journal](../07-journal/2026-10-21-v1.1-prevote.md).
 
-## Candidates after v1.1 (owner's choice; none started)
+## Committed by the owner (2026-10-21), in this order
+
+- [ ] **v1.2 CheckQuorum.** A leader that cannot reach a majority steps down.
+  EXP-0013 shows a cut-off leader still accepting commands it can never commit.
+  Design: [ADR-0013](../05-decisions/0013-checkquorum.md).
+- [ ] **v1.3 Time-series metrics.** For example, ticks without a leader, or time
+  to converge after the last fault. EXP-0011 showed that an end-of-run snapshot
+  cannot tell "settling" from "diverged". Needs its own ADR before work starts.
+
+## Candidates after v1.3 (owner's choice; none started)
 
 Each needs the owner's go-ahead and an ADR first.
 
-1. **Time-series metrics.** For example, ticks without a leader, or time to
-   converge after the last fault. EXP-0011 showed that an end-of-run snapshot
-   cannot tell "settling" from "diverged".
-2. **Plans that vary Raft timing and cluster size** (election timeout range,
+1. **Plans that vary Raft timing and cluster size** (election timeout range,
    heartbeat, 3/5/7 nodes). ADR-0011 limits plans to seeds and network conditions.
    EXP-0014 used one ratio of heartbeat (8) to minimum timeout (20); varying it
    would show how far PreVote's leader stability depends on that ratio.
-3. **CheckQuorum.** A leader that cannot reach a majority steps down. EXP-0013
-   shows a cut-off leader still accepting commands it can never commit.
-4. **Client retries with deduplication** (exactly-once commands).
-5. **Deferred Raft work:** snapshots and log compaction, membership change, and
+2. **Client retries with deduplication** (exactly-once commands).
+3. **Deferred Raft work:** snapshots and log compaction, membership change, and
    linearizable reads.
 
 ## Open owner and course items

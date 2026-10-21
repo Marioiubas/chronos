@@ -81,14 +81,14 @@ For each milestone:
 8. For a new experiment, commit and push the plan and hypotheses before the
    first run (pre-registration, as in EXP-0011).
 
-## Next step: the owner's choice
+## Next step: v1.2, then v1.3
 
-v1.1 (PreVote) was the owner's choice after v1.0 and is complete. **No further
-milestone is authorized.** Ask the owner which candidate in the
-[backlog](backlog.md) comes next; whatever is chosen gets an ADR first.
-- Time-series metrics would sharpen EXP-0011 and EXP-0014.
-- CheckQuorum would complete PreVote's story about leaders on the wrong side of
-  a partition.
+The owner committed two milestones on 2026-10-21, in this order:
+1. **v1.2 CheckQuorum**, in progress. The design is
+   [ADR-0013](../05-decisions/0013-checkquorum.md).
+2. **v1.3 time-series metrics**, which needs its own ADR before any code.
+
+After v1.3, ask the owner which [backlog](backlog.md) candidate comes next.
 
 **Lessons from v1.1:**
 - When an experiment's scenario cannot proceed (no leader to place a partition
