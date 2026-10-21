@@ -203,8 +203,9 @@ C's next index.
     acknowledging 32 was still in flight. Its heartbeat at t=350 had to be a
     snapshot, and n2, which had not yet learned that 32 was committed,
     installed it at t=352.
-  - The recipient was a follower that had never crashed in 11 of the 14 runs,
-    and C itself, long caught up, in 3.
+  - The recipients were followers that had never crashed in 11 of the 14 runs.
+    In the other 3, C, long caught up, was one of them (with another follower
+    in seed 194).
   - So a threshold reached while a follower is a few ticks behind costs a
     snapshot where an `AppendEntries` with zero to two entries would have done.
 - **Under 100‰ loss:**
@@ -214,8 +215,9 @@ C's next index.
   - Paired by seed, `T` = 4 and `T` = 8 each converged in one run that `T` = 0
     did not, and failed in three that it did. These are too few to explain.
   - `max_log` stayed at or below `T` (`T` = 4, 8, 16); `T` = 0 averaged 24.5.
-  - The saving shrank (39–88% of the entries carried) and varied much more: at
-    `T` = 16 some pairs saved nothing.
+  - The saving shrank and varied much more: the compacting arms carried 39%,
+    50%, and 88% of `T` = 0's entries (`T` = 4, 8, 16), and at `T` = 16 some
+    pairs saved nothing.
 - **Catch-up speed is not visible at this resolution.** The `applied_spread`
   series samples every 10 ticks. At jitter 0, every arm is back to its usual
   0–1 by t=310, ten ticks after C recovers. At jitter 1 the largest spread left
@@ -224,13 +226,17 @@ C's next index.
 
 ## Findings and limitations
 
-- **The mechanisms held,** including the double install at `T` = 4: the leader
-  compacted at 28 while C's reply was in flight, in 87 of 100 seeds.
+- **The mechanisms held,** including the double install at `T` = 4: in 87 of
+  100 seeds C installed the snapshot at 24 and then the one at 28, and in the
+  other 13 only the one at 24.
 - **The jitter-1 extra installs were predicted only as a possibility,** and the
-  trace shows the mechanism. Their recipients were not all live followers: in 3
-  of the 14 `T` = 32 runs it was C, after it had caught up.
+  trace shows the mechanism. Their recipients were not only followers that had
+  never crashed: in 3 of the 14 `T` = 32 runs C was among them, after it had
+  caught up.
 - **Entries carried include messages to a crashed server.** The leader keeps
-  sending to C while it is down. Most of `T` = 0's 896 entries went nowhere.
+  sending to C while it is down: in the hand-checked seed-0 run, 596 of `T` =
+  0's 881 entries (68%) were sent to C between its crash and its recovery, and
+  dropped.
   Snapshots, sent just as often, cost one message each but no entries in this
   model. Chronos has no message sizes, so a snapshot of four keys and one
   session costs the same as a heartbeat. With real sizes a snapshot can be far
