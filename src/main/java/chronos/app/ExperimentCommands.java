@@ -23,6 +23,8 @@ import javax.imageio.ImageIO;
 final class ExperimentCommands {
     static final int CHART_WIDTH = 1100;
     static final int CHART_HEIGHT = 560;
+    /** Characters per label line; one line fits a bar's slot in a ten-bar chart. */
+    static final int LABEL_LINE = 16;
 
     private ExperimentCommands() {}
 
@@ -88,7 +90,7 @@ final class ExperimentCommands {
         List<String> losses = summary.column("loss");
         var bars = new ArrayList<ChartData.Bar>();
         for (int i = 0; i < means.size(); i++) {
-            String label = scenarios.get(i) + "\njitter " + jitters.get(i) + " · loss " + losses.get(i) + "‰";
+            String label = wrap(scenarios.get(i)) + "\njitter " + jitters.get(i) + "\nloss " + losses.get(i) + "‰";
             if (means.get(i).isEmpty()) {
                 bars.add(new ChartData.Bar(label + "\n(no data)", 0, 0, 0));
             } else {
@@ -98,5 +100,31 @@ final class ExperimentCommands {
         }
         return new ChartData(plan.name() + ": " + column,
                 "mean per group over " + plan.seeds().size() + " seeds; whisker from minimum to maximum", bars);
+    }
+
+    /**
+     * A scenario name as label lines of at most {@link #LABEL_LINE} characters, broken after
+     * {@code -}, {@code :}, or {@code /}, so that names differing only at the end (such as a
+     * {@code -prevote} twin) stay distinguishable instead of being cut off. A part longer than a
+     * line keeps its own line, and the chart shortens it.
+     */
+    static String wrap(String name) {
+        var lines = new ArrayList<String>();
+        var line = new StringBuilder();
+        int start = 0;
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            if (c == '-' || c == ':' || c == '/' || i == name.length() - 1) {
+                String part = name.substring(start, i + 1);
+                if (!line.isEmpty() && line.length() + part.length() > LABEL_LINE) {
+                    lines.add(line.toString());
+                    line.setLength(0);
+                }
+                line.append(part);
+                start = i + 1;
+            }
+        }
+        lines.add(line.toString());
+        return String.join("\n", lines);
     }
 }

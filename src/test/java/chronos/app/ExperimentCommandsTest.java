@@ -118,8 +118,14 @@ public final class ExperimentCommandsTest {
         assertEquals("smoke: final_term", data.title());
         assertEquals(8, data.bars().size());
         var first = data.bars().getFirst();
-        assertEquals("raft\njitter 0 · loss 0‰", first.label());
-        assertEquals("raft\njitter 2 · loss 50‰", data.bars().get(1).label());
+        assertEquals("raft\njitter 0\nloss 0‰", first.label());
+        // Long names wrap at - : / so that twins differing only at the end stay apart.
+        assertEquals("script:\nelections-only-\nprevote.script", ExperimentCommands.wrap("script:elections-only-prevote.script"));
+        assertEquals("script:\nelections-\nonly.script", ExperimentCommands.wrap("script:elections-only.script"));
+        assertEquals("partition-\nmajority-leader-\nprevote", ExperimentCommands.wrap("partition-majority-leader-prevote"));
+        assertEquals("partition-\nminority-leader", ExperimentCommands.wrap("partition-minority-leader"));
+        assertEquals("averyverylongnamewithoutbreaks", ExperimentCommands.wrap("averyverylongnamewithoutbreaks"));
+        assertEquals("raft\njitter 2\nloss 50‰", data.bars().get(1).label());
         assertEquals(Double.parseDouble(summary.column("final_term_mean").getFirst()), first.value());
         assertEquals(Double.parseDouble(summary.column("final_term_min").getFirst()), first.low());
         assertEquals(Double.parseDouble(summary.column("final_term_max").getFirst()), first.high());
@@ -127,7 +133,7 @@ public final class ExperimentCommandsTest {
         var empty = new chronos.experiment.ResultTable(List.of("scenario", "jitter", "loss", "first_leader_tick_mean",
                 "first_leader_tick_min", "first_leader_tick_max"), List.of(List.of("s", "0", "0", "", "", "")));
         var bars = ExperimentCommands.chart(plan, empty, Metric.FIRST_LEADER_TICK).bars();
-        assertEquals("s\njitter 0 · loss 0‰\n(no data)", bars.getFirst().label());
+        assertEquals("s\njitter 0\nloss 0‰\n(no data)", bars.getFirst().label());
         assertEquals(0.0, bars.getFirst().value());
     }
 

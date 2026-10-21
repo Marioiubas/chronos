@@ -26,12 +26,16 @@ public final class BarChart {
     private static final int LEFT = 72;
     private static final int RIGHT = 24;
     private static final int TOP = 64;
+    /** The least room under the axis; more label lines get more (see {@link #plot()}). */
     private static final int BOTTOM = 72;
+    private static final int LABEL_FIRST_LINE = 18;
+    private static final int LABEL_LINE_HEIGHT = 15;
     private static final int TICKS = 5;
 
     private final ChartData data;
     private final int width;
     private final int height;
+    private final int bottom;
     private final double axisMin;
     private final double axisMax;
 
@@ -43,6 +47,11 @@ public final class BarChart {
         }
         this.width = width;
         this.height = height;
+        int lines = data.bars().stream().mapToInt(bar -> (int) bar.label().lines().count()).max().orElse(1);
+        this.bottom = Math.max(BOTTOM, LABEL_FIRST_LINE + (lines - 1) * LABEL_LINE_HEIGHT + 8);
+        if (height - TOP - bottom < 40) {
+            throw new IllegalArgumentException("The chart is too short for " + lines + " label lines");
+        }
         double lowest = data.bars().stream().mapToDouble(ChartData.Bar::low).min().orElse(0);
         double highest = data.bars().stream().mapToDouble(ChartData.Bar::high).max().orElse(0);
         this.axisMin = lowest < 0 ? -niceCeiling(-lowest) : 0;
@@ -71,9 +80,9 @@ public final class BarChart {
         return axisMax;
     }
 
-    /** The area between the axes. */
+    /** The area between the axes; the room below it grows with the longest label. */
     Rectangle plot() {
-        return new Rectangle(LEFT, TOP, width - LEFT - RIGHT, height - TOP - BOTTOM);
+        return new Rectangle(LEFT, TOP, width - LEFT - RIGHT, height - TOP - bottom);
     }
 
     /** The pixel row of a value on the vertical axis. */
@@ -166,7 +175,7 @@ public final class BarChart {
         List<String> lines = bar.label().lines().toList();
         for (int i = 0; i < lines.size(); i++) {
             String line = fit(lines.get(i), slot - 6, metrics);
-            g.drawString(line, center - metrics.stringWidth(line) / 2, y(axisMin) + 18 + i * 15);
+            g.drawString(line, center - metrics.stringWidth(line) / 2, y(axisMin) + LABEL_FIRST_LINE + i * LABEL_LINE_HEIGHT);
         }
     }
 

@@ -61,6 +61,11 @@ public final class BarChartTest {
         assertEquals(0, c.height);
         assertTrue(a.x + a.width < b.x && b.x + b.width < c.x);
         assertEquals(a.width, b.width);
+        // Taller labels take room from the plot instead of running off the image.
+        var tall = new BarChart(new ChartData("t", "v", List.of(new ChartData.Bar("1\n2\n3\n4\n5\n6", 1, 1, 1))), 600, 400);
+        assertEquals(plot.height - (18 + 5 * 15 + 8 - 72), tall.plot().height);
+        assertThrows(IllegalArgumentException.class, () -> new BarChart(new ChartData("t", "v",
+                List.of(new ChartData.Bar("1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15", 1, 1, 1))), 600, 300));
         // A lone bar in a wide plot is capped at 90 pixels and centered.
         var lone = new BarChart(new ChartData("t", "v", List.of(new ChartData.Bar("x", 1, 1, 1))), 600, 400);
         var bar = lone.bar(0);
