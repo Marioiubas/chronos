@@ -157,6 +157,18 @@ public final class ClientScenarioTest {
             assertEquals(ClientScenario.run(mode, RaftScenario.CONFIG, NetworkConditions.FIXED).crashAt(), compacting.crashAt());
             assertEquals(List.of(), cluster.violations());
         }
+        // A snapshot that ends exactly at the command's index stores it too.
+        var exact = new chronos.consensus.RaftCluster(chronos.network.Topology.fullMesh(3, 2),
+                RaftScenario.CONFIG.withSnapshotThreshold(1), NetworkConditions.FIXED);
+        exact.network().runUntil(new chronos.core.SimTime(60), 100_000);
+        NodeId leader = exact.currentLeader().orElseThrow();
+        exact.network().scheduleInput(new chronos.core.SimTime(61), leader, new chronos.consensus.ClientCommand("x=1"));
+        exact.network().runUntil(new chronos.core.SimTime(120), 100_000);
+        for (NodeId member : exact.members()) {
+            assertEquals(2L, exact.node(member).snapshotIndex());
+            assertEquals(List.of(), exact.node(member).log());
+        }
+        assertTrue(ClientScenario.storedOnMajority(exact, "x=1"));
     }
 
     /** Commands, requests, completed, executed, and duplicates of the default-seed run in each mode. */

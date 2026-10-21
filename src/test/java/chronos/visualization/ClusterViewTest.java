@@ -95,7 +95,8 @@ public final class ClusterViewTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new NodeView(N1, NodeView.Status.FOLLOWER, 1, null, null, List.of(), 2, 0, 3));
         assertThrows(IllegalArgumentException.class,
-                () -> new NodeView(N1, NodeView.Status.FOLLOWER, 1, null, null, List.of(), 0, 0, -1));
+                () -> new NodeView(N1, NodeView.Status.FOLLOWER, 1, null, null, List.of(new EntryView(1, 1, "noop", false)), 0, 0,
+                        -1));
     }
 
     private void inFlightMessagesProgressAlongTheirLinks() {
