@@ -266,7 +266,7 @@ public final class ExperimentCommandsTest {
         String data = "docs/06-experiments/data/";
         assertEquals(List.of("exp-0002.plan", "exp-0011.plan", "exp-0013.plan", "exp-0014.plan", "exp-0015.plan",
                 "exp-0016.plan", "exp-0017.plan", "exp-0018.plan", "exp-0019.plan", "exp-0020.plan", "exp-0021-long.plan",
-                "exp-0021-short.plan", "exp-0022.plan", "exp-0023-base.plan", "exp-0023-checkquorum.plan"),
+                "exp-0021-short.plan", "exp-0022.plan", "exp-0023-base.plan", "exp-0023-checkquorum.plan", "exp-0024.plan"),
                 files(data, ".plan"));
         for (String plan : files(data, ".plan")) {
             ExperimentCommands.load(data + plan);
