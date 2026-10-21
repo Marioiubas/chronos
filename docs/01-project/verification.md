@@ -9,6 +9,63 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.2 CheckQuorum gate — 2026-10-21 (passed)
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `c68dba8efd48a5188aae6ee6b564abbf7b1a44e2`, checked out in a
+separate `git worktree`. It contains:
+- ADR-0013 `eb9dda3`;
+- CheckQuorum in consensus `fe60e2f`;
+- the surface and the `stale-leader` demo `a107866`;
+- the pre-registered experiments `1b2c29b`;
+- the chart width `f026b65`;
+- the datasets `eee8adf` and `03066e1`;
+- the survivor tests `bdc31fc`;
+- the notes `c68dba8`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `c68dba8` | **Passed**, exit 0. 210 passed, 0 failed, 210 total. Architecture rules hold in 50 deterministic-package sources and 9 Swing/AWT sources. 89 Markdown files and 678 local links (before these notes). Eleven packaged runs matched their fixtures and repeated their output: ten demos, among them `partition majority-leader prevote=on` and `stale-leader prevote=on checkquorum=on`, plus the smoke experiment |
+| `experiment` on all six committed plans at `c68dba8` | Every row equals the committed datasets: EXP-0002 (80), EXP-0011 (150), EXP-0013 (160), EXP-0014 (300), EXP-0015 (240), and EXP-0016 (600) |
+| `stale-leader checkquorum=on` | Exit 0; summary line printed |
+| `raft checkquorum=maybe` | Exit 2: `Expected checkquorum=on or checkquorum=off but got checkquorum=maybe` |
+| `verify` at `1b2c29b` | **Passed**, exit 0 with 209 tests. This is the build that produced the EXP-0015 and EXP-0016 datasets |
+
+**Hashes at `c68dba8`:**
+- JAR SHA-256 `eee3e91e…f0b2`, with `Chronos-Source-Digest` `648c3997…421d`;
+- the new golden master `stale-leader-prevote-checkquorum.trace`: SHA-256
+  `1b2cc5aa…3689` (808 lines), checked by hand against ADR-0013 (journal).
+
+With CheckQuorum off, every earlier fixture and dataset is unchanged.
+
+**Mutation probe.** 48 single-edit mutants plus a control. They cover:
+- the quorum timer, the set, and the step-down;
+- the configuration's withers;
+- the monitor check;
+- the option, the lab header, and the catalog;
+- the `stale-leader` schedule and outcomes;
+- the shared wait for a leader;
+- the chart width.
+
+| Revision | Mutants | Killed | Survivors |
+|---|---|---|---|
+| `03066e1` (209 cases) | 48 | 40 by `test`; 4 (Q3a, T7, T9, T10) only by the `stale-leader` golden master | Q4, Q14, Q16, W6 |
+| `c68dba8` (210 cases), full set | Running when this table was first committed; the result replaces this row | | |
+
+| Mutant | Defect | Resolution |
+|---|---|---|
+| Q3a | The first window lasts the maximum timeout | Every scripted test used min = max. A single-node run with timeouts drawn from [5, 9] now pins every check to exactly 5 ticks after the previous one |
+| Q4 | A tie counts as a majority | Odd clusters cannot tie. A four-node test now requires 3 of 4 |
+| T7 | The cut also takes a follower | The test now checks that the cut side is exactly the old leader |
+| T9, T10 | `y=1` sent to the old leader; `applied` never reported | Without loss, `y=1` must reach the other side's leader and be applied |
+| W6 | `report` ignores the wider chart width | A report with eleven groups must draw a 1210-pixel chart |
+| Q14 | No guard against a quorum timer on a non-leader | **Unreachable guard, kept on purpose:** every step-down cancels the timer |
+| Q16 | Recovery does not empty the set | **Equivalent by design:** every new leadership starts with an empty set. The reset is kept so that `onRecover` resets every volatile field, as the class documents |
+
 ## v1.1 PreVote gate — 2026-10-21 (passed)
 
 Environment: same cloud session and Eclipse Temurin `25.0.4.1+1-LTS`, Linux 6.18
