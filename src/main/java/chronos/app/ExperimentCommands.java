@@ -4,6 +4,7 @@ import chronos.chart.BarChart;
 import chronos.chart.ChartData;
 import chronos.chart.LineChart;
 import chronos.chart.LineData;
+import chronos.experiment.ClusterShape;
 import chronos.experiment.ExperimentPlan;
 import chronos.experiment.ExperimentRunner;
 import chronos.experiment.Metric;
@@ -15,13 +16,17 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import javax.imageio.ImageIO;
 
 /**
  * The experiment commands (ADR-0011): {@code experiment PLAN} prints one CSV row per
  * run; {@code report PLAN DIR} writes the run table and the summary with a provenance
- * line, and one bar chart per {@code chart} line. File and image I/O stay here.
+ * line, and one bar chart per {@code chart} line (per cluster, in a plan with {@code cluster}
+ * lines; ADR-0015). File and image I/O stay here.
  */
 final class ExperimentCommands {
     /** The width of a chart with up to {@link #FULL_WIDTH_BARS} bars; wider charts keep their slot (see {@link #chartWidth}). */
@@ -62,8 +67,10 @@ final class ExperimentCommands {
 
     /**
      * Runs the plan and writes its files into {@code directory}; returns one line per file
-     * written. A plan with {@code series} lines also gets its timeline and series tables and
-     * one line chart per series and conditions (ADR-0014).
+     * written. A plan with {@code series} lines also gets its timeline table, the timeline's
+     * summary (ADR-0015), the series table, and one line chart per series and conditions
+     * (ADR-0014). In a plan with {@code cluster} lines, every chart is drawn once per cluster,
+     * with the cluster's tag in its file name.
      */
     static List<String> report(Loaded loaded, Path directory, Provenance provenance) {
         ExperimentPlan plan = loaded.plan();
@@ -73,7 +80,9 @@ final class ExperimentCommands {
         }
         ExperimentRunner.Results results = loaded.runner().execute(plan);
         ResultTable runs = results.runs();
-        ResultTable summary = ExperimentRunner.summarize(runs);
+        ResultTable summary = ExperimentRunner.summarize(plan, runs);
+        List<Optional<ClusterShape>> clusters = plan.clusters().isEmpty() ? List.of(Optional.empty())
+                : plan.clusters().stream().map(Optional::of).toList();
         String header = provenance.line(plan.name(), runs.rows().size()) + "\n";
         var written = new ArrayList<String>();
         try {
@@ -85,31 +94,39 @@ final class ExperimentCommands {
             Files.writeString(summaryFile, header + summary.toCsv(), StandardCharsets.UTF_8);
             written.add("# wrote " + summaryFile + " (" + summary.rows().size() + " groups)");
             for (Metric metric : plan.charts()) {
-                Path png = directory.resolve(plan.name() + "-" + metric.column() + ".png");
-                ChartData data = chart(plan, summary, metric);
-                var image = new BarChart(data, chartWidth(data.bars().size()), CHART_HEIGHT).render();
-                if (!ImageIO.write(image, "png", png.toFile())) {
-                    throw new IllegalStateException("No PNG writer is available");
+                for (Optional<ClusterShape> cluster : clusters) {
+                    Path png = directory.resolve(plan.name() + "-" + metric.column() + tag(cluster) + ".png");
+                    ChartData data = chart(plan, summary, metric, cluster);
+                    var image = new BarChart(data, chartWidth(data.bars().size()), CHART_HEIGHT).render();
+                    if (!ImageIO.write(image, "png", png.toFile())) {
+                        throw new IllegalStateException("No PNG writer is available");
+                    }
+                    written.add("# wrote " + png + " (chart of " + metric.column() + ")");
                 }
-                written.add("# wrote " + png + " (chart of " + metric.column() + ")");
             }
             if (!plan.series().isEmpty()) {
                 Path timelineFile = directory.resolve(plan.name() + "-timeline.csv");
                 Files.writeString(timelineFile, header + results.timelines().toCsv(), StandardCharsets.UTF_8);
                 written.add("# wrote " + timelineFile + " (" + results.timelines().rows().size() + " runs)");
+                ResultTable timelineSummary = ExperimentRunner.summarizeTimelines(plan, results.timelines());
+                Path timelineSummaryFile = directory.resolve(plan.name() + "-timeline-summary.csv");
+                Files.writeString(timelineSummaryFile, header + timelineSummary.toCsv(), StandardCharsets.UTF_8);
+                written.add("# wrote " + timelineSummaryFile + " (" + timelineSummary.rows().size() + " groups)");
                 Path seriesFile = directory.resolve(plan.name() + "-series.csv");
                 Files.writeString(seriesFile, header + results.series().toCsv(), StandardCharsets.UTF_8);
                 written.add("# wrote " + seriesFile + " (" + results.series().rows().size() + " samples)");
                 for (Series series : plan.series()) {
-                    for (ExperimentPlan.Variation variation : plan.variations()) {
-                        Path png = directory.resolve(plan.name() + "-" + series.column() + "-j" + variation.jitter()
-                                + "-l" + variation.loss() + ".png");
-                        var image = new LineChart(lines(plan, results.series(), series, variation), CHART_WIDTH,
-                                CHART_HEIGHT).render();
-                        if (!ImageIO.write(image, "png", png.toFile())) {
-                            throw new IllegalStateException("No PNG writer is available");
+                    for (Optional<ClusterShape> cluster : clusters) {
+                        for (ExperimentPlan.Variation variation : plan.variations()) {
+                            Path png = directory.resolve(plan.name() + "-" + series.column() + tag(cluster) + "-j"
+                                    + variation.jitter() + "-l" + variation.loss() + ".png");
+                            var image = new LineChart(lines(plan, results.series(), series, variation, cluster),
+                                    CHART_WIDTH, CHART_HEIGHT).render();
+                            if (!ImageIO.write(image, "png", png.toFile())) {
+                                throw new IllegalStateException("No PNG writer is available");
+                            }
+                            written.add("# wrote " + png + " (line chart of " + series.column() + ")");
                         }
-                        written.add("# wrote " + png + " (line chart of " + series.column() + ")");
                     }
                 }
             }
@@ -127,27 +144,59 @@ final class ExperimentCommands {
         return Math.max(CHART_WIDTH, CHART_WIDTH * bars / FULL_WIDTH_BARS);
     }
 
-    /** One line per scenario: the series' mean over the group's runs at each sampled tick. */
-    static LineData lines(ExperimentPlan plan, ResultTable series, Series which, ExperimentPlan.Variation variation) {
+    /** {@code -n5-t20-40-h8} for a plan cluster, and nothing without one, as in the earlier file names. */
+    static String tag(Optional<ClusterShape> cluster) {
+        return cluster.map(shape -> "-" + shape.tag()).orElse("");
+    }
+
+    /** The cells of a cluster's identity columns, or none without a cluster. */
+    private static Map<String, String> cells(Optional<ClusterShape> cluster) {
+        var cells = new LinkedHashMap<String, String>();
+        cluster.ifPresent(shape -> {
+            for (int i = 0; i < ClusterShape.COLUMNS.size(); i++) {
+                cells.put(ClusterShape.COLUMNS.get(i), shape.cells().get(i));
+            }
+        });
+        return cells;
+    }
+
+    /** The cluster as a subtitle prefix, or nothing without one. */
+    private static String caption(Optional<ClusterShape> cluster) {
+        return cluster.map(shape -> "cluster " + shape.format() + "; ").orElse("");
+    }
+
+    /**
+     * One line per scenario: the series' mean over the group's runs at each sampled tick, for
+     * one set of conditions and, in a plan with {@code cluster} lines, one cluster.
+     */
+    static LineData lines(ExperimentPlan plan, ResultTable series, Series which, ExperimentPlan.Variation variation,
+            Optional<ClusterShape> cluster) {
         String jitter = Long.toString(variation.jitter());
         String loss = Integer.toString(variation.loss());
         var lines = new ArrayList<LineData.Line>();
         for (String scenario : plan.scenarios()) {
+            var wanted = cells(cluster);
+            wanted.putAll(Map.of("scenario", scenario, "jitter", jitter, "loss", loss, "series", which.column()));
+            ResultTable samples = series.rowsWhere(wanted);
+            List<String> ticks = samples.column("tick");
+            List<String> means = samples.column("mean");
             var points = new ArrayList<LineData.Point>();
-            for (List<String> row : series.rows()) {
-                if (row.subList(0, 4).equals(List.of(scenario, jitter, loss, which.column()))) {
-                    points.add(new LineData.Point(Double.parseDouble(row.get(4)), Double.parseDouble(row.get(6))));
-                }
+            for (int i = 0; i < ticks.size(); i++) {
+                points.add(new LineData.Point(Double.parseDouble(ticks.get(i)), Double.parseDouble(means.get(i))));
             }
             lines.add(new LineData.Line(scenario, points));
         }
-        return new LineData(plan.name() + ": " + which.column(), "jitter " + jitter + ", loss " + loss
+        return new LineData(plan.name() + ": " + which.column(), caption(cluster) + "jitter " + jitter + ", loss " + loss
                 + "‰; mean over " + plan.seeds().size() + " seeds, every " + ExperimentRunner.SERIES_STEP + " ticks",
                 "tick", lines);
     }
 
-    /** One bar per group: the metric's mean, with a whisker from its minimum to its maximum. */
-    static ChartData chart(ExperimentPlan plan, ResultTable summary, Metric metric) {
+    /**
+     * One bar per group, for the groups of one cluster in a plan with {@code cluster} lines:
+     * the metric's mean, with a whisker from its minimum to its maximum.
+     */
+    static ChartData chart(ExperimentPlan plan, ResultTable allGroups, Metric metric, Optional<ClusterShape> cluster) {
+        ResultTable summary = allGroups.rowsWhere(cells(cluster));
         String column = metric.column();
         List<String> means = summary.column(column + "_mean");
         List<String> lows = summary.column(column + "_min");
@@ -165,8 +214,8 @@ final class ExperimentCommands {
                         Double.parseDouble(highs.get(i))));
             }
         }
-        return new ChartData(plan.name() + ": " + column,
-                "mean per group over " + plan.seeds().size() + " seeds; whisker from minimum to maximum", bars);
+        return new ChartData(plan.name() + ": " + column, caption(cluster) + "mean per group over "
+                + plan.seeds().size() + " seeds; whisker from minimum to maximum", bars);
     }
 
     /**

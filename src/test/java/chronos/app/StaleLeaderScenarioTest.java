@@ -25,7 +25,8 @@ public final class StaleLeaderScenarioTest {
                 new TestCase("StaleLeaderScenarioTest.withCheckQuorumTheOldLeaderRefusesTheLaterCommands", suite::withCheckQuorumTheOldLeaderRefusesTheLaterCommands),
                 new TestCase("StaleLeaderScenarioTest.renderingRepeatsAndNamesTheOptions", suite::renderingRepeatsAndNamesTheOptions),
                 new TestCase("StaleLeaderScenarioTest.scheduleWaitsForTheFirstLeader", suite::scheduleWaitsForTheFirstLeader),
-                new TestCase("StaleLeaderScenarioTest.timelineMatchesTheHandCheckedTrace", suite::timelineMatchesTheHandCheckedTrace)
+                new TestCase("StaleLeaderScenarioTest.timelineMatchesTheHandCheckedTrace", suite::timelineMatchesTheHandCheckedTrace),
+                new TestCase("StaleLeaderScenarioTest.runsOnOtherClusterSizes", suite::runsOnOtherClusterSizes)
         );
     }
 
@@ -121,5 +122,29 @@ public final class StaleLeaderScenarioTest {
         assertEquals(OptionalLong.of(104), timeline.metric(TimeMetric.SETTLED_TICK));
         assertEquals(2L, timeline.value(Series.TERM, 300));
         assertEquals(0L, timeline.value(Series.APPLIED_SPREAD, 300));
+    }
+
+    /** The old leader is cut off alone from every other node, on three or seven nodes too (ADR-0015). */
+    private void runsOnOtherClusterSizes() {
+        assertEquals(StaleLeaderScenario.run(CHECKING, NetworkConditions.FIXED).cluster().network().trace(),
+                StaleLeaderScenario.run(RaftScenario.NODES, CHECKING, NetworkConditions.FIXED).cluster().network().trace());
+        for (int nodes : List.of(3, 7)) {
+            for (long seed = 1; seed <= 3; seed++) {
+                var plain = StaleLeaderScenario.run(nodes, RaftScenario.CONFIG, new NetworkConditions(seed, 0, 0));
+                assertEquals(nodes, plain.cluster().members().size());
+                assertTrue(plain.cluster().network().trace().stream().anyMatch(event ->
+                        event instanceof TraceEvent.Partitioned(_, List<NodeId> side, List<NodeId> rest)
+                                && side.equals(List.of(plain.oldLeader())) && rest.size() == nodes - 1));
+                assertEquals(java.util.Collections.nCopies(8, "lost"), oldLeaderOutcomes(plain));
+                assertEquals("applied", StaleLeaderScenario.outcome(plain.cluster(), "y=1"));
+                assertEquals(List.of(), plain.cluster().violations());
+                // With CheckQuorum the old leader steps down and refuses the later commands.
+                var checked = StaleLeaderScenario.run(nodes, CHECKING, new NetworkConditions(seed, 0, 0));
+                assertTrue(oldLeaderOutcomes(checked).contains("rejected"));
+                assertEquals(List.of(), checked.cluster().violations());
+            }
+        }
+        assertThrows(IllegalArgumentException.class,
+                () -> StaleLeaderScenario.run(2, RaftScenario.CONFIG, NetworkConditions.FIXED));
     }
 }

@@ -55,6 +55,17 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         }
     }
 
+    /** The fewest nodes these actions can run on: the highest node they name, and at least one. */
+    public int minimumNodes() {
+        int highest = 1;
+        for (LabAction action : actions) {
+            for (NodeId node : nodesOf(action)) {
+                highest = Math.max(highest, node.number());
+            }
+        }
+        return highest;
+    }
+
     /** The script as text: header, one line per action, and the end line, each ending in a newline. */
     public String format() {
         var text = new StringBuilder(header(setup)).append('\n');

@@ -10,7 +10,8 @@ public final class ResultTableTest {
         return List.of(
                 new TestCase("ResultTableTest.writesCsvWithQuotingOnlyWhereNeeded", suite::writesCsvWithQuotingOnlyWhereNeeded),
                 new TestCase("ResultTableTest.summarizesGroupsInOrderOfFirstAppearance", suite::summarizesGroupsInOrderOfFirstAppearance),
-                new TestCase("ResultTableTest.rejectsRaggedTablesAndUnknownColumns", suite::rejectsRaggedTablesAndUnknownColumns)
+                new TestCase("ResultTableTest.rejectsRaggedTablesAndUnknownColumns", suite::rejectsRaggedTablesAndUnknownColumns),
+                new TestCase("ResultTableTest.selectsRowsByCellsInOrder", suite::selectsRowsByCellsInOrder)
         );
     }
 
@@ -38,6 +39,23 @@ public final class ResultTableTest {
         assertEquals(List.of(
                 List.of("b", "3", "3", "14.33", "10", "20", "3", "2.00", "1", "3"),
                 List.of("a", "2", "0", "", "", "", "2", "3.00", "2", "4")), summary.rows());
+    }
+
+    private void selectsRowsByCellsInOrder() {
+        var table = new ResultTable(List.of("scenario", "nodes", "loss"), List.of(
+                List.of("a", "3", "0"),
+                List.of("b", "3", "0"),
+                List.of("a", "5", "0"),
+                List.of("a", "3", "100")));
+        assertEquals(List.of(List.of("a", "3", "0"), List.of("a", "3", "100")),
+                table.rowsWhere(java.util.Map.of("scenario", "a", "nodes", "3")).rows());
+        assertEquals(table.columns(), table.rowsWhere(java.util.Map.of("scenario", "a")).columns());
+        assertEquals(List.of(List.of("a", "5", "0")),
+                table.rowsWhere(java.util.Map.of("nodes", "5", "loss", "0")).rows());
+        // No conditions select every row; no match selects none; an unknown column fails.
+        assertEquals(table, table.rowsWhere(java.util.Map.of()));
+        assertEquals(List.of(), table.rowsWhere(java.util.Map.of("scenario", "c")).rows());
+        assertThrows(IllegalArgumentException.class, () -> table.rowsWhere(java.util.Map.of("seed", "1")));
     }
 
     private void rejectsRaggedTablesAndUnknownColumns() {

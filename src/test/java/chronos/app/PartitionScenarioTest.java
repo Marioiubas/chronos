@@ -21,7 +21,8 @@ public final class PartitionScenarioTest {
                 new TestCase("PartitionScenarioTest.minorityLeaderCommandIsNeverApplied", suite::minorityLeaderCommandIsNeverApplied),
                 new TestCase("PartitionScenarioTest.majorityLeaderKeepsCommittingAndMinorityRejects", suite::majorityLeaderKeepsCommittingAndMinorityRejects),
                 new TestCase("PartitionScenarioTest.placementsParseAndRenderingRepeats", suite::placementsParseAndRenderingRepeats),
-                new TestCase("PartitionScenarioTest.scheduleWaitsForTheFirstLeader", suite::scheduleWaitsForTheFirstLeader)
+                new TestCase("PartitionScenarioTest.scheduleWaitsForTheFirstLeader", suite::scheduleWaitsForTheFirstLeader),
+                new TestCase("PartitionScenarioTest.largerClustersKeepATwoNodeSide", suite::largerClustersKeepATwoNodeSide)
         );
     }
 
@@ -104,5 +105,35 @@ public final class PartitionScenarioTest {
                 .getLast().startsWith("# partition placement=majority-leader delay=21 old-leader=n4 "));
         // Every EXP-0002 run had a leader at t=80, so its schedule never moves.
         assertEquals(0L, PartitionScenario.run(Placement.MAJORITY_LEADER, RaftScenario.CONFIG, conditions).delay());
+    }
+
+    /** On seven nodes the small side keeps two nodes and the other holds five (ADR-0015); four nodes fail. */
+    private void largerClustersKeepATwoNodeSide() {
+        for (Placement placement : Placement.values()) {
+            assertEquals(PartitionScenario.run(placement, RaftScenario.CONFIG, NetworkConditions.FIXED).cluster().network()
+                    .trace(), PartitionScenario.run(placement, RaftScenario.NODES, RaftScenario.CONFIG, NetworkConditions.FIXED)
+                    .cluster().network().trace());
+            for (long seed = 1; seed <= 3; seed++) {
+                var run = PartitionScenario.run(placement, 7, RaftScenario.CONFIG, new NetworkConditions(seed, 0, 0));
+                var cluster = run.cluster();
+                assertEquals(7, cluster.members().size());
+                assertEquals(2, run.minority().size());
+                assertEquals(placement == Placement.MINORITY_LEADER, run.minority().contains(run.oldLeader()));
+                assertTrue(cluster.network().trace().stream().anyMatch(event ->
+                        event instanceof TraceEvent.Partitioned(_, List<NodeId> side, List<NodeId> rest)
+                                && side.equals(run.minority()) && rest.size() == 5));
+                assertEquals(List.of(), cluster.violations());
+                // Only the five-node side can commit; c=3 to the small side never applies.
+                assertEquals(placement == Placement.MAJORITY_LEADER, PartitionScenario.applied(cluster, "a=1"));
+                assertFalse(PartitionScenario.applied(cluster, "c=3"));
+                assertTrue(cluster.converged());
+            }
+        }
+        try {
+            PartitionScenario.run(Placement.MINORITY_LEADER, 4, RaftScenario.CONFIG, NetworkConditions.FIXED);
+            throw new AssertionError("Expected a rejected size");
+        } catch (IllegalArgumentException rejected) {
+            assertEquals("raft-partition needs at least 5 nodes, not 4", rejected.getMessage());
+        }
     }
 }

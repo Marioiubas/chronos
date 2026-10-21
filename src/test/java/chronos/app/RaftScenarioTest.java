@@ -18,7 +18,8 @@ public final class RaftScenarioTest {
         return List.of(
                 new TestCase("RaftScenarioTest.crashedLeaderIsReplacedInALaterTerm", suite::crashedLeaderIsReplacedInALaterTerm),
                 new TestCase("RaftScenarioTest.renderingRepeatsAndReportsInvariants", suite::renderingRepeatsAndReportsInvariants),
-                new TestCase("RaftScenarioTest.everyObservationReportsAChange", suite::everyObservationReportsAChange)
+                new TestCase("RaftScenarioTest.everyObservationReportsAChange", suite::everyObservationReportsAChange),
+                new TestCase("RaftScenarioTest.runsOnOtherClusterSizes", suite::runsOnOtherClusterSizes)
         );
     }
 
@@ -70,5 +71,30 @@ public final class RaftScenarioTest {
         assertTrue(summary.endsWith("invariants=ok"));
         var lossy = RaftScenario.render(RaftScenario.CONFIG, new NetworkConditions(5, 2, 150));
         assertTrue(lossy.get(lossy.size() - 1).endsWith("invariants=ok"));
+    }
+
+    /** Experiments may run the demo on other sizes (ADR-0015); the survivors must still be a majority. */
+    private void runsOnOtherClusterSizes() {
+        assertEquals(RaftScenario.run(RaftScenario.CONFIG, NetworkConditions.FIXED).network().trace(),
+                RaftScenario.run(RaftScenario.NODES, RaftScenario.CONFIG, NetworkConditions.FIXED).network().trace());
+        for (int nodes : List.of(3, 7)) {
+            for (long seed = 1; seed <= 3; seed++) {
+                var run = RaftScenario.run(nodes, RaftScenario.CONFIG, new NetworkConditions(seed, 0, 0));
+                assertEquals(nodes, run.network().topology().nodes().size());
+                var trace = run.network().trace();
+                assertEquals(List.of(), RaftInvariants.violations(trace, nodes));
+                // The leader at the crash is replaced by another node in a later term.
+                var crashed = run.crashedLeader().orElseThrow();
+                var leaders = RaftInvariants.leaders(trace);
+                assertEquals(crashed, leaders.firstEntry().getValue());
+                assertFalse(leaders.lastEntry().getValue().equals(crashed));
+            }
+        }
+        try {
+            RaftScenario.run(2, RaftScenario.CONFIG, NetworkConditions.FIXED);
+            throw new AssertionError("Expected a rejected size");
+        } catch (IllegalArgumentException rejected) {
+            assertEquals("raft-election needs at least 3 nodes, not 2", rejected.getMessage());
+        }
     }
 }

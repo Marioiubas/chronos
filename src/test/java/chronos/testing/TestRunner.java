@@ -15,6 +15,7 @@ import chronos.consensus.RaftNodeTest;
 import chronos.consensus.RaftValuesTest;
 import chronos.core.NodeIdTest;
 import chronos.core.SimTimeTest;
+import chronos.experiment.ClusterShapeTest;
 import chronos.experiment.ExperimentPlanTest;
 import chronos.experiment.ExperimentRunnerTest;
 import chronos.experiment.ResultTableTest;
@@ -68,6 +69,7 @@ public final class TestRunner {
         cases.addAll(LabControllerTest.cases());
         cases.addAll(LabPanelTest.cases());
         cases.addAll(LabCommandsTest.cases());
+        cases.addAll(ClusterShapeTest.cases());
         cases.addAll(ExperimentPlanTest.cases());
         cases.addAll(ResultTableTest.cases());
         cases.addAll(RunMetricsTest.cases());

@@ -1,16 +1,24 @@
 package chronos.app;
 
+import chronos.consensus.RaftConfig;
+import chronos.experiment.ClusterShape;
 import chronos.experiment.ExperimentPlan;
 import chronos.experiment.ExperimentRunner;
 import chronos.experiment.Metric;
+import chronos.experiment.Scenario;
+import chronos.experiment.ScenarioRun;
 import chronos.experiment.Series;
 import chronos.network.NetworkConditions;
 import chronos.network.TraceFormat;
+import chronos.visualization.LabScript;
+import chronos.visualization.LabSession;
+import chronos.visualization.LabSetup;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import javax.imageio.ImageIO;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
@@ -28,8 +36,17 @@ public final class ExperimentCommandsTest {
                 new TestCase("ExperimentCommandsTest.reportWritesTablesWithProvenanceAndCharts", suite::reportWritesTablesWithProvenanceAndCharts),
                 new TestCase("ExperimentCommandsTest.chartsShowEachGroupsMeanAndRange", suite::chartsShowEachGroupsMeanAndRange),
                 new TestCase("ExperimentCommandsTest.committedPlansAndFigureScriptsStillLoad", suite::committedPlansAndFigureScriptsStillLoad),
-                new TestCase("ExperimentCommandsTest.seriesPlansAlsoWriteTimelinesSeriesAndLineCharts", suite::seriesPlansAlsoWriteTimelinesSeriesAndLineCharts)
+                new TestCase("ExperimentCommandsTest.seriesPlansAlsoWriteTimelinesSeriesAndLineCharts", suite::seriesPlansAlsoWriteTimelinesSeriesAndLineCharts),
+                new TestCase("ExperimentCommandsTest.demosRunOnAPlansClusterKeepingTheirOptions", suite::demosRunOnAPlansClusterKeepingTheirOptions),
+                new TestCase("ExperimentCommandsTest.scriptsRunOnAPlansClusterKeepingLatencyAndOptions", suite::scriptsRunOnAPlansClusterKeepingLatencyAndOptions),
+                new TestCase("ExperimentCommandsTest.clusterPlansWriteClusterColumnsAndChartsPerCluster", suite::clusterPlansWriteClusterColumnsAndChartsPerCluster),
+                new TestCase("ExperimentCommandsTest.aClusterEqualToEachScenariosOwnChangesNoRun", suite::aClusterEqualToEachScenariosOwnChangesNoRun)
         );
+    }
+
+    /** A scenario's run on its own cluster, as in a plan without {@code cluster} lines. */
+    private static ScenarioRun own(Scenario scenario, NetworkConditions conditions) {
+        return scenario.run(conditions, scenario.shape());
     }
 
     private void catalogNamesTheDemosAndResolvesScripts() {
@@ -47,20 +64,20 @@ public final class ExperimentCommandsTest {
         known.add("script:lab-session.script");
         assertEquals(List.copyOf(known), loaded.runner().scenarioNames());
         // The demo adapters return the demo's own run, with each option exactly in its twins.
-        var run = ScenarioCatalog.demos().get(1).run(NetworkConditions.FIXED);
+        var run = own(ScenarioCatalog.demos().get(1), NetworkConditions.FIXED);
         assertEquals(ReplicationScenario.run(RaftScenario.CONFIG, NetworkConditions.FIXED).cluster().network().trace(),
                 run.cluster().network().trace());
-        var quorum = ScenarioCatalog.demos().get(19).run(NetworkConditions.FIXED);
+        var quorum = own(ScenarioCatalog.demos().get(19), NetworkConditions.FIXED);
         assertEquals(StaleLeaderScenario.run(RaftScenario.CONFIG.withPreVote(true).withCheckQuorum(true),
                 NetworkConditions.FIXED).cluster().network().trace(), quorum.cluster().network().trace());
         assertTrue(quorum.cluster().network().trace().stream().anyMatch(event -> TraceFormat.line(event).contains(" quorum")));
-        assertFalse(ScenarioCatalog.demos().get(9).run(NetworkConditions.FIXED).cluster().network().trace().stream()
+        assertFalse(own(ScenarioCatalog.demos().get(9), NetworkConditions.FIXED).cluster().network().trace().stream()
                 .anyMatch(event -> TraceFormat.line(event).contains(" quorum")));
-        var twin = ScenarioCatalog.demos().get(8).run(NetworkConditions.FIXED);
+        var twin = own(ScenarioCatalog.demos().get(8), NetworkConditions.FIXED);
         assertEquals(PartitionScenario.run(PartitionScenario.Placement.MAJORITY_LEADER, RaftScenario.CONFIG.withPreVote(true),
                 NetworkConditions.FIXED).cluster().network().trace(), twin.cluster().network().trace());
         assertTrue(twin.cluster().network().trace().stream().anyMatch(event -> TraceFormat.line(event).contains("PreVote[")));
-        assertFalse(ScenarioCatalog.demos().get(3).run(NetworkConditions.FIXED).cluster().network().trace().stream()
+        assertFalse(own(ScenarioCatalog.demos().get(3), NetworkConditions.FIXED).cluster().network().trace().stream()
                 .anyMatch(event -> TraceFormat.line(event).contains("PreVote[")));
     }
 
@@ -68,11 +85,11 @@ public final class ExperimentCommandsTest {
         var script = LabCommands.read("src/test/fixtures/lab-session.script");
         var scenario = ScenarioCatalog.script("script:x", script);
         var conditions = new NetworkConditions(7, 2, 50);
-        var run = scenario.run(conditions);
+        var run = own(scenario, conditions);
         assertEquals(conditions, run.cluster().network().conditions());
         assertEquals(200L, run.cluster().network().now().ticks());
         // With the script's own (fixed) conditions it is the recorded run.
-        var own = scenario.run(NetworkConditions.FIXED);
+        var own = own(scenario, NetworkConditions.FIXED);
         assertEquals(LabCommands.render(script).getLast(),
                 "# lab actions=7 leaders=term1:n1,term2:n5,term3:n3 converged=" + (own.cluster().converged() ? "yes" : "no")
                         + " invariants=ok");
@@ -136,8 +153,8 @@ public final class ExperimentCommandsTest {
     private void chartsShowEachGroupsMeanAndRange() {
         var loaded = ExperimentCommands.load(SMOKE);
         ExperimentPlan plan = loaded.plan();
-        var summary = ExperimentRunner.summarize(loaded.runner().run(plan));
-        var data = ExperimentCommands.chart(plan, summary, Metric.FINAL_TERM);
+        var summary = ExperimentRunner.summarize(plan, loaded.runner().run(plan));
+        var data = ExperimentCommands.chart(plan, summary, Metric.FINAL_TERM, Optional.empty());
         assertEquals("smoke: final_term", data.title());
         assertEquals(8, data.bars().size());
         var first = data.bars().getFirst();
@@ -160,7 +177,7 @@ public final class ExperimentCommandsTest {
         // A metric with no values in a group (no leader ever) is drawn as an empty bar, labeled.
         var empty = new chronos.experiment.ResultTable(List.of("scenario", "jitter", "loss", "first_leader_tick_mean",
                 "first_leader_tick_min", "first_leader_tick_max"), List.of(List.of("s", "0", "0", "", "", "")));
-        var bars = ExperimentCommands.chart(plan, empty, Metric.FIRST_LEADER_TICK).bars();
+        var bars = ExperimentCommands.chart(plan, empty, Metric.FIRST_LEADER_TICK, Optional.empty()).bars();
         assertEquals("s\njitter 0\nloss 0‰\n(no data)", bars.getFirst().label());
         assertEquals(0.0, bars.getFirst().value());
     }
@@ -177,12 +194,20 @@ public final class ExperimentCommandsTest {
             var loaded = ExperimentCommands.load(planFile.toString());
             var provenance = new Provenance("abc", "def", "25");
             var lines = ExperimentCommands.report(loaded, dir, provenance);
-            // Runs and summary as before, no bar charts, then the timeline, the series, and one line
-            // chart per series and conditions.
-            assertEquals(2 + 2 + 2 * 2, lines.size());
+            // Runs and summary as before, no bar charts, then the timeline, its summary (ADR-0015), the
+            // series, and one line chart per series and conditions.
+            assertEquals(2 + 3 + 2 * 2, lines.size());
             String header = "# chronos-results/1 experiment=timed runs=8 revision=abc sources=def java=25\n";
             assertEquals(header + ExperimentCommands.timelineCsv(loaded),
                     Files.readString(dir.resolve("timed-timeline.csv"), StandardCharsets.UTF_8));
+            List<String> timelineSummary = Files.readAllLines(dir.resolve("timed-timeline-summary.csv"), StandardCharsets.UTF_8);
+            assertEquals(header.strip(), timelineSummary.getFirst());
+            assertEquals("scenario,jitter,loss,runs,unavailable_ticks_n,unavailable_ticks_mean,unavailable_ticks_min,"
+                    + "unavailable_ticks_max,stale_ticks_n,stale_ticks_mean,stale_ticks_min,stale_ticks_max,settled_tick_n,"
+                    + "settled_tick_mean,settled_tick_min,settled_tick_max", timelineSummary.get(1));
+            assertEquals(1 + 1 + 4, timelineSummary.size());
+            assertEquals(ExperimentRunner.summarizeTimelines(loaded.plan(), loaded.runner().execute(loaded.plan()).timelines())
+                    .toCsv(), String.join("\n", timelineSummary.subList(1, timelineSummary.size())) + "\n");
             List<String> series = Files.readAllLines(dir.resolve("timed-series.csv"), StandardCharsets.UTF_8);
             assertEquals("scenario,jitter,loss,series,tick,runs,mean,min,max", series.get(1));
             for (String png : List.of("timed-available-j0-l0.png", "timed-available-j2-l50.png", "timed-term-j0-l0.png",
@@ -192,7 +217,7 @@ public final class ExperimentCommandsTest {
             // One line per scenario, in plan order, through the sampled means.
             var results = loaded.runner().execute(loaded.plan());
             var data = ExperimentCommands.lines(loaded.plan(), results.series(), Series.TERM,
-                    loaded.plan().variations().getFirst());
+                    loaded.plan().variations().getFirst(), Optional.empty());
             assertEquals("timed: term", data.title());
             assertEquals(List.of("raft", "replicate"), data.lines().stream().map(line -> line.label()).toList());
             var raft = data.lines().getFirst().points();
@@ -238,6 +263,150 @@ public final class ExperimentCommandsTest {
         assertEquals(List.of("elected.script", "healed.script", "split.script"), files(figures, ".script"));
         for (String script : files(figures, ".script")) {
             LabCommands.read(figures + script);
+        }
+    }
+
+    private void demosRunOnAPlansClusterKeepingTheirOptions() {
+        // Each demo's own cluster is the demos' five nodes and timing; each needs a size its faults make sense on.
+        var demos = ScenarioCatalog.demos();
+        assertEquals(new ClusterShape(5, 20, 40, 8), ScenarioCatalog.DEMO_SHAPE);
+        for (Scenario demo : demos) {
+            assertEquals(ScenarioCatalog.DEMO_SHAPE, demo.shape());
+        }
+        assertEquals(List.of(3, 3, 5, 5, 3), demos.subList(0, 5).stream().map(Scenario::minimumNodes).toList());
+        assertEquals(demos.subList(0, 5).stream().map(Scenario::minimumNodes).toList(),
+                demos.subList(15, 20).stream().map(Scenario::minimumNodes).toList());
+        // On a plan's cluster a demo takes its nodes and timing, and keeps its PreVote and CheckQuorum.
+        var conditions = new NetworkConditions(3, 1, 100);
+        var seven = new ClusterShape(7, 30, 50, 12);
+        var timing = new RaftConfig(30, 50, 12);
+        assertEquals(RaftScenario.run(7, timing.withPreVote(true).withCheckQuorum(true), conditions).cluster().network()
+                .trace(), demos.get(15).run(conditions, seven).cluster().network().trace());
+        assertEquals(ReplicationScenario.run(7, timing, conditions).cluster().network().trace(),
+                demos.get(1).run(conditions, seven).cluster().network().trace());
+        assertEquals(PartitionScenario.run(PartitionScenario.Placement.MINORITY_LEADER, 7, timing.withPreVote(true),
+                conditions).cluster().network().trace(), demos.get(7).run(conditions, seven).cluster().network().trace());
+        assertEquals(PartitionScenario.run(PartitionScenario.Placement.MAJORITY_LEADER, 7, timing.withCheckQuorum(true),
+                conditions).cluster().network().trace(), demos.get(13).run(conditions, seven).cluster().network().trace());
+        assertEquals(StaleLeaderScenario.run(7, timing.withCheckQuorum(true), conditions).cluster().network().trace(),
+                demos.get(14).run(conditions, seven).cluster().network().trace());
+        assertEquals(7, demos.get(14).run(conditions, seven).cluster().members().size());
+        // The cluster is used, not ignored: three nodes give a different run than five.
+        var three = demos.get(0).run(conditions, new ClusterShape(3, 20, 40, 8));
+        assertEquals(3, three.cluster().members().size());
+        assertFalse(three.cluster().network().trace().equals(own(demos.get(0), conditions).cluster().network().trace()));
+        // A demo on too few nodes fails explicitly instead of running a schedule that means nothing.
+        assertThrows(IllegalArgumentException.class, () -> demos.get(2).run(conditions, new ClusterShape(4, 20, 40, 8)));
+        assertThrows(IllegalArgumentException.class, () -> demos.get(4).run(conditions, new ClusterShape(2, 20, 40, 8)));
+    }
+
+    private void scriptsRunOnAPlansClusterKeepingLatencyAndOptions() {
+        var text = "# chronos-lab/1 nodes=5 latency=3 timeout=25-45 heartbeat=6 seed=0 jitter=0 loss=0 prevote=on\n"
+                + "t=60 crash n4\nt=120 end\n";
+        LabScript script = LabScript.parse(text);
+        var scenario = ScenarioCatalog.script("script:s", script);
+        // Its own cluster is its header's nodes and timing; it needs the highest node its actions name.
+        assertEquals(new ClusterShape(5, 25, 45, 6), scenario.shape());
+        assertEquals(4, scenario.minimumNodes());
+        var conditions = new NetworkConditions(9, 0, 50);
+        var shape = new ClusterShape(4, 20, 30, 5);
+        var expected = LabSession.replay(new LabScript(new LabSetup(4, 3, new RaftConfig(20, 30, 5).withPreVote(true),
+                conditions), script.actions(), script.end()));
+        var run = scenario.run(conditions, shape);
+        assertEquals(expected.cluster().network().trace(), run.cluster().network().trace());
+        assertEquals(4, run.cluster().members().size());
+        assertEquals(3L, run.cluster().network().topology().latency(new chronos.core.NodeId(1),
+                new chronos.core.NodeId(2)).orElseThrow());
+        assertThrows(IllegalArgumentException.class, () -> scenario.run(conditions, new ClusterShape(3, 20, 30, 5)));
+    }
+
+    private void clusterPlansWriteClusterColumnsAndChartsPerCluster() {
+        Path dir = Path.of("build", "experiment-commands-test", "clusters");
+        try {
+            Files.createDirectories(dir);
+            Path planFile = dir.resolve("shaped.plan");
+            Files.writeString(planFile, "# chronos-experiment/1 name=shaped\nscenario raft\nscenario raft-prevote\n"
+                    + "cluster nodes=3 timeout=20-40 heartbeat=8\ncluster nodes=5 timeout=20-40 heartbeat=12\nseeds 1-2\n"
+                    + "conditions jitter=0 loss=0\nconditions jitter=0 loss=100\nchart leader_terms\nseries available\n",
+                    StandardCharsets.UTF_8);
+            var loaded = ExperimentCommands.load(planFile.toString());
+            var provenance = new Provenance("abc", "def", "25");
+            var lines = ExperimentCommands.report(loaded, dir, provenance);
+            // Runs, summary, one bar chart per cluster, the timeline, its summary, the series, and one line
+            // chart per series, cluster, and conditions.
+            assertEquals(2 + 2 + 3 + 2 * 2, lines.size());
+            List<String> runs = Files.readAllLines(dir.resolve("shaped-runs.csv"), StandardCharsets.UTF_8);
+            assertEquals(1 + 1 + 2 * 2 * 2 * 2, runs.size());
+            assertTrue(runs.get(1).startsWith("scenario,nodes,timeout_min,timeout_max,heartbeat,seed,jitter,loss,events,"));
+            assertEquals("raft,3,20,40,8,1,0,0,", runs.get(2).substring(0, "raft,3,20,40,8,1,0,0,".length()));
+            assertTrue(runs.get(6).startsWith("raft,5,20,40,12,1,0,0,"));
+            assertTrue(runs.get(10).startsWith("raft-prevote,3,20,40,8,1,0,0,"));
+            List<String> summary = Files.readAllLines(dir.resolve("shaped-summary.csv"), StandardCharsets.UTF_8);
+            assertTrue(summary.get(1).startsWith("scenario,nodes,timeout_min,timeout_max,heartbeat,jitter,loss,runs,"));
+            assertEquals(1 + 1 + 8, summary.size());
+            List<String> timelineSummary = Files.readAllLines(dir.resolve("shaped-timeline-summary.csv"),
+                    StandardCharsets.UTF_8);
+            assertTrue(timelineSummary.get(1).startsWith("scenario,nodes,timeout_min,timeout_max,heartbeat,jitter,loss,runs,"));
+            List<String> series = Files.readAllLines(dir.resolve("shaped-series.csv"), StandardCharsets.UTF_8);
+            assertEquals("scenario,nodes,timeout_min,timeout_max,heartbeat,jitter,loss,series,tick,runs,mean,min,max",
+                    series.get(1));
+            for (String png : List.of("shaped-leader_terms-n3-t20-40-h8.png", "shaped-leader_terms-n5-t20-40-h12.png",
+                    "shaped-available-n3-t20-40-h8-j0-l0.png", "shaped-available-n5-t20-40-h12-j0-l100.png")) {
+                assertEquals(ExperimentCommands.CHART_WIDTH, ImageIO.read(dir.resolve(png).toFile()).getWidth());
+            }
+            assertFalse(Files.exists(dir.resolve("shaped-leader_terms.png")));
+            // A cluster's bar chart has that cluster's groups only, and says which cluster it is.
+            ExperimentPlan plan = loaded.plan();
+            var results = loaded.runner().execute(plan);
+            var allGroups = ExperimentRunner.summarize(plan, results.runs());
+            var three = Optional.of(plan.clusters().getFirst());
+            var bars = ExperimentCommands.chart(plan, allGroups, Metric.LEADER_TERMS, three);
+            assertEquals(4, bars.bars().size());
+            assertTrue(bars.valueLabel().startsWith("cluster nodes=3 timeout=20-40 heartbeat=8; mean per group"));
+            // Groups 0, 1, 4, and 5 of the summary are the three-node ones.
+            assertEquals(Double.parseDouble(allGroups.column("leader_terms_mean").get(4)), bars.bars().get(2).value());
+            // A cluster's line chart has one line per scenario through that cluster's samples.
+            var data = ExperimentCommands.lines(plan, results.series(), Series.AVAILABLE, plan.variations().get(1),
+                    Optional.of(plan.clusters().get(1)));
+            assertTrue(data.subtitle().startsWith("cluster nodes=5 timeout=20-40 heartbeat=12; jitter 0, loss 100‰"));
+            assertEquals(List.of("raft", "raft-prevote"), data.lines().stream().map(line -> line.label()).toList());
+            var expected = results.series().rowsWhere(java.util.Map.of("scenario", "raft-prevote", "nodes", "5",
+                    "heartbeat", "12", "loss", "100", "series", "available")).column("mean");
+            assertEquals(expected.stream().map(Double::parseDouble).toList(),
+                    data.lines().get(1).points().stream().map(point -> point.y()).toList());
+            // A cluster too small for a scenario fails at load, before anything runs.
+            Path small = dir.resolve("small.plan");
+            Files.writeString(small, "# chronos-experiment/1 name=small\nscenario raft\nscenario partition-minority-leader\n"
+                    + "cluster nodes=4 timeout=20-40 heartbeat=8\nseeds 1\nconditions jitter=0 loss=0\n", StandardCharsets.UTF_8);
+            try {
+                ExperimentCommands.load(small.toString());
+                throw new AssertionError("Expected a rejected cluster");
+            } catch (IllegalArgumentException rejected) {
+                assertEquals("Scenario partition-minority-leader needs at least 5 nodes, not cluster nodes=4 timeout=20-40"
+                        + " heartbeat=8", rejected.getMessage());
+            }
+        } catch (IOException failed) {
+            throw new AssertionError(failed);
+        }
+    }
+
+    /** EXP-0019's control in miniature: naming the scenarios' own cluster only adds the four columns. */
+    private void aClusterEqualToEachScenariosOwnChangesNoRun() {
+        var loaded = ExperimentCommands.load(SMOKE);
+        ExperimentPlan plain = loaded.plan();
+        var shaped = new ExperimentPlan(plain.name(), plain.scenarios(), plain.seeds(), plain.variations(), plain.charts(),
+                plain.series(), List.of(ScenarioCatalog.DEMO_SHAPE));
+        var plainResults = loaded.runner().execute(plain);
+        var shapedResults = loaded.runner().execute(shaped);
+        for (var pair : List.of(List.of(plainResults.runs(), shapedResults.runs()),
+                List.of(plainResults.timelines(), shapedResults.timelines()))) {
+            var rows = pair.get(1).rows().stream().map(row -> {
+                var cells = new java.util.ArrayList<>(row);
+                cells.subList(1, 1 + ClusterShape.COLUMNS.size()).clear();
+                return List.copyOf(cells);
+            }).toList();
+            assertEquals(pair.get(0).rows(), rows);
+            assertEquals(List.of("5", "20", "40", "8"), pair.get(1).rows().getFirst().subList(1, 5));
         }
     }
 

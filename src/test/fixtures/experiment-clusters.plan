@@ -1,0 +1,9 @@
+# chronos-experiment/1 name=clusters
+scenario raft-prevote
+scenario stale-leader-checkquorum
+scenario script:lab-session.script
+cluster nodes=5 timeout=20-40 heartbeat=12
+cluster nodes=7 timeout=30-60 heartbeat=8
+seeds 1-2
+conditions jitter=0 loss=0
+conditions jitter=2 loss=50

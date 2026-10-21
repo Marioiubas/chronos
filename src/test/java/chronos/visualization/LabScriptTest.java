@@ -112,6 +112,11 @@ public final class LabScriptTest {
         assertRejected("Actions must be in tick order: t=4 heal", HEADER + "\nt=5 heal\nt=4 heal\nt=6 end");
         assertRejected("The end tick 4 precedes the last action", HEADER + "\nt=5 heal\nt=4 end");
         assertRejected("Unknown node n6 in: t=5 crash n6", HEADER + "\nt=5 crash n6\nt=6 end");
+        // The fewest nodes a script's actions can run on (ADR-0015): the highest named, at least one.
+        assertEquals(1, LabScript.parse(HEADER + "\nt=5 heal\nt=6 end").minimumNodes());
+        assertEquals(4, LabScript.parse(HEADER + "\nt=5 partition n1,n4\nt=6 crash n2\nt=7 end").minimumNodes());
+        assertEquals(5, LabScript.parse(HEADER + "\nt=5 command n5 x=1\nt=6 recover n3\nt=7 end").minimumNodes());
+        assertEquals(3, LabScript.parse(HEADER + "\nt=5 recover n3\nt=7 end").minimumNodes());
         assertThrows(IllegalArgumentException.class,
                 () -> new LabAction.Partition(SimTime.ZERO, List.of()));
         assertThrows(IllegalArgumentException.class,

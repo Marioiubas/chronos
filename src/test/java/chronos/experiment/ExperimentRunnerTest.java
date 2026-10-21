@@ -1,21 +1,42 @@
 package chronos.experiment;
 
 import chronos.consensus.ClientCommand;
+import chronos.consensus.RaftCluster;
 import chronos.core.SimTime;
 import chronos.experiment.ExperimentPlan.Variation;
 import chronos.network.NetworkConditions;
+import chronos.network.Topology;
 import java.util.ArrayList;
 import java.util.List;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
 
 public final class ExperimentRunnerTest {
-    /** Runs the default cluster to t=100, optionally sending x=1 to the leader at t=50. */
+    /** Its own cluster: the default five nodes and timing. */
+    private static final ClusterShape OWN = ClusterShape.of(5, RunMetricsTest.CONFIG);
+
+    /** Runs a cluster to t=100, optionally sending x=1 to the leader at t=50; it needs three nodes. */
     private record Quiet(String name, boolean command, int[] calls) implements Scenario {
         @Override
-        public ScenarioRun run(NetworkConditions conditions) {
+        public ClusterShape shape() {
+            return OWN;
+        }
+
+        @Override
+        public int minimumNodes() {
+            return 3;
+        }
+
+        /** On its own cluster, as a plan without cluster lines runs it. */
+        ScenarioRun run(NetworkConditions conditions) {
+            return run(conditions, OWN);
+        }
+
+        @Override
+        public ScenarioRun run(NetworkConditions conditions, ClusterShape shape) {
             calls[0]++;
-            var cluster = RunMetricsTest.cluster(conditions);
+            var cluster = new RaftCluster(Topology.fullMesh(shape.nodes(), 2), shape.applyTo(RunMetricsTest.CONFIG),
+                    conditions);
             long events = cluster.network().runUntil(new SimTime(50), 100_000);
             if (command) {
                 cluster.currentLeader().ifPresent(leader ->
@@ -35,7 +56,10 @@ public final class ExperimentRunnerTest {
                 new TestCase("ExperimentRunnerTest.summaryHasOneRowPerScenarioAndConditions", suite::summaryHasOneRowPerScenarioAndConditions),
                 new TestCase("ExperimentRunnerTest.missingValuesAreEmptyCellsNotZeros", suite::missingValuesAreEmptyCellsNotZeros),
                 new TestCase("ExperimentRunnerTest.executeMeasuresEachRunOnceBothWays", suite::executeMeasuresEachRunOnceBothWays),
-                new TestCase("ExperimentRunnerTest.seriesAreSampledPerGroupEveryTenTicks", suite::seriesAreSampledPerGroupEveryTenTicks)
+                new TestCase("ExperimentRunnerTest.seriesAreSampledPerGroupEveryTenTicks", suite::seriesAreSampledPerGroupEveryTenTicks),
+                new TestCase("ExperimentRunnerTest.clusterPlansAddClusterColumnsToEveryTable", suite::clusterPlansAddClusterColumnsToEveryTable),
+                new TestCase("ExperimentRunnerTest.clustersTooSmallForAScenarioFailBeforeAnythingRuns", suite::clustersTooSmallForAScenarioFailBeforeAnythingRuns),
+                new TestCase("ExperimentRunnerTest.timelineSummaryDescribesEachGroupsTimeMetrics", suite::timelineSummaryDescribesEachGroupsTimeMetrics)
         );
     }
 
@@ -136,7 +160,8 @@ public final class ExperimentRunnerTest {
 
     private void summaryHasOneRowPerScenarioAndConditions() {
         int[] calls = {0};
-        var summary = ExperimentRunner.summarize(runner(calls).run(plan(List.of("command", "quiet"), List.of(1L, 2L, 3L))));
+        var plan = plan(List.of("command", "quiet"), List.of(1L, 2L, 3L));
+        var summary = ExperimentRunner.summarize(plan, runner(calls).run(plan));
         assertEquals(4, summary.rows().size());
         assertEquals(List.of("3", "3", "3", "3"), summary.column("runs"));
         assertEquals(List.of("command", "command", "quiet", "quiet"), summary.column("scenario"));
@@ -153,15 +178,114 @@ public final class ExperimentRunnerTest {
             }
 
             @Override
-            public ScenarioRun run(NetworkConditions conditions) {
+            public ClusterShape shape() {
+                return OWN;
+            }
+
+            @Override
+            public int minimumNodes() {
+                return 1;
+            }
+
+            @Override
+            public ScenarioRun run(NetworkConditions conditions, ClusterShape shape) {
                 var cluster = RunMetricsTest.cluster(conditions);
                 return new ScenarioRun(cluster, cluster.network().runUntil(new SimTime(10), 100_000));
             }
         };
-        var table = new ExperimentRunner(List.of(early)).run(plan(List.of("early"), List.of(1L)));
+        var plan = plan(List.of("early"), List.of(1L));
+        var table = new ExperimentRunner(List.of(early)).run(plan);
         assertEquals(List.of("", ""), table.column("first_leader_tick"));
-        var summary = ExperimentRunner.summarize(table);
+        var summary = ExperimentRunner.summarize(plan, table);
         assertEquals(List.of("0", "0"), summary.column("first_leader_tick_n"));
         assertEquals(List.of("", ""), summary.column("first_leader_tick_mean"));
+    }
+
+    private static ExperimentPlan shapedPlan(List<String> scenarios, List<ClusterShape> clusters, List<Series> series) {
+        return new ExperimentPlan("p", scenarios, List.of(1L, 2L), List.of(new Variation(0, 0), new Variation(2, 50)),
+                List.of(), series, clusters);
+    }
+
+    private void clusterPlansAddClusterColumnsToEveryTable() {
+        int[] calls = {0};
+        var three = new ClusterShape(3, 20, 40, 8);
+        var wide = new ClusterShape(5, 20, 40, 12);
+        var plan = shapedPlan(List.of("command", "quiet"), List.of(three, wide), List.of(Series.TERM));
+        var results = runner(calls).execute(plan);
+        assertEquals(2 * 2 * 2 * 2, calls[0]);
+        var identity = List.of("scenario", "nodes", "timeout_min", "timeout_max", "heartbeat", "seed", "jitter", "loss");
+        assertEquals(identity, ExperimentRunner.runColumns(plan));
+        assertEquals(List.of("scenario", "nodes", "timeout_min", "timeout_max", "heartbeat", "jitter", "loss"),
+                ExperimentRunner.groupColumns(plan));
+        assertEquals(identity, results.runs().columns().subList(0, identity.size()));
+        assertEquals(Metric.values()[0].column(), results.runs().columns().get(identity.size()));
+        assertEquals(identity, results.timelines().columns().subList(0, identity.size()));
+        assertEquals("end_tick", results.timelines().columns().get(identity.size()));
+        assertEquals(List.of("scenario", "nodes", "timeout_min", "timeout_max", "heartbeat", "jitter", "loss", "series",
+                "tick", "runs", "mean", "min", "max"), results.series().columns());
+        // Rows go scenario, cluster, conditions, seed, and carry their cluster's cells.
+        assertEquals(List.of("command", "3", "20", "40", "8", "1", "0", "0"), results.runs().rows().get(0).subList(0, 8));
+        assertEquals(List.of("command", "3", "20", "40", "8", "2", "2", "50"), results.runs().rows().get(3).subList(0, 8));
+        assertEquals(List.of("command", "5", "20", "40", "12", "1", "0", "0"), results.runs().rows().get(4).subList(0, 8));
+        assertEquals(List.of("quiet", "5", "20", "40", "12", "2", "2", "50"), results.runs().rows().get(15).subList(0, 8));
+        // Each row is that run on that cluster, measured on its own.
+        var alone = RunMetrics.of(new Quiet("quiet", false, new int[1]).run(new NetworkConditions(2, 2, 50), wide));
+        assertEquals(Long.toString(alone.get(Metric.EVENTS).orElseThrow()), results.runs().column("events").get(15));
+        var onThree = RunMetrics.of(new Quiet("quiet", false, new int[1]).run(new NetworkConditions(1, 0, 0), three));
+        assertEquals(Long.toString(onThree.get(Metric.SENT).orElseThrow()), results.runs().column("sent").get(8));
+        assertFalse(results.runs().column("sent").get(8).equals(results.runs().column("sent").get(12)));
+        // One group per scenario, cluster, and conditions; the series table samples each.
+        var summary = ExperimentRunner.summarize(plan, results.runs());
+        assertEquals(8, summary.rows().size());
+        assertEquals(List.of("command", "3", "20", "40", "8", "0", "0", "2"), summary.rows().get(0).subList(0, 8));
+        assertEquals(8 * 11, results.series().rows().size());
+        assertEquals(List.of("quiet", "5", "20", "40", "12", "2", "50", "term", "100"),
+                results.series().rows().getLast().subList(0, 9));
+        // On a plan without cluster lines the runner uses each scenario's own cluster and the old columns.
+        var own = runner(calls).execute(plan(List.of("quiet"), List.of(1L, 2L)));
+        assertEquals(ExperimentRunner.RUN_COLUMNS, own.runs().columns().subList(0, 4));
+        assertEquals(ExperimentRunner.RUN_COLUMNS, ExperimentRunner.runColumns(plan(List.of("quiet"), List.of(1L))));
+        assertEquals(ExperimentRunner.GROUP_COLUMNS, ExperimentRunner.groupColumns(plan(List.of("quiet"), List.of(1L))));
+        var five = runner(calls).execute(shapedPlan(List.of("quiet"), List.of(OWN), List.of()));
+        assertEquals(own.runs().column("events"), five.runs().column("events"));
+    }
+
+    private void clustersTooSmallForAScenarioFailBeforeAnythingRuns() {
+        int[] calls = {0};
+        var runner = runner(calls);
+        var plan = shapedPlan(List.of("quiet", "command"), List.of(new ClusterShape(5, 20, 40, 8),
+                new ClusterShape(2, 20, 40, 8)), List.of());
+        try {
+            runner.execute(plan);
+            throw new AssertionError("Expected a rejected cluster");
+        } catch (IllegalArgumentException rejected) {
+            assertEquals("Scenario quiet needs at least 3 nodes, not cluster nodes=2 timeout=20-40 heartbeat=8",
+                    rejected.getMessage());
+        }
+        assertEquals(0, calls[0]);
+        assertThrows(IllegalArgumentException.class, () -> runner.requireRunnable(plan));
+        // Exactly the minimum is enough.
+        runner.requireRunnable(shapedPlan(List.of("quiet"), List.of(new ClusterShape(3, 20, 40, 8)), List.of()));
+        assertEquals(0, calls[0]);
+    }
+
+    private void timelineSummaryDescribesEachGroupsTimeMetrics() {
+        int[] calls = {0};
+        var plan = plan(List.of("command", "quiet"), List.of(1L, 2L, 3L));
+        var timelines = runner(calls).execute(plan).timelines();
+        var summary = ExperimentRunner.summarizeTimelines(plan, timelines);
+        var columns = new ArrayList<>(ExperimentRunner.GROUP_COLUMNS);
+        columns.add("runs");
+        for (TimeMetric metric : TimeMetric.values()) {
+            columns.addAll(List.of(metric.column() + "_n", metric.column() + "_mean", metric.column() + "_min",
+                    metric.column() + "_max"));
+        }
+        assertEquals(columns, summary.columns());
+        assertEquals(4, summary.rows().size());
+        assertEquals(timelines.summary(ExperimentRunner.GROUP_COLUMNS, List.of("settled_tick")).column("settled_tick_mean"),
+                summary.column("settled_tick_mean"));
+        var shaped = shapedPlan(List.of("quiet"), List.of(new ClusterShape(3, 20, 40, 8)), List.of());
+        assertEquals(ExperimentRunner.groupColumns(shaped), ExperimentRunner.summarizeTimelines(shaped,
+                runner(calls).execute(shaped).timelines()).columns().subList(0, 7));
     }
 }

@@ -16,6 +16,8 @@ import java.util.List;
  */
 public final class ReplicationScenario {
     public static final String NAME = "raft-replication";
+    /** With one follower down, the leader and the others must still be a majority. */
+    static final int MINIMUM_NODES = 3;
     static final List<String> COMMANDS = List.of("x=1", "y=2", "x=3");
     static final List<SimTime> COMMAND_TIMES = List.of(new SimTime(60), new SimTime(80), new SimTime(90));
     public static final SimTime CRASH_AT = new SimTime(75);
@@ -27,9 +29,14 @@ public final class ReplicationScenario {
     /** A finished run: the cluster, its event count, each command's target node, and the crashed follower. */
     record Run(RaftCluster cluster, long events, List<NodeId> targets, NodeId follower) {}
 
-    /** Runs the phases in time order; each decision uses only the state reached so far. */
+    /** Runs on the demos' {@link RaftScenario#NODES} nodes. */
     static Run run(RaftConfig config, NetworkConditions conditions) {
-        var cluster = new RaftCluster(RaftScenario.topology(), config, conditions);
+        return run(RaftScenario.NODES, config, conditions);
+    }
+
+    /** Runs the phases in time order; each decision uses only the state reached so far. */
+    static Run run(int nodes, RaftConfig config, NetworkConditions conditions) {
+        var cluster = RaftScenario.cluster(NAME, nodes, MINIMUM_NODES, config, conditions);
         var network = cluster.network();
         var targets = new ArrayList<NodeId>();
         long events = network.runUntil(COMMAND_TIMES.get(0), RaftScenario.EVENT_BUDGET);

@@ -1,7 +1,9 @@
 package chronos.experiment;
 
+import chronos.experiment.ExperimentPlan.RunSpec;
 import chronos.experiment.ExperimentPlan.Variation;
 import java.util.List;
+import java.util.Optional;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
 
@@ -23,7 +25,8 @@ public final class ExperimentPlanTest {
                 new TestCase("ExperimentPlanTest.parsesAndFormatsExactly", suite::parsesAndFormatsExactly),
                 new TestCase("ExperimentPlanTest.runsGoScenarioThenConditionsThenSeed", suite::runsGoScenarioThenConditionsThenSeed),
                 new TestCase("ExperimentPlanTest.rejectsMalformedPlansWithLineNumbers", suite::rejectsMalformedPlansWithLineNumbers),
-                new TestCase("ExperimentPlanTest.rejectsInconsistentPlans", suite::rejectsInconsistentPlans)
+                new TestCase("ExperimentPlanTest.rejectsInconsistentPlans", suite::rejectsInconsistentPlans),
+                new TestCase("ExperimentPlanTest.clusterLinesParseFormatAndOrderRuns", suite::clusterLinesParseFormatAndOrderRuns)
         );
     }
 
@@ -56,10 +59,10 @@ public final class ExperimentPlanTest {
                 List.of(new Variation(0, 0), new Variation(3, 100)), List.of());
         var runs = plan.runs();
         assertEquals(8, runs.size());
-        assertEquals(new ExperimentPlan.RunSpec("a", 1, new Variation(0, 0)), runs.get(0));
-        assertEquals(new ExperimentPlan.RunSpec("a", 2, new Variation(0, 0)), runs.get(1));
-        assertEquals(new ExperimentPlan.RunSpec("a", 1, new Variation(3, 100)), runs.get(2));
-        assertEquals(new ExperimentPlan.RunSpec("b", 2, new Variation(3, 100)), runs.get(7));
+        assertEquals(new RunSpec("a", Optional.empty(), 1, new Variation(0, 0)), runs.get(0));
+        assertEquals(new RunSpec("a", Optional.empty(), 2, new Variation(0, 0)), runs.get(1));
+        assertEquals(new RunSpec("a", Optional.empty(), 1, new Variation(3, 100)), runs.get(2));
+        assertEquals(new RunSpec("b", Optional.empty(), 2, new Variation(3, 100)), runs.get(7));
         assertEquals(new chronos.network.NetworkConditions(2, 3, 100), runs.get(7).conditions());
     }
 
@@ -87,6 +90,15 @@ public final class ExperimentPlanTest {
         assertRejected("Line 2: Unknown metric speed", "# chronos-experiment/1 name=x\nchart speed");
         assertRejected("Line 2: Unknown series speed", "# chronos-experiment/1 name=x\nseries speed");
         assertRejected("Line 2: Expected series NAME", "# chronos-experiment/1 name=x\nseries");
+        assertRejected("Line 2: Expected cluster nodes=N timeout=MIN-MAX heartbeat=TICKS",
+                "# chronos-experiment/1 name=x\ncluster nodes=5 heartbeat=8 timeout=20-40");
+        assertRejected("Line 2: Expected cluster nodes=N timeout=MIN-MAX heartbeat=TICKS",
+                "# chronos-experiment/1 name=x\ncluster nodes=5 timeout=20-40");
+        assertRejected("Line 2: Expected timeout=MIN-MAX", "# chronos-experiment/1 name=x\ncluster nodes=5 timeout=20 heartbeat=8");
+        assertRejected("Line 2: Require 1 <= heartbeatInterval < electionTimeoutMin",
+                "# chronos-experiment/1 name=x\ncluster nodes=5 timeout=20-40 heartbeat=20");
+        assertRejected("Line 2: A cluster needs at least one node",
+                "# chronos-experiment/1 name=x\ncluster nodes=0 timeout=20-40 heartbeat=8");
     }
 
     private void rejectsInconsistentPlans() {
@@ -99,10 +111,42 @@ public final class ExperimentPlanTest {
                 base + "scenario a\nconditions jitter=0 loss=0\nchart events\nchart events\n");
         assertRejected("Each series may appear once",
                 base + "scenario a\nconditions jitter=0 loss=0\nseries term\nseries term\n");
+        assertRejected("Each cluster may appear once", base + "scenario a\nconditions jitter=0 loss=0\n"
+                + "cluster nodes=3 timeout=20-40 heartbeat=8\ncluster nodes=3 timeout=20-40 heartbeat=8\n");
         assertThrows(IllegalArgumentException.class, () -> new ExperimentPlan("Bad Name", List.of("a"), List.of(1L),
                 List.of(new Variation(0, 0)), List.of()));
         assertThrows(IllegalArgumentException.class, () -> new ExperimentPlan("p", List.of("a"), List.of(-1L),
                 List.of(new Variation(0, 0)), List.of()));
+    }
+
+    private void clusterLinesParseFormatAndOrderRuns() {
+        // Cluster lines (ADR-0015) are optional and come after the scenarios when formatted.
+        assertEquals(List.of(), ExperimentPlan.parse(TEXT).clusters());
+        String shaped = "# chronos-experiment/1 name=shaped\nscenario a\nscenario b\ncluster nodes=3 timeout=20-40 heartbeat=8\n"
+                + "cluster nodes=7 timeout=30-60 heartbeat=12\nseeds 1-2\nconditions jitter=0 loss=0\nconditions jitter=0 loss=100\n";
+        var plan = ExperimentPlan.parse(shaped);
+        var three = new ClusterShape(3, 20, 40, 8);
+        var seven = new ClusterShape(7, 30, 60, 12);
+        assertEquals(List.of(three, seven), plan.clusters());
+        assertEquals(shaped, plan.format());
+        assertEquals(plan, ExperimentPlan.parse(plan.format()));
+        // Any line order is read; the plan is the same.
+        assertEquals(plan, ExperimentPlan.parse("# chronos-experiment/1 name=shaped\nseeds 1-2\n"
+                + "cluster nodes=3 timeout=20-40 heartbeat=8\nconditions jitter=0 loss=0\nscenario a\n"
+                + "conditions jitter=0 loss=100\ncluster nodes=7 timeout=30-60 heartbeat=12\nscenario b\n"));
+        // Runs go scenario, then cluster, then conditions, then seed.
+        var runs = plan.runs();
+        assertEquals(2 * 2 * 2 * 2, runs.size());
+        assertEquals(new RunSpec("a", Optional.of(three), 1, new Variation(0, 0)), runs.get(0));
+        assertEquals(new RunSpec("a", Optional.of(three), 2, new Variation(0, 0)), runs.get(1));
+        assertEquals(new RunSpec("a", Optional.of(three), 1, new Variation(0, 100)), runs.get(2));
+        assertEquals(new RunSpec("a", Optional.of(seven), 1, new Variation(0, 0)), runs.get(4));
+        assertEquals(new RunSpec("b", Optional.of(three), 1, new Variation(0, 0)), runs.get(8));
+        assertEquals(new RunSpec("b", Optional.of(seven), 2, new Variation(0, 100)), runs.get(15));
+        assertThrows(NullPointerException.class, () -> new RunSpec("a", null, 1, new Variation(0, 0)));
+        // The six-argument constructor means no clusters, as before.
+        assertEquals(List.of(), new ExperimentPlan("p", List.of("a"), List.of(1L), List.of(new Variation(0, 0)), List.of(),
+                List.of(Series.TERM)).clusters());
     }
 
     private static void assertRejected(String expectedFragment, String text) {

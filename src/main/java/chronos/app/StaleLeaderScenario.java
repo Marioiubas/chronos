@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 
 /**
  * v1.2 demonstration (ADR-0013): at {@link #CUT_AT} the leader is cut off alone from the
- * other four. (With no leader then, the schedule starts at the first tick with one, as in
+ * other four (from all others, on another cluster size). (With no leader then, the schedule starts at the first tick with one, as in
  * {@link PartitionScenario}.) A client sends the old leader a command every
  * {@link #COMMAND_INTERVAL} ticks from {@link #FIRST_COMMAND_AT}, {@link #COMMANDS} in all;
  * the four-node side gets one command at {@link #SIDE_COMMAND_AT}; at {@link #HEAL_AT} the
@@ -24,6 +24,8 @@ import java.util.stream.Collectors;
  */
 public final class StaleLeaderScenario {
     public static final String NAME = "raft-stale-leader";
+    /** The side without the old leader must be a majority. */
+    static final int MINIMUM_NODES = 3;
     public static final SimTime CUT_AT = new SimTime(80);
     static final SimTime FIRST_COMMAND_AT = new SimTime(90);
     static final long COMMAND_INTERVAL = 10;
@@ -37,9 +39,14 @@ public final class StaleLeaderScenario {
     /** A finished run: the cluster, its event count, the wait for a leader, the old leader, and the commands. */
     record Run(RaftCluster cluster, long events, long delay, NodeId oldLeader, List<Sent> sent) {}
 
-    /** Runs the phases in time order; each decision uses only the state reached so far. */
+    /** Runs on the demos' {@link RaftScenario#NODES} nodes. */
     static Run run(RaftConfig config, NetworkConditions conditions) {
-        var cluster = new RaftCluster(RaftScenario.topology(), config, conditions);
+        return run(RaftScenario.NODES, config, conditions);
+    }
+
+    /** Runs the phases in time order; each decision uses only the state reached so far. */
+    static Run run(int nodes, RaftConfig config, NetworkConditions conditions) {
+        var cluster = RaftScenario.cluster(NAME, nodes, MINIMUM_NODES, config, conditions);
         var network = cluster.network();
         Start start = PartitionScenario.runToFirstLeader(cluster, CUT_AT, HORIZON);
         long events = start.events();

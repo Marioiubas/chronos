@@ -4,6 +4,7 @@ import chronos.network.NetworkConditions;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.TreeSet;
 
 /**
@@ -12,18 +13,21 @@ import java.util.TreeSet;
  * <pre>
  * # chronos-experiment/1 name=majority-partition
  * scenario partition-minority-leader
+ * cluster nodes=7 timeout=20-40 heartbeat=8
  * seeds 1-20
  * conditions jitter=0 loss=0
  * chart accepted_not_applied
  * series available
  * </pre>
  *
- * The runs are every scenario, then every conditions line, then every seed, in that
- * order. Scenario names are resolved by the runner, not here. {@code series} lines
- * (ADR-0014) are optional: a plan without them means what it meant before.
+ * The runs are every scenario, then every cluster, then every conditions line, then every
+ * seed, in that order. Scenario names are resolved by the runner, not here. {@code series}
+ * lines (ADR-0014) and {@code cluster} lines (ADR-0015) are optional: a plan without them
+ * means what it meant before, and without {@code cluster} lines each scenario runs on its
+ * own cluster.
  */
 public record ExperimentPlan(String name, List<String> scenarios, List<Long> seeds,
-        List<Variation> variations, List<Metric> charts, List<Series> series) {
+        List<Variation> variations, List<Metric> charts, List<Series> series, List<ClusterShape> clusters) {
     public static final String SCHEMA = "chronos-experiment/1";
     /** An upper bound that keeps a mistyped range from running for hours. */
     public static final int MAX_SEEDS = 10_000;
@@ -40,8 +44,12 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         }
     }
 
-    /** One run of the plan. */
-    public record RunSpec(String scenario, long seed, Variation variation) {
+    /** One run of the plan; without a cluster it runs on the scenario's own. */
+    public record RunSpec(String scenario, Optional<ClusterShape> cluster, long seed, Variation variation) {
+        public RunSpec {
+            Objects.requireNonNull(cluster, "cluster");
+        }
+
         public NetworkConditions conditions() {
             return variation.withSeed(seed);
         }
@@ -56,6 +64,7 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         variations = List.copyOf(variations);
         charts = List.copyOf(charts);
         series = List.copyOf(series);
+        clusters = List.copyOf(clusters);
         requireDistinctAndPresent("scenario", scenarios);
         requireDistinctAndPresent("seed", seeds);
         requireDistinctAndPresent("conditions", variations);
@@ -65,6 +74,9 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         if (new TreeSet<>(series).size() != series.size()) {
             throw new IllegalArgumentException("Each series may appear once");
         }
+        if (clusters.stream().distinct().count() != clusters.size()) {
+            throw new IllegalArgumentException("Each cluster may appear once");
+        }
         for (long seed : seeds) {
             if (seed < 0) {
                 throw new IllegalArgumentException("Seeds are non-negative");
@@ -72,19 +84,29 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         }
     }
 
-    /** A plan without {@code series} lines, as before ADR-0014. */
+    /** A plan without {@code cluster} lines, as before ADR-0015. */
+    public ExperimentPlan(String name, List<String> scenarios, List<Long> seeds, List<Variation> variations,
+            List<Metric> charts, List<Series> series) {
+        this(name, scenarios, seeds, variations, charts, series, List.of());
+    }
+
+    /** A plan without {@code series} or {@code cluster} lines, as before ADR-0014. */
     public ExperimentPlan(String name, List<String> scenarios, List<Long> seeds, List<Variation> variations,
             List<Metric> charts) {
         this(name, scenarios, seeds, variations, charts, List.of());
     }
 
-    /** Every run in plan order: scenarios, then conditions, then seeds. */
+    /** Every run in plan order: scenarios, then clusters (if any), then conditions, then seeds. */
     public List<RunSpec> runs() {
+        List<Optional<ClusterShape>> shapes = clusters.isEmpty() ? List.of(Optional.empty())
+                : clusters.stream().map(Optional::of).toList();
         var runs = new ArrayList<RunSpec>();
         for (String scenario : scenarios) {
-            for (Variation variation : variations) {
-                for (long seed : seeds) {
-                    runs.add(new RunSpec(scenario, seed, variation));
+            for (Optional<ClusterShape> shape : shapes) {
+                for (Variation variation : variations) {
+                    for (long seed : seeds) {
+                        runs.add(new RunSpec(scenario, shape, seed, variation));
+                    }
                 }
             }
         }
@@ -95,6 +117,7 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
     public String format() {
         var text = new StringBuilder("# " + SCHEMA + " name=" + name + "\n");
         scenarios.forEach(scenario -> text.append("scenario ").append(scenario).append('\n'));
+        clusters.forEach(cluster -> text.append("cluster ").append(cluster.format()).append('\n'));
         text.append("seeds ").append(ranges(seeds)).append('\n');
         variations.forEach(variation -> text.append("conditions jitter=").append(variation.jitter())
                 .append(" loss=").append(variation.loss()).append('\n'));
@@ -111,6 +134,7 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         var variations = new ArrayList<Variation>();
         var charts = new ArrayList<Metric>();
         var series = new ArrayList<Series>();
+        var clusters = new ArrayList<ClusterShape>();
         List<String> lines = text.replace("\r\n", "\n").lines().toList();
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);
@@ -137,6 +161,7 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
                     case "conditions" -> variations.add(parseVariation(argument));
                     case "chart" -> charts.add(Metric.parse(requireToken(argument, "chart METRIC")));
                     case "series" -> series.add(Series.parse(requireToken(argument, "series NAME")));
+                    case "cluster" -> clusters.add(ClusterShape.parse(argument));
                     default -> throw new IllegalArgumentException("Unknown directive " + parts[0]);
                 }
             } catch (IllegalArgumentException invalid) {
@@ -149,7 +174,7 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         if (seeds == null) {
             throw new IllegalArgumentException("Missing the seeds line, for example seeds 1-20");
         }
-        return new ExperimentPlan(name, scenarios, seeds, variations, charts, series);
+        return new ExperimentPlan(name, scenarios, seeds, variations, charts, series, clusters);
     }
 
     private static String parseHeader(String line) {

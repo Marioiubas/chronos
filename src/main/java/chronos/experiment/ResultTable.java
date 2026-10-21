@@ -3,6 +3,7 @@ package chronos.experiment;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -29,6 +30,16 @@ public record ResultTable(List<String> columns, List<List<String>> rows) {
     public List<String> column(String name) {
         int index = indexOf(name);
         return rows.stream().map(row -> row.get(index)).toList();
+    }
+
+    /** The rows whose cell in each named column equals the given value, in order, under the same columns. */
+    public ResultTable rowsWhere(Map<String, String> cells) {
+        var wanted = new ArrayList<Map.Entry<Integer, String>>();
+        cells.forEach((column, value) -> wanted.add(Map.entry(indexOf(column), Objects.requireNonNull(value, "value"))));
+        var selected = rows.stream()
+                .filter(row -> wanted.stream().allMatch(cell -> row.get(cell.getKey()).equals(cell.getValue())))
+                .toList();
+        return new ResultTable(columns, selected);
     }
 
     /** RFC 4180 CSV: a header line, then one line per row, each ending in a newline. */

@@ -11,13 +11,16 @@ import java.util.TreeMap;
 /**
  * Runs every run of a plan, one after another on the calling thread, and measures each
  * (ADR-0011): its metrics and its timeline (ADR-0014), both from the same finished run.
- * The scenario catalog is injected, so the runner knows no demo by name.
+ * The scenario catalog is injected, so the runner knows no demo by name. A run without a
+ * plan cluster uses its scenario's own (ADR-0015).
  */
 public final class ExperimentRunner {
     /** The plan columns that identify a run, before the metric columns. */
     public static final List<String> RUN_COLUMNS = List.of("scenario", "seed", "jitter", "loss");
     /** The columns that identify a group of runs in a summary. */
     public static final List<String> GROUP_COLUMNS = List.of("scenario", "jitter", "loss");
+    /** The columns after the group's in the series table. */
+    public static final List<String> SAMPLE_COLUMNS = List.of("series", "tick", "runs", "mean", "min", "max");
     /** Ticks between the samples of the series table; the time metrics use every tick. */
     public static final long SERIES_STEP = 10;
 
@@ -26,6 +29,8 @@ public final class ExperimentRunner {
      * {@link Metric}; {@code timelines} one row per run with its last tick and every
      * {@link TimeMetric}; {@code series} one row per group, requested {@link Series}, and
      * sampled tick, with the runs that reached the tick and their mean, minimum, and maximum.
+     * In a plan with {@code cluster} lines, every table has {@link ClusterShape#COLUMNS} after
+     * the scenario.
      */
     public record Results(ResultTable runs, ResultTable timelines, ResultTable series) {}
 
@@ -44,11 +49,41 @@ public final class ExperimentRunner {
         return List.copyOf(catalog.keySet());
     }
 
-    /** Fails on the first scenario the catalog does not know, before anything runs. */
-    public void requireKnown(ExperimentPlan plan) {
+    /**
+     * Fails on the first scenario the catalog does not know, or the first plan cluster with
+     * fewer nodes than a scenario needs, before anything runs.
+     */
+    public void requireRunnable(ExperimentPlan plan) {
         for (String name : plan.scenarios()) {
-            scenario(name);
+            Scenario scenario = scenario(name);
+            for (ClusterShape cluster : plan.clusters()) {
+                if (cluster.nodes() < scenario.minimumNodes()) {
+                    throw new IllegalArgumentException("Scenario " + name + " needs at least "
+                            + scenario.minimumNodes() + " nodes, not cluster " + cluster.format());
+                }
+            }
         }
+    }
+
+    /** The columns that identify a run of {@code plan}: {@link #RUN_COLUMNS}, with the cluster's if it has any. */
+    public static List<String> runColumns(ExperimentPlan plan) {
+        return withClusters(plan, RUN_COLUMNS);
+    }
+
+    /** The columns that identify a group of {@code plan}: {@link #GROUP_COLUMNS}, with the cluster's if it has any. */
+    public static List<String> groupColumns(ExperimentPlan plan) {
+        return withClusters(plan, GROUP_COLUMNS);
+    }
+
+    private static List<String> withClusters(ExperimentPlan plan, List<String> columns) {
+        if (plan.clusters().isEmpty()) {
+            return columns;
+        }
+        var all = new ArrayList<String>();
+        all.add(columns.getFirst());
+        all.addAll(ClusterShape.COLUMNS);
+        all.addAll(columns.subList(1, columns.size()));
+        return List.copyOf(all);
     }
 
     /** One row per run, in plan order: the run's identity, then every metric. */
@@ -58,12 +93,12 @@ public final class ExperimentRunner {
 
     /** Runs every run of the plan once and measures it both ways; rows are in plan order. */
     public Results execute(ExperimentPlan plan) {
-        requireKnown(plan);
-        var runColumns = new ArrayList<>(RUN_COLUMNS);
+        requireRunnable(plan);
+        var runColumns = new ArrayList<>(runColumns(plan));
         for (Metric metric : Metric.values()) {
             runColumns.add(metric.column());
         }
-        var timelineColumns = new ArrayList<>(RUN_COLUMNS);
+        var timelineColumns = new ArrayList<>(runColumns(plan));
         timelineColumns.add("end_tick");
         for (TimeMetric metric : TimeMetric.values()) {
             timelineColumns.add(metric.column());
@@ -72,11 +107,18 @@ public final class ExperimentRunner {
         var timelineRows = new ArrayList<List<String>>();
         var groups = new LinkedHashMap<List<String>, List<Timeline>>();
         for (ExperimentPlan.RunSpec spec : plan.runs()) {
-            ScenarioRun run = scenario(spec.scenario()).run(spec.conditions());
+            Scenario scenario = scenario(spec.scenario());
+            ScenarioRun run = scenario.run(spec.conditions(), spec.cluster().orElse(scenario.shape()));
             RunMetrics metrics = RunMetrics.of(run);
             Timeline timeline = Timeline.of(run);
-            List<String> identity = List.of(spec.scenario(), Long.toString(spec.seed()),
-                    Long.toString(spec.variation().jitter()), Integer.toString(spec.variation().loss()));
+            var group = new ArrayList<String>();
+            group.add(spec.scenario());
+            spec.cluster().ifPresent(cluster -> group.addAll(cluster.cells()));
+            String jitter = Long.toString(spec.variation().jitter());
+            String loss = Integer.toString(spec.variation().loss());
+            var identity = new ArrayList<>(group);
+            identity.addAll(List.of(Long.toString(spec.seed()), jitter, loss));
+            group.addAll(List.of(jitter, loss));
             var runRow = new ArrayList<>(identity);
             for (Metric metric : Metric.values()) {
                 runRow.add(cell(metrics.get(metric)));
@@ -88,17 +130,17 @@ public final class ExperimentRunner {
                 timelineRow.add(cell(timeline.metric(metric)));
             }
             timelineRows.add(timelineRow);
-            groups.computeIfAbsent(List.of(identity.get(0), identity.get(2), identity.get(3)), key -> new ArrayList<>())
-                    .add(timeline);
+            groups.computeIfAbsent(List.copyOf(group), key -> new ArrayList<>()).add(timeline);
         }
         return new Results(new ResultTable(runColumns, runRows), new ResultTable(timelineColumns, timelineRows),
-                sampleSeries(groups, plan.series()));
+                sampleSeries(groupColumns(plan), groups, plan.series()));
     }
 
     /** Every {@link #SERIES_STEP}th tick of each requested series, described over the group's runs that reached it. */
-    private static ResultTable sampleSeries(LinkedHashMap<List<String>, List<Timeline>> groups, List<Series> requested) {
-        var columns = new ArrayList<>(GROUP_COLUMNS);
-        columns.addAll(List.of("series", "tick", "runs", "mean", "min", "max"));
+    private static ResultTable sampleSeries(List<String> groupColumns, LinkedHashMap<List<String>, List<Timeline>> groups,
+            List<Series> requested) {
+        var columns = new ArrayList<>(groupColumns);
+        columns.addAll(SAMPLE_COLUMNS);
         var rows = new ArrayList<List<String>>();
         for (var group : groups.entrySet()) {
             long last = group.getValue().stream().mapToLong(Timeline::end).max().orElseThrow();
@@ -125,13 +167,22 @@ public final class ExperimentRunner {
         return value.isPresent() ? Long.toString(value.getAsLong()) : "";
     }
 
-    /** The per-group summary of a run table, over every metric. */
-    public static ResultTable summarize(ResultTable runs) {
+    /** The per-group summary of {@code plan}'s run table, over every metric. */
+    public static ResultTable summarize(ExperimentPlan plan, ResultTable runs) {
         var metrics = new ArrayList<String>();
         for (Metric metric : Metric.values()) {
             metrics.add(metric.column());
         }
-        return runs.summary(GROUP_COLUMNS, metrics);
+        return runs.summary(groupColumns(plan), metrics);
+    }
+
+    /** The per-group summary of {@code plan}'s timeline table, over every time metric (ADR-0015). */
+    public static ResultTable summarizeTimelines(ExperimentPlan plan, ResultTable timelines) {
+        var metrics = new ArrayList<String>();
+        for (TimeMetric metric : TimeMetric.values()) {
+            metrics.add(metric.column());
+        }
+        return timelines.summary(groupColumns(plan), metrics);
     }
 
     private Scenario scenario(String name) {

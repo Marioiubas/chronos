@@ -19,7 +19,8 @@ import java.util.stream.Collectors;
  * the current leader on the chosen side. (With no leader then, the schedule starts at the
  * first tick with one; see {@link #run}.) The old leader receives a command, later each
  * side receives one, and at {@link #HEAL_AT} the network heals. Only the majority side
- * can commit; the minority's uncommitted entries are overwritten after healing.
+ * can commit; the minority's uncommitted entries are overwritten after healing. On a larger
+ * cluster (ADR-0015) the minority keeps two nodes and the majority holds the rest.
  */
 public final class PartitionScenario {
     /** Where the leader at {@link #PARTITION_AT} ends up. */
@@ -42,6 +43,8 @@ public final class PartitionScenario {
     }
 
     public static final String NAME = "raft-partition";
+    /** A two-node side is a minority only from five nodes up. */
+    static final int MINIMUM_NODES = 5;
     public static final SimTime PARTITION_AT = new SimTime(80);
     static final SimTime OLD_LEADER_COMMAND_AT = new SimTime(90);
     static final SimTime SIDE_COMMANDS_AT = new SimTime(150);
@@ -60,7 +63,7 @@ public final class PartitionScenario {
 
     /**
      * A finished run: the cluster, its event count, how many ticks the schedule waited for a
-     * leader, the old leader, the 2-node side, and the commands.
+     * leader, the old leader, the two-node side, and the commands.
      */
     record Run(RaftCluster cluster, long events, long delay, NodeId oldLeader, List<NodeId> minority, List<Sent> sent) {}
 
@@ -91,14 +94,19 @@ public final class PartitionScenario {
         return new Start(start, events);
     }
 
+    /** Runs on the demos' {@link RaftScenario#NODES} nodes. */
+    static Run run(Placement placement, RaftConfig config, NetworkConditions conditions) {
+        return run(placement, RaftScenario.NODES, config, conditions);
+    }
+
     /**
      * Runs the phases in time order; each decision uses only the state reached so far.
      * Liveness is not guaranteed (ADR-0012): if no node leads at {@link #PARTITION_AT}, the
      * whole schedule starts at the first later tick that has a leader, with every interval
      * unchanged, and {@link Run#delay()} records the wait.
      */
-    static Run run(Placement placement, RaftConfig config, NetworkConditions conditions) {
-        var cluster = new RaftCluster(RaftScenario.topology(), config, conditions);
+    static Run run(Placement placement, int nodes, RaftConfig config, NetworkConditions conditions) {
+        var cluster = RaftScenario.cluster(NAME, nodes, MINIMUM_NODES, config, conditions);
         var network = cluster.network();
         Start start = runToFirstLeader(cluster, PARTITION_AT, HORIZON);
         long events = start.events();

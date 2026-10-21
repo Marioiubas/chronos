@@ -15,7 +15,8 @@ public final class ReplicationScenarioTest {
         return List.of(
                 new TestCase("ReplicationScenarioTest.everyNodeAppliesEveryCommandInOrder", suite::everyNodeAppliesEveryCommandInOrder),
                 new TestCase("ReplicationScenarioTest.commitsContinueWhileTheFollowerIsDown", suite::commitsContinueWhileTheFollowerIsDown),
-                new TestCase("ReplicationScenarioTest.renderingRepeatsAndSummarizes", suite::renderingRepeatsAndSummarizes)
+                new TestCase("ReplicationScenarioTest.renderingRepeatsAndSummarizes", suite::renderingRepeatsAndSummarizes),
+                new TestCase("ReplicationScenarioTest.runsOnOtherClusterSizes", suite::runsOnOtherClusterSizes)
         );
     }
 
@@ -60,5 +61,29 @@ public final class ReplicationScenarioTest {
         assertTrue(first.contains("# node n2 up term=1 role=FOLLOWER commit=4 applied=4 log=1:noop,1:x=1,1:y=2,1:x=3"));
         var lossy = ReplicationScenario.render(RaftScenario.CONFIG, new NetworkConditions(3, 2, 100));
         assertTrue(lossy.get(lossy.size() - 1).endsWith("invariants=ok"));
+    }
+
+    /** On three nodes the leader commits with the one follower left up; on seven, with five of seven (ADR-0015). */
+    private void runsOnOtherClusterSizes() {
+        assertEquals(ReplicationScenario.run(RaftScenario.CONFIG, NetworkConditions.FIXED).cluster().network().trace(),
+                ReplicationScenario.run(RaftScenario.NODES, RaftScenario.CONFIG, NetworkConditions.FIXED).cluster().network()
+                        .trace());
+        for (int nodes : List.of(3, 7)) {
+            for (long seed = 0; seed <= 2; seed++) {
+                var run = ReplicationScenario.run(nodes, RaftScenario.CONFIG, new NetworkConditions(seed, 0, 0));
+                var cluster = run.cluster();
+                assertEquals(nodes, cluster.members().size());
+                NodeId leader = cluster.currentLeader().orElseThrow();
+                assertEquals(List.of(leader, leader, leader), run.targets());
+                assertFalse(leader.equals(run.follower()));
+                assertEquals(List.of(), cluster.violations());
+                assertTrue(cluster.converged());
+                for (NodeId id : cluster.members()) {
+                    assertEquals(List.of(RaftNode.NOOP, "x=1", "y=2", "x=3"), cluster.node(id).appliedCommands());
+                }
+            }
+        }
+        assertThrows(IllegalArgumentException.class,
+                () -> ReplicationScenario.run(2, RaftScenario.CONFIG, NetworkConditions.FIXED));
     }
 }
