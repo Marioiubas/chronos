@@ -26,8 +26,9 @@ distributed-systems behavior explainable through controlled experiments.
 - clients on the network that retry, with per-client sessions for exactly-once
   execution (v1.5), and that read, stale or linearizable (v1.7).
 
-No milestone after v1.7 is committed yet; the owner chooses the next one. See
-the [roadmap](01-project/roadmap.md).
+The owner chose four milestones after v1.7, in order: v1.8 leadership
+transfer, v1.9 snapshots and log compaction, v1.10 membership changes, and
+v1.11 client features. See the [roadmap](01-project/roadmap.md).
 Read the [status](01-project/status.md) before assuming a feature exists. The
 executable prints the demo traces, opens the laboratory, replays or renders lab
 scripts, and runs experiment plans.

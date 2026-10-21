@@ -106,16 +106,15 @@ For each milestone:
 8. For a new experiment, commit and push the plan and hypotheses before the
    first run (pre-registration, as in EXP-0011).
 
-## Next step: the owner's choice
+## Next step: v1.8 leadership transfer
 
-v1.7 completed the two milestones the owner chose after v1.5 ("lets go for both
-candidates"). **No further milestone is authorized.** Ask the owner which
-[backlog](backlog.md) candidate comes next; whatever is chosen gets an ADR
-first. Candidates the last two milestones opened:
-- follower reads, several requests per client, and clients and reads in the
-  laboratory;
-- lease-based reads with clocks that drift;
-- client scenarios whose faults do not depend on the clients' progress.
+After v1.7 the owner chose four milestones, in order ("lets do 1 through 4 in
+order"): v1.8 leadership transfer, v1.9 snapshots and log compaction, v1.10
+membership changes, and v1.11 client features (follower reads, several requests
+per client, clients in the laboratory). See the [backlog](backlog.md). Each gets
+its ADR first and is finished and verified before the next starts. Start v1.8
+with ADR-0019, from Ongaro 2014, §3.10 (and §4.2.3's permission flag, which
+matters once v1.10 adds the lease rule on real votes).
 
 **Lessons from v1.7:**
 - A deadline in a scenario is a branch of every hypothesis. EXP-0020 and

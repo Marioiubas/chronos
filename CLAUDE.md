@@ -13,8 +13,9 @@ time-series metrics (ADR-0014, EXP-0017, EXP-0018); v1.4 cluster size and Raft
 timing in plans (ADR-0015, EXP-0019); v1.5 client retries with deduplication
 (ADR-0016, EXP-0020); v1.6 latency in cluster lines, timing beyond the heartbeat
 ratio (ADR-0017, EXP-0021); v1.7 read-only queries with several clients (ADR-0018,
-EXP-0022). **No milestone after v1.7 is committed:** the owner chooses the
-next one from the backlog, and it gets an ADR first. The user has authorized
+EXP-0022). **Committed next, in order (the owner's choice after v1.7):** v1.8
+leadership transfer, v1.9 snapshots and log compaction, v1.10 membership
+changes, v1.11 client features; each gets an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are
 plans only.

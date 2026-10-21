@@ -48,23 +48,37 @@ finish and verify each milestone before starting the next.
   the network at once; [ADR-0018](../05-decisions/0018-read-only-queries.md),
   EXP-0022, and the [v1.7 journal](../07-journal/2026-10-21-v1.7-read-only-queries.md).
 
+## Chosen (2026-10-21: "lets do 1 through 4 in order")
+
+After v1.7 the session proposed four milestones; the owner chose all four, in
+this order. Each still gets its ADR first and is finished and verified before
+the next starts.
+
+- [ ] **v1.8 leadership transfer** (Ongaro 2014, §3.10): a leader hands over to a
+  caught-up follower with `TimeoutNow`, so a planned step-down costs no
+  election timeout; it aborts after about an election timeout.
+- [ ] **v1.9 snapshots and log compaction** (§5): a server compacts its applied
+  prefix into a snapshot; a leader sends `InstallSnapshot` to a follower too far
+  behind.
+- [ ] **v1.10 membership changes** (§4): adding and removing servers, one at a
+  time, with the §4.2.3 rule on real votes and the transfer's permission flag.
+- [ ] **v1.11 client features:** follower reads (a follower asks the leader for
+  a read index), several requests outstanding per client (a set of sequence
+  numbers with an acknowledged floor), and clients and reads in the laboratory
+  and its scripts.
+
 ## Candidates (owner's choice; none started)
 
 Each needs the owner's go-ahead and an ADR first.
 
-1. **Clients beyond v1.7:** several requests outstanding per client (the
-   dissertation's set of sequence numbers with an acknowledged floor), session
-   expiry, follower reads (a follower asks the leader for a read index), and
-   clients and reads in the laboratory and lab scripts. Client scenarios whose
-   faults do not depend on the clients' progress would make loss sweeps cleaner
-   (EXP-0020's H3 and H4, EXP-0022's H2).
+1. **Session expiry** (§6.3), and client scenarios whose faults do not depend
+   on the clients' progress, which would make loss sweeps cleaner (EXP-0020's
+   H3 and H4, EXP-0022's H2).
 2. **Lease-based reads** (§6.4.1) with clocks that drift, so that the lease's
    assumption can fail; the model would need a clock per node.
 3. **Availability under loss in `available`.** It sees partitions, not message
    loss (ADR-0014). A link-level view would need per-link delivery facts in the
    timeline.
-4. **Deferred Raft work:** snapshots and log compaction, membership change (with
-   the §4.2.3 lease rule on real votes), and leadership transfer.
 
 ## Open owner and course items
 

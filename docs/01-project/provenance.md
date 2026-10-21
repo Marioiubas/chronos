@@ -76,7 +76,12 @@ the [backlog](../99-claude/backlog.md):
 - after v1.5, "lets go for both candidates" selected the two candidates proposed
   in the session: timing beyond the heartbeat ratio (latency in cluster lines) as
   v1.6 ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)), then
-  read-only queries with several clients as v1.7, in that order.
+  read-only queries with several clients as v1.7, in that order;
+- after v1.7, "lets do 1 through 4 in order" selected the four milestones
+  proposed in the session: leadership transfer as v1.8, snapshots and log
+  compaction as v1.9, membership changes as v1.10, and client features
+  (follower reads, several requests per client, clients in the laboratory) as
+  v1.11, in that order.
 
 The standing authorization above covers each of them: finish, verify, record,
 and push each one before starting the next.

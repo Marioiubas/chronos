@@ -26,6 +26,10 @@ Complete and review each stage before expanding scope. Versions are goals, not d
 | v1.5 | Client retries with deduplication (chosen with v1.4, to follow it) | A command retried after a rejection or a timeout is applied exactly once | Complete ([ADR-0016](../05-decisions/0016-client-retries-and-deduplication.md), [EXP-0020](../06-experiments/EXP-0020-client-retries.md)) |
 | v1.6 | Timing beyond the heartbeat ratio: latency in cluster lines (chosen by the owner after v1.5) | Earlier datasets unchanged; the window's length told apart from the ratios of heartbeat and latency to it | Complete ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md), [EXP-0021](../06-experiments/EXP-0021-window-and-ratios.md)) |
 | v1.7 | Read-only queries with several clients (chosen with v1.6, to follow it) | A linearizable read never returns a value older than a write acknowledged before it began | Complete ([ADR-0018](../05-decisions/0018-read-only-queries.md), [EXP-0022](../06-experiments/EXP-0022-stale-reads.md)) |
+| v1.8 | Leadership transfer (chosen by the owner after v1.7, first of four) | A planned handover costs less unavailability than a crash; a transfer to a lost target aborts; safety unchanged | Next (ADR-0019 first) |
+| v1.9 | Snapshots and log compaction (second of four) | A compacted server and one restored from a snapshot apply the same state; safety unchanged | Committed |
+| v1.10 | Membership changes (third of four) | Servers added and removed one at a time without two majorities; safety unchanged | Committed |
+| v1.11 | Client features: follower reads, several requests per client, clients in the laboratory (fourth of four) | Follower reads stay linearizable; requests in flight execute exactly once | Committed |
 
 v0.4 was built in that order: replication without faults, then crash recovery,
 then partitions. Do not use finite seeded runs to claim consensus correctness for
@@ -33,13 +37,15 @@ all executions. v0.5 kept the headless trace as the reference: the window's
 runs are scripts that replay to the same trace. For v1.0, experiments must stay
 revision-bound and reproducible from recorded inputs.
 Membership changes, snapshots/log compaction, and true backward time travel
-require separate designs and remain beyond v1.0; linearizable client reads
+require separate designs and remained beyond v1.0; linearizable client reads
 arrived in v1.7.
 
 **After v1.5** the owner chose v1.6 and v1.7 ("lets go for both candidates"),
-and both are complete. No milestone after v1.7 is committed. The other candidates, each needing the
-owner's choice and its own ADR, are listed in the
-[backlog](../99-claude/backlog.md).
+and both are complete. **After v1.7** the owner chose four milestones in order
+("lets do 1 through 4 in order"): v1.8 to v1.11 above. Each gets its own ADR
+first and is finished and verified before the next starts. True backward time
+travel is still not planned. The other candidates, each needing the owner's
+choice and its own ADR, are listed in the [backlog](../99-claude/backlog.md).
 
 [Raft development gates](../04-distributed-systems/raft-roadmap.md) ·
 [Future UI boundary](../02-architecture/package-boundaries.md) ·

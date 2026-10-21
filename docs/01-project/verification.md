@@ -9,7 +9,30 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.7 read-only query gate — 2026-10-21
+## v1.7 read-only query gate — 2026-10-21 (passed)
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `b7f5b65`, checked out in a separate `git worktree`. It
+contains:
+- ADR-0018 `0f44849`;
+- reads, clients, the monitor checks, the demo, the metrics, and tests `f338746`;
+- EXP-0022's pre-registration `1b2fb68` and its datasets `19538a9`;
+- the notes `6c165b7`, the survivor tests and simplifications `740a43b`,
+  `0aba155`, and `42d765c`, and the probe record `b7f5b65`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `b7f5b65` | **Passed**, exit 0. 298 passed, 0 failed, 298 total. Architecture rules hold in 66 deterministic-package sources and 11 Swing/AWT sources. 105 Markdown files and 915 local links. Twenty-one packaged runs matched their fixtures and repeated their output |
+| `report` on all thirteen committed plans at `b7f5b65`, compared below the provenance line | All 39 committed CSVs equal: EXP-0002, 0011, 0013 to 0021, and EXP-0022 (7530 runs) |
+
+**Hashes at `b7f5b65`:** JAR SHA-256 `988b8b49…ca3ca1391`, with
+`Chronos-Source-Digest` `6ce59982…ced89838c7`. The digest differs from
+EXP-0022's (`071e0038…`) because the probe's simplifications changed sources;
+EXP-0022's 960 rows regenerate unchanged.
 
 **Mutation probe** at `19538a9`, from a clean worktree, with a no-op control that
 passed both `test` and `verify`. The new mutants replaced whole files
@@ -52,8 +75,6 @@ The ten survivors:
   as it commits, so both indexes are always equal. The answer still reports the
   applied index, which is what it read, and step 4 stays checked so a later
   change that applies asynchronously fails loudly instead of answering early.
-
-Gate: pending.
 
 ## v1.6 latency gate — 2026-10-21 (passed)
 
