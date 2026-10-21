@@ -9,6 +9,70 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.9 snapshot gate — 2026-10-21
+
+**Mutation probe** of the new code at `1901a84`, from a clean worktree, with a
+no-op control that passed both `test` and `verify`. Whole-file mutants ran
+with a 300-second limit on `test` (`probe4.sh`), three lists side by side,
+each mutant once.
+- **A first attempt was stopped:** its control failed. The commit that added
+  EXP-0024's plan (`47dc664`) broke a test that lists every committed plan;
+  `1901a84` fixed the test, and the probe started again there.
+- **A session restart interrupted it** after 40 mutants; the other 70 ran
+  afterwards from the same worktree.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| `RaftNode` and `KeyValue` (compaction and its threshold, sending and installing snapshots, the consistency check across the snapshot, log helpers, recovery, the key-value state) | 39 | 34 |
+| Values (`RaftConfig`, `Snapshot`, `InstallSnapshot`, the three observations) | 18 | 16 |
+| `RaftInvariants` (taken at the applied index, the snapshot's term, apply order and exactly-once after a load, final logs with offsets) | 15 | 15 |
+| `RaftCluster`, `Timeline`, `RunMetrics` (`converged()`, offsets, applied jumps, snapshot metrics) | 11 | 11 (3 by `verify` only) |
+| `ClusterShape`, `ExperimentPlan` (the optional threshold, all or none) | 9 | 9 |
+| Interfaces (`LabScript`, `ChronosApplication`, `RaftReport`, `ClusterView`, `NodeView`, `Inspector`) | 11 | 10 |
+| Scenarios (`ClientScenario`'s crash rule, `CatchUpScenario`) | 7 | 6 |
+| **v1.9 total** | **110** | **101** |
+
+The nine survivors:
+- **Tests were missing (8).** Each new test was checked against its mutant;
+  all eight were killed.
+  - `S24`: entries at or below a follower's snapshot not skipped; no test sent
+    an `AppendEntries` reaching below the snapshot.
+  - `S27`: `last()` ignoring the snapshot; no election came after a
+    compaction. A voter whose snapshot ends at 3 now refuses a candidate whose
+    log ends at 1.
+  - `S28`: truncation without the offset; no conflict came after a snapshot.
+  - `K10`: a command split at its last `=`; the state machine must agree with
+    the read check when a value contains `=`.
+  - `P5` and `P9`: the record's constructor not copying its values, and `of()`
+    casting sessions instead of copying them (a `Set.of(...)` session).
+  - `V4`: the read model's check of a negative snapshot index; the old test
+    case broke another rule too.
+  - `Q2`: the client demo's crash rule at a snapshot ending exactly at the
+    command.
+- **Equivalent, and kept (1).** `S26`: without the bounds check, reading a
+  compacted or missing entry still throws (from `List.get`), with a less
+  useful message.
+
+**Regression** at `9fbccb9`, the earlier mutants rebuilt against the current
+code:
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| v1.8, rebuilt from their patterns, three re-targeted (`log.size()` became `lastIndex()`), and the three abort-rule mutants v1.8 wrote anew | 103 | 101 |
+| v1.7, rebuilt from their patterns, with the seven v1.8 wrote anew and `Q17` re-targeted | 58 | 56 |
+| v1.5 and v1.6, re-targeted to the current lines, six written anew where v1.9 rewrote the code (`ClusterShape`'s columns and parsing, the plan's latency check, the request count) | 68 | 68 |
+
+Five were killed by a hang and two by `verify` only. The survivors are the
+equivalent mutants recorded before: v1.8's `T21` and `T25`, and v1.7's `Q17`
+and `Q18`. Four mutants no longer apply: v1.8's `X2` and `L6` mutated code that
+v1.8 removed, and v1.7's `Q19` targets a line that already sends no hint.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960 (at `cea939a`),
+without snapshots and with `snapshot=2`: both recorded scripts replayed
+headlessly to the same view; with the threshold, the header carried
+`snapshot=2`, the inspector showed the snapshot row, and the canvas wrote
+`log 2+0`.
+
 ## v1.8 leadership-transfer gate — 2026-10-21 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
