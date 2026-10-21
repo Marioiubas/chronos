@@ -9,7 +9,36 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.8 leadership-transfer gate — 2026-10-21
+## v1.8 leadership-transfer gate — 2026-10-21 (passed)
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `3c898ee`, checked out in a separate `git worktree`. It
+contains:
+- the record of the owner's choice `ea78ad2` and ADR-0019 `a1c176f`;
+- the transfer in `RaftNode`, the monitor, and the metrics `8b772bf`;
+- the demo, the catalog, and the lab action `c3e784f`;
+- EXP-0023's pre-registration `ed46078`, its amendment `42d39ed`, its datasets
+  `67eb86b`, and its record `09561ae`;
+- the simplified wait `9e25ab7`, the notes, the probe's fixes and tests
+  `5484e52`, and the probe record `3c898ee`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `3c898ee` | **Passed**, exit 0. 314 passed, 0 failed, 314 total. Architecture rules hold in 71 deterministic-package sources and 11 Swing/AWT sources. 108 Markdown files and 953 local links. Twenty-four packaged runs matched their fixtures and repeated their output |
+| `report` on all fifteen committed plans at `3c898ee`, compared below the provenance line | All 49 committed CSVs equal: EXP-0002, 0011, 0013 to 0022, and both EXP-0023 plans (11130 runs) |
+
+**Hashes at `3c898ee`:** JAR SHA-256 `7b3a9b06…f1b0b6c9b`, with
+`Chronos-Source-Digest` `fe36ab8b…118ddc1d`. The digest differs from EXP-0023's
+(`0fde7294…`) because the probe fixed `Transfers` and removed redundant checks;
+EXP-0023's 3600 rows regenerate unchanged.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960 (at `c3e784f`):
+the leader handed over from n5 to n1 within 10 ticks, and the recorded script
+replayed headlessly to the same view.
 
 **Mutation probe** at `9e25ab7`, from a clean worktree, with a no-op control
 that passed both `test` and `verify`. The new mutants replaced whole files and
@@ -63,8 +92,6 @@ The eleven v1.8 survivors:
 Regression: v1.7's `Q17` and `Q18` survive as before (equivalent, kept). The
 v1.5 mutant `S4` does not compile (its lambda's parameter shadows a local
 variable); its twin `S4b`, which does, was killed.
-
-Gate: pending.
 
 ## v1.7 read-only query gate — 2026-10-21 (passed)
 
