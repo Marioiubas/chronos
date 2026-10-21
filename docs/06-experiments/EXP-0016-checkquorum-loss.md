@@ -91,11 +91,12 @@ Counterexamples:
 - Datasets, each starting with its provenance line:
   - [exp-0016-runs.csv](data/exp-0016-runs.csv) (600 rows, SHA-256 `3a5b6375…205ced8f`);
   - [exp-0016-summary.csv](data/exp-0016-summary.csv) (20 groups, `8d5fd291…117df7a1`).
-- **Charts** were drawn at `f026b65`; the tables there are byte-identical below
-  the provenance line.
-  - **Why:** at `1b2c29b`, the 20-bar charts cut every label to `script:
-    electi…`, so the arms could not be told apart. `f026b65` widens charts
-    beyond ten bars and changes no simulation code.
+- **Charts** are not committed; `report` draws them (ADR-0011). Draw them at
+  `f026b65` or later, where the tables are byte-identical below the provenance
+  line.
+  - **Why that revision:** at `1b2c29b`, the 20-bar charts cut every label to
+    `script: electi…`, so the arms could not be told apart. `f026b65` widens
+    charts beyond ten bars and changes no simulation code.
 
 ## Observations
 

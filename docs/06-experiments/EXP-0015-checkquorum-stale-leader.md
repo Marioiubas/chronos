@@ -111,9 +111,10 @@ Counterexamples:
 - Datasets, each starting with its provenance line:
   - [exp-0015-runs.csv](data/exp-0015-runs.csv) (240 rows, SHA-256 `eda0873f…cc9d17da`);
   - [exp-0015-summary.csv](data/exp-0015-summary.csv) (12 groups, `be8b52cc…ce0dacb8`).
-- **Charts** were drawn at `f026b65`, after a chart-width fix for EXP-0016. At
-  that revision the same plan produced byte-identical tables below the
-  provenance line.
+- **Charts** are not committed; `report` draws them (ADR-0011). Draw them at
+  `f026b65` or later, which widens charts beyond ten bars (see EXP-0016). At
+  `f026b65` the same plan produced byte-identical tables below the provenance
+  line.
 - One run had a delayed schedule: seed 14 at 50‰ with PreVote, in both arms
   that have it. It had no leader until t=101 (EXP-0013's deviation), so its cut
   is at t=101.
