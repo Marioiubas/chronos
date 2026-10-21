@@ -5,6 +5,7 @@ import chronos.consensus.ClientRequest;
 import chronos.consensus.RaftClient;
 import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftConfig;
+import chronos.consensus.RaftNode;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.network.NetworkConditions;
@@ -176,5 +177,16 @@ public final class RunMetricsTest {
         assertEquals(0L, value(careful, Metric.CLIENT_DUPLICATES));
         assertEquals(Metric.Group.CLIENTS, Metric.parse("client_duplicates").group());
         assertEquals(Metric.Group.RUN, Metric.VIOLATIONS.group());
+        // Two clients may send the same text: each runs its own command once, which is no duplicate.
+        var servers = List.of(N1, N2, new NodeId(3));
+        var shared = RaftCluster.withClients(Topology.fullMesh(5, 2), CONFIG, NetworkConditions.FIXED, java.util.Map.of(
+                new NodeId(4), new RaftClient(servers, List.of("a"), RaftClient.Mode.EXACTLY_ONCE, 40, 20),
+                new NodeId(5), new RaftClient(servers, List.of("a"), RaftClient.Mode.EXACTLY_ONCE, 40, 20)));
+        shared.network().runUntil(new SimTime(200), 100_000);
+        var both = RunMetrics.of(new ScenarioRun(shared, 0));
+        assertEquals(List.of(RaftNode.NOOP, "a", "a"), shared.node(N1).appliedCommands());
+        assertEquals(2L, value(both, Metric.CLIENT_COMMANDS));
+        assertEquals(2L, value(both, Metric.CLIENT_EXECUTED));
+        assertEquals(0L, value(both, Metric.CLIENT_DUPLICATES));
     }
 }
