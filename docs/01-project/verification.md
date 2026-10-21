@@ -9,6 +9,34 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.6 latency gate — 2026-10-21
+
+The gate run follows this probe record.
+
+**Mutation probe** at `6e7487c` from a clean worktree (`probe2.sh`; a no-op
+control passed both `test` and `verify`). The list was split in two halves
+run side by side; each mutant ran once.
+
+| Area | Mutants | Killed by tests |
+|---|---|---|
+| `ClusterShape` (latency validation and null check, `latencyOr`, `withLatency`, columns, cells, format, tag, parsing) | 11 | 11 |
+| `ExperimentPlan` (the all-or-none rule, `clusterColumns`) | 4 | 4 |
+| `ExperimentRunner` and `ExperimentCommands` (cluster columns, chart cells) | 2 | 2 |
+| `ScenarioCatalog` (each demo kind's and the script's latency, both fallbacks) | 8 | 8 |
+| `RaftScenario` and `ClientScenario` (the mesh latency, the default, the constant) | 4 | 4 |
+| v1.4 mutants re-targeted to the current lines (regression) | 48 | 47 |
+| v1.5 mutants re-targeted to the current lines (regression) | 59 | 59 |
+| **Total** | **136** | **135** |
+
+- **The survivor:** v1.4's `R3` (no early return for a plan without clusters in
+  `ExperimentRunner.withClusters`). It is equivalent now:
+  `ExperimentPlan.clusterColumns()` is empty for such a plan, so the general
+  path builds the same list. The early return was removed (`0f67aaf`), so the
+  mutant no longer exists.
+- **Re-targeting:** the earlier mutants are line-addressed. Each was moved to
+  the line that now holds its pattern; ambiguous ones were placed by hand, and
+  a dry run checked that every mutant changes its file.
+
 ## v1.5 client gate — 2026-10-21 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
