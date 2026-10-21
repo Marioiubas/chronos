@@ -9,6 +9,56 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.5 client gate — 2026-10-21
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** the notes commit below, checked out clean in a separate
+`git worktree`. It contains:
+- ADR-0016 `95fa252`;
+- the clients, sessions, demo, metrics, and tests `624c599`;
+- EXP-0020's pre-registration `e0cc076` and its datasets `3eedce7`;
+- the notes `088fdf3`, the survivor tests `2f6c6d4` and `1013754`, and this
+  record.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at the notes commit | Running when this table was first committed; the result replaces this row |
+| `experiment` on all ten committed plans | Running when this table was first committed; the result replaces this row |
+| `timeline`, and `report`'s summary, series, and timeline-summary tables, for EXP-0017, EXP-0018, and EXP-0019 | Running when this table was first committed; the result replaces this row |
+| `verify` on the working tree then committed as `624c599` | **Passed**, exit 0. 267 passed, 0 failed. 60 deterministic and 11 Swing/AWT sources. Seventeen packaged runs matched their fixtures twice, including the three `client` traces and the client plan |
+| `experiment` on all nine earlier plans, same working tree | Every run row unchanged, and EXP-0017 to EXP-0019's timeline tables too: the request field prints nothing when absent |
+| `report` for EXP-0020 at `e0cc076`, from a clean worktree | 480 runs in about a second; the datasets in [EXP-0020](../06-experiments/EXP-0020-client-retries.md) |
+
+**Mutation probe,** first round at `3eedce7` from a clean worktree
+(`probe2.sh`; a no-op control passed both `test` and `verify`):
+
+| Area | Mutants | Killed by tests |
+|---|---|---|
+| `RaftNode` (member as client, follower appends, hint, request ID, replication, sessions, duplicates executed, which leader answers, followers answering, sessions across a crash, applied index) | 11 | 11 |
+| `RaftClient` (validation, first guess, own server, timeout and refusal targets, stale answers, cancelling, hints, the three modes, attempts, the timer) | 18 | 18 |
+| `RaftCluster` (clients as members, servers check, `converged`, client on an unknown node) | 4 | 4 |
+| `RaftInvariants` (repeat allowed, ignore before execution, reset on recovery, request in the state check) | 4 | 4 |
+| `RunMetrics` (requests, acknowledged, executions, per-client key, duplicates, commands) | 6 | 5 |
+| `ExperimentPlan` and `ExperimentRunner` (`metrics clients`, client charts, columns) | 6 | 6 |
+| `ClientScenario` (the crash rule's command, tick, and majority; executions; client node) | 5 | 3 |
+| Values (printing, `ClientReply` and `EntryApplied` validation) | 4 | 4 |
+| **Total** | **58** | **55** |
+
+- **Survivors:**
+  - `R4` (executions keyed by command text alone): equivalent with one
+    client. Killed by a test with two clients sending the same text
+    (`2f6c6d4`).
+  - `S3` (half the members counted as a majority): equivalent on odd sizes,
+    and on even ones with fixed latency, where all followers store an entry
+    in the same tick. Killed by a test on a four-member cluster built from
+    initial logs (`1013754`).
+- **An invalid mutant:** `S4` failed to compile (its lambda parameter clashed
+  with a local variable), so its "kill" tested nothing. Rewritten as `S4b`.
+- **Second round** at `1013754` (control, `R4`, `S3`, `S4b`): all three killed
+  by tests; the control passed.
+
 ## v1.4 cluster-shape gate — 2026-10-21 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
