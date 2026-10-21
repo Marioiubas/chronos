@@ -9,25 +9,32 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.4 cluster-shape gate — 2026-10-21
+## v1.4 cluster-shape gate — 2026-10-21 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
 Linux 6.18 x86_64.
 
-**Source:** the notes commit below, checked out clean in a separate
-`git worktree`. It contains:
+**Source:** clean `82abb26`, checked out in a separate `git worktree`. It
+contains:
 - ADR-0015 `600e95d`;
 - the cluster lines, demos on other sizes, and tests `ba5dca3`;
 - EXP-0019's pre-registration `d6b2c20` and its datasets `07e7b1c`;
-- the notes.
+- the notes `82abb26`.
+
+Tool and sources were unmodified.
 
 | Command | Actual result |
 |---|---|
-| `java tools/Chronos.java verify` at the notes commit | Running when this table was first committed; the result replaces this row |
-| `experiment` on all nine committed plans | Running when this table was first committed; the result replaces this row |
-| `timeline`, and `report`'s summary, series, and timeline-summary tables, for EXP-0017, EXP-0018, and EXP-0019 | Running when this table was first committed; the result replaces this row |
+| `java tools/Chronos.java verify` at `82abb26` | **Passed**, exit 0. 242 passed, 0 failed, 242 total. Architecture rules hold in 54 deterministic-package sources and 11 Swing/AWT sources. 96 Markdown files and 780 local links. Thirteen packaged runs matched their fixtures and repeated their output |
+| `experiment` on all nine committed plans at `82abb26` | Every run row equals the committed datasets: EXP-0002, 0011, 0013, 0014, 0015, 0016, 0017, 0018, and 0019 (4090 runs) |
+| `timeline`, and `report`'s summary and series tables, for EXP-0017, EXP-0018, and EXP-0019, and EXP-0019's timeline summary | Every row equals the committed tables below the provenance line |
 | `verify` on the working tree then committed as `ba5dca3` (before the experiment) | **Passed**, exit 0. 242 passed, 0 failed. 54 deterministic and 11 Swing/AWT sources. Thirteen packaged runs matched their fixtures twice, including the new cluster plan |
 | `report` for EXP-0019 at `d6b2c20`, from a clean worktree | 1800 runs in about 4 seconds; the datasets in [EXP-0019](../06-experiments/EXP-0019-timing-and-size.md) |
+
+**Hashes at `82abb26`:** JAR SHA-256 `5203c0ea…7a7696`, with
+`Chronos-Source-Digest` `e4c88643…f914` (unchanged since `ba5dca3`: the later
+commits touched only data and notes). New fixtures: `experiment-clusters.plan`
+and `experiment-clusters.csv`.
 
 **Regeneration before the experiment** (the working tree then committed as
 `ba5dca3`; source digest `e4c88643…f914`, the same as in EXP-0019's
