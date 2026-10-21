@@ -30,5 +30,8 @@ and [template](../90-templates/experiment-template.md).
 | [EXP-0013](EXP-0013-prevote-partition.md) | Does PreVote remove the disruptive rejoin without changing safety? | Verified at `3053ad2`: 160 runs, no violations; one leader in 40/40 majority-leader PreVote runs (0/40 without); leaderless three-node side 7/40 against 4/40 ([data](data/exp-0013-summary.csv)) |
 | [EXP-0014](EXP-0014-prevote-loss.md) | Does PreVote stop leader churn under message loss, and what does it cost? | Verified at `3053ad2`: 300 runs; with PreVote no leader was deposed at any loss level (1.00 leader terms against 3.93 at 300 per mille); first leader +4 ticks without loss ([data](data/exp-0014-summary.csv)) |
 
+| [EXP-0015](EXP-0015-checkquorum-stale-leader.md) | With CheckQuorum, does a cut-off leader stop silently losing commands, and what does stepping down cost with and without PreVote? | Planned; hypotheses committed before the first run |
+| [EXP-0016](EXP-0016-checkquorum-loss.md) | How often does message loss make a working leader step down under CheckQuorum? | Planned; hypotheses committed before the first run |
+
 Build duration is not a simulation benchmark. Deterministic repeatability is not
 Raft correctness, real distributed performance, or a production reliability claim.

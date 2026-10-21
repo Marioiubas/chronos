@@ -1,0 +1,13 @@
+# chronos-experiment/1 name=exp-0016
+scenario script:elections-only.script
+scenario script:elections-only-prevote.script
+scenario script:elections-only-checkquorum.script
+scenario script:elections-only-prevote-checkquorum.script
+seeds 1-30
+conditions jitter=0 loss=0
+conditions jitter=0 loss=50
+conditions jitter=0 loss=100
+conditions jitter=0 loss=200
+conditions jitter=0 loss=300
+chart leader_terms
+chart final_term

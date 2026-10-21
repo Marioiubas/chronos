@@ -1,0 +1,14 @@
+# chronos-experiment/1 name=exp-0015
+scenario stale-leader
+scenario stale-leader-prevote
+scenario stale-leader-checkquorum
+scenario stale-leader-prevote-checkquorum
+scenario partition-majority-leader
+scenario partition-majority-leader-checkquorum
+seeds 1-20
+conditions jitter=0 loss=0
+conditions jitter=2 loss=50
+chart accepted_not_applied
+chart rejected
+chart leader_terms
+chart final_term
