@@ -1,0 +1,14 @@
+# chronos-experiment/1 name=exp-0021-long
+scenario script:elections-long.script
+scenario script:elections-long-prevote.script
+scenario script:elections-long-checkquorum.script
+scenario script:elections-long-prevote-checkquorum.script
+cluster nodes=5 timeout=40-80 heartbeat=16 latency=2
+cluster nodes=5 timeout=40-80 heartbeat=16 latency=4
+cluster nodes=5 timeout=40-80 heartbeat=8 latency=2
+seeds 1-50
+conditions jitter=0 loss=200
+conditions jitter=0 loss=300
+chart leader_terms
+chart first_leader_tick
+series available

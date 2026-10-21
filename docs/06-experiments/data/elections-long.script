@@ -1,0 +1,2 @@
+# chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8 seed=0 jitter=0 loss=0
+t=800 end
