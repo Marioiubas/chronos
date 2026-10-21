@@ -1,0 +1,14 @@
+# chronos-experiment/1 name=exp-0020
+scenario client-at-most-once
+scenario client-at-least-once
+scenario client-exactly-once
+scenario client-exactly-once-prevote-checkquorum
+seeds 1-30
+conditions jitter=0 loss=0
+conditions jitter=0 loss=100
+conditions jitter=0 loss=200
+conditions jitter=0 loss=300
+chart client_duplicates
+chart client_executed
+chart client_completed
+metrics clients
