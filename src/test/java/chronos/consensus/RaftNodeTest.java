@@ -140,7 +140,9 @@ public final class RaftNodeTest {
                 new TestCase("RaftNodeTest.readIndexWaitsForACommitThenAConfirmedRound", suite::readIndexWaitsForACommitThenAConfirmedRound),
                 new TestCase("RaftNodeTest.onlyEchoesOfARoundConfirmItsReads", suite::onlyEchoesOfARoundConfirmItsReads),
                 new TestCase("RaftNodeTest.followersEchoTheProbeInEveryReply", suite::followersEchoTheProbeInEveryReply),
-                new TestCase("RaftNodeTest.leaderThatStepsDownRefusesWaitingReads", suite::leaderThatStepsDownRefusesWaitingReads)
+                new TestCase("RaftNodeTest.leaderThatStepsDownRefusesWaitingReads", suite::leaderThatStepsDownRefusesWaitingReads),
+                new TestCase("RaftNodeTest.halfOfAnEvenClusterDoesNotConfirmARead", suite::halfOfAnEvenClusterDoesNotConfirmARead),
+                new TestCase("RaftNodeTest.readsDoNotOutliveTheLeadershipThatTookThem", suite::readsDoNotOutliveTheLeadershipThatTookThem)
         );
     }
 
@@ -1009,5 +1011,54 @@ public final class RaftNodeTest {
                 "t=15 QueryReply[sequence=2, answered=false, value=null, index=0, leaderHint=n3]"),
                 receivedOfKind(late, N4, "QueryReply"));
         assertEquals(new RaftState(2, Role.FOLLOWER, null, N3), late.subject().state());
+    }
+
+    private void halfOfAnEvenClusterDoesNotConfirmARead() {
+        // Four members: n1 leads from t=7 and commits at t=9; the query from client n5 starts round 1 at t=10.
+        var n5 = new NodeId(5);
+        var cluster = cluster(5, List.of(N1, N2, N3, N4), PROMPT, List.of(), Map.of(
+                N2, List.of(new Planned(6, N1, new RaftMessage.VoteReply(1, true)),
+                        new Planned(8, N1, new RaftMessage.AppendReply(1, true, 1)),
+                        new Planned(11, N1, new RaftMessage.AppendReply(1, true, 1, 1))),
+                N3, List.of(new Planned(6, N1, new RaftMessage.VoteReply(1, true)),
+                        new Planned(8, N1, new RaftMessage.AppendReply(1, true, 1)),
+                        new Planned(13, N1, new RaftMessage.AppendReply(1, true, 1, 1))),
+                n5, List.of(new Planned(9, N1, query(1, ReadMode.READ_INDEX)))));
+        cluster.network().runUntil(new SimTime(14), 1000);
+        // n1 and n2 are two of four: not a majority, so nothing is answered yet.
+        assertEquals(List.of(), receivedOfKind(cluster, n5, "QueryReply"));
+        cluster.network().runUntil(new SimTime(15), 1000);
+        assertEquals(List.of("t=15 QueryReply[sequence=1, answered=true, value=null, index=1, leaderHint=n1]"),
+                receivedOfKind(cluster, n5, "QueryReply"));
+    }
+
+    private void readsDoNotOutliveTheLeadershipThatTookThem() {
+        // A read waiting for round 1 when a term-2 leader appears is refused; when n1 leads again in term 3,
+        // its heartbeats carry no probe, and a late echo of round 1 answers nothing.
+        var steppedDown = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
+                N2, voteThenAnswer(new Planned(8, N1, new RaftMessage.AppendReply(1, true, 1)),
+                        new Planned(18, N1, new RaftMessage.VoteReply(3, true)),
+                        new Planned(20, N1, new RaftMessage.AppendReply(3, true, 2, 1))),
+                N4, List.of(new Planned(9, N1, query(1, ReadMode.READ_INDEX))),
+                N3, List.of(new Planned(11, N1, new RaftMessage.AppendEntries(2, 1, 1, List.of(), 1)))));
+        steppedDown.network().runUntil(new SimTime(25), 1000);
+        assertEquals(new RaftState(3, Role.LEADER, N1, N1), steppedDown.subject().state());
+        assertEquals(List.of("t=13 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=null]"),
+                receivedOfKind(steppedDown, N4, "QueryReply"));
+        assertFalse(receivedOfKind(steppedDown, N2, "AppendEntries").stream()
+                .anyMatch(line -> line.contains("term=3") && line.contains("probe=")));
+        // A crash loses a waiting read: after recovery n1 leads term 2 and answers only the new read.
+        var crashed = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
+                N2, voteThenAnswer(new Planned(8, N1, new RaftMessage.AppendReply(1, true, 1)),
+                        new Planned(18, N1, new RaftMessage.VoteReply(2, true)),
+                        new Planned(20, N1, new RaftMessage.AppendReply(2, true, 2)),
+                        new Planned(23, N1, new RaftMessage.AppendReply(2, true, 2, 1))),
+                N4, List.of(new Planned(9, N1, query(1, ReadMode.READ_INDEX)), new Planned(21, N1, query(2, ReadMode.READ_INDEX)))));
+        crashed.network().scheduleCrash(new SimTime(11), N1);
+        crashed.network().scheduleRecover(new SimTime(12), N1);
+        crashed.network().runUntil(new SimTime(30), 1000);
+        assertEquals(new RaftState(2, Role.LEADER, N1, N1), crashed.subject().state());
+        assertEquals(List.of("t=25 QueryReply[sequence=2, answered=true, value=null, index=2, leaderHint=n1]"),
+                receivedOfKind(crashed, N4, "QueryReply"));
     }
 }
