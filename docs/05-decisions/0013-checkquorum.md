@@ -207,3 +207,32 @@ observations), [ADR-0009](0009-replication-recovery-partitions.md) (partitions
 and client commands), [ADR-0011](0011-experiment-runner.md), and
 [ADR-0012](0012-prevote.md). Sources: the dissertation §6.2, and etcd's
 `raft.go`, both in [sources](../08-research/sources.md).
+
+## Implementation notes (2026-10-21)
+
+The decision stands. Details the code (`fe60e2f`, `a107866`, `f026b65`) adds:
+
+- **When the set is emptied** (refines item 6):
+  - when a leadership starts, and after each passing check;
+  - **not on step-down:** emptying it there would be unobservable, because a
+    non-leader ignores replies and the next leadership starts empty anyway;
+  - `onRecover` still empties it with every other volatile field, keeping the
+    class's contract that recovery resets all volatile state. The mutation
+    probe records that reset as equivalent by design.
+- **The guard against a `quorum` timer firing on a non-leader** is unreachable,
+  because every step-down cancels the timer. It is kept on purpose to fail
+  loudly, like PreVote's guard on a leader's election timer.
+- **Shared wait for a leader.** `stale-leader` reuses the partition scenario's
+  wait for the first leader, extracted as `PartitionScenario.runToFirstLeader`.
+  The partition runs are unchanged; EXP-0015's control arm proves it row for
+  row.
+- **Wider charts.** EXP-0016 charts 20 groups. Charts beyond ten bars are now
+  drawn wider, so each label keeps a ten-bar chart's slot.
+- **Results:**
+  - [EXP-0015](../06-experiments/EXP-0015-checkquorum-stale-leader.md):
+    - lost commands fell from 8 to 1–3;
+    - CheckQuorum alone caused a disruptive rejoin, which PreVote prevented in
+      39 of 40 pairs.
+  - [EXP-0016](../06-experiments/EXP-0016-checkquorum-loss.md):
+    - no step-down at 0–100‰ loss;
+    - with PreVote, 12 of 30 runs at 300‰ had a working leader give way.

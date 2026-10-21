@@ -94,8 +94,9 @@ rule (current term only, hence the no-op), and the monitors' list.
 **Notes:**
 - Implemented: elections, heartbeats, log replication, commitment, apply,
   durable versus volatile state on crash and recovery.
-- Opt-in since v1.1: PreVote (slide 12b).
-- Not implemented: CheckQuorum, membership changes, snapshots, client retries.
+- Opt-in since v1.1: PreVote (slide 12b); since v1.2: CheckQuorum (slide 12c).
+- Not implemented: leadership transfer, membership changes, snapshots, client
+  retries.
 - The monitors check election safety, log matching, leader completeness, and
   state-machine safety on every trace. They can find counterexamples; they do not
   prove correctness.
@@ -181,6 +182,31 @@ pipeline plan → runs → metrics → CSV → summary → chart, and a provenan
     leaderless when a command arrived, against 4).
 - **Honesty:** the hypotheses were committed first. One aborted attempt and its
   fix are in the record.
+
+## 12c. Result 4: CheckQuorum (EXP-0015, EXP-0016)
+
+**Shows:**
+- the `accepted_not_applied` and `leader_terms` charts of
+  [EXP-0015](../06-experiments/EXP-0015-checkquorum-stale-leader.md);
+- the `leader_terms` chart of
+  [EXP-0016](../06-experiments/EXP-0016-checkquorum-loss.md);
+- two lines of the `stale-leader prevote=on checkquorum=on` trace (t=111 and
+  t=120).
+
+**Notes:**
+- **Source:** Ongaro's dissertation, section 6.2. A leader steps down when a
+  whole election timeout passes without replies from a majority. The mechanism
+  follows the etcd library: one check per 20-tick window.
+- **Benefit:** a leader cut off alone lost all 8 of its client's commands
+  without CheckQuorum. With it, it lost 1 to 3 and refused the rest. The bound of
+  three was derived from the rule before the run.
+- **Interaction:**
+  - CheckQuorum alone made the cut-off node stand for higher terms and depose
+    the other side at the heal (2.7 leader terms against 2.0);
+  - with PreVote as well it did not, except in one pair, which is reported as
+    a failed hypothesis.
+- **Cost:** none up to 10% message loss. At 30%, 12 of 30 runs had a working
+  leader step down although nothing had failed.
 
 ## 13. How it is verified
 

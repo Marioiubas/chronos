@@ -167,6 +167,39 @@ would hide.
 - **Experiments:** EXP-0013 and EXP-0014 carry their own controls. The PreVote-off
   arm must equal the earlier dataset row for row.
 
+## CheckQuorum checks (v1.2, implemented)
+
+- **Scripted peers** (`RaftNodeTest`), one rule per test:
+  - with no majority of replies in a window, the leader steps down in its term,
+    keeping its vote. It refuses commands with no hint, stops heartbeats, and
+    stands again when its election timer fires;
+  - with a majority it stays, and each window starts empty;
+  - refusals count, but earlier-term replies and repeats do not;
+  - half of an even cluster is no quorum;
+  - without CheckQuorum, no quorum timer ever starts;
+  - a single node never steps down, and its checks come exactly every minimum
+    timeout, even when timeouts are drawn from a range;
+  - a new leadership starts with an empty set, and a higher term cancels the
+    pending check;
+  - with PreVote, the stepped-down leader becomes a pre-candidate in its term.
+- **Monitor** (`RaftValuesTest`): leading a term again after its leadership
+  ended is reported, also across a recovery. Leading the next term after an
+  election is not reported.
+- **Cluster runs** (`RaftClusterTest`):
+  - both safety sweeps run in all four PreVote/CheckQuorum combinations;
+  - a leader cut off alone steps down within 40 ticks, and every later command
+    is refused;
+  - with a majority kept, CheckQuorum changes no leader or term.
+- **Surface:**
+  - the `checkquorum=on|off` option and lab header field;
+  - the catalog's four configurations;
+  - the `stale-leader` scenario, including its wait for a leader;
+  - wider charts beyond ten bars;
+  - a golden master, `stale-leader prevote=on checkquorum=on`, in `verify`.
+- **Experiments:** EXP-0015 and EXP-0016 carry controls (EXP-0002 and EXP-0014,
+  row for row). They also compare each CheckQuorum run with its twin run
+  without it, in every column but `events`.
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action
@@ -227,8 +260,8 @@ would hide.
   architecture violations ([EXP-0012](../06-experiments/EXP-0012-experiment-runner.md)).
 
 The utility compiles tests against only main classes and the JDK. It packages a
-standalone JAR and checks all ten packaged runs (nine demos, one with PreVote,
-and the smoke experiment), in separate JVM runs, against committed fixtures under
+standalone JAR and checks all eleven packaged runs (ten demos, one with PreVote,
+one with PreVote and CheckQuorum, and the smoke experiment), in separate JVM runs, against committed fixtures under
 `src/test/fixtures/` (line endings normalized), twice each.
 
 ## Checking that tests can fail

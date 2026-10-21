@@ -17,8 +17,11 @@ tags: [chronos]
 - v0.5 Swing/AWT laboratory: complete.
 - v1.0 experiment runner, datasets, charts, and presentation drafts: complete
   (the end of the original roadmap).
-- **v1.1 PreVote: complete**, chosen by the owner after v1.0, and verified on
-  Java 25 (2026-10-21; final revision in [verification](verification.md)).
+- v1.1 PreVote: complete, chosen by the owner after v1.0.
+- **v1.2 CheckQuorum: complete**, chosen by the owner after v1.1, and verified
+  on Java 25 (2026-10-21; final revision in [verification](verification.md)).
+- v1.3 time-series metrics: committed by the owner; not started (needs its ADR
+  first).
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.
@@ -28,18 +31,40 @@ only the standard JDK.
 | Scheduler | `(time, sequence)` order, bounded drain, `Throwable` freeze, `runUntil(horizon)` | Tests pass at `6e9483a` |
 | Randomness | Project-owned `SplitMix64`; keyed streams per link and per node | Published vectors reproduced |
 | Network | Topology, messages, seeded jitter/loss, named timers, `draw`, typed `Observation`s; crash, **recovery**, **partitions** (delivery-time rule), **client input**; trace schema 4 | Facility, fault, and seeded tests passed |
-| Raft | `RaftNode` (Figure 2 for fixed membership): elections, heartbeats, replication with consistency check and conflict-only truncation, current-term commit with a no-op, ordered apply, recovery, command rejection; **opt-in PreVote** (`RaftConfig.preVote`: a pre-candidate role, the voter's lease rule; ADR-0012); `RaftCluster` wiring; `RaftInvariants` trace and final-log monitors, including "a pre-candidate keeps its term" | Scripted-peer, cluster, scenario, and monitor tests passed ([EXP-0009](../06-experiments/EXP-0009-raft-replication.md); PreVote: [EXP-0013](../06-experiments/EXP-0013-prevote-partition.md), [EXP-0014](../06-experiments/EXP-0014-prevote-loss.md)) |
+| Raft | `RaftNode` (Figure 2 for fixed membership): elections, heartbeats, replication with consistency check and conflict-only truncation, current-term commit with a no-op, ordered apply, recovery, command rejection; opt-in PreVote (`RaftConfig.preVote`: a pre-candidate role, the voter's lease rule; ADR-0012); **opt-in CheckQuorum** (`RaftConfig.checkQuorum`: a `quorum` timer every `electionTimeoutMin`, step-down in the same term; ADR-0013); `RaftCluster` wiring; `RaftInvariants` trace and final-log monitors, including "a pre-candidate keeps its term" and "a node leads a term at most once" | Scripted-peer, cluster, scenario, and monitor tests passed ([EXP-0009](../06-experiments/EXP-0009-raft-replication.md); PreVote: [EXP-0013](../06-experiments/EXP-0013-prevote-partition.md), [EXP-0014](../06-experiments/EXP-0014-prevote-loss.md); CheckQuorum: [EXP-0015](../06-experiments/EXP-0015-checkquorum-stale-leader.md), [EXP-0016](../06-experiments/EXP-0016-checkquorum-loss.md)) |
 | Laboratory (v0.5) | `visualization`: `LabSession` (controls at the current tick, recorded), `LabScript` (`chronos-lab/1`), `ClusterView` read model; `ui`: Swing window that owns its components, controller without Swing | Parity, script, read-model, controller, and headless Swing tests; real window under Xvfb ([EXP-0010](../06-experiments/EXP-0010-laboratory.md)) |
 | Experiments (v1.0) | `experiment`: `ExperimentPlan` (`chronos-experiment/1`), `Scenario`, 14 `Metric`s computed from the trace, `ExperimentRunner`, `ResultTable` (CSV, summaries); `chart`: `BarChart`; `app`: scenario catalog (demos and `script:PATH`), provenance from the JAR manifest | Plan, metric, runner, table, chart, and command tests; smoke fixture; probe ([EXP-0012](../06-experiments/EXP-0012-experiment-runner.md)) |
-| Demos and commands | `flood`, `raft`, `replicate`, `partition minority-leader\|majority-leader`, `ordering`; `lab`, `script FILE`, `render FILE PNG`; `experiment PLAN`, `report PLAN DIR`; **`prevote=on\|off`** for the Raft demos and `lab` | Ten packaged runs (nine demos, one with PreVote, and the smoke experiment) matched fixtures twice |
-| Experiment records | [EXP-0002](../06-experiments/EXP-0002-majority-partition.md) (80-run partition sweep); [EXP-0011](../06-experiments/EXP-0011-loss-and-elections.md) (150 runs, loss 0–300‰); [EXP-0013](../06-experiments/EXP-0013-prevote-partition.md) and [EXP-0014](../06-experiments/EXP-0014-prevote-loss.md) (PreVote before and after, 160 and 300 runs) | Committed datasets under `docs/06-experiments/data/` regenerate byte for byte; 0 violations in all 690 rows (the control arms of EXP-0013 and EXP-0014 repeat EXP-0002 and EXP-0011) |
-| Tests | Explicit runner, 196 registered cases | 196 passed, 0 failed; v1.1 probe in [verification](verification.md); v1.0 probe in [EXP-0012](../06-experiments/EXP-0012-experiment-runner.md); v0.5: 48/48 ([EXP-0010](../06-experiments/EXP-0010-laboratory.md)); v0.4: 127/127 ([EXP-0009](../06-experiments/EXP-0009-raft-replication.md)) |
+| Demos and commands | `flood`, `raft`, `replicate`, `partition minority-leader\|majority-leader`, **`stale-leader`**, `ordering`; `lab`, `script FILE`, `render FILE PNG`; `experiment PLAN`, `report PLAN DIR`; `prevote=on\|off` and **`checkquorum=on\|off`** for the Raft demos and `lab` | Eleven packaged runs (ten demos, one with PreVote, one with PreVote and CheckQuorum, and the smoke experiment) matched fixtures twice |
+| Experiment records | [EXP-0002](../06-experiments/EXP-0002-majority-partition.md) (80-run partition sweep); [EXP-0011](../06-experiments/EXP-0011-loss-and-elections.md) (150 runs, loss 0–300‰); [EXP-0013](../06-experiments/EXP-0013-prevote-partition.md) and [EXP-0014](../06-experiments/EXP-0014-prevote-loss.md) (PreVote before and after, 160 and 300 runs); [EXP-0015](../06-experiments/EXP-0015-checkquorum-stale-leader.md) and [EXP-0016](../06-experiments/EXP-0016-checkquorum-loss.md) (CheckQuorum, 240 and 600 runs) | Committed datasets under `docs/06-experiments/data/` regenerate byte for byte; 0 violations in all 1530 rows (each control arm repeats an earlier dataset row for row) |
+| Tests | Explicit runner, 210 registered cases | 210 passed, 0 failed; v1.2 and v1.1 probes in [verification](verification.md); v1.0 probe in [EXP-0012](../06-experiments/EXP-0012-experiment-runner.md); v0.5: 48/48 ([EXP-0010](../06-experiments/EXP-0010-laboratory.md)); v0.4: 127/127 ([EXP-0009](../06-experiments/EXP-0009-raft-replication.md)) |
 | Build tooling | `verify` = build, test, `check-architecture`, docs, packaged-run fixtures; the JAR manifest records the commit and a source digest; `tools/LabWalkthrough.java` for a real display | `verify` exit 0 (see [verification](verification.md)) |
 | Architecture rules | Deterministic rules for `core`/`simulation`/`network`/`consensus`/`experiment`/`visualization`; AWT rules for `ui` and `chart` | 50 deterministic and 9 AWT sources passed; injected violations rejected |
 | GitHub | [Marioiubas/chronos](https://github.com/Marioiubas/chronos), private | Work branch `claude/blissful-gates-63nq3i`, pushed under the user's standing authorization |
 | Hosted CI | Foundation CI (Temurin 25) | Not running: account Actions spending-limit/payment block |
 | Presentation | Draft deck outline with speaker notes, figure commands, live-demo plan, rehearsal checklist, defense questions | Figures regenerated; live-demo steps replayed through `LabController`. Not rehearsed by the student |
-| Future | No milestone after v1.1 is committed; candidates in the [backlog](../99-claude/backlog.md) | Not started |
+| Future | v1.3 time-series metrics, committed by the owner; other candidates in the [backlog](../99-claude/backlog.md) | Not started |
+
+## What v1.2 does
+
+- **CheckQuorum, opt-in** (`RaftConfig.checkQuorum`, `checkquorum=on`, or
+  `checkquorum=on` in a lab script's header). Every `electionTimeoutMin` ticks,
+  a leader checks whether a majority, counting itself, sent an AppendEntries
+  reply of its term since the last check.
+  - With a majority, it checks again after another window.
+  - Without one, it steps down in the same term with the same vote. From then
+    on its clients are refused ("no leader") instead of losing commands.
+- **`stale-leader` demo:** the leader is cut off alone while its client keeps
+  sending commands. Each command is reported as applied, rejected, or lost.
+- **Evidence:**
+  - a cut-off leader lost 1 to 3 commands instead of 8 (EXP-0015);
+  - without PreVote, CheckQuorum makes the cut-off node depose the other side's
+    leader at the heal. With PreVote it does not, except in one pair, which is
+    reported as such;
+  - no step-down at 0–100‰ loss. With PreVote, 12 of 30 runs at 300‰ had a
+    working leader give way (EXP-0016).
+- With CheckQuorum off, every earlier trace and dataset is unchanged.
+
+Design: [ADR-0013](../05-decisions/0013-checkquorum.md).
 
 ## What v1.1 does
 
@@ -136,9 +161,11 @@ Design: [ADR-0009](../05-decisions/0009-replication-recovery-partitions.md).
 - The laboratory has been run on a virtual display (Xvfb) only, not yet on a
   physical desktop. Its "timeline" is the event log plus rewind, not a graphical
   time axis.
-- PreVote is opt-in and off by default, so the demos still show the disruptive
-  rejoin unless `prevote=on`. No CheckQuorum or leadership transfer: a cut-off
-  leader keeps believing it leads until it hears a higher term.
+- PreVote and CheckQuorum are opt-in and off by default, so the demos still show
+  the disruptive rejoin and the stale leader unless switched on.
+- CheckQuorum bounds a cut-off leader's losses but does not end them: commands
+  it accepts in its first 20 to 30 ticks are still lost.
+- No leadership transfer, and no lease rule on real votes (§4.2.3).
 - Fixed membership only. No snapshots, log compaction, linearizable reads, or
   client retries (so no exactly-once semantics).
 - Durable writes are modeled as instantaneous and atomic; no disk faults.
@@ -147,7 +174,8 @@ Design: [ADR-0009](../05-decisions/0009-replication-recovery-partitions.md).
 - Experiment metrics are end-of-run summaries in ticks and counts. They are not
   time series and not performance benchmarks. `converged` is a snapshot at the
   horizon.
-- Plans vary seeds and network conditions only, not Raft timing or cluster size.
+- Plans vary seeds and network conditions only, not Raft timing or cluster size,
+  so CheckQuorum's window was measured at one length (20 ticks).
 - The presentation materials are drafts. They are not evidence that the student
   understands the code, and the course has not approved them.
 

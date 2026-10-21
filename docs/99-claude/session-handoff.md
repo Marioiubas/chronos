@@ -11,14 +11,19 @@ tags: [chronos]
 
 ## Current state (2026-10-21)
 
-**v0.1 through v1.1 are complete.** v1.1 is opt-in PreVote, which the owner chose
-after the original roadmap ended at v1.0. For v1.1, see
-[verification](../01-project/verification.md) for the final revision and counts,
-[ADR-0012](../05-decisions/0012-prevote.md),
-[EXP-0013](../06-experiments/EXP-0013-prevote-partition.md),
-[EXP-0014](../06-experiments/EXP-0014-prevote-loss.md), and the
-[v1.1 journal](../07-journal/2026-10-21-v1.1-prevote.md). Earlier: v1.0's
-experiment runner ([ADR-0011](../05-decisions/0011-experiment-runner.md),
+**v0.1 through v1.2 are complete.** The owner chose each milestone after the
+original roadmap ended at v1.0.
+- **v1.2 opt-in CheckQuorum:** [ADR-0013](../05-decisions/0013-checkquorum.md),
+  [EXP-0015](../06-experiments/EXP-0015-checkquorum-stale-leader.md),
+  [EXP-0016](../06-experiments/EXP-0016-checkquorum-loss.md), and the
+  [v1.2 journal](../07-journal/2026-10-21-v1.2-checkquorum.md).
+- **v1.1 opt-in PreVote:** [ADR-0012](../05-decisions/0012-prevote.md),
+  [EXP-0013](../06-experiments/EXP-0013-prevote-partition.md), and
+  [EXP-0014](../06-experiments/EXP-0014-prevote-loss.md).
+
+See [verification](../01-project/verification.md) for the final revisions and
+counts. Earlier: v1.0's experiment runner
+([ADR-0011](../05-decisions/0011-experiment-runner.md),
 [EXP-0012](../06-experiments/EXP-0012-experiment-runner.md)).
 
 **Standing authorization ([provenance](../01-project/provenance.md)):** progress
@@ -81,14 +86,24 @@ For each milestone:
 8. For a new experiment, commit and push the plan and hypotheses before the
    first run (pre-registration, as in EXP-0011).
 
-## Next step: v1.2, then v1.3
+## Next step: v1.3 time-series metrics
 
-The owner committed two milestones on 2026-10-21, in this order:
-1. **v1.2 CheckQuorum**, in progress. The design is
-   [ADR-0013](../05-decisions/0013-checkquorum.md).
-2. **v1.3 time-series metrics**, which needs its own ADR before any code.
+The owner committed v1.3 on 2026-10-21, together with v1.2. It needs its own ADR
+(ADR-0014) before any code. Questions the ADR must settle:
+- what is sampled, and when (per tick or per event);
+- how the series are stored without changing the committed datasets' CSV
+  columns;
+- how a series is charted.
 
 After v1.3, ask the owner which [backlog](backlog.md) candidate comes next.
+
+**Lessons from v1.2:**
+- Design the scenario that can show a feature's *benefit* together with the
+  feature (`stale-leader`); an existing scenario may only show its costs.
+- Derive bounds from the rule before the run (at most 3 lost commands). A
+  hypothesis that fails in one pair is reported as "not supported", with its
+  mechanism, not explained away.
+- Charts beyond ten bars need more width; look at every chart before recording.
 
 **Lessons from v1.1:**
 - When an experiment's scenario cannot proceed (no leader to place a partition
@@ -98,6 +113,6 @@ After v1.3, ask the owner which [backlog](backlog.md) candidate comes next.
   original test. Write a separate test that asserts safety and records the
   liveness outcome exactly.
 
-Owner items still open: the student's explain-back (study plan items 1–27),
+Owner items still open: the student's explain-back (study plan items 1–30),
 rehearsing and rewriting the presentation, course rules, a license, CI billing,
 and a run of the laboratory on a real desktop.

@@ -54,6 +54,17 @@ tags: [chronos]
 - EXP-0013's first attempt aborted. What happened, what changed, and why is that
   recorded instead of hidden?
 - What problem does PreVote *not* solve that CheckQuorum would?
+- What does a leader with CheckQuorum count, how often, and why does a refused
+  AppendEntries reply still count?
+- Why can a cut-off leader still lose up to three commands with CheckQuorum,
+  and why never the fourth (EXP-0015)?
+- Why did CheckQuorum *alone* create a disruptive rejoin that was not there
+  before, and why does PreVote remove it?
+- Why did CheckQuorum need a new monitor check ("a node leads a term at most
+  once") that earlier versions did not?
+- EXP-0015's H5 failed in one pair of 40. What happened, and why is that
+  reported as "not supported" instead of being explained away?
+- Why is CheckQuorum free at 100‰ loss but not at 300‰ (EXP-0016)?
 - Why can a 3-node majority side stay leaderless longer than a 5-node cluster?
 - What does `RaftCluster` do, and why does it have no method that changes a node?
 - Why does the laboratory window never see a `RaftNode`, and what enforces that?

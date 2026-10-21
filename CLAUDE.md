@@ -8,9 +8,9 @@ elections (ADR-0008); v0.4 Raft replication, recovery, partitions, and client
 commands (ADR-0009, EXP-0002, EXP-0009); v0.5 Swing/AWT laboratory with replayable
 scripts (ADR-0010, EXP-0010); v1.0 experiment runner, datasets, charts, and draft
 presentation (ADR-0011, EXP-0011, EXP-0012); v1.1 opt-in PreVote (ADR-0012,
-EXP-0013, EXP-0014). **Committed by the owner (2026-10-21):** v1.2 CheckQuorum
-(ADR-0013), then v1.3 time-series metrics (needs its own ADR first). After v1.3,
-the owner chooses the next milestone from the backlog. The user has authorized
+EXP-0013, EXP-0014); v1.2 opt-in CheckQuorum (ADR-0013, EXP-0015, EXP-0016).
+**Committed by the owner (2026-10-21):** v1.3 time-series metrics, which needs its
+own ADR first. After v1.3, the owner chooses the next milestone from the backlog. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are
 plans only.
@@ -67,8 +67,9 @@ The packaged program runs with `java -jar build/chronos.jar` (five-node flood tr
 `java -jar build/chronos.jar flood seed=42 jitter=3 loss=150` (seeded variant),
 `java -jar build/chronos.jar raft` (Raft election, leader crash, re-election),
 `java -jar build/chronos.jar replicate` (commands, follower crash and recovery),
-`java -jar build/chronos.jar partition minority-leader` (or `majority-leader`; EXP-0002;
-the Raft demos and `lab` also take `prevote=on`),
+`java -jar build/chronos.jar partition minority-leader` (or `majority-leader`; EXP-0002),
+`java -jar build/chronos.jar stale-leader` (a cut-off leader; ADR-0013; the Raft demos
+and `lab` also take `prevote=on` and `checkquorum=on`),
 `java -jar build/chronos.jar ordering` (v0.1 ordering demo), `lab` (window; needs a display),
 `script FILE` (replay a lab script), `render FILE PNG`, `experiment PLAN` (CSV rows), or
 `report PLAN DIR` (CSVs with provenance, and charts). Generated outputs stay in ignored `build/`;

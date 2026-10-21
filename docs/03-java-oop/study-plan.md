@@ -100,6 +100,20 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
 27. **The cost (v1.1):** with PreVote and no loss, why is the first leader exactly
     4 ticks later in every seed (EXP-0014)? Why can two pre-candidates both pass
     and then split the real vote, and where did that cost show up in EXP-0013?
+28. **CheckQuorum by hand (v1.2):** run `java -jar build/chronos.jar stale-leader
+    prevote=on checkquorum=on`. Find the quorum checks at t=91 and t=111.
+    - Explain why the check at t=91 still passes, 11 ticks after the cut.
+    - Explain why `x=1` to `x=3` are lost and `x=4` to `x=8` are refused.
+    - Then run it without `checkquorum=on` and compare the outcomes.
+29. **Two features that need each other (v1.2):** using EXP-0015, explain why
+    CheckQuorum *without* PreVote makes the cut-off node depose the other side's
+    leader at the heal, and why PreVote prevents it. Which line of `RaftNode`
+    makes the stepped-down node a pre-candidate rather than a candidate?
+30. **A cost under loss (v1.2):** in EXP-0016, no leader stepped down at 100‰,
+    but 12 of 30 did at 300‰ with PreVote.
+    - Explain the mechanism from the seed-1 trace in EXP-0015.
+    - Explain why the pre-registered estimate was too low.
+    - Explain which configuration value would lower the cost.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

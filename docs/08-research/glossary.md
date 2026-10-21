@@ -54,6 +54,8 @@ tags: [chronos]
 | Event Dispatch Thread | Swing's single UI thread; all lab work runs on it, so the session has one writer |
 | Disruptive rejoin | A node that was cut off returns with a higher term and deposes a working leader; opt-in PreVote prevents it (v1.1, EXP-0013) |
 | PreVote | An election phase in which a node asks whether a majority would vote for it before it raises its term (Ongaro 2014, section 9.6; ADR-0012) |
+| CheckQuorum | A leader steps down in its own term when no majority has answered it within an election timeout (Ongaro 2014, section 6.2; ADR-0013, opt-in since v1.2) |
+| Stale leader | A node that still believes it leads but can no longer reach a majority, so it accepts commands it can never commit; CheckQuorum bounds how long this lasts (EXP-0015) |
 | Pre-candidate | The role of a node collecting pre-votes: same term, same vote, no known leader (`PRE_CANDIDATE`) |
 | Lease rule | A voter refuses a pre-vote while it has heard from a leader within the minimum election timeout |
 | Proposed term | The term a pre-vote asks about (current + 1); nobody holds it, so no node adopts it |

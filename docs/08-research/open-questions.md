@@ -22,7 +22,8 @@ These questions do not block the v0.1 foundation. Resolve them before affected w
 | What RNG and stream partition scheme should be used? | Random latency/loss/elections | **Resolved** by [ADR-0007](../05-decisions/0007-seeded-variability.md): SplitMix64, keyed streams per consumer |
 | What is the crash/durability model? | v0.4 recovery | **Resolved** by [ADR-0009](../05-decisions/0009-replication-recovery-partitions.md): the behavior object is disk plus memory; documented durable fields survive, `onRecover` resets the rest; writes are atomic |
 | Should Raft add PreVote? | Availability experiments | Answered in v1.1: opt-in PreVote removes the disruptive rejoin (EXP-0013) and leader churn under loss (EXP-0014), at the cost of an extra round trip and more split elections on a three-node side |
-| Should a leader step down without a majority (CheckQuorum)? | Availability experiments | Open; with PreVote a cut-off leader still accepts commands it can never commit (EXP-0013) |
+| Should a leader step down without a majority (CheckQuorum)? | Availability experiments | Answered in v1.2: opt-in CheckQuorum cut a cut-off leader's lost commands from 8 to 1–3 (EXP-0015). It needs PreVote to avoid a disruptive rejoin, and it costs unnecessary step-downs at 200‰ loss and above (EXP-0016) |
+| Would a longer CheckQuorum window, or the lease rule on real votes (§4.2.3), change the trade-off? | Timing plans; membership change | Open; plans cannot vary timing yet, and the lease rule protects against servers this model does not have |
 | What event schema enables replay? | Experiment/replay persistence | Lambdas remain in-memory only |
 
 Make each resolved architectural choice an ADR and update affected notes.

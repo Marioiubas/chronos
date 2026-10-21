@@ -29,6 +29,9 @@ java -jar build/chronos.jar report docs/06-experiments/data/exp-0011.plan build/
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0013.plan build/figures
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0014.plan build/figures
 java -jar build/chronos.jar partition majority-leader prevote=on > build/figures/prevote-trace.txt
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0015.plan build/figures
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0016.plan build/figures
+java -jar build/chronos.jar stale-leader prevote=on checkquorum=on > build/figures/checkquorum-trace.txt
 ```
 
 `report` also rewrites the CSVs in `build/figures/`. Their rows (every line
@@ -52,6 +55,10 @@ before presenting its numbers.
 | `exp-0013-rejected.png` | same plan | 12b (cost) | Minority-leader with PreVote at 50‰: 1.25, against 1.10; the extra refusals are leaderless three-node sides |
 | `exp-0014-leader_terms.png` | [exp-0014.plan](../06-experiments/data/exp-0014.plan) | 12b | The EXP-0011 bars on the left; 1.00 at every loss level with PreVote on the right |
 | `prevote-trace.txt` | `partition majority-leader prevote=on` | 12b | t=110: n2 becomes a pre-candidate in term 1; t=177: back to follower in term 1; the last line shows one leader |
+| `exp-0015-accepted_not_applied.png` | [exp-0015.plan](../06-experiments/data/exp-0015.plan) | 12c | 8.00 in every stale-leader group without CheckQuorum; 2.00–2.55 with it; 0.00 for majority-leader |
+| `exp-0015-leader_terms.png` | same plan | 12c (interaction) | 2.70 and 2.60 with CheckQuorum alone; 2.00 and 2.05 with PreVote as well |
+| `exp-0016-leader_terms.png` | [exp-0016.plan](../06-experiments/data/exp-0016.plan) | 12c (cost) | 20 bars, drawn wider: the CheckQuorum bars equal their twins up to 100‰; 1.07 and 1.40 at 200‰ and 300‰ with PreVote |
+| `checkquorum-trace.txt` | `stale-leader prevote=on checkquorum=on` | 12c | t=111: n1's quorum check fails and it steps down in term 1; t=120: `x=4` refused with no hint; the last line shows the outcomes |
 | Terminal: `java -jar build/chronos.jar ordering` | none | 3 | Three lines; predict them first |
 
 The three scripts follow the default-seed partition story of

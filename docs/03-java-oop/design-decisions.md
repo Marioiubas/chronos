@@ -372,5 +372,70 @@ vote for me?" must not have the side effects of a vote.
 - That non-effect has a measurable cost. Two pre-candidates can both pass and
   split the real vote, which EXP-0013 and EXP-0014 quantify.
 
+## v1.2: two independent flags, four configurations
+
+CheckQuorum is a fifth component of `RaftConfig`, next to `preVote`.
+- **Each wither changes only its own flag.** `withCheckQuorum(true)` keeps the
+  PreVote setting, and the other way round. A test checks all four
+  combinations, because a wither that silently reset the other flag would be an
+  easy mistake.
+- **Why two booleans and not one enum of four modes:** the two rules touch
+  different moments.
+  - PreVote decides what a node does when its *election* timer fires.
+  - CheckQuorum decides what a *leader* does when its quorum timer fires.
+
+  They meet in one place, a stepped-down leader's next election timeout, and
+  the existing `onTimer` branch already handles that. An enum would have to
+  grow with the square of every new option.
+
+## v1.2: a timer is a question asked on a schedule
+
+CheckQuorum needed no new role and no new message. It is one timer, `quorum`,
+and one set of peers.
+- **Minimal state.** The question "did a majority answer since the last check?"
+  is asked at fixed points. The leader therefore keeps a set that is emptied
+  every window, not a timestamp per peer. ADR-0013 records the cost: detection
+  takes up to two windows.
+- **The timer lives exactly as long as the role:**
+  - `becomeLeader` starts it;
+  - `stepDown` cancels it;
+  - `onTimer` fails loudly if it ever fires on a non-leader.
+
+  The mutation probe shows that guard is unreachable, and it is kept on
+  purpose, like PreVote's guard on a leader's election timer.
+
+## v1.2: the monitor learns a rule that used to follow for free
+
+Before CheckQuorum, a leader stopped leading only by meeting a higher term. "A
+node leads a term at most once" then followed from monotonic terms, and needed
+no check. CheckQuorum lets a leader stop in its own term, which breaks that
+argument.
+- `RaftInvariants` therefore checks the property directly: after a node's
+  leadership of a term ends, the node never leads that term again, not even
+  after a crash and recovery.
+- **The lesson:** a new feature can turn a derived property into one that needs
+  its own check.
+
+## v1.2: an experiment must be able to show the benefit
+
+EXP-0002's schedule sends its only command to the old leader 10 ticks after the
+cut. CheckQuorum cannot act that soon, so that schedule could show CheckQuorum's
+costs but never its benefit.
+- The `stale-leader` scenario was designed in the ADR, before the code:
+  commands keep arriving after the leader *should* have stepped down.
+- Its bound of at most three lost commands was derived from the rule before the
+  run, and it held exactly. Designing the measurement is part of designing the
+  feature.
+
+## v1.2: extract on the second use
+
+The partition scenario's "wait for the first leader" loop was needed again by
+`stale-leader`. It moved into `PartitionScenario.runToFirstLeader`, which
+returns a small `Start` record (the tick and the events run), instead of being
+copied.
+- **What protected the move:** the partition test that pins `delay=21`. The
+  experiments' control arms, byte-identical to EXP-0002, show the partition runs
+  did not change.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

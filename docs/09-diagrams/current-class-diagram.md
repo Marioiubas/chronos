@@ -183,6 +183,7 @@ classDiagram
         -Role role
         -TreeSet votesReceived
         -NodeId leader
+        -TreeSet heardSinceCheck
         +state() RaftState
         +onStart(NodeContext) void
         +onMessage(NodeContext, Message) void
@@ -224,8 +225,13 @@ classDiagram
 
 `RaftMessage` permits `RequestVote`, `VoteReply`, `AppendEntries`, and `AppendReply`
 (plus `PreVote` and `PreVoteReply` since v1.1) and extends the open `MessageBody`.
-`PRE_CANDIDATE` (v1.1) exists only when `RaftConfig.preVote()` is on; `RaftConfig`
-is a record of three timing values and that flag ([ADR-0012](../05-decisions/0012-prevote.md)).
+`PRE_CANDIDATE` (v1.1) exists only when `RaftConfig.preVote()` is on.
+
+`RaftConfig` is a record of three timing values and two flags:
+- `preVote` ([ADR-0012](../05-decisions/0012-prevote.md));
+- `checkQuorum` ([ADR-0013](../05-decisions/0013-checkquorum.md)), with which a
+  leader keeps `heardSinceCheck` and a third timer, `quorum`, next to `election`
+  and `heartbeat`.
 
 ## Replication, recovery, and the cluster facade (v0.4)
 
@@ -277,6 +283,7 @@ classDiagram
     class RaftReport
     class ReplicationScenario
     class PartitionScenario
+    class StaleLeaderScenario
     RaftCluster *-- RaftNode : one per member
     RaftCluster *-- SimulatedNetwork
     RaftCluster ..> RaftInvariants
@@ -287,13 +294,16 @@ classDiagram
     RaftInvariants ..> EntryApplied : checks
     ReplicationScenario ..> RaftCluster
     PartitionScenario ..> RaftCluster
+    StaleLeaderScenario ..> PartitionScenario : runToFirstLeader, send
+    StaleLeaderScenario ..> RaftCluster
     RaftReport ..> RaftCluster
 ```
 
 `ClientCommand` implements `MessageBody` (it arrives as scenario input, not as a
 message between nodes). The three observation records implement `Observation`.
 `PartitionScenario.Placement` is an enum with `label()` and `parse()`.
-`RaftScenario`, `ReplicationScenario`, and `PartitionScenario` share
+`StaleLeaderScenario` (v1.2) reuses `PartitionScenario`'s wait for the first
+leader, which returns a `Start` record. All four Raft scenarios share
 `RaftReport` for the per-node and summary lines.
 
 ## Laboratory (v0.5)

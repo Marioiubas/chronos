@@ -3,8 +3,8 @@
 A **pure Java, JDK-only** distributed-systems simulation laboratory for learning
 object-oriented design, consensus, and fault tolerance through reproducible experiments.
 
-**Current state: v1.1 complete** (opt-in PreVote, after the v1.0 experiment
-runner, charts, and presentation materials). Five virtual nodes exchange
+**Current state: v1.2 complete** (opt-in CheckQuorum and PreVote, after the
+v1.0 experiment runner, charts, and presentation materials). Five virtual nodes exchange
 immutable messages over a fixed topology inside one deterministic event scheduler.
 Per-link latency is fixed, or varied with seeded jitter and loss (SplitMix64 keyed
 streams). On top of that, five Raft nodes:
@@ -13,7 +13,10 @@ streams). On top of that, five Raft nodes:
 - recover from crashes with their durable state;
 - handle partitions; in every tested run, a minority never committed.
 - optionally run a PreVote phase first (`prevote=on`), so that a node that was
-  cut off cannot depose a working leader when it returns.
+  cut off cannot depose a working leader when it returns;
+- optionally let a leader step down when no majority has answered it for an
+  election timeout (`checkquorum=on`), so that a cut-off leader refuses commands
+  instead of silently losing them.
 
 Invariant monitors check every run, and the same seed always prints the same
 trace. A Swing/AWT laboratory window lets you step, play, crash, partition, and
@@ -22,10 +25,10 @@ trace from the command line.
 
 An experiment runner executes plans (scenarios × network conditions × seeds). It
 writes per-run and summary CSV tables, each bound to the commit and a digest of
-the sources, and draws bar charts. The committed datasets
-([EXP-0002](docs/06-experiments/EXP-0002-majority-partition.md) and
-[EXP-0011](docs/06-experiments/EXP-0011-loss-and-elections.md)) regenerate byte
-for byte. Finite seeded runs are evidence, not proof, and ticks are not seconds.
+the sources, and draws bar charts. The committed datasets regenerate byte for
+byte: [EXP-0002](docs/06-experiments/EXP-0002-majority-partition.md) and
+[EXP-0011](docs/06-experiments/EXP-0011-loss-and-elections.md), and the PreVote
+and CheckQuorum comparisons, EXP-0013 to EXP-0016. Finite seeded runs are evidence, not proof, and ticks are not seconds.
 
 Application code, tests, build/packaging, the architecture check, and the vault
 checker use only the Java standard library. No external build system, library, test
@@ -47,6 +50,7 @@ java -jar build/chronos.jar raft
 java -jar build/chronos.jar replicate
 java -jar build/chronos.jar partition minority-leader
 java -jar build/chronos.jar partition majority-leader prevote=on
+java -jar build/chronos.jar stale-leader prevote=on checkquorum=on
 java -jar build/chronos.jar ordering
 java -jar build/chronos.jar lab
 java -jar build/chronos.jar script src/test/fixtures/lab-session.script
@@ -148,6 +152,33 @@ t=177 NOTE n2 RaftState[term=1, role=FOLLOWER, votedFor=n1, leader=n1]
 [EXP-0014](docs/06-experiments/EXP-0014-prevote-loss.md) compare 460 runs with
 and without PreVote.
 
+`stale-leader` (v1.2, [ADR-0013](docs/05-decisions/0013-checkquorum.md))
+proceeds as follows:
+- at t=80 it cuts the leader off alone;
+- a client sends that leader a command every 10 ticks, and the other side
+  receives one at t=150;
+- the network heals at t=170.
+
+With `checkquorum=on`, the cut-off leader hears from no majority, steps down in
+its term at t=111, and refuses the commands that follow. With `prevote=on` as
+well, it keeps its term until the heal
+([fixture](src/test/fixtures/stale-leader-prevote-checkquorum.trace)):
+
+```text
+t=111 TIMER n1 quorum
+t=111 NOTE n1 RaftState[term=1, role=FOLLOWER, votedFor=n1, leader=null]
+t=120 NOTE n1 CommandRejected[command=x=4, leaderHint=null]
+...
+t=149 NOTE n1 RaftState[term=1, role=PRE_CANDIDATE, votedFor=n1, leader=null]
+...
+# stale-leader old-leader=n1 ... outcome=x=1:lost,x=2:lost,x=3:lost,x=4:rejected,... leaders=term1:n1,term2:n4 converged=yes invariants=ok
+```
+
+Without CheckQuorum, all eight commands are accepted and lost.
+[EXP-0015](docs/06-experiments/EXP-0015-checkquorum-stale-leader.md) and
+[EXP-0016](docs/06-experiments/EXP-0016-checkquorum-loss.md) measure the benefit
+and the costs in 840 runs.
+
 `java -jar build/chronos.jar lab` opens the laboratory window (it needs a display):
 - nodes are colored by role, and messages travel along the links;
 - the inspector shows the selected node's log;
@@ -184,7 +215,7 @@ tick=10 event=second-at-ten
 
 - [Vault home](docs/00-home.md): open `docs/` as an Obsidian vault.
 - [Current status](docs/01-project/status.md) and [verification evidence](docs/01-project/verification.md).
-- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0012](docs/05-decisions/0012-prevote.md), and the [experiment register](docs/06-experiments/index.md).
+- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0013](docs/05-decisions/0013-checkquorum.md), and the [experiment register](docs/06-experiments/index.md).
 - [CLAUDE.md](CLAUDE.md) and [Claude Code initialization prompt](docs/99-claude/initialization-prompt.md).
 - [Setup](docs/01-project/setup.md) and [JDK-only decision](docs/05-decisions/0005-jdk-only-project.md).
 
