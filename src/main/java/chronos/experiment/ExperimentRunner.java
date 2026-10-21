@@ -76,10 +76,8 @@ public final class ExperimentRunner {
         return withClusters(plan, GROUP_COLUMNS);
     }
 
+    /** {@code columns} with the plan's cluster columns after the first; none without {@code cluster} lines. */
     private static List<String> withClusters(ExperimentPlan plan, List<String> columns) {
-        if (plan.clusters().isEmpty()) {
-            return columns;
-        }
         var all = new ArrayList<String>();
         all.add(columns.getFirst());
         all.addAll(plan.clusterColumns());
