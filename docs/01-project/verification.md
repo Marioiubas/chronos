@@ -9,7 +9,31 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.9 snapshot gate — 2026-10-21
+## v1.9 snapshot gate — 2026-10-21 (passed)
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `99a3f5e`, checked out in a separate `git worktree`. It
+contains:
+- ADR-0020 `b4cc10c`, and the snapshots in the server, the monitor, the
+  metrics, the plans, the interfaces, and the `catch-up` demo `65dbbbe`;
+- EXP-0024's pre-registration `47dc664`, its datasets `3cb9588`, its record
+  `28e4657`, and its correction `f993fa3`;
+- the committed-plans test fixed `1901a84`, the notes `baaf0d0`, the probe's
+  tests (`ea01280`, `290d70b`, `a6f0c8d`, `9fbccb9`), the walkthrough's
+  threshold `cea939a`, and the probe record `99a3f5e`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `99a3f5e` | **Passed**, exit 0. 336 passed, 0 failed, 336 total. Architecture rules hold in 75 deterministic-package sources and 11 Swing/AWT sources. 111 Markdown files and 989 local links. Twenty-seven packaged runs matched their fixtures and repeated their output |
+| `report` on all sixteen committed plans at `99a3f5e`, compared below the provenance line | All 54 committed CSVs equal: EXP-0002, 0011, 0013 to 0022, both EXP-0023 plans, and EXP-0024 (12630 runs) |
+
+**Hashes at `99a3f5e`:** JAR SHA-256 `3feae397…80140b28e`, with
+`Chronos-Source-Digest` `94b4af65…`, the digest EXP-0024 ran with: the probe
+added tests only.
 
 **Mutation probe** of the new code at `1901a84`, from a clean worktree, with a
 no-op control that passed both `test` and `verify`. Whole-file mutants ran
