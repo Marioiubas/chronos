@@ -11,8 +11,12 @@ tags: [chronos]
 
 ## Current state (2026-10-21)
 
-**v0.1 through v1.8 are complete.** The owner chose each milestone after the
+**v0.1 through v1.9 are complete.** The owner chose each milestone after the
 original roadmap ended at v1.0.
+- **v1.9 snapshots and log compaction:**
+  [ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md),
+  [EXP-0024](../06-experiments/EXP-0024-snapshots-catch-up.md), and the
+  [v1.9 journal](../07-journal/2026-10-21-v1.9-snapshots.md).
 - **v1.8 leadership transfer:**
   [ADR-0019](../05-decisions/0019-leadership-transfer.md),
   [EXP-0023](../06-experiments/EXP-0023-leadership-transfer.md), and the
@@ -78,8 +82,9 @@ history; never edit a dataset by hand. Presentation figures:
 
 Other commands:
 - the demos `flood`, `raft`, `replicate`, `partition minority-leader|majority-leader`,
-  `stale-leader`, `client MODE`, `stale-read MODE`, and `handover VARIANT`
-  (with `seed=… jitter=… loss=…`), and `ordering`;
+  `stale-leader`, `client MODE`, `stale-read MODE`, `handover VARIANT`, and
+  `catch-up` (with `seed=… jitter=… loss=…`, and for the Raft demos
+  `prevote=on`, `checkquorum=on`, and `snapshot=N`), and `ordering`;
 - `lab`, which needs a display.
 
 **Checking the real window in a cloud session:** Xvfb is in the base image.
@@ -114,16 +119,32 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: v1.9 snapshots and log compaction
+## Next step: v1.10 membership changes
 
 After v1.7 the owner chose four milestones, in order ("lets do 1 through 4 in
-order"). v1.8 is complete; next are v1.9 snapshots and log compaction, v1.10
-membership changes, and v1.11 client features (follower reads, several requests
-per client, clients in the laboratory). See the [backlog](backlog.md). Each gets
-its ADR first and is finished and verified before the next starts. Start v1.9
-with ADR-0020, from Ongaro 2014, chapter 5 (snapshotting the state machine,
-`InstallSnapshot`), and decide what a snapshot holds here: the applied commands
-and the client sessions (ADR-0016), since both are state-machine state.
+order"). v1.8 and v1.9 are complete; next are v1.10 membership changes and
+v1.11 client features (follower reads, several requests per client, clients in
+the laboratory). See the [backlog](backlog.md). Each gets its ADR first and is
+finished and verified before the next starts. Start v1.10 with ADR-0021, from
+Ongaro 2014, chapter 4: single-server changes (§4.1), the configuration as a
+log entry used as soon as it is appended, catching a new server up before it
+joins (§4.2.1), removing the leader (§4.2.2), and the §4.2.3 rule on real votes
+with the leadership transfer's permission flag (ADR-0019 left both out). A
+snapshot must then carry the latest configuration (ADR-0020 noted it had none
+to keep).
+
+**Lessons from v1.9:**
+- Run the whole test suite before every commit, including one that only adds a
+  plan or a dataset. A test lists every committed plan; adding EXP-0024's broke
+  it, and only the probe's control copy noticed (`1901a84` fixed it).
+- A script that edits several places must stop the commit when one edit fails.
+  A failed multi-edit wrote nothing, the chained commit went ahead, and a
+  correction commit followed.
+- Check every exploratory claim against a trace before writing it. "All
+  snapshots went to followers that never crashed" was wrong in 3 of 14 runs.
+- A change to where a log starts reaches every reader of an index: the
+  monitor, the cluster, the timeline, the read model, and a scenario's crash
+  rule. Grep every caller of `log()` before calling the change done.
 
 **Lessons from v1.8:**
 - Trace the first hand-checked run of every variant before writing hypotheses.

@@ -65,6 +65,9 @@ tags: [chronos]
 | Leadership transfer | Ongaro's extension (2014, §3.10): a leader stops accepting client requests, catches a chosen follower up, and tells it to start an election at once, so a planned step-down costs a vote round instead of an election timeout (ADR-0019) |
 | TimeoutNow | The message a transferring leader sends its caught-up target; it has the same effect as the target's election timer firing |
 | Lost target | A transfer's target that is down; the transfer can only abort, after the minimum election timeout |
+| Snapshot | A server's state machine at a log index: the key-value state, the client sessions, and how many commands ran, with the index and term it covers; it replaces every entry up to that index (Ongaro 2014, chapter 5; ADR-0020) |
+| Log compaction | Discarding applied entries that a snapshot covers, so the log stays short; in Chronos, once a server has applied `snapshot=N` entries since its last snapshot |
+| InstallSnapshot | The message a leader sends a peer whose next entry it has already discarded; the peer keeps a matching suffix or discards its log, and loads the snapshot |
 | Timing ratio | A timing value divided by the minimum election timeout, such as heartbeats per timeout or latency per timeout. EXP-0021 found that results under loss follow these ratios, not the tick unit |
 | Session (client) | A server's record of which sequence numbers it has executed for each client; a request already in it is applied but not executed again (Ongaro 2014, section 6.3; ADR-0016) |
 | At-least-once / exactly-once | A client that retries with a new sequence number can have a command run twice (at-least-once); one that reuses the number lets the sessions filter the repeat (exactly-once). An at-most-once client never retries and may lose commands |

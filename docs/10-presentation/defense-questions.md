@@ -124,6 +124,15 @@ tags: [chronos]
 - Why is a transfer not a new role of `RaftNode`?
 - EXP-0023: why did a lost target cost more than a crash, although the
   dissertation's text suggests the same cost?
+- Why may a server snapshot only applied entries, and what must a snapshot
+  contain besides the values for exactly-once execution to survive it?
+- When does a leader send `InstallSnapshot` instead of `AppendEntries`, and why
+  may a follower keep the entries after the snapshot?
+- Why do indexes stay absolute after compaction?
+- How does the monitor check exactly-once execution for a server that never
+  applied the entries its snapshot covers?
+- EXP-0024: compaction cut the entries carried to a third, yet the messages
+  were as many. Why, and what would real message sizes change?
 - Why can a 3-node majority side stay leaderless longer than a 5-node cluster?
 - What does `RaftCluster` do, and why does it have no method that changes a node?
 - Why does the laboratory window never see a `RaftNode`, and what enforces that?

@@ -190,6 +190,18 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
 48. **The cost measured (v1.8):** EXP-0023 found a transfer unavailable for 4–6
     ticks and a crash for 19–95. Derive both bounds from the timing, and say
     why the timeline counts a transferring leader as available.
+49. **A snapshot by hand (v1.9):** run `java -jar build/chronos.jar catch-up
+    snapshot=8` and find t=106 (n1's first snapshot), t=107 (the first
+    `InstallSnapshot` to n2, dropped because n2 is down), t=301 (the install at
+    index 24), and t=305 (entries 25–27 applied). Why does n2 discard its three
+    entries, and what does the snapshot carry besides the values?
+50. **A follower one reply behind (v1.9):** run `catch-up seed=108 jitter=1
+    snapshot=32` and explain the install at t=352, although n2 had caught up
+    fifty ticks earlier.
+51. **The cost measured (v1.9):** EXP-0024 found that a threshold of 32
+    changed nothing on the wire at jitter 0, and that a threshold of 4 made the
+    recovered server install two snapshots in 87 of 100 seeds. Derive both from
+    the schedule.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

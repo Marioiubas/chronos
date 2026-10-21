@@ -174,6 +174,51 @@ configuration to keep yet.
 - **Unchanged:** every earlier fixture and committed dataset.
 - **A mutation probe and the pre-registered experiment.**
 
+## Implementation notes (2026-10-21)
+
+The decision stands. Details the code (`65dbbbe`) adds:
+
+- **Replies and probes.** A reply to `InstallSnapshot` carries no ReadIndex
+  probe round (ADR-0018), so it confirms no read; the next `AppendEntries`
+  does.
+- **Entries below a follower's snapshot are skipped:** they are committed
+  there, so the leader's are the same. An `AppendEntries` that claims another
+  term at the snapshot's own index is refused like any other mismatch.
+- **A snapshot goes out whenever an `AppendEntries` would:** on every heartbeat
+  and every new entry while the peer lags. In the hand-checked `T` = 8 run the
+  leader sent 45 snapshots to the crashed server, all dropped until the one in
+  flight at its recovery.
+- **The hand-checked runs** (seed 0, no loss), traced line by line:
+  - `catch-up`: the leader resends n2 everything from index 4 in batches of
+    16. 881 entries carried, 596 of them to n2 while it was down.
+  - `catch-up snapshot=8`: the snapshot at 24 sent at t=299 reaches n2 at
+    t=301, one tick after it recovered. n2 discards its three entries, loads
+    `a=21 b=22 c=23 d=20` with the session `n6:1-23`, and answers match 24.
+    282 entries carried; every log ends at five entries after a snapshot at
+    32.
+  - The two runs send the same number of messages at the same ticks: a
+    snapshot takes an `AppendEntries`'s place one for one.
+- **A follower one reply behind can be sent a snapshot.** If the leader
+  compacts while a follower's acknowledgement is in flight, the follower's
+  next index is at or below the snapshot. EXP-0024 found this at jitter 1
+  (seed 108). It is correct, and costs a snapshot where a short
+  `AppendEntries` would do.
+- **`converged()`** compares every member with the one that keeps the most
+  entries (the lowest snapshot index), which keeps every index any other
+  member keeps. `RaftNode.last()` became package-private for it.
+- **The read model** shows absolute indexes; the inspector gains a `snapshot`
+  row (`-` without one), and the canvas writes `log 32+5` for a snapshot at 32
+  and five entries after it.
+- **The `client` demo's crash rule** counts a server whose snapshot covers an
+  index where the command was applied. With a threshold of 1 the leader is
+  crashed at the same tick as without snapshots, in every mode.
+- **Development sweeps,** before EXP-0024: 5340 runs of every kind of demo,
+  thresholds 1, 2, 3, and 5, five to seven servers, up to 300‰; no violation,
+  and convergence counts close to the runs without snapshots.
+- **Not exercised by the demos:** a snapshot restored from a server's own
+  disk shows in `handover` and `replicate` with `snapshot=1`, and in the unit
+  tests; the `catch-up` demo never restores one.
+
 ## Relationships
 
 Extends [ADR-0009](0009-replication-recovery-partitions.md) (replication and

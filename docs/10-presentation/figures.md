@@ -41,6 +41,8 @@ java -jar build/chronos.jar report docs/06-experiments/data/exp-0021-long.plan b
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0022.plan build/figures
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0023-base.plan build/figures
 java -jar build/chronos.jar handover transfer > build/figures/handover-trace.txt
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0024.plan build/figures
+java -jar build/chronos.jar catch-up snapshot=8 > build/figures/catch-up-trace.txt
 java -jar build/chronos.jar client exactly-once > build/figures/client-trace.txt
 ```
 
@@ -80,6 +82,8 @@ before presenting its numbers.
 | `exp-0021-long-leader_terms-n5-t40-80-h8-lat2.png` | same plan | 12g | Cluster W: 1.02 and 1.28 without options, 1.00 in every other bar; its own vertical scale (0–5) |
 | `exp-0022-stale_reads.png` | [exp-0022.plan](../06-experiments/data/exp-0022.plan) | 12h | 32 bars: only the `LOCAL` arms without CheckQuorum are above 0 (1.00, 1.00, 0.83, 0.30 and 1.00, 0.97, 0.73, 0.30) |
 | `exp-0023-base-transfers_completed.png` | [exp-0023-base.plan](../06-experiments/data/exp-0023-base.plan) | 12i | 18 bars: the `transfer` arms at 1.00 without loss and 0.85 and 0.87 at 100‰; every `crash` and `lost-target` arm at 0 |
+| `exp-0024-snapshots_sent-n5-t20-40-h8-snap8.png` | [exp-0024.plan](../06-experiments/data/exp-0024.plan) | 12j | Threshold 8: 44.83, 43.89, and 26.17 snapshots sent (jitter 0, jitter 1, and 100‰); its own chart per threshold, so compare thresholds in the table, not by height |
+| `catch-up-trace.txt` | `catch-up snapshot=8` | 12j | t=106: n1's first snapshot; t=301: n2 installs the snapshot at 24; the summary line: 17 snapshots, 282 entries carried, logs of five |
 | `client-trace.txt` | `client exactly-once` | 12f | t=61: n1 crashes before learning that x=3 is on a majority; t=100: the retry reaches n2; t=106: `duplicate=true`, and n2 answers |
 | Terminal: `java -jar build/chronos.jar ordering` | none | 3 | Three lines; predict them first |
 

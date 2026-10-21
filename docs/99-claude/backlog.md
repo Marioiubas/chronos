@@ -59,9 +59,11 @@ the next starts.
   election timeout; it aborts after about an election timeout;
   [ADR-0019](../05-decisions/0019-leadership-transfer.md), EXP-0023, and the
   [v1.8 journal](../07-journal/2026-10-21-v1.8-leadership-transfer.md).
-- [ ] **v1.9 snapshots and log compaction** (§5): a server compacts its applied
+- [x] **v1.9 snapshots and log compaction** (§5): a server compacts its applied
   prefix into a snapshot; a leader sends `InstallSnapshot` to a follower too far
-  behind.
+  behind; [ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md),
+  EXP-0024, and the
+  [v1.9 journal](../07-journal/2026-10-21-v1.9-snapshots.md).
 - [ ] **v1.10 membership changes** (§4): adding and removing servers, one at a
   time, with the §4.2.3 rule on real votes and the transfer's permission flag.
 - [ ] **v1.11 client features:** follower reads (a follower asks the leader for

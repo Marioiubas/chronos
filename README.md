@@ -3,11 +3,11 @@
 A **pure Java, JDK-only** distributed-systems simulation laboratory for learning
 object-oriented design, consensus, and fault tolerance through reproducible experiments.
 
-**Current state: v1.8 complete** (leadership transfer, after read-only queries
-with several clients, latency in cluster lines, client retries with
+**Current state: v1.9 complete** (snapshots and log compaction, after leadership
+transfer, read-only queries with several clients, latency in cluster lines, client retries with
 deduplication, cluster size and Raft timing in plans, time-series metrics,
 opt-in PreVote and CheckQuorum, the v1.0 experiment runner, charts, and
-presentation materials). v1.9 to v1.11 are committed next. Five virtual nodes exchange
+presentation materials). v1.10 and v1.11 are committed next. Five virtual nodes exchange
 immutable messages over a fixed topology inside one deterministic event scheduler.
 Per-link latency is fixed, or varied with seeded jitter and loss (SplitMix64 keyed
 streams). On top of that, five Raft nodes:
@@ -31,7 +31,10 @@ streams). On top of that, five Raft nodes:
 - hand leadership over before maintenance: the leader stops taking client
   operations, catches a chosen follower up, and tells it to start an election
   at once (Ongaro's leadership transfer), so a planned step-down costs a vote
-  round instead of an election timeout (`handover transfer|crash|lost-target`).
+  round instead of an election timeout (`handover transfer|crash|lost-target`);
+- optionally compact their logs into snapshots of the key-value state and the
+  client sessions (`snapshot=N`), and send a snapshot to a server too far
+  behind instead of every entry it missed (`catch-up`).
 
 Invariant monitors check every run, and the same seed always prints the same
 trace. A Swing/AWT laboratory window lets you step, play, crash, partition,
@@ -54,7 +57,8 @@ charts. The committed datasets regenerate byte for byte:
 - client retries with and without deduplication, EXP-0020;
 - the window's length against the ratios of heartbeat and latency, EXP-0021;
 - stale reads and ReadIndex, EXP-0022;
-- leadership transfer before maintenance, EXP-0023.
+- leadership transfer before maintenance, EXP-0023;
+- snapshots for a server that recovers far behind, EXP-0024.
 
 Finite seeded runs are evidence, not proof, and ticks are not seconds.
 
@@ -80,6 +84,7 @@ java -jar build/chronos.jar partition minority-leader
 java -jar build/chronos.jar partition majority-leader prevote=on
 java -jar build/chronos.jar stale-leader prevote=on checkquorum=on
 java -jar build/chronos.jar handover transfer
+java -jar build/chronos.jar catch-up snapshot=8
 java -jar build/chronos.jar ordering
 java -jar build/chronos.jar lab
 java -jar build/chronos.jar script src/test/fixtures/lab-session.script
@@ -208,9 +213,28 @@ Without CheckQuorum, all eight commands are accepted and lost.
 [EXP-0016](docs/06-experiments/EXP-0016-checkquorum-loss.md) measure the benefit
 and the costs in 840 runs.
 
+`catch-up` (v1.9, [ADR-0020](docs/05-decisions/0020-snapshots-and-log-compaction.md))
+crashes a follower at t=60 while a writer cycles over four keys, and recovers it
+240 ticks later. Without snapshots the leader resends every entry it missed,
+881 entries in all, most of them while it was down. With `snapshot=8` every
+server compacts every eight applied entries, and the recovered server installs
+the leader's snapshot instead
+([fixture](src/test/fixtures/catch-up-snapshot8.trace)):
+
+```text
+t=301 DELIVERED #583 n1->n2 InstallSnapshot[term=1, snapshot=Snapshot[index=24, term=1, values={a=21, b=22, c=23, d=20}, sessions={n6:1-23}, executed=24]]
+t=301 NOTE n2 SnapshotInstalled[index=24, term=1]
+...
+# catch-up leader=n1 crash=n2@60 recover=n2@300 snapshots-taken=17 installed=n2@301:24 entries-sent=282 max-log=5 writes=36/36 leaders=term1:n1 converged=yes invariants=ok
+```
+
+[EXP-0024](docs/06-experiments/EXP-0024-snapshots-catch-up.md) compares five
+thresholds in 1500 runs.
+
 `java -jar build/chronos.jar lab` opens the laboratory window (it needs a display):
 - nodes are colored by role, and messages travel along the links;
-- the inspector shows the selected node's log;
+- the inspector shows the selected node's log, and its snapshot when it has one
+  (v1.9);
 - the toolbar has Step, Play, Rewind, Crash, Recover, Partition, Heal,
   Transfer here (v1.8), and Send.
 
@@ -246,7 +270,11 @@ line (v1.7, [ADR-0018](docs/05-decisions/0018-read-only-queries.md)) adds three
 read columns: reads answered, stale reads, and read ticks. A `metrics transfers`
 line (v1.8, [ADR-0019](docs/05-decisions/0019-leadership-transfer.md)) adds four
 transfer columns: started, completed, aborted, and the ticks completed transfers
-took.
+took. A cluster line may end with `snapshot=N` (v1.9,
+[ADR-0020](docs/05-decisions/0020-snapshots-and-log-compaction.md)), again in
+every line or in none, and a `metrics snapshots` line adds five columns:
+snapshots taken, sent, and installed, the log entries carried, and the longest
+log at the end.
 
 `timeline PLAN` prints the timeline table. Every CSV starts with a provenance
 line:

@@ -30,6 +30,7 @@ java -jar build/chronos.jar stale-leader checkquorum=on       # a cut-off leader
 java -jar build/chronos.jar client exactly-once               # a client retries after the leader crashes; the copy is ignored (v1.5)
 java -jar build/chronos.jar stale-read local                  # a reader cut off with the old leader gets a stale value (v1.7; or read-index)
 java -jar build/chronos.jar handover transfer                 # the leader hands over before maintenance (v1.8; or crash, lost-target)
+java -jar build/chronos.jar catch-up snapshot=8               # a server recovers far behind and installs a snapshot (v1.9; without snapshot=N, entries)
 java -jar build/chronos.jar ordering                          # v0.1 scheduler ordering demo
 java -jar build/chronos.jar lab                               # Swing laboratory window (needs a display, v0.5)
 java -jar build/chronos.jar script src/test/fixtures/lab-session.script   # replay a lab script as a trace
@@ -57,7 +58,7 @@ xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalk
 
 | Command suffix | Behavior |
 |---|---|
-| `verify` (default) | Clean, compile/package, run tests, check architecture and vault, compare all twenty-four packaged runs (ten demos, one with PreVote, one with PreVote and CheckQuorum; the smoke experiment's run table and its timeline table; a cluster plan's run table; the `client` demo in three modes; a client plan's run table; a latency plan's run table; the `stale-read` demo in two modes; a reads plan's run table; the `handover` demo's `transfer` and `lost-target` variants; a transfers plan's run table) with their fixtures twice |
+| `verify` (default) | Clean, compile/package, run tests, check architecture and vault, compare all twenty-seven packaged runs (ten demos, one with PreVote, one with PreVote and CheckQuorum; the smoke experiment's run table and its timeline table; a cluster plan's run table; the `client` demo in three modes; a client plan's run table; a latency plan's run table; the `stale-read` demo in two modes; a reads plan's run table; the `handover` demo's `transfer` and `lost-target` variants; a transfers plan's run table; the `catch-up` demo with and without snapshots; a snapshots plan's run table) with their fixtures twice |
 | `build` | Compile main sources and package `build/chronos.jar` |
 | `test` | Compile main/tests and run the explicit Java test suites |
 | `run` | Build and run the default (flood) demo |

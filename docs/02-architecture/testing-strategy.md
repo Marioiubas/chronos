@@ -400,6 +400,41 @@ would hide.
   and a transfers plan, in `verify`.
 - **Experiment:** EXP-0023.
 
+## Snapshot checks (v1.9, implemented)
+
+- **Values** (`RaftValuesTest`): `Snapshot` validates its index, term, and
+  executed count, copies and freezes its maps, and prints sessions as ranges;
+  `InstallSnapshot` refuses a snapshot of a later term; the three observations
+  validate; the options keep the threshold.
+- **The monitor** (`RaftValuesTest`): hand-built traces for a snapshot taken
+  below the applied index, with the wrong term, or over an index nobody
+  applied; apply order after an install (`k + 1`, not 1); exactly-once from an
+  installed snapshot (the requests it covers count as executed, and only
+  those); final logs with offsets (matching only where both keep entries, a
+  covered index counted as held, every log needing an offset).
+- **Server rules** (`RaftNodeTest`, scripted peers): compaction at the
+  threshold and only of applied entries; the consistency check at, below, and
+  against the snapshot; `InstallSnapshot` only to a peer that needs compacted
+  entries, then `AppendEntries` again; a matching suffix kept, a conflicting
+  or short log discarded; a covered or stale snapshot changing nothing;
+  recovery from the snapshot with its sessions (a retried request stays a
+  duplicate); a read answered from the snapshot's state.
+- **Cluster** (`RaftClusterTest`): `converged()` false for an impossible start
+  whose logs differ below their common last entry; true for fully compacted
+  logs.
+- **Demo** (`CatchUpScenarioTest`): both golden runs hand-checked (installs,
+  applied indexes, metrics); thresholds 0, 1, and 8 over seeds and
+  configurations; 3 and 7 servers; the summary and node lines. The `client`
+  demo's crash rule counts snapshot coverage (`ClientScenarioTest`).
+- **Experiments, command line, laboratory:** `snapshot=N` in cluster lines
+  (all or none, columns, tag, round trip) and `metrics snapshots`; the
+  timeline's applied index after an install or restore; `snapshot=N` on the
+  command line and in the lab header; the read model's absolute indexes and
+  the inspector's snapshot row.
+- **Fixtures:** the `catch-up` traces with and without snapshots, hand-checked,
+  and a snapshots plan, in `verify`.
+- **Experiment:** EXP-0024.
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action

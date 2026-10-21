@@ -694,5 +694,45 @@ With a third optional group, `ExperimentPlan` replaced its two booleans
   enum's order, whatever order a file used, so a plan prints the same way after
   a round trip.
 
+## v1.9: a snapshot is a value, and the log starts after it
+
+`Snapshot` is an immutable record: the index and term it covers, the key-value
+state, the sessions, and how many commands ran. `RaftNode` keeps the latest one
+and a list of the entries after it; indexes stay absolute.
+- **Why absolute:** messages, the trace, the monitor, and the laboratory all
+  name entries by index. Renumbering after every snapshot would change what
+  every one of them means.
+- **One way in:** every read of the log goes through `entryAt`, `termAt`,
+  `lastIndex`, `hasEntry`, and `truncateFrom`, which add the offset. Reading an
+  entry the snapshot replaced is an invalid request and throws, instead of
+  quietly reading the wrong entry.
+- **The record copies its maps** and wraps them unmodifiable, so a snapshot
+  never changes after it is taken, and the live state can keep changing.
+
+## v1.9: the state machine keeps its state, not only its history
+
+Before v1.9 the state machine was the list of executed commands, and a read
+replayed it. A snapshot needs the state itself, so `RaftNode` keeps `values`
+(each key's last value) and applies each command to it (`KeyValue.apply`).
+- **The history stays, since the last snapshot:** `appliedCommands()` lists the
+  commands run since then, and `executedCount()` adds the snapshot's count. The
+  trace's node lines print the count, so they read as before.
+- **Reads come from `values`,** which also covers what a snapshot replaced.
+  `Reads`, in the monitor, still replays the executed log from the trace: it
+  checks the state machine against an independent computation.
+
+## v1.9: "not named" is not "zero"
+
+`RaftConfig` gained `snapshotThreshold`, with 0 meaning never; `ClusterShape`
+gained an `OptionalInt snapshot`.
+- **Why the shape's is optional:** a cluster line that names no threshold keeps
+  each scenario's own, while `snapshot=0` turns compaction off. A plain `int`
+  could not say "keep yours".
+- **Old constructors stay:** `RaftConfig`'s five- and three-argument
+  constructors fill in 0, so every earlier caller and every earlier dataset
+  keep their meaning; `withPreVote` and `withCheckQuorum` keep the threshold.
+- **All or none:** like a latency, either every cluster line of a plan names a
+  threshold or none does, so the tables have one set of columns.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

@@ -768,3 +768,70 @@ classDiagram
 `TimeoutNow` is one of the sealed `RaftMessage` records; `ExperimentPlan` keeps a
 set of optional `Metric.Group`s; `LabAction.Transfer` is the lab's new action
 ([ADR-0019](../05-decisions/0019-leadership-transfer.md)).
+
+## Snapshots and log compaction (v1.9)
+
+```mermaid
+classDiagram
+    class Snapshot {
+        <<record>>
+        +long index
+        +long term
+        +SortedMap values
+        +SortedMap sessions
+        +long executed
+        +of(...)$ Snapshot
+    }
+    class InstallSnapshot {
+        <<record>>
+        +long term
+        +Snapshot snapshot
+    }
+    class SnapshotTaken {
+        <<record>>
+        +long index
+        +long term
+    }
+    class SnapshotInstalled {
+        <<record>>
+        +long index
+        +long term
+    }
+    class SnapshotRestored {
+        <<record>>
+        +long index
+        +long term
+    }
+    class RaftNode {
+        -Snapshot snapshot
+        -List~LogEntry~ log
+        -TreeMap values
+        +snapshotIndex() long
+        +lastIndex() long
+        +executedCount() long
+        -compactIfDue(NodeContext)
+    }
+    class RaftConfig {
+        <<record>>
+        +int snapshotThreshold
+    }
+    class ClusterShape {
+        <<record>>
+        +OptionalInt snapshot
+    }
+    class CatchUpScenario {
+        +render(RaftConfig, NetworkConditions)$ List~String~
+    }
+    RaftNode o-- Snapshot : durable
+    RaftNode ..> InstallSnapshot : sends
+    InstallSnapshot *-- Snapshot
+    RaftNode ..> SnapshotTaken : observes
+    RaftInvariants ..> SnapshotInstalled : checks
+    RaftCluster ..> RaftNode : snapshotIndexes()
+    ClusterShape ..> RaftConfig : applyTo
+    CatchUpScenario ..> RaftCluster
+```
+
+`InstallSnapshot` is one of the sealed `RaftMessage` records; the log holds
+only the entries after the snapshot, at absolute indexes
+([ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md)).

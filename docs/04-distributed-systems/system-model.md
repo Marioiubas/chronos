@@ -44,6 +44,11 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   safety argument: any server may time out early. Voters have no rule against
   real votes while they hear from a leader (§4.2.3 is not modeled), so a
   transfer's election needs no permission flag.
+- **Snapshots (v1.9, ADR-0020).** A snapshot is durable like the log, and
+  covers only applied entries, so it holds only committed state. Messages have
+  no sizes: an `InstallSnapshot` is one message, like a heartbeat, and the
+  model cannot show the cost of sending a large state. Every event is
+  instantaneous, so taking a snapshot never blocks anything.
 
 **Since v1.6** an experiment can set the fixed latency of every link per
 cluster ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).

@@ -59,8 +59,10 @@ queries (ReadIndex, §6.4) arrived in v1.7
 ([ADR-0018](../05-decisions/0018-read-only-queries.md)), at the leader only; no
 lease-based or follower reads. Leadership transfer (§3.10) arrived in v1.8
 ([ADR-0019](../05-decisions/0019-leadership-transfer.md)), without the §4.2.3
-rule on real votes. Snapshots (v1.9) and membership changes (v1.10) are
-committed next.
+rule on real votes. Snapshots and log compaction (chapter 5) arrived in v1.9
+([ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md)): per-server
+snapshots of the key-value state and the sessions, `InstallSnapshot` in one
+message, no byte sizes. Membership changes (v1.10) are committed next.
 
 [Invariants](raft-invariants.md) · [System model](system-model.md) ·
 [Planned election diagram](../09-diagrams/future-election-sequence.md)

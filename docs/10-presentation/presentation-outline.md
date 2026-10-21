@@ -99,9 +99,10 @@ rule (current term only, hence the no-op), and the monitors' list.
   Since v1.5, a client on the network can retry, exactly once (slide 12f).
   Since v1.6, experiments can also set the link latency (slide 12g). Since
   v1.7, clients can read, stale or linearizable (slide 12h). Since v1.8, a
-  leader can hand over before maintenance (slide 12i).
-- Not implemented: membership changes, snapshots (both committed next),
-  lease-based and follower reads.
+  leader can hand over before maintenance (slide 12i). Since v1.9, servers can
+  compact their logs into snapshots (slide 12j).
+- Not implemented: membership changes (committed next), lease-based and
+  follower reads.
 - The monitors check election safety, log matching, leader completeness, and
   state-machine safety on every trace. They can find counterexamples; they do not
   prove correctness.
@@ -330,6 +331,27 @@ run twice as long), side by side; then cluster W (40–80, heartbeat 8).
 - **Honest result:** the dissertation never evaluated the extension, so there
   are no published numbers to compare with; the first expectation for a lost
   target was wrong, and a hand-checked trace showed why.
+
+## 12j. Result 11: snapshots for a server far behind (EXP-0024)
+
+**Shows:** the `catch-up snapshot=8` trace at t=301 (the install) and its
+summary line, and the table of entries carried per threshold from
+[EXP-0024](../06-experiments/EXP-0024-snapshots-catch-up.md) (the charts are
+one per threshold, so the table compares them).
+
+**Notes:**
+- **New in v1.9:** with `snapshot=N` each server replaces its applied entries
+  with a snapshot of the key-value state and the client sessions (Ongaro,
+  chapter 5). A server too far behind gets the snapshot instead of the entries.
+- **The saving:** without loss compaction cut the entries the leader sent to
+  29–57%, mostly entries sent to the crashed server, and every log stayed
+  under the threshold.
+- **Exactly as predicted:** a threshold the run never reached before the
+  recovery changed nothing on the wire; a threshold of 4 made the recovered
+  server install twice, because the leader compacted again while it caught up.
+- **Honest limits:** messages have no sizes here, so a snapshot costs what a
+  heartbeat does; with jitter a follower one reply behind was sometimes sent a
+  snapshot it did not need.
 
 ## 13. How it is verified
 

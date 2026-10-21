@@ -27,8 +27,8 @@ Complete and review each stage before expanding scope. Versions are goals, not d
 | v1.6 | Timing beyond the heartbeat ratio: latency in cluster lines (chosen by the owner after v1.5) | Earlier datasets unchanged; the window's length told apart from the ratios of heartbeat and latency to it | Complete ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md), [EXP-0021](../06-experiments/EXP-0021-window-and-ratios.md)) |
 | v1.7 | Read-only queries with several clients (chosen with v1.6, to follow it) | A linearizable read never returns a value older than a write acknowledged before it began | Complete ([ADR-0018](../05-decisions/0018-read-only-queries.md), [EXP-0022](../06-experiments/EXP-0022-stale-reads.md)) |
 | v1.8 | Leadership transfer (chosen by the owner after v1.7, first of four) | A planned handover costs less unavailability than a crash; a transfer to a lost target aborts; safety unchanged | Complete ([ADR-0019](../05-decisions/0019-leadership-transfer.md), [EXP-0023](../06-experiments/EXP-0023-leadership-transfer.md)) |
-| v1.9 | Snapshots and log compaction (second of four) | A compacted server and one restored from a snapshot apply the same state; safety unchanged | In progress ([ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md)) |
-| v1.10 | Membership changes (third of four) | Servers added and removed one at a time without two majorities; safety unchanged | Committed |
+| v1.9 | Snapshots and log compaction (second of four) | A compacted server and one restored from a snapshot apply the same state; safety unchanged | Complete ([ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md), [EXP-0024](../06-experiments/EXP-0024-snapshots-catch-up.md)) |
+| v1.10 | Membership changes (third of four) | Servers added and removed one at a time without two majorities; safety unchanged | Next (ADR-0021 first) |
 | v1.11 | Client features: follower reads, several requests per client, clients in the laboratory (fourth of four) | Follower reads stay linearizable; requests in flight execute exactly once | Committed |
 
 v0.4 was built in that order: replication without faults, then crash recovery,
@@ -38,7 +38,7 @@ runs are scripts that replay to the same trace. For v1.0, experiments must stay
 revision-bound and reproducible from recorded inputs.
 Membership changes, snapshots/log compaction, and true backward time travel
 require separate designs and remained beyond v1.0; linearizable client reads
-arrived in v1.7.
+arrived in v1.7, and snapshots in v1.9.
 
 **After v1.5** the owner chose v1.6 and v1.7 ("lets go for both candidates"),
 and both are complete. **After v1.7** the owner chose four milestones in order

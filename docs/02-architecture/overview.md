@@ -58,6 +58,11 @@ on its own.
   (in `consensus`) decides each transfer's outcome, again for the demo and the
   metrics alike. The network, trace, and experiment code gained no special
   case for it.
+- Since v1.9 a `RaftNode` may compact its log into a `Snapshot` (in
+  `consensus`), a value with the key-value state and the sessions. The cluster,
+  the monitor, the timeline, and the read model learn each node's snapshot
+  index, because a log then starts after it. A `ClusterShape` may carry a
+  snapshot threshold, as it carries a latency.
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).
