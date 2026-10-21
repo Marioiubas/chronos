@@ -119,6 +119,8 @@ public final class RaftNodeTest {
                 new TestCase("RaftNodeTest.preCandidateThatGrantsARealVoteFollows", suite::preCandidateThatGrantsARealVoteFollows),
                 new TestCase("RaftNodeTest.splitElectionRestartsWithAPreVote", suite::splitElectionRestartsWithAPreVote),
                 new TestCase("RaftNodeTest.recoveryForgetsLeaderContact", suite::recoveryForgetsLeaderContact),
+                new TestCase("RaftNodeTest.preCandidateForgetsItsLeader", suite::preCandidateForgetsItsLeader),
+                new TestCase("RaftNodeTest.preVoteRoundsStartFromSelfOnly", suite::preVoteRoundsStartFromSelfOnly),
                 new TestCase("RaftNodeTest.singleNodePassesItsOwnPreVote", suite::singleNodePassesItsOwnPreVote)
         );
     }
@@ -623,6 +625,32 @@ public final class RaftNodeTest {
         cluster.network().scheduleRecover(new SimTime(4), N1);
         cluster.network().runUntil(new SimTime(10), 1000);
         assertEquals(List.of("t=7 PreVoteReply[term=2, granted=true]"), receivedOfKind(cluster, N3, "PreVoteReply"));
+    }
+
+    private void preCandidateForgetsItsLeader() {
+        // n2 leads term 1 and reaches n1 at t=2, then falls silent; n1 times out at t=8 and,
+        // as a pre-candidate, no longer names n2 (a refused command would point nowhere).
+        var cluster = cluster(3, PRE_PROMPT, List.of(), Map.of(
+                N2, List.of(new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(), 0)))));
+        cluster.network().runUntil(new SimTime(7), 1000);
+        assertEquals(new RaftState(1, Role.FOLLOWER, null, N2), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(8), 1000);
+        assertEquals(new RaftState(1, Role.PRE_CANDIDATE, null, null), cluster.subject().state());
+    }
+
+    private void preVoteRoundsStartFromSelfOnly() {
+        // Five members. n1 passes its first pre-vote at t=8 (n2, n3) and gets one real vote
+        // (n2) as candidate of term 1. At t=14 it starts a new pre-vote round for term 2: that
+        // vote must not count as a pre-vote, so n4's grant makes only 2 of 5.
+        var cluster = cluster(5, PRE_PROMPT, List.of(), Map.of(
+                N2, List.of(new Planned(7, N1, new RaftMessage.PreVoteReply(1, true)),
+                        new Planned(9, N1, new RaftMessage.VoteReply(1, true))),
+                N3, List.of(new Planned(7, N1, new RaftMessage.PreVoteReply(1, true))),
+                N4, List.of(new Planned(15, N1, new RaftMessage.PreVoteReply(2, true)))));
+        cluster.network().runUntil(new SimTime(10), 1000);
+        assertEquals(new RaftState(1, Role.CANDIDATE, N1, null), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(16), 1000);
+        assertEquals(new RaftState(1, Role.PRE_CANDIDATE, N1, null), cluster.subject().state());
     }
 
     private void singleNodePassesItsOwnPreVote() {

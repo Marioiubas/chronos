@@ -1,6 +1,7 @@
 package chronos.app;
 
 import chronos.network.NetworkConditions;
+import chronos.visualization.LabSetup;
 import java.awt.GraphicsEnvironment;
 import java.util.List;
 import chronos.testing.TestSupport.TestCase;
@@ -31,6 +32,9 @@ public final class CommandLineTest {
         assertEquals(new NetworkConditions(3, 0, 50), options.conditions());
         assertEquals(RaftScenario.CONFIG, ChronosApplication.raftOptions(List.of()).config());
         assertEquals(RaftScenario.CONFIG, ChronosApplication.raftOptions(List.of("prevote=on", "prevote=off")).config());
+        // The lab window gets the same setting (built here so it can be checked without a display).
+        assertEquals(LabSetup.DEFAULT.with(new NetworkConditions(3, 0, 50)).withPreVote(true), ChronosApplication.labSetup(options));
+        assertEquals(LabSetup.DEFAULT, ChronosApplication.labSetup(ChronosApplication.raftOptions(List.of())));
         assertTrue(ChronosApplication.select("ordering", List.of()) != null);
         assertTrue(ChronosApplication.select("script", List.of(FIXTURE_SCRIPT)) != null);
         assertTrue(ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.png")) != null);

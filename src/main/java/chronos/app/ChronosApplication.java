@@ -85,7 +85,8 @@ public final class ChronosApplication {
                     throw new IllegalArgumentException("No display is available for the lab window;"
                             + " use 'script FILE' or 'render FILE PNG' instead");
                 }
-                yield () -> LabCommands.open(LabSetup.DEFAULT.with(raft.conditions()).withPreVote(raft.config().preVote()));
+                LabSetup setup = labSetup(raft);
+                yield () -> LabCommands.open(setup);
             }
             case "script" -> {
                 if (options.size() != 1) {
@@ -130,6 +131,11 @@ public final class ChronosApplication {
 
     /** A Raft demo's options: the demos' timing with PreVote on or off, and the network conditions. */
     record RaftOptions(RaftConfig config, NetworkConditions conditions) {}
+
+    /** The lab's setup: the default cluster with these network conditions and PreVote setting. */
+    static LabSetup labSetup(RaftOptions raft) {
+        return LabSetup.DEFAULT.with(raft.conditions()).withPreVote(raft.config().preVote());
+    }
 
     /** Like {@link #conditions}, plus {@code prevote=on|off} (ADR-0012). */
     static RaftOptions raftOptions(List<String> options) {

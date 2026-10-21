@@ -137,6 +137,9 @@ public final class RaftNode implements NodeBehavior {
     public void onTimer(NodeContext context, String timer) {
         switch (timer) {
             case ELECTION_TIMER -> {
+                if (role == Role.LEADER) {
+                    throw new IllegalStateException("A leader's election timer fired");
+                }
                 if (config.preVote()) {
                     startPreVote(context);
                 } else {
@@ -222,9 +225,10 @@ public final class RaftNode implements NodeBehavior {
     }
 
     private void onPreVoteReply(NodeContext context, NodeId voter, RaftMessage.PreVoteReply reply) {
-        // Only grants for this pre-candidate's current proposal; voters count once. A refusal
-        // with a higher term was already adopted above, like any newer term.
-        if (role != Role.PRE_CANDIDATE || !reply.granted() || reply.term() != currentTerm + 1) {
+        // Only grants for this pre-candidate's current proposal (currentTerm + 1) count, once per
+        // voter. A refusal cannot pass this check: it carries the voter's own term, which is either
+        // not above ours or was adopted above (a newer term), which made this node a follower.
+        if (role != Role.PRE_CANDIDATE || reply.term() != currentTerm + 1) {
             return;
         }
         votesReceived.add(voter);
@@ -308,9 +312,6 @@ public final class RaftNode implements NodeBehavior {
      * keeping the term and the vote; only a majority of grants starts the election.
      */
     private void startPreVote(NodeContext context) {
-        if (role == Role.LEADER) {
-            throw new IllegalStateException("A leader's election timer fired");
-        }
         role = Role.PRE_CANDIDATE;
         leader = null;
         votesReceived.clear();
@@ -328,9 +329,6 @@ public final class RaftNode implements NodeBehavior {
     }
 
     private void startElection(NodeContext context) {
-        if (role == Role.LEADER) {
-            throw new IllegalStateException("A leader's election timer fired");
-        }
         currentTerm = Math.incrementExact(currentTerm);
         role = Role.CANDIDATE;
         votedFor = context.self();
