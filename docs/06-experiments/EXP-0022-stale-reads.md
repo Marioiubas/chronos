@@ -1,7 +1,7 @@
 ---
 title: "EXP-0022 — Stale reads and ReadIndex"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-21
 updated: 2026-10-21
 tags: [chronos]
@@ -130,21 +130,129 @@ Counterexamples:
 
 ## Reproducibility record
 
-Not executed.
+- 2026-10-21, Claude Code cloud session, Linux 6.18 x86_64, Eclipse Temurin
+  25.0.4.1+1.
+- **The run:** a clean worktree at `1b2fb68` (the pre-registration commit), JAR
+  SHA-256 `77b3c18a…df0b22`. The 960 runs took about 3 seconds.
+- Datasets, each starting with its provenance line:
+  - [exp-0022-runs.csv](data/exp-0022-runs.csv) (960 rows, SHA-256 `d770866c…a8656157`);
+  - [exp-0022-summary.csv](data/exp-0022-summary.csv) (32 groups, `62c6f5dc…20ac1b2c`).
+- Every mean below is from the summary; counts of runs are from the run table.
+  The step-down timing in the analysis was measured afterwards from the 120
+  traces of the `LOCAL` CheckQuorum arms without loss, printed with
+  `stale-read local checkquorum=on [prevote=on] seed=S jitter=J` at the same
+  sources, by a scratch script outside the repository. The two bar charts are
+  not committed (ADR-0011).
 
 ## Observations
 
-Not executed.
+Columns are the four conditions: jitter 0 and 2 without loss, then 100 and
+200‰ loss without jitter. 30 seeds per group.
+
+**Runs with a stale read** (of 30):
+
+| Mode | Arm | j0 | j2 | 100‰ | 200‰ |
+|---|---|---|---|---|---|
+| `LOCAL` | Plain | 30 | 30 | 25 | 9 |
+| `LOCAL` | PreVote | 30 | **29** | 22 | 9 |
+| `LOCAL` | CheckQuorum | 0 | 0 | 0 | 0 |
+| `LOCAL` | PreVote + CheckQuorum | 0 | 0 | 0 | 0 |
+| `READ_INDEX` | every arm | 0 | 0 | 0 | 0 |
+
+No run had more than one stale read, so the mean `stale_reads` is the count
+divided by 30.
+
+**Mean `read_ticks`** (ticks from first query to answer, summed over a run's
+answered reads):
+
+| Mode | Arm | j0 | j2 | 100‰ | 200‰ |
+|---|---|---|---|---|---|
+| `LOCAL` | Plain | 11.20 | 17.83 | 80.13 | 149.07 |
+| `READ_INDEX` | Plain | 168.00 | 163.70 | 192.90 | 227.90 |
+| `LOCAL` | PreVote | 11.20 | 18.13 | 72.00 | 132.40 |
+| `READ_INDEX` | PreVote | 150.03 | 158.73 | 175.60 | 230.67 |
+| `LOCAL` | CheckQuorum | 174.00 | 183.00 | 213.60 | 240.27 |
+| `READ_INDEX` | CheckQuorum | 196.37 | 190.37 | 234.43 | 242.27 |
+| `LOCAL` | PreVote + CheckQuorum | 149.73 | 146.90 | 171.20 | 204.13 |
+| `READ_INDEX` | PreVote + CheckQuorum | 154.27 | 158.50 | 180.60 | 232.70 |
+
+- **Unanswered reads:** every run answered both reads without loss and at
+  100‰. At 200‰, 0 to 7 runs per arm answered fewer than two (7 for
+  `READ_INDEX` with CheckQuorum, 0 for `LOCAL` without options).
+- **Leader terms:** 2.00 without loss in the plain and PreVote arms, and 3.00
+  (once 4) with CheckQuorum alone: the stepped-down old leader keeps raising its
+  term during the cut and deposes the new leader at the heal, as in EXP-0015.
+- **The PreVote run without a stale read** (seed 25, jitter 2): the majority
+  side split its pre-votes and votes three times and had a leader only at
+  t=173 (term 4). The writer's `x=2` was acknowledged after t=200, so the
+  reader's second read was sent at t=201, before that acknowledgement. Its
+  answer, `x=1`, was not stale by the definition.
+- **Charts:** both have 32 bars and need their full width; each bar's value is
+  printed above it.
 
 ## Analysis and limitations
 
-Not executed.
+- **H0 supported:** no violation in 960 runs. Every answered read's value
+  matched the log at its index.
+- **H1 supported:** no stale `READ_INDEX` read in 480 runs, also under loss.
+- **H2 not supported:** 119 of 120 `LOCAL` runs without CheckQuorum had a stale
+  read without loss. The exception is the deadline branch: the
+  pre-registration assumed that `x=2` always completes by t=200 when nothing is
+  lost, but a split election (with PreVote and jitter) delayed it past the
+  deadline. The mechanism was written in the scenario (ADR-0018, item 10) and
+  left out of the derivation, as in EXP-0020. The rule that `LOCAL` serves stale
+  reads from a cut-off leader stands; the hypothesis as stated does not.
+- **H3 supported, more strongly than predicted:** with CheckQuorum, no `LOCAL`
+  read was stale in any of 240 runs, against 30 and 30 runs without it (plain)
+  and 30 and 29 (PreVote) at jitter 0 and 2.
+  - The derivation allowed a window: a second read can arrive 32 ticks after
+    the cut at the earliest, and a step-down can come as late as 39 ticks
+    after. Measured in the 120 no-loss CheckQuorum traces: the read arrived 32
+    to 124 ticks after the cut, the step-down came 15 to 39 ticks after it, and
+    every read arrived after the step-down, by 1 to 91 ticks.
+  - The derived lower bound for the step-down (20 ticks) was wrong: a check
+    window that begins just before the cut may already hold no reply, because
+    replies in flight at the cut are dropped. The earliest observed was 15.
+  - So CheckQuorum makes the stale read rare here, not impossible: the margin
+    was a single tick in one run (PreVote with CheckQuorum, jitter 0, seed 6),
+    and 4 or 5 ticks in four others.
+- **H4 supported:** without loss, `READ_INDEX` cost 168.00 and 163.70 read ticks
+  against 11.20 and 17.83 for `LOCAL` without options, and 150.03 and 158.73
+  against 11.20 and 18.13 with PreVote. Nearly all of it is the second read
+  waiting for the heal; the first read costs one extra round trip (4 ticks).
+- **Exploratory answers:**
+  - **`LOCAL` under loss:** stale in 25 and 9 runs (plain) and 22 and 9
+    (PreVote) at 100 and 200‰. Loss makes the designed story less likely (a
+    slow first read, a different leader at the cut, the deadline), not stale
+    reads less harmful.
+  - **CheckQuorum makes `LOCAL` nearly as slow as `READ_INDEX`:** its refused
+    second reads also wait for the heal (174.00 against 196.37 without loss, CheckQuorum
+    alone). Then `LOCAL` gains little and loses the guarantee, which here only
+    timing provided.
+  - **CheckQuorum alone costs time after the heal:** the disruptive rejoin adds
+    a leader term, and its arms have the highest read ticks; PreVote with
+    CheckQuorum is 10 to 54 ticks faster in every pair.
+  - **Unanswered reads** appear only at 200‰ and are at most 7 of 30 in any arm.
+    Unanswered reads add nothing to `read_ticks`, so the means under loss
+    understate the cost of the arms that answer less.
+- **What this means:** the dissertation's stale read happens in this model
+  exactly where §6.4 says, and ReadIndex removes it at the price of waiting for
+  a majority. CheckQuorum alone prevented it in every run here, but by timing:
+  a leader that steps down before the read arrives. That argument depends on
+  the timeouts and latencies; ReadIndex's does not.
+- **Limits:**
+  - one scenario, five servers, one reader and one writer, latency 2;
+  - `read_ticks` sums over answered reads only;
+  - stale reads are judged against acknowledged writes; a write committed but
+    not yet acknowledged does not make a read stale;
+  - 30 seeds per group are evidence, not proof.
 
 ## Run history
 
 | Date | Revision | Outcome |
 |---|---|---|
 | 2026-10-21 | — | Planned; hypotheses committed before the first run |
+| 2026-10-21 | `1b2fb68` | 960 runs, no violations: H0, H1, H3, and H4 supported; H2 not supported (119 of 120: a split election pushed `x=2` past the deadline in one run). No stale `READ_INDEX` read; no stale `LOCAL` read with CheckQuorum, with a margin as small as one tick |
 
 [EXP-0015](EXP-0015-checkquorum-stale-leader.md) ·
 [EXP-0020](EXP-0020-client-retries.md) ·
