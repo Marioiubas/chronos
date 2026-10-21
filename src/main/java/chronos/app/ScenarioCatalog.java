@@ -24,7 +24,8 @@ import java.util.function.BiFunction;
  * {@code NAME-prevote} (ADR-0012), with CheckQuorum as {@code NAME-checkquorum} (ADR-0013), and
  * with both as {@code NAME-prevote-checkquorum}; and {@code script:PATH} for a lab script, whose
  * setup keeps its cluster and options but takes each run's seed and conditions. A plan's
- * {@code cluster} lines replace the nodes and timing of either kind (ADR-0015).
+ * {@code cluster} lines replace the nodes and timing of either kind (ADR-0015), and the
+ * latency if they name one (ADR-0017).
  */
 final class ScenarioCatalog {
     static final String SCRIPT_PREFIX = "script:";
@@ -56,32 +57,37 @@ final class ScenarioCatalog {
     /**
      * The built-in demos by the names plans use, all eight in each of {@link #CONFIGS}, in that
      * order. Each runs on {@link #DEMO_SHAPE} unless a plan names a cluster, whose timing then
-     * replaces the configuration's and keeps its PreVote and CheckQuorum settings.
+     * replaces the configuration's and keeps its PreVote and CheckQuorum settings. Its latency,
+     * if it names one, replaces {@link RaftScenario#LATENCY} (ADR-0017).
      */
     static List<Scenario> demos() {
         var demos = new ArrayList<Scenario>();
         for (RaftConfig config : CONFIGS) {
             demos.add(new Named(RaftReport.name("raft", config), DEMO_SHAPE, RaftScenario.MINIMUM_NODES,
                     (conditions, shape) -> {
-                        var run = RaftScenario.run(shape.nodes(), shape.applyTo(config), conditions);
+                        var run = RaftScenario.run(shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
+                                shape.applyTo(config), conditions);
                         return new ScenarioRun(run.cluster(), run.events());
                     }));
             demos.add(new Named(RaftReport.name("replicate", config), DEMO_SHAPE, ReplicationScenario.MINIMUM_NODES,
                     (conditions, shape) -> {
-                        var run = ReplicationScenario.run(shape.nodes(), shape.applyTo(config), conditions);
+                        var run = ReplicationScenario.run(shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
+                                shape.applyTo(config), conditions);
                         return new ScenarioRun(run.cluster(), run.events());
                     }));
             demos.add(partition(PartitionScenario.Placement.MINORITY_LEADER, config));
             demos.add(partition(PartitionScenario.Placement.MAJORITY_LEADER, config));
             demos.add(new Named(RaftReport.name("stale-leader", config), DEMO_SHAPE, StaleLeaderScenario.MINIMUM_NODES,
                     (conditions, shape) -> {
-                        var run = StaleLeaderScenario.run(shape.nodes(), shape.applyTo(config), conditions);
+                        var run = StaleLeaderScenario.run(shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
+                                shape.applyTo(config), conditions);
                         return new ScenarioRun(run.cluster(), run.events());
                     }));
             for (RaftClient.Mode mode : RaftClient.Mode.values()) {
                 demos.add(new Named(RaftReport.name("client-" + mode.label(), config), DEMO_SHAPE,
                         ClientScenario.MINIMUM_NODES, (conditions, shape) -> {
-                            var run = ClientScenario.run(mode, shape.nodes(), shape.applyTo(config), conditions);
+                            var run = ClientScenario.run(mode, shape.nodes(),
+                                    shape.latencyOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
             }
@@ -92,13 +98,15 @@ final class ScenarioCatalog {
     /**
      * A lab script replayed with each run's seed and conditions instead of its own. Its own
      * cluster is its header's nodes and timing; on a plan's cluster it takes that cluster's
-     * nodes and timing and keeps its latency, PreVote and CheckQuorum settings, actions, and end.
+     * nodes and timing, and its latency if it names one (ADR-0017), and keeps its PreVote and
+     * CheckQuorum settings, actions, and end.
      */
     static Scenario script(String name, LabScript script) {
         LabSetup setup = script.setup();
         return new Named(name, ClusterShape.of(setup.nodes(), setup.config()), script.minimumNodes(),
                 (conditions, shape) -> {
-                    var onShape = new LabSetup(shape.nodes(), setup.latency(), shape.applyTo(setup.config()), conditions);
+                    var onShape = new LabSetup(shape.nodes(), shape.latencyOr(setup.latency()),
+                            shape.applyTo(setup.config()), conditions);
                     LabSession session = LabSession.replay(new LabScript(onShape, script.actions(), script.end()));
                     return new ScenarioRun(session.cluster(), session.events());
                 });
@@ -125,7 +133,8 @@ final class ScenarioCatalog {
     private static Scenario partition(PartitionScenario.Placement placement, RaftConfig config) {
         return new Named(RaftReport.name("partition-" + placement.label(), config), DEMO_SHAPE,
                 PartitionScenario.MINIMUM_NODES, (conditions, shape) -> {
-                    var run = PartitionScenario.run(placement, shape.nodes(), shape.applyTo(config), conditions);
+                    var run = PartitionScenario.run(placement, shape.nodes(),
+                            shape.latencyOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
                     return new ScenarioRun(run.cluster(), run.events());
                 });
     }

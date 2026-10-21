@@ -144,7 +144,10 @@ final class ExperimentCommands {
         return Math.max(CHART_WIDTH, CHART_WIDTH * bars / FULL_WIDTH_BARS);
     }
 
-    /** {@code -n5-t20-40-h8} for a plan cluster, and nothing without one, as in the earlier file names. */
+    /**
+     * {@code -n5-t20-40-h8} for a plan cluster ({@code -n5-t20-40-h8-lat2} with a latency), and
+     * nothing without one, as in the earlier file names.
+     */
     static String tag(Optional<ClusterShape> cluster) {
         return cluster.map(shape -> "-" + shape.tag()).orElse("");
     }
@@ -153,8 +156,8 @@ final class ExperimentCommands {
     private static Map<String, String> cells(Optional<ClusterShape> cluster) {
         var cells = new LinkedHashMap<String, String>();
         cluster.ifPresent(shape -> {
-            for (int i = 0; i < ClusterShape.COLUMNS.size(); i++) {
-                cells.put(ClusterShape.COLUMNS.get(i), shape.cells().get(i));
+            for (int i = 0; i < shape.columns().size(); i++) {
+                cells.put(shape.columns().get(i), shape.cells().get(i));
             }
         });
         return cells;

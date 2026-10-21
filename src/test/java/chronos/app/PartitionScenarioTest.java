@@ -111,10 +111,10 @@ public final class PartitionScenarioTest {
     private void largerClustersKeepATwoNodeSide() {
         for (Placement placement : Placement.values()) {
             assertEquals(PartitionScenario.run(placement, RaftScenario.CONFIG, NetworkConditions.FIXED).cluster().network()
-                    .trace(), PartitionScenario.run(placement, RaftScenario.NODES, RaftScenario.CONFIG, NetworkConditions.FIXED)
+                    .trace(), PartitionScenario.run(placement, RaftScenario.NODES, RaftScenario.LATENCY, RaftScenario.CONFIG, NetworkConditions.FIXED)
                     .cluster().network().trace());
             for (long seed = 1; seed <= 3; seed++) {
-                var run = PartitionScenario.run(placement, 7, RaftScenario.CONFIG, new NetworkConditions(seed, 0, 0));
+                var run = PartitionScenario.run(placement, 7, RaftScenario.LATENCY, RaftScenario.CONFIG, new NetworkConditions(seed, 0, 0));
                 var cluster = run.cluster();
                 assertEquals(7, cluster.members().size());
                 assertEquals(2, run.minority().size());
@@ -130,7 +130,7 @@ public final class PartitionScenarioTest {
             }
         }
         try {
-            PartitionScenario.run(Placement.MINORITY_LEADER, 4, RaftScenario.CONFIG, NetworkConditions.FIXED);
+            PartitionScenario.run(Placement.MINORITY_LEADER, 4, RaftScenario.LATENCY, RaftScenario.CONFIG, NetworkConditions.FIXED);
             throw new AssertionError("Expected a rejected size");
         } catch (IllegalArgumentException rejected) {
             assertEquals("raft-partition needs at least 5 nodes, not 4", rejected.getMessage());

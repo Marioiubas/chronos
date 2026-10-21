@@ -1,0 +1,9 @@
+# chronos-experiment/1 name=latency
+scenario raft-checkquorum
+scenario client-exactly-once
+scenario script:lab-session.script
+cluster nodes=5 timeout=20-40 heartbeat=8 latency=1
+cluster nodes=7 timeout=40-80 heartbeat=16 latency=4
+seeds 1-2
+conditions jitter=0 loss=0
+conditions jitter=2 loss=50

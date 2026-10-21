@@ -41,12 +41,12 @@ public final class StaleLeaderScenario {
 
     /** Runs on the demos' {@link RaftScenario#NODES} nodes. */
     static Run run(RaftConfig config, NetworkConditions conditions) {
-        return run(RaftScenario.NODES, config, conditions);
+        return run(RaftScenario.NODES, RaftScenario.LATENCY, config, conditions);
     }
 
     /** Runs the phases in time order; each decision uses only the state reached so far. */
-    static Run run(int nodes, RaftConfig config, NetworkConditions conditions) {
-        var cluster = RaftScenario.cluster(NAME, nodes, MINIMUM_NODES, config, conditions);
+    static Run run(int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
+        var cluster = RaftScenario.cluster(NAME, nodes, MINIMUM_NODES, latency, config, conditions);
         var network = cluster.network();
         Start start = PartitionScenario.runToFirstLeader(cluster, CUT_AT, HORIZON);
         long events = start.events();

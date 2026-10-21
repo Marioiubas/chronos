@@ -22,6 +22,8 @@ public final class RaftScenario {
     /** The survivors of the crashed leader must still be a majority. */
     static final int MINIMUM_NODES = 3;
     public static final RaftConfig CONFIG = new RaftConfig(20, 40, 8);
+    /** The demos' link latency in ticks; experiments may use others (ADR-0017). */
+    static final long LATENCY = 2;
     public static final SimTime CRASH_AT = new SimTime(80);
     public static final SimTime HORIZON = new SimTime(160);
     static final long EVENT_BUDGET = 100_000;
@@ -29,18 +31,20 @@ public final class RaftScenario {
     private RaftScenario() {}
 
     public static Topology topology() {
-        return Topology.fullMesh(NODES, 2);
+        return Topology.fullMesh(NODES, LATENCY);
     }
 
     /**
-     * A started cluster of {@code nodes} on the demos' full mesh, for a scenario that needs at
-     * least {@code minimum}; fewer fail explicitly rather than run a schedule that means nothing.
+     * A started cluster of {@code nodes} on a full mesh with {@code latency} ticks per link, for a
+     * scenario that needs at least {@code minimum}; fewer fail explicitly rather than run a
+     * schedule that means nothing.
      */
-    static RaftCluster cluster(String scenario, int nodes, int minimum, RaftConfig config, NetworkConditions conditions) {
+    static RaftCluster cluster(String scenario, int nodes, int minimum, long latency, RaftConfig config,
+            NetworkConditions conditions) {
         if (nodes < minimum) {
             throw new IllegalArgumentException(scenario + " needs at least " + minimum + " nodes, not " + nodes);
         }
-        return new RaftCluster(Topology.fullMesh(nodes, 2), config, conditions);
+        return new RaftCluster(Topology.fullMesh(nodes, latency), config, conditions);
     }
 
     /** A finished run: the cluster, its scheduler event count, and the crashed leader if any. */
@@ -50,14 +54,14 @@ public final class RaftScenario {
         }
     }
 
-    /** Runs on the demos' {@link #NODES} nodes. */
+    /** Runs on the demos' {@link #NODES} nodes and {@link #LATENCY}. */
     static Run run(RaftConfig config, NetworkConditions conditions) {
-        return run(NODES, config, conditions);
+        return run(NODES, LATENCY, config, conditions);
     }
 
     /** Runs to {@link #CRASH_AT}, crashes whichever node then leads, and continues to {@link #HORIZON}. */
-    static Run run(int nodes, RaftConfig config, NetworkConditions conditions) {
-        var cluster = cluster(NAME, nodes, MINIMUM_NODES, config, conditions);
+    static Run run(int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
+        var cluster = cluster(NAME, nodes, MINIMUM_NODES, latency, config, conditions);
         long events = cluster.network().runUntil(CRASH_AT, EVENT_BUDGET);
         Optional<NodeId> leader = cluster.currentLeader();
         leader.ifPresent(id -> cluster.network().scheduleCrash(CRASH_AT, id));

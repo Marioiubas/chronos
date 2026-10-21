@@ -26,7 +26,8 @@ public final class ClientScenarioTest {
                 new TestCase("ClientScenarioTest.runsOnOtherClusterSizes", suite::runsOnOtherClusterSizes),
                 new TestCase("ClientScenarioTest.renderingRepeatsAndSummarizes", suite::renderingRepeatsAndSummarizes),
                 new TestCase("ClientScenarioTest.clientMetricsOfTheHandCheckedRuns", suite::clientMetricsOfTheHandCheckedRuns),
-                new TestCase("ClientScenarioTest.halfOfAnEvenClusterIsNoMajority", suite::halfOfAnEvenClusterIsNoMajority)
+                new TestCase("ClientScenarioTest.halfOfAnEvenClusterIsNoMajority", suite::halfOfAnEvenClusterIsNoMajority),
+                new TestCase("ClientScenarioTest.theCrashRuleNeedsTwoTicksOfLatency", suite::theCrashRuleNeedsTwoTicksOfLatency)
         );
     }
 
@@ -109,17 +110,17 @@ public final class ClientScenarioTest {
 
     private void runsOnOtherClusterSizes() {
         assertEquals(ClientScenario.run(Mode.EXACTLY_ONCE, RaftScenario.CONFIG, NetworkConditions.FIXED).cluster().network()
-                .trace(), ClientScenario.run(Mode.EXACTLY_ONCE, RaftScenario.NODES, RaftScenario.CONFIG,
+                .trace(), ClientScenario.run(Mode.EXACTLY_ONCE, RaftScenario.NODES, RaftScenario.LATENCY, RaftScenario.CONFIG,
                 NetworkConditions.FIXED).cluster().network().trace());
         for (int nodes : List.of(3, 7)) {
-            var run = ClientScenario.run(Mode.AT_LEAST_ONCE, nodes, RaftScenario.CONFIG, new NetworkConditions(1, 0, 0));
+            var run = ClientScenario.run(Mode.AT_LEAST_ONCE, nodes, RaftScenario.LATENCY, RaftScenario.CONFIG, new NetworkConditions(1, 0, 0));
             assertEquals(nodes, run.cluster().members().size());
             assertEquals(new NodeId(nodes + 1), run.client());
             assertEquals(List.of(1, 1, 2, 1, 1, 1), executions(run));
             assertEquals(List.of(), run.cluster().violations());
         }
         try {
-            ClientScenario.run(Mode.EXACTLY_ONCE, 2, RaftScenario.CONFIG, NetworkConditions.FIXED);
+            ClientScenario.run(Mode.EXACTLY_ONCE, 2, RaftScenario.LATENCY, RaftScenario.CONFIG, NetworkConditions.FIXED);
             throw new AssertionError("Expected a rejected size");
         } catch (IllegalArgumentException rejected) {
             assertEquals("raft-client needs at least 3 nodes, not 2", rejected.getMessage());
@@ -175,5 +176,26 @@ public final class ClientScenarioTest {
         assertTrue(options.getFirst().contains(" scenario=raft-client-exactly-once-prevote-checkquorum "));
         // Only members get a node line; the client has its own summary.
         assertEquals(5L, first.stream().filter(line -> line.startsWith("# node ")).count());
+    }
+
+    /**
+     * ADR-0017: the crash comes one tick after a majority stores the third command. With one tick
+     * of latency the followers' acknowledgements arrive at that tick and are delivered first (they
+     * were scheduled earlier), so the leader commits and answers before it crashes and nothing is
+     * retried twice. From two ticks up the crash wins, as the demo intends.
+     */
+    private void theCrashRuleNeedsTwoTicksOfLatency() {
+        for (long seed = 1; seed <= 6; seed++) {
+            var conditions = new NetworkConditions(seed, 0, 0);
+            var fast = ClientScenario.run(Mode.AT_LEAST_ONCE, RaftScenario.NODES, 1, RaftScenario.CONFIG, conditions);
+            assertEquals(1, ClientScenario.executions(fast.cluster(), "x=3"));
+            assertEquals("completed", ClientScenario.outcome(fast.cluster(), "x=3"));
+            assertTrue(fast.crashed().isPresent());
+            for (long latency : List.of(2L, 3L)) {
+                var slow = ClientScenario.run(Mode.AT_LEAST_ONCE, RaftScenario.NODES, latency, RaftScenario.CONFIG, conditions);
+                assertEquals(2, ClientScenario.executions(slow.cluster(), "x=3"));
+                assertEquals(List.of(), slow.cluster().violations());
+            }
+        }
     }
 }

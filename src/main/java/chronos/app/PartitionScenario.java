@@ -96,7 +96,7 @@ public final class PartitionScenario {
 
     /** Runs on the demos' {@link RaftScenario#NODES} nodes. */
     static Run run(Placement placement, RaftConfig config, NetworkConditions conditions) {
-        return run(placement, RaftScenario.NODES, config, conditions);
+        return run(placement, RaftScenario.NODES, RaftScenario.LATENCY, config, conditions);
     }
 
     /**
@@ -105,8 +105,8 @@ public final class PartitionScenario {
      * whole schedule starts at the first later tick that has a leader, with every interval
      * unchanged, and {@link Run#delay()} records the wait.
      */
-    static Run run(Placement placement, int nodes, RaftConfig config, NetworkConditions conditions) {
-        var cluster = RaftScenario.cluster(NAME, nodes, MINIMUM_NODES, config, conditions);
+    static Run run(Placement placement, int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
+        var cluster = RaftScenario.cluster(NAME, nodes, MINIMUM_NODES, latency, config, conditions);
         var network = cluster.network();
         Start start = runToFirstLeader(cluster, PARTITION_AT, HORIZON);
         long events = start.events();

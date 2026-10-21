@@ -76,10 +76,10 @@ public final class RaftScenarioTest {
     /** Experiments may run the demo on other sizes (ADR-0015); the survivors must still be a majority. */
     private void runsOnOtherClusterSizes() {
         assertEquals(RaftScenario.run(RaftScenario.CONFIG, NetworkConditions.FIXED).network().trace(),
-                RaftScenario.run(RaftScenario.NODES, RaftScenario.CONFIG, NetworkConditions.FIXED).network().trace());
+                RaftScenario.run(RaftScenario.NODES, RaftScenario.LATENCY, RaftScenario.CONFIG, NetworkConditions.FIXED).network().trace());
         for (int nodes : List.of(3, 7)) {
             for (long seed = 1; seed <= 3; seed++) {
-                var run = RaftScenario.run(nodes, RaftScenario.CONFIG, new NetworkConditions(seed, 0, 0));
+                var run = RaftScenario.run(nodes, RaftScenario.LATENCY, RaftScenario.CONFIG, new NetworkConditions(seed, 0, 0));
                 assertEquals(nodes, run.network().topology().nodes().size());
                 var trace = run.network().trace();
                 assertEquals(List.of(), RaftInvariants.violations(trace, nodes));
@@ -91,7 +91,7 @@ public final class RaftScenarioTest {
             }
         }
         try {
-            RaftScenario.run(2, RaftScenario.CONFIG, NetworkConditions.FIXED);
+            RaftScenario.run(2, RaftScenario.LATENCY, RaftScenario.CONFIG, NetworkConditions.FIXED);
             throw new AssertionError("Expected a rejected size");
         } catch (IllegalArgumentException rejected) {
             assertEquals("raft-election needs at least 3 nodes, not 2", rejected.getMessage());

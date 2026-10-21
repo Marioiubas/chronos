@@ -40,7 +40,10 @@ public final class ExperimentCommandsTest {
                 new TestCase("ExperimentCommandsTest.demosRunOnAPlansClusterKeepingTheirOptions", suite::demosRunOnAPlansClusterKeepingTheirOptions),
                 new TestCase("ExperimentCommandsTest.scriptsRunOnAPlansClusterKeepingLatencyAndOptions", suite::scriptsRunOnAPlansClusterKeepingLatencyAndOptions),
                 new TestCase("ExperimentCommandsTest.clusterPlansWriteClusterColumnsAndChartsPerCluster", suite::clusterPlansWriteClusterColumnsAndChartsPerCluster),
-                new TestCase("ExperimentCommandsTest.aClusterEqualToEachScenariosOwnChangesNoRun", suite::aClusterEqualToEachScenariosOwnChangesNoRun)
+                new TestCase("ExperimentCommandsTest.aClusterEqualToEachScenariosOwnChangesNoRun", suite::aClusterEqualToEachScenariosOwnChangesNoRun),
+                new TestCase("ExperimentCommandsTest.clustersWithALatencyReplaceEveryScenariosOwn", suite::clustersWithALatencyReplaceEveryScenariosOwn),
+                new TestCase("ExperimentCommandsTest.aLatencyEqualToEachScenariosOwnChangesNoRun", suite::aLatencyEqualToEachScenariosOwnChangesNoRun),
+                new TestCase("ExperimentCommandsTest.latencyPlansTagChartsAndCaptions", suite::latencyPlansTagChartsAndCaptions)
         );
     }
 
@@ -285,18 +288,18 @@ public final class ExperimentCommandsTest {
         var conditions = new NetworkConditions(3, 1, 100);
         var seven = new ClusterShape(7, 30, 50, 12);
         var timing = new RaftConfig(30, 50, 12);
-        assertEquals(RaftScenario.run(7, timing.withPreVote(true).withCheckQuorum(true), conditions).cluster().network()
+        assertEquals(RaftScenario.run(7, RaftScenario.LATENCY, timing.withPreVote(true).withCheckQuorum(true), conditions).cluster().network()
                 .trace(), demo("raft-prevote-checkquorum").run(conditions, seven).cluster().network().trace());
-        assertEquals(ReplicationScenario.run(7, timing, conditions).cluster().network().trace(),
+        assertEquals(ReplicationScenario.run(7, RaftScenario.LATENCY, timing, conditions).cluster().network().trace(),
                 demo("replicate").run(conditions, seven).cluster().network().trace());
-        assertEquals(PartitionScenario.run(PartitionScenario.Placement.MINORITY_LEADER, 7, timing.withPreVote(true),
+        assertEquals(PartitionScenario.run(PartitionScenario.Placement.MINORITY_LEADER, 7, RaftScenario.LATENCY, timing.withPreVote(true),
                 conditions).cluster().network().trace(), demo("partition-minority-leader-prevote").run(conditions, seven).cluster().network().trace());
-        assertEquals(PartitionScenario.run(PartitionScenario.Placement.MAJORITY_LEADER, 7, timing.withCheckQuorum(true),
+        assertEquals(PartitionScenario.run(PartitionScenario.Placement.MAJORITY_LEADER, 7, RaftScenario.LATENCY, timing.withCheckQuorum(true),
                 conditions).cluster().network().trace(), demo("partition-majority-leader-checkquorum").run(conditions, seven).cluster().network().trace());
-        assertEquals(StaleLeaderScenario.run(7, timing.withCheckQuorum(true), conditions).cluster().network().trace(),
+        assertEquals(StaleLeaderScenario.run(7, RaftScenario.LATENCY, timing.withCheckQuorum(true), conditions).cluster().network().trace(),
                 demo("stale-leader-checkquorum").run(conditions, seven).cluster().network().trace());
         for (var mode : chronos.consensus.RaftClient.Mode.values()) {
-            assertEquals(ClientScenario.run(mode, 7, timing.withPreVote(true), conditions).cluster().network().trace(),
+            assertEquals(ClientScenario.run(mode, 7, RaftScenario.LATENCY, timing.withPreVote(true), conditions).cluster().network().trace(),
                     demo("client-" + mode.label() + "-prevote").run(conditions, seven).cluster().network().trace());
             assertEquals(ClientScenario.run(mode, RaftScenario.CONFIG, NetworkConditions.FIXED).cluster().network().trace(),
                     own(demo("client-" + mode.label()), NetworkConditions.FIXED).cluster().network().trace());
@@ -396,6 +399,118 @@ public final class ExperimentCommandsTest {
                 assertEquals("Scenario partition-minority-leader needs at least 5 nodes, not cluster nodes=4 timeout=20-40"
                         + " heartbeat=8", rejected.getMessage());
             }
+        } catch (IOException failed) {
+            throw new AssertionError(failed);
+        }
+    }
+
+    /** ADR-0017: a cluster's latency replaces every demo's and a script's own, and nothing else. */
+    private void clustersWithALatencyReplaceEveryScenariosOwn() {
+        var slow = ScenarioCatalog.DEMO_SHAPE.withLatency(4);
+        var n1 = new chronos.core.NodeId(1);
+        for (Scenario demo : ScenarioCatalog.demos()) {
+            var run = demo.run(NetworkConditions.FIXED, slow);
+            var topology = run.cluster().network().topology();
+            for (var to : topology.nodes()) {
+                if (!to.equals(n1)) {
+                    assertEquals(4L, topology.latency(n1, to).orElseThrow());
+                }
+            }
+            assertEquals(5, run.cluster().members().size());
+            // On the demos' own latency the run is the demo's own run.
+            assertEquals(own(demo, NetworkConditions.FIXED).cluster().network().trace(),
+                    demo.run(NetworkConditions.FIXED, ScenarioCatalog.DEMO_SHAPE.withLatency(RaftScenario.LATENCY))
+                            .cluster().network().trace());
+        }
+        // The client's own links take the latency too.
+        var client = demo("client-exactly-once").run(NetworkConditions.FIXED, slow);
+        assertEquals(4L, client.cluster().network().topology().latency(new chronos.core.NodeId(6), n1).orElseThrow());
+        // The demos run the same schedule on the slower links, each built as its own run would build it.
+        var conditions = new NetworkConditions(3, 1, 100);
+        var timing = new RaftConfig(30, 50, 12);
+        var seven = new ClusterShape(7, 30, 50, 12).withLatency(3);
+        assertEquals(RaftScenario.run(7, 3, timing.withPreVote(true), conditions).cluster().network().trace(),
+                demo("raft-prevote").run(conditions, seven).cluster().network().trace());
+        assertEquals(ReplicationScenario.run(7, 3, timing.withCheckQuorum(true), conditions).cluster().network().trace(),
+                demo("replicate-checkquorum").run(conditions, seven).cluster().network().trace());
+        assertEquals(PartitionScenario.run(PartitionScenario.Placement.MAJORITY_LEADER, 7, 3, timing, conditions).cluster()
+                .network().trace(), demo("partition-majority-leader").run(conditions, seven).cluster().network().trace());
+        assertEquals(StaleLeaderScenario.run(7, 3, timing.withPreVote(true).withCheckQuorum(true), conditions).cluster()
+                .network().trace(), demo("stale-leader-prevote-checkquorum").run(conditions, seven).cluster().network().trace());
+        assertEquals(ClientScenario.run(chronos.consensus.RaftClient.Mode.AT_LEAST_ONCE, 7, 3, timing, conditions).cluster()
+                .network().trace(), demo("client-at-least-once").run(conditions, seven).cluster().network().trace());
+        assertFalse(demo("raft").run(NetworkConditions.FIXED, slow).cluster().network().trace()
+                .equals(own(demo("raft"), NetworkConditions.FIXED).cluster().network().trace()));
+        // A script takes the cluster's latency instead of its header's, and keeps its options.
+        var text = "# chronos-lab/1 nodes=5 latency=3 timeout=25-45 heartbeat=6 seed=0 jitter=0 loss=0 prevote=on\n"
+                + "t=60 crash n4\nt=120 end\n";
+        LabScript script = LabScript.parse(text);
+        var scenario = ScenarioCatalog.script("script:s", script);
+        var shape = new ClusterShape(4, 20, 30, 5).withLatency(5);
+        var expected = LabSession.replay(new LabScript(new LabSetup(4, 5, new RaftConfig(20, 30, 5).withPreVote(true),
+                conditions), script.actions(), script.end()));
+        var run = scenario.run(conditions, shape);
+        assertEquals(expected.cluster().network().trace(), run.cluster().network().trace());
+        assertEquals(5L, run.cluster().network().topology().latency(n1, new chronos.core.NodeId(2)).orElseThrow());
+        assertEquals(scenario.run(conditions, new ClusterShape(4, 20, 30, 5)).cluster().network().trace(),
+                scenario.run(conditions, new ClusterShape(4, 20, 30, 5).withLatency(3)).cluster().network().trace());
+    }
+
+    /** EXP-0021's control in miniature: naming the scenarios' own latency only adds the fifth column. */
+    private void aLatencyEqualToEachScenariosOwnChangesNoRun() {
+        var loaded = ExperimentCommands.load(SMOKE);
+        ExperimentPlan plain = loaded.plan();
+        var shaped = new ExperimentPlan(plain.name(), plain.scenarios(), plain.seeds(), plain.variations(), plain.charts(),
+                plain.series(), List.of(ScenarioCatalog.DEMO_SHAPE));
+        var timed = new ExperimentPlan(plain.name(), plain.scenarios(), plain.seeds(), plain.variations(), plain.charts(),
+                plain.series(), List.of(ScenarioCatalog.DEMO_SHAPE.withLatency(RaftScenario.LATENCY)));
+        var shapedResults = loaded.runner().execute(shaped);
+        var timedResults = loaded.runner().execute(timed);
+        for (var pair : List.of(List.of(shapedResults.runs(), timedResults.runs()),
+                List.of(shapedResults.timelines(), timedResults.timelines()))) {
+            var rows = pair.get(1).rows().stream().map(row -> {
+                var cells = new java.util.ArrayList<>(row);
+                assertEquals("2", cells.remove(1 + ClusterShape.COLUMNS.size()));
+                return List.copyOf(cells);
+            }).toList();
+            assertEquals(pair.get(0).rows(), rows);
+        }
+    }
+
+    private void latencyPlansTagChartsAndCaptions() {
+        Path dir = Path.of("build", "experiment-commands-test", "latency");
+        try {
+            Files.createDirectories(dir);
+            Path planFile = dir.resolve("timed.plan");
+            Files.writeString(planFile, "# chronos-experiment/1 name=timed\nscenario raft\n"
+                    + "cluster nodes=3 timeout=20-40 heartbeat=8 latency=1\ncluster nodes=3 timeout=20-40 heartbeat=8 latency=4\n"
+                    + "seeds 1-2\nconditions jitter=0 loss=100\nchart leader_terms\nseries available\n", StandardCharsets.UTF_8);
+            var loaded = ExperimentCommands.load(planFile.toString());
+            var lines = ExperimentCommands.report(loaded, dir, new Provenance("abc", "def", "25"));
+            assertEquals(2 + 2 + 3 + 2, lines.size());
+            List<String> runs = Files.readAllLines(dir.resolve("timed-runs.csv"), StandardCharsets.UTF_8);
+            assertTrue(runs.get(1).startsWith("scenario,nodes,timeout_min,timeout_max,heartbeat,latency,seed,jitter,loss,events,"));
+            assertTrue(runs.get(2).startsWith("raft,3,20,40,8,1,1,0,100,"));
+            assertTrue(runs.get(5).startsWith("raft,3,20,40,8,4,2,0,100,"));
+            List<String> summary = Files.readAllLines(dir.resolve("timed-summary.csv"), StandardCharsets.UTF_8);
+            assertTrue(summary.get(1).startsWith("scenario,nodes,timeout_min,timeout_max,heartbeat,latency,jitter,loss,runs,"));
+            for (String png : List.of("timed-leader_terms-n3-t20-40-h8-lat1.png", "timed-leader_terms-n3-t20-40-h8-lat4.png",
+                    "timed-available-n3-t20-40-h8-lat1-j0-l100.png", "timed-available-n3-t20-40-h8-lat4-j0-l100.png")) {
+                assertTrue(Files.exists(dir.resolve(png)));
+            }
+            ExperimentPlan plan = loaded.plan();
+            var results = loaded.runner().execute(plan);
+            var allGroups = ExperimentRunner.summarize(plan, results.runs());
+            var slow = Optional.of(plan.clusters().get(1));
+            var bars = ExperimentCommands.chart(plan, allGroups, Metric.LEADER_TERMS, slow);
+            assertEquals(1, bars.bars().size());
+            assertEquals(Double.parseDouble(allGroups.column("leader_terms_mean").get(1)), bars.bars().getFirst().value());
+            assertTrue(bars.valueLabel().startsWith("cluster nodes=3 timeout=20-40 heartbeat=8 latency=4; mean per group"));
+            var data = ExperimentCommands.lines(plan, results.series(), Series.AVAILABLE, plan.variations().getFirst(), slow);
+            assertTrue(data.subtitle().startsWith("cluster nodes=3 timeout=20-40 heartbeat=8 latency=4; jitter 0"));
+            var expected = results.series().rowsWhere(java.util.Map.of("latency", "4", "series", "available")).column("mean");
+            assertEquals(expected.stream().map(Double::parseDouble).toList(),
+                    data.lines().getFirst().points().stream().map(point -> point.y()).toList());
         } catch (IOException failed) {
             throw new AssertionError(failed);
         }

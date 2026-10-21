@@ -35,7 +35,7 @@ public final class ExperimentRunnerTest {
         @Override
         public ScenarioRun run(NetworkConditions conditions, ClusterShape shape) {
             calls[0]++;
-            var cluster = new RaftCluster(Topology.fullMesh(shape.nodes(), 2), shape.applyTo(RunMetricsTest.CONFIG),
+            var cluster = new RaftCluster(Topology.fullMesh(shape.nodes(), shape.latencyOr(2)), shape.applyTo(RunMetricsTest.CONFIG),
                     conditions);
             long events = cluster.network().runUntil(new SimTime(50), 100_000);
             if (command) {
@@ -59,6 +59,7 @@ public final class ExperimentRunnerTest {
                 new TestCase("ExperimentRunnerTest.seriesAreSampledPerGroupEveryTenTicks", suite::seriesAreSampledPerGroupEveryTenTicks),
                 new TestCase("ExperimentRunnerTest.clusterPlansAddClusterColumnsToEveryTable", suite::clusterPlansAddClusterColumnsToEveryTable),
                 new TestCase("ExperimentRunnerTest.clustersTooSmallForAScenarioFailBeforeAnythingRuns", suite::clustersTooSmallForAScenarioFailBeforeAnythingRuns),
+                new TestCase("ExperimentRunnerTest.clusterLatencyIsAFifthColumnInEveryTable", suite::clusterLatencyIsAFifthColumnInEveryTable),
                 new TestCase("ExperimentRunnerTest.timelineSummaryDescribesEachGroupsTimeMetrics", suite::timelineSummaryDescribesEachGroupsTimeMetrics),
                 new TestCase("ExperimentRunnerTest.clientMetricsAreColumnsOnlyWhenThePlanAsks", suite::clientMetricsAreColumnsOnlyWhenThePlanAsks)
         );
@@ -251,6 +252,49 @@ public final class ExperimentRunnerTest {
         assertEquals(ExperimentRunner.GROUP_COLUMNS, ExperimentRunner.groupColumns(plan(List.of("quiet"), List.of(1L))));
         var five = runner(calls).execute(shapedPlan(List.of("quiet"), List.of(OWN), List.of()));
         assertEquals(own.runs().column("events"), five.runs().column("events"));
+    }
+
+    private void clusterLatencyIsAFifthColumnInEveryTable() {
+        // ADR-0017: clusters that name a latency add a latency column after heartbeat.
+        int[] calls = {0};
+        var three = new ClusterShape(3, 20, 40, 8);
+        var plan = shapedPlan(List.of("quiet"), List.of(three.withLatency(1), three.withLatency(4)), List.of(Series.TERM));
+        var results = runner(calls).execute(plan);
+        assertEquals(2 * 2 * 2, calls[0]);
+        var identity = List.of("scenario", "nodes", "timeout_min", "timeout_max", "heartbeat", "latency", "seed", "jitter",
+                "loss");
+        assertEquals(identity, ExperimentRunner.runColumns(plan));
+        var group = List.of("scenario", "nodes", "timeout_min", "timeout_max", "heartbeat", "latency", "jitter", "loss");
+        assertEquals(group, ExperimentRunner.groupColumns(plan));
+        assertEquals(identity, results.runs().columns().subList(0, identity.size()));
+        assertEquals(Metric.values()[0].column(), results.runs().columns().get(identity.size()));
+        assertEquals(identity, results.timelines().columns().subList(0, identity.size()));
+        assertEquals("end_tick", results.timelines().columns().get(identity.size()));
+        assertEquals(group, results.series().columns().subList(0, group.size()));
+        assertEquals("series", results.series().columns().get(group.size()));
+        var summary = ExperimentRunner.summarize(plan, results.runs());
+        assertEquals(group, summary.columns().subList(0, group.size()));
+        assertEquals(4, summary.rows().size());
+        assertEquals(group, ExperimentRunner.summarizeTimelines(plan, results.timelines()).columns().subList(0, group.size()));
+        // Rows carry their cluster's latency, and each is that run on that latency.
+        assertEquals(List.of("quiet", "3", "20", "40", "8", "1", "1", "0", "0"), results.runs().rows().get(0).subList(0, 9));
+        assertEquals(List.of("quiet", "3", "20", "40", "8", "4", "2", "2", "50"), results.runs().rows().get(7).subList(0, 9));
+        var slow = RunMetrics.of(new Quiet("quiet", false, new int[1]).run(new NetworkConditions(1, 0, 0), three.withLatency(4)));
+        assertEquals(Long.toString(slow.get(Metric.FIRST_LEADER_TICK).orElseThrow()),
+                results.runs().column("first_leader_tick").get(4));
+        assertFalse(results.runs().column("first_leader_tick").get(0).equals(results.runs().column("first_leader_tick").get(4)));
+        // A latency equal to the scenario's own changes no measurement, only the columns.
+        var own = runner(calls).execute(shapedPlan(List.of("quiet"), List.of(three), List.of()));
+        var same = runner(calls).execute(shapedPlan(List.of("quiet"), List.of(three.withLatency(2)), List.of()));
+        assertEquals(own.runs().rows().size(), same.runs().rows().size());
+        for (int i = 0; i < own.runs().rows().size(); i++) {
+            var withLatency = new ArrayList<>(same.runs().rows().get(i));
+            assertEquals("2", withLatency.remove(5));
+            assertEquals(own.runs().rows().get(i), withLatency);
+            var timeline = new ArrayList<>(same.timelines().rows().get(i));
+            timeline.remove(5);
+            assertEquals(own.timelines().rows().get(i), timeline);
+        }
     }
 
     private void clustersTooSmallForAScenarioFailBeforeAnythingRuns() {

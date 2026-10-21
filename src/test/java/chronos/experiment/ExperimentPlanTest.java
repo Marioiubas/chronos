@@ -27,6 +27,7 @@ public final class ExperimentPlanTest {
                 new TestCase("ExperimentPlanTest.rejectsMalformedPlansWithLineNumbers", suite::rejectsMalformedPlansWithLineNumbers),
                 new TestCase("ExperimentPlanTest.rejectsInconsistentPlans", suite::rejectsInconsistentPlans),
                 new TestCase("ExperimentPlanTest.clusterLinesParseFormatAndOrderRuns", suite::clusterLinesParseFormatAndOrderRuns),
+                new TestCase("ExperimentPlanTest.clusterLatenciesAreAllOrNone", suite::clusterLatenciesAreAllOrNone),
                 new TestCase("ExperimentPlanTest.metricsClientsLineIsOptionalAndGuardsClientCharts", suite::metricsClientsLineIsOptionalAndGuardsClientCharts)
         );
     }
@@ -148,6 +149,31 @@ public final class ExperimentPlanTest {
         // The six-argument constructor means no clusters, as before.
         assertEquals(List.of(), new ExperimentPlan("p", List.of("a"), List.of(1L), List.of(new Variation(0, 0)), List.of(),
                 List.of(Series.TERM)).clusters());
+    }
+
+    private void clusterLatenciesAreAllOrNone() {
+        // ADR-0017: a latency is an optional fourth field, in every cluster line or in none.
+        String base = "# chronos-experiment/1 name=x\nscenario a\nseeds 1\nconditions jitter=0 loss=0\n";
+        assertEquals(List.of(), ExperimentPlan.parse(base).clusterColumns());
+        var plain = ExperimentPlan.parse(base + "cluster nodes=3 timeout=20-40 heartbeat=8\n");
+        assertEquals(ClusterShape.COLUMNS, plain.clusterColumns());
+        String timed = base + "cluster nodes=3 timeout=20-40 heartbeat=8 latency=2\n"
+                + "cluster nodes=3 timeout=20-40 heartbeat=8 latency=4\n";
+        var plan = ExperimentPlan.parse(timed);
+        assertEquals(List.of(new ClusterShape(3, 20, 40, 8).withLatency(2), new ClusterShape(3, 20, 40, 8).withLatency(4)),
+                plan.clusters());
+        assertEquals(List.of("nodes", "timeout_min", "timeout_max", "heartbeat", "latency"), plan.clusterColumns());
+        assertEquals(plan, ExperimentPlan.parse(plan.format()));
+        assertTrue(plan.format().contains("cluster nodes=3 timeout=20-40 heartbeat=8 latency=4\n"));
+        assertEquals(2, plan.runs().size());
+        assertRejected("Either every cluster line names a latency or none does", base
+                + "cluster nodes=3 timeout=20-40 heartbeat=8 latency=2\ncluster nodes=5 timeout=20-40 heartbeat=8\n");
+        assertRejected("Either every cluster line names a latency or none does", base
+                + "cluster nodes=5 timeout=20-40 heartbeat=8\ncluster nodes=3 timeout=20-40 heartbeat=8 latency=2\n");
+        assertRejected("Line 5: A cluster's latency is at least 1 tick",
+                base + "cluster nodes=3 timeout=20-40 heartbeat=8 latency=0\n");
+        assertRejected("Line 5: Expected cluster nodes=N timeout=MIN-MAX heartbeat=TICKS [latency=TICKS]",
+                base + "cluster nodes=3 timeout=20-40 latency=2 heartbeat=8\n");
     }
 
     private void metricsClientsLineIsOptionalAndGuardsClientCharts() {

@@ -250,6 +250,8 @@ public final class Chronos {
         }
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-clients.plan"), "experiment-clients.csv",
                 "experiment-clients.csv");
+        verifyDemo(List.of("experiment", "src/test/fixtures/experiment-latency.plan"), "experiment-latency.csv",
+                "experiment-latency.csv");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 

@@ -13,7 +13,7 @@ import java.util.TreeSet;
  * <pre>
  * # chronos-experiment/1 name=majority-partition
  * scenario partition-minority-leader
- * cluster nodes=7 timeout=20-40 heartbeat=8
+ * cluster nodes=7 timeout=20-40 heartbeat=8 latency=2
  * seeds 1-20
  * conditions jitter=0 loss=0
  * chart accepted_not_applied
@@ -25,8 +25,9 @@ import java.util.TreeSet;
  * seed, in that order. Scenario names are resolved by the runner, not here. {@code series}
  * lines (ADR-0014), {@code cluster} lines (ADR-0015), and the {@code metrics clients} line
  * (ADR-0016) are optional: a plan without them means what it meant before, and without
- * {@code cluster} lines each scenario runs on its own cluster. Only a plan that measures
- * clients may chart a client metric.
+ * {@code cluster} lines each scenario runs on its own cluster. Either every {@code cluster}
+ * line names a latency or none does (ADR-0017). Only a plan that measures clients may chart a
+ * client metric.
  */
 public record ExperimentPlan(String name, List<String> scenarios, List<Long> seeds,
         List<Variation> variations, List<Metric> charts, List<Series> series, List<ClusterShape> clusters,
@@ -80,6 +81,9 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         if (clusters.stream().distinct().count() != clusters.size()) {
             throw new IllegalArgumentException("Each cluster may appear once");
         }
+        if (clusters.stream().map(cluster -> cluster.latency().isPresent()).distinct().count() > 1) {
+            throw new IllegalArgumentException("Either every cluster line names a latency or none does");
+        }
         for (Metric metric : charts) {
             if (metric.group() == Metric.Group.CLIENTS && !measureClients) {
                 throw new IllegalArgumentException("Charting " + metric.column() + " needs the line metrics clients");
@@ -108,6 +112,14 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
     public ExperimentPlan(String name, List<String> scenarios, List<Long> seeds, List<Variation> variations,
             List<Metric> charts) {
         this(name, scenarios, seeds, variations, charts, List.of());
+    }
+
+    /**
+     * The identity columns the plan's clusters add after {@code scenario}: none without
+     * {@code cluster} lines, otherwise {@link ClusterShape#columns()}, the same for every line.
+     */
+    public List<String> clusterColumns() {
+        return clusters.isEmpty() ? List.of() : clusters.getFirst().columns();
     }
 
     /** Every run in plan order: scenarios, then clusters (if any), then conditions, then seeds. */

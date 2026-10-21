@@ -49,13 +49,16 @@ public final class ClientScenario {
         }
     }
 
-    /** Runs on the demos' {@link RaftScenario#NODES} servers. */
+    /** Runs on the demos' {@link RaftScenario#NODES} servers and {@link RaftScenario#LATENCY}. */
     static Run run(RaftClient.Mode mode, RaftConfig config, NetworkConditions conditions) {
-        return run(mode, RaftScenario.NODES, config, conditions);
+        return run(mode, RaftScenario.NODES, RaftScenario.LATENCY, config, conditions);
     }
 
-    /** Runs the phases in time order; each decision uses only the state reached so far. */
-    static Run run(RaftClient.Mode mode, int nodes, RaftConfig config, NetworkConditions conditions) {
+    /**
+     * Runs the phases in time order; each decision uses only the state reached so far. Every
+     * link, the client's included, has {@code latency} ticks.
+     */
+    static Run run(RaftClient.Mode mode, int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
         if (nodes < MINIMUM_NODES) {
             throw new IllegalArgumentException(NAME + " needs at least " + MINIMUM_NODES + " nodes, not " + nodes);
         }
@@ -64,7 +67,7 @@ public final class ClientScenario {
             servers.add(new NodeId(number));
         }
         NodeId client = new NodeId(nodes + 1);
-        var cluster = RaftCluster.withClients(Topology.fullMesh(nodes + 1, 2), config, conditions,
+        var cluster = RaftCluster.withClients(Topology.fullMesh(nodes + 1, latency), config, conditions,
                 Map.of(client, new RaftClient(servers, COMMANDS, mode, START_AT.ticks(), TIMEOUT)));
         var network = cluster.network();
         long events = network.runUntil(START_AT, RaftScenario.EVENT_BUDGET);

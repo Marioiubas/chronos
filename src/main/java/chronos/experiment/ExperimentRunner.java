@@ -30,8 +30,8 @@ public final class ExperimentRunner {
      * {@link Metric} the plan reports ({@link #metrics}); {@code timelines} one row per run with its last tick and every
      * {@link TimeMetric}; {@code series} one row per group, requested {@link Series}, and
      * sampled tick, with the runs that reached the tick and their mean, minimum, and maximum.
-     * In a plan with {@code cluster} lines, every table has {@link ClusterShape#COLUMNS} after
-     * the scenario.
+     * In a plan with {@code cluster} lines, every table has {@link ExperimentPlan#clusterColumns()}
+     * after the scenario.
      */
     public record Results(ResultTable runs, ResultTable timelines, ResultTable series) {}
 
@@ -82,7 +82,7 @@ public final class ExperimentRunner {
         }
         var all = new ArrayList<String>();
         all.add(columns.getFirst());
-        all.addAll(ClusterShape.COLUMNS);
+        all.addAll(plan.clusterColumns());
         all.addAll(columns.subList(1, columns.size()));
         return List.copyOf(all);
     }

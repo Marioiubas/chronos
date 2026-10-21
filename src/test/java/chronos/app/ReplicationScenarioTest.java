@@ -66,11 +66,11 @@ public final class ReplicationScenarioTest {
     /** On three nodes the leader commits with the one follower left up; on seven, with five of seven (ADR-0015). */
     private void runsOnOtherClusterSizes() {
         assertEquals(ReplicationScenario.run(RaftScenario.CONFIG, NetworkConditions.FIXED).cluster().network().trace(),
-                ReplicationScenario.run(RaftScenario.NODES, RaftScenario.CONFIG, NetworkConditions.FIXED).cluster().network()
+                ReplicationScenario.run(RaftScenario.NODES, RaftScenario.LATENCY, RaftScenario.CONFIG, NetworkConditions.FIXED).cluster().network()
                         .trace());
         for (int nodes : List.of(3, 7)) {
             for (long seed = 0; seed <= 2; seed++) {
-                var run = ReplicationScenario.run(nodes, RaftScenario.CONFIG, new NetworkConditions(seed, 0, 0));
+                var run = ReplicationScenario.run(nodes, RaftScenario.LATENCY, RaftScenario.CONFIG, new NetworkConditions(seed, 0, 0));
                 var cluster = run.cluster();
                 assertEquals(nodes, cluster.members().size());
                 NodeId leader = cluster.currentLeader().orElseThrow();
@@ -84,6 +84,6 @@ public final class ReplicationScenarioTest {
             }
         }
         assertThrows(IllegalArgumentException.class,
-                () -> ReplicationScenario.run(2, RaftScenario.CONFIG, NetworkConditions.FIXED));
+                () -> ReplicationScenario.run(2, RaftScenario.LATENCY, RaftScenario.CONFIG, NetworkConditions.FIXED));
     }
 }
