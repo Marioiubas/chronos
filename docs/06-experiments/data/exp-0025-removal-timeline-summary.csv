@@ -1,0 +1,14 @@
+# chronos-results/1 experiment=exp-0025-removal runs=1200 revision=83e410cd991aa235db7afef2ddce9f0bc7a45bf6 sources=3ea93b20a0ace09c57d8c5073c0321bf0f65f1b3c208f78307f64cb906e5ee80 java=25.0.4.1+1-LTS
+scenario,jitter,loss,runs,unavailable_ticks_n,unavailable_ticks_mean,unavailable_ticks_min,unavailable_ticks_max,stale_ticks_n,stale_ticks_mean,stale_ticks_min,stale_ticks_max,settled_tick_n,settled_tick_mean,settled_tick_min,settled_tick_max
+membership-remove,0,0,100,100,119.24,91,157,100,0.11,0,2,51,338.27,307,360
+membership-remove,1,0,100,100,131.31,98,177,100,2.43,0,6,54,340.39,306,360
+membership-remove,1,100,100,100,140.42,102,217,100,4.23,0,19,50,343.80,309,360
+membership-remove-prevote,0,0,100,100,0.00,0,0,100,0.00,0,0,100,30.90,28,41
+membership-remove-prevote,1,0,100,100,0.00,0,0,100,0.00,0,0,100,33.04,29,61
+membership-remove-prevote,1,100,100,100,0.00,0,0,100,0.00,0,0,100,34.70,29,78
+membership-remove-leasevote,0,0,100,100,0.00,0,0,100,0.00,0,0,100,26.90,24,37
+membership-remove-leasevote,1,0,100,100,0.00,0,0,100,0.00,0,0,100,28.34,24,56
+membership-remove-leasevote,1,100,100,100,4.19,0,64,100,0.55,0,12,99,55.19,25,360
+membership-remove-prevote-leasevote,0,0,100,100,0.00,0,0,100,0.00,0,0,100,30.90,28,41
+membership-remove-prevote-leasevote,1,0,100,100,0.00,0,0,100,0.00,0,0,100,33.04,29,61
+membership-remove-prevote-leasevote,1,100,100,100,0.00,0,0,100,0.00,0,0,100,34.70,29,78
