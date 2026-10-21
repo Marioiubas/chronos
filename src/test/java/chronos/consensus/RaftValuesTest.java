@@ -535,6 +535,15 @@ public final class RaftValuesTest {
         assertThrows(IllegalArgumentException.class, () -> Snapshot.of(3, 1, values, sessions, 4));
         assertThrows(IllegalArgumentException.class, () -> Snapshot.of(3, 1, values, sessions, -1));
         assertEquals(3L, Snapshot.of(3, 1, values, sessions, 3).executed());
+        // Any set of sequence numbers will do; the snapshot keeps them sorted.
+        assertEquals(List.of(1L, 2L, 5L), List.copyOf(Snapshot.of(3, 1, values, java.util.Map.of(n6, java.util.Set.of(5L, 1L, 2L)),
+                3).sessions().get(n6)));
+        // The state machine splits a command at its first '=', as the read check does: a value may contain '='.
+        var state = new TreeMap<String, String>();
+        KeyValue.apply(state, "x=a=b");
+        KeyValue.apply(state, RaftNode.NOOP);
+        assertEquals(java.util.Map.of("x", "a=b"), state);
+        assertEquals("a=b", KeyValue.valueOf(List.of("x=a=b"), "x"));
         // A leader cannot hold a snapshot of a later term than its own.
         assertThrows(IllegalArgumentException.class, () -> new RaftMessage.InstallSnapshot(1, snapshot));
         assertThrows(NullPointerException.class, () -> new RaftMessage.InstallSnapshot(2, null));
