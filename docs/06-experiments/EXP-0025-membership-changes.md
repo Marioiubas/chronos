@@ -1,7 +1,7 @@
 ---
 title: "EXP-0025 — A removed server left running, and adding a server over distance"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-21
 updated: 2026-10-21
 tags: [chronos]
@@ -216,4 +216,100 @@ None of these used seeds 101–200.
 
 ## Results
 
-Not run yet.
+Run at `83e410c` from a clean worktree, Temurin 25.0.4.1+1, Linux 6.18: 3200
+runs in about 8 seconds. Datasets: `exp-0025-removal-*.csv` (runs, summary,
+timeline, timeline summary, series) and `exp-0025-addition-*.csv` (runs,
+summary) in [data](data/), committed at `54b8e3c`. All 26 charts were looked
+at.
+
+| Hypothesis | Result |
+|---|---|
+| H0 safety | **Supported:** 0 violations in 3200 runs |
+| H1 unprotected, a removed server deposes leaders | **Supported:** in all 200 loss-free runs, 4–7 leader terms, final terms 9–14, and 91–177 unavailable ticks |
+| H2 the lease keeps the leader | **Supported:** in all 200, one leader term, no unavailable tick, and final terms 9–12; at jitter 0, 30 of 30 writes and converged in all 100 |
+| H3 PreVote stops the terms too | **Supported:** in all 400, one leader term, no unavailable tick, final terms 1–2; at jitter 0, 30 of 30 writes and converged in all 200 |
+| H4 within the timeout, one round | **Supported:** at `L` = 2 and 6, 100 of 100 committed, in exactly 8 and 24 ticks; at `L` = 9, 99 committed in exactly 36, and the one abort (seed 192) is in a run with two leader terms |
+| H5 beyond the timeout, never | **Supported:** all 800 additions at `L` = 10 and 12 aborted |
+| H6 snapshots do not decide | **Supported:** all 500 jitter-0 pairs committed (or not) alike |
+
+**A removed server left running, mean over 100 seeds:**
+
+| Arm | Condition | Leader terms | Final term | Writes completed | Converged | Unavailable ticks |
+|---|---|---|---|---|---|---|
+| neither | jitter 0 | 5.17 | 9–14 | 20.25 | 2 | 119.2 |
+| neither | jitter 1 | 5.10 | 9–14 | 14.83 | 4 | 131.3 |
+| neither | jitter 1, 100‰ | 4.79 | 9–15 | 7.80 | 26 | 140.4 |
+| lease | jitter 0 / jitter 1 | 1 | 9–12 | 30 / 30 | 100 / 100 | 0 / 0 |
+| lease | jitter 1, 100‰ | 1.11 | 9–12 | 17.36 | 37 | 4.2 |
+| PreVote (with or without the lease) | jitter 0 / jitter 1 | 1 | 1 / 1–2 | 30 / 29.99 | 100 / 99 | 0 / 0 |
+| PreVote (with or without the lease) | jitter 1, 100‰ | 1 | 1–2 | 17.51 | 39 | 0 |
+
+The `available` series shows the unprotected arm falling to about 10% of seeds
+available around t≈100, when R first stands, and then hovering near half for
+the rest of the run.
+
+**Adding a server over distance (jitter 0 / jitter 1):**
+
+| Latency | Committed without snapshots | Committed with a threshold of 2 | Ticks to commit, without (committed runs) |
+|---|---|---|---|
+| 2 | 100 / 100 | 100 / 100 | 8 / 8–12 |
+| 6 | 100 / 100 | 100 / 100 | 24 / 24–28 |
+| 9 | 99 / 71 | 99 / 71 | 36 / 36–39 |
+| 10 | 0 / 0 | 0 / 0 | — |
+| 12 | 0 / 0 | 0 / 0 | — |
+
+**Exploratory answers:**
+- **Removal under loss.** The lease kept a single leader in 91 of 100 lossy runs.
+  Losing two or three heartbeats in a row lets a member's lease lapse and adopt
+  R's term: up to 64 unavailable ticks. A member adopts a vote request's term
+  before it compares logs. PreVote kept one leader in all 100: R's pre-votes
+  also fail the log check, since R's log lacks the configuration entry, and a
+  refused pre-vote changes nobody's term.
+- **The cost of no protection.** The unprotected cluster completed 20.25 of 30
+  writes on average at jitter 0, against 30 with either option. It converged in
+  2 of 100 runs, because R is still deposing leaders when the run ends.
+- **The race at `L` = 9, jitter 1:** 29 of 100 additions aborted. In 24 of them
+  there was one leader term, which leaves the catch-up timeout as the cause.
+  Seed 111, traced: the first reply took 10 + 10 ticks, and the timer fired at
+  exactly 20.
+- **What snapshots cost, at jitter 0:**
+  - At `L` = 2, 95 of 100 additions took 4 ticks longer: one more round trip.
+    The leader had compacted before the change, so the new server first
+    installed a snapshot and then needed the entries after it (traced: seed
+    101, ready at t=68 instead of t=64).
+  - At `L` = 6 and 9 the times were identical. The leader had not compacted when
+    the change started, so its first message carried the entries from index 1,
+    and snapshots came only after the round (traced: seed 101 at `L` = 6).
+- **Slow elections.** At `L` = 10 and 12, 16–46 of each 100 runs saw a second
+  leader term. The latest first leader came at t=158 at jitter 0 and t=200 at
+  jitter 1 for `L` = 12. The 20–60 timeout kept every run within the demo's
+  300-tick limit.
+- **Reading the charts:** a run without a commit has `membership_ticks` 0, so
+  the chart means at `L` = 9 (35.64 and 26.59) include aborted runs. The table
+  above gives committed runs only.
+
+## Analysis and limitations
+
+- **The removed-server problem is real here, and both remedies work in a
+  stable network.** The vote lease leaves R standing forever in ever higher
+  terms that nobody adopts. PreVote stops R from raising its term at all. The
+  lease lets loss through when heartbeats are lost in a row, because a member
+  whose lease has lapsed adopts R's term before comparing logs. PreVote did not
+  let it through in these runs: R's log is behind, so its pre-votes fail
+  whatever the lease. The dissertation offers the lease (§4.2.3); PreVote is
+  ADR-0012's addition.
+- **Catch-up is bounded by the minimum election timeout, which is a design
+  choice.** A server whose round trip to the leader reaches the minimum election
+  timeout can never be added here: the bound and the abort timer are both the
+  minimum timeout (§4.2.1). Real deployments pick timeouts well above round
+  trips for elections anyway; the experiment shows the same margin is needed
+  for additions.
+- **Limits:**
+  - Single-server changes, one at a time.
+  - The new server joins with an empty log; there is no transfer of state
+    before the change.
+  - Latency is uniform across all links. A distant new server with fast links
+    elsewhere is not modelled.
+  - The leader resends from `nextIndex` with every heartbeat (no pipelining),
+    which adds duplicate messages but not round trips.
+  - Finite seeded runs are evidence, not proof.
