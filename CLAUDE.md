@@ -9,8 +9,10 @@ commands (ADR-0009, EXP-0002, EXP-0009); v0.5 Swing/AWT laboratory with replayab
 scripts (ADR-0010, EXP-0010); v1.0 experiment runner, datasets, charts, and draft
 presentation (ADR-0011, EXP-0011, EXP-0012); v1.1 opt-in PreVote (ADR-0012,
 EXP-0013, EXP-0014); v1.2 opt-in CheckQuorum (ADR-0013, EXP-0015, EXP-0016); v1.3
-time-series metrics (ADR-0014, EXP-0017, EXP-0018). **No milestone after v1.3 is
-committed:** the owner chooses the next one from the backlog, and it gets an ADR first. After v1.3, the owner chooses the next milestone from the backlog. The user has authorized
+time-series metrics (ADR-0014, EXP-0017, EXP-0018). **The owner chose v1.4 and
+v1.5 after v1.3:** cluster size and Raft timing in plans (ADR-0015), then client
+retries with deduplication (ADR-0016 first). After v1.5 the owner chooses the next
+milestone from the backlog, and it gets an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are
 plans only.

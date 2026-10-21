@@ -11,7 +11,7 @@ tags: [chronos]
 
 ## Current state (2026-10-21)
 
-**v0.1 through v1.3 are complete.** The owner chose each milestone after the
+**v0.1 through v1.3 are complete; v1.4 is in progress.** The owner chose each milestone after the
 original roadmap ended at v1.0.
 - **v1.3 time-series metrics:** [ADR-0014](../05-decisions/0014-time-series-metrics.md),
   [EXP-0017](../06-experiments/EXP-0017-stale-leader-time.md),
@@ -90,14 +90,17 @@ For each milestone:
 8. For a new experiment, commit and push the plan and hypotheses before the
    first run (pre-registration, as in EXP-0011).
 
-## Next step: the owner's choice
+## Next step: v1.4, then v1.5
 
-v1.3 completed the milestones the owner committed on 2026-10-21. **No further
-milestone is authorized.** Ask the owner which [backlog](backlog.md) candidate
-comes next; whatever is chosen gets an ADR first.
-- Plans that vary timing would show how PreVote's and CheckQuorum's costs depend
-  on the window, and v1.3's timelines can now measure them in ticks.
-- Client retries would turn EXP-0015's "rejected" commands into applied ones.
+After v1.3 the owner chose two milestones: "go ahead with the two candidates".
+- **v1.4: cluster size and Raft timing in plans**
+  ([ADR-0015](../05-decisions/0015-cluster-shapes-in-plans.md)), with the
+  pre-registered EXP-0019. In progress.
+- **v1.5: client retries with deduplication.** It starts after v1.4 is verified
+  and recorded, with ADR-0016 first. It would turn EXP-0015's "rejected"
+  commands into applied ones.
+
+After v1.5 no milestone is authorized: ask the owner.
 
 **Lessons from v1.3:**
 - Keep new measurements out of committed tables. The timeline and series

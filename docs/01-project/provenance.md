@@ -68,10 +68,14 @@ the [backlog](../99-claude/backlog.md):
   ([ADR-0012](../05-decisions/0012-prevote.md));
 - after v1.1, "start with checkquorum and continue with time series metrics"
   selected CheckQuorum as v1.2 ([ADR-0013](../05-decisions/0013-checkquorum.md))
-  and time-series metrics as v1.3, in that order.
+  and time-series metrics as v1.3, in that order;
+- after v1.3, "go ahead with the two candidates" selected the two candidates
+  proposed in the session: plans that vary Raft timing and cluster size as v1.4
+  ([ADR-0015](../05-decisions/0015-cluster-shapes-in-plans.md)), then client
+  retries with deduplication as v1.5, in that order.
 
-The standing authorization above covers both: finish, verify, record, and push
-each one before starting the next.
+The standing authorization above covers each of them: finish, verify, record,
+and push each one before starting the next.
 
 ## Model and authorship boundaries
 
