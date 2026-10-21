@@ -46,7 +46,12 @@ and the window colors, plus a control):
 | Revision | Mutants | Killed | Survivors |
 |---|---|---|---|
 | `b0168f0` (194 cases) | 57 | 50 by `test`, 1 (N18) only by the PreVote golden master | N15, N21, N26, A3, U2, U3 |
-| `2af293b` (196 cases), full set plus N26b | See the run history in the [v1.1 journal](../07-journal/2026-10-21-v1.1-prevote.md) | | |
+| `2af293b` (196 cases), full set | 56: the 53 that still apply as written, N14b and N16b (N14 and N16 re-aimed at the consolidated code), and N26b | 55 by `test`, N18 included | N26b only, the unreachable guard kept on purpose (survives `test` and `verify`) |
+
+At `2af293b`, N15 and N26 no longer apply: the line N15 changed is gone, and
+N26b replaces N26. A container restart stopped the first run after 29 entries.
+The other 29 ran in a second clean worktree at the same revision, and both
+controls passed `test` and `verify`.
 
 | Mutant | Defect | Resolution |
 |---|---|---|
