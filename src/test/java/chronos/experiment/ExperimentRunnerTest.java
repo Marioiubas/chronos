@@ -59,7 +59,8 @@ public final class ExperimentRunnerTest {
                 new TestCase("ExperimentRunnerTest.seriesAreSampledPerGroupEveryTenTicks", suite::seriesAreSampledPerGroupEveryTenTicks),
                 new TestCase("ExperimentRunnerTest.clusterPlansAddClusterColumnsToEveryTable", suite::clusterPlansAddClusterColumnsToEveryTable),
                 new TestCase("ExperimentRunnerTest.clustersTooSmallForAScenarioFailBeforeAnythingRuns", suite::clustersTooSmallForAScenarioFailBeforeAnythingRuns),
-                new TestCase("ExperimentRunnerTest.timelineSummaryDescribesEachGroupsTimeMetrics", suite::timelineSummaryDescribesEachGroupsTimeMetrics)
+                new TestCase("ExperimentRunnerTest.timelineSummaryDescribesEachGroupsTimeMetrics", suite::timelineSummaryDescribesEachGroupsTimeMetrics),
+                new TestCase("ExperimentRunnerTest.clientMetricsAreColumnsOnlyWhenThePlanAsks", suite::clientMetricsAreColumnsOnlyWhenThePlanAsks)
         );
     }
 
@@ -128,7 +129,9 @@ public final class ExperimentRunnerTest {
         assertEquals(8, calls[0]);
         var columns = new ArrayList<>(ExperimentRunner.RUN_COLUMNS);
         for (Metric metric : Metric.values()) {
-            columns.add(metric.column());
+            if (metric.group() == Metric.Group.RUN) {
+                columns.add(metric.column());
+            }
         }
         assertEquals(columns, table.columns());
         assertEquals(List.of("command", "command", "command", "command", "quiet", "quiet", "quiet", "quiet"),
@@ -287,5 +290,24 @@ public final class ExperimentRunnerTest {
         var shaped = shapedPlan(List.of("quiet"), List.of(new ClusterShape(3, 20, 40, 8)), List.of());
         assertEquals(ExperimentRunner.groupColumns(shaped), ExperimentRunner.summarizeTimelines(shaped,
                 runner(calls).execute(shaped).timelines()).columns().subList(0, 7));
+    }
+
+    private void clientMetricsAreColumnsOnlyWhenThePlanAsks() {
+        int[] calls = {0};
+        var plain = plan(List.of("quiet"), List.of(1L));
+        var measuring = new ExperimentPlan("p", List.of("quiet"), List.of(1L), List.of(new Variation(0, 0)), List.of(),
+                List.of(), List.of(), true);
+        var run = java.util.Arrays.stream(Metric.values()).filter(metric -> metric.group() == Metric.Group.RUN).toList();
+        assertEquals(run, ExperimentRunner.metrics(plain));
+        assertEquals(List.of(Metric.values()), ExperimentRunner.metrics(measuring));
+        var table = runner(calls).run(measuring);
+        assertEquals(List.of("client_commands", "client_requests", "client_completed", "client_executed",
+                "client_duplicates"), table.columns().subList(table.columns().size() - 5, table.columns().size()));
+        // A run without clients measures 0 for each of them.
+        assertEquals(List.of("0", "0", "0", "0", "0"), table.rows().getFirst().subList(table.columns().size() - 5,
+                table.columns().size()));
+        var summary = ExperimentRunner.summarize(measuring, table);
+        assertEquals(List.of("0.00"), summary.column("client_duplicates_mean"));
+        assertFalse(ExperimentRunner.summarize(plain, runner(calls).run(plain)).columns().contains("client_duplicates_n"));
     }
 }

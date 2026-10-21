@@ -38,7 +38,9 @@ public final class RaftClusterTest {
                 new TestCase("RaftClusterTest.preVoteStopsTheDisruptiveRejoin", suite::preVoteStopsTheDisruptiveRejoin),
                 new TestCase("RaftClusterTest.preVoteMinorityStillCannotCommit", suite::preVoteMinorityStillCannotCommit),
                 new TestCase("RaftClusterTest.checkQuorumStepsDownACutOffLeader", suite::checkQuorumStepsDownACutOffLeader),
-                new TestCase("RaftClusterTest.checkQuorumChangesNothingWhileTheLeaderKeepsAMajority", suite::checkQuorumChangesNothingWhileTheLeaderKeepsAMajority)
+                new TestCase("RaftClusterTest.checkQuorumChangesNothingWhileTheLeaderKeepsAMajority", suite::checkQuorumChangesNothingWhileTheLeaderKeepsAMajority),
+                new TestCase("RaftClusterTest.clientsAreNodesButNotMembers", suite::clientsAreNodesButNotMembers),
+                new TestCase("RaftClusterTest.sessionsKeepAnImpatientClientsCommandsToOneExecution", suite::sessionsKeepAnImpatientClientsCommandsToOneExecution)
         );
     }
 
@@ -403,5 +405,60 @@ public final class RaftClusterTest {
         }
         return candidatesPerTerm.entrySet().stream()
                 .anyMatch(entry -> entry.getValue().size() > 1 && !leaders.containsKey(entry.getKey()));
+    }
+
+    /** Three servers and client n4 (ADR-0016), latency 2. */
+    private static RaftCluster withClient(RaftConfig config, RaftClient.Mode mode, long timeout, NetworkConditions conditions) {
+        var servers = List.of(new NodeId(1), new NodeId(2), new NodeId(3));
+        var client = new RaftClient(servers, List.of("a", "b", "c"), mode, 40, timeout);
+        return RaftCluster.withClients(Topology.fullMesh(4, 2), config, conditions, Map.of(new NodeId(4), client));
+    }
+
+    private void clientsAreNodesButNotMembers() {
+        var cluster = withClient(CONFIG, RaftClient.Mode.EXACTLY_ONCE, 20, NetworkConditions.FIXED);
+        assertEquals(List.of(new NodeId(1), new NodeId(2), new NodeId(3)), cluster.members());
+        assertEquals(List.of(new NodeId(4)), List.copyOf(cluster.clients().keySet()));
+        assertThrows(IllegalArgumentException.class, () -> cluster.node(new NodeId(4)));
+        cluster.network().runUntil(new SimTime(200), 100_000);
+        // Every command was executed once and acknowledged; majorities counted three servers.
+        for (NodeId id : cluster.members()) {
+            assertEquals(List.of(RaftNode.NOOP, "a", "b", "c"), cluster.node(id).appliedCommands());
+        }
+        assertEquals(3L, cluster.network().trace().stream()
+                .filter(event -> event instanceof TraceEvent.Observed(_, _, CommandCompleted _)).count());
+        assertTrue(cluster.converged());
+        assertEquals(List.of(), cluster.violations());
+        assertEquals(Map.of(), new RaftCluster(Topology.fullMesh(3, 2), CONFIG, NetworkConditions.FIXED).clients());
+        // A client must know exactly the members, and live on a topology node.
+        var partial = new RaftClient(List.of(new NodeId(1), new NodeId(2)), List.of("a"), RaftClient.Mode.EXACTLY_ONCE, 40, 20);
+        assertThrows(IllegalArgumentException.class, () -> RaftCluster.withClients(Topology.fullMesh(4, 2), CONFIG,
+                NetworkConditions.FIXED, Map.of(new NodeId(4), partial)));
+        var full = new RaftClient(List.of(new NodeId(1), new NodeId(2), new NodeId(3)), List.of("a"),
+                RaftClient.Mode.EXACTLY_ONCE, 40, 20);
+        assertThrows(IllegalArgumentException.class, () -> RaftCluster.withClients(Topology.fullMesh(3, 2), CONFIG,
+                NetworkConditions.FIXED, Map.of(new NodeId(4), full)));
+    }
+
+    private void sessionsKeepAnImpatientClientsCommandsToOneExecution() {
+        // A one-tick timeout makes the client resend each request before any answer can arrive, so the leader
+        // appends copies. Every server ignores the copies, the logs still converge, and the monitor finds nothing.
+        for (RaftConfig config : ALL) {
+            for (long seed = 1; seed <= 3; seed++) {
+                var cluster = withClient(config, RaftClient.Mode.EXACTLY_ONCE, 1, new NetworkConditions(seed, 0, 0));
+                cluster.network().runUntil(new SimTime(300), 100_000);
+                for (NodeId id : cluster.members()) {
+                    assertEquals(List.of(RaftNode.NOOP, "a", "b", "c"), cluster.node(id).appliedCommands());
+                    assertTrue(cluster.node(id).log().size() > 4);
+                    assertEquals((long) cluster.node(id).log().size(), cluster.node(id).appliedIndex());
+                }
+                assertTrue(cluster.converged());
+                assertEquals(List.of(), cluster.violations());
+                // The same impatience without sessions' help: new numbers execute the copies.
+                var naive = withClient(config, RaftClient.Mode.AT_LEAST_ONCE, 1, new NetworkConditions(seed, 0, 0));
+                naive.network().runUntil(new SimTime(300), 100_000);
+                assertTrue(naive.node(new NodeId(1)).appliedCommands().size() > 4);
+                assertEquals(List.of(), naive.violations());
+            }
+        }
     }
 }

@@ -27,6 +27,12 @@ import java.util.TreeSet;
  * explicitly instead of being patched over. Observations: a {@link RaftState} on
  * every change, {@link EntryAppended} when a leader appends, {@link EntryApplied}
  * for each applied entry, and {@link CommandRejected} when a non-leader refuses.
+ *
+ * <p>Clients on the network (v1.5, ADR-0016) send {@link ClientRequest}s. A leader appends
+ * each with its {@link RequestId}; a non-leader answers with a {@link ClientReply} and its
+ * leader hint. The state machine keeps a session per client, the sequence numbers it has
+ * executed, and ignores a request it has already executed. Only the leader that appended an
+ * entry answers its client, when it applies it.
  */
 public final class RaftNode implements NodeBehavior {
     public static final String ELECTION_TIMER = "election";
@@ -56,6 +62,8 @@ public final class RaftNode implements NodeBehavior {
     private long commitIndex;
     private long lastApplied;
     private final List<String> stateMachine = new ArrayList<>();
+    /** Each client's executed sequence numbers: part of the state machine, rebuilt by applying the log. */
+    private final TreeMap<NodeId, TreeSet<Long>> sessions = new TreeMap<>();
     private final TreeMap<NodeId, Long> nextIndex = new TreeMap<>();
     private final TreeMap<NodeId, Long> matchIndex = new TreeMap<>();
     /** Peers whose AppendReply of this leader's term arrived since its last quorum check; each leadership starts it empty. */
@@ -96,9 +104,14 @@ public final class RaftNode implements NodeBehavior {
         return commitIndex;
     }
 
-    /** Commands applied to this incarnation's state machine, in log order. */
+    /** Commands applied to this incarnation's state machine, in log order; ignored duplicates are absent. */
     public List<String> appliedCommands() {
         return List.copyOf(stateMachine);
+    }
+
+    /** The index of the last entry this incarnation applied, ignored duplicates included. */
+    public long appliedIndex() {
+        return lastApplied;
     }
 
     @Override
@@ -120,6 +133,7 @@ public final class RaftNode implements NodeBehavior {
         commitIndex = 0;
         lastApplied = 0;
         stateMachine.clear();
+        sessions.clear();
         nextIndex.clear();
         matchIndex.clear();
         heardSinceCheck.clear();
@@ -173,6 +187,10 @@ public final class RaftNode implements NodeBehavior {
 
     @Override
     public void onMessage(NodeContext context, Message message) {
+        if (message.body() instanceof ClientRequest request) {
+            onClientRequest(context, message.source(), request);
+            return;
+        }
         if (!(message.body() instanceof RaftMessage body)) {
             throw new IllegalArgumentException("Not a Raft message: " + message.body());
         }
@@ -407,8 +425,25 @@ public final class RaftNode implements NodeBehavior {
         leader = newLeader;
     }
 
+    /** A leader appends the request; anyone else answers with its leader hint (ADR-0016). */
+    private void onClientRequest(NodeContext context, NodeId client, ClientRequest request) {
+        if (members.contains(client)) {
+            throw new IllegalArgumentException("Client request from member " + client);
+        }
+        if (role != Role.LEADER) {
+            context.send(client, new ClientReply(request.sequence(), false, leader));
+            return;
+        }
+        appendAsLeader(context, request.command(), new RequestId(client, request.sequence()));
+        replicateToAll(context);
+    }
+
     private void appendAsLeader(NodeContext context, String command) {
-        log.add(new LogEntry(currentTerm, command));
+        appendAsLeader(context, command, null);
+    }
+
+    private void appendAsLeader(NodeContext context, String command, RequestId request) {
+        log.add(new LogEntry(currentTerm, command, request));
         context.observe(new EntryAppended(log.size(), currentTerm, command));
         advanceCommitIndex(context);
     }
@@ -448,13 +483,25 @@ public final class RaftNode implements NodeBehavior {
         }
     }
 
-    /** Apply committed entries in index order. */
+    /**
+     * Apply committed entries in index order. A request its client's session has already
+     * executed is ignored (ADR-0016). The leader that appended a request's entry, which is an
+     * entry of its own term, answers the client.
+     */
     private void apply(NodeContext context) {
         while (lastApplied < commitIndex) {
             lastApplied++;
             LogEntry entry = log.get(Math.toIntExact(lastApplied - 1));
-            stateMachine.add(entry.command());
-            context.observe(new EntryApplied(lastApplied, entry.term(), entry.command()));
+            RequestId request = entry.request();
+            boolean duplicate = request != null
+                    && !sessions.computeIfAbsent(request.client(), client -> new TreeSet<>()).add(request.sequence());
+            if (!duplicate) {
+                stateMachine.add(entry.command());
+            }
+            context.observe(new EntryApplied(lastApplied, entry.term(), entry.command(), request, duplicate));
+            if (request != null && role == Role.LEADER && entry.term() == currentTerm) {
+                context.send(request.client(), new ClientReply(request.sequence(), true, context.self()));
+            }
         }
     }
 

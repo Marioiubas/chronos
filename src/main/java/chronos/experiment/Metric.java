@@ -4,7 +4,8 @@ import java.util.Locale;
 
 /**
  * The whole-number measurements of one run (ADR-0011): counts, or ticks of logical
- * time. Ticks are not seconds, and none of these is a performance benchmark.
+ * time. Ticks are not seconds, and none of these is a performance benchmark. The
+ * {@link Group#CLIENTS} metrics (ADR-0016) are columns only in plans that ask for them.
  */
 public enum Metric {
     /** Scheduler events processed. */
@@ -34,7 +35,36 @@ public enum Metric {
     /** 1 when every node ends with the same, fully applied log; otherwise 0. */
     CONVERGED,
     /** Invariant violations reported by both monitors; 0 in a correct run. */
-    VIOLATIONS;
+    VIOLATIONS,
+    /** Commands the clients on the network meant to send (ADR-0016). */
+    CLIENT_COMMANDS(Group.CLIENTS),
+    /** Client requests sent, retries included. */
+    CLIENT_REQUESTS(Group.CLIENTS),
+    /** Client commands acknowledged as applied. */
+    CLIENT_COMPLETED(Group.CLIENTS),
+    /** Client commands executed at least once (ignored duplicates do not count). */
+    CLIENT_EXECUTED(Group.CLIENTS),
+    /** Executions of client commands beyond the first, summed over commands. */
+    CLIENT_DUPLICATES(Group.CLIENTS);
+
+    /** Which metrics a plan gets: always {@link #RUN}; {@link #CLIENTS} with {@code metrics clients}. */
+    public enum Group {
+        RUN, CLIENTS
+    }
+
+    private final Group group;
+
+    Metric() {
+        this(Group.RUN);
+    }
+
+    Metric(Group group) {
+        this.group = group;
+    }
+
+    public Group group() {
+        return group;
+    }
 
     /** The CSV column and plan name, for example {@code first_leader_tick}. */
     public String column() {

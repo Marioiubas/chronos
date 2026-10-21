@@ -1,6 +1,7 @@
 package chronos.experiment;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,7 +27,7 @@ public final class ExperimentRunner {
 
     /**
      * What one execution of a plan measures. {@code runs} has one row per run with every
-     * {@link Metric}; {@code timelines} one row per run with its last tick and every
+     * {@link Metric} the plan reports ({@link #metrics}); {@code timelines} one row per run with its last tick and every
      * {@link TimeMetric}; {@code series} one row per group, requested {@link Series}, and
      * sampled tick, with the runs that reached the tick and their mean, minimum, and maximum.
      * In a plan with {@code cluster} lines, every table has {@link ClusterShape#COLUMNS} after
@@ -86,7 +87,7 @@ public final class ExperimentRunner {
         return List.copyOf(all);
     }
 
-    /** One row per run, in plan order: the run's identity, then every metric. */
+    /** One row per run, in plan order: the run's identity, then every metric the plan reports. */
     public ResultTable run(ExperimentPlan plan) {
         return execute(plan).runs();
     }
@@ -94,8 +95,9 @@ public final class ExperimentRunner {
     /** Runs every run of the plan once and measures it both ways; rows are in plan order. */
     public Results execute(ExperimentPlan plan) {
         requireRunnable(plan);
+        List<Metric> measured = metrics(plan);
         var runColumns = new ArrayList<>(runColumns(plan));
-        for (Metric metric : Metric.values()) {
+        for (Metric metric : measured) {
             runColumns.add(metric.column());
         }
         var timelineColumns = new ArrayList<>(runColumns(plan));
@@ -120,7 +122,7 @@ public final class ExperimentRunner {
             identity.addAll(List.of(Long.toString(spec.seed()), jitter, loss));
             group.addAll(List.of(jitter, loss));
             var runRow = new ArrayList<>(identity);
-            for (Metric metric : Metric.values()) {
+            for (Metric metric : measured) {
                 runRow.add(cell(metrics.get(metric)));
             }
             runRows.add(runRow);
@@ -167,10 +169,17 @@ public final class ExperimentRunner {
         return value.isPresent() ? Long.toString(value.getAsLong()) : "";
     }
 
-    /** The per-group summary of {@code plan}'s run table, over every metric. */
+    /** The metrics a run of {@code plan} reports: every {@link Metric.Group#RUN} one, and the client ones if it measures clients. */
+    public static List<Metric> metrics(ExperimentPlan plan) {
+        return Arrays.stream(Metric.values())
+                .filter(metric -> metric.group() == Metric.Group.RUN || plan.measureClients())
+                .toList();
+    }
+
+    /** The per-group summary of {@code plan}'s run table, over every metric it reports. */
     public static ResultTable summarize(ExperimentPlan plan, ResultTable runs) {
         var metrics = new ArrayList<String>();
-        for (Metric metric : Metric.values()) {
+        for (Metric metric : metrics(plan)) {
             metrics.add(metric.column());
         }
         return runs.summary(groupColumns(plan), metrics);

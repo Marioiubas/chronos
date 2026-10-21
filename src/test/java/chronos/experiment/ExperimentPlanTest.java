@@ -26,7 +26,8 @@ public final class ExperimentPlanTest {
                 new TestCase("ExperimentPlanTest.runsGoScenarioThenConditionsThenSeed", suite::runsGoScenarioThenConditionsThenSeed),
                 new TestCase("ExperimentPlanTest.rejectsMalformedPlansWithLineNumbers", suite::rejectsMalformedPlansWithLineNumbers),
                 new TestCase("ExperimentPlanTest.rejectsInconsistentPlans", suite::rejectsInconsistentPlans),
-                new TestCase("ExperimentPlanTest.clusterLinesParseFormatAndOrderRuns", suite::clusterLinesParseFormatAndOrderRuns)
+                new TestCase("ExperimentPlanTest.clusterLinesParseFormatAndOrderRuns", suite::clusterLinesParseFormatAndOrderRuns),
+                new TestCase("ExperimentPlanTest.metricsClientsLineIsOptionalAndGuardsClientCharts", suite::metricsClientsLineIsOptionalAndGuardsClientCharts)
         );
     }
 
@@ -147,6 +148,27 @@ public final class ExperimentPlanTest {
         // The six-argument constructor means no clusters, as before.
         assertEquals(List.of(), new ExperimentPlan("p", List.of("a"), List.of(1L), List.of(new Variation(0, 0)), List.of(),
                 List.of(Series.TERM)).clusters());
+    }
+
+    private void metricsClientsLineIsOptionalAndGuardsClientCharts() {
+        // ADR-0016: without the line a plan measures no clients, as before.
+        assertFalse(ExperimentPlan.parse(TEXT).measureClients());
+        assertFalse(new ExperimentPlan("p", List.of("a"), List.of(1L), List.of(new Variation(0, 0)), List.of(), List.of(),
+                List.of()).measureClients());
+        String measuring = "# chronos-experiment/1 name=m\nscenario client-exactly-once\nseeds 1\nconditions jitter=0 loss=0\n"
+                + "chart client_duplicates\nmetrics clients\n";
+        var plan = ExperimentPlan.parse(measuring);
+        assertTrue(plan.measureClients());
+        assertEquals(List.of(Metric.CLIENT_DUPLICATES), plan.charts());
+        assertEquals(measuring, plan.format());
+        assertEquals(plan, ExperimentPlan.parse(plan.format()));
+        String base = "# chronos-experiment/1 name=x\nscenario a\nseeds 1\nconditions jitter=0 loss=0\n";
+        assertRejected("Line 5: Expected metrics clients", base + "metrics servers\n");
+        assertRejected("Line 5: Expected metrics clients", base + "metrics\n");
+        assertRejected("Line 6: Only one metrics clients line", base + "metrics clients\nmetrics clients\n");
+        assertRejected("Charting client_requests needs the line metrics clients", base + "chart client_requests\n");
+        // Run metrics may be charted either way.
+        assertEquals(List.of(Metric.EVENTS), ExperimentPlan.parse(base + "chart events\nmetrics clients\n").charts());
     }
 
     private static void assertRejected(String expectedFragment, String text) {

@@ -131,7 +131,11 @@ public final class RaftNodeTest {
                 new TestCase("RaftNodeTest.withoutCheckQuorumALeaderNeedsNoReplies", suite::withoutCheckQuorumALeaderNeedsNoReplies),
                 new TestCase("RaftNodeTest.singleNodeNeverStepsDown", suite::singleNodeNeverStepsDown),
                 new TestCase("RaftNodeTest.newLeadershipStartsUncheckedAndAHigherTermCancelsTheCheck", suite::newLeadershipStartsUncheckedAndAHigherTermCancelsTheCheck),
-                new TestCase("RaftNodeTest.steppedDownLeaderWithPreVoteKeepsItsTerm", suite::steppedDownLeaderWithPreVoteKeepsItsTerm)
+                new TestCase("RaftNodeTest.steppedDownLeaderWithPreVoteKeepsItsTerm", suite::steppedDownLeaderWithPreVoteKeepsItsTerm),
+                new TestCase("RaftNodeTest.nonLeadersAnswerClientsWithTheirHint", suite::nonLeadersAnswerClientsWithTheirHint),
+                new TestCase("RaftNodeTest.leaderAppendsRequestsAndSessionsIgnoreARepeat", suite::leaderAppendsRequestsAndSessionsIgnoreARepeat),
+                new TestCase("RaftNodeTest.laterLeaderCommitsARequestWithoutAnswering", suite::laterLeaderCommitsARequestWithoutAnswering),
+                new TestCase("RaftNodeTest.followersApplySilentlyAndRebuildSessionsAfterRecovery", suite::followersApplySilentlyAndRebuildSessionsAfterRecovery)
         );
     }
 
@@ -171,6 +175,14 @@ public final class RaftNodeTest {
         plan.add(new Planned(6, N1, new RaftMessage.VoteReply(1, true)));
         plan.addAll(List.of(answers));
         return plan;
+    }
+
+    /** Members n1 to n3; n4 is a scripted client. */
+    private static final List<NodeId> SERVERS = List.of(N1, N2, N3);
+
+    /** An entry from client n4's request {@code sequence}. */
+    private static LogEntry fromClient(long term, String command, long sequence) {
+        return new LogEntry(term, command, new RequestId(N4, sequence));
     }
 
     private static List<LogEntry> entries(String... commands) {
@@ -813,5 +825,80 @@ public final class RaftNodeTest {
         assertEquals(new RaftState(1, Role.FOLLOWER, N1, null), cluster.subject().state());
         cluster.network().runUntil(new SimTime(19), 1000);
         assertEquals(new RaftState(1, Role.PRE_CANDIDATE, N1, null), cluster.subject().state());
+    }
+
+    private void nonLeadersAnswerClientsWithTheirHint() {
+        var cluster = cluster(4, SERVERS, PATIENT, List.of(), Map.of(
+                N4, List.of(new Planned(1, N1, new ClientRequest(1, "a")), new Planned(4, N1, new ClientRequest(2, "b"))),
+                N2, List.of(new Planned(2, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(), 0)),
+                        new Planned(7, N1, new ClientRequest(1, "c")))));
+        cluster.network().runUntil(new SimTime(6), 1000);
+        // No leader known yet, then n2: a refusal carries what n1 knows, and nothing is appended.
+        assertEquals(List.of("t=3 ClientReply[sequence=1, applied=false, leaderHint=null]",
+                "t=6 ClientReply[sequence=2, applied=false, leaderHint=n2]"), receivedOfKind(cluster, N4, "ClientReply"));
+        assertEquals(List.of(), cluster.subject().log());
+        assertEquals(List.of(), observed(cluster, CommandRejected.class));
+        // A member is never a client.
+        assertThrows(IllegalArgumentException.class, () -> cluster.network().runUntil(new SimTime(9), 1000));
+    }
+
+    private void leaderAppendsRequestsAndSessionsIgnoreARepeat() {
+        // n1 leads term 1 from t=7; the client sends request 1 twice, then request 2 with the same command.
+        var cluster = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
+                N2, voteThenAnswer(new Planned(12, N1, new RaftMessage.AppendReply(1, true, 4))),
+                N4, List.of(new Planned(8, N1, new ClientRequest(1, "a")), new Planned(9, N1, new ClientRequest(1, "a")),
+                        new Planned(10, N1, new ClientRequest(2, "a")))));
+        cluster.network().runUntil(new SimTime(12), 1000);
+        assertEquals(List.of(new LogEntry(1, RaftNode.NOOP), fromClient(1, "a", 1), fromClient(1, "a", 1),
+                fromClient(1, "a", 2)), cluster.subject().log());
+        assertEquals(List.of(), receivedOfKind(cluster, N4, "ClientReply"));
+        cluster.network().runUntil(new SimTime(14), 1000);
+        // Committed at t=13: the repeat of request 1 is ignored; request 2 runs, although its command is the same.
+        assertEquals(List.of(RaftNode.NOOP, "a", "a"), cluster.subject().appliedCommands());
+        assertEquals(4L, cluster.subject().appliedIndex());
+        assertEquals(List.of(
+                "t=13 EntryApplied[index=1, term=1, command=noop]",
+                "t=13 EntryApplied[index=2, term=1, command=a, request=n4#1, duplicate=false]",
+                "t=13 EntryApplied[index=3, term=1, command=a, request=n4#1, duplicate=true]",
+                "t=13 EntryApplied[index=4, term=1, command=a, request=n4#2, duplicate=false]"),
+                observed(cluster, EntryApplied.class));
+        // The leader that appended them answers each, the ignored repeat included.
+        assertEquals(List.of("t=14 ClientReply[sequence=1, applied=true, leaderHint=n1]",
+                "t=14 ClientReply[sequence=1, applied=true, leaderHint=n1]",
+                "t=14 ClientReply[sequence=2, applied=true, leaderHint=n1]"), receivedOfKind(cluster, N4, "ClientReply"));
+    }
+
+    private void laterLeaderCommitsARequestWithoutAnswering() {
+        // As in leaderCommitsEarlierTermsOnlyThroughItsNoop, but the term-1 entry came from client n4.
+        var cluster = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
+                N2, List.of(new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(fromClient(1, "old", 1)), 0))),
+                N3, List.of(new Planned(9, N1, new RaftMessage.VoteReply(2, true)),
+                        new Planned(12, N1, new RaftMessage.AppendReply(2, true, 2)))));
+        cluster.network().runUntil(new SimTime(15), 1000);
+        assertEquals(new RaftState(2, Role.LEADER, N1, N1), cluster.subject().state());
+        assertEquals(List.of("old", RaftNode.NOOP), cluster.subject().appliedCommands());
+        // n1 never received that request, so it has nobody to answer.
+        assertEquals(List.of(), cluster.peers().get(N4).received);
+    }
+
+    private void followersApplySilentlyAndRebuildSessionsAfterRecovery() {
+        var cluster = cluster(4, SERVERS, PATIENT, List.of(), Map.of(
+                N2, List.of(new Planned(2, N1, new RaftMessage.AppendEntries(1, 0, 0,
+                                List.of(fromClient(1, "a", 1), fromClient(1, "a", 1)), 2)),
+                        new Planned(8, N1, new RaftMessage.AppendEntries(1, 2, 1, List.of(), 2)))));
+        cluster.network().scheduleCrash(new SimTime(5), N1);
+        cluster.network().scheduleRecover(new SimTime(7), N1);
+        cluster.network().runUntil(new SimTime(10), 1000);
+        // After the recovery the session is empty again, so the log replays to the same decisions.
+        assertEquals(List.of(
+                "t=3 EntryApplied[index=1, term=1, command=a, request=n4#1, duplicate=false]",
+                "t=3 EntryApplied[index=2, term=1, command=a, request=n4#1, duplicate=true]",
+                "t=9 EntryApplied[index=1, term=1, command=a, request=n4#1, duplicate=false]",
+                "t=9 EntryApplied[index=2, term=1, command=a, request=n4#1, duplicate=true]"),
+                observed(cluster, EntryApplied.class));
+        assertEquals(List.of("a"), cluster.subject().appliedCommands());
+        assertEquals(2L, cluster.subject().appliedIndex());
+        assertEquals(List.of(), cluster.peers().get(N4).received);
+        assertEquals(List.of(), RaftInvariants.violations(cluster.network().trace(), 3));
     }
 }

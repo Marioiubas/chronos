@@ -1,6 +1,8 @@
 package chronos.experiment;
 
 import chronos.consensus.ClientCommand;
+import chronos.consensus.ClientRequest;
+import chronos.consensus.RaftClient;
 import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftConfig;
 import chronos.core.NodeId;
@@ -26,7 +28,8 @@ public final class RunMetricsTest {
                 new TestCase("RunMetricsTest.missingLeaderAndUncommittedEntriesAreVisible", suite::missingLeaderAndUncommittedEntriesAreVisible),
                 new TestCase("RunMetricsTest.everyMetricHasAValueSlot", suite::everyMetricHasAValueSlot),
                 new TestCase("RunMetricsTest.finalTermIsTheHighestNotTheLastObserved", suite::finalTermIsTheHighestNotTheLastObserved),
-                new TestCase("RunMetricsTest.equalCommandsAtDifferentIndexesAreDistinctEntries", suite::equalCommandsAtDifferentIndexesAreDistinctEntries)
+                new TestCase("RunMetricsTest.equalCommandsAtDifferentIndexesAreDistinctEntries", suite::equalCommandsAtDifferentIndexesAreDistinctEntries),
+                new TestCase("RunMetricsTest.clientMetricsCountRequestsAnswersAndExecutions", suite::clientMetricsCountRequestsAnswersAndExecutions)
         );
     }
 
@@ -132,5 +135,46 @@ public final class RunMetricsTest {
         assertEquals(2L, value(metrics, Metric.ACCEPTED));
         assertEquals(2L, value(metrics, Metric.APPLIED));
         assertEquals(0L, value(metrics, Metric.ACCEPTED_NOT_APPLIED));
+    }
+
+    /** Three servers and client n4 with a one-tick timeout, so it resends every request before any answer. */
+    private static RaftCluster impatient(RaftClient.Mode mode) {
+        var servers = List.of(N1, N2, new NodeId(3));
+        var cluster = RaftCluster.withClients(Topology.fullMesh(4, 2), CONFIG, NetworkConditions.FIXED,
+                java.util.Map.of(new NodeId(4), new RaftClient(servers, List.of("a", "b", "c"), mode, 40, 1)));
+        cluster.network().runUntil(new SimTime(300), 100_000);
+        return cluster;
+    }
+
+    private static long requests(RaftCluster cluster) {
+        return cluster.network().trace().stream().filter(event -> event instanceof chronos.network.TraceEvent.Sent(_,
+                chronos.network.Message message) && message.body() instanceof ClientRequest).count();
+    }
+
+    private void clientMetricsCountRequestsAnswersAndExecutions() {
+        // Without clients every client metric is 0.
+        var none = RunMetrics.of(new ScenarioRun(cluster(NetworkConditions.FIXED), 0));
+        for (Metric metric : Metric.values()) {
+            if (metric.group() == Metric.Group.CLIENTS) {
+                assertEquals(0L, value(none, metric));
+            }
+        }
+        // New numbers for each resend: every copy that commits runs again.
+        var naive = impatient(RaftClient.Mode.AT_LEAST_ONCE);
+        var metrics = RunMetrics.of(new ScenarioRun(naive, 0));
+        long runs = naive.node(N1).appliedCommands().size() - 1;
+        assertTrue(runs > 3);
+        assertEquals(3L, value(metrics, Metric.CLIENT_COMMANDS));
+        assertEquals(requests(naive), value(metrics, Metric.CLIENT_REQUESTS));
+        assertTrue(requests(naive) > 3);
+        assertEquals(3L, value(metrics, Metric.CLIENT_COMPLETED));
+        assertEquals(3L, value(metrics, Metric.CLIENT_EXECUTED));
+        assertEquals(runs - 3, value(metrics, Metric.CLIENT_DUPLICATES));
+        // The same numbers for each resend: the copies are ignored.
+        var careful = RunMetrics.of(new ScenarioRun(impatient(RaftClient.Mode.EXACTLY_ONCE), 0));
+        assertEquals(3L, value(careful, Metric.CLIENT_EXECUTED));
+        assertEquals(0L, value(careful, Metric.CLIENT_DUPLICATES));
+        assertEquals(Metric.Group.CLIENTS, Metric.parse("client_duplicates").group());
+        assertEquals(Metric.Group.RUN, Metric.VIOLATIONS.group());
     }
 }

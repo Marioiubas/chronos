@@ -13,17 +13,28 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * A fixed-membership Raft cluster: one {@link RaftNode} per topology node, all members,
- * on one started {@link SimulatedNetwork}. It only wires the nodes and offers read-only
+ * A fixed-membership Raft cluster: one {@link RaftNode} per member, on one started
+ * {@link SimulatedNetwork}. Every topology node is a member, except the nodes given to
+ * {@link #withClients} as clients (ADR-0016). It only wires the nodes and offers read-only
  * views for scenarios, tests, and the monitors; it never steers the protocol. Scenario
  * control (faults, inputs, running) goes through {@link #network()}.
  */
 public final class RaftCluster {
     private final SimulatedNetwork network;
     private final TreeMap<NodeId, RaftNode> nodes;
+    private final TreeMap<NodeId, RaftClient> clients;
 
     public RaftCluster(Topology topology, RaftConfig config, NetworkConditions conditions) {
         this(topology, config, conditions, new TreeMap<>());
+    }
+
+    /**
+     * A cluster whose {@code clients} run on their own topology nodes (ADR-0016); every other
+     * node is a member. Each client's servers must be exactly the members.
+     */
+    public static RaftCluster withClients(Topology topology, RaftConfig config, NetworkConditions conditions,
+            Map<NodeId, RaftClient> clients) {
+        return new RaftCluster(topology, config, conditions, Map.of(), clients);
     }
 
     /**
@@ -33,15 +44,34 @@ public final class RaftCluster {
      */
     public RaftCluster(Topology topology, RaftConfig config, NetworkConditions conditions,
             Map<NodeId, List<LogEntry>> initialLogs) {
+        this(topology, config, conditions, initialLogs, Map.of());
+    }
+
+    private RaftCluster(Topology topology, RaftConfig config, NetworkConditions conditions,
+            Map<NodeId, List<LogEntry>> initialLogs, Map<NodeId, RaftClient> clients) {
         var logs = new TreeMap<NodeId, List<LogEntry>>(initialLogs);
-        for (NodeId id : logs.keySet()) {
+        this.clients = new TreeMap<>(clients);
+        var members = new TreeSet<>(topology.nodes());
+        members.removeAll(this.clients.keySet());
+        for (NodeId id : this.clients.keySet()) {
             if (!topology.contains(id)) {
+                throw new IllegalArgumentException("Client on unknown node " + id);
+            }
+            if (!this.clients.get(id).servers().equals(List.copyOf(members))) {
+                throw new IllegalArgumentException("Client " + id + " must know exactly the members " + members);
+            }
+        }
+        for (NodeId id : logs.keySet()) {
+            if (!members.contains(id)) {
                 throw new IllegalArgumentException("Initial log for unknown node " + id);
             }
         }
         var created = new TreeMap<NodeId, RaftNode>();
         this.network = new SimulatedNetwork(topology, id -> {
-            var node = new RaftNode(config, topology.nodes(), logs.getOrDefault(id, List.of()));
+            if (this.clients.containsKey(id)) {
+                return this.clients.get(id);
+            }
+            var node = new RaftNode(config, members, logs.getOrDefault(id, List.of()));
             created.put(id, node);
             return node;
         }, conditions);
@@ -64,6 +94,11 @@ public final class RaftCluster {
     /** Members in node order. */
     public List<NodeId> members() {
         return List.copyOf(nodes.keySet());
+    }
+
+    /** The clients by node, in node order; empty for a cluster without clients. */
+    public TreeMap<NodeId, RaftClient> clients() {
+        return new TreeMap<>(clients);
     }
 
     /**
@@ -97,12 +132,14 @@ public final class RaftCluster {
 
     /**
      * True when every member holds the same log and has applied all of it. Applying
-     * everything implies committing everything, since applied ≤ commit ≤ log length.
+     * everything implies committing everything, since applied ≤ commit ≤ log length. The
+     * applied index counts ignored duplicates (ADR-0016), so it is compared, not the state
+     * machine's size.
      */
     public boolean converged() {
         List<LogEntry> first = nodes.firstEntry().getValue().log();
         for (RaftNode node : nodes.values()) {
-            if (!node.log().equals(first) || node.appliedCommands().size() != first.size()) {
+            if (!node.log().equals(first) || node.appliedIndex() != first.size()) {
                 return false;
             }
         }

@@ -29,6 +29,9 @@ import java.util.TreeSet;
  *       index, across nodes and incarnations.</li>
  *   <li>Apply order: each incarnation of a node applies indexes 1, 2, 3, ... with
  *       no gaps or repeats; a recovery starts again from 1.</li>
+ *   <li>Exactly-once execution (ADR-0016): each incarnation of a node executes a client
+ *       request at most once, and ignores a request as a duplicate only after executing
+ *       it. A recovery starts again, because the node applies its log again.</li>
  * </ul>
  *
  * <p>{@link #logViolations} checks the durable logs at the end of a run:
@@ -110,7 +113,7 @@ public final class RaftInvariants {
         var applied = new TreeMap<Long, LogEntry>();
         for (TraceEvent event : trace) {
             if (event instanceof TraceEvent.Observed(_, _, EntryApplied entry)) {
-                applied.putIfAbsent(entry.index(), new LogEntry(entry.term(), entry.command()));
+                applied.putIfAbsent(entry.index(), new LogEntry(entry.term(), entry.command(), entry.request()));
             }
         }
         return applied;
@@ -147,6 +150,8 @@ public final class RaftInvariants {
         private final TreeMap<Long, TreeMap<NodeId, NodeId>> votes = new TreeMap<>();
         private final TreeMap<Long, LogEntry> applied = new TreeMap<>();
         private final TreeMap<NodeId, Long> nextApply = new TreeMap<>();
+        /** Each node incarnation's executed client requests. */
+        private final TreeMap<NodeId, TreeSet<RequestId>> executed = new TreeMap<>();
 
         private TraceChecker(int clusterSize) {
             this.clusterSize = clusterSize;
@@ -198,7 +203,17 @@ public final class RaftInvariants {
                 errors.add(at + "applied index " + applied.index() + " but its next index was " + expected);
             }
             nextApply.put(node, applied.index() + 1);
-            var entry = new LogEntry(applied.term(), applied.command());
+            if (applied.request() != null) {
+                boolean first = executed.computeIfAbsent(node, id -> new TreeSet<>()).add(applied.request());
+                if (applied.executed() && !first) {
+                    errors.add(at + "executed request " + applied.request() + " again at index " + applied.index());
+                }
+                if (applied.duplicate() && first) {
+                    errors.add(at + "ignored request " + applied.request() + " at index " + applied.index()
+                            + " without having executed it");
+                }
+            }
+            var entry = new LogEntry(applied.term(), applied.command(), applied.request());
             LogEntry first = this.applied.putIfAbsent(applied.index(), entry);
             if (first != null && !first.equals(entry)) {
                 errors.add(at + "applied " + entry + " at index " + applied.index() + " where " + first
@@ -208,6 +223,7 @@ public final class RaftInvariants {
 
         void onRecovered(NodeId node) {
             nextApply.remove(node);
+            executed.remove(node);
         }
 
         private static String at(SimTime time, NodeId node) {

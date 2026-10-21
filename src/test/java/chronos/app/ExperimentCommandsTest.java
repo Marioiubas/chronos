@@ -44,17 +44,22 @@ public final class ExperimentCommandsTest {
         );
     }
 
+    /** The catalog's demo with this name. */
+    private static Scenario demo(String name) {
+        return ScenarioCatalog.demos().stream().filter(scenario -> scenario.name().equals(name)).findFirst().orElseThrow();
+    }
+
     /** A scenario's run on its own cluster, as in a plan without {@code cluster} lines. */
     private static ScenarioRun own(Scenario scenario, NetworkConditions conditions) {
         return scenario.run(conditions, scenario.shape());
     }
 
     private void catalogNamesTheDemosAndResolvesScripts() {
-        // Five demos in each of four configurations, in this order.
+        // Eight demos in each of four configurations, in this order.
         var names = new java.util.ArrayList<String>();
         for (String suffix : List.of("", "-prevote", "-checkquorum", "-prevote-checkquorum")) {
             for (String demo : List.of("raft", "replicate", "partition-minority-leader", "partition-majority-leader",
-                    "stale-leader")) {
+                    "stale-leader", "client-at-most-once", "client-at-least-once", "client-exactly-once")) {
                 names.add(demo + suffix);
             }
         }
@@ -64,20 +69,20 @@ public final class ExperimentCommandsTest {
         known.add("script:lab-session.script");
         assertEquals(List.copyOf(known), loaded.runner().scenarioNames());
         // The demo adapters return the demo's own run, with each option exactly in its twins.
-        var run = own(ScenarioCatalog.demos().get(1), NetworkConditions.FIXED);
+        var run = own(demo("replicate"), NetworkConditions.FIXED);
         assertEquals(ReplicationScenario.run(RaftScenario.CONFIG, NetworkConditions.FIXED).cluster().network().trace(),
                 run.cluster().network().trace());
-        var quorum = own(ScenarioCatalog.demos().get(19), NetworkConditions.FIXED);
+        var quorum = own(demo("stale-leader-prevote-checkquorum"), NetworkConditions.FIXED);
         assertEquals(StaleLeaderScenario.run(RaftScenario.CONFIG.withPreVote(true).withCheckQuorum(true),
                 NetworkConditions.FIXED).cluster().network().trace(), quorum.cluster().network().trace());
         assertTrue(quorum.cluster().network().trace().stream().anyMatch(event -> TraceFormat.line(event).contains(" quorum")));
-        assertFalse(own(ScenarioCatalog.demos().get(9), NetworkConditions.FIXED).cluster().network().trace().stream()
+        assertFalse(own(demo("stale-leader-prevote"), NetworkConditions.FIXED).cluster().network().trace().stream()
                 .anyMatch(event -> TraceFormat.line(event).contains(" quorum")));
-        var twin = own(ScenarioCatalog.demos().get(8), NetworkConditions.FIXED);
+        var twin = own(demo("partition-majority-leader-prevote"), NetworkConditions.FIXED);
         assertEquals(PartitionScenario.run(PartitionScenario.Placement.MAJORITY_LEADER, RaftScenario.CONFIG.withPreVote(true),
                 NetworkConditions.FIXED).cluster().network().trace(), twin.cluster().network().trace());
         assertTrue(twin.cluster().network().trace().stream().anyMatch(event -> TraceFormat.line(event).contains("PreVote[")));
-        assertFalse(own(ScenarioCatalog.demos().get(3), NetworkConditions.FIXED).cluster().network().trace().stream()
+        assertFalse(own(demo("partition-majority-leader"), NetworkConditions.FIXED).cluster().network().trace().stream()
                 .anyMatch(event -> TraceFormat.line(event).contains("PreVote[")));
     }
 
@@ -273,31 +278,37 @@ public final class ExperimentCommandsTest {
         for (Scenario demo : demos) {
             assertEquals(ScenarioCatalog.DEMO_SHAPE, demo.shape());
         }
-        assertEquals(List.of(3, 3, 5, 5, 3), demos.subList(0, 5).stream().map(Scenario::minimumNodes).toList());
-        assertEquals(demos.subList(0, 5).stream().map(Scenario::minimumNodes).toList(),
-                demos.subList(15, 20).stream().map(Scenario::minimumNodes).toList());
+        assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3), demos.subList(0, 8).stream().map(Scenario::minimumNodes).toList());
+        assertEquals(demos.subList(0, 8).stream().map(Scenario::minimumNodes).toList(),
+                demos.subList(24, 32).stream().map(Scenario::minimumNodes).toList());
         // On a plan's cluster a demo takes its nodes and timing, and keeps its PreVote and CheckQuorum.
         var conditions = new NetworkConditions(3, 1, 100);
         var seven = new ClusterShape(7, 30, 50, 12);
         var timing = new RaftConfig(30, 50, 12);
         assertEquals(RaftScenario.run(7, timing.withPreVote(true).withCheckQuorum(true), conditions).cluster().network()
-                .trace(), demos.get(15).run(conditions, seven).cluster().network().trace());
+                .trace(), demo("raft-prevote-checkquorum").run(conditions, seven).cluster().network().trace());
         assertEquals(ReplicationScenario.run(7, timing, conditions).cluster().network().trace(),
-                demos.get(1).run(conditions, seven).cluster().network().trace());
+                demo("replicate").run(conditions, seven).cluster().network().trace());
         assertEquals(PartitionScenario.run(PartitionScenario.Placement.MINORITY_LEADER, 7, timing.withPreVote(true),
-                conditions).cluster().network().trace(), demos.get(7).run(conditions, seven).cluster().network().trace());
+                conditions).cluster().network().trace(), demo("partition-minority-leader-prevote").run(conditions, seven).cluster().network().trace());
         assertEquals(PartitionScenario.run(PartitionScenario.Placement.MAJORITY_LEADER, 7, timing.withCheckQuorum(true),
-                conditions).cluster().network().trace(), demos.get(13).run(conditions, seven).cluster().network().trace());
+                conditions).cluster().network().trace(), demo("partition-majority-leader-checkquorum").run(conditions, seven).cluster().network().trace());
         assertEquals(StaleLeaderScenario.run(7, timing.withCheckQuorum(true), conditions).cluster().network().trace(),
-                demos.get(14).run(conditions, seven).cluster().network().trace());
-        assertEquals(7, demos.get(14).run(conditions, seven).cluster().members().size());
+                demo("stale-leader-checkquorum").run(conditions, seven).cluster().network().trace());
+        for (var mode : chronos.consensus.RaftClient.Mode.values()) {
+            assertEquals(ClientScenario.run(mode, 7, timing.withPreVote(true), conditions).cluster().network().trace(),
+                    demo("client-" + mode.label() + "-prevote").run(conditions, seven).cluster().network().trace());
+            assertEquals(ClientScenario.run(mode, RaftScenario.CONFIG, NetworkConditions.FIXED).cluster().network().trace(),
+                    own(demo("client-" + mode.label()), NetworkConditions.FIXED).cluster().network().trace());
+        }
+        assertEquals(7, demo("stale-leader-checkquorum").run(conditions, seven).cluster().members().size());
         // The cluster is used, not ignored: three nodes give a different run than five.
-        var three = demos.get(0).run(conditions, new ClusterShape(3, 20, 40, 8));
+        var three = demo("raft").run(conditions, new ClusterShape(3, 20, 40, 8));
         assertEquals(3, three.cluster().members().size());
-        assertFalse(three.cluster().network().trace().equals(own(demos.get(0), conditions).cluster().network().trace()));
+        assertFalse(three.cluster().network().trace().equals(own(demo("raft"), conditions).cluster().network().trace()));
         // A demo on too few nodes fails explicitly instead of running a schedule that means nothing.
-        assertThrows(IllegalArgumentException.class, () -> demos.get(2).run(conditions, new ClusterShape(4, 20, 40, 8)));
-        assertThrows(IllegalArgumentException.class, () -> demos.get(4).run(conditions, new ClusterShape(2, 20, 40, 8)));
+        assertThrows(IllegalArgumentException.class, () -> demo("partition-minority-leader").run(conditions, new ClusterShape(4, 20, 40, 8)));
+        assertThrows(IllegalArgumentException.class, () -> demo("stale-leader").run(conditions, new ClusterShape(2, 20, 40, 8)));
     }
 
     private void scriptsRunOnAPlansClusterKeepingLatencyAndOptions() {

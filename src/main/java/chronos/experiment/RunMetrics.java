@@ -1,5 +1,7 @@
 package chronos.experiment;
 
+import chronos.consensus.ClientRequest;
+import chronos.consensus.CommandCompleted;
 import chronos.consensus.CommandRejected;
 import chronos.consensus.EntryAppended;
 import chronos.consensus.EntryApplied;
@@ -10,16 +12,19 @@ import chronos.consensus.RaftNode;
 import chronos.consensus.RaftState;
 import chronos.consensus.Role;
 import chronos.core.SimTime;
+import chronos.network.Message;
 import chronos.network.TraceEvent;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.OptionalLong;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
  * Every {@link Metric} of one finished run, computed from the typed trace and the final
- * cluster, never from text. A value is missing only where a metric says so.
+ * cluster, never from text. A value is missing only where a metric says so. Client metrics
+ * (ADR-0016) are 0 in a run without clients.
  */
 public record RunMetrics(Map<Metric, OptionalLong> values) {
     public RunMetrics {
@@ -46,9 +51,18 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         // Entries as (index, term, command) so equal commands at different positions stay distinct.
         var accepted = new TreeSet<String>();
         var applied = new TreeSet<String>();
+        long requests = 0;
+        long completed = 0;
+        // Each log index applied for a client request, once: whether it executed, and which command it was.
+        var clientEntries = new TreeMap<Long, EntryApplied>();
         for (TraceEvent event : cluster.network().trace()) {
             switch (event) {
-                case TraceEvent.Sent _ -> sent++;
+                case TraceEvent.Sent(_, Message message) -> {
+                    sent++;
+                    if (message.body() instanceof ClientRequest) {
+                        requests++;
+                    }
+                }
                 case TraceEvent.Delivered _ -> delivered++;
                 case TraceEvent.Dropped _ -> dropped++;
                 case TraceEvent.Input _ -> commands++;
@@ -59,6 +73,7 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                     }
                 }
                 case TraceEvent.Observed(_, _, CommandRejected _) -> rejected++;
+                case TraceEvent.Observed(_, _, CommandCompleted _) -> completed++;
                 case TraceEvent.Observed(_, _, EntryAppended entry) -> {
                     if (!entry.command().equals(RaftNode.NOOP)) {
                         accepted.add(key(entry.index(), new LogEntry(entry.term(), entry.command())));
@@ -68,11 +83,22 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                     if (!entry.command().equals(RaftNode.NOOP)) {
                         applied.add(key(entry.index(), new LogEntry(entry.term(), entry.command())));
                     }
+                    if (entry.request() != null) {
+                        clientEntries.putIfAbsent(entry.index(), entry);
+                    }
                 }
                 default -> { }
             }
         }
         long neverApplied = accepted.stream().filter(entry -> !applied.contains(entry)).count();
+        // Executions per client command, identified by client and command text (a client's commands are distinct).
+        var executions = new TreeMap<String, Long>();
+        for (EntryApplied entry : clientEntries.values()) {
+            if (entry.executed()) {
+                executions.merge(entry.request().client() + " " + entry.command(), 1L, Long::sum);
+            }
+        }
+        long clientCommands = cluster.clients().values().stream().mapToLong(client -> client.commands().size()).sum();
         var values = new EnumMap<Metric, OptionalLong>(Metric.class);
         values.put(Metric.EVENTS, OptionalLong.of(run.events()));
         values.put(Metric.SENT, OptionalLong.of(sent));
@@ -89,6 +115,11 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         values.put(Metric.ACCEPTED_NOT_APPLIED, OptionalLong.of(neverApplied));
         values.put(Metric.CONVERGED, OptionalLong.of(cluster.converged() ? 1 : 0));
         values.put(Metric.VIOLATIONS, OptionalLong.of(cluster.violations().size()));
+        values.put(Metric.CLIENT_COMMANDS, OptionalLong.of(clientCommands));
+        values.put(Metric.CLIENT_REQUESTS, OptionalLong.of(requests));
+        values.put(Metric.CLIENT_COMPLETED, OptionalLong.of(completed));
+        values.put(Metric.CLIENT_EXECUTED, OptionalLong.of(executions.size()));
+        values.put(Metric.CLIENT_DUPLICATES, OptionalLong.of(executions.values().stream().mapToLong(n -> n - 1).sum()));
         return new RunMetrics(values);
     }
 

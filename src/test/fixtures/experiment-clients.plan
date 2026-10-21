@@ -1,0 +1,7 @@
+# chronos-experiment/1 name=clients
+scenario client-at-least-once
+scenario client-exactly-once
+seeds 1-2
+conditions jitter=0 loss=0
+conditions jitter=0 loss=100
+metrics clients

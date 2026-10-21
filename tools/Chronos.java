@@ -245,6 +245,11 @@ public final class Chronos {
                 "experiment-smoke-timeline.csv");
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-clusters.plan"), "experiment-clusters.csv",
                 "experiment-clusters.csv");
+        for (String mode : List.of("at-most-once", "at-least-once", "exactly-once")) {
+            verifyDemo(List.of("client", mode), "client-" + mode + ".trace", "client-" + mode + "-trace.txt");
+        }
+        verifyDemo(List.of("experiment", "src/test/fixtures/experiment-clients.plan"), "experiment-clients.csv",
+                "experiment-clients.csv");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 

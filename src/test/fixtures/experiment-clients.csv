@@ -1,0 +1,9 @@
+scenario,seed,jitter,loss,events,sent,delivered,dropped,first_leader_tick,leader_terms,final_term,commands,rejected,accepted,applied,accepted_not_applied,converged,violations,client_commands,client_requests,client_completed,client_executed,client_duplicates
+client-at-least-once,1,0,0,492,316,279,37,26,2,2,0,0,7,7,0,0,0,6,11,6,6,1
+client-at-least-once,2,0,0,511,332,288,41,30,2,2,0,0,7,7,0,0,0,6,11,6,6,1
+client-at-least-once,1,0,100,489,336,281,55,26,2,2,0,0,7,7,0,0,0,6,16,6,6,1
+client-at-least-once,2,0,100,503,344,281,63,30,2,2,0,0,8,8,0,0,0,6,15,6,6,2
+client-exactly-once,1,0,0,492,316,279,37,26,2,2,0,0,7,7,0,0,0,6,11,6,6,0
+client-exactly-once,2,0,0,511,332,288,41,30,2,2,0,0,7,7,0,0,0,6,11,6,6,0
+client-exactly-once,1,0,100,489,336,281,55,26,2,2,0,0,7,7,0,0,0,6,16,6,6,0
+client-exactly-once,2,0,100,503,344,281,63,30,2,2,0,0,8,8,0,0,0,6,15,6,6,0

@@ -75,10 +75,14 @@ Retrying alone is not safe. Ongaro's dissertation, §6.3 (pp. 69–71):
    it, part of the state machine. Applying an entry whose request is in its
    client's session:
    - executes nothing (the command is not added to the state machine);
-   - observes `EntryApplied` as for any entry, then `DuplicateIgnored(index,
-     request)`, so applied indexes stay contiguous for the monitors and the
-     timeline;
+   - observes `EntryApplied` as for any entry, with its request and
+     `duplicate = true`, so applied indexes stay contiguous for the monitors and
+     the timeline;
    - still lets the leader that appended it reply `applied = true`.
+
+   (Revised before the code: the first version of this ADR observed a separate
+   `DuplicateIgnored` after `EntryApplied`. One observation per applied index
+   lets the monitor judge each one on its own.)
 
    A set, not the latest number alone: then only a true repeat is filtered,
    whatever order requests reach the log in.
@@ -94,9 +98,8 @@ Retrying alone is not safe. Ongaro's dissertation, §6.3 (pp. 69–71):
    with the log length. With an ignored duplicate the two differ; without one
    they are equal, so earlier results do not change.
 10. **A new monitor check:** a request is executed at most once per node
-    incarnation (`EntryApplied` with that request and no `DuplicateIgnored`
-    after it). A recovery resets the count, because the node applies its log
-    again.
+    incarnation, and ignored as a duplicate only after it was executed. A
+    recovery resets the record, because the node applies its log again.
 
 ### The client's policy
 
@@ -149,7 +152,7 @@ Retrying alone is not safe. Ongaro's dissertation, §6.3 (pp. 69–71):
     - `client_duplicates`: executions beyond the first, summed over commands.
 
     Executions are counted on distinct log indexes with an `EntryApplied` that
-    carries a request and no `DuplicateIgnored`. A `chart` line may name a
+    carries a request and is not a duplicate. A `chart` line may name a
     client metric only in a plan that measures clients.
 17. **A pre-registered experiment** over the three modes and message loss.
 
@@ -178,7 +181,7 @@ Retrying alone is not safe. Ongaro's dissertation, §6.3 (pp. 69–71):
 - `LogEntry`, `EntryApplied`, `RaftNode`, `RaftCluster`, and `RaftInvariants`
   change. Entries and clusters without clients behave and print as before.
 - New types: `RaftClient`, `ClientRequest`, `ClientReply`, `RequestId`,
-  `DuplicateIgnored`, `CommandCompleted`, and `CommandAbandoned`.
+  `CommandCompleted`, and `CommandAbandoned`.
 - `Metric` gains a group of client metrics, and plans gain `metrics clients`.
 - The laboratory and lab scripts get no clients in v1.5.
 - **Limits:** one request at a time per client; replies carry no result (the

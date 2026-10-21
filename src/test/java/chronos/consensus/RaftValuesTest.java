@@ -20,7 +20,9 @@ public final class RaftValuesTest {
                 new TestCase("RaftValuesTest.monitorAcceptsOrderedApplyAndRestartAfterRecovery", suite::monitorAcceptsOrderedApplyAndRestartAfterRecovery),
                 new TestCase("RaftValuesTest.monitorReportsStateMachineAndApplyOrderViolations", suite::monitorReportsStateMachineAndApplyOrderViolations),
                 new TestCase("RaftValuesTest.logMonitorAcceptsConsistentFinalLogs", suite::logMonitorAcceptsConsistentFinalLogs),
-                new TestCase("RaftValuesTest.logMonitorReportsEachFabricatedViolation", suite::logMonitorReportsEachFabricatedViolation)
+                new TestCase("RaftValuesTest.logMonitorReportsEachFabricatedViolation", suite::logMonitorReportsEachFabricatedViolation),
+                new TestCase("RaftValuesTest.clientValuesValidateAndPrintAsBeforeWithoutARequest", suite::clientValuesValidateAndPrintAsBeforeWithoutARequest),
+                new TestCase("RaftValuesTest.monitorChecksExactlyOnceExecutionPerIncarnation", suite::monitorChecksExactlyOnceExecutionPerIncarnation)
         );
     }
 
@@ -170,6 +172,72 @@ public final class RaftValuesTest {
 
     private static TraceEvent applied(long tick, int node, long index, long term, String command) {
         return new TraceEvent.Observed(new SimTime(tick), new NodeId(node), new EntryApplied(index, term, command));
+    }
+
+    /** n{@code node} applies request n9#{@code sequence} ("a") at {@code index}, executed or ignored. */
+    private static TraceEvent request(long tick, int node, long index, long sequence, boolean duplicate) {
+        return new TraceEvent.Observed(new SimTime(tick), new NodeId(node),
+                new EntryApplied(index, 1, "a", new RequestId(new NodeId(9), sequence), duplicate));
+    }
+
+    private void clientValuesValidateAndPrintAsBeforeWithoutARequest() {
+        var n6 = new NodeId(6);
+        var request = new RequestId(n6, 3);
+        assertEquals("n6#3", request.toString());
+        assertThrows(IllegalArgumentException.class, () -> new RequestId(n6, 0));
+        assertThrows(NullPointerException.class, () -> new RequestId(null, 1));
+        assertTrue(new RequestId(n6, 2).compareTo(request) < 0);
+        assertTrue(new RequestId(new NodeId(7), 1).compareTo(request) > 0);
+        // Without a request, entries and applied notes print exactly as before ADR-0016.
+        assertEquals("LogEntry[term=1, command=x]", new LogEntry(1, "x").toString());
+        assertEquals("LogEntry[term=1, command=x, request=n6#3]", new LogEntry(1, "x", request).toString());
+        assertEquals(new LogEntry(1, "x"), new LogEntry(1, "x", null));
+        assertFalse(new LogEntry(1, "x").equals(new LogEntry(1, "x", request)));
+        assertEquals("EntryApplied[index=2, term=1, command=x]", new EntryApplied(2, 1, "x").toString());
+        assertEquals("EntryApplied[index=2, term=1, command=x, request=n6#3, duplicate=false]",
+                new EntryApplied(2, 1, "x", request, false).toString());
+        assertEquals("EntryApplied[index=2, term=1, command=x, request=n6#3, duplicate=true]",
+                new EntryApplied(2, 1, "x", request, true).toString());
+        assertTrue(new EntryApplied(2, 1, "x").executed());
+        assertFalse(new EntryApplied(2, 1, "x", request, true).executed());
+        assertThrows(IllegalArgumentException.class, () -> new EntryApplied(2, 1, "x", null, true));
+        // Messages and client notes check their fields.
+        assertThrows(IllegalArgumentException.class, () -> new ClientRequest(0, "x"));
+        assertThrows(NullPointerException.class, () -> new ClientRequest(1, null));
+        assertThrows(IllegalArgumentException.class, () -> new ClientReply(0, false, null));
+        assertThrows(IllegalArgumentException.class, () -> new ClientReply(1, true, null));
+        assertEquals("ClientReply[sequence=1, applied=false, leaderHint=null]", new ClientReply(1, false, null).toString());
+        assertThrows(IllegalArgumentException.class, () -> new CommandCompleted("x", 0));
+        assertThrows(NullPointerException.class, () -> new CommandCompleted(null, 1));
+        assertThrows(NullPointerException.class, () -> new CommandAbandoned(null));
+        for (RaftClient.Mode mode : RaftClient.Mode.values()) {
+            assertEquals(mode, RaftClient.Mode.parse(mode.label()));
+        }
+        assertEquals("exactly-once", RaftClient.Mode.EXACTLY_ONCE.label());
+        assertThrows(IllegalArgumentException.class, () -> RaftClient.Mode.parse("EXACTLY_ONCE"));
+    }
+
+    private void monitorChecksExactlyOnceExecutionPerIncarnation() {
+        // Executed once, then ignored as a duplicate: fine, also on another node.
+        assertEquals(List.of(), RaftInvariants.violations(List.of(request(1, 1, 1, 1, false), request(2, 1, 2, 1, true),
+                request(3, 2, 1, 1, false), request(4, 2, 2, 1, true)), 3));
+        // A recovery starts again: the node executes its log anew.
+        assertEquals(List.of(), RaftInvariants.violations(List.of(request(1, 1, 1, 1, false),
+                new TraceEvent.Recovered(new SimTime(2), new NodeId(1)), request(3, 1, 1, 1, false)), 3));
+        // Another sequence number is another request.
+        assertEquals(List.of(), RaftInvariants.violations(List.of(request(1, 1, 1, 1, false), request(2, 1, 2, 2, false)), 3));
+        assertSingleViolation("t=2 n1: executed request n9#1 again at index 2",
+                List.of(request(1, 1, 1, 1, false), request(2, 1, 2, 1, false)));
+        assertSingleViolation("t=1 n1: ignored request n9#1 at index 1 without having executed it",
+                List.of(request(1, 1, 1, 1, true)));
+        // Another node's history, or another node's recovery, does not count for this one.
+        assertSingleViolation("t=2 n2: ignored request n9#1 at index 1 without having executed it",
+                List.of(request(1, 1, 1, 1, false), request(2, 2, 1, 1, true)));
+        assertSingleViolation("t=4 n1: executed request n9#1 again at index 2", List.of(request(1, 1, 1, 1, false),
+                new TraceEvent.Recovered(new SimTime(2), new NodeId(2)), request(4, 1, 2, 1, false)));
+        // The state-machine check compares the request too.
+        assertSingleViolation("applied LogEntry[term=1, command=a, request=n9#2] at index 1",
+                List.of(request(1, 1, 1, 1, false), request(2, 2, 1, 2, false)));
     }
 
     private void monitorAcceptsALegitimateElection() {
