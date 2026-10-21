@@ -25,7 +25,8 @@ public final class ClientScenarioTest {
                 new TestCase("ClientScenarioTest.atMostOnceAbandonsWhatItCannotConfirm", suite::atMostOnceAbandonsWhatItCannotConfirm),
                 new TestCase("ClientScenarioTest.runsOnOtherClusterSizes", suite::runsOnOtherClusterSizes),
                 new TestCase("ClientScenarioTest.renderingRepeatsAndSummarizes", suite::renderingRepeatsAndSummarizes),
-                new TestCase("ClientScenarioTest.clientMetricsOfTheHandCheckedRuns", suite::clientMetricsOfTheHandCheckedRuns)
+                new TestCase("ClientScenarioTest.clientMetricsOfTheHandCheckedRuns", suite::clientMetricsOfTheHandCheckedRuns),
+                new TestCase("ClientScenarioTest.halfOfAnEvenClusterIsNoMajority", suite::halfOfAnEvenClusterIsNoMajority)
         );
     }
 
@@ -123,6 +124,22 @@ public final class ClientScenarioTest {
         } catch (IllegalArgumentException rejected) {
             assertEquals("raft-client needs at least 3 nodes, not 2", rejected.getMessage());
         }
+    }
+
+    /**
+     * The crash rule counts more than half of the members. On odd sizes "half or more" would give the
+     * same answer, and with fixed latency all followers store an entry in the same tick, so only an
+     * even cluster with logs set up by hand shows the difference.
+     */
+    private void halfOfAnEvenClusterIsNoMajority() {
+        var stored = List.of(new chronos.consensus.LogEntry(1, "x=3"));
+        var half = new chronos.consensus.RaftCluster(chronos.network.Topology.fullMesh(4, 2), RaftScenario.CONFIG,
+                NetworkConditions.FIXED, java.util.Map.of(new NodeId(1), stored, new NodeId(2), stored));
+        assertFalse(ClientScenario.storedOnMajority(half, "x=3"));
+        var three = new chronos.consensus.RaftCluster(chronos.network.Topology.fullMesh(4, 2), RaftScenario.CONFIG,
+                NetworkConditions.FIXED, java.util.Map.of(new NodeId(1), stored, new NodeId(2), stored, new NodeId(3), stored));
+        assertTrue(ClientScenario.storedOnMajority(three, "x=3"));
+        assertFalse(ClientScenario.storedOnMajority(three, "x=4"));
     }
 
     /** Commands, requests, completed, executed, and duplicates of the default-seed run in each mode. */

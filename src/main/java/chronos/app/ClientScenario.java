@@ -122,8 +122,8 @@ public final class ClientScenario {
         return (int) executed.values().stream().filter(Boolean::booleanValue).count();
     }
 
-    /** True when a majority of members store an entry with this command. */
-    private static boolean storedOnMajority(RaftCluster cluster, String command) {
+    /** True when a majority of members (more than half) store an entry with this command. */
+    static boolean storedOnMajority(RaftCluster cluster, String command) {
         long storing = cluster.logs().values().stream()
                 .filter(log -> log.stream().map(LogEntry::command).anyMatch(command::equals)).count();
         return storing * 2 > cluster.members().size();
