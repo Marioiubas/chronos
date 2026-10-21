@@ -142,7 +142,12 @@ public final class RaftNodeTest {
                 new TestCase("RaftNodeTest.followersEchoTheProbeInEveryReply", suite::followersEchoTheProbeInEveryReply),
                 new TestCase("RaftNodeTest.leaderThatStepsDownRefusesWaitingReads", suite::leaderThatStepsDownRefusesWaitingReads),
                 new TestCase("RaftNodeTest.halfOfAnEvenClusterDoesNotConfirmARead", suite::halfOfAnEvenClusterDoesNotConfirmARead),
-                new TestCase("RaftNodeTest.readsDoNotOutliveTheLeadershipThatTookThem", suite::readsDoNotOutliveTheLeadershipThatTookThem)
+                new TestCase("RaftNodeTest.readsDoNotOutliveTheLeadershipThatTookThem", suite::readsDoNotOutliveTheLeadershipThatTookThem),
+                new TestCase("RaftNodeTest.transferToACaughtUpFollowerHandsOverOnceAndRefusesClients", suite::transferToACaughtUpFollowerHandsOverOnceAndRefusesClients),
+                new TestCase("RaftNodeTest.laggingTargetIsCaughtUpBeforeItIsToldToTimeOut", suite::laggingTargetIsCaughtUpBeforeItIsToldToTimeOut),
+                new TestCase("RaftNodeTest.timeoutNowStartsARealElectionAtOnce", suite::timeoutNowStartsARealElectionAtOnce),
+                new TestCase("RaftNodeTest.transferRequestsAreRejectedUnlessALeaderCanHandOver", suite::transferRequestsAreRejectedUnlessALeaderCanHandOver),
+                new TestCase("RaftNodeTest.aTransferEndsWithItsLeadership", suite::aTransferEndsWithItsLeadership)
         );
     }
 
@@ -1060,5 +1065,127 @@ public final class RaftNodeTest {
         assertEquals(new RaftState(2, Role.LEADER, N1, N1), crashed.subject().state());
         assertEquals(List.of("t=25 QueryReply[sequence=2, answered=true, value=null, index=2, leaderHint=n1]"),
                 receivedOfKind(crashed, N4, "QueryReply"));
+    }
+
+    private void transferToACaughtUpFollowerHandsOverOnceAndRefusesClients() {
+        // n1 leads term 1 from t=7; n2's reply at t=9 shows it stores the no-op, so n2 is caught up.
+        var cluster = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
+                N2, voteThenAnswer(new Planned(8, N1, new RaftMessage.AppendReply(1, true, 1)),
+                        new Planned(12, N1, new RaftMessage.AppendReply(1, true, 1))),
+                N4, List.of(new Planned(11, N1, new ClientRequest(1, "a")), new Planned(12, N1, query(1, ReadMode.READ_INDEX)),
+                        new Planned(16, N1, new ClientRequest(2, "c")))));
+        cluster.network().scheduleInput(new SimTime(10), N1, new TransferLeadership(N2));
+        cluster.network().scheduleInput(new SimTime(13), N1, new ClientCommand("b"));
+        cluster.network().scheduleInput(new SimTime(18), N1, new ClientCommand("d"));
+        cluster.network().runUntil(new SimTime(20), 1000);
+        // Step 3 at once, and only once: the later reply from n2 sends nothing more.
+        assertEquals(List.of("t=10 TransferStarted[term=1, target=n2]"), observed(cluster, TransferStarted.class));
+        assertEquals(List.of("t=11 TimeoutNow[term=1]"), receivedOfKind(cluster, N2, "TimeoutNow"));
+        // Step 1: a request, a query, and a command are refused with the target as hint, and nothing is appended.
+        assertEquals(List.of("t=13 ClientReply[sequence=1, applied=false, leaderHint=n2]"), receivedOfKind(cluster, N4, "ClientReply"));
+        assertEquals(List.of("t=14 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=n2]"),
+                receivedOfKind(cluster, N4, "QueryReply"));
+        assertEquals(List.of("t=13 CommandRejected[command=b, leaderHint=n2]"), observed(cluster, CommandRejected.class));
+        // n2 never starts an election here, so the transfer aborts after the minimum timeout, 6 ticks;
+        // n1 still leads term 1 and accepts operations again.
+        assertEquals(List.of("t=16 TransferAborted[term=1, target=n2]"), observed(cluster, TransferAborted.class));
+        assertEquals(new RaftState(1, Role.LEADER, N1, N1), cluster.subject().state());
+        assertEquals(List.of(new LogEntry(1, RaftNode.NOOP), fromClient(1, "c", 2), new LogEntry(1, "d")),
+                cluster.subject().log());
+    }
+
+    private void laggingTargetIsCaughtUpBeforeItIsToldToTimeOut() {
+        // n1 leads from t=7 and appends the client's "a" at t=9; n3 has answered nothing, so it is behind.
+        var cluster = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
+                N2, voteThenAnswer(),
+                N3, List.of(new Planned(11, N1, new RaftMessage.AppendReply(1, true, 1)),
+                        new Planned(13, N1, new RaftMessage.AppendReply(1, true, 2))),
+                N4, List.of(new Planned(8, N1, new ClientRequest(1, "a")))));
+        cluster.network().scheduleInput(new SimTime(10), N1, new TransferLeadership(N3));
+        cluster.network().runUntil(new SimTime(14), 1000);
+        // Step 2 starts at once: an AppendEntries sent at t=10, before the heartbeat at t=11, from n3's nextIndex.
+        assertEquals(List.of("t=11 AppendEntries[term=1, prevLogIndex=0, prevLogTerm=0, entries=[" + NOOP_1 + ", "
+                + fromClient(1, "a", 1) + "], leaderCommit=0]"), receivedOfKind(cluster, N3, "AppendEntries").stream()
+                .filter(line -> line.startsWith("t=11 ")).toList());
+        // A reply that stores only the no-op is not caught up; the one that stores "a" is.
+        assertEquals(List.of(), receivedOfKind(cluster, N3, "TimeoutNow"));
+        cluster.network().runUntil(new SimTime(16), 1000);
+        assertEquals(List.of("t=15 TimeoutNow[term=1]"), receivedOfKind(cluster, N3, "TimeoutNow"));
+    }
+
+    private void timeoutNowStartsARealElectionAtOnce() {
+        // n1 follows n2 in term 1 from t=2; n2's TimeoutNow arrives at t=4, long before n1's timeout.
+        for (RaftConfig config : List.of(PATIENT, PRE_PATIENT)) {
+            var cluster = cluster(3, config, List.of(), Map.of(
+                    N2, List.of(new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(), 0)),
+                            new Planned(3, N1, new RaftMessage.TimeoutNow(1)),
+                            // A request from an earlier term is stale.
+                            new Planned(6, N1, new RaftMessage.TimeoutNow(1)))));
+            cluster.network().runUntil(new SimTime(8), 1000);
+            // A candidate of term 2 at once, with a real vote request even under PreVote.
+            assertEquals(new RaftState(2, Role.CANDIDATE, N1, null), cluster.subject().state());
+            assertEquals(List.of("t=5 RequestVote[term=2, lastLogIndex=0, lastLogTerm=0]"), receivedOfKind(cluster, N3, "RequestVote"));
+            assertEquals(List.of(), receivedOfKind(cluster, N3, "PreVote"));
+        }
+        // A pre-candidate of the term is told too: n1's timer fires at t=8 and the request arrives at t=9.
+        var preCandidate = cluster(3, PRE_PROMPT, List.of(), Map.of(
+                N2, List.of(new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(), 0)),
+                        new Planned(8, N1, new RaftMessage.TimeoutNow(1)))));
+        preCandidate.network().runUntil(new SimTime(8), 1000);
+        assertEquals(Role.PRE_CANDIDATE, preCandidate.subject().state().role());
+        preCandidate.network().runUntil(new SimTime(9), 1000);
+        assertEquals(new RaftState(2, Role.CANDIDATE, N1, null), preCandidate.subject().state());
+        // Only a leader of its own term can send it, so a leader or a candidate of that term fails loudly.
+        var leader = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
+                N2, voteThenAnswer(), N3, List.of(new Planned(8, N1, new RaftMessage.TimeoutNow(1)))));
+        assertThrows(IllegalStateException.class, () -> leader.network().runUntil(new SimTime(10), 1000));
+        var candidate = cluster(3, PROMPT, List.of(), Map.of(N2, List.of(new Planned(6, N1, new RaftMessage.TimeoutNow(1)))));
+        assertThrows(IllegalStateException.class, () -> candidate.network().runUntil(new SimTime(8), 1000));
+    }
+
+    private void transferRequestsAreRejectedUnlessALeaderCanHandOver() {
+        var follower = cluster(3, PATIENT, List.of(), Map.of());
+        follower.network().scheduleInput(new SimTime(1), N1, new TransferLeadership(N2));
+        follower.network().runUntil(new SimTime(2), 1000);
+        assertEquals(List.of("t=1 TransferRejected[target=n2, reason=NOT_LEADER]"), observed(follower, TransferRejected.class));
+        // n1 leads from t=7: to itself, then to n3 (started), then to n2 while still transferring.
+        var leader = cluster(4, SERVERS, PROMPT, List.of(), Map.of(N2, voteThenAnswer()));
+        leader.network().scheduleInput(new SimTime(8), N1, new TransferLeadership(N1));
+        leader.network().scheduleInput(new SimTime(9), N1, new TransferLeadership(N3));
+        leader.network().scheduleInput(new SimTime(10), N1, new TransferLeadership(N2));
+        leader.network().runUntil(new SimTime(10), 1000);
+        assertEquals(List.of("t=8 TransferRejected[target=n1, reason=SELF]", "t=10 TransferRejected[target=n2, reason=BUSY]"),
+                observed(leader, TransferRejected.class));
+        assertEquals(List.of("t=9 TransferStarted[term=1, target=n3]"), observed(leader, TransferStarted.class));
+        // A target outside the cluster is invalid input, and so is any other body.
+        leader.network().scheduleInput(new SimTime(11), N1, new TransferLeadership(N4));
+        assertThrows(IllegalArgumentException.class, () -> leader.network().runUntil(new SimTime(11), 1000));
+        var other = cluster(3, PATIENT, List.of(), Map.of());
+        other.network().scheduleInput(new SimTime(1), N1, new Note("x"));
+        assertThrows(IllegalArgumentException.class, () -> other.network().runUntil(new SimTime(1), 1000));
+    }
+
+    private void aTransferEndsWithItsLeadership() {
+        // n2 is caught up and told to time out at t=11; its vote request reaches n1 at t=12. n1 steps down and
+        // votes for it; the transfer timer is cancelled, so it never fires on a follower (that would throw).
+        var handedOver = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
+                N2, voteThenAnswer(new Planned(8, N1, new RaftMessage.AppendReply(1, true, 1)),
+                        new Planned(11, N1, new RaftMessage.RequestVote(2, 1, 1)))));
+        handedOver.network().scheduleInput(new SimTime(10), N1, new TransferLeadership(N2));
+        handedOver.network().runUntil(new SimTime(17), 1000);
+        assertEquals(new RaftState(2, Role.FOLLOWER, N2, null), handedOver.subject().state());
+        assertEquals(List.of("t=13 VoteReply[term=2, granted=true]"), receivedOfKind(handedOver, N2, "VoteReply"));
+        assertEquals(List.of(), observed(handedOver, TransferAborted.class));
+        // A crash ends one too: recovered, n1 leads term 2 from t=19 and appends the client's request.
+        var crashed = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
+                N2, voteThenAnswer(new Planned(18, N1, new RaftMessage.VoteReply(2, true))),
+                N4, List.of(new Planned(20, N1, new ClientRequest(1, "a")))));
+        crashed.network().scheduleInput(new SimTime(10), N1, new TransferLeadership(N3));
+        crashed.network().scheduleCrash(new SimTime(11), N1);
+        crashed.network().scheduleRecover(new SimTime(12), N1);
+        crashed.network().runUntil(new SimTime(22), 1000);
+        assertEquals(new RaftState(2, Role.LEADER, N1, N1), crashed.subject().state());
+        assertEquals(fromClient(2, "a", 1), crashed.subject().log().getLast());
+        assertEquals(List.of(), receivedOfKind(crashed, N4, "ClientReply"));
     }
 }

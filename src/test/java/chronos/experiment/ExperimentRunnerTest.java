@@ -340,11 +340,11 @@ public final class ExperimentRunnerTest {
         int[] calls = {0};
         var plain = plan(List.of("quiet"), List.of(1L));
         var measuring = new ExperimentPlan("p", List.of("quiet"), List.of(1L), List.of(new Variation(0, 0)), List.of(),
-                List.of(), List.of(), true);
+                List.of(), List.of(), java.util.Set.of(Metric.Group.CLIENTS));
         var run = java.util.Arrays.stream(Metric.values()).filter(metric -> metric.group() == Metric.Group.RUN).toList();
         assertEquals(run, ExperimentRunner.metrics(plain));
-        assertEquals(java.util.Arrays.stream(Metric.values()).filter(metric -> metric.group() != Metric.Group.READS).toList(),
-                ExperimentRunner.metrics(measuring));
+        assertEquals(java.util.Arrays.stream(Metric.values()).filter(metric -> metric.group() == Metric.Group.RUN
+                || metric.group() == Metric.Group.CLIENTS).toList(), ExperimentRunner.metrics(measuring));
         var table = runner(calls).run(measuring);
         assertEquals(List.of("client_commands", "client_requests", "client_completed", "client_executed",
                 "client_duplicates"), table.columns().subList(table.columns().size() - 5, table.columns().size()));
@@ -356,12 +356,19 @@ public final class ExperimentRunnerTest {
         assertFalse(ExperimentRunner.summarize(plain, runner(calls).run(plain)).columns().contains("client_duplicates_n"));
         // ADR-0018: the read metrics come last, and only with metrics reads.
         var reading = new ExperimentPlan("p", List.of("quiet"), List.of(1L), List.of(new Variation(0, 0)), List.of(),
-                List.of(), List.of(), false, true);
-        assertEquals(java.util.Arrays.stream(Metric.values()).filter(metric -> metric.group() != Metric.Group.CLIENTS).toList(),
-                ExperimentRunner.metrics(reading));
-        var both = new ExperimentPlan("p", List.of("quiet"), List.of(1L), List.of(new Variation(0, 0)), List.of(),
-                List.of(), List.of(), true, true);
-        assertEquals(List.of(Metric.values()), ExperimentRunner.metrics(both));
+                List.of(), List.of(), java.util.Set.of(Metric.Group.READS));
+        assertEquals(java.util.Arrays.stream(Metric.values()).filter(metric -> metric.group() == Metric.Group.RUN
+                || metric.group() == Metric.Group.READS).toList(), ExperimentRunner.metrics(reading));
+        var all = new ExperimentPlan("p", List.of("quiet"), List.of(1L), List.of(new Variation(0, 0)), List.of(),
+                List.of(), List.of(), java.util.Set.of(Metric.Group.TRANSFERS, Metric.Group.READS, Metric.Group.CLIENTS));
+        assertEquals(List.of(Metric.values()), ExperimentRunner.metrics(all));
+        // ADR-0019: the transfer metrics come last, and only with metrics transfers; 0 without transfers.
+        var transferring = runner(calls).run(new ExperimentPlan("p", List.of("quiet"), List.of(1L),
+                List.of(new Variation(0, 0)), List.of(), List.of(), List.of(), java.util.Set.of(Metric.Group.TRANSFERS)));
+        assertEquals(List.of("transfers", "transfers_completed", "transfers_aborted", "transfer_ticks"),
+                transferring.columns().subList(transferring.columns().size() - 4, transferring.columns().size()));
+        assertEquals(List.of("0", "0", "0", "0"), transferring.rows().getFirst().subList(transferring.columns().size() - 4,
+                transferring.columns().size()));
         var read = runner(calls).run(reading);
         assertEquals(List.of("client_reads", "stale_reads", "read_ticks"),
                 read.columns().subList(read.columns().size() - 3, read.columns().size()));

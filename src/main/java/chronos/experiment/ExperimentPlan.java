@@ -2,10 +2,13 @@ package chronos.experiment;
 
 import chronos.network.NetworkConditions;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 /**
  * What to run and what to chart (ADR-0011), in the line-based {@value #SCHEMA} format:
@@ -20,19 +23,21 @@ import java.util.TreeSet;
  * series available
  * metrics clients
  * metrics reads
+ * metrics transfers
  * </pre>
  *
  * The runs are every scenario, then every cluster, then every conditions line, then every
  * seed, in that order. Scenario names are resolved by the runner, not here. {@code series}
- * lines (ADR-0014), {@code cluster} lines (ADR-0015), and the {@code metrics clients}
- * (ADR-0016) and {@code metrics reads} (ADR-0018) lines are optional: a plan without them
- * means what it meant before, and without {@code cluster} lines each scenario runs on its own
- * cluster. Either every {@code cluster} line names a latency or none does (ADR-0017). Only a
- * plan that measures clients (or reads) may chart a client (or read) metric.
+ * lines (ADR-0014), {@code cluster} lines (ADR-0015), and {@code metrics} lines are optional:
+ * a plan without them means what it meant before, and without {@code cluster} lines each
+ * scenario runs on its own cluster. Either every {@code cluster} line names a latency or none
+ * does (ADR-0017). Each {@code metrics} line adds one optional {@link Metric.Group}: clients
+ * (ADR-0016), reads (ADR-0018), or transfers (ADR-0019); only a plan that measures a group may
+ * chart its metrics.
  */
 public record ExperimentPlan(String name, List<String> scenarios, List<Long> seeds,
         List<Variation> variations, List<Metric> charts, List<Series> series, List<ClusterShape> clusters,
-        boolean measureClients, boolean measureReads) {
+        Set<Metric.Group> measured) {
     public static final String SCHEMA = "chronos-experiment/1";
     /** An upper bound that keeps a mistyped range from running for hours. */
     public static final int MAX_SEEDS = 10_000;
@@ -85,12 +90,14 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         if (clusters.stream().map(cluster -> cluster.latency().isPresent()).distinct().count() > 1) {
             throw new IllegalArgumentException("Either every cluster line names a latency or none does");
         }
+        measured = Set.copyOf(measured);
+        if (measured.contains(Metric.Group.RUN)) {
+            throw new IllegalArgumentException("Run metrics are always measured; only the optional groups are listed");
+        }
         for (Metric metric : charts) {
-            if (metric.group() == Metric.Group.CLIENTS && !measureClients) {
-                throw new IllegalArgumentException("Charting " + metric.column() + " needs the line metrics clients");
-            }
-            if (metric.group() == Metric.Group.READS && !measureReads) {
-                throw new IllegalArgumentException("Charting " + metric.column() + " needs the line metrics reads");
+            if (metric.group() != Metric.Group.RUN && !measured.contains(metric.group())) {
+                throw new IllegalArgumentException("Charting " + metric.column() + " needs the line metrics "
+                        + metric.group().label());
             }
         }
         for (long seed : seeds) {
@@ -100,16 +107,10 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         }
     }
 
-    /** A plan that does not measure reads, as before ADR-0018. */
-    public ExperimentPlan(String name, List<String> scenarios, List<Long> seeds, List<Variation> variations,
-            List<Metric> charts, List<Series> series, List<ClusterShape> clusters, boolean measureClients) {
-        this(name, scenarios, seeds, variations, charts, series, clusters, measureClients, false);
-    }
-
-    /** A plan that does not measure clients, as before ADR-0016. */
+    /** A plan that measures no optional group, as before ADR-0016. */
     public ExperimentPlan(String name, List<String> scenarios, List<Long> seeds, List<Variation> variations,
             List<Metric> charts, List<Series> series, List<ClusterShape> clusters) {
-        this(name, scenarios, seeds, variations, charts, series, clusters, false);
+        this(name, scenarios, seeds, variations, charts, series, clusters, Set.of());
     }
 
     /** A plan without {@code cluster} lines, as before ADR-0015. */
@@ -122,6 +123,11 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
     public ExperimentPlan(String name, List<String> scenarios, List<Long> seeds, List<Variation> variations,
             List<Metric> charts) {
         this(name, scenarios, seeds, variations, charts, List.of());
+    }
+
+    /** True when the plan measures this group's metrics; run metrics always. */
+    public boolean measures(Metric.Group group) {
+        return group == Metric.Group.RUN || measured.contains(group);
     }
 
     /**
@@ -159,11 +165,10 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
                 .append(" loss=").append(variation.loss()).append('\n'));
         charts.forEach(metric -> text.append("chart ").append(metric.column()).append('\n'));
         series.forEach(line -> text.append("series ").append(line.column()).append('\n'));
-        if (measureClients) {
-            text.append("metrics clients\n");
-        }
-        if (measureReads) {
-            text.append("metrics reads\n");
+        for (Metric.Group group : Metric.Group.values()) {
+            if (measured.contains(group)) {
+                text.append("metrics ").append(group.label()).append('\n');
+            }
         }
         return text.toString();
     }
@@ -177,8 +182,7 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         var charts = new ArrayList<Metric>();
         var series = new ArrayList<Series>();
         var clusters = new ArrayList<ClusterShape>();
-        boolean measureClients = false;
-        boolean measureReads = false;
+        var measured = EnumSet.noneOf(Metric.Group.class);
         List<String> lines = text.replace("\r\n", "\n").lines().toList();
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);
@@ -207,16 +211,9 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
                     case "series" -> series.add(Series.parse(requireToken(argument, "series NAME")));
                     case "cluster" -> clusters.add(ClusterShape.parse(argument));
                     case "metrics" -> {
-                        if (!argument.equals("clients") && !argument.equals("reads")) {
-                            throw new IllegalArgumentException("Expected metrics clients or metrics reads");
-                        }
-                        if (argument.equals("clients") ? measureClients : measureReads) {
+                        Metric.Group group = parseGroup(argument);
+                        if (!measured.add(group)) {
                             throw new IllegalArgumentException("Only one metrics " + argument + " line is allowed");
-                        }
-                        if (argument.equals("clients")) {
-                            measureClients = true;
-                        } else {
-                            measureReads = true;
                         }
                     }
                     default -> throw new IllegalArgumentException("Unknown directive " + parts[0]);
@@ -231,8 +228,18 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         if (seeds == null) {
             throw new IllegalArgumentException("Missing the seeds line, for example seeds 1-20");
         }
-        return new ExperimentPlan(name, scenarios, seeds, variations, charts, series, clusters, measureClients,
-                measureReads);
+        return new ExperimentPlan(name, scenarios, seeds, variations, charts, series, clusters, measured);
+    }
+
+    /** An optional group by its label; the run metrics are not optional. */
+    private static Metric.Group parseGroup(String label) {
+        for (Metric.Group group : Metric.Group.values()) {
+            if (group != Metric.Group.RUN && group.label().equals(label)) {
+                return group;
+            }
+        }
+        throw new IllegalArgumentException("Expected " + EnumSet.complementOf(EnumSet.of(Metric.Group.RUN)).stream()
+                .map(group -> "metrics " + group.label()).collect(Collectors.joining(", ")));
     }
 
     private static String parseHeader(String line) {

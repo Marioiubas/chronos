@@ -36,6 +36,9 @@ import java.util.TreeSet;
  *       executed log at the read's index.</li>
  *   <li>Linearizable reads (ADR-0018): a {@link ReadMode#READ_INDEX} read is never stale
  *       ({@link Reads}). A {@link ReadMode#LOCAL} read may be.</li>
+ *   <li>Transfer discipline (ADR-0019): a node starts a leadership transfer only while it is
+ *       observed leading that term, and appends nothing until the transfer ends, by an abort
+ *       or by any observation of it not leading that term.</li>
  * </ul>
  *
  * <p>{@link #logViolations} checks the durable logs at the end of a run:
@@ -62,6 +65,11 @@ public final class RaftInvariants {
                         checker.onState(time, node, state);
                 case TraceEvent.Observed(SimTime time, NodeId node, EntryApplied entry) ->
                         checker.onApplied(time, node, entry);
+                case TraceEvent.Observed(SimTime time, NodeId node, EntryAppended entry) ->
+                        checker.onAppended(time, node, entry);
+                case TraceEvent.Observed(SimTime time, NodeId node, TransferStarted transfer) ->
+                        checker.onTransferStarted(time, node, transfer);
+                case TraceEvent.Observed(_, NodeId node, TransferAborted _) -> checker.onTransferAborted(node);
                 case TraceEvent.Recovered(_, NodeId node) -> checker.onRecovered(node);
                 default -> { }
             }
@@ -158,6 +166,8 @@ public final class RaftInvariants {
         private final TreeMap<NodeId, Long> nextApply = new TreeMap<>();
         /** Each node incarnation's executed client requests. */
         private final TreeMap<NodeId, TreeSet<RequestId>> executed = new TreeMap<>();
+        /** The transfer each leader is making now, if any. */
+        private final TreeMap<NodeId, TransferStarted> transferring = new TreeMap<>();
 
         private TraceChecker(int clusterSize) {
             this.clusterSize = clusterSize;
@@ -167,6 +177,10 @@ public final class RaftInvariants {
             String at = at(time, node);
             Long previousTerm = lastTerm.put(node, state.term());
             Role previousRole = lastRole.put(node, state.role());
+            TransferStarted transfer = transferring.get(node);
+            if (transfer != null && (state.role() != Role.LEADER || state.term() != transfer.term())) {
+                transferring.remove(node);
+            }
             var ended = leadershipsEnded.computeIfAbsent(node, id -> new TreeSet<>());
             if (previousRole == Role.LEADER && state.role() != Role.LEADER) {
                 ended.add(previousTerm);
@@ -225,6 +239,26 @@ public final class RaftInvariants {
                 errors.add(at + "applied " + entry + " at index " + applied.index() + " where " + first
                         + " was applied before");
             }
+        }
+
+        void onAppended(SimTime time, NodeId node, EntryAppended entry) {
+            TransferStarted transfer = transferring.get(node);
+            if (transfer != null) {
+                errors.add(at(time, node) + "appended entry " + entry.index() + " while transferring to "
+                        + transfer.target());
+            }
+        }
+
+        void onTransferStarted(SimTime time, NodeId node, TransferStarted transfer) {
+            if (lastRole.get(node) != Role.LEADER || lastTerm.get(node) != transfer.term()) {
+                errors.add(at(time, node) + "started a transfer to " + transfer.target() + " in term "
+                        + transfer.term() + " without leading it");
+            }
+            transferring.put(node, transfer);
+        }
+
+        void onTransferAborted(NodeId node) {
+            transferring.remove(node);
         }
 
         void onRead(Reads.Outcome outcome) {

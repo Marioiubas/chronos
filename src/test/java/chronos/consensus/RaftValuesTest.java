@@ -24,7 +24,10 @@ public final class RaftValuesTest {
                 new TestCase("RaftValuesTest.clientValuesValidateAndPrintAsBeforeWithoutARequest", suite::clientValuesValidateAndPrintAsBeforeWithoutARequest),
                 new TestCase("RaftValuesTest.monitorChecksExactlyOnceExecutionPerIncarnation", suite::monitorChecksExactlyOnceExecutionPerIncarnation),
                 new TestCase("RaftValuesTest.readValuesValidateAndProbesPrintOnlyWhenSet", suite::readValuesValidateAndProbesPrintOnlyWhenSet),
-                new TestCase("RaftValuesTest.readsAreJudgedAgainstAcknowledgedWrites", suite::readsAreJudgedAgainstAcknowledgedWrites)
+                new TestCase("RaftValuesTest.readsAreJudgedAgainstAcknowledgedWrites", suite::readsAreJudgedAgainstAcknowledgedWrites),
+                new TestCase("RaftValuesTest.transferValuesValidate", suite::transferValuesValidate),
+                new TestCase("RaftValuesTest.monitorChecksTransferDiscipline", suite::monitorChecksTransferDiscipline),
+                new TestCase("RaftValuesTest.transfersAreDecidedByWhatHappensFirst", suite::transfersAreDecidedByWhatHappensFirst)
         );
     }
 
@@ -416,5 +419,92 @@ public final class RaftValuesTest {
                 completed(4, 9, "x=1"), read(6, "x", "1", 2, ReadMode.READ_INDEX, 5));
         assertEquals(1L, Reads.of(twice).getFirst().acknowledgedIndex());
         assertEquals(List.of(), RaftInvariants.violations(twice, 3));
+    }
+
+    private void transferValuesValidate() {
+        var n2 = new NodeId(2);
+        assertEquals("TimeoutNow[term=1]", new RaftMessage.TimeoutNow(1).toString());
+        assertEquals("TransferStarted[term=1, target=n2]", new TransferStarted(1, n2).toString());
+        assertEquals("TransferRejected[target=n2, reason=BUSY]", new TransferRejected(n2, TransferRejected.Reason.BUSY).toString());
+        assertThrows(IllegalArgumentException.class, () -> new RaftMessage.TimeoutNow(0));
+        assertThrows(IllegalArgumentException.class, () -> new TransferStarted(0, n2));
+        assertThrows(IllegalArgumentException.class, () -> new TransferAborted(0, n2));
+        assertThrows(NullPointerException.class, () -> new TransferStarted(1, null));
+        assertThrows(NullPointerException.class, () -> new TransferAborted(1, null));
+        assertThrows(NullPointerException.class, () -> new TransferRejected(null, TransferRejected.Reason.SELF));
+        assertThrows(NullPointerException.class, () -> new TransferRejected(n2, null));
+        assertThrows(NullPointerException.class, () -> new TransferLeadership(null));
+    }
+
+    private static TraceEvent observed(long tick, int node, chronos.network.Observation observation) {
+        return new TraceEvent.Observed(new SimTime(tick), new NodeId(node), observation);
+    }
+
+    /** n1 leads term 1 from t=3 (as in monitorAcceptsALegitimateElection). */
+    private static List<TraceEvent> leading() {
+        return List.of(state(1, 1, 1, Role.CANDIDATE, 1, 0), state(2, 2, 1, Role.FOLLOWER, 1, 0),
+                state(2, 3, 1, Role.FOLLOWER, 1, 0), state(3, 1, 1, Role.LEADER, 1, 1));
+    }
+
+    private void monitorChecksTransferDiscipline() {
+        var n2 = new NodeId(2);
+        var transferring = append(leading(), observed(5, 1, new TransferStarted(1, n2)));
+        assertEquals(List.of(), RaftInvariants.violations(transferring, 5));
+        assertSingleViolation("t=6 n1: appended entry 2 while transferring to n2",
+                append(transferring, observed(6, 1, new EntryAppended(2, 1, "x=1"))));
+        // An abort ends the transfer, and so does any state not leading its term; then appending is fine.
+        var aborted = append(transferring, observed(9, 1, new TransferAborted(1, n2)));
+        assertEquals(List.of(), RaftInvariants.violations(append(aborted, observed(10, 1, new EntryAppended(2, 1, "x=1"))), 5));
+        var steppedDown = append(transferring, state(9, 1, 2, Role.FOLLOWER, 2, 0));
+        var leadsAgain = new ArrayList<>(steppedDown);
+        leadsAgain.addAll(List.of(state(20, 1, 3, Role.CANDIDATE, 1, 0), state(21, 3, 3, Role.FOLLOWER, 1, 0),
+                state(21, 4, 3, Role.FOLLOWER, 1, 0), state(22, 1, 3, Role.LEADER, 1, 1),
+                observed(22, 1, new EntryAppended(2, 3, RaftNode.NOOP))));
+        assertEquals(List.of(), RaftInvariants.violations(leadsAgain, 5));
+        // A state of the same term that still leads keeps it going.
+        var sameTerm = append(transferring, state(7, 1, 1, Role.LEADER, 1, 1));
+        assertSingleViolation("appended entry 2 while transferring to n2",
+                append(sameTerm, observed(8, 1, new EntryAppended(2, 1, "x=1"))));
+        // Only a leader of the term may start one: a follower, and a leader of another term, may not.
+        assertSingleViolation("t=5 n2: started a transfer to n3 in term 1 without leading it",
+                append(leading(), observed(5, 2, new TransferStarted(1, new NodeId(3)))));
+        assertSingleViolation("t=5 n1: started a transfer to n2 in term 2 without leading it",
+                append(leading(), observed(5, 1, new TransferStarted(2, n2))));
+        assertSingleViolation("t=1 n4: started a transfer to n2 in term 1 without leading it",
+                List.of(observed(1, 4, new TransferStarted(1, n2))));
+    }
+
+    private void transfersAreDecidedByWhatHappensFirst() {
+        var n2 = new NodeId(2);
+        var n3 = new NodeId(3);
+        // Completed: n2 is the first leader of a later term, 4 ticks after the start.
+        var completed = Transfers.of(List.of(state(3, 1, 1, Role.LEADER, 1, 1), observed(5, 1, new TransferStarted(1, n2)),
+                state(6, 1, 1, Role.LEADER, 1, 1), state(7, 2, 2, Role.CANDIDATE, 2, 0), state(9, 2, 2, Role.LEADER, 2, 2)));
+        assertEquals(List.of(new Transfers.Outcome(new SimTime(5), new NodeId(1), new TransferStarted(1, n2),
+                Transfers.Result.COMPLETED, new SimTime(9))), completed);
+        assertEquals(4L, completed.getFirst().ticks());
+        // Aborted before anyone else leads: a later win by the target does not change that.
+        var aborted = Transfers.of(List.of(observed(5, 1, new TransferStarted(1, n3)), observed(11, 1, new TransferAborted(1, n3)),
+                state(30, 3, 2, Role.LEADER, 3, 3)));
+        assertEquals(Transfers.Result.ABORTED, aborted.getFirst().result());
+        assertEquals(6L, aborted.getFirst().ticks());
+        // Failed: another node led a later term first; or nothing decided it.
+        var failed = Transfers.of(List.of(observed(5, 1, new TransferStarted(1, n2)), state(9, 3, 2, Role.LEADER, 3, 3)));
+        assertEquals(new Transfers.Outcome(new SimTime(5), new NodeId(1), new TransferStarted(1, n2), Transfers.Result.FAILED,
+                new SimTime(9)), failed.getFirst());
+        var undecided = Transfers.of(List.of(observed(5, 1, new TransferStarted(1, n2))));
+        assertEquals(Transfers.Result.FAILED, undecided.getFirst().result());
+        assertEquals(null, undecided.getFirst().endedAt());
+        assertThrows(IllegalStateException.class, () -> undecided.getFirst().ticks());
+        // Two at once stay in the order they started, whichever is decided first; each abort matches its own leader and term.
+        var two = Transfers.of(List.of(observed(5, 1, new TransferStarted(1, n2)), observed(6, 3, new TransferStarted(2, n2)),
+                observed(12, 3, new TransferAborted(2, n2)), state(14, 2, 3, Role.LEADER, 2, 2)));
+        assertEquals(List.of(new NodeId(1), n3), two.stream().map(Transfers.Outcome::leader).toList());
+        assertEquals(List.of(Transfers.Result.COMPLETED, Transfers.Result.ABORTED), two.stream().map(Transfers.Outcome::result).toList());
+        assertThrows(IllegalArgumentException.class, () -> Transfers.of(List.of(observed(5, 1, new TransferStarted(1, n2)),
+                observed(6, 1, new TransferAborted(2, n2)))));
+        assertThrows(IllegalArgumentException.class, () -> Transfers.of(List.of(observed(6, 1, new TransferAborted(1, n2)))));
+        assertThrows(IllegalArgumentException.class, () -> new Transfers.Outcome(new SimTime(5), new NodeId(1),
+                new TransferStarted(1, n2), Transfers.Result.COMPLETED, null));
     }
 }

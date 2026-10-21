@@ -178,39 +178,53 @@ public final class ExperimentPlanTest {
 
     private void metricsClientsLineIsOptionalAndGuardsClientCharts() {
         // ADR-0016: without the line a plan measures no clients, as before.
-        assertFalse(ExperimentPlan.parse(TEXT).measureClients());
+        assertFalse(ExperimentPlan.parse(TEXT).measures(Metric.Group.CLIENTS));
         assertFalse(new ExperimentPlan("p", List.of("a"), List.of(1L), List.of(new Variation(0, 0)), List.of(), List.of(),
-                List.of()).measureClients());
+                List.of()).measures(Metric.Group.CLIENTS));
+        assertTrue(ExperimentPlan.parse(TEXT).measures(Metric.Group.RUN));
         String measuring = "# chronos-experiment/1 name=m\nscenario client-exactly-once\nseeds 1\nconditions jitter=0 loss=0\n"
                 + "chart client_duplicates\nmetrics clients\n";
         var plan = ExperimentPlan.parse(measuring);
-        assertTrue(plan.measureClients());
+        assertTrue(plan.measures(Metric.Group.CLIENTS));
         assertEquals(List.of(Metric.CLIENT_DUPLICATES), plan.charts());
         assertEquals(measuring, plan.format());
         assertEquals(plan, ExperimentPlan.parse(plan.format()));
         String base = "# chronos-experiment/1 name=x\nscenario a\nseeds 1\nconditions jitter=0 loss=0\n";
-        assertRejected("Line 5: Expected metrics clients", base + "metrics servers\n");
+        assertRejected("Line 5: Expected metrics clients, metrics reads, metrics transfers", base + "metrics servers\n");
         assertRejected("Line 5: Expected metrics clients", base + "metrics\n");
+        assertRejected("Line 5: Expected metrics clients", base + "metrics run\n");
         assertRejected("Line 6: Only one metrics clients line", base + "metrics clients\nmetrics clients\n");
         assertRejected("Charting client_requests needs the line metrics clients", base + "chart client_requests\n");
         // Run metrics may be charted either way.
         assertEquals(List.of(Metric.EVENTS), ExperimentPlan.parse(base + "chart events\nmetrics clients\n").charts());
         // ADR-0018: metrics reads is a second, independent line.
-        assertFalse(plan.measureReads());
+        assertFalse(plan.measures(Metric.Group.READS));
         assertFalse(new ExperimentPlan("p", List.of("a"), List.of(1L), List.of(new Variation(0, 0)), List.of(), List.of(),
-                List.of(), true).measureReads());
+                List.of(), java.util.Set.of(Metric.Group.CLIENTS)).measures(Metric.Group.READS));
         String reading = "# chronos-experiment/1 name=r\nscenario stale-read-local\nseeds 1\nconditions jitter=0 loss=0\n"
                 + "chart stale_reads\nmetrics clients\nmetrics reads\n";
         var reads = ExperimentPlan.parse(reading);
-        assertTrue(reads.measureReads());
-        assertTrue(reads.measureClients());
+        assertTrue(reads.measures(Metric.Group.READS));
+        assertTrue(reads.measures(Metric.Group.CLIENTS));
         assertEquals(reading, reads.format());
         assertEquals(reads, ExperimentPlan.parse(base.replace("scenario a", "scenario stale-read-local").replace("name=x", "name=r")
                 + "metrics reads\nchart stale_reads\nmetrics clients\n"));
-        assertFalse(ExperimentPlan.parse(base + "metrics reads\n").measureClients());
+        assertFalse(ExperimentPlan.parse(base + "metrics reads\n").measures(Metric.Group.CLIENTS));
         assertRejected("Line 6: Only one metrics reads line", base + "metrics reads\nmetrics reads\n");
         assertRejected("Charting read_ticks needs the line metrics reads", base + "chart read_ticks\nmetrics clients\n");
-        assertRejected("Line 5: Expected metrics clients or metrics reads", base + "metrics queries\n");
+        assertRejected("Line 5: Expected metrics clients, metrics reads, metrics transfers", base + "metrics queries\n");
+        // ADR-0019: metrics transfers is a third; the lines print in group order whatever order they came in.
+        String transferring = "# chronos-experiment/1 name=t\nscenario handover-transfer\nseeds 1\nconditions jitter=0 loss=0\n"
+                + "chart transfer_ticks\nmetrics clients\nmetrics transfers\n";
+        var transfers = ExperimentPlan.parse(transferring);
+        assertEquals(java.util.Set.of(Metric.Group.CLIENTS, Metric.Group.TRANSFERS), transfers.measured());
+        assertEquals(transferring, transfers.format());
+        assertEquals(transfers, ExperimentPlan.parse(transferring.replace("metrics clients\nmetrics transfers\n",
+                "metrics transfers\nmetrics clients\n")));
+        assertRejected("Charting transfers_aborted needs the line metrics transfers", base + "chart transfers_aborted\n");
+        assertRejected("Line 6: Only one metrics transfers line", base + "metrics transfers\nmetrics transfers\n");
+        assertThrows(IllegalArgumentException.class, () -> new ExperimentPlan("p", List.of("a"), List.of(1L),
+                List.of(new Variation(0, 0)), List.of(), List.of(), List.of(), java.util.Set.of(Metric.Group.RUN)));
     }
 
     private static void assertRejected(String expectedFragment, String text) {

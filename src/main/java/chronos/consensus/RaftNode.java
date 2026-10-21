@@ -39,12 +39,21 @@ import java.util.TreeSet;
  * {@link ReadMode#READ_INDEX} only after a commit in its own term and after a majority has
  * echoed a probe round sent after the query arrived (Ongaro 2014, §6.4). A leader that steps
  * down refuses the queries still waiting.
+ *
+ * <p>A leader handed a {@link TransferLeadership} (v1.8, ADR-0019; Ongaro 2014, §3.10) stops
+ * accepting client operations, refusing them with the target as hint; catches the target up;
+ * and sends it one {@link RaftMessage.TimeoutNow}, which makes the target start an election at
+ * once, without a pre-vote. If the transfer has not ended after the minimum election timeout,
+ * the leader aborts it and accepts client operations again. Observations:
+ * {@link TransferStarted}, {@link TransferAborted}, and {@link TransferRejected}.
  */
 public final class RaftNode implements NodeBehavior {
     public static final String ELECTION_TIMER = "election";
     public static final String HEARTBEAT_TIMER = "heartbeat";
     /** A leader's CheckQuorum period; started only with {@link RaftConfig#checkQuorum()}. */
     public static final String QUORUM_TIMER = "quorum";
+    /** How long a leader waits for its transfer to end before aborting it (ADR-0019). */
+    public static final String TRANSFER_TIMER = "transfer";
     /** Command a new leader appends so entries from earlier terms can commit through it (Raft section 8). */
     public static final String NOOP = "noop";
     /** Upper bound on entries per AppendEntries; the rest follow on the next exchange. */
@@ -80,6 +89,13 @@ public final class RaftNode implements NodeBehavior {
     private final List<PendingRead> awaitingConfirmation = new ArrayList<>();
     /** The latest probe round this incarnation started; rounds only grow. */
     private long probeRound;
+    /** The member this leader is handing its leadership to; null when not transferring. */
+    private NodeId transferTarget;
+    /**
+     * Whether the current transfer's {@link RaftMessage.TimeoutNow} has gone out; it is sent once.
+     * Read only while {@link #transferTarget} is set, and each transfer starts it afresh.
+     */
+    private boolean timeoutNowSent;
     private RaftState lastObserved;
 
     /** A query a leader holds until it may answer: who asked, its round, its read index, and who confirmed it. */
@@ -166,21 +182,25 @@ public final class RaftNode implements NodeBehavior {
         awaitingCommit.clear();
         awaitingConfirmation.clear();
         probeRound = 0;
+        transferTarget = null;
         lastObserved = null;
         onStart(context);
     }
 
     @Override
     public void onInput(NodeContext context, MessageBody input) {
-        if (!(input instanceof ClientCommand(String command))) {
-            throw new IllegalArgumentException("Not a client command: " + input);
+        switch (input) {
+            case ClientCommand(String command) -> {
+                if (!acceptsClients()) {
+                    context.observe(new CommandRejected(command, hint()));
+                    return;
+                }
+                appendAsLeader(context, command);
+                replicateToAll(context);
+            }
+            case TransferLeadership(NodeId target) -> startTransfer(context, target);
+            default -> throw new IllegalArgumentException("Not a client command or a transfer: " + input);
         }
-        if (role != Role.LEADER) {
-            context.observe(new CommandRejected(command, leader));
-            return;
-        }
-        appendAsLeader(context, command);
-        replicateToAll(context);
     }
 
     @Override
@@ -208,6 +228,13 @@ public final class RaftNode implements NodeBehavior {
                     throw new IllegalStateException("Quorum timer fired on a " + role);
                 }
                 checkQuorum(context);
+            }
+            case TRANSFER_TIMER -> {
+                if (role != Role.LEADER || transferTarget == null) {
+                    throw new IllegalStateException("Transfer timer fired on a " + role + " not transferring");
+                }
+                context.observe(new TransferAborted(currentTerm, transferTarget));
+                transferTarget = null;
             }
             default -> throw new IllegalArgumentException("Unknown timer " + timer);
         }
@@ -245,6 +272,7 @@ public final class RaftNode implements NodeBehavior {
             case RaftMessage.PreVoteReply reply -> onPreVoteReply(context, sender, reply);
             case RaftMessage.AppendEntries append -> onAppendEntries(context, sender, append);
             case RaftMessage.AppendReply reply -> onAppendReply(context, sender, reply);
+            case RaftMessage.TimeoutNow request -> onTimeoutNow(context, request);
         }
         observe(context);
     }
@@ -299,6 +327,22 @@ public final class RaftNode implements NodeBehavior {
         if (hasMajority()) {
             startElection(context);
         }
+    }
+
+    /**
+     * ADR-0019: the leader of this term has handed this node its whole log; start an election
+     * now, as if the election timer had fired. Not a pre-vote: the others still hear from that
+     * leader, so they would refuse one. A request from an earlier term is stale. In its own term
+     * this node can only be a follower or a pre-candidate, so anything else fails.
+     */
+    private void onTimeoutNow(NodeContext context, RaftMessage.TimeoutNow request) {
+        if (request.term() < currentTerm) {
+            return;
+        }
+        if (role == Role.LEADER || role == Role.CANDIDATE) {
+            throw new IllegalStateException("A " + role + " of term " + currentTerm + " was told to time out");
+        }
+        startElection(context);
     }
 
     /** True for a leader, or for a node that accepted a leader's AppendEntries within the minimum timeout. */
@@ -365,6 +409,8 @@ public final class RaftNode implements NodeBehavior {
             advanceCommitIndex(context);
             if (nextIndex.get(follower) <= log.size()) {
                 sendAppendEntries(context, follower);
+            } else if (follower.equals(transferTarget)) {
+                handOverIfCaughtUp(context);
             }
         } else {
             // Back off one entry and retry, never below what the follower already matches.
@@ -445,11 +491,16 @@ public final class RaftNode implements NodeBehavior {
         }
     }
 
-    /** Become a follower; a former leader stops heartbeats and quorum checks and needs an election timer again. */
+    /**
+     * Become a follower; a former leader stops heartbeats, quorum checks, and any transfer, and
+     * needs an election timer again.
+     */
     private void stepDown(NodeContext context, NodeId newLeader) {
         if (role == Role.LEADER) {
             context.cancelTimer(HEARTBEAT_TIMER);
             context.cancelTimer(QUORUM_TIMER);
+            context.cancelTimer(TRANSFER_TIMER);
+            transferTarget = null;
             resetElectionTimer(context);
             nextIndex.clear();
             matchIndex.clear();
@@ -468,13 +519,57 @@ public final class RaftNode implements NodeBehavior {
         leader = newLeader;
     }
 
+    /**
+     * ADR-0019: a leader not already transferring hands its leadership to another member. It
+     * stops accepting client operations, and tells the target to time out once it is caught up;
+     * the transfer timer bounds the wait.
+     */
+    private void startTransfer(NodeContext context, NodeId target) {
+        if (!members.contains(target)) {
+            throw new IllegalArgumentException("Transfer to non-member " + target);
+        }
+        TransferRejected.Reason refusal = role != Role.LEADER ? TransferRejected.Reason.NOT_LEADER
+                : transferTarget != null ? TransferRejected.Reason.BUSY
+                : target.equals(context.self()) ? TransferRejected.Reason.SELF : null;
+        if (refusal != null) {
+            context.observe(new TransferRejected(target, refusal));
+            return;
+        }
+        transferTarget = target;
+        timeoutNowSent = false;
+        context.observe(new TransferStarted(currentTerm, target));
+        context.startTimer(TRANSFER_TIMER, config.electionTimeoutMin());
+        if (matchIndex.get(target) < log.size()) {
+            sendAppendEntries(context, target); // its reply hands over once it shows the target caught up
+        }
+        handOverIfCaughtUp(context);
+    }
+
+    /** Step 3 of §3.10: once the target stores this leader's whole log, tell it to time out, once. */
+    private void handOverIfCaughtUp(NodeContext context) {
+        if (!timeoutNowSent && matchIndex.get(transferTarget) == log.size()) {
+            timeoutNowSent = true;
+            context.send(transferTarget, new RaftMessage.TimeoutNow(currentTerm));
+        }
+    }
+
+    /** True while this node takes client operations: it leads and is not transferring. */
+    private boolean acceptsClients() {
+        return role == Role.LEADER && transferTarget == null;
+    }
+
+    /** Where a refused client should go: the transfer's target while transferring, else the known leader. */
+    private NodeId hint() {
+        return transferTarget != null ? transferTarget : leader;
+    }
+
     /** A leader appends the request; anyone else answers with its leader hint (ADR-0016). */
     private void onClientRequest(NodeContext context, NodeId client, ClientRequest request) {
         if (members.contains(client)) {
             throw new IllegalArgumentException("Client request from member " + client);
         }
-        if (role != Role.LEADER) {
-            context.send(client, new ClientReply(request.sequence(), false, leader));
+        if (!acceptsClients()) {
+            context.send(client, new ClientReply(request.sequence(), false, hint()));
             return;
         }
         appendAsLeader(context, request.command(), new RequestId(client, request.sequence()));
@@ -490,8 +585,8 @@ public final class RaftNode implements NodeBehavior {
         if (members.contains(client)) {
             throw new IllegalArgumentException("Client query from member " + client);
         }
-        if (role != Role.LEADER) {
-            context.send(client, QueryReply.refused(query.sequence(), leader));
+        if (!acceptsClients()) {
+            context.send(client, QueryReply.refused(query.sequence(), hint()));
             return;
         }
         var read = new PendingRead(client, query);

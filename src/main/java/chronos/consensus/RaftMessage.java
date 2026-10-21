@@ -104,6 +104,18 @@ public sealed interface RaftMessage extends MessageBody {
         }
     }
 
+    /**
+     * A transferring leader tells its caught-up target to start an election now, as if its
+     * election timer had fired (ADR-0019; Ongaro 2014, §3.10).
+     */
+    record TimeoutNow(long term) implements RaftMessage {
+        public TimeoutNow {
+            if (term < 1) {
+                throw new IllegalArgumentException("Leaders exist only in terms >= 1");
+            }
+        }
+    }
+
     private static void requireProbe(long probe) {
         if (probe < 0) {
             throw new IllegalArgumentException("Probe rounds are non-negative");

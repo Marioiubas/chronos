@@ -10,6 +10,7 @@ import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftInvariants;
 import chronos.consensus.RaftNode;
 import chronos.consensus.Reads;
+import chronos.consensus.Transfers;
 import chronos.consensus.RaftState;
 import chronos.consensus.Role;
 import chronos.core.SimTime;
@@ -25,8 +26,8 @@ import java.util.TreeSet;
 
 /**
  * Every {@link Metric} of one finished run, computed from the typed trace and the final
- * cluster, never from text. A value is missing only where a metric says so. Client metrics
- * (ADR-0016) are 0 in a run without clients.
+ * cluster, never from text. A value is missing only where a metric says so. Client, read, and
+ * transfer metrics (ADR-0016, ADR-0018, ADR-0019) are 0 in a run without them.
  */
 public record RunMetrics(Map<Metric, OptionalLong> values) {
     public RunMetrics {
@@ -126,6 +127,14 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         values.put(Metric.CLIENT_READS, OptionalLong.of(reads.size()));
         values.put(Metric.STALE_READS, OptionalLong.of(reads.stream().filter(Reads.Outcome::stale).count()));
         values.put(Metric.READ_TICKS, OptionalLong.of(reads.stream().mapToLong(Reads.Outcome::ticks).sum()));
+        List<Transfers.Outcome> transfers = Transfers.of(cluster.network().trace());
+        List<Transfers.Outcome> handedOver = transfers.stream()
+                .filter(transfer -> transfer.result() == Transfers.Result.COMPLETED).toList();
+        values.put(Metric.TRANSFERS, OptionalLong.of(transfers.size()));
+        values.put(Metric.TRANSFERS_COMPLETED, OptionalLong.of(handedOver.size()));
+        values.put(Metric.TRANSFERS_ABORTED, OptionalLong.of(transfers.stream()
+                .filter(transfer -> transfer.result() == Transfers.Result.ABORTED).count()));
+        values.put(Metric.TRANSFER_TICKS, OptionalLong.of(handedOver.stream().mapToLong(Transfers.Outcome::ticks).sum()));
         return new RunMetrics(values);
     }
 

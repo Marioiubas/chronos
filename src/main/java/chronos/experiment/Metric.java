@@ -5,8 +5,8 @@ import java.util.Locale;
 /**
  * The whole-number measurements of one run (ADR-0011): counts, or ticks of logical
  * time. Ticks are not seconds, and none of these is a performance benchmark. The
- * {@link Group#CLIENTS} metrics (ADR-0016) and the {@link Group#READS} metrics (ADR-0018) are
- * columns only in plans that ask for them.
+ * {@link Group#CLIENTS} metrics (ADR-0016), the {@link Group#READS} metrics (ADR-0018), and the
+ * {@link Group#TRANSFERS} metrics (ADR-0019) are columns only in plans that ask for them.
  */
 public enum Metric {
     /** Scheduler events processed. */
@@ -25,7 +25,7 @@ public enum Metric {
     FINAL_TERM,
     /** Client inputs handed to nodes, including to nodes that were down. */
     COMMANDS,
-    /** Commands a non-leader refused. */
+    /** Commands refused by a non-leader or, since ADR-0019, by a transferring leader. */
     REJECTED,
     /** Client commands a leader appended to its log (no-op entries excluded). */
     ACCEPTED,
@@ -52,14 +52,27 @@ public enum Metric {
     /** Answered reads that missed a write acknowledged before they began. */
     STALE_READS(Group.READS),
     /** Ticks from a read's first query to its answer, summed over answered reads. */
-    READ_TICKS(Group.READS);
+    READ_TICKS(Group.READS),
+    /** Leadership transfers started (ADR-0019). */
+    TRANSFERS(Group.TRANSFERS),
+    /** Transfers whose target led the next term to have a leader, before any abort. */
+    TRANSFERS_COMPLETED(Group.TRANSFERS),
+    /** Transfers their leader aborted after the transfer timeout. */
+    TRANSFERS_ABORTED(Group.TRANSFERS),
+    /** Ticks from a transfer's start to its target leading, summed over completed transfers. */
+    TRANSFER_TICKS(Group.TRANSFERS);
 
     /**
-     * Which metrics a plan gets: always {@link #RUN}; {@link #CLIENTS} with {@code metrics clients};
-     * {@link #READS} with {@code metrics reads}.
+     * Which metrics a plan gets: always {@link #RUN}; each other group with the plan line
+     * {@code metrics LABEL}, for example {@code metrics clients}.
      */
     public enum Group {
-        RUN, CLIENTS, READS
+        RUN, CLIENTS, READS, TRANSFERS;
+
+        /** The name a {@code metrics} line uses, for example {@code clients}. */
+        public String label() {
+            return name().toLowerCase(Locale.ROOT);
+        }
     }
 
     private final Group group;
