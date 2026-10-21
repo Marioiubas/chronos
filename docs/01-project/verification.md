@@ -3,11 +3,60 @@ title: "Foundation verification evidence"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
 # Foundation verification evidence
+
+## v1.1 PreVote gate — 2026-10-21 (passed)
+
+Environment: same cloud session and Eclipse Temurin `25.0.4.1+1-LTS`, Linux 6.18
+x86_64. Source: clean `2af293be5ff586328a299c238082069941f24e4a` in a separate
+`git worktree`. It contains:
+- ADR-0012 `535326e`;
+- PreVote in consensus `bf9bb8a`;
+- the surface `9cc451e`;
+- the pre-registered experiments `75e61f2`;
+- the scenario fix `3053ad2`;
+- the chart labels `8c361a0`;
+- the datasets `b0168f0`;
+- the survivor tests `5ea951c` and `2af293b`;
+- the notes `0ffeaa6`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `2af293b` | **Passed**, exit 0: 196 passed, 0 failed, 196 total; architecture rules hold in 50 deterministic-package sources and 9 Swing/AWT sources; 85 Markdown files, 606 local links (before these notes); ten packaged runs (nine demos including `partition majority-leader prevote=on`, and the smoke experiment) matched their fixtures and repeated output |
+| `experiment` on `exp-0002`, `exp-0011`, `exp-0013`, `exp-0014` at `2af293b` | Every row equals the committed dataset (recorded at `1c19591` and `3053ad2`) |
+| `partition majority-leader prevote=on` | Exit 0; ends `leaders=term1:n1 converged=yes invariants=ok` |
+| `raft prevote=maybe` | Exit 2: `Expected prevote=on or prevote=off but got prevote=maybe` |
+| `verify` at `3053ad2` | **Passed**, exit 0 with 194 tests: the build that produced the EXP-0013 and EXP-0014 datasets |
+
+JAR SHA-256 at `2af293b`: `9d0ef62a…0e0b`, with `Chronos-Source-Digest`
+`20643681…b38c`. The golden master `partition-majority-leader-prevote.trace` has
+SHA-256 `29e29918…e925` (786 lines). With PreVote off, every earlier fixture is
+unchanged.
+
+**Mutation probe** (57 single-edit mutants of the PreVote code, the monitor check,
+the options, the lab header, the catalog, the scenario delay, the chart labels,
+and the window colors, plus a control):
+
+| Revision | Mutants | Killed | Survivors |
+|---|---|---|---|
+| `b0168f0` (194 cases) | 57 | 50 by `test`, 1 (N18) only by the PreVote golden master | N15, N21, N26, A3, U2, U3 |
+| `2af293b` (196 cases), full set plus N26b | See the run history in the [v1.1 journal](../07-journal/2026-10-21-v1.1-prevote.md) | | |
+
+| Mutant | Defect | Resolution |
+|---|---|---|
+| N18 | A pre-candidate keeps its old leader | `preCandidateForgetsItsLeader` |
+| N21 | A pre-vote round counts last term's real votes | `preVoteRoundsStartFromSelfOnly` |
+| A3 | `lab prevote=on` ignored | `ChronosApplication.labSetup`, tested without a display |
+| U2 | PreVote messages drawn as "other" | `messageColor` tested for every kind |
+| U3 | The legend shows `pre_candidate` | `legendLabel` tested |
+| N15 | Refusals counted as pre-votes | **Equivalent:** a refusal's term is never `currentTerm + 1` while the node is still a pre-candidate. The redundant check is removed, with the reason in a comment |
+| N26 | A leader's election timer starts a pre-vote | **Unreachable guard, kept on purpose:** a leader cancels its election timer. The guard is now in one place for both paths (N26b) |
 
 ## v1.0 experiment gate — 2026-10-20 (passed)
 
