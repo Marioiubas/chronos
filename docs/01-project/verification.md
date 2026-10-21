@@ -54,7 +54,7 @@ With CheckQuorum off, every earlier fixture and dataset is unchanged.
 | Revision | Mutants | Killed | Survivors |
 |---|---|---|---|
 | `03066e1` (209 cases) | 48 | 40 by `test`; 4 (Q3a, T7, T9, T10) only by the `stale-leader` golden master | Q4, Q14, Q16, W6 |
-| `c68dba8` (210 cases), full set | Running when this table was first committed; the result replaces this row | | |
+| `c68dba8` (210 cases), full set | 48 | 46 by `test`, including all four that only the golden master caught before | Q14 and Q16 only, both kept by design (survive `test` and `verify`) |
 
 | Mutant | Defect | Resolution |
 |---|---|---|
