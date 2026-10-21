@@ -1,0 +1,10 @@
+# chronos-experiment/1 name=exp-0017
+scenario stale-leader
+scenario stale-leader-prevote
+scenario stale-leader-checkquorum
+scenario stale-leader-prevote-checkquorum
+seeds 1-20
+conditions jitter=0 loss=0
+conditions jitter=2 loss=50
+series available
+series leaders
