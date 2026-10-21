@@ -5,6 +5,8 @@ import chronos.consensus.CommandRejected;
 import chronos.consensus.EntryAppended;
 import chronos.consensus.LogEntry;
 import chronos.consensus.RaftCluster;
+import chronos.core.NodeId;
+import chronos.core.SimTime;
 import chronos.network.NetworkConditions;
 import chronos.network.TraceEvent;
 import java.util.List;
@@ -18,7 +20,8 @@ public final class PartitionScenarioTest {
         return List.of(
                 new TestCase("PartitionScenarioTest.minorityLeaderCommandIsNeverApplied", suite::minorityLeaderCommandIsNeverApplied),
                 new TestCase("PartitionScenarioTest.majorityLeaderKeepsCommittingAndMinorityRejects", suite::majorityLeaderKeepsCommittingAndMinorityRejects),
-                new TestCase("PartitionScenarioTest.placementsParseAndRenderingRepeats", suite::placementsParseAndRenderingRepeats)
+                new TestCase("PartitionScenarioTest.placementsParseAndRenderingRepeats", suite::placementsParseAndRenderingRepeats),
+                new TestCase("PartitionScenarioTest.scheduleWaitsForTheFirstLeader", suite::scheduleWaitsForTheFirstLeader)
         );
     }
 
@@ -81,5 +84,25 @@ public final class PartitionScenarioTest {
             assertTrue(summary.startsWith("# partition placement=" + placement.label() + " old-leader=n"));
             assertTrue(summary.endsWith("converged=yes invariants=ok"));
         }
+    }
+
+    private void scheduleWaitsForTheFirstLeader() {
+        // With PreVote and 50 per mille loss, seed 14 splits its votes until n4 leads term 3 at
+        // t=101 (EXP-0013). The schedule starts there: the same intervals, 21 ticks later.
+        var conditions = new NetworkConditions(14, 2, 50);
+        var run = PartitionScenario.run(Placement.MAJORITY_LEADER, RaftScenario.CONFIG.withPreVote(true), conditions);
+        assertEquals(21L, run.delay());
+        assertEquals(new NodeId(4), run.oldLeader());
+        assertEquals(List.of(new SimTime(111), new SimTime(171), new SimTime(171)),
+                run.sent().stream().map(PartitionScenario.Sent::at).toList());
+        var faults = run.cluster().network().trace().stream()
+                .filter(event -> event instanceof TraceEvent.FaultEvent).map(TraceEvent::time).toList();
+        assertEquals(List.of(new SimTime(101), new SimTime(191)), faults);
+        assertEquals(new SimTime(321), run.cluster().network().now());
+        assertEquals(List.of(), run.cluster().violations());
+        assertTrue(PartitionScenario.render(Placement.MAJORITY_LEADER, RaftScenario.CONFIG.withPreVote(true), conditions)
+                .getLast().startsWith("# partition placement=majority-leader delay=21 old-leader=n4 "));
+        // Every EXP-0002 run had a leader at t=80, so its schedule never moves.
+        assertEquals(0L, PartitionScenario.run(Placement.MAJORITY_LEADER, RaftScenario.CONFIG, conditions).delay());
     }
 }

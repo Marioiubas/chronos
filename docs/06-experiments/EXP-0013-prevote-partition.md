@@ -62,6 +62,18 @@ leaderless minority-leader runs with PreVote than without (H4).
 
 - Stop rule: one run of the plan at a clean revision; no seeds are added or
   removed afterwards.
+- **Deviation (2026-10-21, before any result was read).** The first attempt, at
+  `75e61f2`, aborted: one run, PreVote with jitter 2, loss 50‰, and seed 14,
+  had no leader at t=80. Its candidates split terms 1 and 2, and n4 first led
+  term 3 at t=101. The scenario threw instead of reporting the run, so no
+  dataset was written.
+  - The scenario now starts its whole schedule at the first tick with a leader,
+    keeping every interval, and reports the wait as `delay=` in its summary
+    line.
+  - Every other run has delay 0, including every run without PreVote (the
+    control) and the golden masters, so they are unchanged.
+  - The plan and the hypotheses are unchanged. That run's partition starts at
+    t=101.
 
 ## Reproducibility record
 
@@ -84,6 +96,7 @@ Not executed. Known limits in advance:
 | Date | Revision | Outcome |
 |---|---|---|
 | 2026-10-21 | — | Planned; hypotheses committed before the first run |
+| 2026-10-21 | `75e61f2` | Aborted, with no dataset: no leader at t=80 in one PreVote run (seed 14, jitter 2, loss 50‰); the scenario threw. See the deviation under Method |
 
 [EXP-0002](EXP-0002-majority-partition.md) · [EXP-0014](EXP-0014-prevote-loss.md) ·
 [ADR-0012](../05-decisions/0012-prevote.md) · [Methodology](methodology.md)

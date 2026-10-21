@@ -16,7 +16,8 @@ import java.util.stream.Collectors;
 
 /**
  * v0.4 demonstration of EXP-0002: at {@link #PARTITION_AT} the five nodes split 2/3 with
- * the current leader on the chosen side. The old leader receives a command, later each
+ * the current leader on the chosen side. (With no leader then, the schedule starts at the
+ * first tick with one; see {@link #run}.) The old leader receives a command, later each
  * side receives one, and at {@link #HEAL_AT} the network heals. Only the majority side
  * can commit; the minority's uncommitted entries are overwritten after healing.
  */
@@ -57,32 +58,51 @@ public final class PartitionScenario {
         }
     }
 
-    /** A finished run: the cluster, its event count, the old leader, the 2-node side, and the commands. */
-    record Run(RaftCluster cluster, long events, NodeId oldLeader, List<NodeId> minority, List<Sent> sent) {}
+    /**
+     * A finished run: the cluster, its event count, how many ticks the schedule waited for a
+     * leader, the old leader, the 2-node side, and the commands.
+     */
+    record Run(RaftCluster cluster, long events, long delay, NodeId oldLeader, List<NodeId> minority, List<Sent> sent) {}
 
-    /** Runs the phases in time order; each decision uses only the state reached so far. */
+    /**
+     * Runs the phases in time order; each decision uses only the state reached so far.
+     * Liveness is not guaranteed (ADR-0012): if no node leads at {@link #PARTITION_AT}, the
+     * whole schedule starts at the first later tick that has a leader, with every interval
+     * unchanged, and {@link Run#delay()} records the wait.
+     */
     static Run run(Placement placement, RaftConfig config, NetworkConditions conditions) {
         var cluster = new RaftCluster(RaftScenario.topology(), config, conditions);
         var network = cluster.network();
         long events = network.runUntil(PARTITION_AT, RaftScenario.EVENT_BUDGET);
-        NodeId oldLeader = cluster.currentLeader().orElseThrow(() -> new IllegalStateException(
-                "No leader at t=" + PARTITION_AT.ticks() + " to place the partition around"));
+        SimTime start = PARTITION_AT;
+        while (cluster.currentLeader().isEmpty()) {
+            if (start.compareTo(HORIZON) >= 0) {
+                throw new IllegalStateException("No leader from t=" + PARTITION_AT.ticks() + " to t="
+                        + HORIZON.ticks() + " to place the partition around");
+            }
+            start = start.plus(1);
+            events += network.runUntil(start, RaftScenario.EVENT_BUDGET);
+        }
+        long delay = start.ticks() - PARTITION_AT.ticks();
+        NodeId oldLeader = cluster.currentLeader().orElseThrow();
         List<NodeId> others = cluster.members().stream().filter(id -> !id.equals(oldLeader)).toList();
         List<NodeId> minority = placement == Placement.MINORITY_LEADER
                 ? List.copyOf(new TreeSet<>(List.of(oldLeader, others.get(0))))
                 : List.of(others.get(0), others.get(1));
         List<NodeId> majority = cluster.members().stream().filter(id -> !minority.contains(id)).toList();
-        network.schedulePartition(PARTITION_AT, minority);
+        network.schedulePartition(start, minority);
         var sent = new ArrayList<Sent>();
-        events += network.runUntil(OLD_LEADER_COMMAND_AT, RaftScenario.EVENT_BUDGET);
-        sent.add(send(cluster, "a=1", oldLeader, OLD_LEADER_COMMAND_AT));
-        events += network.runUntil(SIDE_COMMANDS_AT, RaftScenario.EVENT_BUDGET);
-        sent.add(send(cluster, "b=2", cluster.currentLeaderAmong(majority).orElse(majority.get(0)), SIDE_COMMANDS_AT));
+        SimTime oldLeaderCommandAt = OLD_LEADER_COMMAND_AT.plus(delay);
+        events += network.runUntil(oldLeaderCommandAt, RaftScenario.EVENT_BUDGET);
+        sent.add(send(cluster, "a=1", oldLeader, oldLeaderCommandAt));
+        SimTime sideCommandsAt = SIDE_COMMANDS_AT.plus(delay);
+        events += network.runUntil(sideCommandsAt, RaftScenario.EVENT_BUDGET);
+        sent.add(send(cluster, "b=2", cluster.currentLeaderAmong(majority).orElse(majority.get(0)), sideCommandsAt));
         NodeId minorityFollower = minority.stream().filter(id -> !id.equals(oldLeader)).findFirst().orElseThrow();
-        sent.add(send(cluster, "c=3", minorityFollower, SIDE_COMMANDS_AT));
-        network.scheduleHeal(HEAL_AT);
-        events += network.runUntil(HORIZON, RaftScenario.EVENT_BUDGET);
-        return new Run(cluster, events, oldLeader, minority, List.copyOf(sent));
+        sent.add(send(cluster, "c=3", minorityFollower, sideCommandsAt));
+        network.scheduleHeal(HEAL_AT.plus(delay));
+        events += network.runUntil(HORIZON.plus(delay), RaftScenario.EVENT_BUDGET);
+        return new Run(cluster, events, delay, oldLeader, minority, List.copyOf(sent));
     }
 
     /** The trace, per-node states, and a partition summary with the invariant result. */
@@ -93,7 +113,8 @@ public final class PartitionScenario {
         for (Sent sent : run.sent()) {
             outcomes.add(sent.command() + ":" + (applied(run.cluster(), sent.command()) ? "applied" : "not-applied"));
         }
-        lines.add("# partition placement=" + placement.label() + " old-leader=" + run.oldLeader()
+        lines.add("# partition placement=" + placement.label() + (run.delay() > 0 ? " delay=" + run.delay() : "")
+                + " old-leader=" + run.oldLeader()
                 + " minority=" + run.minority().stream().map(NodeId::toString).collect(Collectors.joining(","))
                 + " commands=" + run.sent().stream().map(Sent::toString).collect(Collectors.joining(","))
                 + " outcome=" + String.join(",", outcomes)
