@@ -1,0 +1,16 @@
+# chronos-experiment/1 name=exp-0019
+scenario script:elections-only.script
+scenario script:elections-only-prevote.script
+scenario script:elections-only-checkquorum.script
+scenario script:elections-only-prevote-checkquorum.script
+cluster nodes=5 timeout=20-40 heartbeat=4
+cluster nodes=5 timeout=20-40 heartbeat=8
+cluster nodes=5 timeout=20-40 heartbeat=12
+cluster nodes=3 timeout=20-40 heartbeat=8
+cluster nodes=7 timeout=20-40 heartbeat=8
+seeds 1-30
+conditions jitter=0 loss=100
+conditions jitter=0 loss=200
+conditions jitter=0 loss=300
+chart leader_terms
+series available

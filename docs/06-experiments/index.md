@@ -33,6 +33,7 @@ and [template](../90-templates/experiment-template.md).
 | [EXP-0016](EXP-0016-checkquorum-loss.md) | How often does message loss make a working leader step down under CheckQuorum? | Verified at `1b2c29b`: 600 runs, no violations; no step-down at 0–100‰; with PreVote, 12/30 runs at 300‰ had a leader give way (1.40 leader terms against 1.00) ([data](data/exp-0016-summary.csv)) |
 | [EXP-0017](EXP-0017-stale-leader-time.md) | How long does a stale leader last, with and without PreVote and CheckQuorum? (time series) | Verified at `cdf713f`: 160 runs; stale leader 90–99 ticks without CheckQuorum, about 30 with it; with PreVote no extra unavailable tick ([data](data/exp-0017-timeline.csv)) |
 | [EXP-0018](EXP-0018-availability-under-loss.md) | How long is a lossy cluster without a leader that can commit, and were non-converged runs settling? (time series) | Verified at `cdf713f`: 600 runs; with PreVote an available leader at every tick after the first, at every loss level (57.80 unavailable ticks without it at 300 per mille); EXP-0011's non-converged runs were settling ([data](data/exp-0018-timeline.csv)) |
+| [EXP-0019](EXP-0019-timing-and-size.md) | How do PreVote's and CheckQuorum's results under loss depend on the heartbeat and the cluster size? | Planned: hypotheses committed before the first run |
 
 Build duration is not a simulation benchmark. Deterministic repeatability is not
 Raft correctness, real distributed performance, or a production reliability claim.
