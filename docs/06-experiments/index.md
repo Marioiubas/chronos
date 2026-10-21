@@ -3,7 +3,7 @@ title: "Experiment register"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-21
 tags: [chronos]
 ---
 
@@ -38,6 +38,7 @@ and [template](../90-templates/experiment-template.md).
 | [EXP-0021](EXP-0021-window-and-ratios.md) | Does a result under loss depend on the window's length in ticks, or only on the ratios of heartbeat and latency to it? | Verified at `1f42719`: 2000 runs in two plans, no violations; H0–H5 supported. Doubling every length changed no mean beyond its tolerance; latency 4 delayed the first leader by 7–23 ticks without changing CheckQuorum's step-downs; a 40-tick window at heartbeat 8 behaved like EXP-0019's heartbeat 4 ([data](data/exp-0021-long-summary.csv)) |
 | [EXP-0022](EXP-0022-stale-reads.md) | Does ReadIndex remove the stale reads a cut-off leader serves, what does it cost, and how do PreVote and CheckQuorum change that? | Verified at `1b2fb68`: 960 runs, no violations; no stale `READ_INDEX` read; `LOCAL` without CheckQuorum stale in 119 of 120 runs without loss (H2 not supported: one split election hit the deadline); with CheckQuorum none stale, by a timing margin ([data](data/exp-0022-summary.csv)) |
 | [EXP-0023](EXP-0023-leadership-transfer.md) | How much unavailability does a leadership transfer save against crashing the leader, how often does loss stop one, and what does a lost target cost? | Verified at `42d39ed`: 3600 runs in two plans, no violations; every loss-free transfer completed and was unavailable for 4–6 ticks against a crash's 19–95 in all 800 pairs; every loss-free lost target aborted; 13–15 of 100 transfers per arm did not complete at 100‰ ([data](data/exp-0023-base-summary.csv), [data](data/exp-0023-checkquorum-summary.csv)) |
+| [EXP-0024](EXP-0024-snapshots-catch-up.md) | What does log compaction change when a server recovers far behind: how short the logs stay, how many entries the leader stops sending, and when it must send a snapshot? | Pre-registered; not run yet |
 
 Build duration is not a simulation benchmark. Deterministic repeatability is not
 Raft correctness, real distributed performance, or a production reliability claim.
