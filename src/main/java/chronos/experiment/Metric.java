@@ -5,7 +5,8 @@ import java.util.Locale;
 /**
  * The whole-number measurements of one run (ADR-0011): counts, or ticks of logical
  * time. Ticks are not seconds, and none of these is a performance benchmark. The
- * {@link Group#CLIENTS} metrics (ADR-0016) are columns only in plans that ask for them.
+ * {@link Group#CLIENTS} metrics (ADR-0016) and the {@link Group#READS} metrics (ADR-0018) are
+ * columns only in plans that ask for them.
  */
 public enum Metric {
     /** Scheduler events processed. */
@@ -45,11 +46,20 @@ public enum Metric {
     /** Client commands executed at least once (ignored duplicates do not count). */
     CLIENT_EXECUTED(Group.CLIENTS),
     /** Executions of client commands beyond the first, summed over commands. */
-    CLIENT_DUPLICATES(Group.CLIENTS);
+    CLIENT_DUPLICATES(Group.CLIENTS),
+    /** Client reads answered (ADR-0018). */
+    CLIENT_READS(Group.READS),
+    /** Answered reads that missed a write acknowledged before they began. */
+    STALE_READS(Group.READS),
+    /** Ticks from a read's first query to its answer, summed over answered reads. */
+    READ_TICKS(Group.READS);
 
-    /** Which metrics a plan gets: always {@link #RUN}; {@link #CLIENTS} with {@code metrics clients}. */
+    /**
+     * Which metrics a plan gets: always {@link #RUN}; {@link #CLIENTS} with {@code metrics clients};
+     * {@link #READS} with {@code metrics reads}.
+     */
     public enum Group {
-        RUN, CLIENTS
+        RUN, CLIENTS, READS
     }
 
     private final Group group;

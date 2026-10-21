@@ -19,19 +19,20 @@ import java.util.TreeSet;
  * chart accepted_not_applied
  * series available
  * metrics clients
+ * metrics reads
  * </pre>
  *
  * The runs are every scenario, then every cluster, then every conditions line, then every
  * seed, in that order. Scenario names are resolved by the runner, not here. {@code series}
- * lines (ADR-0014), {@code cluster} lines (ADR-0015), and the {@code metrics clients} line
- * (ADR-0016) are optional: a plan without them means what it meant before, and without
- * {@code cluster} lines each scenario runs on its own cluster. Either every {@code cluster}
- * line names a latency or none does (ADR-0017). Only a plan that measures clients may chart a
- * client metric.
+ * lines (ADR-0014), {@code cluster} lines (ADR-0015), and the {@code metrics clients}
+ * (ADR-0016) and {@code metrics reads} (ADR-0018) lines are optional: a plan without them
+ * means what it meant before, and without {@code cluster} lines each scenario runs on its own
+ * cluster. Either every {@code cluster} line names a latency or none does (ADR-0017). Only a
+ * plan that measures clients (or reads) may chart a client (or read) metric.
  */
 public record ExperimentPlan(String name, List<String> scenarios, List<Long> seeds,
         List<Variation> variations, List<Metric> charts, List<Series> series, List<ClusterShape> clusters,
-        boolean measureClients) {
+        boolean measureClients, boolean measureReads) {
     public static final String SCHEMA = "chronos-experiment/1";
     /** An upper bound that keeps a mistyped range from running for hours. */
     public static final int MAX_SEEDS = 10_000;
@@ -88,12 +89,21 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
             if (metric.group() == Metric.Group.CLIENTS && !measureClients) {
                 throw new IllegalArgumentException("Charting " + metric.column() + " needs the line metrics clients");
             }
+            if (metric.group() == Metric.Group.READS && !measureReads) {
+                throw new IllegalArgumentException("Charting " + metric.column() + " needs the line metrics reads");
+            }
         }
         for (long seed : seeds) {
             if (seed < 0) {
                 throw new IllegalArgumentException("Seeds are non-negative");
             }
         }
+    }
+
+    /** A plan that does not measure reads, as before ADR-0018. */
+    public ExperimentPlan(String name, List<String> scenarios, List<Long> seeds, List<Variation> variations,
+            List<Metric> charts, List<Series> series, List<ClusterShape> clusters, boolean measureClients) {
+        this(name, scenarios, seeds, variations, charts, series, clusters, measureClients, false);
     }
 
     /** A plan that does not measure clients, as before ADR-0016. */
@@ -152,6 +162,9 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         if (measureClients) {
             text.append("metrics clients\n");
         }
+        if (measureReads) {
+            text.append("metrics reads\n");
+        }
         return text.toString();
     }
 
@@ -165,6 +178,7 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         var series = new ArrayList<Series>();
         var clusters = new ArrayList<ClusterShape>();
         boolean measureClients = false;
+        boolean measureReads = false;
         List<String> lines = text.replace("\r\n", "\n").lines().toList();
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);
@@ -193,13 +207,17 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
                     case "series" -> series.add(Series.parse(requireToken(argument, "series NAME")));
                     case "cluster" -> clusters.add(ClusterShape.parse(argument));
                     case "metrics" -> {
-                        if (!argument.equals("clients")) {
-                            throw new IllegalArgumentException("Expected metrics clients");
+                        if (!argument.equals("clients") && !argument.equals("reads")) {
+                            throw new IllegalArgumentException("Expected metrics clients or metrics reads");
                         }
-                        if (measureClients) {
-                            throw new IllegalArgumentException("Only one metrics clients line is allowed");
+                        if (argument.equals("clients") ? measureClients : measureReads) {
+                            throw new IllegalArgumentException("Only one metrics " + argument + " line is allowed");
                         }
-                        measureClients = true;
+                        if (argument.equals("clients")) {
+                            measureClients = true;
+                        } else {
+                            measureReads = true;
+                        }
                     }
                     default -> throw new IllegalArgumentException("Unknown directive " + parts[0]);
                 }
@@ -213,7 +231,8 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         if (seeds == null) {
             throw new IllegalArgumentException("Missing the seeds line, for example seeds 1-20");
         }
-        return new ExperimentPlan(name, scenarios, seeds, variations, charts, series, clusters, measureClients);
+        return new ExperimentPlan(name, scenarios, seeds, variations, charts, series, clusters, measureClients,
+                measureReads);
     }
 
     private static String parseHeader(String line) {

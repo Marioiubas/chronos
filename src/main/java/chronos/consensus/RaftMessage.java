@@ -48,9 +48,13 @@ public sealed interface RaftMessage extends MessageBody {
         }
     }
 
-    /** Leader heartbeat or replication request; v0.3 sends only empty heartbeats. */
+    /**
+     * Leader heartbeat or replication request. {@code probe} is the leader's latest round of
+     * leadership confirmation while read-only queries wait (ADR-0018), echoed in the reply; 0
+     * otherwise, and then the message prints exactly as before.
+     */
     record AppendEntries(long term, long prevLogIndex, long prevLogTerm, List<LogEntry> entries,
-            long leaderCommit) implements RaftMessage {
+            long leaderCommit, long probe) implements RaftMessage {
         public AppendEntries {
             if (term < 1) {
                 throw new IllegalArgumentException("Leaders exist only in terms >= 1");
@@ -60,17 +64,54 @@ public sealed interface RaftMessage extends MessageBody {
             if (leaderCommit < 0) {
                 throw new IllegalArgumentException("Commit index must be non-negative");
             }
+            requireProbe(probe);
+        }
+
+        /** A request with no probe round. */
+        public AppendEntries(long term, long prevLogIndex, long prevLogTerm, List<LogEntry> entries, long leaderCommit) {
+            this(term, prevLogIndex, prevLogTerm, entries, leaderCommit, 0);
+        }
+
+        @Override
+        public String toString() {
+            return "AppendEntries[term=" + term + ", prevLogIndex=" + prevLogIndex + ", prevLogTerm=" + prevLogTerm
+                    + ", entries=" + entries + ", leaderCommit=" + leaderCommit + probeText(probe) + "]";
         }
     }
 
-    /** The follower's current term, whether it accepted, and its last matching index. */
-    record AppendReply(long term, boolean success, long matchIndex) implements RaftMessage {
+    /**
+     * The follower's current term, whether it accepted, its last matching index, and the probe
+     * round of the request it answers (ADR-0018; 0 for none, printed as before).
+     */
+    record AppendReply(long term, boolean success, long matchIndex, long probe) implements RaftMessage {
         public AppendReply {
             requireTerm(term);
             if (matchIndex < 0) {
                 throw new IllegalArgumentException("Match index must be non-negative");
             }
+            requireProbe(probe);
         }
+
+        /** A reply to a request with no probe round. */
+        public AppendReply(long term, boolean success, long matchIndex) {
+            this(term, success, matchIndex, 0);
+        }
+
+        @Override
+        public String toString() {
+            return "AppendReply[term=" + term + ", success=" + success + ", matchIndex=" + matchIndex
+                    + probeText(probe) + "]";
+        }
+    }
+
+    private static void requireProbe(long probe) {
+        if (probe < 0) {
+            throw new IllegalArgumentException("Probe rounds are non-negative");
+        }
+    }
+
+    private static String probeText(long probe) {
+        return probe == 0 ? "" : ", probe=" + probe;
     }
 
     private static void requireTerm(long term) {

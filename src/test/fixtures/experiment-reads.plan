@@ -1,0 +1,9 @@
+# chronos-experiment/1 name=reads
+scenario stale-read-local
+scenario stale-read-read-index-checkquorum
+scenario client-exactly-once
+seeds 1-2
+conditions jitter=0 loss=0
+conditions jitter=1 loss=100
+metrics clients
+metrics reads

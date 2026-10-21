@@ -2,6 +2,7 @@ package chronos.app;
 
 import chronos.consensus.RaftClient;
 import chronos.consensus.RaftConfig;
+import chronos.consensus.ReadMode;
 import chronos.experiment.ClusterShape;
 import chronos.experiment.ExperimentPlan;
 import chronos.experiment.ExperimentRunner;
@@ -20,7 +21,8 @@ import java.util.function.BiFunction;
 /**
  * The scenarios experiments can name (ADR-0011): the Raft demos (since v1.5 also
  * {@code client-at-most-once}, {@code client-at-least-once}, and {@code client-exactly-once};
- * ADR-0016), each also with PreVote as
+ * ADR-0016; since v1.7 {@code stale-read-local} and {@code stale-read-read-index}; ADR-0018),
+ * each also with PreVote as
  * {@code NAME-prevote} (ADR-0012), with CheckQuorum as {@code NAME-checkquorum} (ADR-0013), and
  * with both as {@code NAME-prevote-checkquorum}; and {@code script:PATH} for a lab script, whose
  * setup keeps its cluster and options but takes each run's seed and conditions. A plan's
@@ -55,7 +57,7 @@ final class ScenarioCatalog {
             RaftScenario.CONFIG.withCheckQuorum(true), RaftScenario.CONFIG.withPreVote(true).withCheckQuorum(true));
 
     /**
-     * The built-in demos by the names plans use, all eight in each of {@link #CONFIGS}, in that
+     * The built-in demos by the names plans use, all ten in each of {@link #CONFIGS}, in that
      * order. Each runs on {@link #DEMO_SHAPE} unless a plan names a cluster, whose timing then
      * replaces the configuration's and keeps its PreVote and CheckQuorum settings. Its latency,
      * if it names one, replaces {@link RaftScenario#LATENCY} (ADR-0017).
@@ -87,6 +89,14 @@ final class ScenarioCatalog {
                 demos.add(new Named(RaftReport.name("client-" + mode.label(), config), DEMO_SHAPE,
                         ClientScenario.MINIMUM_NODES, (conditions, shape) -> {
                             var run = ClientScenario.run(mode, shape.nodes(),
+                                    shape.latencyOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
+                            return new ScenarioRun(run.cluster(), run.events());
+                        }));
+            }
+            for (ReadMode mode : ReadMode.values()) {
+                demos.add(new Named(RaftReport.name("stale-read-" + mode.label(), config), DEMO_SHAPE,
+                        StaleReadScenario.MINIMUM_NODES, (conditions, shape) -> {
+                            var run = StaleReadScenario.run(mode, shape.nodes(),
                                     shape.latencyOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
                             return new ScenarioRun(run.cluster(), run.events());
                         }));

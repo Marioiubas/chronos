@@ -167,11 +167,16 @@ public final class ExperimentRunner {
         return value.isPresent() ? Long.toString(value.getAsLong()) : "";
     }
 
-    /** The metrics a run of {@code plan} reports: every {@link Metric.Group#RUN} one, and the client ones if it measures clients. */
+    /**
+     * The metrics a run of {@code plan} reports: every {@link Metric.Group#RUN} one, the client
+     * ones if it measures clients, and the read ones if it measures reads.
+     */
     public static List<Metric> metrics(ExperimentPlan plan) {
-        return Arrays.stream(Metric.values())
-                .filter(metric -> metric.group() == Metric.Group.RUN || plan.measureClients())
-                .toList();
+        return Arrays.stream(Metric.values()).filter(metric -> switch (metric.group()) {
+            case RUN -> true;
+            case CLIENTS -> plan.measureClients();
+            case READS -> plan.measureReads();
+        }).toList();
     }
 
     /** The per-group summary of {@code plan}'s run table, over every metric it reports. */

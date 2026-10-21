@@ -40,7 +40,9 @@ public final class RaftClusterTest {
                 new TestCase("RaftClusterTest.checkQuorumStepsDownACutOffLeader", suite::checkQuorumStepsDownACutOffLeader),
                 new TestCase("RaftClusterTest.checkQuorumChangesNothingWhileTheLeaderKeepsAMajority", suite::checkQuorumChangesNothingWhileTheLeaderKeepsAMajority),
                 new TestCase("RaftClusterTest.clientsAreNodesButNotMembers", suite::clientsAreNodesButNotMembers),
-                new TestCase("RaftClusterTest.sessionsKeepAnImpatientClientsCommandsToOneExecution", suite::sessionsKeepAnImpatientClientsCommandsToOneExecution)
+                new TestCase("RaftClusterTest.sessionsKeepAnImpatientClientsCommandsToOneExecution", suite::sessionsKeepAnImpatientClientsCommandsToOneExecution),
+                new TestCase("RaftClusterTest.linearizableReadsNeverMissAnAcknowledgedWrite", suite::linearizableReadsNeverMissAnAcknowledgedWrite),
+                new TestCase("RaftClusterTest.aSingleServerConfirmsReadsAlone", suite::aSingleServerConfirmsReadsAlone)
         );
     }
 
@@ -460,5 +462,52 @@ public final class RaftClusterTest {
                 assertEquals(List.of(), naive.violations());
             }
         }
+    }
+
+    /** Three servers, a writer on n4, and a reader on n5 that reads x four times in {@code mode} (ADR-0018). */
+    private static RaftCluster withReader(RaftConfig config, ReadMode mode, NetworkConditions conditions) {
+        var servers = List.of(new NodeId(1), new NodeId(2), new NodeId(3));
+        var writer = new RaftClient(servers, List.of("x=1", "x=2", "x=3"), RaftClient.Mode.EXACTLY_ONCE, 40, 20);
+        var reader = new RaftClient(servers, List.of("?x", "?x", "?x", "?x"), RaftClient.Mode.EXACTLY_ONCE, mode, 42, 20);
+        return RaftCluster.withClients(Topology.fullMesh(5, 2), config, conditions,
+                Map.of(new NodeId(4), writer, new NodeId(5), reader));
+    }
+
+    private void linearizableReadsNeverMissAnAcknowledgedWrite() {
+        int answered = 0;
+        for (RaftConfig config : ALL) {
+            for (long seed = 1; seed <= 10; seed++) {
+                var cluster = withReader(config, ReadMode.READ_INDEX, new NetworkConditions(seed, 1, 150));
+                cluster.network().runUntil(new SimTime(400), 100_000);
+                for (Reads.Outcome outcome : Reads.of(cluster.network().trace())) {
+                    assertFalse(outcome.stale());
+                    assertTrue(outcome.valueMatches());
+                    assertEquals(new NodeId(5), outcome.client());
+                    answered++;
+                }
+                assertEquals(List.of(), cluster.violations());
+            }
+        }
+        // Most of the 160 reads were answered, so the check had something to judge.
+        assertTrue(answered > 120);
+        // Without loss every read is answered, and the writes still all run once.
+        var calm = withReader(CONFIG, ReadMode.LOCAL, NetworkConditions.FIXED);
+        calm.network().runUntil(new SimTime(400), 100_000);
+        assertEquals(4, Reads.of(calm.network().trace()).size());
+        assertEquals(List.of(RaftNode.NOOP, "x=1", "x=2", "x=3"), calm.node(new NodeId(1)).appliedCommands());
+        assertEquals(List.of(), calm.violations());
+    }
+
+    private void aSingleServerConfirmsReadsAlone() {
+        var n1 = new NodeId(1);
+        var reader = new RaftClient(List.of(n1), List.of("?x"), RaftClient.Mode.EXACTLY_ONCE, ReadMode.READ_INDEX, 40, 20);
+        var cluster = RaftCluster.withClients(Topology.fullMesh(2, 2), CONFIG, NetworkConditions.FIXED,
+                Map.of(new NodeId(2), reader));
+        cluster.network().runUntil(new SimTime(100), 100_000);
+        // Its own vote and its own commit make a majority: the read is answered one round trip after it was sent.
+        var outcomes = Reads.of(cluster.network().trace());
+        assertEquals(1, outcomes.size());
+        assertEquals(new QueryAnswered("x", null, 1, ReadMode.READ_INDEX, 40, 1), outcomes.getFirst().read());
+        assertEquals(4L, outcomes.getFirst().ticks());
     }
 }

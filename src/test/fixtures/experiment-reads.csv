@@ -1,0 +1,13 @@
+scenario,seed,jitter,loss,events,sent,delivered,dropped,first_leader_tick,leader_terms,final_term,commands,rejected,accepted,applied,accepted_not_applied,converged,violations,client_commands,client_requests,client_completed,client_executed,client_duplicates,client_reads,stale_reads,read_ticks
+stale-read-local,1,0,0,736,481,370,111,26,2,2,2,0,2,2,0,1,0,2,5,2,2,0,2,1,12
+stale-read-local,2,0,0,746,489,374,115,30,2,2,2,0,2,2,0,1,0,2,6,2,2,0,2,1,12
+stale-read-local,1,1,100,685,481,331,150,28,2,2,2,0,3,3,0,1,0,2,7,2,2,0,2,1,13
+stale-read-local,2,1,100,658,477,317,157,32,2,2,2,0,2,2,0,1,0,2,7,2,2,0,2,1,29
+stale-read-read-index-checkquorum,1,0,0,751,474,408,62,26,3,8,2,0,2,2,0,1,0,2,5,2,2,0,2,0,208
+stale-read-read-index-checkquorum,2,0,0,747,471,410,61,30,3,7,2,0,2,2,0,1,0,2,7,2,2,0,2,0,164
+stale-read-read-index-checkquorum,1,1,100,624,446,341,105,28,3,9,2,0,2,2,0,1,0,2,12,2,2,0,2,0,198
+stale-read-read-index-checkquorum,2,1,100,693,484,365,115,32,3,7,2,0,2,2,0,1,0,2,7,2,2,0,1,0,309
+client-exactly-once,1,0,0,492,316,279,37,26,2,2,0,0,7,7,0,0,0,6,11,6,6,0,0,0,0
+client-exactly-once,2,0,0,511,332,288,41,30,2,2,0,0,7,7,0,0,0,6,11,6,6,0,0,0,0
+client-exactly-once,1,1,100,444,323,248,72,28,2,5,0,0,7,7,0,0,0,6,18,6,6,0,0,0,0
+client-exactly-once,2,1,100,490,351,279,71,32,2,3,0,0,8,8,0,0,0,6,16,6,6,0,0,0,0

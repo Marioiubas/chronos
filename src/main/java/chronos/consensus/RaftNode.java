@@ -33,6 +33,12 @@ import java.util.TreeSet;
  * leader hint. The state machine keeps a session per client, the sequence numbers it has
  * executed, and ignores a request it has already executed. Only the leader that appended an
  * entry answers its client, when it applies it.
+ *
+ * <p>Clients may also read (v1.7, ADR-0018): a leader answers a {@link ClientQuery} from its
+ * state machine's key-value view, at once in {@link ReadMode#LOCAL}; in
+ * {@link ReadMode#READ_INDEX} only after a commit in its own term and after a majority has
+ * echoed a probe round sent after the query arrived (Ongaro 2014, §6.4). A leader that steps
+ * down refuses the queries still waiting.
  */
 public final class RaftNode implements NodeBehavior {
     public static final String ELECTION_TIMER = "election";
@@ -68,7 +74,27 @@ public final class RaftNode implements NodeBehavior {
     private final TreeMap<NodeId, Long> matchIndex = new TreeMap<>();
     /** Peers whose AppendReply of this leader's term arrived since its last quorum check; each leadership starts it empty. */
     private final TreeSet<NodeId> heardSinceCheck = new TreeSet<>();
+    /** READ_INDEX queries waiting for this leader's first commit in its term. */
+    private final List<PendingRead> awaitingCommit = new ArrayList<>();
+    /** READ_INDEX queries waiting for a majority to confirm their probe round. */
+    private final List<PendingRead> awaitingConfirmation = new ArrayList<>();
+    /** The latest probe round this incarnation started; rounds only grow. */
+    private long probeRound;
     private RaftState lastObserved;
+
+    /** A query a leader holds until it may answer: who asked, its round, its read index, and who confirmed it. */
+    private static final class PendingRead {
+        private final NodeId client;
+        private final ClientQuery query;
+        private long round;
+        private long readIndex;
+        private final TreeSet<NodeId> confirmed = new TreeSet<>();
+
+        private PendingRead(NodeId client, ClientQuery query) {
+            this.client = client;
+            this.query = query;
+        }
+    }
 
     public RaftNode(RaftConfig config, Collection<NodeId> members) {
         this(config, members, List.of());
@@ -137,6 +163,9 @@ public final class RaftNode implements NodeBehavior {
         nextIndex.clear();
         matchIndex.clear();
         heardSinceCheck.clear();
+        awaitingCommit.clear();
+        awaitingConfirmation.clear();
+        probeRound = 0;
         lastObserved = null;
         onStart(context);
     }
@@ -189,6 +218,10 @@ public final class RaftNode implements NodeBehavior {
     public void onMessage(NodeContext context, Message message) {
         if (message.body() instanceof ClientRequest request) {
             onClientRequest(context, message.source(), request);
+            return;
+        }
+        if (message.body() instanceof ClientQuery query) {
+            onClientQuery(context, message.source(), query);
             return;
         }
         if (!(message.body() instanceof RaftMessage body)) {
@@ -282,7 +315,7 @@ public final class RaftNode implements NodeBehavior {
 
     private void onAppendEntries(NodeContext context, NodeId sender, RaftMessage.AppendEntries append) {
         if (append.term() < currentTerm) {
-            context.send(sender, new RaftMessage.AppendReply(currentTerm, false, 0));
+            context.send(sender, new RaftMessage.AppendReply(currentTerm, false, 0, append.probe()));
             return;
         }
         if (role == Role.LEADER || (leader != null && !leader.equals(sender))) {
@@ -297,7 +330,7 @@ public final class RaftNode implements NodeBehavior {
         resetElectionTimer(context);
         // Consistency check: our log must contain the entry the leader's new entries follow.
         if (!hasEntry(append.prevLogIndex(), append.prevLogTerm())) {
-            context.send(sender, new RaftMessage.AppendReply(currentTerm, false, 0));
+            context.send(sender, new RaftMessage.AppendReply(currentTerm, false, 0, append.probe()));
             return;
         }
         long index = append.prevLogIndex();
@@ -316,7 +349,7 @@ public final class RaftNode implements NodeBehavior {
             commitIndex = Math.max(commitIndex, Math.min(append.leaderCommit(), lastNewIndex));
             apply(context);
         }
-        context.send(sender, new RaftMessage.AppendReply(currentTerm, true, lastNewIndex));
+        context.send(sender, new RaftMessage.AppendReply(currentTerm, true, lastNewIndex, append.probe()));
     }
 
     private void onAppendReply(NodeContext context, NodeId follower, RaftMessage.AppendReply reply) {
@@ -324,6 +357,7 @@ public final class RaftNode implements NodeBehavior {
             return; // stale reply from an earlier term or role
         }
         heardSinceCheck.add(follower); // a refusal counts too: the follower accepted this leader
+        confirmReads(context, follower, reply.probe());
         if (reply.success()) {
             long match = Math.max(matchIndex.get(follower), reply.matchIndex());
             matchIndex.put(follower, match);
@@ -419,6 +453,14 @@ public final class RaftNode implements NodeBehavior {
             resetElectionTimer(context);
             nextIndex.clear();
             matchIndex.clear();
+            for (PendingRead read : awaitingCommit) {
+                context.send(read.client, QueryReply.refused(read.query.sequence(), newLeader));
+            }
+            for (PendingRead read : awaitingConfirmation) {
+                context.send(read.client, QueryReply.refused(read.query.sequence(), newLeader));
+            }
+            awaitingCommit.clear();
+            awaitingConfirmation.clear();
         }
         role = Role.FOLLOWER;
         votesReceived.clear();
@@ -436,6 +478,72 @@ public final class RaftNode implements NodeBehavior {
         }
         appendAsLeader(context, request.command(), new RequestId(client, request.sequence()));
         replicateToAll(context);
+    }
+
+    /**
+     * A non-leader refuses with its hint. A leader answers a {@code LOCAL} query at once, and
+     * holds a {@code READ_INDEX} one until it has committed an entry of its term (step 1 of
+     * Ongaro's §6.4) and a majority has confirmed a probe round started for it (steps 2-3).
+     */
+    private void onClientQuery(NodeContext context, NodeId client, ClientQuery query) {
+        if (members.contains(client)) {
+            throw new IllegalArgumentException("Client query from member " + client);
+        }
+        if (role != Role.LEADER) {
+            context.send(client, QueryReply.refused(query.sequence(), leader));
+            return;
+        }
+        var read = new PendingRead(client, query);
+        if (query.mode() == ReadMode.LOCAL) {
+            answer(context, read);
+        } else if (termAt(commitIndex) != currentTerm) {
+            awaitingCommit.add(read);
+        } else {
+            startProbe(context, List.of(read));
+        }
+    }
+
+    /** Steps 2 and 3: note the commit index, start a new round, and send it to every peer. */
+    private void startProbe(NodeContext context, List<PendingRead> reads) {
+        probeRound++;
+        for (PendingRead read : reads) {
+            read.round = probeRound;
+            read.readIndex = commitIndex;
+            awaitingConfirmation.add(read);
+        }
+        confirmReads(context, context.self(), 0); // answers at once when this leader alone is a majority
+        if (!awaitingConfirmation.isEmpty()) {
+            replicateToAll(context);
+        }
+    }
+
+    /**
+     * A reply in this leader's term echoing round {@code probe} confirms every waiting query of
+     * that round or earlier; a query confirmed by a majority, counting this leader, is answered.
+     */
+    private void confirmReads(NodeContext context, NodeId peer, long probe) {
+        var answered = new ArrayList<PendingRead>();
+        for (PendingRead read : awaitingConfirmation) {
+            if (read.round <= probe) {
+                read.confirmed.add(peer);
+            }
+            if ((read.confirmed.size() + 1) * 2 > members.size()) {
+                answered.add(read);
+            }
+        }
+        awaitingConfirmation.removeAll(answered);
+        for (PendingRead read : answered) {
+            answer(context, read);
+        }
+    }
+
+    /** Steps 4 and 5: this leader applies as it commits, so its state is already at the read index. */
+    private void answer(NodeContext context, PendingRead read) {
+        if (lastApplied < read.readIndex) {
+            throw new IllegalStateException("Applied index " + lastApplied + " is behind read index " + read.readIndex);
+        }
+        context.send(read.client, QueryReply.answer(read.query.sequence(), KeyValue.valueOf(stateMachine, read.query.key()),
+                lastApplied, context.self()));
     }
 
     private void appendAsLeader(NodeContext context, String command) {
@@ -460,7 +568,9 @@ public final class RaftNode implements NodeBehavior {
         int from = Math.toIntExact(previous);
         int to = Math.min(log.size(), from + MAX_ENTRIES_PER_MESSAGE);
         var entries = List.copyOf(log.subList(from, to));
-        context.send(peer, new RaftMessage.AppendEntries(currentTerm, previous, termAt(previous), entries, commitIndex));
+        long probe = awaitingConfirmation.isEmpty() ? 0 : probeRound;
+        context.send(peer, new RaftMessage.AppendEntries(currentTerm, previous, termAt(previous), entries, commitIndex,
+                probe));
     }
 
     /**
@@ -478,6 +588,11 @@ public final class RaftNode implements NodeBehavior {
             if (stored * 2 > members.size()) {
                 commitIndex = n;
                 apply(context);
+                if (!awaitingCommit.isEmpty()) {
+                    var reads = List.copyOf(awaitingCommit);
+                    awaitingCommit.clear();
+                    startProbe(context, reads);
+                }
                 return;
             }
         }

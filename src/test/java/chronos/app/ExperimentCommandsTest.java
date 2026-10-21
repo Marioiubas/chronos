@@ -58,11 +58,12 @@ public final class ExperimentCommandsTest {
     }
 
     private void catalogNamesTheDemosAndResolvesScripts() {
-        // Eight demos in each of four configurations, in this order.
+        // Ten demos in each of four configurations, in this order.
         var names = new java.util.ArrayList<String>();
         for (String suffix : List.of("", "-prevote", "-checkquorum", "-prevote-checkquorum")) {
             for (String demo : List.of("raft", "replicate", "partition-minority-leader", "partition-majority-leader",
-                    "stale-leader", "client-at-most-once", "client-at-least-once", "client-exactly-once")) {
+                    "stale-leader", "client-at-most-once", "client-at-least-once", "client-exactly-once",
+                    "stale-read-local", "stale-read-read-index")) {
                 names.add(demo + suffix);
             }
         }
@@ -282,9 +283,9 @@ public final class ExperimentCommandsTest {
         for (Scenario demo : demos) {
             assertEquals(ScenarioCatalog.DEMO_SHAPE, demo.shape());
         }
-        assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3), demos.subList(0, 8).stream().map(Scenario::minimumNodes).toList());
-        assertEquals(demos.subList(0, 8).stream().map(Scenario::minimumNodes).toList(),
-                demos.subList(24, 32).stream().map(Scenario::minimumNodes).toList());
+        assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3), demos.subList(0, 10).stream().map(Scenario::minimumNodes).toList());
+        assertEquals(demos.subList(0, 10).stream().map(Scenario::minimumNodes).toList(),
+                demos.subList(30, 40).stream().map(Scenario::minimumNodes).toList());
         // On a plan's cluster a demo takes its nodes and timing, and keeps its PreVote and CheckQuorum.
         var conditions = new NetworkConditions(3, 1, 100);
         var seven = new ClusterShape(7, 30, 50, 12);

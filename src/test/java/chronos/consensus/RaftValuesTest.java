@@ -22,7 +22,9 @@ public final class RaftValuesTest {
                 new TestCase("RaftValuesTest.logMonitorAcceptsConsistentFinalLogs", suite::logMonitorAcceptsConsistentFinalLogs),
                 new TestCase("RaftValuesTest.logMonitorReportsEachFabricatedViolation", suite::logMonitorReportsEachFabricatedViolation),
                 new TestCase("RaftValuesTest.clientValuesValidateAndPrintAsBeforeWithoutARequest", suite::clientValuesValidateAndPrintAsBeforeWithoutARequest),
-                new TestCase("RaftValuesTest.monitorChecksExactlyOnceExecutionPerIncarnation", suite::monitorChecksExactlyOnceExecutionPerIncarnation)
+                new TestCase("RaftValuesTest.monitorChecksExactlyOnceExecutionPerIncarnation", suite::monitorChecksExactlyOnceExecutionPerIncarnation),
+                new TestCase("RaftValuesTest.readValuesValidateAndProbesPrintOnlyWhenSet", suite::readValuesValidateAndProbesPrintOnlyWhenSet),
+                new TestCase("RaftValuesTest.readsAreJudgedAgainstAcknowledgedWrites", suite::readsAreJudgedAgainstAcknowledgedWrites)
         );
     }
 
@@ -316,5 +318,95 @@ public final class RaftValuesTest {
     private static TraceEvent state(long tick, int node, long term, Role role, int votedFor, int leader) {
         return new TraceEvent.Observed(new SimTime(tick), new NodeId(node), new RaftState(term, role,
                 votedFor == 0 ? null : new NodeId(votedFor), leader == 0 ? null : new NodeId(leader)));
+    }
+
+    private void readValuesValidateAndProbesPrintOnlyWhenSet() {
+        for (ReadMode mode : ReadMode.values()) {
+            assertEquals(mode, ReadMode.parse(mode.label()));
+        }
+        assertEquals("read-index", ReadMode.READ_INDEX.label());
+        assertThrows(IllegalArgumentException.class, () -> ReadMode.parse("READ_INDEX"));
+        assertThrows(IllegalArgumentException.class, () -> new ClientQuery(0, "x", ReadMode.LOCAL));
+        for (String bad : List.of("", "x=1")) {
+            assertThrows(IllegalArgumentException.class, () -> new ClientQuery(1, bad, ReadMode.LOCAL));
+        }
+        assertThrows(NullPointerException.class, () -> new ClientQuery(1, null, ReadMode.LOCAL));
+        assertThrows(NullPointerException.class, () -> new ClientQuery(1, "x", null));
+        var n1 = new NodeId(1);
+        assertEquals(new QueryReply(2, true, "1", 3, n1), QueryReply.answer(2, "1", 3, n1));
+        assertEquals(new QueryReply(2, false, null, 0, null), QueryReply.refused(2, null));
+        assertEquals("QueryReply[sequence=2, answered=false, value=null, index=0, leaderHint=n1]",
+                QueryReply.refused(2, n1).toString());
+        assertThrows(IllegalArgumentException.class, () -> QueryReply.answer(0, "1", 3, n1));
+        assertThrows(IllegalArgumentException.class, () -> QueryReply.answer(1, "1", -1, n1));
+        assertThrows(IllegalArgumentException.class, () -> QueryReply.answer(1, "1", 3, null));
+        assertThrows(IllegalArgumentException.class, () -> new QueryReply(1, false, "1", 0, null));
+        assertThrows(IllegalArgumentException.class, () -> new QueryReply(1, false, null, 3, null));
+        assertEquals("QueryAnswered[key=x, value=null, index=0, mode=LOCAL, invokedAt=4, attempts=1]",
+                new QueryAnswered("x", null, 0, ReadMode.LOCAL, 4, 1).toString());
+        assertThrows(IllegalArgumentException.class, () -> new QueryAnswered("x", null, 0, ReadMode.LOCAL, 4, 0));
+        assertThrows(IllegalArgumentException.class, () -> new QueryAnswered("x", null, -1, ReadMode.LOCAL, 4, 1));
+        assertThrows(IllegalArgumentException.class, () -> new QueryAnswered("x", null, 0, ReadMode.LOCAL, -1, 1));
+        assertThrows(IllegalArgumentException.class, () -> new QueryAnswered("", null, 0, ReadMode.LOCAL, 4, 1));
+        assertThrows(NullPointerException.class, () -> new QueryAnswered("x", null, 0, null, 4, 1));
+        // Probe 0 prints exactly as the records printed before ADR-0018.
+        var entry = new LogEntry(1, "a");
+        assertEquals("AppendEntries[term=2, prevLogIndex=1, prevLogTerm=1, entries=[" + entry + "], leaderCommit=1]",
+                new RaftMessage.AppendEntries(2, 1, 1, List.of(entry), 1).toString());
+        assertEquals("AppendEntries[term=2, prevLogIndex=1, prevLogTerm=1, entries=[], leaderCommit=1, probe=3]",
+                new RaftMessage.AppendEntries(2, 1, 1, List.of(), 1, 3).toString());
+        assertEquals("AppendReply[term=2, success=true, matchIndex=4]", new RaftMessage.AppendReply(2, true, 4).toString());
+        assertEquals("AppendReply[term=2, success=false, matchIndex=0, probe=3]",
+                new RaftMessage.AppendReply(2, false, 0, 3).toString());
+        assertEquals(new RaftMessage.AppendReply(2, true, 4, 0), new RaftMessage.AppendReply(2, true, 4));
+        assertThrows(IllegalArgumentException.class, () -> new RaftMessage.AppendEntries(2, 1, 1, List.of(), 1, -1));
+        assertThrows(IllegalArgumentException.class, () -> new RaftMessage.AppendReply(2, true, 4, -1));
+    }
+
+    /** {@code client}'s command executed at {@code index} by n1 (request number 1), as a duplicate or not. */
+    private static TraceEvent write(long tick, long index, int client, String command, boolean duplicate) {
+        return new TraceEvent.Observed(new SimTime(tick), new NodeId(1),
+                new EntryApplied(index, 1, command, new RequestId(new NodeId(client), 1), duplicate));
+    }
+
+    private static TraceEvent completed(long tick, int client, String command) {
+        return new TraceEvent.Observed(new SimTime(tick), new NodeId(client), new CommandCompleted(command, 1));
+    }
+
+    /** Reader n7 hears {@code key=value} at {@code index}, read in {@code mode} from tick {@code invokedAt}. */
+    private static TraceEvent read(long tick, String key, String value, long index, ReadMode mode, long invokedAt) {
+        return new TraceEvent.Observed(new SimTime(tick), new NodeId(7), new QueryAnswered(key, value, index, mode, invokedAt, 1));
+    }
+
+    private void readsAreJudgedAgainstAcknowledgedWrites() {
+        // x=1 by n9 at index 1, acknowledged at t=2; x=2 by n8 at index 2, acknowledged at t=4; a copy of x=3 ignored at 3.
+        var writes = List.of(write(1, 1, 9, "x=1", false), completed(2, 9, "x=1"), write(3, 2, 8, "x=2", false),
+                completed(4, 8, "x=2"), write(5, 3, 9, "x=3", true));
+        var fresh = read(6, "x", "2", 2, ReadMode.READ_INDEX, 5);
+        var staleLocal = read(7, "x", "1", 1, ReadMode.LOCAL, 5);
+        var sameTick = read(8, "x", "1", 1, ReadMode.READ_INDEX, 4);
+        var unset = read(9, "y", null, 3, ReadMode.READ_INDEX, 5);
+        var ignoredCopy = read(10, "x", "2", 3, ReadMode.READ_INDEX, 5);
+        var trace = new ArrayList<>(writes);
+        trace.addAll(List.of(fresh, staleLocal, sameTick, unset, ignoredCopy));
+        List<Reads.Outcome> outcomes = Reads.of(trace);
+        assertEquals(List.of(2L, 2L, 1L, 2L, 2L), outcomes.stream().map(Reads.Outcome::acknowledgedIndex).toList());
+        // Only the LOCAL read missed a write acknowledged before it began; a write acknowledged at the
+        // read's own first tick does not count, and an ignored copy sets nothing.
+        assertEquals(List.of(false, true, false, false, false), outcomes.stream().map(Reads.Outcome::stale).toList());
+        assertEquals(List.of(true, true, true, true, true), outcomes.stream().map(Reads.Outcome::valueMatches).toList());
+        assertEquals(List.of(1L, 2L, 4L, 4L, 5L), outcomes.stream().map(Reads.Outcome::ticks).toList());
+        assertEquals("2", outcomes.get(4).expected());
+        assertEquals(new NodeId(7), outcomes.getFirst().client());
+        // A stale LOCAL read is measured, not a violation.
+        assertEquals(List.of(), RaftInvariants.violations(trace, 3));
+        assertSingleViolation("t=11 n7: linearizable read of x at index 1 missed a write acknowledged at index 2 before it began",
+                append(writes, read(11, "x", "1", 1, ReadMode.READ_INDEX, 5)));
+        assertSingleViolation("t=11 n7: read x=9 at index 2 where the log gives 2",
+                append(writes, read(11, "x", "9", 2, ReadMode.LOCAL, 5)));
+        // The highest acknowledged write counts, whichever was acknowledged last.
+        var reversed = List.of(write(1, 1, 9, "x=1", false), write(2, 2, 8, "x=2", false), completed(3, 8, "x=2"),
+                completed(4, 9, "x=1"), read(6, "x", "1", 1, ReadMode.LOCAL, 5));
+        assertEquals(2L, Reads.of(reversed).getFirst().acknowledgedIndex());
     }
 }

@@ -32,6 +32,10 @@ import java.util.TreeSet;
  *   <li>Exactly-once execution (ADR-0016): each incarnation of a node executes a client
  *       request at most once, and ignores a request as a duplicate only after executing
  *       it. A recovery starts again, because the node applies its log again.</li>
+ *   <li>Read values (ADR-0018): an answered read's value is the key's value in the
+ *       executed log at the read's index.</li>
+ *   <li>Linearizable reads (ADR-0018): a {@link ReadMode#READ_INDEX} read is never stale
+ *       ({@link Reads}). A {@link ReadMode#LOCAL} read may be.</li>
  * </ul>
  *
  * <p>{@link #logViolations} checks the durable logs at the end of a run:
@@ -50,7 +54,9 @@ public final class RaftInvariants {
             throw new IllegalArgumentException("Cluster size must be positive");
         }
         var checker = new TraceChecker(clusterSize);
+        var reads = new Reads();
         for (TraceEvent event : trace) {
+            reads.accept(event).ifPresent(checker::onRead);
             switch (event) {
                 case TraceEvent.Observed(SimTime time, NodeId node, RaftState state) ->
                         checker.onState(time, node, state);
@@ -218,6 +224,19 @@ public final class RaftInvariants {
             if (first != null && !first.equals(entry)) {
                 errors.add(at + "applied " + entry + " at index " + applied.index() + " where " + first
                         + " was applied before");
+            }
+        }
+
+        void onRead(Reads.Outcome outcome) {
+            String at = at(outcome.answeredAt(), outcome.client());
+            QueryAnswered read = outcome.read();
+            if (!outcome.valueMatches()) {
+                errors.add(at + "read " + read.key() + "=" + read.value() + " at index " + read.index()
+                        + " where the log gives " + outcome.expected());
+            }
+            if (read.mode() == ReadMode.READ_INDEX && outcome.stale()) {
+                errors.add(at + "linearizable read of " + read.key() + " at index " + read.index()
+                        + " missed a write acknowledged at index " + outcome.acknowledgedIndex() + " before it began");
             }
         }
 

@@ -252,6 +252,11 @@ public final class Chronos {
                 "experiment-clients.csv");
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-latency.plan"), "experiment-latency.csv",
                 "experiment-latency.csv");
+        for (String mode : List.of("local", "read-index")) {
+            verifyDemo(List.of("stale-read", mode), "stale-read-" + mode + ".trace", "stale-read-" + mode + "-trace.txt");
+        }
+        verifyDemo(List.of("experiment", "src/test/fixtures/experiment-reads.plan"), "experiment-reads.csv",
+                "experiment-reads.csv");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 

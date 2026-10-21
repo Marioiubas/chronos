@@ -195,6 +195,22 @@ public final class ExperimentPlanTest {
         assertRejected("Charting client_requests needs the line metrics clients", base + "chart client_requests\n");
         // Run metrics may be charted either way.
         assertEquals(List.of(Metric.EVENTS), ExperimentPlan.parse(base + "chart events\nmetrics clients\n").charts());
+        // ADR-0018: metrics reads is a second, independent line.
+        assertFalse(plan.measureReads());
+        assertFalse(new ExperimentPlan("p", List.of("a"), List.of(1L), List.of(new Variation(0, 0)), List.of(), List.of(),
+                List.of(), true).measureReads());
+        String reading = "# chronos-experiment/1 name=r\nscenario stale-read-local\nseeds 1\nconditions jitter=0 loss=0\n"
+                + "chart stale_reads\nmetrics clients\nmetrics reads\n";
+        var reads = ExperimentPlan.parse(reading);
+        assertTrue(reads.measureReads());
+        assertTrue(reads.measureClients());
+        assertEquals(reading, reads.format());
+        assertEquals(reads, ExperimentPlan.parse(base.replace("scenario a", "scenario stale-read-local").replace("name=x", "name=r")
+                + "metrics reads\nchart stale_reads\nmetrics clients\n"));
+        assertFalse(ExperimentPlan.parse(base + "metrics reads\n").measureClients());
+        assertRejected("Line 6: Only one metrics reads line", base + "metrics reads\nmetrics reads\n");
+        assertRejected("Charting read_ticks needs the line metrics reads", base + "chart read_ticks\nmetrics clients\n");
+        assertRejected("Line 5: Expected metrics clients or metrics reads", base + "metrics queries\n");
     }
 
     private static void assertRejected(String expectedFragment, String text) {

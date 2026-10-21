@@ -31,6 +31,8 @@ public final class CommandLineTest {
         assertTrue(ChronosApplication.select("partition", List.of("minority-leader", "checkquorum=on")) != null);
         assertTrue(ChronosApplication.select("client", List.of("exactly-once")) != null);
         assertTrue(ChronosApplication.select("client", List.of("at-most-once", "prevote=on", "loss=100", "seed=2")) != null);
+        assertTrue(ChronosApplication.select("stale-read", List.of("local")) != null);
+        assertTrue(ChronosApplication.select("stale-read", List.of("read-index", "checkquorum=on", "jitter=1")) != null);
         // prevote=on|off sets only PreVote; the rest are network conditions, as before.
         var options = ChronosApplication.raftOptions(List.of("seed=3", "prevote=on", "loss=50"));
         assertEquals(RaftScenario.CONFIG.withPreVote(true), options.config());
@@ -67,6 +69,9 @@ public final class CommandLineTest {
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("client", List.of()));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("client", List.of("seed=1")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("client", List.of("exactly-once", "mode=x")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("stale-read", List.of()));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("stale-read", List.of("linearizable")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("stale-read", List.of("local", "mode=x")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("ordering", List.of("seed=1")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("script", List.of()));
         assertThrows(IllegalArgumentException.class,

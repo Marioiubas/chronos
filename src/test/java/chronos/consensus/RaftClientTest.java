@@ -115,7 +115,11 @@ public final class RaftClientTest {
                 new TestCase("RaftClientTest.atLeastOnceRetriesWithNewNumbersAndAcceptsAnyOfThem", suite::atLeastOnceRetriesWithNewNumbersAndAcceptsAnyOfThem),
                 new TestCase("RaftClientTest.atMostOnceGivesUpOnARefusalOrATimeout", suite::atMostOnceGivesUpOnARefusalOrATimeout),
                 new TestCase("RaftClientTest.staleAnswersAreIgnored", suite::staleAnswersAreIgnored),
-                new TestCase("RaftClientTest.validatesItsSetupAndWhatReachesIt", suite::validatesItsSetupAndWhatReachesIt)
+                new TestCase("RaftClientTest.validatesItsSetupAndWhatReachesIt", suite::validatesItsSetupAndWhatReachesIt),
+                new TestCase("RaftClientTest.readsAreQueriesObservedWithTheirAnswer", suite::readsAreQueriesObservedWithTheirAnswer),
+                new TestCase("RaftClientTest.readsAreRetriedInEveryModeWithNewNumbers", suite::readsAreRetriedInEveryModeWithNewNumbers),
+                new TestCase("RaftClientTest.inputsQueueBehindTheCurrentOperation", suite::inputsQueueBehindTheCurrentOperation),
+                new TestCase("RaftClientTest.validatesReadsAndWhichReplyAnswersThem", suite::validatesReadsAndWhichReplyAnswersThem)
         );
     }
 
@@ -215,5 +219,74 @@ public final class RaftClientTest {
         assertThrows(IllegalArgumentException.class, () -> foreign.network().runUntil(new SimTime(3), 1000));
         var stranger = setup(5, client(mode, 5, "a"), Map.of(N5, List.of(new Planned(1, N4, applied(1, N5)))));
         assertThrows(IllegalArgumentException.class, () -> stranger.network().runUntil(new SimTime(3), 1000));
+    }
+
+    private static RaftClient reader(RaftClient.Mode mode, ReadMode readMode, long start, long timeout, String... operations) {
+        return new RaftClient(SERVERS, List.of(operations), mode, readMode, start, timeout);
+    }
+
+    private void readsAreQueriesObservedWithTheirAnswer() {
+        // A write, then a read of x: the read is a query in the client's mode, never a request.
+        var setup = setup(4, reader(RaftClient.Mode.EXACTLY_ONCE, ReadMode.LOCAL, 1, 10, "a", "?x"), Map.of(
+                N1, List.of(new Planned(2, N4, applied(1, N1)), new Planned(5, N4, QueryReply.answer(2, "1", 3, N1)))));
+        setup.network().runUntil(new SimTime(40), 1000);
+        assertEquals(List.of("n1 t=2 ClientRequest[sequence=1, command=a]", "n1 t=4 ClientQuery[sequence=2, key=x, mode=LOCAL]"),
+                setup.requests());
+        assertEquals(List.of("t=3 CommandCompleted[command=a, attempts=1]",
+                "t=6 QueryAnswered[key=x, value=1, index=3, mode=LOCAL, invokedAt=3, attempts=1]"), setup.notes());
+    }
+
+    private void readsAreRetriedInEveryModeWithNewNumbers() {
+        // Even at most once: a timeout and a refusal each lead to a new query; the first query's tick is kept.
+        var setup = setup(4, reader(RaftClient.Mode.AT_MOST_ONCE, ReadMode.READ_INDEX, 1, 5, "?x"), Map.of(
+                N2, List.of(new Planned(7, N4, QueryReply.refused(2, N3))),
+                N3, List.of(new Planned(9, N4, QueryReply.answer(3, null, 0, N3)))));
+        setup.network().runUntil(new SimTime(40), 1000);
+        assertEquals(List.of("n1 t=2 ClientQuery[sequence=1, key=x, mode=READ_INDEX]",
+                "n2 t=7 ClientQuery[sequence=2, key=x, mode=READ_INDEX]",
+                "n3 t=9 ClientQuery[sequence=3, key=x, mode=READ_INDEX]"), setup.requests());
+        assertEquals(List.of("t=10 QueryAnswered[key=x, value=null, index=0, mode=READ_INDEX, invokedAt=1, attempts=3]"),
+                setup.notes());
+    }
+
+    private void inputsQueueBehindTheCurrentOperation() {
+        // Before the start tick an input only queues; after it, inputs wait for the operation in progress.
+        var setup = setup(4, reader(RaftClient.Mode.EXACTLY_ONCE, ReadMode.LOCAL, 5, 10, "a"), Map.of(
+                N1, List.of(new Planned(6, N4, applied(1, N1)), new Planned(8, N4, QueryReply.answer(2, "b", 2, N1)),
+                        new Planned(10, N4, applied(3, N1)))));
+        setup.network().scheduleInput(new SimTime(2), N4, new ClientCommand("?x"));
+        setup.network().scheduleInput(new SimTime(6), N4, new ClientCommand("b"));
+        setup.network().runUntil(new SimTime(40), 1000);
+        assertEquals(List.of("n1 t=6 ClientRequest[sequence=1, command=a]", "n1 t=8 ClientQuery[sequence=2, key=x, mode=LOCAL]",
+                "n1 t=10 ClientRequest[sequence=3, command=b]"), setup.requests());
+        // An idle client sends an input at once.
+        var idle = setup(4, reader(RaftClient.Mode.EXACTLY_ONCE, ReadMode.LOCAL, 5, 10), Map.of());
+        idle.network().scheduleInput(new SimTime(3), N4, new ClientCommand("?y"));
+        idle.network().runUntil(new SimTime(4), 1000);
+        assertEquals(List.of("n1 t=4 ClientQuery[sequence=1, key=y, mode=LOCAL]"), idle.requests());
+        // A write may not come twice, as input either.
+        var twice = setup(4, reader(RaftClient.Mode.EXACTLY_ONCE, ReadMode.LOCAL, 5, 10, "a"), Map.of());
+        twice.network().scheduleInput(new SimTime(2), N4, new ClientCommand("a"));
+        assertThrows(IllegalArgumentException.class, () -> twice.network().runUntil(new SimTime(3), 1000));
+    }
+
+    private void validatesReadsAndWhichReplyAnswersThem() {
+        var client = reader(RaftClient.Mode.EXACTLY_ONCE, ReadMode.READ_INDEX, 1, 5, "a", "?x", "?x", "b");
+        assertEquals(List.of("a", "?x", "?x", "b"), client.operations());
+        assertEquals(List.of("a", "b"), client.commands());
+        assertEquals(ReadMode.READ_INDEX, client.readMode());
+        assertEquals(ReadMode.READ_INDEX, client(RaftClient.Mode.EXACTLY_ONCE, 5, "a").readMode());
+        for (String bad : List.of("?", "?x=1")) {
+            assertThrows(IllegalArgumentException.class, () -> reader(RaftClient.Mode.EXACTLY_ONCE, ReadMode.LOCAL, 1, 5, bad));
+        }
+        assertThrows(NullPointerException.class, () -> new RaftClient(SERVERS, List.of("a"), RaftClient.Mode.EXACTLY_ONCE,
+                null, 1, 5));
+        // A query's answer to a write, or a write's answer to a read, is a server bug.
+        var write = setup(4, client(RaftClient.Mode.EXACTLY_ONCE, 10, "a"), Map.of(
+                N1, List.of(new Planned(2, N4, QueryReply.answer(1, null, 0, N1)))));
+        assertThrows(IllegalArgumentException.class, () -> write.network().runUntil(new SimTime(4), 1000));
+        var read = setup(4, reader(RaftClient.Mode.EXACTLY_ONCE, ReadMode.LOCAL, 1, 10, "?x"), Map.of(
+                N1, List.of(new Planned(2, N4, applied(1, N1)))));
+        assertThrows(IllegalArgumentException.class, () -> read.network().runUntil(new SimTime(4), 1000));
     }
 }

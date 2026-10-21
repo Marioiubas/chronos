@@ -343,7 +343,8 @@ public final class ExperimentRunnerTest {
                 List.of(), List.of(), true);
         var run = java.util.Arrays.stream(Metric.values()).filter(metric -> metric.group() == Metric.Group.RUN).toList();
         assertEquals(run, ExperimentRunner.metrics(plain));
-        assertEquals(List.of(Metric.values()), ExperimentRunner.metrics(measuring));
+        assertEquals(java.util.Arrays.stream(Metric.values()).filter(metric -> metric.group() != Metric.Group.READS).toList(),
+                ExperimentRunner.metrics(measuring));
         var table = runner(calls).run(measuring);
         assertEquals(List.of("client_commands", "client_requests", "client_completed", "client_executed",
                 "client_duplicates"), table.columns().subList(table.columns().size() - 5, table.columns().size()));
@@ -353,5 +354,18 @@ public final class ExperimentRunnerTest {
         var summary = ExperimentRunner.summarize(measuring, table);
         assertEquals(List.of("0.00"), summary.column("client_duplicates_mean"));
         assertFalse(ExperimentRunner.summarize(plain, runner(calls).run(plain)).columns().contains("client_duplicates_n"));
+        // ADR-0018: the read metrics come last, and only with metrics reads.
+        var reading = new ExperimentPlan("p", List.of("quiet"), List.of(1L), List.of(new Variation(0, 0)), List.of(),
+                List.of(), List.of(), false, true);
+        assertEquals(java.util.Arrays.stream(Metric.values()).filter(metric -> metric.group() != Metric.Group.CLIENTS).toList(),
+                ExperimentRunner.metrics(reading));
+        var both = new ExperimentPlan("p", List.of("quiet"), List.of(1L), List.of(new Variation(0, 0)), List.of(),
+                List.of(), List.of(), true, true);
+        assertEquals(List.of(Metric.values()), ExperimentRunner.metrics(both));
+        var read = runner(calls).run(reading);
+        assertEquals(List.of("client_reads", "stale_reads", "read_ticks"),
+                read.columns().subList(read.columns().size() - 3, read.columns().size()));
+        assertEquals(List.of("0", "0", "0"), read.rows().getFirst().subList(read.columns().size() - 3, read.columns().size()));
+        assertFalse(table.columns().contains("stale_reads"));
     }
 }

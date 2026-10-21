@@ -9,6 +9,7 @@ import chronos.consensus.LogEntry;
 import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftInvariants;
 import chronos.consensus.RaftNode;
+import chronos.consensus.Reads;
 import chronos.consensus.RaftState;
 import chronos.consensus.Role;
 import chronos.core.SimTime;
@@ -16,6 +17,7 @@ import chronos.network.Message;
 import chronos.network.TraceEvent;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.OptionalLong;
 import java.util.TreeMap;
@@ -120,6 +122,10 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         values.put(Metric.CLIENT_COMPLETED, OptionalLong.of(completed));
         values.put(Metric.CLIENT_EXECUTED, OptionalLong.of(executions.size()));
         values.put(Metric.CLIENT_DUPLICATES, OptionalLong.of(executions.values().stream().mapToLong(n -> n - 1).sum()));
+        List<Reads.Outcome> reads = Reads.of(cluster.network().trace());
+        values.put(Metric.CLIENT_READS, OptionalLong.of(reads.size()));
+        values.put(Metric.STALE_READS, OptionalLong.of(reads.stream().filter(Reads.Outcome::stale).count()));
+        values.put(Metric.READ_TICKS, OptionalLong.of(reads.stream().mapToLong(Reads.Outcome::ticks).sum()));
         return new RunMetrics(values);
     }
 

@@ -135,7 +135,12 @@ public final class RaftNodeTest {
                 new TestCase("RaftNodeTest.nonLeadersAnswerClientsWithTheirHint", suite::nonLeadersAnswerClientsWithTheirHint),
                 new TestCase("RaftNodeTest.leaderAppendsRequestsAndSessionsIgnoreARepeat", suite::leaderAppendsRequestsAndSessionsIgnoreARepeat),
                 new TestCase("RaftNodeTest.laterLeaderCommitsARequestWithoutAnswering", suite::laterLeaderCommitsARequestWithoutAnswering),
-                new TestCase("RaftNodeTest.followersApplySilentlyAndRebuildSessionsAfterRecovery", suite::followersApplySilentlyAndRebuildSessionsAfterRecovery)
+                new TestCase("RaftNodeTest.followersApplySilentlyAndRebuildSessionsAfterRecovery", suite::followersApplySilentlyAndRebuildSessionsAfterRecovery),
+                new TestCase("RaftNodeTest.localReadsAreAnsweredAtOnceOnlyByALeader", suite::localReadsAreAnsweredAtOnceOnlyByALeader),
+                new TestCase("RaftNodeTest.readIndexWaitsForACommitThenAConfirmedRound", suite::readIndexWaitsForACommitThenAConfirmedRound),
+                new TestCase("RaftNodeTest.onlyEchoesOfARoundConfirmItsReads", suite::onlyEchoesOfARoundConfirmItsReads),
+                new TestCase("RaftNodeTest.followersEchoTheProbeInEveryReply", suite::followersEchoTheProbeInEveryReply),
+                new TestCase("RaftNodeTest.leaderThatStepsDownRefusesWaitingReads", suite::leaderThatStepsDownRefusesWaitingReads)
         );
     }
 
@@ -900,5 +905,109 @@ public final class RaftNodeTest {
         assertEquals(2L, cluster.subject().appliedIndex());
         assertEquals(List.of(), cluster.peers().get(N4).received);
         assertEquals(List.of(), RaftInvariants.violations(cluster.network().trace(), 3));
+    }
+
+    private static ClientQuery query(long sequence, ReadMode mode) {
+        return new ClientQuery(sequence, "x", mode);
+    }
+
+    private void localReadsAreAnsweredAtOnceOnlyByALeader() {
+        // n1 leads term 1 from t=7 with its no-op uncommitted: a LOCAL read is answered at once from what it applied.
+        var cluster = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
+                N2, voteThenAnswer(),
+                N4, List.of(new Planned(3, N1, query(1, ReadMode.LOCAL)), new Planned(8, N1, query(2, ReadMode.LOCAL)))));
+        cluster.network().runUntil(new SimTime(10), 1000);
+        assertEquals(List.of("t=5 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=null]",
+                "t=10 QueryReply[sequence=2, answered=true, value=null, index=0, leaderHint=n1]"),
+                receivedOfKind(cluster, N4, "QueryReply"));
+        // A read appends nothing.
+        assertEquals(List.of(new LogEntry(1, RaftNode.NOOP)), cluster.subject().log());
+        // A member is never a client.
+        var member = cluster(4, SERVERS, PATIENT, List.of(), Map.of(N2, List.of(new Planned(1, N1, query(1, ReadMode.LOCAL)))));
+        assertThrows(IllegalArgumentException.class, () -> member.network().runUntil(new SimTime(3), 1000));
+    }
+
+    private void readIndexWaitsForACommitThenAConfirmedRound() {
+        var cluster = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
+                N4, List.of(new Planned(8, N1, query(1, ReadMode.READ_INDEX))),
+                N2, voteThenAnswer(new Planned(12, N1, new RaftMessage.AppendReply(1, true, 1))),
+                N3, List.of(new Planned(15, N1, new RaftMessage.AppendReply(1, true, 1, 1)))));
+        cluster.network().runUntil(new SimTime(12), 1000);
+        // Step 1: the query arrived at t=9, before n1 committed anything of its term, so no round has started.
+        assertEquals(List.of(), receivedOfKind(cluster, N4, "QueryReply"));
+        assertFalse(cluster.peers().get(N2).received.stream().anyMatch(line -> line.contains("probe=")));
+        cluster.network().runUntil(new SimTime(16), 1000);
+        // Steps 2-3: n2's reply commits the no-op at t=13, which starts round 1 to every peer at once;
+        // the heartbeat at t=15 carries the same round while the query waits.
+        assertEquals(List.of("t=14 AppendEntries[term=1, prevLogIndex=1, prevLogTerm=1, entries=[], leaderCommit=1, probe=1]",
+                "t=16 AppendEntries[term=1, prevLogIndex=1, prevLogTerm=1, entries=[], leaderCommit=1, probe=1]"),
+                cluster.peers().get(N2).received.stream().filter(line -> line.contains("probe=")).toList());
+        cluster.network().runUntil(new SimTime(17), 1000);
+        // Steps 4-5: n3's echo at t=16 makes a majority with n1, which answers from its state at index 1.
+        assertEquals(List.of("t=17 QueryReply[sequence=1, answered=true, value=null, index=1, leaderHint=n1]"),
+                receivedOfKind(cluster, N4, "QueryReply"));
+        cluster.network().runUntil(new SimTime(30), 1000);
+        // With no query waiting, the next heartbeat (sent at t=19) has probe 0 and prints as before.
+        assertEquals(List.of("t=20 AppendEntries[term=1, prevLogIndex=1, prevLogTerm=1, entries=[], leaderCommit=1]"),
+                receivedOfKind(cluster, N2, "AppendEntries").stream().filter(line -> line.startsWith("t=20 ")).toList());
+    }
+
+    private void onlyEchoesOfARoundConfirmItsReads() {
+        // n1 leads from t=7 and commits its no-op at t=9; queries arrive at t=10 (round 1) and t=12 (round 2).
+        var cluster = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
+                N4, List.of(new Planned(9, N1, query(1, ReadMode.READ_INDEX)), new Planned(11, N1, query(2, ReadMode.READ_INDEX))),
+                N2, voteThenAnswer(new Planned(8, N1, new RaftMessage.AppendReply(1, true, 1)),
+                        // An answer to a heartbeat without a round confirms nothing.
+                        new Planned(12, N1, new RaftMessage.AppendReply(1, true, 1, 0)),
+                        // A refusal still accepts the leader: it confirms round 1, so query 1 only.
+                        new Planned(13, N1, new RaftMessage.AppendReply(1, false, 0, 1))),
+                N3, List.of(
+                        // A reply from an earlier term confirms nothing, whatever it echoes.
+                        new Planned(14, N1, new RaftMessage.AppendReply(0, true, 1, 2)),
+                        new Planned(16, N1, new RaftMessage.AppendReply(1, true, 1, 2)))));
+        cluster.network().runUntil(new SimTime(16), 1000);
+        assertEquals(List.of("t=15 QueryReply[sequence=1, answered=true, value=null, index=1, leaderHint=n1]"),
+                receivedOfKind(cluster, N4, "QueryReply"));
+        cluster.network().runUntil(new SimTime(20), 1000);
+        assertEquals(List.of("t=15 QueryReply[sequence=1, answered=true, value=null, index=1, leaderHint=n1]",
+                "t=18 QueryReply[sequence=2, answered=true, value=null, index=1, leaderHint=n1]"),
+                receivedOfKind(cluster, N4, "QueryReply"));
+        // Each query started its own round, sent to every peer at once.
+        assertEquals(List.of(1L, 2L), cluster.peers().get(N3).received.stream().filter(line -> line.contains("probe="))
+                .map(line -> Long.parseLong(line.substring(line.indexOf("probe=") + 6, line.length() - 1))).distinct().toList());
+    }
+
+    private void followersEchoTheProbeInEveryReply() {
+        var cluster = cluster(3, PATIENT, List.of(), Map.of(
+                N2, List.of(new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(), 0, 7)),
+                        new Planned(3, N1, new RaftMessage.AppendEntries(1, 5, 1, List.of(), 0, 8)),
+                        new Planned(7, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(), 0, 9))),
+                N3, List.of(new Planned(5, N1, new RaftMessage.RequestVote(2, 0, 0)))));
+        cluster.network().runUntil(new SimTime(10), 1000);
+        // Accepted, refused for a missing entry, and refused for an earlier term: each echoes its request's round.
+        assertEquals(List.of("t=3 AppendReply[term=1, success=true, matchIndex=0, probe=7]",
+                "t=5 AppendReply[term=1, success=false, matchIndex=0, probe=8]",
+                "t=9 AppendReply[term=2, success=false, matchIndex=0, probe=9]"), cluster.peers().get(N2).received);
+    }
+
+    private void leaderThatStepsDownRefusesWaitingReads() {
+        // A query waiting for the first commit, then a higher term: refused with no hint.
+        var early = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
+                N2, voteThenAnswer(),
+                N4, List.of(new Planned(7, N1, query(1, ReadMode.READ_INDEX))),
+                N3, List.of(new Planned(8, N1, new RaftMessage.RequestVote(2, 1, 1)))));
+        early.network().runUntil(new SimTime(12), 1000);
+        assertEquals(List.of("t=10 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=null]"),
+                receivedOfKind(early, N4, "QueryReply"));
+        // A query waiting for its round, then a leader of a higher term: refused, and the next one too.
+        var late = cluster(4, SERVERS, PROMPT, List.of(), Map.of(
+                N2, voteThenAnswer(new Planned(8, N1, new RaftMessage.AppendReply(1, true, 1))),
+                N4, List.of(new Planned(9, N1, query(1, ReadMode.READ_INDEX)), new Planned(13, N1, query(2, ReadMode.READ_INDEX))),
+                N3, List.of(new Planned(11, N1, new RaftMessage.AppendEntries(2, 1, 1, List.of(), 1)))));
+        late.network().runUntil(new SimTime(16), 1000);
+        assertEquals(List.of("t=13 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=null]",
+                "t=15 QueryReply[sequence=2, answered=false, value=null, index=0, leaderHint=n3]"),
+                receivedOfKind(late, N4, "QueryReply"));
+        assertEquals(new RaftState(2, Role.FOLLOWER, null, N3), late.subject().state());
     }
 }
