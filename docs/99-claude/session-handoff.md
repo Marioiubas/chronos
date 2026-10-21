@@ -86,14 +86,14 @@ For each milestone:
 8. For a new experiment, commit and push the plan and hypotheses before the
    first run (pre-registration, as in EXP-0011).
 
-## Next step: v1.3 time-series metrics
+## Next step: v1.3 time-series metrics (in progress)
 
-The owner committed v1.3 on 2026-10-21, together with v1.2. It needs its own ADR
-(ADR-0014) before any code. Questions the ADR must settle:
-- what is sampled, and when (per tick or per event);
-- how the series are stored without changing the committed datasets' CSV
-  columns;
-- how a series is charted.
+The owner committed v1.3 on 2026-10-21, together with v1.2. The design is
+[ADR-0014](../05-decisions/0014-time-series-metrics.md):
+- a timeline per run, replayed from the typed trace;
+- four series and three time metrics;
+- new CSVs and line charts, written only for plans with `series` lines, so the
+  committed datasets stay byte for byte.
 
 After v1.3, ask the owner which [backlog](backlog.md) candidate comes next.
 

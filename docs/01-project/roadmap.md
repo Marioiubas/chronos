@@ -21,7 +21,7 @@ Complete and review each stage before expanding scope. Versions are goals, not d
 | v1.0 | Repeatable experiment runner, replay, charts, presentation | Revision-bound datasets and reproducible analyses | Complete (ADR-0011, [EXP-0011](../06-experiments/EXP-0011-loss-and-elections.md), [EXP-0012](../06-experiments/EXP-0012-experiment-runner.md), EXP-0002 re-run); presentation materials are drafts for the student |
 | v1.1 | PreVote (chosen by the owner after v1.0) | No disruptive rejoin; safety unchanged; the cost measured | Complete (ADR-0012, [EXP-0013](../06-experiments/EXP-0013-prevote-partition.md), [EXP-0014](../06-experiments/EXP-0014-prevote-loss.md)) |
 | v1.2 | CheckQuorum (chosen by the owner after v1.1) | A cut-off leader steps down and later commands are rejected; safety unchanged; the cost measured | Complete (ADR-0013, [EXP-0015](../06-experiments/EXP-0015-checkquorum-stale-leader.md), [EXP-0016](../06-experiments/EXP-0016-checkquorum-loss.md)) |
-| v1.3 | Time-series metrics (chosen with v1.2, to follow it) | Per-tick measurements that tell settling from diverged | Committed by the owner; needs its own ADR before work starts |
+| v1.3 | Time-series metrics (chosen with v1.2, to follow it) | Per-tick measurements that tell settling from diverged | In progress ([ADR-0014](../05-decisions/0014-time-series-metrics.md)) |
 
 v0.4 was built in that order: replication without faults, then crash recovery,
 then partitions. Do not use finite seeded runs to claim consensus correctness for

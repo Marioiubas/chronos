@@ -32,9 +32,10 @@ finish and verify each milestone before starting the next.
 
 ## Committed by the owner (2026-10-21)
 
-- [ ] **v1.3 Time-series metrics.** For example, ticks without a leader, or time
-  to converge after the last fault. EXP-0011 showed that an end-of-run snapshot
-  cannot tell "settling" from "diverged". Needs its own ADR before work starts.
+- [ ] **v1.3 Time-series metrics**, in progress. For example, ticks without a
+  leader, or time to converge after the last fault. EXP-0011 showed that an
+  end-of-run snapshot cannot tell "settling" from "diverged". Design:
+  [ADR-0014](../05-decisions/0014-time-series-metrics.md).
 
 ## Candidates after v1.3 (owner's choice; none started)
 

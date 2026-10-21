@@ -28,5 +28,6 @@ replacement; do not erase the old rationale.
 | [0011](0011-experiment-runner.md) | Experiment plans as data, metrics, revision-bound datasets, Java2D charts, presentation materials | Accepted |
 | [0012](0012-prevote.md) | PreVote (opt-in): a pre-candidate role, the voter's lease rule, a term-keeping monitor check, and before/after experiments | Accepted |
 | [0013](0013-checkquorum.md) | CheckQuorum (opt-in): a leader steps down without a majority's replies in a window; a one-stretch-per-term monitor check; the `stale-leader` scenario | Accepted |
+| [0014](0014-time-series-metrics.md) | Time-series metrics: a per-run timeline from the typed trace (available, leaders, term, applied spread), three time metrics, `series` plan lines, separate CSVs, and line charts | Accepted |
 
 [ADR template](../90-templates/adr-template.md) · [Architecture](../02-architecture/overview.md)
