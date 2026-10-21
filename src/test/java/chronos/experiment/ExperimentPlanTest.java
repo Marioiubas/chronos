@@ -36,6 +36,15 @@ public final class ExperimentPlanTest {
         assertEquals(List.of(Metric.ACCEPTED_NOT_APPLIED, Metric.FINAL_TERM), plan.charts());
         assertEquals(TEXT, plan.format());
         assertEquals(plan, ExperimentPlan.parse(plan.format()));
+        // Series lines (ADR-0014) are optional; a plan without them has none, as before.
+        assertEquals(List.of(), plan.series());
+        String withSeries = TEXT + "series available\nseries applied_spread\n";
+        var timed = ExperimentPlan.parse(withSeries);
+        assertEquals(List.of(Series.AVAILABLE, Series.APPLIED_SPREAD), timed.series());
+        assertEquals(withSeries, timed.format());
+        assertEquals(plan.runs(), timed.runs());
+        assertEquals(List.of(), new ExperimentPlan("p", List.of("a"), List.of(1L), List.of(new Variation(0, 0)),
+                List.of()).series());
         // Comments and blank lines are ignored; Windows line endings are accepted.
         var commented = ExperimentPlan.parse("\r\n# chronos-experiment/1 name=x\r\n\r\n# note\r\nscenario a\r\nseeds 0\r\nconditions jitter=0 loss=0\r\n");
         assertEquals(List.of(0L), commented.seeds());
@@ -76,6 +85,8 @@ public final class ExperimentPlanTest {
                 "# chronos-experiment/1 name=x\nconditions jitter=0 lost=50");
         assertRejected("Line 2: Loss must be within 0..1000", "# chronos-experiment/1 name=x\nconditions jitter=0 loss=1001");
         assertRejected("Line 2: Unknown metric speed", "# chronos-experiment/1 name=x\nchart speed");
+        assertRejected("Line 2: Unknown series speed", "# chronos-experiment/1 name=x\nseries speed");
+        assertRejected("Line 2: Expected series NAME", "# chronos-experiment/1 name=x\nseries");
     }
 
     private void rejectsInconsistentPlans() {
@@ -86,6 +97,8 @@ public final class ExperimentPlanTest {
         assertRejected("Repeated conditions", base + "scenario a\nconditions jitter=0 loss=0\nconditions jitter=0 loss=0\n");
         assertRejected("Each chart metric may appear once",
                 base + "scenario a\nconditions jitter=0 loss=0\nchart events\nchart events\n");
+        assertRejected("Each series may appear once",
+                base + "scenario a\nconditions jitter=0 loss=0\nseries term\nseries term\n");
         assertThrows(IllegalArgumentException.class, () -> new ExperimentPlan("Bad Name", List.of("a"), List.of(1L),
                 List.of(new Variation(0, 0)), List.of()));
         assertThrows(IllegalArgumentException.class, () -> new ExperimentPlan("p", List.of("a"), List.of(-1L),

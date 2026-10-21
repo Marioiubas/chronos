@@ -15,13 +15,15 @@ import java.util.TreeSet;
  * seeds 1-20
  * conditions jitter=0 loss=0
  * chart accepted_not_applied
+ * series available
  * </pre>
  *
  * The runs are every scenario, then every conditions line, then every seed, in that
- * order. Scenario names are resolved by the runner, not here.
+ * order. Scenario names are resolved by the runner, not here. {@code series} lines
+ * (ADR-0014) are optional: a plan without them means what it meant before.
  */
 public record ExperimentPlan(String name, List<String> scenarios, List<Long> seeds,
-        List<Variation> variations, List<Metric> charts) {
+        List<Variation> variations, List<Metric> charts, List<Series> series) {
     public static final String SCHEMA = "chronos-experiment/1";
     /** An upper bound that keeps a mistyped range from running for hours. */
     public static final int MAX_SEEDS = 10_000;
@@ -53,17 +55,27 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         seeds = List.copyOf(seeds);
         variations = List.copyOf(variations);
         charts = List.copyOf(charts);
+        series = List.copyOf(series);
         requireDistinctAndPresent("scenario", scenarios);
         requireDistinctAndPresent("seed", seeds);
         requireDistinctAndPresent("conditions", variations);
         if (new TreeSet<>(charts).size() != charts.size()) {
             throw new IllegalArgumentException("Each chart metric may appear once");
         }
+        if (new TreeSet<>(series).size() != series.size()) {
+            throw new IllegalArgumentException("Each series may appear once");
+        }
         for (long seed : seeds) {
             if (seed < 0) {
                 throw new IllegalArgumentException("Seeds are non-negative");
             }
         }
+    }
+
+    /** A plan without {@code series} lines, as before ADR-0014. */
+    public ExperimentPlan(String name, List<String> scenarios, List<Long> seeds, List<Variation> variations,
+            List<Metric> charts) {
+        this(name, scenarios, seeds, variations, charts, List.of());
     }
 
     /** Every run in plan order: scenarios, then conditions, then seeds. */
@@ -87,6 +99,7 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         variations.forEach(variation -> text.append("conditions jitter=").append(variation.jitter())
                 .append(" loss=").append(variation.loss()).append('\n'));
         charts.forEach(metric -> text.append("chart ").append(metric.column()).append('\n'));
+        series.forEach(line -> text.append("series ").append(line.column()).append('\n'));
         return text.toString();
     }
 
@@ -97,6 +110,7 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         List<Long> seeds = null;
         var variations = new ArrayList<Variation>();
         var charts = new ArrayList<Metric>();
+        var series = new ArrayList<Series>();
         List<String> lines = text.replace("\r\n", "\n").lines().toList();
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);
@@ -122,6 +136,7 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
                     }
                     case "conditions" -> variations.add(parseVariation(argument));
                     case "chart" -> charts.add(Metric.parse(requireToken(argument, "chart METRIC")));
+                    case "series" -> series.add(Series.parse(requireToken(argument, "series NAME")));
                     default -> throw new IllegalArgumentException("Unknown directive " + parts[0]);
                 }
             } catch (IllegalArgumentException invalid) {
@@ -134,7 +149,7 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         if (seeds == null) {
             throw new IllegalArgumentException("Missing the seeds line, for example seeds 1-20");
         }
-        return new ExperimentPlan(name, scenarios, seeds, variations, charts);
+        return new ExperimentPlan(name, scenarios, seeds, variations, charts, series);
     }
 
     private static String parseHeader(String line) {

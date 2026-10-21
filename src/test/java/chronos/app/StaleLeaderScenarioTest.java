@@ -4,8 +4,13 @@ import chronos.consensus.RaftConfig;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.network.NetworkConditions;
+import chronos.experiment.ScenarioRun;
+import chronos.experiment.Series;
+import chronos.experiment.TimeMetric;
+import chronos.experiment.Timeline;
 import chronos.network.TraceEvent;
 import java.util.List;
+import java.util.OptionalLong;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
 
@@ -19,7 +24,8 @@ public final class StaleLeaderScenarioTest {
                 new TestCase("StaleLeaderScenarioTest.withoutCheckQuorumEveryCommandToTheOldLeaderIsLost", suite::withoutCheckQuorumEveryCommandToTheOldLeaderIsLost),
                 new TestCase("StaleLeaderScenarioTest.withCheckQuorumTheOldLeaderRefusesTheLaterCommands", suite::withCheckQuorumTheOldLeaderRefusesTheLaterCommands),
                 new TestCase("StaleLeaderScenarioTest.renderingRepeatsAndNamesTheOptions", suite::renderingRepeatsAndNamesTheOptions),
-                new TestCase("StaleLeaderScenarioTest.scheduleWaitsForTheFirstLeader", suite::scheduleWaitsForTheFirstLeader)
+                new TestCase("StaleLeaderScenarioTest.scheduleWaitsForTheFirstLeader", suite::scheduleWaitsForTheFirstLeader),
+                new TestCase("StaleLeaderScenarioTest.timelineMatchesTheHandCheckedTrace", suite::timelineMatchesTheHandCheckedTrace)
         );
     }
 
@@ -98,5 +104,22 @@ public final class StaleLeaderScenarioTest {
         assertEquals(new SimTime(321), run.cluster().network().now());
         assertTrue(StaleLeaderScenario.render(RaftScenario.CONFIG.withPreVote(true), new NetworkConditions(14, 2, 50))
                 .getLast().startsWith("# stale-leader delay=21 old-leader=n4 "));
+    }
+
+    private void timelineMatchesTheHandCheckedTrace() {
+        // The golden master (ADR-0014): n1 leads term 1 from t=31, is cut off at t=80, and steps
+        // down at t=111; n4 leads term 2 from t=104; the heal at t=170 changes no leader.
+        var run = StaleLeaderScenario.run(CHECKING.withPreVote(true), NetworkConditions.FIXED);
+        var timeline = Timeline.of(new ScenarioRun(run.cluster(), run.events()));
+        assertEquals(300L, timeline.end());
+        assertEquals(List.of(0L, 1L, 1L, 0L, 0L, 1L), List.of(30L, 31L, 79L, 80L, 103L, 104L).stream()
+                .map(tick -> timeline.value(Series.AVAILABLE, tick)).toList());
+        assertEquals(List.of(1L, 1L, 2L, 2L, 1L, 1L), List.of(31L, 80L, 104L, 110L, 111L, 300L).stream()
+                .map(tick -> timeline.value(Series.LEADERS, tick)).toList());
+        assertEquals(OptionalLong.of(24), timeline.metric(TimeMetric.UNAVAILABLE_TICKS));
+        assertEquals(OptionalLong.of(31), timeline.metric(TimeMetric.STALE_TICKS));
+        assertEquals(OptionalLong.of(104), timeline.metric(TimeMetric.SETTLED_TICK));
+        assertEquals(2L, timeline.value(Series.TERM, 300));
+        assertEquals(0L, timeline.value(Series.APPLIED_SPREAD, 300));
     }
 }

@@ -18,6 +18,7 @@ import chronos.experiment.ExperimentPlanTest;
 import chronos.experiment.ExperimentRunnerTest;
 import chronos.experiment.ResultTableTest;
 import chronos.experiment.RunMetricsTest;
+import chronos.experiment.TimelineTest;
 import chronos.network.FaultsAndInputsTest;
 import chronos.network.NetworkValuesTest;
 import chronos.network.NodeFacilitiesTest;
@@ -69,6 +70,7 @@ public final class TestRunner {
         cases.addAll(ExperimentPlanTest.cases());
         cases.addAll(ResultTableTest.cases());
         cases.addAll(RunMetricsTest.cases());
+        cases.addAll(TimelineTest.cases());
         cases.addAll(ExperimentRunnerTest.cases());
         cases.addAll(BarChartTest.cases());
         cases.addAll(ExperimentCommandsTest.cases());

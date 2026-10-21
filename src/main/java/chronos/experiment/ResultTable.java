@@ -76,7 +76,11 @@ public record ResultTable(List<String> columns, List<List<String>> rows) {
         return new ResultTable(summaryColumns, summaryRows);
     }
 
-    private static List<String> describe(List<String> cells) {
+    /**
+     * The number of non-empty cells and their mean (two decimals), minimum, and maximum;
+     * {@code 0} and three empty cells when every cell is empty.
+     */
+    static List<String> describe(List<String> cells) {
         long count = 0;
         long sum = 0;
         long min = Long.MAX_VALUE;
