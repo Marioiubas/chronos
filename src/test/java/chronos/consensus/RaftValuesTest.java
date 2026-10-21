@@ -59,9 +59,15 @@ public final class RaftValuesTest {
         assertThrows(IllegalArgumentException.class, () -> new RaftMessage.PreVote(0, 0, 0));
         assertThrows(IllegalArgumentException.class, () -> new RaftMessage.PreVote(1, 2, 0));
         assertThrows(IllegalArgumentException.class, () -> new RaftMessage.PreVoteReply(-1, false));
-        assertThrows(IllegalArgumentException.class, () -> new RaftConfig(10, 20, 10, true));
-        assertEquals(new RaftConfig(10, 20, 5, false), new RaftConfig(10, 20, 5));
-        assertEquals(new RaftConfig(10, 20, 5, true), new RaftConfig(10, 20, 5).withPreVote(true));
+        assertThrows(IllegalArgumentException.class, () -> new RaftConfig(10, 20, 10, true, true));
+        assertEquals(new RaftConfig(10, 20, 5, false, false), new RaftConfig(10, 20, 5));
+        // Each switch changes only itself, so the four combinations are independent.
+        assertEquals(new RaftConfig(10, 20, 5, true, false), new RaftConfig(10, 20, 5).withPreVote(true));
+        assertEquals(new RaftConfig(10, 20, 5, false, true), new RaftConfig(10, 20, 5).withCheckQuorum(true));
+        assertEquals(new RaftConfig(10, 20, 5, true, true),
+                new RaftConfig(10, 20, 5).withCheckQuorum(true).withPreVote(true));
+        assertEquals(new RaftConfig(10, 20, 5, true, false),
+                new RaftConfig(10, 20, 5, true, true).withCheckQuorum(false));
         assertThrows(IllegalArgumentException.class, () -> new RaftState(-1, Role.FOLLOWER, null, null));
         var mutable = new ArrayList<LogEntry>(List.of(new LogEntry(1, "a")));
         var append = new RaftMessage.AppendEntries(1, 0, 0, mutable, 0);
@@ -195,6 +201,23 @@ public final class RaftValuesTest {
                 append(legitimate, state(4, 2, 2, Role.PRE_CANDIDATE, 0, 0)));
         assertSingleViolation("became a pre-candidate in term 1 without an earlier state",
                 append(legitimate, state(4, 4, 1, Role.PRE_CANDIDATE, 0, 0)));
+        // CheckQuorum (ADR-0013): a leader may step down in its own term, but never lead it again,
+        // not even after a crash and recovery.
+        var steppedDown = append(legitimate, state(4, 1, 1, Role.FOLLOWER, 1, 0));
+        assertEquals(List.of(), RaftInvariants.violations(steppedDown, 5));
+        assertSingleViolation("leads term 1 again after its leadership of that term ended",
+                append(steppedDown, state(5, 1, 1, Role.LEADER, 1, 1)));
+        var recovered = append(append(legitimate, new TraceEvent.Recovered(new SimTime(4), new NodeId(1))),
+                state(4, 1, 1, Role.FOLLOWER, 1, 0));
+        assertSingleViolation("leads term 1 again after its leadership of that term ended",
+                append(recovered, state(5, 1, 1, Role.LEADER, 1, 1)));
+        // Leading the next term after an election is fine.
+        assertEquals(List.of(), RaftInvariants.violations(List.of(
+                state(1, 1, 1, Role.CANDIDATE, 1, 0), state(2, 2, 1, Role.FOLLOWER, 1, 0),
+                state(2, 3, 1, Role.FOLLOWER, 1, 0), state(3, 1, 1, Role.LEADER, 1, 1),
+                state(4, 1, 1, Role.FOLLOWER, 1, 0), state(5, 1, 2, Role.CANDIDATE, 1, 0),
+                state(6, 2, 2, Role.FOLLOWER, 1, 0), state(6, 3, 2, Role.FOLLOWER, 1, 0),
+                state(7, 1, 2, Role.LEADER, 1, 1)), 5));
         assertSingleViolation("with only 2 observed votes of 5", List.of(
                 state(1, 1, 1, Role.CANDIDATE, 1, 0),
                 state(2, 2, 1, Role.FOLLOWER, 1, 0),

@@ -16,8 +16,11 @@ import static chronos.testing.TestSupport.*;
 /** Five real RaftNodes: liveness observations under stated timing, and safety checks. */
 public final class RaftClusterTest {
     private static final RaftConfig CONFIG = new RaftConfig(20, 40, 8);
-    /** Every safety test runs with and without PreVote (ADR-0012). */
+    /** With and without PreVote (ADR-0012). */
     private static final List<RaftConfig> BOTH = List.of(CONFIG, CONFIG.withPreVote(true));
+    /** Every safety test runs in all four combinations of PreVote and CheckQuorum (ADR-0013). */
+    private static final List<RaftConfig> ALL = List.of(CONFIG, CONFIG.withPreVote(true),
+            CONFIG.withCheckQuorum(true), CONFIG.withPreVote(true).withCheckQuorum(true));
 
     public static List<TestCase> cases() {
         var suite = new RaftClusterTest();
@@ -33,7 +36,9 @@ public final class RaftClusterTest {
                 new TestCase("RaftClusterTest.currentLeaderIgnoresCrashedNodes", suite::currentLeaderIgnoresCrashedNodes),
                 new TestCase("RaftClusterTest.violationsIncludeFinalLogChecks", suite::violationsIncludeFinalLogChecks),
                 new TestCase("RaftClusterTest.preVoteStopsTheDisruptiveRejoin", suite::preVoteStopsTheDisruptiveRejoin),
-                new TestCase("RaftClusterTest.preVoteMinorityStillCannotCommit", suite::preVoteMinorityStillCannotCommit)
+                new TestCase("RaftClusterTest.preVoteMinorityStillCannotCommit", suite::preVoteMinorityStillCannotCommit),
+                new TestCase("RaftClusterTest.checkQuorumStepsDownACutOffLeader", suite::checkQuorumStepsDownACutOffLeader),
+                new TestCase("RaftClusterTest.checkQuorumChangesNothingWhileTheLeaderKeepsAMajority", suite::checkQuorumChangesNothingWhileTheLeaderKeepsAMajority)
         );
     }
 
@@ -104,7 +109,7 @@ public final class RaftClusterTest {
 
     private void safetyHoldsUnderLossJitterAndCrashes() {
         // No liveness promise here: only that the invariants hold and nothing fails.
-        for (RaftConfig config : BOTH) {
+        for (RaftConfig config : ALL) {
             for (long seed = 1; seed <= 25; seed++) {
                 var cluster = cluster(config, 2, new NetworkConditions(seed, 3, 200));
                 cluster.network().scheduleCrash(new SimTime(90), new NodeId((int) (seed % 5) + 1));
@@ -192,7 +197,7 @@ public final class RaftClusterTest {
 
     private void safetyHoldsUnderEveryFaultWithCommands() {
         // Loss, jitter, crashes, recoveries, partitions, and commands to arbitrary nodes.
-        for (RaftConfig config : BOTH) {
+        for (RaftConfig config : ALL) {
             for (long seed = 1; seed <= 25; seed++) {
                 var cluster = cluster(config, 2, new NetworkConditions(seed, 3, 150));
                 var network = cluster.network();
@@ -276,6 +281,79 @@ public final class RaftClusterTest {
                 } else {
                     assertTrue(leaders.size() >= 2 && leaders.lastKey() > term);
                 }
+            }
+        }
+    }
+
+    private void checkQuorumStepsDownACutOffLeader() {
+        // The leader is cut off alone at t=100 and a client sends it a command every 10 ticks until
+        // the heal at t=200. With CheckQuorum it steps down in its own term within two windows of
+        // 20 ticks, and every later command is refused. Without PreVote it then stands for higher
+        // terms on its own; with PreVote its term does not move before the heal.
+        for (RaftConfig config : List.of(CONFIG.withCheckQuorum(true), CONFIG.withPreVote(true).withCheckQuorum(true))) {
+            for (long seed = 1; seed <= 10; seed++) {
+                var cluster = cluster(config, 2, new NetworkConditions(seed, 0, 0));
+                var network = cluster.network();
+                network.runUntil(new SimTime(100), 100_000);
+                NodeId leader = cluster.currentLeader().orElseThrow();
+                long term = cluster.node(leader).state().term();
+                network.schedulePartition(new SimTime(100), List.of(leader));
+                for (long at = 110; at <= 190; at += 10) {
+                    network.scheduleInput(new SimTime(at), leader, new ClientCommand("c" + at));
+                }
+                network.runUntil(new SimTime(199), 100_000);
+                long stepDown = -1;
+                for (TraceEvent event : network.trace()) {
+                    if (event instanceof TraceEvent.Observed(SimTime time, NodeId node, RaftState state)
+                            && node.equals(leader) && time.ticks() > 100 && state.role() != Role.LEADER) {
+                        assertEquals(new RaftState(term, Role.FOLLOWER, leader, null), state);
+                        stepDown = time.ticks();
+                        break;
+                    }
+                }
+                assertTrue(stepDown > 100 && stepDown <= 140);
+                for (TraceEvent event : network.trace()) {
+                    if (event instanceof TraceEvent.Observed(SimTime time, NodeId node, EntryAppended entry)
+                            && node.equals(leader) && time.ticks() > stepDown) {
+                        throw new AssertionError("Accepted " + entry + " after stepping down at t=" + stepDown);
+                    }
+                    if (event instanceof TraceEvent.Observed(SimTime time, NodeId node, CommandRejected rejected)
+                            && node.equals(leader)) {
+                        assertTrue(time.ticks() > stepDown);
+                    }
+                }
+                if (config.preVote()) {
+                    assertEquals(term, cluster.node(leader).state().term());
+                } else {
+                    assertTrue(cluster.node(leader).state().term() > term);
+                }
+                network.scheduleHeal(new SimTime(200));
+                network.runUntil(new SimTime(400), 100_000);
+                assertEquals(List.of(), cluster.violations());
+            }
+        }
+    }
+
+    private void checkQuorumChangesNothingWhileTheLeaderKeepsAMajority() {
+        // The rejoin scenario above: the leader keeps three of five, so every check passes and the
+        // leaders and final terms are exactly those of the same run without CheckQuorum.
+        for (RaftConfig config : BOTH) {
+            for (long seed = 1; seed <= 10; seed++) {
+                var outcomes = new ArrayList<List<Object>>();
+                for (RaftConfig variant : List.of(config, config.withCheckQuorum(true))) {
+                    var cluster = cluster(variant, 2, new NetworkConditions(seed, 0, 0));
+                    var network = cluster.network();
+                    network.runUntil(new SimTime(100), 100_000);
+                    NodeId leader = cluster.currentLeader().orElseThrow();
+                    network.schedulePartition(new SimTime(100),
+                            cluster.members().stream().filter(id -> !id.equals(leader)).limit(2).toList());
+                    network.scheduleHeal(new SimTime(200));
+                    network.runUntil(new SimTime(400), 100_000);
+                    assertEquals(List.of(), cluster.violations());
+                    var terms = cluster.members().stream().map(id -> cluster.node(id).state().term()).toList();
+                    outcomes.add(List.of(RaftInvariants.leaders(network.trace()), terms));
+                }
+                assertEquals(outcomes.get(0), outcomes.get(1));
             }
         }
     }

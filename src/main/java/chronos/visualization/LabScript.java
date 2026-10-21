@@ -141,7 +141,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
             default -> throw new IllegalArgumentException("Expected prevote=on or prevote=off but got " + preVote);
         };
         var config = new RaftConfig(Long.parseLong(timeout[0]), Long.parseLong(timeout[1]),
-                Long.parseLong(values.get("heartbeat")), preVoteOn);
+                Long.parseLong(values.get("heartbeat"))).withPreVote(preVoteOn);
         var conditions = new NetworkConditions(Long.parseLong(values.get("seed")),
                 Long.parseLong(values.get("jitter")), Integer.parseInt(values.get("loss")));
         return new LabSetup(Integer.parseInt(values.get("nodes")), Long.parseLong(values.get("latency")),

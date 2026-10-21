@@ -17,7 +17,9 @@ import java.util.TreeSet;
  * One Raft server for fixed membership, following the Raft paper's Figure 2: leader
  * election and heartbeats (v0.3, ADR-0008), log replication, commitment, and a
  * state machine, plus crash recovery (v0.4, ADR-0009). With {@link RaftConfig#preVote()},
- * an election starts with a pre-vote phase (v1.1, ADR-0012).
+ * an election starts with a pre-vote phase (v1.1, ADR-0012). With
+ * {@link RaftConfig#checkQuorum()}, a leader that hears from no majority within the
+ * minimum election timeout steps down in its term (v1.2, ADR-0013).
  *
  * <p>The role is a field, not a subclass, because one server changes role without
  * changing identity. Durable state (term, vote, log) survives a crash; everything
@@ -29,6 +31,8 @@ import java.util.TreeSet;
 public final class RaftNode implements NodeBehavior {
     public static final String ELECTION_TIMER = "election";
     public static final String HEARTBEAT_TIMER = "heartbeat";
+    /** A leader's CheckQuorum period; started only with {@link RaftConfig#checkQuorum()}. */
+    public static final String QUORUM_TIMER = "quorum";
     /** Command a new leader appends so entries from earlier terms can commit through it (Raft section 8). */
     public static final String NOOP = "noop";
     /** Upper bound on entries per AppendEntries; the rest follow on the next exchange. */
@@ -54,6 +58,8 @@ public final class RaftNode implements NodeBehavior {
     private final List<String> stateMachine = new ArrayList<>();
     private final TreeMap<NodeId, Long> nextIndex = new TreeMap<>();
     private final TreeMap<NodeId, Long> matchIndex = new TreeMap<>();
+    /** Peers whose AppendReply of this leader's term arrived since its last quorum check; each leadership starts it empty. */
+    private final TreeSet<NodeId> heardSinceCheck = new TreeSet<>();
     private RaftState lastObserved;
 
     public RaftNode(RaftConfig config, Collection<NodeId> members) {
@@ -116,6 +122,7 @@ public final class RaftNode implements NodeBehavior {
         stateMachine.clear();
         nextIndex.clear();
         matchIndex.clear();
+        heardSinceCheck.clear();
         lastObserved = null;
         onStart(context);
     }
@@ -152,6 +159,12 @@ public final class RaftNode implements NodeBehavior {
                 }
                 replicateToAll(context);
                 context.startTimer(HEARTBEAT_TIMER, config.heartbeatInterval());
+            }
+            case QUORUM_TIMER -> {
+                if (role != Role.LEADER) {
+                    throw new IllegalStateException("Quorum timer fired on a " + role);
+                }
+                checkQuorum(context);
             }
             default -> throw new IllegalArgumentException("Unknown timer " + timer);
         }
@@ -292,6 +305,7 @@ public final class RaftNode implements NodeBehavior {
         if (role != Role.LEADER || reply.term() != currentTerm) {
             return; // stale reply from an earlier term or role
         }
+        heardSinceCheck.add(follower); // a refusal counts too: the follower accepted this leader
         if (reply.success()) {
             long match = Math.max(matchIndex.get(follower), reply.matchIndex());
             matchIndex.put(follower, match);
@@ -359,12 +373,31 @@ public final class RaftNode implements NodeBehavior {
         appendAsLeader(context, NOOP);
         replicateToAll(context);
         context.startTimer(HEARTBEAT_TIMER, config.heartbeatInterval());
+        heardSinceCheck.clear();
+        if (config.checkQuorum()) {
+            context.startTimer(QUORUM_TIMER, config.electionTimeoutMin());
+        }
     }
 
-    /** Become a follower; a former leader stops heartbeats and needs an election timer again. */
+    /**
+     * CheckQuorum (ADR-0013): with replies from a majority (counting this leader) since the
+     * last check, check again after another minimum timeout; otherwise step down in this
+     * term, keeping the vote, so later commands are rejected instead of silently lost.
+     */
+    private void checkQuorum(NodeContext context) {
+        if ((heardSinceCheck.size() + 1) * 2 > members.size()) {
+            heardSinceCheck.clear();
+            context.startTimer(QUORUM_TIMER, config.electionTimeoutMin());
+        } else {
+            stepDown(context, null);
+        }
+    }
+
+    /** Become a follower; a former leader stops heartbeats and quorum checks and needs an election timer again. */
     private void stepDown(NodeContext context, NodeId newLeader) {
         if (role == Role.LEADER) {
             context.cancelTimer(HEARTBEAT_TIMER);
+            context.cancelTimer(QUORUM_TIMER);
             resetElectionTimer(context);
             nextIndex.clear();
             matchIndex.clear();

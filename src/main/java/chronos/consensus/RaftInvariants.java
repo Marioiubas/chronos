@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * Checks Raft invariants over a trace (ADR-0008, ADR-0009). This is evidence about one
@@ -21,6 +22,9 @@ import java.util.TreeMap;
  *       cluster was observed voting for it in that term.</li>
  *   <li>Pre-vote keeps the term (ADR-0012): a node becomes a pre-candidate only in
  *       the term of its previous observation.</li>
+ *   <li>One leadership per term (ADR-0013): once a node is observed in a term as
+ *       anything but leader after leading it, it never leads that term again, across
+ *       incarnations. Only an election makes a leader, and an election raises the term.</li>
  *   <li>State-machine safety: no two different entries are ever applied at one
  *       index, across nodes and incarnations.</li>
  *   <li>Apply order: each incarnation of a node applies indexes 1, 2, 3, ... with
@@ -136,6 +140,10 @@ public final class RaftInvariants {
         private final List<String> errors = new ArrayList<>();
         private final TreeMap<Long, NodeId> leaders = new TreeMap<>();
         private final TreeMap<NodeId, Long> lastTerm = new TreeMap<>();
+        /** Each node's last observed role, kept across a crash so a recovery shows leadership ending. */
+        private final TreeMap<NodeId, Role> lastRole = new TreeMap<>();
+        /** For each node, the terms in which its leadership has already ended. */
+        private final TreeMap<NodeId, TreeSet<Long>> leadershipsEnded = new TreeMap<>();
         private final TreeMap<Long, TreeMap<NodeId, NodeId>> votes = new TreeMap<>();
         private final TreeMap<Long, LogEntry> applied = new TreeMap<>();
         private final TreeMap<NodeId, Long> nextApply = new TreeMap<>();
@@ -147,6 +155,14 @@ public final class RaftInvariants {
         void onState(SimTime time, NodeId node, RaftState state) {
             String at = at(time, node);
             Long previousTerm = lastTerm.put(node, state.term());
+            Role previousRole = lastRole.put(node, state.role());
+            var ended = leadershipsEnded.computeIfAbsent(node, id -> new TreeSet<>());
+            if (previousRole == Role.LEADER && state.role() != Role.LEADER) {
+                ended.add(previousTerm);
+            }
+            if (state.role() == Role.LEADER && ended.contains(state.term())) {
+                errors.add(at + "leads term " + state.term() + " again after its leadership of that term ended");
+            }
             if (previousTerm != null && state.term() < previousTerm) {
                 errors.add(at + "term decreased from " + previousTerm + " to " + state.term());
             }

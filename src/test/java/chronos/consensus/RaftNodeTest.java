@@ -29,6 +29,8 @@ public final class RaftNodeTest {
     private static final RaftConfig PRE_PROMPT = PROMPT.withPreVote(true);
     private static final RaftConfig PRE_PATIENT = PATIENT.withPreVote(true);
     private static final NodeId N4 = new NodeId(4);
+    /** n1 times out at exactly t=5, heartbeats every tick as leader, and checks its quorum every 5 ticks. */
+    private static final RaftConfig CHECKING = new RaftConfig(5, 5, 1).withCheckQuorum(true);
     private static final String NOOP_1 = new LogEntry(1, RaftNode.NOOP).toString();
 
     private record Note(String text) implements MessageBody {}
@@ -121,7 +123,14 @@ public final class RaftNodeTest {
                 new TestCase("RaftNodeTest.recoveryForgetsLeaderContact", suite::recoveryForgetsLeaderContact),
                 new TestCase("RaftNodeTest.preCandidateForgetsItsLeader", suite::preCandidateForgetsItsLeader),
                 new TestCase("RaftNodeTest.preVoteRoundsStartFromSelfOnly", suite::preVoteRoundsStartFromSelfOnly),
-                new TestCase("RaftNodeTest.singleNodePassesItsOwnPreVote", suite::singleNodePassesItsOwnPreVote)
+                new TestCase("RaftNodeTest.singleNodePassesItsOwnPreVote", suite::singleNodePassesItsOwnPreVote),
+                new TestCase("RaftNodeTest.leaderWithoutAMajorityOfRepliesStepsDownInItsTerm", suite::leaderWithoutAMajorityOfRepliesStepsDownInItsTerm),
+                new TestCase("RaftNodeTest.majorityKeepsTheLeaderAndEachWindowStartsEmpty", suite::majorityKeepsTheLeaderAndEachWindowStartsEmpty),
+                new TestCase("RaftNodeTest.refusalsCountButEarlierTermRepliesAndRepeatsDoNot", suite::refusalsCountButEarlierTermRepliesAndRepeatsDoNot),
+                new TestCase("RaftNodeTest.withoutCheckQuorumALeaderNeedsNoReplies", suite::withoutCheckQuorumALeaderNeedsNoReplies),
+                new TestCase("RaftNodeTest.singleNodeNeverStepsDown", suite::singleNodeNeverStepsDown),
+                new TestCase("RaftNodeTest.newLeadershipStartsUncheckedAndAHigherTermCancelsTheCheck", suite::newLeadershipStartsUncheckedAndAHigherTermCancelsTheCheck),
+                new TestCase("RaftNodeTest.steppedDownLeaderWithPreVoteKeepsItsTerm", suite::steppedDownLeaderWithPreVoteKeepsItsTerm)
         );
     }
 
@@ -141,6 +150,26 @@ public final class RaftNodeTest {
             }
         }
         return notes;
+    }
+
+    /** The ticks at which n1's quorum timer fired. */
+    private static List<Long> quorumChecks(Cluster cluster) {
+        var ticks = new ArrayList<Long>();
+        for (TraceEvent event : cluster.network().trace()) {
+            if (event instanceof TraceEvent.TimerFired(SimTime time, NodeId node, String timer)
+                    && node.equals(N1) && timer.equals(RaftNode.QUORUM_TIMER)) {
+                ticks.add(time.ticks());
+            }
+        }
+        return ticks;
+    }
+
+    /** Votes from n2 and n3 that arrive at t=7, two ticks after n1 stands for term 1 (it leads 3 of 5). */
+    private static List<Planned> voteThenAnswer(Planned... answers) {
+        var plan = new ArrayList<Planned>();
+        plan.add(new Planned(6, N1, new RaftMessage.VoteReply(1, true)));
+        plan.addAll(List.of(answers));
+        return plan;
     }
 
     private static List<LogEntry> entries(String... commands) {
@@ -657,5 +686,108 @@ public final class RaftNodeTest {
         var alone = cluster(1, PRE_PROMPT, List.of(), Map.of());
         alone.network().runUntil(new SimTime(6), 1000);
         assertEquals(new RaftState(1, Role.LEADER, N1, N1), alone.subject().state());
+    }
+
+    private void leaderWithoutAMajorityOfRepliesStepsDownInItsTerm() {
+        // Five members. n1 leads term 1 from t=7; by its first quorum check (t=12) only n2 has
+        // answered, 2 of 5, so it steps down in term 1, keeping its vote.
+        var cluster = cluster(5, CHECKING, List.of(), Map.of(
+                N2, voteThenAnswer(new Planned(9, N1, new RaftMessage.AppendReply(1, true, 1))),
+                N3, voteThenAnswer()));
+        cluster.network().scheduleInput(new SimTime(14), N1, new ClientCommand("refused"));
+        cluster.network().runUntil(new SimTime(11), 1000);
+        assertEquals(new RaftState(1, Role.LEADER, N1, N1), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(16), 1000);
+        assertEquals(new RaftState(1, Role.FOLLOWER, N1, null), cluster.subject().state());
+        assertEquals(List.of(12L), quorumChecks(cluster));
+        // A command after the step-down is refused visibly, with no leader to suggest.
+        assertEquals(List.of("t=14 CommandRejected[command=refused, leaderHint=null]"),
+                observed(cluster, CommandRejected.class));
+        // Heartbeats stopped: the check fires before the t=12 heartbeat, so the last one left at t=11.
+        assertTrue(receivedOfKind(cluster, N4, "AppendEntries").getLast().startsWith("t=12 "));
+        // Its election timer runs again, so it stands for term 2 at t=17.
+        cluster.network().runUntil(new SimTime(17), 1000);
+        assertEquals(new RaftState(2, Role.CANDIDATE, N1, null), cluster.subject().state());
+    }
+
+    private void majorityKeepsTheLeaderAndEachWindowStartsEmpty() {
+        // n2 and n3 answer in the first window (t=7..12]: 3 of 5, so n1 checks again at t=17. In
+        // the second window only n2 answers; n3's earlier answer must not count again.
+        var cluster = cluster(5, CHECKING, List.of(), Map.of(
+                N2, voteThenAnswer(new Planned(9, N1, new RaftMessage.AppendReply(1, true, 1)),
+                        new Planned(14, N1, new RaftMessage.AppendReply(1, true, 1))),
+                N3, voteThenAnswer(new Planned(10, N1, new RaftMessage.AppendReply(1, true, 1)))));
+        cluster.network().runUntil(new SimTime(16), 1000);
+        assertEquals(new RaftState(1, Role.LEADER, N1, N1), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(17), 1000);
+        assertEquals(new RaftState(1, Role.FOLLOWER, N1, null), cluster.subject().state());
+        assertEquals(List.of(12L, 17L), quorumChecks(cluster));
+    }
+
+    private void refusalsCountButEarlierTermRepliesAndRepeatsDoNot() {
+        // First window: n2 refuses (a log mismatch, but it follows n1) and n3 accepts: 3 of 5.
+        // Second window: n2 answers twice and n4 answers for term 0: still 2 of 5.
+        var cluster = cluster(5, CHECKING, List.of(), Map.of(
+                N2, voteThenAnswer(new Planned(9, N1, new RaftMessage.AppendReply(1, false, 0)),
+                        new Planned(13, N1, new RaftMessage.AppendReply(1, true, 1)),
+                        new Planned(15, N1, new RaftMessage.AppendReply(1, true, 1))),
+                N3, voteThenAnswer(new Planned(10, N1, new RaftMessage.AppendReply(1, true, 1))),
+                N4, List.of(new Planned(14, N1, new RaftMessage.AppendReply(0, false, 0)))));
+        cluster.network().runUntil(new SimTime(16), 1000);
+        assertEquals(new RaftState(1, Role.LEADER, N1, N1), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(17), 1000);
+        assertEquals(new RaftState(1, Role.FOLLOWER, N1, null), cluster.subject().state());
+    }
+
+    private void withoutCheckQuorumALeaderNeedsNoReplies() {
+        // The same election without CheckQuorum: nobody answers, and n1 leads on with no quorum timer.
+        var cluster = cluster(5, new RaftConfig(5, 5, 1), List.of(), Map.of(N2, voteThenAnswer(), N3, voteThenAnswer()));
+        cluster.network().runUntil(new SimTime(60), 10_000);
+        assertEquals(new RaftState(1, Role.LEADER, N1, N1), cluster.subject().state());
+        assertEquals(List.of(), quorumChecks(cluster));
+    }
+
+    private void singleNodeNeverStepsDown() {
+        // Alone, n1 leads from t=5, and every check from t=10 to t=60 counts 1 of 1.
+        var alone = cluster(1, CHECKING, List.of(), Map.of());
+        alone.network().runUntil(new SimTime(60), 1000);
+        assertEquals(new RaftState(1, Role.LEADER, N1, N1), alone.subject().state());
+        assertEquals(List.of(10L, 15L, 20L, 25L, 30L, 35L, 40L, 45L, 50L, 55L, 60L), quorumChecks(alone));
+    }
+
+    private void newLeadershipStartsUncheckedAndAHigherTermCancelsTheCheck() {
+        // n1 leads term 1 from t=7 and hears n2 and n3 at t=9. n4's term-2 RequestVote deposes it at
+        // t=10, before its first check: that check must go with the leadership (a quorum timer firing
+        // on a follower fails the run). n1 wins term 3 at t=16 and hears nobody, so it steps down at
+        // its first check, t=21: answers from term 1 do not carry over.
+        var cluster = cluster(5, CHECKING, List.of(), Map.of(
+                N2, voteThenAnswer(new Planned(8, N1, new RaftMessage.AppendReply(1, true, 1)),
+                        new Planned(15, N1, new RaftMessage.VoteReply(3, true))),
+                N3, voteThenAnswer(new Planned(8, N1, new RaftMessage.AppendReply(1, true, 1)),
+                        new Planned(15, N1, new RaftMessage.VoteReply(3, true))),
+                N4, List.of(new Planned(9, N1, new RaftMessage.RequestVote(2, 1, 1)))));
+        cluster.network().runUntil(new SimTime(11), 1000);
+        assertEquals(new RaftState(2, Role.FOLLOWER, N4, null), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(20), 1000);
+        assertEquals(new RaftState(3, Role.LEADER, N1, N1), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(21), 1000);
+        assertEquals(new RaftState(3, Role.FOLLOWER, N1, null), cluster.subject().state());
+        assertEquals(List.of(21L), quorumChecks(cluster));
+    }
+
+    private void steppedDownLeaderWithPreVoteKeepsItsTerm() {
+        // With PreVote too: n1 passes its pre-vote at t=7, wins term 1 at t=9, hears nobody, and
+        // steps down at t=14. When its timer fires at t=19 it becomes a pre-candidate, still in term 1.
+        var cluster = cluster(5, CHECKING.withPreVote(true), List.of(), Map.of(
+                N2, List.of(new Planned(6, N1, new RaftMessage.PreVoteReply(1, true)),
+                        new Planned(8, N1, new RaftMessage.VoteReply(1, true))),
+                N3, List.of(new Planned(6, N1, new RaftMessage.PreVoteReply(1, true)),
+                        new Planned(8, N1, new RaftMessage.VoteReply(1, true)))));
+        cluster.network().runUntil(new SimTime(13), 1000);
+        assertEquals(new RaftState(1, Role.LEADER, N1, N1), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(18), 1000);
+        assertEquals(new RaftState(1, Role.FOLLOWER, N1, null), cluster.subject().state());
+        cluster.network().runUntil(new SimTime(19), 1000);
+        assertEquals(new RaftState(1, Role.PRE_CANDIDATE, N1, null), cluster.subject().state());
     }
 }
