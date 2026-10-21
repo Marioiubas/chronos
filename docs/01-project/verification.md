@@ -9,6 +9,53 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.4 cluster-shape gate — 2026-10-21
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** the notes commit below, checked out clean in a separate
+`git worktree`. It contains:
+- ADR-0015 `600e95d`;
+- the cluster lines, demos on other sizes, and tests `ba5dca3`;
+- EXP-0019's pre-registration `d6b2c20` and its datasets `07e7b1c`;
+- the notes.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at the notes commit | Running when this table was first committed; the result replaces this row |
+| `experiment` on all nine committed plans | Running when this table was first committed; the result replaces this row |
+| `timeline`, and `report`'s summary, series, and timeline-summary tables, for EXP-0017, EXP-0018, and EXP-0019 | Running when this table was first committed; the result replaces this row |
+| `verify` on the working tree then committed as `ba5dca3` (before the experiment) | **Passed**, exit 0. 242 passed, 0 failed. 54 deterministic and 11 Swing/AWT sources. Thirteen packaged runs matched their fixtures twice, including the new cluster plan |
+| `report` for EXP-0019 at `d6b2c20`, from a clean worktree | 1800 runs in about 4 seconds; the datasets in [EXP-0019](../06-experiments/EXP-0019-timing-and-size.md) |
+
+**Regeneration before the experiment** (the working tree then committed as
+`ba5dca3`; source digest `e4c88643…f914`, the same as in EXP-0019's
+provenance lines): all eight earlier plans gave their committed run rows, and
+EXP-0017's and EXP-0018's timeline, summary, and series tables were unchanged.
+The new timeline summaries reproduced every mean EXP-0018's record computed
+outside the tool (for example 57.80 and 22.83 unavailable ticks at 300‰), and
+EXP-0017's stale and unavailable means. EXP-0017 records `settled_tick`
+relative to the cut; the summary's absolute means are exactly 80 higher.
+
+**Mutation probe** at `07e7b1c`, from a clean worktree (`probe2.sh`: one
+`sed` edit per mutant on a full copy, the unmodified tool's `test`, then
+`verify` for survivors). A no-op control passed both.
+
+| Area | Mutants | Killed by tests |
+|---|---|---|
+| `ClusterShape` (node check, `applyTo` keeping each flag, timing order, cells, tag, parsing, `of`) | 9 | 9 |
+| `ExperimentPlan` (repeats, run order, format, parse, null cluster) | 5 | 5 |
+| `ExperimentRunner` (minimum check off or off by one, column insertion and order, ignored cluster, identity, both summaries' groups) | 8 | 8 |
+| `ResultTable.rowsWhere` (any instead of all, no filter) | 2 | 2 |
+| `ExperimentCommands` (file tag, per-cluster bar and line charts, caption, one chart per metric, timeline summary of the wrong table) | 6 | 6 |
+| `ScenarioCatalog` (each demo's minimum, timing, and size; script latency, options, minimum, own cluster) | 10 | 10 |
+| Demos (size check off, fixed size, each minimum changed) | 6 | 6 |
+| `LabScript.minimumNodes` | 2 | 2 |
+| **Total** | **48** | **48** |
+
+No survivor and no equivalent mutant.
+
 ## v1.3 time-series gate — 2026-10-21 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,

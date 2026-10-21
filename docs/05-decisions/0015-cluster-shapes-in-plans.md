@@ -187,3 +187,31 @@ Extends [ADR-0011](0011-experiment-runner.md) (plans) and
 [ADR-0014](0014-time-series-metrics.md) (timelines). It uses the scenarios of
 [ADR-0012](0012-prevote.md) and [ADR-0013](0013-checkquorum.md). The lab
 script format of [ADR-0010](0010-swing-laboratory.md) is unchanged.
+
+## Implementation notes (2026-10-21)
+
+The decision stands. Details the code (`ba5dca3`) adds:
+
+- **`RunSpec` carries an `Optional<ClusterShape>`.** Empty means "the
+  scenario's own", so the runner, not the plan, decides what that is.
+- **Two column lists, decided in one place.** `ExperimentRunner.runColumns(plan)`
+  and `groupColumns(plan)` insert `ClusterShape.COLUMNS` after `scenario` only
+  when the plan has `cluster` lines. `summarize` and the new
+  `summarizeTimelines` take the plan for that reason.
+- **Charts find rows by column name.** `ResultTable.rowsWhere(cells)` selects a
+  cluster's groups or samples, so neither chart depends on where a column is.
+- **`requireRunnable`** replaces `requireKnown`: it checks names and sizes.
+  `ScenarioCatalog.runnerFor` calls it, so `load` fails before any run.
+- **Demo sizes:** `RaftScenario.cluster(name, nodes, minimum, config,
+  conditions)` builds and checks every demo's cluster. A script's minimum is the
+  highest node its actions name (`LabScript.minimumNodes`).
+- **A packaged fixture** (`experiment-clusters.plan`) runs two demos and the lab
+  script on two clusters in `verify`.
+- **The timeline summary was checked against earlier records:** regenerated for
+  EXP-0017 and EXP-0018, it gives exactly the means their records computed
+  outside the tool (EXP-0017's `settled_tick` is recorded relative to the cut,
+  80 ticks lower).
+- **Result:** [EXP-0019](../06-experiments/EXP-0019-timing-and-size.md). Its
+  control cluster reproduced EXP-0016's and EXP-0018's rows. PreVote's and
+  CheckQuorum's earlier results hold for heartbeat 8 and depend strongly on
+  the heartbeat.

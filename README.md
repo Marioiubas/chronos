@@ -3,9 +3,9 @@
 A **pure Java, JDK-only** distributed-systems simulation laboratory for learning
 object-oriented design, consensus, and fault tolerance through reproducible experiments.
 
-**Current state: v1.3 complete** (time-series metrics, after opt-in PreVote
-and CheckQuorum, the v1.0 experiment runner, charts, and presentation
-materials). Five virtual nodes exchange
+**Current state: v1.4 complete** (cluster size and Raft timing in plans, after
+time-series metrics, opt-in PreVote and CheckQuorum, the v1.0 experiment runner,
+charts, and presentation materials). Five virtual nodes exchange
 immutable messages over a fixed topology inside one deterministic event scheduler.
 Per-link latency is fixed, or varied with seeded jitter and loss (SplitMix64 keyed
 streams). On top of that, five Raft nodes:
@@ -24,7 +24,8 @@ trace. A Swing/AWT laboratory window lets you step, play, crash, partition, and
 send commands. Every control is recorded as a script that replays to the identical
 trace from the command line.
 
-An experiment runner executes plans (scenarios × network conditions × seeds). It
+An experiment runner executes plans (scenarios × clusters × network conditions ×
+seeds); a plan may run the demos on other cluster sizes and timings. It
 writes per-run and summary CSV tables, each bound to the commit and a digest of
 the sources, and draws bar charts. On request it also follows each run over
 time: whether a leader that could commit existed at every tick, and how long
@@ -33,7 +34,10 @@ charts. The committed datasets regenerate byte for byte:
 - [EXP-0002](docs/06-experiments/EXP-0002-majority-partition.md) and
   [EXP-0011](docs/06-experiments/EXP-0011-loss-and-elections.md);
 - the PreVote and CheckQuorum comparisons, EXP-0013 to EXP-0016;
-- the time-series measurements, EXP-0017 and EXP-0018. Finite seeded runs are evidence, not proof, and ticks are not seconds.
+- the time-series measurements, EXP-0017 and EXP-0018;
+- heartbeat and cluster size under loss, EXP-0019.
+
+Finite seeded runs are evidence, not proof, and ticks are not seconds.
 
 Application code, tests, build/packaging, the architecture check, and the vault
 checker use only the Java standard library. No external build system, library, test
@@ -203,7 +207,14 @@ summary and one PNG bar chart per `chart` line. A plan with `series` lines
 - a timeline table, with per run the ticks without an available leader, the
   ticks with a stale leader, and the tick it settled;
 - a series table, sampled every 10 ticks;
+- a summary of the timeline table (v1.4);
 - one line chart per series and per set of conditions.
+
+A plan with `cluster nodes=N timeout=MIN-MAX heartbeat=H` lines (v1.4,
+[ADR-0015](docs/05-decisions/0015-cluster-shapes-in-plans.md)) runs every
+scenario on every listed cluster. Its tables gain four columns (`nodes`,
+`timeout_min`, `timeout_max`, `heartbeat`), and each chart is drawn once per
+cluster. The partition demos need at least five nodes, the other demos three.
 
 `timeline PLAN` prints the timeline table. Every CSV starts with a provenance
 line:
@@ -227,7 +238,7 @@ tick=10 event=second-at-ten
 
 - [Vault home](docs/00-home.md): open `docs/` as an Obsidian vault.
 - [Current status](docs/01-project/status.md) and [verification evidence](docs/01-project/verification.md).
-- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0014](docs/05-decisions/0014-time-series-metrics.md), and the [experiment register](docs/06-experiments/index.md).
+- [Roadmap](docs/01-project/roadmap.md), the latest decision [ADR-0015](docs/05-decisions/0015-cluster-shapes-in-plans.md), and the [experiment register](docs/06-experiments/index.md).
 - [CLAUDE.md](CLAUDE.md) and [Claude Code initialization prompt](docs/99-claude/initialization-prompt.md).
 - [Setup](docs/01-project/setup.md) and [JDK-only decision](docs/05-decisions/0005-jdk-only-project.md).
 

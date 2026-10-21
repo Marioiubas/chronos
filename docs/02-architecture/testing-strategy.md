@@ -235,6 +235,42 @@ would hide.
     for row;
   - EXP-0018 checks the timeline against EXP-0011's manual replays.
 
+## Cluster checks (v1.4, implemented)
+
+- **Shape** (`ClusterShapeTest`): at least one node and `RaftConfig`'s timing
+  rule; `applyTo` keeps PreVote and CheckQuorum in all four combinations; an
+  exact text round trip, the tag, the cells, and thirteen malformed lines.
+- **Plan** (`ExperimentPlanTest`): `cluster` lines parse in any line order,
+  format after the scenarios, reject repeats and malformed fields with a line
+  number, and order runs scenario, cluster, conditions, seed.
+- **Runner** (`ExperimentRunnerTest`):
+  - the four cluster columns in the right place in all four tables;
+  - each row equals its run measured alone on that cluster;
+  - a cluster too small for a scenario fails before any run, and exactly the
+    minimum is accepted;
+  - the timeline summary groups like the run summary.
+- **Demos on other sizes** (`RaftScenarioTest`, `ReplicationScenarioTest`,
+  `PartitionScenarioTest`, `StaleLeaderScenarioTest`): on 3 and 7 nodes the
+  demos keep their stories (re-election, catch-up, a two-node side that cannot
+  commit, a leader cut off alone), with no violation; on the default size the
+  trace equals the five-node run; below the minimum they fail with a message.
+- **Catalog and report** (`ExperimentCommandsTest`):
+  - each demo on a plan's cluster equals the demo run directly with that
+    cluster's nodes and timing and its own options;
+  - a script keeps its latency and options and takes the cluster's nodes and
+    timing;
+  - a plan naming the demos' own cluster gives the same rows as one naming
+    none, plus the four columns (EXP-0019's control in miniature);
+  - per-cluster bar and line charts, subtitles, and file names; the timeline
+    summary file.
+- **Fixture:** `experiment` on a cluster plan (`experiment-clusters.plan`, 24
+  runs on two clusters), in `verify`.
+- **Regeneration:** all eight earlier datasets and both timeline tables are
+  unchanged; the new timeline summaries reproduce EXP-0017's and EXP-0018's
+  recorded means.
+- **Experiment:** EXP-0019's control cluster equals EXP-0016's and EXP-0018's
+  rows.
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action
@@ -295,8 +331,9 @@ would hide.
   architecture violations ([EXP-0012](../06-experiments/EXP-0012-experiment-runner.md)).
 
 The utility compiles tests against only main classes and the JDK. It packages a
-standalone JAR and checks all twelve packaged runs (ten demos, one with PreVote,
-one with PreVote and CheckQuorum; the smoke experiment's run and timeline tables), in separate JVM runs, against committed fixtures under
+standalone JAR and checks all thirteen packaged runs (ten demos, one with PreVote,
+one with PreVote and CheckQuorum; the smoke experiment's run and timeline tables;
+a cluster plan's run table), in separate JVM runs, against committed fixtures under
 `src/test/fixtures/` (line endings normalized), twice each.
 
 ## Checking that tests can fail

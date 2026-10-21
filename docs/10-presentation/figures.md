@@ -34,6 +34,7 @@ java -jar build/chronos.jar report docs/06-experiments/data/exp-0016.plan build/
 java -jar build/chronos.jar stale-leader prevote=on checkquorum=on > build/figures/checkquorum-trace.txt
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0017.plan build/figures
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0018.plan build/figures
+java -jar build/chronos.jar report docs/06-experiments/data/exp-0019.plan build/figures
 ```
 
 `report` also rewrites the CSVs in `build/figures/`. Their rows (every line
@@ -63,6 +64,9 @@ before presenting its numbers.
 | `checkquorum-trace.txt` | `stale-leader prevote=on checkquorum=on` | 12c | t=111: n1's quorum check fails and it steps down in term 1; t=120: `x=4` refused with no hint; the last line shows the outcomes |
 | `exp-0017-leaders-j0-l0.png` | [exp-0017.plan](../06-experiments/data/exp-0017.plan) | 12d | Without CheckQuorum the mean reaches 2.00 (a stale leader beside the real one) during the cut; with it, about 1; CheckQuorum alone dips to 0.30 after the heal |
 | `exp-0018-available-j0-l300.png` | [exp-0018.plan](../06-experiments/data/exp-0018.plan) | 12d | PreVote reaches 1.00 by t=160 and stays; without it the curve hovers at 0.7–0.9 |
+| `exp-0019-available-n5-t20-40-h4-j0-l300.png` | [exp-0019.plan](../06-experiments/data/exp-0019.plan) | 12e | Only two lines are visible: each CheckQuorum arm lies under its twin; all reach 1.00 by about t=160 |
+| `exp-0019-available-n5-t20-40-h12-j0-l300.png` | same plan | 12e | PreVote alone near 1.00 with small dips; the other three arms, PreVote with CheckQuorum included, hover at about 0.5–0.9 |
+| `exp-0019-leader_terms-n5-t20-40-h12.png` | same plan | 12e (optional) | 3.07 with PreVote and CheckQuorum at 300‰ against 1.13 with PreVote alone; its own vertical scale |
 | Terminal: `java -jar build/chronos.jar ordering` | none | 3 | Three lines; predict them first |
 
 The three scripts follow the default-seed partition story of

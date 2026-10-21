@@ -484,5 +484,50 @@ members, and none of them holds a higher term.
   - the golden master's hand-checked trace;
   - EXP-0011's manual replays of 12 runs.
 
+## v1.4: a value object for a configuration axis
+
+`ClusterShape` is a record of four numbers: nodes, minimum and maximum
+timeout, and heartbeat.
+- **It validates through the type that will use it.** Its constructor builds a
+  throwaway `RaftConfig`, so the timing rule (`1 ≤ heartbeat < minimum ≤
+  maximum`) lives in one place, as `Variation` does with `NetworkConditions`.
+- **It changes only what it owns.** `applyTo(config)` replaces the timing and
+  keeps PreVote and CheckQuorum. The two option flags and the shape are
+  independent axes, so a plan can combine any arm with any cluster.
+- **One source of text.** `format()`, `parse()`, `tag()`, and `cells()` are the
+  plan line, its reader, the file-name tag, and the table cells. Round trips
+  are tested, so a plan written by `format()` reads back equal.
+
+## v1.4: an interface grows by what its callers need
+
+`Scenario` gained `shape()`, `minimumNodes()`, and a shape parameter on
+`run`.
+- **Each addition has a caller:** the runner uses `shape()` for plans without
+  `cluster` lines and `minimumNodes()` to fail before any run.
+- **No default methods.** A default `minimumNodes()` of 1 would have let a new
+  scenario forget its real limit. Every implementation must state it.
+- **The demos stay functions.** `ScenarioCatalog.Named` still holds a name and
+  a lambda (now a `BiFunction` of conditions and shape), plus the two facts.
+  No class per demo was needed (v1.0's decision still holds).
+
+## v1.4: fail before the schedule means nothing
+
+A partition demo keeps a two-node side. On four nodes that side is not a
+minority, so the demo would run and report a meaningless result.
+- **The demo refuses** (`IllegalArgumentException`, "needs at least 5 nodes").
+- **The runner refuses earlier,** for the whole plan, before the first run,
+  so a mistake never costs an hour of runs.
+- **One shared helper** (`RaftScenario.cluster`) builds every demo's cluster
+  and checks its minimum, so the four demos cannot drift apart.
+
+## v1.4: keep the old format when nothing varies
+
+The four cluster columns appear only in plans with `cluster` lines.
+- **Why:** the eight committed datasets must regenerate byte for byte. Adding
+  columns with constant values would have broken that for no information.
+- **The cost:** two table layouts. `ExperimentRunner.runColumns(plan)` and
+  `groupColumns(plan)` are the only places that decide which one, and charts
+  find columns by name (`ResultTable.rowsWhere`), not by position.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

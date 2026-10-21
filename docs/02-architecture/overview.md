@@ -44,6 +44,10 @@ on its own.
 - Since v1.3 a `Timeline` replays each finished run's typed trace into per-tick
   series and time metrics. It adds no code to the simulation. The line charts
   are in `chart`, under the same rules as the bar charts.
+- Since v1.4 a plan may name clusters (`ClusterShape`: nodes and timing).
+  `Scenario` states its own cluster and the smallest one its schedule makes
+  sense on, and the runner checks every pair before running. Only `app` knows
+  how a demo is built on a given size.
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).

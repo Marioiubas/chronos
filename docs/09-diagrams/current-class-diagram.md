@@ -389,7 +389,9 @@ classDiagram
     class Scenario {
         <<interface>>
         +name() String
-        +run(NetworkConditions) ScenarioRun
+        +shape() ClusterShape
+        +minimumNodes() int
+        +run(NetworkConditions, ClusterShape) ScenarioRun
     }
     class ScenarioRun {
         <<record>>
@@ -418,7 +420,7 @@ classDiagram
     class ExperimentRunner {
         -TreeMap~String,Scenario~ catalog
         +run(ExperimentPlan) ResultTable
-        +summarize(ResultTable)$ ResultTable
+        +summarize(ExperimentPlan, ResultTable)$ ResultTable
     }
     class ResultTable {
         <<record>>
@@ -466,7 +468,8 @@ classDiagram
 knows no other chronos type. `ScenarioCatalog`, its `Named` record,
 `ExperimentCommands`, and `Provenance` live in `app`. The interface is declared
 where it is consumed, and `app` implements it, so `experiment` never depends on
-`app`.
+`app`. (`shape()`, `minimumNodes()`, and the shape parameter of `run` came with
+v1.4.)
 
 ## Timelines and line charts (v1.3)
 
@@ -523,6 +526,60 @@ finished run's trace. Callers see only `value` and `metric`. `ExperimentPlan`
 gains an optional list of `Series` (`series` lines). `LineData` (with `Line`
 and `Point`) and `LineChart` live in `chart` under the same rules as the bar
 chart ([ADR-0014](../05-decisions/0014-time-series-metrics.md)).
+
+## Clusters in plans (v1.4)
+
+```mermaid
+classDiagram
+    class ClusterShape {
+        <<record>>
+        +int nodes
+        +long timeoutMin
+        +long timeoutMax
+        +long heartbeat
+        +of(int, RaftConfig)$ ClusterShape
+        +applyTo(RaftConfig) RaftConfig
+        +cells() List~String~
+        +format() String
+        +tag() String
+        +parse(String)$ ClusterShape
+    }
+    class ExperimentPlan {
+        <<record>>
+        +List~ClusterShape~ clusters
+        +runs() List~RunSpec~
+    }
+    class RunSpec {
+        <<record>>
+        +Optional~ClusterShape~ cluster
+    }
+    class ExperimentRunner {
+        +requireRunnable(ExperimentPlan)
+        +runColumns(ExperimentPlan)$ List~String~
+        +groupColumns(ExperimentPlan)$ List~String~
+        +summarizeTimelines(ExperimentPlan, ResultTable)$ ResultTable
+    }
+    class ResultTable {
+        <<record>>
+        +rowsWhere(Map) ResultTable
+    }
+    class Named {
+        <<record>>
+        +ClusterShape shape
+        +int minimumNodes
+    }
+    ExperimentPlan --> ClusterShape
+    ExperimentPlan ..> RunSpec
+    RunSpec --> ClusterShape
+    ExperimentRunner ..> ClusterShape : checks minimumNodes
+    Named --> ClusterShape : own cluster
+    ClusterShape ..> RaftConfig : validates, applies timing
+```
+
+A run without a plan cluster uses its scenario's `shape()`. `ClusterShape`
+lives in `experiment`; `Named` (in `app`) holds each demo's own cluster
+(`DEMO_SHAPE`: five nodes, 20–40, 8) or a script's header cluster
+([ADR-0015](../05-decisions/0015-cluster-shapes-in-plans.md)).
 
 [Domain model](../02-architecture/domain-model.md) ·
 [OOP mapping](../03-java-oop/design-decisions.md)

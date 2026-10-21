@@ -11,8 +11,12 @@ tags: [chronos]
 
 ## Current state (2026-10-21)
 
-**v0.1 through v1.3 are complete; v1.4 is in progress.** The owner chose each milestone after the
+**v0.1 through v1.4 are complete.** The owner chose each milestone after the
 original roadmap ended at v1.0.
+- **v1.4 cluster size and Raft timing in plans:**
+  [ADR-0015](../05-decisions/0015-cluster-shapes-in-plans.md),
+  [EXP-0019](../06-experiments/EXP-0019-timing-and-size.md), and the
+  [v1.4 journal](../07-journal/2026-10-21-v1.4-cluster-shapes.md).
 - **v1.3 time-series metrics:** [ADR-0014](../05-decisions/0014-time-series-metrics.md),
   [EXP-0017](../06-experiments/EXP-0017-stale-leader-time.md),
   [EXP-0018](../06-experiments/EXP-0018-availability-under-loss.md), and the
@@ -90,17 +94,26 @@ For each milestone:
 8. For a new experiment, commit and push the plan and hypotheses before the
    first run (pre-registration, as in EXP-0011).
 
-## Next step: v1.4, then v1.5
+## Next step: v1.5
 
 After v1.3 the owner chose two milestones: "go ahead with the two candidates".
-- **v1.4: cluster size and Raft timing in plans**
-  ([ADR-0015](../05-decisions/0015-cluster-shapes-in-plans.md)), with the
-  pre-registered EXP-0019. In progress.
-- **v1.5: client retries with deduplication.** It starts after v1.4 is verified
-  and recorded, with ADR-0016 first. It would turn EXP-0015's "rejected"
-  commands into applied ones.
+v1.4 is done.
+- **v1.5: client retries with deduplication**, with ADR-0016 first. It would
+  turn EXP-0015's "rejected" commands into applied ones. The draft design: a
+  client as a node on the network (so replies can be lost), request IDs in log
+  entries, and per-client sessions in the state machine (Ongaro 2014, §6.3).
 
 After v1.5 no milestone is authorized: ask the owner.
+
+**Lessons from v1.4:**
+- When a feature generalizes a fixed value, make the old value a control arm:
+  EXP-0019's five-node, heartbeat-8 cluster reproduced two earlier datasets
+  row for row, and a unit test checks the same in miniature.
+- Add columns only when they carry information. Constant columns would have
+  broken every committed dataset.
+- A summary computed by the tool beats one computed by a scratch script: the
+  new timeline summary reproduced EXP-0017's and EXP-0018's hand-computed
+  means, so those numbers are now checkable with the JDK alone.
 
 **Lessons from v1.3:**
 - Keep new measurements out of committed tables. The timeline and series
@@ -128,6 +141,6 @@ After v1.5 no milestone is authorized: ask the owner.
   original test. Write a separate test that asserts safety and records the
   liveness outcome exactly.
 
-Owner items still open: the student's explain-back (study plan items 1–33),
+Owner items still open: the student's explain-back (study plan items 1–36),
 rehearsing and rewriting the presentation, course rules, a license, CI billing,
 and a run of the laboratory on a real desktop.

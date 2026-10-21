@@ -126,6 +126,21 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
 33. **Settling or diverged? (v1.3):** using EXP-0018's timeline table, show for
     EXP-0011's 12 non-converged runs that each was settling when the horizon
     cut it off. Why was this a manual replay in v1.0 and a query now?
+34. **A cluster line by hand (v1.4):** write a plan with `scenario stale-leader`
+    and `cluster nodes=7 timeout=20-40 heartbeat=8`, run `experiment`, and find
+    the four new columns. Then add `scenario partition-minority-leader` and
+    `cluster nodes=4 timeout=20-40 heartbeat=8`. Explain the error, and why it
+    appears before any run (`ExperimentRunner.requireRunnable`).
+35. **The control (v1.4):** explain why EXP-0019's five-node, heartbeat-8 rows
+    must equal EXP-0016's, and which code makes that true (`ClusterShape.of`,
+    `applyTo`, and the demos' and scripts' own shapes). Which test checks it
+    without running EXP-0019?
+36. **Heartbeats per window (v1.4):** using EXP-0019, explain why PreVote alone
+    lost a leader at heartbeat 12 but not at 4 or 8, and why CheckQuorum's cost
+    rises from 0 to about 97 unavailable ticks between heartbeat 4 and 12. Then
+    explain why a three-node cluster pays more for CheckQuorum than a
+    seven-node one, while a seven-node cluster without options loses more
+    leaders.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

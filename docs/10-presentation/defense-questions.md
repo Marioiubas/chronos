@@ -74,6 +74,16 @@ tags: [chronos]
   EXP-0011's replays)?
 - EXP-0017's seed 14 shows 0 unavailable ticks. Why is that an edge of the
   definition and not a fact about availability?
+- Why do the four cluster columns appear only in plans with `cluster` lines?
+  What would have broken otherwise?
+- Why does a partition demo refuse four nodes, and why does the runner check
+  every cluster before the first run?
+- "PreVote stops all churn under loss" (EXP-0014): why is that a property of
+  heartbeat 8 out of a 20-tick timeout, not of PreVote alone (EXP-0019)?
+- Why does CheckQuorum cost almost nothing at heartbeat 4 and almost undo
+  PreVote at heartbeat 12? What does that suggest for choosing a heartbeat?
+- Why did H6 (three nodes pay more for CheckQuorum than seven) pass only
+  narrowly, and what would make the answer firmer?
 - Why can a 3-node majority side stay leaderless longer than a 5-node cluster?
 - What does `RaftCluster` do, and why does it have no method that changes a node?
 - Why does the laboratory window never see a `RaftNode`, and what enforces that?

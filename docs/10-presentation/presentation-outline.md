@@ -95,6 +95,7 @@ rule (current term only, hence the no-op), and the monitors' list.
 - Implemented: elections, heartbeats, log replication, commitment, apply,
   durable versus volatile state on crash and recovery.
 - Opt-in since v1.1: PreVote (slide 12b); since v1.2: CheckQuorum (slide 12c).
+  Since v1.4, experiments can vary the heartbeat and the cluster size (slide 12e).
 - Not implemented: leadership transfer, membership changes, snapshots, client
   retries.
 - The monitors check election safety, log matching, leader completeness, and
@@ -227,6 +228,27 @@ pipeline plan → runs → metrics → CSV → summary → chart, and a provenan
 - **An old question answered:** EXP-0011's non-converged runs were still
   settling when the run ended. A manual analysis is now a table lookup.
 
+## 12e. Result 6: heartbeat and cluster size (EXP-0019)
+
+**Shows:** the `available` line charts of
+[EXP-0019](../06-experiments/EXP-0019-timing-and-size.md) at 300‰ for
+heartbeat 4 and heartbeat 12 (five nodes), side by side.
+
+**Notes:**
+- **New in v1.4:** a plan can name clusters (size, timeouts, heartbeat). The
+  same four arms ran on five clusters, 1800 runs in about 4 seconds.
+- **The earlier results depend on the heartbeat.** At heartbeat 4 (five
+  heartbeats per minimum timeout) even the unprotected cluster rarely loses a
+  leader: 2.4 ticks without one at 30% loss. At heartbeat 12, PreVote alone
+  lost a leader in 4 of 30 runs.
+- **CheckQuorum's cost** with PreVote at 30% loss: 0, 23, and 96 ticks without
+  a leader at heartbeat 4, 8, and 12. At 12 it takes back most of what
+  PreVote gave.
+- **Cluster size cuts both ways:** seven nodes lose more leaders without
+  options (more followers to time out); three nodes pay more for CheckQuorum
+  (a leader needs its only two peers' replies). The second difference was
+  small and is reported as narrow.
+
 ## 13. How it is verified
 
 **Shows:** the `verify` output (test count, architecture, docs, golden-master
@@ -243,13 +265,15 @@ demos) and the mutation-probe totals from
 
 ## 14. Limits and future work
 
-**Shows:** a short list: PreVote is opt-in and there is no CheckQuorum; no
-membership changes or snapshots; ticks are not seconds; one cluster size;
-end-of-run metrics only; a bar chart as the only chart.
+**Shows:** a short list: no membership changes or snapshots; ticks are not
+seconds; loss is independent per message; "available" sees partitions, not
+loss; latency is fixed at 2 ticks in every experiment; clients do not retry
+(until v1.5).
 
 **Notes:**
-- Name the next experiment you would run (for example, CheckQuorum against a
-  cut-off leader that still accepts commands) and what would falsify it.
+- Name the next experiment you would run (for example, a longer minimum
+  timeout at the same heartbeat, to separate the window from the ratio) and
+  what would falsify it.
 
 ## 15. AI assistance and my role
 

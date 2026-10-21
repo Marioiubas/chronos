@@ -75,7 +75,8 @@ and `lab` also take `prevote=on` and `checkquorum=on`),
 `java -jar build/chronos.jar ordering` (v0.1 ordering demo), `lab` (window; needs a display),
 `script FILE` (replay a lab script), `render FILE PNG`, `experiment PLAN` (CSV rows),
 `timeline PLAN` (time metrics per run), or `report PLAN DIR` (CSVs with provenance, and
-charts; plans with `series` lines also get timeline and series tables and line charts). Generated outputs stay in ignored `build/`;
+charts; plans with `series` lines also get timeline, timeline-summary, and series tables
+and line charts; `cluster` lines run every scenario on other sizes and timings, ADR-0015). Generated outputs stay in ignored `build/`;
 committed datasets live in `docs/06-experiments/data/` and are regenerated at a clean revision.
 `tools/LabWalkthrough.java` checks the real window manually (Xvfb in the cloud session).
 Record actual command, JDK/OS, result, source revision, and limitations. Report
