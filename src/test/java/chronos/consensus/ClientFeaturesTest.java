@@ -153,6 +153,28 @@ public final class ClientFeaturesTest {
         assertEquals(List.of("t=5 ReadIndex[term=1, read=n4#1]", "t=25 ReadIndex[term=1, read=n5#1]"),
                 receivedOfKind(silent, N2, "ReadIndex"));
         assertEquals(List.of(), receivedOfKind(silent, N5, "QueryReply"));
+        // A crash loses the request out and the reads waiting (t=6); after the recovery (t=7) and n2's next
+        // heartbeat (t=12), a new query gets a request of its own.
+        var crashed = cluster(5, server(FOLLOWING), plans(
+                N2, leadingN2(),
+                N4, List.of(query(3, 1), query(14, 2)),
+                N5, List.of(query(5, 1))));
+        crashed.network().scheduleCrash(new SimTime(6), N1);
+        crashed.network().scheduleRecover(new SimTime(7), N1);
+        run(crashed, 17);
+        assertEquals(List.of("t=5 ReadIndex[term=1, read=n4#1]", "t=16 ReadIndex[term=1, read=n4#2]"),
+                receivedOfKind(crashed, N2, "ReadIndex"));
+        assertEquals(List.of(), receivedOfKind(crashed, N5, "QueryReply"));
+        // n3's vote request of term 2 (t=7) leaves n1 without a leader while its request is still out: a query
+        // arriving then (t=9) is refused at once, not queued behind that request.
+        var leaderless = cluster(5, server(FOLLOWING), plans(
+                N2, leadingN2(),
+                N3, List.of(new Planned(6, N1, new RaftMessage.RequestVote(2, 1, 1))),
+                N4, List.of(query(3, 1)),
+                N5, List.of(query(8, 1))));
+        run(leaderless, 12);
+        assertEquals(List.of("t=10 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=null]"),
+                receivedOfKind(leaderless, N5, "QueryReply"));
     }
 
     private void leaderHoldsAReadIndexRequestLikeItsOwnQuery() {
