@@ -167,6 +167,10 @@ public final class MembershipScenarioTest {
         cluster.network().runUntil(new SimTime(150), 100_000);
         assertEquals(follower + ":add-n3:rejected-not-leader@100," + leader + ":add-n3@101:aborted-timeout@121",
                 MembershipScenario.changes(cluster));
+        // The metrics count the start and the abort; a refusal is no change.
+        var metrics = RunMetrics.of(new ScenarioRun(cluster, 0));
+        assertEquals(List.of(1L, 0L, 1L, 0L), Stream.of(Metric.MEMBERSHIP_CHANGES, Metric.MEMBERSHIP_COMMITTED,
+                Metric.MEMBERSHIP_ABORTED, Metric.MEMBERSHIP_TICKS).map(metric -> metrics.get(metric).orElseThrow()).toList());
         // A change still open when the run ends shows only its start.
         cluster.network().scheduleRecover(new SimTime(150), new NodeId(3));
         cluster.network().scheduleInput(new SimTime(151), leader, new AddServer(new NodeId(3)));

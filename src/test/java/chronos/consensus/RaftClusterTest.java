@@ -575,6 +575,13 @@ public final class RaftClusterTest {
     private void sparesJoinAndALeaderLeavesThroughTheLog() {
         var n4 = new NodeId(4);
         var n5 = new NodeId(5);
+        // Until a change commits, the final logs are checked against the initial members: with n3 down, the
+        // entries are on two of their three logs, a majority, though on only two of the five servers.
+        var reduced = withSpares(CONFIG, NetworkConditions.FIXED, 30);
+        reduced.network().scheduleCrash(new SimTime(1), new NodeId(3));
+        reduced.network().runUntil(new SimTime(100), 100_000);
+        assertTrue(reduced.node(reduced.currentLeader().orElseThrow()).commitIndex() > 1);
+        assertEquals(List.of(), reduced.violations());
         var cluster = withSpares(CONFIG, NetworkConditions.FIXED, 30);
         assertEquals(Membership.of(List.of(new NodeId(1), new NodeId(2), new NodeId(3))), cluster.bootstrap());
         assertEquals(5, cluster.members().size());

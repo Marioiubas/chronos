@@ -33,6 +33,7 @@ public final class MembershipTest {
         var suite = new MembershipTest();
         return List.of(
                 new TestCase("MembershipTest.spareStandsOnlyOnceItIsAMember", suite::spareStandsOnlyOnceItIsAMember),
+                new TestCase("MembershipTest.anEmptyMembershipNeverStands", suite::anEmptyMembershipNeverStands),
                 new TestCase("MembershipTest.outsiderStandsUncountedUntilItKnowsItsRemovalCommitted", suite::outsiderStandsUncountedUntilItKnowsItsRemovalCommitted),
                 new TestCase("MembershipTest.knownRemovalNeverStandsUntilARecoveryForgetsIt", suite::knownRemovalNeverStandsUntilARecoveryForgetsIt),
                 new TestCase("MembershipTest.votesAndAcknowledgementsCountOnlyMembers", suite::votesAndAcknowledgementsCountOnlyMembers),
@@ -43,6 +44,7 @@ public final class MembershipTest {
                 new TestCase("MembershipTest.learnerWithoutProgressIsAbandoned", suite::learnerWithoutProgressIsAbandoned),
                 new TestCase("MembershipTest.removalIsReadyAtOnceAndStopsHeartbeatsToTheRemoved", suite::removalIsReadyAtOnceAndStopsHeartbeatsToTheRemoved),
                 new TestCase("MembershipTest.leaderRemovingItselfStepsDownOnceItsRemovalCommits", suite::leaderRemovingItselfStepsDownOnceItsRemovalCommits),
+                new TestCase("MembershipTest.leaderRemovingItselfChecksQuorumAndReadsWithoutItself", suite::leaderRemovingItselfChecksQuorumAndReadsWithoutItself),
                 new TestCase("MembershipTest.changesAndTransfersAreRefusedUnlessALeaderCanMakeThem", suite::changesAndTransfersAreRefusedUnlessALeaderCanMakeThem),
                 new TestCase("MembershipTest.leadershipLossAbortsTheChangeInItsOwnTerm", suite::leadershipLossAbortsTheChangeInItsOwnTerm),
                 new TestCase("MembershipTest.truncatedConfigurationFallsBack", suite::truncatedConfigurationFallsBack),
@@ -119,6 +121,17 @@ public final class MembershipTest {
         assertEquals(List.of("t=28 RequestVote[term=2, lastLogIndex=2, lastLogTerm=1]"),
                 receivedOfKind(cluster, N2, "RequestVote"));
         assertEquals(FIRST_THREE, cluster.subject().membership());
+    }
+
+    private void anEmptyMembershipNeverStands() {
+        // No leader can make an empty configuration (the last member cannot be removed), but an initial log can hold
+        // one. Uncommitted, it would let an outsider stand; empty, it never does (ADR-0021, decision 5).
+        var node = new RaftNode(PROMPT, THREE, FIRST_THREE, List.of(NOOP_1, LogEntry.configuration(1, Membership.EMPTY)));
+        var cluster = cluster(3, node, Map.of());
+        run(cluster, 40);
+        assertEquals(Membership.EMPTY, cluster.subject().membership());
+        assertEquals(List.of(), fired(cluster, RaftNode.ELECTION_TIMER));
+        assertEquals(List.of(), receivedOfKind(cluster, N2, "RequestVote"));
     }
 
     private void outsiderStandsUncountedUntilItKnowsItsRemovalCommitted() {
@@ -244,6 +257,15 @@ public final class MembershipTest {
         assertEquals(List.of(), fired(cluster, RaftNode.CATCHUP_TIMER));
         assertTrue(receivedOfKind(cluster, N3, "AppendEntries").contains("t=14 AppendEntries[term=1, prevLogIndex=0,"
                 + " prevLogTerm=0, entries=[" + NOOP_1 + ", " + LogEntry.configuration(1, ALL_FOUR) + "], leaderCommit=1]"));
+        // A command at t=10 reaches n4 while it waits; its progress at t=12 does not restart the cancelled timer.
+        var progressing = cluster(4, server(PROMPT, FOUR, FIRST_THREE), plans(
+                N2, vote(ack(12, 1)), N4, List.of(ack(9, 1), ack(11, 2))));
+        progressing.network().scheduleInput(new SimTime(8), N1, new AddServer(N4));
+        progressing.network().scheduleInput(new SimTime(10), N1, new ClientCommand("a"));
+        run(progressing, 30);
+        assertEquals(List.of("t=13 MembershipAdopted[index=3, membership=n1,n2,n3,n4]"),
+                observed(progressing, MembershipAdopted.class));
+        assertEquals(List.of(), fired(progressing, RaftNode.CATCHUP_TIMER));
     }
 
     private void aRoundOfAFullTimeoutIsNotFastEnough() {
@@ -357,6 +379,26 @@ public final class MembershipTest {
         assertEquals(Membership.of(List.of(N2, N3)), cluster.subject().membership());
     }
 
+    private void leaderRemovingItselfChecksQuorumAndReadsWithoutItself() {
+        // With CheckQuorum, n1 removes itself at t=10, and n4, a client, asks a READ_INDEX query that arrives then.
+        // n2 confirms the read's round at t=12, but n1 no longer counts itself: one of two members is not a
+        // majority, so the query waits. At the quorum check of t=13, n2 alone is not a majority either: n1 steps
+        // down, aborting the removal and refusing the query.
+        var cluster = cluster(4, server(PROMPT.withCheckQuorum(true), THREE, FIRST_THREE), plans(
+                N2, vote(ack(8, 1), new Planned(11, N1, new RaftMessage.AppendReply(1, true, 2, 1))),
+                N4, List.of(new Planned(9, N1, new ClientQuery(1, "x", ReadMode.READ_INDEX)))));
+        cluster.network().scheduleInput(new SimTime(10), N1, new RemoveServer(N1));
+        run(cluster, 12);
+        assertEquals(Membership.of(List.of(N2, N3)), cluster.subject().membership());
+        assertEquals(Role.LEADER, cluster.subject().state().role());
+        run(cluster, 14);
+        assertEquals(new RaftState(1, Role.FOLLOWER, N1, null), cluster.subject().state());
+        assertEquals(List.of("t=13 MembershipChangeAborted[term=1, change=RemoveServer[server=n1], reason=LEADERSHIP_LOST]"),
+                observed(cluster, MembershipChangeAborted.class));
+        assertEquals(List.of("t=14 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=null]"),
+                receivedOfKind(cluster, N4, "QueryReply"));
+    }
+
     private void changesAndTransfersAreRefusedUnlessALeaderCanMakeThem() {
         var follower = cluster(4, server(PROMPT, FOUR, FIRST_THREE), Map.of());
         follower.network().scheduleInput(new SimTime(1), N1, new AddServer(N4));
@@ -391,6 +433,12 @@ public final class MembershipTest {
         assertEquals(Role.LEADER, alone.subject().state().role());
         assertEquals(List.of("t=7 MembershipChangeRejected[change=RemoveServer[server=n1], reason=LAST_MEMBER]"),
                 observed(alone, MembershipChangeRejected.class));
+        // One of two can be: the leader alone is then a majority, so the removal commits as it is appended.
+        var pair = cluster(2, server(PROMPT, List.of(N1, N2), Membership.of(List.of(N1, N2))), plans(N2, vote(ack(8, 1))));
+        pair.network().scheduleInput(new SimTime(10), N1, new RemoveServer(N2));
+        run(pair, 10);
+        assertEquals(List.of("t=10 MembershipChangeCommitted[term=1, change=RemoveServer[server=n2], index=2]"),
+                observed(pair, MembershipChangeCommitted.class));
         var outsider = cluster(4, server(PROMPT, THREE, FIRST_THREE), Map.of());
         outsider.network().scheduleInput(new SimTime(1), N1, new AddServer(N4));
         assertThrows(IllegalArgumentException.class, () -> run(outsider, 1));
@@ -411,6 +459,18 @@ public final class MembershipTest {
         run(n3, 40);
         assertEquals(List.of(), fired(n3, RaftNode.CATCHUP_TIMER));
         assertEquals(1, observed(n3, MembershipChangeAborted.class).size());
+        // A crash forgets the change without an observation: the only member, leading again from t=15 after its
+        // recovery, may start another at t=16.
+        var crashed = cluster(2, server(PROMPT, List.of(N1, N2), Membership.of(List.of(N1))), Map.of());
+        crashed.network().scheduleInput(new SimTime(7), N1, new AddServer(N2));
+        crashed.network().scheduleCrash(new SimTime(8), N1);
+        crashed.network().scheduleRecover(new SimTime(9), N1);
+        crashed.network().scheduleInput(new SimTime(16), N1, new AddServer(N2));
+        run(crashed, 16);
+        assertEquals(List.of("t=7 MembershipChangeStarted[term=1, change=AddServer[server=n2]]",
+                "t=16 MembershipChangeStarted[term=2, change=AddServer[server=n2]]"),
+                observed(crashed, MembershipChangeStarted.class));
+        assertEquals(List.of(), observed(crashed, MembershipChangeRejected.class));
     }
 
     private void truncatedConfigurationFallsBack() {
@@ -481,12 +541,20 @@ public final class MembershipTest {
         var spare = cluster(3, server(PROMPT, THREE, Membership.EMPTY), plans(
                 N2, List.of(new Planned(1, N1, new RaftMessage.InstallSnapshot(1, Snapshot.of(2, 1, values, sessions, 2))),
                         new Planned(3, N1, new RaftMessage.InstallSnapshot(1,
-                                Snapshot.of(4, 1, values, sessions, 4, FIRST_THREE))))));
+                                Snapshot.of(4, 1, values, sessions, 4, FIRST_THREE))),
+                        // As leader of term 2, n2 sends one further on with the same membership.
+                        new Planned(12, N1, new RaftMessage.InstallSnapshot(2,
+                                Snapshot.of(6, 1, values, sessions, 6, FIRST_THREE))))));
         run(spare, 3);
         assertEquals(Membership.EMPTY, spare.subject().membership());
         assertEquals(List.of(), observed(spare, MembershipAdopted.class));
         run(spare, 11);
         assertEquals(List.of("t=4 MembershipAdopted[index=4, membership=n1,n2,n3]"), observed(spare, MembershipAdopted.class));
         assertEquals(List.of(10L), fired(spare, RaftNode.ELECTION_TIMER));
+        // The same membership, now from index 6, is observed again: the monitor checks a configuration entry
+        // against where its node's membership comes from.
+        run(spare, 13);
+        assertEquals(List.of("t=4 MembershipAdopted[index=4, membership=n1,n2,n3]",
+                "t=13 MembershipAdopted[index=6, membership=n1,n2,n3]"), observed(spare, MembershipAdopted.class));
     }
 }
