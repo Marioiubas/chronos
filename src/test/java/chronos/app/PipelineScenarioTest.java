@@ -1,5 +1,7 @@
 package chronos.app;
 
+import chronos.consensus.ClientPolicy;
+import chronos.consensus.RaftClient;
 import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftConfig;
 import chronos.core.NodeId;
@@ -85,6 +87,9 @@ public final class PipelineScenarioTest {
             var run = PipelineScenario.run(4, nodes, RaftScenario.LATENCY, RaftScenario.CONFIG, NetworkConditions.FIXED);
             assertEquals(nodes, run.cluster().members().size());
             assertEquals(new NodeId(nodes + 1), run.client());
+            // EXP-0026's client: exactly once from t=40, retrying after 20 ticks, with the window asked for.
+            assertEquals(ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 40, 20).withWindow(4),
+                    run.cluster().clients().get(run.client()).policy());
             assertEquals(16L, value(metrics(run), Metric.CLIENT_COMPLETED));
         }
         assertThrows(IllegalArgumentException.class, () -> PipelineScenario.run(4, 2, RaftScenario.LATENCY,
