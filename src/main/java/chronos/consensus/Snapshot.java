@@ -19,10 +19,13 @@ import java.util.stream.Collectors;
  * executed, together with the term of the entry at {@code index}, which anchors the log after it.
  * It also keeps the membership of the latest configuration entry at or below {@code index}
  * (ADR-0021; §5.1), or null when no such entry exists, and then prints exactly as before.
- * Immutable: the maps are copied.
+ * {@code floors} keeps the floor of each session that has one (ADR-0022): every number below it
+ * counts as executed, and the session keeps only numbers at or above it. Without floors it prints
+ * exactly as before. Immutable: the maps are copied.
  */
 public record Snapshot(long index, long term, SortedMap<String, String> values,
-        SortedMap<NodeId, SortedSet<Long>> sessions, long executed, Membership membership) {
+        SortedMap<NodeId, SortedSet<Long>> sessions, SortedMap<NodeId, Long> floors, long executed,
+        Membership membership) {
     public Snapshot {
         if (index < 1 || term < 1) {
             throw new IllegalArgumentException("A snapshot covers at least one entry, of a term >= 1");
@@ -35,12 +38,26 @@ public record Snapshot(long index, long term, SortedMap<String, String> values,
         sessions.forEach((client, sequences) -> copied.put(Objects.requireNonNull(client, "client"),
                 Collections.unmodifiableSortedSet(new TreeSet<>(sequences))));
         sessions = Collections.unmodifiableSortedMap(copied);
+        floors = Collections.unmodifiableSortedMap(new TreeMap<>(floors));
+        for (var floor : floors.entrySet()) {
+            SortedSet<Long> kept = sessions.get(floor.getKey());
+            if (floor.getValue() < 1 || (kept != null && !kept.isEmpty() && kept.first() < floor.getValue())) {
+                throw new IllegalArgumentException("A floor is at least 1, and a session keeps no number below it: "
+                        + floor.getKey() + " has floor " + floor.getValue() + " and " + kept);
+            }
+        }
     }
 
-    /** A snapshot below every configuration entry. */
+    /** A snapshot below every configuration entry, without floors. */
     public Snapshot(long index, long term, SortedMap<String, String> values, SortedMap<NodeId, SortedSet<Long>> sessions,
             long executed) {
         this(index, term, values, sessions, executed, null);
+    }
+
+    /** A snapshot without floors. */
+    public Snapshot(long index, long term, SortedMap<String, String> values, SortedMap<NodeId, SortedSet<Long>> sessions,
+            long executed, Membership membership) {
+        this(index, term, values, sessions, new TreeMap<>(), executed, membership);
     }
 
     /** A snapshot of live state, copied: {@code values} and {@code sessions} may change afterwards. */
@@ -52,18 +69,41 @@ public record Snapshot(long index, long term, SortedMap<String, String> values,
     /** Like {@link #of(long, long, Map, Map, long)}, keeping {@code membership}, null for none (ADR-0021). */
     public static Snapshot of(long index, long term, Map<String, String> values, Map<NodeId, ? extends Set<Long>> sessions,
             long executed, Membership membership) {
-        var sortedSessions = new TreeMap<NodeId, SortedSet<Long>>();
-        sessions.forEach((client, sequences) -> sortedSessions.put(client, new TreeSet<>(sequences)));
-        return new Snapshot(index, term, new TreeMap<>(values), sortedSessions, executed, membership);
+        return of(index, term, values, sessions, Map.of(), executed, membership);
     }
 
-    /** Sessions print as ranges of sequence numbers, for example {@code n6:1-12,14}, so a trace line stays short. */
+    /** Like {@link #of(long, long, Map, Map, long, Membership)}, keeping the sessions' floors (ADR-0022). */
+    public static Snapshot of(long index, long term, Map<String, String> values, Map<NodeId, ? extends Set<Long>> sessions,
+            Map<NodeId, Long> floors, long executed, Membership membership) {
+        var sortedSessions = new TreeMap<NodeId, SortedSet<Long>>();
+        sessions.forEach((client, sequences) -> sortedSessions.put(client, new TreeSet<>(sequences)));
+        return new Snapshot(index, term, new TreeMap<>(values), sortedSessions, new TreeMap<>(floors), executed,
+                membership);
+    }
+
+    /**
+     * Sessions print as ranges of sequence numbers, for example {@code n6:1-12,14}, so a trace line stays short;
+     * a floor comes first, as in {@code n6:<5,5-7} (ADR-0022).
+     */
     @Override
     public String toString() {
+        var clients = new TreeSet<NodeId>(sessions.keySet());
+        clients.addAll(floors.keySet());
         return "Snapshot[index=" + index + ", term=" + term + ", values=" + values + ", sessions={"
-                + sessions.entrySet().stream().map(session -> session.getKey() + ":" + ranges(session.getValue()))
-                        .collect(Collectors.joining(", "))
+                + clients.stream().map(client -> client + ":" + session(client)).collect(Collectors.joining(", "))
                 + "}, executed=" + executed + (membership == null ? "" : ", membership=" + membership) + "]";
+    }
+
+    private String session(NodeId client) {
+        var parts = new ArrayList<String>();
+        if (floors.containsKey(client)) {
+            parts.add("<" + floors.get(client));
+        }
+        SortedSet<Long> kept = sessions.get(client);
+        if (kept != null && !kept.isEmpty()) {
+            parts.add(ranges(kept));
+        }
+        return String.join(",", parts);
     }
 
     private static String ranges(SortedSet<Long> sequences) {

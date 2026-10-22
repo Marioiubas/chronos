@@ -127,7 +127,7 @@ public final class StaleReadScenarioTest {
                 .trace(), StaleReadScenario.run(ReadMode.LOCAL, RaftScenario.NODES, RaftScenario.LATENCY, RaftScenario.CONFIG,
                 NetworkConditions.FIXED).cluster().network().trace());
         for (int nodes : List.of(3, 7)) {
-            for (ReadMode mode : ReadMode.values()) {
+            for (ReadMode mode : StaleReadScenario.MODES) {
                 var run = StaleReadScenario.run(mode, nodes, RaftScenario.LATENCY, RaftScenario.CONFIG, new NetworkConditions(1, 0, 0));
                 assertEquals(nodes, run.cluster().members().size());
                 assertEquals(new NodeId(nodes + 1), run.writer());
@@ -158,7 +158,7 @@ public final class StaleReadScenarioTest {
                 ReadMode.LOCAL, List.of(2L, 1L, 8L, 2L),
                 // 60-68 (a confirmed round adds a round trip) and 114-286 (across the cut, until after the heal).
                 ReadMode.READ_INDEX, List.of(2L, 0L, 180L, 2L));
-        for (ReadMode mode : ReadMode.values()) {
+        for (ReadMode mode : StaleReadScenario.MODES) {
             var run = StaleReadScenario.run(mode, RaftScenario.CONFIG, NetworkConditions.FIXED);
             var metrics = chronos.experiment.RunMetrics.of(new chronos.experiment.ScenarioRun(run.cluster(), run.events()));
             var values = java.util.stream.Stream.of(chronos.experiment.Metric.CLIENT_READS, chronos.experiment.Metric.STALE_READS,

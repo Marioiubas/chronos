@@ -94,6 +94,17 @@ public final class RaftClientTest {
         return new Setup(network, servers);
     }
 
+    /** The client's timer firings, as {@code t=T name}. */
+    private static List<String> timers(Setup setup) {
+        var fired = new ArrayList<String>();
+        for (TraceEvent event : setup.network().trace()) {
+            if (event instanceof TraceEvent.TimerFired(SimTime time, NodeId node, String name) && node.equals(N4)) {
+                fired.add("t=" + time.ticks() + " " + name);
+            }
+        }
+        return fired;
+    }
+
     private static RaftClient client(RaftClient.Mode mode, long timeout, String... commands) {
         return new RaftClient(SERVERS, List.of(commands), mode, 1, timeout);
     }
@@ -119,7 +130,11 @@ public final class RaftClientTest {
                 new TestCase("RaftClientTest.readsAreQueriesObservedWithTheirAnswer", suite::readsAreQueriesObservedWithTheirAnswer),
                 new TestCase("RaftClientTest.readsAreRetriedInEveryModeWithNewNumbers", suite::readsAreRetriedInEveryModeWithNewNumbers),
                 new TestCase("RaftClientTest.inputsQueueBehindTheCurrentOperation", suite::inputsQueueBehindTheCurrentOperation),
-                new TestCase("RaftClientTest.validatesReadsAndWhichReplyAnswersThem", suite::validatesReadsAndWhichReplyAnswersThem)
+                new TestCase("RaftClientTest.validatesReadsAndWhichReplyAnswersThem", suite::validatesReadsAndWhichReplyAnswersThem),
+                new TestCase("RaftClientTest.aWindowKeepsSeveralOutstandingEachRetriedOnItsOwn", suite::aWindowKeepsSeveralOutstandingEachRetriedOnItsOwn),
+                new TestCase("RaftClientTest.theFloorIsTheLowestWriteWithoutASuccess", suite::theFloorIsTheLowestWriteWithoutASuccess),
+                new TestCase("RaftClientTest.followerReadsStartAtHomeAndRetryLikeAnyRead", suite::followerReadsStartAtHomeAndRetryLikeAnyRead),
+                new TestCase("RaftClientTest.validatesItsPolicy", suite::validatesItsPolicy)
         );
     }
 
@@ -288,5 +303,89 @@ public final class RaftClientTest {
         var read = setup(4, reader(RaftClient.Mode.EXACTLY_ONCE, ReadMode.LOCAL, 1, 10, "?x"), Map.of(
                 N1, List.of(new Planned(2, N4, applied(1, N1)))));
         assertThrows(IllegalArgumentException.class, () -> read.network().runUntil(new SimTime(4), 1000));
+    }
+
+    private void aWindowKeepsSeveralOutstandingEachRetriedOnItsOwn() {
+        // A window of 3 sends a, b, and c at once. n1 applies b (t=3), which frees slot 2 for d, then a (t=5).
+        // c's timer in slot 3 fires at t=6 and d's in slot 2 at t=8: each is retried on its own, with its number.
+        var policy = ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 5).withWindow(3);
+        var setup = setup(4, new RaftClient(SERVERS, List.of("a", "b", "c", "d"), policy), Map.of(
+                N1, List.of(new Planned(2, N4, applied(2, N1)), new Planned(4, N4, applied(1, N1)))));
+        setup.network().runUntil(new SimTime(10), 1000);
+        assertEquals(List.of("n1 t=2 ClientRequest[sequence=1, command=a, floor=1]",
+                "n1 t=2 ClientRequest[sequence=2, command=b, floor=1]",
+                "n1 t=2 ClientRequest[sequence=3, command=c, floor=1]",
+                "n1 t=4 ClientRequest[sequence=4, command=d, floor=1]",
+                "n2 t=7 ClientRequest[sequence=3, command=c, floor=3]",
+                "n2 t=9 ClientRequest[sequence=4, command=d, floor=3]"), setup.requests());
+        assertEquals(List.of("t=3 CommandCompleted[command=b, attempts=1]", "t=5 CommandCompleted[command=a, attempts=1]"),
+                setup.notes());
+        assertEquals(List.of("t=1 start", "t=6 request-3", "t=8 request-2"), timers(setup));
+    }
+
+    private void theFloorIsTheLowestWriteWithoutASuccess() {
+        // At least once: a times out at t=6 and goes out again as request 4 while request 1 has no success, so the
+        // floor stays 1. Reads take no part. The late success for request 1 (t=7) completes a; b, retried at t=8 as
+        // request 5, then sends the lowest number still without a success: its own first one, 3.
+        var policy = ClientPolicy.of(RaftClient.Mode.AT_LEAST_ONCE, 1, 5).withWindow(2);
+        var setup = setup(4, new RaftClient(SERVERS, List.of("a", "?x", "b"), policy), Map.of(
+                N1, List.of(new Planned(2, N4, QueryReply.answer(2, null, 0, N1)), new Planned(6, N4, applied(1, N1)))));
+        setup.network().runUntil(new SimTime(10), 1000);
+        assertEquals(List.of("n1 t=2 ClientRequest[sequence=1, command=a, floor=1]",
+                "n1 t=2 ClientQuery[sequence=2, key=x, mode=READ_INDEX]",
+                "n1 t=4 ClientRequest[sequence=3, command=b, floor=1]",
+                "n2 t=7 ClientRequest[sequence=4, command=a, floor=1]",
+                "n2 t=9 ClientRequest[sequence=5, command=b, floor=3]"), setup.requests());
+        assertEquals(List.of("t=3 QueryAnswered[key=x, value=null, index=0, mode=READ_INDEX, invokedAt=1, attempts=1]",
+                "t=7 CommandCompleted[command=a, attempts=2]"), setup.notes());
+        // A window of 1 sends no floor, as before ADR-0022.
+        var one = setup(4, new RaftClient(SERVERS, List.of("a"), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 5)),
+                Map.of());
+        one.network().runUntil(new SimTime(2), 1000);
+        assertEquals(List.of("n1 t=2 ClientRequest[sequence=1, command=a]"), one.requests());
+    }
+
+    private void followerReadsStartAtHomeAndRetryLikeAnyRead() {
+        // Home is n3. It refuses the first read with n2 as hint, so the client goes to n2, which also becomes its
+        // leader guess for the write. The next read starts at home again; unanswered, it goes on to n1, and the
+        // leader guess stays n2.
+        var policy = ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 5).readingAt(N3);
+        var setup = setup(4, new RaftClient(SERVERS, List.of("?x", "w", "?x", "v"), policy), Map.of(
+                N3, List.of(new Planned(2, N4, QueryReply.refused(1, N2))),
+                N2, List.of(new Planned(4, N4, QueryReply.answer(2, "1", 5, N2)), new Planned(6, N4, applied(3, N2))),
+                N1, List.of(new Planned(13, N4, QueryReply.answer(5, "1", 6, null)))));
+        setup.network().runUntil(new SimTime(15), 1000);
+        assertEquals(List.of("n1 t=13 ClientQuery[sequence=5, key=x, mode=FOLLOWER]",
+                "n2 t=4 ClientQuery[sequence=2, key=x, mode=FOLLOWER]",
+                "n2 t=6 ClientRequest[sequence=3, command=w]",
+                "n2 t=15 ClientRequest[sequence=6, command=v]",
+                "n3 t=2 ClientQuery[sequence=1, key=x, mode=FOLLOWER]",
+                "n3 t=8 ClientQuery[sequence=4, key=x, mode=FOLLOWER]"), setup.requests());
+        // An answer without a hint (its follower knew no leader) leaves the guess as it was.
+        assertEquals(List.of("t=5 QueryAnswered[key=x, value=1, index=5, mode=FOLLOWER, invokedAt=1, attempts=2]",
+                "t=7 CommandCompleted[command=w, attempts=1]",
+                "t=14 QueryAnswered[key=x, value=1, index=6, mode=FOLLOWER, invokedAt=7, attempts=2]"), setup.notes());
+    }
+
+    private void validatesItsPolicy() {
+        var mode = RaftClient.Mode.EXACTLY_ONCE;
+        var policy = ClientPolicy.of(mode, 1, 5);
+        assertEquals(new ClientPolicy(mode, ReadMode.READ_INDEX, null, 1, 1, 5), policy);
+        assertThrows(IllegalArgumentException.class, () -> policy.withWindow(0));
+        assertThrows(IllegalArgumentException.class, () -> policy.withReads(ReadMode.FOLLOWER));
+        assertThrows(IllegalArgumentException.class, () -> new ClientPolicy(mode, ReadMode.LOCAL, N1, 1, 1, 5));
+        assertThrows(NullPointerException.class, () -> policy.readingAt(null));
+        assertEquals(ReadMode.LOCAL, policy.readingAt(N2).withReads(ReadMode.LOCAL).readMode());
+        assertEquals(null, policy.readingAt(N2).withReads(ReadMode.LOCAL).home());
+        assertEquals(4, policy.readingAt(N2).withWindow(4).window());
+        assertEquals(N2, policy.readingAt(N2).withWindow(4).home());
+        // The home must be one of the client's servers.
+        assertThrows(IllegalArgumentException.class, () -> new RaftClient(SERVERS, List.of("?x"), policy.readingAt(N5)));
+        // Values that cannot carry a floor above their own number.
+        assertThrows(IllegalArgumentException.class, () -> new ClientRequest(2, "a", 3));
+        assertThrows(IllegalArgumentException.class, () -> new ClientRequest(2, "a", -1));
+        assertThrows(IllegalArgumentException.class, () -> new RequestId(N4, 2, 3));
+        assertEquals("n4#2, floor=1", new RequestId(N4, 2, 1).toString());
+        assertEquals(new RequestId(N4, 2), new RequestId(N4, 2, 1).withoutFloor());
     }
 }

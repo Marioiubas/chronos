@@ -46,7 +46,8 @@ public final class RaftClusterTest {
                 new TestCase("RaftClusterTest.convergedComparesTheEntriesMembersKeep", suite::convergedComparesTheEntriesMembersKeep),
                 new TestCase("RaftClusterTest.sparesJoinAndALeaderLeavesThroughTheLog", suite::sparesJoinAndALeaderLeavesThroughTheLog),
                 new TestCase("RaftClusterTest.sparesAreValidatedServers", suite::sparesAreValidatedServers),
-                new TestCase("RaftClusterTest.membershipChangesKeepEveryInvariantUnderFaults", suite::membershipChangesKeepEveryInvariantUnderFaults)
+                new TestCase("RaftClusterTest.membershipChangesKeepEveryInvariantUnderFaults", suite::membershipChangesKeepEveryInvariantUnderFaults),
+                new TestCase("RaftClusterTest.pipelinedClientsKeepEveryInvariantAndForgetBelowTheirFloors", suite::pipelinedClientsKeepEveryInvariantAndForgetBelowTheirFloors)
         );
     }
 
@@ -655,5 +656,45 @@ public final class RaftClusterTest {
         }
         // Every one of the 32 runs commits all four changes.
         assertEquals(128L, committed);
+    }
+
+    private void pipelinedClientsKeepEveryInvariantAndForgetBelowTheirFloors() {
+        // Two exactly-once clients, each with four operations in flight: twenty writes and four reads apiece, under
+        // jitter, loss, and a follower's crash, with snapshots, in the four configurations. The monitors must find
+        // nothing, every operation must complete, and the snapshots must keep sessions below twenty numbers.
+        var servers = List.of(new NodeId(1), new NodeId(2), new NodeId(3), new NodeId(4), new NodeId(5));
+        for (RaftConfig config : ALL) {
+            for (long seed = 1; seed <= 4; seed++) {
+                var clients = new java.util.TreeMap<NodeId, RaftClient>();
+                for (int number : List.of(6, 7)) {
+                    var operations = new ArrayList<String>();
+                    for (int write = 1; write <= 20; write++) {
+                        operations.add("x" + number + "=" + write);
+                        if (write % 5 == 0) {
+                            operations.add("?x" + number);
+                        }
+                    }
+                    clients.put(new NodeId(number), new RaftClient(servers, operations,
+                            ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 40, 20).withWindow(4)));
+                }
+                var cluster = RaftCluster.withClients(Topology.fullMesh(7, 2), config.withSnapshotThreshold(8),
+                        new NetworkConditions(seed, 2, 50), clients);
+                cluster.network().scheduleCrash(new SimTime(100), new NodeId(3));
+                cluster.network().scheduleRecover(new SimTime(200), new NodeId(3));
+                cluster.network().runUntil(new SimTime(800), 1_000_000);
+                assertEquals(List.of(), cluster.violations());
+                long completed = cluster.network().trace().stream().filter(event -> event instanceof TraceEvent.Observed(
+                        _, _, CommandCompleted _)).count();
+                long answered = cluster.network().trace().stream().filter(event -> event instanceof TraceEvent.Observed(
+                        _, _, QueryAnswered _)).count();
+                assertEquals(40L, completed);
+                assertEquals(8L, answered);
+                for (NodeId id : servers) {
+                    var snapshot = cluster.node(id).snapshot().orElseThrow();
+                    assertFalse(snapshot.floors().isEmpty());
+                    snapshot.sessions().values().forEach(kept -> assertTrue(kept.size() < 20));
+                }
+            }
+        }
     }
 }

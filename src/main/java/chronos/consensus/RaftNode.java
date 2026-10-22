@@ -122,8 +122,8 @@ public final class RaftNode implements NodeBehavior {
     private final List<String> stateMachine = new ArrayList<>();
     /** The state machine itself (ADR-0020): each key's value, rebuilt from the snapshot and the log. */
     private final TreeMap<String, String> values = new TreeMap<>();
-    /** Each client's executed sequence numbers: part of the state machine, rebuilt by applying the log. */
-    private final TreeMap<NodeId, TreeSet<Long>> sessions = new TreeMap<>();
+    /** Each client's executed sequence numbers and floor: part of the state machine, rebuilt by applying the log. */
+    private final Sessions sessions = new Sessions();
     /** How many commands the snapshot had executed; 0 without one. */
     private long snapshotExecuted;
     private final TreeMap<NodeId, Long> nextIndex = new TreeMap<>();
@@ -882,7 +882,7 @@ public final class RaftNode implements NodeBehavior {
             context.send(client, new ClientReply(request.sequence(), false, hint()));
             return;
         }
-        appendAsLeader(context, request.command(), new RequestId(client, request.sequence()));
+        appendAsLeader(context, request.command(), new RequestId(client, request.sequence(), request.floor()));
         replicateToAll(context);
     }
 
@@ -1047,7 +1047,7 @@ public final class RaftNode implements NodeBehavior {
 
     /**
      * Apply committed entries in index order. A request its client's session has already
-     * executed is ignored (ADR-0016). The leader that appended a request's entry, which is an
+     * executed, or that lies below the session's floor, is ignored (ADR-0016, ADR-0022). The leader that appended a request's entry, which is an
      * entry of its own term, answers the client. Then compact, if the threshold is reached.
      */
     private void apply(NodeContext context) {
@@ -1055,8 +1055,7 @@ public final class RaftNode implements NodeBehavior {
             lastApplied++;
             LogEntry entry = entryAt(lastApplied);
             RequestId request = entry.request();
-            boolean duplicate = request != null
-                    && !sessions.computeIfAbsent(request.client(), client -> new TreeSet<>()).add(request.sequence());
+            boolean duplicate = request != null && !sessions.execute(request);
             if (!duplicate) {
                 stateMachine.add(entry.command());
                 KeyValue.apply(values, entry.command());
@@ -1078,8 +1077,8 @@ public final class RaftNode implements NodeBehavior {
         if (config.snapshotThreshold() == 0 || lastApplied - snapshotIndex() < config.snapshotThreshold()) {
             return;
         }
-        var taken = Snapshot.of(lastApplied, termAt(lastApplied), values, sessions, executedCount(),
-                configurationAt(lastApplied));
+        var taken = Snapshot.of(lastApplied, termAt(lastApplied), values, sessions.executed(), sessions.floors(),
+                executedCount(), configurationAt(lastApplied));
         log.subList(0, Math.toIntExact(lastApplied - snapshotIndex())).clear();
         snapshot = taken;
         snapshotExecuted = taken.executed();
@@ -1094,7 +1093,7 @@ public final class RaftNode implements NodeBehavior {
         stateMachine.clear();
         if (snapshot != null) {
             values.putAll(snapshot.values());
-            snapshot.sessions().forEach((client, sequences) -> sessions.put(client, new TreeSet<>(sequences)));
+            sessions.load(snapshot);
         }
         snapshotExecuted = snapshot == null ? 0 : snapshot.executed();
         commitIndex = snapshotIndex();

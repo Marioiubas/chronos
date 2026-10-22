@@ -354,12 +354,14 @@ public final class RaftInvariants {
             nextApply.put(node, applied.index() + 1);
             lastAppliedTerm.put(node, applied.term());
             if (applied.request() != null) {
-                boolean first = executed.computeIfAbsent(node, id -> new TreeSet<>()).add(applied.request());
+                // A request is its client and number; copies may carry different floors (ADR-0022).
+                RequestId request = applied.request().withoutFloor();
+                boolean first = executed.computeIfAbsent(node, id -> new TreeSet<>()).add(request);
                 if (applied.executed() && !first) {
-                    errors.add(at + "executed request " + applied.request() + " again at index " + applied.index());
+                    errors.add(at + "executed request " + request + " again at index " + applied.index());
                 }
                 if (applied.duplicate() && first) {
-                    errors.add(at + "ignored request " + applied.request() + " at index " + applied.index()
+                    errors.add(at + "ignored request " + request + " at index " + applied.index()
                             + " without having executed it");
                 }
             }
@@ -461,7 +463,7 @@ public final class RaftInvariants {
             lastAppliedTerm.put(node, term);
             var requests = new TreeSet<RequestId>();
             applied.headMap(index, true).values().stream().map(LogEntry::request).filter(Objects::nonNull)
-                    .forEach(requests::add);
+                    .map(RequestId::withoutFloor).forEach(requests::add);
             executed.put(node, requests);
         }
 

@@ -103,7 +103,7 @@ final class ScenarioCatalog {
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
             }
-            for (ReadMode mode : ReadMode.values()) {
+            for (ReadMode mode : StaleReadScenario.MODES) {
                 demos.add(new Named(RaftReport.name("stale-read-" + mode.label(), config), DEMO_SHAPE,
                         StaleReadScenario.MINIMUM_NODES, (conditions, shape) -> {
                             var run = StaleReadScenario.run(mode, shape.nodes(),

@@ -111,7 +111,7 @@ public final class ChronosApplication {
                 if (options.isEmpty()) {
                     throw new IllegalArgumentException("The stale-read demo needs local or read-index");
                 }
-                ReadMode mode = ReadMode.parse(options.get(0));
+                ReadMode mode = StaleReadScenario.mode(options.get(0));
                 RaftOptions raft = raftOptions(options.subList(1, options.size()));
                 yield () -> StaleReadScenario.render(mode, raft.config(), raft.conditions()).forEach(System.out::println);
             }

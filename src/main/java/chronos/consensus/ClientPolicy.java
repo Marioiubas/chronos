@@ -1,0 +1,48 @@
+package chronos.consensus;
+
+import chronos.core.NodeId;
+import java.util.Objects;
+
+/**
+ * How a {@link RaftClient} works (ADR-0022): its retry {@code mode} (ADR-0016), its
+ * {@code readMode} (ADR-0018), the {@code home} server it sends each read to first, only for
+ * {@link ReadMode#FOLLOWER} reads, how many operations it keeps outstanding ({@code window}), the
+ * tick it starts at, and its retry {@code timeout} in ticks.
+ */
+public record ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home, int window, long start,
+        long timeout) {
+    public ClientPolicy {
+        Objects.requireNonNull(mode, "mode");
+        Objects.requireNonNull(readMode, "readMode");
+        if ((readMode == ReadMode.FOLLOWER) != (home != null)) {
+            throw new IllegalArgumentException("A client has a home server exactly when it reads at followers");
+        }
+        if (window < 1) {
+            throw new IllegalArgumentException("A client keeps at least one operation outstanding, not " + window);
+        }
+        if (start < 1 || timeout < 1) {
+            throw new IllegalArgumentException("Start and timeout are at least one tick");
+        }
+    }
+
+    /** One operation at a time, linearizable reads at the leader: a v1.5 client (ADR-0016). */
+    public static ClientPolicy of(RaftClient.Mode mode, long start, long timeout) {
+        return new ClientPolicy(mode, ReadMode.READ_INDEX, null, 1, start, timeout);
+    }
+
+    /** The same policy reading at the leader in {@code mode}, {@link ReadMode#LOCAL} or {@link ReadMode#READ_INDEX}. */
+    public ClientPolicy withReads(ReadMode mode) {
+        return new ClientPolicy(this.mode, mode, null, window, start, timeout);
+    }
+
+    /** The same policy with follower reads, each sent first to {@code server}. */
+    public ClientPolicy readingAt(NodeId server) {
+        return new ClientPolicy(mode, ReadMode.FOLLOWER, Objects.requireNonNull(server, "server"), window, start,
+                timeout);
+    }
+
+    /** The same policy with up to {@code operations} outstanding at once. */
+    public ClientPolicy withWindow(int operations) {
+        return new ClientPolicy(mode, readMode, home, operations, start, timeout);
+    }
+}

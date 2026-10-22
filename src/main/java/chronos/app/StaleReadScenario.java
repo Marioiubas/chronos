@@ -43,8 +43,19 @@ public final class StaleReadScenario {
     public static final SimTime HEAL_AT = new SimTime(260);
     public static final SimTime HORIZON = new SimTime(400);
     static final long TIMEOUT = 20;
+    /** The modes this demo compares: reads at the leader (ADR-0018); follower reads have their own demo (ADR-0022). */
+    static final List<ReadMode> MODES = List.of(ReadMode.LOCAL, ReadMode.READ_INDEX);
 
     private StaleReadScenario() {}
+
+    /** One of {@link #MODES} by its label. */
+    static ReadMode mode(String label) {
+        ReadMode mode = ReadMode.parse(label);
+        if (!MODES.contains(mode)) {
+            throw new IllegalArgumentException("The stale-read demo reads at the leader: local or read-index, not " + label);
+        }
+        return mode;
+    }
 
     /** A finished run: the cluster, its event count, the wait for a leader, who was cut off, the clients, and the second read's tick. */
     record Run(RaftCluster cluster, long events, long delay, NodeId oldLeader, NodeId writer, NodeId reader,
@@ -59,6 +70,9 @@ public final class StaleReadScenario {
     static Run run(ReadMode mode, int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
         if (nodes < MINIMUM_NODES) {
             throw new IllegalArgumentException(NAME + " needs at least " + MINIMUM_NODES + " nodes, not " + nodes);
+        }
+        if (!MODES.contains(mode)) {
+            throw new IllegalArgumentException(NAME + " reads at the leader, not in mode " + mode.label());
         }
         var servers = new ArrayList<NodeId>();
         for (int number = 1; number <= nodes; number++) {

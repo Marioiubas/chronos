@@ -6,23 +6,46 @@ import java.util.Objects;
 /**
  * Which client request a log entry came from (ADR-0016): the client's node and the
  * sequence number it gave the request. Printed as {@code n6#3}.
+ *
+ * <p>Since ADR-0022 it also carries the client's acknowledged {@code floor} when it sent the
+ * request: the lowest number among its writes still without a success reply, or 0 for none.
+ * It prints as {@code n6#3, floor=2}, and only when set. Two copies of one request may carry
+ * different floors; {@link #withoutFloor()} names the request itself.
  */
-public record RequestId(NodeId client, long sequence) implements Comparable<RequestId> {
+public record RequestId(NodeId client, long sequence, long floor) implements Comparable<RequestId> {
     public RequestId {
         Objects.requireNonNull(client, "client");
         if (sequence < 1) {
             throw new IllegalArgumentException("Sequence numbers start at 1");
         }
+        if (floor < 0 || floor > sequence) {
+            throw new IllegalArgumentException("A floor is 0 (none) or between 1 and the sequence number " + sequence
+                    + ", not " + floor);
+        }
+    }
+
+    /** A request without a floor. */
+    public RequestId(NodeId client, long sequence) {
+        this(client, sequence, 0);
+    }
+
+    /** The request itself, whatever floor this copy carried. */
+    public RequestId withoutFloor() {
+        return floor == 0 ? this : new RequestId(client, sequence);
     }
 
     @Override
     public int compareTo(RequestId other) {
         int byClient = client.compareTo(other.client);
-        return byClient != 0 ? byClient : Long.compare(sequence, other.sequence);
+        if (byClient != 0) {
+            return byClient;
+        }
+        int bySequence = Long.compare(sequence, other.sequence);
+        return bySequence != 0 ? bySequence : Long.compare(floor, other.floor);
     }
 
     @Override
     public String toString() {
-        return client + "#" + sequence;
+        return client + "#" + sequence + (floor == 0 ? "" : ", floor=" + floor);
     }
 }

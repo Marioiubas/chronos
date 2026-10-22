@@ -35,7 +35,9 @@ public final class RaftValuesTest {
                 new TestCase("RaftValuesTest.membershipValuesValidateAndPrintOnlyWhenSet", suite::membershipValuesValidateAndPrintOnlyWhenSet),
                 new TestCase("RaftValuesTest.monitorCountsVotesOverTheLeadersOwnMembership", suite::monitorCountsVotesOverTheLeadersOwnMembership),
                 new TestCase("RaftValuesTest.monitorChecksConfigurationDiscipline", suite::monitorChecksConfigurationDiscipline),
-                new TestCase("RaftValuesTest.logMonitorCountsTheLatestCommittedMembership", suite::logMonitorCountsTheLatestCommittedMembership)
+                new TestCase("RaftValuesTest.logMonitorCountsTheLatestCommittedMembership", suite::logMonitorCountsTheLatestCommittedMembership),
+                new TestCase("RaftValuesTest.sessionsCountEverythingBelowTheirFloorAsExecuted", suite::sessionsCountEverythingBelowTheirFloorAsExecuted),
+                new TestCase("RaftValuesTest.snapshotsKeepFloorsAndPrintThemFirst", suite::snapshotsKeepFloorsAndPrintThemFirst)
         );
     }
 
@@ -350,7 +352,8 @@ public final class RaftValuesTest {
                 QueryReply.refused(2, n1).toString());
         assertThrows(IllegalArgumentException.class, () -> QueryReply.answer(0, "1", 3, n1));
         assertThrows(IllegalArgumentException.class, () -> QueryReply.answer(1, "1", -1, n1));
-        assertThrows(IllegalArgumentException.class, () -> QueryReply.answer(1, "1", 3, null));
+        // A follower that answers a follower read may know no leader by then (ADR-0022).
+        assertEquals(null, QueryReply.answer(1, "1", 3, null).leaderHint());
         assertThrows(IllegalArgumentException.class, () -> new QueryReply(1, false, "1", 0, null));
         assertThrows(IllegalArgumentException.class, () -> new QueryReply(1, false, null, 3, null));
         assertEquals("QueryAnswered[key=x, value=null, index=0, mode=LOCAL, invokedAt=4, attempts=1]",
@@ -884,5 +887,57 @@ public final class RaftValuesTest {
         var missing = new TreeMap<NodeId, List<LogEntry>>(logs(full, full, full));
         var threeOffsets = new TreeMap<NodeId, Long>(java.util.Map.of(M1, 0L, M2, 0L, M3, 0L));
         assertThrows(IllegalArgumentException.class, () -> RaftInvariants.logViolations(missing, threeOffsets, three, trace));
+    }
+
+    private void sessionsCountEverythingBelowTheirFloorAsExecuted() {
+        var n6 = new NodeId(6);
+        var n7 = new NodeId(7);
+        var sessions = new Sessions();
+        assertTrue(sessions.execute(new RequestId(n6, 1)));
+        assertFalse(sessions.execute(new RequestId(n6, 1)));
+        assertTrue(sessions.execute(new RequestId(n6, 4, 2)));
+        // The floor rose to 2: 1 is forgotten, and still counts as executed; 2 and 3 may still run.
+        assertEquals("{n6=[4]}", sessions.executed().toString());
+        assertEquals("{n6=2}", sessions.floors().toString());
+        assertFalse(sessions.execute(new RequestId(n6, 1, 1)));
+        assertTrue(sessions.execute(new RequestId(n6, 3, 1)));
+        // A lower floor never lowers it; a copy of 4 with a higher floor is a duplicate that still raises it.
+        assertEquals("{n6=2}", sessions.floors().toString());
+        assertFalse(sessions.execute(new RequestId(n6, 4, 4)));
+        assertEquals("{n6=[4]}", sessions.executed().toString());
+        assertEquals("{n6=4}", sessions.floors().toString());
+        assertFalse(sessions.execute(new RequestId(n6, 3)));
+        // Each client has its own session.
+        assertTrue(sessions.execute(new RequestId(n7, 1)));
+        var snapshot = Snapshot.of(5, 1, java.util.Map.of(), sessions.executed(), sessions.floors(), 4, null);
+        assertEquals("{n6=[4], n7=[1]}", snapshot.sessions().toString());
+        var loaded = new Sessions();
+        loaded.load(snapshot);
+        assertEquals(sessions.executed(), loaded.executed());
+        assertEquals(sessions.floors(), loaded.floors());
+        assertFalse(loaded.execute(new RequestId(n6, 2)));
+        loaded.clear();
+        assertTrue(loaded.execute(new RequestId(n6, 2)));
+    }
+
+    private void snapshotsKeepFloorsAndPrintThemFirst() {
+        var n6 = new NodeId(6);
+        var n7 = new NodeId(7);
+        var values = java.util.Map.of("x", "1");
+        var sessions = java.util.Map.of(n6, java.util.Set.of(5L, 6L, 7L, 9L), n7, java.util.Set.of(1L));
+        var floors = java.util.Map.of(n6, 5L, new NodeId(8), 3L);
+        var snapshot = Snapshot.of(9, 2, values, sessions, floors, 8, null);
+        assertEquals("Snapshot[index=9, term=2, values={x=1}, sessions={n6:<5,5-7,9, n7:1, n8:<3}, executed=8]",
+                snapshot.toString());
+        assertThrows(UnsupportedOperationException.class, () -> snapshot.floors().put(n7, 1L));
+        // Without floors a snapshot prints as before, and every older constructor keeps none.
+        assertEquals("Snapshot[index=9, term=2, values={x=1}, sessions={n6:5-7,9, n7:1}, executed=8]",
+                Snapshot.of(9, 2, values, sessions, 8).toString());
+        assertEquals(java.util.Map.of(), Snapshot.of(9, 2, values, sessions, 8).floors());
+        // A floor is at least 1, and a session keeps nothing below its floor.
+        assertThrows(IllegalArgumentException.class, () -> Snapshot.of(9, 2, values, sessions, java.util.Map.of(n7, 0L), 8,
+                null));
+        assertThrows(IllegalArgumentException.class, () -> Snapshot.of(9, 2, values, sessions, java.util.Map.of(n6, 6L), 8,
+                null));
     }
 }
