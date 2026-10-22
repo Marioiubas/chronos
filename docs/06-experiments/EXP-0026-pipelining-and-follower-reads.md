@@ -1,7 +1,7 @@
 ---
 title: "EXP-0026 — Several writes in flight, and reads at followers"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-22
 updated: 2026-10-22
 tags: [chronos]
@@ -209,4 +209,124 @@ None of these used seeds 101–200.
 
 ## Results
 
-Not run yet.
+Run at `314b110` from a clean worktree, Temurin 25.0.4.1+1, Linux 6.18: 1800
+runs in about 7 seconds. Datasets: `exp-0026-pipeline-*.csv` and
+`exp-0026-readers-*.csv` (runs, summary) in [data](data/), committed at
+`30db84a`. All five charts were looked at.
+
+| Hypothesis | Result |
+|---|---|
+| H0 safety | **Supported:** 0 violations and 0 duplicate executions in 1800 runs; 0 stale reads in 600 |
+| H1 a window at jitter 0 | **Supported:** all 100 seeds qualified; the finish was exactly 40 + 128/`W` in 22 seeds and 4 ticks more in 78, the same for every window of a seed; nothing reordered; sessions of `W` (16 for `W` = 1) |
+| H2 one at a time is never reordered | **Supported:** no reordered write in all 300 runs with `W` = 1 |
+| H3 reordering grows with the window | **Supported:** runs with any reordering 0, 62, 100, and 100 for `W` = 1, 2, 4, and 8; means 0, 0.88, 3.01, and 6.90 |
+| H4 a wider window finishes sooner | **Supported:** all 600 loss-free comparisons strictly sooner, by at least 16 ticks at jitter 0 and 19 at jitter 2 |
+| H5 reads at jitter 0 | **Supported:** all 100 seeds qualified; pairs (336, 496) in 58, (288, 600) in 22, (336, 600) in 20, never (288, 496); 36 of 36 reads in all 400 loss-free runs |
+| H6 latency for load | **Supported:** follower reads slower in all 200 loss-free pairs; lighter in all 100 at jitter 0 (ratio 0.52–0.61) and all 100 at jitter 1 (0.55–0.98, mean 849.88 against 612.52) |
+
+The 22 seeds where n1 leads are the same in both plans: one election explains
+the finish times and the read ticks.
+
+**A window of writes, mean over 100 seeds (range):**
+
+| Window | Finish, jitter 0 | Finish, jitter 2 | Finish, jitter 2, 50‰ | Runs reordered (jitter 2 / 50‰) | Mean reordered | Sessions (jitter 2 / 50‰) | Requests (jitter 2 / 50‰) |
+|---|---|---|---|---|---|---|---|
+| 1 | 171.12 (168–172) | 230.28 (214–253) | 275.09 (221–390) | 0 / 0 | 0 / 0 | 16 / 16 | 16.90 / 20.01 |
+| 2 | 107.12 (104–108) | 138.25 (127–163) | 165.15 (131–234) | 62 / 84 | 0.88 / 1.39 | 2–3 / 1–6 | 17.80 / 20.99 |
+| 4 | 75.12 (72–76) | 92.81 (85–119) | 113.78 (87–181) | 100 / 99 | 3.01 / 3.16 | 4–6 / 1–14 | 19.60 / 22.84 |
+| 8 | 59.12 (56–60) | 70.48 (62–95) | 94.24 (64–165) | 100 / 100 | 6.90 / 6.51 | 8 / 1–16 | 23.18 / 26.55 |
+
+**Reads, mean over 100 seeds (range); every run answered all 36 reads:**
+
+| Mode | Condition | Read ticks | Ticks per read | Busiest server's messages |
+|---|---|---|---|---|
+| read-index | jitter 0 | 325.44 (288–336) | 9.04 | 986.50 (964–1010) |
+| follower | jitter 0 | 539.68 (496–600) | 14.99 | 569.14 (504–614) |
+| read-index | jitter 1 | 389.02 (327–519) | 10.81 | 849.88 (702–1002) |
+| follower | jitter 1 | 653.36 (568–784) | 18.15 | 612.52 (520–716) |
+| read-index | jitter 1, 50‰ | 641.23 (380–1465) | 17.81 | 784.26 (675–933) |
+| follower | jitter 1, 50‰ | 911.95 (618–1235) | 25.33 | 634.35 (510–811) |
+
+**Exploratory answers:**
+- **The pipeline under loss.**
+  - All 400 lossy runs finished all 16 writes (two did not in development).
+  - A wider window finished sooner in every pair from 1 to 2 and from 2 to 4.
+    Window 8 finished later than window 4 in 2 of 100 (seeds 137 and 175).
+  - Seed 175, traced:
+    - Two of window 8's refusals at t=42–43 were lost, so those writes waited
+      out the 20-tick timeout.
+    - A success lost at t=67 cost two more timeouts (t=78 and t=98).
+    - Window 8 made 29 requests, against window 4's 23.
+  - The finish is the slowest write's, and a wider window has more writes in
+    flight to lose.
+  - 5–11 runs per window saw a second leader term.
+- **Sessions.**
+  - At jitter 2 without loss, the sessions held `W` numbers, except one run of
+    3 at `W` = 2 and one of 6 at `W` = 4. In those runs a write's success came
+    late and held the floor down.
+  - Under loss they ranged from 1 to 16: a write without its success keeps
+    every number executed since.
+  - Seed 105 at `W` = 2, traced, gave a session of 1:
+    - the first request for write 16 carried floor 15 and was lost;
+    - by its retry at t=190, write 15 had its success, so the retry carried
+      floor 16;
+    - the session forgot 15, as it does for any request that applies, a
+      duplicate included.
+- **Retries.**
+  - At jitter 0 the client made 16 + 0.78`W` requests on average: the refused
+    first window, in the 78 seeds where n1 did not lead.
+  - Jitter 2 added a few timeouts, and loss more: up to 62 requests at
+    `W` = 8.
+- **Reads under loss.** Every run answered all 36 reads. Follower reads were
+  slower in 97 of 100 pairs and lighter in 96.
+  - The three faster (seeds 152, 159, and 164, traced): the read-index runs hit
+    more 40-tick retry timeouts, 11, 11, and 23 against 6, 5, and 7.
+  - The four heavier (seeds 111, 156, 158, and 166, traced): n4 led in each, so
+    the third reader read at the leader in both modes. The followers also gave
+    up 1–4 read-index requests and sent 16–23 instead of 12.
+  - 2 read-index runs and 7 follower runs saw a second leader term.
+- **Why jitter lightens the leader in `read-index` mode.**
+  - The leader runs a probe round for each query: 36 rounds, against 18–24
+    requests and direct queries in `follower` mode.
+  - At jitter 0, the queries of a window arrive in one tick, and their rounds
+    overlap a write. Every reply that shows a follower behind brings a resend.
+  - Seeds 101–103, traced: the read-index leader sent 444 `AppendEntries` at
+    jitter 0 and 323–432 at jitter 1. In `follower` mode it sent 252–264 and
+    268–328.
+  - So the saving shrinks with jitter: 42% fewer messages at the busiest
+    server at jitter 0, 28% at jitter 1, and 19% under loss (ratios of means).
+
+## Analysis and limitations
+
+- **A window buys throughput, not order.**
+  - Eight writes in flight finished 2.9 times sooner than one at jitter 0 (59
+    against 171 ticks) and 3.3 times sooner at jitter 2.
+  - But every jitter-2 run with `W` ≥ 4 executed some writes out of order, and
+    an earlier write can then overwrite a later one (ADR-0022, item 5).
+  - A client that needs its own writes in order must keep one in flight. A
+    system can promise FIFO client order instead, as Zab does (§11.1.2); Raft
+    as described does not.
+- **Floors keep sessions to a window only while writes complete promptly.** A
+  floor is the client's oldest write without a success when it sends, so one
+  slow write keeps every number executed since. Without a floor (`W` = 1) a
+  session here keeps every number it executed (ADR-0016, item 6), where the
+  dissertation's client with one request at a time needs only its latest
+  (§6.3).
+- **Follower reads trade latency for the leader's load.**
+  - A read took about 1.7 times as long at a follower (15 against 9 ticks at
+    jitter 0, 18 against 11 at jitter 1).
+  - The busiest server handled 42% fewer messages at jitter 0.
+  - The saving comes from the follower batching waiting queries into one
+    request and answering them itself. The same batching makes queries that
+    arrive meanwhile wait for the next request (20 ticks instead of 12).
+  - The leader still confirms its leadership for every request (§6.4).
+- **Limits:**
+  - Five servers, latency 2, one writer and three readers in fixed places.
+  - The leader runs one probe round per query or request and does not batch
+    its own queries (ADR-0018). A leader that batched them would make
+    `read-index` mode lighter than measured here.
+  - The leader resends from `nextIndex` with every reply that shows a follower
+    behind, which adds duplicate messages (as in EXP-0025).
+  - `busiest_messages` counts messages, not their size or the work they cost.
+  - Lease-based reads (§6.4.1) are not modelled.
+  - Finite seeded runs are evidence, not proof.
