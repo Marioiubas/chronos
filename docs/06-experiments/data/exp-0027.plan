@@ -1,0 +1,15 @@
+# chronos-experiment/1 name=exp-0027
+scenario sessions-stop
+scenario sessions-reregister
+cluster nodes=5 timeout=20-40 heartbeat=8 expiry=0
+cluster nodes=5 timeout=20-40 heartbeat=8 expiry=60
+cluster nodes=5 timeout=20-40 heartbeat=8 expiry=150
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+conditions jitter=1 loss=50
+chart sessions_live
+chart client_duplicates
+chart client_completed
+metrics clients
+metrics expiry
