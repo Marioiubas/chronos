@@ -116,6 +116,11 @@ public final class LabClientsTest {
         assertEquals(0L, session.view().client(N6).finished());
         session.advanceTo(new SimTime(100));
         assertEquals(3L, session.view().client(N6).finished());
+        // Finished counts what ended either way: completed or abandoned.
+        assertEquals(2L, new ClientView(N6, ReadMode.READ_INDEX, null, 1, List.of(
+                new ClientView.Operation("x=1", ClientView.Status.DONE, null),
+                new ClientView.Operation("x=2", ClientView.Status.ABANDONED, null),
+                new ClientView.Operation("x=3", ClientView.Status.OUTSTANDING, null))).finished());
         // A view's values hold together.
         assertThrows(IllegalArgumentException.class, () -> new ClientView.Operation("x=1", ClientView.Status.DONE, "1 @2"));
         assertThrows(IllegalArgumentException.class, () -> new ClientView.Operation("?x", ClientView.Status.OUTSTANDING, "1 @2"));
