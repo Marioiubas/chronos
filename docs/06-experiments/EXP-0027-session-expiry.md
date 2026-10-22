@@ -1,7 +1,7 @@
 ---
 title: "EXP-0027 — Session expiry: what a timeout keeps, and what it costs a client cut off"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-22
 updated: 2026-10-22
 tags: [chronos]
@@ -209,17 +209,107 @@ None of these used seeds 101–200.
 
 ## Results
 
-Not run yet.
+Run at `6b53753` from a clean worktree, Temurin 25.0.4.1+1, Linux 6.18: 1800
+runs in about 7 seconds. Datasets: `exp-0027-runs.csv` and
+`exp-0027-summary.csv` in [data](data/), committed at `8f8a86c`. All nine
+charts were looked at. H6 was counted from the same jar, by the procedure
+above, over the 600 held-out `stop` runs at timeouts 60 and 150.
+
+| Hypothesis | Result |
+|---|---|
+| H0 safety | **Not supported, in its second half:** 0 violations in 1800 runs, but 2 of the 900 `stop` runs had a duplicate (below) |
+| H1 no timeout, no expiry | **Supported:** in all 600 runs nothing expired, no answer said expired, nothing ran twice, and every session opened stayed open; all 19 commands completed in all 600 runs |
+| H2 jitter 0, exactly | **Supported:** all 100 seeds qualified, each with the table's values in all six arms |
+| H3 jitter 1, without loss | **Supported:** 98 seeds qualified (two first leaders at t ≥ 40), each with the table's values; `reregister` at 60 ran `y=1` twice in 41 of 100 |
+| H4 a timeout keeps fewer sessions | **Supported:** fewer open at 60 and 150 than at 0 in all 600 pairs; no more at 60 than at 150 in all 600, the lossy `reregister` pairs included |
+| H5 the cut-off client | **Supported:** `stop` at 60 completed at most 17 in all 300 runs; `reregister` runs with a duplicate, at 60 against 150: 100 and 0 at jitter 0, 41 and 0 at jitter 1, 48 and 2 with loss |
+| H6 expired too soon | **Supported:** n6 lost its session in no loss-free run at either timeout; with loss, in 19 of 100 at 60 and none at 150 |
+
+**H0's two duplicates (seeds 161 and 180, `stop` at 60 with loss), traced.**
+Neither came from n7, the client that stops; it ran nothing twice. In seed 161
+the visitor n8, in seed 180 the visitor n10, lost its session while still
+writing: its first write (`v8=1`, `v10=1`) ran, the answer was lost, and the
+retries went astray for longer than 60 ticks. The visitors register again in
+both variants of the demo, so each resent its write in a new session, where it
+ran a second time. The hypothesis covered every client's commands; the
+mechanism it rested on covered only n7. No development run had it.
+
+**Mean over 100 seeds (range):**
+
+| Policy | Timeout | Condition | Registrations | Expired | Expired answers | Open at the end | Duplicates | Completed (of 19) |
+|---|---|---|---|---|---|---|---|---|
+| either | 0 | jitter 0 or 1 | 6 | 0 | 0 | 6 | 0 | 19 |
+| either | 0 | jitter 1, 50‰ | 6.39 (6–9) | 0 | 0 | 6.39 (6–9) | 0 | 19 |
+| either | 150 | jitter 0 or 1 | 6 | 4 | 0 | 2 | 0 | 19 |
+| stop | 150 | jitter 1, 50‰ | 6.39 (6–9) | 4.45 (3–8) | 0.10 (0–2) | 1.94 (1–3) | 0 | 18.74 (14–19) |
+| reregister | 150 | jitter 1, 50‰ | 6.48 (6–10) | 4.45 (3–8) | 0.10 (0–2) | 2.03 (2–3) | 0.02 (0–1) | 19 |
+| stop | 60 | jitter 0 or 1 | 6 | 5 | 1 | 1 | 0 | 17 |
+| stop | 60 | jitter 1, 50‰ | 6.67 (6–10) | 5.68 (5–9) | 1.38 (1–4) | 0.99 (0–1) | 0.02 (0–1) | 16.17 (12–17) |
+| reregister | 60 | jitter 0 | 7 | 5 | 1 | 2 | 1 | 19 |
+| reregister | 60 | jitter 1 | 7 | 5 | 1 | 2 | 0.41 (0–1) | 19 |
+| reregister | 60 | jitter 1, 50‰ | 7.75 (7–11) | 5.76 (5–9) | 1.42 (1–4) | 1.99 (1–2) | 0.49 (0–2) | 18.96 (17–19) |
+
+**Exploratory answers:**
+- **Extra registrations under loss.** At timeout 0, 30 of 100 lossy runs had
+  one to three more than six: a registration retried after a lost answer
+  appended a second register entry. Its session stays open without a timeout
+  and expires, unused, with one.
+- **n7 before the cut.** With loss, `stop` at 60 completed 12 to 17: 51 runs
+  lost only `y=1` and `z=1`, the rest also writes n7 had not finished by the
+  cut.
+- **n7 expired even at 150** in 9 of 100 lossy runs. Seed 119, traced:
+  - `y=1` never reached the leader n3 before the cut, so n7's last activity
+    was `x=5`, at about t=97.
+  - After the heal, each lost answer cost a timeout, after which the client
+    tries the next server (ADR-0016): n4, which refused with n3 as the hint,
+    then n3 again.
+  - Its first request to reach n3 came at t=268, more than 150 ticks after
+    t=97. n7's silence is the cut plus the time on either side of it.
+- **`reregister` at 150 ran a command twice** in 2 lossy runs (seeds 111 and
+  192). Seed 111, traced: n7's session expired as above; the answer for `x=5`
+  had been lost before the cut, so `x=5` was still outstanding, and its resend
+  in the new session ran it again.
+- **Expired answers beyond one** come from n6 and visitors that lost their
+  session while active, and from n7 being told twice when an answer was lost.
+  With loss at 60: one answer in 70 `stop` runs, two in 24, three or four in
+  6.
+- **One `stop` run ended with no session open** (seed 195, at 60 with loss,
+  traced): n6's session expired at t=383, and n6 had not yet been told by
+  t=400. H6 counts only what n6 was told, so it can miss an expiry this late:
+  this run is not among its 19.
+- No held-out run saw a second leader term.
 
 ## Analysis and limitations
 
-Not run yet. Known limits of the setup:
-- Five servers, latency 2, one steady client, one client cut off, and four
-  visitors in fixed places; one cut of 100 ticks.
-- Keep-alives every 20 ticks against timeouts of 60 and 150; a shorter
-  interval would make "expired too soon" rarer.
-- One logical clock: no leader's clock runs ahead of another's (v1.13 adds
-  clocks that drift).
-- `converged` is not used: n6's keep-alives keep the log moving, so an entry is
-  often still on its way at t=400.
-- Finite seeded runs are evidence, not proof.
+- **A timeout trades memory against the clients it cuts off.**
+  - Without one, every session opened stays open: six here, and more under
+    loss, because a retried registration can open a second.
+  - With 150, the visitors' sessions go and the steady clients' stay: two.
+  - With 60, n7's session goes too. Stopping keeps one session and loses
+    `y=1` and `z=1`; registering again keeps two and, without jitter, runs
+    `y=1` twice.
+- **Which command runs twice is chance.** With jitter 1, `y=1` reached the
+  leader before the cut in 41 of 100 seeds; in the rest it had not run, and
+  the resend ran it once. Under loss the write in flight at the cut was
+  sometimes `x=5`. The fault came at the same tick in every arm; what the
+  client had in flight then did not.
+- **"Expired too soon" is common with keep-alives at a third of the timeout.**
+  A keep-alive is not retried, and a lost answer moves the guess off the
+  leader, so one or two losses can leave the session idle for 60 ticks. n6
+  lost its session in 19 of 100 lossy runs at 60, and visitors still writing
+  lost theirs too (H0's duplicates). At 150, n6 never did.
+- **Stopping is safe only for the client that stops.** A command runs twice
+  whenever a client registers again and resends; here the visitors did, even
+  in the `stop` variant.
+- **Limits:**
+  - Five servers, latency 2, one steady client, one client cut off, and four
+    visitors in fixed places; one cut of 100 ticks.
+  - Keep-alives every 20 ticks against timeouts of 60 and 150; a shorter
+    interval would make "expired too soon" rarer.
+  - After a timeout a client tries the next server (ADR-0016), which can
+    lengthen its silence under loss.
+  - One logical clock: no leader's clock runs ahead of another's (v1.13 adds
+    clocks that drift).
+  - `converged` is not used: n6's keep-alives keep the log moving, so an entry
+    is often still on its way at t=400.
+  - Finite seeded runs are evidence, not proof.
