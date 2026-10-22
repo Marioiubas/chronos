@@ -897,22 +897,22 @@ public final class RaftValuesTest {
         var n6 = new NodeId(6);
         var n7 = new NodeId(7);
         var sessions = new Sessions();
-        assertTrue(sessions.execute(new RequestId(n6, 1)));
-        assertFalse(sessions.execute(new RequestId(n6, 1)));
-        assertTrue(sessions.execute(new RequestId(n6, 4, 2)));
+        assertTrue(runs(sessions, new RequestId(n6, 1)));
+        assertFalse(runs(sessions, new RequestId(n6, 1)));
+        assertTrue(runs(sessions, new RequestId(n6, 4, 2)));
         // The floor rose to 2: 1 is forgotten, and still counts as executed; 2 and 3 may still run.
         assertEquals("{n6=[4]}", sessions.executed().toString());
         assertEquals("{n6=2}", sessions.floors().toString());
-        assertFalse(sessions.execute(new RequestId(n6, 1, 1)));
-        assertTrue(sessions.execute(new RequestId(n6, 3, 1)));
+        assertFalse(runs(sessions, new RequestId(n6, 1, 1)));
+        assertTrue(runs(sessions, new RequestId(n6, 3, 1)));
         // A lower floor never lowers it; a copy of 4 with a higher floor is a duplicate that still raises it.
         assertEquals("{n6=2}", sessions.floors().toString());
-        assertFalse(sessions.execute(new RequestId(n6, 4, 4)));
+        assertFalse(runs(sessions, new RequestId(n6, 4, 4)));
         assertEquals("{n6=[4]}", sessions.executed().toString());
         assertEquals("{n6=4}", sessions.floors().toString());
-        assertFalse(sessions.execute(new RequestId(n6, 3)));
+        assertFalse(runs(sessions, new RequestId(n6, 3)));
         // Each client has its own session; the largest is the most numbers one of them keeps.
-        assertTrue(sessions.execute(new RequestId(n7, 1)));
+        assertTrue(runs(sessions, new RequestId(n7, 1)));
         assertEquals(1, sessions.largest());
         assertEquals(0, new Sessions().largest());
         var snapshot = Snapshot.of(5, 1, java.util.Map.of(), sessions.executed(), sessions.floors(), 4, null);
@@ -921,9 +921,9 @@ public final class RaftValuesTest {
         loaded.load(snapshot);
         assertEquals(sessions.executed(), loaded.executed());
         assertEquals(sessions.floors(), loaded.floors());
-        assertFalse(loaded.execute(new RequestId(n6, 2)));
+        assertFalse(runs(loaded, new RequestId(n6, 2)));
         loaded.clear();
-        assertTrue(loaded.execute(new RequestId(n6, 2)));
+        assertTrue(runs(loaded, new RequestId(n6, 2)));
     }
 
     private void snapshotsKeepFloorsAndPrintThemFirst() {
@@ -945,5 +945,10 @@ public final class RaftValuesTest {
                 null));
         assertThrows(IllegalArgumentException.class, () -> Snapshot.of(9, 2, values, sessions, java.util.Map.of(n6, 6L), 8,
                 null));
+    }
+
+    /** Whether the request runs in its implicit session (ADR-0016, ADR-0022). */
+    private static boolean runs(Sessions sessions, RequestId request) {
+        return sessions.execute(request, 0) == Sessions.Verdict.RUNS;
     }
 }

@@ -21,11 +21,13 @@ import java.util.stream.Collectors;
  * (ADR-0021; §5.1), or null when no such entry exists, and then prints exactly as before.
  * {@code floors} keeps the floor of each session that has one (ADR-0022): every number below it
  * counts as executed, and the session keeps only numbers at or above it. Without floors it prints
- * exactly as before. Immutable: the maps are copied.
+ * exactly as before. {@code registered} keeps the registered sessions open at {@code index}
+ * (ADR-0023), by identifier; without any it prints exactly as before. Immutable: the maps are
+ * copied.
  */
 public record Snapshot(long index, long term, SortedMap<String, String> values,
-        SortedMap<NodeId, SortedSet<Long>> sessions, SortedMap<NodeId, Long> floors, long executed,
-        Membership membership) {
+        SortedMap<NodeId, SortedSet<Long>> sessions, SortedMap<NodeId, Long> floors,
+        SortedMap<Long, RegisteredSession> registered, long executed, Membership membership) {
     public Snapshot {
         if (index < 1 || term < 1) {
             throw new IllegalArgumentException("A snapshot covers at least one entry, of a term >= 1");
@@ -46,6 +48,20 @@ public record Snapshot(long index, long term, SortedMap<String, String> values,
                         + floor.getKey() + " has floor " + floor.getValue() + " and " + kept);
             }
         }
+        registered = Collections.unmodifiableSortedMap(new TreeMap<>(registered));
+        for (var session : registered.entrySet()) {
+            Objects.requireNonNull(session.getValue(), "session");
+            if (session.getKey() < 1 || session.getKey() > index) {
+                throw new IllegalArgumentException("A registered session is named by an index the snapshot covers, not "
+                        + session.getKey());
+            }
+        }
+    }
+
+    /** A snapshot without registered sessions. */
+    public Snapshot(long index, long term, SortedMap<String, String> values, SortedMap<NodeId, SortedSet<Long>> sessions,
+            SortedMap<NodeId, Long> floors, long executed, Membership membership) {
+        this(index, term, values, sessions, floors, new TreeMap<>(), executed, membership);
     }
 
     /** A snapshot below every configuration entry, without floors. */
@@ -75,15 +91,22 @@ public record Snapshot(long index, long term, SortedMap<String, String> values,
     /** Like {@link #of(long, long, Map, Map, long, Membership)}, keeping the sessions' floors (ADR-0022). */
     public static Snapshot of(long index, long term, Map<String, String> values, Map<NodeId, ? extends Set<Long>> sessions,
             Map<NodeId, Long> floors, long executed, Membership membership) {
+        return of(index, term, values, sessions, floors, Map.of(), executed, membership);
+    }
+
+    /** Like {@link #of(long, long, Map, Map, Map, long, Membership)}, keeping registered sessions (ADR-0023). */
+    public static Snapshot of(long index, long term, Map<String, String> values, Map<NodeId, ? extends Set<Long>> sessions,
+            Map<NodeId, Long> floors, Map<Long, RegisteredSession> registered, long executed, Membership membership) {
         var sortedSessions = new TreeMap<NodeId, SortedSet<Long>>();
         sessions.forEach((client, sequences) -> sortedSessions.put(client, new TreeSet<>(sequences)));
-        return new Snapshot(index, term, new TreeMap<>(values), sortedSessions, new TreeMap<>(floors), executed,
-                membership);
+        return new Snapshot(index, term, new TreeMap<>(values), sortedSessions, new TreeMap<>(floors),
+                new TreeMap<>(registered), executed, membership);
     }
 
     /**
      * Sessions print as ranges of sequence numbers, for example {@code n6:1-12,14}, so a trace line stays short;
-     * a floor comes first, as in {@code n6:<5,5-7} (ADR-0022).
+     * a floor comes first, as in {@code n6:<5,5-7} (ADR-0022). Registered sessions follow, by identifier, as
+     * in {@code registered={6=n7:1-5@119}} (ADR-0023).
      */
     @Override
     public String toString() {
@@ -91,7 +114,8 @@ public record Snapshot(long index, long term, SortedMap<String, String> values,
         clients.addAll(floors.keySet());
         return "Snapshot[index=" + index + ", term=" + term + ", values=" + values + ", sessions={"
                 + clients.stream().map(client -> client + ":" + session(client)).collect(Collectors.joining(", "))
-                + "}, executed=" + executed + (membership == null ? "" : ", membership=" + membership) + "]";
+                + "}" + (registered.isEmpty() ? "" : ", registered=" + registered) + ", executed=" + executed
+                + (membership == null ? "" : ", membership=" + membership) + "]";
     }
 
     private String session(NodeId client) {
@@ -106,7 +130,8 @@ public record Snapshot(long index, long term, SortedMap<String, String> values,
         return String.join(",", parts);
     }
 
-    private static String ranges(SortedSet<Long> sequences) {
+    /** Sequence numbers as ranges, for example {@code 1-12,14}. */
+    static String ranges(SortedSet<Long> sequences) {
         var parts = new ArrayList<String>();
         List<Long> sorted = List.copyOf(sequences);
         int start = 0;

@@ -77,6 +77,15 @@ import java.util.TreeSet;
  * sent, and answers each from its own state machine once it has applied that index. The leader
  * holds such a request like one of its own {@code READ_INDEX} queries and answers it with a
  * {@link RaftMessage.ReadIndexReply}.
+ *
+ * <p>Session expiry (v1.12, ADR-0023; Ongaro 2014, §6.3 and Figure 6.1): a leader appends a
+ * {@link RegisterClient} as a {@link #REGISTER} entry; when it applies, every server opens a session
+ * named by its index, and the leader that appended it answers with a {@link RegisterReply}. A request
+ * in a session the server has no record of does not run, and its leader answers that the session
+ * expired. With a positive {@link RaftConfig#sessionTimeout()}, a leader stamps each entry it appends
+ * with its tick; before applying an entry, a server expires every registered session last active
+ * more than the timeout before that entry's time, and observes {@link SessionExpired}. A
+ * {@link #KEEPALIVE} request only keeps its session active.
  */
 public final class RaftNode implements NodeBehavior {
     public static final String ELECTION_TIMER = "election";
@@ -93,6 +102,10 @@ public final class RaftNode implements NodeBehavior {
     public static final String NOOP = "noop";
     /** Command of a configuration entry (ADR-0021); only such an entry carries a membership. */
     public static final String CONFIG = "config";
+    /** Command of a client's registration entry (ADR-0023): its index names the session it opens. */
+    public static final String REGISTER = "register";
+    /** Command of a registered client's keep-alive (ADR-0023): it only keeps its session active. */
+    public static final String KEEPALIVE = "keepalive";
     /** Upper bound on entries per AppendEntries; the rest follow on the next exchange. */
     static final int MAX_ENTRIES_PER_MESSAGE = 16;
     /** Catch-up rounds a new server gets before its addition is aborted (Ongaro 2014, §4.2.1). */
@@ -302,6 +315,19 @@ public final class RaftNode implements NodeBehavior {
         return membership;
     }
 
+    /** How many registered client sessions this server's state machine has open (ADR-0023). */
+    public int liveSessions() {
+        return sessions.live();
+    }
+
+    /**
+     * True for the commands of the entries servers make themselves, which no client sends: the
+     * no-op, a configuration entry, and a registration (ADR-0023).
+     */
+    public static boolean serverMade(String command) {
+        return command.equals(NOOP) || command.equals(CONFIG) || command.equals(REGISTER);
+    }
+
     @Override
     public void onStart(NodeContext context) {
         if (!servers.contains(context.self())) {
@@ -418,6 +444,10 @@ public final class RaftNode implements NodeBehavior {
         }
         if (message.body() instanceof ClientQuery query) {
             onClientQuery(context, message.source(), query);
+            return;
+        }
+        if (message.body() instanceof RegisterClient register) {
+            onRegisterClient(context, message.source(), register);
             return;
         }
         if (!(message.body() instanceof RaftMessage body)) {
@@ -940,7 +970,21 @@ public final class RaftNode implements NodeBehavior {
             context.send(client, new ClientReply(request.sequence(), false, hint()));
             return;
         }
-        appendAsLeader(context, request.command(), new RequestId(client, request.sequence(), request.floor()));
+        appendAsLeader(context, request.command(), new RequestId(client, request.sequence(), request.floor(),
+                request.session()));
+        replicateToAll(context);
+    }
+
+    /** ADR-0023 (Figure 6.1): a leader appends the registration; anyone else refuses with its hint. */
+    private void onRegisterClient(NodeContext context, NodeId client, RegisterClient request) {
+        if (servers.contains(client)) {
+            throw new IllegalArgumentException("Registration from server " + client);
+        }
+        if (!acceptsClients()) {
+            context.send(client, new RegisterReply(request.sequence(), 0, hint()));
+            return;
+        }
+        appendAsLeader(context, REGISTER, new RequestId(client, request.sequence()));
         replicateToAll(context);
     }
 
@@ -1147,9 +1191,12 @@ public final class RaftNode implements NodeBehavior {
         appendAsLeader(context, new LogEntry(currentTerm, command, request));
     }
 
-    /** Appends an entry of this term; a configuration entry's membership takes effect at once (ADR-0021). */
+    /**
+     * Appends an entry of this term; a configuration entry's membership takes effect at once (ADR-0021).
+     * With a session timeout, the entry carries this leader's tick (ADR-0023).
+     */
     private void appendAsLeader(NodeContext context, LogEntry entry) {
-        log.add(entry);
+        log.add(config.sessionTimeout() > 0 ? entry.at(context.now().ticks()) : entry);
         context.observe(new EntryAppended(lastIndex(), currentTerm, entry.command(), entry.membership()));
         if (entry.membership() != null) {
             membership = entry.membership();
@@ -1230,24 +1277,36 @@ public final class RaftNode implements NodeBehavior {
     }
 
     /**
-     * Apply committed entries in index order. A request its client's session has already
-     * executed, or that lies below the session's floor, is ignored (ADR-0016, ADR-0022). The leader that appended a request's entry, which is an
-     * entry of its own term, answers the client. Then compact, if the threshold is reached.
+     * Apply committed entries in index order. First the sessions the entry's time leaves idle too
+     * long expire (ADR-0023). A registration opens its client's session; a request its session has
+     * already executed, or that lies below the session's floor, is ignored (ADR-0016, ADR-0022); one
+     * in a session without a record does not run. The leader that appended a request's entry, which
+     * is an entry of its own term, answers the client. Then compact, if the threshold is reached.
      */
     private void apply(NodeContext context) {
         while (lastApplied < commitIndex) {
-            lastApplied++;
-            LogEntry entry = entryAt(lastApplied);
+            long index = ++lastApplied;
+            LogEntry entry = entryAt(index);
+            sessions.expire(entry.time(), config.sessionTimeout())
+                    .forEach((session, client) -> context.observe(new SessionExpired(index, client, session)));
             RequestId request = entry.request();
-            boolean duplicate = request != null && !sessions.execute(request);
-            if (!duplicate) {
+            Sessions.Verdict verdict = Sessions.Verdict.RUNS;
+            if (entry.command().equals(REGISTER)) {
+                sessions.open(index, request.client(), entry.time());
+            } else if (request != null) {
+                verdict = sessions.execute(request, entry.time());
+            }
+            if (verdict == Sessions.Verdict.RUNS) {
                 stateMachine.add(entry.command());
                 KeyValue.apply(values, entry.command());
             }
-            context.observe(new EntryApplied(lastApplied, entry.term(), entry.command(), request, duplicate,
-                    entry.membership()));
+            context.observe(EntryApplied.of(index, entry, verdict == Sessions.Verdict.DUPLICATE,
+                    verdict == Sessions.Verdict.EXPIRED));
             if (request != null && role == Role.LEADER && entry.term() == currentTerm) {
-                context.send(request.client(), new ClientReply(request.sequence(), true, context.self()));
+                context.send(request.client(), entry.command().equals(REGISTER)
+                        ? new RegisterReply(request.sequence(), index, context.self())
+                        : verdict == Sessions.Verdict.EXPIRED ? ClientReply.sessionExpired(request.sequence(), context.self())
+                        : new ClientReply(request.sequence(), true, context.self()));
             }
         }
         answerAppliedReads(context);
@@ -1263,7 +1322,7 @@ public final class RaftNode implements NodeBehavior {
             return;
         }
         var taken = Snapshot.of(lastApplied, termAt(lastApplied), values, sessions.executed(), sessions.floors(),
-                executedCount(), configurationAt(lastApplied));
+                sessions.registered(), executedCount(), configurationAt(lastApplied));
         log.subList(0, Math.toIntExact(lastApplied - snapshotIndex())).clear();
         snapshot = taken;
         snapshotExecuted = taken.executed();
