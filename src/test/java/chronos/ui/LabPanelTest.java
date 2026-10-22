@@ -286,6 +286,8 @@ public final class LabPanelTest {
         assertEquals("n2", inspector.value("home"));
         assertEquals("follower", inspector.value("reads"));
         assertEquals("1", inspector.value("done"));
+        assertEquals(List.of("0", "0", "1"), List.of(inspector.value("outstanding"), inspector.value("abandoned"),
+                inspector.value("window")));
         assertEquals(List.of("#", "operation", "status", "answer"), inspector.columns());
         assertEquals("?x", inspector.cell(0, 1));
         assertEquals("done", inspector.cell(0, 2));
