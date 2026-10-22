@@ -234,6 +234,15 @@ public final class ClientFeaturesTest {
         assertEquals(List.of("t=12 ReadIndexReply[term=5, read=n5#4, granted=false, readIndex=0]",
                 "t=15 ReadIndexReply[term=5, read=n5#6, granted=false, readIndex=0]"),
                 receivedOfKind(cluster, N3, "ReadIndexReply"));
+        // A leader refuses a request from an earlier term: n1's first election (t=6) gets no vote, its second
+        // (t=12) makes it leader of term 2 at t=13, and n3's request of term 1 reaches it at t=15.
+        var later = cluster(5, server(PROMPT), plans(
+                N2, List.of(new Planned(12, N1, new RaftMessage.VoteReply(2, true))),
+                N3, List.of(new Planned(14, N1, new RaftMessage.ReadIndex(1, new RequestId(N5, 4))))));
+        run(later, 17);
+        assertEquals(Role.LEADER, later.subject().state().role());
+        assertEquals(List.of("t=16 ReadIndexReply[term=2, read=n5#4, granted=false, readIndex=0]"),
+                receivedOfKind(later, N3, "ReadIndexReply"));
         // A transferring leader takes no client operations, and no read-index request either.
         var transferring = cluster(5, server(PROMPT), plans(
                 N2, List.of(new Planned(6, N1, new RaftMessage.VoteReply(1, true))),
