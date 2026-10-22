@@ -9,7 +9,37 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.10 membership-change gate — 2026-10-22 (not yet run)
+## v1.10 membership-change gate — 2026-10-22 (passed)
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `861433b`, checked out in a separate `git worktree`. It
+contains:
+- ADR-0021 `3216541`, and the membership changes in the server, the monitor,
+  the cluster, the metrics, the interfaces, and the `membership` demo
+  (`cec8249`, `2991bd6`, `1bf130c`);
+- EXP-0025's pre-registration `83e410c`, its datasets `54b8e3c`, and its
+  record `91de82b`;
+- the probe's tests `4f15634`, and the notes and probe record `861433b`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `861433b` | **Passed**, exit 0. 369 passed, 0 failed, 369 total. Architecture rules hold in 84 deterministic-package sources and 11 Swing/AWT sources. 114 Markdown files and 1022 local links. Thirty-two packaged runs matched their fixtures and repeated their output |
+| `report` on all eighteen committed plans at `861433b`, compared below the provenance line | All 61 committed CSVs equal: EXP-0002, 0011, 0013 to 0022, both EXP-0023 plans, EXP-0024, and both EXP-0025 plans (15830 runs) |
+
+**Hashes at `861433b`:** JAR SHA-256 `e77cdaa9…26cfb7984`, with
+`Chronos-Source-Digest` `3ea93b20…`, the digest EXP-0025 ran with: the probe
+added tests only.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960 (at `861433b`,
+with the walkthrough taught a `leasevote=on` option afterwards), with the vote
+lease on: the header carried `leasevote=on`; n5 led after the partition, and
+the transfer from n5 to n1 completed within 10 ticks, its vote requests
+flagged `transfer=true` and granted; the recorded script replayed headlessly
+to the same view.
 
 **Mutation probe** of the new code at `91de82b`, from a clean worktree, with a
 no-op control that passed both `test` and `verify` (367 tests). Whole-file

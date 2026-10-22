@@ -99,7 +99,8 @@ xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalk
 ```
 
 It saves screenshots, which the `Read` tool can show, and exits non-zero if
-parity fails. `render` gives a headless PNG without any display.
+parity fails. It also takes `snapshot=N` and `leasevote=on` after the output
+directory. `render` gives a headless PNG without any display.
 
 Use a full JDK 25 or newer. Refer to [setup](../01-project/setup.md).
 

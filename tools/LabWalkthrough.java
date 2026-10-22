@@ -34,7 +34,7 @@ import javax.swing.SwingUtilities;
  *
  * <pre>
  * java tools/Chronos.java build
- * xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR [snapshot=N]
+ * xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR [snapshot=N] [leasevote=on]
  * </pre>
  *
  * It opens the window, then acts like a user: the mouse pointer clicks nodes and buttons,
@@ -44,7 +44,9 @@ import javax.swing.SwingUtilities;
  * headlessly must give the same view (nodes, partition, messages in flight, and the last
  * trace lines) as the window shows. With {@code snapshot=N} the lab compacts every N applied
  * entries (ADR-0020), so the inspector and canvas show a snapshot and the script's header
- * carries the threshold.
+ * carries the threshold. With {@code leasevote=on} servers refuse votes while they hear from a
+ * leader (ADR-0021), so the transfer must get through on its election's flag, and the header
+ * carries {@code leasevote=on}.
  */
 public final class LabWalkthrough {
     private final Robot robot;
@@ -63,17 +65,24 @@ public final class LabWalkthrough {
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length < 1 || args.length > 2 || (args.length == 2 && !args[1].startsWith("snapshot="))
-                || GraphicsEnvironment.isHeadless()) {
+        LabSetup setup = LabSetup.DEFAULT;
+        boolean valid = args.length >= 1 && args.length <= 3;
+        for (int i = 1; valid && i < args.length; i++) {
+            if (args[i].startsWith("snapshot=")) {
+                setup = setup.withSnapshotThreshold(Integer.parseInt(args[i].substring("snapshot=".length())));
+            } else if (args[i].equals("leasevote=on")) {
+                setup = setup.withVoteLease(true);
+            } else {
+                valid = false;
+            }
+        }
+        if (!valid || GraphicsEnvironment.isHeadless()) {
             System.err.println("Usage (needs a display, e.g. xvfb-run): java -cp build/classes/main tools/LabWalkthrough.java"
-                    + " OUT_DIR [snapshot=N]");
+                    + " OUT_DIR [snapshot=N] [leasevote=on]");
             System.exit(2);
         }
         Path out = Path.of(args[0]);
         Files.createDirectories(out);
-        LabSetup setup = args.length == 2
-                ? LabSetup.DEFAULT.withSnapshotThreshold(Integer.parseInt(args[1].substring("snapshot=".length())))
-                : LabSetup.DEFAULT;
         new LabWalkthrough(out, setup).run();
     }
 
