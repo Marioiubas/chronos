@@ -433,5 +433,9 @@ public final class RaftClientTest {
         assertThrows(IllegalArgumentException.class, () -> new RequestId(N4, 2, 3));
         assertEquals("n4#2, floor=1", new RequestId(N4, 2, 1).toString());
         assertEquals(new RequestId(N4, 2), new RequestId(N4, 2, 1).withoutFloor());
+        // The order agrees with equals: client, number, then floor, so a sorted set keeps two copies apart.
+        assertEquals(2, new java.util.TreeSet<>(List.of(new RequestId(N4, 2, 1), new RequestId(N4, 2))).size());
+        assertTrue(new RequestId(N4, 2, 1).compareTo(new RequestId(N4, 2)) > 0);
+        assertTrue(new RequestId(N4, 2, 2).compareTo(new RequestId(N4, 3)) < 0);
     }
 }
