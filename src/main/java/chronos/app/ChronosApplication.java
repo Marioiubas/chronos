@@ -33,7 +33,8 @@ import java.util.List;
  * default, and {@code [snapshot=ENTRIES]}, a snapshot threshold (ADR-0020), 0 (never) by
  * default. {@code ordering} prints the v0.1 demo.
  *
- * <p>Laboratory (ADR-0010): {@code lab} opens the Swing window (with the same options),
+ * <p>Laboratory (ADR-0010): {@code lab} opens the Swing window (with the same options, and since
+ * ADR-0022 {@code [clients=N] [reads=MODE] [window=W]} for clients),
  * {@code script FILE} replays a {@code chronos-lab/1} script as a trace, and
  * {@code render FILE PNG} writes a picture of the laboratory at the script's end.
  *
@@ -54,7 +55,7 @@ public final class ChronosApplication {
             "       java -jar chronos.jar membership add|remove|remove-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
             "       java -jar chronos.jar pipeline WINDOW [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
             "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
-            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
+            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [clients=N] [reads=local|read-index|follower] [window=W]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
             "       java -jar chronos.jar experiment PLAN",
@@ -160,12 +161,11 @@ public final class ChronosApplication {
                 yield () -> StaleLeaderScenario.render(raft.config(), raft.conditions()).forEach(System.out::println);
             }
             case "lab" -> {
-                RaftOptions raft = raftOptions(options);
+                LabSetup setup = labOptions(options);
                 if (GraphicsEnvironment.isHeadless()) {
                     throw new IllegalArgumentException("No display is available for the lab window;"
                             + " use 'script FILE' or 'render FILE PNG' instead");
                 }
-                LabSetup setup = labSetup(raft);
                 yield () -> LabCommands.open(setup);
             }
             case "script" -> {
@@ -227,6 +227,30 @@ public final class ChronosApplication {
         return LabSetup.DEFAULT.with(raft.conditions()).withPreVote(raft.config().preVote())
                 .withCheckQuorum(raft.config().checkQuorum()).withVoteLease(raft.config().voteLease())
                 .withSnapshotThreshold(raft.config().snapshotThreshold());
+    }
+
+    /**
+     * The lab's options: those of the Raft demos, plus {@code clients=N}, {@code reads=MODE}, and
+     * {@code window=W} for clients after the servers (ADR-0022); without them there are none.
+     */
+    static LabSetup labOptions(List<String> options) {
+        int clients = 0;
+        ReadMode reads = ReadMode.READ_INDEX;
+        int window = 1;
+        var rest = new ArrayList<String>();
+        for (String option : options) {
+            if (option.startsWith("clients=")) {
+                clients = Integer.parseInt(option.substring("clients=".length()));
+            } else if (option.startsWith("reads=")) {
+                reads = ReadMode.parse(option.substring("reads=".length()));
+            } else if (option.startsWith("window=")) {
+                window = Integer.parseInt(option.substring("window=".length()));
+            } else {
+                rest.add(option);
+            }
+        }
+        LabSetup setup = labSetup(raftOptions(rest));
+        return clients == 0 && reads == ReadMode.READ_INDEX && window == 1 ? setup : setup.withClients(clients, reads, window);
     }
 
     /**

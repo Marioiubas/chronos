@@ -20,6 +20,10 @@ import java.util.TreeSet;
  *
  * <p>A rejected control does not throw to the caller: its reason becomes the message,
  * the session is unchanged, and listeners are told to refresh.
+ *
+ * <p>With clients (ADR-0022), "send to selected" on a client hands it an operation; only a
+ * server can be crashed, recovered, or handed leadership, and a partition may cut clients off
+ * with servers.
  */
 public final class LabController {
     private LabSession session;
@@ -89,7 +93,8 @@ public final class LabController {
     }
 
     public boolean canCrash() {
-        return single().filter(node -> view.node(node).status() != NodeView.Status.DOWN).isPresent() && !view.failed();
+        return single().filter(node -> view.isServer(node) && view.node(node).status() != NodeView.Status.DOWN)
+                .isPresent() && !view.failed();
     }
 
     public void crashSelected() {
@@ -97,16 +102,17 @@ public final class LabController {
     }
 
     public boolean canRecover() {
-        return single().filter(node -> view.node(node).status() == NodeView.Status.DOWN).isPresent() && !view.failed();
+        return single().filter(node -> view.isServer(node) && view.node(node).status() == NodeView.Status.DOWN)
+                .isPresent() && !view.failed();
     }
 
     public void recoverSelected() {
         attempt(() -> session.recover(only()), "Recovered " + selectionText());
     }
 
-    /** True when the selection is a non-empty proper subset of the nodes. */
+    /** True when the selection is a non-empty proper subset of the nodes, clients included. */
     public boolean canPartition() {
-        return !selection.isEmpty() && selection.size() < view.nodes().size() && !view.failed();
+        return !selection.isEmpty() && selection.size() < view.nodes().size() + view.clients().size() && !view.failed();
     }
 
     public void partitionSelected() {
@@ -144,7 +150,7 @@ public final class LabController {
     }
 
     public boolean canTransferToSelected() {
-        return single().isPresent() && view.leader().isPresent() && !view.failed();
+        return single().filter(view::isServer).isPresent() && view.leader().isPresent() && !view.failed();
     }
 
     /** Asks whichever node leads now to hand its leadership to the selected node (ADR-0019). */
@@ -168,7 +174,8 @@ public final class LabController {
             changed("Type a command first, for example x=1");
             return;
         }
-        attempt(() -> session.command(node, text), "Sent " + text + " to " + node);
+        attempt(() -> session.command(node, text),
+                (view.isServer(node) ? "Sent " + text + " to " : "Handed " + text + " to client ") + node);
     }
 
     private Optional<NodeId> single() {

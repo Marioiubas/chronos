@@ -1,15 +1,28 @@
 package chronos.visualization;
 
+import chronos.consensus.ClientPolicy;
+import chronos.consensus.RaftClient;
 import chronos.consensus.RaftConfig;
+import chronos.consensus.ReadMode;
+import chronos.core.NodeId;
 import chronos.network.NetworkConditions;
 import chronos.network.Topology;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
  * The cluster a lab session runs: {@code nodes} Raft members on a full mesh whose links
  * all have {@code latency} ticks, with the given Raft timing and network conditions.
+ *
+ * <p>Since ADR-0022 it may also have {@code clients}: client nodes after the servers, each
+ * exactly once, with no operations of its own, the maximum election timeout as its retry
+ * timeout, {@code window} operations outstanding at most, and reads in mode {@code reads}; in
+ * {@link ReadMode#FOLLOWER} mode client {@code i} (from 1) reads at server {@code i}, wrapping
+ * around. Without clients the read mode is {@link ReadMode#READ_INDEX} and the window 1.
  */
-public record LabSetup(int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
+public record LabSetup(int nodes, long latency, RaftConfig config, NetworkConditions conditions, int clients,
+        ReadMode reads, int window) {
     /** Five nodes, latency 2, timeouts 20-40, heartbeat 8, fixed latency: the Raft demos' setup. */
     public static final LabSetup DEFAULT = new LabSetup(5, 2, new RaftConfig(20, 40, 8), NetworkConditions.FIXED);
 
@@ -19,34 +32,84 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
         }
         Objects.requireNonNull(config, "config");
         Objects.requireNonNull(conditions, "conditions");
+        Objects.requireNonNull(reads, "reads");
+        if (clients < 0 || window < 1) {
+            throw new IllegalArgumentException("A lab has no clients or more, each with a window of at least 1");
+        }
+        if (clients == 0 && (reads != ReadMode.READ_INDEX || window != 1)) {
+            throw new IllegalArgumentException("A read mode or a window needs clients");
+        }
     }
 
+    /** A lab without clients, as before ADR-0022. */
+    public LabSetup(int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
+        this(nodes, latency, config, conditions, 0, ReadMode.READ_INDEX, 1);
+    }
+
+    /** The servers and then the clients, all linked with {@code latency}. */
     public Topology topology() {
-        return Topology.fullMesh(nodes, latency);
+        return Topology.fullMesh(nodes + clients, latency);
+    }
+
+    /** The servers, n1 to n{@code nodes}. */
+    public List<NodeId> servers() {
+        return numbered(1, nodes);
+    }
+
+    /** The client nodes, after the servers. */
+    public List<NodeId> clientNodes() {
+        return numbered(nodes + 1, nodes + clients);
+    }
+
+    /** The policy of lab client {@code i}, from 1. */
+    public ClientPolicy policy(int i) {
+        if (i < 1 || i > clients) {
+            throw new IllegalArgumentException("No lab client " + i + " among " + clients);
+        }
+        var policy = ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, config.electionTimeoutMax()).withWindow(window);
+        return reads == ReadMode.FOLLOWER ? policy.readingAt(new NodeId((i - 1) % nodes + 1)) : policy.withReads(reads);
     }
 
     /** The same setup with other network conditions. */
     public LabSetup with(NetworkConditions newConditions) {
-        return new LabSetup(nodes, latency, config, newConditions);
+        return new LabSetup(nodes, latency, config, newConditions, clients, reads, window);
     }
 
     /** The same setup with PreVote switched on or off (ADR-0012). */
     public LabSetup withPreVote(boolean enabled) {
-        return new LabSetup(nodes, latency, config.withPreVote(enabled), conditions);
+        return new LabSetup(nodes, latency, config.withPreVote(enabled), conditions, clients, reads, window);
     }
 
     /** The same setup with CheckQuorum switched on or off (ADR-0013). */
     public LabSetup withCheckQuorum(boolean enabled) {
-        return new LabSetup(nodes, latency, config.withCheckQuorum(enabled), conditions);
+        return new LabSetup(nodes, latency, config.withCheckQuorum(enabled), conditions, clients, reads, window);
     }
 
     /** The same setup with the vote lease switched on or off (ADR-0021). */
     public LabSetup withVoteLease(boolean enabled) {
-        return new LabSetup(nodes, latency, config.withVoteLease(enabled), conditions);
+        return new LabSetup(nodes, latency, config.withVoteLease(enabled), conditions, clients, reads, window);
     }
 
     /** The same setup with another snapshot threshold (ADR-0020); 0 never compacts. */
     public LabSetup withSnapshotThreshold(int entries) {
-        return new LabSetup(nodes, latency, config.withSnapshotThreshold(entries), conditions);
+        return new LabSetup(nodes, latency, config.withSnapshotThreshold(entries), conditions, clients, reads, window);
+    }
+
+    /** The same setup with {@code count} clients, their read mode, and their window (ADR-0022). */
+    public LabSetup withClients(int count, ReadMode mode, int operations) {
+        return new LabSetup(nodes, latency, config, conditions, count, mode, operations);
+    }
+
+    /** The same setup on another cluster: its nodes, latency, and timing; the clients, read mode, and window kept. */
+    public LabSetup on(int servers, long linkLatency, RaftConfig timing, NetworkConditions newConditions) {
+        return new LabSetup(servers, linkLatency, timing, newConditions, clients, reads, window);
+    }
+
+    private static List<NodeId> numbered(int from, int to) {
+        var ids = new ArrayList<NodeId>();
+        for (int number = from; number <= to; number++) {
+            ids.add(new NodeId(number));
+        }
+        return List.copyOf(ids);
     }
 }

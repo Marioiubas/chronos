@@ -1,5 +1,6 @@
 package chronos.ui;
 
+import chronos.consensus.ReadMode;
 import chronos.core.NodeId;
 import chronos.visualization.LabAction;
 import chronos.visualization.LabScript;
@@ -22,7 +23,8 @@ public final class LabControllerTest {
                 new TestCase("LabControllerTest.selectionDecidesWhichControlsApply", suite::selectionDecidesWhichControlsApply),
                 new TestCase("LabControllerTest.controlsReachTheSessionAndNotifyListeners", suite::controlsReachTheSessionAndNotifyListeners),
                 new TestCase("LabControllerTest.refusalsBecomeMessagesNotExceptions", suite::refusalsBecomeMessagesNotExceptions),
-                new TestCase("LabControllerTest.rewindAndResetStartOverDeterministically", suite::rewindAndResetStartOverDeterministically)
+                new TestCase("LabControllerTest.rewindAndResetStartOverDeterministically", suite::rewindAndResetStartOverDeterministically),
+                new TestCase("LabControllerTest.clientsTakeOperationsButNeitherCrashesNorTransfers", suite::clientsTakeOperationsButNeitherCrashesNorTransfers)
         );
     }
 
@@ -151,5 +153,29 @@ public final class LabControllerTest {
         assertEquals("New run", controller.message());
         assertFalse(controller.script().contains("t=40"));
         assertEquals(List.<LabAction>of(), LabScript.parse(controller.script()).actions());
+    }
+
+    private void clientsTakeOperationsButNeitherCrashesNorTransfers() {
+        var n6 = new NodeId(6);
+        var controller = new LabController(new LabSession(LabSetup.DEFAULT.withClients(2, ReadMode.FOLLOWER, 1)));
+        controller.step(50);
+        controller.select(n6, false);
+        assertFalse(controller.canCrash());
+        assertFalse(controller.canRecover());
+        assertFalse(controller.canTransferToSelected());
+        assertTrue(controller.canSendToSelected());
+        assertTrue(controller.canPartition());
+        controller.sendToSelected("x=1");
+        assertEquals("Handed x=1 to client n6", controller.message());
+        // A read goes to a client only; the refusal becomes the message.
+        controller.select(N1, false);
+        controller.sendToSelected("?x");
+        assertEquals("Only a client reads: hand ?x to a client", controller.message());
+        assertEquals(1, controller.view().client(n6).operations().size());
+        // Every node, clients included, is no proper subset.
+        for (int i = 2; i <= 7; i++) {
+            controller.select(new NodeId(i), true);
+        }
+        assertFalse(controller.canPartition());
     }
 }

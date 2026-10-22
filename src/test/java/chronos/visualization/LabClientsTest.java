@@ -1,0 +1,128 @@
+package chronos.visualization;
+
+import chronos.consensus.RaftClient;
+import chronos.consensus.ReadMode;
+import chronos.core.NodeId;
+import chronos.core.SimTime;
+import java.util.List;
+import chronos.testing.TestSupport.TestCase;
+import static chronos.testing.TestSupport.*;
+
+/** ADR-0022: clients in the lab setup, its scripts, the session, and the read model. */
+public final class LabClientsTest {
+    private static final NodeId N1 = new NodeId(1);
+    private static final NodeId N2 = new NodeId(2);
+    private static final NodeId N6 = new NodeId(6);
+    private static final NodeId N7 = new NodeId(7);
+    /** Two clients after five servers, reading at followers, each with two operations in flight. */
+    private static final LabSetup SETUP = LabSetup.DEFAULT.withClients(2, ReadMode.FOLLOWER, 2);
+
+    public static List<TestCase> cases() {
+        var suite = new LabClientsTest();
+        return List.of(
+                new TestCase("LabClientsTest.setupNumbersClientsAfterTheServers", suite::setupNumbersClientsAfterTheServers),
+                new TestCase("LabClientsTest.scriptHeaderCarriesTheClients", suite::scriptHeaderCarriesTheClients),
+                new TestCase("LabClientsTest.sessionHandsClientsOperationsAndRefusesWhatCannotBe", suite::sessionHandsClientsOperationsAndRefusesWhatCannotBe),
+                new TestCase("LabClientsTest.viewShowsWhatBecameOfEachOperation", suite::viewShowsWhatBecameOfEachOperation)
+        );
+    }
+
+    private void setupNumbersClientsAfterTheServers() {
+        assertEquals(List.of(N6, N7), SETUP.clientNodes());
+        assertEquals(5, SETUP.servers().size());
+        assertEquals(7, SETUP.topology().nodes().size());
+        // Client i reads at server i; exactly once, with the maximum election timeout and the window.
+        assertEquals(N1, SETUP.policy(1).home());
+        assertEquals(N2, SETUP.policy(2).home());
+        assertEquals(RaftClient.Mode.EXACTLY_ONCE, SETUP.policy(1).mode());
+        assertEquals(40L, SETUP.policy(1).timeout());
+        assertEquals(2, SETUP.policy(2).window());
+        assertThrows(IllegalArgumentException.class, () -> SETUP.policy(3));
+        assertEquals(null, LabSetup.DEFAULT.withClients(1, ReadMode.LOCAL, 1).policy(1).home());
+        // On another cluster the clients, their reads, and their window stay.
+        assertEquals(SETUP.withClients(2, ReadMode.FOLLOWER, 2), SETUP.on(5, 2, SETUP.config(), SETUP.conditions()));
+        assertEquals(List.of(new NodeId(4), new NodeId(5)), SETUP.on(3, 1, SETUP.config(), SETUP.conditions()).clientNodes());
+        // Without clients nothing changes, and a read mode or a window needs clients.
+        assertEquals(0, LabSetup.DEFAULT.clients());
+        assertEquals(List.of(), LabSetup.DEFAULT.clientNodes());
+        assertThrows(IllegalArgumentException.class, () -> LabSetup.DEFAULT.withClients(0, ReadMode.FOLLOWER, 1));
+        assertThrows(IllegalArgumentException.class, () -> LabSetup.DEFAULT.withClients(0, ReadMode.READ_INDEX, 2));
+        assertThrows(IllegalArgumentException.class, () -> LabSetup.DEFAULT.withClients(-1, ReadMode.READ_INDEX, 1));
+        assertThrows(IllegalArgumentException.class, () -> LabSetup.DEFAULT.withClients(1, ReadMode.READ_INDEX, 0));
+        assertThrows(NullPointerException.class, () -> LabSetup.DEFAULT.withClients(1, null, 1));
+    }
+
+    private void scriptHeaderCarriesTheClients() {
+        var script = new LabScript(SETUP, List.of(new LabAction.Command(new SimTime(50), N7, "?x"),
+                new LabAction.Crash(new SimTime(60), new NodeId(3))), new SimTime(80));
+        String text = script.format();
+        assertEquals("# chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8 seed=0 jitter=0 loss=0"
+                + " clients=2 reads=follower window=2", text.lines().findFirst().orElseThrow());
+        assertEquals(script, LabScript.parse(text));
+        // The defaults print nothing: read-index reads and a window of 1.
+        assertEquals("# chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8 seed=0 jitter=0 loss=0 clients=1",
+                LabScript.header(LabSetup.DEFAULT.withClients(1, ReadMode.READ_INDEX, 1)));
+        // The smallest cluster counts servers only: a client is named after however many there are.
+        assertEquals(3, script.minimumNodes());
+        String header = "# chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8 seed=0 jitter=0 loss=0";
+        for (String bad : List.of(header + " reads=follower\nt=10 end\n", header + " window=2\nt=10 end\n",
+                header + " clients=2\nt=5 command n8 x=1\nt=10 end\n", header + " clients=1 reads=sideways\nt=10 end\n")) {
+            assertThrows(IllegalArgumentException.class, () -> LabScript.parse(bad));
+        }
+    }
+
+    private void sessionHandsClientsOperationsAndRefusesWhatCannotBe() {
+        // n1 leads from t=41. n6 writes x=1 at t=50 (done at t=58); n7 reads x at its home n2 at t=60, which asks
+        // n1 for a read index and answers 1 at index 2 (t=72).
+        var session = new LabSession(SETUP);
+        session.advanceTo(new SimTime(50));
+        session.command(N6, "x=1");
+        session.advanceTo(new SimTime(60));
+        session.command(N7, "?x");
+        // What the network or a client would fail on is refused, and not recorded.
+        assertThrows(IllegalArgumentException.class, () -> session.command(N1, "?x"));
+        assertThrows(IllegalArgumentException.class, () -> session.command(N6, "x=1"));
+        assertThrows(IllegalArgumentException.class, () -> session.command(N6, "?x=1"));
+        assertThrows(IllegalStateException.class, () -> session.crash(N6));
+        assertThrows(IllegalArgumentException.class, () -> session.transfer(N1, N6));
+        assertThrows(IllegalArgumentException.class, () -> session.transfer(N6, N1));
+        assertEquals(2, session.actions().size());
+        assertFalse(session.failed());
+        session.advanceTo(new SimTime(80));
+        ClusterView view = session.view();
+        assertEquals(List.of(new ClientView.Operation("x=1", ClientView.Status.DONE, null)), view.client(N6).operations());
+        assertEquals(List.of(new ClientView.Operation("?x", ClientView.Status.DONE, "1 @2")), view.client(N7).operations());
+        assertEquals(N2, view.client(N7).home());
+        assertTrue(view.isServer(N1));
+        assertFalse(view.isServer(N6));
+        assertThrows(IllegalArgumentException.class, () -> view.client(N1));
+        // A partition may cut a client off; the script replays to the same view and trace.
+        session.partition(List.of(N2, N7));
+        session.advanceTo(new SimTime(100));
+        var replayed = LabSession.replay(session.script());
+        assertEquals(session.view(), replayed.view());
+        assertEquals(session.cluster().network().trace(), replayed.cluster().network().trace());
+    }
+
+    private void viewShowsWhatBecameOfEachOperation() {
+        // A window of 2: of three writes handed at once, two go out and the third waits.
+        var session = new LabSession(SETUP);
+        session.advanceTo(new SimTime(50));
+        for (String write : List.of("x=1", "x=2", "x=3")) {
+            session.command(N6, write);
+        }
+        assertEquals(List.of(ClientView.Status.OUTSTANDING, ClientView.Status.OUTSTANDING, ClientView.Status.WAITING),
+                session.view().client(N6).operations().stream().map(ClientView.Operation::status).toList());
+        assertEquals(0L, session.view().client(N6).finished());
+        session.advanceTo(new SimTime(100));
+        assertEquals(3L, session.view().client(N6).finished());
+        // A view's values hold together.
+        assertThrows(IllegalArgumentException.class, () -> new ClientView.Operation("x=1", ClientView.Status.DONE, "1 @2"));
+        assertThrows(IllegalArgumentException.class, () -> new ClientView.Operation("?x", ClientView.Status.OUTSTANDING, "1 @2"));
+        assertThrows(IllegalArgumentException.class, () -> new ClientView(N6, ReadMode.FOLLOWER, null, 1, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new ClientView(N6, ReadMode.LOCAL, N1, 1, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new ClientView(N6, ReadMode.LOCAL, null, 0, List.of()));
+        // Without clients a view has none.
+        assertEquals(List.of(), new LabSession(LabSetup.DEFAULT).view().clients());
+    }
+}

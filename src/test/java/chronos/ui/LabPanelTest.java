@@ -1,5 +1,6 @@
 package chronos.ui;
 
+import chronos.consensus.ReadMode;
 import chronos.core.NodeId;
 import chronos.visualization.LabSession;
 import chronos.visualization.LabSetup;
@@ -30,7 +31,8 @@ public final class LabPanelTest {
                 new TestCase("LabPanelTest.buttonsDriveTheControllerAndRefreshEveryPart", () -> onEdt(suite::buttonsDriveTheControllerAndRefreshEveryPart)),
                 new TestCase("LabPanelTest.playAdvancesOneTickPerTimerFiring", () -> onEdt(suite::playAdvancesOneTickPerTimerFiring)),
                 new TestCase("LabPanelTest.inspectorShowsTheSelectedLog", () -> onEdt(suite::inspectorShowsTheSelectedLog)),
-                new TestCase("LabPanelTest.snapshotLaysOutAndPaintsWithoutADisplay", () -> onEdt(suite::snapshotLaysOutAndPaintsWithoutADisplay))
+                new TestCase("LabPanelTest.snapshotLaysOutAndPaintsWithoutADisplay", () -> onEdt(suite::snapshotLaysOutAndPaintsWithoutADisplay)),
+                new TestCase("LabPanelTest.clientsAreSquaresAndTheInspectorListsTheirOperations", () -> onEdt(suite::clientsAreSquaresAndTheInspectorListsTheirOperations))
         );
     }
 
@@ -249,5 +251,52 @@ public final class LabPanelTest {
         assertEquals(ClusterCanvas.LEADER.getRGB(), image.getRGB(canvas.getX() + n1.x, canvas.getY() + n1.y - 24));
         // The inspector sits to the right of the canvas.
         assertTrue(panel.inspector().component().getX() >= canvas.getX() + canvas.getWidth());
+    }
+
+    private void clientsAreSquaresAndTheInspectorListsTheirOperations() {
+        // As in the lab-clients script: n6 writes x=1 at t=50, and n7 reads x at its home n2 at t=60 (answered t=72).
+        var n6 = new NodeId(6);
+        var n7 = new NodeId(7);
+        var controller = new LabController(new LabSession(LabSetup.DEFAULT.withClients(2, ReadMode.FOLLOWER, 1)));
+        var panel = new LabPanel(controller);
+        controller.step(50);
+        controller.select(n6, false);
+        controller.sendToSelected("x=1");
+        controller.step(10);
+        controller.select(n7, false);
+        controller.sendToSelected("?x");
+        controller.step(20);
+        var canvas = new ClusterCanvas(controller.view());
+        canvas.show(controller.view(), controller.selection());
+        var image = paint(canvas, 640, 520);
+        var centers = canvas.layout();
+        for (NodeId client : List.of(n6, n7)) {
+            Point center = centers.get(client);
+            // Inside the square, beside its text; every client sits below every server.
+            assertEquals(ClusterCanvas.CLIENT.getRGB(), image.getRGB(center.x - 16, center.y - 16));
+            assertEquals(Optional.of(client), canvas.nodeAt(center.x + 18, center.y + 18));
+            for (NodeView node : controller.view().nodes()) {
+                assertTrue(centers.get(node.id()).y < center.y);
+            }
+        }
+        assertEquals("?x = 1 @2", ClusterCanvas.clientLine(controller.view().client(n7)));
+        // The inspector shows the client's fields and operations, and the server's again once one is selected.
+        var inspector = panel.inspector();
+        assertEquals("Client n7", inspector.heading());
+        assertEquals("n2", inspector.value("home"));
+        assertEquals("follower", inspector.value("reads"));
+        assertEquals("1", inspector.value("done"));
+        assertEquals(List.of("#", "operation", "status", "answer"), inspector.columns());
+        assertEquals("?x", inspector.cell(0, 1));
+        assertEquals("done", inspector.cell(0, 2));
+        assertEquals("1 @2", inspector.cell(0, 3));
+        assertThrows(IllegalArgumentException.class, () -> inspector.value("term"));
+        controller.select(N1, false);
+        assertEquals("1", inspector.value("term"));
+        assertEquals(List.of("#", "term", "command", "committed"), inspector.columns());
+        // Reads have their own color; other client messages keep the default one.
+        assertEquals(ClusterCanvas.READ, ClusterCanvas.messageColor("ReadIndex"));
+        assertEquals(ClusterCanvas.READ, ClusterCanvas.messageColor("QueryReply"));
+        assertEquals(ClusterCanvas.INPUT_OTHER, ClusterCanvas.messageColor("ClientRequest"));
     }
 }

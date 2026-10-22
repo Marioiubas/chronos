@@ -1,6 +1,7 @@
 package chronos.ui;
 
 import chronos.core.NodeId;
+import chronos.visualization.ClientView;
 import chronos.visualization.ClusterView;
 import chronos.visualization.MessageView;
 import chronos.visualization.NodeView;
@@ -28,7 +29,9 @@ import javax.swing.JComponent;
 /**
  * Draws a {@link ClusterView}: nodes on a circle colored by status, the links, the
  * partition cut, and messages in flight. It owns its Swing component instead of
- * extending one, so it keeps ordinary fields and adds no serializable state.
+ * extending one, so it keeps ordinary fields and adds no serializable state. Clients
+ * (ADR-0022) are squares in a band under the ring, with how many of their operations ended;
+ * without clients the ring keeps its place.
  */
 final class ClusterCanvas {
     static final Color LEADER = new Color(0xE0, 0xA1, 0x00);
@@ -43,7 +46,13 @@ final class ClusterCanvas {
     static final Color APPEND = new Color(0x2E, 0x7D, 0x32);
     static final Color REPLY = new Color(0x00, 0x83, 0x8F);
     static final Color INPUT_OTHER = new Color(0x60, 0x60, 0x60);
+    static final Color CLIENT = new Color(0x4E, 0x63, 0x70);
+    static final Color READ = new Color(0xC2, 0x18, 0x5B);
     private static final int RADIUS = 34;
+    /** Half the side of a client's square. */
+    private static final int CLIENT_HALF = 22;
+    /** The height of the band under the ring that holds the clients, when there are any. */
+    static final int CLIENT_BAND = 90;
 
     private final JComponent component = new JComponent() {
         @Override
@@ -81,27 +90,37 @@ final class ClusterCanvas {
         component.repaint();
     }
 
-    /** Node centers on a circle, n1 at the top, clockwise. */
+    /** Server centers on a circle, n1 at the top, clockwise; client centers in a row under it, in order. */
     TreeMap<NodeId, Point> layout() {
         var centers = new TreeMap<NodeId, Point>();
         List<NodeView> nodes = view.nodes();
+        List<ClientView> clients = view.clients();
+        int band = clients.isEmpty() ? 0 : CLIENT_BAND;
         int width = Math.max(component.getWidth(), 2 * RADIUS + 20);
-        int height = Math.max(component.getHeight(), 2 * RADIUS + 60);
+        int height = Math.max(component.getHeight(), 2 * RADIUS + 60 + band);
         double cx = width / 2.0;
-        double cy = (height - 30) / 2.0 + 10;
-        double ring = Math.max(10, Math.min(width, height - 30) / 2.0 - RADIUS - 24);
+        double cy = (height - 30 - band) / 2.0 + 10;
+        double ring = Math.max(10, Math.min(width, height - 30 - band) / 2.0 - RADIUS - 24);
         for (int i = 0; i < nodes.size(); i++) {
             double angle = -Math.PI / 2 + 2 * Math.PI * i / nodes.size();
             centers.put(nodes.get(i).id(), new Point((int) Math.round(cx + ring * Math.cos(angle)),
                     (int) Math.round(cy + ring * Math.sin(angle))));
         }
+        for (int i = 0; i < clients.size(); i++) {
+            centers.put(clients.get(i).id(), new Point((int) Math.round(width * (i + 1.0) / (clients.size() + 1)),
+                    height - 30 - band / 2));
+        }
         return centers;
     }
 
-    /** The node whose circle contains the point, if any. */
+    /** The node whose circle, or client whose square, contains the point, if any. */
     Optional<NodeId> nodeAt(int x, int y) {
         for (Map.Entry<NodeId, Point> center : layout().entrySet()) {
-            if (center.getValue().distanceSq(x, y) <= (double) RADIUS * RADIUS) {
+            Point at = center.getValue();
+            boolean inside = view.isServer(center.getKey())
+                    ? at.distanceSq(x, y) <= (double) RADIUS * RADIUS
+                    : Math.abs(x - at.x) <= CLIENT_HALF && Math.abs(y - at.y) <= CLIENT_HALF;
+            if (inside) {
                 return Optional.of(center.getKey());
             }
         }
@@ -136,15 +155,21 @@ final class ClusterCanvas {
         for (NodeView node : view.nodes()) {
             paintNode(g, centers.get(node.id()), node);
         }
+        for (ClientView client : view.clients()) {
+            paintClient(g, centers.get(client.id()), client);
+        }
         paintLegend(g);
     }
 
+    /** Links between servers only: a client's links would cross the ring. */
     private void paintLinks(Graphics2D g, TreeMap<NodeId, Point> centers) {
         List<NodeId> side = view.partitionSide();
         Stroke solid = new BasicStroke(1.5f);
         Stroke dashed = new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, new float[] {6f, 5f}, 0f);
-        for (Map.Entry<NodeId, Point> from : centers.entrySet()) {
-            for (Map.Entry<NodeId, Point> to : centers.tailMap(from.getKey(), false).entrySet()) {
+        var servers = new TreeMap<NodeId, Point>(centers);
+        servers.keySet().removeIf(id -> !view.isServer(id));
+        for (Map.Entry<NodeId, Point> from : servers.entrySet()) {
+            for (Map.Entry<NodeId, Point> to : servers.tailMap(from.getKey(), false).entrySet()) {
                 boolean cut = isCut(side, from.getKey(), to.getKey());
                 g.setColor(cut ? CUT : LINK);
                 g.setStroke(cut ? dashed : solid);
@@ -160,12 +185,13 @@ final class ClusterCanvas {
         if (from == null || to == null) {
             return;
         }
-        // Travel from the edge of the source circle to the edge of the destination circle.
+        // Travel from the edge of the source shape to the edge of the destination shape.
         double dx = to.x - from.x;
         double dy = to.y - from.y;
         double length = Math.max(1, Math.hypot(dx, dy));
-        double start = RADIUS / length;
-        double t = start + (1 - 2 * start) * message.progress();
+        double start = (view.isServer(message.source()) ? RADIUS : CLIENT_HALF) / length;
+        double end = (view.isServer(message.destination()) ? RADIUS : CLIENT_HALF) / length;
+        double t = start + (1 - start - end) * message.progress();
         int x = (int) Math.round(from.x + dx * t);
         int y = (int) Math.round(from.y + dy * t);
         g.setColor(messageColor(message.kind()));
@@ -173,7 +199,10 @@ final class ClusterCanvas {
         g.fillOval(x - size / 2, y - size / 2, size, size);
     }
 
-    /** Message dots by kind: votes (including pre-votes), appends, replies, and anything else. */
+    /**
+     * Message dots by kind: votes (including pre-votes), appends, replies, reads (queries, their answers, and a
+     * follower's read-index requests; ADR-0022), and anything else.
+     */
     static Color messageColor(String kind) {
         if (kind.startsWith("AppendEntries")) {
             return APPEND;
@@ -181,8 +210,46 @@ final class ClusterCanvas {
         return switch (kind) {
             case "RequestVote", "VoteReply", "PreVote", "PreVoteReply" -> VOTE;
             case "AppendReply" -> REPLY;
+            case "ClientQuery", "QueryReply", "ReadIndex", "ReadIndexReply" -> READ;
             default -> INPUT_OTHER;
         };
+    }
+
+    private void paintClient(Graphics2D g, Point center, ClientView client) {
+        g.setColor(CLIENT);
+        g.fillRoundRect(center.x - CLIENT_HALF, center.y - CLIENT_HALF, 2 * CLIENT_HALF, 2 * CLIENT_HALF, 10, 10);
+        if (selection.contains(client.id())) {
+            g.setColor(Color.BLACK);
+            g.setStroke(new BasicStroke(4f));
+            g.drawRoundRect(center.x - CLIENT_HALF - 4, center.y - CLIENT_HALF - 4, 2 * CLIENT_HALF + 8,
+                    2 * CLIENT_HALF + 8, 14, 14);
+            g.setStroke(new BasicStroke(1.5f));
+        }
+        if (view.partitionSide().contains(client.id())) {
+            // A client has no links drawn, so a dashed outline marks it on the cut side.
+            g.setColor(CUT);
+            g.setStroke(new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, new float[] {6f, 5f}, 0f));
+            g.drawRoundRect(center.x - CLIENT_HALF - 7, center.y - CLIENT_HALF - 7, 2 * CLIENT_HALF + 14,
+                    2 * CLIENT_HALF + 14, 16, 16);
+            g.setStroke(new BasicStroke(1.5f));
+        }
+        g.setColor(Color.WHITE);
+        g.setFont(g.getFont().deriveFont(Font.BOLD, 13f));
+        centered(g, client.id().toString(), center.x, center.y - 5);
+        g.setFont(g.getFont().deriveFont(Font.PLAIN, 10f));
+        centered(g, client.finished() + "/" + client.operations().size(), center.x, center.y + 10);
+        g.setColor(Color.DARK_GRAY);
+        centered(g, clientLine(client), center.x, center.y + CLIENT_HALF + 12);
+    }
+
+    /** Under a client: its latest operation and what became of it, for example {@code ?x = 1 @3}. */
+    static String clientLine(ClientView client) {
+        if (client.operations().isEmpty()) {
+            return client.reads().label() + (client.home() == null ? "" : " at " + client.home());
+        }
+        ClientView.Operation last = client.operations().getLast();
+        return last.text() + (last.answer() != null ? " = " + last.answer()
+                : " " + last.status().name().toLowerCase(Locale.ROOT));
     }
 
     private void paintNode(Graphics2D g, Point center, NodeView node) {
@@ -223,8 +290,16 @@ final class ClusterCanvas {
             g.drawString(label, x + 14, y);
             x += 24 + g.getFontMetrics().stringWidth(label);
         }
-        List<String> kinds = List.of("vote", "append", "reply");
-        List<Color> colors = List.of(VOTE, APPEND, REPLY);
+        if (!view.clients().isEmpty()) {
+            g.setColor(CLIENT);
+            g.fillRoundRect(x, y - 9, 10, 10, 3, 3);
+            g.setColor(Color.DARK_GRAY);
+            g.drawString("client", x + 14, y);
+            x += 24 + g.getFontMetrics().stringWidth("client");
+        }
+        List<String> kinds = view.clients().isEmpty() ? List.of("vote", "append", "reply")
+                : List.of("vote", "append", "reply", "read");
+        List<Color> colors = List.of(VOTE, APPEND, REPLY, READ);
         for (int i = 0; i < kinds.size(); i++) {
             g.setColor(colors.get(i));
             g.fillOval(x, y - 7, 7, 7);

@@ -1,6 +1,7 @@
 package chronos.ui;
 
 import chronos.core.NodeId;
+import chronos.visualization.ClientView;
 import chronos.visualization.ClusterView;
 import chronos.visualization.EntryView;
 import chronos.visualization.NodeView;
@@ -19,15 +20,24 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
-/** Details and the log of the selected node; a hint when zero or several nodes are selected. */
+/**
+ * Details and the log of the selected server, or the operations of the selected client (ADR-0022);
+ * a hint when zero or several nodes are selected.
+ */
 final class Inspector {
     private static final List<String> FIELDS = List.of("status", "term", "voted for", "leader", "commit", "applied",
             "snapshot");
+    private static final List<String> CLIENT_FIELDS = List.of("reads", "home", "window", "done", "outstanding",
+            "waiting", "abandoned");
+    private static final Object[] LOG_COLUMNS = {"#", "term", "command", "committed"};
+    private static final Object[] OPERATION_COLUMNS = {"#", "operation", "status", "answer"};
 
     private final JPanel panel = new JPanel(new BorderLayout(0, 8));
     private final JLabel heading = new JLabel();
+    private final List<JLabel> names = FIELDS.stream().map(JLabel::new).toList();
     private final List<JLabel> values = FIELDS.stream().map(field -> new JLabel()).toList();
-    private final DefaultTableModel log = new DefaultTableModel(new Object[] {"#", "term", "command", "committed"}, 0) {
+    private List<String> shown = FIELDS;
+    private final DefaultTableModel log = new DefaultTableModel(LOG_COLUMNS, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -38,7 +48,7 @@ final class Inspector {
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 16f));
         var grid = new JPanel(new GridLayout(0, 2, 8, 2));
         for (int i = 0; i < FIELDS.size(); i++) {
-            grid.add(new JLabel(FIELDS.get(i)));
+            grid.add(names.get(i));
             grid.add(values.get(i));
         }
         var top = new JPanel(new BorderLayout(0, 6));
@@ -59,11 +69,18 @@ final class Inspector {
     void show(ClusterView view, Set<NodeId> selection) {
         log.setRowCount(0);
         if (selection.size() != 1) {
+            useFields(FIELDS, LOG_COLUMNS);
             heading.setText(selection.isEmpty() ? "Select a node" : selection.size() + " nodes selected");
             values.forEach(value -> value.setText(""));
             return;
         }
-        NodeView node = view.node(selection.iterator().next());
+        NodeId selected = selection.iterator().next();
+        if (!view.isServer(selected)) {
+            showClient(view.client(selected));
+            return;
+        }
+        useFields(FIELDS, LOG_COLUMNS);
+        NodeView node = view.node(selected);
         heading.setText("Node " + node.id());
         List<String> texts = List.of(node.status().name().toLowerCase(Locale.ROOT), String.valueOf(node.term()),
                 String.valueOf(node.votedFor() == null ? "-" : node.votedFor()),
@@ -78,13 +95,56 @@ final class Inspector {
         }
     }
 
+    private void showClient(ClientView client) {
+        useFields(CLIENT_FIELDS, OPERATION_COLUMNS);
+        heading.setText("Client " + client.id());
+        long done = client.operations().stream().filter(op -> op.status() == ClientView.Status.DONE).count();
+        long outstanding = client.operations().stream().filter(op -> op.status() == ClientView.Status.OUTSTANDING).count();
+        long waiting = client.operations().stream().filter(op -> op.status() == ClientView.Status.WAITING).count();
+        List<String> texts = List.of(client.reads().label(), client.home() == null ? "-" : client.home().toString(),
+                String.valueOf(client.window()), String.valueOf(done), String.valueOf(outstanding), String.valueOf(waiting),
+                String.valueOf(client.finished() - done));
+        for (int i = 0; i < texts.size(); i++) {
+            values.get(i).setText(texts.get(i));
+        }
+        for (int i = 0; i < client.operations().size(); i++) {
+            ClientView.Operation operation = client.operations().get(i);
+            log.addRow(new Object[] {i + 1, operation.text(), operation.status().name().toLowerCase(Locale.ROOT),
+                    operation.answer() == null ? "" : operation.answer()});
+        }
+    }
+
+    /** Shows these field names and table columns, the server's or the client's. */
+    private void useFields(List<String> fields, Object[] columns) {
+        if (shown == fields) {
+            return;
+        }
+        shown = fields;
+        for (int i = 0; i < fields.size(); i++) {
+            names.get(i).setText(fields.get(i));
+        }
+        log.setColumnIdentifiers(columns);
+    }
+
     String heading() {
         return heading.getText();
     }
 
-    /** The shown value of a field such as {@code "term"}. */
+    /** The shown value of a field such as {@code "term"}, or for a client {@code "home"}. */
     String value(String field) {
-        return values.get(FIELDS.indexOf(field)).getText();
+        if (!shown.contains(field)) {
+            throw new IllegalArgumentException("No field " + field + " shown now");
+        }
+        return values.get(shown.indexOf(field)).getText();
+    }
+
+    /** The table's column names now. */
+    List<String> columns() {
+        var columns = new java.util.ArrayList<String>();
+        for (int i = 0; i < log.getColumnCount(); i++) {
+            columns.add(log.getColumnName(i));
+        }
+        return columns;
     }
 
     int rows() {

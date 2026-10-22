@@ -1,6 +1,7 @@
 package chronos.visualization;
 
 import chronos.consensus.ClientCommand;
+import chronos.consensus.RaftClient;
 import chronos.consensus.RaftCluster;
 import chronos.consensus.TransferLeadership;
 import chronos.core.NodeId;
@@ -11,6 +12,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.TreeMap;
 
 /**
  * An interactive Raft run that can always be replayed (ADR-0010). Time moves only through
@@ -20,6 +22,10 @@ import java.util.Optional;
  *
  * <p>Single writer: not thread-safe. The Swing shell calls it only on the Event Dispatch
  * Thread. Invalid controls fail explicitly and are not recorded.
+ *
+ * <p>With clients (ADR-0022) a command handed to a client is one of its operations, and a read
+ * ({@code ?key}) can only go to a client. A client can be partitioned but not crashed: it does
+ * not recover.
  */
 public final class LabSession {
     /** Event budget for one advance; a five-node run uses a few hundred events per 100 ticks. */
@@ -32,7 +38,15 @@ public final class LabSession {
 
     public LabSession(LabSetup setup) {
         this.setup = Objects.requireNonNull(setup, "setup");
-        this.cluster = new RaftCluster(setup.topology(), setup.config(), setup.conditions());
+        if (setup.clients() == 0) {
+            this.cluster = new RaftCluster(setup.topology(), setup.config(), setup.conditions());
+        } else {
+            var clients = new TreeMap<NodeId, RaftClient>();
+            for (int i = 1; i <= setup.clients(); i++) {
+                clients.put(setup.clientNodes().get(i - 1), new RaftClient(setup.servers(), List.of(), setup.policy(i)));
+            }
+            this.cluster = RaftCluster.withClients(setup.topology(), setup.config(), setup.conditions(), clients);
+        }
     }
 
     /** Runs a script headlessly: advance to each action's tick, apply it, then advance to the end. */
@@ -151,6 +165,9 @@ public final class LabSession {
         switch (action) {
             case LabAction.Crash crash -> {
                 requireKnown(crash.node());
+                if (isClient(crash.node())) {
+                    throw new IllegalStateException(crash.node() + " is a client, which does not recover from a crash");
+                }
                 if (network.isCrashed(crash.node())) {
                     throw new IllegalStateException(crash.node() + " is already down");
                 }
@@ -171,15 +188,28 @@ public final class LabSession {
                 network.scheduleHeal(now());
             }
             // The network rejects input for an unknown node; a transfer's target it cannot know about.
-            case LabAction.Command command ->
-                    network.scheduleInput(now(), command.node(), new ClientCommand(command.command()));
+            case LabAction.Command command -> {
+                if (isClient(command.node())) {
+                    cluster.clients().get(command.node()).requireNew(command.command());
+                } else if (RaftClient.isRead(command.command())) {
+                    throw new IllegalArgumentException("Only a client reads: hand " + command.command() + " to a client");
+                }
+                network.scheduleInput(now(), command.node(), new ClientCommand(command.command()));
+            }
             case LabAction.Transfer transfer -> {
                 requireKnown(transfer.target());
+                if (isClient(transfer.node()) || isClient(transfer.target())) {
+                    throw new IllegalArgumentException("Only servers transfer leadership, not a client");
+                }
                 network.scheduleInput(now(), transfer.node(), new TransferLeadership(transfer.target()));
             }
         }
         actions.add(action);
         events += network.runUntil(now(), EVENT_BUDGET);
+    }
+
+    private boolean isClient(NodeId node) {
+        return setup.clientNodes().contains(node);
     }
 
     private void requireKnown(NodeId node) {

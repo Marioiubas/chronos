@@ -345,6 +345,17 @@ public final class ExperimentCommandsTest {
     }
 
     private void scriptsRunOnAPlansClusterKeepingLatencyAndOptions() {
+        // ADR-0022: a script with clients keeps them, its read mode, and its window, on its own number of servers
+        // only, since clients are numbered after the servers.
+        var withClients = LabScript.parse("# chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8 seed=0 jitter=0"
+                + " loss=0 clients=1 reads=follower window=2\nt=50 command n6 x=1\nt=60 command n6 ?x\nt=100 end\n");
+        var clientScenario = ScenarioCatalog.script("script:c", withClients);
+        assertEquals(1, clientScenario.minimumNodes());
+        var onOwn = clientScenario.run(NetworkConditions.FIXED, new ClusterShape(5, 30, 50, 10));
+        assertEquals(2, onOwn.cluster().clients().get(new chronos.core.NodeId(6)).policy().window());
+        assertEquals(2, onOwn.cluster().clients().get(new chronos.core.NodeId(6)).operations().size());
+        assertThrows(IllegalArgumentException.class,
+                () -> clientScenario.run(NetworkConditions.FIXED, new ClusterShape(7, 20, 40, 8)));
         var text = "# chronos-lab/1 nodes=5 latency=3 timeout=25-45 heartbeat=6 seed=0 jitter=0 loss=0 prevote=on\n"
                 + "t=60 crash n4\nt=120 end\n";
         LabScript script = LabScript.parse(text);

@@ -1,6 +1,8 @@
 package chronos.visualization;
 
 import chronos.consensus.LogEntry;
+import chronos.consensus.QueryAnswered;
+import chronos.consensus.RaftClient;
 import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftMessage;
 import chronos.consensus.RaftNode;
@@ -21,9 +23,10 @@ import java.util.TreeMap;
 /**
  * An immutable snapshot of a Raft cluster for the laboratory (ADR-0010): nodes, the
  * partition, messages in flight, and the latest trace lines. It is rebuilt after every
- * change; the UI holds views, never simulation objects.
+ * change; the UI holds views, never simulation objects. Since ADR-0022 it also shows the
+ * clients, after the servers.
  */
-public record ClusterView(SimTime now, List<NodeView> nodes, List<NodeId> partitionSide,
+public record ClusterView(SimTime now, List<NodeView> nodes, List<ClientView> clients, List<NodeId> partitionSide,
         List<MessageView> inFlight, List<String> recentEvents, Optional<NodeId> leader, boolean failed) {
     /** How many trace lines a view keeps. */
     public static final int RECENT_EVENTS = 200;
@@ -31,6 +34,7 @@ public record ClusterView(SimTime now, List<NodeView> nodes, List<NodeId> partit
     public ClusterView {
         Objects.requireNonNull(now, "now");
         nodes = List.copyOf(nodes);
+        clients = List.copyOf(clients);
         partitionSide = List.copyOf(partitionSide);
         inFlight = List.copyOf(inFlight);
         recentEvents = List.copyOf(recentEvents);
@@ -45,12 +49,51 @@ public record ClusterView(SimTime now, List<NodeView> nodes, List<NodeId> partit
         for (NodeId id : cluster.members()) {
             nodes.add(nodeView(id, cluster.node(id), network.isCrashed(id)));
         }
+        var clients = new ArrayList<ClientView>();
+        cluster.clients().forEach((id, client) -> clients.add(clientView(id, client)));
         var recent = new ArrayList<String>();
         for (TraceEvent event : trace.subList(Math.max(0, trace.size() - RECENT_EVENTS), trace.size())) {
             recent.add(TraceFormat.line(event));
         }
-        return new ClusterView(network.now(), nodes, partitionSide(trace),
+        return new ClusterView(network.now(), nodes, clients, partitionSide(trace),
                 inFlight(trace, network.topology(), network.now()), recent, cluster.currentLeader(), network.failed());
+    }
+
+    /** The view of one client: each operation with its outcome, and a completed read's value at its index. */
+    private static ClientView clientView(NodeId id, RaftClient client) {
+        var operations = new ArrayList<ClientView.Operation>();
+        List<String> texts = client.operations();
+        for (int i = 0; i < texts.size(); i++) {
+            ClientView.Status status = switch (client.outcome(i)) {
+                case WAITING -> ClientView.Status.WAITING;
+                case OUTSTANDING -> ClientView.Status.OUTSTANDING;
+                case COMPLETED -> ClientView.Status.DONE;
+                case ABANDONED -> ClientView.Status.ABANDONED;
+            };
+            String answer = client.answer(i).map(ClusterView::answerText).orElse(null);
+            operations.add(new ClientView.Operation(texts.get(i), status, answer));
+        }
+        return new ClientView(id, client.readMode(), client.policy().home(), client.policy().window(), operations);
+    }
+
+    /** A read's answer as {@code 1 @3}: the value ({@code -} for none) at the applied index it was read at. */
+    static String answerText(QueryAnswered answered) {
+        return (answered.value() == null ? "-" : answered.value()) + " @" + answered.index();
+    }
+
+    /** The view of one client. */
+    public ClientView client(NodeId id) {
+        for (ClientView client : clients) {
+            if (client.id().equals(id)) {
+                return client;
+            }
+        }
+        throw new IllegalArgumentException("Unknown client " + id);
+    }
+
+    /** True for a server of this view, false for a client or an unknown node. */
+    public boolean isServer(NodeId id) {
+        return nodes.stream().anyMatch(node -> node.id().equals(id));
     }
 
     /** The view of one member. */

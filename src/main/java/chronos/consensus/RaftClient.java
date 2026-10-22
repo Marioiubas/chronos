@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -64,6 +65,18 @@ public final class RaftClient implements NodeBehavior {
     /** The prefix of an operation that reads a key. */
     public static final String READ_PREFIX = "?";
 
+    /** What became of an operation so far (ADR-0022), as the laboratory shows it. */
+    public enum Outcome {
+        /** Not started: it waits for a free slot or the start tick. */
+        WAITING,
+        /** Sent, with no success yet. */
+        OUTSTANDING,
+        /** A write acknowledged, or a read answered. */
+        COMPLETED,
+        /** A write given up at most once. */
+        ABANDONED
+    }
+
     /** An operation in progress, in its slot: its current sequence number, attempts, and where it went. */
     private static final class Outstanding {
         private final int operation;
@@ -100,6 +113,9 @@ public final class RaftClient implements NodeBehavior {
     private final TreeSet<Long> unanswered = new TreeSet<>();
     /** The client's guess at the leader, where writes and leader reads go. */
     private NodeId guess;
+    /** How each finished operation ended, by position; a read's answer too. */
+    private final TreeMap<Integer, Outcome> finished = new TreeMap<>();
+    private final TreeMap<Integer, QueryAnswered> answers = new TreeMap<>();
 
     /** A client with one operation at a time whose reads, if any, are linearizable. */
     public RaftClient(List<NodeId> servers, List<String> operations, Mode mode, long start, long timeout) {
@@ -162,6 +178,35 @@ public final class RaftClient implements NodeBehavior {
     /** How many operations have started: the rest wait for a free slot. */
     public int started() {
         return nextOperation;
+    }
+
+    /** What became of the operation at {@code position} in {@link #operations()} so far. */
+    public Outcome outcome(int position) {
+        if (position < 0 || position >= operations.size()) {
+            throw new IllegalArgumentException("No operation " + position + " among " + operations.size());
+        }
+        if (finished.containsKey(position)) {
+            return finished.get(position);
+        }
+        return position < nextOperation ? Outcome.OUTSTANDING : Outcome.WAITING;
+    }
+
+    /** The answer to the read at {@code position}, once it completed. */
+    public Optional<QueryAnswered> answer(int position) {
+        return Optional.ofNullable(answers.get(position));
+    }
+
+    /**
+     * Fails as handing this client {@code operation} would: a read of an invalid key, or a write
+     * it already has. Lets a caller refuse an operation before it is scheduled.
+     */
+    public void requireNew(String operation) {
+        Objects.requireNonNull(operation, "operation");
+        if (isRead(operation)) {
+            ClientQuery.requireKey(keyOf(operation));
+        } else if (operations.contains(operation)) {
+            throw new IllegalArgumentException("A client's commands must be distinct: " + operation);
+        }
     }
 
     /** True for an operation that reads a key ({@code ?key}). */
@@ -267,11 +312,14 @@ public final class RaftClient implements NodeBehavior {
         if (success) {
             context.cancelTimer(timerOf(outstanding));
             if (message.body() instanceof QueryReply reply) {
-                context.observe(new QueryAnswered(keyOf(text), reply.value(), reply.index(), policy.readMode(),
-                        outstanding.invokedAt, outstanding.attempts));
+                var answered = new QueryAnswered(keyOf(text), reply.value(), reply.index(), policy.readMode(),
+                        outstanding.invokedAt, outstanding.attempts);
+                answers.put(outstanding.operation, answered);
+                context.observe(answered);
             } else {
                 context.observe(new CommandCompleted(text, outstanding.attempts));
             }
+            finished.put(outstanding.operation, Outcome.COMPLETED);
             if (hint != null) {
                 guess = hint;
             }
@@ -300,6 +348,7 @@ public final class RaftClient implements NodeBehavior {
             send(context, outstanding, true);
         } else if (policy.mode() == Mode.AT_MOST_ONCE) {
             context.observe(new CommandAbandoned(operations.get(outstanding.operation)));
+            finished.put(outstanding.operation, Outcome.ABANDONED);
             finish(context, outstanding);
         } else {
             send(context, outstanding, policy.mode() == Mode.AT_LEAST_ONCE);
@@ -364,12 +413,7 @@ public final class RaftClient implements NodeBehavior {
 
     /** Validates and appends an operation: a read of a valid key, or a write not seen before. */
     private void add(String operation) {
-        Objects.requireNonNull(operation, "operation");
-        if (isRead(operation)) {
-            ClientQuery.requireKey(keyOf(operation));
-        } else if (operations.contains(operation)) {
-            throw new IllegalArgumentException("A client's commands must be distinct: " + operation);
-        }
+        requireNew(operation);
         operations.add(operation);
     }
 

@@ -1,6 +1,7 @@
 package chronos.visualization;
 
 import chronos.consensus.RaftConfig;
+import chronos.consensus.ReadMode;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.network.NetworkConditions;
@@ -28,7 +29,10 @@ import java.util.TreeMap;
  * <p>The header may end with {@code prevote=on} (ADR-0012), {@code checkquorum=on}
  * (ADR-0013), {@code leasevote=on} (ADR-0021), and {@code snapshot=N}, a snapshot threshold
  * (ADR-0020); without them the options are off and the threshold is 0, so scripts written
- * before any of them keep their meaning and their exact text.
+ * before any of them keep their meaning and their exact text. Since ADR-0022 it may also end
+ * with {@code clients=N}, and then {@code reads=MODE} and {@code window=W}: client nodes after
+ * the servers, which a {@code command} action hands operations, {@code ?key} to read. A script's
+ * smallest cluster counts its servers only.
  */
 public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     public static final String SCHEMA = "chronos-lab/1";
@@ -40,7 +44,12 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     private static final String LEASEVOTE = "leasevote";
     /** The optional snapshot threshold, a number of entries; 0 (the default) never compacts. */
     private static final String SNAPSHOT = "snapshot";
-    private static final List<String> OPTIONAL_KEYS = List.of(PREVOTE, CHECKQUORUM, LEASEVOTE, SNAPSHOT);
+    /** The optional clients (ADR-0022): how many, their read mode, and their window. */
+    private static final String CLIENTS = "clients";
+    private static final String READS = "reads";
+    private static final String WINDOW = "window";
+    private static final List<String> OPTIONAL_KEYS = List.of(PREVOTE, CHECKQUORUM, LEASEVOTE, SNAPSHOT, CLIENTS, READS,
+            WINDOW);
 
     public LabScript {
         Objects.requireNonNull(setup, "setup");
@@ -53,7 +62,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
             }
             previous = action.at();
             for (NodeId node : nodesOf(action)) {
-                if (node.number() > setup.nodes()) {
+                if (node.number() > setup.nodes() + setup.clients()) {
                     throw new IllegalArgumentException("Unknown node " + node + " in: " + action.line());
                 }
             }
@@ -63,12 +72,14 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         }
     }
 
-    /** The fewest nodes these actions can run on: the highest node they name, and at least one. */
+    /** The fewest servers these actions can run on: the highest server they name, and at least one. */
     public int minimumNodes() {
         int highest = 1;
         for (LabAction action : actions) {
             for (NodeId node : nodesOf(action)) {
-                highest = Math.max(highest, node.number());
+                if (node.number() <= setup.nodes()) {
+                    highest = Math.max(highest, node.number());
+                }
             }
         }
         return highest;
@@ -136,7 +147,10 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 + (config.preVote() ? " " + PREVOTE + "=on" : "")
                 + (config.checkQuorum() ? " " + CHECKQUORUM + "=on" : "")
                 + (config.voteLease() ? " " + LEASEVOTE + "=on" : "")
-                + (config.snapshotThreshold() > 0 ? " " + SNAPSHOT + "=" + config.snapshotThreshold() : "");
+                + (config.snapshotThreshold() > 0 ? " " + SNAPSHOT + "=" + config.snapshotThreshold() : "")
+                + (setup.clients() > 0 ? " " + CLIENTS + "=" + setup.clients() : "")
+                + (setup.reads() != ReadMode.READ_INDEX ? " " + READS + "=" + setup.reads().label() : "")
+                + (setup.window() > 1 ? " " + WINDOW + "=" + setup.window() : "");
     }
 
     private static LabSetup parseHeader(String line) {
@@ -156,6 +170,9 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         boolean checkQuorum = isOn(CHECKQUORUM, values.remove(CHECKQUORUM));
         boolean voteLease = isOn(LEASEVOTE, values.remove(LEASEVOTE));
         String snapshot = values.remove(SNAPSHOT);
+        String clients = values.remove(CLIENTS);
+        String reads = values.remove(READS);
+        String window = values.remove(WINDOW);
         if (values.size() != HEADER_KEYS.size()) {
             throw new IllegalArgumentException("The header needs " + String.join(", ", HEADER_KEYS));
         }
@@ -169,7 +186,8 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         var conditions = new NetworkConditions(Long.parseLong(values.get("seed")),
                 Long.parseLong(values.get("jitter")), Integer.parseInt(values.get("loss")));
         return new LabSetup(Integer.parseInt(values.get("nodes")), Long.parseLong(values.get("latency")),
-                config, conditions);
+                config, conditions, clients == null ? 0 : Integer.parseInt(clients),
+                reads == null ? ReadMode.READ_INDEX : ReadMode.parse(reads), window == null ? 1 : Integer.parseInt(window));
     }
 
     /** An optional field's value: missing or {@code off} is false, {@code on} is true. */
