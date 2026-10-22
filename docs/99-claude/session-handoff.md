@@ -11,8 +11,12 @@ tags: [chronos]
 
 ## Current state (2026-10-22)
 
-**v0.1 through v1.11 are complete.** The owner chose each milestone after the
+**v0.1 through v1.12 are complete.** The owner chose each milestone after the
 original roadmap ended at v1.0.
+- **v1.12 session expiry:**
+  [ADR-0023](../05-decisions/0023-session-expiry.md),
+  [EXP-0027](../06-experiments/EXP-0027-session-expiry.md), and the
+  [v1.12 journal](../07-journal/2026-10-22-v1.12-session-expiry.md).
 - **v1.11 client features:**
   [ADR-0022](../05-decisions/0022-client-features.md),
   [EXP-0026](../06-experiments/EXP-0026-pipelining-and-follower-reads.md), and the
@@ -91,11 +95,12 @@ history; never edit a dataset by hand. Presentation figures:
 Other commands:
 - the demos `flood`, `raft`, `replicate`, `partition minority-leader|majority-leader`,
   `stale-leader`, `client MODE`, `stale-read MODE`, `handover VARIANT`,
-  `catch-up`, `membership VARIANT`, `pipeline WINDOW`, and `readers MODE`
-  (with `seed=… jitter=… loss=…`, and for the Raft demos `prevote=on`,
-  `checkquorum=on`, `leasevote=on`, and `snapshot=N`), and `ordering`;
+  `catch-up`, `membership VARIANT`, `pipeline WINDOW`, `readers MODE`, and
+  `sessions stop|reregister` (with `seed=… jitter=… loss=…`, and for the Raft
+  demos `prevote=on`, `checkquorum=on`, `leasevote=on`, `snapshot=N`, and
+  `expiry=T`), and `ordering`;
 - `lab`, which needs a display, with `clients=N reads=MODE window=W` for
-  clients.
+  clients, and `expiry=T` for clients that register.
 
 **Checking the real window in a cloud session:** Xvfb is in the base image.
 
@@ -104,9 +109,10 @@ xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalk
 ```
 
 It saves screenshots, which the `Read` tool can show, and exits non-zero if
-parity fails. It also takes `snapshot=N`, `leasevote=on`, and
+parity fails. It also takes `snapshot=N`, `leasevote=on`, `expiry=T`, and
 `clients=N reads=MODE window=W` after the output directory; with clients it
-hands one a write and another a read. `render` gives a headless PNG without any display.
+hands one a write and another a read, and with `expiry=T` too it cuts the
+first client off for longer than the timeout. `render` gives a headless PNG without any display.
 
 Use a full JDK 25 or newer. Refer to [setup](../01-project/setup.md).
 
@@ -131,21 +137,40 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: the owner's choice
+## Next step: v1.13, lease-based reads with clocks that drift
 
-The four milestones the owner chose after v1.7 ("lets do 1 through 4 in
-order") are complete: v1.8 leadership transfer, v1.9 snapshots, v1.10
-membership changes, and v1.11 client features. Nothing is committed next.
-Present the [backlog](backlog.md) candidates and let the owner choose; each
-needs an ADR first. The candidates:
-1. session expiry, and client scenarios whose faults do not depend on the
-   clients' progress;
-2. lease-based reads with clocks that drift;
-3. availability under loss in the `available` series;
-4. membership controls in the laboratory;
-5. one probe round for many of the leader's own reads (EXP-0026 showed the
-   leader's per-query rounds drive its load);
-6. FIFO client order as an option, measured against EXP-0026's reordering.
+After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
+("okay go ahead 1-6 in order"). v1.12 is complete; the rest follow, each with
+its ADR first and each finished and verified before the next:
+1. ~~session expiry, and client scenarios whose faults come at fixed ticks~~
+   (v1.12, done);
+2. **v1.13: lease-based reads with clocks that drift** (next; ADR-0024);
+3. v1.14: availability under loss in the `available` series;
+4. v1.15: membership controls in the laboratory;
+5. v1.16: one probe round for many of the leader's own reads;
+6. v1.17: FIFO client order as an option.
+
+**Lessons from v1.12:**
+- Scope a hypothesis to the mechanism it rests on. "No duplicate in a `stop`
+  run" rested on the stopping client, but the metric counted every client,
+  and the visitors register again in both variants: 2 of 900 held-out runs
+  refuted it. Development seeds had none.
+- A check meant to load a plan must not run it. `experiment PLAN > /dev/null`
+  ran the held-out seeds before the pre-registration commit; nothing was read,
+  and the record says so. The unit test that loads every committed plan is the
+  load check.
+- Faults at fixed ticks make arms comparable, but what a client has in flight
+  at the fault still varies: with jitter, `y=1` reached the leader before the
+  cut in about half the seeds; under loss the write cut off was sometimes
+  `x=5`. Derive both.
+- Traces written for a fixture can find a hypothesis. A lossy fixture row
+  showed a client that was alive losing its session; it became H6 and held on
+  held-out seeds (19 of 100).
+- Never write an identifier you have not looked up. A draft named a seed from
+  memory; the trace gave another, and the claim was corrected before commit.
+- A golden derivation in the ADR pays twice: the timeline derived for the
+  demo checked the golden masters by hand and became H2's table, which held
+  in every seed.
 
 **Lessons from v1.11:**
 - A tie between a timer and a message is a branch to derive. The readers'

@@ -30,6 +30,12 @@ Complete and review each stage before expanding scope. Versions are goals, not d
 | v1.9 | Snapshots and log compaction (second of four) | A compacted server and one restored from a snapshot apply the same state; safety unchanged | Complete ([ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md), [EXP-0024](../06-experiments/EXP-0024-snapshots-catch-up.md)) |
 | v1.10 | Membership changes (third of four) | Servers added and removed one at a time without two majorities; safety unchanged | Complete ([ADR-0021](../05-decisions/0021-membership-changes.md), [EXP-0025](../06-experiments/EXP-0025-membership-changes.md)) |
 | v1.11 | Client features: follower reads, several requests per client, clients in the laboratory (fourth of four) | Follower reads stay linearizable; requests in flight execute exactly once | Complete ([ADR-0022](../05-decisions/0022-client-features.md), [EXP-0026](../06-experiments/EXP-0026-pipelining-and-follower-reads.md)) |
+| v1.12 | Session expiry, and client scenarios whose faults come at fixed ticks (chosen by the owner after v1.11, first of six) | Every server expires the same sessions at the same index; no request runs in a session without a record; safety unchanged | Complete ([ADR-0023](../05-decisions/0023-session-expiry.md), [EXP-0027](../06-experiments/EXP-0027-session-expiry.md)) |
+| v1.13 | Lease-based reads with clocks that drift (second of six) | To be set by its ADR | Planned |
+| v1.14 | Availability under message loss in `available` (third of six) | To be set by its ADR | Planned |
+| v1.15 | Membership controls in the laboratory (fourth of six) | To be set by its ADR | Planned |
+| v1.16 | One probe round for many reads (fifth of six) | To be set by its ADR | Planned |
+| v1.17 | FIFO client order as an option (sixth of six) | To be set by its ADR | Planned |
 
 v0.4 was built in that order: replication without faults, then crash recovery,
 then partitions. Do not use finite seeded runs to claim consensus correctness for
@@ -44,9 +50,11 @@ reads in v1.11.
 **After v1.5** the owner chose v1.6 and v1.7 ("lets go for both candidates"),
 and both are complete. **After v1.7** the owner chose four milestones in order
 ("lets do 1 through 4 in order"): v1.8 to v1.11 above, all complete. Each had
-its own ADR first and was finished and verified before the next started. True backward time
-travel is still not planned. The other candidates, each needing the owner's
-choice and its own ADR, are listed in the [backlog](../99-claude/backlog.md).
+its own ADR first and was finished and verified before the next started.
+**After v1.11** the owner chose all six candidates, in order ("okay go ahead 1-6
+in order"): v1.12 to v1.17 above, each with its own ADR first, each finished and
+verified before the next. True backward time travel is still not planned; the
+[backlog](../99-claude/backlog.md) lists the order.
 
 [Raft development gates](../04-distributed-systems/raft-roadmap.md) ·
 [Future UI boundary](../02-architecture/package-boundaries.md) ·

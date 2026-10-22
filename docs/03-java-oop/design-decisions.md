@@ -852,5 +852,67 @@ window, and each operation with its status and a read's answer.
 - **The view checks itself:** only a completed read can carry an answer, and
   a home goes with follower reads only, as in `ClientPolicy`.
 
+## v1.12: two kinds of session behind one `execute`
+
+`Sessions` now keeps two maps: implicit sessions by client node, as since
+v1.5, and registered sessions by the index of their registration entry
+(ADR-0023).
+- **Composition for the shared rule:** both kinds deduplicate the same way
+  (numbers executed, and a floor). A small private `Numbers` class holds that
+  rule once; a registered session *has* a `Numbers`, plus its client and its
+  last activity. No subclass: a registered session is not a kind of number
+  set.
+- **One entry point:** `execute(request, time)` looks at the request's session
+  and dispatches. `RaftNode.apply` does not need to know which kind it is.
+- **Immutable copies out:** a snapshot gets `RegisteredSession` records, so the
+  mutable classes stay private to `Sessions`.
+
+## v1.12: a verdict, not a boolean
+
+`execute` used to answer "does it run?" with a boolean. With expiry there are
+three answers: it runs, it is a duplicate, or its session has no record. An
+enum `Sessions.Verdict` names them.
+- **Why:** a boolean would need a second channel for "expired", and every
+  caller would have to remember to check it. A `switch` or a comparison on the
+  verdict reads as the rule it applies.
+- **The observation keeps two flags** (`duplicate`, `expired`), not the enum.
+  Each prints only when set, so every earlier trace stays byte for byte; the
+  record's compact constructor forbids both at once.
+
+## v1.12: optional fields that print only when set
+
+`RequestId` gained a session, `LogEntry` and `EntryApplied` a time,
+`ClientReply` an expiry flag, `Snapshot` its registered sessions, and
+`RaftConfig` and `ClusterShape` a timeout.
+- **The same pattern as the floor (v1.11) and the membership (v1.10):** a new
+  record component, the old constructors kept as delegating constructors, and
+  a `toString` that adds the field only when it is not the default. Old call
+  sites compile unchanged, and old fixtures do not move.
+- **The validation stays in the record:** a registration entry must carry a
+  request in no session, a keep-alive one in a session; a session below its
+  floor or an entry time below 0 cannot be built.
+
+## v1.12: the client's session as a few fields, not a class
+
+A registering client has a session, a registration in flight (its number,
+target, and attempts), a keep-alive in flight, and a stopped flag.
+- **Why fields, not a state object:** each piece changes on a different event
+  (a reply, a timer, an expiry), and `working()` combines them in one
+  predicate that decides whether operations may start. A separate state class
+  would need most of the client's other fields too.
+- **Old numbers lose meaning together:** on an expiry the client clears its
+  unanswered numbers and cancels its timers in one place, and an answer about
+  a number below the new session's first is ignored.
+
+## v1.12: time in the log, not in the server
+
+Expiry reads the time of the entry being applied, never a server's clock.
+- **Why:** every server applies the same entries in the same order, so it
+  expires the same sessions at the same index: the state machine stays
+  deterministic, as §6.3 requires. The monitor checks exactly that.
+- **The consequence the experiment showed:** time moves only when something is
+  appended. A quiet cluster expires nothing, and a busy one can expire a
+  client whose keep-alives went astray (EXP-0027).
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

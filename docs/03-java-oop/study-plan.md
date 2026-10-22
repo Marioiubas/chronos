@@ -244,6 +244,27 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     busiest server at jitter 0. Derive which leader gives which value, and say
     why the saving shrank to 28% at jitter 1.
 
+59. **A session expiring by hand (v1.12):** run `java -jar build/chronos.jar
+    sessions stop` and find:
+    - t=46: three registrations applied, opening sessions 2, 3, and 4;
+    - t=123: `y=1` applied at index 28, with time 119;
+    - t=194: `SessionExpired[index=33, client=n7, session=3]` on n1;
+    - t=247: n7's retry at index 36, `expired=true`, and n7's `SessionLost`.
+    Why does the session expire at index 33 and not earlier, and why does it
+    not expire at all with `expiry=150`?
+60. **Stop or register again (v1.12):** run `sessions reregister` and find
+    `y=1` at indexes 28 and 39. Why does Figure 6.1 refuse a request with no
+    session record instead of opening one, and why does registering again run
+    the command twice anyway?
+61. **Time from the log (v1.12):** in `SessionExpiryTest`, a follower applies
+    entries stamped 1 to 17 at t=31. Why does it expire session 2 before the
+    entry of time 16, whatever its own clock says? What would go wrong if each
+    server used its own clock?
+62. **Expired too soon (v1.12):** EXP-0027 found that the steady client, which
+    keeps alive every 20 ticks, lost its session in 19 of 100 lossy runs with a
+    timeout of 60 and in none with 150. Trace one such run and say which
+    messages were lost, and why one or two losses suffice.
+
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.
 

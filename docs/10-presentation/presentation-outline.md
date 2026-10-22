@@ -102,9 +102,9 @@ rule (current term only, hence the no-op), and the monitors' list.
   leader can hand over before maintenance (slide 12i). Since v1.9, servers can
   compact their logs into snapshots (slide 12j). Since v1.10, servers can be
   added and removed one at a time (slide 12k). Since v1.11, a client can keep
-  several writes in flight, and read at a follower (slide 12l).
-- Not implemented: joint consensus, lease-based reads, FIFO client order, and
-  session expiry.
+  several writes in flight, and read at a follower (slide 12l). Since v1.12,
+  clients can register, and idle sessions expire by the log's time (slide 12m).
+- Not implemented: joint consensus, lease-based reads, and FIFO client order.
 - The monitors check election safety, log matching, leader completeness, and
   state-machine safety on every trace. They can find counterexamples; they do not
   prove correctness.
@@ -396,7 +396,32 @@ from [EXP-0026](../06-experiments/EXP-0026-pipelining-and-follower-reads.md).
 - **The trade:** a follower read took about 1.7 times as long, and the
   busiest server handled 42% fewer messages (28% with jitter).
 - **Honest limits:** the leader runs one probe round per query; no FIFO
-  option; no session expiry; clients in fixed places.
+  option; clients in fixed places.
+
+## 12m. Result 14: what a session timeout keeps and costs (EXP-0027)
+
+**Shows:** the `sessions stop` and `sessions reregister` summary lines, n1's
+`SessionExpired` notes from `sessions stop`, and the table of means from
+[EXP-0027](../06-experiments/EXP-0027-session-expiry.md).
+
+**Notes:**
+- **New in v1.12:** a client registers first, and its session is named by the
+  index of its registration entry (Ongaro, Figure 6.1). With a timeout, the
+  leader stamps each entry with its time, and every server expires idle
+  sessions as it applies entries, by that time: all expire the same sessions
+  at the same index (§6.3). Keep-alives keep a session.
+- **Faults at fixed ticks:** the client is cut off from t=120 to t=220 in every
+  run, whatever it has done by then, so every arm faces the same fault.
+- **The trade:** without a timeout every session stays open; at 150 two; at 60
+  one or two. A client cut off for longer than the timeout loses its commands
+  if it stops, and may run one twice if it registers again: in 100, 41, and 48
+  of 100 runs (jitter 0, 1, and loss).
+- **Expired too soon:** a client keeping alive every 20 ticks lost its session
+  in 19 of 100 lossy runs with a timeout of 60, and in none with 150.
+- **One hypothesis failed:** "no duplicate in a stopping run" ignored the
+  visitors, which register again; 2 of 900 runs had one.
+- **Honest limits:** one logical clock; keep-alives are not retried; one cut
+  of 100 ticks.
 
 ## 13. How it is verified
 

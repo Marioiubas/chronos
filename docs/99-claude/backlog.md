@@ -84,9 +84,12 @@ After v1.11 the owner chose all six candidates below, in this order: v1.12 to
 v1.17. Each still gets its ADR first and is finished and verified before the
 next starts.
 
-- [ ] **v1.12 session expiry** (in progress):
-  [ADR-0023](../05-decisions/0023-session-expiry.md).
-- [ ] v1.13 lease-based reads with clocks that drift.
+- [x] **v1.12 session expiry** (§6.3, Figure 6.1): registered clients, entries
+  stamped with the leader's time, expiry as entries apply, keep-alives, stop or
+  register again, and the `sessions` demo with faults at fixed ticks;
+  [ADR-0023](../05-decisions/0023-session-expiry.md), EXP-0027, and the
+  [v1.12 journal](../07-journal/2026-10-22-v1.12-session-expiry.md).
+- [ ] **v1.13 lease-based reads with clocks that drift** (next).
 - [ ] v1.14 availability under loss in `available`.
 - [ ] v1.15 membership controls in the laboratory.
 - [ ] v1.16 one probe round for many reads.

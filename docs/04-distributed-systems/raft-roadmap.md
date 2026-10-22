@@ -70,7 +70,10 @@ as an option; no joint consensus. Client features arrived in v1.11
 ([ADR-0022](../05-decisions/0022-client-features.md)): several requests in
 flight per client with an acknowledged floor in each session (§6.3), and
 follower reads through a read index from the leader (§6.4). There is no FIFO
-client order (§11.1.2) and no session expiry.
+client order (§11.1.2). Session expiry arrived in v1.12
+([ADR-0023](../05-decisions/0023-session-expiry.md)): clients register (Figure
+6.1), leaders stamp entries with their time, sessions expire by that time as
+entries apply, and keep-alives keep them (§6.3); expiry is opt-in.
 
 [Invariants](raft-invariants.md) · [System model](system-model.md) ·
 [Planned election diagram](../09-diagrams/future-election-sequence.md)

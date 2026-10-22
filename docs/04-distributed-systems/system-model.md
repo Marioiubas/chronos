@@ -67,7 +67,15 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   the floor had a success reply, sent only after it was applied. A follower
   may answer a read from its own state once it has applied a read index the
   leader confirmed with a majority after the read arrived (§6.4). The model
-  has no clocks, so no lease-based reads, and sessions never expire.
+  has no clocks, so no lease-based reads.
+- **Session expiry (v1.12, ADR-0023).** A client may register; its session is
+  named by the index of its registration entry. With a session timeout, a
+  leader stamps each entry with its tick, and every server expires idle
+  registered sessions as it applies entries, by the entry's time, so all
+  servers expire the same sessions at the same index (§6.3). The log's time
+  moves only when something is appended. A request in a session with no record
+  does not run. Implicit sessions, of clients that never register, never
+  expire.
 
 **Since v1.6** an experiment can set the fixed latency of every link per
 cluster ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).

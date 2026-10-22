@@ -991,3 +991,79 @@ classDiagram
 keeps each session's floor. `PipelineScenario` and `ReadersScenario` build the
 `pipeline` and `readers` demos, and `Metric` gains the `SESSIONS` and `LOAD`
 groups ([ADR-0022](../05-decisions/0022-client-features.md)).
+
+## Session expiry (v1.12)
+
+```mermaid
+classDiagram
+    class Sessions {
+        -TreeMap~NodeId,Numbers~ implicit
+        -TreeMap~Long,Registered~ registered
+        +execute(RequestId, long) Verdict
+        +open(long, NodeId, long)
+        +expire(long, long) SortedMap~Long,NodeId~
+        +registered() SortedMap~Long,RegisteredSession~
+        +live() int
+    }
+    class Verdict {
+        <<enumeration>>
+        RUNS
+        DUPLICATE
+        EXPIRED
+    }
+    class Numbers {
+        -TreeSet~Long~ executed
+        -long floor
+        +execute(RequestId) boolean
+    }
+    class Registered {
+        -NodeId client
+        -long lastActive
+    }
+    class RegisteredSession {
+        <<record>>
+        +NodeId client
+        +SortedSet~Long~ executed
+        +long floor
+        +long lastActive
+    }
+    class SessionPolicy {
+        <<record>>
+        +long keepAlive
+        +AfterExpiry afterExpiry
+    }
+    class RegisterClient {
+        <<record>>
+        +long sequence
+    }
+    class RegisterReply {
+        <<record>>
+        +long sequence
+        +long session
+        +NodeId leaderHint
+        +registered() boolean
+    }
+    class SessionExpired {
+        <<record>>
+        +long index
+        +NodeId client
+        +long session
+    }
+    Sessions *-- Numbers : implicit, by client
+    Sessions *-- Registered : by registration index
+    Registered *-- Numbers
+    Sessions ..> Verdict
+    Snapshot o-- RegisteredSession : registered
+    ClientPolicy --> SessionPolicy : session, or none
+    RaftClient ..> RegisterClient : registers
+    RaftNode ..> RegisterReply : leader answers
+    RaftNode ..> SessionExpired : observes
+    RaftClient ..> SessionOpened : observes
+    RaftClient ..> SessionLost : observes
+```
+
+`RequestId` and `ClientRequest` gain a session; `LogEntry` and `EntryApplied` a
+time (and `EntryApplied` an expired flag); `ClientReply` an expired flag;
+`RaftConfig` and `ClusterShape` a session timeout. `SessionsScenario` builds the
+`sessions` demo, and `Metric` gains the `EXPIRY` group
+([ADR-0023](../05-decisions/0023-session-expiry.md)).

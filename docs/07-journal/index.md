@@ -33,6 +33,7 @@ explain-back observations separately from generated code explanations.
 - [2026-10-21 — v1.9 snapshots and log compaction](2026-10-21-v1.9-snapshots.md)
 - [2026-10-21 — v1.10 membership changes](2026-10-21-v1.10-membership-changes.md)
 - [2026-10-22 — v1.11 client features](2026-10-22-v1.11-client-features.md)
+- [2026-10-22 — v1.12 session expiry](2026-10-22-v1.12-session-expiry.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

@@ -535,6 +535,51 @@ would hide.
     clients, the inspector's client fields, and the clients' band.
 - **Experiment:** EXP-0026.
 
+## Session expiry checks (v1.12, implemented)
+
+- **Values** (`SessionExpiryTest`): a request's session prints only when set
+  and orders requests; a keep-alive needs a session, and no client sends a
+  server's command; an answer is not applied and expired at once; a
+  registration entry carries a request in no session, a keep-alive one in a
+  session; an entry's time is never negative and prints only when set; a
+  registered session keeps nothing below its floor; a snapshot keeps only
+  sessions it covers; the timeout survives every other configuration change.
+- **Sessions** (`SessionExpiryTest`): implicit and registered sessions side by
+  side; a duplicate counts as activity; a timeout of 0 never expires; a session
+  expires only when idle for more than the timeout (the bound itself does not);
+  a session is open only for its own client; a snapshot keeps and restores
+  registered sessions with their activity.
+- **Server rules** (`SessionExpiryTest`, one real server alone or with
+  scripted peers): registration and its reply; requests in a live, a borrowed,
+  and an unknown session; expiry at the exact entry, by the entries' times and
+  not the follower's clock; refusals with the hint, and a transferring leader's;
+  recovery from a snapshot with registered sessions.
+- **The client** (`SessionClientTest`, scripted servers): registration before
+  any operation, retried with a new number to the hint, the next server, or
+  after a timeout, ignoring stale refusals and late successes; keep-alives
+  only when idle, and the guess moved by an unanswered or refused one; a
+  stopping client abandons everything, later inputs included; a re-registering
+  one resends with new numbers, ignores refusals meanwhile and expiry answers
+  about its old session; reserved commands refused.
+- **The monitor** (`SessionExpiryTest`, hand-built traces): a request run in a
+  session never opened, expired, or another client's; an expired answer in an
+  open or an implicit session; two servers expiring different sessions at one
+  index; an expiry of a session not open or before another index; recovery and
+  restored snapshots.
+- **Demo** (`SessionsScenarioTest`): the expiries at jitter 0 by tick and index
+  for both policies, timeouts 0 and 150, faults and inputs at their ticks over
+  development seeds in four configurations, other sizes, and the summaries.
+- **Experiments and the command line** (`ClusterShapeTest`,
+  `ExperimentPlanTest`, `ExperimentRunnerTest`, `ExperimentCommandsTest`,
+  `CommandLineTest`): `expiry=T` in cluster lines, all or none; `metrics expiry`;
+  the catalog's sessions demos with their default timeout; `sessions` and
+  `expiry=` on the command line.
+- **Laboratory** (`LabClientsTest`, `LabPanelTest`): clients that register
+  with a timeout; the header's `expiry`; a client cut off until its session
+  expires; the inspector's session row and the line under a stopped client.
+- **Fixtures:** both `sessions` traces and an expiry plan, in `verify`.
+- **Experiment:** EXP-0027.
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action
