@@ -78,10 +78,21 @@ the next starts.
   [ADR-0022](../05-decisions/0022-client-features.md), EXP-0026, and the
   [v1.11 journal](../07-journal/2026-10-22-v1.11-client-features.md).
 
-## Candidates (owner's choice; none started)
+## Chosen (2026-10-22: "okay go ahead 1-6 in order")
 
-The four milestones chosen after v1.7 are complete. Each candidate needs the
-owner's go-ahead and an ADR first.
+After v1.11 the owner chose all six candidates below, in this order: v1.12 to
+v1.17. Each still gets its ADR first and is finished and verified before the
+next starts.
+
+- [ ] **v1.12 session expiry** (in progress):
+  [ADR-0023](../05-decisions/0023-session-expiry.md).
+- [ ] v1.13 lease-based reads with clocks that drift.
+- [ ] v1.14 availability under loss in `available`.
+- [ ] v1.15 membership controls in the laboratory.
+- [ ] v1.16 one probe round for many reads.
+- [ ] v1.17 FIFO client order as an option.
+
+## Candidates (as listed after v1.11; all six chosen)
 
 1. **Session expiry** (§6.3), and client scenarios whose faults do not depend
    on the clients' progress, which would make loss sweeps cleaner (EXP-0020's
