@@ -207,6 +207,10 @@ H2 were not supported for that reason, not because of the protocol.
   - no LRU bound;
   - expiry happens only as entries apply;
   - registrations are not deduplicated;
+  - keep-alives are not retried, so under loss a client that is alive can
+    still lose its session when several in a row go astray: §6.3's "expired
+    too soon". The demo keeps alive every 20 ticks against a default timeout
+    of 60, which leaves little margin (found in development runs);
   - responses are not stored (writes have none), so a request below the floor
     is answered as applied, as in v1.11.
 

@@ -87,6 +87,18 @@ public final class CommandLineTest {
         for (String mode : List.of("read-index", "follower")) {
             assertTrue(ChronosApplication.select("readers", List.of(mode, "checkquorum=on")) != null);
         }
+        // ADR-0023: expiry=T sets the session timeout of any Raft demo; the sessions demo takes a policy first, and
+        // its timeout is 60 unless named, 0 included.
+        assertEquals(RaftScenario.CONFIG.withPreVote(true).withSessionTimeout(30),
+                ChronosApplication.raftOptions(List.of("expiry=30", "prevote=on")).config());
+        assertEquals(RaftScenario.CONFIG.withSessionTimeout(SessionsScenario.EXPIRY),
+                ChronosApplication.sessionsOptions(List.of("seed=2")).config());
+        assertEquals(RaftScenario.CONFIG, ChronosApplication.sessionsOptions(List.of("expiry=0")).config());
+        assertEquals(new NetworkConditions(2, 0, 0), ChronosApplication.sessionsOptions(List.of("seed=2")).conditions());
+        for (String policy : List.of("stop", "reregister")) {
+            assertTrue(ChronosApplication.select("sessions", List.of(policy, "expiry=150", "loss=100")) != null);
+        }
+        assertTrue(ChronosApplication.select("client", List.of("exactly-once", "expiry=40")) != null);
         assertTrue(ChronosApplication.select("ordering", List.of()) != null);
         assertTrue(ChronosApplication.select("script", List.of(FIXTURE_SCRIPT)) != null);
         assertTrue(ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.png")) != null);
@@ -142,6 +154,11 @@ public final class CommandLineTest {
             assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("readers", bad));
         }
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("stale-read", List.of("follower")));
+        for (List<String> bad : List.of(List.<String>of(), List.of("crash"), List.of("expiry=60"), List.of("stop", "expiry=-1"),
+                List.of("stop", "expiry=soon"), List.of("reregister", "policy=stop"))) {
+            assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("sessions", bad));
+        }
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("expiry=60")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("leasevote=on")));
         var invalid = assertThrows(IllegalArgumentException.class,
                 () -> ChronosApplication.select("stale-leader", List.of("checkquorum=yes")));

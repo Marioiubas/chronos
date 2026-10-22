@@ -1,6 +1,7 @@
 package chronos.app;
 
 import chronos.consensus.RaftConfig;
+import chronos.consensus.SessionPolicy;
 import chronos.experiment.ClusterShape;
 import chronos.experiment.ExperimentPlan;
 import chronos.experiment.ExperimentRunner;
@@ -58,7 +59,7 @@ public final class ExperimentCommandsTest {
     }
 
     private void catalogNamesTheDemosAndResolvesScripts() {
-        // Twenty-three demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
+        // Twenty-five demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
         var names = new java.util.ArrayList<String>();
         for (String suffix : List.of("", "-prevote", "-checkquorum", "-prevote-checkquorum", "-leasevote",
                 "-prevote-leasevote", "-checkquorum-leasevote", "-prevote-checkquorum-leasevote")) {
@@ -67,7 +68,7 @@ public final class ExperimentCommandsTest {
                     "stale-read-local", "stale-read-read-index", "handover-transfer", "handover-crash",
                     "handover-lost-target", "catch-up", "membership-add", "membership-remove",
                     "membership-remove-leader", "pipeline-1", "pipeline-2", "pipeline-4", "pipeline-8",
-                    "readers-read-index", "readers-follower")) {
+                    "readers-read-index", "readers-follower", "sessions-stop", "sessions-reregister")) {
                 names.add(demo + suffix);
             }
         }
@@ -296,11 +297,11 @@ public final class ExperimentCommandsTest {
         for (Scenario demo : demos) {
             assertEquals(ScenarioCatalog.DEMO_SHAPE, demo.shape());
         }
-        assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3),
-                demos.subList(0, 23).stream().map(Scenario::minimumNodes).toList());
+        assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3),
+                demos.subList(0, 25).stream().map(Scenario::minimumNodes).toList());
         for (int config = 1; config < 8; config++) {
-            assertEquals(demos.subList(0, 23).stream().map(Scenario::minimumNodes).toList(),
-                    demos.subList(23 * config, 23 * config + 23).stream().map(Scenario::minimumNodes).toList());
+            assertEquals(demos.subList(0, 25).stream().map(Scenario::minimumNodes).toList(),
+                    demos.subList(25 * config, 25 * config + 25).stream().map(Scenario::minimumNodes).toList());
         }
         // On a plan's cluster a demo takes its nodes and timing, and keeps its PreVote and CheckQuorum.
         var conditions = new NetworkConditions(3, 1, 100);
@@ -336,6 +337,20 @@ public final class ExperimentCommandsTest {
                 demo("membership-add-leasevote").run(conditions, seven).cluster().network().trace());
         assertThrows(IllegalArgumentException.class,
                 () -> demo("membership-remove-leader").run(conditions, new ClusterShape(2, 20, 40, 8)));
+        // ADR-0023: the sessions demos expire after 60 ticks on any plan's cluster unless it names a timeout, 0
+        // included; another demo takes a cluster's timeout too.
+        var sessionsTiming = timing.withPreVote(true);
+        assertEquals(SessionsScenario.run(SessionPolicy.AfterExpiry.STOP, 7, RaftScenario.LATENCY,
+                sessionsTiming.withSessionTimeout(SessionsScenario.EXPIRY), conditions).cluster().network().trace(),
+                demo("sessions-stop-prevote").run(conditions, seven).cluster().network().trace());
+        assertEquals(SessionsScenario.run(SessionPolicy.AfterExpiry.REREGISTER, 7, RaftScenario.LATENCY,
+                timing.withSessionTimeout(0), conditions).cluster().network().trace(),
+                demo("sessions-reregister").run(conditions, seven.withExpiry(0)).cluster().network().trace());
+        assertEquals(SessionsScenario.run(SessionPolicy.AfterExpiry.STOP, RaftScenario.CONFIG.withSessionTimeout(60),
+                NetworkConditions.FIXED).cluster().network().trace(),
+                own(demo("sessions-stop"), NetworkConditions.FIXED).cluster().network().trace());
+        assertEquals(PipelineScenario.run(2, 7, RaftScenario.LATENCY, timing.withSessionTimeout(30), conditions).cluster()
+                .network().trace(), demo("pipeline-2").run(conditions, seven.withExpiry(30)).cluster().network().trace());
         // The cluster is used, not ignored: three nodes give a different run than five.
         var three = demo("raft").run(conditions, new ClusterShape(3, 20, 40, 8));
         assertEquals(3, three.cluster().members().size());

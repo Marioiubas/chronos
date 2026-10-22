@@ -7,8 +7,9 @@ import java.util.Locale;
  * time. Ticks are not seconds, and none of these is a performance benchmark. The
  * {@link Group#CLIENTS} metrics (ADR-0016), the {@link Group#READS} metrics (ADR-0018), the
  * {@link Group#TRANSFERS} metrics (ADR-0019), the {@link Group#SNAPSHOTS} metrics (ADR-0020), the
- * {@link Group#MEMBERSHIP} metrics (ADR-0021), and the {@link Group#SESSIONS} and {@link Group#LOAD}
- * metrics (ADR-0022) are columns only in plans that ask for them.
+ * {@link Group#MEMBERSHIP} metrics (ADR-0021), the {@link Group#SESSIONS} and {@link Group#LOAD}
+ * metrics (ADR-0022), and the {@link Group#EXPIRY} metrics (ADR-0023) are columns only in plans that
+ * ask for them.
  */
 public enum Metric {
     /** Scheduler events processed. */
@@ -29,7 +30,10 @@ public enum Metric {
     COMMANDS,
     /** Commands refused by a non-leader or, since ADR-0019, by a transferring leader. */
     REJECTED,
-    /** Client commands a leader appended to its log (no-op and configuration entries excluded). */
+    /**
+     * Client commands a leader appended to its log (no-op and configuration entries excluded, and since
+     * ADR-0023 registrations and keep-alives).
+     */
     ACCEPTED,
     /** Distinct client entries applied by at least one node. */
     APPLIED,
@@ -44,7 +48,7 @@ public enum Metric {
     VIOLATIONS,
     /** Commands the clients on the network meant to send (ADR-0016). */
     CLIENT_COMMANDS(Group.CLIENTS),
-    /** Client requests sent, retries included. */
+    /** Client requests sent, retries included; keep-alives are not commands (ADR-0023). */
     CLIENT_REQUESTS(Group.CLIENTS),
     /** Client commands acknowledged as applied. */
     CLIENT_COMPLETED(Group.CLIENTS),
@@ -94,14 +98,22 @@ public enum Metric {
     /** The most sequence numbers one client's session keeps on any server at the end. */
     SESSION_SIZE(Group.SESSIONS),
     /** The most messages one server sent and received (ADR-0022). */
-    BUSIEST_MESSAGES(Group.LOAD);
+    BUSIEST_MESSAGES(Group.LOAD),
+    /** Registered sessions opened: registration entries applied anywhere (ADR-0023). */
+    REGISTRATIONS(Group.EXPIRY),
+    /** Registered sessions any server expired. */
+    SESSIONS_EXPIRED(Group.EXPIRY),
+    /** Answers saying a request's session had expired. */
+    EXPIRED_REPLIES(Group.EXPIRY),
+    /** The most registered sessions open on any member at the end. */
+    SESSIONS_LIVE(Group.EXPIRY);
 
     /**
      * Which metrics a plan gets: always {@link #RUN}; each other group with the plan line
      * {@code metrics LABEL}, for example {@code metrics clients}.
      */
     public enum Group {
-        RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP, SESSIONS, LOAD;
+        RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP, SESSIONS, LOAD, EXPIRY;
 
         /** The name a {@code metrics} line uses, for example {@code clients}. */
         public String label() {

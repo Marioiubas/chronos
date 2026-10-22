@@ -3,6 +3,7 @@ package chronos.app;
 import chronos.consensus.RaftClient;
 import chronos.consensus.ReadMode;
 import chronos.consensus.RaftConfig;
+import chronos.consensus.SessionPolicy;
 import chronos.core.SimTime;
 import chronos.network.NetworkConditions;
 import chronos.simulation.DeterministicScheduler;
@@ -27,11 +28,15 @@ import java.util.List;
  * far behind, caught up with entries or, with snapshots, a snapshot (ADR-0020), and
  * {@code membership add|remove|remove-leader} a server added or removed, the leader included
  * (ADR-0021), {@code pipeline WINDOW} a client with several writes in flight, and
- * {@code readers read-index|follower} readers at the leader or at followers (ADR-0022). These take {@code [seed=N] [jitter=TICKS] [loss=PER_MILLE]} (all 0 by default);
+ * {@code readers read-index|follower} readers at the leader or at followers (ADR-0022), and
+ * {@code sessions stop|reregister} registered clients whose sessions expire, one of them cut off
+ * for longer than the timeout (ADR-0023). These take {@code [seed=N] [jitter=TICKS] [loss=PER_MILLE]} (all 0 by default);
  * the Raft demos and {@code lab} also take {@code [prevote=on|off]} (ADR-0012),
  * {@code [checkquorum=on|off]} (ADR-0013), and {@code [leasevote=on|off]} (ADR-0021), all off by
- * default, and {@code [snapshot=ENTRIES]}, a snapshot threshold (ADR-0020), 0 (never) by
- * default. {@code ordering} prints the v0.1 demo.
+ * default, {@code [snapshot=ENTRIES]}, a snapshot threshold (ADR-0020), 0 (never) by
+ * default, and {@code [expiry=TICKS]}, a session timeout (ADR-0023), 0 (never) by default except
+ * in the {@code sessions} demo, whose default is {@link SessionsScenario#EXPIRY}. {@code ordering}
+ * prints the v0.1 demo.
  *
  * <p>Laboratory (ADR-0010): {@code lab} opens the Swing window (with the same options, and since
  * ADR-0022 {@code [clients=N] [reads=MODE] [window=W]} for clients),
@@ -47,14 +52,15 @@ import java.util.List;
 public final class ChronosApplication {
     private static final String USAGE = String.join(System.lineSeparator(),
             "Usage: java -jar chronos.jar [flood] [seed=N] [jitter=TICKS] [loss=PER_MILLE]",
-            "       java -jar chronos.jar raft|replicate|stale-leader|catch-up [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
-            "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
-            "       java -jar chronos.jar client at-most-once|at-least-once|exactly-once [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
-            "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
-            "       java -jar chronos.jar handover transfer|crash|lost-target [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
-            "       java -jar chronos.jar membership add|remove|remove-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
-            "       java -jar chronos.jar pipeline WINDOW [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
-            "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
+            "       java -jar chronos.jar raft|replicate|stale-leader|catch-up [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
+            "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
+            "       java -jar chronos.jar client at-most-once|at-least-once|exactly-once [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
+            "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
+            "       java -jar chronos.jar handover transfer|crash|lost-target [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
+            "       java -jar chronos.jar membership add|remove|remove-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
+            "       java -jar chronos.jar pipeline WINDOW [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
+            "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
+            "       java -jar chronos.jar sessions stop|reregister [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
             "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [clients=N] [reads=local|read-index|follower] [window=W]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
@@ -156,6 +162,15 @@ public final class ChronosApplication {
                 RaftOptions raft = raftOptions(options.subList(1, options.size()));
                 yield () -> ReadersScenario.render(mode, raft.config(), raft.conditions()).forEach(System.out::println);
             }
+            case "sessions" -> {
+                if (options.isEmpty()) {
+                    throw new IllegalArgumentException("The sessions demo needs stop or reregister");
+                }
+                SessionPolicy.AfterExpiry afterExpiry = SessionPolicy.AfterExpiry.parse(options.get(0));
+                RaftOptions raft = sessionsOptions(options.subList(1, options.size()));
+                yield () -> SessionsScenario.render(afterExpiry, raft.config(), raft.conditions())
+                        .forEach(System.out::println);
+            }
             case "stale-leader" -> {
                 RaftOptions raft = raftOptions(options);
                 yield () -> StaleLeaderScenario.render(raft.config(), raft.conditions()).forEach(System.out::println);
@@ -255,7 +270,8 @@ public final class ChronosApplication {
 
     /**
      * Like {@link #conditions}, plus {@code prevote=on|off} (ADR-0012), {@code checkquorum=on|off}
-     * (ADR-0013), {@code leasevote=on|off} (ADR-0021), and {@code snapshot=ENTRIES} (ADR-0020).
+     * (ADR-0013), {@code leasevote=on|off} (ADR-0021), {@code snapshot=ENTRIES} (ADR-0020), and
+     * {@code expiry=TICKS} (ADR-0023).
      */
     static RaftOptions raftOptions(List<String> options) {
         RaftConfig config = RaftScenario.CONFIG;
@@ -269,11 +285,20 @@ public final class ChronosApplication {
                 config = config.withVoteLease(isOn(option));
             } else if (option.startsWith("snapshot=")) {
                 config = config.withSnapshotThreshold(Integer.parseInt(option.substring("snapshot=".length())));
+            } else if (option.startsWith("expiry=")) {
+                config = config.withSessionTimeout(Long.parseLong(option.substring("expiry=".length())));
             } else {
                 network.add(option);
             }
         }
         return new RaftOptions(config, conditions(network));
+    }
+
+    /** The sessions demo's options: those of the Raft demos, with {@link SessionsScenario#EXPIRY} unless {@code expiry=T} names one. */
+    static RaftOptions sessionsOptions(List<String> options) {
+        RaftOptions raft = raftOptions(options);
+        boolean named = options.stream().anyMatch(option -> option.startsWith("expiry="));
+        return named ? raft : new RaftOptions(raft.config().withSessionTimeout(SessionsScenario.EXPIRY), raft.conditions());
     }
 
     /** {@code KEY=on} is true and {@code KEY=off} is false; any other value is invalid. */

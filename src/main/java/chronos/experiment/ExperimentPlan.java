@@ -94,6 +94,9 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         if (clusters.stream().map(cluster -> cluster.snapshot().isPresent()).distinct().count() > 1) {
             throw new IllegalArgumentException("Either every cluster line names a snapshot threshold or none does");
         }
+        if (clusters.stream().map(cluster -> cluster.expiry().isPresent()).distinct().count() > 1) {
+            throw new IllegalArgumentException("Either every cluster line names a session timeout or none does");
+        }
         measured = Set.copyOf(measured);
         if (measured.contains(Metric.Group.RUN)) {
             throw new IllegalArgumentException("Run metrics are always measured; only the optional groups are listed");

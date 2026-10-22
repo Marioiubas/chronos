@@ -191,6 +191,15 @@ public final class ExperimentPlanTest {
         assertTrue(plan.format().contains("metrics snapshots\n"));
         assertRejected("Either every cluster line names a snapshot threshold or none does", base
                 + "cluster nodes=3 timeout=20-40 heartbeat=8 snapshot=4\ncluster nodes=5 timeout=20-40 heartbeat=8\n");
+        // ADR-0023: a session timeout too, after any threshold, and metrics expiry is a group.
+        var expiring = ExperimentPlan.parse(base + "cluster nodes=3 timeout=20-40 heartbeat=8 expiry=0\n"
+                + "cluster nodes=3 timeout=20-40 heartbeat=8 expiry=60\nmetrics expiry\nchart sessions_live\n");
+        assertEquals(List.of("nodes", "timeout_min", "timeout_max", "heartbeat", "expiry"), expiring.clusterColumns());
+        assertEquals(java.util.Set.of(Metric.Group.EXPIRY), expiring.measured());
+        assertEquals(expiring, ExperimentPlan.parse(expiring.format()));
+        assertRejected("Either every cluster line names a session timeout or none does", base
+                + "cluster nodes=3 timeout=20-40 heartbeat=8 expiry=60\ncluster nodes=5 timeout=20-40 heartbeat=8\n");
+        assertRejected("Charting sessions_live needs the line metrics expiry", base + "chart sessions_live\n");
         assertRejected("Charting snapshots_sent needs the line metrics snapshots", base + "chart snapshots_sent\n");
     }
 

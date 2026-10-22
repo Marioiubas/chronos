@@ -282,6 +282,11 @@ public final class Chronos {
         }
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-clients-v111.plan"), "experiment-clients-v111.csv",
                 "experiment-clients-v111.csv");
+        for (String policy : List.of("stop", "reregister")) {
+            verifyDemo(List.of("sessions", policy), "sessions-" + policy + ".trace", "sessions-" + policy + "-trace.txt");
+        }
+        verifyDemo(List.of("experiment", "src/test/fixtures/experiment-expiry.plan"), "experiment-expiry.csv",
+                "experiment-expiry.csv");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 

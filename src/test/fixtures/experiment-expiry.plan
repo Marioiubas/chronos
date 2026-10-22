@@ -1,0 +1,11 @@
+# chronos-experiment/1 name=expiry
+scenario sessions-stop
+scenario sessions-reregister-checkquorum
+scenario client-exactly-once
+cluster nodes=5 timeout=20-40 heartbeat=8 expiry=0
+cluster nodes=5 timeout=20-40 heartbeat=8 expiry=60
+seeds 1-2
+conditions jitter=0 loss=0
+conditions jitter=1 loss=100
+metrics clients
+metrics expiry

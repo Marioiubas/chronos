@@ -9,7 +9,8 @@ import static chronos.testing.TestSupport.*;
 
 /**
  * The cluster a plan names (ADR-0015): its checks, its text, and the timing it gives a
- * configuration; its optional latency (ADR-0017); and its optional snapshot threshold (ADR-0020).
+ * configuration; its optional latency (ADR-0017); its optional snapshot threshold (ADR-0020); and its
+ * optional session timeout (ADR-0023).
  */
 public final class ClusterShapeTest {
     public static List<TestCase> cases() {
@@ -19,7 +20,8 @@ public final class ClusterShapeTest {
                 new TestCase("ClusterShapeTest.replacesOnlyTheTimingOfAConfiguration", suite::replacesOnlyTheTimingOfAConfiguration),
                 new TestCase("ClusterShapeTest.formatsParsesAndNamesItself", suite::formatsParsesAndNamesItself),
                 new TestCase("ClusterShapeTest.carriesAnOptionalLatency", suite::carriesAnOptionalLatency),
-                new TestCase("ClusterShapeTest.carriesAnOptionalSnapshotThreshold", suite::carriesAnOptionalSnapshotThreshold)
+                new TestCase("ClusterShapeTest.carriesAnOptionalSnapshotThreshold", suite::carriesAnOptionalSnapshotThreshold),
+                new TestCase("ClusterShapeTest.carriesAnOptionalSessionTimeout", suite::carriesAnOptionalSessionTimeout)
         );
     }
 
@@ -126,6 +128,45 @@ public final class ClusterShapeTest {
                 "nodes=5 timeout=20-40 heartbeat=8 snapshot=x", "nodes=5 timeout=20-40 heartbeat=8 snapshot=8 latency=2",
                 "nodes=5 timeout=20-40 heartbeat=8 snapshot=8 snapshot=8", "nodes=5 timeout=20-40 heartbeat=8 snapshot=8 ",
                 "nodes=5 timeout=20-40 snapshot=8 heartbeat=8")) {
+            assertThrows(IllegalArgumentException.class, () -> ClusterShape.parse(bad));
+        }
+    }
+
+    private void carriesAnOptionalSessionTimeout() {
+        var plain = new ClusterShape(5, 20, 40, 8);
+        var base = new RaftConfig(30, 60, 12, true, false, 4, true);
+        assertEquals(OptionalLong.empty(), plain.expiry());
+        // Without a timeout a configuration keeps its own; with one, the shape's replaces it, 0 included; the
+        // threshold and the options stay.
+        assertEquals(90L, plain.applyTo(base.withSessionTimeout(90)).sessionTimeout());
+        var expiring = plain.withExpiry(60);
+        assertEquals(new ClusterShape(5, 20, 40, 8, OptionalLong.empty(), OptionalInt.empty(), OptionalLong.of(60)),
+                expiring);
+        assertEquals(new RaftConfig(20, 40, 8, true, false, 4, true, 60), expiring.applyTo(base.withSessionTimeout(90)));
+        assertEquals(0L, plain.withExpiry(0).applyTo(base.withSessionTimeout(90)).sessionTimeout());
+        assertEquals("nodes=5 timeout=20-40 heartbeat=8 expiry=60", expiring.format());
+        assertEquals(expiring, ClusterShape.parse(expiring.format()));
+        assertEquals("n5-t20-40-h8-exp60", expiring.tag());
+        assertEquals(List.of("5", "20", "40", "8", "60"), expiring.cells());
+        assertEquals(List.of("nodes", "timeout_min", "timeout_max", "heartbeat", "expiry"), expiring.columns());
+        // With a latency and a threshold too, the timeout comes last everywhere; each change keeps the others.
+        var all = plain.withExpiry(150).withLatency(2).withSnapshot(16);
+        assertEquals(all, plain.withLatency(2).withSnapshot(16).withExpiry(150));
+        assertEquals("nodes=5 timeout=20-40 heartbeat=8 latency=2 snapshot=16 expiry=150", all.format());
+        assertEquals(all, ClusterShape.parse(all.format()));
+        assertEquals(plain.withSnapshot(16).withExpiry(150), ClusterShape.parse(
+                "nodes=5 timeout=20-40 heartbeat=8 snapshot=16 expiry=150"));
+        assertEquals("n5-t20-40-h8-lat2-snap16-exp150", all.tag());
+        assertEquals(List.of("5", "20", "40", "8", "2", "16", "150"), all.cells());
+        assertEquals(List.of("nodes", "timeout_min", "timeout_max", "heartbeat", "latency", "snapshot", "expiry"),
+                all.columns());
+
+        assertThrows(IllegalArgumentException.class, () -> plain.withExpiry(-1));
+        assertEquals("expiry", assertThrows(NullPointerException.class,
+                () -> new ClusterShape(5, 20, 40, 8, OptionalLong.empty(), OptionalInt.empty(), null)).getMessage());
+        for (String bad : List.of("nodes=5 timeout=20-40 heartbeat=8 expiry=-1", "nodes=5 timeout=20-40 heartbeat=8 expiry=",
+                "nodes=5 timeout=20-40 heartbeat=8 expiry=soon", "nodes=5 timeout=20-40 heartbeat=8 expiry=60 snapshot=8",
+                "nodes=5 timeout=20-40 heartbeat=8 expiry=60 latency=2", "nodes=5 timeout=20-40 heartbeat=8 expiry=6 expiry=6")) {
             assertThrows(IllegalArgumentException.class, () -> ClusterShape.parse(bad));
         }
     }

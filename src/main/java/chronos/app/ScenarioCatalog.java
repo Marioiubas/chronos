@@ -3,6 +3,7 @@ package chronos.app;
 import chronos.consensus.RaftClient;
 import chronos.consensus.RaftConfig;
 import chronos.consensus.ReadMode;
+import chronos.consensus.SessionPolicy;
 import chronos.experiment.ClusterShape;
 import chronos.experiment.ExperimentPlan;
 import chronos.experiment.ExperimentRunner;
@@ -27,13 +28,15 @@ import java.util.stream.Stream;
  * ADR-0019; since v1.9 {@code catch-up}; ADR-0020; since v1.10 {@code membership-add},
  * {@code membership-remove}, and {@code membership-remove-leader}; ADR-0021; since v1.11
  * {@code pipeline-1}, {@code pipeline-2}, {@code pipeline-4}, {@code pipeline-8},
- * {@code readers-read-index}, and {@code readers-follower}; ADR-0022), each also with
+ * {@code readers-read-index}, and {@code readers-follower}; ADR-0022; since v1.12 {@code sessions-stop}
+ * and {@code sessions-reregister}; ADR-0023), each also with
  * PreVote as {@code NAME-prevote} (ADR-0012), with CheckQuorum as {@code NAME-checkquorum}
  * (ADR-0013), with both as {@code NAME-prevote-checkquorum}, and each of these four with the vote
  * lease as {@code ...-leasevote} (ADR-0021); and {@code script:PATH} for a lab script, whose
  * setup keeps its cluster and options but takes each run's seed and conditions. A plan's
  * {@code cluster} lines replace the nodes and timing of either kind (ADR-0015), and the
- * latency (ADR-0017) and the snapshot threshold (ADR-0020) if they name them.
+ * latency (ADR-0017), the snapshot threshold (ADR-0020), and the session timeout (ADR-0023) if
+ * they name them.
  */
 final class ScenarioCatalog {
     static final String SCRIPT_PREFIX = "script:";
@@ -67,12 +70,13 @@ final class ScenarioCatalog {
             OPTIONS.stream().map(config -> config.withVoteLease(true))).toList();
 
     /**
-     * The built-in demos by the names plans use, all seventeen in each of {@link #CONFIGS}, in
+     * The built-in demos by the names plans use, all twenty-five in each of {@link #CONFIGS}, in
      * that order. Each runs on {@link #DEMO_SHAPE} unless a plan names a cluster, whose timing
      * then replaces the configuration's and keeps its PreVote,
      * CheckQuorum, and vote lease settings. Its latency, if it names one, replaces
-     * {@link RaftScenario#LATENCY} (ADR-0017), and its snapshot threshold, if it names one, the
-     * configuration's 0 (ADR-0020).
+     * {@link RaftScenario#LATENCY} (ADR-0017), its snapshot threshold, if it names one, the
+     * configuration's 0 (ADR-0020), and its session timeout, if it names one, the scenario's own:
+     * {@link SessionsScenario#EXPIRY} for the sessions demos, 0 for the others (ADR-0023).
      */
     static List<Scenario> demos() {
         var demos = new ArrayList<Scenario>();
@@ -148,6 +152,15 @@ final class ScenarioCatalog {
                         ReadersScenario.MINIMUM_NODES, (conditions, shape) -> {
                             var run = ReadersScenario.run(mode, shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
                                     shape.applyTo(config), conditions);
+                            return new ScenarioRun(run.cluster(), run.events());
+                        }));
+            }
+            for (SessionPolicy.AfterExpiry afterExpiry : SessionPolicy.AfterExpiry.values()) {
+                demos.add(new Named(RaftReport.name("sessions-" + afterExpiry.label(), config), DEMO_SHAPE,
+                        SessionsScenario.MINIMUM_NODES, (conditions, shape) -> {
+                            var run = SessionsScenario.run(afterExpiry, shape.nodes(),
+                                    shape.latencyOr(RaftScenario.LATENCY),
+                                    shape.applyTo(config.withSessionTimeout(SessionsScenario.EXPIRY)), conditions);
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
             }

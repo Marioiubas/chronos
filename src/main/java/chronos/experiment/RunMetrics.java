@@ -1,5 +1,6 @@
 package chronos.experiment;
 
+import chronos.consensus.ClientReply;
 import chronos.consensus.ClientRequest;
 import chronos.consensus.CommandCompleted;
 import chronos.consensus.CommandRejected;
@@ -17,6 +18,7 @@ import chronos.consensus.RaftNode;
 import chronos.consensus.RaftState;
 import chronos.consensus.Reads;
 import chronos.consensus.Role;
+import chronos.consensus.SessionExpired;
 import chronos.consensus.SnapshotInstalled;
 import chronos.consensus.SnapshotTaken;
 import chronos.consensus.Transfers;
@@ -36,9 +38,9 @@ import java.util.TreeSet;
  * Every {@link Metric} of one finished run, computed from the typed trace and the final
  * cluster, never from text. A value is missing only where a metric says so. Client, read,
  * transfer, snapshot, membership, and session metrics (ADR-0016, ADR-0018, ADR-0019, ADR-0020, ADR-0021,
- * ADR-0022) are 0 in a run without them, except {@link Metric#CLIENT_FINISH}, which is then missing; {@link Metric#ENTRIES_SENT} and {@link Metric#MAX_LOG} are measured
- * in every run. No-op and configuration entries are not client commands, so the accepted and
- * applied counts leave them out.
+ * ADR-0022, ADR-0023) are 0 in a run without them, except {@link Metric#CLIENT_FINISH}, which is then missing; {@link Metric#ENTRIES_SENT} and {@link Metric#MAX_LOG} are measured
+ * in every run. No-op, configuration, registration, and keep-alive entries are not client commands,
+ * so the accepted and applied counts, and the client metrics, leave them out.
  */
 public record RunMetrics(Map<Metric, OptionalLong> values) {
     public RunMetrics {
@@ -83,13 +85,18 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         var traffic = new TreeMap<NodeId, Long>();
         long answered = 0;
         long lastCompletion = 0;
+        // ADR-0023: registration indexes applied anywhere, sessions expired anywhere, and expiry answers.
+        var registrations = new TreeSet<Long>();
+        var expiredSessions = new TreeSet<Long>();
+        long expiredReplies = 0;
         for (TraceEvent event : cluster.network().trace()) {
             switch (event) {
                 case TraceEvent.Sent(_, Message message) -> {
                     sent++;
                     traffic.merge(message.source(), 1L, Long::sum);
                     switch (message.body()) {
-                        case ClientRequest _ -> requests++;
+                        case ClientRequest request when isClientCommand(request.command()) -> requests++;
+                        case ClientReply reply when reply.expired() -> expiredReplies++;
                         case RaftMessage.InstallSnapshot _ -> snapshotsSent++;
                         case RaftMessage.AppendEntries append -> entriesSent += append.entries().size();
                         default -> { }
@@ -117,6 +124,7 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                     lastCompletion = Math.max(lastCompletion, time.ticks());
                 }
                 case TraceEvent.Observed(_, _, SnapshotTaken _) -> snapshotsTaken++;
+                case TraceEvent.Observed(_, _, SessionExpired expired) -> expiredSessions.add(expired.session());
                 case TraceEvent.Observed(_, _, SnapshotInstalled _) -> snapshotsInstalled++;
                 case TraceEvent.Observed(SimTime time, _, MembershipChangeStarted started) -> {
                     changes++;
@@ -139,8 +147,11 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                     if (isCommand(entry.command(), entry.membership() != null)) {
                         applied.add(key(entry.index(), new LogEntry(entry.term(), entry.command())));
                     }
-                    if (entry.request() != null) {
+                    if (entry.request() != null && isClientCommand(entry.command())) {
                         clientEntries.putIfAbsent(entry.index(), entry);
+                    }
+                    if (entry.command().equals(RaftNode.REGISTER)) {
+                        registrations.add(entry.index());
                     }
                 }
                 default -> { }
@@ -205,6 +216,11 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                 .mapToLong(id -> cluster.node(id).largestSession()).max().orElse(0)));
         values.put(Metric.BUSIEST_MESSAGES, OptionalLong.of(cluster.members().stream()
                 .mapToLong(id -> traffic.getOrDefault(id, 0L)).max().orElse(0)));
+        values.put(Metric.REGISTRATIONS, OptionalLong.of(registrations.size()));
+        values.put(Metric.SESSIONS_EXPIRED, OptionalLong.of(expiredSessions.size()));
+        values.put(Metric.EXPIRED_REPLIES, OptionalLong.of(expiredReplies));
+        values.put(Metric.SESSIONS_LIVE, OptionalLong.of(cluster.members().stream()
+                .mapToLong(id -> cluster.node(id).liveSessions()).max().orElse(0)));
         return new RunMetrics(values);
     }
 
@@ -237,9 +253,14 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         return reordered;
     }
 
-    /** A client command or scenario input: neither a no-op nor a configuration entry. */
+    /** A client command or scenario input: not a no-op, a configuration entry, a registration, or a keep-alive. */
     private static boolean isCommand(String command, boolean configuration) {
-        return !command.equals(RaftNode.NOOP) && !configuration;
+        return !command.equals(RaftNode.NOOP) && !configuration && isClientCommand(command);
+    }
+
+    /** Neither a registration nor a keep-alive (ADR-0023): what a client asks to run. */
+    private static boolean isClientCommand(String command) {
+        return !command.equals(RaftNode.REGISTER) && !command.equals(RaftNode.KEEPALIVE);
     }
 
     private static String key(long index, LogEntry entry) {

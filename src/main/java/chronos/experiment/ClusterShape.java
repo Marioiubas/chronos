@@ -9,33 +9,43 @@ import java.util.OptionalLong;
 
 /**
  * The cluster a run uses (ADR-0015): how many Raft members, on a full mesh, and their
- * timing, optionally the latency of every link (ADR-0017), and optionally a snapshot threshold
- * (ADR-0020). A plan's {@code cluster} lines name shapes; a scenario has its own for plans
- * without them. Without a latency, a scenario keeps its own, and likewise its threshold.
+ * timing, optionally the latency of every link (ADR-0017), optionally a snapshot threshold
+ * (ADR-0020), and optionally a session timeout (ADR-0023). A plan's {@code cluster} lines name
+ * shapes; a scenario has its own for plans without them. Without a latency, a scenario keeps its
+ * own, and likewise its threshold and its timeout.
  */
 public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long heartbeat, OptionalLong latency,
-        OptionalInt snapshot) {
+        OptionalInt snapshot, OptionalLong expiry) {
     /** The identity columns a plan with {@code cluster} lines adds after {@code scenario}. */
     public static final List<String> COLUMNS = List.of("nodes", "timeout_min", "timeout_max", "heartbeat");
     /** The identity column after {@link #COLUMNS} when the plan's clusters name a latency. */
     public static final String LATENCY_COLUMN = "latency";
     /** The identity column after the others when the plan's clusters name a snapshot threshold. */
     public static final String SNAPSHOT_COLUMN = "snapshot";
+    /** The identity column after the others when the plan's clusters name a session timeout (ADR-0023). */
+    public static final String EXPIRY_COLUMN = "expiry";
 
     public ClusterShape {
         Objects.requireNonNull(latency, "latency");
         Objects.requireNonNull(snapshot, "snapshot");
+        Objects.requireNonNull(expiry, "expiry");
         if (nodes < 1) {
             throw new IllegalArgumentException("A cluster needs at least one node");
         }
         if (latency.isPresent() && latency.getAsLong() < 1) {
             throw new IllegalArgumentException("A cluster's latency is at least 1 tick");
         }
-        // Validate the timing and the threshold through the type that will use them.
-        new RaftConfig(timeoutMin, timeoutMax, heartbeat, false, false, snapshot.orElse(0));
+        // Validate the timing, the threshold, and the timeout through the type that will use them.
+        new RaftConfig(timeoutMin, timeoutMax, heartbeat, false, false, snapshot.orElse(0), false, expiry.orElse(0));
     }
 
-    /** A shape without a latency or a threshold: each scenario keeps its own. */
+    /** A shape without a session timeout. */
+    public ClusterShape(int nodes, long timeoutMin, long timeoutMax, long heartbeat, OptionalLong latency,
+            OptionalInt snapshot) {
+        this(nodes, timeoutMin, timeoutMax, heartbeat, latency, snapshot, OptionalLong.empty());
+    }
+
+    /** A shape without a latency, a threshold, or a timeout: each scenario keeps its own. */
     public ClusterShape(int nodes, long timeoutMin, long timeoutMax, long heartbeat) {
         this(nodes, timeoutMin, timeoutMax, heartbeat, OptionalLong.empty(), OptionalInt.empty());
     }
@@ -48,12 +58,17 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
 
     /** The same shape with every link's latency set to {@code ticks}. */
     public ClusterShape withLatency(long ticks) {
-        return new ClusterShape(nodes, timeoutMin, timeoutMax, heartbeat, OptionalLong.of(ticks), snapshot);
+        return new ClusterShape(nodes, timeoutMin, timeoutMax, heartbeat, OptionalLong.of(ticks), snapshot, expiry);
     }
 
     /** The same shape with a snapshot threshold of {@code entries}; 0 never compacts. */
     public ClusterShape withSnapshot(int entries) {
-        return new ClusterShape(nodes, timeoutMin, timeoutMax, heartbeat, latency, OptionalInt.of(entries));
+        return new ClusterShape(nodes, timeoutMin, timeoutMax, heartbeat, latency, OptionalInt.of(entries), expiry);
+    }
+
+    /** The same shape with a session timeout of {@code ticks}; 0 never expires a session (ADR-0023). */
+    public ClusterShape withExpiry(long ticks) {
+        return new ClusterShape(nodes, timeoutMin, timeoutMax, heartbeat, latency, snapshot, OptionalLong.of(ticks));
     }
 
     /** This shape's latency, or {@code own}, the scenario's, when it names none. */
@@ -62,22 +77,24 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
     }
 
     /**
-     * {@code config} with this shape's timing, and its threshold when it names one; the PreVote,
-     * CheckQuorum, and vote lease settings stay, and so does the threshold otherwise.
+     * {@code config} with this shape's timing, and its threshold and timeout when it names them; the
+     * PreVote, CheckQuorum, and vote lease settings stay, and so do the threshold and timeout otherwise.
      */
     public RaftConfig applyTo(RaftConfig config) {
         return new RaftConfig(timeoutMin, timeoutMax, heartbeat, config.preVote(), config.checkQuorum(),
-                snapshot.orElse(config.snapshotThreshold()), config.voteLease());
+                snapshot.orElse(config.snapshotThreshold()), config.voteLease(), expiry.orElse(config.sessionTimeout()));
     }
 
     /**
      * {@link #COLUMNS}, followed by {@link #LATENCY_COLUMN} when this shape names a latency, then
-     * {@link #SNAPSHOT_COLUMN} when it names a threshold.
+     * {@link #SNAPSHOT_COLUMN} when it names a threshold, then {@link #EXPIRY_COLUMN} when it names
+     * a timeout.
      */
     public List<String> columns() {
         var columns = new ArrayList<>(COLUMNS);
         latency.ifPresent(ticks -> columns.add(LATENCY_COLUMN));
         snapshot.ifPresent(entries -> columns.add(SNAPSHOT_COLUMN));
+        expiry.ifPresent(ticks -> columns.add(EXPIRY_COLUMN));
         return List.copyOf(columns);
     }
 
@@ -87,27 +104,31 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
                 Long.toString(timeoutMax), Long.toString(heartbeat)));
         latency.ifPresent(ticks -> cells.add(Long.toString(ticks)));
         snapshot.ifPresent(entries -> cells.add(Integer.toString(entries)));
+        expiry.ifPresent(ticks -> cells.add(Long.toString(ticks)));
         return List.copyOf(cells);
     }
 
     /**
-     * The plan text after {@code cluster}, for example {@code nodes=5 timeout=20-40 heartbeat=8 latency=2}
-     * or {@code nodes=5 timeout=20-40 heartbeat=8 snapshot=16}.
+     * The plan text after {@code cluster}, for example {@code nodes=5 timeout=20-40 heartbeat=8 latency=2},
+     * {@code nodes=5 timeout=20-40 heartbeat=8 snapshot=16}, or {@code nodes=5 timeout=20-40 heartbeat=8 expiry=60}.
      */
     public String format() {
         return "nodes=" + nodes + " timeout=" + timeoutMin + "-" + timeoutMax + " heartbeat=" + heartbeat
                 + (latency.isPresent() ? " latency=" + latency.getAsLong() : "")
-                + (snapshot.isPresent() ? " snapshot=" + snapshot.getAsInt() : "");
+                + (snapshot.isPresent() ? " snapshot=" + snapshot.getAsInt() : "")
+                + (expiry.isPresent() ? " expiry=" + expiry.getAsLong() : "");
     }
 
     /**
      * A short name for files, for example {@code n5-t20-40-h8}, or {@code n5-t20-40-h8-lat2} with a
-     * latency ({@code l} already names the loss in chart files), then {@code -snap16} with a threshold.
+     * latency ({@code l} already names the loss in chart files), then {@code -snap16} with a threshold,
+     * then {@code -exp60} with a session timeout.
      */
     public String tag() {
         return "n" + nodes + "-t" + timeoutMin + "-" + timeoutMax + "-h" + heartbeat
                 + (latency.isPresent() ? "-lat" + latency.getAsLong() : "")
-                + (snapshot.isPresent() ? "-snap" + snapshot.getAsInt() : "");
+                + (snapshot.isPresent() ? "-snap" + snapshot.getAsInt() : "")
+                + (expiry.isPresent() ? "-exp" + expiry.getAsLong() : "");
     }
 
     /** Reads the text {@link #format()} writes, with the fields in that order. */
@@ -122,10 +143,15 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
         if (snapshot) {
             optional++;
         }
+        int snapshotField = optional - 1;
+        boolean expiry = fields.length > optional && fields[optional].startsWith("expiry=");
+        if (expiry) {
+            optional++;
+        }
         if (fields.length < 3 || fields.length != optional || !fields[0].startsWith("nodes=")
                 || !fields[1].startsWith("timeout=") || !fields[2].startsWith("heartbeat=")) {
-            throw new IllegalArgumentException(
-                    "Expected cluster nodes=N timeout=MIN-MAX heartbeat=TICKS [latency=TICKS] [snapshot=ENTRIES]");
+            throw new IllegalArgumentException("Expected cluster nodes=N timeout=MIN-MAX heartbeat=TICKS [latency=TICKS]"
+                    + " [snapshot=ENTRIES] [expiry=TICKS]");
         }
         String[] timeout = fields[1].substring("timeout=".length()).split("-", -1);
         if (timeout.length != 2) {
@@ -137,7 +163,10 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
             shape = shape.withLatency(Long.parseLong(fields[3].substring("latency=".length())));
         }
         if (snapshot) {
-            shape = shape.withSnapshot(Integer.parseInt(fields[optional - 1].substring("snapshot=".length())));
+            shape = shape.withSnapshot(Integer.parseInt(fields[snapshotField].substring("snapshot=".length())));
+        }
+        if (expiry) {
+            shape = shape.withExpiry(Long.parseLong(fields[optional - 1].substring("expiry=".length())));
         }
         return shape;
     }
