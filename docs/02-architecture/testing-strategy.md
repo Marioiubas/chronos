@@ -515,6 +515,24 @@ would hide.
   trace.
 - **Fixtures:** the `pipeline 1` and `pipeline 4` traces, both `readers`
   traces, a lab script with clients, and a clients plan, in `verify`.
+- **Added from the mutation probe** (every one checked against its mutant):
+  - the client: an abandoned write's outcome, `outcome` past the last
+    operation, a window-1 client's timer name, and a follower reader's guess
+    after a refusal with and without a hint;
+  - values: a request's order including its floor, a read-index message
+    without its read, and the largest session over two clients;
+  - follower reads: across a crash, a new leader's term, an election won with
+    reads queued, a snapshot that reaches the read index, and a higher term
+    that leaves the follower without a leader;
+  - the leader: a request from an earlier term, and the read index saved when
+    the probe round started;
+  - metrics and demos: the readers' finish ticks, reordering against an
+    independent count of first executions under at-least-once retries, the
+    busiest server on a tie, and the pipeline's policy and its summary when n1
+    does not lead;
+  - the laboratory: setup changes that keep clients, a read's answer text, the
+    size rule for a script with clients, cutting every server off from the
+    clients, the inspector's client fields, and the clients' band.
 - **Experiment:** EXP-0026.
 
 ## Laboratory checks (v0.5, implemented)

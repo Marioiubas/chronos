@@ -159,9 +159,12 @@ needs an ADR first. The candidates:
   The leader's load fell with jitter because simultaneous probe rounds
   overlapping a write each brought a resend; a seed traced at jitter 0 and 1
   showed it.
-- Check a "keep old output" rule at its edges. A window of 1 keeps the timer
-  `request` and sends no floor; the probe's `W6` mutant (a slot timer for
-  every window) was caught only by the golden masters in `verify`.
+- Golden masters catch what unit tests leave out, but only at their seed.
+  Five probe mutants died in `verify` alone (a window-1 timer name, a request
+  in the wrong term, reads left out of the finish tick, and a timeout of 21);
+  each got a unit test. Survivors clustered where no demo goes: a seed where
+  n1 does not lead, a client that abandons, a follower that crashes or is
+  elected with reads queued.
 
 **Lessons from v1.10:**
 - Derive every tick of a scripted test before running it. Planning the
