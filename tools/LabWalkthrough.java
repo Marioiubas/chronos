@@ -1,3 +1,4 @@
+import chronos.consensus.ReadMode;
 import chronos.core.NodeId;
 import chronos.ui.LabController;
 import chronos.ui.LabWindow;
@@ -35,6 +36,7 @@ import javax.swing.SwingUtilities;
  * <pre>
  * java tools/Chronos.java build
  * xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR [snapshot=N] [leasevote=on]
+ *     [clients=N [reads=MODE] [window=W]]
  * </pre>
  *
  * It opens the window, then acts like a user: the mouse pointer clicks nodes and buttons,
@@ -46,7 +48,8 @@ import javax.swing.SwingUtilities;
  * entries (ADR-0020), so the inspector and canvas show a snapshot and the script's header
  * carries the threshold. With {@code leasevote=on} servers refuse votes while they hear from a
  * leader (ADR-0021), so the transfer must get through on its election's flag, and the header
- * carries {@code leasevote=on}.
+ * carries {@code leasevote=on}. With {@code clients=N} (ADR-0022) the lab has clients after the
+ * servers: the first writes {@code x=2} and the last reads {@code x}, clicked and typed like the rest.
  */
 public final class LabWalkthrough {
     private final Robot robot;
@@ -66,20 +69,32 @@ public final class LabWalkthrough {
 
     public static void main(String[] args) throws Exception {
         LabSetup setup = LabSetup.DEFAULT;
-        boolean valid = args.length >= 1 && args.length <= 3;
+        int clients = 0;
+        ReadMode reads = ReadMode.READ_INDEX;
+        int window = 1;
+        boolean valid = args.length >= 1;
         for (int i = 1; valid && i < args.length; i++) {
             if (args[i].startsWith("snapshot=")) {
                 setup = setup.withSnapshotThreshold(Integer.parseInt(args[i].substring("snapshot=".length())));
             } else if (args[i].equals("leasevote=on")) {
                 setup = setup.withVoteLease(true);
+            } else if (args[i].startsWith("clients=")) {
+                clients = Integer.parseInt(args[i].substring("clients=".length()));
+            } else if (args[i].startsWith("reads=")) {
+                reads = ReadMode.parse(args[i].substring("reads=".length()));
+            } else if (args[i].startsWith("window=")) {
+                window = Integer.parseInt(args[i].substring("window=".length()));
             } else {
                 valid = false;
             }
         }
         if (!valid || GraphicsEnvironment.isHeadless()) {
             System.err.println("Usage (needs a display, e.g. xvfb-run): java -cp build/classes/main tools/LabWalkthrough.java"
-                    + " OUT_DIR [snapshot=N] [leasevote=on]");
+                    + " OUT_DIR [snapshot=N] [leasevote=on] [clients=N [reads=MODE] [window=W]]");
             System.exit(2);
+        }
+        if (clients > 0) {
+            setup = setup.withClients(clients, reads, window);
         }
         Path out = Path.of(args[0]);
         Files.createDirectories(out);
@@ -110,6 +125,23 @@ public final class LabWalkthrough {
         settle();
         note("sent x=1 to the leader, then +10");
         screenshot("committed");
+
+        if (setup.clients() > 0) {
+            clickClient(1);
+            clickInto(textField());
+            selectAllAndType("x=2");
+            click(button("Send to selected"));
+            clickClient(setup.clients());
+            clickInto(textField());
+            selectAllAndType("?x");
+            click(button("Send to selected"));
+            click(button("+10"));
+            click(button("+10"));
+            settle();
+            note("client " + setup.clientNodes().getFirst() + " wrote x=2, then client " + setup.clientNodes().getLast()
+                    + " read x (" + setup.reads().label() + "), then +20");
+            screenshot("clients");
+        }
 
         clickNode(1, false);
         clickNode(2, true);
@@ -159,6 +191,8 @@ public final class LabWalkthrough {
         onEdt(() -> state.set("t=" + controller.view().now().ticks() + " leader="
                 + controller.view().leader().map(Object::toString).orElse("none") + " snapshot="
                 + controller.view().leader().map(id -> controller.view().node(id).snapshotIndex()).orElse(0L)
+                + controller.view().clients().stream().map(client -> " " + client.id() + "=" + client.operations())
+                        .collect(java.util.stream.Collectors.joining())
                 + " message='" + controller.message() + "'"));
         log.add(text + " -> " + state.get());
         System.out.println(log.getLast());
@@ -175,19 +209,40 @@ public final class LabWalkthrough {
         log.add("screenshot " + file);
     }
 
-    /** Node centers follow the canvas's circle layout: n1 at the top, clockwise. */
-    private void clickNode(int number, boolean extend) throws Exception {
+    /** The canvas's band for clients under the ring (ClusterCanvas.CLIENT_BAND), when there are any. */
+    private int band() {
+        return setup.clients() > 0 ? 90 : 0;
+    }
+
+    private JComponent canvasSurface() throws Exception {
         var canvas = new AtomicReference<JComponent>();
         onEdt(() -> canvas.set(find(frame.getContentPane(), component -> component.getClass().getName()
                 .startsWith("chronos.ui.ClusterCanvas"))));
-        JComponent surface = canvas.get();
+        return canvas.get();
+    }
+
+    /** Client {@code i} (from 1) sits in a row in the band under the ring, evenly spaced. */
+    private void clickClient(int i) throws Exception {
+        JComponent surface = canvasSurface();
+        Point origin = surface.getLocationOnScreen();
+        int x = origin.x + (int) Math.round(surface.getWidth() * (double) i / (setup.clients() + 1));
+        int y = origin.y + surface.getHeight() - 30 - band() / 2 - 12;
+        robot.mouseMove(x, y);
+        robot.mousePress(InputEvent.BUTTON1_DOWN_MASK);
+        robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK);
+        settle();
+    }
+
+    /** Node centers follow the canvas's circle layout: n1 at the top, clockwise, above any band for clients. */
+    private void clickNode(int number, boolean extend) throws Exception {
+        JComponent surface = canvasSurface();
         Point origin = surface.getLocationOnScreen();
         int width = surface.getWidth();
         int height = surface.getHeight();
-        int nodes = 5;
+        int nodes = setup.nodes();
         double cx = width / 2.0;
-        double cy = (height - 30) / 2.0 + 10;
-        double ring = Math.max(10, Math.min(width, height - 30) / 2.0 - 34 - 24);
+        double cy = (height - 30 - band()) / 2.0 + 10;
+        double ring = Math.max(10, Math.min(width, height - 30 - band()) / 2.0 - 34 - 24);
         double angle = -Math.PI / 2 + 2 * Math.PI * (number - 1) / nodes;
         int x = origin.x + (int) Math.round(cx + ring * Math.cos(angle));
         int y = origin.y + (int) Math.round(cy + ring * Math.sin(angle)) - 20;
@@ -226,6 +281,13 @@ public final class LabWalkthrough {
         robot.keyRelease(KeyEvent.VK_A);
         robot.keyRelease(KeyEvent.VK_CONTROL);
         for (char c : text.toCharArray()) {
+            if (c == '?') { // shift and slash on a US layout, which Xvfb uses
+                robot.keyPress(KeyEvent.VK_SHIFT);
+                robot.keyPress(KeyEvent.VK_SLASH);
+                robot.keyRelease(KeyEvent.VK_SLASH);
+                robot.keyRelease(KeyEvent.VK_SHIFT);
+                continue;
+            }
             int code = switch (c) {
                 case '=' -> KeyEvent.VK_EQUALS;
                 default -> KeyEvent.getExtendedKeyCodeForChar(c);
