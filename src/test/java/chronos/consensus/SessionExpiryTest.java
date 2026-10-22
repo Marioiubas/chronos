@@ -330,6 +330,14 @@ public final class SessionExpiryTest {
             recovered.add(at(4, 1, new SnapshotRestored(2, 1)));
             recovered.add(at(5, 1, inSession));
             assertEquals(List.of(), RaftInvariants.violations(recovered, 3));
+            // Without a snapshot the recovered node has opened nothing until it applies the registration again.
+            var replayed = new ArrayList<TraceEvent>(recovered.subList(0, 3));
+            replayed.add(at(4, 1, noop));
+            replayed.add(at(5, 1, new EntryApplied(2, 1, "x=1", new RequestId(new NodeId(6), 2, 0, 2), false)));
+            assertEquals(List.of("t=5 n1: executed request n6#2, session=2 at index 2 in session 2, which was not open",
+                    "t=5 n1: applied LogEntry[term=1, command=x=1, request=n6#2, session=2] at index 2 where "
+                            + "LogEntry[term=1, command=register, request=n6#1] was applied before"),
+                    RaftInvariants.violations(replayed, 3));
             var restoredAfterExpiry = new ArrayList<TraceEvent>(afterExpiry.subList(0, 3));
             restoredAfterExpiry.add(at(3, 1, new EntryApplied(3, 1, "y=1")));
             restoredAfterExpiry.add(new TraceEvent.Recovered(new SimTime(4), new NodeId(1)));

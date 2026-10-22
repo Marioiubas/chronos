@@ -70,6 +70,11 @@ public final class SessionsScenarioTest {
             var run = run(afterExpiry, 60, NetworkConditions.FIXED);
             assertEquals(new NodeId(6), run.steady());
             assertEquals(N7, run.cutOff());
+            // Only n7 follows the demo's policy: the steady client and the quiet visitors register again.
+            var clients = run.cluster().clients();
+            assertEquals(new SessionPolicy(SessionsScenario.KEEP_ALIVE, REREGISTER), clients.get(run.steady()).policy().session());
+            assertEquals(new SessionPolicy(SessionsScenario.KEEP_ALIVE, afterExpiry), clients.get(N7).policy().session());
+            assertEquals(new SessionPolicy(0, REREGISTER), clients.lastEntry().getValue().policy().session());
             assertEquals(List.of("t=134 SessionExpired[index=30, client=n8, session=4]",
                     "t=154 SessionExpired[index=31, client=n9, session=9]",
                     "t=174 SessionExpired[index=32, client=n10, session=16]",
