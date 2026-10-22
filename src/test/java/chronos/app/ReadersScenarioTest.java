@@ -102,6 +102,9 @@ public final class ReadersScenarioTest {
                 RaftScenario.CONFIG, NetworkConditions.FIXED));
         assertThrows(IllegalArgumentException.class, () -> ReadersScenario.run(ReadMode.LOCAL, RaftScenario.CONFIG,
                 NetworkConditions.FIXED));
+        // Before any message every server ties at 0, and the lowest-numbered is the busiest.
+        assertEquals(new NodeId(1), ReadersScenario.busiest(new chronos.consensus.RaftCluster(
+                chronos.network.Topology.fullMesh(5, 2), RaftScenario.CONFIG, NetworkConditions.FIXED)));
         assertEquals(ReadMode.FOLLOWER, ReadersScenario.mode("follower"));
         assertThrows(IllegalArgumentException.class, () -> ReadersScenario.mode("local"));
         assertThrows(IllegalArgumentException.class, () -> StaleReadScenario.mode("follower"));
