@@ -225,6 +225,14 @@ public final class SessionExpiryTest {
             assertEquals(List.of("t=41 SessionExpired[index=5, client=n2, session=2]"),
                     observed(cluster, SessionExpired.class));
             assertEquals(List.of(), RaftInvariants.violations(cluster.network().trace(), 1));
+            // Without a snapshot, a recovery forgets the sessions and opens them again as it applies the log.
+            var replayed = cluster(3, alone(PROMPT.withSessionTimeout(20)), plans(
+                    N2, List.of(new Planned(7, N1, new RegisterClient(1)), request(9, 2, "x=1", 2))));
+            replayed.network().scheduleCrash(new SimTime(12), N1);
+            replayed.network().scheduleRecover(new SimTime(13), N1);
+            run(replayed, 30);
+            assertEquals(1, replayed.subject().liveSessions());
+            assertEquals(List.of(), RaftInvariants.violations(replayed.network().trace(), 1));
         }
 
         private void sessionsExpireTogetherAndKeepTheirNumbers() {
@@ -265,6 +273,13 @@ public final class SessionExpiryTest {
             loaded.clear();
             assertEquals(0, loaded.live());
             assertEquals(Map.of(), loaded.executed());
+            // Clearing forgets registered sessions too: the same one may open again.
+            var cleared = new Sessions();
+            cleared.open(2, n6, 1);
+            cleared.clear();
+            assertEquals(0, cleared.live());
+            cleared.open(2, n6, 1);
+            assertEquals(1, cleared.live());
         }
 
         private void monitorChecksSessionRecords() {

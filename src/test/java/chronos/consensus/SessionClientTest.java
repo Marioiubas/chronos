@@ -79,6 +79,11 @@ public final class SessionClientTest {
                 setup.notes());
         assertEquals(7L, client.session());
         assertEquals(List.of("t=1 start", "t=13 register"), timers(setup));
+        // A refusal's hint is followed even when it is not the next server: n1 points to n3.
+        var hinted = setup(4, client(STOP, 1, "x=1"), plans(N1, List.of(to4(2, new RegisterReply(1, 0, N3)))));
+        run(hinted, 5);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]", "n3 t=4 RegisterClient[sequence=2]"),
+                hinted.requests());
     }
 
     private void keepAlivesGoOnlyWhenIdleAndMoveTheGuessWhenUnanswered() {
@@ -108,6 +113,21 @@ public final class SessionClientTest {
                 "n1 t=4 ClientRequest[sequence=2, command=x=1, session=2]",
                 "n1 t=13 ClientRequest[sequence=3, command=keepalive, session=2]"), busySetup.requests());
         assertEquals(List.of("t=1 start", "t=6 keepalive", "t=9 keepalive", "t=12 keepalive"), timers(busySetup));
+        // An unanswered keep-alive moves the guess only if nothing moved it since: the keep-alive to n1 at t=13
+        // goes unanswered, but x=1, handed over at t=14, is refused by n1 with n3 as the hint and succeeds there
+        // (t=18). The keep-alive at t=23 goes to n3, not to the server after n1.
+        var moved = new RaftClient(SERVERS, List.of(), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 10)
+                .withSession(new SessionPolicy(10, SessionPolicy.AfterExpiry.STOP)));
+        var movedSetup = setup(4, moved, plans(
+                N1, List.of(to4(2, new RegisterReply(1, 2, N1)), to4(15, new ClientReply(3, false, N3))),
+                N3, List.of(to4(17, new ClientReply(3, true, N3)))));
+        movedSetup.network().scheduleInput(new SimTime(14), N4, new ClientCommand("x=1"));
+        run(movedSetup, 25);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=14 ClientRequest[sequence=2, command=keepalive, session=2]",
+                "n1 t=15 ClientRequest[sequence=3, command=x=1, session=2]",
+                "n3 t=17 ClientRequest[sequence=3, command=x=1, session=2]",
+                "n3 t=24 ClientRequest[sequence=4, command=keepalive, session=2]"), movedSetup.requests());
     }
 
     private void aStoppingClientAbandonsEverythingAfterAnExpiry() {
