@@ -9,6 +9,98 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.11 client-features gate — 2026-10-22
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Gate:** not run yet; it follows the probe and its tests.
+
+**Mutation probe** of the new code at `1ab25a4`, from a clean worktree, with a
+no-op control that passed both `test` and `verify` (395 tests). Whole-file
+mutants ran with a 300-second limit on `test` (`probe5.sh`, which keeps only
+each mutant's output), four lists side by side, each mutant once. The run
+stopped at the session's two-hour limit for a background command with 25
+mutants left, all regression; they ran afterwards from the same worktree.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| The window (slots, timers, outcomes, operations handed in) | 23 | 20 (1 by `verify` only) |
+| Follower reads at the client (home, guess, hints) | 6 | 4 |
+| The floor (client, request, identity) | 12 | 11 |
+| Sessions (the floor rule, snapshots) | 16 | 15 |
+| Follower reads at the follower (queue, batch, timer, answers, recovery) | 30 | 23 (1 by `verify` only) |
+| Follower reads at the leader (terms, the commit wait, grants, refusals) | 9 | 7 |
+| Values (`ReadIndex`, `ReadIndexReply`, `QueryReply`, `ClientPolicy`, `ClientView`) | 14 | 12 |
+| `RaftInvariants` (copies with floors, follower reads checked) | 4 | 4 |
+| Metrics (finish, reordering, sessions, the busiest server, groups) | 13 | 11 (2 by `verify` only) |
+| Demos (`pipeline`, `readers`, `stale-read`, catalog, command line) | 21 | 17 (1 by `verify` only) |
+| The laboratory (setup, script, session, view, controller, inspector, canvas) | 36 | 30 |
+| **v1.11 total** | **184** | **154** |
+
+The thirty survivors:
+- **Tests were missing (25).** Each new test was checked against its mutant;
+  a re-check of every survivor against the final suite is running. Many hid
+  where no demo goes:
+  - **the client:** an abandoned write's outcome (`W18`), `outcome` past the
+    end (`W16`), and a follower reader's guess after a refusal with or
+    without a hint (`C2`, `C3`);
+  - **values:** a request's order without its floor (`F12`), a null read
+    (`V2`), and the largest session as a sum (`S7`; every measured run had one
+    client with a session);
+  - **the follower:** recovery keeping its request or its reads (`R29`,
+    `R30`), a follower without a leader queueing (`R4`), one elected with
+    reads queued asking itself (`R24`), and an installed snapshot answering
+    nothing (`R27`);
+  - **the leader:** a request from an earlier term served (`L1`; the old test
+    refused only because the leader had been deposed), and a grant of the
+    current commit index instead of the saved one (`L5`);
+  - **metrics and demos:** the reordering count over last executions (`X6`,
+    caught by an independent pairwise count under at-least-once retries),
+    the busiest tie (`D11`), the pipeline summary at n1 (`D5`; at seed 0 n1
+    leads), and the size rule for a script with clients (`D17`; the old case
+    failed anyway because its read landed on a server);
+  - **the laboratory:** setup changes dropping clients (`B9`, `B10`), the
+    answer text of an unset key (`B25`), cutting every server off from the
+    clients (`B28`), the inspector's abandoned count (`B32`), the clients'
+    band (`B36`), and a view's finished count (`V14`).
+- **Equivalent, and kept (5):**
+  - `W9` and `R22`: a timer that fires with no request. Every path cancels or
+    consumes a slot's or the follower's timer before freeing it, and a crash
+    cancels timers. Both stay as explicit failures on an invalid state.
+  - `R3`: a pre-candidate or a candidate has no leader, so the role check in
+    `serveAtFollower` adds nothing to `leader == null`. It stays: it states
+    ADR-0022's item 8.
+  - `X7`: two distinct writes never first execute at the same index.
+  - `D15`: without the stale-read demo's own mode check, the reader's
+    `ClientPolicy` refuses a follower mode with the same exception, but a less
+    specific message. The check stays for its message.
+- **Killed by `verify` only (5), each given a unit test too:** `W6` (a slot
+  timer for a window of 1), `R9` (every request in term 1), `X3` and `X4`
+  (reads left out of the finish tick), and `D1` (a timeout of 21).
+
+**Regression** at `1ab25a4`, the earlier mutants rebuilt against the current
+code (`regress_build.py`):
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| v1.10's, two re-targeted (`M21`, `M77`) | 144 | 143 |
+| v1.9, v1.8, v1.7, v1.5, and v1.6 as v1.10 ran them; 27 re-targeted where v1.11 rewrote the client, the sessions, and the reads, and five not run | 334 | 329 |
+
+- **Not run (5):** four would now be exact duplicates of new mutants
+  (`C3-invoked-each-attempt` is `W14`, `I2` is `I4`, `C3-start-zero` is `V9`,
+  `C7-earlier-answers-count` is `W13`). `C17-attempts-kept` mutated a field
+  v1.11 removed: attempts now live in each operation's own slot.
+- **Two mutants had never compiled.** `S4-executions-count-duplicates` (since
+  v1.5: its lambda parameter shadowed a local) and `V8b-extra-fields` (its
+  rebuilt line was garbled) failed to compile in every earlier round. Each
+  was counted as killed. Both were fixed to valid mutants (`filter(value ->
+  true)` and `fields.length < optional`) and run at `1ab25a4`. Tests killed
+  both.
+- Five were killed by a hang and six by `verify` only. The survivors are the
+  equivalent mutants recorded before: v1.10's `M63`, v1.9's `S26`, v1.8's
+  `T21` and `T25`, and v1.7's `Q17b` and `Q18`.
+
 ## v1.10 membership-change gate — 2026-10-22 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
