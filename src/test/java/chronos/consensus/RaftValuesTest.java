@@ -911,8 +911,10 @@ public final class RaftValuesTest {
         assertEquals("{n6=[4]}", sessions.executed().toString());
         assertEquals("{n6=4}", sessions.floors().toString());
         assertFalse(sessions.execute(new RequestId(n6, 3)));
-        // Each client has its own session.
+        // Each client has its own session; the largest is the most numbers one of them keeps.
         assertTrue(sessions.execute(new RequestId(n7, 1)));
+        assertEquals(1, sessions.largest());
+        assertEquals(0, new Sessions().largest());
         var snapshot = Snapshot.of(5, 1, java.util.Map.of(), sessions.executed(), sessions.floors(), 4, null);
         assertEquals("{n6=[4], n7=[1]}", snapshot.sessions().toString());
         var loaded = new Sessions();
