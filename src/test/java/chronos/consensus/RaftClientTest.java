@@ -372,6 +372,23 @@ public final class RaftClientTest {
         assertEquals(List.of("t=5 QueryAnswered[key=x, value=1, index=5, mode=FOLLOWER, invokedAt=1, attempts=2]",
                 "t=7 CommandCompleted[command=w, attempts=1]",
                 "t=14 QueryAnswered[key=x, value=1, index=6, mode=FOLLOWER, invokedAt=7, attempts=2]"), setup.notes());
+        // A refusal without a hint sends the read on to the next server, n2, but says nothing about the leader:
+        // the write still goes to the guess, n1.
+        var unhinted = setup(4, new RaftClient(SERVERS, List.of("?x", "w"), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE,
+                1, 5).readingAt(N1)), Map.of(N1, List.of(new Planned(2, N4, QueryReply.refused(1, null))),
+                N2, List.of(new Planned(4, N4, QueryReply.answer(2, "1", 5, null)))));
+        unhinted.network().runUntil(new SimTime(6), 1000);
+        assertEquals(List.of("n1 t=2 ClientQuery[sequence=1, key=x, mode=FOLLOWER]",
+                "n1 t=6 ClientRequest[sequence=3, command=w]",
+                "n2 t=4 ClientQuery[sequence=2, key=x, mode=FOLLOWER]"), unhinted.requests());
+        // A refusal's hint is a leader, so it moves the guess even when the answer that follows names none.
+        var hinted = setup(4, new RaftClient(SERVERS, List.of("?x", "w"), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE,
+                1, 5).readingAt(N3)), Map.of(N3, List.of(new Planned(2, N4, QueryReply.refused(1, N2))),
+                N2, List.of(new Planned(4, N4, QueryReply.answer(2, "1", 5, null)))));
+        hinted.network().runUntil(new SimTime(6), 1000);
+        assertEquals(List.of("n2 t=4 ClientQuery[sequence=2, key=x, mode=FOLLOWER]",
+                "n2 t=6 ClientRequest[sequence=3, command=w]",
+                "n3 t=2 ClientQuery[sequence=1, key=x, mode=FOLLOWER]"), hinted.requests());
     }
 
     private void outcomesFollowEachOperation() {
