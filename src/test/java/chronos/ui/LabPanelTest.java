@@ -278,6 +278,8 @@ public final class LabPanelTest {
             for (NodeView node : controller.view().nodes()) {
                 assertTrue(centers.get(node.id()).y < center.y);
             }
+            // The square (half side 22) and the line 12 pixels under it stay above the legend's strip, the bottom 30.
+            assertTrue(center.y + 22 + 12 < 520 - 30);
         }
         assertEquals("?x = 1 @2", ClusterCanvas.clientLine(controller.view().client(n7)));
         // The inspector shows the client's fields and operations, and the server's again once one is selected.
