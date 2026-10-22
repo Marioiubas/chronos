@@ -60,6 +60,10 @@ public final class ReadersScenarioTest {
         assertEquals(36L, atFollowers.get(Metric.CLIENT_READS).orElseThrow());
         assertEquals(36L * 8, atLeader.get(Metric.READ_TICKS).orElseThrow());
         assertEquals(600L, atFollowers.get(Metric.READ_TICKS).orElseThrow());
+        // The last operation: at the leader the fourth write (t=72) after the last reads (t=69); at followers
+        // each reader's last three reads, answered at t=97.
+        assertEquals(72L, atLeader.get(Metric.CLIENT_FINISH).orElseThrow());
+        assertEquals(97L, atFollowers.get(Metric.CLIENT_FINISH).orElseThrow());
         assertEquals(0L, ReadersScenario.readIndexRequests(leader.cluster()));
         assertEquals(18L, ReadersScenario.readIndexRequests(followers.cluster()));
         assertEquals(new NodeId(1), ReadersScenario.busiest(followers.cluster()));

@@ -220,6 +220,20 @@ public final class ClientFeaturesTest {
         assertEquals(List.of("t=13 QueryReply[sequence=1, answered=true, value=null, index=1, leaderHint=n1]"),
                 receivedOfKind(cluster, N4, "QueryReply"));
         assertFalse(receivedOfKind(cluster, N2, "AppendEntries").stream().anyMatch(line -> line.contains("probe=2")));
+        // The read index is the commit index when the probe round started (1), even if a write appended meanwhile
+        // (n4's x=1 at index 2) commits before the round is confirmed: n2 acknowledges it at t=12, and echoes the
+        // round at t=13.
+        var moving = cluster(5, server(PROMPT), plans(
+                N2, List.of(new Planned(6, N1, new RaftMessage.VoteReply(1, true)),
+                        new Planned(9, N1, new RaftMessage.AppendReply(1, true, 1)),
+                        new Planned(11, N1, new RaftMessage.AppendReply(1, true, 2)),
+                        new Planned(12, N1, new RaftMessage.AppendReply(1, true, 2, 1))),
+                N3, List.of(new Planned(8, N1, new RaftMessage.ReadIndex(1, new RequestId(N5, 4)))),
+                N4, List.of(new Planned(9, N1, new ClientRequest(1, "x=1")))));
+        run(moving, 15);
+        assertEquals(2L, moving.subject().commitIndex());
+        assertEquals(List.of("t=14 ReadIndexReply[term=1, read=n5#4, granted=true, readIndex=1]"),
+                receivedOfKind(moving, N3, "ReadIndexReply"));
     }
 
     private void leaderRefusesRequestsItCanNoLongerServe() {
