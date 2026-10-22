@@ -47,7 +47,8 @@ public final class RaftClusterTest {
                 new TestCase("RaftClusterTest.sparesJoinAndALeaderLeavesThroughTheLog", suite::sparesJoinAndALeaderLeavesThroughTheLog),
                 new TestCase("RaftClusterTest.sparesAreValidatedServers", suite::sparesAreValidatedServers),
                 new TestCase("RaftClusterTest.membershipChangesKeepEveryInvariantUnderFaults", suite::membershipChangesKeepEveryInvariantUnderFaults),
-                new TestCase("RaftClusterTest.pipelinedClientsKeepEveryInvariantAndForgetBelowTheirFloors", suite::pipelinedClientsKeepEveryInvariantAndForgetBelowTheirFloors)
+                new TestCase("RaftClusterTest.pipelinedClientsKeepEveryInvariantAndForgetBelowTheirFloors", suite::pipelinedClientsKeepEveryInvariantAndForgetBelowTheirFloors),
+                new TestCase("RaftClusterTest.followerReadsAreNeverStaleUnderFaults", suite::followerReadsAreNeverStaleUnderFaults)
         );
     }
 
@@ -696,5 +697,41 @@ public final class RaftClusterTest {
                 }
             }
         }
+    }
+
+    private void followerReadsAreNeverStaleUnderFaults() {
+        // A writer and three readers at followers (homes n2 to n4), each reader with four reads in flight, under
+        // jitter, loss, and the crash of a home server, in the four configurations. The monitor checks every read
+        // against the writes acknowledged before it; reads must be answered, and followers must have served some.
+        var servers = List.of(new NodeId(1), new NodeId(2), new NodeId(3), new NodeId(4), new NodeId(5));
+        long servedByFollowers = 0;
+        for (RaftConfig config : ALL) {
+            for (long seed = 1; seed <= 4; seed++) {
+                var clients = new java.util.TreeMap<NodeId, RaftClient>();
+                var writes = new ArrayList<String>();
+                for (int write = 1; write <= 12; write++) {
+                    writes.add("x=" + write);
+                }
+                clients.put(new NodeId(6), new RaftClient(servers, writes, ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 40, 20)));
+                for (int reader = 0; reader < 3; reader++) {
+                    clients.put(new NodeId(7 + reader), new RaftClient(servers, java.util.Collections.nCopies(12, "?x"),
+                            ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 45, 20).readingAt(servers.get(1 + reader))
+                                    .withWindow(4)));
+                }
+                var cluster = RaftCluster.withClients(Topology.fullMesh(9, 2), config, new NetworkConditions(seed, 2, 50),
+                        clients);
+                cluster.network().scheduleCrash(new SimTime(80), new NodeId(3));
+                cluster.network().scheduleRecover(new SimTime(160), new NodeId(3));
+                cluster.network().runUntil(new SimTime(700), 1_000_000);
+                assertEquals(List.of(), cluster.violations());
+                long answered = cluster.network().trace().stream().filter(event -> event instanceof TraceEvent.Observed(
+                        _, _, QueryAnswered _)).count();
+                assertEquals(36L, answered);
+                servedByFollowers += cluster.network().trace().stream().filter(event -> event instanceof TraceEvent.Sent(
+                        _, var message) && message.body() instanceof RaftMessage.ReadIndexReply reply && reply.granted())
+                        .count();
+            }
+        }
+        assertTrue(servedByFollowers > 100);
     }
 }

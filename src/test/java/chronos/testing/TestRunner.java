@@ -15,6 +15,7 @@ import chronos.app.HandoverScenarioTest;
 import chronos.app.StaleLeaderScenarioTest;
 import chronos.chart.BarChartTest;
 import chronos.chart.LineChartTest;
+import chronos.consensus.ClientFeaturesTest;
 import chronos.consensus.MembershipTest;
 import chronos.consensus.RaftClusterTest;
 import chronos.consensus.RaftClientTest;
@@ -65,6 +66,7 @@ public final class TestRunner {
         cases.addAll(RaftValuesTest.cases());
         cases.addAll(RaftNodeTest.cases());
         cases.addAll(MembershipTest.cases());
+        cases.addAll(ClientFeaturesTest.cases());
         cases.addAll(RaftClientTest.cases());
         cases.addAll(RaftClusterTest.cases());
         cases.addAll(RaftScenarioTest.cases());

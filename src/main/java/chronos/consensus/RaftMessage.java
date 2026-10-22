@@ -147,6 +147,34 @@ public sealed interface RaftMessage extends MessageBody {
         }
     }
 
+    /**
+     * A follower asks its leader for a read index on behalf of one or more queries (ADR-0022; Ongaro
+     * 2014, §6.4). The request is named after the first of those queries, whose client never sends
+     * that number again, so no other request has the name.
+     */
+    record ReadIndex(long term, RequestId read) implements RaftMessage {
+        public ReadIndex {
+            if (term < 1) {
+                throw new IllegalArgumentException("A follower knows a leader only in terms >= 1");
+            }
+            Objects.requireNonNull(read, "read");
+        }
+    }
+
+    /**
+     * The leader's answer to a {@link ReadIndex}: granted with the commit index it saved once a
+     * majority confirmed its leadership after the request arrived, or refused, with index 0.
+     */
+    record ReadIndexReply(long term, RequestId read, boolean granted, long readIndex) implements RaftMessage {
+        public ReadIndexReply {
+            requireTerm(term);
+            Objects.requireNonNull(read, "read");
+            if (readIndex < 0 || (!granted && readIndex != 0)) {
+                throw new IllegalArgumentException("A read index is non-negative, and 0 in a refusal");
+            }
+        }
+    }
+
     private static void requireProbe(long probe) {
         if (probe < 0) {
             throw new IllegalArgumentException("Probe rounds are non-negative");

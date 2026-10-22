@@ -42,8 +42,9 @@ import java.util.TreeSet;
  *       applied at {@code k}.</li>
  *   <li>Read values (ADR-0018): an answered read's value is the key's value in the
  *       executed log at the read's index.</li>
- *   <li>Linearizable reads (ADR-0018): a {@link ReadMode#READ_INDEX} read is never stale
- *       ({@link Reads}). A {@link ReadMode#LOCAL} read may be.</li>
+ *   <li>Linearizable reads (ADR-0018, ADR-0022): a {@link ReadMode#READ_INDEX} or
+ *       {@link ReadMode#FOLLOWER} read is never stale ({@link Reads}). A {@link ReadMode#LOCAL}
+ *       read may be.</li>
  *   <li>Transfer discipline (ADR-0019): a node starts a leadership transfer only while it is
  *       observed leading that term, and appends nothing until the transfer ends, by an abort
  *       or by any observation of it not leading that term.</li>
@@ -434,7 +435,7 @@ public final class RaftInvariants {
                 errors.add(at + "read " + read.key() + "=" + read.value() + " at index " + read.index()
                         + " where the log gives " + outcome.expected());
             }
-            if (read.mode() == ReadMode.READ_INDEX && outcome.stale()) {
+            if (read.mode() != ReadMode.LOCAL && outcome.stale()) {
                 errors.add(at + "linearizable read of " + read.key() + " at index " + read.index()
                         + " missed a write acknowledged at index " + outcome.acknowledgedIndex() + " before it began");
             }

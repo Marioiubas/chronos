@@ -344,10 +344,12 @@ public final class RaftClient implements NodeBehavior {
         }
         outstanding.target = followerRead(outstanding) ? outstanding.next : guess;
         outstanding.attempts++;
-        long floor = policy.window() > 1 ? unanswered.first() : 0;
-        context.send(outstanding.target, isRead(operation)
-                ? new ClientQuery(outstanding.sequence, keyOf(operation), policy.readMode())
-                : new ClientRequest(outstanding.sequence, operation, floor));
+        if (isRead(operation)) {
+            context.send(outstanding.target, new ClientQuery(outstanding.sequence, keyOf(operation), policy.readMode()));
+        } else {
+            long floor = policy.window() > 1 ? unanswered.first() : 0;
+            context.send(outstanding.target, new ClientRequest(outstanding.sequence, operation, floor));
+        }
         context.startTimer(timerOf(outstanding), policy.timeout());
     }
 

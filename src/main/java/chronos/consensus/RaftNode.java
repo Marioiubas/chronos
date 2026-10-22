@@ -69,6 +69,14 @@ import java.util.TreeSet;
  * refuses votes, unless a transfer started the election. Observations: {@link MembershipAdopted},
  * {@link MembershipChangeStarted}, {@link MembershipChangeCommitted}, {@link MembershipChangeAborted},
  * and {@link MembershipChangeRejected}.
+ *
+ * <p>Client features (v1.11, ADR-0022; Ongaro 2014, §6.3-6.4): a session also keeps the floor its
+ * client acknowledged, and forgets the numbers below it. A follower that knows its leader serves a
+ * {@link ReadMode#FOLLOWER} query: it asks the leader for a read index with a
+ * {@link RaftMessage.ReadIndex}, one request at a time for every query that arrived before it was
+ * sent, and answers each from its own state machine once it has applied that index. The leader
+ * holds such a request like one of its own {@code READ_INDEX} queries and answers it with a
+ * {@link RaftMessage.ReadIndexReply}.
  */
 public final class RaftNode implements NodeBehavior {
     public static final String ELECTION_TIMER = "election";
@@ -79,6 +87,8 @@ public final class RaftNode implements NodeBehavior {
     public static final String TRANSFER_TIMER = "transfer";
     /** How long a leader waits for a new server to make progress before aborting its addition (ADR-0021). */
     public static final String CATCHUP_TIMER = "catchup";
+    /** How long a follower waits for the answer to its read-index request before giving it up (ADR-0022). */
+    public static final String READ_INDEX_TIMER = "readindex";
     /** Command a new leader appends so entries from earlier terms can commit through it (Raft section 8). */
     public static final String NOOP = "noop";
     /** Command of a configuration entry (ADR-0021); only such an entry carries a membership. */
@@ -155,17 +165,42 @@ public final class RaftNode implements NodeBehavior {
     private boolean ready;
     /** The index of the change's configuration entry once appended; 0 before. */
     private long changeIndex;
+    /** Follower reads waiting for the next read-index request (ADR-0022). */
+    private final List<FollowerRead> readQueue = new ArrayList<>();
+    /** The follower reads of the outstanding read-index request, and its name; null when none is outstanding. */
+    private final List<FollowerRead> readBatch = new ArrayList<>();
+    private RequestId readRequest;
+    /** Granted follower reads waiting until this server has applied their read index. */
+    private final List<FollowerRead> readsToApply = new ArrayList<>();
     private RaftState lastObserved;
 
-    /** A query a leader holds until it may answer: who asked, its round, its read index, and who confirmed it. */
+    /**
+     * A read a leader holds until it may answer: who asked, its round, its read index, and who
+     * confirmed it. Who asked is a client with its query, or a follower with its read-index request
+     * (ADR-0022), answered with the read index instead of a value.
+     */
     private static final class PendingRead {
         private final NodeId client;
         private final ClientQuery query;
+        private final RequestId forwarded;
         private long round;
         private long readIndex;
         private final TreeSet<NodeId> confirmed = new TreeSet<>();
 
-        private PendingRead(NodeId client, ClientQuery query) {
+        private PendingRead(NodeId client, ClientQuery query, RequestId forwarded) {
+            this.client = client;
+            this.query = query;
+            this.forwarded = forwarded;
+        }
+    }
+
+    /** A query a follower serves (ADR-0022): who asked, and once granted, the read index to apply first. */
+    private static final class FollowerRead {
+        private final NodeId client;
+        private final ClientQuery query;
+        private long readIndex;
+
+        private FollowerRead(NodeId client, ClientQuery query) {
             this.client = client;
             this.query = query;
         }
@@ -285,6 +320,10 @@ public final class RaftNode implements NodeBehavior {
         probeRound = 0;
         transferTarget = null;
         clearChange();
+        readQueue.clear();
+        readBatch.clear();
+        readRequest = null;
+        readsToApply.clear();
         lastObserved = null;
         onStart(context);
         if (snapshot != null) {
@@ -350,6 +389,12 @@ public final class RaftNode implements NodeBehavior {
                 }
                 abortChange(context, MembershipChangeAborted.Reason.TIMEOUT);
             }
+            case READ_INDEX_TIMER -> {
+                if (readRequest == null) {
+                    throw new IllegalStateException("Read-index timer fired with no request outstanding");
+                }
+                giveUpReadIndex(context);
+            }
             default -> throw new IllegalArgumentException("Unknown timer " + timer);
         }
         observe(context);
@@ -395,6 +440,8 @@ public final class RaftNode implements NodeBehavior {
             case RaftMessage.AppendReply reply -> onAppendReply(context, sender, reply);
             case RaftMessage.TimeoutNow request -> onTimeoutNow(context, request);
             case RaftMessage.InstallSnapshot install -> onInstallSnapshot(context, sender, install);
+            case RaftMessage.ReadIndex request -> onReadIndex(context, sender, request);
+            case RaftMessage.ReadIndexReply reply -> onReadIndexReply(context, reply);
         }
         observe(context);
     }
@@ -559,6 +606,7 @@ public final class RaftNode implements NodeBehavior {
             loadSnapshotState();
             context.observe(new SnapshotInstalled(offered.index(), offered.term()));
             reloadMembership(context);
+            answerAppliedReads(context); // the snapshot may reach a granted follower read's index
         }
         restand(context, stood);
         context.send(sender, new RaftMessage.AppendReply(currentTerm, true, offered.index()));
@@ -701,10 +749,10 @@ public final class RaftNode implements NodeBehavior {
             matchIndex.clear();
             // A leader steps down on seeing a higher term, before its successor's first message: no hint yet.
             for (PendingRead read : awaitingCommit) {
-                context.send(read.client, QueryReply.refused(read.query.sequence(), null));
+                refuse(context, read);
             }
             for (PendingRead read : awaitingConfirmation) {
-                context.send(read.client, QueryReply.refused(read.query.sequence(), null));
+                refuse(context, read);
             }
             awaitingCommit.clear();
             awaitingConfirmation.clear();
@@ -887,19 +935,24 @@ public final class RaftNode implements NodeBehavior {
     }
 
     /**
-     * A non-leader refuses with its hint. A leader answers a {@code LOCAL} query at once, and
-     * holds a {@code READ_INDEX} one until it has committed an entry of its term (step 1 of
-     * Ongaro's §6.4) and a majority has confirmed a probe round started for it (steps 2-3).
+     * A non-leader refuses with its hint, unless it serves a follower read (ADR-0022). A leader
+     * answers a {@code LOCAL} query at once, and holds a {@code READ_INDEX} or {@code FOLLOWER} one
+     * until it has committed an entry of its term (step 1 of Ongaro's §6.4) and a majority has
+     * confirmed a probe round started for it (steps 2-3).
      */
     private void onClientQuery(NodeContext context, NodeId client, ClientQuery query) {
         if (servers.contains(client)) {
             throw new IllegalArgumentException("Client query from server " + client);
         }
+        if (query.mode() == ReadMode.FOLLOWER && role != Role.LEADER) {
+            serveAtFollower(context, client, query);
+            return;
+        }
         if (!acceptsClients()) {
             context.send(client, QueryReply.refused(query.sequence(), hint()));
             return;
         }
-        var read = new PendingRead(client, query);
+        var read = new PendingRead(client, query, null);
         if (query.mode() == ReadMode.LOCAL) {
             answer(context, read);
         } else if (termAt(commitIndex) != currentTerm) {
@@ -946,13 +999,134 @@ public final class RaftNode implements NodeBehavior {
         }
     }
 
-    /** Steps 4 and 5: this leader applies as it commits, so its state is already at the read index. */
+    /**
+     * Steps 4 and 5: this leader applies as it commits, so its state is already at the read index. A
+     * follower's request is answered with the read index instead, for the follower to apply.
+     */
     private void answer(NodeContext context, PendingRead read) {
         if (lastApplied < read.readIndex) {
             throw new IllegalStateException("Applied index " + lastApplied + " is behind read index " + read.readIndex);
         }
+        if (read.forwarded != null) {
+            context.send(read.client, new RaftMessage.ReadIndexReply(currentTerm, read.forwarded, true, read.readIndex));
+            return;
+        }
         context.send(read.client, QueryReply.answer(read.query.sequence(), values.get(read.query.key()), lastApplied,
                 context.self()));
+    }
+
+    /** A read this leader can no longer serve: a client's query, or a follower's request, is refused. */
+    private void refuse(NodeContext context, PendingRead read) {
+        if (read.forwarded != null) {
+            context.send(read.client, new RaftMessage.ReadIndexReply(currentTerm, read.forwarded, false, 0));
+        } else {
+            context.send(read.client, QueryReply.refused(read.query.sequence(), null));
+        }
+    }
+
+    /**
+     * ADR-0022 (Ongaro 2014, §6.4): a follower that knows its leader serves a follower read by asking
+     * for a read index; anyone else refuses with its hint.
+     */
+    private void serveAtFollower(NodeContext context, NodeId client, ClientQuery query) {
+        if (role != Role.FOLLOWER || leader == null) {
+            context.send(client, QueryReply.refused(query.sequence(), hint()));
+            return;
+        }
+        readQueue.add(new FollowerRead(client, query));
+        requestReadIndex(context);
+    }
+
+    /**
+     * Unless a request is outstanding, asks the leader for a read index for every waiting follower
+     * read, naming the request after the first. An index chosen before a read arrived could miss
+     * writes acknowledged before it, so reads that arrive meanwhile wait for the next request. A
+     * server that no longer follows a known leader refuses the waiting reads instead.
+     */
+    private void requestReadIndex(NodeContext context) {
+        if (readRequest != null || readQueue.isEmpty()) {
+            return;
+        }
+        if (role != Role.FOLLOWER || leader == null) {
+            refuseFollowerReads(context, readQueue);
+            return;
+        }
+        readBatch.addAll(readQueue);
+        readQueue.clear();
+        FollowerRead first = readBatch.getFirst();
+        readRequest = new RequestId(first.client, first.query.sequence());
+        context.send(leader, new RaftMessage.ReadIndex(currentTerm, readRequest));
+        context.startTimer(READ_INDEX_TIMER, config.electionTimeoutMin());
+    }
+
+    /**
+     * The leader's side: a follower's request from this leader's term is held like one of its own
+     * {@code READ_INDEX} queries; from an earlier term, or while not accepting client operations, it
+     * is refused.
+     */
+    private void onReadIndex(NodeContext context, NodeId follower, RaftMessage.ReadIndex request) {
+        if (request.term() < currentTerm || !acceptsClients()) {
+            context.send(follower, new RaftMessage.ReadIndexReply(currentTerm, request.read(), false, 0));
+            return;
+        }
+        var read = new PendingRead(follower, null, request.read());
+        if (termAt(commitIndex) != currentTerm) {
+            awaitingCommit.add(read);
+        } else {
+            startProbe(context, List.of(read));
+        }
+    }
+
+    /**
+     * The follower's side: a grant stays valid whatever happened since (ADR-0022, item 10), so its
+     * reads wait until the index is applied (step 4); a refusal refuses them. Then the reads that
+     * waited go out in the next request.
+     */
+    private void onReadIndexReply(NodeContext context, RaftMessage.ReadIndexReply reply) {
+        if (readRequest == null || !readRequest.equals(reply.read())) {
+            return; // the answer to a request given up
+        }
+        context.cancelTimer(READ_INDEX_TIMER);
+        readRequest = null;
+        if (reply.granted()) {
+            for (FollowerRead read : readBatch) {
+                read.readIndex = reply.readIndex();
+                readsToApply.add(read);
+            }
+            readBatch.clear();
+            answerAppliedReads(context);
+        } else {
+            refuseFollowerReads(context, readBatch);
+        }
+        requestReadIndex(context);
+    }
+
+    /** The read-index timer: the request went unanswered, so its reads are refused and the waiting ones sent. */
+    private void giveUpReadIndex(NodeContext context) {
+        readRequest = null;
+        refuseFollowerReads(context, readBatch);
+        requestReadIndex(context);
+    }
+
+    /** Refuses these follower reads with this server's hint, and forgets them. */
+    private void refuseFollowerReads(NodeContext context, List<FollowerRead> reads) {
+        for (FollowerRead read : reads) {
+            context.send(read.client, QueryReply.refused(read.query.sequence(), hint()));
+        }
+        reads.clear();
+    }
+
+    /** Steps 4 and 5 at a follower: a granted read whose index this server has applied is answered from its own state. */
+    private void answerAppliedReads(NodeContext context) {
+        var answered = new ArrayList<FollowerRead>();
+        for (FollowerRead read : readsToApply) {
+            if (read.readIndex <= lastApplied) {
+                context.send(read.client, QueryReply.answer(read.query.sequence(), values.get(read.query.key()),
+                        lastApplied, leader));
+                answered.add(read);
+            }
+        }
+        readsToApply.removeAll(answered);
     }
 
     private void appendAsLeader(NodeContext context, String command) {
@@ -1066,6 +1240,7 @@ public final class RaftNode implements NodeBehavior {
                 context.send(request.client(), new ClientReply(request.sequence(), true, context.self()));
             }
         }
+        answerAppliedReads(context);
         compactIfDue(context);
     }
 

@@ -338,6 +338,12 @@ public final class RaftClientTest {
                 "n2 t=9 ClientRequest[sequence=5, command=b, floor=3]"), setup.requests());
         assertEquals(List.of("t=3 QueryAnswered[key=x, value=null, index=0, mode=READ_INDEX, invokedAt=1, attempts=1]",
                 "t=7 CommandCompleted[command=a, attempts=2]"), setup.notes());
+        // A client with a window and no writes has no floor to send, and needs none.
+        var reads = setup(4, new RaftClient(SERVERS, List.of("?x", "?y"),
+                ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 5).withWindow(2)), Map.of());
+        reads.network().runUntil(new SimTime(2), 1000);
+        assertEquals(List.of("n1 t=2 ClientQuery[sequence=1, key=x, mode=READ_INDEX]",
+                "n1 t=2 ClientQuery[sequence=2, key=y, mode=READ_INDEX]"), reads.requests());
         // A window of 1 sends no floor, as before ADR-0022.
         var one = setup(4, new RaftClient(SERVERS, List.of("a"), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 5)),
                 Map.of());
