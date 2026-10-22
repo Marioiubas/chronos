@@ -39,6 +39,12 @@ public final class LabClientsTest {
         assertEquals(2, SETUP.policy(2).window());
         assertThrows(IllegalArgumentException.class, () -> SETUP.policy(3));
         assertEquals(null, LabSetup.DEFAULT.withClients(1, ReadMode.LOCAL, 1).policy(1).home());
+        // Every other change keeps the clients, their reads, and their window.
+        for (LabSetup changed : List.of(SETUP.with(new chronos.network.NetworkConditions(7, 1, 0)), SETUP.withPreVote(true),
+                SETUP.withCheckQuorum(true), SETUP.withVoteLease(true), SETUP.withSnapshotThreshold(8))) {
+            assertEquals(List.of(2, 2), List.of(changed.clients(), changed.window()));
+            assertEquals(ReadMode.FOLLOWER, changed.reads());
+        }
         // On another cluster the clients, their reads, and their window stay.
         assertEquals(SETUP.withClients(2, ReadMode.FOLLOWER, 2), SETUP.on(5, 2, SETUP.config(), SETUP.conditions()));
         assertEquals(List.of(new NodeId(4), new NodeId(5)), SETUP.on(3, 1, SETUP.config(), SETUP.conditions()).clientNodes());
