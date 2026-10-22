@@ -39,9 +39,10 @@ mutants left, all regression; they ran afterwards from the same worktree.
 | **v1.11 total** | **184** | **154** |
 
 The thirty survivors:
-- **Tests were missing (25).** Each new test was checked against its mutant;
-  a re-check of every survivor against the final suite is running. Many hid
-  where no demo goes:
+- **Tests were missing (25).** Each new test was checked against its mutant.
+  A re-check against the final suite killed all 25 and the five killed by
+  `verify` only; the five equivalent mutants still survive. Many hid where
+  no demo goes:
   - **the client:** an abandoned write's outcome (`W18`), `outcome` past the
     end (`W16`), and a follower reader's guess after a refusal with or
     without a hint (`C2`, `C3`);
