@@ -117,10 +117,13 @@ public final class ClientFeaturesTest {
                         grant(7, N4, 1, 1)),
                 N3, List.of(new Planned(5, N1, new RaftMessage.AppendEntries(2, 1, 1,
                         List.of(new LogEntry(2, RaftNode.NOOP)), 2))),
-                N4, List.of(query(3, 1))));
+                N4, List.of(query(3, 1), query(12, 2))));
         run(moved, 10);
         assertEquals(List.of("t=9 QueryReply[sequence=1, answered=true, value=null, index=2, leaderHint=n3]"),
                 receivedOfKind(moved, N4, "QueryReply"));
+        // The next query goes to the new leader, in the new term.
+        run(moved, 15);
+        assertEquals(List.of("t=14 ReadIndex[term=2, read=n4#2]"), receivedOfKind(moved, N3, "ReadIndex"));
     }
 
     private void followerRefusesWithoutALeaderAGrantOrAnAnswer() {
