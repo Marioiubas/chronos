@@ -107,10 +107,10 @@ public final class LabWalkthrough {
             frame = LabWindow.open(controller);
             frame.setLocation(20, 20);
         });
-        settle();
+        awaitReady();
         screenshot("open");
 
-        click(button("Play"));
+        startPlay();
         robot.delay(4000);
         click(button("Pause"));
         settle();
@@ -146,7 +146,7 @@ public final class LabWalkthrough {
         clickNode(1, false);
         clickNode(2, true);
         click(button("Partition"));
-        click(button("Play"));
+        startPlay();
         robot.delay(7000);
         click(button("Pause"));
         settle();
@@ -323,6 +323,38 @@ public final class LabWalkthrough {
             }
         }
         return null;
+    }
+
+    /**
+     * Clicks Play until it shows Pause, up to three times, and logs a retry. Under Xvfb a click can be
+     * lost while the window is still settling; that is the harness, not the laboratory.
+     */
+    private void startPlay() throws Exception {
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            click(button("Play"));
+            if (button("Pause") != null) {
+                if (attempt > 1) {
+                    log.add("Play started on click " + attempt);
+                    System.out.println(log.getLast());
+                }
+                return;
+            }
+        }
+        throw new IllegalStateException("Play did not start after three clicks");
+    }
+
+    /**
+     * Waits until the new window shows and has the focus, up to five seconds. A click sent before that
+     * can be lost: with clients the larger window took long enough that Play was never pressed.
+     */
+    private void awaitReady() throws Exception {
+        var ready = new java.util.concurrent.atomic.AtomicBoolean();
+        for (int i = 0; i < 50 && !ready.get(); i++) {
+            robot.delay(100);
+            onEdt(() -> ready.set(frame.isShowing() && frame.isFocused()));
+        }
+        robot.waitForIdle();
+        settle();
     }
 
     /**

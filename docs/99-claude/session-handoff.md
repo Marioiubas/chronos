@@ -159,6 +159,12 @@ needs an ADR first. The candidates:
   The leader's load fell with jitter because simultaneous probe rounds
   overlapping a write each brought a resend; a seed traced at jitter 0 and 1
   showed it.
+- Read a "killed by compile failure" as a broken mutant. Two had never
+  compiled since they were written, one since v1.5, and every probe record
+  counted them as kills.
+- A harness that passes on timing is not evidence. The walkthrough's first
+  click on Play could be lost; it now waits for the window and checks that
+  Play started.
 - Golden masters catch what unit tests leave out, but only at their seed.
   Five probe mutants died in `verify` alone (a window-1 timer name, a request
   in the wrong term, reads left out of the finish tick, and a timeout of 21);

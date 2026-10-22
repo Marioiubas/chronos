@@ -9,12 +9,49 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.11 client-features gate — 2026-10-22
+## v1.11 client-features gate — 2026-10-22 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
 Linux 6.18 x86_64.
 
-**Gate:** not run yet; it follows the probe and its tests.
+**Source:** clean `c384e04`, checked out in a separate `git worktree`. It
+contains:
+- ADR-0022 `0e18f6c`, and the client features in the client, the server, the
+  monitor, the metrics, the demos, and the laboratory (`b52310d`, `4509dc3`,
+  `5d89425`, `4485f62`), with the walkthrough's client options `5884b7e`;
+- EXP-0026's pre-registration `314b110`, its datasets `30db84a`, and its
+  record `1ab25a4`;
+- the notes `f557fc3`, the probe's tests (`dba017b` to `6362485`), the
+  testing strategy and handoff `28b74ca`, and the probe record (`03b91e1`,
+  `c384e04`).
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `c384e04` | **Passed**, exit 0. 397 passed, 0 failed, 397 total. Architecture rules hold in 87 deterministic-package sources and 11 Swing/AWT sources. 117 Markdown files and 1057 local links. Thirty-eight packaged runs matched their fixtures and repeated their output |
+| `report` on all twenty committed plans at `c384e04`, compared below the provenance line | All 65 committed CSVs equal: EXP-0002, 0011, 0013 to 0022, both EXP-0023 plans, EXP-0024, both EXP-0025 plans, and both EXP-0026 plans (17630 runs) |
+
+**Hashes at `c384e04`:** JAR SHA-256 `2b4b8e93…161c2e5a2`, with
+`Chronos-Source-Digest` `4f2128fd…`, the digest EXP-0026 ran with: the probe
+added tests only.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `c384e04`. With `clients=2 reads=follower window=2`:
+- client n6 wrote `x=2` and client n7 read `x` at its home n2, answered
+  `2 @3`;
+- the inspector showed n7's fields and operations, and the canvas drew both
+  clients under the ring;
+- the recorded script replayed headlessly to the same view.
+
+The run without clients passed too, twice each way. The first attempts
+failed in the walkthrough, not in the laboratory: its first click on Play,
+sent 450 ms after the window opened, was sometimes lost. With or without
+clients it then found no Pause button, and the window it left open looked
+like a hang. The walkthrough now waits until the window shows and has the
+focus. It also checks that Play started, and retries up to three times,
+logging any retry; none was needed in the four passing runs. The same race
+was there before v1.11; earlier runs passed on timing.
 
 **Mutation probe** of the new code at `1ab25a4`, from a clean worktree, with a
 no-op control that passed both `test` and `verify` (395 tests). Whole-file
