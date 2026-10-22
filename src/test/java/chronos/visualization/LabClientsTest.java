@@ -122,6 +122,9 @@ public final class LabClientsTest {
         assertEquals(0L, session.view().client(N6).finished());
         session.advanceTo(new SimTime(100));
         assertEquals(3L, session.view().client(N6).finished());
+        // A read's answer shows its value at its index, and - for a key never set.
+        assertEquals("1 @3", ClusterView.answerText(new chronos.consensus.QueryAnswered("x", "1", 3, ReadMode.FOLLOWER, 1, 1)));
+        assertEquals("- @0", ClusterView.answerText(new chronos.consensus.QueryAnswered("x", null, 0, ReadMode.FOLLOWER, 1, 1)));
         // Finished counts what ended either way: completed or abandoned.
         assertEquals(2L, new ClientView(N6, ReadMode.READ_INDEX, null, 1, List.of(
                 new ClientView.Operation("x=1", ClientView.Status.DONE, null),

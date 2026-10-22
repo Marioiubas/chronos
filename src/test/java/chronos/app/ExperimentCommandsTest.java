@@ -357,6 +357,12 @@ public final class ExperimentCommandsTest {
         assertEquals(2, onOwn.cluster().clients().get(new chronos.core.NodeId(6)).operations().size());
         assertThrows(IllegalArgumentException.class,
                 () -> clientScenario.run(NetworkConditions.FIXED, new ClusterShape(7, 20, 40, 8)));
+        // Even a script whose actions would still be valid there: on seven servers its client n6 would be a server.
+        var writes = ScenarioCatalog.script("script:w", LabScript.parse("# chronos-lab/1 nodes=5 latency=2 timeout=20-40"
+                + " heartbeat=8 seed=0 jitter=0 loss=0 clients=1\nt=50 command n6 x=1\nt=100 end\n"));
+        assertEquals(1, writes.run(NetworkConditions.FIXED, new ClusterShape(5, 20, 40, 8)).cluster().clients().size());
+        assertThrows(IllegalArgumentException.class,
+                () -> writes.run(NetworkConditions.FIXED, new ClusterShape(7, 20, 40, 8)));
         var text = "# chronos-lab/1 nodes=5 latency=3 timeout=25-45 heartbeat=6 seed=0 jitter=0 loss=0 prevote=on\n"
                 + "t=60 crash n4\nt=120 end\n";
         LabScript script = LabScript.parse(text);
