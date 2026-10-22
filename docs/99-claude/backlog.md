@@ -71,10 +71,11 @@ the next starts.
   [v1.10 journal](../07-journal/2026-10-21-v1.10-membership-changes.md).
   Left for later: membership controls in the laboratory (an Add server and a
   Remove server button, and `add NODE` and `remove NODE` script lines).
-- [ ] **v1.11 client features:** follower reads (a follower asks the leader for
-  a read index), several requests outstanding per client (a set of sequence
-  numbers with an acknowledged floor), and clients and reads in the laboratory
-  and its scripts.
+- [ ] **v1.11 client features** (in progress): follower reads (a follower asks
+  the leader for a read index), several requests outstanding per client (a set
+  of sequence numbers with an acknowledged floor), and clients and reads in the
+  laboratory and its scripts;
+  [ADR-0022](../05-decisions/0022-client-features.md).
 
 ## Candidates (owner's choice; none started)
 
