@@ -11,8 +11,12 @@ tags: [chronos]
 
 ## Current state (2026-10-22)
 
-**v0.1 through v1.10 are complete.** The owner chose each milestone after the
+**v0.1 through v1.11 are complete.** The owner chose each milestone after the
 original roadmap ended at v1.0.
+- **v1.11 client features:**
+  [ADR-0022](../05-decisions/0022-client-features.md),
+  [EXP-0026](../06-experiments/EXP-0026-pipelining-and-follower-reads.md), and the
+  [v1.11 journal](../07-journal/2026-10-22-v1.11-client-features.md).
 - **v1.10 membership changes:**
   [ADR-0021](../05-decisions/0021-membership-changes.md),
   [EXP-0025](../06-experiments/EXP-0025-membership-changes.md), and the
@@ -87,10 +91,11 @@ history; never edit a dataset by hand. Presentation figures:
 Other commands:
 - the demos `flood`, `raft`, `replicate`, `partition minority-leader|majority-leader`,
   `stale-leader`, `client MODE`, `stale-read MODE`, `handover VARIANT`,
-  `catch-up`, and `membership VARIANT` (with `seed=… jitter=… loss=…`, and for
-  the Raft demos `prevote=on`, `checkquorum=on`, `leasevote=on`, and
-  `snapshot=N`), and `ordering`;
-- `lab`, which needs a display.
+  `catch-up`, `membership VARIANT`, `pipeline WINDOW`, and `readers MODE`
+  (with `seed=… jitter=… loss=…`, and for the Raft demos `prevote=on`,
+  `checkquorum=on`, `leasevote=on`, and `snapshot=N`), and `ordering`;
+- `lab`, which needs a display, with `clients=N reads=MODE window=W` for
+  clients.
 
 **Checking the real window in a cloud session:** Xvfb is in the base image.
 
@@ -99,8 +104,9 @@ xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalk
 ```
 
 It saves screenshots, which the `Read` tool can show, and exits non-zero if
-parity fails. It also takes `snapshot=N` and `leasevote=on` after the output
-directory. `render` gives a headless PNG without any display.
+parity fails. It also takes `snapshot=N`, `leasevote=on`, and
+`clients=N reads=MODE window=W` after the output directory; with clients it
+hands one a write and another a read. `render` gives a headless PNG without any display.
 
 Use a full JDK 25 or newer. Refer to [setup](../01-project/setup.md).
 
@@ -125,21 +131,37 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: v1.11 client features
+## Next step: the owner's choice
 
-After v1.7 the owner chose four milestones, in order ("lets do 1 through 4 in
-order"). v1.8, v1.9, and v1.10 are complete; the last is v1.11 client
-features. See the [backlog](backlog.md). Start it with ADR-0022, from Ongaro
-2014, chapter 6:
-- **follower reads** (§6.4): a follower asks the leader for a read index, waits
-  until it has applied that index, and answers;
-- **several requests in flight per client** (§6.3): a session keeps a set of
-  executed sequence numbers above an acknowledged floor, so it can say which
-  answers the client has seen;
-- **clients and reads in the laboratory** and its scripts.
-Clients already know every server, spares included (ADR-0021). The
-laboratory's membership controls are a separate backlog item, not part of
-v1.11 unless the owner says so.
+The four milestones the owner chose after v1.7 ("lets do 1 through 4 in
+order") are complete: v1.8 leadership transfer, v1.9 snapshots, v1.10
+membership changes, and v1.11 client features. Nothing is committed next.
+Present the [backlog](backlog.md) candidates and let the owner choose; each
+needs an ADR first. The candidates:
+1. session expiry, and client scenarios whose faults do not depend on the
+   clients' progress;
+2. lease-based reads with clocks that drift;
+3. availability under loss in the `available` series;
+4. membership controls in the laboratory;
+5. one probe round for many of the leader's own reads (EXP-0026 showed the
+   leader's per-query rounds drive its load);
+6. FIFO client order as an option, measured against EXP-0026's reordering.
+
+**Lessons from v1.11:**
+- A tie between a timer and a message is a branch to derive. The readers'
+  20-tick timeout equalled a batched follower read's latency, and the timer,
+  scheduled first, won: development runs showed 45 answers for 36 reads.
+  Deriving every read's latency tick by tick would have found it first.
+- Let development data size each claim, not only shape it. The jitter-1
+  load ratio reached 0.99 on development seeds, so "in every run" there was
+  registered as "at least 90 of 100"; the held-out run then had all 100.
+- Trace the mechanism behind a surprising comparison before writing it up.
+  The leader's load fell with jitter because simultaneous probe rounds
+  overlapping a write each brought a resend; a seed traced at jitter 0 and 1
+  showed it.
+- Check a "keep old output" rule at its edges. A window of 1 keeps the timer
+  `request` and sends no floor; the probe's `W6` mutant (a slot timer for
+  every window) was caught only by the golden masters in `verify`.
 
 **Lessons from v1.10:**
 - Derive every tick of a scripted test before running it. Planning the

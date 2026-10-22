@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-21
+updated: 2026-10-22
 tags: [chronos]
 ---
 
@@ -71,15 +71,17 @@ the next starts.
   [v1.10 journal](../07-journal/2026-10-21-v1.10-membership-changes.md).
   Left for later: membership controls in the laboratory (an Add server and a
   Remove server button, and `add NODE` and `remove NODE` script lines).
-- [ ] **v1.11 client features** (in progress): follower reads (a follower asks
+- [x] **v1.11 client features** (§6.3, §6.4): follower reads (a follower asks
   the leader for a read index), several requests outstanding per client (a set
   of sequence numbers with an acknowledged floor), and clients and reads in the
   laboratory and its scripts;
-  [ADR-0022](../05-decisions/0022-client-features.md).
+  [ADR-0022](../05-decisions/0022-client-features.md), EXP-0026, and the
+  [v1.11 journal](../07-journal/2026-10-22-v1.11-client-features.md).
 
 ## Candidates (owner's choice; none started)
 
-Each needs the owner's go-ahead and an ADR first.
+The four milestones chosen after v1.7 are complete. Each candidate needs the
+owner's go-ahead and an ADR first.
 
 1. **Session expiry** (§6.3), and client scenarios whose faults do not depend
    on the clients' progress, which would make loss sweeps cleaner (EXP-0020's
@@ -89,11 +91,21 @@ Each needs the owner's go-ahead and an ADR first.
 3. **Availability under loss in `available`.** It sees partitions, not message
    loss (ADR-0014). A link-level view would need per-link delivery facts in the
    timeline.
+4. **Membership controls in the laboratory** (left from v1.10): an Add server
+   and a Remove server button, and `add NODE` and `remove NODE` script lines.
+5. **One probe round for many reads** (from EXP-0026): the leader runs a probe
+   round for each `READ_INDEX` query. Batching the queries that wait, as a
+   follower batches its requests, would cut the leader's load; measured before
+   and after, like PreVote.
+6. **FIFO client order as an option** (§11.1.2, from EXP-0026): a leader that
+   appends a client's writes in sequence order, holding back a write whose
+   predecessor has not arrived, so that a window keeps its order; measured
+   against the reordering EXP-0026 found.
 
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
-- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–39.
+- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–58.
 - [ ] Rewrite and rehearse the [presentation draft](../10-presentation/presentation-outline.md),
   including the AI-assistance slide, using the [rehearsal checklist](../10-presentation/rehearsal-checklist.md).
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.

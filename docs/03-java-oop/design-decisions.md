@@ -3,7 +3,7 @@ title: "OOP design decisions mapped to code"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-21
+updated: 2026-10-22
 tags: [chronos]
 ---
 
@@ -785,6 +785,72 @@ for a configuration entry.
   entries apart, and would have to parse command text or trust the server.
 - **Old output unchanged:** the extra field prints only when set, as the
   request did in v1.5.
+
+## v1.11: a policy value instead of a longer constructor
+
+A client gained three settings in v1.11 (its home server, its window, and a
+third read mode), on top of a retry mode, a start tick, and a timeout.
+`ClientPolicy` is a record that holds all six (ADR-0022).
+- **Why a record:** the rules that tie the settings together live in its
+  compact constructor. A home is required exactly for follower reads, and a
+  window is at least 1. No client, lab setup, or scenario can build an
+  inconsistent one.
+- **Why `with` methods:** `ClientPolicy.of(mode, start, timeout)` gives a
+  v1.5 client, and `withWindow`, `readingAt`, and `withReads` each change one
+  aspect. The earlier constructors of `RaftClient` delegate to it, so every
+  earlier caller compiles and behaves as before.
+
+## v1.11: sessions became an object
+
+Before v1.11, a server's sessions were a `TreeMap` inside `RaftNode`. Now they
+are a `Sessions` object with `execute`, `load`, and `clear`.
+- **Why:** the floor added a rule. A number below the floor counts as
+  executed, and the session forgets it. Applying an entry, taking a snapshot,
+  and loading one all need that rule. Kept in one class, it is written once
+  and tested on its own (`RaftValuesTest`).
+- **Package-private:** only `RaftNode` uses it, and a `Snapshot` carries its
+  contents as plain maps, so it stays an implementation detail of the
+  `consensus` package.
+
+## v1.11: slots instead of one current operation
+
+`RaftClient` used to hold one current operation in fields. It now keeps a map
+from slot number to an `Outstanding` object: the operation, its sequence
+number, its attempts, and where its last request went.
+- **Why per-slot objects:** each operation in flight retries on its own, so
+  each needs its own state and its own timer (`request-1`, `request-2`, …).
+- **Compatibility:** a client with a window of 1 keeps the timer name
+  `request` and sends no floor, so every earlier trace stays byte for byte.
+- **The floor is derived, not stored:** a sorted set of writes without a
+  success gives it as its first element when a write is sent.
+
+## v1.11: one pending read for queries and followers' requests
+
+The leader holds a follower's `ReadIndex` request in the same `PendingRead`
+as its own `READ_INDEX` queries, with one extra field: the request it answers
+for a follower.
+- **Why not a separate class:** the leader does the same steps for both
+  (wait for a commit in its term, run a probe round, collect confirmations),
+  and only the last step differs. One object keeps the two paths from
+  drifting apart.
+- **The cost:** a nullable field and two `if` branches, in `answer` and in
+  `refuse`. A sealed pair of records would remove the null at the price of
+  duplicating the waiting logic. The branches are tested both ways
+  (`ClientFeaturesTest`).
+- **The follower's side is its own state:** a queue of reads that wait, the
+  batch of the request outstanding, and the granted reads waiting to be
+  applied. The `readindex` timer gives up a request that gets no answer.
+
+## v1.11: the laboratory sees clients through a view
+
+`ClientView` is a record in the read model: a client's read mode, home,
+window, and each operation with its status and a read's answer.
+- **Why a separate status enum:** the client reports an `Outcome` (waiting,
+  outstanding, completed, abandoned) and keeps a read's answer apart. The view
+  merges the two into what the laboratory shows. The UI still never holds a
+  simulation object.
+- **The view checks itself:** only a completed read can carry an answer, and
+  a home goes with follower reads only, as in `ClientPolicy`.
 
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

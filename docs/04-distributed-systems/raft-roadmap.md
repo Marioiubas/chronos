@@ -3,7 +3,7 @@ title: "Incremental Raft development roadmap"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-22
 tags: [chronos]
 ---
 
@@ -56,8 +56,8 @@ execution of client commands (per-client sessions, Ongaro 2014, §6.3) arrived i
 v1.5 ([ADR-0016](../05-decisions/0016-client-retries-and-deduplication.md)) for
 clients that reuse a sequence number when they retry. Linearizable read-only
 queries (ReadIndex, §6.4) arrived in v1.7
-([ADR-0018](../05-decisions/0018-read-only-queries.md)), at the leader only; no
-lease-based or follower reads. Leadership transfer (§3.10) arrived in v1.8
+([ADR-0018](../05-decisions/0018-read-only-queries.md)), at the leader; no
+lease-based reads. Leadership transfer (§3.10) arrived in v1.8
 ([ADR-0019](../05-decisions/0019-leadership-transfer.md)), without the §4.2.3
 rule on real votes. Snapshots and log compaction (chapter 5) arrived in v1.9
 ([ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md)): per-server
@@ -66,7 +66,11 @@ message, no byte sizes. Membership changes (chapter 4) arrived in v1.10
 ([ADR-0021](../05-decisions/0021-membership-changes.md)): one server at a time,
 with catch-up rounds for a new server, Ongaro's 2015 rule (a leader commits an
 entry of its term before appending a configuration), and the §4.2.3 vote lease
-as an option; no joint consensus. Client features (v1.11) are committed next.
+as an option; no joint consensus. Client features arrived in v1.11
+([ADR-0022](../05-decisions/0022-client-features.md)): several requests in
+flight per client with an acknowledged floor in each session (§6.3), and
+follower reads through a read index from the leader (§6.4). There is no FIFO
+client order (§11.1.2) and no session expiry.
 
 [Invariants](raft-invariants.md) · [System model](system-model.md) ·
 [Planned election diagram](../09-diagrams/future-election-sequence.md)

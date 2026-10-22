@@ -3,7 +3,7 @@ title: "Chronos knowledge map"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-21
+updated: 2026-10-22
 tags: [chronos]
 ---
 
@@ -12,7 +12,7 @@ tags: [chronos]
 Chronos is a Java simulation laboratory built to make object-oriented design and
 distributed-systems behavior explainable through controlled experiments.
 
-**v0.1 through v1.10 complete:**
+**v0.1 through v1.11 complete:**
 - the scheduler;
 - a seeded virtual network with crashes, recovery, partitions, and client input;
 - Raft elections, log replication, commitment, and recovery, with invariant
@@ -29,11 +29,15 @@ distributed-systems behavior explainable through controlled experiments.
 - snapshots and log compaction, with a snapshot sent to a server too far
   behind (v1.9);
 - membership changes, one server at a time, with catch-up rounds for a new
-  server and an opt-in vote lease against removed servers (v1.10).
+  server and an opt-in vote lease against removed servers (v1.10);
+- client features: several writes in flight per client with an acknowledged
+  floor, follower reads through a read index, and clients in the laboratory
+  (v1.11).
 
 The owner chose four milestones after v1.7, in order: v1.8 leadership
-transfer, v1.9 snapshots and log compaction, v1.10 membership changes (all
-three complete), and v1.11 client features. See the [roadmap](01-project/roadmap.md).
+transfer, v1.9 snapshots and log compaction, v1.10 membership changes, and
+v1.11 client features, all four complete. What comes next is the owner's
+choice. See the [roadmap](01-project/roadmap.md).
 Read the [status](01-project/status.md) before assuming a feature exists. The
 executable prints the demo traces, opens the laboratory, replays or renders lab
 scripts, and runs experiment plans.

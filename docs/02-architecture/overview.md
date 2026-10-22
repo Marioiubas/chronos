@@ -3,7 +3,7 @@ title: "Architecture overview"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-22
 tags: [chronos]
 ---
 
@@ -69,6 +69,13 @@ on its own.
   outside the initial membership; the monitor and the timeline learn each
   server's membership from `MembershipAdopted` observations. The network and
   the trace gained no special case.
+- Since v1.11 a `RaftClient` works by a `ClientPolicy` value (retry mode, read
+  mode, home server, window, start, timeout). Each server's sessions are a
+  `Sessions` object that keeps each client's acknowledged floor. A follower
+  serves `FOLLOWER` reads with two new `RaftMessage` records, `ReadIndex` and
+  `ReadIndexReply`. `LabSetup` may name clients after the servers; the read
+  model gains a `ClientView` for each. The network, the trace format, and
+  the experiment runner gained no special case.
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).

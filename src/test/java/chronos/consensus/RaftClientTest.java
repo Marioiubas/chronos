@@ -134,7 +134,8 @@ public final class RaftClientTest {
                 new TestCase("RaftClientTest.aWindowKeepsSeveralOutstandingEachRetriedOnItsOwn", suite::aWindowKeepsSeveralOutstandingEachRetriedOnItsOwn),
                 new TestCase("RaftClientTest.theFloorIsTheLowestWriteWithoutASuccess", suite::theFloorIsTheLowestWriteWithoutASuccess),
                 new TestCase("RaftClientTest.followerReadsStartAtHomeAndRetryLikeAnyRead", suite::followerReadsStartAtHomeAndRetryLikeAnyRead),
-                new TestCase("RaftClientTest.validatesItsPolicy", suite::validatesItsPolicy)
+                new TestCase("RaftClientTest.validatesItsPolicy", suite::validatesItsPolicy),
+                new TestCase("RaftClientTest.outcomesFollowEachOperation", suite::outcomesFollowEachOperation)
         );
     }
 
@@ -371,6 +372,28 @@ public final class RaftClientTest {
         assertEquals(List.of("t=5 QueryAnswered[key=x, value=1, index=5, mode=FOLLOWER, invokedAt=1, attempts=2]",
                 "t=7 CommandCompleted[command=w, attempts=1]",
                 "t=14 QueryAnswered[key=x, value=1, index=6, mode=FOLLOWER, invokedAt=7, attempts=2]"), setup.notes());
+    }
+
+    private void outcomesFollowEachOperation() {
+        // At most once, one at a time: n1 refuses a (t=3, abandoned), n2 answers the read (t=5), and b goes unanswered
+        // until its timer, still named request with a window of 1, fires at t=10 and abandons it.
+        var client = new RaftClient(SERVERS, List.of("a", "?x", "b"), ClientPolicy.of(RaftClient.Mode.AT_MOST_ONCE, 1, 5));
+        var setup = setup(4, client, Map.of(N1, List.of(new Planned(2, N4, refused(1, N2))),
+                N2, List.of(new Planned(4, N4, QueryReply.answer(2, "7", 4, N2)))));
+        assertEquals(List.of(RaftClient.Outcome.WAITING, RaftClient.Outcome.WAITING, RaftClient.Outcome.WAITING),
+                List.of(client.outcome(0), client.outcome(1), client.outcome(2)));
+        setup.network().runUntil(new SimTime(2), 1000);
+        assertEquals(List.of(RaftClient.Outcome.OUTSTANDING, RaftClient.Outcome.WAITING, RaftClient.Outcome.WAITING),
+                List.of(client.outcome(0), client.outcome(1), client.outcome(2)));
+        setup.network().runUntil(new SimTime(12), 1000);
+        assertEquals(List.of(RaftClient.Outcome.ABANDONED, RaftClient.Outcome.COMPLETED, RaftClient.Outcome.ABANDONED),
+                List.of(client.outcome(0), client.outcome(1), client.outcome(2)));
+        assertTrue(client.answer(0).isEmpty());
+        assertEquals("7", client.answer(1).orElseThrow().value());
+        assertEquals(4L, client.answer(1).orElseThrow().index());
+        assertEquals(List.of("t=1 start", "t=10 request"), timers(setup));
+        assertThrows(IllegalArgumentException.class, () -> client.outcome(-1));
+        assertThrows(IllegalArgumentException.class, () -> client.outcome(3));
     }
 
     private void validatesItsPolicy() {

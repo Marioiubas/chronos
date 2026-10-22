@@ -3,7 +3,7 @@ title: "JDK-only environment and commands"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-21
+updated: 2026-10-22
 tags: [chronos]
 ---
 
@@ -32,8 +32,11 @@ java -jar build/chronos.jar stale-read local                  # a reader cut off
 java -jar build/chronos.jar handover transfer                 # the leader hands over before maintenance (v1.8; or crash, lost-target)
 java -jar build/chronos.jar catch-up snapshot=8               # a server recovers far behind and installs a snapshot (v1.9; without snapshot=N, entries)
 java -jar build/chronos.jar membership add                     # a spare is caught up and added (v1.10; also remove, remove-leader; leasevote=on)
+java -jar build/chronos.jar pipeline 4                       # a client with four writes in flight (v1.11; any window of 1 or more)
+java -jar build/chronos.jar readers follower                  # three readers at followers, through a read index (v1.11; or read-index)
 java -jar build/chronos.jar ordering                          # v0.1 scheduler ordering demo
 java -jar build/chronos.jar lab                               # Swing laboratory window (needs a display, v0.5)
+java -jar build/chronos.jar lab clients=2 reads=follower window=2   # the window with two clients after the servers (v1.11)
 java -jar build/chronos.jar script src/test/fixtures/lab-session.script   # replay a lab script as a trace
 java -jar build/chronos.jar render src/test/fixtures/lab-session.script build/lab.png   # picture, no display needed
 java -jar build/chronos.jar experiment docs/06-experiments/data/exp-0011.plan          # one CSV row per run (v1.0)

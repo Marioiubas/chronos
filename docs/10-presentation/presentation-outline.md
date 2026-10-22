@@ -3,7 +3,7 @@ title: "University presentation outline"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-21
+updated: 2026-10-22
 tags: [chronos]
 ---
 
@@ -101,9 +101,10 @@ rule (current term only, hence the no-op), and the monitors' list.
   v1.7, clients can read, stale or linearizable (slide 12h). Since v1.8, a
   leader can hand over before maintenance (slide 12i). Since v1.9, servers can
   compact their logs into snapshots (slide 12j). Since v1.10, servers can be
-  added and removed one at a time (slide 12k).
-- Not implemented: joint consensus, lease-based and follower reads (client
-  features are committed next).
+  added and removed one at a time (slide 12k). Since v1.11, a client can keep
+  several writes in flight, and read at a follower (slide 12l).
+- Not implemented: joint consensus, lease-based reads, FIFO client order, and
+  session expiry.
 - The monitors check election safety, log matching, leader completeness, and
   state-machine safety on every trace. They can find counterexamples; they do not
   prove correctness.
@@ -373,6 +374,29 @@ leasevote=on`, and the table of additions committed per latency from
   latency 9, and never at 10 or 12, against a minimum timeout of 20.
 - **Honest limits:** one server at a time, no joint consensus, and the same
   latency on every link.
+
+## 12l. Result 13: writes in flight and follower reads (EXP-0026)
+
+**Shows:** the `pipeline 1` and `pipeline 8` summary lines, n1's log from
+`pipeline 4 seed=5 jitter=2` (`x=3, x=1, x=4, x=2, …`), and the reads table
+from [EXP-0026](../06-experiments/EXP-0026-pipelining-and-follower-reads.md).
+
+**Notes:**
+- **New in v1.11:** a client keeps a window of operations in flight, and
+  sends with each write the lowest one still without a success, its floor.
+  Servers forget the numbers below it (Ongaro, §6.3). A follower asks the
+  leader for a read index and answers from its own state once it has applied
+  it (§6.4).
+- **Throughput, not order:** eight writes in flight finished 2.9 times sooner
+  than one, but with jitter every run with four or more in flight executed
+  some out of order. Raft does not promise a client's order (§11.1.2).
+- **Exactly as predicted:** at jitter 0 the read ticks took only the values
+  the leader's identity allows, 288 or 336 at the leader and 496 or 600 at
+  followers.
+- **The trade:** a follower read took about 1.7 times as long, and the
+  busiest server handled 42% fewer messages (28% with jitter).
+- **Honest limits:** the leader runs one probe round per query; no FIFO
+  option; no session expiry; clients in fixed places.
 
 ## 13. How it is verified
 

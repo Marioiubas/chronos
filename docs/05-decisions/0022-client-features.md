@@ -220,6 +220,44 @@ lease), on any cluster of at least three servers, and on the command line.
   session expiry; clients still do not recover; no geographic latency, so a
   follower read is never nearer than the leader.
 
+## Implementation notes
+
+Settled while implementing, on 2026-10-22, before any result of EXP-0026 was
+seen.
+1. **Sessions are an object** (item 4): a package-private `Sessions` replaces
+   the map in `RaftNode`, so applying an entry, taking a snapshot, and loading
+   one share the floor rule. Every applied copy of a request raises the floor,
+   a duplicate included: its floor was the client's when it was sent, so it is
+   as safe as the first copy's.
+2. **An answer may name no leader** (item 10): a follower answers a granted
+   read even if it has since lost its leader, so an answered `QueryReply` may
+   carry a null hint. The earlier check that an answer names its leader was
+   removed for that reason, not to make a test pass.
+3. **Floors for writes only** (item 3): the first version computed a floor for
+   every request, a read's too. A reader with a window and no write without a
+   success then failed on an empty set. The client now computes it only for a
+   write; a unit test covers the reader.
+4. **The readers' timeout is 40** (item 15): with the demos' 20, a follower
+   read that waited for the next request took exactly 20 ticks. The retry
+   timer, scheduled first, won the tie, which gave 9 spurious retries and 45
+   answers for 36 reads. 40, the maximum election timeout, is longer than such
+   a read without faults (ten latencies). The golden masters were made after
+   the change.
+5. **The stale-read demo keeps its two modes:** `StaleReadScenario.MODES` is
+   `local` and `read-index`. Follower reads have their own demo, so the catalog
+   gains no `stale-read-follower`.
+6. **Lab clients** (item 16) start at tick 1, retry after the maximum election
+   timeout, and read in follower mode at server `i` for client `i`, wrapping.
+   `RaftClient` gained `outcome`, `answer`, and `requireNew`, so the view can
+   show each operation and the session can refuse an operation before
+   recording it.
+7. **A script with clients runs only on its own size:** clients are numbered
+   after the servers, so on another size they would be renamed. The catalog
+   refuses such a run instead.
+8. **Earlier output.** A client with a window of 1 keeps the timer `request`
+   and sends no floor, so every earlier fixture and committed dataset is
+   unchanged (regenerated and compared at the gate).
+
 ## Validation
 
 - **Client:** windows of 1 and more, independent retries, the floor's value,

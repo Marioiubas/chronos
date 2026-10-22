@@ -3,7 +3,7 @@ title: "Explain-back study plan"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-21
+updated: 2026-10-22
 tags: [chronos]
 ---
 
@@ -219,6 +219,30 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     minimum election timeout of 20. Derive both from the catch-up rule. Then say
     why, at latency 10, the catch-up timer fires before the reply that arrives
     in the same tick.
+
+55. **A window by hand (v1.11):** run `java -jar build/chronos.jar pipeline 4`
+    and find:
+    - t=40: four requests, `x=1` to `x=4`, all with `floor=1`;
+    - t=46: n1's four successes;
+    - t=48: the next four, with `floor=5`.
+    Why does the run finish at t=72, and why does each session end with four
+    numbers when `pipeline 1` keeps all sixteen?
+56. **Writes out of order (v1.11):** run `pipeline 4 seed=5 jitter=2` and read
+    n1's log: `x=3, x=1, x=4, x=2, …, x=10, x=9`. Which three writes count as
+    reordered, and why can a window of 1 never reorder?
+57. **A follower read by hand (v1.11):** run `readers follower` and follow
+    reader n7:
+    - t=45: four queries to n2;
+    - t=47: n2's read-index request, named after the first;
+    - t=53: the grant, with read index 2;
+    - t=55: the first answer, and the next request for the other three;
+    - t=63: their answers.
+    Why do the other three wait for a second request instead of joining the
+    first?
+58. **The cost measured (v1.11):** EXP-0026 found read ticks of 288 or 336 at
+    the leader and 496 or 600 at followers, and 42% fewer messages at the
+    busiest server at jitter 0. Derive which leader gives which value, and say
+    why the saving shrank to 28% at jitter 1.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

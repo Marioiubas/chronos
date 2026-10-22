@@ -3,7 +3,7 @@ title: "Distributed-system and failure model"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-22
 tags: [chronos]
 ---
 
@@ -59,6 +59,15 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   2015 rule (a leader commits an entry of its term before appending a
   configuration), this keeps one leader per term. The vote lease (§4.2.3) is
   opt-in.
+- **Client features (v1.11, ADR-0022).** A client may keep several operations
+  in flight. Raft gives them no FIFO order (§11.1.2): jitter and retries may
+  execute a client's writes in another order than it issued them, and the
+  model measures this instead of preventing it. A session forgets numbers
+  below the client's acknowledged floor, which is safe because a number below
+  the floor had a success reply, sent only after it was applied. A follower
+  may answer a read from its own state once it has applied a read index the
+  leader confirmed with a majority after the read arrived (§6.4). The model
+  has no clocks, so no lease-based reads, and sessions never expire.
 
 **Since v1.6** an experiment can set the fixed latency of every link per
 cluster ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).

@@ -3,7 +3,7 @@ title: "Milestone roadmap"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-21
+updated: 2026-10-22
 tags: [chronos]
 ---
 
@@ -29,7 +29,7 @@ Complete and review each stage before expanding scope. Versions are goals, not d
 | v1.8 | Leadership transfer (chosen by the owner after v1.7, first of four) | A planned handover costs less unavailability than a crash; a transfer to a lost target aborts; safety unchanged | Complete ([ADR-0019](../05-decisions/0019-leadership-transfer.md), [EXP-0023](../06-experiments/EXP-0023-leadership-transfer.md)) |
 | v1.9 | Snapshots and log compaction (second of four) | A compacted server and one restored from a snapshot apply the same state; safety unchanged | Complete ([ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md), [EXP-0024](../06-experiments/EXP-0024-snapshots-catch-up.md)) |
 | v1.10 | Membership changes (third of four) | Servers added and removed one at a time without two majorities; safety unchanged | Complete ([ADR-0021](../05-decisions/0021-membership-changes.md), [EXP-0025](../06-experiments/EXP-0025-membership-changes.md)) |
-| v1.11 | Client features: follower reads, several requests per client, clients in the laboratory (fourth of four) | Follower reads stay linearizable; requests in flight execute exactly once | Committed |
+| v1.11 | Client features: follower reads, several requests per client, clients in the laboratory (fourth of four) | Follower reads stay linearizable; requests in flight execute exactly once | Complete ([ADR-0022](../05-decisions/0022-client-features.md), [EXP-0026](../06-experiments/EXP-0026-pipelining-and-follower-reads.md)) |
 
 v0.4 was built in that order: replication without faults, then crash recovery,
 then partitions. Do not use finite seeded runs to claim consensus correctness for
@@ -38,12 +38,13 @@ runs are scripts that replay to the same trace. For v1.0, experiments must stay
 revision-bound and reproducible from recorded inputs.
 Membership changes, snapshots/log compaction, and true backward time travel
 require separate designs and remained beyond v1.0; linearizable client reads
-arrived in v1.7, snapshots in v1.9, and membership changes in v1.10.
+arrived in v1.7, snapshots in v1.9, membership changes in v1.10, and follower
+reads in v1.11.
 
 **After v1.5** the owner chose v1.6 and v1.7 ("lets go for both candidates"),
 and both are complete. **After v1.7** the owner chose four milestones in order
-("lets do 1 through 4 in order"): v1.8 to v1.11 above. Each gets its own ADR
-first and is finished and verified before the next starts. True backward time
+("lets do 1 through 4 in order"): v1.8 to v1.11 above, all complete. Each had
+its own ADR first and was finished and verified before the next started. True backward time
 travel is still not planned. The other candidates, each needing the owner's
 choice and its own ADR, are listed in the [backlog](../99-claude/backlog.md).
 

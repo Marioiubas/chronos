@@ -3,7 +3,7 @@ title: "Current UML class diagram"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-21
+updated: 2026-10-22
 tags: [chronos]
 ---
 
@@ -905,3 +905,89 @@ majority counts members only. The observations `MembershipChangeStarted`,
 `MembershipChangeCommitted`, `MembershipChangeAborted`, and
 `MembershipChangeRejected` record each change
 ([ADR-0021](../05-decisions/0021-membership-changes.md)).
+
+## Client features (v1.11)
+
+```mermaid
+classDiagram
+    class ClientPolicy {
+        <<record>>
+        +Mode mode
+        +ReadMode readMode
+        +NodeId home
+        +int window
+        +long start
+        +long timeout
+        +of(Mode, long, long)$ ClientPolicy
+        +withWindow(int) ClientPolicy
+        +readingAt(NodeId) ClientPolicy
+    }
+    class RaftClient {
+        -TreeMap~Integer,Outstanding~ slots
+        -TreeSet~Long~ unanswered
+        +policy() ClientPolicy
+        +outcome(int) Outcome
+        +answer(int) Optional~QueryAnswered~
+        +requireNew(String)
+    }
+    class Outstanding {
+        -int operation
+        -int slot
+        -long sequence
+        -NodeId target
+    }
+    class RequestId {
+        <<record>>
+        +NodeId client
+        +long sequence
+        +long floor
+        +withoutFloor() RequestId
+    }
+    class Sessions {
+        -TreeMap executed
+        -TreeMap floors
+        +execute(RequestId) boolean
+        +load(Snapshot)
+        +largest() int
+    }
+    class ReadIndex {
+        <<record>>
+        +long term
+        +RequestId read
+    }
+    class ReadIndexReply {
+        <<record>>
+        +long term
+        +RequestId read
+        +boolean granted
+        +long readIndex
+    }
+    class RaftNode {
+        -Sessions sessions
+        -List~FollowerRead~ readQueue
+        -List~FollowerRead~ readBatch
+        -RequestId readRequest
+        -List~FollowerRead~ readsToApply
+    }
+    class ClientView {
+        <<record>>
+        +NodeId id
+        +ReadMode reads
+        +NodeId home
+        +int window
+        +List~Operation~ operations
+    }
+    RaftClient --> ClientPolicy
+    RaftClient *-- Outstanding : one per slot
+    RaftNode *-- Sessions
+    Sessions ..> RequestId : executes
+    RaftNode ..> ReadIndex : follower sends
+    RaftNode ..> ReadIndexReply : leader answers
+    ClusterView o-- ClientView : clients
+    LabSetup ..> ClientPolicy : policy(i)
+```
+
+`ReadMode` gains `FOLLOWER`; `ClientRequest` carries the floor; a `Snapshot`
+keeps each session's floor. `PipelineScenario` and `ReadersScenario` build the
+`pipeline` and `readers` demos, and `Metric` gains the `SESSIONS` and `LOAD`
+groups ([ADR-0022](../05-decisions/0022-client-features.md)).

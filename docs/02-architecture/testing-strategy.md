@@ -3,7 +3,7 @@ title: "Testing and evidence strategy"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-21
+updated: 2026-10-22
 tags: [chronos]
 ---
 
@@ -475,6 +475,47 @@ would hide.
 - **Fixtures:** the `membership` traces (add, remove, remove-leader, and
   remove with the lease), hand-checked, and a membership plan, in `verify`.
 - **Experiment:** EXP-0025.
+
+## Client feature checks (v1.11, implemented)
+
+- **Values** (`RaftValuesTest`, `RaftClientTest`): `ClientPolicy` requires a
+  home exactly for follower reads, a window of at least 1, and a start and a
+  timeout of at least one tick; a floor lies between 1 and its sequence number
+  and prints only when set; `Sessions` counts a number below the floor as
+  executed and forgets it; a snapshot keeps floors, refuses a kept number
+  below one, and prints the floor first; an answered `QueryReply` may carry no
+  leader.
+- **The client** (`RaftClientTest`): a window keeps several operations
+  outstanding, each retried on its own timer (`request-1`, `request-2`, …),
+  while a window of 1 keeps the one `request` timer; the floor is the lowest
+  write without a success, sent only by a client with a window, and a reader
+  with a window sends none (the crash fixed during the work); follower reads
+  start at home and retry at the hint or the next server.
+- **Server rules** (`ClientFeaturesTest`, scripted peers): a follower asks its
+  leader for a read index, batches the queries that arrive meanwhile, and
+  answers once it has applied the index; it refuses without a leader, on a
+  refusal, and when the `readindex` timer gives a request up; a leader holds a
+  request like its own query (a commit in the term, then a probe round) and
+  refuses one from an earlier term, while transferring, or once it steps down.
+- **Cluster** (`RaftClusterTest`): property tests for pipelined clients
+  (sessions forget below their floors, no duplicate, no violation) and for
+  follower reads under loss, jitter, and crashes (never stale).
+- **Demos** (`PipelineScenarioTest`, `ReadersScenarioTest`): finish times of
+  40 + 128/`W` without faults, reordering under jitter only with a window above
+  1, both readers' golden runs derived tick by tick (288 and 600 read ticks,
+  18 read-index requests), stale reads over seeds and configurations, other
+  sizes, and the summaries.
+- **Laboratory** (`LabClientsTest`, `LabControllerTest`, `LabPanelTest`):
+  clients numbered after the servers, with their policies; the header's
+  `clients`, `reads`, and `window`, printed only when set; operations handed
+  through the command action and what is refused (a read to a server, a
+  duplicate write, a crash or a transfer involving a client); the view of
+  each operation; the controller's enabled actions; clients drawn as squares
+  and listed in the inspector; a script with clients replayed to the same
+  trace.
+- **Fixtures:** the `pipeline 1` and `pipeline 4` traces, both `readers`
+  traces, a lab script with clients, and a clients plan, in `verify`.
+- **Experiment:** EXP-0026.
 
 ## Laboratory checks (v0.5, implemented)
 

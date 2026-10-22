@@ -14,9 +14,9 @@ timing in plans (ADR-0015, EXP-0019); v1.5 client retries with deduplication
 (ADR-0016, EXP-0020); v1.6 latency in cluster lines, timing beyond the heartbeat
 ratio (ADR-0017, EXP-0021); v1.7 read-only queries with several clients (ADR-0018,
 EXP-0022); v1.8 leadership transfer (ADR-0019, EXP-0023); v1.9 snapshots and log
-compaction (ADR-0020, EXP-0024); v1.10 membership changes (ADR-0021, EXP-0025).
-**Committed next (the owner's choice after v1.7):** v1.11 client features, with
-an ADR first. The user has authorized
+compaction (ADR-0020, EXP-0024); v1.10 membership changes (ADR-0021, EXP-0025);
+v1.11 client features (ADR-0022, EXP-0026). **Next:** the owner's choice among
+the backlog candidates; each needs an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are
 plans only.
@@ -88,6 +88,9 @@ going down for maintenance; ADR-0019),
 `java -jar build/chronos.jar membership add` (or `remove`, `remove-leader`; servers
 added and removed one at a time; the Raft demos and `lab` also take `leasevote=on`;
 ADR-0021),
+`java -jar build/chronos.jar pipeline 4` (any window; a client with writes in flight;
+ADR-0022), `java -jar build/chronos.jar readers follower` (or `read-index`; readers at
+followers or at the leader; `lab` also takes `clients=N reads=MODE window=W`),
 `java -jar build/chronos.jar ordering` (v0.1 ordering demo), `lab` (window; needs a display),
 `script FILE` (replay a lab script), `render FILE PNG`, `experiment PLAN` (CSV rows),
 `timeline PLAN` (time metrics per run), or `report PLAN DIR` (CSVs with provenance, and
@@ -96,7 +99,8 @@ and line charts; `cluster` lines run every scenario on other sizes and timings, 
 latencies, ADR-0017, and snapshot thresholds, ADR-0020;
 `metrics clients` adds client columns, ADR-0016; `metrics reads` read columns, ADR-0018;
 `metrics transfers` transfer columns, ADR-0019; `metrics snapshots` snapshot columns;
-`metrics membership` membership-change columns, ADR-0021).
+`metrics membership` membership-change columns, ADR-0021; `metrics sessions` finish,
+reordering, and session columns, and `metrics load` the busiest server, ADR-0022).
 Generated outputs stay in ignored `build/`;
 committed datasets live in `docs/06-experiments/data/` and are regenerated at a clean revision.
 `tools/LabWalkthrough.java` checks the real window manually (Xvfb in the cloud session).
