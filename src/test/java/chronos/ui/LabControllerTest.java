@@ -172,8 +172,13 @@ public final class LabControllerTest {
         controller.sendToSelected("?x");
         assertEquals("Only a client reads: hand ?x to a client", controller.message());
         assertEquals(1, controller.view().client(n6).operations().size());
+        // All five servers are a proper subset when there are clients: they may be cut off from them.
+        for (int i = 2; i <= 5; i++) {
+            controller.select(new NodeId(i), true);
+        }
+        assertTrue(controller.canPartition());
         // Every node, clients included, is no proper subset.
-        for (int i = 2; i <= 7; i++) {
+        for (int i = 6; i <= 7; i++) {
             controller.select(new NodeId(i), true);
         }
         assertFalse(controller.canPartition());
