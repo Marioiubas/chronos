@@ -111,6 +111,16 @@ public final class ClientFeaturesTest {
                 "t=11 QueryReply[sequence=2, answered=true, value=1, index=2, leaderHint=n2]"),
                 receivedOfKind(cluster, N5, "QueryReply"));
         assertEquals(List.of(), fired(cluster, RaftNode.READ_INDEX_TIMER));
+        // A snapshot can reach the read index too: granted index 3 at t=7, installed at t=9, answered then.
+        var installed = cluster(5, server(FOLLOWING), plans(
+                N2, List.of(new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(NOOP_1), 0)),
+                        grant(6, N4, 1, 3),
+                        new Planned(8, N1, new RaftMessage.InstallSnapshot(1, Snapshot.of(3, 1, Map.of("x", "5"),
+                                Map.of(), 2)))),
+                N4, List.of(query(3, 1))));
+        run(installed, 12);
+        assertEquals(List.of("t=10 QueryReply[sequence=1, answered=true, value=5, index=3, leaderHint=n2]"),
+                receivedOfKind(installed, N4, "QueryReply"));
         // A grant stays valid after a new leader: n3 leads term 2 from t=6, and n2's grant of term 1 arrives at t=8.
         var moved = cluster(5, server(FOLLOWING), plans(
                 N2, List.of(new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(NOOP_1), 0)),
@@ -175,6 +185,21 @@ public final class ClientFeaturesTest {
         run(leaderless, 12);
         assertEquals(List.of("t=10 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=null]"),
                 receivedOfKind(leaderless, N5, "QueryReply"));
+        // n1 asks n2 for n4's read at t=3, and n5's query waits (t=5). n1 times out at t=8 and n2's vote makes it
+        // leader at once. When its read-index timer gives the request up (t=9), the leader refuses both reads,
+        // with itself as the hint, instead of asking itself.
+        var elected = cluster(5, server(PROMPT), plans(
+                N2, List.of(new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(NOOP_1), 0)),
+                        new Planned(7, N1, new RaftMessage.VoteReply(2, true))),
+                N4, List.of(query(2, 1)),
+                N5, List.of(query(4, 1))));
+        run(elected, 11);
+        assertEquals(Role.LEADER, elected.subject().state().role());
+        assertEquals(List.of(9L), fired(elected, RaftNode.READ_INDEX_TIMER));
+        assertEquals(List.of("t=10 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=n1]"),
+                receivedOfKind(elected, N4, "QueryReply"));
+        assertEquals(List.of("t=10 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=n1]"),
+                receivedOfKind(elected, N5, "QueryReply"));
     }
 
     private void leaderHoldsAReadIndexRequestLikeItsOwnQuery() {
