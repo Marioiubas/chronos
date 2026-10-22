@@ -335,6 +335,14 @@ public final class SessionExpiryTest {
             restoredAfterExpiry.add(new TraceEvent.Recovered(new SimTime(4), new NodeId(1)));
             restoredAfterExpiry.add(at(5, 1, new SnapshotRestored(3, 1)));
             restoredAfterExpiry.add(at(6, 1, new EntryApplied(4, 1, "z=1", new RequestId(new NodeId(6), 3, 0, 2), false)));
+            // A server restored past an expiry has nothing pending before the next index, like the one that expired
+            // the session and then applied that index: n1 expires session 2 before index 3, n2 restores at 3.
+            var pastExpiry = new ArrayList<TraceEvent>(afterExpiry.subList(0, 3));
+            pastExpiry.add(at(3, 1, new EntryApplied(3, 1, "y=1")));
+            pastExpiry.add(at(4, 1, new EntryApplied(4, 1, "z=1")));
+            pastExpiry.add(at(5, 2, new SnapshotRestored(3, 1)));
+            pastExpiry.add(at(6, 2, new EntryApplied(4, 1, "z=1")));
+            assertEquals(List.of(), RaftInvariants.violations(pastExpiry, 3));
             assertEquals(List.of("t=6 n1: executed request n6#3, session=2 at index 4 in session 2, which was not open"),
                     RaftInvariants.violations(restoredAfterExpiry, 3));
         }

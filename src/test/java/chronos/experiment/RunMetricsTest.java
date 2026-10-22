@@ -31,7 +31,8 @@ public final class RunMetricsTest {
                 new TestCase("RunMetricsTest.finalTermIsTheHighestNotTheLastObserved", suite::finalTermIsTheHighestNotTheLastObserved),
                 new TestCase("RunMetricsTest.equalCommandsAtDifferentIndexesAreDistinctEntries", suite::equalCommandsAtDifferentIndexesAreDistinctEntries),
                 new TestCase("RunMetricsTest.clientMetricsCountRequestsAnswersAndExecutions", suite::clientMetricsCountRequestsAnswersAndExecutions),
-                new TestCase("RunMetricsTest.reorderingCountsFirstExecutions", suite::reorderingCountsFirstExecutions)
+                new TestCase("RunMetricsTest.reorderingCountsFirstExecutions", suite::reorderingCountsFirstExecutions),
+                new TestCase("RunMetricsTest.expiryMetricsTakeTheBusiestServerAndSkipKeepAlives", suite::expiryMetricsTakeTheBusiestServerAndSkipKeepAlives)
         );
     }
 
@@ -239,5 +240,27 @@ public final class RunMetricsTest {
             lastWouldDiffer |= reordered(writes, last) != metric;
         }
         assertTrue(lastWouldDiffer);
+    }
+
+    private void expiryMetricsTakeTheBusiestServerAndSkipKeepAlives() {
+        // ADR-0023: n1 leads from t=27, and n5 is down from t=30. Client n6 registers at t=40 (session 2, open on n1
+        // to n4 from t=46), writes a, then keeps alive every 20 ticks. The open sessions are the most on any member,
+        // 1, though n5 has none; the requests are a's alone, though the keep-alives are requests on the wire.
+        var servers = List.of(N1, N2, new NodeId(3), new NodeId(4), new NodeId(5));
+        var policy = chronos.consensus.ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 40, 20)
+                .withSession(new chronos.consensus.SessionPolicy(20, chronos.consensus.SessionPolicy.AfterExpiry.STOP));
+        var cluster = RaftCluster.withClients(Topology.fullMesh(6, 2), CONFIG, NetworkConditions.FIXED,
+                java.util.Map.of(new NodeId(6), new RaftClient(servers, List.of("a"), policy)));
+        cluster.network().scheduleCrash(new SimTime(30), new NodeId(5));
+        cluster.network().runUntil(new SimTime(200), 100_000);
+        var metrics = RunMetrics.of(new ScenarioRun(cluster, 0));
+        assertEquals(0, cluster.node(new NodeId(5)).liveSessions());
+        assertEquals(1L, value(metrics, Metric.SESSIONS_LIVE));
+        assertEquals(1L, value(metrics, Metric.REGISTRATIONS));
+        assertEquals(1L, value(metrics, Metric.CLIENT_REQUESTS));
+        assertTrue(requests(cluster) > 1);
+        assertEquals(0L, value(metrics, Metric.SESSIONS_EXPIRED));
+        assertEquals(0L, value(metrics, Metric.EXPIRED_REPLIES));
+        assertEquals(List.of(), cluster.violations());
     }
 }

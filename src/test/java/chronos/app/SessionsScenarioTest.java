@@ -93,6 +93,9 @@ public final class SessionsScenarioTest {
         assertEquals(0L, value(stoppedMetrics, Metric.CLIENT_DUPLICATES));
         assertEquals(1, ClientScenario.executions(stopped.cluster(), "y=1"));
         assertTrue(metrics(stopped).get(Metric.CLIENT_FINISH).isEmpty());
+        // Requests, keep-alives aside: the visitors' 12, n7's five x writes, and y=1 eight times (t=117, five retries
+        // into the cut, one after the heal to a follower, and its hint to the leader).
+        assertEquals(25L, value(stoppedMetrics, Metric.CLIENT_REQUESTS));
         // Registering again: session 38, where y=1 runs a second time (index 39) and z=1 once.
         var again = run(REREGISTER, 60, NetworkConditions.FIXED);
         var againMetrics = metrics(again);
@@ -104,6 +107,8 @@ public final class SessionsScenarioTest {
         assertEquals(1L, value(againMetrics, Metric.CLIENT_DUPLICATES));
         assertEquals(2, ClientScenario.executions(again.cluster(), "y=1"));
         assertEquals(1, ClientScenario.executions(again.cluster(), "z=1"));
+        // Two more than stopping: y=1 once more in the new session (nine in all), and z=1.
+        assertEquals(27L, value(againMetrics, Metric.CLIENT_REQUESTS));
         // Keep-alives and registrations are not client commands: 5 + 1 + 1 of n7's writes and 12 of the visitors'.
         assertEquals(19L, value(againMetrics, Metric.CLIENT_COMMANDS));
         assertEquals(19L, value(againMetrics, Metric.CLIENT_COMPLETED));
@@ -125,6 +130,8 @@ public final class SessionsScenarioTest {
             assertEquals(2L, value(longerMetrics, Metric.SESSIONS_LIVE));
             assertEquals(0L, value(longerMetrics, Metric.EXPIRED_REPLIES));
             for (var run : List.of(never, longer)) {
+                // y=1 eight times, the last answered as applied, and z=1 once: 12 + 5 + 8 + 1.
+                assertEquals(26L, value(metrics(run), Metric.CLIENT_REQUESTS));
                 assertEquals(1, ClientScenario.executions(run.cluster(), "y=1"));
                 assertEquals("completed", ClientScenario.outcome(run.cluster(), "z=1"));
                 assertEquals(0L, value(metrics(run), Metric.CLIENT_DUPLICATES));

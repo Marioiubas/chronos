@@ -102,6 +102,15 @@ public final class SessionClientTest {
                 "n2 t=19 ClientRequest[sequence=4, command=keepalive, session=2]",
                 "n3 t=24 ClientRequest[sequence=5, command=keepalive, session=2]"), setup.requests());
         assertEquals(List.of("t=3 SessionOpened[session=2, attempts=1]"), setup.notes());
+        // A refused keep-alive follows the hint, even past the next server: n1 refuses the first (t=8) with n3.
+        var pointed = new RaftClient(SERVERS, List.of(), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 10)
+                .withSession(new SessionPolicy(5, SessionPolicy.AfterExpiry.STOP)));
+        var pointedSetup = setup(4, pointed, plans(
+                N1, List.of(to4(2, new RegisterReply(1, 2, N1)), to4(9, new ClientReply(2, false, N3)))));
+        run(pointedSetup, 15);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
+                "n3 t=14 ClientRequest[sequence=3, command=keepalive, session=2]"), pointedSetup.requests());
         // While an operation is outstanding, the interval passes without a keep-alive: x=1 is out from t=3 to
         // t=10, so the timer at t=6 and t=9 sends nothing, and the one at t=12 does.
         var busy = new RaftClient(SERVERS, List.of("x=1"), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 10)
