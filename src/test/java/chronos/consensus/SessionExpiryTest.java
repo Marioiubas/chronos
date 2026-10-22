@@ -248,6 +248,13 @@ public final class SessionExpiryTest {
             assertEquals(Sessions.Verdict.EXPIRED, sessions.execute(new RequestId(n7, 1, 0, 5), 23));
             assertEquals(Sessions.Verdict.EXPIRED, sessions.execute(new RequestId(n7, 1, 0, 3), 23));
             assertThrows(IllegalStateException.class, () -> sessions.open(3, n7, 23));
+            // A duplicate is activity too (ADR-0023, item 7): last active at 30, the session outlives time 40.
+            var active = new Sessions();
+            active.open(3, n6, 10);
+            assertEquals(Sessions.Verdict.RUNS, active.execute(new RequestId(n6, 2, 0, 3), 14));
+            assertEquals(Sessions.Verdict.DUPLICATE, active.execute(new RequestId(n6, 2, 0, 3), 30));
+            assertEquals(Map.of(), active.expire(40, 10));
+            assertEquals("{3=n6}", active.expire(41, 10).toString());
             var snapshot = Snapshot.of(9, 1, Map.of(), sessions.executed(), sessions.floors(), sessions.registered(), 6,
                     null);
             var loaded = new Sessions();
