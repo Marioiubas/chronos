@@ -99,6 +99,8 @@ public final class CommandLineTest {
             assertTrue(ChronosApplication.select("sessions", List.of(policy, "expiry=150", "loss=100")) != null);
         }
         assertTrue(ChronosApplication.select("client", List.of("exactly-once", "expiry=40")) != null);
+        assertEquals(LabSetup.DEFAULT.withClients(2, ReadMode.READ_INDEX, 1).withSessionTimeout(40),
+                ChronosApplication.labOptions(List.of("expiry=40", "clients=2")));
         assertTrue(ChronosApplication.select("ordering", List.of()) != null);
         assertTrue(ChronosApplication.select("script", List.of(FIXTURE_SCRIPT)) != null);
         assertTrue(ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.png")) != null);

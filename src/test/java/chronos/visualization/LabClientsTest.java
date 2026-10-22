@@ -8,7 +8,7 @@ import java.util.List;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
 
-/** ADR-0022: clients in the lab setup, its scripts, the session, and the read model. */
+/** ADR-0022: clients in the lab setup, its scripts, the session, and the read model; ADR-0023: their sessions. */
 public final class LabClientsTest {
     private static final NodeId N1 = new NodeId(1);
     private static final NodeId N2 = new NodeId(2);
@@ -23,7 +23,8 @@ public final class LabClientsTest {
                 new TestCase("LabClientsTest.setupNumbersClientsAfterTheServers", suite::setupNumbersClientsAfterTheServers),
                 new TestCase("LabClientsTest.scriptHeaderCarriesTheClients", suite::scriptHeaderCarriesTheClients),
                 new TestCase("LabClientsTest.sessionHandsClientsOperationsAndRefusesWhatCannotBe", suite::sessionHandsClientsOperationsAndRefusesWhatCannotBe),
-                new TestCase("LabClientsTest.viewShowsWhatBecameOfEachOperation", suite::viewShowsWhatBecameOfEachOperation)
+                new TestCase("LabClientsTest.viewShowsWhatBecameOfEachOperation", suite::viewShowsWhatBecameOfEachOperation),
+                new TestCase("LabClientsTest.withATimeoutClientsRegisterAndStopOnceTheirSessionExpires", suite::withATimeoutClientsRegisterAndStopOnceTheirSessionExpires)
         );
     }
 
@@ -138,5 +139,60 @@ public final class LabClientsTest {
         assertThrows(IllegalArgumentException.class, () -> new ClientView(N6, ReadMode.LOCAL, null, 0, List.of()));
         // Without clients a view has none.
         assertEquals(List.of(), new LabSession(LabSetup.DEFAULT).view().clients());
+    }
+
+    private void withATimeoutClientsRegisterAndStopOnceTheirSessionExpires() {
+        // ADR-0023: with a timeout, lab clients register, keep alive every half timeout, and stop on an expiry.
+        var setup = LabSetup.DEFAULT.withClients(1, ReadMode.READ_INDEX, 1).withSessionTimeout(40);
+        assertEquals(new chronos.consensus.SessionPolicy(20, chronos.consensus.SessionPolicy.AfterExpiry.STOP),
+                setup.policy(1).session());
+        assertEquals(null, LabSetup.DEFAULT.withClients(1, ReadMode.READ_INDEX, 1).policy(1).session());
+        assertEquals(0L, setup.withSessionTimeout(1).policy(1).session().keepAlive());
+        for (LabSetup changed : List.of(setup.with(new chronos.network.NetworkConditions(7, 1, 0)), setup.withPreVote(true),
+                setup.withCheckQuorum(true), setup.withVoteLease(true), setup.withSnapshotThreshold(8),
+                setup.withClients(2, ReadMode.LOCAL, 2))) {
+            assertEquals(40L, changed.config().sessionTimeout());
+        }
+        // The header names the timeout before the clients; scripts without it keep none.
+        String header = "# chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8 seed=0 jitter=0 loss=0";
+        assertEquals(header + " expiry=40 clients=1", LabScript.header(setup));
+        assertEquals(setup, LabScript.parse(header + " expiry=40 clients=1\nt=10 end\n").setup());
+        assertEquals(0L, LabScript.parse(header + " clients=1\nt=10 end\n").setup().config().sessionTimeout());
+        for (String bad : List.of(header + " expiry=-1\nt=10 end\n", header + " expiry=soon\nt=10 end\n",
+                header + " expiry=40 expiry=40\nt=10 end\n")) {
+            assertThrows(IllegalArgumentException.class, () -> LabScript.parse(bad));
+        }
+        // n6 registers once n1 leads (session 2, t=41) and writes x=1. Cut off from t=70, it keeps alive in vain;
+        // with nobody else writing, the log's time stands still, so its session lives on until the heal. Its
+        // first keep-alive after it (time 183) finds the session idle since 62 and expires it: n6 stops, and gives
+        // up x=2 when handed it.
+        var session = new LabSession(setup);
+        session.advanceTo(new SimTime(60));
+        assertEquals("2", session.view().client(N6).sessionText());
+        session.command(N6, "x=1");
+        session.advanceTo(new SimTime(70));
+        session.partition(List.of(N6));
+        session.advanceTo(new SimTime(160));
+        assertEquals("2", session.view().client(N6).sessionText());
+        session.heal();
+        session.advanceTo(new SimTime(200));
+        ClientView stopped = session.view().client(N6);
+        assertTrue(stopped.registers() && stopped.stopped());
+        assertEquals("expired", stopped.sessionText());
+        session.command(N6, "x=2");
+        assertEquals(List.of(ClientView.Status.DONE, ClientView.Status.ABANDONED),
+                session.view().client(N6).operations().stream().map(ClientView.Operation::status).toList());
+        assertEquals(session.view(), LabSession.replay(session.script()).view());
+        // Before registering a client has no session; one that never registers shows none at all.
+        assertEquals("none", new LabSession(setup).view().client(N6).sessionText());
+        assertEquals("-", new LabSession(SETUP).view().client(N6).sessionText());
+        assertThrows(IllegalArgumentException.class, () -> new ClientView(N6, ReadMode.LOCAL, null, 1, List.of(), false, 3,
+                false));
+        assertThrows(IllegalArgumentException.class, () -> new ClientView(N6, ReadMode.LOCAL, null, 1, List.of(), false, 0,
+                true));
+        assertThrows(IllegalArgumentException.class, () -> new ClientView(N6, ReadMode.LOCAL, null, 1, List.of(), true, 3,
+                true));
+        assertThrows(IllegalArgumentException.class, () -> new ClientView(N6, ReadMode.LOCAL, null, 1, List.of(), true, -1,
+                false));
     }
 }

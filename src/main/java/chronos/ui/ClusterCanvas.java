@@ -242,8 +242,14 @@ final class ClusterCanvas {
         centered(g, clientLine(client), center.x, center.y + CLIENT_HALF + 12);
     }
 
-    /** Under a client: its latest operation and what became of it, for example {@code ?x = 1 @3}. */
+    /**
+     * Under a client: its latest operation and what became of it, for example {@code ?x = 1 @3}; or,
+     * once it stopped after its session expired, {@code session expired} (ADR-0023).
+     */
     static String clientLine(ClientView client) {
+        if (client.stopped()) {
+            return "session expired";
+        }
         if (client.operations().isEmpty()) {
             return client.reads().label() + (client.home() == null ? "" : " at " + client.home());
         }

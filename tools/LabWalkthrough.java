@@ -36,7 +36,7 @@ import javax.swing.SwingUtilities;
  * <pre>
  * java tools/Chronos.java build
  * xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR [snapshot=N] [leasevote=on]
- *     [clients=N [reads=MODE] [window=W]]
+ *     [expiry=T] [clients=N [reads=MODE] [window=W]]
  * </pre>
  *
  * It opens the window, then acts like a user: the mouse pointer clicks nodes and buttons,
@@ -50,6 +50,8 @@ import javax.swing.SwingUtilities;
  * leader (ADR-0021), so the transfer must get through on its election's flag, and the header
  * carries {@code leasevote=on}. With {@code clients=N} (ADR-0022) the lab has clients after the
  * servers: the first writes {@code x=2} and the last reads {@code x}, clicked and typed like the rest.
+ * With {@code expiry=T} too (ADR-0023) the clients register; the first is then cut off for longer
+ * than the timeout and healed, and the window should show its session expired.
  */
 public final class LabWalkthrough {
     private final Robot robot;
@@ -76,6 +78,8 @@ public final class LabWalkthrough {
         for (int i = 1; valid && i < args.length; i++) {
             if (args[i].startsWith("snapshot=")) {
                 setup = setup.withSnapshotThreshold(Integer.parseInt(args[i].substring("snapshot=".length())));
+            } else if (args[i].startsWith("expiry=")) {
+                setup = setup.withSessionTimeout(Long.parseLong(args[i].substring("expiry=".length())));
             } else if (args[i].equals("leasevote=on")) {
                 setup = setup.withVoteLease(true);
             } else if (args[i].startsWith("clients=")) {
@@ -90,7 +94,7 @@ public final class LabWalkthrough {
         }
         if (!valid || GraphicsEnvironment.isHeadless()) {
             System.err.println("Usage (needs a display, e.g. xvfb-run): java -cp build/classes/main tools/LabWalkthrough.java"
-                    + " OUT_DIR [snapshot=N] [leasevote=on] [clients=N [reads=MODE] [window=W]]");
+                    + " OUT_DIR [snapshot=N] [leasevote=on] [expiry=T] [clients=N [reads=MODE] [window=W]]");
             System.exit(2);
         }
         if (clients > 0) {
@@ -143,6 +147,24 @@ public final class LabWalkthrough {
             screenshot("clients");
         }
 
+        long expiry = setup.config().sessionTimeout();
+        if (setup.clients() > 0 && expiry > 0) {
+            // Cut the first client off for longer than the timeout, then heal and wait for its next keep-alive.
+            clickClient(1);
+            click(button("Partition"));
+            for (long ticks = 0; ticks <= expiry; ticks += 10) {
+                click(button("+10"));
+            }
+            click(button("Heal"));
+            for (long ticks = 0; ticks <= expiry / 2 + 10; ticks += 10) {
+                click(button("+10"));
+            }
+            settle();
+            note("cut client " + setup.clientNodes().getFirst() + " off for longer than the session timeout (" + expiry
+                    + "), healed, and waited for its next keep-alive");
+            screenshot("expired");
+        }
+
         clickNode(1, false);
         clickNode(2, true);
         click(button("Partition"));
@@ -191,7 +213,8 @@ public final class LabWalkthrough {
         onEdt(() -> state.set("t=" + controller.view().now().ticks() + " leader="
                 + controller.view().leader().map(Object::toString).orElse("none") + " snapshot="
                 + controller.view().leader().map(id -> controller.view().node(id).snapshotIndex()).orElse(0L)
-                + controller.view().clients().stream().map(client -> " " + client.id() + "=" + client.operations())
+                + controller.view().clients().stream().map(client -> " " + client.id() + "=" + client.operations()
+                        + (client.registers() ? " session=" + client.sessionText() : ""))
                         .collect(java.util.stream.Collectors.joining())
                 + " message='" + controller.message() + "'"));
         log.add(text + " -> " + state.get());

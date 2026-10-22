@@ -27,8 +27,9 @@ import java.util.TreeMap;
  * {@code heal}, {@code command NODE TEXT}, and, since ADR-0019, {@code transfer NODE TARGET}.
  *
  * <p>The header may end with {@code prevote=on} (ADR-0012), {@code checkquorum=on}
- * (ADR-0013), {@code leasevote=on} (ADR-0021), and {@code snapshot=N}, a snapshot threshold
- * (ADR-0020); without them the options are off and the threshold is 0, so scripts written
+ * (ADR-0013), {@code leasevote=on} (ADR-0021), {@code snapshot=N}, a snapshot threshold
+ * (ADR-0020), and {@code expiry=T}, a session timeout (ADR-0023); without them the options are off
+ * and the threshold and timeout are 0, so scripts written
  * before any of them keep their meaning and their exact text. Since ADR-0022 it may also end
  * with {@code clients=N}, and then {@code reads=MODE} and {@code window=W}: client nodes after
  * the servers, which a {@code command} action hands operations, {@code ?key} to read. A script's
@@ -44,12 +45,14 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     private static final String LEASEVOTE = "leasevote";
     /** The optional snapshot threshold, a number of entries; 0 (the default) never compacts. */
     private static final String SNAPSHOT = "snapshot";
+    /** The optional session timeout in ticks (ADR-0023); 0 (the default) never expires a session. */
+    private static final String EXPIRY = "expiry";
     /** The optional clients (ADR-0022): how many, their read mode, and their window. */
     private static final String CLIENTS = "clients";
     private static final String READS = "reads";
     private static final String WINDOW = "window";
-    private static final List<String> OPTIONAL_KEYS = List.of(PREVOTE, CHECKQUORUM, LEASEVOTE, SNAPSHOT, CLIENTS, READS,
-            WINDOW);
+    private static final List<String> OPTIONAL_KEYS = List.of(PREVOTE, CHECKQUORUM, LEASEVOTE, SNAPSHOT, EXPIRY, CLIENTS,
+            READS, WINDOW);
 
     public LabScript {
         Objects.requireNonNull(setup, "setup");
@@ -148,6 +151,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 + (config.checkQuorum() ? " " + CHECKQUORUM + "=on" : "")
                 + (config.voteLease() ? " " + LEASEVOTE + "=on" : "")
                 + (config.snapshotThreshold() > 0 ? " " + SNAPSHOT + "=" + config.snapshotThreshold() : "")
+                + (config.sessionTimeout() > 0 ? " " + EXPIRY + "=" + config.sessionTimeout() : "")
                 + (setup.clients() > 0 ? " " + CLIENTS + "=" + setup.clients() : "")
                 + (setup.reads() != ReadMode.READ_INDEX ? " " + READS + "=" + setup.reads().label() : "")
                 + (setup.window() > 1 ? " " + WINDOW + "=" + setup.window() : "");
@@ -170,6 +174,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         boolean checkQuorum = isOn(CHECKQUORUM, values.remove(CHECKQUORUM));
         boolean voteLease = isOn(LEASEVOTE, values.remove(LEASEVOTE));
         String snapshot = values.remove(SNAPSHOT);
+        String expiry = values.remove(EXPIRY);
         String clients = values.remove(CLIENTS);
         String reads = values.remove(READS);
         String window = values.remove(WINDOW);
@@ -182,7 +187,8 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         }
         var config = new RaftConfig(Long.parseLong(timeout[0]), Long.parseLong(timeout[1]),
                 Long.parseLong(values.get("heartbeat"))).withPreVote(preVote).withCheckQuorum(checkQuorum)
-                .withVoteLease(voteLease).withSnapshotThreshold(snapshot == null ? 0 : Integer.parseInt(snapshot));
+                .withVoteLease(voteLease).withSnapshotThreshold(snapshot == null ? 0 : Integer.parseInt(snapshot))
+                .withSessionTimeout(expiry == null ? 0 : Long.parseLong(expiry));
         var conditions = new NetworkConditions(Long.parseLong(values.get("seed")),
                 Long.parseLong(values.get("jitter")), Integer.parseInt(values.get("loss")));
         return new LabSetup(Integer.parseInt(values.get("nodes")), Long.parseLong(values.get("latency")),

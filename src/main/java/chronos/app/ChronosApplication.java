@@ -61,7 +61,7 @@ public final class ChronosApplication {
             "       java -jar chronos.jar pipeline WINDOW [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
             "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
             "       java -jar chronos.jar sessions stop|reregister [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
-            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [clients=N] [reads=local|read-index|follower] [window=W]",
+            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [clients=N] [reads=local|read-index|follower] [window=W]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
             "       java -jar chronos.jar experiment PLAN",
@@ -237,11 +237,12 @@ public final class ChronosApplication {
      */
     record RaftOptions(RaftConfig config, NetworkConditions conditions) {}
 
-    /** The lab's setup: the default cluster with these network conditions, options, and threshold. */
+    /** The lab's setup: the default cluster with these network conditions, options, threshold, and timeout. */
     static LabSetup labSetup(RaftOptions raft) {
         return LabSetup.DEFAULT.with(raft.conditions()).withPreVote(raft.config().preVote())
                 .withCheckQuorum(raft.config().checkQuorum()).withVoteLease(raft.config().voteLease())
-                .withSnapshotThreshold(raft.config().snapshotThreshold());
+                .withSnapshotThreshold(raft.config().snapshotThreshold())
+                .withSessionTimeout(raft.config().sessionTimeout());
     }
 
     /**

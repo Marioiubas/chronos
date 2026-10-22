@@ -32,7 +32,8 @@ public final class LabPanelTest {
                 new TestCase("LabPanelTest.playAdvancesOneTickPerTimerFiring", () -> onEdt(suite::playAdvancesOneTickPerTimerFiring)),
                 new TestCase("LabPanelTest.inspectorShowsTheSelectedLog", () -> onEdt(suite::inspectorShowsTheSelectedLog)),
                 new TestCase("LabPanelTest.snapshotLaysOutAndPaintsWithoutADisplay", () -> onEdt(suite::snapshotLaysOutAndPaintsWithoutADisplay)),
-                new TestCase("LabPanelTest.clientsAreSquaresAndTheInspectorListsTheirOperations", () -> onEdt(suite::clientsAreSquaresAndTheInspectorListsTheirOperations))
+                new TestCase("LabPanelTest.clientsAreSquaresAndTheInspectorListsTheirOperations", () -> onEdt(suite::clientsAreSquaresAndTheInspectorListsTheirOperations)),
+                new TestCase("LabPanelTest.aClientsSessionAndItsExpiryAreShown", () -> onEdt(suite::aClientsSessionAndItsExpiryAreShown))
         );
     }
 
@@ -302,5 +303,35 @@ public final class LabPanelTest {
         assertEquals(ClusterCanvas.READ, ClusterCanvas.messageColor("ReadIndex"));
         assertEquals(ClusterCanvas.READ, ClusterCanvas.messageColor("QueryReply"));
         assertEquals(ClusterCanvas.INPUT_OTHER, ClusterCanvas.messageColor("ClientRequest"));
+    }
+
+    private void aClientsSessionAndItsExpiryAreShown() {
+        // ADR-0023, as in the lab session test: n6 registers (session 2), is cut off from t=70 to t=160, and finds
+        // its session expired after the heal; the inspector and the line under its square say so.
+        var n6 = new NodeId(6);
+        var controller = new LabController(new LabSession(LabSetup.DEFAULT.withClients(1, ReadMode.READ_INDEX, 1)
+                .withSessionTimeout(40)));
+        var panel = new LabPanel(controller);
+        var inspector = panel.inspector();
+        controller.step(60);
+        controller.select(n6, false);
+        assertEquals("2", inspector.value("session"));
+        controller.step(10);
+        controller.partitionSelected();
+        controller.step(90);
+        controller.heal();
+        controller.step(40);
+        assertEquals("expired", inspector.value("session"));
+        assertEquals("session expired", ClusterCanvas.clientLine(controller.view().client(n6)));
+        // A server shows its seven fields; the client's eighth row is left blank.
+        controller.select(N1, false);
+        assertEquals("1", inspector.value("term"));
+        assertThrows(IllegalArgumentException.class, () -> inspector.value("session"));
+        // A client that never registers shows no session.
+        var plain = new LabController(new LabSession(LabSetup.DEFAULT.withClients(1, ReadMode.READ_INDEX, 1)));
+        var plainPanel = new LabPanel(plain);
+        plain.select(n6, false);
+        assertEquals("-", plainPanel.inspector().value("session"));
+        assertEquals("read-index", ClusterCanvas.clientLine(plain.view().client(n6)));
     }
 }

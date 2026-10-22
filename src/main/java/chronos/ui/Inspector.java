@@ -28,14 +28,17 @@ final class Inspector {
     private static final List<String> FIELDS = List.of("status", "term", "voted for", "leader", "commit", "applied",
             "snapshot");
     private static final List<String> CLIENT_FIELDS = List.of("reads", "home", "window", "done", "outstanding",
-            "waiting", "abandoned");
+            "waiting", "abandoned", "session");
+    /** Rows for whichever field list is longer; the other leaves its last rows blank. */
+    private static final int ROWS = Math.max(FIELDS.size(), CLIENT_FIELDS.size());
     private static final Object[] LOG_COLUMNS = {"#", "term", "command", "committed"};
     private static final Object[] OPERATION_COLUMNS = {"#", "operation", "status", "answer"};
 
     private final JPanel panel = new JPanel(new BorderLayout(0, 8));
     private final JLabel heading = new JLabel();
-    private final List<JLabel> names = FIELDS.stream().map(JLabel::new).toList();
-    private final List<JLabel> values = FIELDS.stream().map(field -> new JLabel()).toList();
+    private final List<JLabel> names = java.util.stream.IntStream.range(0, ROWS)
+            .mapToObj(row -> new JLabel(row < FIELDS.size() ? FIELDS.get(row) : "")).toList();
+    private final List<JLabel> values = java.util.stream.IntStream.range(0, ROWS).mapToObj(row -> new JLabel()).toList();
     private List<String> shown = FIELDS;
     private final DefaultTableModel log = new DefaultTableModel(LOG_COLUMNS, 0) {
         @Override
@@ -47,7 +50,7 @@ final class Inspector {
     Inspector() {
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 16f));
         var grid = new JPanel(new GridLayout(0, 2, 8, 2));
-        for (int i = 0; i < FIELDS.size(); i++) {
+        for (int i = 0; i < ROWS; i++) {
             grid.add(names.get(i));
             grid.add(values.get(i));
         }
@@ -103,7 +106,7 @@ final class Inspector {
         long waiting = client.operations().stream().filter(op -> op.status() == ClientView.Status.WAITING).count();
         List<String> texts = List.of(client.reads().label(), client.home() == null ? "-" : client.home().toString(),
                 String.valueOf(client.window()), String.valueOf(done), String.valueOf(outstanding), String.valueOf(waiting),
-                String.valueOf(client.finished() - done));
+                String.valueOf(client.finished() - done), client.sessionText());
         for (int i = 0; i < texts.size(); i++) {
             values.get(i).setText(texts.get(i));
         }
@@ -120,8 +123,9 @@ final class Inspector {
             return;
         }
         shown = fields;
-        for (int i = 0; i < fields.size(); i++) {
-            names.get(i).setText(fields.get(i));
+        for (int i = 0; i < ROWS; i++) {
+            names.get(i).setText(i < fields.size() ? fields.get(i) : "");
+            values.get(i).setText("");
         }
         log.setColumnIdentifiers(columns);
     }

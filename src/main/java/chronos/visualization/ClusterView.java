@@ -73,7 +73,8 @@ public record ClusterView(SimTime now, List<NodeView> nodes, List<ClientView> cl
             String answer = client.answer(i).map(ClusterView::answerText).orElse(null);
             operations.add(new ClientView.Operation(texts.get(i), status, answer));
         }
-        return new ClientView(id, client.readMode(), client.policy().home(), client.policy().window(), operations);
+        return new ClientView(id, client.readMode(), client.policy().home(), client.policy().window(), operations,
+                client.policy().session() != null, client.session(), client.stopped());
     }
 
     /** A read's answer as {@code 1 @3}: the value ({@code -} for none) at the applied index it was read at. */

@@ -4,6 +4,7 @@ import chronos.consensus.ClientPolicy;
 import chronos.consensus.RaftClient;
 import chronos.consensus.RaftConfig;
 import chronos.consensus.ReadMode;
+import chronos.consensus.SessionPolicy;
 import chronos.core.NodeId;
 import chronos.network.NetworkConditions;
 import chronos.network.Topology;
@@ -20,6 +21,10 @@ import java.util.Objects;
  * timeout, {@code window} operations outstanding at most, and reads in mode {@code reads}; in
  * {@link ReadMode#FOLLOWER} mode client {@code i} (from 1) reads at server {@code i}, wrapping
  * around. Without clients the read mode is {@link ReadMode#READ_INDEX} and the window 1.
+ *
+ * <p>Since ADR-0023, with a session timeout in its configuration, the clients register, keep alive
+ * every half timeout (rounded down; none for a timeout of 1), and stop once their session expires,
+ * so cutting a client off for longer than the timeout shows it.
  */
 public record LabSetup(int nodes, long latency, RaftConfig config, NetworkConditions conditions, int clients,
         ReadMode reads, int window) {
@@ -67,6 +72,9 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
             throw new IllegalArgumentException("No lab client " + i + " among " + clients);
         }
         var policy = ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, config.electionTimeoutMax()).withWindow(window);
+        if (config.sessionTimeout() > 0) {
+            policy = policy.withSession(new SessionPolicy(config.sessionTimeout() / 2, SessionPolicy.AfterExpiry.STOP));
+        }
         return reads == ReadMode.FOLLOWER ? policy.readingAt(new NodeId((i - 1) % nodes + 1)) : policy.withReads(reads);
     }
 
@@ -93,6 +101,11 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
     /** The same setup with another snapshot threshold (ADR-0020); 0 never compacts. */
     public LabSetup withSnapshotThreshold(int entries) {
         return new LabSetup(nodes, latency, config.withSnapshotThreshold(entries), conditions, clients, reads, window);
+    }
+
+    /** The same setup with another session timeout (ADR-0023); 0 never expires a session, and clients do not register. */
+    public LabSetup withSessionTimeout(long ticks) {
+        return new LabSetup(nodes, latency, config.withSessionTimeout(ticks), conditions, clients, reads, window);
     }
 
     /** The same setup with {@code count} clients, their read mode, and their window (ADR-0022). */
