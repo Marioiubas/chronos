@@ -1,0 +1,12 @@
+# chronos-experiment/1 name=exp-0026-readers
+scenario readers-read-index
+scenario readers-follower
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+conditions jitter=1 loss=50
+chart read_ticks
+chart busiest_messages
+metrics clients
+metrics reads
+metrics load

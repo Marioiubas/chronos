@@ -3,7 +3,7 @@ title: "Experiment register"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-21
+updated: 2026-10-22
 tags: [chronos]
 ---
 
@@ -40,6 +40,7 @@ and [template](../90-templates/experiment-template.md).
 | [EXP-0023](EXP-0023-leadership-transfer.md) | How much unavailability does a leadership transfer save against crashing the leader, how often does loss stop one, and what does a lost target cost? | Verified at `42d39ed`: 3600 runs in two plans, no violations; every loss-free transfer completed and was unavailable for 4–6 ticks against a crash's 19–95 in all 800 pairs; every loss-free lost target aborted; 13–15 of 100 transfers per arm did not complete at 100‰ ([data](data/exp-0023-base-summary.csv), [data](data/exp-0023-checkquorum-summary.csv)) |
 | [EXP-0024](EXP-0024-snapshots-catch-up.md) | What does log compaction change when a server recovers far behind: how short the logs stay, how many entries the leader stops sending, and when it must send a snapshot? | Verified at `47dc664`: 1500 runs, no violations; without loss all converged and every log stayed under the threshold; compaction cut the entries carried to 29–57%; a threshold of 32 changed nothing on the wire at jitter 0; at jitter 1 followers one reply behind were sometimes sent snapshots ([data](data/exp-0024-summary.csv)) |
 | [EXP-0025](EXP-0025-membership-changes.md) | How much does a removed server left running disrupt the cluster, and what do the vote lease and PreVote change? What does link latency, against the minimum election timeout, do to adding a server, with and without snapshots? | Verified at `83e410c`: 3200 runs, no violations; without protection a removed server deposed 4–7 leaders per run; the vote lease kept one leader in every loss-free run and PreVote also kept every term; additions committed in exactly 4×latency ticks up to latency 9 and never at 10 or 12 (minimum timeout 20); snapshots did not change which committed ([removal](data/exp-0025-removal-summary.csv), [addition](data/exp-0025-addition-summary.csv)) |
+| [EXP-0026](EXP-0026-pipelining-and-follower-reads.md) | How much sooner does a client finish with several writes in flight, how often do they execute out of order, and do floors keep sessions small? What does a read at a follower cost against one at the leader, and how much does it spare the leader? | Planned: pre-registered, seeds 101–200, two plans, 1800 runs |
 
 Build duration is not a simulation benchmark. Deterministic repeatability is not
 Raft correctness, real distributed performance, or a production reliability claim.

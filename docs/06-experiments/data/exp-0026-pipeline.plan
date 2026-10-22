@@ -1,0 +1,14 @@
+# chronos-experiment/1 name=exp-0026-pipeline
+scenario pipeline-1
+scenario pipeline-2
+scenario pipeline-4
+scenario pipeline-8
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=2 loss=0
+conditions jitter=2 loss=50
+chart client_finish
+chart reordered_writes
+chart session_size
+metrics clients
+metrics sessions
