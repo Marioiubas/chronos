@@ -244,6 +244,8 @@ public final class ClientFeaturesTest {
                 receivedOfKind(transferring, N3, "ReadIndexReply"));
         // Messages that cannot be.
         assertThrows(IllegalArgumentException.class, () -> new RaftMessage.ReadIndex(0, new RequestId(N5, 1)));
+        assertThrows(NullPointerException.class, () -> new RaftMessage.ReadIndex(1, null));
+        assertThrows(NullPointerException.class, () -> new RaftMessage.ReadIndexReply(1, null, false, 0));
         assertThrows(IllegalArgumentException.class, () -> new RaftMessage.ReadIndexReply(1, new RequestId(N5, 1), false, 3));
         assertThrows(IllegalArgumentException.class, () -> new RaftMessage.ReadIndexReply(1, new RequestId(N5, 1), true, -1));
     }
