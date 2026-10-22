@@ -7,10 +7,12 @@ import java.util.Objects;
  * How a {@link RaftClient} works (ADR-0022): its retry {@code mode} (ADR-0016), its
  * {@code readMode} (ADR-0018), the {@code home} server it sends each read to first, only for
  * {@link ReadMode#FOLLOWER} reads, how many operations it keeps outstanding ({@code window}), the
- * tick it starts at, and its retry {@code timeout} in ticks.
+ * tick it starts at, and its retry {@code timeout} in ticks. With a {@code session} policy it
+ * registers first and works in a registered session (ADR-0023); null keeps the implicit session of
+ * a client that never registers.
  */
 public record ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home, int window, long start,
-        long timeout) {
+        long timeout, SessionPolicy session) {
     public ClientPolicy {
         Objects.requireNonNull(mode, "mode");
         Objects.requireNonNull(readMode, "readMode");
@@ -25,6 +27,11 @@ public record ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home,
         }
     }
 
+    /** A policy without registration. */
+    public ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home, int window, long start, long timeout) {
+        this(mode, readMode, home, window, start, timeout, null);
+    }
+
     /** One operation at a time, linearizable reads at the leader: a v1.5 client (ADR-0016). */
     public static ClientPolicy of(RaftClient.Mode mode, long start, long timeout) {
         return new ClientPolicy(mode, ReadMode.READ_INDEX, null, 1, start, timeout);
@@ -32,17 +39,22 @@ public record ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home,
 
     /** The same policy reading at the leader in {@code mode}, {@link ReadMode#LOCAL} or {@link ReadMode#READ_INDEX}. */
     public ClientPolicy withReads(ReadMode mode) {
-        return new ClientPolicy(this.mode, mode, null, window, start, timeout);
+        return new ClientPolicy(this.mode, mode, null, window, start, timeout, session);
     }
 
     /** The same policy with follower reads, each sent first to {@code server}. */
     public ClientPolicy readingAt(NodeId server) {
         return new ClientPolicy(mode, ReadMode.FOLLOWER, Objects.requireNonNull(server, "server"), window, start,
-                timeout);
+                timeout, session);
     }
 
     /** The same policy with up to {@code operations} outstanding at once. */
     public ClientPolicy withWindow(int operations) {
-        return new ClientPolicy(mode, readMode, home, operations, start, timeout);
+        return new ClientPolicy(mode, readMode, home, operations, start, timeout, session);
+    }
+
+    /** The same policy registering and keeping its session as {@code policy} says; null never registers. */
+    public ClientPolicy withSession(SessionPolicy policy) {
+        return new ClientPolicy(mode, readMode, home, window, start, timeout, policy);
     }
 }

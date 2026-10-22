@@ -63,14 +63,15 @@ H2 were not supported for that reason, not because of the protocol.
    v1.5 client, which never registers), or registration with a keep-alive
    interval (0 for none) and what to do after an expiry (item 9).
 2. **Registration.** A registering client first sends
-   `RegisterClient(sequence)`, retried like a write: to the hint or the next
-   server after a refusal, and to the next server after a timeout. A leader
+   `RegisterClient(sequence)`, retried like a write, in every mode and with a
+   new number each attempt: to the hint or the next server after a refusal,
+   and to the next server after a timeout. A leader
    appends a register entry, `LogEntry(term, register, RequestId(client,
    sequence))`. When it applies, every server opens a session for the client
    whose identifier is the entry's index (Figure 6.1). The leader that
    appended it answers `RegisterReply(sequence, session, leaderHint)`; a
    refusal carries session 0. The client keeps the session of the first
-   success, and starts its operations only then.
+   success, observes `SessionOpened`, and starts its operations only then.
    - A retried registration can append a second register entry; the client
      never uses that session, and it expires like any idle one. Figure 6.1
      does not filter registrations either.
@@ -104,9 +105,11 @@ H2 were not supported for that reason, not because of the protocol.
    time that interval passes with nothing outstanding, a request with the
    reserved command `keepalive` in its session. It is appended and committed
    like a write. Applying it changes nothing but the session's activity, and
-   the metrics do not count it as a command. It is not retried.
+   the metrics do not count it as a command. It is not retried: if it is
+   refused, or unanswered by the next interval, the client only moves its
+   guess at the leader (to the hint, else the next server).
 9. **After an expiry.** A client that is told its session expired observes
-   `SessionExpired` and, by its policy, either:
+   `SessionLost` and, by its policy, either:
    - **stops:** abandons every operation outstanding or waiting, and any it is
      handed later (LogCabin crashes the client); or
    - **registers again:** opens a new session and resends its outstanding
@@ -190,7 +193,8 @@ H2 were not supported for that reason, not because of the protocol.
 ## Consequences
 
 - New types: `SessionPolicy`, `RegisterClient`, `RegisterReply`,
-  `SessionExpired`, and the session-opening observation. `LogEntry` gains a
+  `RegisteredSession` (a snapshot's copy), the server's `SessionExpired`, and
+  the client's `SessionOpened` and `SessionLost`. `LogEntry` gains a
   time; `RequestId`, `ClientRequest`, and `ClientReply` gain a session or an
   expiry flag; `EntryApplied` gains the expired outcome; `Snapshot` gains
   registered sessions; `RaftConfig` gains the timeout; `ClusterShape`, the

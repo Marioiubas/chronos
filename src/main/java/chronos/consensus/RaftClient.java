@@ -30,12 +30,23 @@ import java.util.TreeSet;
  * keeps that many operations outstanding, each in a slot with its own retry timer, and sends
  * with each write its acknowledged floor. With {@link ReadMode#FOLLOWER} each read goes first to
  * the policy's home server. A window of 1 behaves exactly as before.
+ *
+ * <p>Since v1.12 (ADR-0023) a client whose policy has a {@link SessionPolicy} registers at its start
+ * tick, retrying like a write, and starts its operations once registered; its writes then name its
+ * session. Each keep-alive interval that passes with nothing outstanding, it sends a keep-alive,
+ * which is not retried: an unanswered one only moves its guess at the leader. Told its session
+ * expired, it stops, abandoning every operation it has not finished and any handed to it later, or
+ * registers again and resends its outstanding operations in the new session.
  */
 public final class RaftClient implements NodeBehavior {
     /** Fires once, at the start tick. */
     public static final String START_TIMER = "start";
     /** The retry timeout of the outstanding request, for a client with a window of 1. */
     public static final String REQUEST_TIMER = "request";
+    /** The retry timeout of an outstanding registration (ADR-0023). */
+    public static final String REGISTER_TIMER = "register";
+    /** Fires every keep-alive interval while the client holds a session (ADR-0023). */
+    public static final String KEEPALIVE_TIMER = "keepalive";
 
     /** What the client does when a request is refused or unanswered. */
     public enum Mode {
@@ -73,7 +84,7 @@ public final class RaftClient implements NodeBehavior {
         OUTSTANDING,
         /** A write acknowledged, or a read answered. */
         COMPLETED,
-        /** A write given up at most once. */
+        /** A write given up at most once, or any operation of a client that stopped after its session expired. */
         ABANDONED
     }
 
@@ -116,6 +127,20 @@ public final class RaftClient implements NodeBehavior {
     /** How each finished operation ended, by position; a read's answer too. */
     private final TreeMap<Integer, Outcome> finished = new TreeMap<>();
     private final TreeMap<Integer, QueryAnswered> answers = new TreeMap<>();
+    /** The registered session the client works in (ADR-0023); 0 before it registers, after it lost one, or never. */
+    private long session;
+    /** The first sequence number of the current session: an answer to an earlier number is about an older one. */
+    private long sessionSince;
+    /** Whether a registration is outstanding; its latest attempt's number, where that went, and attempts so far. */
+    private boolean registering;
+    private long registerSequence;
+    private NodeId registerTarget;
+    private int registerAttempts;
+    /** Whether the client stopped after its session expired: it starts nothing more. */
+    private boolean stopped;
+    /** The latest keep-alive without an answer, and where it went; 0 when none. */
+    private long keepAliveSequence;
+    private NodeId keepAliveTarget;
 
     /** A client with one operation at a time whose reads, if any, are linearizable. */
     public RaftClient(List<NodeId> servers, List<String> operations, Mode mode, long start, long timeout) {
@@ -191,19 +216,32 @@ public final class RaftClient implements NodeBehavior {
         return position < nextOperation ? Outcome.OUTSTANDING : Outcome.WAITING;
     }
 
+    /** The registered session the client works in now; 0 when it has none (ADR-0023). */
+    public long session() {
+        return session;
+    }
+
+    /** True once the client stopped after its session expired (ADR-0023). */
+    public boolean stopped() {
+        return stopped;
+    }
+
     /** The answer to the read at {@code position}, once it completed. */
     public Optional<QueryAnswered> answer(int position) {
         return Optional.ofNullable(answers.get(position));
     }
 
     /**
-     * Fails as handing this client {@code operation} would: a read of an invalid key, or a write
-     * it already has. Lets a caller refuse an operation before it is scheduled.
+     * Fails as handing this client {@code operation} would: a read of an invalid key, a write it
+     * already has, or a command reserved for servers and keep-alives (ADR-0023). Lets a caller refuse
+     * an operation before it is scheduled.
      */
     public void requireNew(String operation) {
         Objects.requireNonNull(operation, "operation");
         if (isRead(operation)) {
             ClientQuery.requireKey(keyOf(operation));
+        } else if (RaftNode.serverMade(operation) || operation.equals(RaftNode.KEEPALIVE)) {
+            throw new IllegalArgumentException("A client's commands exclude the reserved " + operation);
         } else if (operations.contains(operation)) {
             throw new IllegalArgumentException("A client's commands must be distinct: " + operation);
         }
@@ -219,7 +257,7 @@ public final class RaftClient implements NodeBehavior {
         if (servers.contains(context.self())) {
             throw new IllegalStateException(context.self() + " cannot be its own server");
         }
-        if (operations.isEmpty()) {
+        if (operations.isEmpty() && policy.session() == null) {
             begun = true;
         } else {
             context.startTimer(START_TIMER, policy.start());
@@ -229,6 +267,7 @@ public final class RaftClient implements NodeBehavior {
     /**
      * A further operation from the scenario: started at once if a slot is free, else queued.
      * Before the start tick a client with operations starts nothing: its first one is still waiting.
+     * A client that stopped abandons it (ADR-0023).
      */
     @Override
     public void onInput(NodeContext context, MessageBody input) {
@@ -236,7 +275,9 @@ public final class RaftClient implements NodeBehavior {
             throw new IllegalArgumentException("Not a client operation: " + input);
         }
         add(operation);
-        if (begun) {
+        if (stopped) {
+            abandonWaiting(context);
+        } else {
             fill(context);
         }
     }
@@ -249,10 +290,26 @@ public final class RaftClient implements NodeBehavior {
 
     @Override
     public void onTimer(NodeContext context, String timer) {
-        if (timer.equals(START_TIMER)) {
-            begun = true;
-            fill(context);
-            return;
+        switch (timer) {
+            case START_TIMER -> {
+                begun = true;
+                if (policy.session() != null) {
+                    register(context);
+                } else {
+                    fill(context);
+                }
+                return;
+            }
+            case REGISTER_TIMER -> {
+                guess = after(registerTarget);
+                sendRegistration(context);
+                return;
+            }
+            case KEEPALIVE_TIMER -> {
+                keepAlive(context);
+                return;
+            }
+            default -> { }
         }
         Outstanding outstanding = null;
         for (Outstanding candidate : slots.values()) {
@@ -275,6 +332,21 @@ public final class RaftClient implements NodeBehavior {
     public void onMessage(NodeContext context, Message message) {
         if (!servers.contains(message.source())) {
             throw new IllegalArgumentException("Reply from non-server " + message.source());
+        }
+        switch (message.body()) {
+            case RegisterReply reply -> {
+                onRegisterReply(context, message.source(), reply);
+                return;
+            }
+            case ClientReply reply when reply.expired() -> {
+                onSessionExpired(context, reply);
+                return;
+            }
+            case ClientReply reply when keepAliveSequence != 0 && reply.sequence() == keepAliveSequence -> {
+                onKeepAliveReply(message.source(), reply);
+                return;
+            }
+            default -> { }
         }
         long replySequence;
         boolean success;
@@ -326,8 +398,8 @@ public final class RaftClient implements NodeBehavior {
             finish(context, outstanding);
             return;
         }
-        if (!message.source().equals(outstanding.target) || replySequence != outstanding.sequence) {
-            return; // a refusal of a request the client no longer waits on
+        if (!message.source().equals(outstanding.target) || replySequence != outstanding.sequence || !working()) {
+            return; // a refusal of a request the client no longer waits on, or sent before its session expired
         }
         context.cancelTimer(timerOf(outstanding));
         boolean useful = hint != null && servers.contains(hint);
@@ -347,8 +419,7 @@ public final class RaftClient implements NodeBehavior {
         if (isRead(operations.get(outstanding.operation))) {
             send(context, outstanding, true);
         } else if (policy.mode() == Mode.AT_MOST_ONCE) {
-            context.observe(new CommandAbandoned(operations.get(outstanding.operation)));
-            finished.put(outstanding.operation, Outcome.ABANDONED);
+            abandon(context, outstanding.operation);
             finish(context, outstanding);
         } else {
             send(context, outstanding, policy.mode() == Mode.AT_LEAST_ONCE);
@@ -361,8 +432,11 @@ public final class RaftClient implements NodeBehavior {
         fill(context);
     }
 
-    /** Starts operations in order while a slot is free. */
+    /** Starts operations in order while a slot is free, once the client works. */
     private void fill(NodeContext context) {
+        if (!working()) {
+            return;
+        }
         while (nextOperation < operations.size() && slots.size() < policy.window()) {
             int slot = 1;
             while (slots.containsKey(slot)) {
@@ -397,9 +471,135 @@ public final class RaftClient implements NodeBehavior {
             context.send(outstanding.target, new ClientQuery(outstanding.sequence, keyOf(operation), policy.readMode()));
         } else {
             long floor = policy.window() > 1 ? unanswered.first() : 0;
-            context.send(outstanding.target, new ClientRequest(outstanding.sequence, operation, floor));
+            context.send(outstanding.target, new ClientRequest(outstanding.sequence, operation, floor, session));
         }
         context.startTimer(timerOf(outstanding), policy.timeout());
+    }
+
+    /**
+     * Whether the client performs operations now: from its start tick, unless it stopped; and, with a
+     * session policy, only while it holds a session.
+     */
+    private boolean working() {
+        return begun && !stopped && (policy.session() == null || session != 0);
+    }
+
+    /** ADR-0023: starts a registration; operations wait until it succeeds. */
+    private void register(NodeContext context) {
+        registering = true;
+        registerAttempts = 0;
+        sendRegistration(context);
+    }
+
+    /** Sends a registration attempt, with a new number, to the guessed leader. */
+    private void sendRegistration(NodeContext context) {
+        registerSequence = nextSequence++;
+        registerTarget = guess;
+        registerAttempts++;
+        context.send(guess, new RegisterClient(registerSequence));
+        context.startTimer(REGISTER_TIMER, policy.timeout());
+    }
+
+    /**
+     * The first success of any attempt opens the session: the client resends what was outstanding,
+     * with new numbers, and starts what waits. A refusal of the latest attempt sends another to the
+     * hint, or else to the next server.
+     */
+    private void onRegisterReply(NodeContext context, NodeId source, RegisterReply reply) {
+        if (!registering) {
+            return; // an answer to a registration already settled
+        }
+        if (reply.registered()) {
+            context.cancelTimer(REGISTER_TIMER);
+            registering = false;
+            session = reply.session();
+            sessionSince = nextSequence;
+            guess = reply.leaderHint();
+            context.observe(new SessionOpened(session, registerAttempts));
+            if (policy.session().keepAlive() > 0) {
+                context.startTimer(KEEPALIVE_TIMER, policy.session().keepAlive());
+            }
+            for (Outstanding outstanding : List.copyOf(slots.values())) {
+                send(context, outstanding, true);
+            }
+            fill(context);
+            return;
+        }
+        if (!source.equals(registerTarget) || reply.sequence() != registerSequence) {
+            return; // a refusal of an attempt the client no longer waits on
+        }
+        context.cancelTimer(REGISTER_TIMER);
+        boolean useful = reply.leaderHint() != null && servers.contains(reply.leaderHint());
+        guess = useful ? reply.leaderHint() : after(source);
+        sendRegistration(context);
+    }
+
+    /**
+     * ADR-0023: the current session expired. The client forgets its keep-alive and its outstanding
+     * requests' numbers, and stops or registers again. An answer about an older session changes nothing.
+     */
+    private void onSessionExpired(NodeContext context, ClientReply reply) {
+        if (session == 0 || reply.sequence() < sessionSince) {
+            return;
+        }
+        context.observe(new SessionLost(session));
+        session = 0;
+        keepAliveSequence = 0;
+        context.cancelTimer(KEEPALIVE_TIMER);
+        unanswered.clear();
+        for (Outstanding outstanding : slots.values()) {
+            context.cancelTimer(timerOf(outstanding));
+        }
+        if (policy.session().afterExpiry() == SessionPolicy.AfterExpiry.STOP) {
+            stopped = true;
+            for (Outstanding outstanding : List.copyOf(slots.values())) {
+                abandon(context, outstanding.operation);
+            }
+            slots.clear();
+            abandonWaiting(context);
+        } else {
+            register(context);
+        }
+    }
+
+    /**
+     * Each interval: if the last keep-alive went unanswered and the guess has not moved since, the next
+     * server becomes the guess; with nothing outstanding, a new keep-alive goes to the guess.
+     */
+    private void keepAlive(NodeContext context) {
+        context.startTimer(KEEPALIVE_TIMER, policy.session().keepAlive());
+        if (keepAliveSequence != 0 && guess.equals(keepAliveTarget)) {
+            guess = after(keepAliveTarget);
+        }
+        keepAliveSequence = 0;
+        if (!slots.isEmpty()) {
+            return;
+        }
+        keepAliveSequence = nextSequence++;
+        keepAliveTarget = guess;
+        context.send(guess, new ClientRequest(keepAliveSequence, RaftNode.KEEPALIVE, 0, session));
+    }
+
+    /** A refusal of the latest keep-alive moves the guess to the hint, or else to the next server, unless it moved already. */
+    private void onKeepAliveReply(NodeId source, ClientReply reply) {
+        keepAliveSequence = 0;
+        if (!reply.applied() && source.equals(keepAliveTarget) && guess.equals(keepAliveTarget)) {
+            boolean useful = reply.leaderHint() != null && servers.contains(reply.leaderHint());
+            guess = useful ? reply.leaderHint() : after(source);
+        }
+    }
+
+    /** Gives up the operation at {@code position}. */
+    private void abandon(NodeContext context, int position) {
+        finished.put(position, Outcome.ABANDONED);
+        context.observe(new CommandAbandoned(operations.get(position)));
+    }
+
+    /** Gives up every operation not started yet. */
+    private void abandonWaiting(NodeContext context) {
+        while (nextOperation < operations.size()) {
+            abandon(context, nextOperation++);
+        }
     }
 
     /** {@code request} with a window of 1, as before ADR-0022; else one timer per slot. */

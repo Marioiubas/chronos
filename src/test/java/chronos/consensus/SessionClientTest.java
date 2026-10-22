@@ -1,0 +1,179 @@
+package chronos.consensus;
+
+import chronos.consensus.RaftClientTest.Planned;
+import chronos.consensus.RaftClientTest.Setup;
+import chronos.core.NodeId;
+import chronos.core.SimTime;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import chronos.testing.TestSupport.TestCase;
+import static chronos.consensus.RaftClientTest.setup;
+import static chronos.consensus.RaftClientTest.timers;
+import static chronos.testing.TestSupport.*;
+
+/** ADR-0023: one real RaftClient (n4) with a session policy against scripted servers n1 to n3. Latency 1. */
+public final class SessionClientTest {
+    private static final NodeId N1 = new NodeId(1);
+    private static final NodeId N2 = new NodeId(2);
+    private static final NodeId N3 = new NodeId(3);
+    private static final NodeId N4 = new NodeId(4);
+    private static final List<NodeId> SERVERS = List.of(N1, N2, N3);
+    private static final SessionPolicy STOP = new SessionPolicy(0, SessionPolicy.AfterExpiry.STOP);
+    private static final SessionPolicy REREGISTER = new SessionPolicy(0, SessionPolicy.AfterExpiry.REREGISTER);
+
+    public static List<TestCase> cases() {
+        var suite = new SessionClientTest();
+        return List.of(
+                new TestCase("SessionClientTest.registersBeforeItsOperationsRetryingLikeAWrite", suite::registersBeforeItsOperationsRetryingLikeAWrite),
+                new TestCase("SessionClientTest.keepAlivesGoOnlyWhenIdleAndMoveTheGuessWhenUnanswered", suite::keepAlivesGoOnlyWhenIdleAndMoveTheGuessWhenUnanswered),
+                new TestCase("SessionClientTest.aStoppingClientAbandonsEverythingAfterAnExpiry", suite::aStoppingClientAbandonsEverythingAfterAnExpiry),
+                new TestCase("SessionClientTest.aReregisteringClientResendsWithNewNumbersInItsNewSession", suite::aReregisteringClientResendsWithNewNumbersInItsNewSession),
+                new TestCase("SessionClientTest.sessionPoliciesAndReservedCommands", suite::sessionPoliciesAndReservedCommands)
+        );
+    }
+
+    private static Map<NodeId, List<Planned>> plans(Object... nodesAndPlans) {
+        var plans = new TreeMap<NodeId, List<Planned>>();
+        for (int i = 0; i < nodesAndPlans.length; i += 2) {
+            @SuppressWarnings("unchecked")
+            var plan = (List<Planned>) nodesAndPlans[i + 1];
+            plans.put((NodeId) nodesAndPlans[i], plan);
+        }
+        return plans;
+    }
+
+    private static RaftClient client(SessionPolicy session, int window, String... operations) {
+        return new RaftClient(SERVERS, List.of(operations),
+                ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 10).withWindow(window).withSession(session));
+    }
+
+    private static Planned to4(long at, chronos.network.MessageBody body) {
+        return new Planned(at, N4, body);
+    }
+
+    private static void run(Setup setup, long until) {
+        setup.network().runUntil(new SimTime(until), 10_000);
+    }
+
+    private void registersBeforeItsOperationsRetryingLikeAWrite() {
+        // n1 refuses the first attempt with n2 as the hint (t=3); n2 never answers, so the timer sends the third
+        // attempt to n3 (t=13), which registers the client as session 7 (t=15). Only then does x=1 go out, in
+        // session 7, to the leader that answered. A stale refusal of attempt 1 (t=6) and a late success of attempt
+        // 2 (t=17) change nothing; x=3, handed over at t=5, waits behind x=1 and x=2.
+        var client = client(STOP, 1, "x=1", "x=2");
+        var setup = setup(4, client, plans(
+                N1, List.of(to4(2, new RegisterReply(1, 0, N2)), to4(5, new RegisterReply(1, 0, N1))),
+                N2, List.of(to4(16, new RegisterReply(2, 5, N2))),
+                N3, List.of(to4(14, new RegisterReply(3, 7, N3)), to4(16, new ClientReply(4, true, N3)))));
+        setup.network().scheduleInput(new SimTime(5), N4, new ClientCommand("x=3"));
+        run(setup, 12);
+        assertEquals(0, client.started());
+        assertEquals(0L, client.session());
+        run(setup, 19);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]", "n2 t=4 RegisterClient[sequence=2]",
+                "n3 t=14 RegisterClient[sequence=3]",
+                "n3 t=16 ClientRequest[sequence=4, command=x=1, session=7]",
+                "n3 t=18 ClientRequest[sequence=5, command=x=2, session=7]"), setup.requests());
+        assertEquals(List.of("t=15 SessionOpened[session=7, attempts=3]", "t=17 CommandCompleted[command=x=1, attempts=1]"),
+                setup.notes());
+        assertEquals(7L, client.session());
+        assertEquals(List.of("t=1 start", "t=13 register"), timers(setup));
+    }
+
+    private void keepAlivesGoOnlyWhenIdleAndMoveTheGuessWhenUnanswered() {
+        // Registered at t=3 with a keep-alive every 5 ticks. n1 answers the first keep-alive (t=8) but not the
+        // second (t=13): at t=18 the next server, n2, becomes the guess. n2 refuses with n3 as the hint, so the
+        // fourth goes to n3 (t=23).
+        var idle = new RaftClient(SERVERS, List.of(), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 10)
+                .withSession(new SessionPolicy(5, SessionPolicy.AfterExpiry.STOP)));
+        var setup = setup(4, idle, plans(
+                N1, List.of(to4(2, new RegisterReply(1, 2, N1)), to4(9, new ClientReply(2, true, N1))),
+                N2, List.of(to4(19, new ClientReply(4, false, N3)))));
+        run(setup, 25);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
+                "n1 t=14 ClientRequest[sequence=3, command=keepalive, session=2]",
+                "n2 t=19 ClientRequest[sequence=4, command=keepalive, session=2]",
+                "n3 t=24 ClientRequest[sequence=5, command=keepalive, session=2]"), setup.requests());
+        assertEquals(List.of("t=3 SessionOpened[session=2, attempts=1]"), setup.notes());
+        // While an operation is outstanding, the interval passes without a keep-alive: x=1 is out from t=3 to
+        // t=10, so the timer at t=6 and t=9 sends nothing, and the one at t=12 does.
+        var busy = new RaftClient(SERVERS, List.of("x=1"), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 10)
+                .withSession(new SessionPolicy(3, SessionPolicy.AfterExpiry.STOP)));
+        var busySetup = setup(4, busy, plans(
+                N1, List.of(to4(2, new RegisterReply(1, 2, N1)), to4(9, new ClientReply(2, true, N1)))));
+        run(busySetup, 13);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=4 ClientRequest[sequence=2, command=x=1, session=2]",
+                "n1 t=13 ClientRequest[sequence=3, command=keepalive, session=2]"), busySetup.requests());
+        assertEquals(List.of("t=1 start", "t=6 keepalive", "t=9 keepalive", "t=12 keepalive"), timers(busySetup));
+    }
+
+    private void aStoppingClientAbandonsEverythingAfterAnExpiry() {
+        // Session 4 opens at t=3; n1 answers x=1 that the session expired (t=5). The client gives up x=1, x=2,
+        // and the read, and x=3, handed over at t=8, at once. Its retry timer no longer fires.
+        var client = client(STOP, 1, "x=1", "x=2", "?x");
+        var setup = setup(4, client, plans(
+                N1, List.of(to4(2, new RegisterReply(1, 4, N1)), to4(4, ClientReply.sessionExpired(2, N1)))));
+        setup.network().scheduleInput(new SimTime(8), N4, new ClientCommand("x=3"));
+        run(setup, 30);
+        assertEquals(List.of("t=3 SessionOpened[session=4, attempts=1]", "t=5 SessionLost[session=4]",
+                "t=5 CommandAbandoned[command=x=1]", "t=5 CommandAbandoned[command=x=2]",
+                "t=5 CommandAbandoned[command=?x]", "t=8 CommandAbandoned[command=x=3]"), setup.notes());
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]", "n1 t=4 ClientRequest[sequence=2, command=x=1, session=4]"),
+                setup.requests());
+        assertEquals(List.of("t=1 start"), timers(setup));
+        assertTrue(client.stopped());
+        assertEquals(0L, client.session());
+        for (int position = 0; position < 4; position++) {
+            assertEquals(RaftClient.Outcome.ABANDONED, client.outcome(position));
+        }
+    }
+
+    private void aReregisteringClientResendsWithNewNumbersInItsNewSession() {
+        // Session 3 opens at t=3, and x=1 and x=2 go out together. x=2 succeeds (t=5); x=1's answer says the
+        // session expired (t=7). The client registers again; a refusal of x=1's old number while it does (t=8)
+        // is ignored. Session 9 opens at t=9, and x=1 goes out again with a new number and floor. An expiry
+        // answer about the old session (t=11) changes nothing.
+        var client = client(REREGISTER, 2, "x=1", "x=2");
+        var setup = setup(4, client, plans(
+                N1, List.of(to4(4, new ClientReply(3, true, N1)), to4(2, new RegisterReply(1, 3, N1)),
+                        to4(6, ClientReply.sessionExpired(2, N1)), to4(7, new ClientReply(2, false, N2)),
+                        to4(8, new RegisterReply(4, 9, N1)), to4(10, new ClientReply(5, true, N1))),
+                N2, List.of(to4(10, ClientReply.sessionExpired(3, N2)))));
+        run(setup, 20);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=4 ClientRequest[sequence=2, command=x=1, session=3, floor=2]",
+                "n1 t=4 ClientRequest[sequence=3, command=x=2, session=3, floor=2]",
+                "n1 t=8 RegisterClient[sequence=4]",
+                "n1 t=10 ClientRequest[sequence=5, command=x=1, session=9, floor=5]"), setup.requests());
+        assertEquals(List.of("t=3 SessionOpened[session=3, attempts=1]", "t=5 CommandCompleted[command=x=2, attempts=1]",
+                "t=7 SessionLost[session=3]", "t=9 SessionOpened[session=9, attempts=1]",
+                "t=11 CommandCompleted[command=x=1, attempts=2]"), setup.notes());
+        assertEquals(9L, client.session());
+        assertFalse(client.stopped());
+        assertEquals(List.of("t=1 start"), timers(setup));
+    }
+
+    private void sessionPoliciesAndReservedCommands() {
+        assertEquals("reregister", SessionPolicy.AfterExpiry.REREGISTER.label());
+        assertEquals(SessionPolicy.AfterExpiry.STOP, SessionPolicy.AfterExpiry.parse("stop"));
+        assertThrows(IllegalArgumentException.class, () -> SessionPolicy.AfterExpiry.parse("crash"));
+        assertThrows(IllegalArgumentException.class, () -> new SessionPolicy(-1, SessionPolicy.AfterExpiry.STOP));
+        assertThrows(NullPointerException.class, () -> new SessionPolicy(5, null));
+        // Every other change keeps the session policy.
+        var policy = ClientPolicy.of(RaftClient.Mode.AT_LEAST_ONCE, 3, 20).withSession(STOP);
+        assertEquals(STOP, policy.withWindow(4).withReads(ReadMode.LOCAL).readingAt(N2).session());
+        assertEquals(null, ClientPolicy.of(RaftClient.Mode.AT_LEAST_ONCE, 3, 20).session());
+        assertEquals(null, policy.withSession(null).session());
+        // No client sends a server's command or a keep-alive of its own.
+        for (String reserved : List.of(RaftNode.NOOP, RaftNode.CONFIG, RaftNode.REGISTER, RaftNode.KEEPALIVE)) {
+            assertThrows(IllegalArgumentException.class, () -> client(null, 1, reserved));
+            assertThrows(IllegalArgumentException.class, () -> client(null, 1, "x=1").requireNew(reserved));
+        }
+        assertThrows(IllegalArgumentException.class, () -> new SessionOpened(0, 1));
+        assertThrows(IllegalArgumentException.class, () -> new SessionOpened(2, 0));
+        assertThrows(IllegalArgumentException.class, () -> new SessionLost(0));
+    }
+}

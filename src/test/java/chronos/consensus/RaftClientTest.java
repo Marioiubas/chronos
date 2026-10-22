@@ -28,7 +28,7 @@ public final class RaftClientTest {
     private static final List<NodeId> SERVERS = List.of(N1, N2, N3);
 
     /** A message a scripted server sends at tick {@code at} (at >= 1). */
-    private record Planned(long at, NodeId to, MessageBody body) {}
+    record Planned(long at, NodeId to, MessageBody body) {}
 
     /** Sends its plan via timers and records what it receives. */
     private static final class Server implements NodeBehavior {
@@ -58,7 +58,7 @@ public final class RaftClientTest {
         }
     }
 
-    private record Setup(SimulatedNetwork network, Map<NodeId, Server> servers) {
+    record Setup(SimulatedNetwork network, Map<NodeId, Server> servers) {
         /** What every server received, as {@code nX t=T body}, in server order. */
         List<String> requests() {
             var all = new ArrayList<String>();
@@ -80,7 +80,7 @@ public final class RaftClientTest {
     }
 
     /** n4 is the client, starting at t=1; nodes 1-3 (and any others) are scripted. */
-    private static Setup setup(int size, RaftClient client, Map<NodeId, List<Planned>> plans) {
+    static Setup setup(int size, RaftClient client, Map<NodeId, List<Planned>> plans) {
         var servers = new TreeMap<NodeId, Server>();
         var network = new SimulatedNetwork(Topology.fullMesh(size, 1), id -> {
             if (id.equals(N4)) {
@@ -95,7 +95,7 @@ public final class RaftClientTest {
     }
 
     /** The client's timer firings, as {@code t=T name}. */
-    private static List<String> timers(Setup setup) {
+    static List<String> timers(Setup setup) {
         var fired = new ArrayList<String>();
         for (TraceEvent event : setup.network().trace()) {
             if (event instanceof TraceEvent.TimerFired(SimTime time, NodeId node, String name) && node.equals(N4)) {
