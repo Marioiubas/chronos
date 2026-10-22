@@ -44,6 +44,11 @@ final class Sessions {
         return new TreeMap<>(floors);
     }
 
+    /** The most numbers one client's session keeps; 0 without sessions. */
+    int largest() {
+        return executed.values().stream().mapToInt(TreeSet::size).max().orElse(0);
+    }
+
     /** No sessions, as at the start of the log. */
     void clear() {
         executed.clear();

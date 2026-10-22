@@ -287,6 +287,16 @@ public final class RaftNode implements NodeBehavior {
         return lastApplied;
     }
 
+    /** The value this server's state machine gives {@code key} now (ADR-0018), or null if nothing set it. */
+    public String value(String key) {
+        return values.get(key);
+    }
+
+    /** The most sequence numbers this server's state machine keeps for one client (ADR-0022). */
+    public int largestSession() {
+        return sessions.largest();
+    }
+
     /** The latest membership this server knows, committed or not (ADR-0021). */
     public Membership membership() {
         return membership;

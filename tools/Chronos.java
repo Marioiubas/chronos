@@ -273,6 +273,14 @@ public final class Chronos {
                 "membership-remove-leasevote-trace.txt");
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-membership.plan"), "experiment-membership.csv",
                 "experiment-membership.csv");
+        for (String window : List.of("1", "4")) {
+            verifyDemo(List.of("pipeline", window), "pipeline-" + window + ".trace", "pipeline-" + window + "-trace.txt");
+        }
+        for (String mode : List.of("read-index", "follower")) {
+            verifyDemo(List.of("readers", mode), "readers-" + mode + ".trace", "readers-" + mode + "-trace.txt");
+        }
+        verifyDemo(List.of("experiment", "src/test/fixtures/experiment-clients-v111.plan"), "experiment-clients-v111.csv",
+                "experiment-clients-v111.csv");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 

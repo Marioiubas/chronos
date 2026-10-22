@@ -9,6 +9,7 @@ import chronos.consensus.LogEntry;
 import chronos.consensus.MembershipChangeAborted;
 import chronos.consensus.MembershipChangeCommitted;
 import chronos.consensus.MembershipChangeStarted;
+import chronos.consensus.QueryAnswered;
 import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftInvariants;
 import chronos.consensus.RaftMessage;
@@ -19,6 +20,7 @@ import chronos.consensus.Role;
 import chronos.consensus.SnapshotInstalled;
 import chronos.consensus.SnapshotTaken;
 import chronos.consensus.Transfers;
+import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.network.Message;
 import chronos.network.TraceEvent;
@@ -33,8 +35,8 @@ import java.util.TreeSet;
 /**
  * Every {@link Metric} of one finished run, computed from the typed trace and the final
  * cluster, never from text. A value is missing only where a metric says so. Client, read,
- * transfer, snapshot, and membership metrics (ADR-0016, ADR-0018, ADR-0019, ADR-0020, ADR-0021)
- * are 0 in a run without them; {@link Metric#ENTRIES_SENT} and {@link Metric#MAX_LOG} are measured
+ * transfer, snapshot, membership, and session metrics (ADR-0016, ADR-0018, ADR-0019, ADR-0020, ADR-0021,
+ * ADR-0022) are 0 in a run without them, except {@link Metric#CLIENT_FINISH}, which is then missing; {@link Metric#ENTRIES_SENT} and {@link Metric#MAX_LOG} are measured
  * in every run. No-op and configuration entries are not client commands, so the accepted and
  * applied counts leave them out.
  */
@@ -77,10 +79,15 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         var changeStarts = new TreeMap<Long, SimTime>();
         // Each log index applied for a client request, once: whether it executed, and which command it was.
         var clientEntries = new TreeMap<Long, EntryApplied>();
+        // Messages each node sent and received (ADR-0022).
+        var traffic = new TreeMap<NodeId, Long>();
+        long answered = 0;
+        long lastCompletion = 0;
         for (TraceEvent event : cluster.network().trace()) {
             switch (event) {
                 case TraceEvent.Sent(_, Message message) -> {
                     sent++;
+                    traffic.merge(message.source(), 1L, Long::sum);
                     switch (message.body()) {
                         case ClientRequest _ -> requests++;
                         case RaftMessage.InstallSnapshot _ -> snapshotsSent++;
@@ -88,7 +95,10 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                         default -> { }
                     }
                 }
-                case TraceEvent.Delivered _ -> delivered++;
+                case TraceEvent.Delivered(_, Message message) -> {
+                    delivered++;
+                    traffic.merge(message.destination(), 1L, Long::sum);
+                }
                 case TraceEvent.Dropped _ -> dropped++;
                 case TraceEvent.Input _ -> commands++;
                 case TraceEvent.Observed(SimTime time, _, RaftState state) -> {
@@ -98,7 +108,14 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                     }
                 }
                 case TraceEvent.Observed(_, _, CommandRejected _) -> rejected++;
-                case TraceEvent.Observed(_, _, CommandCompleted _) -> completed++;
+                case TraceEvent.Observed(SimTime time, _, CommandCompleted _) -> {
+                    completed++;
+                    lastCompletion = Math.max(lastCompletion, time.ticks());
+                }
+                case TraceEvent.Observed(SimTime time, _, QueryAnswered _) -> {
+                    answered++;
+                    lastCompletion = Math.max(lastCompletion, time.ticks());
+                }
                 case TraceEvent.Observed(_, _, SnapshotTaken _) -> snapshotsTaken++;
                 case TraceEvent.Observed(_, _, SnapshotInstalled _) -> snapshotsInstalled++;
                 case TraceEvent.Observed(SimTime time, _, MembershipChangeStarted started) -> {
@@ -180,7 +197,44 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         values.put(Metric.MEMBERSHIP_COMMITTED, OptionalLong.of(changesCommitted));
         values.put(Metric.MEMBERSHIP_ABORTED, OptionalLong.of(changesAborted));
         values.put(Metric.MEMBERSHIP_TICKS, OptionalLong.of(changeTicks));
+        long operations = cluster.clients().values().stream().mapToLong(client -> client.operations().size()).sum();
+        values.put(Metric.CLIENT_FINISH, operations > 0 && completed + answered == operations
+                ? OptionalLong.of(lastCompletion) : OptionalLong.empty());
+        values.put(Metric.REORDERED_WRITES, OptionalLong.of(reordered(cluster, clientEntries)));
+        values.put(Metric.SESSION_SIZE, OptionalLong.of(cluster.members().stream()
+                .mapToLong(id -> cluster.node(id).largestSession()).max().orElse(0)));
+        values.put(Metric.BUSIEST_MESSAGES, OptionalLong.of(cluster.members().stream()
+                .mapToLong(id -> traffic.getOrDefault(id, 0L)).max().orElse(0)));
         return new RunMetrics(values);
+    }
+
+    /**
+     * ADR-0022: for each client, its writes in the order it issued them, each at the index of its first
+     * execution; a write counts when a write issued after it was first executed at a lower index.
+     */
+    private static long reordered(RaftCluster cluster, TreeMap<Long, EntryApplied> clientEntries) {
+        var firstExecution = new TreeMap<String, Long>();
+        for (EntryApplied entry : clientEntries.values()) {
+            if (entry.executed()) {
+                firstExecution.putIfAbsent(entry.request().client() + " " + entry.command(), entry.index());
+            }
+        }
+        long reordered = 0;
+        for (var client : cluster.clients().entrySet()) {
+            long earliestLater = Long.MAX_VALUE;
+            List<String> writes = client.getValue().commands();
+            for (int i = writes.size() - 1; i >= 0; i--) {
+                Long index = firstExecution.get(client.getKey() + " " + writes.get(i));
+                if (index == null) {
+                    continue;
+                }
+                if (index > earliestLater) {
+                    reordered++;
+                }
+                earliestLater = Math.min(earliestLater, index);
+            }
+        }
+        return reordered;
     }
 
     /** A client command or scenario input: neither a no-op nor a configuration entry. */

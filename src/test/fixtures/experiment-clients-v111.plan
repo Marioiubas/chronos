@@ -1,0 +1,12 @@
+# chronos-experiment/1 name=clients-v111
+scenario pipeline-1
+scenario pipeline-4
+scenario readers-read-index
+scenario readers-follower-checkquorum
+seeds 1-2
+conditions jitter=0 loss=0
+conditions jitter=2 loss=100
+metrics clients
+metrics reads
+metrics sessions
+metrics load

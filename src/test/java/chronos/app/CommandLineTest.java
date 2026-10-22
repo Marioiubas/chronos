@@ -70,6 +70,14 @@ public final class CommandLineTest {
         for (String variant : List.of("add", "remove", "remove-leader")) {
             assertTrue(ChronosApplication.select("membership", List.of(variant, "leasevote=on", "snapshot=4")) != null);
         }
+        // ADR-0022: the pipeline demo takes a window first, any whole number from 1; the readers demo a mode, read-index
+        // or follower, and the stale-read demo still only its two modes at the leader.
+        for (String window : List.of("1", "3", "8")) {
+            assertTrue(ChronosApplication.select("pipeline", List.of(window, "jitter=2", "prevote=on")) != null);
+        }
+        for (String mode : List.of("read-index", "follower")) {
+            assertTrue(ChronosApplication.select("readers", List.of(mode, "checkquorum=on")) != null);
+        }
         assertTrue(ChronosApplication.select("ordering", List.of()) != null);
         assertTrue(ChronosApplication.select("script", List.of(FIXTURE_SCRIPT)) != null);
         assertTrue(ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.png")) != null);
@@ -118,6 +126,13 @@ public final class CommandLineTest {
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("membership", List.of("leasevote=on")));
         assertEquals("Expected leasevote=on or leasevote=off but got leasevote=1", assertThrows(IllegalArgumentException.class,
                 () -> ChronosApplication.select("membership", List.of("add", "leasevote=1"))).getMessage());
+        for (List<String> bad : List.of(List.<String>of(), List.of("0"), List.of("four"), List.of("seed=1"))) {
+            assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("pipeline", bad));
+        }
+        for (List<String> bad : List.of(List.<String>of(), List.of("local"), List.of("leader"))) {
+            assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("readers", bad));
+        }
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("stale-read", List.of("follower")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("leasevote=on")));
         var invalid = assertThrows(IllegalArgumentException.class,
                 () -> ChronosApplication.select("stale-leader", List.of("checkquorum=yes")));

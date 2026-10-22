@@ -26,7 +26,8 @@ import java.util.List;
  * leadership transfer or without one (ADR-0019), {@code catch-up} a server that recovers
  * far behind, caught up with entries or, with snapshots, a snapshot (ADR-0020), and
  * {@code membership add|remove|remove-leader} a server added or removed, the leader included
- * (ADR-0021). These take {@code [seed=N] [jitter=TICKS] [loss=PER_MILLE]} (all 0 by default);
+ * (ADR-0021), {@code pipeline WINDOW} a client with several writes in flight, and
+ * {@code readers read-index|follower} readers at the leader or at followers (ADR-0022). These take {@code [seed=N] [jitter=TICKS] [loss=PER_MILLE]} (all 0 by default);
  * the Raft demos and {@code lab} also take {@code [prevote=on|off]} (ADR-0012),
  * {@code [checkquorum=on|off]} (ADR-0013), and {@code [leasevote=on|off]} (ADR-0021), all off by
  * default, and {@code [snapshot=ENTRIES]}, a snapshot threshold (ADR-0020), 0 (never) by
@@ -51,6 +52,8 @@ public final class ChronosApplication {
             "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
             "       java -jar chronos.jar handover transfer|crash|lost-target [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
             "       java -jar chronos.jar membership add|remove|remove-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
+            "       java -jar chronos.jar pipeline WINDOW [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
+            "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
             "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
@@ -135,6 +138,22 @@ public final class ChronosApplication {
                 RaftOptions raft = raftOptions(options.subList(1, options.size()));
                 yield () -> MembershipScenario.render(variant, raft.config(), raft.conditions())
                         .forEach(System.out::println);
+            }
+            case "pipeline" -> {
+                if (options.isEmpty()) {
+                    throw new IllegalArgumentException("The pipeline demo needs a window, for example 4");
+                }
+                int window = PipelineScenario.window(options.get(0));
+                RaftOptions raft = raftOptions(options.subList(1, options.size()));
+                yield () -> PipelineScenario.render(window, raft.config(), raft.conditions()).forEach(System.out::println);
+            }
+            case "readers" -> {
+                if (options.isEmpty()) {
+                    throw new IllegalArgumentException("The readers demo needs read-index or follower");
+                }
+                ReadMode mode = ReadersScenario.mode(options.get(0));
+                RaftOptions raft = raftOptions(options.subList(1, options.size()));
+                yield () -> ReadersScenario.render(mode, raft.config(), raft.conditions()).forEach(System.out::println);
             }
             case "stale-leader" -> {
                 RaftOptions raft = raftOptions(options);

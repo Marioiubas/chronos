@@ -6,8 +6,9 @@ import java.util.Locale;
  * The whole-number measurements of one run (ADR-0011): counts, or ticks of logical
  * time. Ticks are not seconds, and none of these is a performance benchmark. The
  * {@link Group#CLIENTS} metrics (ADR-0016), the {@link Group#READS} metrics (ADR-0018), the
- * {@link Group#TRANSFERS} metrics (ADR-0019), the {@link Group#SNAPSHOTS} metrics (ADR-0020), and
- * the {@link Group#MEMBERSHIP} metrics (ADR-0021) are columns only in plans that ask for them.
+ * {@link Group#TRANSFERS} metrics (ADR-0019), the {@link Group#SNAPSHOTS} metrics (ADR-0020), the
+ * {@link Group#MEMBERSHIP} metrics (ADR-0021), and the {@link Group#SESSIONS} and {@link Group#LOAD}
+ * metrics (ADR-0022) are columns only in plans that ask for them.
  */
 public enum Metric {
     /** Scheduler events processed. */
@@ -82,14 +83,25 @@ public enum Metric {
     /** Changes aborted: a new server that did not catch up in time, or a leader that stopped leading. */
     MEMBERSHIP_ABORTED(Group.MEMBERSHIP),
     /** Ticks from a change's start to its commit, summed over committed changes. */
-    MEMBERSHIP_TICKS(Group.MEMBERSHIP);
+    MEMBERSHIP_TICKS(Group.MEMBERSHIP),
+    /**
+     * The tick at which the last client operation completed (ADR-0022); missing when there was none,
+     * or when any was abandoned or never completed.
+     */
+    CLIENT_FINISH(Group.SESSIONS),
+    /** Writes whose first execution comes after the first execution of a write their client issued later. */
+    REORDERED_WRITES(Group.SESSIONS),
+    /** The most sequence numbers one client's session keeps on any server at the end. */
+    SESSION_SIZE(Group.SESSIONS),
+    /** The most messages one server sent and received (ADR-0022). */
+    BUSIEST_MESSAGES(Group.LOAD);
 
     /**
      * Which metrics a plan gets: always {@link #RUN}; each other group with the plan line
      * {@code metrics LABEL}, for example {@code metrics clients}.
      */
     public enum Group {
-        RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP;
+        RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP, SESSIONS, LOAD;
 
         /** The name a {@code metrics} line uses, for example {@code clients}. */
         public String label() {

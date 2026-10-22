@@ -360,8 +360,8 @@ public final class ExperimentRunnerTest {
         assertEquals(java.util.Arrays.stream(Metric.values()).filter(metric -> metric.group() == Metric.Group.RUN
                 || metric.group() == Metric.Group.READS).toList(), ExperimentRunner.metrics(reading));
         var all = new ExperimentPlan("p", List.of("quiet"), List.of(1L), List.of(new Variation(0, 0)), List.of(),
-                List.of(), List.of(), java.util.Set.of(Metric.Group.MEMBERSHIP, Metric.Group.SNAPSHOTS,
-                        Metric.Group.TRANSFERS, Metric.Group.READS, Metric.Group.CLIENTS));
+                List.of(), List.of(), java.util.Set.of(Metric.Group.LOAD, Metric.Group.SESSIONS, Metric.Group.MEMBERSHIP,
+                        Metric.Group.SNAPSHOTS, Metric.Group.TRANSFERS, Metric.Group.READS, Metric.Group.CLIENTS));
         assertEquals(List.of(Metric.values()), ExperimentRunner.metrics(all));
         // ADR-0019: the transfer metrics come last, and only with metrics transfers; 0 without transfers.
         var transferring = runner(calls).run(new ExperimentPlan("p", List.of("quiet"), List.of(1L),
@@ -391,5 +391,15 @@ public final class ExperimentRunnerTest {
                 changing.columns().subList(changeColumns - 4, changeColumns));
         assertEquals(List.of("0", "0", "0", "0"), changing.rows().getFirst().subList(changeColumns - 4, changeColumns));
         assertFalse(compacting.columns().contains("membership_changes"));
+        // ADR-0022: the session and load metrics come last, and only when asked for; without clients the finish
+        // tick is missing, an empty cell, and the rest are 0.
+        var sessions = runner(calls).run(new ExperimentPlan("p", List.of("quiet"), List.of(1L),
+                List.of(new Variation(0, 0)), List.of(), List.of(), List.of(),
+                java.util.Set.of(Metric.Group.SESSIONS, Metric.Group.LOAD)));
+        int sessionColumns = sessions.columns().size();
+        assertEquals(List.of("client_finish", "reordered_writes", "session_size", "busiest_messages"),
+                sessions.columns().subList(sessionColumns - 4, sessionColumns));
+        assertEquals(List.of("", "0", "0"), sessions.rows().getFirst().subList(sessionColumns - 4, sessionColumns - 1));
+        assertFalse(changing.columns().contains("client_finish"));
     }
 }

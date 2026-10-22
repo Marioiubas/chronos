@@ -58,7 +58,7 @@ public final class ExperimentCommandsTest {
     }
 
     private void catalogNamesTheDemosAndResolvesScripts() {
-        // Seventeen demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
+        // Twenty-three demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
         var names = new java.util.ArrayList<String>();
         for (String suffix : List.of("", "-prevote", "-checkquorum", "-prevote-checkquorum", "-leasevote",
                 "-prevote-leasevote", "-checkquorum-leasevote", "-prevote-checkquorum-leasevote")) {
@@ -66,7 +66,8 @@ public final class ExperimentCommandsTest {
                     "stale-leader", "client-at-most-once", "client-at-least-once", "client-exactly-once",
                     "stale-read-local", "stale-read-read-index", "handover-transfer", "handover-crash",
                     "handover-lost-target", "catch-up", "membership-add", "membership-remove",
-                    "membership-remove-leader")) {
+                    "membership-remove-leader", "pipeline-1", "pipeline-2", "pipeline-4", "pipeline-8",
+                    "readers-read-index", "readers-follower")) {
                 names.add(demo + suffix);
             }
         }
@@ -294,11 +295,11 @@ public final class ExperimentCommandsTest {
         for (Scenario demo : demos) {
             assertEquals(ScenarioCatalog.DEMO_SHAPE, demo.shape());
         }
-        assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 3, 3, 3),
-                demos.subList(0, 17).stream().map(Scenario::minimumNodes).toList());
+        assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3),
+                demos.subList(0, 23).stream().map(Scenario::minimumNodes).toList());
         for (int config = 1; config < 8; config++) {
-            assertEquals(demos.subList(0, 17).stream().map(Scenario::minimumNodes).toList(),
-                    demos.subList(17 * config, 17 * config + 17).stream().map(Scenario::minimumNodes).toList());
+            assertEquals(demos.subList(0, 23).stream().map(Scenario::minimumNodes).toList(),
+                    demos.subList(23 * config, 23 * config + 23).stream().map(Scenario::minimumNodes).toList());
         }
         // On a plan's cluster a demo takes its nodes and timing, and keeps its PreVote and CheckQuorum.
         var conditions = new NetworkConditions(3, 1, 100);

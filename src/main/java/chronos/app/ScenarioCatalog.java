@@ -25,7 +25,9 @@ import java.util.stream.Stream;
  * ADR-0016; since v1.7 {@code stale-read-local} and {@code stale-read-read-index}; ADR-0018;
  * since v1.8 {@code handover-transfer}, {@code handover-crash}, and {@code handover-lost-target};
  * ADR-0019; since v1.9 {@code catch-up}; ADR-0020; since v1.10 {@code membership-add},
- * {@code membership-remove}, and {@code membership-remove-leader}; ADR-0021), each also with
+ * {@code membership-remove}, and {@code membership-remove-leader}; ADR-0021; since v1.11
+ * {@code pipeline-1}, {@code pipeline-2}, {@code pipeline-4}, {@code pipeline-8},
+ * {@code readers-read-index}, and {@code readers-follower}; ADR-0022), each also with
  * PreVote as {@code NAME-prevote} (ADR-0012), with CheckQuorum as {@code NAME-checkquorum}
  * (ADR-0013), with both as {@code NAME-prevote-checkquorum}, and each of these four with the vote
  * lease as {@code ...-leasevote} (ADR-0021); and {@code script:PATH} for a lab script, whose
@@ -130,6 +132,22 @@ final class ScenarioCatalog {
                         MembershipScenario.MINIMUM_NODES, (conditions, shape) -> {
                             var run = MembershipScenario.run(variant, shape.nodes(),
                                     shape.latencyOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
+                            return new ScenarioRun(run.cluster(), run.events());
+                        }));
+            }
+            for (int window : PipelineScenario.WINDOWS) {
+                demos.add(new Named(RaftReport.name("pipeline-" + window, config), DEMO_SHAPE,
+                        PipelineScenario.MINIMUM_NODES, (conditions, shape) -> {
+                            var run = PipelineScenario.run(window, shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
+                                    shape.applyTo(config), conditions);
+                            return new ScenarioRun(run.cluster(), run.events());
+                        }));
+            }
+            for (ReadMode mode : ReadersScenario.MODES) {
+                demos.add(new Named(RaftReport.name("readers-" + mode.label(), config), DEMO_SHAPE,
+                        ReadersScenario.MINIMUM_NODES, (conditions, shape) -> {
+                            var run = ReadersScenario.run(mode, shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
+                                    shape.applyTo(config), conditions);
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
             }
