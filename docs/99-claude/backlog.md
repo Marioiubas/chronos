@@ -64,8 +64,13 @@ the next starts.
   behind; [ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md),
   EXP-0024, and the
   [v1.9 journal](../07-journal/2026-10-21-v1.9-snapshots.md).
-- [ ] **v1.10 membership changes** (§4): adding and removing servers, one at a
-  time, with the §4.2.3 rule on real votes and the transfer's permission flag.
+- [x] **v1.10 membership changes** (§4): adding and removing servers, one at a
+  time, with catch-up rounds, Ongaro's 2015 rule, the §4.2.3 vote lease (opt-in),
+  and the transfer's flag;
+  [ADR-0021](../05-decisions/0021-membership-changes.md), EXP-0025, and the
+  [v1.10 journal](../07-journal/2026-10-21-v1.10-membership-changes.md).
+  Left for later: membership controls in the laboratory (an Add server and a
+  Remove server button, and `add NODE` and `remove NODE` script lines).
 - [ ] **v1.11 client features:** follower reads (a follower asks the leader for
   a read index), several requests outstanding per client (a set of sequence
   numbers with an acknowledged floor), and clients and reads in the laboratory

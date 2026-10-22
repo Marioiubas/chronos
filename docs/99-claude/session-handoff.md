@@ -3,16 +3,20 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-10-21
+updated: 2026-10-22
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Current state (2026-10-21)
+## Current state (2026-10-22)
 
-**v0.1 through v1.9 are complete.** The owner chose each milestone after the
+**v0.1 through v1.10 are complete.** The owner chose each milestone after the
 original roadmap ended at v1.0.
+- **v1.10 membership changes:**
+  [ADR-0021](../05-decisions/0021-membership-changes.md),
+  [EXP-0025](../06-experiments/EXP-0025-membership-changes.md), and the
+  [v1.10 journal](../07-journal/2026-10-21-v1.10-membership-changes.md).
 - **v1.9 snapshots and log compaction:**
   [ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md),
   [EXP-0024](../06-experiments/EXP-0024-snapshots-catch-up.md), and the
@@ -82,9 +86,10 @@ history; never edit a dataset by hand. Presentation figures:
 
 Other commands:
 - the demos `flood`, `raft`, `replicate`, `partition minority-leader|majority-leader`,
-  `stale-leader`, `client MODE`, `stale-read MODE`, `handover VARIANT`, and
-  `catch-up` (with `seed=… jitter=… loss=…`, and for the Raft demos
-  `prevote=on`, `checkquorum=on`, and `snapshot=N`), and `ordering`;
+  `stale-leader`, `client MODE`, `stale-read MODE`, `handover VARIANT`,
+  `catch-up`, and `membership VARIANT` (with `seed=… jitter=… loss=…`, and for
+  the Raft demos `prevote=on`, `checkquorum=on`, `leasevote=on`, and
+  `snapshot=N`), and `ordering`;
 - `lab`, which needs a display.
 
 **Checking the real window in a cloud session:** Xvfb is in the base image.
@@ -119,19 +124,41 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: v1.10 membership changes
+## Next step: v1.11 client features
 
 After v1.7 the owner chose four milestones, in order ("lets do 1 through 4 in
-order"). v1.8 and v1.9 are complete; next are v1.10 membership changes and
-v1.11 client features (follower reads, several requests per client, clients in
-the laboratory). See the [backlog](backlog.md). Each gets its ADR first and is
-finished and verified before the next starts. Start v1.10 with ADR-0021, from
-Ongaro 2014, chapter 4: single-server changes (§4.1), the configuration as a
-log entry used as soon as it is appended, catching a new server up before it
-joins (§4.2.1), removing the leader (§4.2.2), and the §4.2.3 rule on real votes
-with the leadership transfer's permission flag (ADR-0019 left both out). A
-snapshot must then carry the latest configuration (ADR-0020 noted it had none
-to keep).
+order"). v1.8, v1.9, and v1.10 are complete; the last is v1.11 client
+features. See the [backlog](backlog.md). Start it with ADR-0022, from Ongaro
+2014, chapter 6:
+- **follower reads** (§6.4): a follower asks the leader for a read index, waits
+  until it has applied that index, and answers;
+- **several requests in flight per client** (§6.3): a session keeps a set of
+  executed sequence numbers above an acknowledged floor, so it can say which
+  answers the client has seen;
+- **clients and reads in the laboratory** and its scripts.
+Clients already know every server, spares included (ADR-0021). The
+laboratory's membership controls are a separate backlog item, not part of
+v1.11 unless the owner says so.
+
+**Lessons from v1.10:**
+- Derive every tick of a scripted test before running it. Planning the
+  ten-round test found a crash first: when the last round aborted an addition
+  inside the learner's reply, the handler went on to read the learner's
+  removed `nextIndex`.
+- Form hypotheses on development seeds and test them on held-out ones.
+  Development runs on seeds 1–100 broke three of my first claims before any
+  registration: elections with timeouts 20–40 stalled at latency 10, "exactly
+  4×latency" failed at latency 9 when a slow election deposed the new leader,
+  and a snapshot threshold of 4 never fired. The registered run on seeds
+  101–200 then supported every revised claim.
+- Read new tests for assertions that cannot fail. Two placeholders (a
+  tautology and a conditional that compared nothing) were caught in review,
+  before the first run.
+- "Printed only when set" keeps old output only if earlier runs never set the
+  field. The transfer flag is set in every transfer's election, so the
+  `handover-transfer` golden master changed, on those lines only.
+- A catalog rule can live only in a test: every demo's own cluster is the
+  demos' five nodes (ADR-0015), so the `add` demo's four-node cluster had to go.
 
 **Lessons from v1.9:**
 - Run the whole test suite before every commit, including one that only adds a

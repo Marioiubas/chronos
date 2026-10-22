@@ -100,9 +100,10 @@ rule (current term only, hence the no-op), and the monitors' list.
   Since v1.6, experiments can also set the link latency (slide 12g). Since
   v1.7, clients can read, stale or linearizable (slide 12h). Since v1.8, a
   leader can hand over before maintenance (slide 12i). Since v1.9, servers can
-  compact their logs into snapshots (slide 12j).
-- Not implemented: membership changes (committed next), lease-based and
-  follower reads.
+  compact their logs into snapshots (slide 12j). Since v1.10, servers can be
+  added and removed one at a time (slide 12k).
+- Not implemented: joint consensus, lease-based and follower reads (client
+  features are committed next).
 - The monitors check election safety, log matching, leader completeness, and
   state-machine safety on every trace. They can find counterexamples; they do not
   prove correctness.
@@ -353,6 +354,26 @@ one per threshold, so the table compares them).
   heartbeat does; with jitter a follower one reply behind was sometimes sent a
   snapshot it did not need.
 
+## 12k. Result 12: membership changes (EXP-0025)
+
+**Shows:** the `membership remove` summary line beside `membership remove
+leasevote=on`, and the table of additions committed per latency from
+[EXP-0025](../06-experiments/EXP-0025-membership-changes.md).
+
+**Notes:**
+- **New in v1.10:** a leader adds or removes one server at a time through a
+  configuration entry in the log, used as soon as it is appended (Ongaro,
+  chapter 4). A new server is caught up first, in rounds that must each end
+  within the minimum election timeout. A leader waits for an entry of its own
+  term to commit before changing the membership (Ongaro's 2015 correction).
+- **A removed server left running:** it never learns of its removal, so it
+  keeps standing. Without protection it deposed 4–7 leaders per run. The vote
+  lease kept one leader in every loss-free run; PreVote kept every term.
+- **Exactly as predicted:** additions committed in 4×latency ticks up to
+  latency 9, and never at 10 or 12, against a minimum timeout of 20.
+- **Honest limits:** one server at a time, no joint consensus, and the same
+  latency on every link.
+
 ## 13. How it is verified
 
 **Shows:** the `verify` output (test count, architecture, docs, golden-master
@@ -369,7 +390,8 @@ demos) and the mutation-probe totals from
 
 ## 14. Limits and future work
 
-**Shows:** a short list: no membership changes or snapshots; ticks are not
+**Shows:** a short list: membership changes one server at a time only, and
+messages without sizes (so snapshots cost what a heartbeat does); ticks are not
 seconds; loss is independent per message; "available" sees partitions, not
 loss; latency is the same on every link; one request at a time per client;
 reads only at the leader; one leadership transfer at a time, to a named target.

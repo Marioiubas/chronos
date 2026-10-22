@@ -734,5 +734,57 @@ gained an `OptionalInt snapshot`.
 - **All or none:** like a latency, either every cluster line of a plan names a
   threshold or none does, so the tables have one set of columns.
 
+## v1.10: the membership is derived from durable state, and cached
+
+A server's membership is a function of its log, its snapshot, and its
+bootstrap membership (ADR-0021). `RaftNode` keeps it in two fields,
+`membership` and `membershipIndex`, as a cache of that function.
+- **Why cache it:** every vote, commit, and quorum check needs it. Scanning the
+  log for the latest configuration entry each time would cost a pass over the
+  log per message.
+- **Why it stays correct:** it is refreshed exactly where the durable state
+  changes:
+  - a leader's own configuration entry;
+  - a follower's appended configuration entry or a truncation at or below it;
+  - an installed snapshot.
+  A crash changes no durable state, so recovery reloads nothing.
+- **One deliberate gap:** a compaction keeps the index of the configuration
+  entry it compacted, rather than moving it to the snapshot's index. Either is
+  committed; keeping it avoids a meaningless observation.
+
+## v1.10: a sealed pair of changes
+
+`MembershipChange` is a sealed interface with two records, `AddServer` and
+`RemoveServer`. Each knows whether it changes a membership (`changes`) and
+what it makes of one (`applyTo`).
+- **Why not one record with a flag:** the two differ in more than direction.
+  An addition needs a learner and catch-up rounds; a removal is ready at once.
+  The leader's `switch` over the sealed type is exhaustive, so a third kind of
+  change could not be forgotten silently.
+- **`Membership` is a value:** an unmodifiable sorted set with `isMajority`,
+  which counts members only. Every majority in the server goes through it, so
+  "only members count" is written once.
+
+## v1.10: one predicate decides whether a server stands
+
+`stands()` says whether a server may start elections: it knows a membership,
+and is a member or does not know its removal to be committed.
+- **The election timer follows it:** `resetElectionTimer` draws only for a
+  server that stands, and cancels otherwise, so a spare draws nothing and
+  every earlier run's draws are unchanged.
+- **Where standing can change, it is checked once:** after handling an
+  `AppendEntries` or an `InstallSnapshot`, `restand` compares it with its value
+  before, and redraws only on a change.
+
+## v1.10: observations carry what the monitor needs
+
+`EntryAppended` and `EntryApplied` gained an optional membership, printed only
+for a configuration entry.
+- **Why:** the monitor rebuilds each applied entry and compares it with the
+  final logs. Without the membership it could not tell two configuration
+  entries apart, and would have to parse command text or trust the server.
+- **Old output unchanged:** the extra field prints only when set, as the
+  request did in v1.5.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

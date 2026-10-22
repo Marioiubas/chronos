@@ -43,12 +43,22 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   the same effect as the target's election timer firing, so it needs no new
   safety argument: any server may time out early. Voters have no rule against
   real votes while they hear from a leader (§4.2.3 is not modeled), so a
-  transfer's election needs no permission flag.
+  transfer's election needs no permission flag. Since v1.10 the vote lease is
+  modeled as an option, and a transfer's election carries the flag.
 - **Snapshots (v1.9, ADR-0020).** A snapshot is durable like the log, and
   covers only applied entries, so it holds only committed state. Messages have
   no sizes: an `InstallSnapshot` is one message, like a heartbeat, and the
   model cannot show the cost of sending a large state. Every event is
   instantaneous, so taking a snapshot never blocks anything.
+- **Membership changes (v1.10, ADR-0021).** Servers are added and removed one
+  at a time, through configuration entries in the log; each server uses the
+  latest membership in its log, committed or not. The set of servers is fixed
+  when a cluster is built: spares exist from the start, outside the membership,
+  and a removed server keeps running. Clients know every server. Any majority
+  of an old membership overlaps any majority of the next one; with Ongaro's
+  2015 rule (a leader commits an entry of its term before appending a
+  configuration), this keeps one leader per term. The vote lease (§4.2.3) is
+  opt-in.
 
 **Since v1.6** an experiment can set the fixed latency of every link per
 cluster ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).
@@ -77,5 +87,6 @@ election safety is at most one elected leader **per term** under its protocol/mo
 Different terms can coexist across a partition while commitment remains majority-gated.
 
 See [Raft invariants](raft-invariants.md), [development gates](raft-roadmap.md), and
-[primary Raft source](../08-research/sources.md). Fixed membership is the first scope;
-membership change and Byzantine consensus remain deferred.
+[primary Raft source](../08-research/sources.md). Fixed membership was the first scope;
+single-server membership changes arrived in v1.10. Joint consensus and Byzantine
+consensus remain deferred.

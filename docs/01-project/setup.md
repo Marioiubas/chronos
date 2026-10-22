@@ -31,6 +31,7 @@ java -jar build/chronos.jar client exactly-once               # a client retries
 java -jar build/chronos.jar stale-read local                  # a reader cut off with the old leader gets a stale value (v1.7; or read-index)
 java -jar build/chronos.jar handover transfer                 # the leader hands over before maintenance (v1.8; or crash, lost-target)
 java -jar build/chronos.jar catch-up snapshot=8               # a server recovers far behind and installs a snapshot (v1.9; without snapshot=N, entries)
+java -jar build/chronos.jar membership add                     # a spare is caught up and added (v1.10; also remove, remove-leader; leasevote=on)
 java -jar build/chronos.jar ordering                          # v0.1 scheduler ordering demo
 java -jar build/chronos.jar lab                               # Swing laboratory window (needs a display, v0.5)
 java -jar build/chronos.jar script src/test/fixtures/lab-session.script   # replay a lab script as a trace

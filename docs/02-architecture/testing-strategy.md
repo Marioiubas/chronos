@@ -435,6 +435,47 @@ would hide.
   and a snapshots plan, in `verify`.
 - **Experiment:** EXP-0024.
 
+## Membership checks (v1.10, implemented)
+
+- **Values** (`RaftValuesTest`): `Membership` counts members only (a tie is no
+  majority), adds and removes one server, refuses a member twice or a
+  non-member, says when two memberships are one server apart, and copies its
+  set; `AddServer` and `RemoveServer` know what they change; configuration
+  entries, observations, `RequestVote`'s transfer flag, and a snapshot's
+  membership print only when set; the options keep the vote lease.
+- **The monitor** (`RaftValuesTest`): legitimacy over the leader's own
+  membership (a spare's vote does not count, nor an outsider's own); a
+  configuration entry two servers apart, before an entry of the term was
+  applied, or before the previous configuration entry was applied; memberships
+  durable across a crash; final logs over the latest committed membership.
+- **Server rules** (`MembershipTest`, scripted peers):
+  - a spare stands only once a configuration includes it, and ignores
+    `TimeoutNow` until then;
+  - an outsider stands without counting its own vote, and stops once it knows
+    its removal committed (until a recovery forgets the commit);
+  - votes, commits, and acknowledgements count members only;
+  - catch-up: one fast round, a round of exactly the minimum timeout, ten slow
+    rounds, no progress, and progress restarting the timer;
+  - the wait for a commit in the term, a removal at once, and a leader
+    removing itself and stepping down at the commit;
+  - every refusal, the abort on lost leadership, fallback on truncation, the
+    vote lease and its expiry, the transfer flag, and snapshots that keep a
+    compacted membership.
+- **Cluster** (`RaftClusterTest`): spares joining and a leader leaving through
+  the log; spare validation; a property test with two additions and two
+  removals under loss, jitter, and a crash in all eight configurations (all
+  128 changes commit, no violation).
+- **Demo** (`MembershipScenarioTest`): the three variants with metrics, the
+  removed server's disruption and what the lease and PreVote change, every
+  configuration with and without snapshots over seeds, other sizes, and how
+  changes are listed.
+- **Experiments, command line, laboratory:** the timeline's availability over
+  the leader's own membership; `metrics membership`; eight configurations in
+  the catalog; `leasevote=on` on the command line and in the lab header.
+- **Fixtures:** the `membership` traces (add, remove, remove-leader, and
+  remove with the lease), hand-checked, and a membership plan, in `verify`.
+- **Experiment:** EXP-0025.
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action

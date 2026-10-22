@@ -3,11 +3,76 @@ title: "Foundation verification evidence"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-10-21
+updated: 2026-10-22
 tags: [chronos]
 ---
 
 # Foundation verification evidence
+
+## v1.10 membership-change gate — 2026-10-22 (not yet run)
+
+**Mutation probe** of the new code at `91de82b`, from a clean worktree, with a
+no-op control that passed both `test` and `verify` (367 tests). Whole-file
+mutants ran with a 300-second limit on `test` (`probe4.sh`), three lists side
+by side, each mutant once.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| Messages and the lease (the sender check, the lease and its flag, `TimeoutNow`) | 9 | 9 |
+| Standing (an empty membership, an outsider, standing again after a message, the timer) | 8 | 7 |
+| Following a membership (truncation, installing, compaction, loading, observations) | 16 | 15 |
+| Majorities (whom to ask, votes, commitment, CheckQuorum, reads) | 7 | 5 |
+| Replies from servers no longer replicated to | 4 | 4 |
+| Catch-up (rounds, progress, the timer, the learner) | 15 | 14 |
+| Appending and committing the configuration (readiness, the wait for a commit in the term, the change index, stepping down, aborts, recovery) | 16 | 14 |
+| Refusals of changes and transfers | 12 | 11 |
+| Values (`Membership`, the two changes, `LogEntry`, `EntryApplied`, `RequestVote`, `Snapshot`, `RaftConfig`, `ClusterShape`) | 16 | 16 |
+| `RaftInvariants` (legitimacy over a membership, the configuration rule, adoptions, the applied term, final logs over the committed membership) | 12 | 12 |
+| `RaftCluster` (convergence, bootstraps, spares) | 6 | 5 |
+| `Timeline` and `RunMetrics` | 8 | 7 |
+| Interfaces (`MembershipScenario`, `ScenarioCatalog`, `ChronosApplication`, `RaftReport`, `LabScript`) | 15 | 15 (1 by `verify` only) |
+| **v1.10 total** | **144** | **134** |
+
+The ten survivors:
+- **Tests were missing (9).** Each new test was checked against its mutant;
+  all nine were killed, each by the test written for it.
+  - `M10`: an empty membership standing. No leader can make one, but an
+    initial log can hold one.
+  - `M39` and `M40`: CheckQuorum and ReadIndex confirmations counting any
+    server, the leader included; no test had a leader outside its own
+    membership. A leader removing itself now hears from one of the two members
+    left: it neither answers the read nor survives the check.
+  - `M84`: removing one of two members refused as the last; only a single
+    member had been tested.
+  - `M77`: a recovery keeping the change in progress; no test crashed a leader
+    in the middle of a change. The only member, leading again after a
+    recovery, now starts another.
+  - `M48`: a ready learner's progress restarting the cancelled catch-up timer,
+    whose firing then fails; no learner had progressed while the
+    configuration waited for a commit.
+  - `M23`: the same membership, from a later snapshot, not observed again; the
+    monitor checks a configuration entry against where the membership comes
+    from.
+  - `K3`: the final logs checked against every server, spares included, until
+    a change commits; no test stopped a member of a cluster with spares.
+  - `N3`: the aborted-changes metric; no measured run had aborted.
+- **Equivalent, and kept (1).** `M63`: the check that the previous
+  configuration entry has committed before the next is appended. It cannot
+  fail: an entry of the leader's term has committed, so every earlier
+  leader's entries have, and the leader's own changes end only when their
+  entries commit. It stays as an explicit failure on an invalid state.
+
+**Regression** at `91de82b`, the earlier mutants rebuilt against the current
+code (`regress_build.py` reapplies each mutant's hunks with their context):
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| v1.9, rebuilt from their patterns, eight re-targeted (the threshold now sits beside the lease in `RaftConfig`, `ClusterShape`, and the lab; the final-log check takes the bootstrap; two snapshot lines v1.10 changed) | 110 | 109 |
+| v1.8, v1.7, v1.5, and v1.6 as v1.9 ran them, sixteen re-targeted where v1.10 rewrote the lines (the transfer's refusals, its clean-up, and `TimeoutNow`, the inputs' default, reads over the membership, the cluster's servers and clients, the monitor's applied entry, two printed values) | 229 | 225 |
+
+Five were killed by a hang and five by `verify` only. The survivors are the
+equivalent mutants recorded before: v1.9's `S26`, v1.8's `T21` and `T25`, and
+v1.7's `Q17` and `Q18`. Every mutant applied.
 
 ## v1.9 snapshot gate — 2026-10-21 (passed)
 

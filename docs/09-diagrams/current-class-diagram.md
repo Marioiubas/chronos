@@ -835,3 +835,73 @@ classDiagram
 `InstallSnapshot` is one of the sealed `RaftMessage` records; the log holds
 only the entries after the snapshot, at absolute indexes
 ([ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md)).
+
+## Membership changes (v1.10)
+
+```mermaid
+classDiagram
+    class Membership {
+        <<record>>
+        +SortedSet members
+        +EMPTY$ Membership
+        +isMajority(Collection) boolean
+        +with(NodeId) Membership
+        +without(NodeId) Membership
+        +differsByOne(Membership) boolean
+    }
+    class MembershipChange {
+        <<sealed interface>>
+        +server() NodeId
+        +changes(Membership) boolean
+        +applyTo(Membership) Membership
+    }
+    class AddServer {
+        <<record>>
+    }
+    class RemoveServer {
+        <<record>>
+    }
+    class LogEntry {
+        <<record>>
+        +Membership membership
+        +configuration(long, Membership)$ LogEntry
+    }
+    class RaftNode {
+        -Membership bootstrap
+        -Membership membership
+        -long membershipIndex
+        -MembershipChangeStarted pendingChange
+        -NodeId learner
+        +membership() Membership
+        -stands(NodeContext) boolean
+        -catchUp(NodeContext, boolean)
+        -appendConfigurationIfReady(NodeContext) boolean
+    }
+    class RaftConfig {
+        <<record>>
+        +boolean voteLease
+    }
+    class RaftCluster {
+        +withSpares(...)$ RaftCluster
+        +bootstrap() Membership
+        +committedMembership() Membership
+    }
+    class MembershipScenario {
+        +render(Variant, RaftConfig, NetworkConditions)$ List~String~
+    }
+    MembershipChange <|.. AddServer
+    MembershipChange <|.. RemoveServer
+    LogEntry o-- Membership : configuration entry
+    RaftNode ..> MembershipChange : input
+    RaftNode o-- Membership : latest, derived
+    RaftNode ..> MembershipAdopted : observes
+    RaftInvariants ..> MembershipAdopted : checks
+    RaftCluster ..> RaftInvariants : committedMembership
+    MembershipScenario ..> RaftCluster
+```
+
+A server's membership is derived from its log, snapshot, and bootstrap; every
+majority counts members only. The observations `MembershipChangeStarted`,
+`MembershipChangeCommitted`, `MembershipChangeAborted`, and
+`MembershipChangeRejected` record each change
+([ADR-0021](../05-decisions/0021-membership-changes.md)).

@@ -63,6 +63,12 @@ on its own.
   the monitor, the timeline, and the read model learn each node's snapshot
   index, because a log then starts after it. A `ClusterShape` may carry a
   snapshot threshold, as it carries a latency.
+- Since v1.10 a `RaftNode` follows a `Membership` derived from its log,
+  snapshot, and bootstrap, and a leader changes it one server at a time on an
+  `AddServer` or `RemoveServer` input. `RaftCluster.withSpares` builds servers
+  outside the initial membership; the monitor and the timeline learn each
+  server's membership from `MembershipAdopted` observations. The network and
+  the trace gained no special case.
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).

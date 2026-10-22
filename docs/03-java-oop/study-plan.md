@@ -202,6 +202,23 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     changed nothing on the wire at jitter 0, and that a threshold of 4 made the
     recovered server install two snapshots in 87 of 100 seeds. Derive both from
     the schedule.
+52. **An addition by hand (v1.10):** run `java -jar build/chronos.jar
+    membership add` and find:
+    - t=60: n1 starts the change and sends n5 the log from index 1;
+    - t=64: n5's reply holds index 3, the round's target, after 4 ticks, so n5
+      is ready and the configuration entry is appended at index 5;
+    - t=68: the entry commits.
+    Why does the leader start from index 1, and why may it append the entry at
+    once here, when ADR-0021 says it must wait?
+53. **A removed server by hand (v1.10):** run `membership remove`, then again
+    with `leasevote=on`. Explain why n2's vote request at t=89 says
+    `lastLogIndex=3`, why without the lease it deposes n1 although it can
+    never win, and what the members answer with the lease.
+54. **The bound measured (v1.10):** EXP-0025 found that additions committed in
+    exactly 4×latency ticks up to latency 9 and never at 10 or 12, with a
+    minimum election timeout of 20. Derive both from the catch-up rule. Then say
+    why, at latency 10, the catch-up timer fires before the reply that arrives
+    in the same tick.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

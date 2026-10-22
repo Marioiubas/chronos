@@ -51,7 +51,7 @@ current-term entry restriction; do not commit old-term entries solely by countin
 replicas. Persist term/vote/log before protocol actions that depend on durability.
 Detailed transition tables and tests are required when each gate begins.
 
-No dynamic membership or snapshots/log compaction is included. Exactly-once
+The first gates had fixed membership and no log compaction. Exactly-once
 execution of client commands (per-client sessions, Ongaro 2014, §6.3) arrived in
 v1.5 ([ADR-0016](../05-decisions/0016-client-retries-and-deduplication.md)) for
 clients that reuse a sequence number when they retry. Linearizable read-only
@@ -62,7 +62,11 @@ lease-based or follower reads. Leadership transfer (§3.10) arrived in v1.8
 rule on real votes. Snapshots and log compaction (chapter 5) arrived in v1.9
 ([ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md)): per-server
 snapshots of the key-value state and the sessions, `InstallSnapshot` in one
-message, no byte sizes. Membership changes (v1.10) are committed next.
+message, no byte sizes. Membership changes (chapter 4) arrived in v1.10
+([ADR-0021](../05-decisions/0021-membership-changes.md)): one server at a time,
+with catch-up rounds for a new server, Ongaro's 2015 rule (a leader commits an
+entry of its term before appending a configuration), and the §4.2.3 vote lease
+as an option; no joint consensus. Client features (v1.11) are committed next.
 
 [Invariants](raft-invariants.md) · [System model](system-model.md) ·
 [Planned election diagram](../09-diagrams/future-election-sequence.md)
