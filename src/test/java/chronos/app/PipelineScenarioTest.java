@@ -107,6 +107,10 @@ public final class PipelineScenarioTest {
         assertEquals(first, PipelineScenario.render(4, RaftScenario.CONFIG, NetworkConditions.FIXED));
         assertEquals("# pipeline client=n6 window=4 finish=72 completed=16/16 duplicates=0 reordered=0 x@n1=16"
                 + " session-size=4 leaders=term1:n1 converged=yes invariants=ok", first.getLast());
+        // At seed 1, n4 leads: n1 refuses the first window (4 ticks more), and x is reported at the leader.
+        assertEquals("# pipeline client=n6 window=4 finish=76 completed=16/16 duplicates=0 reordered=0 x@n4=16"
+                + " session-size=4 leaders=term1:n4 converged=yes invariants=ok",
+                PipelineScenario.render(4, RaftScenario.CONFIG, new NetworkConditions(1, 0, 0)).getLast());
         // With loss a write may never complete by the end, and then there is no finish tick.
         RaftCluster lossy = PipelineScenario.run(1, RaftScenario.CONFIG, new NetworkConditions(3, 0, 600)).cluster();
         var metrics = RunMetrics.of(new ScenarioRun(lossy, 0));
