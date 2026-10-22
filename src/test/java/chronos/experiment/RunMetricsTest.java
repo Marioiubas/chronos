@@ -30,7 +30,8 @@ public final class RunMetricsTest {
                 new TestCase("RunMetricsTest.everyMetricHasAValueSlot", suite::everyMetricHasAValueSlot),
                 new TestCase("RunMetricsTest.finalTermIsTheHighestNotTheLastObserved", suite::finalTermIsTheHighestNotTheLastObserved),
                 new TestCase("RunMetricsTest.equalCommandsAtDifferentIndexesAreDistinctEntries", suite::equalCommandsAtDifferentIndexesAreDistinctEntries),
-                new TestCase("RunMetricsTest.clientMetricsCountRequestsAnswersAndExecutions", suite::clientMetricsCountRequestsAnswersAndExecutions)
+                new TestCase("RunMetricsTest.clientMetricsCountRequestsAnswersAndExecutions", suite::clientMetricsCountRequestsAnswersAndExecutions),
+                new TestCase("RunMetricsTest.reorderingCountsFirstExecutions", suite::reorderingCountsFirstExecutions)
         );
     }
 
@@ -188,5 +189,55 @@ public final class RunMetricsTest {
         assertEquals(2L, value(both, Metric.CLIENT_COMMANDS));
         assertEquals(2L, value(both, Metric.CLIENT_EXECUTED));
         assertEquals(0L, value(both, Metric.CLIENT_DUPLICATES));
+    }
+
+    /** A write counts when a write its client issued later was first executed at a lower index. */
+    private static long reordered(List<String> writes, java.util.Map<String, Long> executedAt) {
+        long count = 0;
+        for (int i = 0; i < writes.size(); i++) {
+            for (int j = i + 1; j < writes.size(); j++) {
+                if (executedAt.get(writes.get(j)) < executedAt.get(writes.get(i))) {
+                    count++;
+                    break;
+                }
+            }
+        }
+        return count;
+    }
+
+    private void reorderingCountsFirstExecutions() {
+        // An at-least-once client with four writes in flight under loss: a retried write may run twice. The metric
+        // must match a pairwise count over each write's first execution, and in some seed the last execution would
+        // give another count, so the comparison can tell them apart.
+        var servers = List.of(N1, N2, new NodeId(3), new NodeId(4), new NodeId(5));
+        var client = new NodeId(6);
+        var writes = new java.util.ArrayList<String>();
+        for (int write = 1; write <= 16; write++) {
+            writes.add("x=" + write);
+        }
+        boolean lastWouldDiffer = false;
+        for (long seed = 1; seed <= 20; seed++) {
+            var cluster = RaftCluster.withClients(Topology.fullMesh(6, 2), CONFIG, new NetworkConditions(seed, 2, 150),
+                    java.util.Map.of(client, new RaftClient(servers, writes,
+                            chronos.consensus.ClientPolicy.of(RaftClient.Mode.AT_LEAST_ONCE, 40, 20).withWindow(4))));
+            long events = cluster.network().runUntil(new SimTime(600), 1_000_000);
+            var first = new java.util.TreeMap<String, Long>();
+            var last = new java.util.TreeMap<String, Long>();
+            for (var event : cluster.network().trace()) {
+                if (event instanceof chronos.network.TraceEvent.Observed(_, NodeId node,
+                        chronos.consensus.EntryApplied applied) && node.equals(N1) && applied.request() != null
+                        && applied.executed()) {
+                    first.putIfAbsent(applied.command(), applied.index());
+                    last.put(applied.command(), applied.index());
+                }
+            }
+            if (!first.keySet().containsAll(writes)) {
+                continue; // n1 missed some writes, for example while it was behind
+            }
+            long metric = value(RunMetrics.of(new ScenarioRun(cluster, events)), Metric.REORDERED_WRITES);
+            assertEquals(reordered(writes, first), metric);
+            lastWouldDiffer |= reordered(writes, last) != metric;
+        }
+        assertTrue(lastWouldDiffer);
     }
 }
