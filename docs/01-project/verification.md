@@ -9,6 +9,62 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.14 confirmed-leader gate — 2026-10-23 (pending)
+
+The gate runs from a clean worktree at the revision that records this probe.
+
+**Mutation probe** of the new code at `6269a95`, from a clean worktree, with a
+no-op control that passed both `test` and `verify` (448 tests). Whole-file
+mutants ran as for v1.13 (`probe5.sh`, a 300-second limit on `test`), four
+lists side by side, each mutant once.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| The confirmed series (what counts as heard: the reply's kind, its term, votes, refusals, sender and receiver; the window; the majority; what a new term and a crash forget; the sample; the first confirmed tick) | 23 | 21 (1 by `verify` only) |
+| Reporting only where asked (`TimeMetric.reported`, the runner's summary and header) | 4 | 4 |
+| The window's source (`RaftCluster.config()`) | 1 | 1 |
+| **v1.14 total** | **28** | **26** |
+
+- **A rule enforced twice (1).** `C11` let servers outside the leader's
+  membership count as heard. It survived because `Membership.isMajority`
+  counts members only. `137a667` removed the timeline's own filter, and the
+  Javadoc says where the rule lives.
+- **A test was missing (1).** `C13` took the majority of every server in the
+  cluster instead of the leader's own membership. No test had a leader whose
+  membership is smaller than the cluster; a spare's reply and a member's, one
+  tick apart, now show the difference (`137a667`).
+- **Killed by `verify` only (1), given a unit test:** `C14` took the window
+  from the maximum election timeout; the confirmed timeline fixture caught it.
+  A unit test now shows a run's window is its minimum election timeout, which
+  differs from the maximum under loss.
+- **Re-check** at `137a667`, `C13` and `C14` rebuilt for the new code: both
+  died by `test` (2 and 1 failures).
+
+**Regression** at `6269a95`, the earlier mutants rebuilt against the new code
+(`regress_build.py`), run in the same four lists after the new mutants:
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| v1.13's, its re-check included, 3 re-targeted | 105 | 104 |
+| v1.12, v1.11, v1.10, v1.9, v1.8, v1.7, v1.6, and v1.5 as v1.13 ran them, 1 re-targeted | 801 | 789 |
+
+- **Ten of v1.13's were dropped:** they mutated the lease code as it stood at
+  `2a8989f`, which `e298113` restructured, and v1.13's twelve re-check
+  mutants, included above, cover the same rules in the new structure.
+- **Survivors:** only the equivalent mutants recorded before: v1.13's `L26`;
+  v1.12's `L11`; v1.11's `W9`, `R3`, `R22`, `X7`, and `D15`; v1.10's `M63`;
+  v1.9's `S26`; v1.8's `T21` and `T25`; and v1.7's `Q17b` and `Q18`.
+- Five were killed by a hang and six by `verify` only, as in v1.13's round.
+
+**After the probe:** the v1.16 planning pass found that a server refusing an
+`AppendEntries` of an earlier term echoed its probe round in its own, newer
+term. Rounds restart after a crash, so that echo could have confirmed a read
+or extended a lease of the same server leading again. `948ca4c` removed the
+echo from that refusal and corrected ADR-0018's rule. Two golden traces
+changed in print only, and all 74 committed CSVs (24430 runs) regenerated
+unchanged before the commit. A mutant restoring the echo fails
+`RaftNodeTest.followersEchoTheProbeOnlyInATermTheyAccept`.
+
 ## v1.13 lease-read gate — 2026-10-23 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
