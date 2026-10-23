@@ -22,11 +22,12 @@ import javax.swing.table.DefaultTableModel;
 
 /**
  * Details and the log of the selected server, or the operations of the selected client (ADR-0022);
- * a hint when zero or several nodes are selected.
+ * a hint when zero or several nodes are selected. A server's details end with its clock and its
+ * lease (ADR-0024); the controls the panel adds sit under them.
  */
 final class Inspector {
     private static final List<String> FIELDS = List.of("status", "term", "voted for", "leader", "commit", "applied",
-            "snapshot");
+            "snapshot", "clock", "lease");
     private static final List<String> CLIENT_FIELDS = List.of("reads", "home", "window", "done", "outstanding",
             "waiting", "abandoned", "session");
     /** Rows for whichever field list is longer; the other leaves its last rows blank. */
@@ -35,6 +36,7 @@ final class Inspector {
     private static final Object[] OPERATION_COLUMNS = {"#", "operation", "status", "answer"};
 
     private final JPanel panel = new JPanel(new BorderLayout(0, 8));
+    private final JPanel controls = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 4, 0));
     private final JLabel heading = new JLabel();
     private final List<JLabel> names = java.util.stream.IntStream.range(0, ROWS)
             .mapToObj(row -> new JLabel(row < FIELDS.size() ? FIELDS.get(row) : "")).toList();
@@ -57,6 +59,7 @@ final class Inspector {
         var top = new JPanel(new BorderLayout(0, 6));
         top.add(heading, BorderLayout.NORTH);
         top.add(grid, BorderLayout.CENTER);
+        top.add(controls, BorderLayout.SOUTH);
         panel.add(top, BorderLayout.NORTH);
         var table = new JTable(log);
         table.setFillsViewportHeight(true);
@@ -67,6 +70,11 @@ final class Inspector {
 
     JComponent component() {
         return panel;
+    }
+
+    /** Adds a control under the details, for example the clock's. */
+    void addControl(JComponent control) {
+        controls.add(control);
     }
 
     void show(ClusterView view, Set<NodeId> selection) {
@@ -89,13 +97,22 @@ final class Inspector {
                 String.valueOf(node.votedFor() == null ? "-" : node.votedFor()),
                 String.valueOf(node.leader() == null ? "-" : node.leader()),
                 String.valueOf(node.commitIndex()), String.valueOf(node.applied()),
-                node.snapshotIndex() == 0 ? "-" : String.valueOf(node.snapshotIndex()));
+                node.snapshotIndex() == 0 ? "-" : String.valueOf(node.snapshotIndex()),
+                node.clock() + " at " + node.rate() + "/1000", leaseText(node));
         for (int i = 0; i < texts.size(); i++) {
             values.get(i).setText(texts.get(i));
         }
         for (EntryView entry : node.log()) {
             log.addRow(new Object[] {entry.index(), entry.term(), entry.command(), entry.committed() ? "yes" : "no"});
         }
+    }
+
+    /** A leader's lease in its own clock's ticks (ADR-0024): until when it holds, when it ended, or none. */
+    static String leaseText(NodeView node) {
+        if (node.leaseEnd() == 0) {
+            return "-";
+        }
+        return node.leaseEnd() > node.clock() ? "until " + node.leaseEnd() : "ended at " + node.leaseEnd();
     }
 
     private void showClient(ClientView client) {

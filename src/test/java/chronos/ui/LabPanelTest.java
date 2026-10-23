@@ -33,7 +33,8 @@ public final class LabPanelTest {
                 new TestCase("LabPanelTest.inspectorShowsTheSelectedLog", () -> onEdt(suite::inspectorShowsTheSelectedLog)),
                 new TestCase("LabPanelTest.snapshotLaysOutAndPaintsWithoutADisplay", () -> onEdt(suite::snapshotLaysOutAndPaintsWithoutADisplay)),
                 new TestCase("LabPanelTest.clientsAreSquaresAndTheInspectorListsTheirOperations", () -> onEdt(suite::clientsAreSquaresAndTheInspectorListsTheirOperations)),
-                new TestCase("LabPanelTest.aClientsSessionAndItsExpiryAreShown", () -> onEdt(suite::aClientsSessionAndItsExpiryAreShown))
+                new TestCase("LabPanelTest.aClientsSessionAndItsExpiryAreShown", () -> onEdt(suite::aClientsSessionAndItsExpiryAreShown)),
+                new TestCase("LabPanelTest.aServersClockAndLeaseAreShownAndSet", () -> onEdt(suite::aServersClockAndLeaseAreShownAndSet))
         );
     }
 
@@ -323,7 +324,7 @@ public final class LabPanelTest {
         controller.step(40);
         assertEquals("expired", inspector.value("session"));
         assertEquals("session expired", ClusterCanvas.clientLine(controller.view().client(n6)));
-        // A server shows its seven fields; the client's eighth row is left blank.
+        // A server shows its nine fields, a client its eight.
         controller.select(N1, false);
         assertEquals("1", inspector.value("term"));
         assertThrows(IllegalArgumentException.class, () -> inspector.value("session"));
@@ -333,5 +334,39 @@ public final class LabPanelTest {
         plain.select(n6, false);
         assertEquals("-", plainPanel.inspector().value("session"));
         assertEquals("read-index", ClusterCanvas.clientLine(plain.view().client(n6)));
+    }
+
+    private void aServersClockAndLeaseAreShownAndSet() {
+        // ADR-0024: n1 leads from t=27; its round of t=35 is echoed by t=39, so at t=40 its lease runs until its
+        // reading 35 + 18 = 53. A follower holds none.
+        var controller = new LabController(new LabSession(LabSetup.DEFAULT.withVoteLease(true).withLeaseBound(1100)));
+        var panel = new LabPanel(controller);
+        var inspector = panel.inspector();
+        controller.step(40);
+        assertFalse(panel.setClock.isEnabled());
+        controller.select(N1, false);
+        assertTrue(panel.setClock.isEnabled());
+        assertEquals("40 at 1000/1000", inspector.value("clock"));
+        assertEquals("until 53", inspector.value("lease"));
+        controller.select(N2, false);
+        assertEquals("-", inspector.value("lease"));
+        // The control sets the selected server's rate: n2's clock at half speed reads 50 at t=60.
+        panel.rate.setText("500");
+        panel.setClock.doClick();
+        assertEquals("n2's clock runs at 500/1000", panel.messageText());
+        controller.step(20);
+        assertEquals("50 at 500/1000", inspector.value("clock"));
+        assertTrue(controller.script().contains("t=40 clock n2 500"));
+        panel.rate.setText("fast");
+        panel.setClock.doClick();
+        assertEquals("Type a rate from 1 to 4000 per thousand, for example 500", panel.messageText());
+        panel.rate.setText("500");
+        panel.setClock.doClick();
+        assertEquals("n2's clock already runs at 500", panel.messageText());
+        // A lease that ran out shows when it ended: n1 cut off alone, its lease is not renewed.
+        controller.select(N1, false);
+        controller.partitionSelected();
+        controller.step(30);
+        assertTrue(inspector.value("lease").startsWith("ended at "));
     }
 }

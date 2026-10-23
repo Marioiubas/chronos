@@ -271,6 +271,14 @@ public final class RaftNode implements NodeBehavior {
         return List.copyOf(log);
     }
 
+    /**
+     * ADR-0024: the reading of this server's own clock before which it holds its lease as a leader;
+     * 0 when it leads without a lease bound, gave its lease up, or does not lead.
+     */
+    public long leaseEnd() {
+        return role == Role.LEADER && config.leaseBound() > 0 && !leaseGivenUp ? leaseEnd : 0;
+    }
+
     /** The durable snapshot, if this server has taken or installed one (ADR-0020). */
     public Optional<Snapshot> snapshot() {
         return Optional.ofNullable(snapshot);

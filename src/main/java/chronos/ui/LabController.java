@@ -149,6 +149,28 @@ public final class LabController {
         send(only(), command);
     }
 
+    /** True when one server is selected (ADR-0024): its clock can be set, down or up. */
+    public boolean canSetClock() {
+        return single().filter(view::isServer).isPresent() && !view.failed();
+    }
+
+    /** Sets the selected server's clock rate from the text typed, in parts per thousand (ADR-0024). */
+    public void setClockOfSelected(String rateText) {
+        if (single().filter(view::isServer).isEmpty()) {
+            changed("Select exactly one server first");
+            return;
+        }
+        int rate;
+        try {
+            rate = Integer.parseInt(rateText.strip());
+        } catch (NumberFormatException notANumber) {
+            changed("Type a rate from 1 to 4000 per thousand, for example 500");
+            return;
+        }
+        NodeId node = only();
+        attempt(() -> session.clock(node, rate), node + "'s clock runs at " + rate + "/1000");
+    }
+
     public boolean canTransferToSelected() {
         return single().filter(view::isServer).isPresent() && view.leader().isPresent() && !view.failed();
     }

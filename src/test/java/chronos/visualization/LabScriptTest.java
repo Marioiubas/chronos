@@ -31,7 +31,8 @@ public final class LabScriptTest {
                 new LabAction.Crash(new SimTime(110), new NodeId(5)),
                 new LabAction.Heal(new SimTime(120)),
                 new LabAction.Recover(new SimTime(120), new NodeId(5)),
-                new LabAction.Transfer(new SimTime(150), new NodeId(3), new NodeId(4))), new SimTime(200));
+                new LabAction.Transfer(new SimTime(150), new NodeId(3), new NodeId(4)),
+                new LabAction.Clock(new SimTime(160), new NodeId(2), 250)), new SimTime(200));
         String text = script.format();
         assertEquals(HEADER + "\n"
                 + "t=40 command n1 x=1\n"
@@ -41,8 +42,13 @@ public final class LabScriptTest {
                 + "t=120 heal\n"
                 + "t=120 recover n5\n"
                 + "t=150 transfer n3 n4\n"
+                + "t=160 clock n2 250\n"
                 + "t=200 end\n", text);
         assertEquals(script, LabScript.parse(text));
+        // ADR-0024: the lease bound closes the Raft options in the header.
+        var leasing = new LabScript(LabSetup.DEFAULT.withPreVote(true).withLeaseBound(1200), List.of(), new SimTime(10));
+        assertEquals(HEADER + " prevote=on lease=1200\nt=10 end\n", leasing.format());
+        assertEquals(leasing, LabScript.parse(leasing.format()));
     }
 
     private void headerCarriesTheWholeSetup() {
@@ -128,6 +134,9 @@ public final class LabScriptTest {
         assertRejected("Line 2: Expected t=TICK", HEADER + "\n5 heal\nt=6 end");
         assertRejected("Line 2: Unknown action explode", HEADER + "\nt=5 explode n1\nt=6 end");
         assertRejected("Line 2: Expected a node like n3 but got 'x3'", HEADER + "\nt=5 crash x3\nt=6 end");
+        assertRejected("Line 2: Expected clock NODE RATE", HEADER + "\nt=5 clock n1\nt=6 end");
+        assertRejected("Line 2: A clock rate is 1 to 4000 per thousand, not 0", HEADER + "\nt=5 clock n1 0\nt=6 end");
+        assertRejected("Line 1: A lease needs the vote lease or PreVote", HEADER + " lease=1100\nt=6 end");
         assertRejected("Line 2: Expected a node like n3 but got 'n0'", HEADER + "\nt=5 crash n0\nt=6 end");
         assertRejected("Line 2: Expected a node like n3 but got ''", HEADER + "\nt=5 partition n1,\nt=6 end");
         assertRejected("Line 2: heal takes no argument", HEADER + "\nt=5 heal n1\nt=6 end");

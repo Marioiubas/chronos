@@ -36,7 +36,7 @@ import javax.swing.SwingUtilities;
  * <pre>
  * java tools/Chronos.java build
  * xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR [snapshot=N] [leasevote=on]
- *     [expiry=T] [clients=N [reads=MODE] [window=W]]
+ *     [expiry=T] [lease=B] [clients=N [reads=MODE] [window=W]]
  * </pre>
  *
  * It opens the window, then acts like a user: the mouse pointer clicks nodes and buttons,
@@ -51,7 +51,12 @@ import javax.swing.SwingUtilities;
  * carries {@code leasevote=on}. With {@code clients=N} (ADR-0022) the lab has clients after the
  * servers: the first writes {@code x=2} and the last reads {@code x}, clicked and typed like the rest.
  * With {@code expiry=T} too (ADR-0023) the clients register; the first is then cut off for longer
- * than the timeout and healed, and the window should show its session expired.
+ * than the timeout and healed, and the window should show its session expired. With {@code lease=B}
+ * (ADR-0024; it needs {@code leasevote=on}) the leader's lease shows in the inspector, and the
+ * clock control halves the leader's clock; the script records it as a {@code clock} line.
+ *
+ * <p>A walkthrough that fails disposes its window and exits with status 1, so a lost click
+ * cannot leave the window, and the JVM, running.
  */
 public final class LabWalkthrough {
     private final Robot robot;
@@ -74,6 +79,7 @@ public final class LabWalkthrough {
         int clients = 0;
         ReadMode reads = ReadMode.READ_INDEX;
         int window = 1;
+        int lease = 0;
         boolean valid = args.length >= 1;
         for (int i = 1; valid && i < args.length; i++) {
             if (args[i].startsWith("snapshot=")) {
@@ -82,6 +88,8 @@ public final class LabWalkthrough {
                 setup = setup.withSessionTimeout(Long.parseLong(args[i].substring("expiry=".length())));
             } else if (args[i].equals("leasevote=on")) {
                 setup = setup.withVoteLease(true);
+            } else if (args[i].startsWith("lease=")) {
+                lease = Integer.parseInt(args[i].substring("lease=".length()));
             } else if (args[i].startsWith("clients=")) {
                 clients = Integer.parseInt(args[i].substring("clients=".length()));
             } else if (args[i].startsWith("reads=")) {
@@ -94,22 +102,43 @@ public final class LabWalkthrough {
         }
         if (!valid || GraphicsEnvironment.isHeadless()) {
             System.err.println("Usage (needs a display, e.g. xvfb-run): java -cp build/classes/main tools/LabWalkthrough.java"
-                    + " OUT_DIR [snapshot=N] [leasevote=on] [expiry=T] [clients=N [reads=MODE] [window=W]]");
+                    + " OUT_DIR [snapshot=N] [leasevote=on] [expiry=T] [lease=B] [clients=N [reads=MODE] [window=W]]");
             System.exit(2);
         }
+        setup = setup.withLeaseBound(lease);
         if (clients > 0) {
             setup = setup.withClients(clients, reads, window);
         }
         Path out = Path.of(args[0]);
         Files.createDirectories(out);
-        new LabWalkthrough(out, setup).run();
+        var walkthrough = new LabWalkthrough(out, setup);
+        try {
+            walkthrough.run();
+        } catch (Exception | AssertionError failed) {
+            failed.printStackTrace();
+            walkthrough.abandon();
+            System.exit(1);
+        }
+    }
+
+    /** Closes the window after a failure, so that nothing keeps the JVM running. */
+    private void abandon() {
+        try {
+            Files.write(out.resolve("walkthrough.log"), log, StandardCharsets.UTF_8);
+            if (frame != null) {
+                onEdt(frame::dispose);
+            }
+        } catch (Exception ignored) {
+            // Exiting anyway: the failure already printed is what matters.
+        }
     }
 
     private void run() throws Exception {
         onEdt(() -> {
             controller = new LabController(new LabSession(setup));
+            // Left where it opens: under Xvfb, without a window manager, a moved window can stay where Java
+            // last heard it was, so every click computed from its old place missed (found at the v1.13 lab step).
             frame = LabWindow.open(controller);
-            frame.setLocation(20, 20);
         });
         awaitReady();
         screenshot("open");
@@ -129,6 +158,21 @@ public final class LabWalkthrough {
         settle();
         note("sent x=1 to the leader, then +10");
         screenshot("committed");
+
+        if (setup.config().leaseBound() > 0) {
+            var leader = new AtomicReference<Integer>();
+            onEdt(() -> leader.set(controller.view().leader().map(NodeId::number).orElse(1)));
+            clickNode(leader.get(), false);
+            settle();
+            noteClock("selected the leader n" + leader.get() + ": its lease (ADR-0024)", leader.get());
+            clickInto(rateField());
+            selectAllAndType("500");
+            click(button("Set clock"));
+            click(button("+10"));
+            settle();
+            noteClock("set n" + leader.get() + "'s clock to 500/1000 with the clock control, then +10", leader.get());
+            screenshot("clock");
+        }
 
         if (setup.clients() > 0) {
             clickClient(1);
@@ -206,6 +250,16 @@ public final class LabWalkthrough {
         Files.write(out.resolve("walkthrough.log"), log, StandardCharsets.UTF_8);
         onEdt(frame::dispose);
         System.exit(parity ? 0 : 1);
+    }
+
+    /** Like {@link #note}, with the node's clock and lease as the inspector shows them. */
+    private void noteClock(String text, int number) throws Exception {
+        var shown = new AtomicReference<String>();
+        onEdt(() -> {
+            var node = controller.view().node(new NodeId(number));
+            shown.set(" clock=" + node.clock() + " rate=" + node.rate() + " lease=" + node.leaseEnd());
+        });
+        note(text + shown.get());
     }
 
     private void note(String text) throws Exception {
@@ -327,6 +381,14 @@ public final class LabWalkthrough {
         return found.get();
     }
 
+    /** The clock control's rate field (ADR-0024), the four-column one. */
+    private JTextField rateField() throws Exception {
+        var found = new AtomicReference<JTextField>();
+        onEdt(() -> found.set((JTextField) find(frame.getContentPane(),
+                component -> component instanceof JTextField field && field.getColumns() == 4)));
+        return found.get();
+    }
+
     private JTextField textField() throws Exception {
         var found = new AtomicReference<JTextField>();
         onEdt(() -> found.set((JTextField) find(frame.getContentPane(), component -> component instanceof JTextField)));
@@ -350,7 +412,8 @@ public final class LabWalkthrough {
 
     /**
      * Clicks Play until it shows Pause, up to three times, and logs a retry. Under Xvfb a click can be
-     * lost while the window is still settling; that is the harness, not the laboratory.
+     * lost while the window is still settling; that is the harness, not the laboratory. (Most losses
+     * were clicks aimed at a moved window's old place; the window is no longer moved.)
      */
     private void startPlay() throws Exception {
         for (int attempt = 1; attempt <= 3; attempt++) {

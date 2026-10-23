@@ -100,4 +100,20 @@ public sealed interface LabAction {
             return "t=" + at.ticks() + " transfer " + node + " " + target;
         }
     }
+
+    /** From now on {@code node}'s clock runs at {@code rate} parts per thousand of true time (ADR-0024). */
+    record Clock(SimTime at, NodeId node, int rate) implements LabAction {
+        public Clock {
+            Objects.requireNonNull(at, "at");
+            Objects.requireNonNull(node, "node");
+            if (rate < 1 || rate > 4000) {
+                throw new IllegalArgumentException("A clock rate is 1 to 4000 per thousand, not " + rate);
+            }
+        }
+
+        @Override
+        public String line() {
+            return "t=" + at.ticks() + " clock " + node + " " + rate;
+        }
+    }
 }

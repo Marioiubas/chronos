@@ -24,11 +24,13 @@ import java.util.TreeMap;
  * </pre>
  *
  * <p>Actions: {@code crash NODE}, {@code recover NODE}, {@code partition NODES},
- * {@code heal}, {@code command NODE TEXT}, and, since ADR-0019, {@code transfer NODE TARGET}.
+ * {@code heal}, {@code command NODE TEXT}, since ADR-0019 {@code transfer NODE TARGET}, and since
+ * ADR-0024 {@code clock NODE RATE}, a server's clock rate in parts per thousand.
  *
  * <p>The header may end with {@code prevote=on} (ADR-0012), {@code checkquorum=on}
  * (ADR-0013), {@code leasevote=on} (ADR-0021), {@code snapshot=N}, a snapshot threshold
- * (ADR-0020), and {@code expiry=T}, a session timeout (ADR-0023); without them the options are off
+ * (ADR-0020), {@code expiry=T}, a session timeout (ADR-0023), and {@code lease=B}, a lease bound
+ * (ADR-0024); without them the options are off
  * and the threshold and timeout are 0, so scripts written
  * before any of them keep their meaning and their exact text. Since ADR-0022 it may also end
  * with {@code clients=N}, and then {@code reads=MODE} and {@code window=W}: client nodes after
@@ -47,12 +49,14 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     private static final String SNAPSHOT = "snapshot";
     /** The optional session timeout in ticks (ADR-0023); 0 (the default) never expires a session. */
     private static final String EXPIRY = "expiry";
+    /** The optional lease bound in parts per thousand (ADR-0024); 0 (the default) means no lease. */
+    private static final String LEASE = "lease";
     /** The optional clients (ADR-0022): how many, their read mode, and their window. */
     private static final String CLIENTS = "clients";
     private static final String READS = "reads";
     private static final String WINDOW = "window";
-    private static final List<String> OPTIONAL_KEYS = List.of(PREVOTE, CHECKQUORUM, LEASEVOTE, SNAPSHOT, EXPIRY, CLIENTS,
-            READS, WINDOW);
+    private static final List<String> OPTIONAL_KEYS = List.of(PREVOTE, CHECKQUORUM, LEASEVOTE, SNAPSHOT, EXPIRY, LEASE,
+            CLIENTS, READS, WINDOW);
 
     public LabScript {
         Objects.requireNonNull(setup, "setup");
@@ -152,6 +156,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 + (config.voteLease() ? " " + LEASEVOTE + "=on" : "")
                 + (config.snapshotThreshold() > 0 ? " " + SNAPSHOT + "=" + config.snapshotThreshold() : "")
                 + (config.sessionTimeout() > 0 ? " " + EXPIRY + "=" + config.sessionTimeout() : "")
+                + (config.leaseBound() > 0 ? " " + LEASE + "=" + config.leaseBound() : "")
                 + (setup.clients() > 0 ? " " + CLIENTS + "=" + setup.clients() : "")
                 + (setup.reads() != ReadMode.READ_INDEX ? " " + READS + "=" + setup.reads().label() : "")
                 + (setup.window() > 1 ? " " + WINDOW + "=" + setup.window() : "");
@@ -175,6 +180,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         boolean voteLease = isOn(LEASEVOTE, values.remove(LEASEVOTE));
         String snapshot = values.remove(SNAPSHOT);
         String expiry = values.remove(EXPIRY);
+        String lease = values.remove(LEASE);
         String clients = values.remove(CLIENTS);
         String reads = values.remove(READS);
         String window = values.remove(WINDOW);
@@ -188,7 +194,8 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         var config = new RaftConfig(Long.parseLong(timeout[0]), Long.parseLong(timeout[1]),
                 Long.parseLong(values.get("heartbeat"))).withPreVote(preVote).withCheckQuorum(checkQuorum)
                 .withVoteLease(voteLease).withSnapshotThreshold(snapshot == null ? 0 : Integer.parseInt(snapshot))
-                .withSessionTimeout(expiry == null ? 0 : Long.parseLong(expiry));
+                .withSessionTimeout(expiry == null ? 0 : Long.parseLong(expiry))
+                .withLeaseBound(lease == null ? 0 : Integer.parseInt(lease));
         var conditions = new NetworkConditions(Long.parseLong(values.get("seed")),
                 Long.parseLong(values.get("jitter")), Integer.parseInt(values.get("loss")));
         return new LabSetup(Integer.parseInt(values.get("nodes")), Long.parseLong(values.get("latency")),
@@ -245,6 +252,13 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 }
                 yield new LabAction.Transfer(at, parseNode(pair[0]), parseNode(pair[1]));
             }
+            case "clock" -> {
+                String[] pair = argument.split(" ", -1);
+                if (pair.length != 2) {
+                    throw new IllegalArgumentException("Expected clock NODE RATE");
+                }
+                yield new LabAction.Clock(at, parseNode(pair[0]), Integer.parseInt(pair[1]));
+            }
             default -> throw new IllegalArgumentException("Unknown action " + words[0]);
         };
     }
@@ -264,6 +278,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
             case LabAction.Heal _ -> List.of();
             case LabAction.Command command -> List.of(command.node());
             case LabAction.Transfer transfer -> List.of(transfer.node(), transfer.target());
+            case LabAction.Clock clock -> List.of(clock.node());
         };
     }
 }

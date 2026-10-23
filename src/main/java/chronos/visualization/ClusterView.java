@@ -47,7 +47,8 @@ public record ClusterView(SimTime now, List<NodeView> nodes, List<ClientView> cl
         List<TraceEvent> trace = network.trace();
         var nodes = new ArrayList<NodeView>();
         for (NodeId id : cluster.members()) {
-            nodes.add(nodeView(id, cluster.node(id), network.isCrashed(id)));
+            nodes.add(nodeView(id, cluster.node(id), network.isCrashed(id), network.clockReading(id).ticks(),
+                    network.clockRate(id)));
         }
         var clients = new ArrayList<ClientView>();
         cluster.clients().forEach((id, client) -> clients.add(clientView(id, client)));
@@ -120,7 +121,7 @@ public record ClusterView(SimTime now, List<NodeView> nodes, List<ClientView> cl
         return side;
     }
 
-    private static NodeView nodeView(NodeId id, RaftNode node, boolean down) {
+    private static NodeView nodeView(NodeId id, RaftNode node, boolean down, long clock, int rate) {
         RaftState state = node.state();
         NodeView.Status status = down ? NodeView.Status.DOWN : switch (state.role()) {
             case LEADER -> NodeView.Status.LEADER;
@@ -136,7 +137,7 @@ public record ClusterView(SimTime now, List<NodeView> nodes, List<ClientView> cl
             entries.add(new EntryView(first + i, log.get(i).term(), log.get(i).command(), first + i <= commit));
         }
         return new NodeView(id, status, state.term(), state.votedFor(), state.leader(), entries, commit,
-                Math.toIntExact(node.executedCount()), node.snapshotIndex());
+                Math.toIntExact(node.executedCount()), node.snapshotIndex(), clock, rate, down ? 0 : node.leaseEnd());
     }
 
     /** Sent messages not yet delivered or dropped, in message-id order. */

@@ -58,6 +58,9 @@ public final class LabPanel {
     final JTextField command = new JTextField("x=1", 8);
     final JButton toLeader = new JButton("Send to leader");
     final JButton toSelected = new JButton("Send to selected");
+    /** ADR-0024: the selected server's clock rate, in parts per thousand, set from the inspector. */
+    final JTextField rate = new JTextField("500", 4);
+    final JButton setClock = new JButton("Set clock");
 
     public LabPanel(LabController controller) {
         this.controller = controller;
@@ -75,6 +78,10 @@ public final class LabPanel {
         transfer.addActionListener(event -> controller.transferToSelected());
         toLeader.addActionListener(event -> controller.sendToLeader(command.getText()));
         toSelected.addActionListener(event -> controller.sendToSelected(command.getText()));
+        setClock.addActionListener(event -> controller.setClockOfSelected(rate.getText()));
+        inspector.addControl(new JLabel("rate /1000"));
+        inspector.addControl(rate);
+        inspector.addControl(setClock);
         controller.addListener(this::refresh);
 
         var toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
@@ -187,6 +194,7 @@ public final class LabPanel {
         transfer.setEnabled(controller.canTransferToSelected());
         toLeader.setEnabled(running && view.leader().isPresent());
         toSelected.setEnabled(controller.canSendToSelected());
+        setClock.setEnabled(controller.canSetClock());
     }
 
     private static JComponent separator() {

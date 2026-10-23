@@ -108,6 +108,11 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
         return new LabSetup(nodes, latency, config.withSessionTimeout(ticks), conditions, clients, reads, window);
     }
 
+    /** The same setup with another lease bound in parts per thousand (ADR-0024); 0 means no lease. */
+    public LabSetup withLeaseBound(int bound) {
+        return new LabSetup(nodes, latency, config.withLeaseBound(bound), conditions, clients, reads, window);
+    }
+
     /** The same setup with {@code count} clients, their read mode, and their window (ADR-0022). */
     public LabSetup withClients(int count, ReadMode mode, int operations) {
         return new LabSetup(nodes, latency, config, conditions, count, mode, operations);

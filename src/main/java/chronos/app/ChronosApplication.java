@@ -263,7 +263,7 @@ public final class ChronosApplication {
         return LabSetup.DEFAULT.with(raft.conditions()).withPreVote(raft.config().preVote())
                 .withCheckQuorum(raft.config().checkQuorum()).withVoteLease(raft.config().voteLease())
                 .withSnapshotThreshold(raft.config().snapshotThreshold())
-                .withSessionTimeout(raft.config().sessionTimeout());
+                .withSessionTimeout(raft.config().sessionTimeout()).withLeaseBound(raft.config().leaseBound());
     }
 
     /**

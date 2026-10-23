@@ -23,7 +23,8 @@ public final class LabSessionTest {
                 new TestCase("LabSessionTest.replayingTheScriptReproducesTheTrace", suite::replayingTheScriptReproducesTheTrace),
                 new TestCase("LabSessionTest.stepSizeDoesNotChangeTheRun", suite::stepSizeDoesNotChangeTheRun),
                 new TestCase("LabSessionTest.rewindReexecutesAndDropsLaterActions", suite::rewindReexecutesAndDropsLaterActions),
-                new TestCase("LabSessionTest.aTransferIsRecordedAndReplayed", suite::aTransferIsRecordedAndReplayed)
+                new TestCase("LabSessionTest.aTransferIsRecordedAndReplayed", suite::aTransferIsRecordedAndReplayed),
+                new TestCase("LabSessionTest.aClockIsRecordedReplayedAndShownWithTheLease", suite::aClockIsRecordedReplayedAndShownWithTheLease)
         );
     }
 
@@ -146,6 +147,7 @@ public final class LabSessionTest {
                 case LabAction.Partition partition -> rewound.partition(partition.side());
                 case LabAction.Heal _ -> rewound.heal();
                 case LabAction.Transfer transfer -> rewound.transfer(transfer.node(), transfer.target());
+                case LabAction.Clock clock -> rewound.clock(clock.node(), clock.rate());
             }
         }
         rewound.advanceTo(new SimTime(200));
@@ -174,5 +176,37 @@ public final class LabSessionTest {
         assertThrows(IllegalArgumentException.class, () -> session.transfer(N1, new NodeId(9)));
         assertThrows(IllegalArgumentException.class, () -> session.transfer(new NodeId(9), N1));
         assertEquals(2, session.actions().size());
+    }
+
+    private void aClockIsRecordedReplayedAndShownWithTheLease() {
+        // ADR-0024: with the vote lease and a bound of 1100, n1 leads from t=27 and holds a lease of 18 of its ticks
+        // from the latest round a majority echoed. At t=40 its clock halves; the view shows its reading and rate.
+        var setup = LabSetup.DEFAULT.withVoteLease(true).withLeaseBound(1100);
+        var session = new LabSession(setup);
+        session.advanceTo(new SimTime(40));
+        NodeView leader = session.view().node(N1);
+        assertEquals(NodeView.Status.LEADER, leader.status());
+        assertEquals(40L, leader.clock());
+        assertEquals(1000, leader.rate());
+        assertTrue(leader.leaseEnd() > 40 && leader.leaseEnd() <= 40 + 18);
+        assertEquals(0L, session.view().node(N2).leaseEnd());
+        session.clock(N1, 500);
+        assertEquals(List.of(new LabAction.Clock(new SimTime(40), N1, 500)), session.actions());
+        session.advanceTo(new SimTime(60));
+        assertEquals(50L, session.view().node(N1).clock());
+        assertEquals(500, session.view().node(N1).rate());
+        assertEquals(60L, session.view().node(N2).clock());
+        // The script keeps the bound in its header and the clock as a line, and replays to the same trace.
+        String text = session.script().format();
+        assertTrue(text.lines().findFirst().orElseThrow().endsWith(" leasevote=on lease=1100"));
+        assertTrue(text.contains("t=40 clock n1 500"));
+        assertEquals(session.cluster().network().trace(), LabSession.replay(LabScript.parse(text)).cluster().network().trace());
+        // The same rate again, a client, and an unknown node are refused before anything is recorded.
+        assertThrows(IllegalStateException.class, () -> session.clock(N1, 500));
+        assertThrows(IllegalArgumentException.class, () -> session.clock(new NodeId(9), 500));
+        assertThrows(IllegalArgumentException.class, () -> session.clock(N1, 0));
+        var withClient = new LabSession(LabSetup.DEFAULT.withClients(1, chronos.consensus.ReadMode.READ_INDEX, 1));
+        assertThrows(IllegalArgumentException.class, () -> withClient.clock(new NodeId(6), 500));
+        assertEquals(1, session.actions().size());
     }
 }

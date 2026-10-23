@@ -9,10 +9,12 @@ import java.util.Objects;
  * {@code leader} are null when unknown; {@code applied} counts the commands this
  * incarnation's state machine has executed, those of its snapshot included. The log holds the
  * entries after {@code snapshotIndex} (ADR-0020), 0 without a snapshot, at their absolute
- * indexes.
+ * indexes. {@code clock} is the node's own clock reading and {@code rate} its rate in parts per
+ * thousand; {@code leaseEnd} is the reading before which a leader holds its lease, 0 without one
+ * (ADR-0024).
  */
 public record NodeView(NodeId id, Status status, long term, NodeId votedFor, NodeId leader,
-        List<EntryView> log, long commitIndex, int applied, long snapshotIndex) {
+        List<EntryView> log, long commitIndex, int applied, long snapshotIndex, long clock, int rate, long leaseEnd) {
     /**
      * A view concept, not a Raft role: it merges the role with the crash state,
      * because a crashed node is drawn the same whatever role it last had.
@@ -30,5 +32,14 @@ public record NodeView(NodeId id, Status status, long term, NodeId votedFor, Nod
             throw new IllegalArgumentException(
                     "Require 0 <= applied <= commitIndex, snapshotIndex <= commitIndex <= snapshotIndex + log size, and term >= 0");
         }
+        if (clock < 0 || rate < 1 || leaseEnd < 0) {
+            throw new IllegalArgumentException("Require clock >= 0, rate >= 1, and leaseEnd >= 0");
+        }
+    }
+
+    /** A node whose clock reads {@code 0} at the exact rate, holding no lease. */
+    public NodeView(NodeId id, Status status, long term, NodeId votedFor, NodeId leader, List<EntryView> log,
+            long commitIndex, int applied, long snapshotIndex) {
+        this(id, status, term, votedFor, leader, log, commitIndex, applied, snapshotIndex, 0, 1000, 0);
     }
 }

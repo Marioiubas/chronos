@@ -111,6 +111,8 @@ public final class CommandLineTest {
             assertTrue(ChronosApplication.select("drift", List.of(mode, "100", "jitter=1")) != null);
         }
         assertTrue(ChronosApplication.select("raft", List.of("prevote=on", "lease=1100")) != null);
+        assertEquals(LabSetup.DEFAULT.withVoteLease(true).withLeaseBound(1100).withClients(1, ReadMode.LEASE, 1),
+                ChronosApplication.labOptions(List.of("lease=1100", "leasevote=on", "clients=1", "reads=lease")));
         assertEquals(LabSetup.DEFAULT.withClients(2, ReadMode.READ_INDEX, 1).withSessionTimeout(40),
                 ChronosApplication.labOptions(List.of("expiry=40", "clients=2")));
         assertTrue(ChronosApplication.select("ordering", List.of()) != null);

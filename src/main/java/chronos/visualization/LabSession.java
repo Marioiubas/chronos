@@ -149,6 +149,11 @@ public final class LabSession {
         apply(new LabAction.Transfer(now(), node, target));
     }
 
+    /** From now on {@code node}'s clock runs at {@code rate} parts per thousand (ADR-0024); servers only. */
+    public void clock(NodeId node, int rate) {
+        apply(new LabAction.Clock(now(), node, rate));
+    }
+
     /** The highest-term live node that believes it leads, if any. */
     public Optional<NodeId> leader() {
         return cluster.currentLeader();
@@ -202,6 +207,16 @@ public final class LabSession {
                     throw new IllegalArgumentException("Only servers transfer leadership, not a client");
                 }
                 network.scheduleInput(now(), transfer.node(), new TransferLeadership(transfer.target()));
+            }
+            case LabAction.Clock clock -> {
+                requireKnown(clock.node());
+                if (isClient(clock.node())) {
+                    throw new IllegalArgumentException("Only a server's clock is set here, not a client's");
+                }
+                if (network.clockRate(clock.node()) == clock.rate()) {
+                    throw new IllegalStateException(clock.node() + "'s clock already runs at " + clock.rate());
+                }
+                network.scheduleClockRate(now(), clock.node(), clock.rate());
             }
         }
         actions.add(action);
