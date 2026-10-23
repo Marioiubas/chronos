@@ -16,6 +16,7 @@ import chronos.consensus.RaftInvariants;
 import chronos.consensus.RaftMessage;
 import chronos.consensus.RaftNode;
 import chronos.consensus.RaftState;
+import chronos.consensus.ReadMode;
 import chronos.consensus.Reads;
 import chronos.consensus.Role;
 import chronos.consensus.SessionExpired;
@@ -191,6 +192,9 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         values.put(Metric.CLIENT_READS, OptionalLong.of(reads.size()));
         values.put(Metric.STALE_READS, OptionalLong.of(reads.stream().filter(Reads.Outcome::stale).count()));
         values.put(Metric.READ_TICKS, OptionalLong.of(reads.stream().mapToLong(Reads.Outcome::ticks).sum()));
+        values.put(Metric.LEASE_READS, OptionalLong.of(reads.stream().filter(read -> read.read().lease()).count()));
+        values.put(Metric.LEASE_FALLBACKS, OptionalLong.of(reads.stream()
+                .filter(read -> read.read().mode() == ReadMode.LEASE && !read.read().lease()).count()));
         List<Transfers.Outcome> transfers = Transfers.of(cluster.network().trace());
         List<Transfers.Outcome> handedOver = transfers.stream()
                 .filter(transfer -> transfer.result() == Transfers.Result.COMPLETED).toList();

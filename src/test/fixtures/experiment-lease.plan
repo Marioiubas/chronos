@@ -1,0 +1,9 @@
+# chronos-experiment/1 name=lease
+scenario drift-lease-1000-leasevote
+scenario drift-lease-100-leasevote
+scenario drift-read-index-100-prevote
+seeds 1-2
+conditions jitter=0 loss=0
+conditions jitter=1 loss=100
+metrics reads
+metrics lease

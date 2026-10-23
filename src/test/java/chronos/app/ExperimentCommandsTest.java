@@ -60,6 +60,7 @@ public final class ExperimentCommandsTest {
 
     private void catalogNamesTheDemosAndResolvesScripts() {
         // Twenty-five demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
+        // The ten drift demos follow them in the six configurations with a vote rule (ADR-0024).
         var names = new java.util.ArrayList<String>();
         for (String suffix : List.of("", "-prevote", "-checkquorum", "-prevote-checkquorum", "-leasevote",
                 "-prevote-leasevote", "-checkquorum-leasevote", "-prevote-checkquorum-leasevote")) {
@@ -70,6 +71,13 @@ public final class ExperimentCommandsTest {
                     "membership-remove-leader", "pipeline-1", "pipeline-2", "pipeline-4", "pipeline-8",
                     "readers-read-index", "readers-follower", "sessions-stop", "sessions-reregister")) {
                 names.add(demo + suffix);
+            }
+            if (suffix.contains("prevote") || suffix.contains("leasevote")) {
+                for (String mode : List.of("read-index", "lease")) {
+                    for (int rate : List.of(1000, 950, 500, 250, 100)) {
+                        names.add("drift-" + mode + "-" + rate + suffix);
+                    }
+                }
             }
         }
         assertEquals(names, ScenarioCatalog.demos().stream().map(scenario -> scenario.name()).toList());
@@ -292,11 +300,15 @@ public final class ExperimentCommandsTest {
 
     private void demosRunOnAPlansClusterKeepingTheirOptions() {
         // Each demo's own cluster is the demos' five nodes and timing; each needs a size its faults make sense on.
-        var demos = ScenarioCatalog.demos();
+        var all = ScenarioCatalog.demos();
         assertEquals(new ClusterShape(5, 20, 40, 8), ScenarioCatalog.DEMO_SHAPE);
-        for (Scenario demo : demos) {
+        for (Scenario demo : all) {
             assertEquals(ScenarioCatalog.DEMO_SHAPE, demo.shape());
         }
+        // The drift demos (ADR-0024) need three; the others come in blocks of twenty-five per configuration.
+        assertEquals(60L, all.stream().filter(demo -> demo.name().startsWith("drift-")).count());
+        assertTrue(all.stream().filter(demo -> demo.name().startsWith("drift-")).allMatch(demo -> demo.minimumNodes() == 3));
+        var demos = all.stream().filter(demo -> !demo.name().startsWith("drift-")).toList();
         assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3),
                 demos.subList(0, 25).stream().map(Scenario::minimumNodes).toList());
         for (int config = 1; config < 8; config++) {

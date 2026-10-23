@@ -1,0 +1,13 @@
+scenario,seed,jitter,loss,events,sent,delivered,dropped,first_leader_tick,leader_terms,final_term,commands,rejected,accepted,applied,accepted_not_applied,converged,violations,client_reads,stale_reads,read_ticks,lease_reads,lease_fallbacks
+drift-lease-1000-leasevote,1,0,0,660,425,332,89,26,2,2,18,0,3,3,0,1,0,15,0,181,15,0
+drift-lease-1000-leasevote,2,0,0,649,418,326,88,30,2,2,18,0,3,3,0,1,0,15,0,173,15,0
+drift-lease-1000-leasevote,1,1,100,624,432,306,121,28,2,2,18,0,5,5,0,1,0,5,0,223,5,0
+drift-lease-1000-leasevote,2,1,100,618,439,314,120,32,2,3,18,0,4,4,0,1,0,14,0,231,14,0
+drift-lease-100-leasevote,1,0,0,555,349,320,25,26,2,2,18,0,3,3,0,1,8,15,8,68,15,0
+drift-lease-100-leasevote,2,0,0,556,351,318,29,30,2,2,18,0,3,3,0,1,4,15,4,108,15,0
+drift-lease-100-leasevote,1,1,100,552,379,312,62,28,2,2,18,0,5,5,0,1,0,10,0,191,10,0
+drift-lease-100-leasevote,2,1,100,529,366,300,62,32,2,3,18,0,4,4,0,1,0,15,0,203,15,0
+drift-read-index-100-prevote,1,0,0,726,489,447,38,30,2,2,18,0,3,3,0,1,0,13,0,225,0,0
+drift-read-index-100-prevote,2,0,0,721,488,448,39,34,2,2,18,0,3,3,0,1,0,13,0,227,0,0
+drift-read-index-100-prevote,1,1,100,557,401,323,73,33,2,3,18,0,4,4,0,1,0,3,0,226,0,0
+drift-read-index-100-prevote,2,1,100,622,448,370,74,36,2,2,18,0,4,4,0,1,0,7,0,235,0,0

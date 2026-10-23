@@ -99,6 +99,18 @@ public final class CommandLineTest {
             assertTrue(ChronosApplication.select("sessions", List.of(policy, "expiry=150", "loss=100")) != null);
         }
         assertTrue(ChronosApplication.select("client", List.of("exactly-once", "expiry=40")) != null);
+        // ADR-0024: lease=B needs a vote rule, named before or after it; the drift demo turns the vote lease on and
+        // defaults to its bound, and takes a read mode and a rate first.
+        assertEquals(RaftScenario.CONFIG.withVoteLease(true).withLeaseBound(1200),
+                ChronosApplication.raftOptions(List.of("lease=1200", "leasevote=on")).config());
+        assertEquals(RaftScenario.CONFIG.withVoteLease(true).withLeaseBound(DriftScenario.BOUND),
+                ChronosApplication.driftOptions(List.of("seed=2")).config());
+        assertEquals(RaftScenario.CONFIG.withPreVote(true).withLeaseBound(1500),
+                ChronosApplication.driftOptions(List.of("lease=1500", "prevote=on")).config());
+        for (String mode : List.of("lease", "read-index")) {
+            assertTrue(ChronosApplication.select("drift", List.of(mode, "100", "jitter=1")) != null);
+        }
+        assertTrue(ChronosApplication.select("raft", List.of("prevote=on", "lease=1100")) != null);
         assertEquals(LabSetup.DEFAULT.withClients(2, ReadMode.READ_INDEX, 1).withSessionTimeout(40),
                 ChronosApplication.labOptions(List.of("expiry=40", "clients=2")));
         assertTrue(ChronosApplication.select("ordering", List.of()) != null);
@@ -160,6 +172,12 @@ public final class CommandLineTest {
                 List.of("stop", "expiry=soon"), List.of("reregister", "policy=stop"))) {
             assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("sessions", bad));
         }
+        for (List<String> bad : List.of(List.<String>of(), List.of("lease"), List.of("local", "100"), List.of("follower", "100"),
+                List.of("lease", "0"), List.of("lease", "4001"), List.of("lease", "slow"), List.of("lease", "100", "lease=900"))) {
+            assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("drift", bad));
+        }
+        assertEquals("A lease needs the vote lease or PreVote (ADR-0024)", assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.select("raft", List.of("lease=1100"))).getMessage());
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("expiry=60")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("leasevote=on")));
         var invalid = assertThrows(IllegalArgumentException.class,

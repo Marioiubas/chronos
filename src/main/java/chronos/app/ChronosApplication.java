@@ -30,12 +30,16 @@ import java.util.List;
  * (ADR-0021), {@code pipeline WINDOW} a client with several writes in flight, and
  * {@code readers read-index|follower} readers at the leader or at followers (ADR-0022), and
  * {@code sessions stop|reregister} registered clients whose sessions expire, one of them cut off
- * for longer than the timeout (ADR-0023). These take {@code [seed=N] [jitter=TICKS] [loss=PER_MILLE]} (all 0 by default);
+ * for longer than the timeout (ADR-0023), and {@code drift lease|read-index RATE} a reader cut off
+ * with a leader whose clock runs at RATE parts per thousand from then on (ADR-0024). These take {@code [seed=N] [jitter=TICKS] [loss=PER_MILLE]} (all 0 by default);
  * the Raft demos and {@code lab} also take {@code [prevote=on|off]} (ADR-0012),
  * {@code [checkquorum=on|off]} (ADR-0013), and {@code [leasevote=on|off]} (ADR-0021), all off by
  * default, {@code [snapshot=ENTRIES]}, a snapshot threshold (ADR-0020), 0 (never) by
  * default, and {@code [expiry=TICKS]}, a session timeout (ADR-0023), 0 (never) by default except
- * in the {@code sessions} demo, whose default is {@link SessionsScenario#EXPIRY}. {@code ordering}
+ * in the {@code sessions} demo, whose default is {@link SessionsScenario#EXPIRY}, and
+ * {@code [lease=BOUND]}, the lease bound in parts per thousand (ADR-0024), which needs
+ * {@code prevote=on} or {@code leasevote=on}, 0 (no lease) by default except in the {@code drift}
+ * demo, which turns the vote lease on and defaults to {@link DriftScenario#BOUND}. {@code ordering}
  * prints the v0.1 demo.
  *
  * <p>Laboratory (ADR-0010): {@code lab} opens the Swing window (with the same options, and since
@@ -52,16 +56,17 @@ import java.util.List;
 public final class ChronosApplication {
     private static final String USAGE = String.join(System.lineSeparator(),
             "Usage: java -jar chronos.jar [flood] [seed=N] [jitter=TICKS] [loss=PER_MILLE]",
-            "       java -jar chronos.jar raft|replicate|stale-leader|catch-up [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
-            "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
-            "       java -jar chronos.jar client at-most-once|at-least-once|exactly-once [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
-            "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
-            "       java -jar chronos.jar handover transfer|crash|lost-target [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
-            "       java -jar chronos.jar membership add|remove|remove-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
-            "       java -jar chronos.jar pipeline WINDOW [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
-            "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
-            "       java -jar chronos.jar sessions stop|reregister [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS]",
-            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [clients=N] [reads=local|read-index|follower] [window=W]",
+            "       java -jar chronos.jar raft|replicate|stale-leader|catch-up [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
+            "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
+            "       java -jar chronos.jar client at-most-once|at-least-once|exactly-once [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
+            "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
+            "       java -jar chronos.jar handover transfer|crash|lost-target [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
+            "       java -jar chronos.jar membership add|remove|remove-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
+            "       java -jar chronos.jar pipeline WINDOW [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
+            "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
+            "       java -jar chronos.jar sessions stop|reregister [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
+            "       java -jar chronos.jar drift lease|read-index RATE [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
+            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [clients=N] [reads=local|read-index|follower] [window=W]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
             "       java -jar chronos.jar experiment PLAN",
@@ -171,6 +176,22 @@ public final class ChronosApplication {
                 yield () -> SessionsScenario.render(afterExpiry, raft.config(), raft.conditions())
                         .forEach(System.out::println);
             }
+            case "drift" -> {
+                if (options.size() < 2) {
+                    throw new IllegalArgumentException("The drift demo needs lease or read-index and a clock rate, for example lease 100");
+                }
+                ReadMode mode = ReadMode.parse(options.get(0));
+                int rate = Integer.parseInt(options.get(1));
+                RaftOptions raft = driftOptions(options.subList(2, options.size()));
+                // Fail on a bad mode or rate before anything runs.
+                if (mode != ReadMode.LEASE && mode != ReadMode.READ_INDEX) {
+                    throw new IllegalArgumentException("The drift demo reads by lease or read-index, not " + mode.label());
+                }
+                if (rate < 1 || rate > 4000) {
+                    throw new IllegalArgumentException("A clock rate is 1 to 4000 per thousand, not " + rate);
+                }
+                yield () -> DriftScenario.render(mode, rate, raft.config(), raft.conditions()).forEach(System.out::println);
+            }
             case "stale-leader" -> {
                 RaftOptions raft = raftOptions(options);
                 yield () -> StaleLeaderScenario.render(raft.config(), raft.conditions()).forEach(System.out::println);
@@ -271,11 +292,13 @@ public final class ChronosApplication {
 
     /**
      * Like {@link #conditions}, plus {@code prevote=on|off} (ADR-0012), {@code checkquorum=on|off}
-     * (ADR-0013), {@code leasevote=on|off} (ADR-0021), {@code snapshot=ENTRIES} (ADR-0020), and
-     * {@code expiry=TICKS} (ADR-0023).
+     * (ADR-0013), {@code leasevote=on|off} (ADR-0021), {@code snapshot=ENTRIES} (ADR-0020),
+     * {@code expiry=TICKS} (ADR-0023), and {@code lease=BOUND} (ADR-0024), applied last so that the
+     * vote rule it needs may come after it.
      */
     static RaftOptions raftOptions(List<String> options) {
         RaftConfig config = RaftScenario.CONFIG;
+        Integer lease = null;
         var network = new ArrayList<String>();
         for (String option : options) {
             if (option.startsWith("prevote=")) {
@@ -288,11 +311,26 @@ public final class ChronosApplication {
                 config = config.withSnapshotThreshold(Integer.parseInt(option.substring("snapshot=".length())));
             } else if (option.startsWith("expiry=")) {
                 config = config.withSessionTimeout(Long.parseLong(option.substring("expiry=".length())));
+            } else if (option.startsWith("lease=")) {
+                lease = Integer.parseInt(option.substring("lease=".length()));
             } else {
                 network.add(option);
             }
         }
-        return new RaftOptions(config, conditions(network));
+        return new RaftOptions(lease == null ? config : config.withLeaseBound(lease), conditions(network));
+    }
+
+    /** The drift demo's options: those of the Raft demos, with the vote lease unless a vote rule is on, and {@link DriftScenario#BOUND} unless {@code lease=B} names a bound. */
+    static RaftOptions driftOptions(List<String> options) {
+        var others = options.stream().filter(option -> !option.startsWith("lease=")).toList();
+        RaftOptions raft = raftOptions(others);
+        RaftConfig config = DriftScenario.leasing(raft.config());
+        for (String option : options) {
+            if (option.startsWith("lease=")) {
+                config = config.withLeaseBound(Integer.parseInt(option.substring("lease=".length())));
+            }
+        }
+        return new RaftOptions(config, raft.conditions());
     }
 
     /** The sessions demo's options: those of the Raft demos, with {@link SessionsScenario#EXPIRY} unless {@code expiry=T} names one. */

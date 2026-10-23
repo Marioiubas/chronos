@@ -131,21 +131,33 @@ time.
 
 ### The demo
 
-11. **`lease-read exact|slow`** (`rate=R` sets the slow rate, 100 by default,
-    a clock at a tenth of its speed; `lease=B` the bound, 1100 by default):
-    - five servers with the vote lease on; a writer and a reader with
-      `reads=lease`;
-    - at a fixed tick, the server leading then is cut off with the reader;
-      with `slow`, its clock runs at the slow rate from that tick;
-    - the writer writes at fixed ticks to the majority's new leader; the
-      reader reads at fixed ticks; the cut heals at a fixed tick.
+11. **`drift lease|read-index RATE`** (`lease=B` sets the bound, 1100 by
+    default; the vote lease is turned on unless PreVote or the vote lease
+    is):
+    - five servers; a writer and a reader numbered after them, both
+      exactly-once;
+    - the writer is handed `x=1` at t=50, `x=2` at t=90, and `x=3` at t=150;
+      the reader `?x` at t=55, every ten ticks from t=85 to t=195, and at
+      t=215 and t=235, read by ReadIndex or under a lease;
+    - at t=80 the server leading then (n1 if none leads) is cut off with the
+      reader, and its clock runs at RATE parts per thousand from then on; the
+      cut heals at t=200; the run ends at t=300.
 
     Only the fault's target depends on the run (the server leading at that
     tick); every fault and every input comes at a fixed tick (ADR-0023, item
     13).
-12. **The catalog** has `lease-read-exact` and `lease-read-slow`. Cluster lines
-    take `lease=B`; the command line takes `lease=B` for the Raft demos and the
-    laboratory.
+    - *Clarified during the code:* the demo is named for the clock and takes
+      the read mode and the rate, not `lease-read exact|slow`, so that one
+      demo covers every arm of the experiment: a rate inside the bound, rates
+      beyond it, and ReadIndex beside lease reads at each.
+12. **The catalog** has `drift-MODE-RATE` for both modes and the rates 1000,
+    950, 500, 250, and 100, in the six configurations with PreVote or the
+    vote lease: a lease needs one, and adding the vote lease to the other two
+    would repeat the vote lease's own runs under other names. The command
+    line takes `lease=B` for the Raft demos and the laboratory.
+    - *Clarified during the code:* cluster lines do not take `lease=B`: no
+      scenario other than the drift demo reads under a lease, and its bound
+      stays fixed in the experiment.
 
 ### The laboratory
 
@@ -191,7 +203,7 @@ time.
 - `consensus`: `RaftConfig.leaseBound`, `ReadMode.LEASE`, the leader's rounds
   and lease, the reply's lease flag, the later-of stamp, and `Snapshot`'s
   time.
-- `experiment`: a `LEASE` metric group; cluster lines take `lease=B`.
+- `experiment`: a `LEASE` metric group.
 - `app`, `visualization`, `ui`: the demo, `lease=B`, `clock NODE RATE`, the
   Clock control, and the inspector's clock and lease rows.
 - **Limits:**

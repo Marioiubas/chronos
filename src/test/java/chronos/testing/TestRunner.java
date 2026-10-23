@@ -12,6 +12,7 @@ import chronos.app.StaleReadScenarioTest;
 import chronos.app.CatchUpScenarioTest;
 import chronos.app.MembershipScenarioTest;
 import chronos.app.PipelineScenarioTest;
+import chronos.app.DriftScenarioTest;
 import chronos.app.SessionsScenarioTest;
 import chronos.app.ReadersScenarioTest;
 import chronos.app.HandoverScenarioTest;
@@ -92,6 +93,7 @@ public final class TestRunner {
         cases.addAll(MembershipScenarioTest.cases());
         cases.addAll(PipelineScenarioTest.cases());
         cases.addAll(SessionsScenarioTest.cases());
+        cases.addAll(DriftScenarioTest.cases());
         cases.addAll(ReadersScenarioTest.cases());
         cases.addAll(CommandLineTest.cases());
         cases.addAll(LabScriptTest.cases());

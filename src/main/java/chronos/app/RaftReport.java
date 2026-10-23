@@ -28,7 +28,8 @@ final class RaftReport {
         return base + (config.preVote() ? "-prevote" : "") + (config.checkQuorum() ? "-checkquorum" : "")
                 + (config.voteLease() ? "-leasevote" : "")
                 + (config.snapshotThreshold() > 0 ? "-snapshot" + config.snapshotThreshold() : "")
-                + (config.sessionTimeout() > 0 ? "-expiry" + config.sessionTimeout() : "");
+                + (config.sessionTimeout() > 0 ? "-expiry" + config.sessionTimeout() : "")
+                + (config.leaseBound() > 0 ? "-lease" + config.leaseBound() : "");
     }
 
     /**

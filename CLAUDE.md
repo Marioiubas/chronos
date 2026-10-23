@@ -96,6 +96,9 @@ followers or at the leader; `lab` also takes `clients=N reads=MODE window=W`),
 `java -jar build/chronos.jar sessions stop` (or `reregister`; registered clients, one cut
 off longer than the session timeout, `expiry=T`, 60 by default; the Raft demos take
 `expiry=T` too; ADR-0023),
+`java -jar build/chronos.jar drift lease 100` (or `read-index`, any rate; a reader cut off with a
+leader whose clock then runs at that rate per thousand; `lease=B`, the bound, for the Raft demos and
+`lab` too, needs `prevote=on` or `leasevote=on`; ADR-0024),
 `java -jar build/chronos.jar ordering` (v0.1 ordering demo), `lab` (window; needs a display),
 `script FILE` (replay a lab script), `render FILE PNG`, `experiment PLAN` (CSV rows),
 `timeline PLAN` (time metrics per run), or `report PLAN DIR` (CSVs with provenance, and
@@ -106,7 +109,8 @@ latencies, ADR-0017, and snapshot thresholds, ADR-0020;
 `metrics transfers` transfer columns, ADR-0019; `metrics snapshots` snapshot columns;
 `metrics membership` membership-change columns, ADR-0021; `metrics sessions` finish,
 reordering, and session columns, and `metrics load` the busiest server, ADR-0022;
-`expiry=T` in cluster lines and `metrics expiry` for registrations and expiries, ADR-0023).
+`expiry=T` in cluster lines and `metrics expiry` for registrations and expiries, ADR-0023;
+`metrics lease` for reads under a lease and fallbacks, ADR-0024).
 Generated outputs stay in ignored `build/`;
 committed datasets live in `docs/06-experiments/data/` and are regenerated at a clean revision.
 `tools/LabWalkthrough.java` checks the real window manually (Xvfb in the cloud session).
