@@ -3,7 +3,7 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-10-22
+updated: 2026-10-23
 tags: [chronos]
 ---
 
@@ -171,6 +171,13 @@ its ADR first and each finished and verified before the next:
 - A golden derivation in the ADR pays twice: the timeline derived for the
   demo checked the golden masters by hand and became H2's table, which held
   in every seed.
+- Run each walkthrough under `timeout`. A walkthrough that fails leaves its
+  window open, and the JVM with it: at the gate one stalled the gate script
+  until the session stopped it. Its clicks on Play were lost twice in a row,
+  then passed; the harness race is not gone.
+- A long probe can outlive the session's worker. A restart stopped the
+  regression after 53 of 662 mutants; each list resumed after its last
+  finished mutant, which the `probe5.sh` output files make easy.
 
 **Lessons from v1.11:**
 - A tie between a timer and a message is a branch to derive. The readers'

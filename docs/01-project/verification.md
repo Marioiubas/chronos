@@ -9,7 +9,56 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.12 session-expiry gate — 2026-10-23 (pending)
+## v1.12 session-expiry gate — 2026-10-23 (passed)
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `18ae3b0`, checked out in a separate `git worktree`. It
+contains:
+- ADR-0023 `ccf2165`, and session expiry in the server, the client, the demo
+  and metrics, and the laboratory (`d581c18`, `0d45061`, `d3a78e2`,
+  `5a6d3a6`);
+- EXP-0027's pre-registration `6b53753`, its datasets `8f8a86c`, and its
+  record `b1b6e50`;
+- the notes `82dd122`, the probe's tests (`b665a85` to `20bd470`), and the
+  probe record and status `18ae3b0`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `18ae3b0` | **Passed**, exit 0. 419 passed, 0 failed, 419 total. Architecture rules hold in 94 deterministic-package sources and 11 Swing/AWT sources. 120 Markdown files and 1093 local links. Forty-one packaged runs matched their fixtures and repeated their output |
+| `report` on all twenty-one committed plans at `18ae3b0`, compared below the provenance line | All 67 committed CSVs equal: EXP-0002, 0011, 0013 to 0022, both EXP-0023 plans, EXP-0024, both EXP-0025 plans, both EXP-0026 plans, and EXP-0027 (19430 runs) |
+
+**Hashes at `18ae3b0`:** JAR SHA-256 `f74b83be…acce367dc`, with
+`Chronos-Source-Digest` `184fa597…`, the digest EXP-0027 ran with: the probe
+added tests only.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `18ae3b0`. With `expiry=40 clients=2`:
+- both clients registered (sessions 2 and 3), n6 wrote `x=2`, and n7 read
+  `x`, answered `2 @5`;
+- n6, cut off alone from t=71 to t=121, longer than the timeout, showed its
+  session expired;
+- n7 lost its session too while n1 and n2 were cut off, though it stayed on
+  the majority's side: its keep-alives went to n1 and n2, which it still
+  guessed at, and are not retried, so the new leader n5 expired it at index
+  13 (t=192). This is §6.3's "expired too soon", as in EXP-0027; the replay of
+  the recorded script shows it;
+- the recorded script replayed headlessly to the same view.
+
+The runs without clients and with `clients=2` alone passed too.
+- **Two failed attempts first.** The first two runs with `expiry=40
+  clients=2` stopped with "Play did not start after three clicks": the clicks
+  were lost before the window took them, the harness race noted for v1.11.
+  The window itself had opened normally (its first screenshot). The third
+  run passed, matching the walkthrough of `5a6d3a6` state for state, with
+  tick counts one apart from Play's real-time duration.
+- **A failure left the JVM running.** After the exception the window stayed
+  open, so the gate script never reached its second walkthrough and was
+  stopped at the session's one-hour limit for a background command. The
+  walkthroughs then ran one by one, each under a five-minute limit.
 
 **Mutation probe** of the new code at `b1b6e50`, from a clean worktree, with a
 no-op control that passed both `test` and `verify` (418 tests). Whole-file
