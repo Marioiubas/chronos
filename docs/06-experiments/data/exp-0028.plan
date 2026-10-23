@@ -1,0 +1,18 @@
+# chronos-experiment/1 name=exp-0028
+scenario drift-read-index-1000-leasevote
+scenario drift-read-index-950-leasevote
+scenario drift-read-index-500-leasevote
+scenario drift-read-index-250-leasevote
+scenario drift-read-index-100-leasevote
+scenario drift-lease-1000-leasevote
+scenario drift-lease-950-leasevote
+scenario drift-lease-500-leasevote
+scenario drift-lease-250-leasevote
+scenario drift-lease-100-leasevote
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+conditions jitter=1 loss=50
+metrics clients
+metrics reads
+metrics lease
