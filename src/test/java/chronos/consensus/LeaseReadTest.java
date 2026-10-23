@@ -39,6 +39,7 @@ public final class LeaseReadTest {
                 new TestCase("LeaseReadTest.aLeaseReadWaitsForTheFirstCommitOfTheTerm", suite::aLeaseReadWaitsForTheFirstCommitOfTheTerm),
                 new TestCase("LeaseReadTest.aLateEchoOfAnEarlierRoundDoesNotShortenTheLease", suite::aLateEchoOfAnEarlierRoundDoesNotShortenTheLease),
                 new TestCase("LeaseReadTest.aLeaderElectedAgainLeasesAgain", suite::aLeaderElectedAgainLeasesAgain),
+                new TestCase("LeaseReadTest.aRecoveredLeaderCountsNoEchoFromBeforeItsCrash", suite::aRecoveredLeaderCountsNoEchoFromBeforeItsCrash),
                 new TestCase("LeaseReadTest.aSingleServerLeasesFromItsOwnRounds", suite::aSingleServerLeasesFromItsOwnRounds),
                 new TestCase("LeaseReadTest.theLogsTimeNeverRunsBackwards", suite::theLogsTimeNeverRunsBackwards),
                 new TestCase("LeaseReadTest.aLeaseNeedsAVoteRuleAndABoundOfAtLeastOne", suite::aLeaseNeedsAVoteRuleAndABoundOfAtLeastOne),
@@ -176,6 +177,27 @@ public final class LeaseReadTest {
         assertEquals(3L, cluster.subject().state().term());
         assertEquals(37L, cluster.subject().leaseEnd());
         assertEquals(List.of("t=33 QueryReply[sequence=1, answered=true, value=null, index=2, leaderHint=n1, lease=true]"),
+                receivedOfKind(cluster, N4, "QueryReply"));
+    }
+
+    private void aRecoveredLeaderCountsNoEchoFromBeforeItsCrash() {
+        // n1 leads term 1 and n2 echoes its round 3 at t=22. n1 crashes at t=23 and recovers at t=24, its rounds
+        // counting from 1 again; it times out at t=34, wins n3's vote at t=36, and starts rounds 1, 2, and 3 of
+        // term 2 at 36, 40, and 44. Only n3's echo of round 1 (t=38) counts: the lease runs from 36 to 44. n2's
+        // echo of a round 3 from before the crash must not stretch it to 52. Query 1, at t=46, needs a round:
+        // n3's echo of round 5 answers it at t=48.
+        var cluster = leading(LEASING, List.of(new Planned(21, N1, new RaftMessage.AppendReply(1, true, 1, 3))),
+                List.of(new Planned(35, N1, new RaftMessage.VoteReply(2, true)),
+                        new Planned(37, N1, new RaftMessage.AppendReply(2, true, 2, 1)),
+                        new Planned(47, N1, new RaftMessage.AppendReply(2, true, 2, 5))),
+                List.of(new Planned(45, N1, lease(1))));
+        cluster.network().scheduleCrash(new SimTime(23), N1);
+        cluster.network().scheduleRecover(new SimTime(24), N1);
+        cluster.network().runUntil(new SimTime(40), 1000);
+        assertEquals(new RaftState(2, Role.LEADER, N1, N1), cluster.subject().state());
+        assertEquals(44L, cluster.subject().leaseEnd());
+        cluster.network().runUntil(new SimTime(52), 1000);
+        assertEquals(List.of("t=49 QueryReply[sequence=1, answered=true, value=null, index=2, leaderHint=n1]"),
                 receivedOfKind(cluster, N4, "QueryReply"));
     }
 

@@ -593,7 +593,9 @@ would hide.
   majority's echo starts a lease that answers at once until it ends, then
   falls back to ReadIndex; the lease is in the leader's own ticks, so a slow
   clock stretches it in true time; a transfer gives the lease up for the rest
-  of the term, and a leader elected again leases again; a lease read waits for
+  of the term, and a leader elected again leases again; a recovered leader,
+  whose rounds count from 1 again, counts no echo from before its crash; a
+  lease read waits for
   the first commit of the term even under a lease; a late echo of an earlier
   round does not shorten the lease; a single server leases from its own
   rounds; the log's time
