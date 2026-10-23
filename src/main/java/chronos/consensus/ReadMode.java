@@ -17,9 +17,16 @@ public enum ReadMode {
      * machine once it has applied that index. A leader serves it as {@link #READ_INDEX}.
      * Linearizable.
      */
-    FOLLOWER;
+    FOLLOWER,
+    /**
+     * A lease read (Ongaro 2014, §6.4.1; ADR-0024): a leader that holds a lease and has committed an
+     * entry of its term answers at once, without a round of heartbeats; otherwise it serves the query
+     * as {@link #READ_INDEX}. Linearizable while no server's clock outruns the leader's by more than
+     * the configured bound; arbitrarily stale if one does.
+     */
+    LEASE;
 
-    /** {@code local}, {@code read-index}, or {@code follower}. */
+    /** {@code local}, {@code read-index}, {@code follower}, or {@code lease}. */
     public String label() {
         return name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
@@ -31,6 +38,6 @@ public enum ReadMode {
                 return mode;
             }
         }
-        throw new IllegalArgumentException("Expected local, read-index, or follower but got " + label);
+        throw new IllegalArgumentException("Expected local, read-index, follower, or lease but got " + label);
     }
 }

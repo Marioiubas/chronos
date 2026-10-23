@@ -42,6 +42,7 @@ public final class RaftClusterTest {
                 new TestCase("RaftClusterTest.clientsAreNodesButNotMembers", suite::clientsAreNodesButNotMembers),
                 new TestCase("RaftClusterTest.sessionsKeepAnImpatientClientsCommandsToOneExecution", suite::sessionsKeepAnImpatientClientsCommandsToOneExecution),
                 new TestCase("RaftClusterTest.linearizableReadsNeverMissAnAcknowledgedWrite", suite::linearizableReadsNeverMissAnAcknowledgedWrite),
+                new TestCase("RaftClusterTest.leaseReadsAreNeverStaleWithExactClocks", suite::leaseReadsAreNeverStaleWithExactClocks),
                 new TestCase("RaftClusterTest.aSingleServerConfirmsReadsAlone", suite::aSingleServerConfirmsReadsAlone),
                 new TestCase("RaftClusterTest.convergedComparesTheEntriesMembersKeep", suite::convergedComparesTheEntriesMembersKeep),
                 new TestCase("RaftClusterTest.sparesJoinAndALeaderLeavesThroughTheLog", suite::sparesJoinAndALeaderLeavesThroughTheLog),
@@ -535,6 +536,41 @@ public final class RaftClusterTest {
         assertEquals(4, Reads.of(calm.network().trace()).size());
         assertEquals(List.of(RaftNode.NOOP, "x=1", "x=2", "x=3"), calm.node(new NodeId(1)).appliedCommands());
         assertEquals(List.of(), calm.violations());
+    }
+
+    private void leaseReadsAreNeverStaleWithExactClocks() {
+        // ADR-0024: with exact clocks a lease ends before any other server can be elected, under loss and
+        // a crash of the first leader, whichever vote rule the lease rests on.
+        var configs = List.of(CONFIG.withVoteLease(true).withLeaseBound(1000), CONFIG.withVoteLease(true).withLeaseBound(1100),
+                CONFIG.withPreVote(true).withLeaseBound(1100), CONFIG.withPreVote(true).withCheckQuorum(true).withLeaseBound(1100));
+        int underLease = 0;
+        int fallbacks = 0;
+        for (RaftConfig config : configs) {
+            for (long seed = 1; seed <= 10; seed++) {
+                var servers = List.of(new NodeId(1), new NodeId(2), new NodeId(3));
+                var writer = new RaftClient(servers, List.of("x=1", "x=2", "x=3", "x=4"), RaftClient.Mode.EXACTLY_ONCE, 40, 20);
+                var reader = new RaftClient(servers, java.util.Collections.nCopies(8, "?x"), RaftClient.Mode.EXACTLY_ONCE,
+                        ReadMode.LEASE, 56, 20);
+                var cluster = RaftCluster.withClients(Topology.fullMesh(5, 2), config, new NetworkConditions(seed, 1, 150),
+                        Map.of(new NodeId(4), writer, new NodeId(5), reader));
+                cluster.network().scheduleCrash(new SimTime(60), new NodeId(1));
+                cluster.network().scheduleRecover(new SimTime(160), new NodeId(1));
+                cluster.network().runUntil(new SimTime(400), 100_000);
+                for (Reads.Outcome outcome : Reads.of(cluster.network().trace())) {
+                    assertFalse(outcome.stale());
+                    assertTrue(outcome.valueMatches());
+                    if (outcome.read().lease()) {
+                        underLease++;
+                    } else {
+                        fallbacks++;
+                    }
+                }
+                assertEquals(List.of(), cluster.violations());
+            }
+        }
+        // Both paths were taken, so both were judged: 276 reads under a lease and 28 by ReadIndex when written.
+        assertTrue(underLease > 200);
+        assertTrue(fallbacks > 10);
     }
 
     private void aSingleServerConfirmsReadsAlone() {

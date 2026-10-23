@@ -16,10 +16,17 @@ package chronos.consensus;
  * own term, unless a leadership transfer started the election (ADR-0021; Ongaro 2014, §4.2.3).
  * With a positive {@code sessionTimeout}, a leader stamps each entry it appends with its tick, and
  * a registered client's session expires once the log's time passes its last activity by more than
- * that many ticks (ADR-0023; Ongaro 2014, §6.3); 0 never expires a session.
+ * that many ticks (ADR-0023; Ongaro 2014, §6.3); 0 never expires a session. With a positive
+ * {@code leaseBound}, the assumed bound on clock drift in parts per thousand (at least 1000), a
+ * leader holds a lease of {@code electionTimeoutMin * 1000 / leaseBound} of its own ticks from
+ * the start of the latest heartbeat round a majority echoed, and answers {@link ReadMode#LEASE}
+ * queries under it without a round (ADR-0024; Ongaro 2014, §6.4.1); it needs the vote lease or
+ * PreVote, without which servers that hear from the leader could elect another at once. 0 means
+ * no lease.
  */
 public record RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long heartbeatInterval,
-        boolean preVote, boolean checkQuorum, int snapshotThreshold, boolean voteLease, long sessionTimeout) {
+        boolean preVote, boolean checkQuorum, int snapshotThreshold, boolean voteLease, long sessionTimeout,
+        int leaseBound) {
     public RaftConfig {
         if (heartbeatInterval < 1 || heartbeatInterval >= electionTimeoutMin
                 || electionTimeoutMin > electionTimeoutMax) {
@@ -32,6 +39,20 @@ public record RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long 
         if (sessionTimeout < 0) {
             throw new IllegalArgumentException("The session timeout is 0 (never) or a number of ticks");
         }
+        if (leaseBound != 0 && leaseBound < 1000) {
+            throw new IllegalArgumentException("The lease bound is 0 (no lease) or at least 1000 per thousand, not "
+                    + leaseBound);
+        }
+        if (leaseBound != 0 && !voteLease && !preVote) {
+            throw new IllegalArgumentException("A lease needs the vote lease or PreVote (ADR-0024)");
+        }
+    }
+
+    /** Timing, options, snapshots, the vote lease, and session expiry, without leases. */
+    public RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long heartbeatInterval,
+            boolean preVote, boolean checkQuorum, int snapshotThreshold, boolean voteLease, long sessionTimeout) {
+        this(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum, snapshotThreshold, voteLease,
+                sessionTimeout, 0);
     }
 
     /** Timing, options, snapshots, and the vote lease, without session expiry. */
@@ -61,30 +82,41 @@ public record RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long 
     /** The same configuration with PreVote switched on or off. */
     public RaftConfig withPreVote(boolean enabled) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, enabled, checkQuorum,
-                snapshotThreshold, voteLease, sessionTimeout);
+                snapshotThreshold, voteLease, sessionTimeout, leaseBound);
     }
 
     /** The same configuration with CheckQuorum switched on or off. */
     public RaftConfig withCheckQuorum(boolean enabled) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, enabled,
-                snapshotThreshold, voteLease, sessionTimeout);
+                snapshotThreshold, voteLease, sessionTimeout, leaseBound);
     }
 
     /** The same configuration with another snapshot threshold; 0 never compacts. */
     public RaftConfig withSnapshotThreshold(int entries) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum, entries,
-                voteLease, sessionTimeout);
+                voteLease, sessionTimeout, leaseBound);
     }
 
     /** The same configuration with the vote lease switched on or off. */
     public RaftConfig withVoteLease(boolean enabled) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
-                snapshotThreshold, enabled, sessionTimeout);
+                snapshotThreshold, enabled, sessionTimeout, leaseBound);
     }
 
     /** The same configuration with another session timeout in ticks; 0 never expires a session. */
     public RaftConfig withSessionTimeout(long ticks) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
-                snapshotThreshold, voteLease, ticks);
+                snapshotThreshold, voteLease, ticks, leaseBound);
+    }
+
+    /** The same configuration with another lease bound in parts per thousand; 0 means no lease. */
+    public RaftConfig withLeaseBound(int bound) {
+        return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
+                snapshotThreshold, voteLease, sessionTimeout, bound);
+    }
+
+    /** The lease's length in the leader's own ticks (Figure 6.3: election timeout / clock drift bound); 0 without one. */
+    public long leaseTicks() {
+        return leaseBound == 0 ? 0 : electionTimeoutMin * 1000 / leaseBound;
     }
 }

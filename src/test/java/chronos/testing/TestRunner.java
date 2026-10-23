@@ -20,6 +20,7 @@ import chronos.chart.BarChartTest;
 import chronos.chart.LineChartTest;
 import chronos.consensus.ClientFeaturesTest;
 import chronos.consensus.SessionExpiryTest;
+import chronos.consensus.LeaseReadTest;
 import chronos.consensus.SessionClientTest;
 import chronos.consensus.MembershipTest;
 import chronos.consensus.RaftClusterTest;
@@ -77,6 +78,7 @@ public final class TestRunner {
         cases.addAll(ClientFeaturesTest.cases());
         cases.addAll(SessionExpiryTest.cases());
         cases.addAll(SessionClientTest.cases());
+        cases.addAll(LeaseReadTest.cases());
         cases.addAll(RaftClientTest.cases());
         cases.addAll(RaftClusterTest.cases());
         cases.addAll(RaftScenarioTest.cases());

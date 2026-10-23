@@ -385,7 +385,7 @@ public final class RaftClient implements NodeBehavior {
             context.cancelTimer(timerOf(outstanding));
             if (message.body() instanceof QueryReply reply) {
                 var answered = new QueryAnswered(keyOf(text), reply.value(), reply.index(), policy.readMode(),
-                        outstanding.invokedAt, outstanding.attempts);
+                        outstanding.invokedAt, outstanding.attempts, reply.lease());
                 answers.put(outstanding.operation, answered);
                 context.observe(answered);
             } else {

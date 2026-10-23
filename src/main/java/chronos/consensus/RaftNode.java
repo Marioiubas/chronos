@@ -159,6 +159,14 @@ public final class RaftNode implements NodeBehavior {
     private final List<PendingRead> awaitingConfirmation = new ArrayList<>();
     /** The latest probe round this incarnation started; rounds only grow. */
     private long probeRound;
+    /** ADR-0024: this leader's own reading when each round it may still need for its lease started. */
+    private final TreeMap<Long, Long> roundStarts = new TreeMap<>();
+    /** ADR-0024: the latest round each peer echoed in this leader's term. */
+    private final TreeMap<NodeId, Long> echoedRounds = new TreeMap<>();
+    /** ADR-0024: the reading before which this leader holds its lease; 0 without one. */
+    private long leaseEnd;
+    /** ADR-0024: a leader that started a transfer holds no lease for the rest of its term. */
+    private boolean leaseGivenUp;
     /** The member this leader is handing its leadership to; null when not transferring. */
     private NodeId transferTarget;
     /**
@@ -354,6 +362,7 @@ public final class RaftNode implements NodeBehavior {
         awaitingCommit.clear();
         awaitingConfirmation.clear();
         probeRound = 0;
+        clearLease();
         transferTarget = null;
         clearChange();
         readQueue.clear();
@@ -658,6 +667,10 @@ public final class RaftNode implements NodeBehavior {
         }
         heardSinceCheck.add(follower); // a refusal counts too: the follower accepted this leader
         confirmReads(context, follower, reply.probe());
+        if (config.leaseBound() > 0) {
+            echoedRounds.merge(follower, reply.probe(), Math::max);
+            extendLease(context);
+        }
         if (reply.success()) {
             long before = matchIndex.get(follower);
             long match = Math.max(before, reply.matchIndex());
@@ -746,6 +759,7 @@ public final class RaftNode implements NodeBehavior {
             nextIndex.put(peer, lastIndex() + 1);
             matchIndex.put(peer, 0L);
         }
+        clearLease();
         appendAsLeader(context, NOOP);
         replicateToAll(context);
         context.startTimer(HEARTBEAT_TIMER, config.heartbeatInterval());
@@ -796,6 +810,7 @@ public final class RaftNode implements NodeBehavior {
             }
             awaitingCommit.clear();
             awaitingConfirmation.clear();
+            clearLease();
         }
         role = Role.FOLLOWER;
         votesReceived.clear();
@@ -821,6 +836,8 @@ public final class RaftNode implements NodeBehavior {
         }
         transferTarget = target;
         timeoutNowSent = false;
+        leaseGivenUp = true; // §6.4.1: the target's election is exempt from the vote lease (ADR-0024)
+        leaseEnd = 0;
         context.observe(new TransferStarted(currentTerm, target));
         context.startTimer(TRANSFER_TIMER, config.electionTimeoutMin());
         if (matchIndex.get(target) < lastIndex()) {
@@ -1012,8 +1029,77 @@ public final class RaftNode implements NodeBehavior {
         } else if (termAt(commitIndex) != currentTerm) {
             awaitingCommit.add(read);
         } else {
-            startProbe(context, List.of(read));
+            serve(context, List.of(read));
         }
+    }
+
+    /**
+     * After a commit in this term: a {@code LEASE} query is answered at once while this leader holds
+     * its lease (ADR-0024); every other read waits for a round of its own.
+     */
+    private void serve(NodeContext context, List<PendingRead> reads) {
+        var probed = new ArrayList<PendingRead>();
+        for (PendingRead read : reads) {
+            if (read.forwarded == null && read.query.mode() == ReadMode.LEASE && holdsLease(context)) {
+                read.readIndex = commitIndex;
+                answer(context, read, true);
+            } else {
+                probed.add(read);
+            }
+        }
+        if (!probed.isEmpty()) {
+            startProbe(context, probed);
+        }
+    }
+
+    /** Whether this leader may answer a lease read now: it leads with a lease bound, gave nothing up, and its lease runs. */
+    private boolean holdsLease(NodeContext context) {
+        return role == Role.LEADER && config.leaseBound() > 0 && !leaseGivenUp && context.now().ticks() < leaseEnd;
+    }
+
+    /** ADR-0024: each broadcast starts a round at this leader's own reading. */
+    private void startLeaseRound(NodeContext context) {
+        probeRound++;
+        roundStarts.put(probeRound, context.now().ticks());
+        extendLease(context);
+    }
+
+    /**
+     * Figure 6.3: the lease runs for {@link RaftConfig#leaseTicks()} from the start of the latest
+     * round a majority echoed, this leader counting with its newest round; rounds before it are no
+     * longer needed. A round started for a ReadIndex query has no recorded start, so the one before
+     * it stands in: an earlier start gives a shorter lease.
+     */
+    private void extendLease(NodeContext context) {
+        if (leaseGivenUp) {
+            return;
+        }
+        var rounds = new TreeSet<Long>(echoedRounds.values());
+        rounds.add(probeRound);
+        for (long round : rounds.descendingSet()) {
+            var echoed = new TreeSet<NodeId>();
+            echoed.add(context.self());
+            echoedRounds.forEach((peer, latest) -> {
+                if (latest >= round) {
+                    echoed.add(peer);
+                }
+            });
+            if (membership.isMajority(echoed)) {
+                var start = roundStarts.floorEntry(round);
+                if (start != null) {
+                    leaseEnd = Math.max(leaseEnd, start.getValue() + config.leaseTicks());
+                    roundStarts.headMap(start.getKey()).clear();
+                }
+                return;
+            }
+        }
+    }
+
+    private void clearLease() {
+        roundStarts.clear();
+        echoedRounds.clear();
+        leaseEnd = 0;
+        leaseGivenUp = false;
     }
 
     /** Steps 2 and 3: note the commit index, start a new round, and send it to every peer. */
@@ -1058,6 +1144,11 @@ public final class RaftNode implements NodeBehavior {
      * follower's request is answered with the read index instead, for the follower to apply.
      */
     private void answer(NodeContext context, PendingRead read) {
+        answer(context, read, false);
+    }
+
+    /** {@code underLease}: answered at once under this leader's lease (ADR-0024). */
+    private void answer(NodeContext context, PendingRead read, boolean underLease) {
         if (lastApplied < read.readIndex) {
             throw new IllegalStateException("Applied index " + lastApplied + " is behind read index " + read.readIndex);
         }
@@ -1065,8 +1156,10 @@ public final class RaftNode implements NodeBehavior {
             context.send(read.client, new RaftMessage.ReadIndexReply(currentTerm, read.forwarded, true, read.readIndex));
             return;
         }
-        context.send(read.client, QueryReply.answer(read.query.sequence(), values.get(read.query.key()), lastApplied,
-                context.self()));
+        String value = values.get(read.query.key());
+        context.send(read.client, underLease
+                ? QueryReply.answerUnderLease(read.query.sequence(), value, lastApplied, context.self())
+                : QueryReply.answer(read.query.sequence(), value, lastApplied, context.self()));
     }
 
     /** A read this leader can no longer serve: a client's query, or a follower's request, is refused. */
@@ -1193,10 +1286,11 @@ public final class RaftNode implements NodeBehavior {
 
     /**
      * Appends an entry of this term; a configuration entry's membership takes effect at once (ADR-0021).
-     * With a session timeout, the entry carries this leader's tick (ADR-0023).
+     * With a session timeout, the entry carries this leader's reading, or the time of the entry before
+     * it if that is later, so the log's time never runs backwards (ADR-0023, ADR-0024).
      */
     private void appendAsLeader(NodeContext context, LogEntry entry) {
-        log.add(config.sessionTimeout() > 0 ? entry.at(context.now().ticks()) : entry);
+        log.add(config.sessionTimeout() > 0 ? entry.at(Math.max(context.now().ticks(), lastTime())) : entry);
         context.observe(new EntryAppended(lastIndex(), currentTerm, entry.command(), entry.membership()));
         if (entry.membership() != null) {
             membership = entry.membership();
@@ -1206,8 +1300,19 @@ public final class RaftNode implements NodeBehavior {
         advanceCommitIndex(context);
     }
 
-    /** To every server this leader replicates to: the other members, and a learner (ADR-0021). */
+    /** The time of the last entry, or of the snapshot's last entry once the log is empty; 0 without either. */
+    private long lastTime() {
+        return !log.isEmpty() ? log.getLast().time() : snapshot == null ? 0 : snapshot.time();
+    }
+
+    /**
+     * To every server this leader replicates to: the other members, and a learner (ADR-0021). With a
+     * lease bound, each such broadcast is a new round (ADR-0024).
+     */
     private void replicateToAll(NodeContext context) {
+        if (config.leaseBound() > 0) {
+            startLeaseRound(context);
+        }
         for (NodeId peer : List.copyOf(nextIndex.keySet())) {
             sendAppendEntries(context, peer);
         }
@@ -1226,7 +1331,7 @@ public final class RaftNode implements NodeBehavior {
         int from = Math.toIntExact(previous - snapshotIndex());
         int to = Math.min(log.size(), from + MAX_ENTRIES_PER_MESSAGE);
         var entries = List.copyOf(log.subList(from, to));
-        long probe = awaitingConfirmation.isEmpty() ? 0 : probeRound;
+        long probe = config.leaseBound() > 0 || !awaitingConfirmation.isEmpty() ? probeRound : 0;
         context.send(peer, new RaftMessage.AppendEntries(currentTerm, previous, termAt(previous), entries, commitIndex,
                 probe));
     }
@@ -1251,7 +1356,7 @@ public final class RaftNode implements NodeBehavior {
                 if (!awaitingCommit.isEmpty()) {
                     var reads = List.copyOf(awaitingCommit);
                     awaitingCommit.clear();
-                    startProbe(context, reads);
+                    serve(context, reads);
                 }
                 afterCommit(context);
                 return;
@@ -1322,7 +1427,7 @@ public final class RaftNode implements NodeBehavior {
             return;
         }
         var taken = Snapshot.of(lastApplied, termAt(lastApplied), values, sessions.executed(), sessions.floors(),
-                sessions.registered(), executedCount(), configurationAt(lastApplied));
+                sessions.registered(), executedCount(), configurationAt(lastApplied), entryAt(lastApplied).time());
         log.subList(0, Math.toIntExact(lastApplied - snapshotIndex())).clear();
         snapshot = taken;
         snapshotExecuted = taken.executed();

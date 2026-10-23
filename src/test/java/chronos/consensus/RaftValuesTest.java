@@ -420,6 +420,11 @@ public final class RaftValuesTest {
         assertSingleViolation("t=11 n7: linearizable read of x at index 1 missed a write acknowledged at index 2 before it began",
                 append(writes, read(11, "x", "1", 1, ReadMode.FOLLOWER, 5)));
         assertEquals(List.of(), RaftInvariants.violations(append(writes, read(11, "x", "2", 2, ReadMode.FOLLOWER, 5)), 3));
+        // So is a lease read (ADR-0024), whatever made it stale: a clock beyond the bound is no excuse.
+        assertSingleViolation("t=11 n7: linearizable read of x at index 1 missed a write acknowledged at index 2 before it began",
+                append(writes, new TraceEvent.Observed(new SimTime(11), new NodeId(7),
+                        new QueryAnswered("x", "1", 1, ReadMode.LEASE, 5, 1, true))));
+        assertEquals(List.of(), RaftInvariants.violations(append(writes, read(11, "x", "2", 2, ReadMode.LEASE, 5)), 3));
         assertSingleViolation("t=11 n7: read x=9 at index 2 where the log gives 2",
                 append(writes, read(11, "x", "9", 2, ReadMode.LOCAL, 5)));
         // The highest acknowledged write counts, whichever was acknowledged last.

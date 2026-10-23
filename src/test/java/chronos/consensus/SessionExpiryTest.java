@@ -219,8 +219,9 @@ public final class SessionExpiryTest {
             assertEquals(java.util.Optional.empty(), cluster.subject().snapshot());
             run(cluster, 45);
             Snapshot snapshot = cluster.subject().snapshot().orElseThrow();
-            assertEquals("Snapshot[index=3, term=1, values={x=1}, sessions={}, registered={2=n2:2@10}, executed=3]",
-                    snapshot.toString());
+            // The snapshot keeps the time of its last entry, x=1's (ADR-0024).
+            assertEquals("Snapshot[index=3, term=1, values={x=1}, sessions={}, registered={2=n2:2@10}, executed=3, "
+                    + "time=10]", snapshot.toString());
             assertEquals(List.of("t=13 SnapshotRestored[index=3, term=1]"), observed(cluster, SnapshotRestored.class));
             assertEquals(List.of("t=41 SessionExpired[index=5, client=n2, session=2]"),
                     observed(cluster, SessionExpired.class));
