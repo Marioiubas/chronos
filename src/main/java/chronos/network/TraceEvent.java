@@ -61,7 +61,7 @@ public sealed interface TraceEvent {
         }
     }
 
-    /** Scenario control changed which nodes are up or which can reach each other. */
+    /** Scenario control changed which nodes are up, which can reach each other, or how fast a clock runs. */
     sealed interface FaultEvent extends TraceEvent {}
 
     /** The node stopped; it does nothing until a recovery. */
@@ -93,6 +93,15 @@ public sealed interface TraceEvent {
     record Healed(SimTime time) implements FaultEvent {
         public Healed {
             Objects.requireNonNull(time, "time");
+        }
+    }
+
+    /** From now on the node's clock runs at {@code rate} parts per thousand of true time (ADR-0024). */
+    record ClockChanged(SimTime time, NodeId node, int rate) implements FaultEvent {
+        public ClockChanged {
+            Objects.requireNonNull(time, "time");
+            Objects.requireNonNull(node, "node");
+            NodeClock.requireRate(rate);
         }
     }
 

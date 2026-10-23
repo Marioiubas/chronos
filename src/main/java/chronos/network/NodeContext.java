@@ -12,6 +12,10 @@ import java.util.List;
 public interface NodeContext {
     NodeId self();
 
+    /**
+     * This node's own clock reading (ADR-0024): true time, unless a clock fault changed the
+     * clock's rate. Timers count the same ticks.
+     */
     SimTime now();
 
     /** Destinations of this node's outgoing links, ascending. */
@@ -24,7 +28,7 @@ public interface NodeContext {
     void send(NodeId destination, MessageBody body);
 
     /**
-     * Start the named timer to fire after {@code delayTicks >= 1}. Starting the same
+     * Start the named timer to fire after {@code delayTicks >= 1} of this node's ticks. Starting the same
      * name again supersedes the pending firing, which then never reaches the node.
      */
     void startTimer(String name, long delayTicks);

@@ -24,9 +24,11 @@ import java.util.function.Function;
  * message. Same-tick arrivals follow send order. A send on a missing link is recorded
  * as sent, then dropped.
  *
- * <p>Timers fire only if not superseded or cancelled (ADR-0008). Scenario control can
- * crash and recover nodes, partition and heal the network, and hand nodes client
- * input (ADR-0009). A message is delivered only if, at delivery time, its destination
+ * <p>Timers fire only if not superseded or cancelled (ADR-0008). Each node reads its own
+ * clock, and its timers count its own ticks (ADR-0024); every clock runs at true time
+ * until a clock fault changes its rate. Scenario control can crash and recover nodes,
+ * partition and heal the network, change a clock's rate, and hand nodes client input
+ * (ADR-0009). A message is delivered only if, at delivery time, its destination
  * is up and not partitioned from its source. A callback failure freezes the run, as
  * in the scheduler. Not thread-safe; traces are reproducible when behaviors are
  * deterministic.
@@ -43,8 +45,9 @@ public final class SimulatedNetwork {
     private final TreeMap<NodeId, Node> nodes = new TreeMap<>();
     private final TreeMap<NodeId, TreeMap<NodeId, SplitMix64>> linkStreams = new TreeMap<>();
     private final TreeMap<NodeId, SplitMix64> nodeStreams = new TreeMap<>();
-    /** Per node, the generation of each pending timer; any other generation is stale. */
-    private final TreeMap<NodeId, TreeMap<String, Long>> timers = new TreeMap<>();
+    /** Per node, each pending timer's generation and due reading; any other generation is stale. */
+    private final TreeMap<NodeId, TreeMap<String, PendingTimer>> timers = new TreeMap<>();
+    private final TreeMap<NodeId, NodeClock> clocks = new TreeMap<>();
     private final TreeSet<NodeId> crashed = new TreeSet<>();
     /** One side of the current partition; empty when the network is whole. */
     private TreeSet<NodeId> partitionSide = new TreeSet<>();
@@ -73,6 +76,7 @@ public final class SimulatedNetwork {
                 }
             }
             nodes.put(id, new Node(behavior, new Context(id)));
+            clocks.put(id, new NodeClock());
         }
     }
 
@@ -143,6 +147,19 @@ public final class SimulatedNetwork {
         scheduler.scheduleAt(at, clock -> heal());
     }
 
+    /**
+     * Scenario control (ADR-0024): from {@code at} the node's clock runs at {@code rate} parts per
+     * thousand of true time, 1 to 4000; its reading carries on from where it is, and its pending
+     * timers keep the readings they are due at. A clock belongs to the machine: a crash and a
+     * recovery keep its rate. Setting the rate it already runs at does nothing.
+     */
+    public void scheduleClockRate(SimTime at, NodeId node, int rate) {
+        requireScenarioControl();
+        requireKnown(node);
+        NodeClock.requireRate(rate);
+        scheduler.scheduleAt(at, clock -> changeClock(node, rate));
+    }
+
     /** Scenario control: at {@code at} a client hands {@code input} to the node, if it is up. */
     public void scheduleInput(SimTime at, NodeId node, MessageBody input) {
         requireScenarioControl();
@@ -158,6 +175,18 @@ public final class SimulatedNetwork {
     /** True after a node callback failed; the run cannot continue. */
     public boolean failed() {
         return scheduler.failed();
+    }
+
+    /** The node's own clock reading now (ADR-0024). */
+    public SimTime clockReading(NodeId node) {
+        requireKnown(node);
+        return new SimTime(clocks.get(node).reading(scheduler.now().ticks()));
+    }
+
+    /** The node's clock rate in parts per thousand of true time; 1000 unless a clock fault changed it. */
+    public int clockRate(NodeId node) {
+        requireKnown(node);
+        return clocks.get(node).rate();
     }
 
     public boolean isCrashed(NodeId node) {
@@ -290,16 +319,23 @@ public final class SimulatedNetwork {
         if (delayTicks < 1) {
             throw new IllegalArgumentException("Timer delay must be at least one tick");
         }
+        long due = Math.addExact(clocks.get(node).reading(scheduler.now().ticks()), delayTicks);
+        schedule(node, name, due);
+    }
+
+    /** A new generation of the named timer, firing when the node's clock reaches {@code due}. */
+    private void schedule(NodeId node, String name, long due) {
         long generation = nextTimerGeneration;
         nextTimerGeneration = Math.incrementExact(nextTimerGeneration);
-        timers.computeIfAbsent(node, id -> new TreeMap<>()).put(name, generation);
-        scheduler.scheduleAt(scheduler.now().plus(delayTicks), clock -> fireTimer(node, name, generation));
+        timers.computeIfAbsent(node, id -> new TreeMap<>()).put(name, new PendingTimer(generation, due));
+        long tick = clocks.get(node).tickAt(due, scheduler.now().ticks());
+        scheduler.scheduleAt(new SimTime(tick), clock -> fireTimer(node, name, generation));
     }
 
     private void cancelTimer(NodeId node, String name) {
         requireActive(node);
         requireTimerName(name);
-        TreeMap<String, Long> pending = timers.get(node);
+        TreeMap<String, PendingTimer> pending = timers.get(node);
         if (pending != null) {
             pending.remove(name);
         }
@@ -307,9 +343,9 @@ public final class SimulatedNetwork {
 
     /** Ignores stale firings (superseded, cancelled, or after a crash); otherwise calls the node. */
     private void fireTimer(NodeId node, String name, long generation) {
-        TreeMap<String, Long> pending = timers.get(node);
-        Long current = pending == null ? null : pending.get(name);
-        if (current == null || current != generation) {
+        TreeMap<String, PendingTimer> pending = timers.get(node);
+        PendingTimer current = pending == null ? null : pending.get(name);
+        if (current == null || current.generation() != generation) {
             return;
         }
         pending.remove(name);
@@ -369,6 +405,20 @@ public final class SimulatedNetwork {
         }
     }
 
+    /** Re-times the node's pending timers, in name order, for the new rate. */
+    private void changeClock(NodeId node, int rate) {
+        NodeClock clock = clocks.get(node);
+        if (clock.rate() == rate) {
+            return;
+        }
+        clock.setRate(scheduler.now().ticks(), rate);
+        trace.add(new TraceEvent.ClockChanged(scheduler.now(), node, rate));
+        TreeMap<String, PendingTimer> pending = timers.get(node);
+        if (pending != null) {
+            new TreeMap<>(pending).forEach((name, timer) -> schedule(node, name, timer.due()));
+        }
+    }
+
     private void input(NodeId node, MessageBody body) {
         boolean up = !crashed.contains(node);
         trace.add(new TraceEvent.Input(scheduler.now(), node, body, up));
@@ -379,6 +429,8 @@ public final class SimulatedNetwork {
     }
 
     private record Node(NodeBehavior behavior, NodeContext context) {}
+
+    private record PendingTimer(long generation, long due) {}
 
     /** One per node; it can act only for its own node and only during that node's callback. */
     private final class Context implements NodeContext {
@@ -397,7 +449,7 @@ public final class SimulatedNetwork {
 
         @Override
         public SimTime now() {
-            return scheduler.now();
+            return new SimTime(clocks.get(self).reading(scheduler.now().ticks()));
         }
 
         @Override

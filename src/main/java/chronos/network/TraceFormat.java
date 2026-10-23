@@ -35,6 +35,8 @@ public final class TraceFormat {
             case TraceEvent.Partitioned(SimTime time, List<NodeId> side, List<NodeId> rest) ->
                     "t=" + time.ticks() + " PARTITION " + names(side) + " | " + names(rest);
             case TraceEvent.Healed(SimTime time) -> "t=" + time.ticks() + " HEAL";
+            case TraceEvent.ClockChanged(SimTime time, NodeId node, int rate) ->
+                    "t=" + time.ticks() + " CLOCK " + node + " rate=" + rate;
             case TraceEvent.Input(SimTime time, NodeId node, MessageBody input, boolean delivered) ->
                     "t=" + time.ticks() + " INPUT " + node + " " + input + (delivered ? "" : " node-down");
         };

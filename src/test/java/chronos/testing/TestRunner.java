@@ -34,6 +34,7 @@ import chronos.experiment.ExperimentRunnerTest;
 import chronos.experiment.ResultTableTest;
 import chronos.experiment.RunMetricsTest;
 import chronos.experiment.TimelineTest;
+import chronos.network.ClockTest;
 import chronos.network.FaultsAndInputsTest;
 import chronos.network.NetworkValuesTest;
 import chronos.network.NodeFacilitiesTest;
@@ -68,6 +69,7 @@ public final class TestRunner {
         cases.addAll(SeededNetworkTest.cases());
         cases.addAll(NodeFacilitiesTest.cases());
         cases.addAll(FaultsAndInputsTest.cases());
+        cases.addAll(ClockTest.cases());
         cases.addAll(FloodScenarioTest.cases());
         cases.addAll(RaftValuesTest.cases());
         cases.addAll(RaftNodeTest.cases());

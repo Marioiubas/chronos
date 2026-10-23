@@ -41,6 +41,7 @@ public final class TraceFormatTest {
         assertEquals("t=13 PARTITION n1,n2 | n3,n4,n5", TraceFormat.line(new TraceEvent.Partitioned(new SimTime(13),
                 List.of(new NodeId(1), new NodeId(2)), List.of(new NodeId(3), new NodeId(4), new NodeId(5)))));
         assertEquals("t=14 HEAL", TraceFormat.line(new TraceEvent.Healed(new SimTime(14))));
+        assertEquals("t=14 CLOCK n2 rate=250", TraceFormat.line(new TraceEvent.ClockChanged(new SimTime(14), new NodeId(2), 250)));
         assertEquals("t=15 INPUT n2 Note[text=go]",
                 TraceFormat.line(new TraceEvent.Input(new SimTime(15), new NodeId(2), new Note("go"), true)));
         assertEquals("t=15 INPUT n2 Note[text=go] node-down",
