@@ -9,9 +9,41 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.14 confirmed-leader gate — 2026-10-23 (pending)
+## v1.14 confirmed-leader gate — 2026-10-23 (passed)
 
-The gate runs from a clean worktree at the revision that records this probe.
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `ae2a5a1`, checked out in a separate `git worktree`. It
+contains:
+- ADR-0025 `c41c49e`, and the confirmed series `eaf8398`;
+- EXP-0029's pre-registration `3d3d029`, its datasets `513914e`, and its
+  record `6269a95`;
+- the notes `5c53d4e`, the probe's filter removal and tests `137a667`, the
+  echo correction `948ca4c`, and the probe record and status `ae2a5a1`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `ae2a5a1` | **Passed**, exit 0. 449 passed, 0 failed, 449 total. Architecture rules hold in 95 deterministic-package sources and 11 Swing/AWT sources. 126 Markdown files and 1164 local links. Forty-five packaged runs matched their fixtures and repeated their output |
+| `report` on all twenty-three committed plans at `ae2a5a1`, compared below the provenance line | All 74 committed CSVs equal: EXP-0002, 0011, 0013 to 0022, both EXP-0023 plans, EXP-0024, both EXP-0025 plans, both EXP-0026 plans, EXP-0027, EXP-0028, and EXP-0029 (24430 runs) |
+
+**Hashes at `ae2a5a1`:** JAR SHA-256 `9011cf80…8b911bae7e`, with
+`Chronos-Source-Digest` `aa21af19…`. EXP-0029 ran at `3d3d029`, before the
+probe's filter removal and the echo correction; its datasets regenerate
+unchanged here, as every other committed dataset does.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `ae2a5a1`, each run under a five-minute limit, all three at the
+first attempt. With `leasevote=on lease=1100 clients=2 reads=lease`, n1 led
+from t=41 with a lease to 61 at t=51; the clock control halved its rate (at
+t=61 its clock read 56 and its lease ran to 69); n7's lease read answered
+`1 @2` concurrently with n6's write; the partition, the heal, the transfer,
+and the headless replay of the recorded script gave the same view. The runs
+with `expiry=40 clients=2` (both sessions expired, as in v1.12's gate) and
+without options passed too. The window has no `confirmed` view: v1.14
+changed no laboratory code.
 
 **Mutation probe** of the new code at `6269a95`, from a clean worktree, with a
 no-op control that passed both `test` and `verify` (448 tests). Whole-file

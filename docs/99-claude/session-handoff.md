@@ -11,8 +11,8 @@ tags: [chronos]
 
 ## Current state (2026-10-23)
 
-**v0.1 through v1.13 are complete; v1.14 is in its verification** (probe and
-gate). The owner chose each milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.14 are complete; v1.15 is next.** The owner chose each
+milestone after the original roadmap ended at v1.0.
 - **v1.14 availability under message loss:**
   [ADR-0025](../05-decisions/0025-confirmed-leader-under-loss.md),
   [EXP-0029](../06-experiments/EXP-0029-confirmed-under-loss.md), and the
@@ -149,21 +149,33 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: finish v1.14's verification, then v1.15
+## Next step: v1.15, membership controls in the laboratory
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
-("okay go ahead 1-6 in order"). v1.12 and v1.13 are complete, and v1.14 lacks
-only its probe record and gate; the rest follow, each with its ADR first and
-each finished and verified before the next:
+("okay go ahead 1-6 in order"). v1.12, v1.13, and v1.14 are complete; the rest
+follow, each with its ADR first and each finished and verified before the
+next:
 1. ~~session expiry, and client scenarios whose faults come at fixed ticks~~
    (v1.12, done);
 2. ~~lease-based reads with clocks that drift~~ (v1.13, done);
-3. **v1.14: availability under loss** (ADR-0025; probe and gate);
+3. ~~availability under loss~~ (v1.14, done);
 4. **v1.15: membership controls in the laboratory** (next; ADR-0026);
 5. v1.16: one probe round for many of the leader's own reads;
 6. v1.17: FIFO client order as an option.
 
+At the owner's request ("map the plan for v 1.16 and v1.17 … with sub
+agents"), subagents planned and audited v1.16 and v1.17, and two builders
+will build them in parallel; the lead reviews, fixes, and integrates them in
+order, each still with its ADR first, a pre-registered experiment, a probe,
+and a gate. The plans live in the session's scratch space, not in the
+repository; what reaches the branch is recorded in each milestone's journal.
+
 **Lessons from v1.14:**
+- Probes question the code, not the rule. An independent planning pass for
+  v1.16 read the probe-round protocol across a crash and found that a refusal
+  of an earlier term echoed a round in a newer term; no mutant could have
+  shown it, because the code did what ADR-0018 said. Have someone other than
+  the author read a protocol rule against crashes and term changes.
 - A prototype in a scratch worktree uses a long probe's wait well, as long as
   nothing of it reaches the branch before the earlier gate and the new ADR.
 - Check a new golden master against an independent implementation of the

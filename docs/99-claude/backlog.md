@@ -95,9 +95,9 @@ next starts.
   that fall back to ReadIndex, and the `drift` demo;
   [ADR-0024](../05-decisions/0024-lease-reads.md), EXP-0028, and the
   [v1.13 journal](../07-journal/2026-10-23-v1.13-lease-reads.md).
-- [ ] **v1.14 availability under loss in `available`** (probe and gate
-  remaining): a `confirmed` series beside `available`, and
-  `unconfirmed_ticks` where a plan asks for it;
+- [x] **v1.14 availability under loss in `available`**: a `confirmed` series
+  beside `available`, and `unconfirmed_ticks` where a plan asks for it; the
+  probe round echo corrected in passing (ADR-0018);
   [ADR-0025](../05-decisions/0025-confirmed-leader-under-loss.md), EXP-0029,
   and the [v1.14 journal](../07-journal/2026-10-23-v1.14-confirmed-leader.md).
 - [ ] v1.15 membership controls in the laboratory.
