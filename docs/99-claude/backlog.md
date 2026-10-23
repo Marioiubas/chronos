@@ -89,7 +89,8 @@ next starts.
   register again, and the `sessions` demo with faults at fixed ticks;
   [ADR-0023](../05-decisions/0023-session-expiry.md), EXP-0027, and the
   [v1.12 journal](../07-journal/2026-10-22-v1.12-session-expiry.md).
-- [ ] **v1.13 lease-based reads with clocks that drift** (next).
+- [ ] **v1.13 lease-based reads with clocks that drift** (in progress;
+  [ADR-0024](../05-decisions/0024-lease-reads.md)).
 - [ ] v1.14 availability under loss in `available`.
 - [ ] v1.15 membership controls in the laboratory.
 - [ ] v1.16 one probe round for many reads.
