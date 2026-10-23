@@ -1133,3 +1133,43 @@ classDiagram
 `drift` demo, `LabAction.Clock` and the `clock NODE RATE` script line change a
 clock in the laboratory, and `Metric` gains the `LEASE` group
 ([ADR-0024](../05-decisions/0024-lease-reads.md)).
+
+## The confirmed series (v1.14)
+
+```mermaid
+classDiagram
+    class Timeline {
+        -long window
+        +of(ScenarioRun) Timeline
+        +of(List, Collection, long, long) Timeline
+        +value(Series, long) long
+        +metric(TimeMetric) OptionalLong
+    }
+    class Series {
+        <<enumeration>>
+        AVAILABLE
+        LEADERS
+        TERM
+        APPLIED_SPREAD
+        CONFIRMED
+    }
+    class TimeMetric {
+        <<enumeration>>
+        UNAVAILABLE_TICKS
+        STALE_TICKS
+        SETTLED_TICK
+        UNCONFIRMED_TICKS
+        +reported(Collection~Series~) List~TimeMetric~
+    }
+    class RaftCluster {
+        +config() RaftConfig
+    }
+    Timeline ..> Series : samples
+    Timeline ..> TimeMetric : computes
+    Timeline ..> RaftCluster : window from config()
+    ExperimentRunner ..> TimeMetric : reported(plan.series())
+```
+
+The timeline keeps, per node, the last tick each server's reply or granted
+vote reached it in its current term
+([ADR-0025](../05-decisions/0025-confirmed-leader-under-loss.md)).

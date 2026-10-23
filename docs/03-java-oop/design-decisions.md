@@ -985,5 +985,26 @@ vote lease or PreVote.
   `with*` keeping the bound. `Snapshot` gained its last entry's time the same
   way.
 
+## v1.14: a second measure beside the first, not a changed one
+
+`available` (ADR-0014) sees partitions, not loss. v1.14 adds `confirmed`
+beside it (ADR-0025) rather than changing it.
+- **Why a new enum value:** `Series.CONFIRMED` is chosen in a plan like any
+  other series, and every committed timeline, series table, and chart keeps
+  its meaning. The two can be compared run by run, which is EXP-0029's whole
+  question.
+- **A metric that only some plans report:** `TimeMetric.reported(series)`
+  returns the time metrics a plan's tables carry. `unconfirmed_ticks` appears
+  only with `series confirmed`, so the runner, the summary, and every
+  committed timeline table agree on their columns without a special case in
+  each.
+- **What the timeline remembers, per node:** a map from sender to the last
+  tick it heard from it in the node's current term. It is cleared on a new
+  term and on a crash, so nothing heard in one leadership confirms another.
+- **The window is explicit:** `Timeline.of(run)` reads it from
+  `RaftCluster.config()`, and the trace-based overloads take it as an
+  argument instead of assuming a timing. A hidden default would have tied a
+  measure to one configuration.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

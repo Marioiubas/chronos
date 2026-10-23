@@ -111,7 +111,8 @@ latencies, ADR-0017, and snapshot thresholds, ADR-0020;
 `metrics membership` membership-change columns, ADR-0021; `metrics sessions` finish,
 reordering, and session columns, and `metrics load` the busiest server, ADR-0022;
 `expiry=T` in cluster lines and `metrics expiry` for registrations and expiries, ADR-0023;
-`metrics lease` for reads under a lease and fallbacks, ADR-0024).
+`metrics lease` for reads under a lease and fallbacks, ADR-0024; `series confirmed` for a
+leader that heard from a majority lately, with `unconfirmed_ticks`, ADR-0025).
 Generated outputs stay in ignored `build/`;
 committed datasets live in `docs/06-experiments/data/` and are regenerated at a clean revision.
 `tools/LabWalkthrough.java` checks the real window manually (Xvfb in the cloud session).

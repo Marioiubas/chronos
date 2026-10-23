@@ -84,6 +84,10 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   scenario break it on purpose, and a lease read that is stale is a violation
   like any other. Leaders stamp entries with the later of their reading and
   the previous entry's time, so the log's time never runs backwards.
+- **Availability under loss (v1.14, ADR-0025).** Measurement only: a
+  timeline's `confirmed` series counts a leader as confirmed when replies and
+  granted votes from a majority reached it within the minimum election
+  timeout. It reads deliveries from the trace; the protocol is unchanged.
 
 **Since v1.6** an experiment can set the fixed latency of every link per
 cluster ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).

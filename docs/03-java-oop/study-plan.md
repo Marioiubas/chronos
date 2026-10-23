@@ -284,6 +284,20 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     500, twice the drift the bound of 1100 allows, and stale reads in 97 of
     100 runs at 100. Derive the margin the demo leaves, and say why "no stale
     read at 500" does not make 500 a safe bound.
+67. **Confirmed by hand (v1.14):** in `TimelineTest`, n1 wins n2's vote at
+    t=2 and n3's refusal reaches it at t=9, with a window of 5. Derive the
+    `confirmed` series tick by tick, and say why a refusal counts as hearing
+    from a follower.
+68. **Two measures (v1.14):** why does `confirmed` never exceed `available`,
+    and why can `unconfirmed_ticks` still be below `unavailable_ticks` in
+    principle? (EXP-0029 never saw it.)
+69. **PreVote under loss (v1.14):** EXP-0018 found PreVote's leader available
+    at every tick up to 300‰; EXP-0029 found it unconfirmed in 85 of 100 runs
+    at 300‰. Explain both with the pre-vote rule, and say what each measure
+    can and cannot tell a client.
+70. **A traced gap (v1.14):** in EXP-0029, seed 125 at 100‰ lost confirmation
+    from t=173 to t=176. Using the losses recorded there, say why the gap
+    began exactly at 173 and ended at 177.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

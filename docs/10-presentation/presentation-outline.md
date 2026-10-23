@@ -105,7 +105,8 @@ rule (current term only, hence the no-op), and the monitors' list.
   several writes in flight, and read at a follower (slide 12l). Since v1.12,
   clients can register, and idle sessions expire by the log's time (slide 12m).
   Since v1.13, each node has its own clock, and a leader can answer reads
-  under a lease (slide 12n).
+  under a lease (slide 12n). Since v1.14, timelines also show whether the
+  leader has heard from a majority lately (slide 12o).
 - Not implemented: joint consensus and FIFO client order.
 - The monitors check election safety, log matching, leader completeness, and
   state-machine safety on every trace. They can find counterexamples; they do not
@@ -447,6 +448,26 @@ read by rate from [EXP-0028](../06-experiments/EXP-0028-lease-reads.md).
   runs sent fewer messages in all 1500 pairs.
 - **Honest limits:** one slow leader per run; a fast follower's clock is not
   measured; the lease counts from a round's start; finite runs are evidence.
+
+## 12o. Result 16: available is not confirmed under loss (EXP-0029)
+
+**Shows:** the `confirmed` and `available` line charts at 300‰ and the table
+of means at 200 and 300‰ from
+[EXP-0029](../06-experiments/EXP-0029-confirmed-under-loss.md).
+
+**Notes:**
+- **New in v1.14:** `confirmed`: the available leader has heard, within the
+  minimum election timeout, from a majority of its membership (replies and
+  granted votes in its term). `available` sees partitions only.
+- **Up to 100‰ the two agree** in at least 99 of 100 runs per configuration.
+- **PreVote hides loss from `available`:** no unavailable tick in any of 500
+  PreVote runs, yet at 300‰ 85 of 100 runs had unconfirmed ticks, about 10 a
+  run (the longest run: stretches of 4 to 12 ticks).
+- **PreVote still helps:** 0.08 and 0.17 times the plain configuration's
+  unconfirmed ticks at 200 and 300‰. CheckQuorum narrows the gap by stepping
+  down.
+- **Honest limits:** no client load; one cluster and timing; the window is a
+  choice.
 
 ## 13. How it is verified
 

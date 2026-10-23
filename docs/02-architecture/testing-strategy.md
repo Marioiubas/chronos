@@ -624,6 +624,26 @@ would hide.
   `verify`.
 - **Experiment:** EXP-0028.
 
+## Confirmed-leader checks (v1.14, implemented)
+
+- **Timeline** (`TimelineTest`, hand-built traces with deliveries): a vote and
+  a refusal confirm, each for exactly the window; a one-tick window; a window
+  below one is refused; the metric is missing when nothing was confirmed; a
+  refused vote, a reply of an earlier or a later term, a request, and a reply
+  from a server outside the membership confirm nothing; what a leader heard
+  in an earlier term or before a crash is forgotten; a leader cut off on the
+  small side is neither available nor confirmed; two of five is not a
+  majority.
+- **Runner** (`ExperimentRunnerTest`): `unconfirmed_ticks` in the timeline
+  table and its summary only with `series confirmed`; the three earlier
+  metrics otherwise.
+- **Cluster** (`RaftClusterTest`): `config()` returns the configuration the
+  servers were built with.
+- **Fixture:** the timeline table of the stale-leader demo, with and without
+  PreVote, at 0 and 300‰, in `verify`; an independent recomputation from the
+  printed traces gave the same values.
+- **Experiment:** EXP-0029.
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action
