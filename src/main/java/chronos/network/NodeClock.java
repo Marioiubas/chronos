@@ -24,8 +24,7 @@ final class NodeClock {
     /** The first true tick, not before {@code now}, at which the reading has reached {@code due}. */
     long tickAt(long due, long now) {
         requireNotBefore(now);
-        long ahead = Math.max(0, due - anchorReading);
-        long ticks = Math.ceilDiv(Math.multiplyExact(ahead, (long) EXACT), rate);
+        long ticks = Math.ceilDiv(Math.multiplyExact(due - anchorReading, (long) EXACT), rate);
         return Math.max(now, Math.addExact(anchorTick, ticks));
     }
 

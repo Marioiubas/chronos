@@ -950,10 +950,17 @@ whether it gave the lease up.
   ReadIndex (ADR-0018) and counts its majority over the server's current
   membership (ADR-0021). A separate class would need both handed in on every
   call. The same reasoning kept v1.12's client session as fields.
-- **One clearing method:** stepping down, becoming leader, and recovering all
-  call `clearLease`, so no path can keep a lease from an earlier term.
+- **Each rule in one place:** becoming leader clears the four fields, so no
+  leadership inherits an earlier one's rounds, echoes, or surrender; and
+  `leaseEnd()` answers 0 for a server that does not lead or gave its lease up,
+  so `holdsLease` only compares the clock with it.
+- **Why not clear on stepping down too:** the first draft cleared the lease on
+  stepping down, on recovering, and on a transfer as well, and guarded the
+  extension. The mutation probe showed each of those copies could be removed
+  without any test noticing, because the others did the same work. The draft
+  kept them as "defensive" code; one rule in one place is easier to defend.
 - **A leader that gives the lease up keeps it given up** until its term ends,
-  so a transfer cannot be undone by a later echo.
+  so a later echo cannot undo a transfer.
 
 ## v1.13: a read mode that falls back, not a second read path
 

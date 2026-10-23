@@ -159,11 +159,15 @@ public final class RaftNode implements NodeBehavior {
     private final List<PendingRead> awaitingConfirmation = new ArrayList<>();
     /** The latest probe round this incarnation started; rounds only grow. */
     private long probeRound;
-    /** ADR-0024: this leader's own reading when each round it may still need for its lease started. */
+    /**
+     * ADR-0024: this leader's own reading when each round it may still need for its lease started. The
+     * lease fields describe the latest leadership only: becoming leader clears them, and once this
+     * server stops leading, {@link #leaseEnd()} ignores them.
+     */
     private final TreeMap<Long, Long> roundStarts = new TreeMap<>();
     /** ADR-0024: the latest round each peer echoed in this leader's term. */
     private final TreeMap<NodeId, Long> echoedRounds = new TreeMap<>();
-    /** ADR-0024: the reading before which this leader holds its lease; 0 without one. */
+    /** ADR-0024: the reading before which the latest majority's echo lets this leader read under its lease; 0 before any. */
     private long leaseEnd;
     /** ADR-0024: a leader that started a transfer holds no lease for the rest of its term. */
     private boolean leaseGivenUp;
@@ -273,10 +277,11 @@ public final class RaftNode implements NodeBehavior {
 
     /**
      * ADR-0024: the reading of this server's own clock before which it holds its lease as a leader;
-     * 0 when it leads without a lease bound, gave its lease up, or does not lead.
+     * 0 when it leads without a lease bound, gave its lease up, or does not lead. A lease is volatile:
+     * a server that steps down, crashes, or recovers holds none until it leads again.
      */
     public long leaseEnd() {
-        return role == Role.LEADER && config.leaseBound() > 0 && !leaseGivenUp ? leaseEnd : 0;
+        return role == Role.LEADER && !leaseGivenUp ? leaseEnd : 0;
     }
 
     /** The durable snapshot, if this server has taken or installed one (ADR-0020). */
@@ -370,7 +375,6 @@ public final class RaftNode implements NodeBehavior {
         awaitingCommit.clear();
         awaitingConfirmation.clear();
         probeRound = 0;
-        clearLease();
         transferTarget = null;
         clearChange();
         readQueue.clear();
@@ -818,7 +822,6 @@ public final class RaftNode implements NodeBehavior {
             }
             awaitingCommit.clear();
             awaitingConfirmation.clear();
-            clearLease();
         }
         role = Role.FOLLOWER;
         votesReceived.clear();
@@ -845,7 +848,6 @@ public final class RaftNode implements NodeBehavior {
         transferTarget = target;
         timeoutNowSent = false;
         leaseGivenUp = true; // §6.4.1: the target's election is exempt from the vote lease (ADR-0024)
-        leaseEnd = 0;
         context.observe(new TransferStarted(currentTerm, target));
         context.startTimer(TRANSFER_TIMER, config.electionTimeoutMin());
         if (matchIndex.get(target) < lastIndex()) {
@@ -1049,7 +1051,6 @@ public final class RaftNode implements NodeBehavior {
         var probed = new ArrayList<PendingRead>();
         for (PendingRead read : reads) {
             if (read.forwarded == null && read.query.mode() == ReadMode.LEASE && holdsLease(context)) {
-                read.readIndex = commitIndex;
                 answer(context, read, true);
             } else {
                 probed.add(read);
@@ -1060,9 +1061,9 @@ public final class RaftNode implements NodeBehavior {
         }
     }
 
-    /** Whether this leader may answer a lease read now: it leads with a lease bound, gave nothing up, and its lease runs. */
+    /** Whether this leader may answer a lease read now: its lease, which it has not given up, still runs. */
     private boolean holdsLease(NodeContext context) {
-        return role == Role.LEADER && config.leaseBound() > 0 && !leaseGivenUp && context.now().ticks() < leaseEnd;
+        return context.now().ticks() < leaseEnd();
     }
 
     /** ADR-0024: each broadcast starts a round at this leader's own reading. */
@@ -1074,14 +1075,12 @@ public final class RaftNode implements NodeBehavior {
 
     /**
      * Figure 6.3: the lease runs for {@link RaftConfig#leaseTicks()} from the start of the latest
-     * round a majority echoed, this leader counting with its newest round; rounds before it are no
-     * longer needed. A round started for a ReadIndex query has no recorded start, so the one before
-     * it stands in: an earlier start gives a shorter lease.
+     * round a majority echoed, this leader counting with its newest round; starts before it are no
+     * longer needed. Every round a reply can echo has a start: a ReadIndex round is followed at once
+     * by a broadcast round, whose number the messages carry. An echoed round whose start is gone
+     * extends nothing, so the lease never shrinks.
      */
     private void extendLease(NodeContext context) {
-        if (leaseGivenUp) {
-            return;
-        }
         var rounds = new TreeSet<Long>(echoedRounds.values());
         rounds.add(probeRound);
         for (long round : rounds.descendingSet()) {
@@ -1093,16 +1092,17 @@ public final class RaftNode implements NodeBehavior {
                 }
             });
             if (membership.isMajority(echoed)) {
-                var start = roundStarts.floorEntry(round);
+                Long start = roundStarts.get(round);
                 if (start != null) {
-                    leaseEnd = Math.max(leaseEnd, start.getValue() + config.leaseTicks());
-                    roundStarts.headMap(start.getKey()).clear();
+                    leaseEnd = start + config.leaseTicks();
+                    roundStarts.headMap(round).clear();
                 }
                 return;
             }
         }
     }
 
+    /** A new leader starts without a lease: nothing echoed, nothing given up. */
     private void clearLease() {
         roundStarts.clear();
         echoedRounds.clear();
