@@ -36,8 +36,8 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
 - **Reads (v1.7, ADR-0018).** A client's read is answered by a leader from its
   applied state, never through the log. Consistency is judged against
   acknowledged writes: a read is stale when it misses a write whose client heard
-  it completed before the read began. Every node shares one logical clock, so
-  the model cannot show the clock-drift risk of lease-based reads.
+  it completed before the read began. Until v1.13 every node shared one
+  logical clock; since then each has its own (below).
 - **Leadership transfer (v1.8, ADR-0019).** An operator, modeled as scenario or
   lab input, may ask a leader to hand over to a named server. `TimeoutNow` has
   the same effect as the target's election timer firing, so it needs no new
@@ -66,8 +66,7 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   below the client's acknowledged floor, which is safe because a number below
   the floor had a success reply, sent only after it was applied. A follower
   may answer a read from its own state once it has applied a read index the
-  leader confirmed with a majority after the read arrived (§6.4). The model
-  has no clocks, so no lease-based reads.
+  leader confirmed with a majority after the read arrived (§6.4).
 - **Session expiry (v1.12, ADR-0023).** A client may register; its session is
   named by the index of its registration entry. With a session timeout, a
   leader stamps each entry with its tick, and every server expires idle
@@ -76,6 +75,15 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   moves only when something is appended. A request in a session with no record
   does not run. Implicit sessions, of clients that never register, never
   expire.
+- **Clocks and leases (v1.13, ADR-0024).** Each node reads its own clock, which
+  runs at a rate in parts per thousand of true time, 1000 unless a clock fault
+  changes it; timers count the node's own ticks. A rate is constant between
+  faults, has no jitter, and survives a crash. Message latency is in true
+  ticks. The trace keeps true time, so the monitor judges reads by when they
+  really happened. A lease assumes the drift bound (§6.4.1): the model lets a
+  scenario break it on purpose, and a lease read that is stale is a violation
+  like any other. Leaders stamp entries with the later of their reading and
+  the previous entry's time, so the log's time never runs backwards.
 
 **Since v1.6** an experiment can set the fixed latency of every link per
 cluster ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).

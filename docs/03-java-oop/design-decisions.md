@@ -914,5 +914,69 @@ Expiry reads the time of the entry being applied, never a server's clock.
   appended. A quiet cluster expires nothing, and a busy one can expire a
   client whose keep-alives went astray (EXP-0027).
 
+## v1.13: a clock the node reads but cannot set
+
+Each node has a `NodeClock` (ADR-0024): a rate, and the reading and true tick
+at its last change of rate.
+- **Package-private in `network`:** a node sees its clock only through
+  `NodeContext.now()`. Only scenario control (`scheduleClockRate`) changes a
+  rate, and the change is a traced fault like a crash. A Raft server cannot
+  adjust its own clock, just as it cannot heal a partition.
+- **Mutable, not a record:** a change of rate moves the anchor. The class is
+  small and checks its own invariants: a rate from 1 to 4000, and no reading
+  before the last change.
+- **Two conversions, one place:** `reading(tick)` (true tick to the node's
+  reading, rounded down) and `tickAt(due, now)` (the first true tick at which
+  the reading reaches `due`, rounded up). The network never does the
+  arithmetic itself.
+
+## v1.13: timers that remember the reading they are due at
+
+A pending timer was a generation number; it is now a `PendingTimer(generation,
+due)` record, `due` in the node's own ticks.
+- **Why:** when a clock changes rate, a timer must still fire when the node's
+  reading reaches the same value. Keeping the due reading lets the network
+  re-time every pending timer by scheduling a new generation; the old event
+  still fires and is ignored, as a cancelled timer always was (ADR-0008).
+- **Exact clocks change nothing:** at rate 1000 the due reading is the due
+  tick, and the same rate set again is not a change, so no timer moves.
+
+## v1.13: the lease as a few fields beside the read rounds
+
+A leader's lease is four fields in `RaftNode`: the start of each round it may
+still need, the newest round each peer echoed, the end of the lease, and
+whether it gave the lease up.
+- **Why not a `Lease` class:** the lease shares the probe round counter with
+  ReadIndex (ADR-0018) and counts its majority over the server's current
+  membership (ADR-0021). A separate class would need both handed in on every
+  call. The same reasoning kept v1.12's client session as fields.
+- **One clearing method:** stepping down, becoming leader, and recovering all
+  call `clearLease`, so no path can keep a lease from an earlier term.
+- **A leader that gives the lease up keeps it given up** until its term ends,
+  so a transfer cannot be undone by a later echo.
+
+## v1.13: a read mode that falls back, not a second read path
+
+`ReadMode.LEASE` is a fourth value of the enum, not a new kind of query.
+- **One `serve` method** decides per read: a `LEASE` query under a lease is
+  answered at once; every other query, including a `LEASE` query without a
+  lease, waits for a round exactly as a `READ_INDEX` query does.
+- **The answer says which:** `QueryReply.answerUnderLease` and the observation
+  carry a `lease` flag, printed only when true, and `QueryAnswered` refuses the
+  flag in any other mode. The metrics count both outcomes from the trace.
+
+## v1.13: the configuration refuses an unsafe lease
+
+`RaftConfig` rejects a lease bound below 1000, and a lease bound without the
+vote lease or PreVote.
+- **Why fail at construction:** a lease without a vote rule can return stale
+  data even with exact clocks (ADR-0024, Alternatives). Rejecting the
+  combination where it is built means no scenario, plan, or lab script can run
+  it by accident, and the message says what is missing.
+- **The same optional-field pattern** as earlier versions: a ninth component,
+  the old eight-argument constructor kept, `withLeaseBound`, and every other
+  `with*` keeping the bound. `Snapshot` gained its last entry's time the same
+  way.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

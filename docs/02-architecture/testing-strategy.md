@@ -580,6 +580,42 @@ would hide.
 - **Fixtures:** both `sessions` traces and an expiry plan, in `verify`.
 - **Experiment:** EXP-0027.
 
+## Lease and clock checks (v1.13, implemented)
+
+- **Clocks** (`ClockTest`, scripted behaviors on a real network): exact clocks
+  read true time; a slow clock reads less and its timers fire later; a fast
+  clock fires at the first tick its reading is due; a pending timer keeps its
+  due reading across changes of rate; a clock fault is traced, validated (1 to
+  4000, known nodes only), refused from inside a node's callback, ignored when
+  the rate does not change, and outlives a crash and a recovery.
+- **Server rules** (`LeaseReadTest`, one real server with scripted peers): a
+  majority's echo starts a lease that answers at once until it ends, then
+  falls back to ReadIndex; the lease is in the leader's own ticks, so a slow
+  clock stretches it in true time; a transfer gives the lease up for the rest
+  of the term; a single server leases from its own rounds; the log's time
+  never runs backwards across a leader change and a snapshot; the
+  configuration's rules; and what each value prints.
+- **The monitor** (`RaftValuesTest`): a hand-built trace of a stale lease read
+  is a violation; `RaftClusterTest` runs lease reads with exact clocks over
+  seeds and finds none stale.
+- **Demo** (`DriftScenarioTest`): the reads' answers at jitter 0 for an exact
+  and a slow clock, the rates at which the lease outlives the cut, faults and
+  inputs at their ticks over development seeds in three configurations, other
+  sizes, the modes it accepts, and the summaries.
+- **Experiments and the command line** (`ExperimentRunnerTest`,
+  `ExperimentCommandsTest`, `CommandLineTest`): `metrics lease`; the catalog's
+  drift demos in the six configurations with a vote rule; `drift` and `lease=`
+  on the command line.
+- **Laboratory** (`LabSessionTest`, `LabScriptTest`, `LabPanelTest`): a clock
+  change recorded, replayed, and shown with the lease; the `clock` line and the
+  header's `lease`; the inspector's clock and lease rows and the Set clock
+  control.
+- **Unchanged:** every earlier fixture and committed dataset; `SessionExpiryTest`
+  pins a snapshot's time (`time=10`).
+- **Fixtures:** the `drift` traces at rates 1000 and 100 and a lease plan, in
+  `verify`.
+- **Experiment:** EXP-0028.
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action

@@ -1067,3 +1067,69 @@ time (and `EntryApplied` an expired flag); `ClientReply` an expired flag;
 `RaftConfig` and `ClusterShape` a session timeout. `SessionsScenario` builds the
 `sessions` demo, and `Metric` gains the `EXPIRY` group
 ([ADR-0023](../05-decisions/0023-session-expiry.md)).
+
+## Clocks and lease reads (v1.13)
+
+```mermaid
+classDiagram
+    class SimulatedNetwork {
+        -TreeMap~NodeId,NodeClock~ clocks
+        -TreeMap~NodeId,TreeMap~String,PendingTimer~~ timers
+        +scheduleClockRate(SimTime, NodeId, int)
+        +clockReading(NodeId) SimTime
+        +clockRate(NodeId) int
+    }
+    class NodeClock {
+        -long anchorTick
+        -long anchorReading
+        -int rate
+        ~reading(long) long
+        ~tickAt(long, long) long
+        ~setRate(long, int)
+    }
+    class PendingTimer {
+        <<record>>
+        +long generation
+        +long due
+    }
+    class ClockChanged {
+        <<record>>
+        +SimTime time
+        +NodeId node
+        +int rate
+    }
+    class RaftNode {
+        -TreeMap~Long,Long~ roundStarts
+        -TreeMap~NodeId,Long~ echoedRounds
+        -long leaseEnd
+        -boolean leaseGivenUp
+        +leaseEnd() long
+    }
+    class RaftConfig {
+        <<record>>
+        +int leaseBound
+        +leaseTicks() long
+        +withLeaseBound(int) RaftConfig
+    }
+    class ReadMode {
+        <<enumeration>>
+        LOCAL
+        READ_INDEX
+        FOLLOWER
+        LEASE
+    }
+    SimulatedNetwork *-- NodeClock : one per node
+    SimulatedNetwork *-- PendingTimer : per node and name
+    SimulatedNetwork ..> ClockChanged : traces the fault
+    ClockChanged ..|> FaultEvent
+    RaftNode --> RaftConfig : lease bound
+    RaftNode ..> ReadMode : serves LEASE or falls back
+    RaftNode ..> QueryReply : lease flag
+```
+
+`NodeContext.now()` returns the node's own reading. `QueryReply` and
+`QueryAnswered` gain a `lease` flag, `Snapshot` its last entry's time, and
+`NodeView` a clock reading, rate, and lease end. `DriftScenario` builds the
+`drift` demo, `LabAction.Clock` and the `clock NODE RATE` script line change a
+clock in the laboratory, and `Metric` gains the `LEASE` group
+([ADR-0024](../05-decisions/0024-lease-reads.md)).

@@ -104,7 +104,9 @@ rule (current term only, hence the no-op), and the monitors' list.
   added and removed one at a time (slide 12k). Since v1.11, a client can keep
   several writes in flight, and read at a follower (slide 12l). Since v1.12,
   clients can register, and idle sessions expire by the log's time (slide 12m).
-- Not implemented: joint consensus, lease-based reads, and FIFO client order.
+  Since v1.13, each node has its own clock, and a leader can answer reads
+  under a lease (slide 12n).
+- Not implemented: joint consensus and FIFO client order.
 - The monitors check election safety, log matching, leader completeness, and
   state-machine safety on every trace. They can find counterexamples; they do not
   prove correctness.
@@ -422,6 +424,29 @@ from [EXP-0026](../06-experiments/EXP-0026-pipelining-and-follower-reads.md).
   visitors, which register again; 2 of 900 runs had one.
 - **Honest limits:** one logical clock; keep-alives are not retried; one cut
   of 100 ticks.
+
+## 12n. Result 15: what a lease buys, and when a slow clock breaks it (EXP-0028)
+
+**Shows:** the `drift lease 1000` and `drift lease 100` summary lines, the
+reader's answers from `drift lease 100`, and the table of runs with a stale
+read by rate from [EXP-0028](../06-experiments/EXP-0028-lease-reads.md).
+
+**Notes:**
+- **New in v1.13:** each node reads its own clock, and a clock fault changes a
+  node's rate. With a lease bound, a leader answers a read at once while it
+  holds a lease: from the start of a round a majority echoed, for the minimum
+  election timeout divided by the bound (Ongaro, §6.4.1, Figure 6.3). The
+  vote lease or PreVote is required.
+- **The fault:** at t=80 the leader is cut off with the reader, and its clock
+  slows to a rate from 1000 down to 100; the cut heals at t=200.
+- **Inside the bound, safe:** no stale lease read at 1000 or 950 in 600 runs,
+  nor at 500. **Beyond it, stale:** at 250 in 29, 12, and 4 of 100 runs
+  (jitter 0, jitter 1, loss); at 100 in 97, 95, and 52, up to eight reads a
+  run.
+- **ReadIndex:** never stale at any rate, but it waits out the cut: lease
+  runs sent fewer messages in all 1500 pairs.
+- **Honest limits:** one slow leader per run; a fast follower's clock is not
+  measured; the lease counts from a round's start; finite runs are evidence.
 
 ## 13. How it is verified
 

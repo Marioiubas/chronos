@@ -9,10 +9,14 @@ tags: [chronos]
 
 # Current session handoff
 
-## Current state (2026-10-22)
+## Current state (2026-10-23)
 
-**v0.1 through v1.12 are complete.** The owner chose each milestone after the
-original roadmap ended at v1.0.
+**v0.1 through v1.12 are complete; v1.13 is in its verification** (probe and
+gate). The owner chose each milestone after the original roadmap ended at v1.0.
+- **v1.13 lease-based reads with clocks that drift:**
+  [ADR-0024](../05-decisions/0024-lease-reads.md),
+  [EXP-0028](../06-experiments/EXP-0028-lease-reads.md), and the
+  [v1.13 journal](../07-journal/2026-10-23-v1.13-lease-reads.md).
 - **v1.12 session expiry:**
   [ADR-0023](../05-decisions/0023-session-expiry.md),
   [EXP-0027](../06-experiments/EXP-0027-session-expiry.md), and the
@@ -95,12 +99,14 @@ history; never edit a dataset by hand. Presentation figures:
 Other commands:
 - the demos `flood`, `raft`, `replicate`, `partition minority-leader|majority-leader`,
   `stale-leader`, `client MODE`, `stale-read MODE`, `handover VARIANT`,
-  `catch-up`, `membership VARIANT`, `pipeline WINDOW`, `readers MODE`, and
-  `sessions stop|reregister` (with `seed=… jitter=… loss=…`, and for the Raft
-  demos `prevote=on`, `checkquorum=on`, `leasevote=on`, `snapshot=N`, and
-  `expiry=T`), and `ordering`;
+  `catch-up`, `membership VARIANT`, `pipeline WINDOW`, `readers MODE`,
+  `sessions stop|reregister`, and `drift lease|read-index RATE` (with
+  `seed=… jitter=… loss=…`, and for the Raft demos `prevote=on`,
+  `checkquorum=on`, `leasevote=on`, `snapshot=N`, `expiry=T`, and `lease=B`),
+  and `ordering`;
 - `lab`, which needs a display, with `clients=N reads=MODE window=W` for
-  clients, and `expiry=T` for clients that register.
+  clients, `expiry=T` for clients that register, and `lease=B` (with
+  `leasevote=on` or `prevote=on`) for lease reads.
 
 **Checking the real window in a cloud session:** Xvfb is in the base image.
 
@@ -109,10 +115,12 @@ xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalk
 ```
 
 It saves screenshots, which the `Read` tool can show, and exits non-zero if
-parity fails. It also takes `snapshot=N`, `leasevote=on`, `expiry=T`, and
-`clients=N reads=MODE window=W` after the output directory; with clients it
-hands one a write and another a read, and with `expiry=T` too it cuts the
-first client off for longer than the timeout. `render` gives a headless PNG without any display.
+parity fails. It also takes `snapshot=N`, `leasevote=on`, `expiry=T`,
+`lease=B`, and `clients=N reads=MODE window=W` after the output directory; with
+clients it hands one a write and another a read, with `expiry=T` too it cuts
+the first client off for longer than the timeout, and with `lease=B` it shows
+the leader's lease and halves its clock. Run it under `timeout 300`; a failed
+walkthrough exits with status 1. `render` gives a headless PNG without any display.
 
 Use a full JDK 25 or newer. Refer to [setup](../01-project/setup.md).
 
@@ -137,18 +145,41 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: v1.13, lease-based reads with clocks that drift
+## Next step: finish v1.13's verification, then v1.14
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
-("okay go ahead 1-6 in order"). v1.12 is complete; the rest follow, each with
-its ADR first and each finished and verified before the next:
+("okay go ahead 1-6 in order"). v1.12 is complete, and v1.13 lacks only its
+probe record and gate; the rest follow, each with its ADR first and each
+finished and verified before the next:
 1. ~~session expiry, and client scenarios whose faults come at fixed ticks~~
    (v1.12, done);
-2. **v1.13: lease-based reads with clocks that drift** (next; ADR-0024);
-3. v1.14: availability under loss in the `available` series;
+2. **v1.13: lease-based reads with clocks that drift** (ADR-0024; probe and
+   gate);
+3. **v1.14: availability under loss in the `available` series** (next;
+   ADR-0025);
 4. v1.15: membership controls in the laboratory;
 5. v1.16: one probe round for many of the leader's own reads;
 6. v1.17: FIFO client order as an option.
+
+**Lessons from v1.13:**
+- Find the root cause of a flaky harness before living with it. The
+  walkthrough's lost clicks on Play (v1.11, v1.12) came from moving the window
+  under Xvfb without a window manager: Java sometimes kept the old position,
+  so every click aimed 20 pixels off. Not moving the window fixed it; three of
+  three runs passed on the first click.
+- A method's "because" is a claim to measure. EXP-0028's draft said both arms
+  share the cut's target because nothing before the cut depends on the mode;
+  the mode changes messages from t=55. The measured fact (the same target in
+  80 of 80 development pairs) replaced it before commit.
+- Count a scenario's inputs from its constants, not from memory: the drift
+  demo hands 15 reads, and a test first written with 16 failed against code
+  that was right.
+- A safety assumption deserves a scenario that breaks it on purpose. A clock
+  fault at a fixed tick shows the lease failing directly; seeded drift on every
+  clock would have made the leaders that break the bound rare.
+- A bound that holds beyond its stated value is still only a sufficient
+  condition: no read was stale at 500, inside the demo's margin, and that says
+  nothing about other scenarios.
 
 **Lessons from v1.12:**
 - Scope a hypothesis to the mechanism it rests on. "No duplicate in a `stop`

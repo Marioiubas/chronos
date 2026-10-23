@@ -56,8 +56,8 @@ execution of client commands (per-client sessions, Ongaro 2014, §6.3) arrived i
 v1.5 ([ADR-0016](../05-decisions/0016-client-retries-and-deduplication.md)) for
 clients that reuse a sequence number when they retry. Linearizable read-only
 queries (ReadIndex, §6.4) arrived in v1.7
-([ADR-0018](../05-decisions/0018-read-only-queries.md)), at the leader; no
-lease-based reads. Leadership transfer (§3.10) arrived in v1.8
+([ADR-0018](../05-decisions/0018-read-only-queries.md)), at the leader;
+lease-based reads followed in v1.13. Leadership transfer (§3.10) arrived in v1.8
 ([ADR-0019](../05-decisions/0019-leadership-transfer.md)), without the §4.2.3
 rule on real votes. Snapshots and log compaction (chapter 5) arrived in v1.9
 ([ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md)): per-server
@@ -73,7 +73,12 @@ follower reads through a read index from the leader (§6.4). There is no FIFO
 client order (§11.1.2). Session expiry arrived in v1.12
 ([ADR-0023](../05-decisions/0023-session-expiry.md)): clients register (Figure
 6.1), leaders stamp entries with their time, sessions expire by that time as
-entries apply, and keep-alives keep them (§6.3); expiry is opt-in.
+entries apply, and keep-alives keep them (§6.3); expiry is opt-in. Lease-based
+reads arrived in v1.13 ([ADR-0024](../05-decisions/0024-lease-reads.md)): a
+clock per node with faults that change its rate, and an opt-in lease bound
+(§6.4.1, Figure 6.3) under which a leader answers reads at once for the minimum
+election timeout divided by the bound after a round a majority echoed; it
+requires the vote lease or PreVote, and a transfer gives the lease up.
 
 [Invariants](raft-invariants.md) · [System model](system-model.md) ·
 [Planned election diagram](../09-diagrams/future-election-sequence.md)

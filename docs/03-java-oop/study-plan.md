@@ -264,6 +264,26 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     keeps alive every 20 ticks, lost its session in 19 of 100 lossy runs with a
     timeout of 60 and in none with 150. Trace one such run and say which
     messages were lost, and why one or two losses suffice.
+63. **A lease by hand (v1.13):** run `java -jar build/chronos.jar drift lease
+    1000` and find:
+    - t=75: n1 sends round 8; the echoes arrive at t=79, so the lease runs
+      to n1's reading 75 + 18 = 93;
+    - t=80: the cut, and the reads at t=85 answered with `lease=true`;
+    - the read handed at t=95, answered only at t=213, with `x=3`.
+    Why is the lease 18 ticks long with a minimum election timeout of 20 and
+    a bound of 1100, and why must it end before n3 can be elected?
+64. **A slow clock (v1.13):** run `drift lease 100` and find `CLOCK n1
+    rate=100` at t=80 and the first violation, at t=129. At what true tick
+    does n1's clock read 93? Why is the read handed at t=125 stale but the
+    one handed at t=115 not, although both were answered with `x=1`?
+65. **Why the lease needs a vote rule (v1.13):** `RaftConfig` refuses a lease
+    bound without the vote lease or PreVote. Describe a run with exact clocks
+    in which a server that never heard from the leader wins an election while
+    the old leader still answers under its lease. Which rule stops it?
+66. **What the bound means (v1.13):** EXP-0028 found no stale read at rate
+    500, twice the drift the bound of 1100 allows, and stale reads in 97 of
+    100 runs at 100. Derive the margin the demo leaves, and say why "no stale
+    read at 500" does not make 500 a safe bound.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.
