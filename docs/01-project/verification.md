@@ -3,11 +3,70 @@ title: "Foundation verification evidence"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-10-22
+updated: 2026-10-23
 tags: [chronos]
 ---
 
 # Foundation verification evidence
+
+## v1.12 session-expiry gate — 2026-10-23 (pending)
+
+**Mutation probe** of the new code at `b1b6e50`, from a clean worktree, with a
+no-op control that passed both `test` and `verify` (418 tests). Whole-file
+mutants ran as for v1.11 (`probe5.sh`, a 300-second limit on `test`), four
+lists side by side, each mutant once.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| Sessions (registered sessions, the verdict, expiry, snapshots, `clear`) | 16 | 14 |
+| The server (registration, entry times, expiry before apply, the expired answer, compaction) | 19 | 19 |
+| The client (registration, keep-alives, the guess, stopping, registering again) | 29 | 28 (2 by `verify` only) |
+| `RaftInvariants` (the session checks, recovery, snapshots) | 11 | 9 |
+| Values (`RegisterClient`, `RegisterReply`, `SessionExpired`, `SessionPolicy`, `LogEntry`, `EntryApplied`, `RequestId`, `ClientRequest`, `ClientReply`, `RaftConfig`, `Snapshot`) | 25 | 25 |
+| Metrics, plans, and cluster lines (`metrics expiry`, `expiry=T`) | 16 | 15 (1 by `verify` only) |
+| The demo, the catalog, and the command line | 12 | 12 (1 by `verify` only) |
+| The laboratory (setup, script, view, inspector, canvas, command line) | 11 | 11 |
+| **v1.12 total** | **139** | **133** |
+
+- **One mutant did not compile.** `C14-keepalive-reply-unmatched` replaced a
+  guard with the constant `false`, which `javac` rejects in a case label. It
+  was rebuilt with a guard no reply meets (`reply.sequence() < 0`) and run at
+  `20bd470`; tests killed it. It is counted as killed above, from that run.
+- **Tests were missing (6).** Each new test was checked against its mutant:
+  - **sessions:** a duplicate not counted as activity (`S4`), and `clear`
+    keeping registered sessions (`S16`; no test recovered a server while a
+    registered session was open there);
+  - **the client:** an unanswered keep-alive moving a guess that a refusal had
+    already moved (`C12`);
+  - **the monitor:** recovery keeping a node's open sessions (`I8`), and
+    expiries kept after their index applied (`I11`; it shows only when
+    another server restores a snapshot past that index);
+  - **metrics:** the open sessions as the fewest on any member instead of the
+    most (`X5`; a crashed member has none).
+- **Killed by `verify` only (4), each given a unit test too:** refusal hints
+  ignored for a registration (`C7`) and for a keep-alive (`C13`), keep-alives
+  counted as requests (`X1`), and the demo's steady client stopping instead of
+  registering again (`D5`).
+- **Re-check:** at `20bd470`, the final suite killed all ten and the rebuilt
+  `C14` by `test` alone. No equivalent mutant was found.
+
+**Regression** at `20bd470`, the earlier mutants rebuilt against the current
+code (`regress_build.py`), 55 re-targeted by hand (`m112_retarget.py`) where
+v1.12 changed the code around them:
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| v1.11's, 21 re-targeted where v1.12 changed the client, the sessions, and the requests | 184 | 179 |
+| v1.10, v1.9, v1.8, v1.7, v1.6, and v1.5 as v1.11 ran them, 34 re-targeted | 478 | 472 |
+
+- The eleven survivors are the equivalent mutants recorded before: v1.11's
+  `W9`, `R3`, `R22`, `X7`, and `D15`; v1.10's `M63`; v1.9's `S26`; v1.8's
+  `T21` and `T25`; and v1.7's `Q17b` and `Q18`.
+- Five were killed by a hang and six by `verify` only, as in v1.11's round.
+- **The run was interrupted once.** A restart of the session's worker stopped
+  it after 53 mutants; the other 609 ran afterwards from the same worktree,
+  each list resuming after its last finished mutant. The mutant running at
+  the restart in each list ran again from the start.
 
 ## v1.11 client-features gate — 2026-10-22 (passed)
 
