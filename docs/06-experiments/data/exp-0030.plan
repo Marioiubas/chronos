@@ -1,0 +1,10 @@
+# chronos-experiment/1 name=exp-0030
+scenario script:exp-0030-recorded.script
+scenario script:exp-0030-recorded-leasevote.script
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+conditions jitter=1 loss=50
+chart membership_changes
+chart leader_terms
+metrics membership
