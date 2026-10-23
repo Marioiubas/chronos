@@ -11,8 +11,8 @@ tags: [chronos]
 
 ## Current state (2026-10-23)
 
-**v0.1 through v1.12 are complete; v1.13 is in its verification** (probe and
-gate). The owner chose each milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.13 are complete.** The owner chose each milestone after the
+original roadmap ended at v1.0.
 - **v1.13 lease-based reads with clocks that drift:**
   [ADR-0024](../05-decisions/0024-lease-reads.md),
   [EXP-0028](../06-experiments/EXP-0028-lease-reads.md), and the
@@ -145,16 +145,14 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: finish v1.13's verification, then v1.14
+## Next step: v1.14, availability under message loss
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
-("okay go ahead 1-6 in order"). v1.12 is complete, and v1.13 lacks only its
-probe record and gate; the rest follow, each with its ADR first and each
-finished and verified before the next:
+("okay go ahead 1-6 in order"). v1.12 and v1.13 are complete; the rest follow,
+each with its ADR first and each finished and verified before the next:
 1. ~~session expiry, and client scenarios whose faults come at fixed ticks~~
    (v1.12, done);
-2. **v1.13: lease-based reads with clocks that drift** (ADR-0024; probe and
-   gate);
+2. ~~lease-based reads with clocks that drift~~ (v1.13, done);
 3. **v1.14: availability under loss in the `available` series** (next;
    ADR-0025);
 4. v1.15: membership controls in the laboratory;
@@ -162,6 +160,16 @@ finished and verified before the next:
 6. v1.17: FIFO client order as an option.
 
 **Lessons from v1.13:**
+- "Defensive" duplicates hide untested rules. The lease was cleared in three
+  places and given up in two; the probe showed each copy could go without a
+  test noticing. Keeping each rule in one place made every survivor a test
+  to write, and one of those tests (echoes kept across a crash) found a real
+  gap the duplicates had hidden.
+- After restructuring code a probe found, rebuild the surviving mutants for
+  the new structure and re-check them; write a few new ones for the new
+  places the rules live.
+- A probe script's label is a guess: "compile failure" meant "no summary
+  line", which a test class failing in its initializer also gives.
 - Find the root cause of a flaky harness before living with it. The
   walkthrough's lost clicks on Play (v1.11, v1.12) came from moving the window
   under Xvfb without a window manager: Java sometimes kept the old position,

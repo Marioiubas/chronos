@@ -89,8 +89,8 @@ next starts.
   register again, and the `sessions` demo with faults at fixed ticks;
   [ADR-0023](../05-decisions/0023-session-expiry.md), EXP-0027, and the
   [v1.12 journal](../07-journal/2026-10-22-v1.12-session-expiry.md).
-- [ ] **v1.13 lease-based reads with clocks that drift** (§6.4.1, Figure
-  6.3; probe and gate remaining): a clock per node with faults that change its
+- [x] **v1.13 lease-based reads with clocks that drift** (§6.4.1, Figure
+  6.3): a clock per node with faults that change its
   rate, an opt-in lease bound that needs the vote lease or PreVote, lease reads
   that fall back to ReadIndex, and the `drift` demo;
   [ADR-0024](../05-decisions/0024-lease-reads.md), EXP-0028, and the

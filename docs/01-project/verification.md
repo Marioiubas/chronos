@@ -9,9 +9,51 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.13 lease-read gate — 2026-10-23 (pending)
+## v1.13 lease-read gate — 2026-10-23 (passed)
 
-The gate runs from a clean worktree at the revision that records this probe.
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `701a0fb`, checked out in a separate `git worktree`. It
+contains:
+- ADR-0024 `d2237f2`, and clocks per node, lease reads in the server, the
+  demo and metrics, and the laboratory (`8445f2e`, `1387047`, `5faf1f8`,
+  `df1a462`);
+- EXP-0028's pre-registration `d2e2412`, its datasets `fcba035`, and its
+  record `2a8989f`;
+- the notes `e298291`, the lease rules in one place `e298113`, the probe's
+  tests (`610482d`, `717fe1f`), and the probe record and status `701a0fb`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `701a0fb` | **Passed**, exit 0. 445 passed, 0 failed, 445 total. Architecture rules hold in 95 deterministic-package sources and 11 Swing/AWT sources. 123 Markdown files and 1129 local links. Forty-four packaged runs matched their fixtures and repeated their output |
+| `report` on all twenty-two committed plans at `701a0fb`, compared below the provenance line | All 69 committed CSVs equal: EXP-0002, 0011, 0013 to 0022, both EXP-0023 plans, EXP-0024, both EXP-0025 plans, both EXP-0026 plans, EXP-0027, and EXP-0028 (22430 runs) |
+
+**Hashes at `701a0fb`:** JAR SHA-256 `d3778096…46a52e95`, with
+`Chronos-Source-Digest` `d4a3c6fb…`. EXP-0028 ran at `d2e2412`, before the
+probe moved the lease's rules into one place; its datasets regenerate
+unchanged here, as every other committed dataset does.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `701a0fb`, each run under a five-minute limit. With `leasevote=on
+lease=1100 clients=2 reads=lease`:
+- n1 led from t=27; at t=51 the inspector showed its clock at 51, rate 1000,
+  and its lease until 61;
+- the Set clock control halved n1's clock: at t=61 it read 56, rate 500, the
+  lease until 69 in its own ticks;
+- n6 wrote `x=2` while n7 read `x` under the lease, at the same tick: the read
+  was answered at t=65 with `1 @2`, before the write completed at t=69, so the
+  two were concurrent and either value was linearizable (the replay's
+  monitor: `invariants=ok`);
+- the partition, the heal, and the transfer as in earlier walkthroughs, and
+  the recorded script (with its `clock n1 500` line) replayed headlessly to
+  the same view.
+
+The runs with `expiry=40 clients=2` and without options passed too. All three
+passed at the first attempt: the clicks on Play that were lost in v1.11 and
+v1.12 have not recurred since the walkthrough stopped moving its window.
 
 **Mutation probe** of the new code at `2a8989f`, from a clean worktree, with a
 no-op control that passed both `test` and `verify` (440 tests). Whole-file
