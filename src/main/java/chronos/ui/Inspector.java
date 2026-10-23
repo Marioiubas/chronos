@@ -27,7 +27,7 @@ import javax.swing.table.DefaultTableModel;
  */
 final class Inspector {
     private static final List<String> FIELDS = List.of("status", "term", "voted for", "leader", "commit", "applied",
-            "snapshot", "clock", "lease");
+            "snapshot", "members", "clock", "lease");
     private static final List<String> CLIENT_FIELDS = List.of("reads", "home", "window", "done", "outstanding",
             "waiting", "abandoned", "session");
     /** Rows for whichever field list is longer; the other leaves its last rows blank. */
@@ -36,7 +36,7 @@ final class Inspector {
     private static final Object[] OPERATION_COLUMNS = {"#", "operation", "status", "answer"};
 
     private final JPanel panel = new JPanel(new BorderLayout(0, 8));
-    private final JPanel controls = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 4, 0));
+    private final JPanel controls = new JPanel(new GridLayout(0, 1, 0, 4));
     private final JLabel heading = new JLabel();
     private final List<JLabel> names = java.util.stream.IntStream.range(0, ROWS)
             .mapToObj(row -> new JLabel(row < FIELDS.size() ? FIELDS.get(row) : "")).toList();
@@ -72,9 +72,13 @@ final class Inspector {
         return panel;
     }
 
-    /** Adds a control under the details, for example the clock's. */
-    void addControl(JComponent control) {
-        controls.add(control);
+    /** Adds a row of controls under the details, for example the clock's. */
+    void addControlRow(JComponent... row) {
+        var line = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 4, 0));
+        for (JComponent control : row) {
+            line.add(control);
+        }
+        controls.add(line);
     }
 
     void show(ClusterView view, Set<NodeId> selection) {
@@ -97,7 +101,7 @@ final class Inspector {
                 String.valueOf(node.votedFor() == null ? "-" : node.votedFor()),
                 String.valueOf(node.leader() == null ? "-" : node.leader()),
                 String.valueOf(node.commitIndex()), String.valueOf(node.applied()),
-                node.snapshotIndex() == 0 ? "-" : String.valueOf(node.snapshotIndex()),
+                node.snapshotIndex() == 0 ? "-" : String.valueOf(node.snapshotIndex()), membersText(node),
                 node.clock() + " at " + node.rate() + "/1000", leaseText(node));
         for (int i = 0; i < texts.size(); i++) {
             values.get(i).setText(texts.get(i));
@@ -105,6 +109,12 @@ final class Inspector {
         for (EntryView entry : node.log()) {
             log.addRow(new Object[] {entry.index(), entry.term(), entry.command(), entry.committed() ? "yes" : "no"});
         }
+    }
+
+    /** A server's own membership (ADR-0026), for example {@code n1,n2,n3}; {@code -} for a spare. */
+    static String membersText(NodeView node) {
+        return node.members().isEmpty() ? "-"
+                : node.members().stream().map(NodeId::toString).collect(java.util.stream.Collectors.joining(","));
     }
 
     /** A leader's lease in its own clock's ticks (ADR-0024): until when it holds, when it ended, or none. */

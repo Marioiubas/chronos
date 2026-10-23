@@ -390,6 +390,15 @@ public final class ExperimentCommandsTest {
         assertEquals(1, writes.run(NetworkConditions.FIXED, new ClusterShape(5, 20, 40, 8)).cluster().clients().size());
         assertThrows(IllegalArgumentException.class,
                 () -> writes.run(NetworkConditions.FIXED, new ClusterShape(7, 20, 40, 8)));
+        // ADR-0026: so does a script with spares, numbered after the members.
+        var spares = ScenarioCatalog.script("script:s", LabScript.parse("# chronos-lab/1 nodes=5 latency=2 timeout=20-40"
+                + " heartbeat=8 seed=0 jitter=0 loss=0 spares=1\nt=40 add n1 n6\nt=100 end\n"));
+        assertEquals(List.of(new chronos.core.NodeId(1), new chronos.core.NodeId(2), new chronos.core.NodeId(3),
+                new chronos.core.NodeId(4), new chronos.core.NodeId(5), new chronos.core.NodeId(6)),
+                List.copyOf(spares.run(NetworkConditions.FIXED, new ClusterShape(5, 20, 40, 8)).cluster().committedMembership()
+                        .members()));
+        assertThrows(IllegalArgumentException.class,
+                () -> spares.run(NetworkConditions.FIXED, new ClusterShape(7, 20, 40, 8)));
         var text = "# chronos-lab/1 nodes=5 latency=3 timeout=25-45 heartbeat=6 seed=0 jitter=0 loss=0 prevote=on\n"
                 + "t=60 crash n4\nt=120 end\n";
         LabScript script = LabScript.parse(text);

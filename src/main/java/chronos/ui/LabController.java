@@ -175,6 +175,46 @@ public final class LabController {
         return single().filter(view::isServer).isPresent() && view.leader().isPresent() && !view.failed();
     }
 
+    /** Whether the selected node is a server outside the leader's membership, which it could add (ADR-0026). */
+    public boolean canAddSelected() {
+        return single().filter(view::isServer).filter(view::outsideMembership).isPresent() && view.leader().isPresent()
+                && !view.failed();
+    }
+
+    /** Whether the selected node is a member of the leader's membership, which it could remove (ADR-0026). */
+    public boolean canRemoveSelected() {
+        return single().filter(view::isServer).filter(node -> !view.outsideMembership(node)).isPresent()
+                && view.leader().isPresent() && !view.failed();
+    }
+
+    /** Asks whichever node leads now to add the selected server (ADR-0026). */
+    public void addSelected() {
+        changeMembership(true);
+    }
+
+    /** Asks whichever node leads now to remove the selected server (ADR-0026). */
+    public void removeSelected() {
+        changeMembership(false);
+    }
+
+    private void changeMembership(boolean add) {
+        Optional<NodeId> leader = view.leader();
+        if (leader.isEmpty()) {
+            changed("No leader now to change the membership");
+            return;
+        }
+        if (single().isEmpty()) {
+            changed("Select exactly one node first");
+            return;
+        }
+        NodeId server = only();
+        if (add) {
+            attempt(() -> session.addServer(leader.get(), server), "Asked " + leader.get() + " to add " + server);
+        } else {
+            attempt(() -> session.removeServer(leader.get(), server), "Asked " + leader.get() + " to remove " + server);
+        }
+    }
+
     /** Asks whichever node leads now to hand its leadership to the selected node (ADR-0019). */
     public void transferToSelected() {
         Optional<NodeId> leader = view.leader();

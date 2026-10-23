@@ -34,7 +34,8 @@ public final class LabPanelTest {
                 new TestCase("LabPanelTest.snapshotLaysOutAndPaintsWithoutADisplay", () -> onEdt(suite::snapshotLaysOutAndPaintsWithoutADisplay)),
                 new TestCase("LabPanelTest.clientsAreSquaresAndTheInspectorListsTheirOperations", () -> onEdt(suite::clientsAreSquaresAndTheInspectorListsTheirOperations)),
                 new TestCase("LabPanelTest.aClientsSessionAndItsExpiryAreShown", () -> onEdt(suite::aClientsSessionAndItsExpiryAreShown)),
-                new TestCase("LabPanelTest.aServersClockAndLeaseAreShownAndSet", () -> onEdt(suite::aServersClockAndLeaseAreShownAndSet))
+                new TestCase("LabPanelTest.aServersClockAndLeaseAreShownAndSet", () -> onEdt(suite::aServersClockAndLeaseAreShownAndSet)),
+                new TestCase("LabPanelTest.theMembershipIsShownAndChangedFromTheInspector", () -> onEdt(suite::theMembershipIsShownAndChangedFromTheInspector))
         );
     }
 
@@ -375,5 +376,59 @@ public final class LabPanelTest {
         withClient.select(new NodeId(6), false);
         assertFalse(withClient.canSetClock());
         assertFalse(clientPanel.setClock.isEnabled());
+    }
+
+    /** Whether a dark gray dashed ring runs around {@code center} at the outside ring's radius, seen at any of 72 angles. */
+    private static boolean outsideRing(BufferedImage image, Point center) {
+        for (int step = 0; step < 72; step++) {
+            double angle = Math.toRadians(step * 5);
+            int x = (int) Math.round(center.x + 43 * Math.cos(angle));
+            int y = (int) Math.round(center.y + 43 * Math.sin(angle));
+            if (image.getRGB(x, y) == Color.DARK_GRAY.getRGB()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void theMembershipIsShownAndChangedFromTheInspector() {
+        // ADR-0026: five members and the spare n6; n1 leads from t=27.
+        var controller = new LabController(new LabSession(LabSetup.DEFAULT.withSpares(1)));
+        var panel = new LabPanel(controller);
+        var inspector = panel.inspector();
+        var n6 = new NodeId(6);
+        controller.select(n6, false);
+        assertFalse(panel.addServer.isEnabled()); // nobody leads yet
+        controller.step(30);
+        assertEquals("-", inspector.value("members"));
+        assertTrue(panel.addServer.isEnabled());
+        assertFalse(panel.removeServer.isEnabled());
+        panel.addServer.doClick();
+        assertEquals("Asked n1 to add n6", panel.messageText());
+        assertTrue(controller.script().contains("t=30 add n1 n6"));
+        controller.step(20);
+        assertEquals("n1,n2,n3,n4,n5,n6", inspector.value("members"));
+        assertFalse(panel.addServer.isEnabled());
+        assertTrue(panel.removeServer.isEnabled());
+        controller.select(N2, false);
+        panel.removeServer.doClick();
+        assertEquals("Asked n1 to remove n2", panel.messageText());
+        controller.step(10);
+        // n2 keeps its own membership until it learns of its removal; the leader's no longer has it.
+        assertTrue(panel.addServer.isEnabled());
+        assertFalse(panel.removeServer.isEnabled());
+        // The canvas rings n2, outside the leader's membership, and not n3.
+        var canvas = new ClusterCanvas(controller.view());
+        canvas.show(controller.view(), Set.of());
+        var image = paint(canvas, 640, 520);
+        assertTrue(outsideRing(image, canvas.layout().get(N2)));
+        assertFalse(outsideRing(image, canvas.layout().get(new NodeId(3))));
+        // A client is never added or removed.
+        var withClient = new LabController(new LabSession(LabSetup.DEFAULT.withSpares(1).withClients(1,
+                ReadMode.READ_INDEX, 1)));
+        withClient.step(30);
+        withClient.select(new NodeId(7), false);
+        assertFalse(withClient.canAddSelected());
+        assertFalse(withClient.canRemoveSelected());
     }
 }

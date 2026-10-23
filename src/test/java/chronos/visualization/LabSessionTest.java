@@ -148,6 +148,8 @@ public final class LabSessionTest {
                 case LabAction.Heal _ -> rewound.heal();
                 case LabAction.Transfer transfer -> rewound.transfer(transfer.node(), transfer.target());
                 case LabAction.Clock clock -> rewound.clock(clock.node(), clock.rate());
+                case LabAction.AddServer add -> rewound.addServer(add.node(), add.server());
+                case LabAction.RemoveServer remove -> rewound.removeServer(remove.node(), remove.server());
             }
         }
         rewound.advanceTo(new SimTime(200));

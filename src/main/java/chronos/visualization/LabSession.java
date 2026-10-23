@@ -1,8 +1,10 @@
 package chronos.visualization;
 
+import chronos.consensus.AddServer;
 import chronos.consensus.ClientCommand;
 import chronos.consensus.RaftClient;
 import chronos.consensus.RaftCluster;
+import chronos.consensus.RemoveServer;
 import chronos.consensus.TransferLeadership;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
@@ -38,14 +40,15 @@ public final class LabSession {
 
     public LabSession(LabSetup setup) {
         this.setup = Objects.requireNonNull(setup, "setup");
-        if (setup.clients() == 0) {
+        if (setup.clients() == 0 && setup.spares() == 0) {
             this.cluster = new RaftCluster(setup.topology(), setup.config(), setup.conditions());
         } else {
             var clients = new TreeMap<NodeId, RaftClient>();
             for (int i = 1; i <= setup.clients(); i++) {
                 clients.put(setup.clientNodes().get(i - 1), new RaftClient(setup.servers(), List.of(), setup.policy(i)));
             }
-            this.cluster = RaftCluster.withClients(setup.topology(), setup.config(), setup.conditions(), clients);
+            this.cluster = RaftCluster.withSpares(setup.topology(), setup.config(), setup.conditions(), clients,
+                    setup.spareNodes());
         }
     }
 
@@ -149,6 +152,16 @@ public final class LabSession {
         apply(new LabAction.Transfer(now(), node, target));
     }
 
+    /** Asks {@code node} to add {@code server} to the membership (ADR-0026); a non-leader refuses it visibly. */
+    public void addServer(NodeId node, NodeId server) {
+        apply(new LabAction.AddServer(now(), node, server));
+    }
+
+    /** Asks {@code node} to remove {@code server} from the membership (ADR-0026); a non-leader refuses it visibly. */
+    public void removeServer(NodeId node, NodeId server) {
+        apply(new LabAction.RemoveServer(now(), node, server));
+    }
+
     /** From now on {@code node}'s clock runs at {@code rate} parts per thousand (ADR-0024); servers only. */
     public void clock(NodeId node, int rate) {
         apply(new LabAction.Clock(now(), node, rate));
@@ -208,6 +221,14 @@ public final class LabSession {
                 }
                 network.scheduleInput(now(), transfer.node(), new TransferLeadership(transfer.target()));
             }
+            case LabAction.AddServer add -> {
+                requireServers(add.node(), add.server());
+                network.scheduleInput(now(), add.node(), new AddServer(add.server()));
+            }
+            case LabAction.RemoveServer remove -> {
+                requireServers(remove.node(), remove.server());
+                network.scheduleInput(now(), remove.node(), new RemoveServer(remove.server()));
+            }
             case LabAction.Clock clock -> {
                 requireKnown(clock.node());
                 if (isClient(clock.node())) {
@@ -221,6 +242,15 @@ public final class LabSession {
         }
         actions.add(action);
         events += network.runUntil(now(), EVENT_BUDGET);
+    }
+
+    /** A membership change names two servers: the one it is handed to and the one it adds or removes. */
+    private void requireServers(NodeId node, NodeId server) {
+        requireKnown(node);
+        requireKnown(server);
+        if (isClient(node) || isClient(server)) {
+            throw new IllegalArgumentException("Only servers change the membership, not a client");
+        }
     }
 
     private boolean isClient(NodeId node) {

@@ -24,8 +24,9 @@ import java.util.TreeMap;
  * </pre>
  *
  * <p>Actions: {@code crash NODE}, {@code recover NODE}, {@code partition NODES},
- * {@code heal}, {@code command NODE TEXT}, since ADR-0019 {@code transfer NODE TARGET}, and since
- * ADR-0024 {@code clock NODE RATE}, a server's clock rate in parts per thousand.
+ * {@code heal}, {@code command NODE TEXT}, since ADR-0019 {@code transfer NODE TARGET}, since
+ * ADR-0024 {@code clock NODE RATE}, a server's clock rate in parts per thousand, and since ADR-0026
+ * {@code add NODE SERVER} and {@code remove NODE SERVER}, a membership change handed to NODE.
  *
  * <p>The header may end with {@code prevote=on} (ADR-0012), {@code checkquorum=on}
  * (ADR-0013), {@code leasevote=on} (ADR-0021), {@code snapshot=N}, a snapshot threshold
@@ -35,7 +36,8 @@ import java.util.TreeMap;
  * before any of them keep their meaning and their exact text. Since ADR-0022 it may also end
  * with {@code clients=N}, and then {@code reads=MODE} and {@code window=W}: client nodes after
  * the servers, which a {@code command} action hands operations, {@code ?key} to read. A script's
- * smallest cluster counts its servers only.
+ * smallest cluster counts its servers only. Since ADR-0026 the header may end with {@code spares=N}:
+ * servers after the members and before the clients, outside the initial membership.
  */
 public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     public static final String SCHEMA = "chronos-lab/1";
@@ -55,8 +57,10 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     private static final String CLIENTS = "clients";
     private static final String READS = "reads";
     private static final String WINDOW = "window";
+    /** The optional spare servers (ADR-0026); 0 (the default) has none. */
+    private static final String SPARES = "spares";
     private static final List<String> OPTIONAL_KEYS = List.of(PREVOTE, CHECKQUORUM, LEASEVOTE, SNAPSHOT, EXPIRY, LEASE,
-            CLIENTS, READS, WINDOW);
+            CLIENTS, READS, WINDOW, SPARES);
 
     public LabScript {
         Objects.requireNonNull(setup, "setup");
@@ -69,7 +73,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
             }
             previous = action.at();
             for (NodeId node : nodesOf(action)) {
-                if (node.number() > setup.nodes() + setup.clients()) {
+                if (node.number() > setup.nodes() + setup.spares() + setup.clients()) {
                     throw new IllegalArgumentException("Unknown node " + node + " in: " + action.line());
                 }
             }
@@ -159,7 +163,8 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 + (config.leaseBound() > 0 ? " " + LEASE + "=" + config.leaseBound() : "")
                 + (setup.clients() > 0 ? " " + CLIENTS + "=" + setup.clients() : "")
                 + (setup.reads() != ReadMode.READ_INDEX ? " " + READS + "=" + setup.reads().label() : "")
-                + (setup.window() > 1 ? " " + WINDOW + "=" + setup.window() : "");
+                + (setup.window() > 1 ? " " + WINDOW + "=" + setup.window() : "")
+                + (setup.spares() > 0 ? " " + SPARES + "=" + setup.spares() : "");
     }
 
     private static LabSetup parseHeader(String line) {
@@ -184,6 +189,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         String clients = values.remove(CLIENTS);
         String reads = values.remove(READS);
         String window = values.remove(WINDOW);
+        String spares = values.remove(SPARES);
         if (values.size() != HEADER_KEYS.size()) {
             throw new IllegalArgumentException("The header needs " + String.join(", ", HEADER_KEYS));
         }
@@ -200,7 +206,8 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 Long.parseLong(values.get("jitter")), Integer.parseInt(values.get("loss")));
         return new LabSetup(Integer.parseInt(values.get("nodes")), Long.parseLong(values.get("latency")),
                 config, conditions, clients == null ? 0 : Integer.parseInt(clients),
-                reads == null ? ReadMode.READ_INDEX : ReadMode.parse(reads), window == null ? 1 : Integer.parseInt(window));
+                reads == null ? ReadMode.READ_INDEX : ReadMode.parse(reads), window == null ? 1 : Integer.parseInt(window),
+                spares == null ? 0 : Integer.parseInt(spares));
     }
 
     /** An optional field's value: missing or {@code off} is false, {@code on} is true. */
@@ -252,6 +259,14 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 }
                 yield new LabAction.Transfer(at, parseNode(pair[0]), parseNode(pair[1]));
             }
+            case "add", "remove" -> {
+                String[] pair = argument.split(" ", -1);
+                if (pair.length != 2) {
+                    throw new IllegalArgumentException("Expected " + words[0] + " NODE SERVER");
+                }
+                yield words[0].equals("add") ? new LabAction.AddServer(at, parseNode(pair[0]), parseNode(pair[1]))
+                        : new LabAction.RemoveServer(at, parseNode(pair[0]), parseNode(pair[1]));
+            }
             case "clock" -> {
                 String[] pair = argument.split(" ", -1);
                 if (pair.length != 2) {
@@ -278,6 +293,8 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
             case LabAction.Heal _ -> List.of();
             case LabAction.Command command -> List.of(command.node());
             case LabAction.Transfer transfer -> List.of(transfer.node(), transfer.target());
+            case LabAction.AddServer add -> List.of(add.node(), add.server());
+            case LabAction.RemoveServer remove -> List.of(remove.node(), remove.server());
             case LabAction.Clock clock -> List.of(clock.node());
         };
     }

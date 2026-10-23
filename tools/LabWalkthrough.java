@@ -36,7 +36,7 @@ import javax.swing.SwingUtilities;
  * <pre>
  * java tools/Chronos.java build
  * xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR [snapshot=N] [leasevote=on]
- *     [expiry=T] [lease=B] [clients=N [reads=MODE] [window=W]]
+ *     [expiry=T] [lease=B] [spares=N] [clients=N [reads=MODE] [window=W]]
  * </pre>
  *
  * It opens the window, then acts like a user: the mouse pointer clicks nodes and buttons,
@@ -53,7 +53,10 @@ import javax.swing.SwingUtilities;
  * With {@code expiry=T} too (ADR-0023) the clients register; the first is then cut off for longer
  * than the timeout and healed, and the window should show its session expired. With {@code lease=B}
  * (ADR-0024; it needs {@code leasevote=on}) the leader's lease shows in the inspector, and the
- * clock control halves the leader's clock; the script records it as a {@code clock} line.
+ * clock control halves the leader's clock; the script records it as a {@code clock} line. With
+ * {@code spares=N} (ADR-0026) the first spare is added with Add to cluster, and then a member that
+ * does not lead is removed with Remove from cluster; the script records {@code add} and
+ * {@code remove} lines.
  *
  * <p>A walkthrough that fails disposes its window and exits with status 1, so a lost click
  * cannot leave the window, and the JVM, running.
@@ -80,6 +83,7 @@ public final class LabWalkthrough {
         ReadMode reads = ReadMode.READ_INDEX;
         int window = 1;
         int lease = 0;
+        int spares = 0;
         boolean valid = args.length >= 1;
         for (int i = 1; valid && i < args.length; i++) {
             if (args[i].startsWith("snapshot=")) {
@@ -90,6 +94,8 @@ public final class LabWalkthrough {
                 setup = setup.withVoteLease(true);
             } else if (args[i].startsWith("lease=")) {
                 lease = Integer.parseInt(args[i].substring("lease=".length()));
+            } else if (args[i].startsWith("spares=")) {
+                spares = Integer.parseInt(args[i].substring("spares=".length()));
             } else if (args[i].startsWith("clients=")) {
                 clients = Integer.parseInt(args[i].substring("clients=".length()));
             } else if (args[i].startsWith("reads=")) {
@@ -102,10 +108,10 @@ public final class LabWalkthrough {
         }
         if (!valid || GraphicsEnvironment.isHeadless()) {
             System.err.println("Usage (needs a display, e.g. xvfb-run): java -cp build/classes/main tools/LabWalkthrough.java"
-                    + " OUT_DIR [snapshot=N] [leasevote=on] [expiry=T] [lease=B] [clients=N [reads=MODE] [window=W]]");
+                    + " OUT_DIR [snapshot=N] [leasevote=on] [expiry=T] [lease=B] [spares=N] [clients=N [reads=MODE] [window=W]]");
             System.exit(2);
         }
-        setup = setup.withLeaseBound(lease);
+        setup = setup.withLeaseBound(lease).withSpares(spares);
         if (clients > 0) {
             setup = setup.withClients(clients, reads, window);
         }
@@ -237,6 +243,26 @@ public final class LabWalkthrough {
         note("asked the leader to transfer to n" + target + " (ADR-0019), then +10");
         screenshot("transferred");
 
+        if (setup.spares() > 0) {
+            // ADR-0026: add the first spare from the inspector, then remove a member that does not lead.
+            int spare = setup.nodes() + 1;
+            clickNode(spare, false);
+            click(button("Add to cluster"));
+            click(button("+10"));
+            click(button("+10"));
+            settle();
+            noteMembers("added the spare n" + spare + " with Add to cluster, then +20", spare);
+            screenshot("added");
+            onEdt(() -> leader.set(controller.view().leader().map(NodeId::number).orElse(1)));
+            int removed = leader.get() % setup.nodes() + 1;
+            clickNode(removed, false);
+            click(button("Remove from cluster"));
+            click(button("+10"));
+            settle();
+            noteMembers("removed n" + removed + " with Remove from cluster, then +10", removed);
+            screenshot("removed");
+        }
+
         var script = new AtomicReference<String>();
         var shown = new AtomicReference<ClusterView>();
         onEdt(() -> {
@@ -250,6 +276,17 @@ public final class LabWalkthrough {
         Files.write(out.resolve("walkthrough.log"), log, StandardCharsets.UTF_8);
         onEdt(frame::dispose);
         System.exit(parity ? 0 : 1);
+    }
+
+    /** Like {@link #note}, with the leader's membership and whether the node is outside it (ADR-0026). */
+    private void noteMembers(String text, int number) throws Exception {
+        var shown = new AtomicReference<String>();
+        onEdt(() -> {
+            var view = controller.view();
+            shown.set(" members=" + view.leader().map(id -> view.node(id).members()).orElse(view.membership())
+                    + " outside=" + view.outsideMembership(new NodeId(number)));
+        });
+        note(text + shown.get());
     }
 
     /** Like {@link #note}, with the node's clock and lease as the inspector shows them. */
@@ -316,7 +353,7 @@ public final class LabWalkthrough {
         Point origin = surface.getLocationOnScreen();
         int width = surface.getWidth();
         int height = surface.getHeight();
-        int nodes = setup.nodes();
+        int nodes = setup.nodes() + setup.spares();
         double cx = width / 2.0;
         double cy = (height - 30 - band()) / 2.0 + 10;
         double ring = Math.max(10, Math.min(width, height - 30 - band()) / 2.0 - 34 - 24);

@@ -43,7 +43,8 @@ import java.util.List;
  * prints the v0.1 demo.
  *
  * <p>Laboratory (ADR-0010): {@code lab} opens the Swing window (with the same options, and since
- * ADR-0022 {@code [clients=N] [reads=MODE] [window=W]} for clients),
+ * ADR-0022 {@code [clients=N] [reads=MODE] [window=W]} for clients, and since ADR-0026
+ * {@code [spares=N]} for servers outside the initial membership),
  * {@code script FILE} replays a {@code chronos-lab/1} script as a trace, and
  * {@code render FILE PNG} writes a picture of the laboratory at the script's end.
  *
@@ -66,7 +67,7 @@ public final class ChronosApplication {
             "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
             "       java -jar chronos.jar sessions stop|reregister [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
             "       java -jar chronos.jar drift lease|read-index RATE [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
-            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [clients=N] [reads=local|read-index|follower] [window=W]",
+            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [clients=N] [reads=local|read-index|follower] [window=W] [spares=N]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
             "       java -jar chronos.jar experiment PLAN",
@@ -268,15 +269,19 @@ public final class ChronosApplication {
 
     /**
      * The lab's options: those of the Raft demos, plus {@code clients=N}, {@code reads=MODE}, and
-     * {@code window=W} for clients after the servers (ADR-0022); without them there are none.
+     * {@code window=W} for clients after the servers (ADR-0022), and {@code spares=N} for servers
+     * outside the initial membership (ADR-0026); without them there are none.
      */
     static LabSetup labOptions(List<String> options) {
         int clients = 0;
         ReadMode reads = ReadMode.READ_INDEX;
         int window = 1;
+        int spares = 0;
         var rest = new ArrayList<String>();
         for (String option : options) {
-            if (option.startsWith("clients=")) {
+            if (option.startsWith("spares=")) {
+                spares = Integer.parseInt(option.substring("spares=".length()));
+            } else if (option.startsWith("clients=")) {
                 clients = Integer.parseInt(option.substring("clients=".length()));
             } else if (option.startsWith("reads=")) {
                 reads = ReadMode.parse(option.substring("reads=".length()));
@@ -286,7 +291,7 @@ public final class ChronosApplication {
                 rest.add(option);
             }
         }
-        LabSetup setup = labSetup(raftOptions(rest));
+        LabSetup setup = labSetup(raftOptions(rest)).withSpares(spares);
         return clients == 0 && reads == ReadMode.READ_INDEX && window == 1 ? setup : setup.withClients(clients, reads, window);
     }
 

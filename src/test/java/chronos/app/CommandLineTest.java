@@ -75,6 +75,11 @@ public final class CommandLineTest {
         assertEquals(LabSetup.DEFAULT.with(new chronos.network.NetworkConditions(3, 0, 0)).withClients(2, ReadMode.FOLLOWER, 2),
                 ChronosApplication.labOptions(List.of("clients=2", "reads=follower", "window=2", "seed=3")));
         assertEquals(LabSetup.DEFAULT.withCheckQuorum(true), ChronosApplication.labOptions(List.of("checkquorum=on")));
+        // ADR-0026: spares, with or without clients.
+        assertEquals(LabSetup.DEFAULT.withSpares(1), ChronosApplication.labOptions(List.of("spares=1")));
+        assertEquals(LabSetup.DEFAULT.withSpares(2).withClients(1, ReadMode.READ_INDEX, 1),
+                ChronosApplication.labOptions(List.of("clients=1", "spares=2")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.labOptions(List.of("spares=-1")));
         for (List<String> bad : List.of(List.of("reads=follower"), List.of("window=2"), List.of("clients=two"),
                 List.of("clients=1", "reads=sideways"))) {
             assertThrows(IllegalArgumentException.class, () -> ChronosApplication.labOptions(bad));

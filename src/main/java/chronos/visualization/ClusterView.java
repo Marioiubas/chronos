@@ -27,7 +27,8 @@ import java.util.TreeMap;
  * clients, after the servers.
  */
 public record ClusterView(SimTime now, List<NodeView> nodes, List<ClientView> clients, List<NodeId> partitionSide,
-        List<MessageView> inFlight, List<String> recentEvents, Optional<NodeId> leader, boolean failed) {
+        List<MessageView> inFlight, List<String> recentEvents, Optional<NodeId> leader, boolean failed,
+        List<NodeId> membership) {
     /** How many trace lines a view keeps. */
     public static final int RECENT_EVENTS = 200;
 
@@ -39,6 +40,13 @@ public record ClusterView(SimTime now, List<NodeView> nodes, List<ClientView> cl
         inFlight = List.copyOf(inFlight);
         recentEvents = List.copyOf(recentEvents);
         Objects.requireNonNull(leader, "leader");
+        membership = List.copyOf(new java.util.TreeSet<>(membership));
+    }
+
+    /** A view without a committed membership (before ADR-0026): every server counts as a member. */
+    public ClusterView(SimTime now, List<NodeView> nodes, List<ClientView> clients, List<NodeId> partitionSide,
+            List<MessageView> inFlight, List<String> recentEvents, Optional<NodeId> leader, boolean failed) {
+        this(now, nodes, clients, partitionSide, inFlight, recentEvents, leader, failed, List.of());
     }
 
     /** The view of a cluster at its network's current tick. */
@@ -57,7 +65,8 @@ public record ClusterView(SimTime now, List<NodeView> nodes, List<ClientView> cl
             recent.add(TraceFormat.line(event));
         }
         return new ClusterView(network.now(), nodes, clients, partitionSide(trace),
-                inFlight(trace, network.topology(), network.now()), recent, cluster.currentLeader(), network.failed());
+                inFlight(trace, network.topology(), network.now()), recent, cluster.currentLeader(), network.failed(),
+                List.copyOf(cluster.committedMembership().members()));
     }
 
     /** The view of one client: each operation with its outcome, and a completed read's value at its index. */
@@ -91,6 +100,15 @@ public record ClusterView(SimTime now, List<NodeView> nodes, List<ClientView> cl
             }
         }
         throw new IllegalArgumentException("Unknown client " + id);
+    }
+
+    /**
+     * Whether a server is outside the membership that counts now (ADR-0026): the leader's own, or the
+     * committed one when no server leads. A view without a membership has every server inside.
+     */
+    public boolean outsideMembership(NodeId id) {
+        List<NodeId> current = leader.map(leading -> node(leading).members()).orElse(membership);
+        return isServer(id) && !current.isEmpty() && !current.contains(id);
     }
 
     /** True for a server of this view, false for a client or an unknown node. */
@@ -137,7 +155,8 @@ public record ClusterView(SimTime now, List<NodeView> nodes, List<ClientView> cl
             entries.add(new EntryView(first + i, log.get(i).term(), log.get(i).command(), first + i <= commit));
         }
         return new NodeView(id, status, state.term(), state.votedFor(), state.leader(), entries, commit,
-                Math.toIntExact(node.executedCount()), node.snapshotIndex(), clock, rate, down ? 0 : node.leaseEnd());
+                Math.toIntExact(node.executedCount()), node.snapshotIndex(), clock, rate, down ? 0 : node.leaseEnd(),
+                List.copyOf(node.membership().members()));
     }
 
     /** Sent messages not yet delivered or dropped, in message-id order. */

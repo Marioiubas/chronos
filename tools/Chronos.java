@@ -239,6 +239,8 @@ public final class Chronos {
         verifyDemo(List.of("script", "src/test/fixtures/lab-session.script"), "lab-session.trace",
                 "lab-session-trace.txt");
         verifyDemo(List.of("script", "src/test/fixtures/lab-clients.script"), "lab-clients.trace", "lab-clients-trace.txt");
+        verifyDemo(List.of("script", "src/test/fixtures/lab-membership.script"), "lab-membership.trace",
+                "lab-membership-trace.txt");
         verifyDemo(List.of("ordering"), "ordering.trace", "ordering-trace.txt");
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-smoke.plan"), "experiment-smoke.csv",
                 "experiment-smoke.csv");

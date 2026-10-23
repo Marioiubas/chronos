@@ -39,6 +39,9 @@ final class ClusterCanvas {
     static final Color PRE_CANDIDATE = new Color(0x9C, 0x6A, 0xDE);
     static final Color FOLLOWER = new Color(0x3C, 0x7D, 0xD9);
     static final Color DOWN = new Color(0x9A, 0x9A, 0x9A);
+    /** The dashed ring around a server outside the membership (ADR-0026). */
+    private static final BasicStroke OUTSIDE = new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f,
+            new float[] {6f, 4f}, 0f);
     static final Color BACKGROUND = new Color(0xFA, 0xFA, 0xF7);
     private static final Color LINK = new Color(0xD8, 0xD8, 0xD8);
     private static final Color CUT = new Color(0xC6, 0x28, 0x28);
@@ -267,6 +270,13 @@ final class ClusterCanvas {
             g.drawOval(center.x - RADIUS - 4, center.y - RADIUS - 4, 2 * RADIUS + 8, 2 * RADIUS + 8);
             g.setStroke(new BasicStroke(1.5f));
         }
+        if (view.outsideMembership(node.id())) {
+            // ADR-0026: a spare or a removed server, outside the membership that counts now.
+            g.setColor(Color.DARK_GRAY);
+            g.setStroke(OUTSIDE);
+            g.drawOval(center.x - RADIUS - 9, center.y - RADIUS - 9, 2 * RADIUS + 18, 2 * RADIUS + 18);
+            g.setStroke(new BasicStroke(1.5f));
+        }
         g.setColor(node.status() == NodeView.Status.LEADER ? Color.BLACK : Color.WHITE);
         g.setFont(g.getFont().deriveFont(Font.BOLD, 15f));
         centered(g, node.id().toString(), center.x, center.y - 4);
@@ -295,6 +305,14 @@ final class ClusterCanvas {
             String label = legendLabel(status);
             g.drawString(label, x + 14, y);
             x += 24 + g.getFontMetrics().stringWidth(label);
+        }
+        if (view.nodes().stream().anyMatch(node -> view.outsideMembership(node.id()))) {
+            g.setColor(Color.DARK_GRAY);
+            g.setStroke(OUTSIDE);
+            g.drawOval(x, y - 9, 10, 10);
+            g.setStroke(new BasicStroke(1.5f));
+            g.drawString("outside", x + 14, y);
+            x += 24 + g.getFontMetrics().stringWidth("outside");
         }
         if (!view.clients().isEmpty()) {
             g.setColor(CLIENT);

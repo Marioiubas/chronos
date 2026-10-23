@@ -101,6 +101,34 @@ public sealed interface LabAction {
         }
     }
 
+    /** Hands {@code AddServer(server)} to {@code node} (ADR-0026); a server that does not lead refuses it visibly. */
+    record AddServer(SimTime at, NodeId node, NodeId server) implements LabAction {
+        public AddServer {
+            Objects.requireNonNull(at, "at");
+            Objects.requireNonNull(node, "node");
+            Objects.requireNonNull(server, "server");
+        }
+
+        @Override
+        public String line() {
+            return "t=" + at.ticks() + " add " + node + " " + server;
+        }
+    }
+
+    /** Hands {@code RemoveServer(server)} to {@code node} (ADR-0026); a server that does not lead refuses it visibly. */
+    record RemoveServer(SimTime at, NodeId node, NodeId server) implements LabAction {
+        public RemoveServer {
+            Objects.requireNonNull(at, "at");
+            Objects.requireNonNull(node, "node");
+            Objects.requireNonNull(server, "server");
+        }
+
+        @Override
+        public String line() {
+            return "t=" + at.ticks() + " remove " + node + " " + server;
+        }
+    }
+
     /** From now on {@code node}'s clock runs at {@code rate} parts per thousand of true time (ADR-0024). */
     record Clock(SimTime at, NodeId node, int rate) implements LabAction {
         public Clock {

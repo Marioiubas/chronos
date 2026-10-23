@@ -51,6 +51,7 @@ import chronos.ui.LabPanelTest;
 import chronos.visualization.ClusterViewTest;
 import chronos.visualization.LabScriptTest;
 import chronos.visualization.LabClientsTest;
+import chronos.visualization.LabMembershipTest;
 import chronos.visualization.LabSessionTest;
 import java.util.ArrayList;
 
@@ -99,6 +100,7 @@ public final class TestRunner {
         cases.addAll(LabScriptTest.cases());
         cases.addAll(LabSessionTest.cases());
         cases.addAll(LabClientsTest.cases());
+        cases.addAll(LabMembershipTest.cases());
         cases.addAll(ClusterViewTest.cases());
         cases.addAll(LabControllerTest.cases());
         cases.addAll(LabPanelTest.cases());

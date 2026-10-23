@@ -25,9 +25,12 @@ import java.util.Objects;
  * <p>Since ADR-0023, with a session timeout in its configuration, the clients register, keep alive
  * every half timeout (rounded down; none for a timeout of 1), and stop once their session expires,
  * so cutting a client off for longer than the timeout shows it.
+ *
+ * <p>Since ADR-0026 it may have {@code spares}: servers after the {@code nodes} members and before
+ * the clients, outside the initial membership with an empty log, which a membership change can add.
  */
 public record LabSetup(int nodes, long latency, RaftConfig config, NetworkConditions conditions, int clients,
-        ReadMode reads, int window) {
+        ReadMode reads, int window, int spares) {
     /** Five nodes, latency 2, timeouts 20-40, heartbeat 8, fixed latency: the Raft demos' setup. */
     public static final LabSetup DEFAULT = new LabSetup(5, 2, new RaftConfig(20, 40, 8), NetworkConditions.FIXED);
 
@@ -44,6 +47,15 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
         if (clients == 0 && (reads != ReadMode.READ_INDEX || window != 1)) {
             throw new IllegalArgumentException("A read mode or a window needs clients");
         }
+        if (spares < 0) {
+            throw new IllegalArgumentException("A lab has no spares or more, not " + spares);
+        }
+    }
+
+    /** A lab without spares, as before ADR-0026. */
+    public LabSetup(int nodes, long latency, RaftConfig config, NetworkConditions conditions, int clients, ReadMode reads,
+            int window) {
+        this(nodes, latency, config, conditions, clients, reads, window, 0);
     }
 
     /** A lab without clients, as before ADR-0022. */
@@ -53,17 +65,22 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
 
     /** The servers and then the clients, all linked with {@code latency}. */
     public Topology topology() {
-        return Topology.fullMesh(nodes + clients, latency);
+        return Topology.fullMesh(nodes + spares + clients, latency);
     }
 
-    /** The servers, n1 to n{@code nodes}. */
+    /** Every server: the members, n1 to n{@code nodes}, and then the spares. */
     public List<NodeId> servers() {
-        return numbered(1, nodes);
+        return numbered(1, nodes + spares);
+    }
+
+    /** The spares, after the members (ADR-0026). */
+    public List<NodeId> spareNodes() {
+        return numbered(nodes + 1, nodes + spares);
     }
 
     /** The client nodes, after the servers. */
     public List<NodeId> clientNodes() {
-        return numbered(nodes + 1, nodes + clients);
+        return numbered(nodes + spares + 1, nodes + spares + clients);
     }
 
     /** The policy of lab client {@code i}, from 1. */
@@ -80,47 +97,52 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
 
     /** The same setup with other network conditions. */
     public LabSetup with(NetworkConditions newConditions) {
-        return new LabSetup(nodes, latency, config, newConditions, clients, reads, window);
+        return new LabSetup(nodes, latency, config, newConditions, clients, reads, window, spares);
     }
 
     /** The same setup with PreVote switched on or off (ADR-0012). */
     public LabSetup withPreVote(boolean enabled) {
-        return new LabSetup(nodes, latency, config.withPreVote(enabled), conditions, clients, reads, window);
+        return new LabSetup(nodes, latency, config.withPreVote(enabled), conditions, clients, reads, window, spares);
     }
 
     /** The same setup with CheckQuorum switched on or off (ADR-0013). */
     public LabSetup withCheckQuorum(boolean enabled) {
-        return new LabSetup(nodes, latency, config.withCheckQuorum(enabled), conditions, clients, reads, window);
+        return new LabSetup(nodes, latency, config.withCheckQuorum(enabled), conditions, clients, reads, window, spares);
     }
 
     /** The same setup with the vote lease switched on or off (ADR-0021). */
     public LabSetup withVoteLease(boolean enabled) {
-        return new LabSetup(nodes, latency, config.withVoteLease(enabled), conditions, clients, reads, window);
+        return new LabSetup(nodes, latency, config.withVoteLease(enabled), conditions, clients, reads, window, spares);
     }
 
     /** The same setup with another snapshot threshold (ADR-0020); 0 never compacts. */
     public LabSetup withSnapshotThreshold(int entries) {
-        return new LabSetup(nodes, latency, config.withSnapshotThreshold(entries), conditions, clients, reads, window);
+        return new LabSetup(nodes, latency, config.withSnapshotThreshold(entries), conditions, clients, reads, window, spares);
     }
 
     /** The same setup with another session timeout (ADR-0023); 0 never expires a session, and clients do not register. */
     public LabSetup withSessionTimeout(long ticks) {
-        return new LabSetup(nodes, latency, config.withSessionTimeout(ticks), conditions, clients, reads, window);
+        return new LabSetup(nodes, latency, config.withSessionTimeout(ticks), conditions, clients, reads, window, spares);
     }
 
     /** The same setup with another lease bound in parts per thousand (ADR-0024); 0 means no lease. */
     public LabSetup withLeaseBound(int bound) {
-        return new LabSetup(nodes, latency, config.withLeaseBound(bound), conditions, clients, reads, window);
+        return new LabSetup(nodes, latency, config.withLeaseBound(bound), conditions, clients, reads, window, spares);
     }
 
     /** The same setup with {@code count} clients, their read mode, and their window (ADR-0022). */
     public LabSetup withClients(int count, ReadMode mode, int operations) {
-        return new LabSetup(nodes, latency, config, conditions, count, mode, operations);
+        return new LabSetup(nodes, latency, config, conditions, count, mode, operations, spares);
     }
 
     /** The same setup on another cluster: its nodes, latency, and timing; the clients, read mode, and window kept. */
     public LabSetup on(int servers, long linkLatency, RaftConfig timing, NetworkConditions newConditions) {
-        return new LabSetup(servers, linkLatency, timing, newConditions, clients, reads, window);
+        return new LabSetup(servers, linkLatency, timing, newConditions, clients, reads, window, spares);
+    }
+
+    /** The same setup with {@code count} spare servers (ADR-0026). */
+    public LabSetup withSpares(int count) {
+        return new LabSetup(nodes, latency, config, conditions, clients, reads, window, count);
     }
 
     private static List<NodeId> numbered(int from, int to) {

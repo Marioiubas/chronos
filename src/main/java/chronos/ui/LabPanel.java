@@ -61,6 +61,9 @@ public final class LabPanel {
     /** ADR-0024: the selected server's clock rate, in parts per thousand, set from the inspector. */
     final JTextField rate = new JTextField("500", 4);
     final JButton setClock = new JButton("Set clock");
+    /** ADR-0026: membership changes for the selected server, handed to the leader. */
+    final JButton addServer = new JButton("Add to cluster");
+    final JButton removeServer = new JButton("Remove from cluster");
 
     public LabPanel(LabController controller) {
         this.controller = controller;
@@ -79,9 +82,10 @@ public final class LabPanel {
         toLeader.addActionListener(event -> controller.sendToLeader(command.getText()));
         toSelected.addActionListener(event -> controller.sendToSelected(command.getText()));
         setClock.addActionListener(event -> controller.setClockOfSelected(rate.getText()));
-        inspector.addControl(new JLabel("rate /1000"));
-        inspector.addControl(rate);
-        inspector.addControl(setClock);
+        addServer.addActionListener(event -> controller.addSelected());
+        removeServer.addActionListener(event -> controller.removeSelected());
+        inspector.addControlRow(new JLabel("rate /1000"), rate, setClock);
+        inspector.addControlRow(addServer, removeServer);
         controller.addListener(this::refresh);
 
         var toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
@@ -195,6 +199,8 @@ public final class LabPanel {
         toLeader.setEnabled(running && view.leader().isPresent());
         toSelected.setEnabled(controller.canSendToSelected());
         setClock.setEnabled(controller.canSetClock());
+        addServer.setEnabled(controller.canAddSelected());
+        removeServer.setEnabled(controller.canRemoveSelected());
     }
 
     private static JComponent separator() {

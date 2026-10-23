@@ -193,10 +193,11 @@ final class ScenarioCatalog {
         LabSetup setup = script.setup();
         return new Named(name, ClusterShape.of(setup.nodes(), setup.config()), script.minimumNodes(),
                 (conditions, shape) -> {
-                    if (setup.clients() > 0 && shape.nodes() != setup.nodes()) {
-                        // Clients are numbered after the servers, so another size would rename them (ADR-0022).
-                        throw new IllegalArgumentException(name + " has clients and runs only on its own "
-                                + setup.nodes() + " servers, not " + shape.nodes());
+                    if ((setup.clients() > 0 || setup.spares() > 0) && shape.nodes() != setup.nodes()) {
+                        // Spares and clients are numbered after the members, so another size would rename them
+                        // (ADR-0022, ADR-0026).
+                        throw new IllegalArgumentException(name + " has " + (setup.spares() > 0 ? "spares" : "clients")
+                                + " and runs only on its own " + setup.nodes() + " members, not " + shape.nodes());
                     }
                     var onShape = setup.on(shape.nodes(), shape.latencyOr(setup.latency()),
                             shape.applyTo(setup.config()), conditions);
