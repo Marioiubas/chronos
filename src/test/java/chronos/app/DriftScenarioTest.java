@@ -2,7 +2,9 @@ package chronos.app;
 
 import chronos.consensus.QueryAnswered;
 import chronos.consensus.RaftConfig;
+import chronos.consensus.RaftState;
 import chronos.consensus.ReadMode;
+import chronos.consensus.Role;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.experiment.Metric;
@@ -39,6 +41,26 @@ public final class DriftScenarioTest {
 
     private static long value(DriftScenario.Run run, Metric metric) {
         return RunMetrics.of(new ScenarioRun(run.cluster(), run.events())).get(metric).orElseThrow();
+    }
+
+    /** The server whose latest observed state before {@code tick} says it leads, in the highest term; null if none. */
+    private static NodeId leaderBefore(DriftScenario.Run run, long tick) {
+        var latest = new java.util.TreeMap<NodeId, RaftState>();
+        for (TraceEvent event : run.cluster().network().trace()) {
+            if (event.time().ticks() < tick && event instanceof TraceEvent.Observed(SimTime time, NodeId node,
+                    RaftState state)) {
+                latest.put(node, state);
+            }
+        }
+        NodeId leader = null;
+        long term = -1;
+        for (var entry : latest.entrySet()) {
+            if (entry.getValue().role() == Role.LEADER && entry.getValue().term() > term) {
+                leader = entry.getKey();
+                term = entry.getValue().term();
+            }
+        }
+        return leader;
     }
 
     /** The reader's answers, as {@code t=T x=VALUE asked=INVOKED lease}. */
@@ -86,6 +108,8 @@ public final class DriftScenarioTest {
         assertEquals("t=129 n7: linearizable read of x at index 2 missed a write acknowledged at index 4 before it began",
                 run.cluster().violations().getFirst());
         assertEquals(100, run.cluster().network().clockRate(new NodeId(1)));
+        // After the heal n1 follows n3: its lease is gone, though its slow clock has not yet reached 93.
+        assertEquals(0L, run.cluster().node(new NodeId(1)).leaseEnd());
         // ReadIndex reads are never stale, whatever the clock: they wait for a round the cut leader cannot get.
         var safe = run(ReadMode.READ_INDEX, 100);
         assertEquals(0L, value(safe, Metric.STALE_READS));
@@ -117,6 +141,7 @@ public final class DriftScenarioTest {
             expectedInputs.add("t=" + tick + " n7");
         }
         expectedInputs.sort(java.util.Comparator.comparingLong(line -> Long.parseLong(line.substring(2, line.indexOf(' ')))));
+        var targets = new java.util.TreeSet<NodeId>();
         for (RaftConfig config : List.of(RaftScenario.CONFIG, RaftScenario.CONFIG.withPreVote(true),
                 RaftScenario.CONFIG.withPreVote(true).withCheckQuorum(true))) {
             for (long seed = 1; seed <= 2; seed++) {
@@ -124,6 +149,9 @@ public final class DriftScenarioTest {
                     for (ReadMode mode : DriftScenario.MODES) {
                         for (int rate : DriftScenario.RATES) {
                             var run = DriftScenario.run(mode, rate, config, conditions);
+                            // The cut takes the server leading at t=79.
+                            assertEquals(leaderBefore(run, DriftScenario.CUT_AT.ticks()), run.cutOff());
+                            targets.add(run.cutOff());
                             var faults = new ArrayList<String>();
                             var inputs = new ArrayList<String>();
                             for (TraceEvent event : run.cluster().network().trace()) {
@@ -154,6 +182,8 @@ public final class DriftScenarioTest {
                 }
             }
         }
+        // Not always n1: the seed sets the election timeouts.
+        assertTrue(targets.size() > 1);
     }
 
     private void runsOnOtherClusterSizesAndTakesTwoModes() {

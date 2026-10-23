@@ -36,6 +36,9 @@ public final class LeaseReadTest {
                 new TestCase("LeaseReadTest.aMajorityEchoStartsALeaseThatAnswersAtOnceUntilItEnds", suite::aMajorityEchoStartsALeaseThatAnswersAtOnceUntilItEnds),
                 new TestCase("LeaseReadTest.theLeaseIsInTheLeadersTicksSoASlowClockStretchesIt", suite::theLeaseIsInTheLeadersTicksSoASlowClockStretchesIt),
                 new TestCase("LeaseReadTest.aTransferGivesTheLeaseUpForTheRestOfTheTerm", suite::aTransferGivesTheLeaseUpForTheRestOfTheTerm),
+                new TestCase("LeaseReadTest.aLeaseReadWaitsForTheFirstCommitOfTheTerm", suite::aLeaseReadWaitsForTheFirstCommitOfTheTerm),
+                new TestCase("LeaseReadTest.aLateEchoOfAnEarlierRoundDoesNotShortenTheLease", suite::aLateEchoOfAnEarlierRoundDoesNotShortenTheLease),
+                new TestCase("LeaseReadTest.aLeaderElectedAgainLeasesAgain", suite::aLeaderElectedAgainLeasesAgain),
                 new TestCase("LeaseReadTest.aSingleServerLeasesFromItsOwnRounds", suite::aSingleServerLeasesFromItsOwnRounds),
                 new TestCase("LeaseReadTest.theLogsTimeNeverRunsBackwards", suite::theLogsTimeNeverRunsBackwards),
                 new TestCase("LeaseReadTest.aLeaseNeedsAVoteRuleAndABoundOfAtLeastOne", suite::aLeaseNeedsAVoteRuleAndABoundOfAtLeastOne),
@@ -112,6 +115,67 @@ public final class LeaseReadTest {
         cluster.network().runUntil(new SimTime(36), 1000);
         assertEquals(List.of("t=18 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=n3]",
                 "t=30 QueryReply[sequence=2, answered=true, value=null, index=1, leaderHint=n1]"),
+                receivedOfKind(cluster, N4, "QueryReply"));
+    }
+
+    private void aLeaseReadWaitsForTheFirstCommitOfTheTerm() {
+        // n2, leading term 1, gives n1 the entry x=1 at t=2; n1 times out at t=12 and wins n3's vote at t=14.
+        // Its round 1 carries its no-op after index 1, which n3 lacks: n3's refusal at t=16 echoes the round,
+        // so n1 holds a lease from 14 to 22, but has committed nothing of its term. Query 1, at t=17, waits;
+        // n3's success at t=19 commits index 2, and the waiting query is answered at once under the lease.
+        var cluster = cluster(4, new RaftNode(LEASING, SERVERS), Map.of(
+                N2, List.of(new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(new LogEntry(1, "x=1")), 0))),
+                N3, List.of(new Planned(13, N1, new RaftMessage.VoteReply(2, true)),
+                        new Planned(15, N1, new RaftMessage.AppendReply(2, false, 0, 1)),
+                        new Planned(18, N1, new RaftMessage.AppendReply(2, true, 2, 1))),
+                N4, List.of(new Planned(16, N1, lease(1)))));
+        cluster.network().runUntil(new SimTime(16), 1000);
+        assertEquals(22L, cluster.subject().leaseEnd());
+        cluster.network().runUntil(new SimTime(30), 1000);
+        assertEquals(List.of("t=20 QueryReply[sequence=1, answered=true, value=1, index=2, leaderHint=n1, lease=true]"),
+                receivedOfKind(cluster, N4, "QueryReply"));
+    }
+
+    private void aLateEchoOfAnEarlierRoundDoesNotShortenTheLease() {
+        // Five servers: n1 leads from t=12 (votes from n2 and n3) and starts rounds at 12, 16, and 20. n2 echoes
+        // round 2 at t=18, then a late echo of round 1 at t=19; n3 echoes round 2 at t=20. A majority (n1, n2, n3)
+        // has echoed round 2, so the lease runs from 16 to 24, and query 1, at t=22, is answered under it.
+        var five = List.of(N1, N2, N3, N4, new NodeId(5));
+        NodeId client = new NodeId(6);
+        var cluster = cluster(6, new RaftNode(LEASING, five), Map.of(
+                N2, List.of(new Planned(11, N1, new RaftMessage.VoteReply(1, true)),
+                        new Planned(17, N1, new RaftMessage.AppendReply(1, true, 1, 2)),
+                        new Planned(18, N1, new RaftMessage.AppendReply(1, true, 1, 1))),
+                N3, List.of(new Planned(11, N1, new RaftMessage.VoteReply(1, true)),
+                        new Planned(19, N1, new RaftMessage.AppendReply(1, true, 1, 2))),
+                client, List.of(new Planned(21, N1, lease(1)))));
+        cluster.network().runUntil(new SimTime(30), 1000);
+        assertEquals(List.of("t=23 QueryReply[sequence=1, answered=true, value=null, index=1, leaderHint=n1, lease=true]"),
+                receivedOfKind(cluster, client, "QueryReply"));
+    }
+
+    private void aLeaderElectedAgainLeasesAgain() {
+        // n1 leads term 1 with a lease to 20 and starts a transfer to n2 at t=15, giving the lease up. n2 leads
+        // term 2 from t=17, so n1 steps down and holds no lease; it times out at t=27, wins n3's vote at t=29,
+        // and leads term 3. Its rounds go on counting: n3's echo of its first round there (3, started at 29)
+        // arrives at t=31 and starts a lease to 37. Query 1, at t=32, is answered under it: giving a lease up
+        // lasts for one term only.
+        var cluster = leading(LEASING, List.of(new Planned(13, N1, new RaftMessage.AppendReply(1, true, 1, 1)),
+                        new Planned(16, N1, new RaftMessage.AppendEntries(2, 1, 1, List.of(), 1))),
+                List.of(new Planned(28, N1, new RaftMessage.VoteReply(3, true)),
+                        new Planned(30, N1, new RaftMessage.AppendReply(3, true, 2, 3))),
+                List.of(new Planned(31, N1, lease(1))));
+        cluster.network().scheduleInput(new SimTime(15), N1, new TransferLeadership(N2));
+        cluster.network().runUntil(new SimTime(15), 1000);
+        assertEquals(0L, cluster.subject().leaseEnd());
+        cluster.network().runUntil(new SimTime(20), 1000);
+        assertEquals(Role.FOLLOWER, cluster.subject().state().role());
+        assertEquals(0L, cluster.subject().leaseEnd());
+        cluster.network().runUntil(new SimTime(35), 1000);
+        assertEquals(Role.LEADER, cluster.subject().state().role());
+        assertEquals(3L, cluster.subject().state().term());
+        assertEquals(37L, cluster.subject().leaseEnd());
+        assertEquals(List.of("t=33 QueryReply[sequence=1, answered=true, value=null, index=2, leaderHint=n1, lease=true]"),
                 receivedOfKind(cluster, N4, "QueryReply"));
     }
 

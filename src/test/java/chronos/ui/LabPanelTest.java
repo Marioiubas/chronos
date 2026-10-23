@@ -368,5 +368,12 @@ public final class LabPanelTest {
         controller.partitionSelected();
         controller.step(30);
         assertTrue(inspector.value("lease").startsWith("ended at "));
+        // Clients run on clocks too, but the control sets only a server's.
+        var withClient = new LabController(new LabSession(LabSetup.DEFAULT.withClients(1, ReadMode.READ_INDEX,
+                1)));
+        var clientPanel = new LabPanel(withClient);
+        withClient.select(new NodeId(6), false);
+        assertFalse(withClient.canSetClock());
+        assertFalse(clientPanel.setClock.isEnabled());
     }
 }

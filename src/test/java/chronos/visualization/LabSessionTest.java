@@ -208,5 +208,11 @@ public final class LabSessionTest {
         var withClient = new LabSession(LabSetup.DEFAULT.withClients(1, chronos.consensus.ReadMode.READ_INDEX, 1));
         assertThrows(IllegalArgumentException.class, () -> withClient.clock(new NodeId(6), 500));
         assertEquals(1, session.actions().size());
+        // A crashed leader keeps its state, but a node that is down is shown with no lease.
+        var crashed = new LabSession(setup);
+        crashed.advanceTo(new SimTime(40));
+        crashed.crash(N1);
+        assertEquals(NodeView.Status.DOWN, crashed.view().node(N1).status());
+        assertEquals(0L, crashed.view().node(N1).leaseEnd());
     }
 }

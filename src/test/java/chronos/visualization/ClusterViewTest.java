@@ -97,6 +97,14 @@ public final class ClusterViewTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new NodeView(N1, NodeView.Status.FOLLOWER, 1, null, null, List.of(new EntryView(1, 1, "noop", false)), 0, 0,
                         -1));
+        // A clock reading and a lease end are never negative, and a clock runs at a rate of at least 1 (ADR-0024).
+        assertEquals(1000, new NodeView(N1, NodeView.Status.FOLLOWER, 1, null, null, List.of(), 0, 0, 0).rate());
+        assertThrows(IllegalArgumentException.class,
+                () -> new NodeView(N1, NodeView.Status.FOLLOWER, 1, null, null, List.of(), 0, 0, 0, -1, 1000, 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> new NodeView(N1, NodeView.Status.FOLLOWER, 1, null, null, List.of(), 0, 0, 0, 5, 0, 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> new NodeView(N1, NodeView.Status.FOLLOWER, 1, null, null, List.of(), 0, 0, 0, 5, 1000, -1));
     }
 
     private void inFlightMessagesProgressAlongTheirLinks() {

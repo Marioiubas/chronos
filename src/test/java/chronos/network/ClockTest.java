@@ -51,6 +51,7 @@ public final class ClockTest {
                 new TestCase("ClockTest.exactClocksReadTrueTime", suite::exactClocksReadTrueTime),
                 new TestCase("ClockTest.aSlowClockReadsLessAndItsTimersFireLater", suite::aSlowClockReadsLessAndItsTimersFireLater),
                 new TestCase("ClockTest.aFastClockFiresAtTheFirstTickItsReadingIsDue", suite::aFastClockFiresAtTheFirstTickItsReadingIsDue),
+                new TestCase("ClockTest.aDueReadingAlreadyReachedIsDueNow", suite::aDueReadingAlreadyReachedIsDueNow),
                 new TestCase("ClockTest.aPendingTimerKeepsItsDueReadingAcrossChanges", suite::aPendingTimerKeepsItsDueReadingAcrossChanges),
                 new TestCase("ClockTest.clockFaultsAreTracedValidatedAndOutliveCrashes", suite::clockFaultsAreTracedValidatedAndOutliveCrashes)
         );
@@ -116,6 +117,19 @@ public final class ClockTest {
         assertEquals(List.of("tick@4", "tick@8", "tick@13", "tick@17"), first.log);
         assertEquals(List.of(4L, 8L, 12L, 15L), fired(network, N1));
         assertEquals(new SimTime(19), network.clockReading(N1));
+    }
+
+    private void aDueReadingAlreadyReachedIsDueNow() {
+        // From t=10 the clock runs at half speed: it reads 10 + (t - 10) / 2, rounded down.
+        var clock = new NodeClock();
+        clock.setRate(10, 500);
+        assertEquals(11L, clock.reading(12));
+        assertEquals(18L, clock.tickAt(14, 12));
+        // A reading already reached is due now, never at an earlier tick: 11 was reached at t=12, 5 before t=10.
+        assertEquals(13L, clock.tickAt(11, 13));
+        assertEquals(12L, clock.tickAt(5, 12));
+        assertThrows(IllegalArgumentException.class, () -> clock.reading(9));
+        assertThrows(IllegalArgumentException.class, () -> clock.tickAt(14, 9));
     }
 
     private void aPendingTimerKeepsItsDueReadingAcrossChanges() {
