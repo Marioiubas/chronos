@@ -143,7 +143,7 @@ public final class RaftNodeTest {
                 new TestCase("RaftNodeTest.localReadsAreAnsweredAtOnceOnlyByALeader", suite::localReadsAreAnsweredAtOnceOnlyByALeader),
                 new TestCase("RaftNodeTest.readIndexWaitsForACommitThenAConfirmedRound", suite::readIndexWaitsForACommitThenAConfirmedRound),
                 new TestCase("RaftNodeTest.onlyEchoesOfARoundConfirmItsReads", suite::onlyEchoesOfARoundConfirmItsReads),
-                new TestCase("RaftNodeTest.followersEchoTheProbeInEveryReply", suite::followersEchoTheProbeInEveryReply),
+                new TestCase("RaftNodeTest.followersEchoTheProbeOnlyInATermTheyAccept", suite::followersEchoTheProbeOnlyInATermTheyAccept),
                 new TestCase("RaftNodeTest.leaderThatStepsDownRefusesWaitingReads", suite::leaderThatStepsDownRefusesWaitingReads),
                 new TestCase("RaftNodeTest.halfOfAnEvenClusterDoesNotConfirmARead", suite::halfOfAnEvenClusterDoesNotConfirmARead),
                 new TestCase("RaftNodeTest.readsDoNotOutliveTheLeadershipThatTookThem", suite::readsDoNotOutliveTheLeadershipThatTookThem),
@@ -996,17 +996,20 @@ public final class RaftNodeTest {
                 .map(line -> Long.parseLong(line.substring(line.indexOf("probe=") + 6, line.length() - 1))).distinct().toList());
     }
 
-    private void followersEchoTheProbeInEveryReply() {
+    private void followersEchoTheProbeOnlyInATermTheyAccept() {
         var cluster = cluster(3, PATIENT, List.of(), Map.of(
                 N2, List.of(new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(), 0, 7)),
                         new Planned(3, N1, new RaftMessage.AppendEntries(1, 5, 1, List.of(), 0, 8)),
                         new Planned(7, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(), 0, 9))),
                 N3, List.of(new Planned(5, N1, new RaftMessage.RequestVote(2, 0, 0)))));
         cluster.network().runUntil(new SimTime(10), 1000);
-        // Accepted, refused for a missing entry, and refused for an earlier term: each echoes its request's round.
+        // Accepted and refused for a missing entry: each echoes its request's round, since the follower accepts
+        // the leader. Refused for an earlier term: no round. A leader re-elected after a crash numbers its rounds
+        // from 1 again, so an echo of a round from before the crash, sent in the new term, would confirm a read
+        // the new term never confirmed.
         assertEquals(List.of("t=3 AppendReply[term=1, success=true, matchIndex=0, probe=7]",
                 "t=5 AppendReply[term=1, success=false, matchIndex=0, probe=8]",
-                "t=9 AppendReply[term=2, success=false, matchIndex=0, probe=9]"), cluster.peers().get(N2).received);
+                "t=9 AppendReply[term=2, success=false, matchIndex=0]"), cluster.peers().get(N2).received);
     }
 
     private void leaderThatStepsDownRefusesWaitingReads() {

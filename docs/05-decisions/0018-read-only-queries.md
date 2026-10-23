@@ -77,6 +77,14 @@ the dissertation's example.
    - A reply in the leader's term that echoes round `r` confirms every waiting
      query of round `r` or earlier, refusals included (a refusal still accepts
      the leader, as CheckQuorum already counts it).
+   - **Corrected in v1.14:** only a refusal for a missing entry accepts the
+     leader. A refusal of an earlier term's request echoed its round too, in
+     the follower's newer term; since rounds restart after a crash, that echo
+     could reach the same server leading again and confirm a round of the new
+     term with a reply to a message sent before the crash. Such a refusal now
+     echoes no round. It needs a message delayed past a recovery and an
+     election, which no committed plan produces: two golden traces changed in
+     print only, and no dataset changed.
    - A query is answered once a majority, counting the leader, has confirmed it.
      The leader applies synchronously, so step 4 holds at once.
    - Without waiting queries the probe is 0, and a message with probe 0 prints

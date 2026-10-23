@@ -347,7 +347,9 @@ would hide.
   commit in the leader's term, starts a round sent to every peer at once, and
   is answered when a majority echoes it; old rounds, earlier terms, and probe 0
   confirm nothing, while a refusal echoing the round does; followers echo the
-  probe in all three replies; a step-down refuses waiting reads.
+  probe when they accept the leader's term, refused entry included, and not
+  when they refuse an earlier term (corrected in v1.14: rounds restart after
+  a crash); a step-down refuses waiting reads.
 - **Client policy** (`RaftClientTest`): reads as queries with their answer
   observed; reads retried in every mode with new numbers, keeping the first
   tick; inputs queued behind the current operation, also before the start

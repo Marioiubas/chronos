@@ -590,7 +590,9 @@ public final class RaftNode implements NodeBehavior {
 
     private void onAppendEntries(NodeContext context, NodeId sender, RaftMessage.AppendEntries append) {
         if (append.term() < currentTerm) {
-            context.send(sender, new RaftMessage.AppendReply(currentTerm, false, 0, append.probe()));
+            // No echo: this refuses the sender as leader. Its round belongs to an older term, possibly to
+            // an incarnation before a crash, and must not confirm a round of the sender's later term.
+            context.send(sender, new RaftMessage.AppendReply(currentTerm, false, 0));
             return;
         }
         followLeader(context, sender);
