@@ -150,7 +150,8 @@ whose last leader was still available at t=400 (`settled_tick` present).
 - **Limits:**
   - `available` uses partitions, not message loss. With no partition here, it
     means "an up leader with the highest term among up nodes", even while its
-    messages are being lost;
+    messages are being lost (since v1.14 the `confirmed` series sees loss:
+    [EXP-0029](EXP-0029-confirmed-under-loss.md));
   - one cluster size, one timing configuration, and one horizon;
   - 30 seeds per group are evidence, not proof.
 
