@@ -9,6 +9,89 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.13 lease-read gate — 2026-10-23 (pending)
+
+The gate runs from a clean worktree at the revision that records this probe.
+
+**Mutation probe** of the new code at `2a8989f`, from a clean worktree, with a
+no-op control that passed both `test` and `verify` (440 tests). Whole-file
+mutants ran as for v1.12 (`probe5.sh`, a 300-second limit on `test`), four
+lists side by side, each mutant once.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| The clock (`NodeClock`: readings, due ticks, changes of rate) | 9 | 7 |
+| The network (readings for nodes, timers in their ticks, the clock fault, its trace line) | 11 | 11 |
+| The configuration and cluster lines (`leaseBound`, `leaseTicks`, validation) | 7 | 7 |
+| The lease in the server (rounds, echoes, the lease's start and end, serving, giving up, clearing) | 29 | 15 |
+| The log's time (the later-of stamp, the snapshot's time) | 3 | 3 |
+| Values (`QueryReply`, `QueryAnswered`, `Snapshot`, `RaftClient`, `NodeView`) | 10 | 9 |
+| Metrics (`metrics lease`) | 3 | 3 |
+| The demo, the catalog, and the command line | 15 | 15 (1 by `verify` only) |
+| The laboratory (setup, script, session, view, inspector, controller, panel) | 16 | 14 |
+| **v1.13 total** | **103** | **84** |
+
+- **Rules enforced twice over (7).** The lease was cleared on stepping down,
+  on recovery, and on becoming leader; given up by a flag and by zeroing its
+  end, with the extension guarded too; and the role and bound were checked
+  both in the accessor and in `holdsLease`. Removing one copy changed no
+  test (`L10`, `L13`, `L15`, `L25`). The lease end's `Math.max` (`L7`; the
+  lease never shrinks, since echoes only grow and older starts are pruned),
+  the read index a lease read set but never used (`L23`), and a clamp in
+  `NodeClock.tickAt` that the clamp to now covered (`K9`) were redundant too.
+  `e298113` removed them: becoming leader clears the lease, and `leaseEnd()`
+  is the one predicate.
+- **Tests were missing (10),** each checked against its mutant rebuilt for
+  the new code:
+  - **the server:** a late echo of an earlier round replacing a later one
+    (`L4`); a lease read answered before the term's first commit (`L20`), or
+    after it by a new round instead of the lease (`L21`); the lease not
+    cleared, or its surrender kept, when a leader is elected again (`L14`,
+    `L16`, which the clear on stepping down had masked); the accessor's role
+    check (`L24`; a former leader showed its old lease);
+  - **the clock:** a due tick before now (`K4`; no path reaches it, but it is
+    `tickAt`'s contract);
+  - **the laboratory:** a lease shown for a crashed leader (`B9`), the clock
+    control offered for a client (`B12`), and the view's checks on clocks and
+    leases (`V10`).
+- **Killed by `verify` only (1), given a unit test:** the cut taking n1
+  instead of the server leading at t=79 (`D1`).
+- **Equivalent (2):** finding an echoed round's start by floor or ceiling
+  (`L8`; every round a reply can echo has a start, since a ReadIndex round is
+  followed at once by a broadcast round whose number the messages carry; the
+  code now looks the round up directly), and pruning one start more (`L26`;
+  the pruned start could only give back the lease end already held).
+- **Re-check** at `610482d` against the final code: the ten above, `D1`, and
+  five more written for the new structure (a transfer that keeps the lease, a
+  lease that holds at its end, one never renewed, the accessor without the
+  surrender, and a clear that keeps the echoes) all died by `test`, except the
+  last. It survived: becoming leader clears the echoes, but no test showed
+  why. A recovered leader's rounds count from 1 again, so an echo from before
+  its crash would stretch its lease; a test added at `717fe1f` kills it.
+
+**Regression** at `2a8989f`, the earlier mutants rebuilt against the new code
+(`regress_build.py`), 25 re-targeted by hand (`m113_retarget.py`) where v1.13
+changed the code around them, run in the same four lists after the new
+mutants:
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| v1.12's, 8 re-targeted | 139 | 138 |
+| v1.11, v1.10, v1.9, v1.8, v1.7, v1.6, and v1.5 as v1.12 ran them, 17 re-targeted | 662 | 651 |
+
+- **One newly equivalent:** v1.12's `L11-inspector-rows-for-servers` sizes the
+  inspector by the server's fields alone. Since v1.13 a server shows nine
+  fields and a client eight, so the larger of the two is the server's.
+- The other eleven survivors are the equivalent mutants recorded before:
+  v1.11's `W9`, `R3`, `R22`, `X7`, and `D15`; v1.10's `M63`; v1.9's `S26`;
+  v1.8's `T21` and `T25`; and v1.7's `Q17b` and `Q18`.
+- Five were killed by a hang and six by `verify` only, as in v1.12's round.
+- **One kill reads like a broken mutant and is not.** The probe script
+  reported v1.10's `C2-lease-switch-ignored` (`withVoteLease` ignoring its
+  switch) as a compile failure. It compiled; the test runner stopped in
+  `LeaseReadTest`'s initializer, whose lease configuration the mutant made
+  invalid, so no summary line was printed. It counts as killed by `test`.
+
 ## v1.12 session-expiry gate — 2026-10-23 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
