@@ -38,7 +38,8 @@ public final class TimelineTest {
                 new TestCase("TimelineTest.availabilityCountsTheLeadersOwnMembership", suite::availabilityCountsTheLeadersOwnMembership),
                 new TestCase("TimelineTest.aLeaderIsConfirmedByWhatItHeardWithinTheWindow", suite::aLeaderIsConfirmedByWhatItHeardWithinTheWindow),
                 new TestCase("TimelineTest.onlyAcceptingMessagesOfTheLeadersTermConfirm", suite::onlyAcceptingMessagesOfTheLeadersTermConfirm),
-                new TestCase("TimelineTest.aConfirmedLeaderIsAvailableToo", suite::aConfirmedLeaderIsAvailableToo)
+                new TestCase("TimelineTest.aConfirmedLeaderIsAvailableToo", suite::aConfirmedLeaderIsAvailableToo),
+                new TestCase("TimelineTest.aRunsWindowIsItsMinimumElectionTimeout", suite::aRunsWindowIsItsMinimumElectionTimeout)
         );
     }
 
@@ -238,6 +239,14 @@ public final class TimelineTest {
         var timeline = timeline(trace, bootstraps, 6);
         assertEquals(List.of(0L, 1L, 1L, 1L, 0L, 1L, 1L), values(timeline, Series.AVAILABLE));
         assertThrows(IllegalArgumentException.class, () -> timeline(trace, java.util.Map.of(), 6));
+        // Confirmation counts the leader's own membership too (ADR-0025). With a window of one tick, the spare
+        // n4's reply at t=1 confirms nothing, and n2's at t=2 makes two of the three members, though only two of
+        // the four servers.
+        var spare = Timeline.of(List.of(
+                state(1, 1, 1, Role.LEADER),
+                delivered(1, 4, 1, new RaftMessage.AppendReply(1, true, 0, 0)),
+                delivered(2, 2, 1, new RaftMessage.AppendReply(1, true, 0, 0))), bootstraps, 2, 1);
+        assertEquals(List.of(0L, 0L, 1L), values(spare, Series.CONFIRMED));
     }
 
     private void aLeaderIsConfirmedByWhatItHeardWithinTheWindow() {
@@ -308,5 +317,22 @@ public final class TimelineTest {
                 delivered(1, 2, 1, new RaftMessage.AppendReply(1, true, 0, 0))), FIVE, 1, 5);
         assertEquals(List.of(0L, 0L), values(two, Series.CONFIRMED));
         assertEquals(List.of(0L, 1L), values(two, Series.AVAILABLE));
+    }
+
+    private void aRunsWindowIsItsMinimumElectionTimeout() {
+        // A five-server cluster with timeouts 20 to 40 under 300 per mille loss: the run's timeline confirms by
+        // what its leader heard in the last 20 ticks, which here differs from a window of 40.
+        var config = new chronos.consensus.RaftConfig(20, 40, 8);
+        var cluster = new chronos.consensus.RaftCluster(chronos.network.Topology.fullMesh(5, 2), config,
+                new chronos.network.NetworkConditions(2, 0, 300));
+        long events = cluster.network().runUntil(new SimTime(300), 1_000_000);
+        var trace = cluster.network().trace();
+        long end = cluster.network().now().ticks();
+        var fromRun = Timeline.of(new ScenarioRun(cluster, events));
+        var minimum = Timeline.of(trace, cluster.members(), end, 20);
+        var maximum = Timeline.of(trace, cluster.members(), end, 40);
+        assertEquals(minimum.metric(TimeMetric.UNCONFIRMED_TICKS), fromRun.metric(TimeMetric.UNCONFIRMED_TICKS));
+        assertEquals(values(minimum, Series.CONFIRMED), values(fromRun, Series.CONFIRMED));
+        assertTrue(!values(maximum, Series.CONFIRMED).equals(values(minimum, Series.CONFIRMED)));
     }
 }

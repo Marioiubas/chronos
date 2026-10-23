@@ -236,16 +236,16 @@ public final class Timeline {
     }
 
     /**
-     * Whether {@code leader} heard, in the last {@code window} ticks, from members of its own
-     * membership that with itself are a majority of it.
+     * Whether {@code leader} heard, in the last {@code window} ticks, from servers that with itself
+     * are a majority of its own membership; {@link Membership#isMajority} counts members only.
      */
     private static boolean confirmed(TreeMap<NodeId, NodeState> nodes, NodeId leader, long tick, long window) {
         NodeState state = nodes.get(leader);
         var heard = new TreeSet<NodeId>();
         heard.add(leader);
-        state.heard.forEach((member, at) -> {
-            if (at > tick - window && state.membership.contains(member)) {
-                heard.add(member);
+        state.heard.forEach((server, at) -> {
+            if (at > tick - window) {
+                heard.add(server);
             }
         });
         return state.membership.isMajority(heard);
