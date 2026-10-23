@@ -95,7 +95,8 @@ next starts.
   that fall back to ReadIndex, and the `drift` demo;
   [ADR-0024](../05-decisions/0024-lease-reads.md), EXP-0028, and the
   [v1.13 journal](../07-journal/2026-10-23-v1.13-lease-reads.md).
-- [ ] **v1.14 availability under loss in `available`** (next).
+- [ ] **v1.14 availability under loss in `available`** (in progress;
+  [ADR-0025](../05-decisions/0025-confirmed-leader-under-loss.md)).
 - [ ] v1.15 membership controls in the laboratory.
 - [ ] v1.16 one probe round for many reads.
 - [ ] v1.17 FIFO client order as an option.
