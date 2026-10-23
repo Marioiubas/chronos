@@ -94,7 +94,8 @@ added and removed one at a time; the Raft demos and `lab` also take `leasevote=o
 ADR-0021),
 `java -jar build/chronos.jar pipeline 4` (any window; a client with writes in flight;
 ADR-0022), `java -jar build/chronos.jar readers follower` (or `read-index`; readers at
-followers or at the leader; `lab` also takes `clients=N reads=MODE window=W`),
+followers or at the leader; `lab` also takes `clients=N reads=MODE window=W`, and
+`spares=N`, servers a membership change can add, ADR-0026),
 `java -jar build/chronos.jar sessions stop` (or `reregister`; registered clients, one cut
 off longer than the session timeout, `expiry=T`, 60 by default; the Raft demos take
 `expiry=T` too; ADR-0023),

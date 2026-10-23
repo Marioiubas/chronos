@@ -1006,5 +1006,27 @@ beside it (ADR-0025) rather than changing it.
   argument instead of assuming a timing. A hidden default would have tied a
   measure to one configuration.
 
+## v1.15: a recorded line names who was asked
+
+`transfer NODE TARGET` (ADR-0019) set the pattern; `add NODE SERVER` and
+`remove NODE SERVER` follow it (ADR-0026).
+- **Why name the recipient:** a script is a record of inputs, and the same
+  input to the same server replays to the same trace whatever happens. A line
+  meaning "whoever leads" would need a rule for ticks with no leader, and a
+  replay could hand the change to another server than the window did.
+- **Two records, not one with a flag:** `AddServer` and `RemoveServer` mirror
+  the consensus inputs of the same names, so the session maps each to one
+  input. The exhaustive switch over the sealed `LabAction` made the compiler
+  find every place that had to learn them: the script's list of named nodes,
+  the session, and a test's rewind.
+- **A component with a compatibility constructor:** `LabSetup` gained
+  `spares` as its eighth component. The seven-argument constructor stays and
+  means no spares, so every earlier caller and script is unchanged. Every
+  `with...` copy passes the spares on, and a test checks each.
+- **The view decides "outside", the canvas only draws it:**
+  `ClusterView.outsideMembership` compares a server with the leader's own
+  membership, or the committed one when no server leads. The window asks the
+  read model and never reads Raft state (ADR-0010).
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

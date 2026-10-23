@@ -298,6 +298,21 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
 70. **A traced gap (v1.14):** in EXP-0029, seed 125 at 100‰ lost confirmation
     from t=173 to t=176. Using the losses recorded there, say why the gap
     began exactly at 173 and ended at 177.
+71. **A literal script (v1.15):** in EXP-0030, both recorded changes applied
+    in about one seed in five. Say why, using who receives `add n1 n6` and
+    what a server that does not lead does with it, and say what a script
+    would need to apply on every seed.
+72. **Outside, by whose membership? (v1.15):** in `LabMembershipTest`, n6 is
+    outside the membership before anyone leads, and inside at t=44, before
+    its addition commits at t=48. Explain both with ADR-0021's rule that a
+    server uses the latest configuration in its log.
+73. **A compatibility constructor (v1.15):** `LabSetup` gained a component.
+    Show how the seven-argument constructor keeps every earlier script and
+    caller unchanged, and name the test that would catch a copy dropping the
+    spares.
+74. **The removed server in the lab (v1.15):** with the vote lease, EXP-0030's
+    runs kept one leader while the removed n2's term kept rising. Explain why
+    n2 stands again and again, and why nobody elects it.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

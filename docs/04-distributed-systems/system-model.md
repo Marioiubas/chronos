@@ -88,6 +88,9 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   timeline's `confirmed` series counts a leader as confirmed when replies and
   granted votes from a majority reached it within the minimum election
   timeout. It reads deliveries from the trace; the protocol is unchanged.
+- **Membership changes from the laboratory (v1.15, ADR-0026).** The same
+  `AddServer` and `RemoveServer` inputs as scenarios, handed to a named
+  server at a tick; nothing in the model changed.
 
 **Since v1.6** an experiment can set the fixed latency of every link per
 cluster ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).

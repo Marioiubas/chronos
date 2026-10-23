@@ -646,6 +646,31 @@ would hide.
   printed traces gave the same values.
 - **Experiment:** EXP-0029.
 
+## Laboratory membership checks (v1.15, implemented)
+
+- **Setup** (`LabMembershipTest`): spares numbered after the members and
+  before the clients; every copy of a setup keeps them; none by default; a
+  negative count refused.
+- **Script:** a header with `spares=1` and both lines round-trip exactly; a
+  spare is an unknown node without `spares=`; malformed lines are refused.
+- **Session:** n1 adds n6 (committed at t=48) and removes n2 (at t=124); n3,
+  not leading, refuses a change visibly; the recorded script replays to the
+  same trace; a client either way and an unknown server are refused before
+  anything is recorded.
+- **View:** before any leader the committed membership counts and the spare
+  is outside; a client is never outside; a view without a membership has
+  every server inside; the leader's own membership counts an added server
+  before its change commits.
+- **Panel** (`LabPanelTest`): Add to cluster disabled with no leader, enabled
+  for the spare, then Remove from cluster for a member; the members row; the
+  dashed ring around a removed server and not around a member; neither
+  control for a client.
+- **Commands and catalog** (`CommandLineTest`): `lab spares=N` with and
+  without clients, a negative count refused; a script with spares runs on its
+  own five members and is refused on seven.
+- **Fixture:** `lab-membership.script` replayed in `verify`.
+- **Experiment:** EXP-0030.
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action

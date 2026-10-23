@@ -11,8 +11,12 @@ tags: [chronos]
 
 ## Current state (2026-10-23)
 
-**v0.1 through v1.14 are complete; v1.15 is next.** The owner chose each
-milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.14 are complete; v1.15 is in its verification** (probe and
+gate). The owner chose each milestone after the original roadmap ended at v1.0.
+- **v1.15 membership controls in the laboratory:**
+  [ADR-0026](../05-decisions/0026-lab-membership-controls.md),
+  [EXP-0030](../06-experiments/EXP-0030-lab-membership-replay.md), and the
+  [v1.15 journal](../07-journal/2026-10-23-v1.15-lab-membership.md).
 - **v1.14 availability under message loss:**
   [ADR-0025](../05-decisions/0025-confirmed-leader-under-loss.md),
   [EXP-0029](../06-experiments/EXP-0029-confirmed-under-loss.md), and the
@@ -149,17 +153,18 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: v1.15, membership controls in the laboratory
+## Next step: finish v1.15's verification, then v1.16
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
-("okay go ahead 1-6 in order"). v1.12, v1.13, and v1.14 are complete; the rest
-follow, each with its ADR first and each finished and verified before the
-next:
+("okay go ahead 1-6 in order"). v1.12, v1.13, and v1.14 are complete, and v1.15
+lacks only its probe record and gate; the rest follow, each with its ADR first
+and each finished and verified before the next:
 1. ~~session expiry, and client scenarios whose faults come at fixed ticks~~
    (v1.12, done);
 2. ~~lease-based reads with clocks that drift~~ (v1.13, done);
 3. ~~availability under loss~~ (v1.14, done);
-4. **v1.15: membership controls in the laboratory** (next; ADR-0026);
+4. **v1.15: membership controls in the laboratory** (ADR-0026; probe and
+   gate);
 5. v1.16: one probe round for many of the leader's own reads;
 6. v1.17: FIFO client order as an option.
 
@@ -169,6 +174,15 @@ will build them in parallel; the lead reviews, fixes, and integrates them in
 order, each still with its ADR first, a pre-registered experiment, a probe,
 and a gate. The plans live in the session's scratch space, not in the
 repository; what reaches the branch is recorded in each milestone's journal.
+
+**Lessons from v1.15:**
+- Re-run a prototype's development runs on the code that will be committed.
+  EXP-0030's 600 development rows were produced before the echo correction;
+  run again on the corrected base, they matched row for row, so the
+  pre-registered figures stood.
+- Read an audit's evidence, not only its verdict. The plan auditor had
+  reproduced its liveness finding for v1.16 in a scratch prototype, with the
+  exact ticks, which made the fix cheap to accept and to test.
 
 **Lessons from v1.14:**
 - Probes question the code, not the rule. An independent planning pass for

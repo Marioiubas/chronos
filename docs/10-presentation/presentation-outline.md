@@ -106,7 +106,8 @@ rule (current term only, hence the no-op), and the monitors' list.
   clients can register, and idle sessions expire by the log's time (slide 12m).
   Since v1.13, each node has its own clock, and a leader can answer reads
   under a lease (slide 12n). Since v1.14, timelines also show whether the
-  leader has heard from a majority lately (slide 12o).
+  leader has heard from a majority lately (slide 12o). Since v1.15, the
+  laboratory can add a spare and remove a member (slide 12p).
 - Not implemented: joint consensus and FIFO client order.
 - The monitors check election safety, log matching, leader completeness, and
   state-machine safety on every trace. They can find counterexamples; they do not
@@ -468,6 +469,26 @@ of means at 200 and 300‰ from
   down.
 - **Honest limits:** no client load; one cluster and timing; the window is a
   choice.
+
+## 12p. Result 17: a recorded membership change is literal (EXP-0030)
+
+**Shows:** the window with a spare (dashed ring) and the members row, then the
+`membership_changes` and `leader_terms` charts from
+[EXP-0030](../06-experiments/EXP-0030-lab-membership-replay.md).
+
+**Notes:**
+- **New in v1.15:** spares in the laboratory, Add to cluster and Remove from
+  cluster for the current leader, a members row, and a dashed ring for a
+  server outside the leader's membership. Each change is recorded with the
+  server it was handed to.
+- **Replayed on 100 other seeds:** both changes applied only where n1 led
+  first, in 22, 21, and 19 of 100 runs. Every other change was refused
+  visibly; none was left half done.
+- **EXP-0025 through the lab:** without the vote lease the removed server
+  deposed the leader two or three times in every loss-free run with both
+  changes; with it, one leader held.
+- **Honest limits:** one pair of scripts, one recipient, one cluster;
+  refusals traced in four runs.
 
 ## 13. How it is verified
 

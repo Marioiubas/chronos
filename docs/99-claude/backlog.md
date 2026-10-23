@@ -100,11 +100,13 @@ next starts.
   probe round echo corrected in passing (ADR-0018);
   [ADR-0025](../05-decisions/0025-confirmed-leader-under-loss.md), EXP-0029,
   and the [v1.14 journal](../07-journal/2026-10-23-v1.14-confirmed-leader.md).
-- [ ] **v1.15 membership controls in the laboratory:** spares in the setup,
+- [ ] **v1.15 membership controls in the laboratory** (probe and gate
+  remaining): spares in the setup,
   `add` and `remove` script lines that record the server the change was handed
   to, two controls for the current leader, a members row, and a dashed outline
   for servers outside the membership;
-  [ADR-0026](../05-decisions/0026-lab-membership-controls.md).
+  [ADR-0026](../05-decisions/0026-lab-membership-controls.md), EXP-0030, and
+  the [v1.15 journal](../07-journal/2026-10-23-v1.15-lab-membership.md).
 - [ ] v1.16 one probe round for many reads.
 - [ ] v1.17 FIFO client order as an option.
 

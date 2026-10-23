@@ -1173,3 +1173,51 @@ classDiagram
 The timeline keeps, per node, the last tick each server's reply or granted
 vote reached it in its current term
 ([ADR-0025](../05-decisions/0025-confirmed-leader-under-loss.md)).
+
+## Membership in the laboratory (v1.15)
+
+```mermaid
+classDiagram
+    class LabSetup {
+        +int spares
+        +servers() List~NodeId~
+        +spareNodes() List~NodeId~
+        +withSpares(int) LabSetup
+    }
+    class LabAction {
+        <<sealed interface>>
+        +line() String
+    }
+    class AddServer {
+        +SimTime at
+        +NodeId node
+        +NodeId server
+    }
+    class RemoveServer {
+        +SimTime at
+        +NodeId node
+        +NodeId server
+    }
+    class ClusterView {
+        +List~NodeId~ membership
+        +outsideMembership(NodeId) boolean
+    }
+    class NodeView {
+        +List~NodeId~ members
+    }
+    class LabController {
+        +canAddSelected() boolean
+        +canRemoveSelected() boolean
+        +addSelected()
+        +removeSelected()
+    }
+    LabAction <|.. AddServer
+    LabAction <|.. RemoveServer
+    LabSession ..> LabSetup : builds spares outside the membership
+    LabSession ..> AddServer : hands the input to the named server
+    ClusterView o-- NodeView
+    LabController ..> ClusterView : asks outsideMembership
+```
+
+A script line records the server each change was handed to
+([ADR-0026](../05-decisions/0026-lab-membership-controls.md)).
