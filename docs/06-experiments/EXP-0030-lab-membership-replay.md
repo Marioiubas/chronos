@@ -1,7 +1,7 @@
 ---
 title: "EXP-0030 — Membership changes recorded in the laboratory, replayed on other seeds"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-23
 updated: 2026-10-23
 tags: [chronos]
@@ -96,12 +96,67 @@ pairs; no violation.
 
 ## Results
 
-Not run yet.
+Run at `478a5d2` from a clean worktree, Temurin 25.0.4.1+1, Linux 6.18: 600
+runs. Datasets in [data](data/), committed at `8dcaa4b`:
+`exp-0030-runs.csv` and `exp-0030-summary.csv`.
+
+| Hypothesis | Result |
+|---|---|
+| H0 safety | **Supported:** 0 violations in all 600 runs |
+| H1 nothing half done | **Supported:** every started change committed, none aborted |
+| H2 literal scripts | **Supported:** both changes started in 22, 21, and 19 of 100 runs (jitter 0; jitter 1; jitter 1 at 50‰), the same for both scripts; one change in 2 lossy runs per script, none in the rest. Every traced run that started fewer than two showed the refusal (below) |
+| H3 EXP-0025 through the lab | **Supported:** without the vote lease, the 22 and 21 loss-free runs with both changes had 3 or 4 leader terms (13 and 9 with 3, 8 and 13 with 4); with it, all 200 loss-free runs had one |
+| H4 the same changes either way | **Supported:** the same number of changes and the same `membership_ticks` in all 300 pairs |
+
+**What a change cost, in `membership_ticks`** (the sum over a run's
+changes): 12 in every run with both changes at jitter 0 (the addition 8
+ticks, the removal 4, as at seed 0), 13 to 17 at jitter 1, and 14 to 17 at
+50‰.
+
+**The refusals, traced** (`script` on copies of the recorded script with the
+run's seed and conditions in the header, after the held-out run):
+- seeds 101 (jitter 0) and 103 (jitter 1 at 50‰): n3 and n4 led from t=24 and
+  t=25; at t=40 and t=120 n1 refused both changes, `NOT_LEADER`;
+- seed 127 at 50‰, one change: n1 was in an election at t=40 and refused the
+  addition; it led from t=54, and the removal started at t=120 and committed
+  at t=124;
+- seed 193 at 50‰, one change: n1 led from t=27 and the addition committed at
+  t=50; n4 took over at t=95, and n1 refused the removal at t=120.
+
+**Exploratory:**
+- **Under loss** (H3 covers loss-free runs only): of the 19 runs at 50‰ with
+  both changes, 17 kept one leader with the vote lease and none without it.
+- **The removed server still stood.** With the vote lease the final term
+  averaged 6.41 to 6.47 in runs with both changes, against 1.00 to 1.13 in
+  runs without a change: n2 timed out and stood again and again after its
+  removal, and was never elected.
+- **The same seeds:** 18 seeds started both changes in all three conditions,
+  so whether n1 leads first depends on the seed's timeouts more than on jitter
+  or loss.
+
+## Analysis and limitations
+
+- **A recorded change is literal.** It names the server it was handed to, so
+  on another seed it applies only where that server leads at that tick: here
+  in about one seed in five, the share of seeds in which n1 is the first
+  leader. Every change that did not apply was refused visibly, and nothing was
+  left half done. A script records what was done, not what was meant; a script
+  meant to add a server on every seed would have to hand the change to
+  whoever leads, which ADR-0026 rejected to keep scripts literal.
+- **The laboratory path shows EXP-0025's finding.** A member removed and left
+  running deposed the leader two or three times in every loss-free run
+  without the vote lease, and never with it. The vote lease changes nothing
+  before the removal in a loss-free run, so the two scripts are paired run for
+  run.
+- **Limits:** one pair of scripts, one cluster and timing, one recipient (n1),
+  three conditions; refusals are counted from traces of four runs, not from a
+  metric; no client load; finite seeded runs are evidence, not proof.
 
 ## Run history
 
 | Date | Revision | Outcome |
 |---|---|---|
+| 2026-10-23 | `478a5d2` | 600 runs on seeds 101–200; H0–H4 supported |
 
 [EXP-0025](EXP-0025-membership-changes.md) ·
 [ADR-0026](../05-decisions/0026-lab-membership-controls.md) ·
