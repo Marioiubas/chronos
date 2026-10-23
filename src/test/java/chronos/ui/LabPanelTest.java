@@ -399,6 +399,11 @@ public final class LabPanelTest {
         var n6 = new NodeId(6);
         controller.select(n6, false);
         assertFalse(panel.addServer.isEnabled()); // nobody leads yet
+        assertFalse(ClusterCanvas.legendShowsOutside(new LabController(new LabSession(LabSetup.DEFAULT)).view()));
+        assertTrue(ClusterCanvas.legendShowsOutside(controller.view())); // the spare
+        controller.addSelected();
+        assertEquals("No leader now to change the membership", panel.messageText());
+        assertFalse(controller.script().contains(" add "));
         controller.step(30);
         assertEquals("-", inspector.value("members"));
         assertTrue(panel.addServer.isEnabled());

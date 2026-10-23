@@ -294,6 +294,11 @@ final class ClusterCanvas {
         return status.name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 
+    /** Whether the legend explains the dashed ring: only while some server is outside the membership (ADR-0026). */
+    static boolean legendShowsOutside(ClusterView view) {
+        return view.nodes().stream().anyMatch(node -> view.outsideMembership(node.id()));
+    }
+
     private void paintLegend(Graphics2D g) {
         g.setFont(g.getFont().deriveFont(Font.PLAIN, 11f));
         int x = 10;
@@ -306,7 +311,7 @@ final class ClusterCanvas {
             g.drawString(label, x + 14, y);
             x += 24 + g.getFontMetrics().stringWidth(label);
         }
-        if (view.nodes().stream().anyMatch(node -> view.outsideMembership(node.id()))) {
+        if (legendShowsOutside(view)) {
             g.setColor(Color.DARK_GRAY);
             g.setStroke(OUTSIDE);
             g.drawOval(x, y - 9, 10, 10);

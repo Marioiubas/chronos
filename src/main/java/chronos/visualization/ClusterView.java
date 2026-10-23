@@ -24,7 +24,7 @@ import java.util.TreeMap;
  * An immutable snapshot of a Raft cluster for the laboratory (ADR-0010): nodes, the
  * partition, messages in flight, and the latest trace lines. It is rebuilt after every
  * change; the UI holds views, never simulation objects. Since ADR-0022 it also shows the
- * clients, after the servers.
+ * clients, after the servers, and since ADR-0026 the committed {@code membership}, in node order.
  */
 public record ClusterView(SimTime now, List<NodeView> nodes, List<ClientView> clients, List<NodeId> partitionSide,
         List<MessageView> inFlight, List<String> recentEvents, Optional<NodeId> leader, boolean failed,
@@ -40,7 +40,7 @@ public record ClusterView(SimTime now, List<NodeView> nodes, List<ClientView> cl
         inFlight = List.copyOf(inFlight);
         recentEvents = List.copyOf(recentEvents);
         Objects.requireNonNull(leader, "leader");
-        membership = List.copyOf(new java.util.TreeSet<>(membership));
+        membership = List.copyOf(membership);
     }
 
     /** A view without a committed membership (before ADR-0026): every server counts as a member. */

@@ -38,7 +38,8 @@ public final class LabMembershipTest {
         // Every other change keeps the spares; on another cluster they stay too.
         for (LabSetup changed : List.of(SETUP.with(new chronos.network.NetworkConditions(7, 1, 0)), SETUP.withPreVote(true),
                 SETUP.withCheckQuorum(true), SETUP.withVoteLease(true), SETUP.withSnapshotThreshold(8),
-                SETUP.withSessionTimeout(40), SETUP.withClients(1, ReadMode.LOCAL, 1),
+                SETUP.withSessionTimeout(40), SETUP.withVoteLease(true).withLeaseBound(1100),
+                SETUP.withClients(1, ReadMode.LOCAL, 1),
                 SETUP.on(3, 1, SETUP.config(), SETUP.conditions()))) {
             assertEquals(1, changed.spares());
         }
@@ -60,6 +61,13 @@ public final class LabMembershipTest {
         // n6 is a spare with spares=1 and unknown without; the default header has no spares field.
         assertThrows(IllegalArgumentException.class, () -> new LabScript(LabSetup.DEFAULT,
                 List.of(new LabAction.AddServer(new SimTime(40), N1, N6)), new SimTime(50)));
+        assertThrows(IllegalArgumentException.class, () -> new LabScript(LabSetup.DEFAULT,
+                List.of(new LabAction.RemoveServer(new SimTime(40), N1, N6)), new SimTime(50)));
+        // Both nodes of either line must exist: the one asked and the one added or removed.
+        for (LabAction action : List.<LabAction>of(new LabAction.AddServer(new SimTime(40), new NodeId(9), N6),
+                new LabAction.RemoveServer(new SimTime(40), new NodeId(9), N2))) {
+            assertThrows(IllegalArgumentException.class, () -> new LabScript(SETUP, List.of(action), new SimTime(50)));
+        }
         assertFalse(LabScript.header(LabSetup.DEFAULT).contains("spares"));
         for (String bad : List.of("t=40 add n1", "t=40 remove n1 n2 n3", "t=40 add n1 six")) {
             assertThrows(IllegalArgumentException.class, () -> LabScript.parse(
@@ -116,9 +124,15 @@ public final class LabMembershipTest {
         var old = new ClusterView(led.now(), led.nodes(), led.clients(), led.partitionSide(), led.inFlight(),
                 led.recentEvents(), java.util.Optional.empty(), false);
         assertFalse(old.outsideMembership(N6));
-        // Once n6 is added, the leader's own membership counts it at once, before the change commits.
+        // Once n6 is added, the leader's own membership counts it at once, before the change commits: asked at
+        // t=30, n1 catches n6 up and appends the configuration at t=34, committed at t=38. At t=35 the committed
+        // membership still lacks n6, and the view goes by the leader's own.
         session.addServer(N1, N6);
-        session.advanceTo(new SimTime(44));
+        session.advanceTo(new SimTime(35));
+        assertEquals(List.of(N1, N2, N3, new NodeId(4), new NodeId(5)), session.view().membership());
+        assertEquals(List.of(N1, N2, N3, new NodeId(4), new NodeId(5), N6), session.view().node(N1).members());
         assertFalse(session.view().outsideMembership(N6));
+        session.advanceTo(new SimTime(40));
+        assertEquals(List.of(N1, N2, N3, new NodeId(4), new NodeId(5), N6), session.view().membership());
     }
 }

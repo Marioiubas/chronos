@@ -12,7 +12,7 @@ import java.util.Objects;
  * indexes. {@code clock} is the node's own clock reading and {@code rate} its rate in parts per
  * thousand; {@code leaseEnd} is the reading before which a leader holds its lease, 0 without one
  * (ADR-0024). {@code members} is the node's own membership, the latest configuration in its log,
- * empty for a spare (ADR-0026).
+ * in node order as {@code Membership} keeps it, empty for a spare (ADR-0026).
  */
 public record NodeView(NodeId id, Status status, long term, NodeId votedFor, NodeId leader,
         List<EntryView> log, long commitIndex, int applied, long snapshotIndex, long clock, int rate, long leaseEnd,
@@ -37,7 +37,7 @@ public record NodeView(NodeId id, Status status, long term, NodeId votedFor, Nod
         if (clock < 0 || rate < 1 || leaseEnd < 0) {
             throw new IllegalArgumentException("Require clock >= 0, rate >= 1, and leaseEnd >= 0");
         }
-        members = List.copyOf(new java.util.TreeSet<>(members));
+        members = List.copyOf(members);
     }
 
     /** A node whose membership is not shown (before ADR-0026). */
