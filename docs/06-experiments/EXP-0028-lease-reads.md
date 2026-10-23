@@ -1,7 +1,7 @@
 ---
 title: "EXP-0028 — Lease reads against ReadIndex when the cut-off leader's clock slows"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-23
 updated: 2026-10-23
 tags: [chronos]
@@ -155,8 +155,91 @@ None of these used seeds 101–200.
 
 ## Results
 
-Not run yet.
+Run at `d2e2412` from a clean worktree, Temurin 25.0.4.1+1, Linux 6.18: 3000
+runs in about 4 seconds. Datasets: `exp-0028-runs.csv` and
+`exp-0028-summary.csv` in [data](data/), committed at `fcba035`. The plan
+names no charts.
+
+| Hypothesis | Result |
+|---|---|
+| H1 ReadIndex is never stale | **Supported:** no stale read and no violation in 1500 runs |
+| H2 inside the bound | **Supported:** none in the 600 lease runs at 1000 and 950 |
+| H3 beyond the bound, inside the margin | **Supported:** none in the 300 lease runs at 500 |
+| H4 at a quarter speed, at most one | **Supported:** at most one stale read in all 300 runs at 250 |
+| H5 at a tenth, usually | **Supported:** a stale read in 97 of 100 runs at jitter 0 and 95 at jitter 1 without loss; at 250 against 100: 29 against 97, 12 against 95, and 4 against 52 with loss |
+| H6 the gain | **Supported:** fewer messages in all 1500 pairs; more reads answered and fewer ticks per read in all 1000 loss-free pairs; with loss, both in 94, 94, 95, 96, and 97 of 100 at 1000, 950, 500, 250, and 100 |
+
+**Runs with a stale read, of 100, by the cut-off leader's clock rate:**
+
+| Condition | 1000 | 950 | 500 | 250 | 100 |
+|---|---|---|---|---|---|
+| ReadIndex, any condition | 0 | 0 | 0 | 0 | 0 |
+| lease, jitter 0 | 0 | 0 | 0 | 29 | 97 |
+| lease, jitter 1 | 0 | 0 | 0 | 12 | 95 |
+| lease, jitter 1, 50‰ | 0 | 0 | 0 | 4 | 52 |
+
+**Stale reads per run at 100** (runs with each count, of 100):
+
+| Condition | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| jitter 0 | 3 | 0 | 4 | 5 | 8 | 4 | 23 | 24 | 29 |
+| jitter 1 | 5 | 3 | 17 | 8 | 2 | 9 | 14 | 27 | 15 |
+| jitter 1, 50‰ | 48 | 8 | 13 | 8 | 4 | 3 | 3 | 8 | 5 |
+
+**Exploratory answers:**
+- **Never more than eight** stale reads in a run, of the twelve handed
+  between the cut and the heal. The first three (t=85 to t=105) begin before
+  any write can be acknowledged, so at most nine could be.
+- **Runs at 100 with no stale read, traced.**
+  - Seed 107 at jitter 0: n5 led and was cut off; a split vote gave the
+    majority its leader only at t=130 (term 3), and `x=2` was acknowledged
+    at t=158. The read handed at t=155 was answered under the old lease with
+    `x=1` but began before the acknowledgment, so it was not stale, and the
+    lease ended before the next one.
+  - Seed 102 with loss: n1 was cut off. The read handed at t=125 was lost,
+    so the reader timed out and moved its guess to the next server, cut off
+    from it; that read and the ones behind it waited for the heal. Loss
+    takes the reader away from the cut-off leader: this is why only 52 lossy
+    runs had a stale read.
+- **`lease_fallbacks`:** 4 in 3000 runs, all with loss (seeds 162 and 169 at
+  500 and 250). Seed 162 at 500, traced: after the heal the new leader n3,
+  whose echoes had been lost, held no lease when the read handed at t=214
+  arrived, and answered it by ReadIndex.
+- **The cut's target:** the server leading at t=79 was n1 in 22, 21, and 21
+  of 100 seeds (jitter 0, jitter 1, with loss); the seed also sets the
+  election timeouts. The reader's first read after the cut, handed at t=85,
+  was answered at once under the cut-off leader's lease in 100, 100, and 84
+  of 100 runs at 100: before the heal only that server can answer it.
 
 ## Analysis and limitations
 
-To be written after the run.
+- **Inside the bound the lease held, as Figure 6.3 says it should.** At 1000
+  and 950 no read was stale in 600 runs. The lease ends 18 of the leader's
+  ticks after a round's start, and with exact or nearly exact clocks that is
+  before the majority's servers stop refusing votes.
+- **The bound is a sufficient condition, not a sharp one.** At 500, twice the
+  drift the bound allows, no read was stale either. The demo has a margin:
+  the cut-off leader's last countable round started at least four ticks
+  before the cut, and no write can be acknowledged on the other side until
+  about t=110, so the lease must stretch past that to do harm. At 250 it
+  stretches far enough for one read in some runs; at 100 for nearly every
+  read until the heal.
+- **How stale is "arbitrarily stale"?** Here, up to eight reads, each
+  missing up to two writes, for as long as the cut lasted. The heal ended it:
+  the old leader learned the new term. A longer cut would give longer
+  staleness.
+- **ReadIndex was never stale, whatever the clock.** It pays for that: during
+  the cut its reads waited, and after the heal each took a round trip and a
+  round, so fewer were answered by t=300 and each took longer.
+- **What a lease buys.** Fewer messages in every pair, and faster answers;
+  part of the gain is reads answered during the cut, which is exactly where
+  the risk lies.
+- **Limits:**
+  - One fault per run: the leader's clock slows at the cut, and every other
+    clock stays exact. A fast follower's clock is the other way to break the
+    bound, not measured here.
+  - Five servers, latency 2, one writer, one reader, fixed ticks; a lease
+    bound of 1100 with the vote lease, not PreVote.
+  - The lease starts at a round's start, as Figure 6.3 says; a lease counted
+    from the first reply would be longer.
+  - Finite seeded runs are evidence, not proof.
