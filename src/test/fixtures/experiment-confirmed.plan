@@ -1,0 +1,8 @@
+# chronos-experiment/1 name=confirmed
+scenario stale-leader
+scenario stale-leader-prevote
+seeds 1-3
+conditions jitter=0 loss=0
+conditions jitter=0 loss=300
+series available
+series confirmed

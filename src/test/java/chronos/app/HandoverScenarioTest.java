@@ -41,7 +41,8 @@ public final class HandoverScenarioTest {
 
     private static long unavailable(HandoverScenario.Run run) {
         var network = run.cluster().network();
-        return Timeline.of(network.trace(), run.cluster().members(), network.now().ticks())
+        return Timeline.of(network.trace(), run.cluster().members(), network.now().ticks(),
+                run.cluster().config().electionTimeoutMin())
                 .metric(TimeMetric.UNAVAILABLE_TICKS).orElseThrow();
     }
 

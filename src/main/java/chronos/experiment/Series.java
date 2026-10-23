@@ -18,7 +18,13 @@ public enum Series {
     /** The highest term any node has reached so far; it ends at {@code final_term}. */
     TERM,
     /** The highest applied index minus the lowest among up nodes; 0 when they agree. */
-    APPLIED_SPREAD;
+    APPLIED_SPREAD,
+    /**
+     * 1 when the {@link #AVAILABLE} leader has heard, within the last minimum election timeout,
+     * from members that with itself are a majority of its membership: replies and granted votes
+     * delivered in its term (ADR-0025). Message loss lowers it; {@link #AVAILABLE} sees only partitions.
+     */
+    CONFIRMED;
 
     /** The CSV value and plan name, for example {@code applied_spread}. */
     public String column() {

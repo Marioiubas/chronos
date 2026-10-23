@@ -86,9 +86,8 @@ public final class ExperimentRunnerTest {
         assertEquals(runner(calls).run(plan), results.runs());
         var columns = new ArrayList<>(ExperimentRunner.RUN_COLUMNS);
         columns.add("end_tick");
-        for (TimeMetric metric : TimeMetric.values()) {
-            columns.add(metric.column());
-        }
+        // A plan without series confirmed reports the three time metrics it always did (ADR-0025).
+        columns.addAll(List.of("unavailable_ticks", "stale_ticks", "settled_tick"));
         assertEquals(columns, results.timelines().columns());
         assertEquals(results.runs().column("seed"), results.timelines().column("seed"));
         assertEquals(results.runs().column("loss"), results.timelines().column("loss"));
@@ -105,6 +104,14 @@ public final class ExperimentRunnerTest {
 
     private void seriesAreSampledPerGroupEveryTenTicks() {
         int[] calls = {0};
+        // ADR-0025: a plan with series confirmed also reports unconfirmed_ticks, in the timeline table and its summary.
+        var confirming = plan(List.of("quiet"), List.of(1L), List.of(Series.CONFIRMED));
+        var timelines = runner(calls).execute(confirming).timelines();
+        assertEquals("unconfirmed_ticks", timelines.columns().getLast());
+        assertEquals("unconfirmed_ticks_max", ExperimentRunner.summarizeTimelines(confirming, timelines).columns().getLast());
+        assertEquals(List.of(TimeMetric.UNAVAILABLE_TICKS, TimeMetric.STALE_TICKS, TimeMetric.SETTLED_TICK),
+                TimeMetric.reported(List.of(Series.AVAILABLE)));
+        calls[0] = 0;
         var results = runner(calls).execute(plan(List.of("command", "quiet"), List.of(1L, 2L),
                 List.of(Series.AVAILABLE, Series.TERM)));
         // Four groups, two series, ticks 0, 10, ..., 100.
@@ -323,7 +330,7 @@ public final class ExperimentRunnerTest {
         var summary = ExperimentRunner.summarizeTimelines(plan, timelines);
         var columns = new ArrayList<>(ExperimentRunner.GROUP_COLUMNS);
         columns.add("runs");
-        for (TimeMetric metric : TimeMetric.values()) {
+        for (TimeMetric metric : TimeMetric.reported(plan.series())) {
             columns.addAll(List.of(metric.column() + "_n", metric.column() + "_mean", metric.column() + "_min",
                     metric.column() + "_max"));
         }

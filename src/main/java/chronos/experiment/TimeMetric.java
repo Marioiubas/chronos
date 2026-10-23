@@ -1,5 +1,8 @@
 package chronos.experiment;
 
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -12,7 +15,18 @@ public enum TimeMetric {
     /** Ticks in which some up node believes it leads but is not an available leader. */
     STALE_TICKS,
     /** First tick from which the same leader (node and term) stays available to the end; missing if none is at the end. */
-    SETTLED_TICK;
+    SETTLED_TICK,
+    /**
+     * Ticks without a {@link Series#CONFIRMED} leader, from the first confirmed tick to the end; missing if
+     * never confirmed (ADR-0025). Reported only by plans with {@code series confirmed}.
+     */
+    UNCONFIRMED_TICKS;
+
+    /** The time metrics a plan with these series reports: {@link #UNCONFIRMED_TICKS} only with {@code confirmed}. */
+    public static List<TimeMetric> reported(Collection<Series> series) {
+        return Arrays.stream(values()).filter(metric -> metric != UNCONFIRMED_TICKS || series.contains(Series.CONFIRMED))
+                .toList();
+    }
 
     /** The CSV column, for example {@code settled_tick}. */
     public String column() {

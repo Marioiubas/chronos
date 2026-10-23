@@ -3,11 +3,13 @@ package chronos.experiment;
 import chronos.consensus.EntryApplied;
 import chronos.consensus.Membership;
 import chronos.consensus.MembershipAdopted;
+import chronos.consensus.RaftMessage;
 import chronos.consensus.RaftState;
 import chronos.consensus.Role;
 import chronos.consensus.SnapshotInstalled;
 import chronos.consensus.SnapshotRestored;
 import chronos.core.NodeId;
+import chronos.network.Message;
 import chronos.network.TraceEvent;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -26,10 +28,13 @@ import java.util.TreeSet;
  * text, so it adds nothing to the simulation itself. A node's applied index follows its
  * applied entries, and jumps to a snapshot's index when it installs or restores one (ADR-0020).
  * A node's membership starts as its bootstrap membership and follows its
- * {@link MembershipAdopted} observations (ADR-0021).
+ * {@link MembershipAdopted} observations (ADR-0021). For {@link Series#CONFIRMED} it also replays
+ * deliveries: the replies and granted votes each node received in its current term, within a
+ * window of ticks (ADR-0025).
  */
 public final class Timeline {
     private final long end;
+    private final long window;
     private final EnumMap<Series, long[]> samples = new EnumMap<>(Series.class);
     private final EnumMap<TimeMetric, OptionalLong> metrics = new EnumMap<>(TimeMetric.class);
 
@@ -43,50 +48,57 @@ public final class Timeline {
         boolean up = true;
         long applied;
         Membership membership;
+        /** The last tick each server's reply or granted vote reached this node in its current term. */
+        final TreeMap<NodeId, Long> heard = new TreeMap<>();
 
         NodeState(Membership membership) {
             this.membership = membership;
         }
     }
 
-    private Timeline(long end) {
+    private Timeline(long end, long window) {
         this.end = end;
+        this.window = window;
     }
 
-    /** The timeline of a finished run, up to the tick it ended at. */
+    /** The timeline of a finished run, up to the tick it ended at; the window is its minimum election timeout. */
     public static Timeline of(ScenarioRun run) {
         var network = run.cluster().network();
         Membership bootstrap = run.cluster().bootstrap();
         var bootstraps = new TreeMap<NodeId, Membership>();
         run.cluster().members().forEach(id -> bootstraps.put(id, bootstrap.contains(id) ? bootstrap : Membership.EMPTY));
-        return of(network.trace(), bootstraps, network.now().ticks());
+        return of(network.trace(), bootstraps, network.now().ticks(), run.cluster().config().electionTimeoutMin());
     }
 
     /**
      * The timeline of a trace of these members, whose membership never changes, sampled up to
-     * {@code end}. The trace must be in time order, end no later than {@code end}, and name only
-     * these members.
+     * {@code end}; a leader is {@link Series#CONFIRMED} by what it heard in the last {@code window}
+     * ticks. The trace must be in time order, end no later than {@code end}, and name only these
+     * members.
      */
-    public static Timeline of(List<TraceEvent> trace, Collection<NodeId> members, long end) {
+    public static Timeline of(List<TraceEvent> trace, Collection<NodeId> members, long end, long window) {
         if (members.isEmpty()) {
             throw new IllegalArgumentException("A timeline needs members and a non-negative end tick");
         }
         var bootstraps = new TreeMap<NodeId, Membership>();
         Membership all = Membership.of(members);
         members.forEach(id -> bootstraps.put(id, all));
-        return of(trace, bootstraps, end);
+        return of(trace, bootstraps, end, window);
     }
 
     /**
-     * Like {@link #of(List, Collection, long)}, for servers starting from {@code bootstraps}, each
+     * Like {@link #of(List, Collection, long, long)}, for servers starting from {@code bootstraps}, each
      * server's bootstrap membership (ADR-0021); a spare's is empty.
      */
-    public static Timeline of(List<TraceEvent> trace, Map<NodeId, Membership> bootstraps, long end) {
+    public static Timeline of(List<TraceEvent> trace, Map<NodeId, Membership> bootstraps, long end, long window) {
         Objects.requireNonNull(trace, "trace");
         if (bootstraps.isEmpty() || end < 0) {
             throw new IllegalArgumentException("A timeline needs members and a non-negative end tick");
         }
-        var timeline = new Timeline(end);
+        if (window < 1) {
+            throw new IllegalArgumentException("A window of at least one tick, not " + window);
+        }
+        var timeline = new Timeline(end, window);
         timeline.replay(trace, new TreeMap<>(bootstraps));
         return timeline;
     }
@@ -121,6 +133,8 @@ public final class Timeline {
         long currentSince = 0;
         long firstAvailable = -1;
         long unavailable = 0;
+        long firstConfirmed = -1;
+        long unconfirmed = 0;
         long stale = 0;
         int next = 0;
         for (long tick = 0; tick <= end; tick++) {
@@ -133,6 +147,9 @@ public final class Timeline {
                 switch (event) {
                     case TraceEvent.Observed(_, NodeId node, RaftState state) -> {
                         NodeState known = known(nodes, node);
+                        if (state.term() != known.term) {
+                            known.heard.clear();
+                        }
                         known.term = state.term();
                         known.role = state.role();
                         highestTerm = Math.max(highestTerm, state.term());
@@ -144,7 +161,12 @@ public final class Timeline {
                             known(nodes, node).applied = restored.index();
                     case TraceEvent.Observed(_, NodeId node, MembershipAdopted adopted) ->
                             known(nodes, node).membership = adopted.membership();
-                    case TraceEvent.Crashed(_, NodeId node) -> known(nodes, node).up = false;
+                    case TraceEvent.Crashed(_, NodeId node) -> {
+                        NodeState known = known(nodes, node);
+                        known.up = false;
+                        known.heard.clear();
+                    }
+                    case TraceEvent.Delivered(_, Message message) -> hear(nodes, message, tick);
                     case TraceEvent.Recovered(_, NodeId node) -> {
                         NodeState known = known(nodes, node);
                         known.up = true;
@@ -162,6 +184,14 @@ public final class Timeline {
             samples.get(Series.LEADERS)[index] = leaders;
             samples.get(Series.TERM)[index] = highestTerm;
             samples.get(Series.APPLIED_SPREAD)[index] = spread(nodes);
+            boolean confirmed = available != null && confirmed(nodes, available.node(), tick, window);
+            samples.get(Series.CONFIRMED)[index] = confirmed ? 1 : 0;
+            if (confirmed && firstConfirmed < 0) {
+                firstConfirmed = tick;
+            }
+            if (!confirmed && firstConfirmed >= 0) {
+                unconfirmed++;
+            }
             if (!Objects.equals(available, current)) {
                 current = available;
                 currentSince = tick;
@@ -182,6 +212,43 @@ public final class Timeline {
         metrics.put(TimeMetric.UNAVAILABLE_TICKS, firstAvailable < 0 ? OptionalLong.empty() : OptionalLong.of(unavailable));
         metrics.put(TimeMetric.STALE_TICKS, OptionalLong.of(stale));
         metrics.put(TimeMetric.SETTLED_TICK, current == null ? OptionalLong.empty() : OptionalLong.of(currentSince));
+        metrics.put(TimeMetric.UNCONFIRMED_TICKS,
+                firstConfirmed < 0 ? OptionalLong.empty() : OptionalLong.of(unconfirmed));
+    }
+
+    /**
+     * ADR-0025: a reply ({@code AppendReply}, success or refusal) or a granted vote delivered in the
+     * receiver's current term means the receiver heard from its sender at {@code tick}.
+     */
+    private static void hear(TreeMap<NodeId, NodeState> nodes, Message message, long tick) {
+        NodeState receiver = nodes.get(message.destination());
+        if (receiver == null) {
+            return; // a client
+        }
+        long term = switch (message.body()) {
+            case RaftMessage.AppendReply reply -> reply.term();
+            case RaftMessage.VoteReply vote when vote.granted() -> vote.term();
+            default -> -1;
+        };
+        if (term == receiver.term) {
+            receiver.heard.put(message.source(), tick);
+        }
+    }
+
+    /**
+     * Whether {@code leader} heard, in the last {@code window} ticks, from members of its own
+     * membership that with itself are a majority of it.
+     */
+    private static boolean confirmed(TreeMap<NodeId, NodeState> nodes, NodeId leader, long tick, long window) {
+        NodeState state = nodes.get(leader);
+        var heard = new TreeSet<NodeId>();
+        heard.add(leader);
+        state.heard.forEach((member, at) -> {
+            if (at > tick - window && state.membership.contains(member)) {
+                heard.add(member);
+            }
+        });
+        return state.membership.isMajority(heard);
     }
 
     /**

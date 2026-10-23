@@ -141,7 +141,8 @@ public final class HandoverScenario {
         RaftCluster cluster = run.cluster();
         var lines = RaftReport.body(RaftReport.name(NAME + "-" + variant.label(), config), cluster, run.events());
         var network = cluster.network();
-        var timeline = Timeline.of(network.trace(), cluster.members(), network.now().ticks());
+        var timeline = Timeline.of(network.trace(), cluster.members(), network.now().ticks(),
+                cluster.config().electionTimeoutMin());
         lines.add("# handover variant=" + variant.label() + (run.delay() > 0 ? " delay=" + run.delay() : "")
                 + " maintenance=" + run.leader() + "@" + MAINTENANCE_AT.plus(run.delay()).ticks()
                 + " crash=" + run.leader() + "@" + run.crashAt().ticks()

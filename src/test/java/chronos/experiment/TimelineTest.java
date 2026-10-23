@@ -3,6 +3,7 @@ package chronos.experiment;
 import chronos.consensus.EntryApplied;
 import chronos.consensus.Membership;
 import chronos.consensus.MembershipAdopted;
+import chronos.consensus.RaftMessage;
 import chronos.consensus.RaftState;
 import chronos.consensus.Role;
 import chronos.consensus.SnapshotInstalled;
@@ -34,8 +35,26 @@ public final class TimelineTest {
                 new TestCase("TimelineTest.timeMetricsCountFromTheFirstAvailableLeader", suite::timeMetricsCountFromTheFirstAvailableLeader),
                 new TestCase("TimelineTest.missingValuesWhenNoLeaderIsAvailable", suite::missingValuesWhenNoLeaderIsAvailable),
                 new TestCase("TimelineTest.inconsistentTracesAreRejected", suite::inconsistentTracesAreRejected),
-                new TestCase("TimelineTest.availabilityCountsTheLeadersOwnMembership", suite::availabilityCountsTheLeadersOwnMembership)
+                new TestCase("TimelineTest.availabilityCountsTheLeadersOwnMembership", suite::availabilityCountsTheLeadersOwnMembership),
+                new TestCase("TimelineTest.aLeaderIsConfirmedByWhatItHeardWithinTheWindow", suite::aLeaderIsConfirmedByWhatItHeardWithinTheWindow),
+                new TestCase("TimelineTest.onlyAcceptingMessagesOfTheLeadersTermConfirm", suite::onlyAcceptingMessagesOfTheLeadersTermConfirm),
+                new TestCase("TimelineTest.aConfirmedLeaderIsAvailableToo", suite::aConfirmedLeaderIsAvailableToo)
         );
+    }
+
+    /** Hand-built traces leave the confirmed series aside: a window of 20 ticks, as in the demos. */
+    private static Timeline timeline(List<TraceEvent> trace, java.util.Collection<NodeId> members, long end) {
+        return Timeline.of(trace, members, end, 20);
+    }
+
+    private static Timeline timeline(List<TraceEvent> trace, java.util.Map<NodeId, Membership> bootstraps, long end) {
+        return Timeline.of(trace, bootstraps, end, 20);
+    }
+
+    /** A message from {@code from} delivered to {@code to} at {@code tick}, sent the tick before. */
+    private static TraceEvent delivered(long tick, int from, int to, chronos.network.MessageBody body) {
+        return new TraceEvent.Delivered(new SimTime(tick), new chronos.network.Message(tick, n(from), n(to),
+                new SimTime(tick - 1), body));
     }
 
     private static NodeId n(int number) {
@@ -60,7 +79,7 @@ public final class TimelineTest {
 
     private void samplesAreTheStateAtTheEndOfEachTick() {
         // n1 leads term 1 from t=2. At t=3 n2 briefly leads term 2, then follows in the same tick.
-        var timeline = Timeline.of(List.of(
+        var timeline = timeline(List.of(
                 state(2, 1, 1, Role.LEADER),
                 state(3, 2, 2, Role.LEADER), state(3, 2, 2, Role.FOLLOWER)), THREE, 4);
         assertEquals(4L, timeline.end());
@@ -73,7 +92,7 @@ public final class TimelineTest {
     }
 
     private void crashesRemoveNodesAndRecoveryResetsTheAppliedIndex() {
-        var timeline = Timeline.of(List.of(
+        var timeline = timeline(List.of(
                 state(1, 1, 1, Role.LEADER),
                 applied(2, 1, 3), applied(2, 2, 1), applied(2, 3, 2),
                 new TraceEvent.Crashed(new SimTime(3), n(1)),
@@ -84,13 +103,13 @@ public final class TimelineTest {
         assertEquals(List.of(0L, 1L, 1L, 0L, 0L, 0L), values(timeline, Series.LEADERS));
         assertEquals(List.of(0L, 1L, 1L, 0L, 0L, 0L), values(timeline, Series.AVAILABLE));
         // With every node down there is no spread to measure.
-        var allDown = Timeline.of(List.of(new TraceEvent.Crashed(new SimTime(0), n(1))), List.of(n(1)), 1);
+        var allDown = timeline(List.of(new TraceEvent.Crashed(new SimTime(0), n(1))), List.of(n(1)), 1);
         assertEquals(List.of(0L, 0L), values(allDown, Series.APPLIED_SPREAD));
     }
 
     private void loadingASnapshotMovesTheAppliedIndex() {
         // ADR-0020: n2 installs a snapshot at 5 while the others applied 5; n1 recovers and restores one at 4.
-        var timeline = Timeline.of(List.of(
+        var timeline = timeline(List.of(
                 applied(1, 1, 5), applied(1, 3, 5),
                 new TraceEvent.Observed(new SimTime(2), n(2), new SnapshotInstalled(5, 1)),
                 new TraceEvent.Crashed(new SimTime(3), n(1)),
@@ -102,7 +121,7 @@ public final class TimelineTest {
     }
 
     private void aLeaderCutOffFromTheMajorityIsStale() {
-        var timeline = Timeline.of(List.of(
+        var timeline = timeline(List.of(
                 state(1, 1, 1, Role.LEADER),
                 new TraceEvent.Partitioned(new SimTime(2), List.of(n(1), n(2)), List.of(n(3), n(4), n(5))),
                 state(4, 3, 2, Role.LEADER),
@@ -115,20 +134,20 @@ public final class TimelineTest {
         assertEquals(OptionalLong.of(2), timeline.metric(TimeMetric.UNAVAILABLE_TICKS));
         assertEquals(OptionalLong.of(4), timeline.metric(TimeMetric.SETTLED_TICK));
         // Healed before anyone else stood, the old leader can commit again.
-        var healed = Timeline.of(List.of(
+        var healed = timeline(List.of(
                 state(1, 1, 1, Role.LEADER),
                 new TraceEvent.Partitioned(new SimTime(2), List.of(n(1), n(2)), List.of(n(3), n(4), n(5))),
                 new TraceEvent.Healed(new SimTime(4))), FIVE, 5);
         assertEquals(List.of(0L, 1L, 0L, 0L, 1L, 1L), values(healed, Series.AVAILABLE));
         // The same cut with the leader on the three-node side changes nothing.
-        var majority = Timeline.of(List.of(
+        var majority = timeline(List.of(
                 state(1, 1, 1, Role.LEADER),
                 new TraceEvent.Partitioned(new SimTime(2), List.of(n(4), n(5)), List.of(n(1), n(2), n(3)))), FIVE, 3);
         assertEquals(List.of(0L, 1L, 1L, 1L), values(majority, Series.AVAILABLE));
     }
 
     private void crashedNodesDoNotMakeAMajority() {
-        var timeline = Timeline.of(List.of(
+        var timeline = timeline(List.of(
                 state(1, 1, 1, Role.LEADER),
                 new TraceEvent.Crashed(new SimTime(2), n(4)), new TraceEvent.Crashed(new SimTime(2), n(5)),
                 new TraceEvent.Crashed(new SimTime(3), n(3))), FIVE, 3);
@@ -136,7 +155,7 @@ public final class TimelineTest {
         assertEquals(List.of(0L, 1L, 1L, 0L), values(timeline, Series.AVAILABLE));
         assertEquals(List.of(0L, 1L, 1L, 1L), values(timeline, Series.LEADERS));
         // Two of four is a tie, not a majority.
-        var even = Timeline.of(List.of(
+        var even = timeline(List.of(
                 state(1, 1, 1, Role.LEADER), new TraceEvent.Crashed(new SimTime(2), n(4)),
                 new TraceEvent.Crashed(new SimTime(3), n(3))), List.of(n(1), n(2), n(3), n(4)), 3);
         assertEquals(List.of(0L, 1L, 1L, 0L), values(even, Series.AVAILABLE));
@@ -144,7 +163,7 @@ public final class TimelineTest {
 
     private void aHigherTermOnTheLeadersSideMakesItUnavailable() {
         // A crashed node's higher term does not count; an up candidate's does.
-        var timeline = Timeline.of(List.of(
+        var timeline = timeline(List.of(
                 state(1, 1, 1, Role.LEADER),
                 new TraceEvent.Crashed(new SimTime(2), n(2)),
                 state(2, 2, 5, Role.CANDIDATE),
@@ -155,7 +174,7 @@ public final class TimelineTest {
 
     private void timeMetricsCountFromTheFirstAvailableLeader() {
         // Leaderless t=0..1 (not counted), n1 leads t=2..4, nobody t=5..6, n2 leads from t=7.
-        var timeline = Timeline.of(List.of(
+        var timeline = timeline(List.of(
                 state(2, 1, 1, Role.LEADER),
                 state(5, 1, 2, Role.FOLLOWER), state(5, 2, 2, Role.CANDIDATE),
                 state(7, 2, 2, Role.LEADER)), THREE, 9);
@@ -163,33 +182,33 @@ public final class TimelineTest {
         assertEquals(OptionalLong.of(0), timeline.metric(TimeMetric.STALE_TICKS));
         assertEquals(OptionalLong.of(7), timeline.metric(TimeMetric.SETTLED_TICK));
         // A new term of the same node is a new leadership.
-        var again = Timeline.of(List.of(
+        var again = timeline(List.of(
                 state(1, 1, 1, Role.LEADER), state(3, 1, 2, Role.CANDIDATE), state(3, 1, 2, Role.LEADER)), THREE, 4);
         assertEquals(OptionalLong.of(3), again.metric(TimeMetric.SETTLED_TICK));
         assertEquals(OptionalLong.of(0), again.metric(TimeMetric.UNAVAILABLE_TICKS));
     }
 
     private void missingValuesWhenNoLeaderIsAvailable() {
-        var never = Timeline.of(List.of(state(1, 1, 1, Role.CANDIDATE)), THREE, 3);
+        var never = timeline(List.of(state(1, 1, 1, Role.CANDIDATE)), THREE, 3);
         assertEquals(OptionalLong.empty(), never.metric(TimeMetric.UNAVAILABLE_TICKS));
         assertEquals(OptionalLong.empty(), never.metric(TimeMetric.SETTLED_TICK));
         assertEquals(OptionalLong.of(0), never.metric(TimeMetric.STALE_TICKS));
         // A leader at first, none at the end: unavailable ticks counted, nothing settled.
-        var lost = Timeline.of(List.of(state(1, 1, 1, Role.LEADER), new TraceEvent.Crashed(new SimTime(2), n(1))),
+        var lost = timeline(List.of(state(1, 1, 1, Role.LEADER), new TraceEvent.Crashed(new SimTime(2), n(1))),
                 THREE, 3);
         assertEquals(OptionalLong.of(2), lost.metric(TimeMetric.UNAVAILABLE_TICKS));
         assertEquals(OptionalLong.empty(), lost.metric(TimeMetric.SETTLED_TICK));
     }
 
     private void inconsistentTracesAreRejected() {
-        assertThrows(IllegalArgumentException.class, () -> Timeline.of(List.of(state(1, 9, 1, Role.LEADER)), THREE, 2));
-        assertThrows(IllegalArgumentException.class, () -> Timeline.of(List.of(state(3, 1, 1, Role.LEADER)), THREE, 2));
-        assertThrows(IllegalArgumentException.class, () -> Timeline.of(
+        assertThrows(IllegalArgumentException.class, () -> timeline(List.of(state(1, 9, 1, Role.LEADER)), THREE, 2));
+        assertThrows(IllegalArgumentException.class, () -> timeline(List.of(state(3, 1, 1, Role.LEADER)), THREE, 2));
+        assertThrows(IllegalArgumentException.class, () -> timeline(
                 List.of(state(2, 1, 1, Role.FOLLOWER), state(1, 2, 1, Role.FOLLOWER)), THREE, 3));
-        assertThrows(IllegalArgumentException.class, () -> Timeline.of(List.of(), List.of(), 2));
-        assertThrows(IllegalArgumentException.class, () -> Timeline.of(List.of(), THREE, -1));
+        assertThrows(IllegalArgumentException.class, () -> timeline(List.of(), List.of(), 2));
+        assertThrows(IllegalArgumentException.class, () -> timeline(List.of(), THREE, -1));
         // Two leaders of one term, both able to commit, would contradict election safety.
-        assertThrows(IllegalStateException.class, () -> Timeline.of(
+        assertThrows(IllegalStateException.class, () -> timeline(
                 List.of(state(1, 1, 1, Role.LEADER), state(1, 2, 1, Role.LEADER)), THREE, 1));
     }
 
@@ -216,8 +235,78 @@ public final class TimelineTest {
                 adopted(5, 1, 3, 1, 2, 4),
                 new TraceEvent.Recovered(new SimTime(6), n(3)),
                 state(6, 3, 9, Role.CANDIDATE));
-        var timeline = Timeline.of(trace, bootstraps, 6);
+        var timeline = timeline(trace, bootstraps, 6);
         assertEquals(List.of(0L, 1L, 1L, 1L, 0L, 1L, 1L), values(timeline, Series.AVAILABLE));
-        assertThrows(IllegalArgumentException.class, () -> Timeline.of(trace, java.util.Map.of(), 6));
+        assertThrows(IllegalArgumentException.class, () -> timeline(trace, java.util.Map.of(), 6));
+    }
+
+    private void aLeaderIsConfirmedByWhatItHeardWithinTheWindow() {
+        // n1 stands at t=1 and wins n2's vote at t=2. With a window of 5 ticks, n2's vote confirms it at ticks 2 to 6.
+        // n3's refusal at t=9 counts too (it accepts the leader): confirmed at 9 to 13.
+        var timeline = Timeline.of(List.of(
+                state(1, 1, 1, Role.CANDIDATE),
+                delivered(2, 2, 1, new RaftMessage.VoteReply(1, true)),
+                state(2, 1, 1, Role.LEADER),
+                delivered(9, 3, 1, new RaftMessage.AppendReply(1, false, 0, 0))), THREE, 14, 5);
+        assertEquals(List.of(0L, 0L, 1L, 1L, 1L, 1L, 1L, 0L, 0L, 1L, 1L, 1L, 1L, 1L, 0L), values(timeline, Series.CONFIRMED));
+        assertEquals(OptionalLong.of(0), timeline.metric(TimeMetric.UNAVAILABLE_TICKS));
+        assertEquals(OptionalLong.of(3), timeline.metric(TimeMetric.UNCONFIRMED_TICKS));
+        // With a window of one tick only the tick of each delivery is confirmed.
+        var narrow = Timeline.of(List.of(
+                state(1, 1, 1, Role.CANDIDATE),
+                delivered(2, 2, 1, new RaftMessage.VoteReply(1, true)),
+                state(2, 1, 1, Role.LEADER)), THREE, 3, 1);
+        assertEquals(List.of(0L, 0L, 1L, 0L), values(narrow, Series.CONFIRMED));
+        assertThrows(IllegalArgumentException.class, () -> Timeline.of(List.of(), THREE, 3, 0));
+        // Never confirmed: the metric is missing.
+        var never = Timeline.of(List.of(state(1, 1, 1, Role.LEADER)), THREE, 3, 5);
+        assertEquals(OptionalLong.empty(), never.metric(TimeMetric.UNCONFIRMED_TICKS));
+        assertEquals(OptionalLong.of(0), never.metric(TimeMetric.UNAVAILABLE_TICKS));
+    }
+
+    private void onlyAcceptingMessagesOfTheLeadersTermConfirm() {
+        // n1 leads term 2 from t=1. A refused vote, a reply of term 1, a reply of term 3 (which deposes, not
+        // confirms), a message that is not a reply, and a reply from a server outside the membership leave it
+        // unconfirmed; so does a reply heard in an earlier term.
+        var timeline = Timeline.of(List.of(
+                state(1, 1, 2, Role.LEADER),
+                delivered(2, 2, 1, new RaftMessage.VoteReply(2, false)),
+                delivered(3, 2, 1, new RaftMessage.AppendReply(1, true, 0, 0)),
+                delivered(4, 3, 1, new RaftMessage.AppendReply(3, false, 0, 0)),
+                delivered(5, 2, 1, new RaftMessage.RequestVote(2, 0, 0)),
+                delivered(6, 4, 1, new RaftMessage.AppendReply(2, true, 0, 0))), THREE, 7, 5);
+        assertEquals(List.of(0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L), values(timeline, Series.CONFIRMED));
+        assertEquals(OptionalLong.empty(), timeline.metric(TimeMetric.UNCONFIRMED_TICKS));
+        // Heard in term 1, then leading term 3: what it heard before does not carry over.
+        var later = Timeline.of(List.of(
+                state(1, 1, 1, Role.LEADER),
+                delivered(1, 2, 1, new RaftMessage.AppendReply(1, true, 0, 0)),
+                state(2, 1, 3, Role.LEADER)), THREE, 3, 5);
+        assertEquals(List.of(0L, 1L, 0L, 0L), values(later, Series.CONFIRMED));
+        // A crash forgets what the leader heard.
+        var crashed = Timeline.of(List.of(
+                state(1, 1, 1, Role.LEADER),
+                delivered(1, 2, 1, new RaftMessage.AppendReply(1, true, 0, 0)),
+                new TraceEvent.Crashed(new SimTime(2), n(1)),
+                new TraceEvent.Recovered(new SimTime(3), n(1))), THREE, 3, 5);
+        assertEquals(List.of(0L, 1L, 0L, 0L), values(crashed, Series.CONFIRMED));
+    }
+
+    private void aConfirmedLeaderIsAvailableToo() {
+        // n1 hears from n2 at t=1, then is cut off with n2 from n3, n4, n5: not available, so not confirmed,
+        // although it heard within the window. A reply from n4 confirms nothing while n1 is on the small side.
+        var timeline = Timeline.of(List.of(
+                state(1, 1, 1, Role.LEADER),
+                delivered(1, 2, 1, new RaftMessage.AppendReply(1, true, 0, 0)),
+                delivered(1, 3, 1, new RaftMessage.AppendReply(1, true, 0, 0)),
+                new TraceEvent.Partitioned(new SimTime(2), List.of(n(1), n(2)), List.of(n(3), n(4), n(5)))), FIVE, 3, 5);
+        assertEquals(List.of(0L, 1L, 0L, 0L), values(timeline, Series.AVAILABLE));
+        assertEquals(List.of(0L, 1L, 0L, 0L), values(timeline, Series.CONFIRMED));
+        // Of five, the leader and one reply are two: not a majority.
+        var two = Timeline.of(List.of(
+                state(1, 1, 1, Role.LEADER),
+                delivered(1, 2, 1, new RaftMessage.AppendReply(1, true, 0, 0))), FIVE, 1, 5);
+        assertEquals(List.of(0L, 0L), values(two, Series.CONFIRMED));
+        assertEquals(List.of(0L, 1L), values(two, Series.AVAILABLE));
     }
 }

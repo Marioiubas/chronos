@@ -1,0 +1,13 @@
+scenario,seed,jitter,loss,end_tick,unavailable_ticks,stale_ticks,settled_tick,unconfirmed_ticks
+stale-leader,1,0,0,300,24,90,104,24
+stale-leader,2,0,0,300,47,97,127,47
+stale-leader,3,0,0,300,20,93,100,20
+stale-leader,1,0,300,300,31,102,274,31
+stale-leader,2,0,300,300,71,103,,83
+stale-leader,3,0,300,325,49,96,253,53
+stale-leader-prevote,1,0,0,300,32,90,112,32
+stale-leader-prevote,2,0,0,300,24,90,104,24
+stale-leader-prevote,3,0,0,300,64,90,144,64
+stale-leader-prevote,1,0,300,308,0,92,172,0
+stale-leader-prevote,2,0,300,300,93,94,173,97
+stale-leader-prevote,3,0,300,300,107,92,187,107

@@ -55,6 +55,7 @@ public final class RaftClusterTest {
 
     private void currentLeaderIgnoresCrashedNodes() {
         var cluster = cluster(CONFIG, 2, NetworkConditions.FIXED);
+        assertEquals(CONFIG, cluster.config()); // the timeline's window comes from it (ADR-0025)
         cluster.network().runUntil(new SimTime(100), 100_000);
         NodeId leader = cluster.currentLeader().orElseThrow();
         cluster.network().scheduleCrash(new SimTime(100), leader);

@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -26,6 +27,7 @@ public final class RaftCluster {
     private final TreeMap<NodeId, RaftNode> nodes;
     private final TreeMap<NodeId, RaftClient> clients;
     private final Membership bootstrap;
+    private final RaftConfig config;
 
     public RaftCluster(Topology topology, RaftConfig config, NetworkConditions conditions) {
         this(topology, config, conditions, new TreeMap<>());
@@ -64,6 +66,7 @@ public final class RaftCluster {
             Map<NodeId, List<LogEntry>> initialLogs, Map<NodeId, RaftClient> clients, Collection<NodeId> spares) {
         var logs = new TreeMap<NodeId, List<LogEntry>>(initialLogs);
         this.clients = new TreeMap<>(clients);
+        this.config = Objects.requireNonNull(config, "config");
         var servers = new TreeSet<>(topology.nodes());
         servers.removeAll(this.clients.keySet());
         for (NodeId id : this.clients.keySet()) {
@@ -123,6 +126,11 @@ public final class RaftCluster {
     /** The initial membership: every server but the spares (ADR-0021). */
     public Membership bootstrap() {
         return bootstrap;
+    }
+
+    /** The configuration every server was built with (ADR-0025). */
+    public RaftConfig config() {
+        return config;
     }
 
     /**

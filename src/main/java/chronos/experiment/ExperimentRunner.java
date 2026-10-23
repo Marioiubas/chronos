@@ -100,7 +100,8 @@ public final class ExperimentRunner {
         }
         var timelineColumns = new ArrayList<>(runColumns(plan));
         timelineColumns.add("end_tick");
-        for (TimeMetric metric : TimeMetric.values()) {
+        List<TimeMetric> timeMetrics = TimeMetric.reported(plan.series());
+        for (TimeMetric metric : timeMetrics) {
             timelineColumns.add(metric.column());
         }
         var runRows = new ArrayList<List<String>>();
@@ -126,7 +127,7 @@ public final class ExperimentRunner {
             runRows.add(runRow);
             var timelineRow = new ArrayList<>(identity);
             timelineRow.add(Long.toString(timeline.end()));
-            for (TimeMetric metric : TimeMetric.values()) {
+            for (TimeMetric metric : timeMetrics) {
                 timelineRow.add(cell(timeline.metric(metric)));
             }
             timelineRows.add(timelineRow);
@@ -181,10 +182,10 @@ public final class ExperimentRunner {
         return runs.summary(groupColumns(plan), metrics);
     }
 
-    /** The per-group summary of {@code plan}'s timeline table, over every time metric (ADR-0015). */
+    /** The per-group summary of {@code plan}'s timeline table, over every time metric it reports (ADR-0015, ADR-0025). */
     public static ResultTable summarizeTimelines(ExperimentPlan plan, ResultTable timelines) {
         var metrics = new ArrayList<String>();
-        for (TimeMetric metric : TimeMetric.values()) {
+        for (TimeMetric metric : TimeMetric.reported(plan.series())) {
             metrics.add(metric.column());
         }
         return timelines.summary(groupColumns(plan), metrics);
