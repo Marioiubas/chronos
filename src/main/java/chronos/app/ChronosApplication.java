@@ -39,7 +39,8 @@ import java.util.List;
  * in the {@code sessions} demo, whose default is {@link SessionsScenario#EXPIRY}, and
  * {@code [lease=BOUND]}, the lease bound in parts per thousand (ADR-0024), which needs
  * {@code prevote=on} or {@code leasevote=on}, 0 (no lease) by default except in the {@code drift}
- * demo, which turns the vote lease on and defaults to {@link DriftScenario#BOUND}. {@code ordering}
+ * demo, which turns the vote lease on and defaults to {@link DriftScenario#BOUND}, and
+ * {@code [batchreads=on|off]}, one probe round for many reads (ADR-0027), off by default. {@code ordering}
  * prints the v0.1 demo.
  *
  * <p>Laboratory (ADR-0010): {@code lab} opens the Swing window (with the same options, and since
@@ -57,16 +58,16 @@ import java.util.List;
 public final class ChronosApplication {
     private static final String USAGE = String.join(System.lineSeparator(),
             "Usage: java -jar chronos.jar [flood] [seed=N] [jitter=TICKS] [loss=PER_MILLE]",
-            "       java -jar chronos.jar raft|replicate|stale-leader|catch-up [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
-            "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
-            "       java -jar chronos.jar client at-most-once|at-least-once|exactly-once [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
-            "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
-            "       java -jar chronos.jar handover transfer|crash|lost-target [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
-            "       java -jar chronos.jar membership add|remove|remove-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
-            "       java -jar chronos.jar pipeline WINDOW [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
-            "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
-            "       java -jar chronos.jar sessions stop|reregister [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
-            "       java -jar chronos.jar drift lease|read-index RATE [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND]",
+            "       java -jar chronos.jar raft|replicate|stale-leader|catch-up [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar client at-most-once|at-least-once|exactly-once [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar handover transfer|crash|lost-target [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar membership add|remove|remove-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar pipeline WINDOW [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar sessions stop|reregister [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar drift lease|read-index RATE [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [clients=N] [reads=local|read-index|follower] [window=W] [spares=N]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
@@ -298,8 +299,8 @@ public final class ChronosApplication {
     /**
      * Like {@link #conditions}, plus {@code prevote=on|off} (ADR-0012), {@code checkquorum=on|off}
      * (ADR-0013), {@code leasevote=on|off} (ADR-0021), {@code snapshot=ENTRIES} (ADR-0020),
-     * {@code expiry=TICKS} (ADR-0023), and {@code lease=BOUND} (ADR-0024), applied last so that the
-     * vote rule it needs may come after it.
+     * {@code expiry=TICKS} (ADR-0023), {@code batchreads=on|off} (ADR-0027), and {@code lease=BOUND}
+     * (ADR-0024), applied last so that the vote rule it needs may come after it.
      */
     static RaftOptions raftOptions(List<String> options) {
         RaftConfig config = RaftScenario.CONFIG;
@@ -316,6 +317,8 @@ public final class ChronosApplication {
                 config = config.withSnapshotThreshold(Integer.parseInt(option.substring("snapshot=".length())));
             } else if (option.startsWith("expiry=")) {
                 config = config.withSessionTimeout(Long.parseLong(option.substring("expiry=".length())));
+            } else if (option.startsWith("batchreads=")) {
+                config = config.withBatchReads(isOn(option));
             } else if (option.startsWith("lease=")) {
                 lease = Integer.parseInt(option.substring("lease=".length()));
             } else {

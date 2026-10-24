@@ -22,14 +22,18 @@ final class RaftReport {
      * The scenario name in a trace header: {@code -prevote} is appended when PreVote is on
      * (ADR-0012), then {@code -checkquorum} when CheckQuorum is on (ADR-0013), then
      * {@code -leasevote} when the vote lease is on (ADR-0021), then {@code -snapshotN} with a
-     * snapshot threshold of N (ADR-0020), then {@code -expiryT} with a session timeout of T (ADR-0023).
+     * snapshot threshold of N (ADR-0020), then {@code -expiryT} with a session timeout of T (ADR-0023),
+     * then {@code -leaseB} with a lease bound of B (ADR-0024), then {@code -batchreads} with read
+     * batching (ADR-0027). These suffixes name configuration flags and come after the scenario's own
+     * name, whose parameters (a mode, a window) are part of the base.
      */
     static String name(String base, RaftConfig config) {
         return base + (config.preVote() ? "-prevote" : "") + (config.checkQuorum() ? "-checkquorum" : "")
                 + (config.voteLease() ? "-leasevote" : "")
                 + (config.snapshotThreshold() > 0 ? "-snapshot" + config.snapshotThreshold() : "")
                 + (config.sessionTimeout() > 0 ? "-expiry" + config.sessionTimeout() : "")
-                + (config.leaseBound() > 0 ? "-lease" + config.leaseBound() : "");
+                + (config.leaseBound() > 0 ? "-lease" + config.leaseBound() : "")
+                + (config.batchReads() ? "-batchreads" : "");
     }
 
     /**

@@ -1,0 +1,17 @@
+scenario,seed,jitter,loss,events,sent,delivered,dropped,first_leader_tick,leader_terms,final_term,commands,rejected,accepted,applied,accepted_not_applied,converged,violations,client_reads,stale_reads,read_ticks,busiest_messages,probe_rounds
+readers-read-index,1,0,0,1535,1002,998,0,26,1,1,0,0,4,4,0,1,0,36,0,336,972,36
+readers-read-index,2,0,0,1577,1026,1026,0,30,1,1,0,0,4,4,0,1,0,36,0,336,1000,36
+readers-read-index,1,1,100,1166,820,730,87,28,1,1,0,0,4,4,0,1,0,36,0,922,730,37
+readers-read-index,2,1,100,1154,809,730,76,32,1,1,0,0,6,6,0,1,0,36,0,790,717,38
+readers-read-index-batchreads,1,0,0,780,498,494,0,26,1,1,0,0,4,4,0,1,0,36,0,380,468,6
+readers-read-index-batchreads,2,0,0,819,522,522,0,30,1,1,0,0,4,4,0,1,0,36,0,380,496,6
+readers-read-index-batchreads,1,1,100,886,617,549,64,28,1,1,0,0,4,4,0,1,0,36,0,992,536,19
+readers-read-index-batchreads,2,1,100,918,637,574,60,32,1,1,0,0,6,6,0,1,0,36,0,889,555,18
+readers-follower-checkquorum-batchreads,1,0,0,864,546,542,0,26,1,1,0,0,4,4,0,1,0,36,0,540,492,12
+readers-follower-checkquorum-batchreads,2,0,0,905,570,570,0,30,1,1,0,0,4,4,0,1,0,36,0,540,520,12
+readers-follower-checkquorum-batchreads,1,1,100,917,628,561,64,28,1,1,0,0,4,4,0,1,0,36,0,1109,535,21
+readers-follower-checkquorum-batchreads,2,1,100,1009,693,624,67,32,1,1,0,0,6,6,0,1,0,36,0,1228,588,22
+readers-follower-prevote-leasevote-batchreads,1,0,0,900,578,578,0,30,1,1,0,0,4,4,0,1,0,36,0,540,528,12
+readers-follower-prevote-leasevote-batchreads,2,0,0,858,554,550,0,34,1,1,0,0,4,4,0,1,0,36,0,540,494,12
+readers-follower-prevote-leasevote-batchreads,1,1,100,966,674,605,66,33,1,1,0,0,4,4,0,1,0,36,0,1250,569,24
+readers-follower-prevote-leasevote-batchreads,2,1,100,943,658,591,63,36,1,1,0,0,6,6,0,1,0,36,0,1134,553,19

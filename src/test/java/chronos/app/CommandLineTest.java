@@ -120,6 +120,13 @@ public final class CommandLineTest {
                 ChronosApplication.labOptions(List.of("lease=1100", "leasevote=on", "clients=1", "reads=lease")));
         assertEquals(LabSetup.DEFAULT.withClients(2, ReadMode.READ_INDEX, 1).withSessionTimeout(40),
                 ChronosApplication.labOptions(List.of("expiry=40", "clients=2")));
+        // ADR-0027: batchreads=on|off for every Raft demo; the lease bound, applied last, keeps it.
+        assertTrue(ChronosApplication.select("readers", List.of("read-index", "batchreads=on")) != null);
+        assertEquals(RaftScenario.CONFIG.withPreVote(true).withLeaseBound(1100).withBatchReads(true),
+                ChronosApplication.raftOptions(List.of("batchreads=on", "lease=1100", "prevote=on")).config());
+        assertEquals(RaftScenario.CONFIG, ChronosApplication.raftOptions(List.of("batchreads=on", "batchreads=off")).config());
+        assertEquals(RaftScenario.CONFIG.withVoteLease(true).withLeaseBound(DriftScenario.BOUND).withBatchReads(true),
+                ChronosApplication.driftOptions(List.of("batchreads=on")).config());
         assertTrue(ChronosApplication.select("ordering", List.of()) != null);
         assertTrue(ChronosApplication.select("script", List.of(FIXTURE_SCRIPT)) != null);
         assertTrue(ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.png")) != null);
@@ -187,6 +194,10 @@ public final class CommandLineTest {
                 () -> ChronosApplication.select("raft", List.of("lease=1100"))).getMessage());
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("expiry=60")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("leasevote=on")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("batchreads=on")));
+        assertEquals("Expected batchreads=on or batchreads=off but got batchreads=maybe", assertThrows(
+                IllegalArgumentException.class, () -> ChronosApplication.select("readers", List.of("follower",
+                        "batchreads=maybe"))).getMessage());
         var invalid = assertThrows(IllegalArgumentException.class,
                 () -> ChronosApplication.select("stale-leader", List.of("checkquorum=yes")));
         assertEquals("Expected checkquorum=on or checkquorum=off but got checkquorum=yes", invalid.getMessage());

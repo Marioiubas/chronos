@@ -1,0 +1,11 @@
+# chronos-experiment/1 name=rounds
+scenario readers-read-index
+scenario readers-read-index-batchreads
+scenario readers-follower-checkquorum-batchreads
+scenario readers-follower-prevote-leasevote-batchreads
+seeds 1-2
+conditions jitter=0 loss=0
+conditions jitter=1 loss=100
+metrics reads
+metrics load
+metrics rounds

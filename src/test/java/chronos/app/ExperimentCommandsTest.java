@@ -60,7 +60,8 @@ public final class ExperimentCommandsTest {
 
     private void catalogNamesTheDemosAndResolvesScripts() {
         // Twenty-five demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
-        // The ten drift demos follow them in the six configurations with a vote rule (ADR-0024).
+        // The ten drift demos follow them in the six configurations with a vote rule (ADR-0024), then the two readers
+        // demos with read batching in every configuration, -batchreads after the configuration's suffixes (ADR-0027).
         var names = new java.util.ArrayList<String>();
         for (String suffix : List.of("", "-prevote", "-checkquorum", "-prevote-checkquorum", "-leasevote",
                 "-prevote-leasevote", "-checkquorum-leasevote", "-prevote-checkquorum-leasevote")) {
@@ -78,6 +79,9 @@ public final class ExperimentCommandsTest {
                         names.add("drift-" + mode + "-" + rate + suffix);
                     }
                 }
+            }
+            for (String mode : List.of("read-index", "follower")) {
+                names.add("readers-" + mode + suffix + "-batchreads");
             }
         }
         assertEquals(names, ScenarioCatalog.demos().stream().map(scenario -> scenario.name()).toList());
@@ -305,10 +309,14 @@ public final class ExperimentCommandsTest {
         for (Scenario demo : all) {
             assertEquals(ScenarioCatalog.DEMO_SHAPE, demo.shape());
         }
-        // The drift demos (ADR-0024) need three; the others come in blocks of twenty-five per configuration.
+        // The drift demos (ADR-0024) and the readers demos with read batching (ADR-0027) need three; the others come in
+        // blocks of twenty-five per configuration.
         assertEquals(60L, all.stream().filter(demo -> demo.name().startsWith("drift-")).count());
         assertTrue(all.stream().filter(demo -> demo.name().startsWith("drift-")).allMatch(demo -> demo.minimumNodes() == 3));
-        var demos = all.stream().filter(demo -> !demo.name().startsWith("drift-")).toList();
+        assertEquals(16L, all.stream().filter(demo -> demo.name().endsWith("-batchreads")).count());
+        assertTrue(all.stream().filter(demo -> demo.name().endsWith("-batchreads")).allMatch(demo -> demo.minimumNodes() == 3));
+        var demos = all.stream().filter(demo -> !demo.name().startsWith("drift-") && !demo.name().endsWith("-batchreads"))
+                .toList();
         assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3),
                 demos.subList(0, 25).stream().map(Scenario::minimumNodes).toList());
         for (int config = 1; config < 8; config++) {

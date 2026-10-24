@@ -34,7 +34,11 @@ import java.util.stream.Stream;
  * (ADR-0013), with both as {@code NAME-prevote-checkquorum}, and each of these four with the vote
  * lease as {@code ...-leasevote} (ADR-0021); since v1.13 {@code drift-MODE-RATE} for lease and
  * ReadIndex reads and each of {@link DriftScenario#RATES}, only in the six configurations with
- * PreVote or the vote lease, which a lease needs (ADR-0024); and {@code script:PATH} for a lab script, whose
+ * PreVote or the vote lease, which a lease needs (ADR-0024); since v1.16
+ * {@code readers-read-index-batchreads} and {@code readers-follower-batchreads} in all eight
+ * configurations, after the drift demos (ADR-0027); {@code -batchreads} is a configuration flag and
+ * comes after the configuration's suffixes, while a scenario's own parameters (a mode, a window) come
+ * before them; and {@code script:PATH} for a lab script, whose
  * setup keeps its cluster and options but takes each run's seed and conditions. A plan's
  * {@code cluster} lines replace the nodes and timing of either kind (ADR-0015), and the
  * latency (ADR-0017), the snapshot threshold (ADR-0020), and the session timeout (ADR-0023) if
@@ -73,9 +77,10 @@ final class ScenarioCatalog {
 
     /**
      * The built-in demos by the names plans use, all twenty-five in each of {@link #CONFIGS}, in
-     * that order, and the ten drift demos after them in each configuration with a vote rule. Each runs on {@link #DEMO_SHAPE} unless a plan names a cluster, whose timing
-     * then replaces the configuration's and keeps its PreVote,
-     * CheckQuorum, and vote lease settings. Its latency, if it names one, replaces
+     * that order, and the ten drift demos after them in each configuration with a vote rule, then the
+     * two readers demos with read batching. Each runs on {@link #DEMO_SHAPE} unless a plan names a
+     * cluster, whose timing then replaces the configuration's and keeps its PreVote,
+     * CheckQuorum, vote lease, and read batching settings. Its latency, if it names one, replaces
      * {@link RaftScenario#LATENCY} (ADR-0017), its snapshot threshold, if it names one, the
      * configuration's 0 (ADR-0020), and its session timeout, if it names one, the scenario's own:
      * {@link SessionsScenario#EXPIRY} for the sessions demos, 0 for the others (ADR-0023).
@@ -177,6 +182,15 @@ final class ScenarioCatalog {
                                 }));
                     }
                 }
+            }
+            RaftConfig batching = config.withBatchReads(true);
+            for (ReadMode mode : ReadersScenario.MODES) {
+                demos.add(new Named(RaftReport.name("readers-" + mode.label(), batching), DEMO_SHAPE,
+                        ReadersScenario.MINIMUM_NODES, (conditions, shape) -> {
+                            var run = ReadersScenario.run(mode, shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
+                                    shape.applyTo(batching), conditions);
+                            return new ScenarioRun(run.cluster(), run.events());
+                        }));
             }
         }
         return List.copyOf(demos);
