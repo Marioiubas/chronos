@@ -19,10 +19,10 @@ v1.11 client features (ADR-0022, EXP-0026); v1.12 session expiry (ADR-0023,
 EXP-0027); v1.13 lease-based reads with clocks that drift (ADR-0024, EXP-0028);
 v1.14 availability under message loss (ADR-0025, EXP-0029); v1.15 membership
 controls in the laboratory (ADR-0026, EXP-0030); v1.16 one probe round for many
-reads (ADR-0027, EXP-0031).
-**In progress:** the six milestones the owner chose after v1.11, in order
-(backlog): v1.17 FIFO client order as an option (ADR-0028, EXP-0032), in its
-verification.
+reads (ADR-0027, EXP-0031); v1.17 FIFO client order as an option (ADR-0028,
+EXP-0032).
+**Next:** nothing is chosen after v1.17; the backlog lists candidates for the
+owner, and none is built until the owner chooses.
 Each needs an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are

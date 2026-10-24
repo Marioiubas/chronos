@@ -11,8 +11,8 @@ tags: [chronos]
 
 ## Current state (2026-10-24)
 
-**v0.1 through v1.16 are complete; v1.17 is in its verification** (probe and
-gate). The owner chose each milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.17 are complete; nothing is chosen next.** The owner chose
+each milestone after the original roadmap ended at v1.0.
 - **v1.17 FIFO client order as an option:**
   [ADR-0028](../05-decisions/0028-fifo-client-order.md),
   [EXP-0032](../06-experiments/EXP-0032-fifo-client-order.md), and the
@@ -164,21 +164,22 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: finish v1.17's verification
+## Next step: the owner chooses what follows v1.17
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
-("okay go ahead 1-6 in order"). v1.12 to v1.16 are complete, and v1.17 lacks
-only its probe record and gate:
+("okay go ahead 1-6 in order"), and all six are complete:
 1. ~~session expiry, and client scenarios whose faults come at fixed ticks~~
    (v1.12, done);
 2. ~~lease-based reads with clocks that drift~~ (v1.13, done);
 3. ~~availability under loss~~ (v1.14, done);
 4. ~~membership controls in the laboratory~~ (v1.15, done);
 5. ~~one probe round for many reads~~ (v1.16, done);
-6. **v1.17: FIFO client order as an option** (ADR-0028; probe and gate).
+6. ~~FIFO client order as an option~~ (v1.17, done).
 
-After v1.17 nothing is chosen: the [backlog](backlog.md) lists eleven
-candidates for the owner.
+Nothing is chosen after v1.17: the [backlog](backlog.md) lists eleven
+candidates for the owner, and none will be built until the owner chooses.
+The owner and course items there (hosted CI, the explain-back, the
+presentation, the course rules, a real desktop display, a license) remain.
 
 At the owner's request ("map the plan for v 1.16 and v1.17 … with sub
 agents"), subagents planned and audited v1.16 and v1.17, and two builders

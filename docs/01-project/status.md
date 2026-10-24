@@ -38,11 +38,10 @@ tags: [chronos]
 - v1.14 availability under message loss: complete, the third of the six.
 - v1.15 membership controls in the laboratory: complete, the fourth of the
   six.
-- **v1.16 one probe round for many reads: complete**, the fifth of the six,
+- v1.16 one probe round for many reads: complete, the fifth of the six.
+- **v1.17 FIFO client order as an option: complete**, the last of the six,
   and verified on Java 25 (2026-10-24; final revision in
-  [verification](verification.md)).
-- **v1.17 FIFO client order as an option: built and measured** (EXP-0032),
-  the last of the six; probe and gate pending.
+  [verification](verification.md)). Nothing is chosen after it.
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.

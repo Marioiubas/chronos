@@ -112,7 +112,7 @@ next starts.
   served, `metrics rounds`, and `-batchreads` names for the readers demos;
   [ADR-0027](../05-decisions/0027-one-probe-round-for-many-reads.md), EXP-0031,
   and the [v1.16 journal](../07-journal/2026-10-24-v1.16-one-round-for-many-reads.md).
-- [ ] **v1.17 FIFO client order as an option** (probe and gate remaining):
+- [x] **v1.17 FIFO client order as an option:**
   `fifo=on` for exactly-once clients, each write naming its outstanding
   predecessor, a leader that holds a write until it has that one and appends
   the held writes behind it, `metrics fifo`, and `pipeline-W-fifo`;

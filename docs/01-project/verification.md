@@ -9,10 +9,53 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.17 FIFO-order gate — 2026-10-24 (pending)
+## v1.17 FIFO-order gate — 2026-10-24 (passed)
 
-The gate itself is still to come; the probe of the integrated code and the
-regression ran first.
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `9627856`, checked out in a separate `git worktree`. It
+contains:
+- ADR-0028 `8bb1885`; the values `85544ca`, the client `61735ee`, the leader
+  `dc183dd`, the monitor `48e05ad`, the demo `644e710`, FIFO order across the
+  program `e5795fd`, and the tests from the builder's probe `03a26cd` and the
+  build audit `d80d32e`;
+- EXP-0032's pre-registration `5c82599`, its datasets `93e4970`, and its
+  record `011afc7`;
+- the notes `68fa98d` and the probe record `9627856`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `9627856` | **Passed**, exit 0. 506 passed, 0 failed, 506 total. Architecture rules hold in 96 deterministic-package sources and 11 Swing/AWT sources. 135 Markdown files and 1272 local links. Fifty-two packaged runs matched their fixtures and repeated their output |
+| `report` on all twenty-six committed plans at `9627856`, compared below the provenance line | All 80 committed CSVs equal: EXP-0002, 0011, 0013 to 0022, both EXP-0023 plans, EXP-0024, both EXP-0025 plans, both EXP-0026 plans, EXP-0027 to EXP-0031, and EXP-0032 (28630 runs) |
+
+**Hashes at `9627856`:** JAR SHA-256 `4710dcde…edf3aaa`, with
+`Chronos-Source-Digest` `2051baff…`, the digest EXP-0032 ran with at
+`5c82599`; its datasets regenerate unchanged here, as every other committed
+dataset does.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `9627856`, each run under a five-minute limit, all seven at the first
+attempt. With `fifo=on clients=2 window=4`:
+- the recorded header is `# chronos-lab/1 nodes=5 latency=2 timeout=20-40
+  heartbeat=8 seed=0 jitter=0 loss=0 clients=2 window=4 fifo=on`;
+- the client n6 wrote `x=2` and n7's read of `x` was answered `2 @3`;
+- n6 wrote `y=1` and was cut off at once, so the request was lost; healed, it
+  wrote `y=2`, which named `y=1` (`after=2`), and at t=76 the event log
+  showed `RequestHeld[request=n6#3, floor=2, after=2]` at n1, with both
+  writes outstanding in the inspector;
+- once `y=1` was retried both completed, and the leader's log held `y=1`
+  before `y=2`;
+- the partition, the heal (n3 leading at t=232), and the transfer to n4 at
+  t=242; the recorded script replayed headlessly to the same view.
+
+With `batchreads=on clients=2 window=4 fifo=on` the same steps gave the same
+views, the header carrying `batchreads=on` too. The runs with `batchreads=on
+clients=2`, with `spares=1 leasevote=on clients=1`, with `leasevote=on
+lease=1100 clients=2 reads=lease`, with `expiry=40 clients=2`, and without
+options passed as in v1.16's gate.
 
 **Mutation probe** of the integrated code at `011afc7` (the code of `d80d32e`;
 the commits between them add EXP-0032 and its plan's name in a test list),
