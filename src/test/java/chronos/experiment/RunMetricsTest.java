@@ -281,7 +281,8 @@ public final class RunMetricsTest {
         // ADR-0027: a client reads x 30 times at the leader, one read at a time; each read starts a round. n1 leads
         // term 1, crashes at t=70 and recovers at t=71, so its rounds restart at 1. Another server leads term 2 and
         // is handed TransferLeadership(n1) at t=150 (the input changes nothing at a server that does not lead), so
-        // n1 leads again, and its rounds of term 3 start at 1 again.
+        // n1 leads again; its rounds of term 3 start at 1 again because its recovery reset the counter and it
+        // started none while following.
         var servers = List.of(N1, N2, new NodeId(3));
         var reader = new RaftClient(servers, java.util.Collections.nCopies(30, "?x"),
                 chronos.consensus.ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 40, 20));

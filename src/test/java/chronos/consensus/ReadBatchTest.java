@@ -53,7 +53,10 @@ public final class ReadBatchTest {
                 new TestCase("ReadBatchTest.batchingOffChangesNothing", suite::batchingOffChangesNothing),
                 new TestCase("ReadBatchTest.aLeaderAloneAnswersTheReadsThatWaitedForARound", suite::aLeaderAloneAnswersTheReadsThatWaitedForARound),
                 new TestCase("ReadBatchTest.batchingIsAConfigurationFlagEveryChangeKeeps", suite::batchingIsAConfigurationFlagEveryChangeKeeps),
-                new TestCase("ReadBatchTest.batchedReadsAreNeverStaleUnderFaults", suite::batchedReadsAreNeverStaleUnderFaults)
+                new TestCase("ReadBatchTest.batchedReadsAreNeverStaleUnderFaults", suite::batchedReadsAreNeverStaleUnderFaults),
+                new TestCase("ReadBatchTest.aLeaderAloneAnswersAReadQueuedBeforeTheShrinkOnce", suite::aLeaderAloneAnswersAReadQueuedBeforeTheShrinkOnce),
+                new TestCase("ReadBatchTest.aLeaderElectedAgainServesNoReadItRefused", suite::aLeaderElectedAgainServesNoReadItRefused),
+                new TestCase("ReadBatchTest.aReadInTheTickItsRoundWentOutWaitsForTheNext", suite::aReadInTheTickItsRoundWentOutWaitsForTheNext)
         );
     }
 
@@ -170,8 +173,8 @@ public final class ReadBatchTest {
 
     /** T5: a transferring leader refuses new reads but still starts the round its waiting reads need. */
     private void aTransferringLeaderServesTheReadsItAccepted() {
-        // Query 1 starts round 1 at t=10; query 2 waits from t=11. The transfer to n3 starts at t=12, before
-        // query 3 arrives in the same tick: query 3 is refused with n3 as hint. n2's echo of round 1 at t=14
+        // Query 1 starts round 1 at t=10; query 2 waits from t=11. The transfer to n3 starts at t=12; query 3
+        // arrives at t=13 and is refused with n3 as hint. n2's echo of round 1 at t=14
         // answers query 1 and starts round 2 for query 2 during the transfer; its echo at t=16 answers it.
         var cluster = cluster(4, new RaftNode(BATCHING, SERVERS), Map.of(
                 N2, voteAndAcknowledge(at(13, new RaftMessage.AppendReply(1, true, 1, 1)),
@@ -273,6 +276,9 @@ public final class ReadBatchTest {
 
     /** T9: batching off is the configuration without the flag, and runs exactly as before. */
     private void batchingOffChangesNothing() {
+        // The two configurations are equal, so their traces are; the replies at t=15 and t=18 are the ones
+        // RaftNodeTest expects without the flag. That batching off changes no earlier behavior is shown by every
+        // fixture and committed dataset, not by this test.
         assertEquals(PROMPT, PROMPT.withBatchReads(false));
         var plain = echoScript(PROMPT);
         var off = echoScript(PROMPT.withBatchReads(false));
@@ -280,6 +286,23 @@ public final class ReadBatchTest {
         assertEquals(List.of("t=15 QueryReply[sequence=1, answered=true, value=null, index=1, leaderHint=n1]",
                 "t=18 QueryReply[sequence=2, answered=true, value=null, index=1, leaderHint=n1]"),
                 receivedOfKind(off, N4, "QueryReply"));
+    }
+
+    /** T15: a read that arrives in the tick its round went out waits for the next round (ADR-0027, item 3). */
+    private void aReadInTheTickItsRoundWentOutWaitsForTheNext() {
+        // Both queries reach n1 at t=10, in order. Query 1 starts round 1 and sends it; query 2 arrives after the
+        // send, in the same tick, and waits: the order of events decides, not the tick. n2's echo of round 1
+        // arrives at t=12: it answers query 1 and starts round 2 for query 2; n3's echo of round 2 at t=14 answers
+        // it. A leader that let a same-tick read join round 1 would answer both at t=13.
+        var cluster = cluster(4, new RaftNode(BATCHING, SERVERS), Map.of(
+                N2, voteAndAcknowledge(at(11, new RaftMessage.AppendReply(1, true, 1, 1))),
+                N3, List.of(at(13, new RaftMessage.AppendReply(1, true, 1, 2))),
+                N4, List.of(at(9, query(1)), at(9, query(2)))));
+        cluster.network().runUntil(new SimTime(18), 1000);
+        assertEquals(List.of("t=13 QueryReply[sequence=1, answered=true, value=null, index=1, leaderHint=n1]",
+                "t=15 QueryReply[sequence=2, answered=true, value=null, index=1, leaderHint=n1]"),
+                receivedOfKind(cluster, N4, "QueryReply"));
+        assertEquals(List.of(1L, 2L), probes(cluster, N2));
     }
 
     /** T10 (V16-M1): a leader whose membership shrank to itself answers the reads that waited, as without batching. */
@@ -305,6 +328,57 @@ public final class ReadBatchTest {
             assertEquals("n1", cluster.subject().membership().toString());
             assertEquals(new RaftState(1, Role.LEADER, N1, N1), cluster.subject().state());
         }
+    }
+
+    /**
+     * From the v1.16 probe (T10 had no read queued for the next round when the membership shrank): a read queued
+     * behind the outstanding round before the shrink is answered once, when the next read's re-check confirms the
+     * outstanding round and its round is confirmed at once. A drain that cleared the queue only after starting the
+     * round would start it again from inside that round's own confirmation, without end.
+     */
+    private void aLeaderAloneAnswersAReadQueuedBeforeTheShrinkOnce() {
+        // Members n1 and n2. n1 leads at t=7 and commits its no-op at t=9. Query 1 is served at t=10 (index 1) and
+        // starts round 1, which n2 never echoes. At t=11, after the heartbeat, query 2 is served (index 1) and, with
+        // batching, waits for the next round. At t=12 removing n2 appends {n1} at index 2, which commits at once;
+        // nothing judges the outstanding round then. At t=14 query 3 is served (index 2): its re-check answers
+        // query 1 (n1 alone is a majority of {n1}), the drain starts round 2 for query 2, which n1 alone confirms at
+        // once, and query 3's own round answers it. Without batching, query 3's round answers all three, in the
+        // same order.
+        for (RaftConfig config : List.of(BATCHING, PROMPT)) {
+            var cluster = cluster(4, new RaftNode(config, List.of(N1, N2)), Map.of(
+                    N2, voteAndAcknowledge(),
+                    N4, List.of(at(9, query(1)), at(10, query(2)), at(13, query(3)))));
+            cluster.network().scheduleInput(new SimTime(12), N1, new RemoveServer(N2));
+            cluster.network().runUntil(new SimTime(30), 1000);
+            assertEquals(List.of("t=15 QueryReply[sequence=1, answered=true, value=null, index=2, leaderHint=n1]",
+                    "t=15 QueryReply[sequence=2, answered=true, value=null, index=2, leaderHint=n1]",
+                    "t=15 QueryReply[sequence=3, answered=true, value=null, index=2, leaderHint=n1]"),
+                    receivedOfKind(cluster, N4, "QueryReply"));
+            assertEquals("n1", cluster.subject().membership().toString());
+            assertEquals(new RaftState(1, Role.LEADER, N1, N1), cluster.subject().state());
+        }
+    }
+
+    /**
+     * From the v1.16 probe (T3 ended before n1 could lead again): a leader that stepped down keeps no read
+     * waiting for a round, so leading again later, without a crash, it starts no round for a read it refused.
+     */
+    private void aLeaderElectedAgainServesNoReadItRefused() {
+        // As T3 to t=12: query 1 waits for round 1, query 2 for the next round, and n3's AppendEntries of term 2
+        // makes n1 refuse both. n1's election timer, reset at t=12, fires at t=18: it stands for term 3, n2's vote
+        // makes it leader at t=19, and n2's acknowledgement at t=21 commits its no-op. No read waits, so no
+        // AppendEntries of term 3 carries a round. A leader that kept query 2 would start a round for it at t=21.
+        var cluster = cluster(4, new RaftNode(BATCHING, SERVERS), Map.of(
+                N2, voteAndAcknowledge(at(18, new RaftMessage.VoteReply(3, true)), at(20, new RaftMessage.AppendReply(3, true, 2))),
+                N3, List.of(at(11, new RaftMessage.AppendEntries(2, 1, 1, List.of(), 1))),
+                N4, List.of(at(9, query(1)), at(10, query(2)))));
+        cluster.network().runUntil(new SimTime(30), 1000);
+        assertEquals(List.of("t=13 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=null]",
+                "t=13 QueryReply[sequence=2, answered=false, value=null, index=0, leaderHint=null]"),
+                receivedOfKind(cluster, N4, "QueryReply"));
+        assertEquals(new RaftState(3, Role.LEADER, N1, N1), cluster.subject().state());
+        assertEquals(2L, cluster.subject().commitIndex());
+        assertEquals(List.of(1L), probes(cluster, N2));
     }
 
     /** T11: switching batching on keeps every other field, and every other change keeps batching. */

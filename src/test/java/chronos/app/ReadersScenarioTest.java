@@ -285,6 +285,16 @@ public final class ReadersScenarioTest {
         var batching = ScenarioCatalog.demos().stream().filter(demo -> demo.name().startsWith("readers-")
                 && demo.name().endsWith("-batchreads")).toList();
         assertEquals(16, batching.size());
+        // From the v1.16 probe: a catalog name ending in -batchreads runs the demo with batching, keeping the
+        // configuration its other suffixes name.
+        var lossy = new NetworkConditions(3, 1, 100);
+        assertEquals(ReadersScenario.run(ReadMode.READ_INDEX, RaftScenario.CONFIG.withBatchReads(true), lossy).cluster()
+                .network().trace(), batching.stream().filter(demo -> demo.name().equals("readers-read-index-batchreads"))
+                .findFirst().orElseThrow().run(lossy, ScenarioCatalog.DEMO_SHAPE).cluster().network().trace());
+        assertEquals(ReadersScenario.run(ReadMode.FOLLOWER, RaftScenario.CONFIG.withPreVote(true).withCheckQuorum(true)
+                .withVoteLease(true).withBatchReads(true), lossy).cluster().network().trace(), batching.stream()
+                .filter(demo -> demo.name().equals("readers-follower-prevote-checkquorum-leasevote-batchreads")).findFirst()
+                .orElseThrow().run(lossy, ScenarioCatalog.DEMO_SHAPE).cluster().network().trace());
         for (var demo : batching) {
             for (long seed = 1; seed <= 5; seed++) {
                 for (var conditions : List.of(new NetworkConditions(seed, 0, 0), new NetworkConditions(seed, 1, 0),
