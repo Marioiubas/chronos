@@ -9,8 +9,8 @@ import java.util.Locale;
  * {@link Group#TRANSFERS} metrics (ADR-0019), the {@link Group#SNAPSHOTS} metrics (ADR-0020), the
  * {@link Group#MEMBERSHIP} metrics (ADR-0021), the {@link Group#SESSIONS} and {@link Group#LOAD}
  * metrics (ADR-0022), the {@link Group#EXPIRY} metrics (ADR-0023), the {@link Group#LEASE} metrics
- * (ADR-0024), the {@link Group#ROUNDS} metrics (ADR-0027), and the {@link Group#FIFO} metrics (ADR-0028)
- * are columns only in plans that ask for them.
+ * (ADR-0024), the {@link Group#ROUNDS} metrics (ADR-0027), the {@link Group#FIFO} metrics (ADR-0028), and the
+ * {@link Group#CLOCKS} metrics (ADR-0029) are columns only in plans that ask for them.
  */
 public enum Metric {
     /** Scheduler events processed. */
@@ -119,14 +119,33 @@ public enum Metric {
      */
     PROBE_ROUNDS(Group.ROUNDS),
     /** Write copies leaders held back until the write they name reached their log (ADR-0028). */
-    HELD_WRITES(Group.FIFO);
+    HELD_WRITES(Group.FIFO),
+    /**
+     * Lease answers a leader sent after the trace had recorded another server leading a later term (ADR-0029): the
+     * lease's promise broken where a read relied on it, whether or not the read was stale. The observer is the
+     * trace, which sees every server at once, not the answering leader, which could not know.
+     */
+    LEASE_OVERLAPS(Group.CLOCKS),
+    /**
+     * The largest ratio, per thousand and rounded up, between the fastest and the slowest server clock in force at
+     * the end of any tick (ADR-0029); 1000 when every clock is exact. A lease bound covers the run's clocks when it
+     * is at least this and no server clock ran below 500 / λ per thousand, λ being the shortest link latency
+     * (250 in the demos): below that, rounding can end a follower's promise one of its own ticks early, more than
+     * the two latencies a newer leader still needs.
+     */
+    CLOCK_SPREAD(Group.CLOCKS),
+    /**
+     * 1 plus the number of servers whose clocks ran faster than the first leader's when it was first observed
+     * leading (ADR-0029): 1 when none ran faster; missing when no leader was observed.
+     */
+    FIRST_LEADER_RANK(Group.CLOCKS);
 
     /**
      * Which metrics a plan gets: always {@link #RUN}; each other group with the plan line
      * {@code metrics LABEL}, for example {@code metrics clients}.
      */
     public enum Group {
-        RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP, SESSIONS, LOAD, EXPIRY, LEASE, ROUNDS, FIFO;
+        RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP, SESSIONS, LOAD, EXPIRY, LEASE, ROUNDS, FIFO, CLOCKS;
 
         /** The name a {@code metrics} line uses, for example {@code clients}. */
         public String label() {

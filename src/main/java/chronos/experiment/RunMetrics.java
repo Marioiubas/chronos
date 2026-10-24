@@ -11,6 +11,7 @@ import chronos.consensus.MembershipChangeAborted;
 import chronos.consensus.MembershipChangeCommitted;
 import chronos.consensus.MembershipChangeStarted;
 import chronos.consensus.QueryAnswered;
+import chronos.consensus.QueryReply;
 import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftInvariants;
 import chronos.consensus.RaftMessage;
@@ -40,8 +41,9 @@ import java.util.TreeSet;
  * Every {@link Metric} of one finished run, computed from the typed trace and the final
  * cluster, never from text. A value is missing only where a metric says so. Client, read,
  * transfer, snapshot, membership, session, and FIFO metrics, and probe rounds (ADR-0016, ADR-0018, ADR-0019,
- * ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0027, ADR-0028) are 0 in a run without them, except {@link Metric#CLIENT_FINISH}, which is then missing; {@link Metric#ENTRIES_SENT} and {@link Metric#MAX_LOG} are measured
- * in every run. No-op, configuration, registration, and keep-alive entries are not client commands,
+ * ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0027, ADR-0028), and lease overlaps (ADR-0029) are 0 in a run without them, except {@link Metric#CLIENT_FINISH}, which is then missing; {@link Metric#ENTRIES_SENT} and {@link Metric#MAX_LOG} are measured
+ * in every run. {@link Metric#CLOCK_SPREAD} is 1000 when every server clock is exact, and
+ * {@link Metric#FIRST_LEADER_RANK} is missing without a leader (ADR-0029). No-op, configuration, registration, and keep-alive entries are not client commands,
  * so the accepted and applied counts, and the client metrics, leave them out.
  */
 public record RunMetrics(Map<Metric, OptionalLong> values) {
@@ -238,7 +240,73 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         values.put(Metric.SESSIONS_LIVE, OptionalLong.of(cluster.members().stream()
                 .mapToLong(id -> cluster.node(id).liveSessions()).max().orElse(0)));
         values.put(Metric.HELD_WRITES, OptionalLong.of(held));
+        clocks(cluster, values);
         return new RunMetrics(values);
+    }
+
+    /**
+     * ADR-0029, over the servers (the topology's nodes that are not clients): lease answers sent while a server
+     * had been observed leading a later term than the answering leader's; the spread of the server clock rates in
+     * force at the end of each tick; and the first leader's rank by clock rate.
+     *
+     * <p>The answering leader's last observed term is the term it leads: a {@code RaftNode} observes its state at
+     * the end of each handler, so a newer leader's state observed earlier in the trace means the promise was broken
+     * before the answer. Clock changes at one tick count together: only the rates in force once every change of
+     * the tick has happened enter the spread.
+     */
+    private static void clocks(RaftCluster cluster, EnumMap<Metric, OptionalLong> values) {
+        var servers = new TreeSet<NodeId>(cluster.network().topology().nodes());
+        servers.removeAll(cluster.clients().keySet());
+        var rates = new TreeMap<NodeId, Integer>();
+        servers.forEach(server -> rates.put(server, 1000));
+        var terms = new TreeMap<NodeId, Long>();
+        long newestLeaderTerm = 0;
+        long overlaps = 0;
+        long spread = 1000;
+        Long changedAt = null;
+        OptionalLong rank = OptionalLong.empty();
+        for (TraceEvent event : cluster.network().trace()) {
+            if (changedAt != null && event.time().ticks() != changedAt) {
+                spread = Math.max(spread, spread(rates));
+                changedAt = null;
+            }
+            switch (event) {
+                case TraceEvent.ClockChanged(SimTime time, NodeId node, int rate) when servers.contains(node) -> {
+                    rates.put(node, rate);
+                    changedAt = time.ticks();
+                }
+                case TraceEvent.Observed(_, NodeId node, RaftState state) -> {
+                    terms.put(node, state.term());
+                    if (state.role() == Role.LEADER) {
+                        newestLeaderTerm = Math.max(newestLeaderTerm, state.term());
+                        if (rank.isEmpty()) {
+                            int own = rates.get(node);
+                            rank = OptionalLong.of(1 + rates.values().stream().filter(other -> other > own).count());
+                        }
+                    }
+                }
+                case TraceEvent.Sent(_, Message message)
+                        when message.body() instanceof QueryReply reply && reply.lease() -> {
+                    if (newestLeaderTerm > terms.getOrDefault(message.source(), 0L)) {
+                        overlaps++;
+                    }
+                }
+                default -> { }
+            }
+        }
+        if (changedAt != null) {
+            spread = Math.max(spread, spread(rates));
+        }
+        values.put(Metric.LEASE_OVERLAPS, OptionalLong.of(overlaps));
+        values.put(Metric.CLOCK_SPREAD, OptionalLong.of(spread));
+        values.put(Metric.FIRST_LEADER_RANK, rank);
+    }
+
+    /** The fastest rate over the slowest, per thousand, rounded up. */
+    private static long spread(TreeMap<NodeId, Integer> rates) {
+        long fastest = rates.values().stream().mapToLong(Integer::longValue).max().orElse(1000);
+        long slowest = rates.values().stream().mapToLong(Integer::longValue).min().orElse(1000);
+        return Math.ceilDiv(1000 * fastest, slowest);
     }
 
     /**

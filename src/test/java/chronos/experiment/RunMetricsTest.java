@@ -13,6 +13,7 @@ import chronos.network.Topology;
 import chronos.network.TraceFormat;
 import java.util.List;
 import java.util.OptionalLong;
+import java.util.TreeMap;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
 
@@ -34,7 +35,8 @@ public final class RunMetricsTest {
                 new TestCase("RunMetricsTest.reorderingCountsFirstExecutions", suite::reorderingCountsFirstExecutions),
                 new TestCase("RunMetricsTest.expiryMetricsTakeTheBusiestServerAndSkipKeepAlives", suite::expiryMetricsTakeTheBusiestServerAndSkipKeepAlives),
                 new TestCase("RunMetricsTest.probeRoundsCountDistinctRoundsOfEachLeaderAndTerm", suite::probeRoundsCountDistinctRoundsOfEachLeaderAndTerm),
-                new TestCase("RunMetricsTest.heldWritesCountTheLeadersHolds", suite::heldWritesCountTheLeadersHolds)
+                new TestCase("RunMetricsTest.heldWritesCountTheLeadersHolds", suite::heldWritesCountTheLeadersHolds),
+                new TestCase("RunMetricsTest.clockMetricsTakeTheRatesInForceAtEachTick", suite::clockMetricsTakeTheRatesInForceAtEachTick)
         );
     }
 
@@ -356,5 +358,41 @@ public final class RunMetricsTest {
             }
         }
         assertTrue(heldInAll > 0);
+    }
+
+    private void clockMetricsTakeTheRatesInForceAtEachTick() {
+        // ADR-0029. Seed 1, drift 300: the servers draw 1028, 1007, 862, 922, and 716, and n4 leads first, at t=28,
+        // although n1 and n2 run faster (its own short timeout won): its rank is 1 + 2 = 3. The spread is 1028 over
+        // 716: ceil(1028000 / 716) = 1436 per thousand. The two clients run at 1000, faster than n4: counted as
+        // servers, they would make its rank 5. No lease is set, so no lease answer and no overlap.
+        var servers = List.of(N1, N2, new NodeId(3), new NodeId(4), new NodeId(5));
+        var clients = new TreeMap<NodeId, RaftClient>();
+        clients.put(new NodeId(6), new RaftClient(servers, List.of("x=1"), RaftClient.Mode.EXACTLY_ONCE, 40, 20));
+        clients.put(new NodeId(7), new RaftClient(servers, List.of("?x"), RaftClient.Mode.EXACTLY_ONCE, 50, 20));
+        var drifting = RaftCluster.withClients(Topology.fullMesh(7, 2), CONFIG, new NetworkConditions(1, 0, 0, 300),
+                clients);
+        assertEquals(List.of(1028, 1007, 862, 922, 716),
+                servers.stream().map(server -> drifting.network().clockRate(server)).toList());
+        assertEquals(1000, drifting.network().clockRate(new NodeId(6)));
+        long events = drifting.network().runUntil(new SimTime(40), 10_000);
+        var metrics = RunMetrics.of(new ScenarioRun(drifting, events));
+        assertEquals(OptionalLong.of(28), metrics.get(Metric.FIRST_LEADER_TICK));
+        assertEquals(OptionalLong.of(3), metrics.get(Metric.FIRST_LEADER_RANK));
+        assertEquals(OptionalLong.of(1436), metrics.get(Metric.CLOCK_SPREAD));
+        assertEquals(OptionalLong.of(0), metrics.get(Metric.LEASE_OVERLAPS));
+        // Changes at one tick count together. Three exact servers: n1 runs at 3000 from t=10 (spread 3000); at t=20
+        // n2 slows to 500 and then n1 returns to 1000, so the rates in force after t=20 are 1000, 500, 1000 (spread
+        // 2000). The intermediate 3000 over 500 = 6000 never stood at the end of a tick.
+        var faulted = new RaftCluster(Topology.fullMesh(3, 2), CONFIG, NetworkConditions.FIXED);
+        faulted.network().scheduleClockRate(new SimTime(10), N1, 3000);
+        faulted.network().scheduleClockRate(new SimTime(20), N2, 500);
+        faulted.network().scheduleClockRate(new SimTime(20), N1, 1000);
+        long more = faulted.network().runUntil(new SimTime(5), 10_000);
+        // Before any leader: the rank is missing, the spread exact.
+        var early = RunMetrics.of(new ScenarioRun(faulted, more));
+        assertEquals(OptionalLong.empty(), early.get(Metric.FIRST_LEADER_RANK));
+        assertEquals(OptionalLong.of(1000), early.get(Metric.CLOCK_SPREAD));
+        more += faulted.network().runUntil(new SimTime(30), 10_000);
+        assertEquals(OptionalLong.of(3000), RunMetrics.of(new ScenarioRun(faulted, more)).get(Metric.CLOCK_SPREAD));
     }
 }
