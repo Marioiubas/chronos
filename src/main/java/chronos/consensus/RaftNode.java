@@ -83,6 +83,11 @@ import java.util.TreeSet;
  * holds such a request like one of its own {@code READ_INDEX} queries and answers it with a
  * {@link RaftMessage.ReadIndexReply}.
  *
+ * <p>FIFO client order (v1.17, ADR-0028; Ongaro 2014, §11.1.2): a leader appends a request that names
+ * the write before it only once it has that write, in its log or its state machine; until then it
+ * holds the request back and observes {@link RequestHeld}. Appending a request appends the writes held
+ * behind it. A leader that steps down or starts a transfer refuses the writes it holds.
+ *
  * <p>Session expiry (v1.12, ADR-0023; Ongaro 2014, §6.3 and Figure 6.1): a leader appends a
  * {@link RegisterClient} as a {@link #REGISTER} entry; when it applies, every server opens a session
  * named by its index, and the leader that appended it answers with a {@link RegisterReply}. A request
@@ -207,6 +212,8 @@ public final class RaftNode implements NodeBehavior {
     private RequestId readRequest;
     /** Granted follower reads waiting until this server has applied their read index. */
     private final List<FollowerRead> readsToApply = new ArrayList<>();
+    /** ADR-0028: client writes held back until the write they name reaches this leader's log, keyed by that write's identity. */
+    private final TreeMap<RequestId, HeldWrite> heldWrites = new TreeMap<>();
     private RaftState lastObserved;
 
     /**
@@ -228,6 +235,9 @@ public final class RaftNode implements NodeBehavior {
             this.forwarded = forwarded;
         }
     }
+
+    /** ADR-0028: a client's write that a leader holds back, as it would append it. */
+    private record HeldWrite(RequestId request, String command) {}
 
     /** A query a follower serves (ADR-0022): who asked, and once granted, the read index to apply first. */
     private static final class FollowerRead {
@@ -392,6 +402,7 @@ public final class RaftNode implements NodeBehavior {
         readBatch.clear();
         readRequest = null;
         readsToApply.clear();
+        heldWrites.clear();
         lastObserved = null;
         onStart(context);
         if (snapshot != null) {
@@ -820,6 +831,7 @@ public final class RaftNode implements NodeBehavior {
             context.cancelTimer(QUORUM_TIMER);
             context.cancelTimer(TRANSFER_TIMER);
             transferTarget = null;
+            refuseHeldWrites(context, null);
             if (pendingChange != null) {
                 abortChange(context, MembershipChangeAborted.Reason.LEADERSHIP_LOST);
             }
@@ -863,6 +875,7 @@ public final class RaftNode implements NodeBehavior {
             return;
         }
         transferTarget = target;
+        refuseHeldWrites(context, target);
         timeoutNowSent = false;
         leaseGivenUp = true; // §6.4.1: the target's election is exempt from the vote lease (ADR-0024)
         context.observe(new TransferStarted(currentTerm, target));
@@ -1005,7 +1018,10 @@ public final class RaftNode implements NodeBehavior {
         return transferTarget != null ? transferTarget : leader;
     }
 
-    /** A leader appends the request; anyone else answers with its leader hint (ADR-0016). */
+    /**
+     * A leader appends the request, unless it names a write the leader does not have yet (ADR-0028);
+     * anyone else answers with its leader hint (ADR-0016).
+     */
     private void onClientRequest(NodeContext context, NodeId client, ClientRequest request) {
         if (servers.contains(client)) {
             throw new IllegalArgumentException("Client request from server " + client);
@@ -1014,9 +1030,40 @@ public final class RaftNode implements NodeBehavior {
             context.send(client, new ClientReply(request.sequence(), false, hint()));
             return;
         }
-        appendAsLeader(context, request.command(), new RequestId(client, request.sequence(), request.floor(),
-                request.session()));
+        var id = new RequestId(client, request.sequence(), request.floor(), request.session(), request.after());
+        Optional<RequestId> predecessor = id.predecessor();
+        if (predecessor.isPresent() && !holds(predecessor.get())) {
+            heldWrites.put(predecessor.get(), new HeldWrite(id, request.command())); // a newer copy replaces an older one
+            context.observe(new RequestHeld(id));
+            return;
+        }
+        appendAsLeader(context, request.command(), id);
+        for (HeldWrite next = heldWrites.remove(id.identity()); next != null;
+                next = heldWrites.remove(next.request().identity())) {
+            appendAsLeader(context, next.command(), next.request());
+        }
         replicateToAll(context);
+    }
+
+    /**
+     * ADR-0028: whether this server has the request: an entry for it in its log after the snapshot, in
+     * any term, committed or not; or a record in its state machine, which covers the snapshot.
+     */
+    private boolean holds(RequestId request) {
+        for (LogEntry entry : log) {
+            if (entry.request() != null && entry.request().identity().equals(request)) {
+                return true;
+            }
+        }
+        return sessions.done(request);
+    }
+
+    /** ADR-0028: refuses every write this leader holds, with {@code hint} (null for none), in key order. */
+    private void refuseHeldWrites(NodeContext context, NodeId hint) {
+        for (HeldWrite held : heldWrites.values()) {
+            context.send(held.request().client(), new ClientReply(held.request().sequence(), false, hint));
+        }
+        heldWrites.clear();
     }
 
     /** ADR-0023 (Figure 6.1): a leader appends the registration; anyone else refuses with its hint. */

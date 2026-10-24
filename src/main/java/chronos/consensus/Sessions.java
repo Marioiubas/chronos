@@ -81,6 +81,22 @@ final class Sessions {
         return session.numbers.execute(request) ? Verdict.RUNS : Verdict.DUPLICATE;
     }
 
+    /**
+     * Whether this state machine has run the request, or it lies below its session's floor (ADR-0028):
+     * in its client's implicit session, or in its registered session while this server has a record of
+     * it for that client. False without a record.
+     */
+    boolean done(RequestId request) {
+        Numbers numbers;
+        if (request.session() == 0) {
+            numbers = implicit.get(request.client());
+        } else {
+            Registered session = registered.get(request.session());
+            numbers = session == null || !session.client.equals(request.client()) ? null : session.numbers;
+        }
+        return numbers != null && (request.sequence() < numbers.floor || numbers.executed.contains(request.sequence()));
+    }
+
     /** Opens {@code client}'s registered session {@code session}, the index of its registration entry, of time {@code time}. */
     void open(long session, NodeId client, long time) {
         if (registered.containsKey(session)) {
