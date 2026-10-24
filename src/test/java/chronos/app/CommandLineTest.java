@@ -302,5 +302,11 @@ public final class CommandLineTest {
         assertEquals("A rate of 3100 under drift 300 could run a clock at 4030 per thousand, beyond 1 to 4000",
                 assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("drift",
                         List.of("lease", "3100", "drift=300"))).getMessage());
+        // A rate outside 1 to 4000 is refused as such, before the drift is looked at (the v1.18 probe: D11).
+        for (String rate : List.of("0", "4001")) {
+            assertEquals("A clock rate is 1 to 4000 per thousand, not " + rate,
+                    assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("drift",
+                            List.of("lease", rate))).getMessage());
+        }
     }
 }
