@@ -1036,8 +1036,9 @@ A batching leader (ADR-0027) keeps the reads that wait for the next round in
 - **Where a read is, is its state:** waiting for the term's first commit,
   for its round's echoes, or for a round at all. Each list is filled when a
   read reaches that stage and emptied when it leaves it; `stepDown` refuses
-  all three, in that order, and `onRecover` clears them. An explicit state field on `PendingRead` would need every path to
-  set it and every loop to filter by it.
+  all three, in that order, and `onRecover` clears them. An explicit state
+  field on `PendingRead` would need every path to set it and every loop to
+  filter by it.
 - **No subclass of `RaftNode`:** a batching leader is the same server with
   one more rule, and a subclass would split the read path across two classes
   for one `if`. `probeOrQueue` holds the whole rule in one method, and the
