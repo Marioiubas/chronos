@@ -9,6 +9,75 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.18 clock-drift gate — 2026-10-24 (pending)
+
+**Mutation probe** of the integrated code at `3753d83` (the code of `37eec0e`;
+the commits after it add EXP-0033's datasets and record and the notes), from a
+clean worktree, with a no-op control that passed both `test` and `verify` (528
+tests). Whole-file mutants, four lists side by side, each mutant once. The
+builder's mutants, written against its own branch, were rebuilt for the
+integrated code (`regress_build.py`); all applied.
+
+- **Two probe scripts.** 343 mutants ran from 15:30 to 18:10 UTC as before
+  (`probe5.sh`: the whole test suite under a 300-second limit, then `verify`
+  for a survivor under 600 seconds). Under a load near 20 on four cores this
+  was too slow, so the other 780, and `M63` again (below), ran from 18:14 to
+  about 20:45 UTC under
+  `probe6.sh`, a scratch script that is not committed. It compiles the sources
+  as `tools/Chronos.java` does (`javac --release 25 -Xlint:all -Werror`) and
+  stops a mutant's tests at the first failure, trying first the tests that
+  killed the same mutant in an earlier probe. A mutant that passes every test
+  runs the full `verify` as before, now under 1200 seconds.
+- **The fast script changes no verdict.** On seven mutants already run by the
+  first script, and on the control, it gave the same verdicts. The 224
+  distinct tests it named as a first failure each passed when run alone,
+  first, in a fresh JVM, against the unchanged code: no kill depends on test
+  order.
+- **One verdict of the first script was wrong:** v1.10's `M63` read "killed by
+  `verify` only" because its `verify` hit the 600-second limit under the load
+  (the log ends after the docs check). Run again under the second script, it
+  survives, as in every earlier round.
+
+| Area (plan section f) | Mutants | Killed |
+|---|---|---|
+| Step 0, the voters' rules of `51b3415`: the refusal under the vote lease alone and under PreVote, the contact on recovery with and without a lease | 4 | 4 |
+| The lease's start: from the first reply, on one reply | 2 | 2 |
+| Seeded drift in the network: the clock domain, the draw bound, the trace, draws without clocks, `setRate`, validation, drift after the start, the count of calls | 8 | 8 |
+| Which clocks drift: clients exact, spares too | 2 | 2 |
+| `metrics clocks`: overlaps, the first leader's rank, the spread, clients among servers, the newest term | 8 | 8 |
+| The drift demo: the targets, the absolute rate, the range check and its rounding, the floor of one | 5 | 5 |
+| Trace and lab-script headers carrying the drift | 3 | 3 |
+| Plans: the `drift=` condition, all or none, the column, groups, bar and line charts | 7 | 7 |
+| The command line and the catalog: `drift=`, `clock=` (first or last wins, passed on), the flood demo, the rate check | 8 | 8 |
+| **v1.18 total** | **47** | **47** |
+
+All 47 died by `test`.
+
+**Regression** at `3753d83`, the earlier mutants rebuilt against the new code,
+seven re-targeted by hand (`m118_retarget.py`) where v1.18 changed the lines
+they mutate, run in the same four lists after the new mutants:
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| Re-targeted (the snapshot's recovery, the lease's flag and timing, the spares key, the clock, the refusal order) | 7 | 7 |
+| v1.17's, as its probe ran them | 42 | 42 |
+| v1.16 back to v1.5, as v1.17 ran them | 1026 | 1011 |
+
+- **One new survivor, now killed:** v1.13's `D11` removes the command line's
+  check that a drift demo's rate is 1 to 4000. v1.18's `requireRate` refuses
+  the same rates with another message, and no test read the message. `713aa22`
+  pins the command line's message for rates 0 and 4001; against `D11` the test
+  fails, at the unchanged code it passes.
+- **Survivors:** v1.15's `L4`, unreachable in a correct run, and only the
+  equivalent mutants recorded before: v1.13's `L26`; v1.12's `L11`; v1.11's
+  `W9`, `R3`, `R22`, `X7`, and `D15`; v1.10's `M63`; v1.9's `S26`; v1.8's
+  `T21` and `T25`; and v1.7's `Q17b` and `Q18`.
+- Six earlier mutants and v1.17's `M25` were killed by `verify` only, as in
+  v1.17's round. Three were killed by a hang (`T24` under the first script;
+  `H1` and `H2` under the second); `T12` and `T35`, hangs before, now fail a
+  test before the test that hangs. One (`C2r`) makes a test class's
+  initializer throw, which stops the test runner as it registers the cases.
+
 ## v1.17 FIFO-order gate — 2026-10-24 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
