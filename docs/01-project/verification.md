@@ -9,7 +9,55 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.18 clock-drift gate — 2026-10-24 (pending)
+## v1.18 clock-drift gate — 2026-10-24 (passed)
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64. The machine restarted between the probe and the gate; the
+scratch space and the repository survived.
+
+**Source:** clean `5b7a2af`, checked out in a separate `git worktree`. It
+contains:
+- the correction of ADR-0024's voters' rules `51b3415`, found while planning
+  v1.18;
+- ADR-0029 `5b8e117` and its index row `46889f3`; the code from `4984838` to
+  `090435d` and the build audit's tests `3965cb8`;
+- EXP-0033's pre-registration `1a9a001`, its datasets `3753d83`, and its
+  record `5886df7`;
+- the notes `37eec0e`, the test from the probe `713aa22`, and the probe
+  record `5b7a2af`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `5b7a2af` | **Passed**, exit 0. 528 passed, 0 failed, 528 total. Architecture rules hold in 96 deterministic-package sources and 11 Swing/AWT sources. 138 Markdown files and 1315 local links. Fifty-five packaged runs matched their fixtures and repeated their output |
+| `report` on every committed plan at `5b7a2af`, compared below the provenance line | All 84 committed CSVs equal: EXP-0002, 0011, 0013 to 0022, both EXP-0023 plans, EXP-0024, both EXP-0025 plans, both EXP-0026 plans, EXP-0027 to EXP-0032, and both EXP-0033 plans (33430 runs) |
+
+**Hashes at `5b7a2af`:** JAR SHA-256 `743f3155…ef1b3d96`, with
+`Chronos-Source-Digest` `c7b5deee…`. The digest differs from the one EXP-0033
+ran with at `1a9a001`, since `713aa22` changed a test; no main source
+changed, and EXP-0033's datasets regenerate unchanged here, as every other
+committed dataset does.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `5b7a2af`, each run under a five-minute limit, all eight at the
+first attempt. With `drift=300 leasevote=on lease=1100 clients=2
+reads=lease`:
+- the recorded header is `# chronos-lab/1 nodes=5 latency=2 timeout=20-40
+  heartbeat=8 seed=0 jitter=0 loss=0 drift=300 leasevote=on lease=1100
+  clients=2 reads=lease`;
+- n4 led at t=41; its inspector showed `clock=60 rate=1194 lease=71` at
+  t=51, and n1's clock row `38 at 758/1000`;
+- the clock control set n4 to 500/1000 (`clock=65 rate=500 lease=79` at
+  t=61); n7's lease read of `x` was answered `1 @2`;
+- the partition, the heal (n1 leading at t=177), and the transfer to n2 at
+  t=187; the recorded script replayed headlessly to the same view.
+
+The runs with `fifo=on clients=2 window=4`, with `batchreads=on clients=2
+window=4 fifo=on`, with `batchreads=on clients=2`, with `spares=1
+leasevote=on clients=1`, with `leasevote=on lease=1100 clients=2
+reads=lease`, with `expiry=40 clients=2`, and without options passed as in
+v1.17's gate.
 
 **Mutation probe** of the integrated code at `3753d83` (the code of `37eec0e`;
 the commits after it add EXP-0033's datasets and record and the notes), from a

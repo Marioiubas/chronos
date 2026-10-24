@@ -148,12 +148,13 @@ and verified before the next starts. They were drawn from the open questions,
 the status note's "Not claimed" section, and the limits v1.16's and v1.17's
 plans record.
 
-- [ ] v1.18 **clocks, continued:** seeded drift on every clock, a fast
+- [x] v1.18 **clocks, continued:** seeded drift on every clock, a fast
   follower's clock, and a lease counted from the first reply (EXP-0028).
-  Built: [ADR-0029](../05-decisions/0029-clocks-continued.md) (after a
-  correction of ADR-0024's voters' rules), code, tests, fixtures, and the
-  [v1.18 journal](../07-journal/2026-10-24-v1.18-clocks-continued.md);
-  EXP-0033 drafted, not run; the gate has not run.
+  Done: [ADR-0029](../05-decisions/0029-clocks-continued.md) (after a
+  correction of ADR-0024's voters' rules),
+  [EXP-0033](../06-experiments/EXP-0033-clocks-continued.md), the probe and
+  the gate in [verification](../01-project/verification.md), and the
+  [v1.18 journal](../07-journal/2026-10-24-v1.18-clocks-continued.md).
 - [ ] v1.19 **sessions, continued:** retried keep-alives, a bound on open
   sessions, and registrations that are not run twice (EXP-0027).
 - [ ] v1.20 **availability with client load:** the `confirmed` series beside

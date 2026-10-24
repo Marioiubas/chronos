@@ -11,14 +11,13 @@ tags: [chronos]
 
 ## Current state (2026-10-24)
 
-**v0.1 through v1.17 are complete; v1.18 is built and not yet gated.** The
-owner chose each milestone after the original roadmap ended at v1.0.
-- **v1.18 clocks, continued (in progress):**
+**v0.1 through v1.18 are complete; v1.19 is next.** The owner chose each
+milestone after the original roadmap ended at v1.0.
+- **v1.18 clocks, continued:**
   [ADR-0029](../05-decisions/0029-clocks-continued.md), the correction of
-  ADR-0024's voters' rules before it, and the
+  ADR-0024's voters' rules before it,
+  [EXP-0033](../06-experiments/EXP-0033-clocks-continued.md), and the
   [v1.18 journal](../07-journal/2026-10-24-v1.18-clocks-continued.md).
-  EXP-0033 is drafted with its two plans and must be pre-registered (pushed)
-  before any run on seeds 101–200; then the gate.
 - **v1.17 FIFO client order as an option:**
   [ADR-0028](../05-decisions/0028-fifo-client-order.md),
   [EXP-0032](../06-experiments/EXP-0032-fifo-client-order.md), and the
@@ -171,7 +170,7 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: v1.18, the first of eleven
+## Next step: v1.19, the second of eleven
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
 ("okay go ahead 1-6 in order"), and all six are complete:
@@ -186,7 +185,8 @@ After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
 After v1.17 the owner chose all eleven [backlog](backlog.md) candidates, in
 order ("okay go ahead with candidates 1-11 in order"): v1.18 to v1.28, each
 with its ADR first, which sets its scope, and each finished and verified
-before the next. v1.18, clocks continued, is next. The owner and course items
+before the next. v1.18, clocks continued, is complete; v1.19, sessions
+continued, is next. The owner and course items
 in the backlog (hosted CI, the explain-back, the presentation, the course
 rules, a real desktop display, a license) remain.
 
