@@ -1,7 +1,7 @@
 ---
 title: "EXP-0033 — Every server's clock drifts, and followers run fast: does a lease still hold?"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-24
 updated: 2026-10-24
 tags: [chronos]
@@ -204,12 +204,67 @@ None of these used seeds 101–200.
 
 ## Results
 
-Not run yet.
+Run at `1a9a001` from a clean worktree, Temurin 25.0.4.1+1, Linux 6.18: 4800
+runs. Datasets in [data](data/), committed at `3753d83`:
+`exp-0033-drift-runs.csv`, `exp-0033-drift-summary.csv`,
+`exp-0033-followers-runs.csv`, and `exp-0033-followers-summary.csv`. The
+controls ran first, by the commands above.
+
+| Hypothesis | Result |
+|---|---|
+| HA0 control | **Supported:** the 600 drift-0 rows equal EXP-0028's in every shared column, and their 6 summary groups too |
+| HA1 inside the bound | **Supported:** all 300 runs at drift 47 had `clock_spread` ≤ 1100 (at most 1095), no stale read, no overlap, no violation |
+| HA2 elections pick fast clocks | **Supported:** `first_leader_rank` = 1 in 28, 27, 28 runs at drift 47, 43, 42, 43 at 300, and 64, 65, 63 at 900 (thresholds 33 and 44; chance 20; the model 25, 46, 68) |
+| HA3 beyond the bound, no fault | **Supported:** no stale read and no overlap in any of the 600 runs at drift 300 and 900 |
+| HA4 drift weakens a later slowdown | **Supported:** runs with an overlap at rate 250: 88, 58, 6 (drift 0, 300, 900) without jitter; 71, 40, 8 with jitter; 48, 22, 2 with loss |
+| HB0 control | **Supported:** the 300 `drift-lease-250-leasevote` rows equal EXP-0028's |
+| HB1 no harm here | **Supported:** no stale read and no violation in the 1800 follower runs; one overlap, in one of the 100 vote-lease runs at 4000 with loss (seed 107, two leader terms, no stale read), the most the hypothesis allowed |
+| HB2 the new leader's lease | **Supported:** runs with fallbacks at 1100: 0, 0, 2 under both rules; at 2000: 0 at jitter 0, 71 and 64 (vote lease) and 65 and 68 (PreVote) with jitter; at 4000: 100, 99, 98 and 100, 100, 99 |
+| HB3 the vote rule | **Supported:** at 4000 with jitter, runs with more than two leader terms: 33 and 52 under the vote lease, 0 and 0 under PreVote |
+
+**Exploratory** (no prediction):
+- **The first election:** the first leader's tick averaged 28.0, 28.1, 28.2, and
+  23.6 at drift 0, 47, 300, and 900; at 900 the fastest clocks elect sooner. In 3
+  of the 300 runs at drift 900 only one leader term was seen: the majority side
+  elected nobody before the heal. `clock_spread` reached 1812 at drift 300 and
+  17 799 at 900.
+- **Stale reads at rate 250:** 45, 46, 34, and 0 in all at drift 0, 47, 300,
+  and 900, at most 1, 2, 4, and 0 in one run.
+- **The vote rule at rate 250:** runs with a stale read, vote lease against
+  PreVote: 29 and 30 without jitter, 12 and 2 with jitter, 4 and 1 with loss.
+- **Fast leaders cost reads under a lease:** at 4000 a run answered 10.7 reads
+  on average, only 1.6 to 1.8 of them under the lease; at 1100 about 14.1, all
+  but a few under it. Messages sent rose from about 440 (1100) to about 1110
+  (4000) under the vote lease; PreVote sent 5 to 7% more.
+
+## Analysis and limitations
+
+- **Inside the bound the lease held,** as derived: no stale read and no
+  overlap at drift 47, with every pair of clocks within the bound.
+- **Seeded drift beyond the bound did not break the lease by itself.** At
+  drift 300 and 900 no run went stale or overlapped: the cut-off leader was
+  usually a fast clock, so its lease ended early, and a newer leader needed the
+  slower voters. Elections picked the fastest clock in about 43% and 64% of
+  runs, close to the timer model's 46% and 68%.
+- **Drift weakened EXP-0028's slow-leader fault:** a quarter of a fast clock is
+  less slow against the voters, so runs with an overlap fell from 88 to 6
+  without jitter as drift rose from 0 to 900.
+- **Fast followers broke the promise once and no read:** the single overlap was
+  the path the mechanism allowed (two voters that lost the leader's last round,
+  under the vote lease, with loss). Their cost is liveness and lease value: at
+  4000 nearly every run fell back to ReadIndex, and the vote lease alone saw
+  extra leader terms in a third to a half of the runs, PreVote in none.
+- **Limits:** one demo, one cluster and timing, three conditions; clients'
+  clocks exact; a rate drawn once per run, without wander; an overlap is
+  counted only where a lease answer was sent; the conditions share each seed's
+  clock draws, so they are not independent replications of HA2; finite seeded
+  runs are evidence, not proof.
 
 ## Run history
 
 | Date | Revision | Outcome |
 |---|---|---|
+| 2026-10-24 | `1a9a001` | 4800 runs on seeds 101–200; HA0–HA4 and HB0–HB3 supported |
 
 [EXP-0028](EXP-0028-lease-reads.md) ·
 [ADR-0029](../05-decisions/0029-clocks-continued.md) ·
