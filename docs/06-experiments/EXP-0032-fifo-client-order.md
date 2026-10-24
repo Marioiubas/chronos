@@ -1,7 +1,7 @@
 ---
 title: "EXP-0032 — FIFO client order: holding a write until the one before it"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-24
 updated: 2026-10-24
 tags: [chronos]
@@ -171,12 +171,78 @@ with one leader term); session sizes; leader terms; messages sent.
 
 ## Results
 
-Not run yet.
+Run at `5c82599` from a clean worktree, Temurin 25.0.4.1+1, Linux 6.18: 2400
+runs. Datasets in [data](data/), committed at `93e4970`:
+`exp-0032-pipeline-runs.csv` and `exp-0032-pipeline-summary.csv`. The control
+ran first, by the commands above.
+
+| Hypothesis | Result |
+|---|---|
+| H0 safety | **Supported:** 0 violations and 0 duplicate executions in all 2400 runs |
+| H1 control | **Supported:** the 1200 runs without FIFO order equal `exp-0026-pipeline-runs.csv` (1201 lines) and their summary its twelve groups (13 lines); the 27th column is `held_writes` |
+| H2 FIFO order | **Supported:** `reordered_writes` = 0 in all 1200 FIFO runs |
+| H3 held exactly when the twin reorders | **Supported:** all 800 loss-free pairs had one leader term; a FIFO run held a write in exactly the pairs whose twin reordered (at jitter 2: 0, 62, 100, and 100 for windows 1, 2, 4, and 8, EXP-0026's counts), and every other pair was equal in the 25 columns with `held_writes` = 0 |
+| H4 free without reordering | **Supported:** at jitter 0 all 400 pairs equal, no hold; `pipeline-1-fifo` equal to `pipeline-1` in all 300 pairs, loss included |
+| H5 a wider window still finishes sooner | **Supported:** 600 of 600 comparisons |
+| H6 the price without loss | **Supported:** finish differences from −5 to +8 ticks, means 0.85, 1.32, and 1.24 for windows 2, 4, and 8; `client_requests` equal in 100 of 100 pairs of each window |
+
+**Means per condition** (100 runs each; finish tick without and with FIFO
+order, reordered writes without it, held copies with it):
+
+| Window | jitter 2 | jitter 2, 50‰ |
+|---|---|---|
+| 2 | 138.25, 139.10; 0.88; 0.99 | 165.15, 173.45; 1.39; 1.57 |
+| 4 | 92.81, 94.13; 3.01; 3.45 | 113.78, 125.55; 3.16; 4.91 |
+| 8 | 70.48, 71.72; 6.90; 7.27 | 94.24, 103.26; 6.51; 9.68 |
+
+At jitter 0 both arms finished at 171.12, 107.12, 75.12, and 59.12 for
+windows 1 to 8, with nothing reordered or held; window 1 finished at 230.28
+and 275.09 in the other two conditions, in both arms.
+
+**Exploratory** (no prediction):
+- **Under loss** every run finished. FIFO order finished later in 63, 82, and
+  71 of 100 pairs for windows 2, 4, and 8 (equal in 22, 11, and 12), by 8.30,
+  11.77, and 9.02 ticks on average, at most 94, and up to 22 sooner; it sent
+  1.37, 3.87, and 8.03 more requests on average. A wider window still
+  finished sooner in 99, 98, and 91 of 100 seeds.
+- **The equivalence under loss:** it held in all 343 lossy pairs with one
+  leader term each; holds were in 84, 99, and 100 runs, exactly where the
+  twin reordered.
+- **Leader terms under loss:** runs with more than one term were 5 and 5,
+  11 and 12, 8 and 13, 11 and 11 for windows 1 to 8, without and with FIFO
+  order.
+- **Sessions:** FIFO order kept fewer numbers in the session under loss
+  (window 8: 7.40 against 9.50 on average); without loss both kept about the
+  window's size.
+- **Messages:** at jitter 2 without loss FIFO runs sent fewer (window 8:
+  793.29 against 597.94 on average), because a release appends several
+  entries and replicates once.
+
+## Analysis and limitations
+
+- **The mechanism held exactly.** Every loss-free pair matched the
+  equivalence derived before registration: FIFO order changed a run only
+  where the run without it would have reordered, and then it held a write
+  instead. With H1, the counts of runs that held were EXP-0026's counts of
+  runs that reordered, as registered; the experiment tested the pairing, not
+  new counts.
+- **No FIFO run reordered**, under jitter, loss, and the leader changes loss
+  brought (H2); the crash, partition, and expiry cases rest on property tests.
+- **The price is small without loss and larger under it.** Without loss a
+  held write waits about one jitter's worth for its predecessor (at most 8
+  ticks here); under loss a lost write holds its successors until its retry,
+  which costs about 8 to 12 ticks on average and up to 94.
+- **Limits:** one demo, one cluster and timing, three conditions; holding is
+  measured in copies, not in time held; reads are not ordered with writes;
+  with a session timeout near a request's round trip a FIFO client may lose
+  session after session (ADR-0028, found by the build audit, not measured
+  here); finite seeded runs are evidence, not proof.
 
 ## Run history
 
 | Date | Revision | Outcome |
 |---|---|---|
+| 2026-10-24 | `5c82599` | 2400 runs on seeds 101–200; H0–H6 supported |
 
 [EXP-0026](EXP-0026-pipelining-and-follower-reads.md) ·
 [ADR-0028](../05-decisions/0028-fifo-client-order.md) ·
