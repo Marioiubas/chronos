@@ -220,8 +220,8 @@ public final class SessionExpiryTest {
             run(cluster, 45);
             Snapshot snapshot = cluster.subject().snapshot().orElseThrow();
             // The snapshot keeps the time of its last entry, x=1's (ADR-0024).
-            assertEquals("Snapshot[index=3, term=1, values={x=1}, sessions={}, registered={2=n2:2@10}, executed=3, "
-                    + "time=10]", snapshot.toString());
+            assertEquals("Snapshot[index=3, term=1, values={x=1}, sessions={}, registered={2=n2#1:2@10 last=3}, "
+                    + "executed=3, time=10]", snapshot.toString());
             assertEquals(List.of("t=13 SnapshotRestored[index=3, term=1]"), observed(cluster, SnapshotRestored.class));
             assertEquals(List.of("t=41 SessionExpired[index=5, client=n2, session=2]"),
                     observed(cluster, SessionExpired.class));
@@ -240,28 +240,28 @@ public final class SessionExpiryTest {
             var n6 = new NodeId(6);
             var n7 = new NodeId(7);
             var sessions = new Sessions();
-            sessions.open(3, n6, 10);
-            sessions.open(5, n7, 12);
-            assertEquals(Sessions.Verdict.RUNS, sessions.execute(new RequestId(n6, 2, 0, 3), 14));
-            assertEquals(Sessions.Verdict.DUPLICATE, sessions.execute(new RequestId(n6, 2, 0, 3), 15));
-            assertEquals(Sessions.Verdict.RUNS, sessions.execute(new RequestId(n6, 4, 3, 3), 16));
-            assertEquals("{3=n6:<3,4@16, 5=n7:@12}", sessions.registered().toString());
+            sessions.open(3, new RequestId(n6, 1), 10);
+            sessions.open(5, new RequestId(n7, 1), 12);
+            assertEquals(Sessions.Verdict.RUNS, sessions.execute(new RequestId(n6, 2, 0, 3), 14, 6));
+            assertEquals(Sessions.Verdict.DUPLICATE, sessions.execute(new RequestId(n6, 2, 0, 3), 15, 7));
+            assertEquals(Sessions.Verdict.RUNS, sessions.execute(new RequestId(n6, 4, 3, 3), 16, 8));
+            assertEquals("{3=n6#1:<3,4@16 last=8, 5=n7#1:@12 last=5}", sessions.registered().toString());
             assertEquals(2, sessions.live());
             assertEquals(1, sessions.largest());
             // The same client in the implicit session is another session.
-            assertEquals(Sessions.Verdict.RUNS, sessions.execute(new RequestId(n6, 2), 17));
+            assertEquals(Sessions.Verdict.RUNS, sessions.execute(new RequestId(n6, 2), 17, 9));
             // A timeout of 0 never expires; otherwise, sessions last active before time - timeout go, in order.
             assertEquals(Map.of(), sessions.expire(1000, 0));
             assertEquals(Map.of(), sessions.expire(22, 10));
             assertEquals("{5=n7}", sessions.expire(23, 10).toString());
-            assertEquals(Sessions.Verdict.EXPIRED, sessions.execute(new RequestId(n7, 1, 0, 5), 23));
-            assertEquals(Sessions.Verdict.EXPIRED, sessions.execute(new RequestId(n7, 1, 0, 3), 23));
-            assertThrows(IllegalStateException.class, () -> sessions.open(3, n7, 23));
+            assertEquals(Sessions.Verdict.EXPIRED, sessions.execute(new RequestId(n7, 1, 0, 5), 23, 10));
+            assertEquals(Sessions.Verdict.EXPIRED, sessions.execute(new RequestId(n7, 1, 0, 3), 23, 11));
+            assertThrows(IllegalStateException.class, () -> sessions.open(3, new RequestId(n7, 2), 23));
             // A duplicate is activity too (ADR-0023, item 7): last active at 30, the session outlives time 40.
             var active = new Sessions();
-            active.open(3, n6, 10);
-            assertEquals(Sessions.Verdict.RUNS, active.execute(new RequestId(n6, 2, 0, 3), 14));
-            assertEquals(Sessions.Verdict.DUPLICATE, active.execute(new RequestId(n6, 2, 0, 3), 30));
+            active.open(3, new RequestId(n6, 1), 10);
+            assertEquals(Sessions.Verdict.RUNS, active.execute(new RequestId(n6, 2, 0, 3), 14, 4));
+            assertEquals(Sessions.Verdict.DUPLICATE, active.execute(new RequestId(n6, 2, 0, 3), 30, 5));
             assertEquals(Map.of(), active.expire(40, 10));
             assertEquals("{3=n6}", active.expire(41, 10).toString());
             var snapshot = Snapshot.of(9, 1, Map.of(), sessions.executed(), sessions.floors(), sessions.registered(), 6,
@@ -269,17 +269,17 @@ public final class SessionExpiryTest {
             var loaded = new Sessions();
             loaded.load(snapshot);
             assertEquals(sessions.registered(), loaded.registered());
-            assertEquals(Sessions.Verdict.DUPLICATE, loaded.execute(new RequestId(n6, 4, 0, 3), 30));
+            assertEquals(Sessions.Verdict.DUPLICATE, loaded.execute(new RequestId(n6, 4, 0, 3), 30, 12));
             assertEquals("{3=n6}", loaded.expire(41, 10).toString());
             loaded.clear();
             assertEquals(0, loaded.live());
             assertEquals(Map.of(), loaded.executed());
             // Clearing forgets registered sessions too: the same one may open again.
             var cleared = new Sessions();
-            cleared.open(2, n6, 1);
+            cleared.open(2, new RequestId(n6, 1), 1);
             cleared.clear();
             assertEquals(0, cleared.live());
-            cleared.open(2, n6, 1);
+            cleared.open(2, new RequestId(n6, 1), 1);
             assertEquals(1, cleared.live());
         }
 
@@ -373,8 +373,9 @@ public final class SessionExpiryTest {
             assertEquals(0, new RaftConfig(6, 6, 4).sessionTimeout());
             assertEquals(30, new RaftConfig(6, 6, 4).withSessionTimeout(30).withPreVote(true).withCheckQuorum(true)
                     .withSnapshotThreshold(3).withVoteLease(true).sessionTimeout());
-            assertEquals("n6:<2,2-3@9", new RegisteredSession(n6, new TreeSet<>(List.of(2L, 3L)), 2, 9).toString());
-            assertEquals("n6:", new RegisteredSession(n6, new TreeSet<>(), 0, 0).toString());
+            assertEquals("n6#1:<2,2-3@9 last=4", new RegisteredSession(n6, 1, new TreeSet<>(List.of(2L, 3L)), 2, 9, 4)
+                    .toString());
+            assertEquals("n6#1: last=2", new RegisteredSession(n6, 1, new TreeSet<>(), 0, 0, 2).toString());
             assertTrue(RaftNode.serverMade(RaftNode.NOOP) && RaftNode.serverMade(RaftNode.CONFIG)
                     && RaftNode.serverMade(RaftNode.REGISTER));
             assertFalse(RaftNode.serverMade(RaftNode.KEEPALIVE) || RaftNode.serverMade("x=1"));
@@ -404,11 +405,15 @@ public final class SessionExpiryTest {
             assertThrows(IllegalArgumentException.class, () -> new SessionExpired(3, n6, 0));
             assertThrows(NullPointerException.class, () -> new SessionExpired(3, null, 2));
             assertThrows(IllegalArgumentException.class, () -> new RaftConfig(6, 6, 4).withSessionTimeout(-1));
-            assertThrows(IllegalArgumentException.class, () -> new RegisteredSession(n6, new TreeSet<>(List.of(1L)), 2, 0));
-            assertThrows(IllegalArgumentException.class, () -> new RegisteredSession(n6, new TreeSet<>(List.of(0L)), 0, 0));
-            assertThrows(IllegalArgumentException.class, () -> new RegisteredSession(n6, new TreeSet<>(), 0, -1));
+            assertThrows(IllegalArgumentException.class, () -> new RegisteredSession(n6, 1, new TreeSet<>(List.of(1L)), 2, 0,
+                    2));
+            assertThrows(IllegalArgumentException.class, () -> new RegisteredSession(n6, 1, new TreeSet<>(List.of(0L)), 0, 0,
+                    2));
+            assertThrows(IllegalArgumentException.class, () -> new RegisteredSession(n6, 1, new TreeSet<>(), 0, -1, 2));
+            assertThrows(IllegalArgumentException.class, () -> new RegisteredSession(n6, 0, new TreeSet<>(), 0, 0, 2));
+            assertThrows(IllegalArgumentException.class, () -> new RegisteredSession(n6, 1, new TreeSet<>(), 0, 0, 0));
             assertThrows(IllegalArgumentException.class, () -> Snapshot.of(3, 1, Map.of(), Map.of(), Map.of(),
-                    Map.of(4L, new RegisteredSession(n6, new TreeSet<>(), 0, 0)), 0, null));
+                    Map.of(4L, new RegisteredSession(n6, 1, new TreeSet<>(), 0, 0, 4)), 0, null));
         }
     }
 }

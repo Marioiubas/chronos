@@ -17,6 +17,12 @@ import java.util.TreeSet;
  * latest entry applied in it. A registered session can expire; an implicit one, keyed by the
  * client's node, never does. A request in a registered session this server has no record of does
  * not run.
+ *
+ * <p>Since ADR-0030 a registered session also keeps the number its registration carried and the
+ * index of the latest entry applied in it. A registration whose client and number match an open
+ * session's opens nothing: it is a copy of the one that opened that session, and counts as activity
+ * there. With a bound, a registration that would open one session too many first evicts the least
+ * recently used: the open session whose latest entry has the lowest index.
  */
 final class Sessions {
     /** What the state machine does with an applied request. */
@@ -48,27 +54,46 @@ final class Sessions {
         }
     }
 
-    /** A registered session: whose it is, its numbers, and the time of its latest applied entry. */
+    /**
+     * A registered session: whose it is, the number its registration carried (ADR-0030), its numbers, and
+     * the time and index of its latest applied entry.
+     */
     private static final class Registered {
         private final NodeId client;
+        private final long registration;
         private final Numbers numbers = new Numbers();
         private long lastActive;
+        private long lastIndex;
 
-        private Registered(NodeId client, long lastActive) {
+        private Registered(NodeId client, long registration, long lastActive, long lastIndex) {
             this.client = client;
+            this.registration = registration;
             this.lastActive = lastActive;
+            this.lastIndex = lastIndex;
+        }
+
+        /** An entry of time {@code time} at {@code index} was applied in this session. */
+        private void touch(long time, long index) {
+            lastActive = time;
+            lastIndex = index;
         }
     }
+
+    /**
+     * What applying a registration did (ADR-0030): the {@code session} it names, its own index when it
+     * opened one and an earlier copy's otherwise, and the sessions it evicted first, with their clients.
+     */
+    record Registration(long session, SortedMap<Long, NodeId> evicted) {}
 
     private final TreeMap<NodeId, Numbers> implicit = new TreeMap<>();
     private final TreeMap<Long, Registered> registered = new TreeMap<>();
 
     /**
-     * Records the request of an applied entry of time {@code time}: in its implicit session, which
-     * every client has; or in its registered session, if this server has a record of it for that
-     * client, which then was active at {@code time}, a duplicate included.
+     * Records the request of an applied entry at {@code index}, of time {@code time}: in its implicit
+     * session, which every client has; or in its registered session, if this server has a record of it
+     * for that client, which then was active at {@code time} and {@code index}, a duplicate included.
      */
-    Verdict execute(RequestId request, long time) {
+    Verdict execute(RequestId request, long time, long index) {
         if (request.session() == 0) {
             Numbers numbers = implicit.computeIfAbsent(request.client(), client -> new Numbers());
             return numbers.execute(request) ? Verdict.RUNS : Verdict.DUPLICATE;
@@ -77,7 +102,7 @@ final class Sessions {
         if (session == null || !session.client.equals(request.client())) {
             return Verdict.EXPIRED;
         }
-        session.lastActive = time;
+        session.touch(time, index);
         return session.numbers.execute(request) ? Verdict.RUNS : Verdict.DUPLICATE;
     }
 
@@ -97,12 +122,44 @@ final class Sessions {
         return numbers != null && (request.sequence() < numbers.floor || numbers.executed.contains(request.sequence()));
     }
 
-    /** Opens {@code client}'s registered session {@code session}, the index of its registration entry, of time {@code time}. */
-    void open(long session, NodeId client, long time) {
+    /**
+     * ADR-0030: applies the registration entry at {@code index}, of time {@code time}. If an open session
+     * of the same client was opened by a registration with the same number, this is a copy of it: it opens
+     * nothing and is activity in that session. Otherwise, while {@code bound} sessions or more are open (0
+     * sets no bound), the least recently used is evicted, and then the registration opens session
+     * {@code index}.
+     */
+    Registration register(long index, RequestId registration, long time, int bound) {
+        for (var open : registered.entrySet()) {
+            Registered session = open.getValue();
+            if (session.client.equals(registration.client()) && session.registration == registration.sequence()) {
+                session.touch(time, index);
+                return new Registration(open.getKey(), new TreeMap<>());
+            }
+        }
+        var evicted = new TreeMap<Long, NodeId>();
+        while (bound > 0 && registered.size() >= bound) {
+            long leastRecent = registered.firstKey();
+            for (var open : registered.entrySet()) {
+                if (open.getValue().lastIndex < registered.get(leastRecent).lastIndex) {
+                    leastRecent = open.getKey();
+                }
+            }
+            evicted.put(leastRecent, registered.remove(leastRecent).client);
+        }
+        open(index, registration, time);
+        return new Registration(index, evicted);
+    }
+
+    /**
+     * Opens session {@code session}, the index of {@code registration}'s entry, of time {@code time}, for
+     * the registration's client; that entry is its latest.
+     */
+    void open(long session, RequestId registration, long time) {
         if (registered.containsKey(session)) {
             throw new IllegalStateException("Session " + session + " is already open");
         }
-        registered.put(session, new Registered(client, time));
+        registered.put(session, new Registered(registration.client(), registration.sequence(), time, session));
     }
 
     /**
@@ -145,8 +202,8 @@ final class Sessions {
     /** The registered sessions open now, by identifier, as a snapshot keeps them. */
     SortedMap<Long, RegisteredSession> registered() {
         var copy = new TreeMap<Long, RegisteredSession>();
-        registered.forEach((id, session) -> copy.put(id, new RegisteredSession(session.client,
-                session.numbers.executed, session.numbers.floor, session.lastActive)));
+        registered.forEach((id, session) -> copy.put(id, new RegisteredSession(session.client, session.registration,
+                session.numbers.executed, session.numbers.floor, session.lastActive, session.lastIndex)));
         return copy;
     }
 
@@ -175,7 +232,7 @@ final class Sessions {
         snapshot.sessions().forEach((client, numbers) -> numbersOf(client).executed.addAll(numbers));
         snapshot.floors().forEach((client, floor) -> numbersOf(client).floor = floor);
         snapshot.registered().forEach((id, kept) -> {
-            var session = new Registered(kept.client(), kept.lastActive());
+            var session = new Registered(kept.client(), kept.registration(), kept.lastActive(), kept.lastIndex());
             session.numbers.executed.addAll(kept.executed());
             session.numbers.floor = kept.floor();
             registered.put(id, session);

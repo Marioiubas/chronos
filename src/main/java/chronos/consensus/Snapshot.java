@@ -60,6 +60,11 @@ public record Snapshot(long index, long term, SortedMap<String, String> values,
                 throw new IllegalArgumentException("A registered session is named by an index the snapshot covers, not "
                         + session.getKey());
             }
+            long latest = session.getValue().lastIndex();
+            if (latest < session.getKey() || latest > index) {
+                throw new IllegalArgumentException("A session's latest entry lies between its registration and the "
+                        + "snapshot's index (ADR-0030), not at " + latest);
+            }
         }
     }
 

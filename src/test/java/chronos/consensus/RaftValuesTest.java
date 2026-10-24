@@ -954,6 +954,6 @@ public final class RaftValuesTest {
 
     /** Whether the request runs in its implicit session (ADR-0016, ADR-0022). */
     private static boolean runs(Sessions sessions, RequestId request) {
-        return sessions.execute(request, 0) == Sessions.Verdict.RUNS;
+        return sessions.execute(request, 0, 1) == Sessions.Verdict.RUNS;
     }
 }

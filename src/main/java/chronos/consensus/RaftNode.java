@@ -98,6 +98,12 @@ import java.util.TreeSet;
  * with its tick; before applying an entry, a server expires every registered session last active
  * more than the timeout before that entry's time, and observes {@link SessionExpired}. A
  * {@link #KEEPALIVE} request only keeps its session active.
+ *
+ * <p>Sessions, continued (v1.19, ADR-0030; Ongaro 2014, §6.3): a registration whose client and number
+ * match an open session's is a duplicate: it opens nothing, is activity in that session, and its leader
+ * answers with that session. With a positive {@link RaftConfig#maxSessions()}, a registration that would
+ * open one session too many first evicts the open session whose latest entry has the lowest index,
+ * observed as an evicted {@link SessionExpired}.
  */
 public final class RaftNode implements NodeBehavior {
     public static final String ELECTION_TIMER = "election";
@@ -161,6 +167,8 @@ public final class RaftNode implements NodeBehavior {
     private final Sessions sessions = new Sessions();
     /** How many commands the snapshot had executed; 0 without one. */
     private long snapshotExecuted;
+    /** ADR-0030: the most registered sessions open at once so far, across crashes; for measurement only. */
+    private int peakSessions;
     private final TreeMap<NodeId, Long> nextIndex = new TreeMap<>();
     private final TreeMap<NodeId, Long> matchIndex = new TreeMap<>();
     /** Peers whose AppendReply of this leader's term arrived since its last quorum check; each leadership starts it empty. */
@@ -361,6 +369,14 @@ public final class RaftNode implements NodeBehavior {
     /** How many registered client sessions this server's state machine has open (ADR-0023). */
     public int liveSessions() {
         return sessions.live();
+    }
+
+    /**
+     * The most registered client sessions this server's state machine had open at once, in any of its
+     * incarnations (ADR-0030): a measurement, not state that a crash resets.
+     */
+    public int peakSessions() {
+        return peakSessions;
     }
 
     /**
@@ -1489,9 +1505,11 @@ public final class RaftNode implements NodeBehavior {
 
     /**
      * Apply committed entries in index order. First the sessions the entry's time leaves idle too
-     * long expire (ADR-0023). A registration opens its client's session; a request its session has
-     * already executed, or that lies below the session's floor, is ignored (ADR-0016, ADR-0022); one
-     * in a session without a record does not run. The leader that appended a request's entry, which
+     * long expire (ADR-0023). A registration opens its client's session, unless it is a copy of the
+     * registration of a session still open, which it then names (ADR-0030); one that would open a
+     * session beyond {@link RaftConfig#maxSessions()} first evicts the least recently used. A request
+     * its session has already executed, or that lies below the session's floor, is ignored (ADR-0016,
+     * ADR-0022); one in a session without a record does not run. The leader that appended a request's entry, which
      * is an entry of its own term, answers the client. Then compact, if the threshold is reached.
      */
     private void apply(NodeContext context) {
@@ -1502,10 +1520,16 @@ public final class RaftNode implements NodeBehavior {
                     .forEach((session, client) -> context.observe(new SessionExpired(index, client, session)));
             RequestId request = entry.request();
             Sessions.Verdict verdict = Sessions.Verdict.RUNS;
+            long session = 0;
             if (entry.command().equals(REGISTER)) {
-                sessions.open(index, request.client(), entry.time());
+                var registration = sessions.register(index, request, entry.time(), config.maxSessions());
+                registration.evicted().forEach((evicted, client) ->
+                        context.observe(new SessionExpired(index, client, evicted, true)));
+                session = registration.session();
+                verdict = session == index ? Sessions.Verdict.RUNS : Sessions.Verdict.DUPLICATE;
+                peakSessions = Math.max(peakSessions, sessions.live());
             } else if (request != null) {
-                verdict = sessions.execute(request, entry.time());
+                verdict = sessions.execute(request, entry.time(), index);
             }
             if (verdict == Sessions.Verdict.RUNS) {
                 stateMachine.add(entry.command());
@@ -1515,7 +1539,7 @@ public final class RaftNode implements NodeBehavior {
                     verdict == Sessions.Verdict.EXPIRED));
             if (request != null && role == Role.LEADER && entry.term() == currentTerm) {
                 context.send(request.client(), entry.command().equals(REGISTER)
-                        ? new RegisterReply(request.sequence(), index, context.self())
+                        ? new RegisterReply(request.sequence(), session, context.self())
                         : verdict == Sessions.Verdict.EXPIRED ? ClientReply.sessionExpired(request.sequence(), context.self())
                         : new ClientReply(request.sequence(), true, context.self()));
             }
@@ -1549,6 +1573,7 @@ public final class RaftNode implements NodeBehavior {
         if (snapshot != null) {
             values.putAll(snapshot.values());
             sessions.load(snapshot);
+            peakSessions = Math.max(peakSessions, sessions.live());
         }
         snapshotExecuted = snapshot == null ? 0 : snapshot.executed();
         commitIndex = snapshotIndex();
