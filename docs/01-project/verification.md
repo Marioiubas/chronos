@@ -9,9 +9,49 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.15 lab-membership gate — 2026-10-24 (pending)
+## v1.15 lab-membership gate — 2026-10-24 (passed)
 
-The gate runs from a clean worktree at the revision that records this probe.
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `4f3cf65`, checked out in a separate `git worktree`. It
+contains:
+- ADR-0026 `d902dfd`, and the membership controls `a187de7`;
+- EXP-0030's pre-registration `478a5d2`, its datasets `8dcaa4b`, and its
+  record `8b5af60`;
+- the notes `60ef132`, the probe's fixes and tests `98fd4e2`, and the probe
+  record and status `4f3cf65`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `4f3cf65` | **Passed**, exit 0. 454 passed, 0 failed, 454 total. Architecture rules hold in 95 deterministic-package sources and 11 Swing/AWT sources. 129 Markdown files and 1197 local links. Forty-six packaged runs matched their fixtures and repeated their output |
+| `report` on all twenty-four committed plans at `4f3cf65`, compared below the provenance line | All 76 committed CSVs equal: EXP-0002, 0011, 0013 to 0022, both EXP-0023 plans, EXP-0024, both EXP-0025 plans, both EXP-0026 plans, EXP-0027, EXP-0028, EXP-0029, and EXP-0030 (25030 runs) |
+
+**Hashes at `4f3cf65`:** JAR SHA-256 `751f599a…9a15f20`, with
+`Chronos-Source-Digest` `a17d24c7…`. EXP-0030 ran at `478a5d2`, before the
+probe's fixes; its datasets regenerate unchanged here, as every other
+committed dataset does.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `4f3cf65`, each run under a five-minute limit, all four at the first
+attempt. With `spares=1 leasevote=on clients=1`:
+- n1 led from t=41; the client n7 wrote `x=2` and read `x`, answered `2 @3`;
+- the partition, the heal, and the transfer back to n1 as in earlier
+  walkthroughs;
+- Add to cluster with the spare n6 selected: at t=197 the leader's membership
+  was n1 to n6, and n6 was no longer drawn outside;
+- Remove from cluster with n2 selected: at t=207 the membership was n1, n3,
+  n4, n5, n6; n2 was drawn with the dashed ring and the legend's "outside"
+  entry, its members row still listing itself (it had not yet received the
+  entry removing it), with Add to cluster enabled and Remove from cluster
+  disabled;
+- the recorded script (`add n1 n6`, `remove n1 n2`) replayed headlessly to the
+  same view.
+
+The runs with `leasevote=on lease=1100 clients=2 reads=lease`, with
+`expiry=40 clients=2`, and without options passed as in v1.14's gate.
 
 **Mutation probe** of the new code at `8b5af60`, from a clean worktree, with a
 no-op control that passed both `test` and `verify` (454 tests). Whole-file

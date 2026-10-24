@@ -17,9 +17,10 @@ EXP-0022); v1.8 leadership transfer (ADR-0019, EXP-0023); v1.9 snapshots and log
 compaction (ADR-0020, EXP-0024); v1.10 membership changes (ADR-0021, EXP-0025);
 v1.11 client features (ADR-0022, EXP-0026); v1.12 session expiry (ADR-0023,
 EXP-0027); v1.13 lease-based reads with clocks that drift (ADR-0024, EXP-0028);
-v1.14 availability under message loss (ADR-0025, EXP-0029).
+v1.14 availability under message loss (ADR-0025, EXP-0029); v1.15 membership
+controls in the laboratory (ADR-0026, EXP-0030).
 **In progress:** the six milestones the owner chose after v1.11, in order
-(backlog): v1.15 membership controls in the laboratory (ADR-0026) next.
+(backlog): v1.16 one probe round for many reads (ADR-0027) next.
 Each needs an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are

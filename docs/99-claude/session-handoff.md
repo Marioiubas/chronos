@@ -11,8 +11,8 @@ tags: [chronos]
 
 ## Current state (2026-10-23)
 
-**v0.1 through v1.14 are complete; v1.15 is in its verification** (probe and
-gate). The owner chose each milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.15 are complete; v1.16 is next.** The owner chose each
+milestone after the original roadmap ended at v1.0.
 - **v1.15 membership controls in the laboratory:**
   [ADR-0026](../05-decisions/0026-lab-membership-controls.md),
   [EXP-0030](../06-experiments/EXP-0030-lab-membership-replay.md), and the
@@ -153,19 +153,18 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: finish v1.15's verification, then v1.16
+## Next step: v1.16, one probe round for many reads
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
-("okay go ahead 1-6 in order"). v1.12, v1.13, and v1.14 are complete, and v1.15
-lacks only its probe record and gate; the rest follow, each with its ADR first
-and each finished and verified before the next:
+("okay go ahead 1-6 in order"). v1.12 to v1.15 are complete; the rest follow,
+each with its ADR first and each finished and verified before the next:
 1. ~~session expiry, and client scenarios whose faults come at fixed ticks~~
    (v1.12, done);
 2. ~~lease-based reads with clocks that drift~~ (v1.13, done);
 3. ~~availability under loss~~ (v1.14, done);
-4. **v1.15: membership controls in the laboratory** (ADR-0026; probe and
-   gate);
-5. v1.16: one probe round for many of the leader's own reads;
+4. ~~membership controls in the laboratory~~ (v1.15, done);
+5. **v1.16: one probe round for many of the leader's own reads** (next;
+   ADR-0027);
 6. v1.17: FIFO client order as an option.
 
 At the owner's request ("map the plan for v 1.16 and v1.17 … with sub
@@ -176,6 +175,11 @@ and a gate. The plans live in the session's scratch space, not in the
 repository; what reaches the branch is recorded in each milestone's journal.
 
 **Lessons from v1.15:**
+- A long background job needs a way to resume. A container restart stopped the
+  regression after 493 of 933 mutants; because each mutant's result is a line
+  in a log, the remaining 440 could be listed and run again without repeating
+  any. A waiter that searches for a process by its command line must not match
+  its own.
 - Re-run a prototype's development runs on the code that will be committed.
   EXP-0030's 600 development rows were produced before the echo correction;
   run again on the corrected base, they matched row for row, so the
