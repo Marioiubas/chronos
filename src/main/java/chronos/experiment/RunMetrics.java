@@ -38,8 +38,8 @@ import java.util.TreeSet;
 /**
  * Every {@link Metric} of one finished run, computed from the typed trace and the final
  * cluster, never from text. A value is missing only where a metric says so. Client, read,
- * transfer, snapshot, membership, and session metrics (ADR-0016, ADR-0018, ADR-0019, ADR-0020, ADR-0021,
- * ADR-0022, ADR-0023) are 0 in a run without them, except {@link Metric#CLIENT_FINISH}, which is then missing; {@link Metric#ENTRIES_SENT} and {@link Metric#MAX_LOG} are measured
+ * transfer, snapshot, membership, and session metrics, and probe rounds (ADR-0016, ADR-0018, ADR-0019,
+ * ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0027) are 0 in a run without them, except {@link Metric#CLIENT_FINISH}, which is then missing; {@link Metric#ENTRIES_SENT} and {@link Metric#MAX_LOG} are measured
  * in every run. No-op, configuration, registration, and keep-alive entries are not client commands,
  * so the accepted and applied counts, and the client metrics, leave them out.
  */
@@ -90,6 +90,8 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         var registrations = new TreeSet<Long>();
         var expiredSessions = new TreeSet<Long>();
         long expiredReplies = 0;
+        // Probe rounds as leader, term, and round (ADR-0027).
+        var rounds = new TreeSet<String>();
         for (TraceEvent event : cluster.network().trace()) {
             switch (event) {
                 case TraceEvent.Sent(_, Message message) -> {
@@ -99,7 +101,12 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                         case ClientRequest request when isClientCommand(request.command()) -> requests++;
                         case ClientReply reply when reply.expired() -> expiredReplies++;
                         case RaftMessage.InstallSnapshot _ -> snapshotsSent++;
-                        case RaftMessage.AppendEntries append -> entriesSent += append.entries().size();
+                        case RaftMessage.AppendEntries append -> {
+                            entriesSent += append.entries().size();
+                            if (append.probe() > 0) {
+                                rounds.add(message.source() + " " + append.term() + " " + append.probe());
+                            }
+                        }
                         default -> { }
                     }
                 }
@@ -195,6 +202,7 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         values.put(Metric.LEASE_READS, OptionalLong.of(reads.stream().filter(read -> read.read().lease()).count()));
         values.put(Metric.LEASE_FALLBACKS, OptionalLong.of(reads.stream()
                 .filter(read -> read.read().mode() == ReadMode.LEASE && !read.read().lease()).count()));
+        values.put(Metric.PROBE_ROUNDS, OptionalLong.of(rounds.size()));
         List<Transfers.Outcome> transfers = Transfers.of(cluster.network().trace());
         List<Transfers.Outcome> handedOver = transfers.stream()
                 .filter(transfer -> transfer.result() == Transfers.Result.COMPLETED).toList();

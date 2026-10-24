@@ -250,6 +250,18 @@ public final class ExperimentPlanTest {
                 "metrics transfers\nmetrics clients\n")));
         assertRejected("Charting transfers_aborted needs the line metrics transfers", base + "chart transfers_aborted\n");
         assertRejected("Line 6: Only one metrics transfers line", base + "metrics transfers\nmetrics transfers\n");
+        // ADR-0027: metrics rounds; probe_rounds is charted only with it.
+        String rounding = "# chronos-experiment/1 name=o\nscenario readers-read-index-batchreads\nseeds 1\n"
+                + "conditions jitter=0 loss=0\nchart probe_rounds\nmetrics reads\nmetrics rounds\n";
+        var rounds = ExperimentPlan.parse(rounding);
+        assertEquals(java.util.Set.of(Metric.Group.READS, Metric.Group.ROUNDS), rounds.measured());
+        assertEquals(List.of(Metric.PROBE_ROUNDS), rounds.charts());
+        assertEquals(rounding, rounds.format());
+        assertEquals(rounds, ExperimentPlan.parse(rounding.replace("metrics reads\nmetrics rounds\n",
+                "metrics rounds\nmetrics reads\n")));
+        assertRejected("Charting probe_rounds needs the line metrics rounds", base + "chart probe_rounds\n");
+        assertRejected("Charting probe_rounds needs the line metrics rounds", base + "chart probe_rounds\nmetrics reads\n");
+        assertRejected("Line 6: Only one metrics rounds line", base + "metrics rounds\nmetrics rounds\n");
         assertThrows(IllegalArgumentException.class, () -> new ExperimentPlan("p", List.of("a"), List.of(1L),
                 List.of(new Variation(0, 0)), List.of(), List.of(), List.of(), java.util.Set.of(Metric.Group.RUN)));
         // The plan is a value: it keeps a copy of the groups it was given, as it does of its lists.

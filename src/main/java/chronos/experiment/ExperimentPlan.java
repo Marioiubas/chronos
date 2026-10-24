@@ -33,8 +33,9 @@ import java.util.stream.Collectors;
  * a plan without them means what it meant before, and without {@code cluster} lines each
  * scenario runs on its own cluster. Either every {@code cluster} line names a latency or none
  * does (ADR-0017), and likewise a snapshot threshold (ADR-0020). Each {@code metrics} line adds
- * one optional {@link Metric.Group}: clients (ADR-0016), reads (ADR-0018), transfers (ADR-0019),
- * or snapshots (ADR-0020); only a plan that measures a group may chart its metrics.
+ * one optional {@link Metric.Group}: clients (ADR-0016), reads (ADR-0018), transfers (ADR-0019), snapshots
+ * (ADR-0020), membership (ADR-0021), sessions and load (ADR-0022), expiry (ADR-0023), lease (ADR-0024), or
+ * rounds (ADR-0027); only a plan that measures a group may chart its metrics.
  */
 public record ExperimentPlan(String name, List<String> scenarios, List<Long> seeds,
         List<Variation> variations, List<Metric> charts, List<Series> series, List<ClusterShape> clusters,

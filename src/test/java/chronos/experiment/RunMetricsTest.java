@@ -32,7 +32,8 @@ public final class RunMetricsTest {
                 new TestCase("RunMetricsTest.equalCommandsAtDifferentIndexesAreDistinctEntries", suite::equalCommandsAtDifferentIndexesAreDistinctEntries),
                 new TestCase("RunMetricsTest.clientMetricsCountRequestsAnswersAndExecutions", suite::clientMetricsCountRequestsAnswersAndExecutions),
                 new TestCase("RunMetricsTest.reorderingCountsFirstExecutions", suite::reorderingCountsFirstExecutions),
-                new TestCase("RunMetricsTest.expiryMetricsTakeTheBusiestServerAndSkipKeepAlives", suite::expiryMetricsTakeTheBusiestServerAndSkipKeepAlives)
+                new TestCase("RunMetricsTest.expiryMetricsTakeTheBusiestServerAndSkipKeepAlives", suite::expiryMetricsTakeTheBusiestServerAndSkipKeepAlives),
+                new TestCase("RunMetricsTest.probeRoundsCountDistinctRoundsOfEachLeaderAndTerm", suite::probeRoundsCountDistinctRoundsOfEachLeaderAndTerm)
         );
     }
 
@@ -262,5 +263,65 @@ public final class RunMetricsTest {
         assertEquals(0L, value(metrics, Metric.SESSIONS_EXPIRED));
         assertEquals(0L, value(metrics, Metric.EXPIRED_REPLIES));
         assertEquals(List.of(), cluster.violations());
+    }
+
+    /** The AppendEntries handed to the network, as source, term, and probe, in trace order. */
+    private static List<List<Long>> probesSent(RaftCluster cluster) {
+        return cluster.network().trace().stream()
+                .filter(event -> event instanceof chronos.network.TraceEvent.Sent(_, chronos.network.Message message)
+                        && message.body() instanceof chronos.consensus.RaftMessage.AppendEntries)
+                .map(event -> ((chronos.network.TraceEvent.Sent) event).message())
+                .map(message -> List.of((long) message.source().number(),
+                        ((chronos.consensus.RaftMessage.AppendEntries) message.body()).term(),
+                        ((chronos.consensus.RaftMessage.AppendEntries) message.body()).probe()))
+                .toList();
+    }
+
+    private void probeRoundsCountDistinctRoundsOfEachLeaderAndTerm() {
+        // ADR-0027: a client reads x 30 times at the leader, one read at a time; each read starts a round. n1 leads
+        // term 1, crashes at t=70 and recovers at t=71, so its rounds restart at 1. Another server leads term 2 and
+        // is handed TransferLeadership(n1) at t=150 (the input changes nothing at a server that does not lead), so
+        // n1 leads again, and its rounds of term 3 start at 1 again.
+        var servers = List.of(N1, N2, new NodeId(3));
+        var reader = new RaftClient(servers, java.util.Collections.nCopies(30, "?x"),
+                chronos.consensus.ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 40, 20));
+        var cluster = RaftCluster.withClients(Topology.fullMesh(4, 2), CONFIG, NetworkConditions.FIXED,
+                java.util.Map.of(new NodeId(4), reader));
+        cluster.network().scheduleCrash(new SimTime(70), N1);
+        cluster.network().scheduleRecover(new SimTime(71), N1);
+        for (NodeId server : servers.subList(1, 3)) {
+            cluster.network().scheduleInput(new SimTime(150), server, new chronos.consensus.TransferLeadership(N1));
+        }
+        cluster.network().runUntil(new SimTime(400), 100_000);
+        var metrics = RunMetrics.of(new ScenarioRun(cluster, 0));
+        List<List<Long>> sent = probesSent(cluster);
+        // n1 sent round 1 in two terms: a count keyed without the term would merge them.
+        assertEquals(List.of(1L, 3L), sent.stream().filter(probe -> probe.get(0) == 1 && probe.get(2) == 1)
+                .map(probe -> probe.get(1)).distinct().toList());
+        long rounds = sent.stream().filter(probe -> probe.get(2) > 0).distinct().count();
+        assertEquals(rounds, value(metrics, Metric.PROBE_ROUNDS));
+        assertTrue(rounds > sent.stream().filter(probe -> probe.get(2) > 0).map(probe -> List.of(probe.get(0), probe.get(2)))
+                .distinct().count());
+        // A round goes out more than once (heartbeats carry it while reads wait), and is counted once; heartbeats
+        // without a round (probe 0) are not counted.
+        assertTrue(sent.stream().filter(probe -> probe.get(2) > 0).count() > rounds);
+        assertTrue(sent.stream().distinct().count() > rounds);
+        assertTrue(rounds > 30);
+        assertEquals(List.of(), cluster.violations());
+
+        // Without reads no round goes out. With a lease bound every broadcast is a round of its own (V16-m2): the
+        // leader's first broadcast and one per heartbeat; a resend to one follower carries the current round.
+        var quiet = cluster(NetworkConditions.FIXED);
+        quiet.network().runUntil(new SimTime(100), 100_000);
+        assertEquals(0L, value(RunMetrics.of(new ScenarioRun(quiet, 0)), Metric.PROBE_ROUNDS));
+        var leasing = new RaftCluster(Topology.fullMesh(5, 2), CONFIG.withPreVote(true).withLeaseBound(1000),
+                NetworkConditions.FIXED);
+        leasing.network().runUntil(new SimTime(100), 100_000);
+        var leased = RunMetrics.of(new ScenarioRun(leasing, 0));
+        assertEquals(1L, value(leased, Metric.LEADER_TERMS));
+        long heartbeats = leasing.network().trace().stream().filter(event -> event instanceof chronos.network.TraceEvent
+                .TimerFired(_, _, String timer) && timer.equals(RaftNode.HEARTBEAT_TIMER)).count();
+        assertTrue(heartbeats > 0);
+        assertEquals(1 + heartbeats, value(leased, Metric.PROBE_ROUNDS));
     }
 }

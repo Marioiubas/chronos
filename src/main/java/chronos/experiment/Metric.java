@@ -8,8 +8,8 @@ import java.util.Locale;
  * {@link Group#CLIENTS} metrics (ADR-0016), the {@link Group#READS} metrics (ADR-0018), the
  * {@link Group#TRANSFERS} metrics (ADR-0019), the {@link Group#SNAPSHOTS} metrics (ADR-0020), the
  * {@link Group#MEMBERSHIP} metrics (ADR-0021), the {@link Group#SESSIONS} and {@link Group#LOAD}
- * metrics (ADR-0022), the {@link Group#EXPIRY} metrics (ADR-0023), and the {@link Group#LEASE} metrics
- * (ADR-0024) are columns only in plans that ask for them.
+ * metrics (ADR-0022), the {@link Group#EXPIRY} metrics (ADR-0023), the {@link Group#LEASE} metrics
+ * (ADR-0024), and the {@link Group#ROUNDS} metrics (ADR-0027) are columns only in plans that ask for them.
  */
 public enum Metric {
     /** Scheduler events processed. */
@@ -110,14 +110,20 @@ public enum Metric {
     /** Lease reads a leader answered under its lease, without a round (ADR-0024). */
     LEASE_READS(Group.LEASE),
     /** Lease reads a leader answered as ReadIndex reads, holding no lease. */
-    LEASE_FALLBACKS(Group.LEASE);
+    LEASE_FALLBACKS(Group.LEASE),
+    /**
+     * Probe rounds leaders sent: distinct leader, term, and round among the AppendEntries handed to the network
+     * with a round (ADR-0027). With a lease bound every broadcast is a round of its own and the messages carry its
+     * number, so this then counts broadcasts, not read rounds.
+     */
+    PROBE_ROUNDS(Group.ROUNDS);
 
     /**
      * Which metrics a plan gets: always {@link #RUN}; each other group with the plan line
      * {@code metrics LABEL}, for example {@code metrics clients}.
      */
     public enum Group {
-        RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP, SESSIONS, LOAD, EXPIRY, LEASE;
+        RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP, SESSIONS, LOAD, EXPIRY, LEASE, ROUNDS;
 
         /** The name a {@code metrics} line uses, for example {@code clients}. */
         public String label() {
