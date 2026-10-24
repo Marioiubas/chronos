@@ -8,6 +8,7 @@ import chronos.network.NetworkConditions;
 import chronos.network.Topology;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
 
@@ -60,6 +61,7 @@ public final class ExperimentRunnerTest {
                 new TestCase("ExperimentRunnerTest.clusterPlansAddClusterColumnsToEveryTable", suite::clusterPlansAddClusterColumnsToEveryTable),
                 new TestCase("ExperimentRunnerTest.clustersTooSmallForAScenarioFailBeforeAnythingRuns", suite::clustersTooSmallForAScenarioFailBeforeAnythingRuns),
                 new TestCase("ExperimentRunnerTest.clusterLatencyIsAFifthColumnInEveryTable", suite::clusterLatencyIsAFifthColumnInEveryTable),
+                new TestCase("ExperimentRunnerTest.driftIsAColumnAfterLossOnlyWhenNamed", suite::driftIsAColumnAfterLossOnlyWhenNamed),
                 new TestCase("ExperimentRunnerTest.timelineSummaryDescribesEachGroupsTimeMetrics", suite::timelineSummaryDescribesEachGroupsTimeMetrics),
                 new TestCase("ExperimentRunnerTest.clientMetricsAreColumnsOnlyWhenThePlanAsks", suite::clientMetricsAreColumnsOnlyWhenThePlanAsks)
         );
@@ -301,6 +303,71 @@ public final class ExperimentRunnerTest {
             var timeline = new ArrayList<>(same.timelines().rows().get(i));
             timeline.remove(5);
             assertEquals(own.timelines().rows().get(i), timeline);
+        }
+    }
+
+    private void driftIsAColumnAfterLossOnlyWhenNamed() {
+        // ADR-0029: conditions that name a drift add a drift column after loss in every table, and each run draws its
+        // servers' clocks from it.
+        int[] calls = {0};
+        var three = new ClusterShape(3, 20, 40, 8);
+        var drifts = List.of(new Variation(0, 0, OptionalInt.of(0)), new Variation(0, 0, OptionalInt.of(300)));
+        var plan = new ExperimentPlan("p", List.of("quiet"), List.of(1L, 2L), drifts, List.of(), List.of(Series.TERM),
+                List.of(three));
+        var results = runner(calls).execute(plan);
+        assertEquals(2 * 2, calls[0]);
+        var identity = List.of("scenario", "nodes", "timeout_min", "timeout_max", "heartbeat", "seed", "jitter", "loss",
+                "drift");
+        assertEquals(identity, ExperimentRunner.runColumns(plan));
+        var group = List.of("scenario", "nodes", "timeout_min", "timeout_max", "heartbeat", "jitter", "loss", "drift");
+        assertEquals(group, ExperimentRunner.groupColumns(plan));
+        assertEquals(identity, results.runs().columns().subList(0, identity.size()));
+        assertEquals(Metric.values()[0].column(), results.runs().columns().get(identity.size()));
+        assertEquals(identity, results.timelines().columns().subList(0, identity.size()));
+        assertEquals("end_tick", results.timelines().columns().get(identity.size()));
+        assertEquals(group, results.series().columns().subList(0, group.size()));
+        assertEquals("series", results.series().columns().get(group.size()));
+        var summary = ExperimentRunner.summarize(plan, results.runs());
+        assertEquals(group, summary.columns().subList(0, group.size()));
+        assertEquals(List.of("0", "300"), summary.column("drift"));
+        var timelineSummary = ExperimentRunner.summarizeTimelines(plan, results.timelines());
+        assertEquals(group, timelineSummary.columns().subList(0, group.size()));
+        assertEquals(List.of("0", "300"), timelineSummary.column("drift"));
+        // Rows carry their drift: runs go conditions, then seed.
+        assertEquals(List.of("quiet", "3", "20", "40", "8", "1", "0", "0", "0"), results.runs().rows().get(0).subList(0, 9));
+        assertEquals(List.of("quiet", "3", "20", "40", "8", "1", "0", "0", "300"), results.runs().rows().get(2).subList(0, 9));
+        assertEquals(List.of("0", "0", "300", "300"), results.timelines().column("drift"));
+        // Each drift-300 row is that run under drift 300. At seed 1 the three servers draw 1028, 1007, and 862: n3,
+        // first to time out with exact clocks (31 ticks, leading at t=35), now fires at ceil(31000 / 862) = 36, after
+        // n1's timeout of 32 at ceil(32000 / 1028) = 32, so n1 leads at t=36 instead.
+        var drifted = RunMetrics.of(new Quiet("quiet", false, new int[1]).run(new NetworkConditions(1, 0, 0, 300), three));
+        assertEquals(Long.toString(drifted.get(Metric.FIRST_LEADER_TICK).orElseThrow()),
+                results.runs().column("first_leader_tick").get(2));
+        assertEquals("35", results.runs().column("first_leader_tick").get(0));
+        assertEquals("36", results.runs().column("first_leader_tick").get(2));
+        // A drift of 0 draws nothing: each row is the row of the plan without a drift, less its drift cell.
+        var zeroPlan = new ExperimentPlan("p", List.of("quiet"), List.of(1L, 2L), drifts.subList(0, 1), List.of(),
+                List.of(Series.TERM), List.of(three));
+        var plainPlan = new ExperimentPlan("p", List.of("quiet"), List.of(1L, 2L), List.of(new Variation(0, 0)),
+                List.of(), List.of(Series.TERM), List.of(three));
+        assertEquals(identity.subList(0, identity.size() - 1), ExperimentRunner.runColumns(plainPlan));
+        assertEquals(group.subList(0, group.size() - 1), ExperimentRunner.groupColumns(plainPlan));
+        var named = runner(calls).execute(zeroPlan);
+        var unnamed = runner(calls).execute(plainPlan);
+        assertEquals(2, named.runs().rows().size());
+        assertEquals(unnamed.runs().rows().size(), named.runs().rows().size());
+        for (int i = 0; i < named.runs().rows().size(); i++) {
+            var row = new ArrayList<>(named.runs().rows().get(i));
+            assertEquals("0", row.remove(8));
+            assertEquals(unnamed.runs().rows().get(i), row);
+            var timeline = new ArrayList<>(named.timelines().rows().get(i));
+            assertEquals("0", timeline.remove(8));
+            assertEquals(unnamed.timelines().rows().get(i), timeline);
+        }
+        for (int i = 0; i < named.series().rows().size(); i++) {
+            var sample = new ArrayList<>(named.series().rows().get(i));
+            assertEquals("0", sample.remove(7));
+            assertEquals(unnamed.series().rows().get(i), sample);
         }
     }
 

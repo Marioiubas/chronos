@@ -6,6 +6,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
@@ -32,10 +33,13 @@ import java.util.stream.Collectors;
  * lines (ADR-0014), {@code cluster} lines (ADR-0015), and {@code metrics} lines are optional:
  * a plan without them means what it meant before, and without {@code cluster} lines each
  * scenario runs on its own cluster. Either every {@code cluster} line names a latency or none
- * does (ADR-0017), and likewise a snapshot threshold (ADR-0020). Each {@code metrics} line adds
+ * does (ADR-0017), and likewise a snapshot threshold (ADR-0020). A {@code conditions} line may end
+ * with {@code drift=D}, the clock drift of every server (ADR-0029); either every conditions line
+ * names one or none does. Each {@code metrics} line adds
  * one optional {@link Metric.Group}: clients (ADR-0016), reads (ADR-0018), transfers (ADR-0019), snapshots
  * (ADR-0020), membership (ADR-0021), sessions and load (ADR-0022), expiry (ADR-0023), lease (ADR-0024),
- * rounds (ADR-0027), or fifo (ADR-0028); only a plan that measures a group may chart its metrics.
+ * rounds (ADR-0027), fifo (ADR-0028), or clocks (ADR-0029); only a plan that measures a group may chart its
+ * metrics.
  */
 public record ExperimentPlan(String name, List<String> scenarios, List<Long> seeds,
         List<Variation> variations, List<Metric> charts, List<Series> series, List<ClusterShape> clusters,
@@ -44,15 +48,36 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
     /** An upper bound that keeps a mistyped range from running for hours. */
     public static final int MAX_SEEDS = 10_000;
 
-    /** The network conditions of one group of runs, without the seed. */
-    public record Variation(long jitter, int loss) {
+    /**
+     * The network conditions of one group of runs, without the seed: jitter, loss, and since ADR-0029 the
+     * clock drift of every server, when the line names one.
+     */
+    public record Variation(long jitter, int loss, OptionalInt drift) {
+        /** The identity column after {@code loss} when the plan's conditions name a drift (ADR-0029). */
+        public static final String DRIFT_COLUMN = "drift";
+
         public Variation {
+            Objects.requireNonNull(drift, "drift");
             // Validate through the type that will use the values.
-            new NetworkConditions(0, jitter, loss);
+            new NetworkConditions(0, jitter, loss, drift.orElse(0));
         }
 
+        /** Conditions without a drift, as before ADR-0029. */
+        public Variation(long jitter, int loss) {
+            this(jitter, loss, OptionalInt.empty());
+        }
+
+        /** The conditions of one run; a drift the line does not name is 0. */
         public NetworkConditions withSeed(long seed) {
-            return new NetworkConditions(seed, jitter, loss);
+            return new NetworkConditions(seed, jitter, loss, drift.orElse(0));
+        }
+
+        /**
+         * The plan text after {@code conditions}, for example {@code jitter=1 loss=50} or
+         * {@code jitter=1 loss=50 drift=300}.
+         */
+        public String format() {
+            return "jitter=" + jitter + " loss=" + loss + (drift.isPresent() ? " drift=" + drift.getAsInt() : "");
         }
     }
 
@@ -94,6 +119,9 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         }
         if (clusters.stream().map(cluster -> cluster.snapshot().isPresent()).distinct().count() > 1) {
             throw new IllegalArgumentException("Either every cluster line names a snapshot threshold or none does");
+        }
+        if (variations.stream().map(variation -> variation.drift().isPresent()).distinct().count() > 1) {
+            throw new IllegalArgumentException("Either every conditions line names a drift or none does");
         }
         if (clusters.stream().map(cluster -> cluster.expiry().isPresent()).distinct().count() > 1) {
             throw new IllegalArgumentException("Either every cluster line names a session timeout or none does");
@@ -139,6 +167,14 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
     }
 
     /**
+     * True when the plan's conditions lines name a clock drift (ADR-0029), which adds a {@code drift} column.
+     * Either every line names one or none does, and a plan has at least one line.
+     */
+    public boolean namesDrift() {
+        return variations.getFirst().drift().isPresent();
+    }
+
+    /**
      * The identity columns the plan's clusters add after {@code scenario}: none without
      * {@code cluster} lines, otherwise {@link ClusterShape#columns()}, the same for every line.
      */
@@ -169,8 +205,7 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         scenarios.forEach(scenario -> text.append("scenario ").append(scenario).append('\n'));
         clusters.forEach(cluster -> text.append("cluster ").append(cluster.format()).append('\n'));
         text.append("seeds ").append(ranges(seeds)).append('\n');
-        variations.forEach(variation -> text.append("conditions jitter=").append(variation.jitter())
-                .append(" loss=").append(variation.loss()).append('\n'));
+        variations.forEach(variation -> text.append("conditions ").append(variation.format()).append('\n'));
         charts.forEach(metric -> text.append("chart ").append(metric.column()).append('\n'));
         series.forEach(line -> text.append("series ").append(line.column()).append('\n'));
         for (Metric.Group group : Metric.Group.values()) {
@@ -291,13 +326,17 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         return seeds;
     }
 
+    /** {@code jitter=J loss=L}, and since ADR-0029 optionally {@code drift=D} after them. */
     private static Variation parseVariation(String argument) {
         String[] pairs = argument.split(" ");
-        if (pairs.length != 2 || !pairs[0].startsWith("jitter=") || !pairs[1].startsWith("loss=")) {
-            throw new IllegalArgumentException("Expected conditions jitter=TICKS loss=PER_MILLE");
+        if (pairs.length < 2 || pairs.length > 3 || !pairs[0].startsWith("jitter=") || !pairs[1].startsWith("loss=")
+                || (pairs.length == 3 && !pairs[2].startsWith("drift="))) {
+            throw new IllegalArgumentException("Expected conditions jitter=TICKS loss=PER_MILLE [drift=PER_MILLE]");
         }
+        OptionalInt drift = pairs.length == 3
+                ? OptionalInt.of(Integer.parseInt(pairs[2].substring("drift=".length()))) : OptionalInt.empty();
         return new Variation(Long.parseLong(pairs[0].substring("jitter=".length())),
-                Integer.parseInt(pairs[1].substring("loss=".length())));
+                Integer.parseInt(pairs[1].substring("loss=".length())), drift);
     }
 
     private static String ranges(List<Long> seeds) {

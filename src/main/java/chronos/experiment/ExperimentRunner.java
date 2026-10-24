@@ -66,22 +66,34 @@ public final class ExperimentRunner {
         }
     }
 
-    /** The columns that identify a run of {@code plan}: {@link #RUN_COLUMNS}, with the cluster's if it has any. */
+    /**
+     * The columns that identify a run of {@code plan}: {@link #RUN_COLUMNS}, with the cluster's if it has any, and
+     * {@code drift} after {@code loss} if its conditions name one (ADR-0029).
+     */
     public static List<String> runColumns(ExperimentPlan plan) {
         return withClusters(plan, RUN_COLUMNS);
     }
 
-    /** The columns that identify a group of {@code plan}: {@link #GROUP_COLUMNS}, with the cluster's if it has any. */
+    /**
+     * The columns that identify a group of {@code plan}: {@link #GROUP_COLUMNS}, with the cluster's if it has any,
+     * and {@code drift} after {@code loss} if its conditions name one (ADR-0029).
+     */
     public static List<String> groupColumns(ExperimentPlan plan) {
         return withClusters(plan, GROUP_COLUMNS);
     }
 
-    /** {@code columns} with the plan's cluster columns after the first; none without {@code cluster} lines. */
+    /**
+     * {@code columns} with the plan's cluster columns after the first, none without {@code cluster} lines, and the
+     * drift column last (after {@code loss}) when the plan's conditions name a drift.
+     */
     private static List<String> withClusters(ExperimentPlan plan, List<String> columns) {
         var all = new ArrayList<String>();
         all.add(columns.getFirst());
         all.addAll(plan.clusterColumns());
         all.addAll(columns.subList(1, columns.size()));
+        if (plan.namesDrift()) {
+            all.add(ExperimentPlan.Variation.DRIFT_COLUMN);
+        }
         return List.copyOf(all);
     }
 
@@ -120,6 +132,11 @@ public final class ExperimentRunner {
             var identity = new ArrayList<>(group);
             identity.addAll(List.of(Long.toString(spec.seed()), jitter, loss));
             group.addAll(List.of(jitter, loss));
+            // ADR-0029: the drift, when the plan names one, is the last identity and group cell.
+            spec.variation().drift().ifPresent(drift -> {
+                identity.add(Integer.toString(drift));
+                group.add(Integer.toString(drift));
+            });
             var runRow = new ArrayList<>(identity);
             for (Metric metric : measured) {
                 runRow.add(cell(metrics.get(metric)));

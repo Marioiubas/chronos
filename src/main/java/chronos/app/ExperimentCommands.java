@@ -70,7 +70,8 @@ final class ExperimentCommands {
      * written. A plan with {@code series} lines also gets its timeline table, the timeline's
      * summary (ADR-0015), the series table, and one line chart per series and conditions
      * (ADR-0014). In a plan with {@code cluster} lines, every chart is drawn once per cluster,
-     * with the cluster's tag in its file name.
+     * with the cluster's tag in its file name. A line chart's file name ends with its conditions'
+     * jitter and loss, and with a drift, {@code -dD} after the loss (ADR-0029).
      */
     static List<String> report(Loaded loaded, Path directory, Provenance provenance) {
         ExperimentPlan plan = loaded.plan();
@@ -119,7 +120,9 @@ final class ExperimentCommands {
                     for (Optional<ClusterShape> cluster : clusters) {
                         for (ExperimentPlan.Variation variation : plan.variations()) {
                             Path png = directory.resolve(plan.name() + "-" + series.column() + tag(cluster) + "-j"
-                                    + variation.jitter() + "-l" + variation.loss() + ".png");
+                                    + variation.jitter() + "-l" + variation.loss()
+                                    + (variation.drift().isPresent() ? "-d" + variation.drift().getAsInt() : "")
+                                    + ".png");
                             var image = new LineChart(lines(plan, results.series(), series, variation, cluster),
                                     CHART_WIDTH, CHART_HEIGHT).render();
                             if (!ImageIO.write(image, "png", png.toFile())) {
@@ -171,7 +174,8 @@ final class ExperimentCommands {
 
     /**
      * One line per scenario: the series' mean over the group's runs at each sampled tick, for
-     * one set of conditions and, in a plan with {@code cluster} lines, one cluster.
+     * one set of conditions (with a drift, only that drift's group: ADR-0029) and, in a plan with
+     * {@code cluster} lines, one cluster.
      */
     static LineData lines(ExperimentPlan plan, ResultTable series, Series which, ExperimentPlan.Variation variation,
             Optional<ClusterShape> cluster) {
@@ -181,6 +185,8 @@ final class ExperimentCommands {
         for (String scenario : plan.scenarios()) {
             var wanted = cells(cluster);
             wanted.putAll(Map.of("scenario", scenario, "jitter", jitter, "loss", loss, "series", which.column()));
+            variation.drift().ifPresent(drift -> wanted.put(ExperimentPlan.Variation.DRIFT_COLUMN,
+                    Integer.toString(drift)));
             ResultTable samples = series.rowsWhere(wanted);
             List<String> ticks = samples.column("tick");
             List<String> means = samples.column("mean");
@@ -190,14 +196,16 @@ final class ExperimentCommands {
             }
             lines.add(new LineData.Line(scenario, points));
         }
+        String drift = variation.drift().isPresent() ? ", drift " + variation.drift().getAsInt() + "‰" : "";
         return new LineData(plan.name() + ": " + which.column(), caption(cluster) + "jitter " + jitter + ", loss " + loss
-                + "‰; mean over " + plan.seeds().size() + " seeds, every " + ExperimentRunner.SERIES_STEP + " ticks",
-                "tick", lines);
+                + "‰" + drift + "; mean over " + plan.seeds().size() + " seeds, every " + ExperimentRunner.SERIES_STEP
+                + " ticks", "tick", lines);
     }
 
     /**
      * One bar per group, for the groups of one cluster in a plan with {@code cluster} lines:
-     * the metric's mean, with a whisker from its minimum to its maximum.
+     * the metric's mean, with a whisker from its minimum to its maximum. A plan that names a
+     * drift adds it to each label (ADR-0029).
      */
     static ChartData chart(ExperimentPlan plan, ResultTable allGroups, Metric metric, Optional<ClusterShape> cluster) {
         ResultTable summary = allGroups.rowsWhere(cells(cluster));
@@ -208,9 +216,11 @@ final class ExperimentCommands {
         List<String> scenarios = summary.column("scenario");
         List<String> jitters = summary.column("jitter");
         List<String> losses = summary.column("loss");
+        List<String> drifts = plan.namesDrift() ? summary.column(ExperimentPlan.Variation.DRIFT_COLUMN) : null;
         var bars = new ArrayList<ChartData.Bar>();
         for (int i = 0; i < means.size(); i++) {
-            String label = wrap(scenarios.get(i)) + "\njitter " + jitters.get(i) + "\nloss " + losses.get(i) + "‰";
+            String label = wrap(scenarios.get(i)) + "\njitter " + jitters.get(i) + "\nloss " + losses.get(i) + "‰"
+                    + (drifts == null ? "" : "\ndrift " + drifts.get(i) + "‰");
             if (means.get(i).isEmpty()) {
                 bars.add(new ChartData.Bar(label + "\n(no data)", 0, 0, 0));
             } else {

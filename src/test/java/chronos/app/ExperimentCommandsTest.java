@@ -44,7 +44,8 @@ public final class ExperimentCommandsTest {
                 new TestCase("ExperimentCommandsTest.aClusterEqualToEachScenariosOwnChangesNoRun", suite::aClusterEqualToEachScenariosOwnChangesNoRun),
                 new TestCase("ExperimentCommandsTest.clustersWithALatencyReplaceEveryScenariosOwn", suite::clustersWithALatencyReplaceEveryScenariosOwn),
                 new TestCase("ExperimentCommandsTest.aLatencyEqualToEachScenariosOwnChangesNoRun", suite::aLatencyEqualToEachScenariosOwnChangesNoRun),
-                new TestCase("ExperimentCommandsTest.latencyPlansTagChartsAndCaptions", suite::latencyPlansTagChartsAndCaptions)
+                new TestCase("ExperimentCommandsTest.latencyPlansTagChartsAndCaptions", suite::latencyPlansTagChartsAndCaptions),
+                new TestCase("ExperimentCommandsTest.driftPlansLabelChartsAndNameLineCharts", suite::driftPlansLabelChartsAndNameLineCharts)
         );
     }
 
@@ -612,6 +613,53 @@ public final class ExperimentCommandsTest {
             assertTrue(data.subtitle().startsWith("cluster nodes=3 timeout=20-40 heartbeat=8 latency=4; jitter 0"));
             var expected = results.series().rowsWhere(java.util.Map.of("latency", "4", "series", "available")).column("mean");
             assertEquals(expected.stream().map(Double::parseDouble).toList(),
+                    data.lines().getFirst().points().stream().map(point -> point.y()).toList());
+        } catch (IOException failed) {
+            throw new AssertionError(failed);
+        }
+    }
+
+    private void driftPlansLabelChartsAndNameLineCharts() {
+        // ADR-0029: conditions that name a drift add a drift column after loss, end each bar label with the drift, and
+        // name each line chart with -dD; a line chart's lines go through its own drift's samples only. The two
+        // conditions differ in their drift alone, so a line that ignored the drift would take both drifts' samples.
+        Path dir = Path.of("build", "experiment-commands-test", "drift");
+        try {
+            Files.createDirectories(dir);
+            Path planFile = dir.resolve("drifted.plan");
+            Files.writeString(planFile, "# chronos-experiment/1 name=drifted\nscenario raft\nscenario raft-prevote\n"
+                    + "seeds 1-2\nconditions jitter=0 loss=0 drift=0\nconditions jitter=0 loss=0 drift=300\n"
+                    + "chart first_leader_tick\nseries term\n", StandardCharsets.UTF_8);
+            var loaded = ExperimentCommands.load(planFile.toString());
+            var provenance = new Provenance("abc", "def", "25");
+            var written = ExperimentCommands.report(loaded, dir, provenance);
+            // Runs, summary, one bar chart, the timeline, its summary, the series, and a line chart per drift.
+            assertEquals(2 + 1 + 3 + 2, written.size());
+            List<String> runs = Files.readAllLines(dir.resolve("drifted-runs.csv"), StandardCharsets.UTF_8);
+            assertTrue(runs.get(1).startsWith("scenario,seed,jitter,loss,drift,events,"));
+            assertTrue(runs.get(2).startsWith("raft,1,0,0,0,"));
+            assertTrue(runs.get(4).startsWith("raft,1,0,0,300,"));
+            List<String> summary = Files.readAllLines(dir.resolve("drifted-summary.csv"), StandardCharsets.UTF_8);
+            assertTrue(summary.get(1).startsWith("scenario,jitter,loss,drift,runs,"));
+            for (String png : List.of("drifted-term-j0-l0-d0.png", "drifted-term-j0-l0-d300.png")) {
+                assertEquals(ExperimentCommands.CHART_WIDTH, ImageIO.read(dir.resolve(png).toFile()).getWidth());
+            }
+            ExperimentPlan plan = loaded.plan();
+            var results = loaded.runner().execute(plan);
+            var bars = ExperimentCommands.chart(plan, ExperimentRunner.summarize(plan, results.runs()),
+                    Metric.FIRST_LEADER_TICK, Optional.empty());
+            assertEquals(4, bars.bars().size());
+            assertTrue(bars.bars().get(0).label().endsWith("\nloss 0‰\ndrift 0‰"));
+            assertTrue(bars.bars().get(1).label().endsWith("\nloss 0‰\ndrift 300‰"));
+            var data = ExperimentCommands.lines(plan, results.series(), Series.TERM, plan.variations().get(1),
+                    Optional.empty());
+            assertTrue(data.subtitle().startsWith("jitter 0, loss 0‰, drift 300‰; mean over 2 seeds"));
+            var samples = results.series().rowsWhere(java.util.Map.of("scenario", "raft", "drift", "300", "series",
+                    "term"));
+            assertFalse(samples.rows().isEmpty());
+            assertEquals(samples.column("tick").stream().map(Double::parseDouble).toList(),
+                    data.lines().getFirst().points().stream().map(point -> point.x()).toList());
+            assertEquals(samples.column("mean").stream().map(Double::parseDouble).toList(),
                     data.lines().getFirst().points().stream().map(point -> point.y()).toList());
         } catch (IOException failed) {
             throw new AssertionError(failed);

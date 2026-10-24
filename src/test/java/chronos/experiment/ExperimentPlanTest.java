@@ -4,6 +4,7 @@ import chronos.experiment.ExperimentPlan.RunSpec;
 import chronos.experiment.ExperimentPlan.Variation;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
 
@@ -30,7 +31,8 @@ public final class ExperimentPlanTest {
                 new TestCase("ExperimentPlanTest.clusterLatenciesAreAllOrNone", suite::clusterLatenciesAreAllOrNone),
                 new TestCase("ExperimentPlanTest.clusterSnapshotThresholdsAreAllOrNoneAndMetricsSnapshotsIsAGroup",
                         suite::clusterSnapshotThresholdsAreAllOrNoneAndMetricsSnapshotsIsAGroup),
-                new TestCase("ExperimentPlanTest.metricsClientsLineIsOptionalAndGuardsClientCharts", suite::metricsClientsLineIsOptionalAndGuardsClientCharts)
+                new TestCase("ExperimentPlanTest.metricsClientsLineIsOptionalAndGuardsClientCharts", suite::metricsClientsLineIsOptionalAndGuardsClientCharts),
+                new TestCase("ExperimentPlanTest.conditionsMayNameADriftAllOrNone", suite::conditionsMayNameADriftAllOrNone)
         );
     }
 
@@ -283,6 +285,46 @@ public final class ExperimentPlanTest {
         assertEquals("fifo", Metric.Group.FIFO.label());
         assertRejected("Charting held_writes needs the line metrics fifo", base + "chart held_writes\nmetrics clients\n");
         assertRejected("Line 6: Only one metrics fifo line", base + "metrics fifo\nmetrics fifo\n");
+    }
+
+    private void conditionsMayNameADriftAllOrNone() {
+        // ADR-0029: a drift is an optional third field of a conditions line, in every line or in none.
+        String drifted = """
+                # chronos-experiment/1 name=d
+                scenario raft
+                seeds 1-2
+                conditions jitter=0 loss=0 drift=47
+                conditions jitter=1 loss=50 drift=300
+                """;
+        var plan = ExperimentPlan.parse(drifted);
+        assertEquals(List.of(new Variation(0, 0, OptionalInt.of(47)), new Variation(1, 50, OptionalInt.of(300))),
+                plan.variations());
+        assertTrue(plan.namesDrift());
+        assertEquals(drifted, plan.format());
+        assertEquals(plan, ExperimentPlan.parse(plan.format()));
+        assertEquals("jitter=1 loss=50 drift=300", plan.variations().getLast().format());
+        assertEquals(new chronos.network.NetworkConditions(2, 1, 50, 300), plan.runs().getLast().conditions());
+        // A drift of 0 is named, and distinct from a line without one.
+        assertEquals(OptionalInt.of(0), ExperimentPlan.parse(drifted.replace("drift=47", "drift=0"))
+                .variations().getFirst().drift());
+        String base = "# chronos-experiment/1 name=x\nscenario a\nseeds 1\n";
+        assertRejected("Either every conditions line names a drift or none does",
+                base + "conditions jitter=0 loss=0 drift=300\nconditions jitter=1 loss=0\n");
+        assertRejected("Either every conditions line names a drift or none does",
+                base + "conditions jitter=0 loss=0\nconditions jitter=1 loss=0 drift=300\n");
+        assertRejected("Line 4: Clock drift must be within 0..999 per mille, not 1000",
+                base + "conditions jitter=0 loss=0 drift=1000\n");
+        assertRejected("Line 4: Expected conditions jitter=TICKS loss=PER_MILLE [drift=PER_MILLE]",
+                base + "conditions jitter=0 loss=0 skew=5\n");
+        assertRejected("Line 4: Expected conditions jitter=TICKS loss=PER_MILLE [drift=PER_MILLE]",
+                base + "conditions jitter=0 loss=0 drift=5 drift=6\n");
+        assertThrows(NullPointerException.class, () -> new Variation(0, 0, null));
+        // A plan without a drift names none, and formats as before.
+        var plain = ExperimentPlan.parse(TEXT);
+        assertFalse(plain.namesDrift());
+        assertEquals(OptionalInt.empty(), plain.variations().getFirst().drift());
+        assertEquals("jitter=2 loss=50", plain.variations().getLast().format());
+        assertEquals(TEXT, plain.format());
     }
 
     private static void assertRejected(String expectedFragment, String text) {
