@@ -24,7 +24,8 @@ public final class LabSessionTest {
                 new TestCase("LabSessionTest.stepSizeDoesNotChangeTheRun", suite::stepSizeDoesNotChangeTheRun),
                 new TestCase("LabSessionTest.rewindReexecutesAndDropsLaterActions", suite::rewindReexecutesAndDropsLaterActions),
                 new TestCase("LabSessionTest.aTransferIsRecordedAndReplayed", suite::aTransferIsRecordedAndReplayed),
-                new TestCase("LabSessionTest.aClockIsRecordedReplayedAndShownWithTheLease", suite::aClockIsRecordedReplayedAndShownWithTheLease)
+                new TestCase("LabSessionTest.aClockIsRecordedReplayedAndShownWithTheLease", suite::aClockIsRecordedReplayedAndShownWithTheLease),
+                new TestCase("LabSessionTest.seededDriftShowsEachServersDrawnRate", suite::seededDriftShowsEachServersDrawnRate)
         );
     }
 
@@ -216,5 +217,29 @@ public final class LabSessionTest {
         crashed.crash(N1);
         assertEquals(NodeView.Status.DOWN, crashed.view().node(N1).status());
         assertEquals(0L, crashed.view().node(N1).leaseEnd());
+    }
+
+    private void seededDriftShowsEachServersDrawnRate() {
+        // ADR-0029: at seed 0 with drift 300 the five servers draw 758, 713, 922, 1194, and 1120; the client keeps an
+        // exact clock. n4, the fastest, times out first (ceil(24000 / 1194) = 21) and leads from t=25.
+        var setup = LabSetup.DEFAULT.with(new NetworkConditions(0, 0, 0, 300))
+                .withClients(1, chronos.consensus.ReadMode.READ_INDEX, 1);
+        var session = new LabSession(setup);
+        session.advanceTo(new SimTime(26));
+        var rates = new java.util.ArrayList<Integer>();
+        for (int number = 1; number <= 5; number++) {
+            rates.add(session.view().node(new NodeId(number)).rate());
+        }
+        assertEquals(List.of(758, 713, 922, 1194, 1120), rates);
+        assertEquals(1000, session.cluster().network().clockRate(new NodeId(6)));
+        assertEquals(NodeView.Status.LEADER, session.view().node(new NodeId(4)).status());
+        // n4's reading at t=26 is floor(26 * 1.194) = 31.
+        assertEquals(31L, session.view().node(new NodeId(4)).clock());
+        session.command(new NodeId(6), "x=1");
+        session.advanceTo(new SimTime(60));
+        // The script's header carries the drift, and its replay draws the same rates and gives the same trace.
+        String text = session.script().format();
+        assertTrue(text.lines().findFirst().orElseThrow().endsWith(" loss=0 drift=300 clients=1"));
+        assertEquals(session.cluster().network().trace(), LabSession.replay(LabScript.parse(text)).cluster().network().trace());
     }
 }

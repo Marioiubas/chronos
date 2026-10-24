@@ -38,7 +38,9 @@ import java.util.TreeMap;
  * the servers, which a {@code command} action hands operations, {@code ?key} to read. A script's
  * smallest cluster counts its servers only. Since ADR-0026 the header may end with {@code spares=N}:
  * servers after the members and before the clients, outside the initial membership. Since ADR-0028
- * {@code fifo=on}, after the window, gives the clients FIFO order; it needs clients.
+ * {@code fifo=on}, after the window, gives the clients FIFO order; it needs clients. Since ADR-0029
+ * {@code drift=D}, after {@code loss=}, gives every server a clock drawn from 1000 ± D per thousand;
+ * without it the clocks are exact.
  */
 public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     public static final String SCHEMA = "chronos-lab/1";
@@ -64,8 +66,10 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     private static final String FIFO = "fifo";
     /** The optional spare servers (ADR-0026); 0 (the default) has none. */
     private static final String SPARES = "spares";
-    private static final List<String> OPTIONAL_KEYS = List.of(PREVOTE, CHECKQUORUM, LEASEVOTE, SNAPSHOT, EXPIRY, LEASE,
-            BATCHREADS, CLIENTS, READS, WINDOW, FIFO, SPARES);
+    /** The optional clock drift of every server in parts per thousand (ADR-0029); 0 (the default) has none. */
+    private static final String DRIFT = "drift";
+    private static final List<String> OPTIONAL_KEYS = List.of(DRIFT, PREVOTE, CHECKQUORUM, LEASEVOTE, SNAPSHOT, EXPIRY,
+            LEASE, BATCHREADS, CLIENTS, READS, WINDOW, FIFO, SPARES);
 
     public LabScript {
         Objects.requireNonNull(setup, "setup");
@@ -160,6 +164,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 + " timeout=" + config.electionTimeoutMin() + "-" + config.electionTimeoutMax()
                 + " heartbeat=" + config.heartbeatInterval() + " seed=" + conditions.seed()
                 + " jitter=" + conditions.maxJitterTicks() + " loss=" + conditions.lossPerMille()
+                + (conditions.maxDriftPerMille() > 0 ? " " + DRIFT + "=" + conditions.maxDriftPerMille() : "")
                 + (config.preVote() ? " " + PREVOTE + "=on" : "")
                 + (config.checkQuorum() ? " " + CHECKQUORUM + "=on" : "")
                 + (config.voteLease() ? " " + LEASEVOTE + "=on" : "")
@@ -199,6 +204,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         String window = values.remove(WINDOW);
         boolean fifo = isOn(FIFO, values.remove(FIFO));
         String spares = values.remove(SPARES);
+        String drift = values.remove(DRIFT);
         if (values.size() != HEADER_KEYS.size()) {
             throw new IllegalArgumentException("The header needs " + String.join(", ", HEADER_KEYS));
         }
@@ -212,7 +218,8 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 .withSessionTimeout(expiry == null ? 0 : Long.parseLong(expiry))
                 .withLeaseBound(lease == null ? 0 : Integer.parseInt(lease)).withBatchReads(batchReads);
         var conditions = new NetworkConditions(Long.parseLong(values.get("seed")),
-                Long.parseLong(values.get("jitter")), Integer.parseInt(values.get("loss")));
+                Long.parseLong(values.get("jitter")), Integer.parseInt(values.get("loss")),
+                drift == null ? 0 : Integer.parseInt(drift));
         return new LabSetup(Integer.parseInt(values.get("nodes")), Long.parseLong(values.get("latency")),
                 config, conditions, clients == null ? 0 : Integer.parseInt(clients),
                 reads == null ? ReadMode.READ_INDEX : ReadMode.parse(reads), window == null ? 1 : Integer.parseInt(window),

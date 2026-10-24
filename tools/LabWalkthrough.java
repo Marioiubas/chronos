@@ -1,5 +1,6 @@
 import chronos.consensus.ReadMode;
 import chronos.core.NodeId;
+import chronos.network.NetworkConditions;
 import chronos.ui.LabController;
 import chronos.ui.LabWindow;
 import chronos.visualization.ClusterView;
@@ -37,7 +38,7 @@ import javax.swing.SwingUtilities;
  * <pre>
  * java tools/Chronos.java build
  * xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR [snapshot=N] [leasevote=on]
- *     [expiry=T] [lease=B] [batchreads=on] [spares=N] [clients=N [reads=MODE] [window=W] [fifo=on]]
+ *     [expiry=T] [lease=B] [batchreads=on] [spares=N] [drift=D] [clients=N [reads=MODE] [window=W] [fifo=on]]
  * </pre>
  *
  * It opens the window, then acts like a user: the mouse pointer clicks nodes and buttons,
@@ -62,6 +63,8 @@ import javax.swing.SwingUtilities;
  * the first client writes {@code y=1} and is cut off at once, so the request is lost; healed, it
  * writes {@code y=2}, which names {@code y=1}: the event log must show the leader's
  * {@code RequestHeld}, and once {@code y=1} is retried both complete, in that order in the leader's log.
+ * With {@code drift=D} (ADR-0029) every server's clock draws its rate from 1000 ± D at seed 0: the
+ * inspector's clock row shows each drawn rate, and the script's header carries {@code drift=D}.
  *
  * <p>A walkthrough that fails disposes its window and exits with status 1, so a lost click
  * cannot leave the window, and the JVM, running.
@@ -112,13 +115,16 @@ public final class LabWalkthrough {
                 window = Integer.parseInt(args[i].substring("window=".length()));
             } else if (args[i].equals("fifo=on")) {
                 fifo = true;
+            } else if (args[i].startsWith("drift=")) {
+                // The walkthrough runs at seed 0 without jitter or loss; only the drift is chosen.
+                setup = setup.with(new NetworkConditions(0, 0, 0, Integer.parseInt(args[i].substring("drift=".length()))));
             } else {
                 valid = false;
             }
         }
         if (!valid || (fifo && (clients == 0 || window < 2)) || GraphicsEnvironment.isHeadless()) {
             System.err.println("Usage (needs a display, e.g. xvfb-run): java -cp build/classes/main tools/LabWalkthrough.java"
-                    + " OUT_DIR [snapshot=N] [leasevote=on] [expiry=T] [lease=B] [batchreads=on] [spares=N]"
+                    + " OUT_DIR [snapshot=N] [leasevote=on] [expiry=T] [lease=B] [batchreads=on] [spares=N] [drift=D]"
                     + " [clients=N [reads=MODE] [window=W] [fifo=on]]; fifo=on needs clients and a window of at least 2");
             System.exit(2);
         }

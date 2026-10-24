@@ -20,7 +20,8 @@ public final class LabScriptTest {
                 new TestCase("LabScriptTest.headerCarriesTheWholeSetup", suite::headerCarriesTheWholeSetup),
                 new TestCase("LabScriptTest.ignoresBlankAndCommentLines", suite::ignoresBlankAndCommentLines),
                 new TestCase("LabScriptTest.rejectsMalformedScriptsWithLineNumbers", suite::rejectsMalformedScriptsWithLineNumbers),
-                new TestCase("LabScriptTest.rejectsInconsistentScripts", suite::rejectsInconsistentScripts)
+                new TestCase("LabScriptTest.rejectsInconsistentScripts", suite::rejectsInconsistentScripts),
+                new TestCase("LabScriptTest.aDriftIsWrittenAfterTheLossOnlyWhenSet", suite::aDriftIsWrittenAfterTheLossOnlyWhenSet)
         );
     }
 
@@ -149,6 +150,23 @@ public final class LabScriptTest {
         assertRejected("Line 1: FIFO order needs clients (ADR-0028)", HEADER + " fifo=on\nt=1 end");
         assertRejected("Line 1: Expected fifo=on or fifo=off but got yes", HEADER + " clients=1 fifo=yes\nt=1 end");
         assertRejected("Line 1: Unexpected or repeated header field fifo=on", HEADER + " clients=1 fifo=on fifo=on\nt=1 end");
+    }
+
+    private void aDriftIsWrittenAfterTheLossOnlyWhenSet() {
+        // ADR-0029: drift=D follows loss= and comes before every other optional field; without a drift the header keeps
+        // its exact text, and drift=0, when read, means no drift.
+        var drifting = LabSetup.DEFAULT.with(new NetworkConditions(0, 0, 0, 300));
+        var script = new LabScript(drifting, List.of(), new SimTime(9));
+        assertEquals(HEADER + " drift=300\nt=9 end\n", script.format());
+        assertEquals(script, LabScript.parse(script.format()));
+        assertEquals(300, LabScript.parse(script.format()).setup().conditions().maxDriftPerMille());
+        var leasing = new LabScript(drifting.withVoteLease(true).withLeaseBound(1100), List.of(), new SimTime(9));
+        assertEquals(HEADER + " drift=300 leasevote=on lease=1100\nt=9 end\n", leasing.format());
+        assertEquals(leasing, LabScript.parse(leasing.format()));
+        assertEquals(HEADER + "\nt=9 end\n", new LabScript(LabSetup.DEFAULT, List.of(), new SimTime(9)).format());
+        assertEquals(LabSetup.DEFAULT, LabScript.parse(HEADER + " drift=0\nt=9 end").setup());
+        assertRejected("Line 1: Clock drift must be within 0..999 per mille, not 1000", HEADER + " drift=1000\nt=1 end");
+        assertRejected("Line 1: Unexpected or repeated header field drift=2", HEADER + " drift=1 drift=2\nt=1 end");
     }
 
     private void ignoresBlankAndCommentLines() {
