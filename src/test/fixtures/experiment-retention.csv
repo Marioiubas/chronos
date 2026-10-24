@@ -1,0 +1,17 @@
+scenario,nodes,timeout_min,timeout_max,heartbeat,expiry,max_sessions,seed,jitter,loss,events,sent,delivered,dropped,first_leader_tick,leader_terms,final_term,commands,rejected,accepted,applied,accepted_not_applied,converged,violations,client_commands,client_requests,client_completed,client_executed,client_duplicates,registrations,sessions_expired,expired_replies,sessions_live,duplicate_registrations,sessions_evicted,sessions_peak,sessions_lost,keepalive_retries
+sessions-stop-retried,5,20,40,8,0,0,1,0,0,2987,1954,1934,12,26,1,1,2,0,20,20,0,0,0,19,26,19,19,0,6,0,0,6,0,0,6,0,7
+sessions-stop-retried,5,20,40,8,0,0,2,0,0,3106,2034,2014,12,30,1,1,2,0,20,20,0,0,0,19,26,19,19,0,6,0,0,6,0,0,6,0,7
+sessions-stop-retried,5,20,40,8,0,0,1,1,100,1912,1331,1188,137,28,1,1,2,0,19,19,0,0,0,19,26,19,19,0,6,0,0,6,0,0,6,0,10
+sessions-stop-retried,5,20,40,8,0,0,2,1,100,2086,1454,1312,136,32,1,1,2,0,20,20,0,0,0,19,28,19,19,0,6,0,0,6,1,0,6,0,8
+sessions-stop-retried,5,20,40,8,60,4,1,0,0,2746,1784,1768,12,26,1,1,2,0,19,19,0,0,0,19,25,17,17,0,6,5,4,1,0,2,4,1,7
+sessions-stop-retried,5,20,40,8,60,4,2,0,0,2853,1856,1840,12,30,1,1,2,0,19,19,0,0,0,19,25,17,17,0,6,5,4,1,0,2,4,1,7
+sessions-stop-retried,5,20,40,8,60,4,1,1,100,1686,1161,1034,125,28,1,1,2,0,18,18,0,1,0,19,25,17,17,0,6,5,2,1,0,2,4,1,8
+sessions-stop-retried,5,20,40,8,60,4,2,1,100,1919,1327,1202,121,32,1,1,2,0,17,17,0,1,0,19,23,15,16,0,7,6,2,1,1,2,4,2,6
+sessions-reregister-retried,5,20,40,8,0,0,1,0,0,2987,1954,1934,12,26,1,1,2,0,20,20,0,0,0,19,26,19,19,0,6,0,0,6,0,0,6,0,7
+sessions-reregister-retried,5,20,40,8,0,0,2,0,0,3106,2034,2014,12,30,1,1,2,0,20,20,0,0,0,19,26,19,19,0,6,0,0,6,0,0,6,0,7
+sessions-reregister-retried,5,20,40,8,0,0,1,1,100,1912,1331,1188,137,28,1,1,2,0,19,19,0,0,0,19,26,19,19,0,6,0,0,6,0,0,6,0,10
+sessions-reregister-retried,5,20,40,8,0,0,2,1,100,2086,1454,1312,136,32,1,1,2,0,20,20,0,0,0,19,28,19,19,0,6,0,0,6,1,0,6,0,8
+sessions-reregister-retried,5,20,40,8,60,4,1,0,0,3078,2012,1992,12,26,1,1,2,0,21,21,0,0,0,19,27,19,19,0,7,5,4,2,0,2,4,1,7
+sessions-reregister-retried,5,20,40,8,60,4,2,0,0,3183,2084,2064,12,30,1,1,2,0,21,21,0,0,0,19,27,19,19,0,7,5,4,2,0,2,4,1,7
+sessions-reregister-retried,5,20,40,8,60,4,1,1,100,1883,1307,1165,135,28,1,1,2,0,20,20,0,0,0,19,27,19,19,0,7,5,2,2,0,2,4,1,10
+sessions-reregister-retried,5,20,40,8,60,4,2,1,100,2086,1454,1313,135,32,1,1,2,0,21,21,0,0,0,19,27,19,19,1,8,6,2,2,1,2,4,2,8

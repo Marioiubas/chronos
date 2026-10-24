@@ -313,6 +313,11 @@ public final class Chronos {
                 "drift-lease-1000-drift300-trace.txt");
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-clocks.plan"), "experiment-clocks.csv",
                 "experiment-clocks.csv");
+        // ADR-0030: retried clients under a bound of four at seed 0, and a retention plan.
+        verifyDemo(List.of("sessions", "reregister", "retried=on", "maxsessions=4", "expiry=0"),
+                "sessions-reregister-retried-maxsessions4.trace", "sessions-reregister-retried-maxsessions4-trace.txt");
+        verifyDemo(List.of("experiment", "src/test/fixtures/experiment-retention.plan"), "experiment-retention.csv",
+                "experiment-retention.csv");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 
