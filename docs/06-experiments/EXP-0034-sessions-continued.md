@@ -1,7 +1,7 @@
 ---
 title: "EXP-0034 — Sessions, continued: one session per registration, retried keep-alives, and an LRU bound"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-24
 updated: 2026-10-24
 tags: [chronos]
@@ -318,12 +318,81 @@ None of these used seeds 101–200.
 
 ## Results
 
-Not run yet.
+Run at `17f599d` from a clean worktree, Temurin 25.0.4.1+1, Linux 6.18: 10 800
+runs. Datasets in [data](data/), committed at `311817d`:
+`exp-0034-retries-runs.csv`, `exp-0034-retries-summary.csv`,
+`exp-0034-bound-runs.csv`, and `exp-0034-bound-summary.csv`. The controls ran
+first, by the commands above; RA4's counts came from the same build.
+
+| Hypothesis | Result |
+|---|---|
+| RA0 control | **Supported:** the 1800 control rows and their 18 summary rows equal EXP-0027's in its 32 columns |
+| RA1 safety | **Supported:** `violations` = 0 in all 6000 runs |
+| RA2 one session per registration | **Supported:** all 1000 `-retried` runs at timeout 0 opened 6 sessions and ended with 6 open; none of the 3000 runs without retries had a copy |
+| RA3 the copies are the extra sessions | **Supported:** the pairing held in all 100 seeds of each lossy group; runs with copies: 30, 53, and 31 of 100 (50‰, 100‰, 50‰ with drift 47), in both policies (thresholds 15, 40, 15) |
+| RA4 retried keep-alives keep the session | **Supported:** n6 lost its session in no loss-free run; with and without retries, 5 and 19 runs at 50‰, 28 and 39 at 100‰, 4 and 28 at 50‰ with drift 47 (thresholds at most 12, 40, 15 with retries; at least 10, 30, 20 without) |
+| RA5 drift eats the unretried margin | **Supported:** without retries, 28 runs at drift 47 against 19 without drift: 9 more (at least 3 predicted) |
+| RA6 without loss, only late answers change | **Supported:** all 1200 loss-free pairs equal in the seven columns; `expired_replies` equal at timeouts 0 and 150; at 60 the `-retried` run had 2 where its twin had 1 in 78 of 100 seeds at jitter 0 and 44 at jitter 1, in both policies, and 1 otherwise |
+| RB0 control | **Supported:** the 600 unbounded rows and their 6 summary rows equal EXP-0027's timeout-0 rows |
+| RB1 the bound holds | **Supported:** `violations` = 0 in all 4800 runs; every bounded run peaked at its bound and ended at or below it |
+| RB2 without jitter, exactly | **Supported:** all 100 seeds qualified, and every one had the table's values, in all four scenarios |
+| RB3 a bound one below the clients, without loss | **Not supported:** 796 of the 800 runs had 1 eviction, nothing lost, and 19 commands; the other 4 are seed 164 at jitter 1, in all four scenarios, with 2 evictions and 1 lost session (19 commands still completed) |
+| RB4 under loss, LRU evicts a live client | **Supported:** runs with a lost session at bound 5 and 50‰: 44, 44, 39, 39 (stop, reregister, and their `-retried` twins; threshold 20) |
+| RB5 commands are lost only with a session | **Supported:** no run completed fewer than 19 commands without losing a session |
+| RB6 a tighter bound costs more | **Supported:** runs with a lost session at bounds 5, 4, 3: 0, 100, 100 without jitter; 1, 85, 100 with jitter 1; 44, 93, 100 (39, 93, 100 with retries) at 50‰; every run at bound 3 lost a session |
+
+**RB3's counterexample, traced** (`sessions stop retried=on maxsessions=5
+expiry=0 seed=164 jitter=1`): the first leader, n5, was elected at t=53, after
+the visitors began to register at t=40, so the registrations of n8, n6, n7,
+and n9 applied together at indexes 2 to 5 (t=65 to 72). n6's first keep-alive
+was index 14; n8 wrote at 6, 10, and 15; n7 at 7, 9, 13, and 18; n9 at 8, 11,
+and 16; n10 registered at 12 and wrote at 17. When n11's registration applied
+at index 19 (t=111), n6, alive and between keep-alives, was the least recently
+used and was evicted (`SessionLost` at t=119); its new registration at index 25
+evicted n8, which had finished. The mechanism named a live client as the least
+recently used only under loss; a late first election reorders the same way
+without loss. In the other 99 seeds the first leader came before t=40 or kept
+the order of the development runs (one more seed at jitter 1 had its first
+leader at 40 or later, without this effect).
+
+**Exploratory** (no prediction):
+- **Retried keep-alives** per `-retried` run: 5.3 without loss (n7's keep-alive
+  retried through the cut), 6.8 at 50‰, 8.1 at 100‰, 7.4 at 50‰ with drift 47.
+- **More than one lost session at timeout 60** (`stop`; n7 always loses one):
+  22, 49, and 30 runs without retries at 50‰, 100‰, and 50‰ with drift 47; 9,
+  44, and 8 with them.
+- **Bound 5 at 50‰:** evictions 178 and 201 (stop, reregister) without
+  retries, 131 and 150 with them; lost sessions 56 and 56 against 47 and 47;
+  copies only with retries (40 and 43). The extra sessions of EXP-0027's
+  clients push more clients out.
+
+## Analysis and limitations
+
+- **Registrations ran once per open session,** as derived: every retried
+  client opened exactly one session at timeout 0, and its copies were exactly
+  the extra sessions EXP-0027's clients opened.
+- **Retried keep-alives cut lost sessions** by a factor of about four at 50‰
+  (19 to 5) and seven with drift 47 (28 to 4), but only by a quarter at 100‰
+  (39 to 28), where two attempts in a row are lost often enough.
+- **A leader clock that drifts eats the unretried margin:** 60 true ticks are
+  more than 60 log ticks under a fast leader, and drift 47 added 9 lost
+  sessions without retries.
+- **The LRU bound evicts a live client** whenever the order of use departs
+  from the order of need: under loss in about two fifths of the runs at bound
+  5, and, as the held-out seeds showed, without loss when the first election is
+  late. RB3's "never without loss" was too strong: a bound one below the
+  number of clients is safe only while each client's last entry comes before
+  the next registration.
+- **Limits:** one demo, one cluster and timing; no leader-side check for
+  registration copies (a copy of an evicted or expired session's
+  registration opens a new session, ADR-0030); the bound is configuration, not
+  snapshot state; finite seeded runs are evidence, not proof.
 
 ## Run history
 
 | Date | Revision | Outcome |
 |---|---|---|
+| 2026-10-24 | `17f599d` | 10 800 runs on seeds 101–200; RA0–RA6, RB0–RB2, and RB4–RB6 supported; RB3 not supported (seed 164 at jitter 1) |
 
 [EXP-0027](EXP-0027-session-expiry.md) ·
 [ADR-0030](../05-decisions/0030-sessions-continued.md) ·

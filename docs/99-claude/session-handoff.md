@@ -17,8 +17,9 @@ owner chose each milestone after the original roadmap ended at v1.0.
   [ADR-0030](../05-decisions/0030-sessions-continued.md), the correction of
   ADR-0022's floor for keep-alives before it, and the
   [v1.19 journal](../07-journal/2026-10-24-v1.19-sessions-continued.md).
-  EXP-0034 is drafted with its two plans and must be pre-registered (pushed)
-  before any run on seeds 101–200; then the probe record and the gate.
+  [EXP-0034](../06-experiments/EXP-0034-sessions-continued.md) ran on the
+  held-out seeds (12 of 13 supported; RB3 not); the probe record and the
+  gate are next.
 - **v1.18 clocks, continued:**
   [ADR-0029](../05-decisions/0029-clocks-continued.md), the correction of
   ADR-0024's voters' rules before it,

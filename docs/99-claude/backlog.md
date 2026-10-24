@@ -160,7 +160,7 @@ plans record.
   Built: [ADR-0030](../05-decisions/0030-sessions-continued.md) (after a
   correction of ADR-0022's floor for keep-alives), code, tests, fixtures, and
   the [v1.19 journal](../07-journal/2026-10-24-v1.19-sessions-continued.md);
-  EXP-0034 drafted, not run; the gate has not run. Left open by its ADR:
+  EXP-0034 run (12 of 13 hypotheses supported, RB3 not); the probe and the gate have not run. Left open by its ADR:
   retried keep-alives for lab clients, a leader-side check for registration
   copies, and a bound on implicit sessions.
 - [ ] v1.20 **availability with client load:** the `confirmed` series beside
