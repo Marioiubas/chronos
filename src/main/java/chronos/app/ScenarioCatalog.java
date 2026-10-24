@@ -36,7 +36,9 @@ import java.util.stream.Stream;
  * (ADR-0013), with both as {@code NAME-prevote-checkquorum}, and each of these four with the vote
  * lease as {@code ...-leasevote} (ADR-0021); since v1.13 {@code drift-MODE-RATE} for lease and
  * ReadIndex reads and each of {@link DriftScenario#RATES}, only in the six configurations with
- * PreVote or the vote lease, which a lease needs (ADR-0024); since v1.16
+ * PreVote or the vote lease, which a lease needs (ADR-0024); since v1.18
+ * {@code drift-MODE-followers-RATE} for each of {@link DriftScenario#FOLLOWER_RATES}, after them, with every
+ * follower's clock changed at the cut instead (ADR-0029); since v1.16
  * {@code readers-read-index-batchreads} and {@code readers-follower-batchreads} in all eight
  * configurations, after the drift demos (ADR-0027); {@code -batchreads} is a configuration flag and
  * comes after the configuration's suffixes, while a scenario's own parameters (a mode, a window) come
@@ -79,7 +81,8 @@ final class ScenarioCatalog {
 
     /**
      * The built-in demos by the names plans use, all twenty-nine in each of {@link #CONFIGS}, in
-     * that order, and the ten drift demos after them in each configuration with a vote rule, then the
+     * that order, and the sixteen drift demos after them in each configuration with a vote rule (the
+     * leader's five rates, then the followers' three, for each read mode), then the
      * two readers demos with read batching. Each runs on {@link #DEMO_SHAPE} unless a plan names a
      * cluster, whose timing then replaces the configuration's and keeps its PreVote,
      * CheckQuorum, vote lease, and read batching settings. Its latency, if it names one, replaces
@@ -188,6 +191,18 @@ final class ScenarioCatalog {
                                 DriftScenario.MINIMUM_NODES, (conditions, shape) -> {
                                     var run = DriftScenario.run(mode, rate, shape.nodes(),
                                             shape.latencyOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
+                                    return new ScenarioRun(run.cluster(), run.events());
+                                }));
+                    }
+                }
+                // ADR-0029: every follower's clock changed at the cut instead of the leader's.
+                for (ReadMode mode : DriftScenario.MODES) {
+                    for (int rate : DriftScenario.FOLLOWER_RATES) {
+                        demos.add(new Named(RaftReport.name("drift-" + mode.label() + "-followers-" + rate, config),
+                                DEMO_SHAPE, DriftScenario.MINIMUM_NODES, (conditions, shape) -> {
+                                    var run = DriftScenario.run(mode, DriftScenario.Clock.FOLLOWERS, rate,
+                                            shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
+                                            shape.applyTo(config), conditions);
                                     return new ScenarioRun(run.cluster(), run.events());
                                 }));
                     }

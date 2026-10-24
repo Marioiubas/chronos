@@ -1,6 +1,7 @@
 package chronos.app;
 
 import chronos.consensus.RaftConfig;
+import chronos.consensus.ReadMode;
 import chronos.consensus.SessionPolicy;
 import chronos.experiment.ClusterShape;
 import chronos.experiment.ExperimentPlan;
@@ -62,8 +63,9 @@ public final class ExperimentCommandsTest {
     private void catalogNamesTheDemosAndResolvesScripts() {
         // Twenty-nine demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
         // The FIFO pipeline demos follow the plain ones (ADR-0028), -fifo before the configuration's suffixes.
-        // The ten drift demos follow them in the six configurations with a vote rule (ADR-0024), then the two readers
-        // demos with read batching in every configuration, -batchreads after the configuration's suffixes (ADR-0027).
+        // The ten drift demos follow them in the six configurations with a vote rule (ADR-0024), with the six of the
+        // followers' clocks after them (ADR-0029), then the two readers demos with read batching in every
+        // configuration, -batchreads after the configuration's suffixes (ADR-0027).
         var names = new java.util.ArrayList<String>();
         for (String suffix : List.of("", "-prevote", "-checkquorum", "-prevote-checkquorum", "-leasevote",
                 "-prevote-leasevote", "-checkquorum-leasevote", "-prevote-checkquorum-leasevote")) {
@@ -79,6 +81,11 @@ public final class ExperimentCommandsTest {
                 for (String mode : List.of("read-index", "lease")) {
                     for (int rate : List.of(1000, 950, 500, 250, 100)) {
                         names.add("drift-" + mode + "-" + rate + suffix);
+                    }
+                }
+                for (String mode : List.of("read-index", "lease")) {
+                    for (int rate : List.of(1100, 2000, 4000)) {
+                        names.add("drift-" + mode + "-followers-" + rate + suffix);
                     }
                 }
             }
@@ -117,6 +124,14 @@ public final class ExperimentCommandsTest {
                 NetworkConditions.FIXED).cluster().network().trace(), leased.cluster().network().trace());
         assertFalse(leased.cluster().network().trace().equals(
                 own(demo("membership-remove"), NetworkConditions.FIXED).cluster().network().trace()));
+        // ADR-0029: a followers demo is the drift demo with the followers' clocks changed, not the leader's.
+        var fast = own(demo("drift-lease-followers-2000-prevote"), conditions);
+        assertEquals(DriftScenario.run(ReadMode.LEASE, DriftScenario.Clock.FOLLOWERS, 2000, RaftScenario.NODES,
+                RaftScenario.LATENCY, RaftScenario.CONFIG.withPreVote(true), conditions).cluster().network().trace(),
+                fast.cluster().network().trace());
+        assertFalse(fast.cluster().network().trace().equals(DriftScenario.run(ReadMode.LEASE, DriftScenario.Clock.LEADER,
+                2000, RaftScenario.NODES, RaftScenario.LATENCY, RaftScenario.CONFIG.withPreVote(true), conditions)
+                .cluster().network().trace()));
     }
 
     private void scriptScenariosTakeEachRunsConditions() {
@@ -318,7 +333,7 @@ public final class ExperimentCommandsTest {
         }
         // The drift demos (ADR-0024) and the readers demos with read batching (ADR-0027) need three; the others come in
         // blocks of twenty-nine per configuration, the four FIFO pipeline demos (ADR-0028) after the plain ones.
-        assertEquals(60L, all.stream().filter(demo -> demo.name().startsWith("drift-")).count());
+        assertEquals(96L, all.stream().filter(demo -> demo.name().startsWith("drift-")).count());
         assertTrue(all.stream().filter(demo -> demo.name().startsWith("drift-")).allMatch(demo -> demo.minimumNodes() == 3));
         assertEquals(16L, all.stream().filter(demo -> demo.name().endsWith("-batchreads")).count());
         assertTrue(all.stream().filter(demo -> demo.name().endsWith("-batchreads")).allMatch(demo -> demo.minimumNodes() == 3));
@@ -661,6 +676,16 @@ public final class ExperimentCommandsTest {
                     data.lines().getFirst().points().stream().map(point -> point.x()).toList());
             assertEquals(samples.column("mean").stream().map(Double::parseDouble).toList(),
                     data.lines().getFirst().points().stream().map(point -> point.y()).toList());
+            // A plan that pairs a rate with a drift that could push it beyond 4000 per thousand fails at its first such
+            // run, before anything is written (ADR-0029, item 6).
+            Path refused = dir.resolve("refused.plan");
+            Files.writeString(refused, "# chronos-experiment/1 name=refused\nscenario drift-lease-1000-leasevote\n"
+                    + "scenario drift-lease-followers-4000-leasevote\nseeds 1\nconditions jitter=0 loss=0 drift=1\n",
+                    StandardCharsets.UTF_8);
+            assertEquals("A rate of 4000 under drift 1 could run a clock at 4004 per thousand, beyond 1 to 4000",
+                    assertThrows(IllegalArgumentException.class, () -> ExperimentCommands.report(
+                            ExperimentCommands.load(refused.toString()), dir, provenance)).getMessage());
+            assertFalse(Files.exists(dir.resolve("refused-runs.csv")));
         } catch (IOException failed) {
             throw new AssertionError(failed);
         }

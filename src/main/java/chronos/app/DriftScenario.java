@@ -15,6 +15,7 @@ import chronos.network.NetworkConditions;
 import chronos.network.Topology;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.TreeMap;
 
 /**
@@ -31,6 +32,11 @@ import java.util.TreeMap;
  * </ul>
  * Only the fault's target depends on the run. The run ends at {@link #HORIZON}. A configuration
  * without a vote rule gets the vote lease, and one without a lease bound gets {@link #BOUND}.
+ *
+ * <p>Since ADR-0029 the fault may instead change every other server's clock ({@code clock=followers},
+ * {@link Clock#FOLLOWERS}), and it scales the clock it finds: each named clock runs RATE/1000 times as
+ * fast as before, which with exact clocks is RATE itself. Under seeded drift a RATE of 1000 changes no
+ * clock.
  */
 public final class DriftScenario {
     public static final String NAME = "raft-drift";
@@ -40,6 +46,29 @@ public final class DriftScenario {
     public static final List<Integer> RATES = List.of(1000, 950, 500, 250, 100);
     /** The read modes the catalog runs: ReadIndex, and lease reads. */
     public static final List<ReadMode> MODES = List.of(ReadMode.READ_INDEX, ReadMode.LEASE);
+    /** The followers' clock rates the catalog runs (ADR-0029): at the bound, twice, and four times true time. */
+    public static final List<Integer> FOLLOWER_RATES = List.of(1100, 2000, 4000);
+
+    /** Whose clock the fault at the cut changes (ADR-0029): the server cut off, or every other server. */
+    public enum Clock {
+        LEADER, FOLLOWERS;
+
+        /** The name the command line and the catalog use, for example {@code followers}. */
+        public String label() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+
+        /** The clock named {@code label}, {@code leader} or {@code followers}; fails for any other text. */
+        public static Clock parse(String label) {
+            for (Clock clock : values()) {
+                if (clock.label().equals(label)) {
+                    return clock;
+                }
+            }
+            throw new IllegalArgumentException("Expected clock=leader or clock=followers, not " + label);
+        }
+    }
+
     public static final SimTime CUT_AT = new SimTime(80);
     public static final SimTime HEAL_AT = new SimTime(200);
     public static final SimTime HORIZON = new SimTime(300);
@@ -69,19 +98,43 @@ public final class DriftScenario {
         return voting.leaseBound() > 0 ? voting : voting.withLeaseBound(BOUND);
     }
 
-    /** Runs on the demos' {@link RaftScenario#NODES} servers and {@link RaftScenario#LATENCY}. */
-    static Run run(ReadMode reads, int rate, RaftConfig config, NetworkConditions conditions) {
-        return run(reads, rate, RaftScenario.NODES, RaftScenario.LATENCY, config, conditions);
+    /**
+     * Fails unless {@code rate} / 1000 of every clock rate the drift can draw, up to {@code 1000 + maxDrift}, stays
+     * within 1 to 4000 per thousand (ADR-0029): the fault scales the rate it finds. The command line checks it before
+     * anything runs; a plan that pairs such a rate with such a drift fails at its first such run, before any output.
+     */
+    static void requireRate(int rate, int maxDrift) {
+        long fastest = (long) rate * (1000 + maxDrift) / 1000;
+        if (rate < 1 || fastest > 4000) {
+            throw new IllegalArgumentException("A rate of " + rate + " under drift " + maxDrift
+                    + " could run a clock at " + fastest + " per thousand, beyond 1 to 4000");
+        }
     }
 
-    /** Runs with {@link #leasing(RaftConfig)} of {@code config}. */
+    /** Runs on the demos' {@link RaftScenario#NODES} servers and {@link RaftScenario#LATENCY}, the leader's clock changed. */
+    static Run run(ReadMode reads, int rate, RaftConfig config, NetworkConditions conditions) {
+        return run(reads, Clock.LEADER, rate, RaftScenario.NODES, RaftScenario.LATENCY, config, conditions);
+    }
+
+    /** Runs with the leader's clock changed at the cut, as before ADR-0029. */
     static Run run(ReadMode reads, int rate, int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
+        return run(reads, Clock.LEADER, rate, nodes, latency, config, conditions);
+    }
+
+    /**
+     * Runs with {@link #leasing(RaftConfig)} of {@code config}. At the cut each clock {@code clock} names runs
+     * {@code rate} / 1000 times as fast as before, rounded down and at least 1 (ADR-0029): with exact clocks, at
+     * {@code rate} itself. Fails before anything runs if the drift could push a clock beyond 4000 per thousand.
+     */
+    static Run run(ReadMode reads, Clock clock, int rate, int nodes, long latency, RaftConfig config,
+            NetworkConditions conditions) {
         if (nodes < MINIMUM_NODES) {
             throw new IllegalArgumentException(NAME + " needs at least " + MINIMUM_NODES + " nodes, not " + nodes);
         }
         if (reads != ReadMode.READ_INDEX && reads != ReadMode.LEASE) {
             throw new IllegalArgumentException(NAME + " reads by ReadIndex or under a lease, not " + reads.label());
         }
+        requireRate(rate, conditions.maxDriftPerMille());
         var servers = new ArrayList<NodeId>();
         for (int number = 1; number <= nodes; number++) {
             servers.add(new NodeId(number));
@@ -105,7 +158,12 @@ public final class DriftScenario {
         long events = network.runUntil(new SimTime(CUT_AT.ticks() - 1), RaftScenario.EVENT_BUDGET);
         NodeId cutOff = cluster.currentLeader().orElse(servers.getFirst());
         network.schedulePartition(CUT_AT, List.of(cutOff, reader));
-        network.scheduleClockRate(CUT_AT, cutOff, rate);
+        // ADR-0029: the fault scales each clock it names, read at t=79; a rate equal to the current one is no fault.
+        for (NodeId server : servers) {
+            if (server.equals(cutOff) == (clock == Clock.LEADER)) {
+                network.scheduleClockRate(CUT_AT, server, Math.max(1, network.clockRate(server) * rate / 1000));
+            }
+        }
         network.scheduleHeal(HEAL_AT);
         events += network.runUntil(HORIZON, RaftScenario.EVENT_BUDGET);
         return new Run(cluster, events, cutOff, writer, reader);
@@ -116,16 +174,28 @@ public final class DriftScenario {
      * lease, by ReadIndex, and stale, and the writes.
      */
     public static List<String> render(ReadMode reads, int rate, RaftConfig config, NetworkConditions conditions) {
-        Run run = run(reads, rate, config, conditions);
+        return render(reads, Clock.LEADER, rate, config, conditions);
+    }
+
+    /**
+     * As {@link #render(ReadMode, int, RaftConfig, NetworkConditions)}, with the clocks {@code clock} names changed at
+     * the cut (ADR-0029); the scenario name and the summary say {@code followers} only when they are the followers'.
+     */
+    public static List<String> render(ReadMode reads, Clock clock, int rate, RaftConfig config,
+            NetworkConditions conditions) {
+        Run run = run(reads, clock, rate, RaftScenario.NODES, RaftScenario.LATENCY, config, conditions);
         RaftCluster cluster = run.cluster();
         RaftConfig used = leasing(config);
-        var lines = RaftReport.body(RaftReport.name(NAME + "-" + reads.label() + "-" + rate, used), cluster, run.events());
+        String variant = clock == Clock.FOLLOWERS ? "-followers" : "";
+        var lines = RaftReport.body(RaftReport.name(NAME + "-" + reads.label() + variant + "-" + rate, used), cluster,
+                run.events());
         var metrics = RunMetrics.of(new ScenarioRun(cluster, run.events()));
         var writes = new ArrayList<String>();
         for (int i = 1; i <= WRITES_AT.size(); i++) {
             writes.add("x=" + i + ":" + ClientScenario.outcome(cluster, "x=" + i));
         }
-        lines.add("# drift reads=" + reads.label() + " rate=" + rate + " bound=" + used.leaseBound()
+        lines.add("# drift reads=" + reads.label() + (clock == Clock.FOLLOWERS ? " clock=followers" : "")
+                + " rate=" + rate + " bound=" + used.leaseBound()
                 + " lease=" + used.leaseTicks() + " cut=" + run.cutOff()
                 + " reads=" + metrics.get(Metric.CLIENT_READS).orElseThrow()
                 + " under-lease=" + metrics.get(Metric.LEASE_READS).orElseThrow()

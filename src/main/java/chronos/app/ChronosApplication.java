@@ -32,7 +32,11 @@ import java.util.List;
  * {@code readers read-index|follower} readers at the leader or at followers (ADR-0022), and
  * {@code sessions stop|reregister} registered clients whose sessions expire, one of them cut off
  * for longer than the timeout (ADR-0023), and {@code drift lease|read-index RATE} a reader cut off
- * with a leader whose clock runs at RATE parts per thousand from then on (ADR-0024). These take {@code [seed=N] [jitter=TICKS] [loss=PER_MILLE]} (all 0 by default);
+ * with a leader whose clock runs at RATE parts per thousand from then on (ADR-0024), since ADR-0029 with
+ * {@code [clock=leader|followers]}: the clocks the fault changes, the cut-off leader's (the default) or every
+ * other server's, each to RATE/1000 of its rate. These take {@code [seed=N] [jitter=TICKS] [loss=PER_MILLE]} (all 0 by default);
+ * every one but {@code flood} also takes {@code [drift=PER_MILLE]} (ADR-0029), 0 by default, which draws every
+ * server's clock rate from 1000 ± drift before the start. An option given twice takes its last value;
  * the Raft demos and {@code lab} also take {@code [prevote=on|off]} (ADR-0012),
  * {@code [checkquorum=on|off]} (ADR-0013), and {@code [leasevote=on|off]} (ADR-0021), all off by
  * default, {@code [snapshot=ENTRIES]}, a snapshot threshold (ADR-0020), 0 (never) by
@@ -59,17 +63,17 @@ import java.util.List;
 public final class ChronosApplication {
     private static final String USAGE = String.join(System.lineSeparator(),
             "Usage: java -jar chronos.jar [flood] [seed=N] [jitter=TICKS] [loss=PER_MILLE]",
-            "       java -jar chronos.jar raft|replicate|stale-leader|catch-up [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
-            "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
-            "       java -jar chronos.jar client at-most-once|at-least-once|exactly-once [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
-            "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
-            "       java -jar chronos.jar handover transfer|crash|lost-target [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
-            "       java -jar chronos.jar membership add|remove|remove-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
-            "       java -jar chronos.jar pipeline WINDOW [fifo=on|off] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
-            "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
-            "       java -jar chronos.jar sessions stop|reregister [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
-            "       java -jar chronos.jar drift lease|read-index RATE [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
-            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [clients=N] [reads=local|read-index|follower] [window=W] [fifo=on|off] [spares=N]",
+            "       java -jar chronos.jar raft|replicate|stale-leader|catch-up [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar client at-most-once|at-least-once|exactly-once [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar handover transfer|crash|lost-target [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar membership add|remove|remove-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar pipeline WINDOW [fifo=on|off] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar sessions stop|reregister [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar drift lease|read-index RATE [clock=leader|followers] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [clients=N] [reads=local|read-index|follower] [window=W] [fifo=on|off] [spares=N]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
             "       java -jar chronos.jar experiment PLAN",
@@ -99,6 +103,10 @@ public final class ChronosApplication {
         return switch (demo) {
             case "flood" -> {
                 NetworkConditions conditions = conditions(options);
+                if (conditions.maxDriftPerMille() > 0) {
+                    throw new IllegalArgumentException(
+                            "The flood demo has no clocks to drift; drift=PER_MILLE is for the Raft demos and lab");
+                }
                 yield () -> FloodScenario.render(conditions).forEach(System.out::println);
             }
             case "raft" -> {
@@ -196,7 +204,18 @@ public final class ChronosApplication {
                 }
                 ReadMode mode = ReadMode.parse(options.get(0));
                 int rate = Integer.parseInt(options.get(1));
-                RaftOptions raft = driftOptions(options.subList(2, options.size()));
+                // ADR-0029: clock=leader|followers names the clocks the fault changes; given twice, the last wins.
+                DriftScenario.Clock clock = DriftScenario.Clock.LEADER;
+                var rest = new ArrayList<String>();
+                for (String option : options.subList(2, options.size())) {
+                    if (option.startsWith("clock=")) {
+                        clock = DriftScenario.Clock.parse(option.substring("clock=".length()));
+                    } else {
+                        rest.add(option);
+                    }
+                }
+                DriftScenario.Clock target = clock;
+                RaftOptions raft = driftOptions(rest);
                 // Fail on a bad mode or rate before anything runs.
                 if (mode != ReadMode.LEASE && mode != ReadMode.READ_INDEX) {
                     throw new IllegalArgumentException("The drift demo reads by lease or read-index, not " + mode.label());
@@ -204,7 +223,10 @@ public final class ChronosApplication {
                 if (rate < 1 || rate > 4000) {
                     throw new IllegalArgumentException("A clock rate is 1 to 4000 per thousand, not " + rate);
                 }
-                yield () -> DriftScenario.render(mode, rate, raft.config(), raft.conditions()).forEach(System.out::println);
+                // ADR-0029: the fault scales a drawn rate, so the drift can push a rate beyond 4000.
+                DriftScenario.requireRate(rate, raft.conditions().maxDriftPerMille());
+                yield () -> DriftScenario.render(mode, target, rate, raft.config(), raft.conditions())
+                        .forEach(System.out::println);
             }
             case "stale-leader" -> {
                 RaftOptions raft = raftOptions(options);
@@ -378,11 +400,15 @@ public final class ChronosApplication {
         };
     }
 
-    /** Parses {@code key=value} options; unknown keys and malformed numbers are rejected. */
+    /**
+     * Parses {@code key=value} options, since ADR-0029 {@code drift=PER_MILLE} among them; unknown keys and malformed
+     * numbers are rejected, and an option given twice takes its last value.
+     */
     static NetworkConditions conditions(List<String> options) {
         long seed = 0;
         long jitter = 0;
         int loss = 0;
+        int drift = 0;
         for (String option : options) {
             String[] parts = option.split("=", 2);
             if (parts.length != 2) {
@@ -392,10 +418,11 @@ public final class ChronosApplication {
                 case "seed" -> seed = Long.parseLong(parts[1]);
                 case "jitter" -> jitter = Long.parseLong(parts[1]);
                 case "loss" -> loss = Integer.parseInt(parts[1]);
+                case "drift" -> drift = Integer.parseInt(parts[1]);
                 default -> throw new IllegalArgumentException("Unknown option " + parts[0]);
             }
         }
-        return new NetworkConditions(seed, jitter, loss);
+        return new NetworkConditions(seed, jitter, loss, drift);
     }
 
     private static void orderingDemo() {

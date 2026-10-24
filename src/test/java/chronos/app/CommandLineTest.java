@@ -17,7 +17,8 @@ public final class CommandLineTest {
         return List.of(
                 new TestCase("CommandLineTest.validDemosAreSelectedWithoutRunning", suite::validDemosAreSelectedWithoutRunning),
                 new TestCase("CommandLineTest.invalidCommandLinesAreRejected", suite::invalidCommandLinesAreRejected),
-                new TestCase("CommandLineTest.fifoOrderIsAnOptionOfThePipelineDemoAndTheLab", suite::fifoOrderIsAnOptionOfThePipelineDemoAndTheLab)
+                new TestCase("CommandLineTest.fifoOrderIsAnOptionOfThePipelineDemoAndTheLab", suite::fifoOrderIsAnOptionOfThePipelineDemoAndTheLab),
+                new TestCase("CommandLineTest.driftAndTheFaultsClocksAreCheckedBeforeAnythingRuns", suite::driftAndTheFaultsClocksAreCheckedBeforeAnythingRuns)
         );
     }
 
@@ -248,5 +249,39 @@ public final class CommandLineTest {
         assertEquals("FIFO order needs clients (ADR-0028)", assertThrows(IllegalArgumentException.class,
                 () -> ChronosApplication.labOptions(List.of("fifo=on"))).getMessage());
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.labOptions(List.of("clients=1", "fifo=yes")));
+    }
+
+    private void driftAndTheFaultsClocksAreCheckedBeforeAnythingRuns() {
+        // ADR-0029: drift=D for every demo but flood and for the lab; the drift demo's clock=leader|followers.
+        assertEquals(new NetworkConditions(0, 0, 0, 47), ChronosApplication.raftOptions(List.of("drift=47")).conditions());
+        assertEquals(new NetworkConditions(2, 1, 0, 300),
+                ChronosApplication.driftOptions(List.of("seed=2", "drift=300", "jitter=1")).conditions());
+        assertEquals(new NetworkConditions(0, 0, 0, 300), ChronosApplication.labOptions(List.of("drift=300")).conditions());
+        // Given twice, the last value wins, as for every option.
+        assertEquals(new NetworkConditions(0, 0, 0, 47),
+                ChronosApplication.raftOptions(List.of("drift=300", "drift=47")).conditions());
+        assertTrue(ChronosApplication.select("raft", List.of("drift=300")) != null);
+        assertTrue(ChronosApplication.select("drift", List.of("lease", "4000", "clock=followers")) != null);
+        assertTrue(ChronosApplication.select("drift", List.of("read-index", "250", "clock=leader", "drift=900")) != null);
+        assertTrue(ChronosApplication.select("drift", List.of("lease", "100", "clock=followers", "clock=leader")) != null);
+        assertTrue(ChronosApplication.select("flood", List.of("drift=0")) != null);
+        assertEquals("The flood demo has no clocks to drift; drift=PER_MILLE is for the Raft demos and lab",
+                assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("drift=300")))
+                        .getMessage());
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("raft", List.of("drift=1000")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("raft", List.of("drift=-1")));
+        for (String clock : List.of("clock=both", "clock=", "clock=LEADER")) {
+            assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("drift", List.of("lease", "100", clock)));
+        }
+        // clock= belongs to the drift demo only.
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("raft", List.of("clock=followers")));
+        // The fault scales a drawn rate: a rate the drift could push beyond 4000 is refused here, with its message and
+        // the usage, not while the demo runs. 4000 * 1001 / 1000 = 4004; 3100 * 1300 / 1000 = 4030.
+        assertEquals("A rate of 4000 under drift 1 could run a clock at 4004 per thousand, beyond 1 to 4000",
+                assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("drift",
+                        List.of("lease", "4000", "clock=followers", "drift=1"))).getMessage());
+        assertEquals("A rate of 3100 under drift 300 could run a clock at 4030 per thousand, beyond 1 to 4000",
+                assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("drift",
+                        List.of("lease", "3100", "drift=300"))).getMessage());
     }
 }
