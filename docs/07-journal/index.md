@@ -37,6 +37,7 @@ explain-back observations separately from generated code explanations.
 - [2026-10-23 — v1.13 lease-based reads with clocks that drift](2026-10-23-v1.13-lease-reads.md)
 - [2026-10-23 — v1.14 availability under message loss](2026-10-23-v1.14-confirmed-leader.md)
 - [2026-10-23 — v1.15 membership controls in the laboratory](2026-10-23-v1.15-lab-membership.md)
+- [2026-10-24 — v1.16 one probe round for many reads](2026-10-24-v1.16-one-round-for-many-reads.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

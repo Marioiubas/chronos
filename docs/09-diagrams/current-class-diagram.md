@@ -3,7 +3,7 @@ title: "Current UML class diagram"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-22
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -1221,3 +1221,36 @@ classDiagram
 
 A script line records the server each change was handed to
 ([ADR-0026](../05-decisions/0026-lab-membership-controls.md)).
+
+## One probe round for many reads (v1.16)
+
+```mermaid
+classDiagram
+    class RaftConfig {
+        <<record>>
+        +boolean batchReads
+        +withBatchReads(boolean) RaftConfig
+    }
+    class RaftNode {
+        -List~PendingRead~ awaitingCommit
+        -List~PendingRead~ awaitingConfirmation
+        -List~PendingRead~ awaitingRound
+        -long probeRound
+        -serve(NodeContext, List~PendingRead~)
+        -probeOrQueue(NodeContext, List~PendingRead~)
+        -startProbe(NodeContext, List~PendingRead~)
+        -confirmReads(NodeContext, NodeId, long)
+    }
+    class Metric {
+        <<enumeration>>
+        PROBE_ROUNDS
+    }
+    RaftNode --> RaftConfig : batchReads
+    ClusterShape ..> RaftConfig : applyTo keeps the flag
+    RunMetrics ..> Metric : counts distinct leader, term, round
+```
+
+No new class: a third list of waiting reads in `RaftNode`, a flag in
+`RaftConfig` that every copy keeps, `Metric.Group.ROUNDS` with
+`PROBE_ROUNDS`, and `LabSetup.withBatchReads`
+([ADR-0027](../05-decisions/0027-one-probe-round-for-many-reads.md)).

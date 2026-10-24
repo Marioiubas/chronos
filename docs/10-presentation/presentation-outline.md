@@ -3,7 +3,7 @@ title: "University presentation outline"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-22
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -107,7 +107,8 @@ rule (current term only, hence the no-op), and the monitors' list.
   Since v1.13, each node has its own clock, and a leader can answer reads
   under a lease (slide 12n). Since v1.14, timelines also show whether the
   leader has heard from a majority lately (slide 12o). Since v1.15, the
-  laboratory can add a spare and remove a member (slide 12p).
+  laboratory can add a spare and remove a member (slide 12p). Since v1.16, a
+  leader can confirm many reads with one probe round (slide 12q).
 - Not implemented: joint consensus and FIFO client order.
 - The monitors check election safety, log matching, leader completeness, and
   state-machine safety on every trace. They can find counterexamples; they do not
@@ -489,6 +490,35 @@ of means at 200 and 300‰ from
   changes; with it, one leader held.
 - **Honest limits:** one pair of scripts, one recipient, one cluster;
   refusals traced in four runs.
+
+## 12q. Result 18: one probe round for many reads (EXP-0031)
+
+**Shows:** the `readers read-index` summary lines with and without
+`batchreads=on` (`read-ticks=288 busiest=n1:976` against `read-ticks=332
+busiest=n1:472`), and the six round start ticks, 47 to 67, from the golden
+master. Then the `probe_rounds`, `busiest_messages`, and `read_ticks` charts
+from
+[EXP-0031](../06-experiments/EXP-0031-one-round-for-many-reads.md).
+
+**Notes:**
+- **New in v1.16:** with `batchreads=on` a leader keeps one probe round
+  outstanding; reads it serves meanwhile wait and share the next round
+  (Ongaro, §6.4: "a single round of heartbeats for any number of read-only
+  queries"). Off by default, so every earlier run is unchanged.
+- **The one rule that matters:** a waiting read never joins a round already
+  sent. An echo of that round may answer a heartbeat sent before the read
+  arrived; a unit test answers three reads at t=14 if the rule is broken.
+- **Derived before any run:** at jitter 0, 36 rounds become 6, read ticks
+  grow by exactly 44 (eleven reads wait 4 ticks), and the busiest server
+  handles exactly 504 messages fewer.
+- **Results (1200 held-out runs):** every seed gave the derived values at
+  jitter 0, and the arms without batching reproduced EXP-0026 row for row. A
+  batching leader handled fewer messages than follower reads (482.50 against
+  569.14 on average) and answered sooner, in every loss-free pair. Under
+  loss it still needed fewer rounds in every pair.
+- **Honest limits:** one demo, one cluster; load counted in messages, not
+  in what they cost; a read that arrives during a round waits up to one more
+  round trip.
 
 ## 13. How it is verified
 

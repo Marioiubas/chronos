@@ -3,7 +3,7 @@ title: "Testing and evidence strategy"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-22
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -670,6 +670,81 @@ would hide.
   own five members and is refused on seven.
 - **Fixture:** `lab-membership.script` replayed in `verify`.
 - **Experiment:** EXP-0030.
+
+## Read batching checks (v1.16, implemented)
+
+- **Server** (`ReadBatchTest`, one real `RaftNode` with scripted peers and a
+  scripted client, every tick derived by hand first):
+  - reads that arrive while a round is outstanding wait and share the next
+    round; a late echo of the outstanding round answers none of them; without
+    batching each read has its own round (T1). A leader that gave a waiting
+    read the outstanding round's number would answer all three at t=14;
+  - a waiting follower request keeps the index it was served with, 1, not the
+    2 committed before its round started (T2);
+  - a step-down refuses the reads waiting for a round after those waiting for
+    echoes (T3); a crash loses them, and the next leadership counts rounds
+    from 1 again (T4); a transferring leader refuses new reads and still
+    starts the round its waiting reads need (T5);
+  - a lease read is answered at once during a round; a fallback waits and
+    stays a ReadIndex read although a lease began meanwhile (T6);
+  - two followers' requests and a query share one round (T7); a single
+    server never waits (T8);
+  - batching off is the configuration without the flag, and its replies come
+    at the ticks `RaftNodeTest` expects without it (T9); that off changes no
+    earlier behavior is shown by every fixture and committed dataset;
+  - a membership that shrinks to the leader while a read waits: the next read
+    answers it, through the re-check with batching and through its own round
+    without, at the same ticks (T10);
+  - every change of the configuration keeps the flag, and every older
+    constructor leaves it off (T11);
+  - five servers, a writer and three readers with four reads in flight, at
+    followers or at the leader, jitter 2 and 50‰, the crash of n3 or a
+    partition of n1 and n2, four configurations, seeds 1–4: no violation, and
+    with the crash every one of the 36 reads answered (T12);
+  - from the probe: a read queued for the next round before the membership
+    shrank to the leader is answered once (T13); a leader elected again
+    without a crash starts no round for a read it refused when it stepped
+    down (T14);
+  - from the build audit: a read that arrives in the tick its round went out
+    waits for the next round; the order of events decides, not the tick
+    (T15).
+- **Metric** (`RunMetricsTest`): `probe_rounds` equals an independent count of
+  distinct (leader, term, round); a leader that leads twice, its rounds
+  restarting at 1 after a crash, counts both terms; probe 0 and repeated
+  rounds do not count; with a lease bound the count is the leader's
+  broadcasts, one plus its heartbeats. `ExperimentPlanTest`: `metrics rounds`,
+  and `chart probe_rounds` only with it. `ExperimentRunnerTest`: the set of
+  every group.
+- **Demo** (`ReadersScenarioTest`): the golden masters' numbers in code (6
+  and 12 rounds and the ticks they start at, 332 and 632 read ticks, 192 and
+  216 `AppendEntries` from n1 against 444 and 264, 472 and 484 messages at the
+  busiest server, last answers at t=73 and t=101); the mechanism at jitter 0
+  on seeds 1–5 (36 rounds become 6, read ticks grow by 44, the busiest server
+  handles 504 fewer messages; 12 rounds in follower mode); no stale read with
+  batching in the stale-read demo, in the drift demo at rates 1000 and 950,
+  and in every batching readers demo of the catalog; two catalog names run
+  the demo with batching and the configuration their other suffixes name.
+- **Commands, catalog, and laboratory** (`CommandLineTest`,
+  `ExperimentCommandsTest`, `LabScriptTest`, `ClusterShapeTest`):
+  `batchreads=on|off` for the Raft demos and `lab`, `batchreads=maybe` refused;
+  the 16 catalog names with `-batchreads` last; the header round trip, a
+  header without the field read as off and written back unchanged; a plan's
+  cluster keeps the flag.
+- **Unchanged:** every earlier fixture and committed dataset; off, the code
+  runs the same operations in the same order.
+- **Fixtures:** `readers-read-index-batchreads.trace`,
+  `readers-follower-batchreads.trace`, and a rounds plan's run table, in
+  `verify`.
+- **Mutation probe:** 39 single-edit mutants and a control on a snapshot of
+  `20a0119`. 35 were killed by `test` and one by `verify` only (a catalog
+  name run without batching changed the rounds plan's fixture; a test now
+  kills it). Two survived both and now fail T13 and T14: the drain clearing
+  its queue only after starting the round, and a step-down that refused the
+  reads waiting for a round but kept them. One was equivalent: the re-check
+  run without batching too; the build audit's simpler form of the re-check
+  removed it. The probe of the integrated code and the regression are in
+  [verification](../01-project/verification.md).
+- **Experiment:** EXP-0031, all nine hypotheses supported on seeds 101–200.
 
 ## Laboratory checks (v0.5, implemented)
 

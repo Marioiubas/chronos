@@ -3,7 +3,7 @@ title: "Architecture overview"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-22
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -76,6 +76,11 @@ on its own.
   `ReadIndexReply`. `LabSetup` may name clients after the servers; the read
   model gains a `ClientView` for each. The network, the trace format, and
   the experiment runner gained no special case.
+- Since v1.16 a leader may batch reads (`RaftConfig.batchReads`, ADR-0027):
+  `RaftNode` keeps the reads that wait for the next probe round in a third
+  list beside the two it had. No message, observation, or class was added;
+  `ClusterShape` keeps the flag, and `experiment` gains the optional `rounds`
+  metric group.
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).

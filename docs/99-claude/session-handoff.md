@@ -11,8 +11,12 @@ tags: [chronos]
 
 ## Current state (2026-10-23)
 
-**v0.1 through v1.15 are complete; v1.16 is next.** The owner chose each
-milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.15 are complete; v1.16 is in its verification** (probe and
+gate). The owner chose each milestone after the original roadmap ended at v1.0.
+- **v1.16 one probe round for many reads:**
+  [ADR-0027](../05-decisions/0027-one-probe-round-for-many-reads.md),
+  [EXP-0031](../06-experiments/EXP-0031-one-round-for-many-reads.md), and the
+  [v1.16 journal](../07-journal/2026-10-24-v1.16-one-round-for-many-reads.md).
 - **v1.15 membership controls in the laboratory:**
   [ADR-0026](../05-decisions/0026-lab-membership-controls.md),
   [EXP-0030](../06-experiments/EXP-0030-lab-membership-replay.md), and the
@@ -110,11 +114,12 @@ Other commands:
   `catch-up`, `membership VARIANT`, `pipeline WINDOW`, `readers MODE`,
   `sessions stop|reregister`, and `drift lease|read-index RATE` (with
   `seed=… jitter=… loss=…`, and for the Raft demos `prevote=on`,
-  `checkquorum=on`, `leasevote=on`, `snapshot=N`, `expiry=T`, and `lease=B`),
-  and `ordering`;
+  `checkquorum=on`, `leasevote=on`, `snapshot=N`, `expiry=T`, `lease=B`, and
+  `batchreads=on`), and `ordering`;
 - `lab`, which needs a display, with `clients=N reads=MODE window=W` for
-  clients, `expiry=T` for clients that register, and `lease=B` (with
-  `leasevote=on` or `prevote=on`) for lease reads.
+  clients, `expiry=T` for clients that register, `lease=B` (with
+  `leasevote=on` or `prevote=on`) for lease reads, and `batchreads=on` for a
+  leader that batches reads.
 
 **Checking the real window in a cloud session:** Xvfb is in the base image.
 
@@ -123,7 +128,7 @@ xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalk
 ```
 
 It saves screenshots, which the `Read` tool can show, and exits non-zero if
-parity fails. It also takes `snapshot=N`, `leasevote=on`, `expiry=T`,
+parity fails. It also takes `snapshot=N`, `leasevote=on`, `expiry=T`, `batchreads=on`,
 `lease=B`, and `clients=N reads=MODE window=W` after the output directory; with
 clients it hands one a write and another a read, with `expiry=T` too it cuts
 the first client off for longer than the timeout, and with `lease=B` it shows
@@ -153,18 +158,17 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: v1.16, one probe round for many reads
+## Next step: finish v1.16's verification, then v1.17
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
-("okay go ahead 1-6 in order"). v1.12 to v1.15 are complete; the rest follow,
-each with its ADR first and each finished and verified before the next:
+("okay go ahead 1-6 in order"). v1.12 to v1.15 are complete, and v1.16 lacks
+only its probe record and gate; v1.17 follows, with its ADR first:
 1. ~~session expiry, and client scenarios whose faults come at fixed ticks~~
    (v1.12, done);
 2. ~~lease-based reads with clocks that drift~~ (v1.13, done);
 3. ~~availability under loss~~ (v1.14, done);
 4. ~~membership controls in the laboratory~~ (v1.15, done);
-5. **v1.16: one probe round for many of the leader's own reads** (next;
-   ADR-0027);
+5. **v1.16: one probe round for many reads** (ADR-0027; probe and gate);
 6. v1.17: FIFO client order as an option.
 
 At the owner's request ("map the plan for v 1.16 and v1.17 … with sub
@@ -173,6 +177,18 @@ will build them in parallel; the lead reviews, fixes, and integrates them in
 order, each still with its ADR first, a pre-registered experiment, a probe,
 and a gate. The plans live in the session's scratch space, not in the
 repository; what reaches the branch is recorded in each milestone's journal.
+
+**Lessons from v1.16:**
+- An independent build audit checks the process as well as the code. It found
+  that the gate's regeneration script ran every committed plan, so it would
+  have run a pre-registered plan's held-out seeds before the pre-registration
+  was pushed; the script now skips plans without committed datasets.
+- A merge that compiles can still be wrong. v1.17 keeps an eight-argument
+  `LabSetup` constructor, so v1.16's `withBatchReads` would silently reset its
+  `fifo` flag after the merge; the plan expected a compile error. The audit
+  ran a trial merge and wrote the test that catches it.
+- A mutant the plan says a test kills may survive when the test stops one step
+  short (T3, T10); longer scenarios, derived by hand first, killed them.
 
 **Lessons from v1.15:**
 - A long background job needs a way to resume. A container restart stopped the

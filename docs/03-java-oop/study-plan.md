@@ -3,7 +3,7 @@ title: "Explain-back study plan"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-22
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -313,6 +313,24 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
 74. **The removed server in the lab (v1.15):** with the vote lease, EXP-0030's
     runs kept one leader while the removed n2's term kept rising. Explain why
     n2 stands again and again, and why nobody elects it.
+75. **The price and the saving by hand (v1.16):** in `readers read-index
+    batchreads=on`, derive the six round start ticks from the first window's
+    arrival at t=47, then show why read ticks grow by exactly 44 and why the
+    busiest server handles exactly 504 messages fewer (count `AppendEntries`
+    and replies per window).
+76. **The unsafe join (v1.16):** in `ReadBatchTest` T1, a leader that gave
+    query 2 the outstanding round's number would answer it at t=14. Say which
+    heartbeat n2's echo answers, why that echo proves nothing about a read
+    that arrived after it was sent, and what a stale answer would need in a
+    real cluster (ADR-0027, item 10).
+77. **An echo answers its own term (v1.16):** state invariant I2′ (a reply of
+    term T that echoes a round answers an `AppendEntries` of term T). Show
+    where `onAppendEntries` enforces it since v1.14, and why the
+    linearizability argument's third case was false without it after a crash.
+78. **A membership of one (v1.16):** in T10, n2 is removed while query 1
+    waits for an echo that never comes. Say why query 1 is answered only when
+    query 2 arrives, with and without batching, and which line of
+    `probeOrQueue` makes batching do the same.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

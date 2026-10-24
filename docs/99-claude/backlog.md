@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-22
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -106,7 +106,12 @@ next starts.
   for servers outside the membership;
   [ADR-0026](../05-decisions/0026-lab-membership-controls.md), EXP-0030, and
   the [v1.15 journal](../07-journal/2026-10-23-v1.15-lab-membership.md).
-- [ ] v1.16 one probe round for many reads.
+- [ ] **v1.16 one probe round for many reads** (probe and gate remaining):
+  `batchreads=on`, one probe round outstanding at the leader, reads served
+  meanwhile waiting for the next round, the read index fixed when a read is
+  served, `metrics rounds`, and `-batchreads` names for the readers demos;
+  [ADR-0027](../05-decisions/0027-one-probe-round-for-many-reads.md), EXP-0031,
+  and the [v1.16 journal](../07-journal/2026-10-24-v1.16-one-round-for-many-reads.md).
 - [ ] v1.17 FIFO client order as an option.
 
 ## Candidates (as listed after v1.11; all six chosen)
@@ -133,7 +138,7 @@ next starts.
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
-- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–58.
+- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–78.
 - [ ] Rewrite and rehearse the [presentation draft](../10-presentation/presentation-outline.md),
   including the AI-assistance slide, using the [rehearsal checklist](../10-presentation/rehearsal-checklist.md).
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.

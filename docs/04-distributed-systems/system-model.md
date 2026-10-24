@@ -3,7 +3,7 @@ title: "Distributed-system and failure model"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-22
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -91,6 +91,13 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
 - **Membership changes from the laboratory (v1.15, ADR-0026).** The same
   `AddServer` and `RemoveServer` inputs as scenarios, handed to a named
   server at a tick; nothing in the model changed.
+- **Read rounds shared (v1.16, ADR-0027).** With `batchreads=on` a leader
+  keeps one probe round outstanding; reads it serves meanwhile wait and share
+  the next round. A round still starts only after its reads were served, and
+  only a reply in the term of the request it answers echoes a round (v1.14),
+  so step 3 of §6.4 holds for every read. The guarantee rests on the order of
+  events, not on any latency: no read is given a round that was sent before
+  it arrived.
 
 **Since v1.6** an experiment can set the fixed latency of every link per
 cluster ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).

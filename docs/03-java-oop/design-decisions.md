@@ -3,7 +3,7 @@ title: "OOP design decisions mapped to code"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-22
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -1027,6 +1027,42 @@ beside it (ADR-0025) rather than changing it.
   `ClusterView.outsideMembership` compares a server with the leader's own
   membership, or the committed one when no server leads. The window asks the
   read model and never reads Raft state (ADR-0010).
+
+## v1.16: one more list, not a state machine or a subclass
+
+A batching leader (ADR-0027) keeps the reads that wait for the next round in
+`awaitingRound`, a third `List<PendingRead>` beside `awaitingCommit` and
+`awaitingConfirmation`.
+- **Where a read is, is its state:** waiting for the term's first commit,
+  for its round's echoes, or for a round at all. Each list is filled when a
+  read reaches that stage and emptied when it leaves it; `stepDown` refuses
+  all three, in that order, and `onRecover` clears them. An explicit state field on `PendingRead` would need every path to
+  set it and every loop to filter by it.
+- **No subclass of `RaftNode`:** a batching leader is the same server with
+  one more rule, and a subclass would split the read path across two classes
+  for one `if`. `probeOrQueue` holds the whole rule in one method, and the
+  drain is four lines at the end of `confirmReads`.
+- **An `ArrayList`, in arrival order:** the queue is drained in one piece, so
+  answers keep the order in which reads arrived, and the trace is the same on
+  every run.
+- **The read index moved, not copied:** it is now fixed in `serve`, for both
+  modes. Off, `serve` runs right before `startProbe`, so the operations and
+  their order are those of v1.15 and every fixture is unchanged.
+
+## v1.16: a configuration flag, not a policy object
+
+`RaftConfig.batchReads` is a tenth component, like `leaseBound` in v1.13.
+- **Why not a `ReadPolicy` value:** batching has one setting, on or off, and
+  no parameter. A policy object would add a type and an indirection for a
+  boolean, and every scenario already builds its server from a `RaftConfig`.
+- **The same optional-field pattern:** the nine-argument constructor stays
+  and means off; `withBatchReads` copies; every other `with*` keeps the flag.
+  `ClusterShape.applyTo` builds a new `RaftConfig` itself, so it had to learn
+  the flag too, or a plan's cluster line would have dropped it without an
+  error. `ReadBatchTest` T11 and `ClusterShapeTest` check both.
+- **Named last:** `-batchreads` comes after the configuration's other
+  suffixes, because it is a configuration flag like `-leaseB`, while a
+  scenario's own parameter (a mode, a window) is part of its base name.
 
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).
