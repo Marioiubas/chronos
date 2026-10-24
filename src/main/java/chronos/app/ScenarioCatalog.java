@@ -278,28 +278,34 @@ final class ScenarioCatalog {
      * ADR-0030: a cluster line that bounds open sessions needs a scenario whose clients register under it, and every
      * script it runs must have such clients. The sessions demos' clients always register, with or without a session
      * timeout (so {@code expiry=0 maxsessions=N} bounds sessions by recency alone); lab clients register only with one.
-     * The other demos' clients do not register, and a bound leaves them as they are.
+     * The other demos' clients do not register, and a bound leaves them as they are. A script that bounds open sessions
+     * itself keeps its bound on a cluster line without {@code maxsessions=}, so such a line must leave it a timeout.
      */
     private static void requireRegistering(ExperimentPlan plan, TreeMap<String, LabScript> scripts) {
         for (ClusterShape cluster : plan.clusters()) {
-            if (cluster.maxSessions().orElse(0) == 0) {
-                continue;
-            }
+            boolean bounds = cluster.maxSessions().orElse(0) > 0;
             boolean registers = false;
             for (String name : plan.scenarios()) {
                 LabScript script = scripts.get(name);
                 if (script == null) {
                     registers |= name.startsWith(SESSIONS_PREFIX);
-                } else if (script.setup().clients() == 0
-                        || cluster.applyTo(script.setup().config()).sessionTimeout() == 0) {
+                    continue;
+                }
+                RaftConfig applied = cluster.applyTo(script.setup().config());
+                boolean scriptRegisters = script.setup().clients() > 0 && applied.sessionTimeout() > 0;
+                if (bounds && !scriptRegisters) {
                     throw new IllegalArgumentException("Cluster " + cluster.format() + " bounds open sessions (ADR-0030),"
                             + " but " + name + " has no clients that register under it: lab clients register only with"
                             + " expiry=T");
-                } else {
-                    registers = true;
                 }
+                if (applied.maxSessions() > 0 && !scriptRegisters) {
+                    throw new IllegalArgumentException("Cluster " + cluster.format() + " sets expiry=0, but " + name
+                            + " bounds open sessions with maxsessions=" + applied.maxSessions()
+                            + ", which needs expiry=T in the lab (ADR-0030)");
+                }
+                registers |= scriptRegisters;
             }
-            if (!registers) {
+            if (bounds && !registers) {
                 throw new IllegalArgumentException("Cluster " + cluster.format() + " bounds open sessions (ADR-0030),"
                         + " but no scenario in the plan has clients that register: the sessions-* scenarios do, and"
                         + " scripts with clients and expiry=T");

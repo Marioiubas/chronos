@@ -204,6 +204,28 @@ public final class ExperimentCommandsTest {
             Files.writeString(unbounded, "# chronos-experiment/1 name=u\nscenario raft\n"
                     + bounded.replace("maxsessions=2", "maxsessions=0"));
             assertEquals(List.of("raft"), ExperimentCommands.load(unbounded.toString()).plan().scenarios());
+            // A script that bounds open sessions itself keeps its bound on a line without maxsessions=, so a line with
+            // expiry=0 is refused before anything runs; one with a timeout, or with maxsessions=0, loads.
+            Files.writeString(dir.resolve("bounded.script"), "# chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8"
+                    + " seed=0 jitter=0 loss=0 expiry=40 maxsessions=2 clients=2\nt=50 command n6 x=1\nt=240 end\n");
+            String untimed = "cluster nodes=5 timeout=20-40 heartbeat=8 expiry=0\nseeds 1\nconditions jitter=0 loss=0\n";
+            Path ownBound = dir.resolve("own-bound.plan");
+            Files.writeString(ownBound, "# chronos-experiment/1 name=o\nscenario sessions-stop\nscenario script:bounded.script\n"
+                    + untimed);
+            assertEquals("Cluster nodes=5 timeout=20-40 heartbeat=8 expiry=0 sets expiry=0, but script:bounded.script bounds"
+                    + " open sessions with maxsessions=2, which needs expiry=T in the lab (ADR-0030)",
+                    assertThrows(IllegalArgumentException.class, () -> ExperimentCommands.load(ownBound.toString()))
+                            .getMessage());
+            Path ownBoundTimed = dir.resolve("own-bound-timed.plan");
+            Files.writeString(ownBoundTimed, "# chronos-experiment/1 name=p\nscenario script:bounded.script\n"
+                    + untimed.replace("expiry=0", "expiry=30"));
+            assertEquals(List.of("script:bounded.script"), ExperimentCommands.load(ownBoundTimed.toString()).plan()
+                    .scenarios());
+            Path ownBoundLifted = dir.resolve("own-bound-lifted.plan");
+            Files.writeString(ownBoundLifted, "# chronos-experiment/1 name=q\nscenario script:bounded.script\n"
+                    + untimed.replace("expiry=0", "expiry=0 maxsessions=0"));
+            assertEquals(List.of("script:bounded.script"), ExperimentCommands.load(ownBoundLifted.toString()).plan()
+                    .scenarios());
         } catch (IOException failed) {
             throw new AssertionError(failed);
         }
