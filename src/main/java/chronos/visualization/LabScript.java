@@ -30,8 +30,8 @@ import java.util.TreeMap;
  *
  * <p>The header may end with {@code prevote=on} (ADR-0012), {@code checkquorum=on}
  * (ADR-0013), {@code leasevote=on} (ADR-0021), {@code snapshot=N}, a snapshot threshold
- * (ADR-0020), {@code expiry=T}, a session timeout (ADR-0023), and {@code lease=B}, a lease bound
- * (ADR-0024); without them the options are off
+ * (ADR-0020), {@code expiry=T}, a session timeout (ADR-0023), {@code lease=B}, a lease bound
+ * (ADR-0024), and {@code batchreads=on} (ADR-0027); without them the options are off
  * and the threshold and timeout are 0, so scripts written
  * before any of them keep their meaning and their exact text. Since ADR-0022 it may also end
  * with {@code clients=N}, and then {@code reads=MODE} and {@code window=W}: client nodes after
@@ -53,6 +53,8 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     private static final String EXPIRY = "expiry";
     /** The optional lease bound in parts per thousand (ADR-0024); 0 (the default) means no lease. */
     private static final String LEASE = "lease";
+    /** The optional read batching (ADR-0027), {@code on} or {@code off} (the default). */
+    private static final String BATCHREADS = "batchreads";
     /** The optional clients (ADR-0022): how many, their read mode, and their window. */
     private static final String CLIENTS = "clients";
     private static final String READS = "reads";
@@ -60,7 +62,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     /** The optional spare servers (ADR-0026); 0 (the default) has none. */
     private static final String SPARES = "spares";
     private static final List<String> OPTIONAL_KEYS = List.of(PREVOTE, CHECKQUORUM, LEASEVOTE, SNAPSHOT, EXPIRY, LEASE,
-            CLIENTS, READS, WINDOW, SPARES);
+            BATCHREADS, CLIENTS, READS, WINDOW, SPARES);
 
     public LabScript {
         Objects.requireNonNull(setup, "setup");
@@ -161,6 +163,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 + (config.snapshotThreshold() > 0 ? " " + SNAPSHOT + "=" + config.snapshotThreshold() : "")
                 + (config.sessionTimeout() > 0 ? " " + EXPIRY + "=" + config.sessionTimeout() : "")
                 + (config.leaseBound() > 0 ? " " + LEASE + "=" + config.leaseBound() : "")
+                + (config.batchReads() ? " " + BATCHREADS + "=on" : "")
                 + (setup.clients() > 0 ? " " + CLIENTS + "=" + setup.clients() : "")
                 + (setup.reads() != ReadMode.READ_INDEX ? " " + READS + "=" + setup.reads().label() : "")
                 + (setup.window() > 1 ? " " + WINDOW + "=" + setup.window() : "")
@@ -186,6 +189,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         String snapshot = values.remove(SNAPSHOT);
         String expiry = values.remove(EXPIRY);
         String lease = values.remove(LEASE);
+        boolean batchReads = isOn(BATCHREADS, values.remove(BATCHREADS));
         String clients = values.remove(CLIENTS);
         String reads = values.remove(READS);
         String window = values.remove(WINDOW);
@@ -201,7 +205,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 Long.parseLong(values.get("heartbeat"))).withPreVote(preVote).withCheckQuorum(checkQuorum)
                 .withVoteLease(voteLease).withSnapshotThreshold(snapshot == null ? 0 : Integer.parseInt(snapshot))
                 .withSessionTimeout(expiry == null ? 0 : Long.parseLong(expiry))
-                .withLeaseBound(lease == null ? 0 : Integer.parseInt(lease));
+                .withLeaseBound(lease == null ? 0 : Integer.parseInt(lease)).withBatchReads(batchReads);
         var conditions = new NetworkConditions(Long.parseLong(values.get("seed")),
                 Long.parseLong(values.get("jitter")), Integer.parseInt(values.get("loss")));
         return new LabSetup(Integer.parseInt(values.get("nodes")), Long.parseLong(values.get("latency")),

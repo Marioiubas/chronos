@@ -127,6 +127,9 @@ public final class CommandLineTest {
         assertEquals(RaftScenario.CONFIG, ChronosApplication.raftOptions(List.of("batchreads=on", "batchreads=off")).config());
         assertEquals(RaftScenario.CONFIG.withVoteLease(true).withLeaseBound(DriftScenario.BOUND).withBatchReads(true),
                 ChronosApplication.driftOptions(List.of("batchreads=on")).config());
+        assertEquals(LabSetup.DEFAULT.withBatchReads(true).withClients(2, ReadMode.READ_INDEX, 1),
+                ChronosApplication.labOptions(List.of("batchreads=on", "clients=2")));
+        assertEquals(LabSetup.DEFAULT, ChronosApplication.labOptions(List.of("batchreads=off")));
         assertTrue(ChronosApplication.select("ordering", List.of()) != null);
         assertTrue(ChronosApplication.select("script", List.of(FIXTURE_SCRIPT)) != null);
         assertTrue(ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.png")) != null);

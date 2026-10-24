@@ -130,6 +130,11 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
         return new LabSetup(nodes, latency, config.withLeaseBound(bound), conditions, clients, reads, window, spares);
     }
 
+    /** The same setup with read batching switched on or off (ADR-0027). */
+    public LabSetup withBatchReads(boolean enabled) {
+        return new LabSetup(nodes, latency, config.withBatchReads(enabled), conditions, clients, reads, window, spares);
+    }
+
     /** The same setup with {@code count} clients, their read mode, and their window (ADR-0022). */
     public LabSetup withClients(int count, ReadMode mode, int operations) {
         return new LabSetup(nodes, latency, config, conditions, count, mode, operations, spares);

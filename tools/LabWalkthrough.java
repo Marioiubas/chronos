@@ -36,7 +36,7 @@ import javax.swing.SwingUtilities;
  * <pre>
  * java tools/Chronos.java build
  * xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR [snapshot=N] [leasevote=on]
- *     [expiry=T] [lease=B] [spares=N] [clients=N [reads=MODE] [window=W]]
+ *     [expiry=T] [lease=B] [batchreads=on] [spares=N] [clients=N [reads=MODE] [window=W]]
  * </pre>
  *
  * It opens the window, then acts like a user: the mouse pointer clicks nodes and buttons,
@@ -56,7 +56,8 @@ import javax.swing.SwingUtilities;
  * clock control halves the leader's clock; the script records it as a {@code clock} line. With
  * {@code spares=N} (ADR-0026) the first spare is added with Add to cluster, and then a member that
  * does not lead is removed with Remove from cluster; the script records {@code add} and
- * {@code remove} lines.
+ * {@code remove} lines. With {@code batchreads=on} (ADR-0027) the leader batches reads; the
+ * script's header carries it.
  *
  * <p>A walkthrough that fails disposes its window and exits with status 1, so a lost click
  * cannot leave the window, and the JVM, running.
@@ -92,6 +93,8 @@ public final class LabWalkthrough {
                 setup = setup.withSessionTimeout(Long.parseLong(args[i].substring("expiry=".length())));
             } else if (args[i].equals("leasevote=on")) {
                 setup = setup.withVoteLease(true);
+            } else if (args[i].equals("batchreads=on")) {
+                setup = setup.withBatchReads(true);
             } else if (args[i].startsWith("lease=")) {
                 lease = Integer.parseInt(args[i].substring("lease=".length()));
             } else if (args[i].startsWith("spares=")) {
@@ -108,7 +111,8 @@ public final class LabWalkthrough {
         }
         if (!valid || GraphicsEnvironment.isHeadless()) {
             System.err.println("Usage (needs a display, e.g. xvfb-run): java -cp build/classes/main tools/LabWalkthrough.java"
-                    + " OUT_DIR [snapshot=N] [leasevote=on] [expiry=T] [lease=B] [spares=N] [clients=N [reads=MODE] [window=W]]");
+                    + " OUT_DIR [snapshot=N] [leasevote=on] [expiry=T] [lease=B] [batchreads=on] [spares=N]"
+                    + " [clients=N [reads=MODE] [window=W]]");
             System.exit(2);
         }
         setup = setup.withLeaseBound(lease).withSpares(spares);

@@ -68,7 +68,7 @@ public final class ChronosApplication {
             "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar sessions stop|reregister [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar drift lease|read-index RATE [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
-            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [clients=N] [reads=local|read-index|follower] [window=W] [spares=N]",
+            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [clients=N] [reads=local|read-index|follower] [window=W] [spares=N]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
             "       java -jar chronos.jar experiment PLAN",
@@ -260,12 +260,13 @@ public final class ChronosApplication {
      */
     record RaftOptions(RaftConfig config, NetworkConditions conditions) {}
 
-    /** The lab's setup: the default cluster with these network conditions, options, threshold, and timeout. */
+    /** The lab's setup: the default cluster with these network conditions, options, threshold, timeout, and bound. */
     static LabSetup labSetup(RaftOptions raft) {
         return LabSetup.DEFAULT.with(raft.conditions()).withPreVote(raft.config().preVote())
                 .withCheckQuorum(raft.config().checkQuorum()).withVoteLease(raft.config().voteLease())
                 .withSnapshotThreshold(raft.config().snapshotThreshold())
-                .withSessionTimeout(raft.config().sessionTimeout()).withLeaseBound(raft.config().leaseBound());
+                .withSessionTimeout(raft.config().sessionTimeout()).withLeaseBound(raft.config().leaseBound())
+                .withBatchReads(raft.config().batchReads());
     }
 
     /**

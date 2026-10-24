@@ -114,6 +114,26 @@ public final class LabScriptTest {
         assertRejected("Line 1: Expected leasevote=on or leasevote=off but got yes", HEADER + " leasevote=yes\nt=1 end");
         assertRejected("Line 1: Unexpected or repeated header field leasevote=on",
                 HEADER + " leasevote=on leasevote=on\nt=1 end");
+        // Read batching (ADR-0027) is written only when on, after the lease bound and before the clients; a header
+        // without it reads as off and formats to the same text.
+        var batching = new LabScript(setup.withVoteLease(true).withLeaseBound(1100).withBatchReads(true)
+                .withClients(2, chronos.consensus.ReadMode.READ_INDEX, 1), List.of(), new SimTime(9));
+        assertEquals("# chronos-lab/1 nodes=3 latency=4 timeout=30-45 heartbeat=10 seed=7 jitter=2 loss=150"
+                + " leasevote=on lease=1100 batchreads=on clients=2\nt=9 end\n", batching.format());
+        assertEquals(batching, LabScript.parse(batching.format()));
+        assertTrue(LabScript.parse(batching.format()).setup().config().batchReads());
+        var alone = new LabScript(setup.withBatchReads(true), List.of(), new SimTime(9));
+        assertEquals("# chronos-lab/1 nodes=3 latency=4 timeout=30-45 heartbeat=10 seed=7 jitter=2 loss=150"
+                + " batchreads=on\nt=9 end\n", alone.format());
+        assertEquals(alone, LabScript.parse(alone.format()));
+        assertFalse(LabScript.parse(script.format()).setup().config().batchReads());
+        assertEquals(script.format(), LabScript.parse(script.format()).format());
+        assertEquals(setup, LabScript.parse(
+                "# chronos-lab/1 batchreads=off nodes=3 latency=4 timeout=30-45 heartbeat=10 seed=7 jitter=2 loss=150\n"
+                        + "t=9 end").setup());
+        assertRejected("Line 1: Expected batchreads=on or batchreads=off but got maybe", HEADER + " batchreads=maybe\nt=1 end");
+        assertRejected("Line 1: Unexpected or repeated header field batchreads=on",
+                HEADER + " batchreads=on batchreads=on\nt=1 end");
     }
 
     private void ignoresBlankAndCommentLines() {
