@@ -26,7 +26,8 @@ import java.util.function.Function;
  *
  * <p>Timers fire only if not superseded or cancelled (ADR-0008). Each node reads its own
  * clock, and its timers count its own ticks (ADR-0024); every clock runs at true time
- * until a clock fault changes its rate. Scenario control can crash and recover nodes,
+ * until a clock fault changes its rate, or, with drift in the conditions, from a rate
+ * drawn before the start for each node its owner names (ADR-0029). Scenario control can crash and recover nodes,
  * partition and heal the network, change a clock's rate, and hand nodes client input
  * (ADR-0009). A message is delivered only if, at delivery time, its destination
  * is up and not partitioned from its source. A callback failure freezes the run, as
@@ -38,6 +39,8 @@ public final class SimulatedNetwork {
     static final long LINK_DOMAIN = 1;
     /** Stream key domain for per-node streams used by {@link NodeContext#draw} (ADR-0008). */
     static final long NODE_DOMAIN = 2;
+    /** Stream key domain for the per-node clock streams of {@link #driftClocks} (ADR-0029). */
+    static final long CLOCK_DOMAIN = 3;
 
     private final DeterministicScheduler scheduler = new DeterministicScheduler();
     private final Topology topology;
@@ -45,6 +48,10 @@ public final class SimulatedNetwork {
     private final TreeMap<NodeId, Node> nodes = new TreeMap<>();
     private final TreeMap<NodeId, TreeMap<NodeId, SplitMix64>> linkStreams = new TreeMap<>();
     private final TreeMap<NodeId, SplitMix64> nodeStreams = new TreeMap<>();
+    /** ADR-0029: the stream each drifting clock drew its rate from; empty without drift. */
+    private final TreeMap<NodeId, SplitMix64> clockStreams = new TreeMap<>();
+    /** True once {@link #driftClocks} has accepted its nodes: rates are drawn once per run. */
+    private boolean drifted;
     /** Per node, each pending timer's generation and due reading; any other generation is stale. */
     private final TreeMap<NodeId, TreeMap<String, PendingTimer>> timers = new TreeMap<>();
     private final TreeMap<NodeId, NodeClock> clocks = new TreeMap<>();
@@ -77,6 +84,39 @@ public final class SimulatedNetwork {
             }
             nodes.put(id, new Node(behavior, new Context(id)));
             clocks.put(id, new NodeClock());
+        }
+    }
+
+    /**
+     * Scenario control before the start (ADR-0029): each of {@code nodes}, in ascending order, gets a clock rate
+     * drawn once and uniformly from {@code 1000 - d} to {@code 1000 + d} parts per thousand, {@code d} being the
+     * conditions' {@link NetworkConditions#maxDriftPerMille()}, from its own stream keyed by the seed,
+     * {@link #CLOCK_DOMAIN}, and the node's number. A rate other than 1000 is traced as a clock change at t=0.
+     * Without drift it draws nothing and changes nothing. Call it at most once, before {@link #start()}; a call
+     * refused for an unknown node draws nothing and does not count.
+     */
+    public void driftClocks(Collection<NodeId> nodes) {
+        requireScenarioControl();
+        if (started || drifted) {
+            throw new IllegalStateException("Clocks drift from the start: draw their rates once, before the start");
+        }
+        var ordered = new TreeSet<NodeId>(nodes);
+        ordered.forEach(this::requireKnown);
+        drifted = true;
+        int drift = conditions.maxDriftPerMille();
+        if (drift == 0) {
+            return;
+        }
+        for (NodeId node : ordered) {
+            SplitMix64 stream = SplitMix64.stream(conditions.seed(), CLOCK_DOMAIN, node.number());
+            clockStreams.put(node, stream);
+            int rate = Math.toIntExact(NodeClock.EXACT - drift + stream.nextLong(2L * drift + 1));
+            if (rate != NodeClock.EXACT) {
+                // Applied directly rather than scheduled: the scheduler's events and their order at t=0 stay as
+                // they are, and the clock lines lead the trace.
+                clocks.get(node).setRate(0, rate);
+                trace.add(new TraceEvent.ClockChanged(SimTime.ZERO, node, rate));
+            }
         }
     }
 
@@ -201,7 +241,7 @@ public final class SimulatedNetwork {
         return conditions;
     }
 
-    /** Total generator draws so far across link and node streams; recorded in trace footers. */
+    /** Total generator draws so far across link, node, and clock streams; recorded in trace footers. */
     public long draws() {
         long total = 0;
         for (TreeMap<NodeId, SplitMix64> outgoing : linkStreams.values()) {
@@ -210,6 +250,9 @@ public final class SimulatedNetwork {
             }
         }
         for (SplitMix64 stream : nodeStreams.values()) {
+            total += stream.draws();
+        }
+        for (SplitMix64 stream : clockStreams.values()) {
             total += stream.draws();
         }
         return total;

@@ -8,7 +8,10 @@ import java.util.function.Consumer;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
 
-/** v1.13 clocks per node (ADR-0024): readings, rates, timers in the node's own ticks, clock faults. */
+/**
+ * v1.13 clocks per node (ADR-0024): readings, rates, timers in the node's own ticks, clock faults; and since v1.18
+ * seeded drift, one rate drawn per named clock before the start (ADR-0029).
+ */
 public final class ClockTest {
     private static final NodeId N1 = new NodeId(1);
     private static final NodeId N2 = new NodeId(2);
@@ -53,7 +56,10 @@ public final class ClockTest {
                 new TestCase("ClockTest.aFastClockFiresAtTheFirstTickItsReadingIsDue", suite::aFastClockFiresAtTheFirstTickItsReadingIsDue),
                 new TestCase("ClockTest.aDueReadingAlreadyReachedIsDueNow", suite::aDueReadingAlreadyReachedIsDueNow),
                 new TestCase("ClockTest.aPendingTimerKeepsItsDueReadingAcrossChanges", suite::aPendingTimerKeepsItsDueReadingAcrossChanges),
-                new TestCase("ClockTest.clockFaultsAreTracedValidatedAndOutliveCrashes", suite::clockFaultsAreTracedValidatedAndOutliveCrashes)
+                new TestCase("ClockTest.clockFaultsAreTracedValidatedAndOutliveCrashes", suite::clockFaultsAreTracedValidatedAndOutliveCrashes),
+                new TestCase("ClockTest.seededDriftDrawsOneRatePerNamedClock", suite::seededDriftDrawsOneRatePerNamedClock),
+                new TestCase("ClockTest.withoutDriftNothingIsDrawnAndOnlyNamedClocksDrift", suite::withoutDriftNothingIsDrawnAndOnlyNamedClocksDrift),
+                new TestCase("ClockTest.driftIsValidatedAndDrawnOnceBeforeTheStart", suite::driftIsValidatedAndDrawnOnceBeforeTheStart)
         );
     }
 
@@ -184,5 +190,89 @@ public final class ClockTest {
         meddling.start();
         assertThrows(IllegalStateException.class, () -> meddling.runUntilIdle(10));
         assertTrue(meddling.failed());
+    }
+
+    private static NodeBehavior idle() {
+        return new Periodic(0, context -> {});
+    }
+
+    private void seededDriftDrawsOneRatePerNamedClock() {
+        // ADR-0029: at seed 0 and drift 300 each named clock draws once from 700..1300 on its own stream
+        // (seed 0, domain 3, node): SplitMix64.stream(0, 3, 1).nextLong(601) = 58, so n1 runs at 700 + 58 = 758;
+        // node 2 draws 13, so n2 runs at 713. The rates are traced at t=0, before anything else, in ascending
+        // order whatever order the nodes are named in.
+        // A timer of 20 fires at the first tick whose floored reading reaches 20: n1 at t=27
+        // (floor(27 * 0.758) = 20, floor(26 * 0.758) = 19), then at reading 40 at t=53 (floor(53 * 0.758) = 40,
+        // floor(52 * 0.758) = 39); n2 at t=29 (floor(29 * 0.713) = 20, floor(28 * 0.713) = 19) and t=57
+        // (floor(57 * 0.713) = 40, floor(56 * 0.713) = 39).
+        var first = new Periodic(20);
+        var second = new Periodic(20);
+        var network = new SimulatedNetwork(pair(), id -> id.equals(N1) ? first : second,
+                new NetworkConditions(0, 0, 0, 300));
+        network.driftClocks(List.of(N2, N1));
+        network.start();
+        network.runUntil(new SimTime(60), 100);
+        assertEquals(List.of("t=0 CLOCK n1 rate=758", "t=0 CLOCK n2 rate=713"),
+                network.trace().subList(0, 2).stream().map(TraceFormat::line).toList());
+        assertEquals(List.of(27L, 53L), fired(network, N1));
+        assertEquals(List.of(29L, 57L), fired(network, N2));
+        assertEquals(List.of("tick@20", "tick@40"), first.log);
+        assertEquals(List.of("tick@20", "tick@40"), second.log);
+        // floor(60 * 0.758) = 45.
+        assertEquals(new SimTime(45), network.clockReading(N1));
+        assertEquals(713, network.clockRate(N2));
+        // One draw per clock, counted with the others; the header names the drift.
+        assertEquals(2L, network.draws());
+        assertTrue(TraceFormat.header("x", pair(), network.conditions()).endsWith(" loss=0 drift=300"));
+    }
+
+    private void withoutDriftNothingIsDrawnAndOnlyNamedClocksDrift() {
+        // Without drift nothing is drawn or traced, and the header is as before ADR-0029.
+        var exact = new SimulatedNetwork(pair(), id -> idle(), new NetworkConditions(7, 0, 0));
+        exact.driftClocks(List.of(N1, N2));
+        assertEquals(List.of(), exact.trace());
+        assertEquals(0L, exact.draws());
+        assertEquals(1000, exact.clockRate(N1));
+        assertTrue(TraceFormat.header("x", pair(), exact.conditions()).endsWith(" loss=0"));
+        // Only the named clocks drift: n2 stays exact and draws nothing.
+        var one = new SimulatedNetwork(pair(), id -> idle(), new NetworkConditions(0, 0, 0, 300));
+        one.driftClocks(List.of(N1));
+        assertEquals(758, one.clockRate(N1));
+        assertEquals(1000, one.clockRate(N2));
+        assertEquals(1L, one.draws());
+        // A rate drawn at exactly 1000 is no change and is not traced, but its draw counts: at seed 3 and drift 1
+        // n1 draws 1000 and n2 999.
+        var near = new SimulatedNetwork(pair(), id -> idle(), new NetworkConditions(3, 0, 0, 1));
+        near.driftClocks(List.of(N1, N2));
+        assertEquals(List.of("t=0 CLOCK n2 rate=999"), near.trace().stream().map(TraceFormat::line).toList());
+        assertEquals(2L, near.draws());
+        assertEquals(1000, near.clockRate(N1));
+        assertEquals(999, near.clockRate(N2));
+    }
+
+    private void driftIsValidatedAndDrawnOnceBeforeTheStart() {
+        assertThrows(IllegalArgumentException.class, () -> new NetworkConditions(0, 0, 0, -1));
+        assertThrows(IllegalArgumentException.class, () -> new NetworkConditions(0, 0, 0, 1000));
+        assertEquals(999, new NetworkConditions(0, 0, 0, 999).maxDriftPerMille());
+        assertEquals(0, NetworkConditions.FIXED.maxDriftPerMille());
+        assertEquals(new NetworkConditions(5, 1, 2, 0), new NetworkConditions(5, 1, 2));
+        // Drift is not a link's: links still make no draws.
+        assertTrue(new NetworkConditions(0, 0, 0, 300).isFixed());
+        // Rates are drawn once, before the start.
+        var twice = new SimulatedNetwork(pair(), id -> idle(), new NetworkConditions(0, 0, 0, 300));
+        twice.driftClocks(List.of(N1));
+        assertThrows(IllegalStateException.class, () -> twice.driftClocks(List.of(N2)));
+        assertEquals(1000, twice.clockRate(N2));
+        var late = new SimulatedNetwork(pair(), id -> idle(), new NetworkConditions(0, 0, 0, 300));
+        late.start();
+        assertThrows(IllegalStateException.class, () -> late.driftClocks(List.of(N1)));
+        assertEquals(1000, late.clockRate(N1));
+        // A call refused for an unknown node draws nothing and leaves the one call allowed.
+        var unknown = new SimulatedNetwork(pair(), id -> idle(), new NetworkConditions(0, 0, 0, 300));
+        assertThrows(IllegalArgumentException.class, () -> unknown.driftClocks(List.of(N1, new NodeId(9))));
+        assertEquals(0L, unknown.draws());
+        assertEquals(1000, unknown.clockRate(N1));
+        unknown.driftClocks(List.of(N1));
+        assertEquals(758, unknown.clockRate(N1));
     }
 }
