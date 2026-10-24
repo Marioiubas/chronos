@@ -36,11 +36,11 @@ tags: [chronos]
 - v1.13 lease-based reads with clocks that drift: complete, the second of the
   six.
 - v1.14 availability under message loss: complete, the third of the six.
-- **v1.15 membership controls in the laboratory: complete**, the fourth of the
-  six, and verified on Java 25 (2026-10-24; final revision in
+- v1.15 membership controls in the laboratory: complete, the fourth of the
+  six.
+- **v1.16 one probe round for many reads: complete**, the fifth of the six,
+  and verified on Java 25 (2026-10-24; final revision in
   [verification](verification.md)).
-- **v1.16 one probe round for many reads: built and measured** (EXP-0031), the
-  fifth of the six; gate pending.
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.

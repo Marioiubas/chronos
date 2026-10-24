@@ -9,10 +9,46 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.16 read-batching gate — 2026-10-24 (pending)
+## v1.16 read-batching gate — 2026-10-24 (passed)
 
-The gate itself is still to come; the probe of the integrated code and the
-regression ran first.
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `cd91f59`, checked out in a separate `git worktree`. It
+contains:
+- ADR-0027 `d40d627`; the flag `66526e9`, batching at the leader `51c16f1`,
+  the metric `5cd9fb9`, demos and catalog `33c3a47`, the laboratory
+  `b78a3f9`, and the tests from the probe and the build audit `585ae42`;
+- EXP-0031's pre-registration `6ba504f`, its datasets `b57ab2d`, and its
+  record `48680e5`;
+- the notes `3811be1`, the status `6a6394f`, and the probe record `cd91f59`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `cd91f59` | **Passed**, exit 0. 473 passed, 0 failed, 473 total. Architecture rules hold in 95 deterministic-package sources and 11 Swing/AWT sources. 132 Markdown files and 1234 local links. Forty-nine packaged runs matched their fixtures and repeated their output |
+| `report` on all twenty-five committed plans at `cd91f59`, compared below the provenance line | All 78 committed CSVs equal: EXP-0002, 0011, 0013 to 0022, both EXP-0023 plans, EXP-0024, both EXP-0025 plans, both EXP-0026 plans, EXP-0027 to EXP-0030, and EXP-0031 (26230 runs) |
+
+**Hashes at `cd91f59`:** JAR SHA-256 `52e1a676…0fd6a56`, with
+`Chronos-Source-Digest` `485d59e2…`. EXP-0031 ran at `6ba504f`, whose code
+equals this revision's; its datasets regenerate unchanged here, as every
+other committed dataset does.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `cd91f59`, each run under a five-minute limit, all five at the first
+attempt. With `batchreads=on clients=2`:
+- the recorded header is `# chronos-lab/1 nodes=5 latency=2 timeout=20-40
+  heartbeat=8 seed=0 jitter=0 loss=0 batchreads=on clients=2`;
+- n1 led from t=41; the client n6 wrote `x=2` and n7's read-index read of
+  `x` was answered `2 @3` by t=71;
+- the partition, the heal (n5 leading at t=167), and the transfer back to n1
+  at t=177 as in earlier walkthroughs;
+- the recorded script replayed headlessly to the same view.
+
+The runs with `spares=1 leasevote=on clients=1`, with `leasevote=on
+lease=1100 clients=2 reads=lease`, with `expiry=40 clients=2`, and without
+options passed as in v1.15's gate.
 
 **Mutation probe** of the integrated code at `48680e5` (the code of `3811be1`;
 the commits between them change notes only), from a clean worktree, with a

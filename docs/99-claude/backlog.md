@@ -106,7 +106,7 @@ next starts.
   for servers outside the membership;
   [ADR-0026](../05-decisions/0026-lab-membership-controls.md), EXP-0030, and
   the [v1.15 journal](../07-journal/2026-10-23-v1.15-lab-membership.md).
-- [ ] **v1.16 one probe round for many reads** (probe and gate remaining):
+- [x] **v1.16 one probe round for many reads:**
   `batchreads=on`, one probe round outstanding at the leader, reads served
   meanwhile waiting for the next round, the read index fixed when a read is
   served, `metrics rounds`, and `-batchreads` names for the readers demos;

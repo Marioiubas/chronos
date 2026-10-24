@@ -3,16 +3,16 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-10-23
+updated: 2026-10-24
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Current state (2026-10-23)
+## Current state (2026-10-24)
 
-**v0.1 through v1.15 are complete; v1.16 is in its verification** (probe and
-gate). The owner chose each milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.16 are complete; v1.17 is next.** The owner chose each
+milestone after the original roadmap ended at v1.0.
 - **v1.16 one probe round for many reads:**
   [ADR-0027](../05-decisions/0027-one-probe-round-for-many-reads.md),
   [EXP-0031](../06-experiments/EXP-0031-one-round-for-many-reads.md), and the
@@ -158,18 +158,18 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: finish v1.16's verification, then v1.17
+## Next step: v1.17 FIFO client order
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
-("okay go ahead 1-6 in order"). v1.12 to v1.15 are complete, and v1.16 lacks
-only its probe record and gate; v1.17 follows, with its ADR first:
+("okay go ahead 1-6 in order"). v1.12 to v1.16 are complete; v1.17 follows,
+with its ADR first:
 1. ~~session expiry, and client scenarios whose faults come at fixed ticks~~
    (v1.12, done);
 2. ~~lease-based reads with clocks that drift~~ (v1.13, done);
 3. ~~availability under loss~~ (v1.14, done);
 4. ~~membership controls in the laboratory~~ (v1.15, done);
-5. **v1.16: one probe round for many reads** (ADR-0027; probe and gate);
-6. v1.17: FIFO client order as an option.
+5. ~~one probe round for many reads~~ (v1.16, done);
+6. **v1.17: FIFO client order as an option** (ADR-0028 next).
 
 At the owner's request ("map the plan for v 1.16 and v1.17 … with sub
 agents"), subagents planned and audited v1.16 and v1.17, and two builders
@@ -189,6 +189,9 @@ repository; what reaches the branch is recorded in each milestone's journal.
   ran a trial merge and wrote the test that catches it.
 - A mutant the plan says a test kills may survive when the test stops one step
   short (T3, T10); longer scenarios, derived by hand first, killed them.
+- Probe the code that lands, not the builder's: the audit's simpler re-check
+  changed the lines of three builder mutants, which had to be re-targeted, and
+  made a fourth (an equivalent) disappear.
 
 **Lessons from v1.15:**
 - A long background job needs a way to resume. A container restart stopped the
