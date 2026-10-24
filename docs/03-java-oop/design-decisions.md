@@ -1093,5 +1093,35 @@ FIFO client order (ADR-0028) is a client option, not a server one.
   before its current session only with FIFO order, so a client without it
   behaves exactly as before; a twin test pins both.
 
+## v1.18: the owner names the clocks that drift
+
+Seeded drift (ADR-0029) is a property of the conditions; which clocks it
+applies to is a decision of whoever builds the network.
+- **A method that names its clocks, not a network flag:**
+  `SimulatedNetwork.driftClocks(nodes)` draws a rate for the nodes it is
+  given, once and before the start. The network does not know which nodes
+  are clients; `RaftCluster` does, and names its servers only. A flag in
+  `NetworkConditions` that drifted every node would have drifted the clients
+  too, whose readings date reads for the monitor.
+- **Rates applied directly, not scheduled:** the drawn rates are set and
+  traced before the start instead of as events at t=0, so the scheduler's
+  event count and the order of every t=0 event stay as they were.
+- **`OptionalInt` in `Variation`, as in `ClusterShape`:** a conditions line
+  that names no drift is not the same as one that names 0 (no `drift`
+  column), and the plan's rule is all lines or none, like a cluster's
+  latency. A three-argument constructor keeps every earlier call.
+- **An enum for the fault's target:** `DriftScenario.Clock` (`LEADER`,
+  `FOLLOWERS`) with `label()` and `parse()`, like `ReadMode` and the session
+  policy's choices, instead of a boolean whose meaning a reader must look
+  up.
+- **The fault scales the clock it finds:** RATE/1000 of the current rate, so
+  RATE 1000 still means "no fault" under drift and every run with exact
+  clocks is unchanged. An absolute rate would have erased the drawn rate at
+  the cut.
+- **Measured from the trace, not from the nodes:** `RunMetrics.clocks`
+  replays the `ClockChanged` lines and the observed states, so the overlap
+  is judged by an observer that sees every server at once, as the monitor
+  judges stale reads.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

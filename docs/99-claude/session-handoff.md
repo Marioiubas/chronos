@@ -11,8 +11,14 @@ tags: [chronos]
 
 ## Current state (2026-10-24)
 
-**v0.1 through v1.17 are complete; v1.18 is next.** The owner chose each
-milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.17 are complete; v1.18 is built and not yet gated.** The
+owner chose each milestone after the original roadmap ended at v1.0.
+- **v1.18 clocks, continued (in progress):**
+  [ADR-0029](../05-decisions/0029-clocks-continued.md), the correction of
+  ADR-0024's voters' rules before it, and the
+  [v1.18 journal](../07-journal/2026-10-24-v1.18-clocks-continued.md).
+  EXP-0033 is drafted with its two plans and must be pre-registered (pushed)
+  before any run on seeds 101–200; then the gate.
 - **v1.17 FIFO client order as an option:**
   [ADR-0028](../05-decisions/0028-fifo-client-order.md),
   [EXP-0032](../06-experiments/EXP-0032-fifo-client-order.md), and the
@@ -116,14 +122,15 @@ Other commands:
 - the demos `flood`, `raft`, `replicate`, `partition minority-leader|majority-leader`,
   `stale-leader`, `client MODE`, `stale-read MODE`, `handover VARIANT`,
   `catch-up`, `membership VARIANT`, `pipeline WINDOW [fifo=on]`, `readers MODE`,
-  `sessions stop|reregister`, and `drift lease|read-index RATE` (with
-  `seed=… jitter=… loss=…`, and for the Raft demos `prevote=on`,
-  `checkquorum=on`, `leasevote=on`, `snapshot=N`, `expiry=T`, `lease=B`, and
-  `batchreads=on`), and `ordering`;
+  `sessions stop|reregister`, and `drift lease|read-index RATE
+  [clock=followers]` (with `seed=… jitter=… loss=…`, and for the Raft demos
+  `drift=D`, `prevote=on`, `checkquorum=on`, `leasevote=on`, `snapshot=N`,
+  `expiry=T`, `lease=B`, and `batchreads=on`), and `ordering`;
 - `lab`, which needs a display, with `clients=N reads=MODE window=W` for
   clients, `fifo=on` for their FIFO order, `expiry=T` for clients that
   register, `lease=B` (with `leasevote=on` or `prevote=on`) for lease reads,
-  and `batchreads=on` for a leader that batches reads.
+  `batchreads=on` for a leader that batches reads, and `drift=D` for servers'
+  clocks drawn from 1000 ± D.
 
 **Checking the real window in a cloud session:** Xvfb is in the base image.
 

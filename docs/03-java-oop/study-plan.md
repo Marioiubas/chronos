@@ -352,6 +352,23 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     from t=95 to t=136. Say what it waits for, why the leader needs no timer
     of its own, and which client timer brings y=1 back.
 
+83. **The bound for a fast follower (v1.18):** in Claim L (ADR-0029 item 9),
+    take a leader at 1000 whose round started at t=s, a lease of 18 ticks,
+    and a follower that accepted the round at t=s+2 at 4000 per thousand.
+    Derive by hand when the follower may vote again, and why a fast follower
+    breaks the lease's promise exactly as a slow leader does. Then use the
+    golden master `drift lease 4000 clock=followers` to say why no read was
+    stale there (n1's lease ended at t=93; n5 led from t=96).
+84. **The latest safe start (v1.18):** say why a lease counted from the
+    arrival of its round's first echo can outlast that follower's promise,
+    using the schedule in ADR-0029 item 8, and why no start later than the
+    round's start is safe under a clock-drift bound alone.
+85. **Clients keep exact clocks (v1.18):** `QueryAnswered.invokedAt` is the
+    client's own reading. Explain how a client clock at 1186 per thousand
+    would make the monitor call a read handed at t=55 stale after a write
+    acknowledged at t=64, and what the monitor would need to drift clients'
+    clocks too.
+
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.
 

@@ -22,7 +22,8 @@ controls in the laboratory (ADR-0026, EXP-0030); v1.16 one probe round for many
 reads (ADR-0027, EXP-0031); v1.17 FIFO client order as an option (ADR-0028,
 EXP-0032).
 **In progress:** the eleven milestones the owner chose after v1.17, in order
-(backlog): v1.18 clocks, continued, next.
+(backlog): v1.18 clocks, continued (ADR-0029; EXP-0033 drafted), built and not
+yet gated; then v1.19 to v1.28.
 Each needs an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are
@@ -106,7 +107,10 @@ off longer than the session timeout, `expiry=T`, 60 by default; the Raft demos t
 `expiry=T` too; ADR-0023),
 `java -jar build/chronos.jar drift lease 100` (or `read-index`, any rate; a reader cut off with a
 leader whose clock then runs at that rate per thousand; `lease=B`, the bound, for the Raft demos and
-`lab` too, needs `prevote=on` or `leasevote=on`; ADR-0024),
+`lab` too, needs `prevote=on` or `leasevote=on`; ADR-0024; `clock=followers` changes every other
+server's clock instead, as in `java -jar build/chronos.jar drift lease 4000 clock=followers`, and
+`drift=D`, for every demo but `flood` and for `lab`, draws each server's clock rate from 1000 ± D;
+ADR-0029),
 `java -jar build/chronos.jar ordering` (v0.1 ordering demo), `lab` (window; needs a display),
 `script FILE` (replay a lab script), `render FILE PNG`, `experiment PLAN` (CSV rows),
 `timeline PLAN` (time metrics per run), or `report PLAN DIR` (CSVs with provenance, and
@@ -121,7 +125,9 @@ reordering, and session columns, and `metrics load` the busiest server, ADR-0022
 `metrics lease` for reads under a lease and fallbacks, ADR-0024; `metrics rounds` for the
 probe rounds leaders sent, ADR-0027; `series confirmed` for a
 leader that heard from a majority lately, with `unconfirmed_ticks`, ADR-0025; `metrics fifo`
-for write copies leaders held back, ADR-0028).
+for write copies leaders held back, ADR-0028; `drift=D` at the end of every conditions line or none,
+a `drift` column, and `metrics clocks` for lease overlaps, clock spread, and the first leader's rank,
+ADR-0029).
 Generated outputs stay in ignored `build/`;
 committed datasets live in `docs/06-experiments/data/` and are regenerated at a clean revision.
 `tools/LabWalkthrough.java` checks the real window manually (Xvfb in the cloud session).

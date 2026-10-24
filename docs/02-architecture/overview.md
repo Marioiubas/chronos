@@ -88,6 +88,14 @@ on its own.
   write, observing `RequestHeld`. There is no server flag; `Sessions` answers
   whether it has run a request. `LabSetup` carries the clients' choice. The
   network, the trace format, and the experiment runner gained no special case.
+- Since v1.18 `NetworkConditions` may carry a clock drift
+  ([ADR-0029](../05-decisions/0029-clocks-continued.md)). The network's owner
+  names the clocks that drift (`SimulatedNetwork.driftClocks`): `RaftCluster`
+  names its servers, never its clients. The trace gains a header field and t=0
+  `CLOCK` lines only in runs with drift. A plan's conditions may name the
+  drift, which the runner adds as a column after `loss`; `experiment` gains
+  the optional `clocks` metric group, measured from the trace. The drift
+  demo's `DriftScenario.Clock` names whose clocks its fault changes.
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).

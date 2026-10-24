@@ -806,6 +806,58 @@ would hide.
   reordered, and in every loss-free pair a FIFO run held a write exactly where
   its twin reordered.
 
+## Clock drift checks (v1.18, implemented)
+
+- **Network** (`ClockTest`): at seed 0 and drift 300 each named clock draws
+  once from its own stream (n1 758, n2 713), traced at t=0 in ascending
+  order whatever order the nodes are named in, its timers in its own ticks
+  (n1's timer of 20 fires at t=27, then t=53); one draw per clock in
+  `draws()`; the header's `drift=300`. Without drift nothing is drawn or
+  traced and the header is as before; only named clocks drift; a rate drawn
+  at exactly 1000 is not traced but its draw counts; the drift is validated
+  (0 to 999); rates are drawn once and before the start; a call refused for
+  an unknown node draws nothing and leaves the one call allowed.
+- **Cluster** (`ClockDriftTest`): every server's clock drifts and no
+  client's (seed 0: 758, 713, 922, 1194, 1120; n4 leads at t=25). A
+  follower whose clock runs at 4000 deposes the leader under the vote lease
+  alone (n1 steps down at t=71; n2 leads term 5 at t=95) and not under
+  PreVote (n2 stays a pre-candidate in term 1).
+- **Where a lease starts** (`LeaseReadTest`): a slow echo starts no later
+  lease (to 20 from the round's start, not to 27 from the echo); one echo
+  of five starts none.
+- **Metrics** (`RunMetricsTest`, `ExperimentRunnerTest`): only the rates in
+  force at the end of a tick enter the spread (3000, never 6000); the spread
+  is rounded up (1436 at seed 1); the first leader's rank counts servers only
+  (3, not 5 with the clients); no rank before a leader; the all-groups list
+  ends with `CLOCKS`.
+- **Demo** (`DriftScenarioTest`): the followers at 4000 at seed 0 (n5 leads
+  term 3 at t=96, after n1's lease ended at t=93: 2 reads under the lease, 11
+  fallbacks, no stale read, no overlap); the fault scaling drawn rates under
+  drift 300 (n4 at 250 runs at 298; no change at 1000; the followers at
+  2000; the floor of 1); the rates refused under drift 47; overlaps of 10,
+  3, 0, 0 at rates 100, 250, 500, 1000 and none for ReadIndex; the followers'
+  faults at their ticks over development seeds, with no stale read at any of
+  their rates; seeds 1–5 at drift 47 with both vote rules, with and without
+  loss: spread at most 1100, no overlap, no violation.
+- **Plans and commands** (`ExperimentPlanTest`, `ExperimentRunnerTest`,
+  `ExperimentCommandsTest`, `CommandLineTest`): `drift=D` in every
+  conditions line or none, its format and errors; the `drift` column after
+  `loss` in every table, a drift of 0 equal to none, a drift-300 run equal to
+  the run measured directly; bar labels, `-dD` line charts, and a line
+  through its own drift's samples only; the catalog's six followers demos in
+  each configuration with a vote rule, each the demo's own run; a plan that
+  pairs a refused rate with a drift fails before any output; `drift=D`,
+  `clock=`, flood's refusal, and the refused rates on the command line,
+  before anything runs.
+- **Laboratory** (`LabScriptTest`, `LabSessionTest`): the header's
+  `drift=300` after `loss=`; a session's servers at their drawn rates, its
+  client exact, and the script's replay giving the same trace. An Xvfb
+  walkthrough with `drift=300` showed each server's drawn rate.
+- **Fixtures:** `drift lease 4000 clock=followers` and `drift lease 1000
+  drift=300` at seed 0 (checked by hand), and the `experiment-clocks.plan`
+  table, in `verify`. Every earlier fixture is unchanged.
+- **Experiment:** EXP-0033, drafted (not run).
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action

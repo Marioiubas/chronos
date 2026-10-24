@@ -3,7 +3,7 @@ title: "Deterministic event engine contract"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -73,7 +73,11 @@ The only generator is the project's own `SplitMix64`; ambient sources are banned
 by `check-architecture`. Each independent consumer owns a **keyed stream**
 `SplitMix64.stream(seed, domain, keys…)`: one per directed link (link domain), and
 since v0.3 one per node for `NodeContext.draw`, which Raft election timeouts use
-(node domain). Keying makes a consumer's
+(node domain), and since v1.18 one per drifting server's clock (clock domain,
+[ADR-0029](../05-decisions/0029-clocks-continued.md)): with a drift in the
+conditions, `SimulatedNetwork.driftClocks` draws each named node's rate once,
+in ascending node order, before the start; without drift it draws nothing.
+Keying makes a consumer's
 draws independent of other consumers' activity and of creation order. Draw order
 inside a stream is part of the documented contract: for a linked send, the loss
 draw comes first, then the jitter draw. Traces record the generator identity and

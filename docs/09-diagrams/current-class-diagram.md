@@ -1316,3 +1316,57 @@ classDiagram
 predecessor. `Metric` gains the `FIFO` group with `held_writes`, and
 `PipelineScenario` a FIFO client and the catalog's `pipeline-W-fifo`
 ([ADR-0028](../05-decisions/0028-fifo-client-order.md)).
+
+## Clocks, continued (v1.18)
+
+```mermaid
+classDiagram
+    class NetworkConditions {
+        <<record>>
+        +long seed
+        +long maxJitterTicks
+        +int lossPerMille
+        +int maxDriftPerMille
+        +MAX_DRIFT$ int
+    }
+    class SimulatedNetwork {
+        ~CLOCK_DOMAIN$ long
+        -TreeMap~NodeId,SplitMix64~ clockStreams
+        -boolean drifted
+        +driftClocks(Collection~NodeId~)
+    }
+    class RaftCluster {
+        drifts its servers, never its clients
+    }
+    class Variation {
+        <<record>>
+        +long jitter
+        +int loss
+        +OptionalInt drift
+        +format() String
+    }
+    class DriftScenario {
+        +FOLLOWER_RATES$ List~Integer~
+        ~requireRate(int, int)$
+    }
+    class Clock {
+        <<enumeration>>
+        LEADER
+        FOLLOWERS
+    }
+    class RunMetrics {
+        -clocks(RaftCluster, EnumMap)$
+    }
+    RaftCluster ..> SimulatedNetwork : driftClocks(servers)
+    SimulatedNetwork --> NetworkConditions
+    Variation ..> NetworkConditions : withSeed
+    DriftScenario +-- Clock
+    RunMetrics ..> Metric : LEASE_OVERLAPS, CLOCK_SPREAD, FIRST_LEADER_RANK
+```
+
+`Metric` gains the `CLOCKS` group. The drift demo's fault scales the clock it
+finds, and with `Clock.FOLLOWERS` changes every server's but the cut-off
+leader's ([ADR-0029](../05-decisions/0029-clocks-continued.md)). Before
+ADR-0029, `RaftNode` refuses a `RequestVote` under any vote rule while a lease
+bound is set, and a recovered server counts its restart as leader contact
+(ADR-0024, corrected).

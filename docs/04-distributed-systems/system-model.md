@@ -84,6 +84,22 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   scenario break it on purpose, and a lease read that is stale is a violation
   like any other. Leaders stamp entries with the later of their reading and
   the previous entry's time, so the log's time never runs backwards.
+- **Seeded drift and the bound for every pair (v1.18, ADR-0029).** With a drift
+  D in the conditions, each server's clock runs at a rate drawn once, before
+  the start, from 1000 − D to 1000 + D, and keeps it unless a fault changes
+  it; clients keep exact clocks, because the monitor dates a read's start by
+  its client's reading. A lease's promise (no other server leads while it
+  holds) rests on two voters' rules, since the correction of ADR-0024 in
+  v1.18: with a lease bound every server refuses a `RequestVote` while it
+  hears from a leader, whatever the vote rule, and a server that recovers
+  counts its restart as leader contact. It then needs, for every follower
+  whose echo counted, that its clock runs at most B/1000 times as fast as the
+  leader's over the lease, so a fast follower breaks it as a slow leader
+  does, and at least 500/λ per thousand (λ the shortest link latency, 250 in
+  the demos), because a follower's reading is rounded down and its promise
+  can end one of its own ticks early. Seeded drift keeps both when
+  D ≤ 1000 (B − 1000) / (B + 1000): 47 for B = 1100. The lease still starts at
+  its round's start: any later start would trust a bound on message delay.
 - **Availability under loss (v1.14, ADR-0025).** Measurement only: a
   timeline's `confirmed` series counts a leader as confirmed when replies and
   granted votes from a majority reached it within the minimum election
