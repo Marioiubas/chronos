@@ -4,6 +4,8 @@ import chronos.consensus.RaftNodeTest.Cluster;
 import chronos.consensus.RaftNodeTest.Planned;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
+import chronos.network.Observation;
+import chronos.network.TraceEvent;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -18,7 +20,8 @@ import static chronos.testing.TestSupport.*;
  * ADR-0030: registrations that are not run twice while their session is open, and a bound on open
  * sessions that evicts the least recently used, on one real RaftNode (n1) that leads alone, with
  * scripted clients and latency 1: a message sent at t arrives at t+1, where n1 appends, commits, and
- * applies it at once, and its answer arrives at t+2.
+ * applies it at once, and its answer arrives at t+2. The monitor's registration and eviction rules are
+ * checked over hand-built traces.
  */
 public final class SessionRetentionTest {
     private static final NodeId N1 = new NodeId(1);
@@ -36,6 +39,7 @@ public final class SessionRetentionTest {
                 new TestCase("SessionRetentionTest.theBoundEvictsTheLeastRecentlyUsedSession", suite::theBoundEvictsTheLeastRecentlyUsedSession),
                 new TestCase("SessionRetentionTest.snapshotsKeepRegistrationsAndRecency", suite::snapshotsKeepRegistrationsAndRecency),
                 new TestCase("SessionRetentionTest.anInstalledSnapshotCountsTowardThePeak", suite::anInstalledSnapshotCountsTowardThePeak),
+                new TestCase("SessionRetentionTest.monitorChecksRegistrationsAndEvictions", suite::monitorChecksRegistrationsAndEvictions),
                 new TestCase("SessionRetentionTest.valuesPrintOnlyWhatIsSetAndRejectWhatCannotBe", suite::valuesPrintOnlyWhatIsSetAndRejectWhatCannotBe)
         );
     }
@@ -69,6 +73,10 @@ public final class SessionRetentionTest {
         return observed(cluster, EntryApplied.class).stream().map(line -> line.substring(line.indexOf(' ') + 1)).toList();
     }
 
+    private static TraceEvent at(long tick, int node, Observation observation) {
+        return new TraceEvent.Observed(new SimTime(tick), new NodeId(node), observation);
+    }
+
     private void aCopyOfARegistrationOpensNothingWhileItsSessionIsOpen() {
         // n1 leads alone from t=6 (no-op at index 1). n2's registration 1 reaches it at t=8 (index 2: session 2); a
         // copy with the same number at t=10 (index 3) opens nothing, and n1 answers it with session 2. n2's
@@ -97,7 +105,8 @@ public final class SessionRetentionTest {
 
     private void aCopyAfterItsSessionExpiredOpensAnother() {
         // A timeout of 20: session 2 opens at time 8. A copy of the same registration reaches n1 at t=41 (index 3,
-        // time 41): session 2 expires first (8 < 41 - 20), so the copy opens session 3, and n1 answers with it.
+        // time 41): session 2 expires first (8 < 41 - 20), so the copy opens session 3, and n1 answers with it. The
+        // monitor accepts it: no session of that registration was open.
         var cluster = cluster(3, new RaftNode(PROMPT.withSessionTimeout(20), List.of(N1)), plans(
                 N2, List.of(register(7, 1), register(40, 1))));
         run(cluster, 45);
@@ -108,6 +117,7 @@ public final class SessionRetentionTest {
                 "t=42 RegisterReply[sequence=1, session=3, leaderHint=n1]"), receivedOfKind(cluster, N2, "RegisterReply"));
         assertEquals(1, cluster.subject().liveSessions());
         assertEquals(1, cluster.subject().peakSessions());
+        assertEquals(List.of(), RaftInvariants.violations(cluster.network().trace(), 1));
     }
 
     private void theBoundEvictsTheLeastRecentlyUsedSession() {
@@ -179,6 +189,63 @@ public final class SessionRetentionTest {
         assertEquals(List.of("t=2 SnapshotInstalled[index=3, term=1]"), observed(cluster, SnapshotInstalled.class));
         assertEquals(2, cluster.subject().liveSessions());
         assertEquals(2, cluster.subject().peakSessions());
+    }
+
+    private void monitorChecksRegistrationsAndEvictions() {
+        // The traces: the no-op at 1; n6 registers at 2 (session 2), n7 at 3 (session 3); n6 writes in session 2 at 4;
+        // a copy of n6's registration at 5 (session 2's latest entry is now 5); n8 registers at 6.
+        var noop = new EntryApplied(1, 1, RaftNode.NOOP);
+        var n6 = new NodeId(6);
+        var n7 = new NodeId(7);
+        var register6 = new EntryApplied(2, 1, RaftNode.REGISTER, new RequestId(n6, 1), false);
+        var register7 = new EntryApplied(3, 1, RaftNode.REGISTER, new RequestId(n7, 1), false);
+        var write6 = new EntryApplied(4, 1, "x=1", new RequestId(n6, 2, 0, 2), false);
+        var copy = new EntryApplied(5, 1, RaftNode.REGISTER, new RequestId(n6, 1), true);
+        var register8 = new EntryApplied(6, 1, RaftNode.REGISTER, new RequestId(new NodeId(8), 1), false);
+        // Fine: the copy is a duplicate while session 2 is open; session 3, the least recently used, is evicted just
+        // before a registration that opens a session.
+        var fine = List.of(at(1, 1, noop), at(2, 1, register6), at(3, 1, register7), at(4, 1, write6), at(5, 1, copy),
+                at(6, 1, new SessionExpired(6, n7, 3, true)), at(6, 1, register8));
+        assertEquals(List.of(), RaftInvariants.violations(fine, 3));
+        // A second session for one registration while the first is open.
+        var reopened = new EntryApplied(5, 1, RaftNode.REGISTER, new RequestId(n6, 1), false);
+        assertEquals(List.of("t=5 n1: opened session 5 for registration n6#1 while session 2, which it opened, was open"),
+                RaftInvariants.violations(List.of(at(1, 1, noop), at(2, 1, register6), at(3, 1, register7), at(4, 1, write6),
+                        at(5, 1, reopened)), 3));
+        // A registration ignored as a copy with no session of it open.
+        assertEquals(List.of("t=3 n1: ignored registration n7#1 at index 3 with no session it opened open"),
+                RaftInvariants.violations(List.of(at(1, 1, noop), at(2, 1, register6),
+                        at(3, 1, new EntryApplied(3, 1, RaftNode.REGISTER, new RequestId(n7, 1), true))), 3));
+        // Evicting session 2 (latest 5) while session 3 (latest 3) is open.
+        assertEquals(List.of("t=6 n1: evicted session 2 before index 6 while session 3 was less recently used"),
+                RaftInvariants.violations(List.of(at(1, 1, noop), at(2, 1, register6), at(3, 1, register7), at(4, 1, write6),
+                        at(5, 1, copy), at(6, 1, new SessionExpired(6, n6, 2, true)), at(6, 1, register8)), 3));
+        // Evicting before an entry that opens no session.
+        assertEquals(List.of("t=6 n1: evicted sessions [3] before index 6, which opens no session"),
+                RaftInvariants.violations(List.of(at(1, 1, noop), at(2, 1, register6), at(3, 1, register7), at(4, 1, write6),
+                        at(5, 1, copy), at(6, 1, new SessionExpired(6, n7, 3, true)),
+                        at(6, 1, new EntryApplied(6, 1, "y=1"))), 3));
+        // A server restored past a copy: the copy's index names no session. n2 restores index 4 and then runs a request
+        // in "session 3", the copy's index; only session 2 is open.
+        var copyAt3 = new EntryApplied(3, 1, RaftNode.REGISTER, new RequestId(n6, 1), true);
+        assertEquals(List.of("t=6 n2: executed request n6#2, session=3 at index 5 in session 3, which was not open"),
+                RaftInvariants.violations(List.of(at(1, 1, noop), at(2, 1, register6), at(3, 1, copyAt3),
+                        at(4, 1, new EntryApplied(4, 1, "y=1")), at(5, 2, new SnapshotRestored(4, 1)),
+                        at(6, 2, new EntryApplied(5, 1, "x=1", new RequestId(n6, 2, 0, 3), false))), 3));
+        // Two servers deciding differently on one registration: n1 expired session 2 by time and opened another for
+        // n6#1 at index 5; n2 expired it too, but ignored the same entry as a copy.
+        assertEquals(List.of("t=12 n2: ignored registration n6#1 at index 5 with no session it opened open",
+                "t=12 n2: ignored registration n6#1 at index 5 where the first node to apply it opened one"),
+                RaftInvariants.violations(List.of(at(1, 1, noop), at(2, 1, register6), at(3, 1, register7), at(4, 1, write6),
+                        at(5, 1, new SessionExpired(5, n6, 2)), at(5, 1, reopened),
+                        at(8, 2, noop), at(9, 2, register6), at(10, 2, register7), at(11, 2, write6),
+                        at(12, 2, new SessionExpired(5, n6, 2)), at(12, 2, copy)), 3));
+        // Two servers removing one session before one index, n1 evicting it and n2 expiring it by time.
+        assertEquals(List.of("t=12 n2: expired sessions [3] before index 6 where [3 (evicted)] were expired before"),
+                RaftInvariants.violations(List.of(at(1, 1, noop), at(2, 1, register6), at(3, 1, register7), at(4, 1, write6),
+                        at(5, 1, copy), at(6, 1, new SessionExpired(6, n7, 3, true)), at(6, 1, register8),
+                        at(7, 2, noop), at(8, 2, register6), at(9, 2, register7), at(10, 2, write6), at(11, 2, copy),
+                        at(12, 2, new SessionExpired(6, n7, 3)), at(12, 2, register8)), 3));
     }
 
     private void valuesPrintOnlyWhatIsSetAndRejectWhatCannotBe() {

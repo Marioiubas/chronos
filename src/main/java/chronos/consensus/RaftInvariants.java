@@ -58,6 +58,14 @@ import java.util.TreeSet;
  *       open sessions, and every node that applies an index expires the same sessions just before it.
  *       Installing or restoring a snapshot at {@code k} opens the sessions registered at indexes up to
  *       {@code k} and not expired at any of them.</li>
+ *   <li>Registrations and the bound (ADR-0030): a registration opens a session only while no session it
+ *       opened is open on that node, and is ignored as a duplicate only while one is, which it then uses;
+ *       every node that applies a registration opens a session there or ignores it alike. A session is
+ *       evicted only just before a registration that opens one, and only the least recently used open
+ *       session: the one whose latest applied entry has the lowest index. Every node that applies an index
+ *       evicts there the sessions the first one evicted, and expires by time those it expired by time. A
+ *       registration is not held to the exactly-once rule above: once its session is gone, a later copy may
+ *       open another.</li>
  *   <li>FIFO client order (ADR-0028): each node incarnation runs a request whose entry names the
  *       client's write before it only after it ran that write, itself or through a snapshot it
  *       installed or restored.</li>
@@ -292,12 +300,22 @@ public final class RaftInvariants {
         private final TreeMap<NodeId, TreeSet<RequestId>> executed = new TreeMap<>();
         /** The transfer each leader is making now, if any. */
         private final TreeMap<NodeId, TransferStarted> transferring = new TreeMap<>();
-        /** Each node incarnation's open registered sessions and their clients (ADR-0023). */
-        private final TreeMap<NodeId, TreeMap<Long, NodeId>> openSessions = new TreeMap<>();
-        /** The sessions each node expired since it last applied an entry: before the next one. */
-        private final TreeMap<NodeId, TreeSet<Long>> expiring = new TreeMap<>();
-        /** The sessions expired just before each index, as the first node to apply it expired them. */
-        private final TreeMap<Long, TreeSet<Long>> expiredAt = new TreeMap<>();
+        /**
+         * Each node incarnation's open registered sessions (ADR-0023): the registration that opened each, as
+         * its identity, and the index of the latest entry applied in it (ADR-0030).
+         */
+        private final TreeMap<NodeId, TreeMap<Long, Open>> openSessions = new TreeMap<>();
+        /** ADR-0030: whether the registration at each index opened a session, as the first node to apply it decided. */
+        private final TreeMap<Long, Boolean> registrationOpened = new TreeMap<>();
+        /** ADR-0030: the sessions each node evicted since it last applied an entry, which must open a session. */
+        private final TreeMap<NodeId, TreeSet<Long>> evicting = new TreeMap<>();
+        /**
+         * The sessions each node expired since it last applied an entry, before the next one, each marked as
+         * evicted (ADR-0030) or expired by time.
+         */
+        private final TreeMap<NodeId, TreeMap<Long, Boolean>> expiring = new TreeMap<>();
+        /** The sessions expired just before each index, and how, as the first node to apply it expired them. */
+        private final TreeMap<Long, TreeMap<Long, Boolean>> expiredAt = new TreeMap<>();
 
         private TraceChecker(int clusterSize, Map<NodeId, Membership> bootstraps) {
             this.clusterSize = clusterSize;
@@ -372,15 +390,18 @@ public final class RaftInvariants {
             nextApply.put(node, applied.index() + 1);
             lastAppliedTerm.put(node, applied.term());
             checkExpiries(at, node, applied.index());
+            checkEvictions(at, node, applied);
             if (applied.request() != null) {
                 // A request is its client, session, and number; copies may carry different floors (ADR-0022)
                 // and name different predecessors (ADR-0028).
                 RequestId request = applied.request().identity();
                 var requests = executed.computeIfAbsent(node, id -> new TreeSet<>());
-                if (applied.executed() && !requests.add(request)) {
+                // ADR-0030: a registration may open a session again once its first is gone (checkRegistration).
+                boolean registration = applied.command().equals(RaftNode.REGISTER);
+                if (applied.executed() && !requests.add(request) && !registration) {
                     errors.add(at + "executed request " + request + " again at index " + applied.index());
                 }
-                if (applied.duplicate() && requests.add(request)) {
+                if (applied.duplicate() && requests.add(request) && !registration) {
                     errors.add(at + "ignored request " + request + " at index " + applied.index()
                             + " without having executed it");
                 }
@@ -439,16 +460,23 @@ public final class RaftInvariants {
 
         /**
          * ADR-0023: the sessions this node expired just before {@code index} are those the first node
-         * to apply it expired there.
+         * to apply it expired there, each evicted or expired by time alike (ADR-0030).
          */
         private void checkExpiries(String at, NodeId node, long index) {
-            var expired = expiring.computeIfAbsent(node, id -> new TreeSet<>());
-            TreeSet<Long> first = expiredAt.putIfAbsent(index, new TreeSet<>(expired));
+            var expired = expiring.computeIfAbsent(node, id -> new TreeMap<>());
+            TreeMap<Long, Boolean> first = expiredAt.putIfAbsent(index, new TreeMap<>(expired));
             if (first != null && !first.equals(expired)) {
-                errors.add(at + "expired sessions " + expired + " before index " + index + " where " + first
-                        + " were expired before");
+                errors.add(at + "expired sessions " + removals(expired) + " before index " + index + " where "
+                        + removals(first) + " were expired before");
             }
             expired.clear();
+        }
+
+        /** The sessions in order, an evicted one marked as such: {@code [2, 3 (evicted)]}. */
+        private static String removals(TreeMap<Long, Boolean> removed) {
+            var names = new ArrayList<String>();
+            removed.forEach((session, evicted) -> names.add(evicted ? session + " (evicted)" : String.valueOf(session)));
+            return names.toString();
         }
 
         /**
@@ -459,7 +487,7 @@ public final class RaftInvariants {
         private void checkSession(String at, NodeId node, EntryApplied applied) {
             var sessions = openSessions.computeIfAbsent(node, id -> new TreeMap<>());
             if (applied.command().equals(RaftNode.REGISTER)) {
-                sessions.put(applied.index(), applied.request().client());
+                checkRegistration(at, sessions, applied);
                 return;
             }
             long session = applied.request().session();
@@ -470,7 +498,8 @@ public final class RaftInvariants {
                 }
                 return;
             }
-            boolean open = applied.request().client().equals(sessions.get(session));
+            Open record = sessions.get(session);
+            boolean open = record != null && applied.request().client().equals(record.registration().client());
             if (!applied.expired() && !open) {
                 errors.add(at + (applied.executed() ? "executed" : "ignored") + " request " + applied.request()
                         + " at index " + applied.index() + " in session " + session + ", which was not open");
@@ -478,6 +507,53 @@ public final class RaftInvariants {
             if (applied.expired() && open) {
                 errors.add(at + "answered request " + applied.request() + " at index " + applied.index()
                         + " as expired in open session " + session);
+            }
+            if (open && !applied.expired()) {
+                sessions.put(session, new Open(record.registration(), applied.index()));
+            }
+        }
+
+        /**
+         * ADR-0030: a registration opens a session only while none it opened is open here, and is a duplicate
+         * only while one is, which it then uses; every node decides alike at an index.
+         */
+        private void checkRegistration(String at, TreeMap<Long, Open> sessions, EntryApplied applied) {
+            RequestId registration = applied.request().identity();
+            Long earlier = null;
+            for (var open : sessions.entrySet()) {
+                if (open.getValue().registration().equals(registration)) {
+                    earlier = open.getKey();
+                }
+            }
+            if (applied.expired()) {
+                errors.add(at + "answered registration " + registration + " at index " + applied.index() + " as expired");
+            } else if (applied.executed() && earlier != null) {
+                errors.add(at + "opened session " + applied.index() + " for registration " + registration
+                        + " while session " + earlier + ", which it opened, was open");
+            } else if (applied.duplicate() && earlier == null) {
+                errors.add(at + "ignored registration " + registration + " at index " + applied.index()
+                        + " with no session it opened open");
+            }
+            if (applied.executed()) {
+                sessions.put(applied.index(), new Open(registration, applied.index()));
+            } else if (earlier != null) {
+                sessions.put(earlier, new Open(registration, applied.index()));
+            }
+            Boolean first = registrationOpened.putIfAbsent(applied.index(), applied.executed());
+            if (first != null && first != applied.executed()) {
+                errors.add(at + (applied.executed() ? "opened a session for" : "ignored") + " registration "
+                        + registration + " at index " + applied.index() + " where the first node to apply it "
+                        + (first ? "opened one" : "ignored it"));
+            }
+        }
+
+        /** ADR-0030: the sessions a node evicted just before an index are evicted for a registration that opens one. */
+        private void checkEvictions(String at, NodeId node, EntryApplied applied) {
+            var evicted = evicting.remove(node);
+            if (evicted != null && !evicted.isEmpty()
+                    && (!applied.command().equals(RaftNode.REGISTER) || !applied.executed())) {
+                errors.add(at + "evicted sessions " + evicted + " before index " + applied.index()
+                        + ", which opens no session");
             }
         }
 
@@ -489,10 +565,22 @@ public final class RaftInvariants {
                 errors.add(at + "expired session " + expired.session() + " before index " + expired.index()
                         + " but its next index was " + next);
             }
-            if (openSessions.computeIfAbsent(node, id -> new TreeMap<>()).remove(expired.session()) == null) {
+            var sessions = openSessions.computeIfAbsent(node, id -> new TreeMap<>());
+            if (expired.evicted() && sessions.containsKey(expired.session())) {
+                // ADR-0030: only the least recently used open session is evicted.
+                long leastRecent = sessions.entrySet().stream()
+                        .min((a, b) -> Long.compare(a.getValue().lastIndex(), b.getValue().lastIndex()))
+                        .orElseThrow().getKey();
+                if (leastRecent != expired.session()) {
+                    errors.add(at + "evicted session " + expired.session() + " before index " + expired.index()
+                            + " while session " + leastRecent + " was less recently used");
+                }
+                evicting.computeIfAbsent(node, id -> new TreeSet<>()).add(expired.session());
+            }
+            if (sessions.remove(expired.session()) == null) {
                 errors.add(at + "expired session " + expired.session() + ", which was not open");
             }
-            expiring.computeIfAbsent(node, id -> new TreeSet<>()).add(expired.session());
+            expiring.computeIfAbsent(node, id -> new TreeMap<>()).put(expired.session(), expired.evicted());
         }
 
         void onAdopted(NodeId node, MembershipAdopted adopted) {
@@ -531,6 +619,7 @@ public final class RaftInvariants {
             lastAppliedTerm.remove(node);
             openSessions.remove(node);
             expiring.remove(node);
+            evicting.remove(node);
         }
 
         /** Taken only at the node's last applied index, with the term applied there. */
@@ -552,15 +641,36 @@ public final class RaftInvariants {
             applied.headMap(index, true).values().stream().map(LogEntry::request).filter(Objects::nonNull)
                     .map(RequestId::identity).forEach(requests::add);
             executed.put(node, requests);
-            var open = new TreeMap<Long, NodeId>();
+            openSessions.put(node, sessionsThrough(index));
+            expiring.remove(node);
+            evicting.remove(node);
+        }
+
+        /**
+         * The registered sessions open after applying every index up to {@code index}, with their latest entries,
+         * replayed from the entries the first node applied there: the sessions expired before each index go,
+         * a registration opens one or uses the one it opened (ADR-0030), and a request in an open session uses it.
+         */
+        private TreeMap<Long, Open> sessionsThrough(long index) {
+            var open = new TreeMap<Long, Open>();
             applied.headMap(index, true).forEach((at, entry) -> {
+                open.keySet().removeAll(expiredAt.getOrDefault(at, new TreeMap<>()).keySet());
+                RequestId request = entry.request();
                 if (entry.command().equals(RaftNode.REGISTER)) {
-                    open.put(at, entry.request().client());
+                    if (registrationOpened.getOrDefault(at, true)) {
+                        open.put(at, new Open(request.identity(), at));
+                    } else {
+                        open.replaceAll((session, kept) -> kept.registration().equals(request.identity())
+                                ? new Open(kept.registration(), at) : kept);
+                    }
+                } else if (request != null && request.session() != 0) {
+                    Open kept = open.get(request.session());
+                    if (kept != null && kept.registration().client().equals(request.client())) {
+                        open.put(request.session(), new Open(kept.registration(), at));
+                    }
                 }
             });
-            expiredAt.headMap(index, true).values().forEach(expired -> open.keySet().removeAll(expired));
-            openSessions.put(node, open);
-            expiring.remove(node);
+            return open;
         }
 
         private void checkSnapshotTerm(SimTime time, NodeId node, String verb, long index, long term) {
@@ -575,4 +685,7 @@ public final class RaftInvariants {
             return "t=" + time.ticks() + " " + node + ": ";
         }
     }
+
+    /** ADR-0030: an open registered session, by the registration that opened it, and its latest entry's index. */
+    private record Open(RequestId registration, long lastIndex) {}
 }
