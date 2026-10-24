@@ -1,7 +1,7 @@
 ---
 title: "EXP-0031 — One probe round for many reads"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-24
 updated: 2026-10-24
 tags: [chronos]
@@ -232,12 +232,71 @@ as EXP-0026 did); leader churn; rounds per read.
 
 ## Results
 
-Not run yet.
+Run at `6ba504f` from a clean worktree, Temurin 25.0.4.1+1, Linux 6.18: 1200
+runs. Datasets in [data](data/), committed at `b57ab2d`:
+`exp-0031-readers-runs.csv` and `exp-0031-readers-summary.csv`. The control
+ran first, by the commands above with the new tables read from the report's
+output directory.
+
+| Hypothesis | Result |
+|---|---|
+| H0 safety | **Supported:** 0 violations, 0 stale reads, 0 duplicates in all 1200 runs |
+| H1 control | **Supported:** the 600 runs without batching equal `exp-0026-readers-runs.csv` (601 lines) and their summary its six groups (7 lines); the 28th column is `probe_rounds` |
+| H2 rounds at jitter 0 | **Supported:** all 100 seeds qualified; `read-index` 36 → 6 in each; `follower` 18 (42 seeds, read ticks 600) or 24 (58 seeds, read ticks 496) → 12 |
+| H3 load at jitter 0 | **Supported:** `read-index` busiest messages exactly 504 lower in all 100 seeds; `follower` lower in all 100 pairs (by 72 in 58, 96 in 22, 24 in 20) |
+| H4 the price at jitter 0 | **Supported:** `read-index` read ticks exactly 44 higher in all 100 (288 → 332 in 22 seeds, 336 → 380 in 78); `follower` 600 → 632 and 496 → 540 in every seed |
+| H5 jitter 1, no loss | **Supported:** in both modes rounds lower, read ticks higher, and busiest messages lower in all 100 pairs; `read-index` rounds with batching 6 to 8; `follower` busiest mean 612.52 → 520.97 |
+| H6 all reads answered | **Supported:** 36 reads in all 800 loss-free runs |
+| H7 batching leader against follower reads | **Supported:** lighter and faster in all 100 pairs at jitter 0 and all 100 at jitter 1 |
+| H8 rounds under loss | **Supported:** `read-index` rounds lower with batching in all 100 lossy pairs |
+
+**Means per condition** (100 runs each; rounds, busiest server's messages,
+read ticks):
+
+| Condition | `read-index` | with batching | `follower` | with batching |
+|---|---|---|---|---|
+| jitter 0 | 36.00, 986.50, 325.44 | 6.00, 482.50, 369.44 | 21.48, 569.14, 539.68 | 12.00, 501.46, 578.64 |
+| jitter 1 | 36.00, 849.88, 389.02 | 7.44, 500.06, 477.58 | 21.42, 612.52, 653.36 | 13.27, 520.97, 750.63 |
+| jitter 1, 50‰ | 38.06, 784.26, 641.23 | 13.47, 523.32, 726.02 | 28.04, 634.35, 911.95 | 18.17, 539.42, 994.12 |
+
+**Exploratory** (no prediction):
+- **Under loss,** batching still needed fewer rounds in all 100 `read-index`
+  pairs and 100 `follower` pairs, and lighter busiest servers in 100 and 97;
+  read ticks were higher in 100 and 79 pairs (equal in one). The batching
+  leader beat follower reads in 98 pairs on messages and 90 on time.
+- **Leader churn under loss:** runs with more than one leader term were 2
+  without and 6 with batching in `read-index` mode, 7 and 7 in `follower` mode.
+  Not explained here; it may be chance, and no run lost a read.
+- **Tails:** the lossy `read-index` read ticks ranged from 380 to 1465 without
+  and from 471 to 1533 with batching; the charts show both tails.
+- **Rounds per read** at jitter 0: 1 without batching and 1/6 with it in
+  `read-index` mode.
+
+## Analysis and limitations
+
+- **The mechanism held exactly.** At jitter 0 every held-out seed gave the
+  values derived by hand before the run: one round per window instead of one
+  per read, 504 fewer messages at the leader, and 44 read ticks more, paid by
+  the first window's eleven waiting reads. Most of these values followed from
+  EXP-0026's published rows once the control held; the experiment tested the
+  mechanism, not new values at jitter 0.
+- **Batching makes the leader the lighter choice.** A batching leader carried
+  fewer messages than follower reads did in every loss-free pair, and answered
+  sooner: follower reads' advantage in load (EXP-0026) came from the leader's
+  one round per read.
+- **The price is latency.** A read that arrives during a round waits up to one
+  more round trip: +44 read ticks at jitter 0 in `read-index` mode, and about
+  +89 on average at jitter 1.
+- **Limits:** one demo, one cluster and timing, three conditions; load is
+  counted in messages, not in what they cost; no experiment here can expose an
+  unsafe join, whose evidence is a unit test (ADR-0027); finite seeded runs are
+  evidence, not proof.
 
 ## Run history
 
 | Date | Revision | Outcome |
 |---|---|---|
+| 2026-10-24 | `6ba504f` | 1200 runs on seeds 101–200; H0–H8 supported |
 
 [EXP-0026](EXP-0026-pipelining-and-follower-reads.md) ·
 [ADR-0027](../05-decisions/0027-one-probe-round-for-many-reads.md) ·
