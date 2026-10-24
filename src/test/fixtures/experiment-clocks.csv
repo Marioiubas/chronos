@@ -1,0 +1,9 @@
+scenario,seed,jitter,loss,drift,events,sent,delivered,dropped,first_leader_tick,leader_terms,final_term,commands,rejected,accepted,applied,accepted_not_applied,converged,violations,client_reads,stale_reads,read_ticks,lease_reads,lease_fallbacks,lease_overlaps,clock_spread,first_leader_rank
+drift-lease-250-leasevote,1,0,0,0,579,366,322,40,26,2,2,18,0,3,3,0,1,1,15,1,148,15,0,3,4000,1
+drift-lease-250-leasevote,2,0,0,0,582,370,326,40,30,2,2,18,0,3,3,0,1,0,15,0,168,15,0,0,4000,1
+drift-lease-250-leasevote,1,1,0,300,559,360,316,40,29,2,3,18,0,3,3,0,1,0,15,0,163,15,0,0,4470,3
+drift-lease-250-leasevote,2,1,0,300,594,385,340,41,31,2,2,18,0,3,3,0,1,0,15,0,188,15,0,0,4724,3
+drift-lease-followers-2000-leasevote,1,0,0,0,989,633,526,103,26,2,2,18,0,3,3,0,1,0,15,0,177,15,0,0,2000,1
+drift-lease-followers-2000-leasevote,2,0,0,0,993,632,526,102,30,2,2,18,0,3,3,0,1,0,15,0,173,15,0,0,2000,1
+drift-lease-followers-2000-leasevote,1,1,0,300,990,638,534,96,29,2,2,18,0,3,3,0,1,0,15,0,197,14,1,0,2230,3
+drift-lease-followers-2000-leasevote,2,1,0,300,1022,664,556,104,31,2,3,18,0,3,3,0,1,0,15,0,195,13,2,0,2360,3

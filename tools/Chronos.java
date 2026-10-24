@@ -306,6 +306,13 @@ public final class Chronos {
         verifyDemo(List.of("pipeline", "4", "fifo=on", "seed=1", "jitter=2"), "pipeline-4-fifo-jitter2.trace",
                 "pipeline-4-fifo-jitter2-trace.txt");
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-fifo.plan"), "experiment-fifo.csv", "experiment-fifo.csv");
+        // ADR-0029: fast followers, seeded drift, and a plan that names a drift and measures clocks.
+        verifyDemo(List.of("drift", "lease", "4000", "clock=followers"), "drift-lease-followers-4000.trace",
+                "drift-lease-followers-4000-trace.txt");
+        verifyDemo(List.of("drift", "lease", "1000", "drift=300"), "drift-lease-1000-drift300.trace",
+                "drift-lease-1000-drift300-trace.txt");
+        verifyDemo(List.of("experiment", "src/test/fixtures/experiment-clocks.plan"), "experiment-clocks.csv",
+                "experiment-clocks.csv");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 

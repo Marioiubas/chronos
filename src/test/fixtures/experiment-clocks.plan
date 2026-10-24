@@ -1,0 +1,9 @@
+# chronos-experiment/1 name=clocks
+scenario drift-lease-250-leasevote
+scenario drift-lease-followers-2000-leasevote
+seeds 1-2
+conditions jitter=0 loss=0 drift=0
+conditions jitter=1 loss=0 drift=300
+metrics reads
+metrics lease
+metrics clocks
