@@ -135,7 +135,9 @@ public final class RaftClientTest {
                 new TestCase("RaftClientTest.theFloorIsTheLowestWriteWithoutASuccess", suite::theFloorIsTheLowestWriteWithoutASuccess),
                 new TestCase("RaftClientTest.followerReadsStartAtHomeAndRetryLikeAnyRead", suite::followerReadsStartAtHomeAndRetryLikeAnyRead),
                 new TestCase("RaftClientTest.validatesItsPolicy", suite::validatesItsPolicy),
-                new TestCase("RaftClientTest.outcomesFollowEachOperation", suite::outcomesFollowEachOperation)
+                new TestCase("RaftClientTest.outcomesFollowEachOperation", suite::outcomesFollowEachOperation),
+                new TestCase("RaftClientTest.aFifoClientNamesItsOutstandingPreviousWrite", suite::aFifoClientNamesItsOutstandingPreviousWrite),
+                new TestCase("RaftClientTest.aFifoClientWithAWindowOfOneSendsWhatAnyClientSends", suite::aFifoClientWithAWindowOfOneSendsWhatAnyClientSends)
         );
     }
 
@@ -437,5 +439,59 @@ public final class RaftClientTest {
         assertEquals(2, new java.util.TreeSet<>(List.of(new RequestId(N4, 2, 1), new RequestId(N4, 2))).size());
         assertTrue(new RequestId(N4, 2, 1).compareTo(new RequestId(N4, 2)) > 0);
         assertTrue(new RequestId(N4, 2, 2).compareTo(new RequestId(N4, 3)) < 0);
+        // ADR-0028: FIFO order needs retries that keep their numbers, so only an exactly-once client has it.
+        assertTrue(policy.withFifo(true).fifo());
+        assertThrows(IllegalArgumentException.class,
+                () -> ClientPolicy.of(RaftClient.Mode.AT_LEAST_ONCE, 1, 5).withFifo(true));
+        assertThrows(IllegalArgumentException.class,
+                () -> ClientPolicy.of(RaftClient.Mode.AT_MOST_ONCE, 1, 5).withWindow(2).withFifo(true));
+        assertThrows(IllegalArgumentException.class, () -> new ClientPolicy(RaftClient.Mode.AT_LEAST_ONCE,
+                ReadMode.READ_INDEX, null, 2, 1, 5, null, true));
+    }
+
+    private void aFifoClientNamesItsOutstandingPreviousWrite() {
+        // ADR-0028. a, the read, and b go out at t=1; b names a (request 1), which has no success; the read is
+        // skipped. The read's answer (t=3) frees a slot for c, which names b (3). a succeeds at t=5. b times out
+        // at t=6 and goes to n2 naming nobody, since a has succeeded; c times out at t=8 and still names b.
+        var policy = ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 5).withWindow(3).withFifo(true);
+        var setup = setup(4, new RaftClient(SERVERS, List.of("a", "?x", "b", "c"), policy), Map.of(
+                N1, List.of(new Planned(2, N4, QueryReply.answer(2, null, 0, N1)), new Planned(4, N4, applied(1, N1)))));
+        setup.network().runUntil(new SimTime(10), 1000);
+        assertEquals(List.of("n1 t=2 ClientRequest[sequence=1, command=a, floor=1]",
+                "n1 t=2 ClientQuery[sequence=2, key=x, mode=READ_INDEX]",
+                "n1 t=2 ClientRequest[sequence=3, command=b, floor=1, after=1]",
+                "n1 t=4 ClientRequest[sequence=4, command=c, floor=1, after=3]",
+                "n2 t=7 ClientRequest[sequence=3, command=b, floor=3]",
+                "n2 t=9 ClientRequest[sequence=4, command=c, floor=3, after=3]"), setup.requests());
+        assertEquals(List.of("t=1 start", "t=6 request-3", "t=8 request-2"), timers(setup));
+        assertEquals(List.of("t=3 QueryAnswered[key=x, value=null, index=0, mode=READ_INDEX, invokedAt=1, attempts=1]",
+                "t=5 CommandCompleted[command=a, attempts=1]"), setup.notes());
+        // Without FIFO order the same client names nothing.
+        var plain = setup(4, new RaftClient(SERVERS, List.of("a", "?x", "b", "c"), policy.withFifo(false)), Map.of(
+                N1, List.of(new Planned(2, N4, QueryReply.answer(2, null, 0, N1)), new Planned(4, N4, applied(1, N1)))));
+        plain.network().runUntil(new SimTime(10), 1000);
+        assertEquals(List.of("n1 t=2 ClientRequest[sequence=1, command=a, floor=1]",
+                "n1 t=2 ClientQuery[sequence=2, key=x, mode=READ_INDEX]",
+                "n1 t=2 ClientRequest[sequence=3, command=b, floor=1]",
+                "n1 t=4 ClientRequest[sequence=4, command=c, floor=1]",
+                "n2 t=7 ClientRequest[sequence=3, command=b, floor=3]",
+                "n2 t=9 ClientRequest[sequence=4, command=c, floor=3]"), plain.requests());
+    }
+
+    private void aFifoClientWithAWindowOfOneSendsWhatAnyClientSends() {
+        // ADR-0028: with one operation at a time, the previous write has always succeeded, so nothing is named.
+        var traces = new ArrayList<List<String>>();
+        for (boolean fifo : List.of(true, false)) {
+            var policy = ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 5).withFifo(fifo);
+            var setup = setup(4, new RaftClient(SERVERS, List.of("a", "b"), policy), Map.of(
+                    N1, List.of(new Planned(2, N4, applied(1, N1)), new Planned(4, N4, applied(2, N1)))));
+            setup.network().runUntil(new SimTime(12), 1000);
+            assertEquals(List.of("n1 t=2 ClientRequest[sequence=1, command=a]",
+                    "n1 t=4 ClientRequest[sequence=2, command=b]"), setup.requests());
+            var trace = new ArrayList<String>();
+            setup.network().trace().forEach(event -> trace.add(event.toString()));
+            traces.add(trace);
+        }
+        assertEquals(traces.get(1), traces.get(0));
     }
 }

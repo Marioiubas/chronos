@@ -6,6 +6,7 @@ import chronos.network.MessageBody;
 import chronos.network.NodeBehavior;
 import chronos.network.NodeContext;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -37,6 +38,11 @@ import java.util.TreeSet;
  * which is not retried: an unanswered one only moves its guess at the leader. Told its session
  * expired, it stops, abandoning every operation it has not finished and any handed to it later, or
  * registers again and resends its outstanding operations in the new session.
+ *
+ * <p>Since v1.17 (ADR-0028) a client whose policy asks for FIFO order names, with each write it
+ * sends, the current number of the write it issued just before while that one has no success;
+ * registering again, it resends its outstanding operations in the order it issued them; and it
+ * completes a write only on a success of its current session.
  */
 public final class RaftClient implements NodeBehavior {
     /** Fires once, at the start tick. */
@@ -367,6 +373,9 @@ public final class RaftClient implements NodeBehavior {
             }
             default -> throw new IllegalArgumentException("Not a client reply: " + message.body());
         }
+        if (success && policy.fifo() && message.body() instanceof ClientReply && replySequence < sessionSince) {
+            return; // ADR-0028: a success from before this session; the write was resent in it and completes there
+        }
         Integer operation = operationOf.get(replySequence);
         Outstanding outstanding = null;
         for (Outstanding candidate : slots.values()) {
@@ -471,7 +480,8 @@ public final class RaftClient implements NodeBehavior {
             context.send(outstanding.target, new ClientQuery(outstanding.sequence, keyOf(operation), policy.readMode()));
         } else {
             long floor = policy.window() > 1 ? unanswered.first() : 0;
-            context.send(outstanding.target, new ClientRequest(outstanding.sequence, operation, floor, session));
+            context.send(outstanding.target, new ClientRequest(outstanding.sequence, operation, floor, session,
+                    predecessorOf(outstanding)));
         }
         context.startTimer(timerOf(outstanding), policy.timeout());
     }
@@ -519,7 +529,11 @@ public final class RaftClient implements NodeBehavior {
             if (policy.session().keepAlive() > 0) {
                 context.startTimer(KEEPALIVE_TIMER, policy.session().keepAlive());
             }
-            for (Outstanding outstanding : List.copyOf(slots.values())) {
+            var resend = new ArrayList<>(slots.values());
+            if (policy.fifo()) {
+                resend.sort(Comparator.comparingInt(outstanding -> outstanding.operation)); // ADR-0028: issue order
+            }
+            for (Outstanding outstanding : resend) {
                 send(context, outstanding, true);
             }
             fill(context);
@@ -600,6 +614,26 @@ public final class RaftClient implements NodeBehavior {
         while (nextOperation < operations.size()) {
             abandon(context, nextOperation++);
         }
+    }
+
+    /**
+     * ADR-0028: the current number of the write issued just before this one while it is outstanding; 0
+     * when it succeeded, for the first write, or without FIFO order. Reads in between are skipped.
+     */
+    private long predecessorOf(Outstanding outstanding) {
+        if (!policy.fifo()) {
+            return 0;
+        }
+        int previous = outstanding.operation - 1;
+        while (previous >= 0 && isRead(operations.get(previous))) {
+            previous--;
+        }
+        for (Outstanding candidate : slots.values()) {
+            if (candidate.operation == previous) {
+                return candidate.sequence;
+            }
+        }
+        return 0;
     }
 
     /** {@code request} with a window of 1, as before ADR-0022; else one timer per slot. */

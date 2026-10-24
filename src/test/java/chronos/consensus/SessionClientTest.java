@@ -29,7 +29,9 @@ public final class SessionClientTest {
                 new TestCase("SessionClientTest.keepAlivesGoOnlyWhenIdleAndMoveTheGuessWhenUnanswered", suite::keepAlivesGoOnlyWhenIdleAndMoveTheGuessWhenUnanswered),
                 new TestCase("SessionClientTest.aStoppingClientAbandonsEverythingAfterAnExpiry", suite::aStoppingClientAbandonsEverythingAfterAnExpiry),
                 new TestCase("SessionClientTest.aReregisteringClientResendsWithNewNumbersInItsNewSession", suite::aReregisteringClientResendsWithNewNumbersInItsNewSession),
-                new TestCase("SessionClientTest.sessionPoliciesAndReservedCommands", suite::sessionPoliciesAndReservedCommands)
+                new TestCase("SessionClientTest.sessionPoliciesAndReservedCommands", suite::sessionPoliciesAndReservedCommands),
+                new TestCase("SessionClientTest.aFifoClientRegisteringAgainResendsInIssueOrder", suite::aFifoClientRegisteringAgainResendsInIssueOrder),
+                new TestCase("SessionClientTest.aFifoClientIgnoresASuccessFromItsOldSession", suite::aFifoClientIgnoresASuccessFromItsOldSession)
         );
     }
 
@@ -46,6 +48,12 @@ public final class SessionClientTest {
     private static RaftClient client(SessionPolicy session, int window, String... operations) {
         return new RaftClient(SERVERS, List.of(operations),
                 ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 10).withWindow(window).withSession(session));
+    }
+
+    /** ADR-0028: a registering client with FIFO order, or without it. */
+    private static RaftClient fifoClient(boolean fifo, int window, String... operations) {
+        return new RaftClient(SERVERS, List.of(operations), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 10)
+                .withWindow(window).withSession(REREGISTER).withFifo(fifo));
     }
 
     private static Planned to4(long at, chronos.network.MessageBody body) {
@@ -204,5 +212,88 @@ public final class SessionClientTest {
         assertThrows(IllegalArgumentException.class, () -> new SessionOpened(0, 1));
         assertThrows(IllegalArgumentException.class, () -> new SessionOpened(2, 0));
         assertThrows(IllegalArgumentException.class, () -> new SessionLost(0));
+    }
+
+    /** Session 3 at t=3, a succeeds at t=5, the session expires at t=7, and session 9 opens at t=9. */
+    private static Map<NodeId, List<Planned>> expiringAfterTheFirstWrite() {
+        return plans(N1, List.of(to4(2, new RegisterReply(1, 3, N1)), to4(4, new ClientReply(2, true, N1)),
+                to4(6, ClientReply.sessionExpired(3, N1)), to4(8, new RegisterReply(6, 9, N1)),
+                to4(10, new ClientReply(7, true, N1)), to4(10, new ClientReply(8, true, N1)),
+                to4(10, new ClientReply(9, true, N1))));
+    }
+
+    private void aFifoClientRegisteringAgainResendsInIssueOrder() {
+        // ADR-0028. a, b, and c go out in slots 1 to 3 (t=3); a succeeds at t=5, so d takes slot 1 and names c.
+        // The slots now hold d, b, c; the client issued b, c, d. After the expiry (t=7) and session 9 (t=9) it
+        // resends in issue order with new numbers, each naming its predecessor's new number.
+        var setup = setup(4, fifoClient(true, 3, "a", "b", "c", "d"), expiringAfterTheFirstWrite());
+        run(setup, 20);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=4 ClientRequest[sequence=2, command=a, session=3, floor=2]",
+                "n1 t=4 ClientRequest[sequence=3, command=b, session=3, floor=2, after=2]",
+                "n1 t=4 ClientRequest[sequence=4, command=c, session=3, floor=2, after=3]",
+                "n1 t=6 ClientRequest[sequence=5, command=d, session=3, floor=3, after=4]",
+                "n1 t=8 RegisterClient[sequence=6]",
+                "n1 t=10 ClientRequest[sequence=7, command=b, session=9, floor=7]",
+                "n1 t=10 ClientRequest[sequence=8, command=c, session=9, floor=7, after=7]",
+                "n1 t=10 ClientRequest[sequence=9, command=d, session=9, floor=7, after=8]"), setup.requests());
+        assertEquals(List.of("t=3 SessionOpened[session=3, attempts=1]", "t=5 CommandCompleted[command=a, attempts=1]",
+                "t=7 SessionLost[session=3]", "t=9 SessionOpened[session=9, attempts=1]",
+                "t=11 CommandCompleted[command=b, attempts=2]", "t=11 CommandCompleted[command=c, attempts=2]",
+                "t=11 CommandCompleted[command=d, attempts=2]"), setup.notes());
+        assertEquals(List.of("t=1 start"), timers(setup));
+        // Without FIFO order the client resends in slot order, as before: d, then b and c.
+        var plain = setup(4, fifoClient(false, 3, "a", "b", "c", "d"), expiringAfterTheFirstWrite());
+        run(plain, 20);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=4 ClientRequest[sequence=2, command=a, session=3, floor=2]",
+                "n1 t=4 ClientRequest[sequence=3, command=b, session=3, floor=2]",
+                "n1 t=4 ClientRequest[sequence=4, command=c, session=3, floor=2]",
+                "n1 t=6 ClientRequest[sequence=5, command=d, session=3, floor=3]",
+                "n1 t=8 RegisterClient[sequence=6]",
+                "n1 t=10 ClientRequest[sequence=7, command=d, session=9, floor=7]",
+                "n1 t=10 ClientRequest[sequence=8, command=b, session=9, floor=7]",
+                "n1 t=10 ClientRequest[sequence=9, command=c, session=9, floor=7]"), plain.requests());
+    }
+
+    /** Session 3 expires at once; session 9 opens at t=7; the old success for x=1 (2) arrives at t=9. */
+    private static Map<NodeId, List<Planned>> lateOldSuccess() {
+        return plans(N1, List.of(to4(2, new RegisterReply(1, 3, N1)), to4(4, ClientReply.sessionExpired(3, N1)),
+                to4(6, new RegisterReply(4, 9, N1)), to4(8, new ClientReply(2, true, N1)),
+                to4(9, new ClientReply(6, false, N1)), to4(11, new ClientReply(5, true, N1)),
+                to4(12, new ClientReply(6, true, N1))));
+    }
+
+    private void aFifoClientIgnoresASuccessFromItsOldSession() {
+        // ADR-0028. x=1 (2) and x=2 (3, naming 2) go out in session 3 (t=3); x=2's answer says it expired (t=5).
+        // In session 9 (t=7) x=1 goes out as 5 and x=2 as 6, naming 5. The success for x=1's old number arrives at
+        // t=9: x=1 was resent in session 9 and completes only there (t=12), so x=2's next copy, after n1 refuses 6
+        // (t=10), still names 5.
+        var setup = setup(4, fifoClient(true, 2, "x=1", "x=2"), lateOldSuccess());
+        run(setup, 20);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=4 ClientRequest[sequence=2, command=x=1, session=3, floor=2]",
+                "n1 t=4 ClientRequest[sequence=3, command=x=2, session=3, floor=2, after=2]",
+                "n1 t=6 RegisterClient[sequence=4]",
+                "n1 t=8 ClientRequest[sequence=5, command=x=1, session=9, floor=5]",
+                "n1 t=8 ClientRequest[sequence=6, command=x=2, session=9, floor=5, after=5]",
+                "n1 t=11 ClientRequest[sequence=6, command=x=2, session=9, floor=5, after=5]"), setup.requests());
+        assertEquals(List.of("t=3 SessionOpened[session=3, attempts=1]", "t=5 SessionLost[session=3]",
+                "t=7 SessionOpened[session=9, attempts=1]", "t=12 CommandCompleted[command=x=1, attempts=2]",
+                "t=13 CommandCompleted[command=x=2, attempts=3]"), setup.notes());
+        assertEquals(List.of("t=1 start"), timers(setup));
+        // Without FIFO order the old success completes x=1 at t=9, as before ADR-0028.
+        var plain = setup(4, fifoClient(false, 2, "x=1", "x=2"), lateOldSuccess());
+        run(plain, 20);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=4 ClientRequest[sequence=2, command=x=1, session=3, floor=2]",
+                "n1 t=4 ClientRequest[sequence=3, command=x=2, session=3, floor=2]",
+                "n1 t=6 RegisterClient[sequence=4]",
+                "n1 t=8 ClientRequest[sequence=5, command=x=1, session=9, floor=5]",
+                "n1 t=8 ClientRequest[sequence=6, command=x=2, session=9, floor=5]",
+                "n1 t=11 ClientRequest[sequence=6, command=x=2, session=9, floor=5]"), plain.requests());
+        assertEquals(List.of("t=3 SessionOpened[session=3, attempts=1]", "t=5 SessionLost[session=3]",
+                "t=7 SessionOpened[session=9, attempts=1]", "t=9 CommandCompleted[command=x=1, attempts=2]",
+                "t=13 CommandCompleted[command=x=2, attempts=3]"), plain.notes());
     }
 }
