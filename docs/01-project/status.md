@@ -122,8 +122,9 @@ Built (2026-10-24); experiment, probe, and gate pending. Design:
   `registrations` 7 → 6 with one copy; the bound of four at seed 0, whose
   golden master evicts n8, n7, and n9 at indexes 16, 22, and 27), a property
   test over crashes, partitions, snapshots, a bound, a timeout, and loss
-  (256 runs, no violation), and EXP-0034, drafted with two plans and not
-  run.
+  (256 runs, no violation), and
+  [EXP-0034](../06-experiments/EXP-0034-sessions-continued.md), drafted with
+  two plans and not run.
 - **Not yet:** retried keep-alives for lab clients; a leader that answers a
   registration copy from its state machine instead of appending it;
   registrations remembered after their session is gone; a bound on implicit

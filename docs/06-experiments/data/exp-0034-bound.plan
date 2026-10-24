@@ -1,0 +1,16 @@
+# chronos-experiment/1 name=exp-0034-bound
+scenario sessions-stop
+scenario sessions-reregister
+scenario sessions-stop-retried
+scenario sessions-reregister-retried
+cluster nodes=5 timeout=20-40 heartbeat=8 expiry=0 maxsessions=0
+cluster nodes=5 timeout=20-40 heartbeat=8 expiry=0 maxsessions=5
+cluster nodes=5 timeout=20-40 heartbeat=8 expiry=0 maxsessions=4
+cluster nodes=5 timeout=20-40 heartbeat=8 expiry=0 maxsessions=3
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+conditions jitter=1 loss=50
+metrics clients
+metrics expiry
+metrics retention
