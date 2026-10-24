@@ -43,6 +43,11 @@ import java.util.TreeSet;
  * echoed a probe round sent after the query arrived (Ongaro 2014, §6.4). A leader that steps
  * down refuses the queries still waiting.
  *
+ * <p>With {@link RaftConfig#batchReads()} (v1.16, ADR-0027; Ongaro 2014, §6.4) a leader keeps one probe
+ * round outstanding: the reads it serves meanwhile, its own queries and followers' read-index requests
+ * alike, wait for the next round, which starts when the outstanding one is confirmed. A read's index is
+ * fixed when it is served.
+ *
  * <p>A leader handed a {@link TransferLeadership} (v1.8, ADR-0019; Ongaro 2014, §3.10) stops
  * accepting client operations, refusing them with the target as hint; catches the target up;
  * and sends it one {@link RaftMessage.TimeoutNow}, which makes the target start an election at
@@ -157,6 +162,11 @@ public final class RaftNode implements NodeBehavior {
     private final List<PendingRead> awaitingCommit = new ArrayList<>();
     /** READ_INDEX queries waiting for a majority to confirm their probe round. */
     private final List<PendingRead> awaitingConfirmation = new ArrayList<>();
+    /**
+     * ADR-0027: with batchReads, reads served while a round is outstanding, waiting for the next round;
+     * non-empty only while awaitingConfirmation is.
+     */
+    private final List<PendingRead> awaitingRound = new ArrayList<>();
     /** The latest probe round this incarnation started; rounds only grow. */
     private long probeRound;
     /**
@@ -374,6 +384,7 @@ public final class RaftNode implements NodeBehavior {
         heardSinceCheck.clear();
         awaitingCommit.clear();
         awaitingConfirmation.clear();
+        awaitingRound.clear();
         probeRound = 0;
         transferTarget = null;
         clearChange();
@@ -822,8 +833,12 @@ public final class RaftNode implements NodeBehavior {
             for (PendingRead read : awaitingConfirmation) {
                 refuse(context, read);
             }
+            for (PendingRead read : awaitingRound) {
+                refuse(context, read);
+            }
             awaitingCommit.clear();
             awaitingConfirmation.clear();
+            awaitingRound.clear();
         }
         role = Role.FOLLOWER;
         votesReceived.clear();
@@ -1047,7 +1062,7 @@ public final class RaftNode implements NodeBehavior {
 
     /**
      * After a commit in this term: a {@code LEASE} query is answered at once while this leader holds
-     * its lease (ADR-0024); every other read waits for a round of its own.
+     * its lease (ADR-0024); every other read has its index fixed now (step 2) and waits for a round.
      */
     private void serve(NodeContext context, List<PendingRead> reads) {
         var probed = new ArrayList<PendingRead>();
@@ -1055,12 +1070,30 @@ public final class RaftNode implements NodeBehavior {
             if (read.forwarded == null && read.query.mode() == ReadMode.LEASE && holdsLease(context)) {
                 answer(context, read, true);
             } else {
+                read.readIndex = commitIndex;
                 probed.add(read);
             }
         }
         if (!probed.isEmpty()) {
-            startProbe(context, probed);
+            probeOrQueue(context, probed);
         }
+    }
+
+    /**
+     * ADR-0027: with read batching, reads served while a round is outstanding wait for the next one. The
+     * outstanding round is first judged again against the current membership, which may have shrunk since
+     * its last echo, to this leader alone at the extreme; the reads wait only if it is still outstanding.
+     * Without batching every read starts a round of its own, as before.
+     */
+    private void probeOrQueue(NodeContext context, List<PendingRead> reads) {
+        if (config.batchReads() && !awaitingConfirmation.isEmpty()) {
+            confirmReads(context, context.self(), 0);
+            if (!awaitingConfirmation.isEmpty()) {
+                awaitingRound.addAll(reads);
+                return;
+            }
+        }
+        startProbe(context, reads);
     }
 
     /** Whether this leader may answer a lease read now: its lease, which it has not given up, still runs. */
@@ -1112,12 +1145,14 @@ public final class RaftNode implements NodeBehavior {
         leaseGivenUp = false;
     }
 
-    /** Steps 2 and 3: note the commit index, start a new round, and send it to every peer. */
+    /**
+     * Step 3: start a new round for these reads, whose read index was fixed when they were served (step 2),
+     * and send it to every peer.
+     */
     private void startProbe(NodeContext context, List<PendingRead> reads) {
         probeRound++;
         for (PendingRead read : reads) {
             read.round = probeRound;
-            read.readIndex = commitIndex;
             awaitingConfirmation.add(read);
         }
         confirmReads(context, context.self(), 0); // answers at once when this leader alone is a majority
@@ -1129,7 +1164,8 @@ public final class RaftNode implements NodeBehavior {
     /**
      * A reply in this leader's term echoing round {@code probe} confirms every waiting query of
      * that round or earlier; a query confirmed by a majority, counting this leader if a member
-     * (ADR-0021), is answered.
+     * (ADR-0021), is answered; once no read waits for a round, the reads that waited for the next one
+     * get it (ADR-0027).
      */
     private void confirmReads(NodeContext context, NodeId peer, long probe) {
         var answered = new ArrayList<PendingRead>();
@@ -1146,6 +1182,11 @@ public final class RaftNode implements NodeBehavior {
         awaitingConfirmation.removeAll(answered);
         for (PendingRead read : answered) {
             answer(context, read);
+        }
+        if (awaitingConfirmation.isEmpty() && !awaitingRound.isEmpty()) {
+            var next = List.copyOf(awaitingRound);
+            awaitingRound.clear(); // before startProbe, whose own confirmReads may answer at once
+            startProbe(context, next);
         }
     }
 
@@ -1230,7 +1271,7 @@ public final class RaftNode implements NodeBehavior {
         if (termAt(commitIndex) != currentTerm) {
             awaitingCommit.add(read);
         } else {
-            startProbe(context, List.of(read));
+            serve(context, List.of(read));
         }
     }
 
