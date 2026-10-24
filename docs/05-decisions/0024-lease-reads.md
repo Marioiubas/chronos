@@ -33,8 +33,8 @@ Ongaro's dissertation (the copy read for ADR-0016, PDF SHA-256 `c9b8a814…`):
   presented in Chapter 3 allows the leader to be replaced early; a leader
   would need to expire its lease before transferring leadership.)"
 - Figure 6.3, p. 74: once the heartbeats are acknowledged by a majority, the
-  leader "would extend its lease to start + election timeout / clock drift
-  bound, since the followers shouldn't time out before then."
+  leader "would extends [sic] its lease to start + election timeout / clock
+  drift bound, since the followers shouldn't time out before then."
 - §6.4.1, p. 74: "The lease approach assumes a bound on clock drift across
   servers (over a given time period, no server's clock increases more than
   this bound times any other). Discovering and maintaining this bound might
@@ -199,7 +199,8 @@ time.
   but a fast clock times out first and tends to lead, and a fast leader's
   lease ends early: the leaders that break the assumption would be rare and
   the effect blurred. A fault at a fixed tick shows the assumption failing
-  directly. It can come later on top of item 1.
+  directly. It can come later on top of item 1. (Built in
+  [ADR-0029](0029-clocks-continued.md), for servers.)
 - **etcd's lease:** no explicit start; a leader serves lease reads until
   CheckQuorum would step it down. Simpler, but the lease then depends on the
   step-down timer, and Figure 6.3 describes an explicit start.
@@ -231,7 +232,9 @@ time.
   - one fault per run in the demo, on the leader at a fixed tick;
   - clock rates are constant between faults; no jitter in a clock;
   - the lease starts at the round's start, not at the first reply, which is
-    safe but shorter than it could be;
+    safe but shorter than it could be (Corrected by
+    [ADR-0029](0029-clocks-continued.md): the round's start is the latest
+    safe start under a clock-drift bound alone.);
   - the lease's promise rests on the voters' rule (item 3) and on a
     recovered server's wait (item 7, both corrected in v1.18); the model has
     no durable record of when a server last heard from a leader;
