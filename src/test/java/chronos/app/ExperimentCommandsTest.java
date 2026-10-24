@@ -183,6 +183,22 @@ public final class ExperimentCommandsTest {
             Path sessions = dir.resolve("bound-sessions.plan");
             Files.writeString(sessions, "# chronos-experiment/1 name=k\nscenario sessions-stop\nscenario raft\n" + bounded);
             assertEquals(List.of("sessions-stop", "raft"), ExperimentCommands.load(sessions.toString()).plan().scenarios());
+            // The script's clients register under the cluster line's timeout, not the script's own: lab-clients.script
+            // names no expiry, so it registers under expiry=40, and a script without clients never registers.
+            Files.copy(Path.of("src/test/fixtures/lab-clients.script"), dir.resolve("lab-clients.script"),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            String timed = bounded.replace("expiry=0", "expiry=40");
+            Path clientsScript = dir.resolve("bound-clients-script.plan");
+            Files.writeString(clientsScript, "# chronos-experiment/1 name=c\nscenario script:lab-clients.script\n" + timed);
+            assertEquals(List.of("script:lab-clients.script"), ExperimentCommands.load(clientsScript.toString()).plan()
+                    .scenarios());
+            Path timedNoClients = dir.resolve("bound-timed-script.plan");
+            Files.writeString(timedNoClients, "# chronos-experiment/1 name=t\nscenario sessions-stop\n"
+                    + "scenario script:lab-session.script\n" + timed);
+            assertEquals("Cluster nodes=5 timeout=20-40 heartbeat=8 expiry=40 maxsessions=2 bounds open sessions (ADR-0030),"
+                    + " but script:lab-session.script has no clients that register under it: lab clients register only"
+                    + " with expiry=T", assertThrows(IllegalArgumentException.class,
+                    () -> ExperimentCommands.load(timedNoClients.toString())).getMessage());
             // A bound of 0 bounds nothing, so it needs no registering client.
             Path unbounded = dir.resolve("unbounded.plan");
             Files.writeString(unbounded, "# chronos-experiment/1 name=u\nscenario raft\n"

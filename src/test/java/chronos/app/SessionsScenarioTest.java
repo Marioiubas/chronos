@@ -274,5 +274,14 @@ public final class SessionsScenarioTest {
                 SessionsScenario.render(REREGISTER, config, NetworkConditions.FIXED).getLast());
         assertTrue(SessionsScenario.render(STOP, RaftScenario.CONFIG, NetworkConditions.FIXED).getLast()
                 .contains(" expiry=0 "));
+        // ADR-0030: retried=on alone, without a bound, adds the retention fields after live=. Without loss no answer is
+        // lost, so no registration is copied; nothing is evicted; all six sessions were open at once before the first
+        // expiry; n7 lost its session once. The rest is the plain run's line.
+        var retried = SessionsScenario.render(STOP, true, config, NetworkConditions.FIXED);
+        assertTrue(retried.getFirst().contains("raft-sessions-stop-retried-expiry60"));
+        assertEquals("# sessions client=n7 policy=stop retried=on expiry=60 commands=x=5:completed:executed=1,"
+                + "y=1:abandoned:executed=1,z=1:abandoned:executed=0 session=stopped registrations=6 expired=5"
+                + " expired-replies=1 live=1 copies=0 evicted=0 peak=6 lost=1 duplicates=0 leaders=term1:n1 converged=yes"
+                + " invariants=ok", retried.getLast());
     }
 }

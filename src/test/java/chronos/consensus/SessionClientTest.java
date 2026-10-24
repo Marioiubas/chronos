@@ -43,7 +43,9 @@ public final class SessionClientTest {
                 new TestCase("SessionClientTest.aRetriedKeepAlivesSuccessMakesItsLeaderTheGuess", suite::aRetriedKeepAlivesSuccessMakesItsLeaderTheGuess),
                 new TestCase("SessionClientTest.aRetriedKeepAliveHoldsTheFloorUntilASuccess", suite::aRetriedKeepAliveHoldsTheFloorUntilASuccess),
                 new TestCase("SessionClientTest.aRefusedRetriedKeepAliveStillHoldsTheFloor", suite::aRefusedRetriedKeepAliveStillHoldsTheFloor),
-                new TestCase("SessionClientTest.anExpiredKeepAliveIsNotRetried", suite::anExpiredKeepAliveIsNotRetried)
+                new TestCase("SessionClientTest.anExpiredKeepAliveIsNotRetried", suite::anExpiredKeepAliveIsNotRetried),
+                new TestCase("SessionClientTest.aRefusedRetriedKeepAliveGoesToTheHint", suite::aRefusedRetriedKeepAliveGoesToTheHint),
+                new TestCase("SessionClientTest.theKeepAliveRetryTimerMovesOnFromWhereItWent", suite::theKeepAliveRetryTimerMovesOnFromWhereItWent)
         );
     }
 
@@ -365,6 +367,41 @@ public final class SessionClientTest {
                 "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
                 "n2 t=11 ClientRequest[sequence=2, command=keepalive, session=2]",
                 "n2 t=12 ClientRequest[sequence=3, command=x=1, session=2, floor=2]"), setup.requests());
+    }
+
+    private void aRefusedRetriedKeepAliveGoesToTheHint() {
+        // ADR-0030 item 5: a refusal from where it went sends it again at once to the hint. n1 refuses keep-alive 2 with
+        // n3 as the hint (arrives t=10), not n2, the server after n1, so it goes to n3 (t=11), which answers (t=12); the
+        // retry timer, due at t=18, is cancelled, and the next interval (t=13) sends keep-alive 3 to n3.
+        var idle = new RaftClient(SERVERS, List.of(), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 10)
+                .withSession(new SessionPolicy(5, SessionPolicy.AfterExpiry.STOP, true)));
+        var setup = setup(4, idle, plans(
+                N1, List.of(to4(2, new RegisterReply(1, 2, N1)), to4(9, new ClientReply(2, false, N3))),
+                N3, List.of(to4(11, new ClientReply(2, true, N3)))));
+        run(setup, 15);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
+                "n3 t=11 ClientRequest[sequence=2, command=keepalive, session=2]",
+                "n3 t=14 ClientRequest[sequence=3, command=keepalive, session=2]"), setup.requests());
+        assertEquals(List.of("t=1 start", "t=8 keepalive", "t=13 keepalive"), timers(setup));
+    }
+
+    private void theKeepAliveRetryTimerMovesOnFromWhereItWent() {
+        // ADR-0030 item 5, like an exactly-once write (ADR-0016): the timer sends the keep-alive to the server after the
+        // one it went to. Keep-alive 2 goes to n1 (t=9), which never answers it. x=1, handed over at t=9, goes to n1 with
+        // floor 2 (t=10); n1 refuses it with n3 as the hint (t=11), so it goes to n3 (t=12), which applies it (t=13) and
+        // becomes the guess. At t=18 the keep-alive's timer sends it to n2, the server after n1, not after n3. (The
+        // requests are listed server by server.)
+        var setup = setup(4, keepingAliveWithAWindow(true), plans(
+                N1, List.of(to4(2, new RegisterReply(1, 2, N1)), to4(10, new ClientReply(3, false, N3))),
+                N3, List.of(to4(12, new ClientReply(3, true, N3)))));
+        setup.network().scheduleInput(new SimTime(9), N4, new ClientCommand("x=1"));
+        run(setup, 20);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
+                "n1 t=10 ClientRequest[sequence=3, command=x=1, session=2, floor=2]",
+                "n2 t=19 ClientRequest[sequence=2, command=keepalive, session=2]",
+                "n3 t=12 ClientRequest[sequence=3, command=x=1, session=2, floor=2]"), setup.requests());
     }
 
     private void anExpiredKeepAliveIsNotRetried() {

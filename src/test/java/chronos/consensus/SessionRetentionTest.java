@@ -39,6 +39,8 @@ public final class SessionRetentionTest {
                 new TestCase("SessionRetentionTest.theBoundEvictsTheLeastRecentlyUsedSession", suite::theBoundEvictsTheLeastRecentlyUsedSession),
                 new TestCase("SessionRetentionTest.snapshotsKeepRegistrationsAndRecency", suite::snapshotsKeepRegistrationsAndRecency),
                 new TestCase("SessionRetentionTest.anInstalledSnapshotCountsTowardThePeak", suite::anInstalledSnapshotCountsTowardThePeak),
+                new TestCase("SessionRetentionTest.aTimeoutThatMakesRoomEvictsNothing", suite::aTimeoutThatMakesRoomEvictsNothing),
+                new TestCase("SessionRetentionTest.aCopyIsActivityInItsSession", suite::aCopyIsActivityInItsSession),
                 new TestCase("SessionRetentionTest.monitorChecksRegistrationsAndEvictions", suite::monitorChecksRegistrationsAndEvictions),
                 new TestCase("SessionRetentionTest.valuesPrintOnlyWhatIsSetAndRejectWhatCannotBe", suite::valuesPrintOnlyWhatIsSetAndRejectWhatCannotBe)
         );
@@ -191,6 +193,42 @@ public final class SessionRetentionTest {
         assertEquals(2, cluster.subject().peakSessions());
     }
 
+    private void aTimeoutThatMakesRoomEvictsNothing() {
+        // ADR-0030 item 8: time expiry first, then the eviction. At most 2 sessions, a timeout of 20. n2 registers at 7
+        // (index 2, time 8), n3 at 20 (index 3, time 21: 8 is not before 21 - 20, so both stay open, at the bound). n4's
+        // registration at 30 (index 4, time 31) first expires session 2 by time (8 < 31 - 20); one session is then open,
+        // below the bound, so nothing is evicted and session 4 opens. Evicting first would have evicted session 2.
+        var cluster = cluster(5, new RaftNode(PROMPT.withSessionTimeout(20).withMaxSessions(2), List.of(N1)), plans(
+                N2, List.of(register(7, 1)),
+                N3, List.of(register(20, 1)),
+                N4, List.of(register(30, 1))));
+        run(cluster, 35);
+        assertEquals(List.of("t=31 SessionExpired[index=4, client=n2, session=2]"), observed(cluster, SessionExpired.class));
+        assertEquals("EntryApplied[index=4, term=1, command=register, request=n4#1, duplicate=false, time=31]",
+                applied(cluster).get(3));
+        assertEquals(2, cluster.subject().liveSessions());
+        assertEquals(2, cluster.subject().peakSessions());
+        assertEquals(List.of(), RaftInvariants.violations(cluster.network().trace(), 1));
+    }
+
+    private void aCopyIsActivityInItsSession() {
+        // ADR-0030 item 2: a copy of a registration whose session is open is activity there, like a duplicate request
+        // (ADR-0023, item 7). A timeout of 20: n2 registers at 7 (index 2, time 8) and sends a copy at 20 (index 3, time
+        // 21). n3's registration at 35 (index 4, time 36) then expires nothing: session 2 was last active at 21, not
+        // before 36 - 20 = 16. Had the copy not counted, session 2 (active at 8) would expire there.
+        var cluster = cluster(4, new RaftNode(PROMPT.withSessionTimeout(20), List.of(N1)), plans(
+                N2, List.of(register(7, 1), register(20, 1)),
+                N3, List.of(register(35, 1))));
+        run(cluster, 40);
+        assertEquals("EntryApplied[index=3, term=1, command=register, request=n2#1, duplicate=true, time=21]",
+                applied(cluster).get(2));
+        assertEquals("EntryApplied[index=4, term=1, command=register, request=n3#1, duplicate=false, time=36]",
+                applied(cluster).get(3));
+        assertEquals(List.of(), observed(cluster, SessionExpired.class));
+        assertEquals(2, cluster.subject().liveSessions());
+        assertEquals(List.of(), RaftInvariants.violations(cluster.network().trace(), 1));
+    }
+
     private void monitorChecksRegistrationsAndEvictions() {
         // The traces: the no-op at 1; n6 registers at 2 (session 2), n7 at 3 (session 3); n6 writes in session 2 at 4;
         // a copy of n6's registration at 5 (session 2's latest entry is now 5); n8 registers at 6.
@@ -225,6 +263,14 @@ public final class SessionRetentionTest {
                 RaftInvariants.violations(List.of(at(1, 1, noop), at(2, 1, register6), at(3, 1, register7), at(4, 1, write6),
                         at(5, 1, copy), at(6, 1, new SessionExpired(6, n7, 3, true)),
                         at(6, 1, new EntryApplied(6, 1, "y=1"))), 3));
+        // Evicting before a copy of a registration, which opens no session either.
+        assertEquals(List.of("t=5 n1: evicted sessions [3] before index 5, which opens no session"),
+                RaftInvariants.violations(List.of(at(1, 1, noop), at(2, 1, register6), at(3, 1, register7), at(4, 1, write6),
+                        at(5, 1, new SessionExpired(5, n7, 3, true)), at(5, 1, copy)), 3));
+        // A registration answered as expired: a registration names no session, so it is never expired.
+        assertEquals(List.of("t=3 n1: answered registration n7#1 at index 3 as expired"),
+                RaftInvariants.violations(List.of(at(1, 1, noop), at(2, 1, register6), at(3, 1,
+                        new EntryApplied(3, 1, RaftNode.REGISTER, new RequestId(n7, 1), false, null, true, 0))), 3));
         // A server restored past a copy: the copy's index names no session. n2 restores index 4 and then runs a request
         // in "session 3", the copy's index; only session 2 is open.
         var copyAt3 = new EntryApplied(3, 1, RaftNode.REGISTER, new RequestId(n6, 1), true);
