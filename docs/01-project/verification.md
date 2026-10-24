@@ -9,6 +9,54 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.16 read-batching gate — 2026-10-24 (pending)
+
+The gate itself is still to come; the probe of the integrated code and the
+regression ran first.
+
+**Mutation probe** of the integrated code at `48680e5` (the code of `3811be1`;
+the commits between them change notes only), from a clean worktree, with a
+no-op control that passed both `test` and `verify` (473 tests). Whole-file
+mutants ran as for v1.15 (`probe5.sh`, a 300-second limit on `test`), four
+lists side by side, each mutant once, from 03:29 to 06:11 UTC.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| The builder's mutants (plan section f), rebuilt for the integrated code (`regress_build.py`) | 35 | 35 |
+| Three of them re-targeted by hand, where the build audit's simpler re-check changed their lines (17, 19, 22) | 3 | 3 |
+| The build audit's unsafe join: a read served in the tick its round went out joins that round | 1 | 1 |
+| **v1.16 total** | **39** | **39** |
+
+- **Mutant 18** of the builder's probe (the re-check also without batching),
+  equivalent there, has no counterpart: the simpler re-check runs only while
+  batching, inside the condition that decides whether a read waits.
+- **The builder's two survivors** (5a, 8b) are killed here by T13 and T14,
+  which were added for them; the audit's join by T15.
+- **No survivor, so no new test.** The echo correction (`948ca4c`) was
+  probed when it was made (v1.14's section below).
+
+**Regression** at `48680e5`, the earlier mutants rebuilt against the new code
+(`regress_build.py`), 16 re-targeted by hand (`m116_retarget.py`) where v1.16
+changed the lines they mutate, run in the same four lists after the new
+mutants:
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| v1.15's, its re-check included, 1 re-targeted | 61 | 60 |
+| v1.14, v1.13, v1.12, v1.11, v1.10, v1.9, v1.8, v1.7, v1.6, and v1.5 as v1.15 ran them, 15 re-targeted | 933 | 920 |
+
+- **Re-targeted:** sixteen mutants whose lines v1.16 changed: every copy in
+  `RaftConfig` now carries the batching flag (seven mutants dropping or
+  ignoring a field in a copy), the lab script's key list and lease header, the command line's
+  lab options (two), the cluster shape's copy, the lease metrics' group, the
+  name's lease suffix, the entries metric, and recovery clearing the reads.
+  All sixteen died by `test`.
+- **Survivors:** v1.15's `L4`, unreachable in a correct run, and only the
+  equivalent mutants recorded before: v1.13's `L26`; v1.12's `L11`; v1.11's
+  `W9`, `R3`, `R22`, `X7`, and `D15`; v1.10's `M63`; v1.9's `S26`; v1.8's
+  `T21` and `T25`; and v1.7's `Q17b` and `Q18`.
+- Five were killed by a hang and six by `verify` only, as in v1.15's round.
+
 ## v1.15 lab-membership gate — 2026-10-24 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
