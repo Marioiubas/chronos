@@ -78,7 +78,7 @@ public final class ChronosApplication {
             "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar sessions stop|reregister [retried=on|off] [maxsessions=N] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar drift lease|read-index RATE [clock=leader|followers] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
-            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [clients=N] [reads=local|read-index|follower] [window=W] [fifo=on|off] [spares=N]",
+            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [clients=N] [reads=local|read-index|follower] [window=W] [fifo=on|off] [spares=N] [maxsessions=N, with clients and expiry]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
             "       java -jar chronos.jar experiment PLAN",
@@ -325,8 +325,10 @@ public final class ChronosApplication {
     /**
      * The lab's options: those of the Raft demos, plus {@code clients=N}, {@code reads=MODE}, and
      * {@code window=W} for clients after the servers (ADR-0022), {@code fifo=on|off} for their FIFO
-     * order (ADR-0028), which needs clients, and {@code spares=N} for servers outside the initial
-     * membership (ADR-0026); without them there are none.
+     * order (ADR-0028), which needs clients, {@code spares=N} for servers outside the initial
+     * membership (ADR-0026), and {@code maxsessions=N} for a bound on open sessions (ADR-0030), which
+     * needs clients and {@code expiry=T}, since lab clients register only with a session timeout;
+     * without them there are none.
      */
     static LabSetup labOptions(List<String> options) {
         int clients = 0;
@@ -334,9 +336,12 @@ public final class ChronosApplication {
         int window = 1;
         int spares = 0;
         boolean fifo = false;
+        Integer maxSessions = null;
         var rest = new ArrayList<String>();
         for (String option : options) {
-            if (option.startsWith("fifo=")) {
+            if (option.startsWith(MAX_SESSIONS)) {
+                maxSessions = Integer.parseInt(option.substring(MAX_SESSIONS.length()));
+            } else if (option.startsWith("fifo=")) {
                 fifo = isOn(option);
             } else if (option.startsWith("spares=")) {
                 spares = Integer.parseInt(option.substring("spares=".length()));
@@ -354,7 +359,9 @@ public final class ChronosApplication {
         if (clients != 0 || reads != ReadMode.READ_INDEX || window != 1) {
             setup = setup.withClients(clients, reads, window);
         }
-        return setup.withFifo(fifo); // a FIFO lab without clients fails here (ADR-0028)
+        setup = setup.withFifo(fifo); // a FIFO lab without clients fails here (ADR-0028)
+        // A bound without clients or a timeout fails here: nothing in the lab would register (ADR-0030).
+        return maxSessions == null ? setup : setup.withMaxSessions(maxSessions);
     }
 
     /**

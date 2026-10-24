@@ -164,6 +164,28 @@ public final class LabClientsTest {
                 header + " expiry=40 expiry=40\nt=10 end\n")) {
             assertThrows(IllegalArgumentException.class, () -> LabScript.parse(bad));
         }
+        // ADR-0030: the header names a bound after the timeout; a bound needs clients and a timeout, since only lab
+        // clients register, and only with one.
+        var bounded = setup.withClients(2, ReadMode.READ_INDEX, 1).withMaxSessions(2);
+        assertEquals(header + " expiry=40 maxsessions=2 clients=2", LabScript.header(bounded));
+        assertEquals(bounded, LabScript.parse(header + " expiry=40 maxsessions=2 clients=2\nt=10 end\n").setup());
+        for (String refused : List.of(header + " maxsessions=2 clients=2\nt=10 end\n", header + " expiry=40 maxsessions=2\nt=10 end\n")) {
+            assertEquals("Line 1: maxsessions=2 needs clients and expiry=T in the lab: only lab clients register, and only with a"
+                    + " session timeout (ADR-0023, ADR-0030)",
+                    assertThrows(IllegalArgumentException.class, () -> LabScript.parse(refused)).getMessage());
+        }
+        assertThrows(IllegalArgumentException.class, () -> bounded.withSessionTimeout(0));
+        assertEquals(0, LabScript.parse(header + " expiry=40 clients=1\nt=10 end\n").setup().config().maxSessions());
+        // Under a bound of one, the second client's registration evicts the first's session; a script recorded from
+        // the session replays to the same view and trace, evictions included.
+        var crowded = new LabSession(setup.withClients(2, ReadMode.READ_INDEX, 1).withMaxSessions(1));
+        crowded.advanceTo(new SimTime(120));
+        assertTrue(crowded.cluster().network().trace().stream().anyMatch(event -> event instanceof
+                chronos.network.TraceEvent.Observed(var time, var node, chronos.consensus.SessionExpired expired)
+                && expired.evicted()));
+        var replayedCrowd = LabSession.replay(crowded.script());
+        assertEquals(crowded.view(), replayedCrowd.view());
+        assertEquals(crowded.cluster().network().trace(), replayedCrowd.cluster().network().trace());
         // n6 registers once n1 leads (session 2, t=41) and writes x=1. Cut off from t=70, it keeps alive in vain;
         // with nobody else writing, the log's time stands still, so its session lives on until the heal. Its
         // first keep-alive after it (time 183) finds the session idle since 62 and expires it: n6 stops, and gives

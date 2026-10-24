@@ -93,12 +93,15 @@ public final class LabWalkthrough {
         int lease = 0;
         int spares = 0;
         boolean fifo = false;
+        int maxSessions = 0;
         boolean valid = args.length >= 1;
         for (int i = 1; valid && i < args.length; i++) {
             if (args[i].startsWith("snapshot=")) {
                 setup = setup.withSnapshotThreshold(Integer.parseInt(args[i].substring("snapshot=".length())));
             } else if (args[i].startsWith("expiry=")) {
                 setup = setup.withSessionTimeout(Long.parseLong(args[i].substring("expiry=".length())));
+            } else if (args[i].startsWith("maxsessions=")) {
+                maxSessions = Integer.parseInt(args[i].substring("maxsessions=".length()));
             } else if (args[i].equals("leasevote=on")) {
                 setup = setup.withVoteLease(true);
             } else if (args[i].equals("batchreads=on")) {
@@ -122,15 +125,18 @@ public final class LabWalkthrough {
                 valid = false;
             }
         }
-        if (!valid || (fifo && (clients == 0 || window < 2)) || GraphicsEnvironment.isHeadless()) {
+        if (!valid || (fifo && (clients == 0 || window < 2))
+                || (maxSessions > 0 && (clients == 0 || setup.config().sessionTimeout() == 0))
+                || GraphicsEnvironment.isHeadless()) {
             System.err.println("Usage (needs a display, e.g. xvfb-run): java -cp build/classes/main tools/LabWalkthrough.java"
                     + " OUT_DIR [snapshot=N] [leasevote=on] [expiry=T] [lease=B] [batchreads=on] [spares=N] [drift=D]"
-                    + " [clients=N [reads=MODE] [window=W] [fifo=on]]; fifo=on needs clients and a window of at least 2");
+                    + " [maxsessions=N] [clients=N [reads=MODE] [window=W] [fifo=on]]; fifo=on needs clients and a window"
+                    + " of at least 2, and maxsessions=N needs clients and expiry=T (ADR-0030)");
             System.exit(2);
         }
         setup = setup.withLeaseBound(lease).withSpares(spares);
         if (clients > 0) {
-            setup = setup.withClients(clients, reads, window).withFifo(fifo);
+            setup = setup.withClients(clients, reads, window).withFifo(fifo).withMaxSessions(maxSessions);
         }
         Path out = Path.of(args[0]);
         Files.createDirectories(out);

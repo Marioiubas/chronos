@@ -31,6 +31,11 @@ import java.util.Objects;
  *
  * <p>Since ADR-0028 its clients may keep FIFO order ({@code fifo}): each write names the one before
  * it while that has no success, and a leader holds it back until it has that one. It needs clients.
+ *
+ * <p>Since ADR-0030 its configuration may bound the open registered sessions ({@code maxSessions}):
+ * a registration that would open one too many first evicts the least recently used. Only lab clients
+ * register, and only with a session timeout, so a bound needs both; lab clients keep ADR-0023's
+ * registration rule (a new number per attempt) and do not retry their keep-alives.
  */
 public record LabSetup(int nodes, long latency, RaftConfig config, NetworkConditions conditions, int clients,
         ReadMode reads, int window, int spares, boolean fifo) {
@@ -55,6 +60,10 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
         }
         if (fifo && clients == 0) {
             throw new IllegalArgumentException("FIFO order needs clients (ADR-0028)");
+        }
+        if (config.maxSessions() > 0 && (clients == 0 || config.sessionTimeout() == 0)) {
+            throw new IllegalArgumentException("maxsessions=" + config.maxSessions() + " needs clients and expiry=T in"
+                    + " the lab: only lab clients register, and only with a session timeout (ADR-0023, ADR-0030)");
         }
     }
 
@@ -140,6 +149,15 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
     /** The same setup with another session timeout (ADR-0023); 0 never expires a session, and clients do not register. */
     public LabSetup withSessionTimeout(long ticks) {
         return new LabSetup(nodes, latency, config.withSessionTimeout(ticks), conditions, clients, reads, window, spares,
+                fifo);
+    }
+
+    /**
+     * The same setup with at most {@code sessions} registered sessions open at once (ADR-0030); 0 sets no bound. A bound
+     * needs clients and a session timeout, since lab clients register only with one.
+     */
+    public LabSetup withMaxSessions(int sessions) {
+        return new LabSetup(nodes, latency, config.withMaxSessions(sessions), conditions, clients, reads, window, spares,
                 fifo);
     }
 

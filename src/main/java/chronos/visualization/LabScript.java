@@ -40,7 +40,8 @@ import java.util.TreeMap;
  * servers after the members and before the clients, outside the initial membership. Since ADR-0028
  * {@code fifo=on}, after the window, gives the clients FIFO order; it needs clients. Since ADR-0029
  * {@code drift=D}, after {@code loss=}, gives every server a clock drawn from 1000 ± D per thousand;
- * without it the clocks are exact.
+ * without it the clocks are exact. Since ADR-0030 {@code maxsessions=N}, after {@code expiry=T}, bounds
+ * the open registered sessions; it needs clients and a session timeout.
  */
 public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     public static final String SCHEMA = "chronos-lab/1";
@@ -54,6 +55,8 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     private static final String SNAPSHOT = "snapshot";
     /** The optional session timeout in ticks (ADR-0023); 0 (the default) never expires a session. */
     private static final String EXPIRY = "expiry";
+    /** The optional bound on open registered sessions (ADR-0030); 0 (the default) sets none. Needs clients and a timeout. */
+    private static final String MAX_SESSIONS = "maxsessions";
     /** The optional lease bound in parts per thousand (ADR-0024); 0 (the default) means no lease. */
     private static final String LEASE = "lease";
     /** The optional read batching (ADR-0027), {@code on} or {@code off} (the default). */
@@ -69,7 +72,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     /** The optional clock drift of every server in parts per thousand (ADR-0029); 0 (the default) has none. */
     private static final String DRIFT = "drift";
     private static final List<String> OPTIONAL_KEYS = List.of(DRIFT, PREVOTE, CHECKQUORUM, LEASEVOTE, SNAPSHOT, EXPIRY,
-            LEASE, BATCHREADS, CLIENTS, READS, WINDOW, FIFO, SPARES);
+            MAX_SESSIONS, LEASE, BATCHREADS, CLIENTS, READS, WINDOW, FIFO, SPARES);
 
     public LabScript {
         Objects.requireNonNull(setup, "setup");
@@ -170,6 +173,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 + (config.voteLease() ? " " + LEASEVOTE + "=on" : "")
                 + (config.snapshotThreshold() > 0 ? " " + SNAPSHOT + "=" + config.snapshotThreshold() : "")
                 + (config.sessionTimeout() > 0 ? " " + EXPIRY + "=" + config.sessionTimeout() : "")
+                + (config.maxSessions() > 0 ? " " + MAX_SESSIONS + "=" + config.maxSessions() : "")
                 + (config.leaseBound() > 0 ? " " + LEASE + "=" + config.leaseBound() : "")
                 + (config.batchReads() ? " " + BATCHREADS + "=on" : "")
                 + (setup.clients() > 0 ? " " + CLIENTS + "=" + setup.clients() : "")
@@ -197,6 +201,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         boolean voteLease = isOn(LEASEVOTE, values.remove(LEASEVOTE));
         String snapshot = values.remove(SNAPSHOT);
         String expiry = values.remove(EXPIRY);
+        String maxSessions = values.remove(MAX_SESSIONS);
         String lease = values.remove(LEASE);
         boolean batchReads = isOn(BATCHREADS, values.remove(BATCHREADS));
         String clients = values.remove(CLIENTS);
@@ -216,6 +221,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 Long.parseLong(values.get("heartbeat"))).withPreVote(preVote).withCheckQuorum(checkQuorum)
                 .withVoteLease(voteLease).withSnapshotThreshold(snapshot == null ? 0 : Integer.parseInt(snapshot))
                 .withSessionTimeout(expiry == null ? 0 : Long.parseLong(expiry))
+                .withMaxSessions(maxSessions == null ? 0 : Integer.parseInt(maxSessions))
                 .withLeaseBound(lease == null ? 0 : Integer.parseInt(lease)).withBatchReads(batchReads);
         var conditions = new NetworkConditions(Long.parseLong(values.get("seed")),
                 Long.parseLong(values.get("jitter")), Integer.parseInt(values.get("loss")),

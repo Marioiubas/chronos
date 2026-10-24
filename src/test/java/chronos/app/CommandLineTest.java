@@ -127,6 +127,15 @@ public final class CommandLineTest {
         }
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("drift", List.of("lease", "100",
                 "maxsessions=2")));
+        // The lab takes it with clients and a timeout, whatever the order, since lab clients register only with one.
+        assertEquals(LabSetup.DEFAULT.withClients(2, ReadMode.READ_INDEX, 1).withSessionTimeout(40).withMaxSessions(1),
+                ChronosApplication.labOptions(List.of("maxsessions=1", "expiry=40", "clients=2")));
+        String labRefusal = "maxsessions=2 needs clients and expiry=T in the lab: only lab clients register, and only with a"
+                + " session timeout (ADR-0023, ADR-0030)";
+        assertEquals(labRefusal, assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.labOptions(List.of("maxsessions=2", "clients=2"))).getMessage());
+        assertEquals(labRefusal, assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.labOptions(List.of("maxsessions=2", "expiry=40"))).getMessage());
         // ADR-0024: lease=B needs a vote rule, named before or after it; the drift demo turns the vote lease on and
         // defaults to its bound, and takes a read mode and a rate first.
         assertEquals(RaftScenario.CONFIG.withVoteLease(true).withLeaseBound(1200),
