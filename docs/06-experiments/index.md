@@ -3,7 +3,7 @@ title: "Experiment register"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-22
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -47,6 +47,7 @@ and [template](../90-templates/experiment-template.md).
 | [EXP-0030](EXP-0030-lab-membership-replay.md) | How often does a membership change recorded in a laboratory script still apply when the script is replayed on other seeds, and does the laboratory path show EXP-0025's removed-server disruption? | Verified at `478a5d2`: 600 runs; H0–H4 supported. Both recorded changes applied in 22, 21, and 19 of 100 runs (n1 led first); every other change was refused visibly; without the vote lease the removed server deposed the leader two or three times in every loss-free run with both changes, never with it ([data](data/exp-0030-runs.csv)) |
 | [EXP-0031](EXP-0031-one-round-for-many-reads.md) | How many probe rounds and messages does a leader that keeps one round outstanding spare, how much longer does a read take, and is a batching leader lighter than follower reads? | Verified at `6ba504f`: 1200 runs; H0–H8 supported. At jitter 0 exactly as derived: `read-index` 36 → 6 rounds, 504 fewer messages at the leader, 44 more read ticks; `follower` 12 rounds; the control reproduced EXP-0026 row for row; a batching leader was lighter and faster than follower reads in every loss-free pair ([data](data/exp-0031-readers-summary.csv)) |
 | [EXP-0032](EXP-0032-fifo-client-order.md) | Does a FIFO client ever have a write executed before an earlier one, does a leader hold a write exactly where the same run without FIFO order reorders, and what does holding cost? | Verified at `5c82599`: 2400 runs; H0–H6 supported. No FIFO run reordered; in every loss-free pair a FIFO run held a write exactly where its twin reordered (0, 62, 100, and 100 runs at jitter 2) and was otherwise the same run; the price without loss was at most 8 ticks (means 0.85 to 1.32), under loss 8 to 12 ticks on average ([data](data/exp-0032-pipeline-summary.csv)) |
+| [EXP-0033](EXP-0033-clocks-continued.md) | With every server's clock drawn from 1000 ± D, inside and beyond the lease bound, is a lease read ever stale or answered after a newer leader, and which clock wins the first election? When every follower runs fast instead, do lease reads go stale, what is the new leader's lease worth, and does the vote rule matter? | Pre-registered: two plans, 4800 runs on seeds 101–200 (seeded drift 0, 47, 300, 900 on the drift demo at rates 1000 and 250; fast followers at 1100, 2000, 4000 under the vote lease and PreVote); hypotheses HA0–HA4 and HB0–HB3; not run |
 
 Build duration is not a simulation benchmark. Deterministic repeatability is not
 Raft correctness, real distributed performance, or a production reliability claim.

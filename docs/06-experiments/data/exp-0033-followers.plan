@@ -1,0 +1,17 @@
+# chronos-experiment/1 name=exp-0033-followers
+scenario drift-lease-250-leasevote
+scenario drift-lease-followers-1100-leasevote
+scenario drift-lease-followers-2000-leasevote
+scenario drift-lease-followers-4000-leasevote
+scenario drift-lease-250-prevote
+scenario drift-lease-followers-1100-prevote
+scenario drift-lease-followers-2000-prevote
+scenario drift-lease-followers-4000-prevote
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+conditions jitter=1 loss=50
+metrics clients
+metrics reads
+metrics lease
+metrics clocks

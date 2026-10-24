@@ -1,0 +1,20 @@
+# chronos-experiment/1 name=exp-0033-drift
+scenario drift-lease-1000-leasevote
+scenario drift-lease-250-leasevote
+seeds 101-200
+conditions jitter=0 loss=0 drift=0
+conditions jitter=0 loss=0 drift=47
+conditions jitter=0 loss=0 drift=300
+conditions jitter=0 loss=0 drift=900
+conditions jitter=1 loss=0 drift=0
+conditions jitter=1 loss=0 drift=47
+conditions jitter=1 loss=0 drift=300
+conditions jitter=1 loss=0 drift=900
+conditions jitter=1 loss=50 drift=0
+conditions jitter=1 loss=50 drift=47
+conditions jitter=1 loss=50 drift=300
+conditions jitter=1 loss=50 drift=900
+metrics clients
+metrics reads
+metrics lease
+metrics clocks
