@@ -45,6 +45,7 @@ public final class FifoOrderTest {
                 new TestCase("FifoOrderTest.aWriteWaitsForThePredecessorItNamesAndFollowsIt", suite::aWriteWaitsForThePredecessorItNamesAndFollowsIt),
                 new TestCase("FifoOrderTest.aChainArrivingBackwardsJoinsTheLogInOrder", suite::aChainArrivingBackwardsJoinsTheLogInOrder),
                 new TestCase("FifoOrderTest.aPredecessorInTheLogRunOrBelowTheFloorReleasesAtOnce", suite::aPredecessorInTheLogRunOrBelowTheFloorReleasesAtOnce),
+                new TestCase("FifoOrderTest.aPredecessorCompactedInARegisteredSessionReleasesAtOnce", suite::aPredecessorCompactedInARegisteredSessionReleasesAtOnce),
                 new TestCase("FifoOrderTest.aLeaderThatStepsDownRefusesItsHeldWrites", suite::aLeaderThatStepsDownRefusesItsHeldWrites),
                 new TestCase("FifoOrderTest.aTransferRefusesHeldWritesWithItsTarget", suite::aTransferRefusesHeldWritesWithItsTarget),
                 new TestCase("FifoOrderTest.aCrashLosesHeldWrites", suite::aCrashLosesHeldWrites),
@@ -270,6 +271,27 @@ public final class FifoOrderTest {
         assertEquals(List.of(), observed(belowFloor, RequestHeld.class));
         assertEquals(List.of(NOOP_1, entry(1, "c", "n4#3, floor=3"), entry(1, "d", "n4#4, floor=2, after=2")),
                 log(belowFloor));
+    }
+
+    /**
+     * S3(d), from the v1.17 probe: in a registered session, a predecessor that ran and was compacted is had too
+     * ({@code Sessions.done} looks in the session the request names). n4 registers (index 2, t=9) and writes a
+     * in session 2 (index 3, t=10); n2's reply commits 3 at t=11 and n1 snapshots at 3. b, naming a, arrives at
+     * t=12 and is appended at 4. c names b's number in session 5, which n1 has no record of: it is held (t=13).
+     */
+    private void aPredecessorCompactedInARegisteredSessionReleasesAtOnce() {
+        var cluster = run(4, PROMPT.withSnapshotThreshold(3), plans(
+                N2, List.of(vote(), toN1(10, new RaftMessage.AppendReply(1, true, 3))),
+                N4, List.of(toN1(8, new RegisterClient(1)), toN1(9, new ClientRequest(2, "a", 2, 2, 0)),
+                        toN1(11, new ClientRequest(3, "b", 2, 2, 2)), toN1(12, new ClientRequest(4, "c", 3, 5, 3)))), 14);
+        assertEquals(3L, cluster.subject().snapshot().orElseThrow().index());
+        assertEquals(List.of("t=7 EntryAppended[index=1, term=1, command=noop]",
+                "t=9 EntryAppended[index=2, term=1, command=" + RaftNode.REGISTER + "]",
+                "t=10 EntryAppended[index=3, term=1, command=a]", "t=12 EntryAppended[index=4, term=1, command=b]"),
+                observed(cluster, EntryAppended.class));
+        assertEquals(List.of(entry(1, "b", "n4#3, session=2, floor=2, after=2")), log(cluster));
+        assertEquals(List.of("t=13 RequestHeld[request=n4#4, session=5, floor=3, after=3]"),
+                observed(cluster, RequestHeld.class));
     }
 
     /** S4: a higher term deposes n1, which refuses the write it holds, with no hint. */
