@@ -606,6 +606,12 @@ would hide.
 - **The monitor** (`RaftValuesTest`): a hand-built trace of a stale lease read
   is a violation; `RaftClusterTest` runs lease reads with exact clocks over
   seeds and finds none stale.
+- **The voters' rules** (`RaftClusterTest`, corrected in v1.18): two scripted
+  schedules with exact clocks, each of which gave a stale lease read before
+  the correction. Under PreVote alone, a follower that granted a pre-vote and
+  then echoed the leader's round refuses the vote; under the vote lease, a
+  follower that echoed, crashed, and recovered while the lease held refuses
+  it. Each asserts the replies at their ticks, the leaders, and no violation.
 - **Demo** (`DriftScenarioTest`): the reads' answers at jitter 0 for an exact
   and a slow clock, the rates at which the lease outlives the cut, faults and
   inputs at their ticks over development seeds in three configurations, the

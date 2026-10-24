@@ -8,6 +8,7 @@ import chronos.experiment.ScenarioRun;
 import chronos.network.NetworkConditions;
 import chronos.network.Topology;
 import chronos.network.TraceEvent;
+import chronos.network.TraceFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -54,7 +55,9 @@ public final class RaftClusterTest {
                 new TestCase("RaftClusterTest.pipelinedClientsKeepEveryInvariantAndForgetBelowTheirFloors", suite::pipelinedClientsKeepEveryInvariantAndForgetBelowTheirFloors),
                 new TestCase("RaftClusterTest.followerReadsAreNeverStaleUnderFaults", suite::followerReadsAreNeverStaleUnderFaults),
                 new TestCase("RaftClusterTest.fifoClientsNeverReorderUnderFaults", suite::fifoClientsNeverReorderUnderFaults),
-                new TestCase("RaftClusterTest.aRegisteredFifoClientKeepsItsOrderAcrossAnExpiry", suite::aRegisteredFifoClientKeepsItsOrderAcrossAnExpiry)
+                new TestCase("RaftClusterTest.aRegisteredFifoClientKeepsItsOrderAcrossAnExpiry", suite::aRegisteredFifoClientKeepsItsOrderAcrossAnExpiry),
+                new TestCase("RaftClusterTest.aPreVoteGrantedBeforeAnEchoBecomesNoVoteAfterIt", suite::aPreVoteGrantedBeforeAnEchoBecomesNoVoteAfterIt),
+                new TestCase("RaftClusterTest.aFollowerThatRecoversKeepsTheLeasesPromise", suite::aFollowerThatRecoversKeepsTheLeasesPromise)
         );
     }
 
@@ -854,5 +857,87 @@ public final class RaftClusterTest {
             }
         }
         assertTrue(servedByFollowers > 100);
+    }
+
+    /**
+     * Five servers, latency 2, timeouts 20-40, heartbeat 8, and a lease bound of 1100 (a lease of 18
+     * ticks); a writer n6 and a lease reader n7, exactly-once with a retry timeout of 20. The reader
+     * learns the leader with a read handed to it at t=45.
+     */
+    private static RaftCluster leaseCluster(RaftConfig config, long seed) {
+        var servers = List.of(new NodeId(1), new NodeId(2), new NodeId(3), new NodeId(4), new NodeId(5));
+        var policy = ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 20);
+        var clients = new TreeMap<NodeId, RaftClient>();
+        clients.put(new NodeId(6), new RaftClient(servers, List.of(), policy));
+        clients.put(new NodeId(7), new RaftClient(servers, List.of(), policy.withReads(ReadMode.LEASE)));
+        var cluster = RaftCluster.withClients(Topology.fullMesh(7, 2), config.withLeaseBound(1100),
+                new NetworkConditions(seed, 0, 0), clients);
+        cluster.network().scheduleInput(new SimTime(45), new NodeId(7), new ClientCommand("?x"));
+        return cluster;
+    }
+
+    /** Whether a message on {@code route} (such as {@code n3->n1}) printing {@code body} was sent at {@code tick}. */
+    private static boolean sentAt(RaftCluster cluster, long tick, String route, String body) {
+        return cluster.network().trace().stream().anyMatch(event -> event instanceof TraceEvent.Sent sent
+                && sent.time().ticks() == tick && TraceFormat.line(event).endsWith(" " + route + " " + body));
+    }
+
+    private void aPreVoteGrantedBeforeAnEchoBecomesNoVoteAfterIt() {
+        // ADR-0024 (corrected in v1.18), found by the v1.18 plan audit. PreVote alone, seed 1: n4 leads
+        // term 1. From t=60 n1, n5, and the writer are cut off from n4, n2, n3, and the reader; from
+        // t=250 n3 joins n1's side, and it switches sides every tick at t=280-283. n1 asks for pre-votes
+        // at t=277, and n3 grants at t=279. n4's round 32 starts at t=278 and reaches n3 at t=280; n2
+        // and n3 echo it, which gives n4 a lease to t=296 (18 ticks). n1 asks for votes at t=281.
+        // Before the correction n3 granted at t=283, n1 led term 2 at t=285, x=2 (handed at t=284) was
+        // acknowledged, and n4 answered the read handed at t=293 under its lease: stale. Now n3, which
+        // heard from n4 at t=280, refuses; n1 wins no majority, the read misses no acknowledged write,
+        // and the next leader, n5, leads term 3 only at t=312.
+        var cluster = leaseCluster(CONFIG.withPreVote(true), 1);
+        var network = cluster.network();
+        var n4side = List.of(new NodeId(2), new NodeId(4), new NodeId(7));
+        var withN3 = List.of(new NodeId(2), new NodeId(3), new NodeId(4), new NodeId(7));
+        network.schedulePartition(new SimTime(60), withN3);
+        network.schedulePartition(new SimTime(250), n4side);
+        network.schedulePartition(new SimTime(280), withN3);
+        network.schedulePartition(new SimTime(281), n4side);
+        network.schedulePartition(new SimTime(282), withN3);
+        network.schedulePartition(new SimTime(283), n4side);
+        network.scheduleInput(new SimTime(284), new NodeId(6), new ClientCommand("x=2"));
+        network.scheduleInput(new SimTime(293), new NodeId(7), new ClientCommand("?x"));
+        network.runUntil(new SimTime(330), 100_000);
+        assertTrue(sentAt(cluster, 279, "n3->n1", "PreVoteReply[term=2, granted=true]"));
+        assertTrue(sentAt(cluster, 280, "n3->n4", "AppendReply[term=1, success=true, matchIndex=1, probe=32]"));
+        assertTrue(sentAt(cluster, 283, "n3->n1", "VoteReply[term=1, granted=false]"));
+        assertTrue(sentAt(cluster, 295, "n4->n7",
+                "QueryReply[sequence=3, answered=true, value=null, index=1, leaderHint=n4, lease=true]"));
+        assertEquals(Map.of(1L, new NodeId(4), 3L, new NodeId(5)), RaftInvariants.leaders(network.trace()));
+        assertEquals(List.of(), cluster.violations());
+    }
+
+    private void aFollowerThatRecoversKeepsTheLeasesPromise() {
+        // ADR-0024 (corrected in v1.18), found by the v1.18 plan audit. Vote lease, seed 2: n2 leads
+        // term 1. From t=60 n1, n5, and the writer are cut off. n2's round 15 starts at t=142; n3 and
+        // n4 echo it at t=144, which gives n2 a lease to t=160. n4 crashes at t=145 and recovers at
+        // t=146; from t=147 it is on n1's side, where n1's RequestVote of term 5, sent at t=145,
+        // reaches it. Before the correction a recovered server had no leader contact: n4 granted, n1
+        // led term 5 at t=149, x=2 (handed at t=148) was acknowledged at t=156, and n2 answered the
+        // read handed at t=157 under its lease at t=159: stale. Now n4 counts its restart at t=146 as
+        // contact and refuses; n1 wins no majority, the read misses no acknowledged write, and n5
+        // leads term 6 only at t=172.
+        var cluster = leaseCluster(CONFIG.withVoteLease(true), 2);
+        var network = cluster.network();
+        network.schedulePartition(new SimTime(60), List.of(new NodeId(2), new NodeId(3), new NodeId(4), new NodeId(7)));
+        network.scheduleCrash(new SimTime(145), new NodeId(4));
+        network.scheduleRecover(new SimTime(146), new NodeId(4));
+        network.schedulePartition(new SimTime(147), List.of(new NodeId(2), new NodeId(3), new NodeId(7)));
+        network.scheduleInput(new SimTime(148), new NodeId(6), new ClientCommand("x=2"));
+        network.scheduleInput(new SimTime(157), new NodeId(7), new ClientCommand("?x"));
+        network.runUntil(new SimTime(200), 100_000);
+        assertTrue(sentAt(cluster, 144, "n4->n2", "AppendReply[term=1, success=true, matchIndex=1, probe=15]"));
+        assertTrue(sentAt(cluster, 147, "n4->n1", "VoteReply[term=1, granted=false]"));
+        assertTrue(sentAt(cluster, 159, "n2->n7",
+                "QueryReply[sequence=3, answered=true, value=null, index=1, leaderHint=n2, lease=true]"));
+        assertEquals(Map.of(1L, new NodeId(2), 6L, new NodeId(5)), RaftInvariants.leaders(network.trace()));
+        assertEquals(List.of(), cluster.violations());
     }
 }

@@ -21,9 +21,12 @@ package chronos.consensus;
  * leader holds a lease of {@code electionTimeoutMin * 1000 / leaseBound} of its own ticks from
  * the start of the latest heartbeat round a majority echoed, and answers {@link ReadMode#LEASE}
  * queries under it without a round (ADR-0024; Ongaro 2014, §6.4.1); it needs the vote lease or
- * PreVote, without which servers that hear from the leader could elect another at once. 0 means
- * no lease. With {@code batchReads}, a leader keeps one probe round outstanding; reads it serves
- * meanwhile wait for the next round (ADR-0027; Ongaro 2014, §6.4).
+ * PreVote, without which servers that hear from the leader could elect another at once. With a
+ * lease bound every server refuses a {@code RequestVote} while it hears from a leader, as under the
+ * vote lease, and a server that recovers grants no vote or pre-vote for a minimum election timeout
+ * (ADR-0024, corrected in v1.18). 0 means no lease. With {@code batchReads}, a leader keeps one
+ * probe round outstanding; reads it serves meanwhile wait for the next round (ADR-0027; Ongaro
+ * 2014, §6.4).
  */
 public record RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long heartbeatInterval,
         boolean preVote, boolean checkQuorum, int snapshotThreshold, boolean voteLease, long sessionTimeout,

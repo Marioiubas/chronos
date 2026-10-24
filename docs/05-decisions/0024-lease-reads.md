@@ -3,7 +3,7 @@ title: "ADR-0024 — Lease-based reads and clocks that drift (v1.13)"
 type: adr
 status: accepted
 created: 2026-10-23
-updated: 2026-10-23
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -93,6 +93,18 @@ time.
    unsafe even with exact clocks (etcd makes the same demand). CheckQuorum is
    not needed: it bounds how long a cut-off leader keeps leading, not when
    another can be elected.
+   - **Corrected in v1.18:** PreVote's rule covers pre-votes only. A follower
+     could grant a pre-vote, then accept the leader's round and echo it, and
+     then grant the pre-candidate's `RequestVote`: the pre-votes met the
+     majority that echoed only in that follower, and its promise began after
+     its pre-vote. With a lease bound, every server now refuses a
+     `RequestVote` while it hears from a leader, as under the vote lease,
+     whatever the vote rule; a leader hears from itself, so it refuses too and
+     keeps its term. etcd's in-lease check (`Step`, in the copy read for
+     ADR-0013) covers `MsgVote` and `MsgPreVote` alike. Found by the v1.18
+     plan audit: with exact clocks and PreVote alone, a scripted schedule
+     gave a stale lease read (`RaftClusterTest`). The configuration still
+     requires a vote rule.
 4. **The lease's length,** in the leader's ticks: the minimum election timeout
    times 1000 divided by the bound, rounded down (Figure 6.3).
 5. **Rounds start the lease.** With a lease bound, every time a leader sends
@@ -112,6 +124,15 @@ time.
    for the rest of its term, because the target's election is exempt from the
    vote lease (§6.4.1's parenthesis). A leader that steps down, crashes, or
    recovers holds none either: a lease is volatile.
+   - **Corrected in v1.18:** a follower's promise was volatile too. A
+     follower that echoed a round, crashed, and recovered while the lease
+     held had no leader contact, and granted votes at once. With a lease
+     bound, a server that recovers now counts its restart as contact: it
+     grants no vote or pre-vote for a minimum election timeout of its own
+     ticks, no longer than it already waits before it can stand. Found by
+     the v1.18 plan audit: with exact clocks and the vote lease, a scripted
+     schedule gave a stale lease read (`RaftClusterTest`). No packaged
+     fixture changed with either correction.
 
 ### The log's time with clocks that drift
 
@@ -211,6 +232,9 @@ time.
   - clock rates are constant between faults; no jitter in a clock;
   - the lease starts at the round's start, not at the first reply, which is
     safe but shorter than it could be;
+  - the lease's promise rests on the voters' rule (item 3) and on a
+    recovered server's wait (item 7, both corrected in v1.18); the model has
+    no durable record of when a server last heard from a leader;
   - message latency is in true ticks, unaffected by clocks.
 
 ## Validation
@@ -220,6 +244,10 @@ time.
 - **Server:** the lease's start and length, extension by rounds, the fallback
   to ReadIndex, the end of the lease on a transfer, a step-down, and a
   recovery; the later-of stamp across a leader change and a snapshot.
+- **Cluster (added in v1.18):** a pre-vote granted before an echo becomes no
+  vote after it, under PreVote alone; a follower that crashes and recovers
+  while a lease holds refuses the vote, under the vote lease. Each schedule
+  gave a stale lease read before the correction.
 - **Monitor:** a hand-built trace of a stale lease read.
 - **Demo:** golden masters checked by hand for `exact` and `slow`.
 - **Unchanged:** every earlier fixture and committed dataset.

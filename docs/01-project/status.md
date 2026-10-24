@@ -239,6 +239,13 @@ Design: [ADR-0025](../05-decisions/0025-confirmed-leader-under-loss.md).
   later of its reading and the previous entry's time; a snapshot keeps its
   last entry's time.
 - **Checked:** a stale lease read is a violation, like a stale ReadIndex read.
+- **A correction found while planning v1.18** (ADR-0024, corrected): with a
+  lease bound, every server refuses a `RequestVote` while it hears from a
+  leader, whatever the vote rule, and a server that recovers waits a minimum
+  election timeout before it grants a vote or a pre-vote. Each closes a
+  schedule the plan audit found with exact clocks that gave a stale lease
+  read: under PreVote alone, and with a follower that crashed and recovered
+  while the lease held. No packaged fixture changed.
 - **The demo:** `drift lease|read-index RATE`: at t=80 the leader is cut off
   with the reader and its clock runs at RATE; the cut heals at t=200. At 1000
   the lease ends at t=93, before the new leader acknowledges `x=2`; at 100 it

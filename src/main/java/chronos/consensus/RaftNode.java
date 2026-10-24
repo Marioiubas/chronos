@@ -71,9 +71,11 @@ import java.util.TreeSet;
  * term has committed, the leader appends a configuration entry with the new membership, which takes
  * effect at once; the change ends when that entry commits, and a leader outside its committed
  * membership steps down. With {@link RaftConfig#voteLease()}, a server that hears from a leader
- * refuses votes, unless a transfer started the election. Observations: {@link MembershipAdopted},
- * {@link MembershipChangeStarted}, {@link MembershipChangeCommitted}, {@link MembershipChangeAborted},
- * and {@link MembershipChangeRejected}.
+ * refuses votes, unless a transfer started the election; with a lease bound it does so whatever the
+ * vote rule, and a server that recovers counts its restart as contact (ADR-0024, corrected in
+ * v1.18). Observations: {@link MembershipAdopted}, {@link MembershipChangeStarted},
+ * {@link MembershipChangeCommitted}, {@link MembershipChangeAborted}, and
+ * {@link MembershipChangeRejected}.
  *
  * <p>Client features (v1.11, ADR-0022; Ongaro 2014, §6.3-6.4): a session also keeps the floor its
  * client acknowledged, and forgets the numbers below it. A follower that knows its leader serves a
@@ -387,7 +389,11 @@ public final class RaftNode implements NodeBehavior {
         role = Role.FOLLOWER;
         votesReceived.clear();
         leader = null;
-        lastLeaderContact = null;
+        // ADR-0024 (corrected in v1.18): with a lease bound, this server may have echoed a leader's
+        // round just before its crash, and that leader may still count the echo in its lease. The
+        // server forgot when, so it counts its restart as contact: it grants no vote or pre-vote for a
+        // minimum election timeout. Without a lease bound nothing relies on that promise.
+        lastLeaderContact = config.leaseBound() > 0 ? context.now() : null;
         loadSnapshotState();
         nextIndex.clear();
         matchIndex.clear();
@@ -502,8 +508,10 @@ public final class RaftNode implements NodeBehavior {
         }
         // The vote lease (ADR-0021; Ongaro 2014, §4.2.3): while this server hears from a leader, it
         // neither adopts a candidate's term nor grants its vote, unless a transfer started the election.
-        if (config.voteLease() && body instanceof RaftMessage.RequestVote request && !request.transfer()
-                && hearsFromLeader(context)) {
+        // With a lease bound it applies under PreVote alone too (ADR-0024, corrected in v1.18): a
+        // pre-vote granted before this server echoed a leader's round must not become a vote after it.
+        if ((config.voteLease() || config.leaseBound() > 0) && body instanceof RaftMessage.RequestVote request
+                && !request.transfer() && hearsFromLeader(context)) {
             context.send(sender, new RaftMessage.VoteReply(currentTerm, false));
             return;
         }
