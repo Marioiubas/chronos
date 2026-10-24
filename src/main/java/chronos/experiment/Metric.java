@@ -100,9 +100,12 @@ public enum Metric {
     SESSION_SIZE(Group.SESSIONS),
     /** The most messages one server sent and received (ADR-0022). */
     BUSIEST_MESSAGES(Group.LOAD),
-    /** Registered sessions opened: registration entries applied anywhere (ADR-0023). */
+    /**
+     * Registered sessions opened: registration entries applied anywhere that were not copies (ADR-0023, ADR-0030). A
+     * registration that opened a session again, after its first was gone, counts twice.
+     */
     REGISTRATIONS(Group.EXPIRY),
-    /** Registered sessions any server expired. */
+    /** Registered sessions any server expired, by the log's time or, since ADR-0030, evicted. */
     SESSIONS_EXPIRED(Group.EXPIRY),
     /** Answers saying a request's session had expired. */
     EXPIRED_REPLIES(Group.EXPIRY),
@@ -138,14 +141,31 @@ public enum Metric {
      * 1 plus the number of servers whose clocks ran faster than the first leader's when it was first observed
      * leading (ADR-0029): 1 when none ran faster; missing when no leader was observed.
      */
-    FIRST_LEADER_RANK(Group.CLOCKS);
+    FIRST_LEADER_RANK(Group.CLOCKS),
+    /**
+     * Registration entries applied as copies of a registration whose session was still open (ADR-0030): distinct
+     * indexes, anywhere. Each would have opened a second session before ADR-0030.
+     */
+    DUPLICATE_REGISTRATIONS(Group.RETENTION),
+    /** Registered sessions any server evicted as the least recently used, under a bound (ADR-0030). */
+    SESSIONS_EVICTED(Group.RETENTION),
+    /**
+     * The most registered sessions any server had open at once during the run, spares and servers a membership
+     * change removed included (ADR-0030).
+     */
+    SESSIONS_PEAK(Group.RETENTION),
+    /** Times a client heard that its session had expired and acted on it, by either cause (ADR-0023, ADR-0030). */
+    SESSIONS_LOST(Group.RETENTION),
+    /** Keep-alive requests sent again with a number their client had sent before (ADR-0030). */
+    KEEPALIVE_RETRIES(Group.RETENTION);
 
     /**
      * Which metrics a plan gets: always {@link #RUN}; each other group with the plan line
      * {@code metrics LABEL}, for example {@code metrics clients}.
      */
     public enum Group {
-        RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP, SESSIONS, LOAD, EXPIRY, LEASE, ROUNDS, FIFO, CLOCKS;
+        RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP, SESSIONS, LOAD, EXPIRY, LEASE, ROUNDS, FIFO, CLOCKS,
+        RETENTION;
 
         /** The name a {@code metrics} line uses, for example {@code clients}. */
         public String label() {

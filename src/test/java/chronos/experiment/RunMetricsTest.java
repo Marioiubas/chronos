@@ -36,7 +36,8 @@ public final class RunMetricsTest {
                 new TestCase("RunMetricsTest.expiryMetricsTakeTheBusiestServerAndSkipKeepAlives", suite::expiryMetricsTakeTheBusiestServerAndSkipKeepAlives),
                 new TestCase("RunMetricsTest.probeRoundsCountDistinctRoundsOfEachLeaderAndTerm", suite::probeRoundsCountDistinctRoundsOfEachLeaderAndTerm),
                 new TestCase("RunMetricsTest.heldWritesCountTheLeadersHolds", suite::heldWritesCountTheLeadersHolds),
-                new TestCase("RunMetricsTest.clockMetricsTakeTheRatesInForceAtEachTick", suite::clockMetricsTakeTheRatesInForceAtEachTick)
+                new TestCase("RunMetricsTest.clockMetricsTakeTheRatesInForceAtEachTick", suite::clockMetricsTakeTheRatesInForceAtEachTick),
+                new TestCase("RunMetricsTest.retentionMetricsCountEvictionsAndLostSessions", suite::retentionMetricsCountEvictionsAndLostSessions)
         );
     }
 
@@ -265,6 +266,32 @@ public final class RunMetricsTest {
         assertTrue(requests(cluster) > 1);
         assertEquals(0L, value(metrics, Metric.SESSIONS_EXPIRED));
         assertEquals(0L, value(metrics, Metric.EXPIRED_REPLIES));
+        assertEquals(List.of(), cluster.violations());
+    }
+
+    private void retentionMetricsCountEvictionsAndLostSessions() {
+        // ADR-0030: at most one registered session. n6 registers at t=40, writes a, and keeps alive every 20 ticks;
+        // n7 registers at t=100, which evicts n6's session, and writes b. n6's next keep-alive is answered that its
+        // session expired: one lost session, one eviction (also an expiry), two sessions opened, never two at once.
+        // Without loss every answer arrives well within the retry timeout of 20, so no keep-alive is sent again.
+        var servers = List.of(N1, N2, new NodeId(3), new NodeId(4), new NodeId(5));
+        var retried = new chronos.consensus.SessionPolicy(20, chronos.consensus.SessionPolicy.AfterExpiry.STOP, true);
+        var clients = new TreeMap<NodeId, RaftClient>();
+        clients.put(new NodeId(6), new RaftClient(servers, List.of("a"), chronos.consensus.ClientPolicy.of(
+                RaftClient.Mode.EXACTLY_ONCE, 40, 20).withSession(retried)));
+        clients.put(new NodeId(7), new RaftClient(servers, List.of("b"), chronos.consensus.ClientPolicy.of(
+                RaftClient.Mode.EXACTLY_ONCE, 100, 20).withSession(retried)));
+        var cluster = RaftCluster.withClients(Topology.fullMesh(7, 2), CONFIG.withMaxSessions(1), NetworkConditions.FIXED,
+                clients);
+        cluster.network().runUntil(new SimTime(200), 100_000);
+        var metrics = RunMetrics.of(new ScenarioRun(cluster, 0));
+        assertEquals(List.of(2L, 0L, 1L, 1L, 1L, 0L), java.util.stream.Stream.of(Metric.REGISTRATIONS,
+                Metric.DUPLICATE_REGISTRATIONS, Metric.SESSIONS_EVICTED, Metric.SESSIONS_PEAK, Metric.SESSIONS_LOST,
+                Metric.KEEPALIVE_RETRIES).map(metric -> value(metrics, metric)).toList());
+        assertEquals(1L, value(metrics, Metric.SESSIONS_EXPIRED));
+        assertEquals(1L, value(metrics, Metric.SESSIONS_LIVE));
+        assertTrue(cluster.clients().get(new NodeId(6)).stopped());
+        assertEquals(RaftClient.Outcome.COMPLETED, cluster.clients().get(new NodeId(7)).outcome(0));
         assertEquals(List.of(), cluster.violations());
     }
 

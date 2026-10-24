@@ -32,7 +32,8 @@ public final class ExperimentPlanTest {
                 new TestCase("ExperimentPlanTest.clusterSnapshotThresholdsAreAllOrNoneAndMetricsSnapshotsIsAGroup",
                         suite::clusterSnapshotThresholdsAreAllOrNoneAndMetricsSnapshotsIsAGroup),
                 new TestCase("ExperimentPlanTest.metricsClientsLineIsOptionalAndGuardsClientCharts", suite::metricsClientsLineIsOptionalAndGuardsClientCharts),
-                new TestCase("ExperimentPlanTest.conditionsMayNameADriftAllOrNone", suite::conditionsMayNameADriftAllOrNone)
+                new TestCase("ExperimentPlanTest.conditionsMayNameADriftAllOrNone", suite::conditionsMayNameADriftAllOrNone),
+                new TestCase("ExperimentPlanTest.clusterBoundsOnOpenSessionsAreAllOrNone", suite::clusterBoundsOnOpenSessionsAreAllOrNone)
         );
     }
 
@@ -207,6 +208,45 @@ public final class ExperimentPlanTest {
                 + "cluster nodes=3 timeout=20-40 heartbeat=8 expiry=60\ncluster nodes=5 timeout=20-40 heartbeat=8\n");
         assertRejected("Charting sessions_live needs the line metrics expiry", base + "chart sessions_live\n");
         assertRejected("Charting snapshots_sent needs the line metrics snapshots", base + "chart snapshots_sent\n");
+    }
+
+    private void clusterBoundsOnOpenSessionsAreAllOrNone() {
+        // ADR-0030: a bound on open sessions ends a cluster line, after any timeout, with or without one.
+        var bounded = ClusterShape.parse("nodes=5 timeout=20-40 heartbeat=8 expiry=60 maxsessions=4");
+        assertEquals(new ClusterShape(5, 20, 40, 8).withExpiry(60).withMaxSessions(4), bounded);
+        assertEquals("nodes=5 timeout=20-40 heartbeat=8 expiry=60 maxsessions=4", bounded.format());
+        assertEquals(bounded, ClusterShape.parse(bounded.format()));
+        assertEquals(List.of("nodes", "timeout_min", "timeout_max", "heartbeat", "expiry", "max_sessions"), bounded.columns());
+        assertEquals(List.of("5", "20", "40", "8", "60", "4"), bounded.cells());
+        assertEquals("n5-t20-40-h8-exp60-max4", bounded.tag());
+        var alone = ClusterShape.parse("nodes=5 timeout=20-40 heartbeat=8 maxsessions=3");
+        assertEquals(new ClusterShape(5, 20, 40, 8).withMaxSessions(3), alone);
+        assertEquals(java.util.OptionalLong.empty(), alone.expiry());
+        assertEquals(new ClusterShape(5, 20, 40, 8).withLatency(2).withSnapshot(4).withExpiry(0).withMaxSessions(2),
+                ClusterShape.parse("nodes=5 timeout=20-40 heartbeat=8 latency=2 snapshot=4 expiry=0 maxsessions=2"));
+        assertThrows(IllegalArgumentException.class,
+                () -> ClusterShape.parse("nodes=5 timeout=20-40 heartbeat=8 maxsessions=3 expiry=60"));
+        assertEquals("The bound on open sessions is 0 (none) or a number of sessions, not -1",
+                assertThrows(IllegalArgumentException.class,
+                        () -> ClusterShape.parse("nodes=5 timeout=20-40 heartbeat=8 maxsessions=-1")).getMessage());
+        // A shape's bound replaces a configuration's; without one the configuration keeps its own.
+        var config = new chronos.consensus.RaftConfig(10, 20, 4).withMaxSessions(2).withPreVote(true);
+        assertEquals(new chronos.consensus.RaftConfig(20, 40, 8, true, false, 0, false, 60, 0, false, 4),
+                bounded.applyTo(config));
+        assertEquals(2, new ClusterShape(5, 20, 40, 8).applyTo(config).maxSessions());
+        assertEquals(0, ClusterShape.parse("nodes=5 timeout=20-40 heartbeat=8 maxsessions=0").applyTo(config).maxSessions());
+        // In a plan: every cluster line names a bound or none does, and metrics retention is a group.
+        String base = "# chronos-experiment/1 name=x\nscenario a\nseeds 1\nconditions jitter=0 loss=0\n";
+        var plan = ExperimentPlan.parse(base + "cluster nodes=5 timeout=20-40 heartbeat=8 expiry=0 maxsessions=0\n"
+                + "cluster nodes=5 timeout=20-40 heartbeat=8 expiry=0 maxsessions=4\nmetrics retention\nchart sessions_peak\n");
+        assertEquals(List.of("nodes", "timeout_min", "timeout_max", "heartbeat", "expiry", "max_sessions"),
+                plan.clusterColumns());
+        assertEquals(java.util.Set.of(Metric.Group.RETENTION), plan.measured());
+        assertEquals(plan, ExperimentPlan.parse(plan.format()));
+        assertTrue(plan.format().contains("metrics retention\n"));
+        assertRejected("Either every cluster line names a bound on open sessions or none does", base
+                + "cluster nodes=5 timeout=20-40 heartbeat=8 maxsessions=4\ncluster nodes=5 timeout=20-40 heartbeat=8\n");
+        assertRejected("Charting sessions_peak needs the line metrics retention", base + "chart sessions_peak\n");
     }
 
     private void metricsClientsLineIsOptionalAndGuardsClientCharts() {

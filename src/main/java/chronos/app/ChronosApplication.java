@@ -31,7 +31,11 @@ import java.util.List;
  * {@code [fifo=on|off]} for FIFO client order, off by default, and
  * {@code readers read-index|follower} readers at the leader or at followers (ADR-0022), and
  * {@code sessions stop|reregister} registered clients whose sessions expire, one of them cut off
- * for longer than the timeout (ADR-0023), and {@code drift lease|read-index RATE} a reader cut off
+ * for longer than the timeout (ADR-0023), since ADR-0030 with {@code [retried=on|off]}, off by default,
+ * for clients that retry their registrations and keep-alives with their numbers, and
+ * {@code [maxsessions=N]}, a bound on open sessions that evicts the least recently used, with or
+ * without a timeout; {@code maxsessions=N} is refused by every other demo, whose clients do not
+ * register; and {@code drift lease|read-index RATE} a reader cut off
  * with a leader whose clock runs at RATE parts per thousand from then on (ADR-0024), since ADR-0029 with
  * {@code [clock=leader|followers]}: the clocks the fault changes, the cut-off leader's (the default) or every
  * other server's, each to RATE/1000 of its rate. These take {@code [seed=N] [jitter=TICKS] [loss=PER_MILLE]} (all 0 by default);
@@ -50,7 +54,8 @@ import java.util.List;
  *
  * <p>Laboratory (ADR-0010): {@code lab} opens the Swing window (with the same options, and since
  * ADR-0022 {@code [clients=N] [reads=MODE] [window=W]} for clients, since ADR-0028 {@code [fifo=on|off]}
- * for their FIFO order, and since ADR-0026 {@code [spares=N]} for servers outside the initial membership),
+ * for their FIFO order, since ADR-0026 {@code [spares=N]} for servers outside the initial membership,
+ * and since ADR-0030 {@code [maxsessions=N]}, which needs clients and {@code expiry=T}),
  * {@code script FILE} replays a {@code chronos-lab/1} script as a trace, and
  * {@code render FILE PNG} writes a picture of the laboratory at the script's end.
  *
@@ -71,7 +76,7 @@ public final class ChronosApplication {
             "       java -jar chronos.jar membership add|remove|remove-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar pipeline WINDOW [fifo=on|off] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
-            "       java -jar chronos.jar sessions stop|reregister [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar sessions stop|reregister [retried=on|off] [maxsessions=N] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar drift lease|read-index RATE [clock=leader|followers] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [clients=N] [reads=local|read-index|follower] [window=W] [fifo=on|off] [spares=N]",
             "       java -jar chronos.jar script FILE",
@@ -80,6 +85,9 @@ public final class ChronosApplication {
             "       java -jar chronos.jar timeline PLAN",
             "       java -jar chronos.jar report PLAN DIR",
             "       java -jar chronos.jar ordering");
+
+    /** ADR-0030: the option that bounds open sessions, taken only where clients register. */
+    private static final String MAX_SESSIONS = "maxsessions=";
 
     private ChronosApplication() {}
 
@@ -194,8 +202,19 @@ public final class ChronosApplication {
                     throw new IllegalArgumentException("The sessions demo needs stop or reregister");
                 }
                 SessionPolicy.AfterExpiry afterExpiry = SessionPolicy.AfterExpiry.parse(options.get(0));
-                RaftOptions raft = sessionsOptions(options.subList(1, options.size()));
-                yield () -> SessionsScenario.render(afterExpiry, raft.config(), raft.conditions())
+                // ADR-0030: retried=on|off, every client's registrations and keep-alives retried with their numbers.
+                boolean retried = false;
+                var others = new ArrayList<String>();
+                for (String option : options.subList(1, options.size())) {
+                    if (option.startsWith("retried=")) {
+                        retried = isOn(option);
+                    } else {
+                        others.add(option);
+                    }
+                }
+                RaftOptions raft = sessionsOptions(others);
+                boolean retrying = retried;
+                yield () -> SessionsScenario.render(afterExpiry, retrying, raft.config(), raft.conditions())
                         .forEach(System.out::println);
             }
             case "drift" -> {
@@ -342,7 +361,9 @@ public final class ChronosApplication {
      * Like {@link #conditions}, plus {@code prevote=on|off} (ADR-0012), {@code checkquorum=on|off}
      * (ADR-0013), {@code leasevote=on|off} (ADR-0021), {@code snapshot=ENTRIES} (ADR-0020),
      * {@code expiry=TICKS} (ADR-0023), {@code batchreads=on|off} (ADR-0027), and {@code lease=BOUND}
-     * (ADR-0024), applied last so that the vote rule it needs may come after it.
+     * (ADR-0024), applied last so that the vote rule it needs may come after it. {@code maxsessions=N}
+     * (ADR-0030) is refused: these demos' clients do not register, so a bound would do nothing; the
+     * sessions demo and the lab take it themselves.
      */
     static RaftOptions raftOptions(List<String> options) {
         RaftConfig config = RaftScenario.CONFIG;
@@ -359,6 +380,9 @@ public final class ChronosApplication {
                 config = config.withSnapshotThreshold(Integer.parseInt(option.substring("snapshot=".length())));
             } else if (option.startsWith("expiry=")) {
                 config = config.withSessionTimeout(Long.parseLong(option.substring("expiry=".length())));
+            } else if (option.startsWith(MAX_SESSIONS)) {
+                throw new IllegalArgumentException(option + " bounds registered sessions (ADR-0030), and this demo's"
+                        + " clients do not register: only the sessions demo's do, and lab clients with expiry=T");
             } else if (option.startsWith("batchreads=")) {
                 config = config.withBatchReads(isOn(option));
             } else if (option.startsWith("lease=")) {
@@ -383,11 +407,20 @@ public final class ChronosApplication {
         return new RaftOptions(config, raft.conditions());
     }
 
-    /** The sessions demo's options: those of the Raft demos, with {@link SessionsScenario#EXPIRY} unless {@code expiry=T} names one. */
+    /**
+     * The sessions demo's options: those of the Raft demos, with {@link SessionsScenario#EXPIRY} unless {@code expiry=T}
+     * names one, and {@code maxsessions=N} (ADR-0030), with or without a timeout, since these clients always register.
+     */
     static RaftOptions sessionsOptions(List<String> options) {
-        RaftOptions raft = raftOptions(options);
+        RaftOptions raft = raftOptions(options.stream().filter(option -> !option.startsWith(MAX_SESSIONS)).toList());
+        RaftConfig config = raft.config();
+        for (String option : options) {
+            if (option.startsWith(MAX_SESSIONS)) {
+                config = config.withMaxSessions(Integer.parseInt(option.substring(MAX_SESSIONS.length())));
+            }
+        }
         boolean named = options.stream().anyMatch(option -> option.startsWith("expiry="));
-        return named ? raft : new RaftOptions(raft.config().withSessionTimeout(SessionsScenario.EXPIRY), raft.conditions());
+        return new RaftOptions(named ? config : config.withSessionTimeout(SessionsScenario.EXPIRY), raft.conditions());
     }
 
     /** {@code KEY=on} is true and {@code KEY=off} is false; any other value is invalid. */

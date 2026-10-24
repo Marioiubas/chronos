@@ -22,6 +22,7 @@ import chronos.consensus.Reads;
 import chronos.consensus.RequestHeld;
 import chronos.consensus.Role;
 import chronos.consensus.SessionExpired;
+import chronos.consensus.SessionLost;
 import chronos.consensus.SnapshotInstalled;
 import chronos.consensus.SnapshotTaken;
 import chronos.consensus.Transfers;
@@ -97,6 +98,12 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         var rounds = new TreeSet<String>();
         // ADR-0028: write copies leaders held back.
         long held = 0;
+        // ADR-0030: registrations applied as copies, sessions evicted, sessions lost, and keep-alives sent again.
+        var copies = new TreeSet<Long>();
+        var evicted = new TreeSet<Long>();
+        long lost = 0;
+        var keepAlives = new TreeSet<String>();
+        long keepAliveRetries = 0;
         for (TraceEvent event : cluster.network().trace()) {
             switch (event) {
                 case TraceEvent.Sent(_, Message message) -> {
@@ -104,6 +111,11 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                     traffic.merge(message.source(), 1L, Long::sum);
                     switch (message.body()) {
                         case ClientRequest request when isClientCommand(request.command()) -> requests++;
+                        case ClientRequest request when request.command().equals(RaftNode.KEEPALIVE) -> {
+                            if (!keepAlives.add(message.source() + "#" + request.sequence())) {
+                                keepAliveRetries++;
+                            }
+                        }
                         case ClientReply reply when reply.expired() -> expiredReplies++;
                         case RaftMessage.InstallSnapshot _ -> snapshotsSent++;
                         case RaftMessage.AppendEntries append -> {
@@ -137,7 +149,13 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                     lastCompletion = Math.max(lastCompletion, time.ticks());
                 }
                 case TraceEvent.Observed(_, _, SnapshotTaken _) -> snapshotsTaken++;
-                case TraceEvent.Observed(_, _, SessionExpired expired) -> expiredSessions.add(expired.session());
+                case TraceEvent.Observed(_, _, SessionExpired expired) -> {
+                    expiredSessions.add(expired.session());
+                    if (expired.evicted()) {
+                        evicted.add(expired.session());
+                    }
+                }
+                case TraceEvent.Observed(_, _, SessionLost _) -> lost++;
                 case TraceEvent.Observed(_, _, SnapshotInstalled _) -> snapshotsInstalled++;
                 case TraceEvent.Observed(_, _, RequestHeld _) -> held++;
                 case TraceEvent.Observed(SimTime time, _, MembershipChangeStarted started) -> {
@@ -165,7 +183,7 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                         clientEntries.putIfAbsent(entry.index(), entry);
                     }
                     if (entry.command().equals(RaftNode.REGISTER)) {
-                        registrations.add(entry.index());
+                        (entry.duplicate() ? copies : registrations).add(entry.index());
                     }
                 }
                 default -> { }
@@ -240,6 +258,13 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         values.put(Metric.SESSIONS_LIVE, OptionalLong.of(cluster.members().stream()
                 .mapToLong(id -> cluster.node(id).liveSessions()).max().orElse(0)));
         values.put(Metric.HELD_WRITES, OptionalLong.of(held));
+        values.put(Metric.DUPLICATE_REGISTRATIONS, OptionalLong.of(copies.size()));
+        values.put(Metric.SESSIONS_EVICTED, OptionalLong.of(evicted.size()));
+        // members() is every server, spares and servers a membership change removed included.
+        values.put(Metric.SESSIONS_PEAK, OptionalLong.of(cluster.members().stream()
+                .mapToLong(id -> cluster.node(id).peakSessions()).max().orElse(0)));
+        values.put(Metric.SESSIONS_LOST, OptionalLong.of(lost));
+        values.put(Metric.KEEPALIVE_RETRIES, OptionalLong.of(keepAliveRetries));
         clocks(cluster, values);
         return new RunMetrics(values);
     }

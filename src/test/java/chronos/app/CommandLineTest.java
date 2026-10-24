@@ -109,6 +109,24 @@ public final class CommandLineTest {
             assertTrue(ChronosApplication.select("sessions", List.of(policy, "expiry=150", "loss=100")) != null);
         }
         assertTrue(ChronosApplication.select("client", List.of("exactly-once", "expiry=40")) != null);
+        // ADR-0030: the sessions demo takes retried=on|off; maxsessions=N bounds registered sessions, so it is taken
+        // only where clients register: by the sessions demo, with or without a timeout. The other demos refuse it.
+        assertTrue(ChronosApplication.select("sessions", List.of("stop", "retried=on")) != null);
+        assertEquals("Expected retried=on or retried=off but got retried=yes", assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.select("sessions", List.of("stop", "retried=yes"))).getMessage());
+        assertEquals(RaftScenario.CONFIG.withMaxSessions(4),
+                ChronosApplication.sessionsOptions(List.of("maxsessions=4", "expiry=0")).config());
+        assertEquals(RaftScenario.CONFIG.withSessionTimeout(SessionsScenario.EXPIRY).withMaxSessions(4),
+                ChronosApplication.sessionsOptions(List.of("maxsessions=4")).config());
+        assertTrue(ChronosApplication.select("sessions", List.of("stop", "retried=on", "maxsessions=4", "expiry=0")) != null);
+        assertEquals("maxsessions=2 bounds registered sessions (ADR-0030), and this demo's clients do not register: only"
+                + " the sessions demo's do, and lab clients with expiry=T", assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.select("pipeline", List.of("4", "expiry=40", "maxsessions=2"))).getMessage());
+        for (String demo : List.of("raft", "replicate", "stale-leader")) {
+            assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select(demo, List.of("maxsessions=2")));
+        }
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("drift", List.of("lease", "100",
+                "maxsessions=2")));
         // ADR-0024: lease=B needs a vote rule, named before or after it; the drift demo turns the vote lease on and
         // defaults to its bound, and takes a read mode and a rate first.
         assertEquals(RaftScenario.CONFIG.withVoteLease(true).withLeaseBound(1200),

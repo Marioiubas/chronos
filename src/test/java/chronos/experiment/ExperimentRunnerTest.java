@@ -434,11 +434,20 @@ public final class ExperimentRunnerTest {
         assertEquals(java.util.Arrays.stream(Metric.values()).filter(metric -> metric.group() == Metric.Group.RUN
                 || metric.group() == Metric.Group.READS).toList(), ExperimentRunner.metrics(reading));
         var all = new ExperimentPlan("p", List.of("quiet"), List.of(1L), List.of(new Variation(0, 0)), List.of(),
-                List.of(), List.of(), java.util.Set.of(Metric.Group.CLOCKS, Metric.Group.FIFO, Metric.Group.ROUNDS,
-                        Metric.Group.LEASE, Metric.Group.EXPIRY, Metric.Group.LOAD, Metric.Group.SESSIONS,
-                        Metric.Group.MEMBERSHIP, Metric.Group.SNAPSHOTS, Metric.Group.TRANSFERS, Metric.Group.READS,
-                        Metric.Group.CLIENTS));
+                List.of(), List.of(), java.util.Set.of(Metric.Group.RETENTION, Metric.Group.CLOCKS, Metric.Group.FIFO,
+                        Metric.Group.ROUNDS, Metric.Group.LEASE, Metric.Group.EXPIRY, Metric.Group.LOAD,
+                        Metric.Group.SESSIONS, Metric.Group.MEMBERSHIP, Metric.Group.SNAPSHOTS, Metric.Group.TRANSFERS,
+                        Metric.Group.READS, Metric.Group.CLIENTS));
         assertEquals(List.of(Metric.values()), ExperimentRunner.metrics(all));
+        // ADR-0030: the retention metrics come last, and only with metrics retention; 0 without registered clients.
+        var retaining = runner(calls).run(new ExperimentPlan("p", List.of("quiet"), List.of(1L),
+                List.of(new Variation(0, 0)), List.of(), List.of(), List.of(), java.util.Set.of(Metric.Group.RETENTION)));
+        int retentionColumns = retaining.columns().size();
+        assertEquals(List.of("duplicate_registrations", "sessions_evicted", "sessions_peak", "sessions_lost",
+                "keepalive_retries"), retaining.columns().subList(retentionColumns - 5, retentionColumns));
+        assertEquals(List.of("0", "0", "0", "0", "0"),
+                retaining.rows().getFirst().subList(retentionColumns - 5, retentionColumns));
+        assertFalse(table.columns().contains("sessions_peak"));
         // ADR-0019: the transfer metrics come last, and only with metrics transfers; 0 without transfers.
         var transferring = runner(calls).run(new ExperimentPlan("p", List.of("quiet"), List.of(1L),
                 List.of(new Variation(0, 0)), List.of(), List.of(), List.of(), java.util.Set.of(Metric.Group.TRANSFERS)));

@@ -58,7 +58,8 @@ public final class RaftClusterTest {
                 new TestCase("RaftClusterTest.aRegisteredFifoClientKeepsItsOrderAcrossAnExpiry", suite::aRegisteredFifoClientKeepsItsOrderAcrossAnExpiry),
                 new TestCase("RaftClusterTest.aPreVoteGrantedBeforeAnEchoBecomesNoVoteAfterIt", suite::aPreVoteGrantedBeforeAnEchoBecomesNoVoteAfterIt),
                 new TestCase("RaftClusterTest.aFollowerThatRecoversKeepsTheLeasesPromise", suite::aFollowerThatRecoversKeepsTheLeasesPromise),
-                new TestCase("RaftClusterTest.aKeepAliveOnItsWayHoldsTheFloor", suite::aKeepAliveOnItsWayHoldsTheFloor)
+                new TestCase("RaftClusterTest.aKeepAliveOnItsWayHoldsTheFloor", suite::aKeepAliveOnItsWayHoldsTheFloor),
+                new TestCase("RaftClusterTest.registeredClientsKeepEveryInvariantUnderFaultsAndABound", suite::registeredClientsKeepEveryInvariantUnderFaultsAndABound)
         );
     }
 
@@ -970,5 +971,80 @@ public final class RaftClusterTest {
                 "EntryApplied[index=4, term=1, command=keepalive, request=n6#2, session=2, duplicate=false, time=70]"),
                 appliedAtN1);
         assertEquals(List.of(), cluster.violations());
+    }
+
+    private void registeredClientsKeepEveryInvariantUnderFaultsAndABound() {
+        // ADR-0030, a property check: five servers and six registered clients, n6 to n11 (client i is n(6+i)): four
+        // writes each from t=30+15i, a retry timeout of 15, a keep-alive every 12 ticks for even i and none for odd,
+        // stopping for i divisible by 3 and registering again otherwise, retried session requests for all but n11,
+        // which keeps ADR-0023's rules; a window of 3 with FIFO order, or of 1. The leader at t=70 crashes until
+        // t=130; n1, n2, and n7 are cut off from t=150 to t=210; late=8 is handed to n8 at t=160 and late=9 to n9 at
+        // t=230. Over the four base configurations, snapshots or none, a bound of 3 or none, a timeout of 40 or none,
+        // and 100 per thousand loss or none (jitter 2): every invariant holds, and no server ever has more sessions
+        // open than the bound. Copies, evictions, retried keep-alives, and installed snapshots all occur somewhere.
+        var servers = List.of(new NodeId(1), new NodeId(2), new NodeId(3), new NodeId(4), new NodeId(5));
+        long copies = 0;
+        long evictions = 0;
+        long retries = 0;
+        long installs = 0;
+        for (RaftConfig base : List.of(CONFIG, CONFIG.withPreVote(true), CONFIG.withCheckQuorum(true),
+                CONFIG.withVoteLease(true))) {
+            for (int snapshot : List.of(0, 4)) {
+                for (int bound : List.of(0, 3)) {
+                    for (long expiry : List.of(0L, 40L)) {
+                        for (int loss : List.of(0, 100)) {
+                            for (long seed = 1; seed <= 2; seed++) {
+                                for (boolean fifo : List.of(false, true)) {
+                                    var config = base.withSnapshotThreshold(snapshot).withMaxSessions(bound)
+                                            .withSessionTimeout(expiry);
+                                    var clients = new TreeMap<NodeId, RaftClient>();
+                                    for (int i = 0; i < 6; i++) {
+                                        NodeId id = new NodeId(6 + i);
+                                        var writes = new ArrayList<String>();
+                                        for (int write = 1; write <= 4; write++) {
+                                            writes.add("k" + id.number() + "=" + write);
+                                        }
+                                        var policy = ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 30 + 15L * i, 15)
+                                                .withWindow(fifo ? 3 : 1).withFifo(fifo)
+                                                .withSession(new SessionPolicy(i % 2 == 0 ? 12 : 0, i % 3 == 0
+                                                        ? SessionPolicy.AfterExpiry.STOP : SessionPolicy.AfterExpiry.REREGISTER,
+                                                        i != 5));
+                                        clients.put(id, new RaftClient(servers, writes, policy));
+                                    }
+                                    var cluster = RaftCluster.withClients(Topology.fullMesh(11, 2), config,
+                                            new NetworkConditions(seed, 2, loss), clients);
+                                    var network = cluster.network();
+                                    network.runUntil(new SimTime(70), 2_000_000);
+                                    cluster.currentLeader().ifPresent(leader -> {
+                                        network.scheduleCrash(new SimTime(70), leader);
+                                        network.scheduleRecover(new SimTime(130), leader);
+                                    });
+                                    network.schedulePartition(new SimTime(150),
+                                            List.of(new NodeId(1), new NodeId(2), new NodeId(7)));
+                                    network.scheduleHeal(new SimTime(210));
+                                    network.scheduleInput(new SimTime(160), new NodeId(8), new ClientCommand("late=8"));
+                                    network.scheduleInput(new SimTime(230), new NodeId(9), new ClientCommand("late=9"));
+                                    network.runUntil(new SimTime(500), 2_000_000);
+                                    String run = config + " seed=" + seed + " loss=" + loss + " fifo=" + fifo;
+                                    if (!cluster.violations().isEmpty()) {
+                                        throw new AssertionError(run + ": " + cluster.violations());
+                                    }
+                                    var metrics = RunMetrics.of(new ScenarioRun(cluster, 0));
+                                    long peak = metrics.get(Metric.SESSIONS_PEAK).orElseThrow();
+                                    if (bound > 0 && peak > bound) {
+                                        throw new AssertionError(run + ": " + peak + " sessions open at once");
+                                    }
+                                    copies += metrics.get(Metric.DUPLICATE_REGISTRATIONS).orElseThrow();
+                                    evictions += metrics.get(Metric.SESSIONS_EVICTED).orElseThrow();
+                                    retries += metrics.get(Metric.KEEPALIVE_RETRIES).orElseThrow();
+                                    installs += metrics.get(Metric.SNAPSHOTS_INSTALLED).orElseThrow();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue(copies > 0 && evictions > 0 && retries > 0 && installs > 0);
     }
 }

@@ -61,8 +61,9 @@ public final class ExperimentCommandsTest {
     }
 
     private void catalogNamesTheDemosAndResolvesScripts() {
-        // Twenty-nine demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
-        // The FIFO pipeline demos follow the plain ones (ADR-0028), -fifo before the configuration's suffixes.
+        // Thirty-one demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
+        // The FIFO pipeline demos follow the plain ones (ADR-0028), -fifo before the configuration's suffixes, and the
+        // sessions demos with retried session requests follow the plain ones (ADR-0030), -retried likewise.
         // The ten drift demos follow them in the six configurations with a vote rule (ADR-0024), with the six of the
         // followers' clocks after them (ADR-0029), then the two readers demos with read batching in every
         // configuration, -batchreads after the configuration's suffixes (ADR-0027).
@@ -74,7 +75,8 @@ public final class ExperimentCommandsTest {
                     "stale-read-local", "stale-read-read-index", "handover-transfer", "handover-crash",
                     "handover-lost-target", "catch-up", "membership-add", "membership-remove",
                     "membership-remove-leader", "pipeline-1", "pipeline-2", "pipeline-4", "pipeline-8",
-                    "pipeline-1-fifo", "pipeline-2-fifo", "pipeline-4-fifo", "pipeline-8-fifo", "readers-read-index", "readers-follower", "sessions-stop", "sessions-reregister")) {
+                    "pipeline-1-fifo", "pipeline-2-fifo", "pipeline-4-fifo", "pipeline-8-fifo", "readers-read-index", "readers-follower", "sessions-stop", "sessions-reregister",
+                    "sessions-stop-retried", "sessions-reregister-retried")) {
                 names.add(demo + suffix);
             }
             if (suffix.contains("prevote") || suffix.contains("leasevote")) {
@@ -160,6 +162,32 @@ public final class ExperimentCommandsTest {
             Path missingScript = dir.resolve("missing-script.plan");
             Files.writeString(missingScript, "# chronos-experiment/1 name=m\nscenario script:none.script\nseeds 1\nconditions jitter=0 loss=0\n");
             assertThrows(IllegalArgumentException.class, () -> ExperimentCommands.load(missingScript.toString()));
+            // ADR-0030: a bound on open sessions needs clients that register: the sessions demos' always do, a lab
+            // script's only with clients and a session timeout, the other demos' never.
+            String bounded = "cluster nodes=5 timeout=20-40 heartbeat=8 expiry=0 maxsessions=2\nseeds 1\nconditions jitter=0 loss=0\n";
+            Path noClients = dir.resolve("bound-without-sessions.plan");
+            Files.writeString(noClients, "# chronos-experiment/1 name=b\nscenario raft\nscenario pipeline-4\n" + bounded);
+            assertEquals("Cluster nodes=5 timeout=20-40 heartbeat=8 expiry=0 maxsessions=2 bounds open sessions (ADR-0030),"
+                    + " but no scenario in the plan has clients that register: the sessions-* scenarios do, and scripts"
+                    + " with clients and expiry=T", assertThrows(IllegalArgumentException.class,
+                    () -> ExperimentCommands.load(noClients.toString())).getMessage());
+            Files.copy(Path.of("src/test/fixtures/lab-session.script"), dir.resolve("lab-session.script"),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            Path script = dir.resolve("bound-script.plan");
+            Files.writeString(script, "# chronos-experiment/1 name=s\nscenario sessions-stop\nscenario script:lab-session.script\n"
+                    + bounded);
+            assertEquals("Cluster nodes=5 timeout=20-40 heartbeat=8 expiry=0 maxsessions=2 bounds open sessions (ADR-0030),"
+                    + " but script:lab-session.script has no clients that register under it: lab clients register only"
+                    + " with expiry=T", assertThrows(IllegalArgumentException.class,
+                    () -> ExperimentCommands.load(script.toString())).getMessage());
+            Path sessions = dir.resolve("bound-sessions.plan");
+            Files.writeString(sessions, "# chronos-experiment/1 name=k\nscenario sessions-stop\nscenario raft\n" + bounded);
+            assertEquals(List.of("sessions-stop", "raft"), ExperimentCommands.load(sessions.toString()).plan().scenarios());
+            // A bound of 0 bounds nothing, so it needs no registering client.
+            Path unbounded = dir.resolve("unbounded.plan");
+            Files.writeString(unbounded, "# chronos-experiment/1 name=u\nscenario raft\n"
+                    + bounded.replace("maxsessions=2", "maxsessions=0"));
+            assertEquals(List.of("raft"), ExperimentCommands.load(unbounded.toString()).plan().scenarios());
         } catch (IOException failed) {
             throw new AssertionError(failed);
         }
@@ -332,19 +360,20 @@ public final class ExperimentCommandsTest {
             assertEquals(ScenarioCatalog.DEMO_SHAPE, demo.shape());
         }
         // The drift demos (ADR-0024) and the readers demos with read batching (ADR-0027) need three; the others come in
-        // blocks of twenty-nine per configuration, the four FIFO pipeline demos (ADR-0028) after the plain ones.
+        // blocks of thirty-one per configuration, the four FIFO pipeline demos (ADR-0028) after the plain ones, and the
+        // sessions demos with retried session requests (ADR-0030) after the plain ones.
         assertEquals(96L, all.stream().filter(demo -> demo.name().startsWith("drift-")).count());
         assertTrue(all.stream().filter(demo -> demo.name().startsWith("drift-")).allMatch(demo -> demo.minimumNodes() == 3));
         assertEquals(16L, all.stream().filter(demo -> demo.name().endsWith("-batchreads")).count());
         assertTrue(all.stream().filter(demo -> demo.name().endsWith("-batchreads")).allMatch(demo -> demo.minimumNodes() == 3));
         var demos = all.stream().filter(demo -> !demo.name().startsWith("drift-") && !demo.name().endsWith("-batchreads"))
                 .toList();
-        assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3),
-                demos.subList(0, 29).stream().map(Scenario::minimumNodes).toList());
-        assertEquals(8 * 29, demos.size());
+        assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3),
+                demos.subList(0, 31).stream().map(Scenario::minimumNodes).toList());
+        assertEquals(8 * 31, demos.size());
         for (int config = 1; config < 8; config++) {
-            assertEquals(demos.subList(0, 29).stream().map(Scenario::minimumNodes).toList(),
-                    demos.subList(29 * config, 29 * config + 29).stream().map(Scenario::minimumNodes).toList());
+            assertEquals(demos.subList(0, 31).stream().map(Scenario::minimumNodes).toList(),
+                    demos.subList(31 * config, 31 * config + 31).stream().map(Scenario::minimumNodes).toList());
         }
         // On a plan's cluster a demo takes its nodes and timing, and keeps its PreVote and CheckQuorum.
         var conditions = new NetworkConditions(3, 1, 100);
@@ -392,6 +421,24 @@ public final class ExperimentCommandsTest {
         assertEquals(SessionsScenario.run(SessionPolicy.AfterExpiry.STOP, RaftScenario.CONFIG.withSessionTimeout(60),
                 NetworkConditions.FIXED).cluster().network().trace(),
                 own(demo("sessions-stop"), NetworkConditions.FIXED).cluster().network().trace());
+        // ADR-0030: the -retried demos retry their clients' session requests on a plan's cluster, which may bound the
+        // open sessions. A plan's sessions-stop-retried at expiry=60 runs what the command line's sessions stop
+        // retried=on expiry=60 runs, drift included (EXP-0034 counts lost sessions from the command line).
+        var drifting = new NetworkConditions(7, 1, 50, 47);
+        assertEquals(SessionsScenario.run(SessionPolicy.AfterExpiry.STOP, true, RaftScenario.NODES, RaftScenario.LATENCY,
+                RaftScenario.CONFIG.withSessionTimeout(60), drifting).cluster().network().trace(),
+                demo("sessions-stop-retried").run(drifting, ScenarioCatalog.DEMO_SHAPE.withExpiry(60)).cluster().network()
+                        .trace());
+        assertEquals(SessionsScenario.run(SessionPolicy.AfterExpiry.STOP, true, RaftScenario.NODES, RaftScenario.LATENCY,
+                ChronosApplication.sessionsOptions(List.of("expiry=60", "seed=7", "jitter=1", "loss=50", "drift=47"))
+                        .config(), ChronosApplication.sessionsOptions(List.of("expiry=60", "seed=7", "jitter=1", "loss=50",
+                        "drift=47")).conditions()).cluster().network().trace(),
+                demo("sessions-stop-retried").run(drifting, ScenarioCatalog.DEMO_SHAPE.withExpiry(60)).cluster().network()
+                        .trace());
+        assertEquals(SessionsScenario.run(SessionPolicy.AfterExpiry.REREGISTER, true, 7, RaftScenario.LATENCY,
+                timing.withSessionTimeout(0).withMaxSessions(4), conditions).cluster().network().trace(),
+                demo("sessions-reregister-retried").run(conditions, seven.withExpiry(0).withMaxSessions(4)).cluster()
+                        .network().trace());
         assertEquals(PipelineScenario.run(2, 7, RaftScenario.LATENCY, timing.withSessionTimeout(30), conditions).cluster()
                 .network().trace(), demo("pipeline-2").run(conditions, seven.withExpiry(30)).cluster().network().trace());
         // The cluster is used, not ignored: three nodes give a different run than five.

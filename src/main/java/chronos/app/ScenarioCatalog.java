@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.TreeMap;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
 
@@ -29,7 +30,9 @@ import java.util.stream.Stream;
  * {@code membership-remove}, and {@code membership-remove-leader}; ADR-0021; since v1.11
  * {@code pipeline-1}, {@code pipeline-2}, {@code pipeline-4}, {@code pipeline-8},
  * {@code readers-read-index}, and {@code readers-follower}; ADR-0022; since v1.12 {@code sessions-stop}
- * and {@code sessions-reregister}; ADR-0023; since v1.17 {@code pipeline-1-fifo} to {@code pipeline-8-fifo},
+ * and {@code sessions-reregister}; ADR-0023; since v1.19 {@code sessions-stop-retried} and
+ * {@code sessions-reregister-retried}, after them, whose clients retry their registrations and
+ * keep-alives; ADR-0030; {@code -retried} is a scenario parameter; since v1.17 {@code pipeline-1-fifo} to {@code pipeline-8-fifo},
  * after the plain pipeline demos; ADR-0028; {@code -fifo} is a scenario parameter, part of the name before
  * the configuration's suffixes, as the window is), each also with
  * PreVote as {@code NAME-prevote} (ADR-0012), with CheckQuorum as {@code NAME-checkquorum}
@@ -45,11 +48,14 @@ import java.util.stream.Stream;
  * before them; and {@code script:PATH} for a lab script, whose
  * setup keeps its cluster and options but takes each run's seed and conditions. A plan's
  * {@code cluster} lines replace the nodes and timing of either kind (ADR-0015), and the
- * latency (ADR-0017), the snapshot threshold (ADR-0020), and the session timeout (ADR-0023) if
- * they name them.
+ * latency (ADR-0017), the snapshot threshold (ADR-0020), the session timeout (ADR-0023), and the
+ * bound on open sessions (ADR-0030) if they name them. A bound needs a scenario whose clients register
+ * under it: a {@code sessions-*} demo, or a script with clients and a session timeout.
  */
 final class ScenarioCatalog {
     static final String SCRIPT_PREFIX = "script:";
+    /** The sessions demos (ADR-0023), whose clients always register. */
+    private static final String SESSIONS_PREFIX = "sessions-";
 
     private ScenarioCatalog() {}
 
@@ -175,14 +181,16 @@ final class ScenarioCatalog {
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
             }
-            for (SessionPolicy.AfterExpiry afterExpiry : SessionPolicy.AfterExpiry.values()) {
-                demos.add(new Named(RaftReport.name("sessions-" + afterExpiry.label(), config), DEMO_SHAPE,
-                        SessionsScenario.MINIMUM_NODES, (conditions, shape) -> {
-                            var run = SessionsScenario.run(afterExpiry, shape.nodes(),
-                                    shape.latencyOr(RaftScenario.LATENCY),
-                                    shape.applyTo(config.withSessionTimeout(SessionsScenario.EXPIRY)), conditions);
-                            return new ScenarioRun(run.cluster(), run.events());
-                        }));
+            for (boolean retried : List.of(false, true)) {
+                for (SessionPolicy.AfterExpiry afterExpiry : SessionPolicy.AfterExpiry.values()) {
+                    demos.add(new Named(RaftReport.name(SESSIONS_PREFIX + afterExpiry.label() + (retried ? "-retried" : ""),
+                            config), DEMO_SHAPE, SessionsScenario.MINIMUM_NODES, (conditions, shape) -> {
+                                var run = SessionsScenario.run(afterExpiry, retried, shape.nodes(),
+                                        shape.latencyOr(RaftScenario.LATENCY),
+                                        shape.applyTo(config.withSessionTimeout(SessionsScenario.EXPIRY)), conditions);
+                                return new ScenarioRun(run.cluster(), run.events());
+                            }));
+                }
             }
             if (config.voteLease() || config.preVote()) {
                 for (ReadMode mode : DriftScenario.MODES) {
@@ -247,20 +255,56 @@ final class ScenarioCatalog {
 
     /**
      * A runner for the plan: the demos, plus every {@code script:PATH} it names, read
-     * relative to the plan's directory. Unknown names, and clusters too small for a scenario,
-     * fail here, before anything runs.
+     * relative to the plan's directory. Unknown names, clusters too small for a scenario, and
+     * a bound on open sessions with no client to register (ADR-0030) fail here, before anything runs.
      */
     static ExperimentRunner runnerFor(ExperimentPlan plan, Path planDirectory) {
         var scenarios = new ArrayList<Scenario>(demos());
+        var scripts = new TreeMap<String, LabScript>();
         for (String name : plan.scenarios()) {
             if (name.startsWith(SCRIPT_PREFIX)) {
                 String file = planDirectory.resolve(name.substring(SCRIPT_PREFIX.length())).toString();
-                scenarios.add(script(name, LabCommands.read(file)));
+                scripts.put(name, LabCommands.read(file));
+                scenarios.add(script(name, scripts.get(name)));
             }
         }
         var runner = new ExperimentRunner(scenarios);
         runner.requireRunnable(plan);
+        requireRegistering(plan, scripts);
         return runner;
+    }
+
+    /**
+     * ADR-0030: a cluster line that bounds open sessions needs a scenario whose clients register under it, and every
+     * script it runs must have such clients. The sessions demos' clients always register, with or without a session
+     * timeout (so {@code expiry=0 maxsessions=N} bounds sessions by recency alone); lab clients register only with one.
+     * The other demos' clients do not register, and a bound leaves them as they are.
+     */
+    private static void requireRegistering(ExperimentPlan plan, TreeMap<String, LabScript> scripts) {
+        for (ClusterShape cluster : plan.clusters()) {
+            if (cluster.maxSessions().orElse(0) == 0) {
+                continue;
+            }
+            boolean registers = false;
+            for (String name : plan.scenarios()) {
+                LabScript script = scripts.get(name);
+                if (script == null) {
+                    registers |= name.startsWith(SESSIONS_PREFIX);
+                } else if (script.setup().clients() == 0
+                        || cluster.applyTo(script.setup().config()).sessionTimeout() == 0) {
+                    throw new IllegalArgumentException("Cluster " + cluster.format() + " bounds open sessions (ADR-0030),"
+                            + " but " + name + " has no clients that register under it: lab clients register only with"
+                            + " expiry=T");
+                } else {
+                    registers = true;
+                }
+            }
+            if (!registers) {
+                throw new IllegalArgumentException("Cluster " + cluster.format() + " bounds open sessions (ADR-0030),"
+                        + " but no scenario in the plan has clients that register: the sessions-* scenarios do, and"
+                        + " scripts with clients and expiry=T");
+            }
+        }
     }
 
     private static Scenario partition(PartitionScenario.Placement placement, RaftConfig config) {

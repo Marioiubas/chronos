@@ -32,6 +32,12 @@ import java.util.TreeMap;
  * </ul>
  * The run ends at {@link #HORIZON}. Unless a configuration names one, the session timeout is
  * {@link #EXPIRY}. The steady client and the visitors register again after an expiry.
+ *
+ * <p>Since v1.19 (ADR-0030) every client may retry its registration and keep-alives like an
+ * exactly-once write ({@code retried}, the trace name's {@code -retried}), and a configuration may
+ * bound the open sessions ({@code -maxsessionsN}); the summary line then adds the registrations
+ * applied as copies, the sessions evicted, the most sessions open at once, and the sessions clients
+ * lost. Without either, the demo and its output are as in v1.12.
  */
 public final class SessionsScenario {
     public static final String NAME = "raft-sessions";
@@ -58,11 +64,20 @@ public final class SessionsScenario {
 
     /** Runs on the demos' {@link RaftScenario#NODES} servers and {@link RaftScenario#LATENCY}. */
     static Run run(SessionPolicy.AfterExpiry afterExpiry, RaftConfig config, NetworkConditions conditions) {
-        return run(afterExpiry, RaftScenario.NODES, RaftScenario.LATENCY, config, conditions);
+        return run(afterExpiry, false, RaftScenario.NODES, RaftScenario.LATENCY, config, conditions);
     }
 
     /** Runs with {@code config}'s session timeout as it is: 0 never expires a session. */
     static Run run(SessionPolicy.AfterExpiry afterExpiry, int nodes, long latency, RaftConfig config,
+            NetworkConditions conditions) {
+        return run(afterExpiry, false, nodes, latency, config, conditions);
+    }
+
+    /**
+     * Runs with {@code config}'s session timeout and bound as they are; with {@code retried}, every client
+     * retries its registration and keep-alives like an exactly-once write (ADR-0030).
+     */
+    static Run run(SessionPolicy.AfterExpiry afterExpiry, boolean retried, int nodes, long latency, RaftConfig config,
             NetworkConditions conditions) {
         if (nodes < MINIMUM_NODES) {
             throw new IllegalArgumentException(NAME + " needs at least " + MINIMUM_NODES + " nodes, not " + nodes);
@@ -71,8 +86,8 @@ public final class SessionsScenario {
         for (int number = 1; number <= nodes; number++) {
             servers.add(new NodeId(number));
         }
-        var keepingAlive = new SessionPolicy(KEEP_ALIVE, SessionPolicy.AfterExpiry.REREGISTER);
-        var quiet = new SessionPolicy(0, SessionPolicy.AfterExpiry.REREGISTER);
+        var keepingAlive = new SessionPolicy(KEEP_ALIVE, SessionPolicy.AfterExpiry.REREGISTER, retried);
+        var quiet = new SessionPolicy(0, SessionPolicy.AfterExpiry.REREGISTER, retried);
         var clients = new TreeMap<NodeId, RaftClient>();
         NodeId steady = new NodeId(nodes + 1);
         clients.put(steady, new RaftClient(servers, List.of(), policy(REGISTER_AT.ticks(), keepingAlive)));
@@ -82,7 +97,7 @@ public final class SessionsScenario {
             writes.add("x=" + write);
         }
         clients.put(cutOff, new RaftClient(servers, writes,
-                policy(REGISTER_AT.ticks(), new SessionPolicy(KEEP_ALIVE, afterExpiry))));
+                policy(REGISTER_AT.ticks(), new SessionPolicy(KEEP_ALIVE, afterExpiry, retried))));
         for (int visitor = 0; visitor < VISITORS_AT.size(); visitor++) {
             NodeId id = new NodeId(nodes + 3 + visitor);
             var commands = new ArrayList<String>();
@@ -112,9 +127,16 @@ public final class SessionsScenario {
      */
     public static List<String> render(SessionPolicy.AfterExpiry afterExpiry, RaftConfig config,
             NetworkConditions conditions) {
-        Run run = run(afterExpiry, config, conditions);
+        return render(afterExpiry, false, config, conditions);
+    }
+
+    /** Like {@link #render(SessionPolicy.AfterExpiry, RaftConfig, NetworkConditions)}, with retried session requests or not (ADR-0030). */
+    public static List<String> render(SessionPolicy.AfterExpiry afterExpiry, boolean retried, RaftConfig config,
+            NetworkConditions conditions) {
+        Run run = run(afterExpiry, retried, RaftScenario.NODES, RaftScenario.LATENCY, config, conditions);
         RaftCluster cluster = run.cluster();
-        var lines = RaftReport.body(RaftReport.name(NAME + "-" + afterExpiry.label(), config), cluster, run.events());
+        var lines = RaftReport.body(RaftReport.name(NAME + "-" + afterExpiry.label() + (retried ? "-retried" : ""), config),
+                cluster, run.events());
         var metrics = RunMetrics.of(new ScenarioRun(cluster, run.events()));
         var fates = new ArrayList<String>();
         for (String command : List.of("x=5", "y=1", "z=1")) {
@@ -123,13 +145,21 @@ public final class SessionsScenario {
         }
         RaftClient cutOff = cluster.clients().get(run.cutOff());
         lines.add("# sessions client=" + run.cutOff() + " policy=" + afterExpiry.label()
+                + (retried ? " retried=on" : "")
                 + " expiry=" + config.sessionTimeout()
+                + (config.maxSessions() > 0 ? " maxsessions=" + config.maxSessions() : "")
                 + " commands=" + String.join(",", fates)
                 + " session=" + (cutOff.stopped() ? "stopped" : Long.toString(cutOff.session()))
                 + " registrations=" + metrics.get(Metric.REGISTRATIONS).orElseThrow()
                 + " expired=" + metrics.get(Metric.SESSIONS_EXPIRED).orElseThrow()
                 + " expired-replies=" + metrics.get(Metric.EXPIRED_REPLIES).orElseThrow()
                 + " live=" + metrics.get(Metric.SESSIONS_LIVE).orElseThrow()
+                + (retried || config.maxSessions() > 0
+                        ? " copies=" + metrics.get(Metric.DUPLICATE_REGISTRATIONS).orElseThrow()
+                                + " evicted=" + metrics.get(Metric.SESSIONS_EVICTED).orElseThrow()
+                                + " peak=" + metrics.get(Metric.SESSIONS_PEAK).orElseThrow()
+                                + " lost=" + metrics.get(Metric.SESSIONS_LOST).orElseThrow()
+                        : "")
                 + " duplicates=" + metrics.get(Metric.CLIENT_DUPLICATES).orElseThrow()
                 + " leaders=" + RaftReport.leaders(cluster)
                 + " converged=" + (cluster.converged() ? "yes" : "no")

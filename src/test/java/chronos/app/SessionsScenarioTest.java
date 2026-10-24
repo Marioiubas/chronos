@@ -33,7 +33,9 @@ public final class SessionsScenarioTest {
                 new TestCase("SessionsScenarioTest.withoutATimeoutOrALongerOneTheClientKeepsItsSession", suite::withoutATimeoutOrALongerOneTheClientKeepsItsSession),
                 new TestCase("SessionsScenarioTest.faultsAndInputsComeAtFixedTicksInEveryRun", suite::faultsAndInputsComeAtFixedTicksInEveryRun),
                 new TestCase("SessionsScenarioTest.runsOnOtherClusterSizes", suite::runsOnOtherClusterSizes),
-                new TestCase("SessionsScenarioTest.renderingRepeatsAndSummarizes", suite::renderingRepeatsAndSummarizes)
+                new TestCase("SessionsScenarioTest.renderingRepeatsAndSummarizes", suite::renderingRepeatsAndSummarizes),
+                new TestCase("SessionsScenarioTest.retriedClientsOpenOneSessionEachAndTheBoundEvictsTheLeastRecent", suite::retriedClientsOpenOneSessionEachAndTheBoundEvictsTheLeastRecent),
+                new TestCase("SessionsScenarioTest.retentionMetricsOfTheDemo", suite::retentionMetricsOfTheDemo)
         );
     }
 
@@ -197,6 +199,64 @@ public final class SessionsScenarioTest {
         }
         assertThrows(IllegalArgumentException.class, () -> SessionsScenario.run(STOP, 2, RaftScenario.LATENCY,
                 RaftScenario.CONFIG, NetworkConditions.FIXED));
+    }
+
+    private void retriedClientsOpenOneSessionEachAndTheBoundEvictsTheLeastRecent() {
+        // ADR-0030. Seed 9, jitter 1, 50 per thousand, no timeout: n11's answer for its registration is lost at t=112
+        // (index 19), and its retry reaches the leader at t=134 (index 25). Without retries it opens a seventh session;
+        // with them it is a copy, answered with session 19.
+        var lossy = new NetworkConditions(9, 1, 50);
+        var plain = metrics(SessionsScenario.run(STOP, false, RaftScenario.NODES, RaftScenario.LATENCY, RaftScenario.CONFIG,
+                lossy));
+        var retried = metrics(SessionsScenario.run(STOP, true, RaftScenario.NODES, RaftScenario.LATENCY, RaftScenario.CONFIG,
+                lossy));
+        assertEquals(List.of(7L, 0L, 7L), List.of(value(plain, Metric.REGISTRATIONS),
+                value(plain, Metric.DUPLICATE_REGISTRATIONS), value(plain, Metric.SESSIONS_LIVE)));
+        assertEquals(List.of(6L, 1L, 6L), List.of(value(retried, Metric.REGISTRATIONS),
+                value(retried, Metric.DUPLICATE_REGISTRATIONS), value(retried, Metric.SESSIONS_LIVE)));
+        // At most four sessions, without jitter: n10's registration (t=86) evicts n8's idle session; n11's (t=106) evicts
+        // n7's, which wrote x=5 last and keeps alive next at t=108. Told so at t=116, n7 registers again (index 27,
+        // evicting n9's), and the answer is dropped at the cut; its copy after the heal (index 36) is a duplicate.
+        var bounded = RaftScenario.CONFIG.withMaxSessions(4);
+        var boundedRun = SessionsScenario.run(REREGISTER, true, RaftScenario.NODES, RaftScenario.LATENCY, bounded,
+                NetworkConditions.FIXED);
+        assertEquals(List.of("t=86 SessionExpired[index=16, client=n8, session=4, evicted=true]",
+                "t=106 SessionExpired[index=22, client=n7, session=3, evicted=true]",
+                "t=122 SessionExpired[index=27, client=n9, session=9, evicted=true]"),
+                observed(boundedRun, N1, SessionExpired.class));
+        assertEquals("# sessions client=n7 policy=reregister retried=on expiry=0 maxsessions=4 commands=x=5:completed:"
+                + "executed=1,y=1:completed:executed=1,z=1:completed:executed=1 session=27 registrations=7 expired=3"
+                + " expired-replies=1 live=4 copies=1 evicted=3 peak=4 lost=1 duplicates=0 leaders=term1:n1 converged=yes"
+                + " invariants=ok", SessionsScenario.render(REREGISTER, true, bounded, NetworkConditions.FIXED).getLast());
+        for (RaftConfig config : CONFIGS) {
+            for (long seed = 1; seed <= 3; seed++) {
+                var run = SessionsScenario.run(REREGISTER, true, RaftScenario.NODES, RaftScenario.LATENCY,
+                        config.withMaxSessions(3).withSessionTimeout(60), new NetworkConditions(seed, 1, 100));
+                assertEquals(List.of(), run.cluster().violations());
+                assertTrue(value(metrics(run), Metric.SESSIONS_PEAK) == 3);
+            }
+        }
+    }
+
+    private void retentionMetricsOfTheDemo() {
+        // ADR-0030: seed 27, jitter 1, 50 per thousand, a timeout of 60, stopping clients (EXP-0034's development
+        // runs). Without retries a registration answered too late opens an eighth session; with them it is a copy.
+        // With them, seven keep-alives are sent again with their numbers. Both lose two sessions (n7's at the cut,
+        // and one more).
+        var lossy = new NetworkConditions(27, 1, 50);
+        var timed = RaftScenario.CONFIG.withSessionTimeout(60);
+        var plain = metrics(SessionsScenario.run(STOP, false, RaftScenario.NODES, RaftScenario.LATENCY, timed, lossy));
+        var retried = metrics(SessionsScenario.run(STOP, true, RaftScenario.NODES, RaftScenario.LATENCY, timed, lossy));
+        var retention = List.of(Metric.REGISTRATIONS, Metric.DUPLICATE_REGISTRATIONS, Metric.SESSIONS_EVICTED,
+                Metric.SESSIONS_PEAK, Metric.SESSIONS_LOST, Metric.KEEPALIVE_RETRIES);
+        assertEquals(List.of(8L, 0L, 0L, 7L, 2L, 0L), retention.stream().map(metric -> value(plain, metric)).toList());
+        assertEquals(List.of(7L, 1L, 0L, 6L, 2L, 7L), retention.stream().map(metric -> value(retried, metric)).toList());
+        // The bound of four at seed 0, without loss: three evictions, n7's session lost once, nothing retried.
+        var bounded = metrics(SessionsScenario.run(REREGISTER, true, RaftScenario.NODES, RaftScenario.LATENCY,
+                RaftScenario.CONFIG.withMaxSessions(4), NetworkConditions.FIXED));
+        assertEquals(List.of(7L, 1L, 3L, 4L, 1L, 0L), retention.stream().map(metric -> value(bounded, metric)).toList());
+        // Evicted sessions count among the expired ones (ADR-0030, item 12).
+        assertEquals(3L, value(bounded, Metric.SESSIONS_EXPIRED));
     }
 
     private void renderingRepeatsAndSummarizes() {
