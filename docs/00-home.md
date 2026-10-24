@@ -39,8 +39,8 @@ distributed-systems behavior explainable through controlled experiments.
   client order as an option (v1.17).
 
 The owner chose six milestones after v1.11, in order: v1.12 to v1.17, all six
-complete. What comes next is the owner's choice; the
-[backlog](99-claude/backlog.md) lists candidates. See the
+complete. After v1.17 the owner chose eleven more, in order: v1.18 to v1.28
+(the [backlog](99-claude/backlog.md) lists them). See the
 [roadmap](01-project/roadmap.md).
 Read the [status](01-project/status.md) before assuming a feature exists. The
 executable prints the demo traces, opens the laboratory, replays or renders lab

@@ -36,6 +36,17 @@ Complete and review each stage before expanding scope. Versions are goals, not d
 | v1.15 | Membership controls in the laboratory (fourth of six) | A change made in the window is recorded and replays to the same trace; replayed on other seeds it applies only where its recipient leads and is refused visibly elsewhere | Complete ([ADR-0026](../05-decisions/0026-lab-membership-controls.md), [EXP-0030](../06-experiments/EXP-0030-lab-membership-replay.md)) |
 | v1.16 | One probe round for many reads (fifth of six) | With `batchreads=on` a leader confirms many reads with one probe round and never gives a read a round sent before it arrived; no stale read; off, every fixture and committed dataset unchanged | Complete ([ADR-0027](../05-decisions/0027-one-probe-round-for-many-reads.md), [EXP-0031](../06-experiments/EXP-0031-one-round-for-many-reads.md)) |
 | v1.17 | FIFO client order as an option (sixth of six) | No FIFO client's write runs before an earlier one; a leader holds a write exactly where the same run without FIFO order would reorder; without FIFO order every fixture and committed dataset unchanged | Complete ([ADR-0028](../05-decisions/0028-fifo-client-order.md), [EXP-0032](../06-experiments/EXP-0032-fifo-client-order.md)) |
+| v1.18 | Clocks, continued (first of eleven) | To be set by its ADR | Planned |
+| v1.19 | Sessions, continued (second of eleven) | To be set by its ADR | Planned |
+| v1.20 | Availability with client load (third of eleven) | To be set by its ADR | Planned |
+| v1.21 | Membership, continued: catch-up before a change, joint consensus (fourth of eleven) | To be set by its ADR | Planned |
+| v1.22 | Transfers to an automatic target (fifth of eleven) | To be set by its ADR | Planned |
+| v1.23 | Message sizes and chunked snapshots (sixth of eleven) | To be set by its ADR | Planned |
+| v1.24 | Per-link latency (seventh of eleven) | To be set by its ADR | Planned |
+| v1.25 | Reads ordered after a client's own writes (eighth of eleven) | To be set by its ADR | Planned |
+| v1.26 | A graphical time axis in the laboratory (ninth of eleven) | To be set by its ADR | Planned |
+| v1.27 | Disk faults (tenth of eleven) | To be set by its ADR | Planned |
+| v1.28 | Replayable runs from files (eleventh of eleven) | To be set by its ADR | Planned |
 
 v0.4 was built in that order: replication without faults, then crash recovery,
 then partitions. Do not use finite seeded runs to claim consensus correctness for
@@ -53,9 +64,11 @@ and both are complete. **After v1.7** the owner chose four milestones in order
 its own ADR first and was finished and verified before the next started.
 **After v1.11** the owner chose all six candidates, in order ("okay go ahead 1-6
 in order"): v1.12 to v1.17 above, each with its own ADR first, each finished and
-verified before the next; all six are complete. Nothing is chosen after them:
-the [backlog](../99-claude/backlog.md) lists candidates for the owner. True
-backward time travel is still not planned.
+verified before the next; all six are complete. **After v1.17** the owner
+chose all eleven remaining candidates, in order ("okay go ahead with candidates
+1-11 in order"): v1.18 to v1.28 above, each with its own ADR first, which sets
+its scope, each finished and verified before the next. True backward time
+travel is still not planned.
 
 [Raft development gates](../04-distributed-systems/raft-roadmap.md) ·
 [Future UI boundary](../02-architecture/package-boundaries.md) ·

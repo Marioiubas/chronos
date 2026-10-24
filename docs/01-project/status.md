@@ -41,7 +41,9 @@ tags: [chronos]
 - v1.16 one probe round for many reads: complete, the fifth of the six.
 - **v1.17 FIFO client order as an option: complete**, the last of the six,
   and verified on Java 25 (2026-10-24; final revision in
-  [verification](verification.md)). Nothing is chosen after it.
+  [verification](verification.md)).
+- **Chosen next** (2026-10-24): the eleven backlog candidates, in order, as
+  v1.18 to v1.28; v1.18, clocks continued, is next.
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.
@@ -62,7 +64,7 @@ only the standard JDK.
 | GitHub | [Marioiubas/chronos](https://github.com/Marioiubas/chronos), private | Work branch `claude/blissful-gates-63nq3i`, pushed under the user's standing authorization |
 | Hosted CI | Foundation CI (Temurin 25) | Not running: account Actions spending-limit/payment block |
 | Presentation | Draft deck outline with speaker notes, figure commands, live-demo plan, rehearsal checklist, defense questions | Figures regenerated; live-demo steps replayed through `LabController`. Not rehearsed by the student |
-| Future | None chosen after v1.17; eleven candidates for the owner in the [backlog](../99-claude/backlog.md) (see also the [roadmap](roadmap.md)) | Not started |
+| Future | v1.18 to v1.28, chosen after v1.17 (see the [backlog](../99-claude/backlog.md) and the [roadmap](roadmap.md)) | Not started |
 
 ## What v1.17 does
 

@@ -140,33 +140,35 @@ next starts.
    predecessor has not arrived, so that a window keeps its order; measured
    against the reordering EXP-0026 found.
 
-## Candidates after v1.17 (for the owner; none is chosen)
+## Chosen (2026-10-24: "okay go ahead with candidates 1-11 in order")
 
-Drawn from the open questions, the status note's "Not claimed" section, and
-the limits v1.16's and v1.17's plans record. None will be built until the
-owner chooses.
+After v1.17 the owner chose all eleven candidates below, in this order: v1.18
+to v1.28. Each still gets its ADR first, which sets its scope, and is finished
+and verified before the next starts. They were drawn from the open questions,
+the status note's "Not claimed" section, and the limits v1.16's and v1.17's
+plans record.
 
-1. **Clocks, continued:** seeded drift on every clock, a fast follower's
-   clock, and a lease counted from the first reply (EXP-0028).
-2. **Sessions, continued:** retried keep-alives, a bound on open sessions, and
-   registrations that are not run twice (EXP-0027).
-3. **Availability with client load:** the `confirmed` series beside commands
-   that actually commit, since a confirmed leader may still fail to commit
-   (EXP-0029).
-4. **Membership, continued:** catching a new server up before its change
-   starts, and joint consensus (EXP-0025).
-5. **Transfers to an automatic target,** the most caught-up follower
-   (EXP-0023).
-6. **Message sizes and chunked snapshots,** and no snapshot for a follower
-   one reply behind (EXP-0024).
-7. **Per-link latency,** so that a follower read can be nearer than the
-   leader and the follower-read trade-off can turn (EXP-0026, EXP-0031).
-8. **Reads ordered after a client's own writes,** on top of v1.17's FIFO
-   order (ADR-0028).
-9. **A graphical time axis in the laboratory** beside the event log and
-   rewind.
-10. **Disk faults:** durable writes that are not atomic or are lost.
-11. **Replayable runs from files:** an event schema for persisted runs.
+- [ ] v1.18 **clocks, continued:** seeded drift on every clock, a fast
+  follower's clock, and a lease counted from the first reply (EXP-0028).
+- [ ] v1.19 **sessions, continued:** retried keep-alives, a bound on open
+  sessions, and registrations that are not run twice (EXP-0027).
+- [ ] v1.20 **availability with client load:** the `confirmed` series beside
+  commands that actually commit, since a confirmed leader may still fail to
+  commit (EXP-0029).
+- [ ] v1.21 **membership, continued:** catching a new server up before its
+  change starts, and joint consensus (EXP-0025).
+- [ ] v1.22 **transfers to an automatic target,** the most caught-up follower
+  (EXP-0023).
+- [ ] v1.23 **message sizes and chunked snapshots,** and no snapshot for a
+  follower one reply behind (EXP-0024).
+- [ ] v1.24 **per-link latency,** so that a follower read can be nearer than
+  the leader and the follower-read trade-off can turn (EXP-0026, EXP-0031).
+- [ ] v1.25 **reads ordered after a client's own writes,** on top of v1.17's
+  FIFO order (ADR-0028).
+- [ ] v1.26 **a graphical time axis in the laboratory** beside the event log
+  and rewind.
+- [ ] v1.27 **disk faults:** durable writes that are not atomic or are lost.
+- [ ] v1.28 **replayable runs from files:** an event schema for persisted runs.
 
 ## Open owner and course items
 
