@@ -38,6 +38,7 @@ explain-back observations separately from generated code explanations.
 - [2026-10-23 — v1.14 availability under message loss](2026-10-23-v1.14-confirmed-leader.md)
 - [2026-10-23 — v1.15 membership controls in the laboratory](2026-10-23-v1.15-lab-membership.md)
 - [2026-10-24 — v1.16 one probe round for many reads](2026-10-24-v1.16-one-round-for-many-reads.md)
+- [2026-10-24 — v1.17 FIFO client order as an option](2026-10-24-v1.17-fifo-client-order.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

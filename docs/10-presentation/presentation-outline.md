@@ -108,8 +108,9 @@ rule (current term only, hence the no-op), and the monitors' list.
   under a lease (slide 12n). Since v1.14, timelines also show whether the
   leader has heard from a majority lately (slide 12o). Since v1.15, the
   laboratory can add a spare and remove a member (slide 12p). Since v1.16, a
-  leader can confirm many reads with one probe round (slide 12q).
-- Not implemented: joint consensus and FIFO client order.
+  leader can confirm many reads with one probe round (slide 12q). Since v1.17,
+  a client can ask for FIFO order of its writes (slide 12r).
+- Not implemented: joint consensus.
 - The monitors check election safety, log matching, leader completeness, and
   state-machine safety on every trace. They can find counterexamples; they do not
   prove correctness.
@@ -401,7 +402,7 @@ from [EXP-0026](../06-experiments/EXP-0026-pipelining-and-follower-reads.md).
 - **The trade:** a follower read took about 1.7 times as long, and the
   busiest server handled 42% fewer messages (28% with jitter).
 - **Honest limits:** the leader runs one probe round per query; no FIFO
-  option; clients in fixed places.
+  option (one since v1.17, slide 12r); clients in fixed places.
 
 ## 12m. Result 14: what a session timeout keeps and costs (EXP-0027)
 
@@ -519,6 +520,33 @@ from
 - **Honest limits:** one demo, one cluster; load counted in messages, not
   in what they cost; a read that arrives during a round waits up to one more
   round trip.
+
+## 12r. Result 19: FIFO client order (EXP-0032)
+
+**Shows:** the summary lines of `pipeline 4 seed=1 jitter=2` (`reordered=1`)
+and `pipeline 4 fifo=on seed=1 jitter=2` (`held=5 reordered=0`), n4's
+`RequestHeld` lines from that golden master, and the `held_writes` and
+`client_finish` charts from
+[EXP-0032](../06-experiments/EXP-0032-fifo-client-order.md).
+
+**Notes:**
+- **New in v1.17:** an exactly-once client may ask for FIFO order
+  (`fifo=on`; Ongaro, §11.1.2). Each write names the one before it while that
+  has no success, and a leader holds a write until it has that one, then
+  appends the held writes behind it with one broadcast
+  ([ADR-0028](../05-decisions/0028-fifo-client-order.md)).
+- **Why it holds:** Log Matching puts the predecessor's entry before the
+  write's in every log, or the predecessor ran before. The oldest write
+  without a success names nobody, so it is never held.
+- **The mechanism, derived before the run:** without loss and with one
+  leader, a FIFO run holds a write exactly where its twin without FIFO order
+  would have appended one before its predecessor, and is otherwise the same
+  run. EXP-0032 confirmed it in every loss-free pair (0, 62, 100, and 100
+  runs held at jitter 2, exactly EXP-0026's runs that reordered); no FIFO run
+  reordered, and the price without loss was at most 8 ticks.
+- **Honest limits:** a lost write holds the writes behind it until it is
+  retried; reads are not ordered with writes; across a session expiry a
+  write may run again after later ones.
 
 ## 13. How it is verified
 

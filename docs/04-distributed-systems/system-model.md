@@ -98,6 +98,14 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   so step 3 of §6.4 holds for every read. The guarantee rests on the order of
   events, not on any latency: no read is given a round that was sent before
   it arrived.
+- **FIFO client order (v1.17, ADR-0028).** Opt-in per exactly-once client
+  (§11.1.2). Its writes name the write before them while that has no success,
+  and a leader holds a write until it has that one, in its log or its state
+  machine; the held writes are volatile and refused on a step-down or a
+  transfer. Then a client's first executions follow the order it issued its
+  writes. Across a session expiry a write that ran in the old session without
+  its success reaching the client runs again in the new one. Reads are not
+  ordered with writes. Without the option, ADR-0022's model stands.
 
 **Since v1.6** an experiment can set the fixed latency of every link per
 cluster ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).

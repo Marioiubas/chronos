@@ -746,6 +746,60 @@ would hide.
   [verification](../01-project/verification.md).
 - **Experiment:** EXP-0031, all nine hypotheses supported on seeds 101–200.
 
+## FIFO order checks (v1.17, implemented)
+
+- **Values** (`FifoOrderTest`): `after=` prints last and only when set; a
+  request names only a lower number, under a floor from 1 to that number, and
+  a keep-alive names none; `identity()` drops the floor and the predecessor;
+  `predecessor()` is an identity in the same session; `RequestHeld` needs a
+  predecessor; every `ClientPolicy.with...` keeps `fifo`, which only an
+  exactly-once policy may have.
+- **Client** (`RaftClientTest`, `SessionClientTest`, scripted servers): a
+  write names its outstanding previous write, skips reads, and names none once
+  that one succeeded; a window of 1 sends exactly what a plain client sends;
+  registering again resends in issue order with new numbers; a success for a
+  number from the old session completes nothing (and, without FIFO order,
+  still completes the write, as before).
+- **Leader** (`FifoOrderTest`, scripted peers): a write that arrives before
+  its predecessor is held and follows it into the log with one broadcast; a
+  chain arriving backwards; a predecessor in the log, compacted, or below the
+  floor releases at once; a newer copy replaces a held one; a step-down
+  refuses with no hint, a transfer with the target; a crash loses the held
+  writes, also when the server leads again; a follower refuses; two clients'
+  chains are independent.
+- **Monitor** (`FifoOrderTest`, hand-built traces): a write run before its
+  predecessor is caught, per incarnation; after it, or after a snapshot that
+  covers it, nothing; duplicates and expired copies are not checked; copies
+  that differ only in what they name are one request.
+- **Cluster** (`RaftClusterTest`): FIFO clients with four or eight writes in
+  flight, under jitter, loss, a leader crash, and a partition, seeds 1–20,
+  never reorder, never run a write twice, pass every monitor, and finish all
+  16 writes by t=1000; the same runs without FIFO order reorder (in at least
+  one run per window, as the test asserts; in 60 of 60 when last measured).
+  A leader elected again after a step-down releases no write it refused
+  (S4b). FIFO order and read batching survive each other's copies of a lab
+  setup. A registered FIFO client cut
+  off past its session timeout keeps its order across the expiry.
+- **Demo** (`PipelineScenarioTest`): without jitter a FIFO run is the plain
+  run but for `after=`, its name, and two summary fields; at seed 1 with
+  jitter 2 the plain run reorders and the FIFO run holds and does not; a FIFO
+  window of 1 equals a plain one, event for event and in every metric; no
+  FIFO window reorders at jitter 2 with 100‰; the summary's `held=` equals
+  `held_writes`.
+- **Commands, catalog, laboratory:** `pipeline 4 fifo=on`, `fifo=maybe`
+  refused, `raft fifo=on` an unknown option, `lab ... fifo=on` and its need
+  for clients (`CommandLineTest`); the four `pipeline-W-fifo` names in each
+  configuration (`ExperimentCommandsTest`); `metrics fifo` and its chart guard
+  (`ExperimentPlanTest`); `held_writes` counts the holds (`RunMetricsTest`);
+  the header's `fifo=on` (`LabScriptTest`); a lab script whose FIFO client's
+  second write is held (`LabClientsTest`).
+- **Fixtures:** `pipeline 4 fifo=on` at seed 0, and at seed 1 with jitter 2
+  (five holds, checked by hand), and the `experiment-fifo.plan` table, in
+  `verify`. Every earlier fixture is unchanged.
+- **Experiment:** EXP-0032 (2400 runs, H0–H6 supported): no FIFO run
+  reordered, and in every loss-free pair a FIFO run held a write exactly where
+  its twin reordered.
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action

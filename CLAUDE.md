@@ -21,7 +21,8 @@ v1.14 availability under message loss (ADR-0025, EXP-0029); v1.15 membership
 controls in the laboratory (ADR-0026, EXP-0030); v1.16 one probe round for many
 reads (ADR-0027, EXP-0031).
 **In progress:** the six milestones the owner chose after v1.11, in order
-(backlog): v1.17 FIFO client order as an option (ADR-0028) next.
+(backlog): v1.17 FIFO client order as an option (ADR-0028, EXP-0032), in its
+verification.
 Each needs an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are
@@ -95,8 +96,9 @@ going down for maintenance; ADR-0019),
 added and removed one at a time; the Raft demos and `lab` also take `leasevote=on`;
 ADR-0021),
 `java -jar build/chronos.jar pipeline 4` (any window; a client with writes in flight;
-ADR-0022), `java -jar build/chronos.jar readers follower` (or `read-index`; readers at
-followers or at the leader; `lab` also takes `clients=N reads=MODE window=W`, and
+ADR-0022; `fifo=on` gives the client FIFO order, ADR-0028), `java -jar build/chronos.jar
+readers follower` (or `read-index`; readers at followers or at the leader; `lab` also takes
+`clients=N reads=MODE window=W fifo=on`, and
 `spares=N`, servers a membership change can add, ADR-0026; the Raft demos and `lab`
 take `batchreads=on`, one probe round for many reads, ADR-0027),
 `java -jar build/chronos.jar sessions stop` (or `reregister`; registered clients, one cut
@@ -118,7 +120,8 @@ reordering, and session columns, and `metrics load` the busiest server, ADR-0022
 `expiry=T` in cluster lines and `metrics expiry` for registrations and expiries, ADR-0023;
 `metrics lease` for reads under a lease and fallbacks, ADR-0024; `metrics rounds` for the
 probe rounds leaders sent, ADR-0027; `series confirmed` for a
-leader that heard from a majority lately, with `unconfirmed_ticks`, ADR-0025).
+leader that heard from a majority lately, with `unconfirmed_ticks`, ADR-0025; `metrics fifo`
+for write copies leaders held back, ADR-0028).
 Generated outputs stay in ignored `build/`;
 committed datasets live in `docs/06-experiments/data/` and are regenerated at a clean revision.
 `tools/LabWalkthrough.java` checks the real window manually (Xvfb in the cloud session).

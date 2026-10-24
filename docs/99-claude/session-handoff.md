@@ -11,8 +11,12 @@ tags: [chronos]
 
 ## Current state (2026-10-24)
 
-**v0.1 through v1.16 are complete; v1.17 is next.** The owner chose each
-milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.16 are complete; v1.17 is in its verification** (probe and
+gate). The owner chose each milestone after the original roadmap ended at v1.0.
+- **v1.17 FIFO client order as an option:**
+  [ADR-0028](../05-decisions/0028-fifo-client-order.md),
+  [EXP-0032](../06-experiments/EXP-0032-fifo-client-order.md), and the
+  [v1.17 journal](../07-journal/2026-10-24-v1.17-fifo-client-order.md).
 - **v1.16 one probe round for many reads:**
   [ADR-0027](../05-decisions/0027-one-probe-round-for-many-reads.md),
   [EXP-0031](../06-experiments/EXP-0031-one-round-for-many-reads.md), and the
@@ -111,15 +115,15 @@ history; never edit a dataset by hand. Presentation figures:
 Other commands:
 - the demos `flood`, `raft`, `replicate`, `partition minority-leader|majority-leader`,
   `stale-leader`, `client MODE`, `stale-read MODE`, `handover VARIANT`,
-  `catch-up`, `membership VARIANT`, `pipeline WINDOW`, `readers MODE`,
+  `catch-up`, `membership VARIANT`, `pipeline WINDOW [fifo=on]`, `readers MODE`,
   `sessions stop|reregister`, and `drift lease|read-index RATE` (with
   `seed=… jitter=… loss=…`, and for the Raft demos `prevote=on`,
   `checkquorum=on`, `leasevote=on`, `snapshot=N`, `expiry=T`, `lease=B`, and
   `batchreads=on`), and `ordering`;
 - `lab`, which needs a display, with `clients=N reads=MODE window=W` for
-  clients, `expiry=T` for clients that register, `lease=B` (with
-  `leasevote=on` or `prevote=on`) for lease reads, and `batchreads=on` for a
-  leader that batches reads.
+  clients, `fifo=on` for their FIFO order, `expiry=T` for clients that
+  register, `lease=B` (with `leasevote=on` or `prevote=on`) for lease reads,
+  and `batchreads=on` for a leader that batches reads.
 
 **Checking the real window in a cloud session:** Xvfb is in the base image.
 
@@ -129,10 +133,12 @@ xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalk
 
 It saves screenshots, which the `Read` tool can show, and exits non-zero if
 parity fails. It also takes `snapshot=N`, `leasevote=on`, `expiry=T`, `batchreads=on`,
-`lease=B`, and `clients=N reads=MODE window=W` after the output directory; with
-clients it hands one a write and another a read, with `expiry=T` too it cuts
-the first client off for longer than the timeout, and with `lease=B` it shows
-the leader's lease and halves its clock. Run it under `timeout 300`; a failed
+`lease=B`, and `clients=N reads=MODE window=W fifo=on` after the output
+directory; with clients it hands one a write and another a read, with
+`expiry=T` too it cuts the first client off for longer than the timeout, with
+`lease=B` it shows the leader's lease and halves its clock, and with `fifo=on`
+(and a window of at least 2) it loses a client's write so that the next one is
+held. Run it under `timeout 300`; a failed
 walkthrough exits with status 1. `render` gives a headless PNG without any display.
 
 Use a full JDK 25 or newer. Refer to [setup](../01-project/setup.md).
@@ -158,18 +164,21 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: v1.17 FIFO client order
+## Next step: finish v1.17's verification
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
-("okay go ahead 1-6 in order"). v1.12 to v1.16 are complete; v1.17 follows,
-with its ADR first:
+("okay go ahead 1-6 in order"). v1.12 to v1.16 are complete, and v1.17 lacks
+only its probe record and gate:
 1. ~~session expiry, and client scenarios whose faults come at fixed ticks~~
    (v1.12, done);
 2. ~~lease-based reads with clocks that drift~~ (v1.13, done);
 3. ~~availability under loss~~ (v1.14, done);
 4. ~~membership controls in the laboratory~~ (v1.15, done);
 5. ~~one probe round for many reads~~ (v1.16, done);
-6. **v1.17: FIFO client order as an option** (ADR-0028 next).
+6. **v1.17: FIFO client order as an option** (ADR-0028; probe and gate).
+
+After v1.17 nothing is chosen: the [backlog](backlog.md) lists eleven
+candidates for the owner.
 
 At the owner's request ("map the plan for v 1.16 and v1.17 … with sub
 agents"), subagents planned and audited v1.16 and v1.17, and two builders
@@ -177,6 +186,18 @@ will build them in parallel; the lead reviews, fixes, and integrates them in
 order, each still with its ADR first, a pre-registered experiment, a probe,
 and a gate. The plans live in the session's scratch space, not in the
 repository; what reaches the branch is recorded in each milestone's journal.
+
+**Lessons from v1.17:**
+- Gate a fix on the option it serves. The old-session guard (a FIFO client
+  ignores a success from before its current session) changes nothing for a
+  client without FIFO order, so every earlier trace stayed byte for byte.
+- A rule that does several jobs is worth keeping simple. Naming only an
+  outstanding predecessor keeps a window of 1 identical to a plain client,
+  lets a write through when its predecessor's record is gone, and makes the
+  oldest write never held.
+- A pairwise prediction makes an experiment sharp when its counts are already
+  known: EXP-0026's published rows fixed how many runs would hold, so
+  EXP-0032 tested the pairing run by run instead.
 
 **Lessons from v1.16:**
 - An independent build audit checks the process as well as the code. It found

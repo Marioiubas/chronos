@@ -1065,5 +1065,33 @@ A batching leader (ADR-0027) keeps the reads that wait for the next round in
   suffixes, because it is a configuration flag like `-leaseB`, while a
   scenario's own parameter (a mode, a window) is part of its base name.
 
+## v1.17: the client's choice travels in its requests
+
+FIFO client order (ADR-0028) is a client option, not a server one.
+- **A policy component and a request field, not a server flag:**
+  `ClientPolicy.fifo` decides what the client sends, and `ClientRequest.after`
+  carries it. A leader acts only on a request that names a write, so a server
+  needs no configuration and every earlier run is unchanged. A `RaftConfig`
+  flag would have doubled the catalog without adding behavior. The policy
+  refuses FIFO order outside exactly-once, where a retry keeps its number.
+- **A value that knows its predecessor:** `RequestId.predecessor()` turns
+  `after` into the identity of the write before, in the same session, and
+  `identity()` (formerly `withoutFloor()`) drops what may differ between
+  copies: the floor and `after`. The leader's map, its log scan, and the
+  monitor compare identities, so two copies of one write are one request.
+  `compareTo` orders by `after` last, so it stays consistent with `equals`.
+- **A held-write record keyed by what it waits for:** `RaftNode` keeps
+  `TreeMap<RequestId, HeldWrite>` keyed by the predecessor's identity. A newer
+  copy replaces an older one by `put`; appending a request releases the chain
+  behind it with `remove`, one key at a time; a sorted map gives refusals a
+  fixed order. The record is private: nothing outside the leader sees it, and
+  the laboratory shows a hold only as a `RequestHeld` note.
+- **A question for the sessions, not their internals:** `Sessions.done`
+  answers whether the state machine ran a request or it lies below its
+  session's floor, so the leader does not reach into the session records.
+- **One guard, gated on the option:** the client ignores a success from
+  before its current session only with FIFO order, so a client without it
+  behaves exactly as before; a twin test pins both.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

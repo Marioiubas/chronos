@@ -3,7 +3,7 @@ title: "Raft invariants and evidence boundaries"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -27,6 +27,7 @@ member's durable log at the end of a run. Evidence:
 | Leader completeness | Committed entry is retained in leaders elected in later terms | Final logs, end-of-run form: every applied entry is on a majority and in the last leader's log |
 | State-machine safety | No two nodes apply different commands at the same log index | Trace, since v0.4, across nodes and incarnations |
 | Commit/apply discipline | Applied index ≤ commit index ≤ last local log index; monotonic advancement | Apply order is traced (1, 2, 3, … per incarnation); commit bounds are enforced in `RaftNode` and checked by scripted-peer tests |
+| FIFO client order (v1.17, [ADR-0028](../05-decisions/0028-fifo-client-order.md)) | A request whose entry names the client's write before it runs only after that write ran | Trace, since v1.17, per node incarnation: the write must be among those the incarnation ran, or those a snapshot it installed or restored covers. Duplicates and expired copies run nothing and are not checked. Not a full FIFO check: a write that names nobody is not checked, and `reordered_writes` measures order over first executions |
 
 Indexes are one-based; index 0 with term 0 means "before the first entry". Empty
 logs, stale replies, reordered replies, and even-sized clusters each have explicit

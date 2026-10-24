@@ -81,6 +81,13 @@ on its own.
   list beside the two it had. No message, observation, or class was added;
   `ClusterShape` keeps the flag, and `experiment` gains the optional `rounds`
   metric group.
+- Since v1.17 a `ClientPolicy` may ask for FIFO client order
+  ([ADR-0028](../05-decisions/0028-fifo-client-order.md)). The choice travels
+  in the requests: `ClientRequest` and `RequestId` may name the write before
+  them, and a leader holds a write back in a private map until it has that
+  write, observing `RequestHeld`. There is no server flag; `Sessions` answers
+  whether it has run a request. `LabSetup` carries the clients' choice. The
+  network, the trace format, and the experiment runner gained no special case.
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).

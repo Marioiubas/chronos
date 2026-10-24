@@ -112,7 +112,12 @@ next starts.
   served, `metrics rounds`, and `-batchreads` names for the readers demos;
   [ADR-0027](../05-decisions/0027-one-probe-round-for-many-reads.md), EXP-0031,
   and the [v1.16 journal](../07-journal/2026-10-24-v1.16-one-round-for-many-reads.md).
-- [ ] v1.17 FIFO client order as an option.
+- [ ] **v1.17 FIFO client order as an option** (probe and gate remaining):
+  `fifo=on` for exactly-once clients, each write naming its outstanding
+  predecessor, a leader that holds a write until it has that one and appends
+  the held writes behind it, `metrics fifo`, and `pipeline-W-fifo`;
+  [ADR-0028](../05-decisions/0028-fifo-client-order.md), EXP-0032, and the
+  [v1.17 journal](../07-journal/2026-10-24-v1.17-fifo-client-order.md).
 
 ## Candidates (as listed after v1.11; all six chosen)
 
@@ -135,10 +140,38 @@ next starts.
    predecessor has not arrived, so that a window keeps its order; measured
    against the reordering EXP-0026 found.
 
+## Candidates after v1.17 (for the owner; none is chosen)
+
+Drawn from the open questions, the status note's "Not claimed" section, and
+the limits v1.16's and v1.17's plans record. None will be built until the
+owner chooses.
+
+1. **Clocks, continued:** seeded drift on every clock, a fast follower's
+   clock, and a lease counted from the first reply (EXP-0028).
+2. **Sessions, continued:** retried keep-alives, a bound on open sessions, and
+   registrations that are not run twice (EXP-0027).
+3. **Availability with client load:** the `confirmed` series beside commands
+   that actually commit, since a confirmed leader may still fail to commit
+   (EXP-0029).
+4. **Membership, continued:** catching a new server up before its change
+   starts, and joint consensus (EXP-0025).
+5. **Transfers to an automatic target,** the most caught-up follower
+   (EXP-0023).
+6. **Message sizes and chunked snapshots,** and no snapshot for a follower
+   one reply behind (EXP-0024).
+7. **Per-link latency,** so that a follower read can be nearer than the
+   leader and the follower-read trade-off can turn (EXP-0026, EXP-0031).
+8. **Reads ordered after a client's own writes,** on top of v1.17's FIFO
+   order (ADR-0028).
+9. **A graphical time axis in the laboratory** beside the event log and
+   rewind.
+10. **Disk faults:** durable writes that are not atomic or are lost.
+11. **Replayable runs from files:** an event schema for persisted runs.
+
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
-- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–78.
+- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–82.
 - [ ] Rewrite and rehearse the [presentation draft](../10-presentation/presentation-outline.md),
   including the AI-assistance slide, using the [rehearsal checklist](../10-presentation/rehearsal-checklist.md).
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.

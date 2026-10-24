@@ -331,6 +331,26 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     waits for an echo that never comes. Say why query 1 is answered only when
     query 2 arrives, with and without batching, and which line of
     `probeOrQueue` makes batching do the same.
+79. **Held exactly where the twin reorders (v1.17):** `pipeline 4 fifo=on
+    seed=1 jitter=2` holds five copies (t=47, two at t=51, two at t=62), and
+    the same run without FIFO order reorders a write. Using the golden master,
+    say why the two runs are the same up to the first hold, and derive by hand
+    why, without loss and with one leader, a FIFO run holds a write exactly
+    when its twin would have appended one before its predecessor (EXP-0032's
+    H3).
+80. **The old-session success (v1.17):** in `SessionClientTest`, a success for
+    x=1's number from session 3 arrives at t=9, after the client registered
+    again as session 9. Say what the FIFO client does with it and why, what
+    would go wrong if it completed x=1 there, and why the guard applies only
+    to clients with FIFO order (the non-FIFO twin in the same test).
+81. **Log Matching in a proof (v1.17):** ADR-0028's argument has a case where a
+    write's copy names no predecessor because the predecessor already
+    succeeded. Explain why that copy cannot run at or below the index where
+    the predecessor ran, using Leader Completeness and Log Matching for the
+    leader that answered.
+82. **Head-of-line blocking (v1.17):** in `LabClientsTest`, y=2 waits at n1
+    from t=95 to t=136. Say what it waits for, why the leader needs no timer
+    of its own, and which client timer brings y=1 back.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

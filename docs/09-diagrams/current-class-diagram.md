@@ -941,7 +941,7 @@ classDiagram
         +NodeId client
         +long sequence
         +long floor
-        +withoutFloor() RequestId
+        +identity() RequestId
     }
     class Sessions {
         -TreeMap executed
@@ -1254,3 +1254,65 @@ No new class: a third list of waiting reads in `RaftNode`, a flag in
 `RaftConfig` that every copy keeps, `Metric.Group.ROUNDS` with
 `PROBE_ROUNDS`, and `LabSetup.withBatchReads`
 ([ADR-0027](../05-decisions/0027-one-probe-round-for-many-reads.md)).
+
+## FIFO client order (v1.17)
+
+```mermaid
+classDiagram
+    class ClientPolicy {
+        <<record>>
+        +boolean fifo
+        +withFifo(boolean) ClientPolicy
+    }
+    class ClientRequest {
+        <<record>>
+        +long sequence
+        +String command
+        +long floor
+        +long session
+        +long after
+    }
+    class RequestId {
+        <<record>>
+        +long after
+        +identity() RequestId
+        +predecessor() Optional~RequestId~
+    }
+    class RequestHeld {
+        <<record>>
+        +RequestId request
+    }
+    class HeldWrite {
+        <<record>>
+        -RequestId request
+        -String command
+    }
+    class RaftNode {
+        -TreeMap~RequestId,HeldWrite~ heldWrites
+        -holds(RequestId) boolean
+        -refuseHeldWrites(NodeContext, NodeId)
+    }
+    class Sessions {
+        ~done(RequestId) boolean
+    }
+    class RaftClient {
+        -predecessorOf(Outstanding) long
+    }
+    class LabSetup {
+        +boolean fifo
+        +withFifo(boolean) LabSetup
+    }
+    RaftClient --> ClientPolicy
+    RaftClient ..> ClientRequest : names the write before
+    RaftNode *-- HeldWrite : keyed by the predecessor's identity
+    RaftNode ..> RequestHeld : observes
+    RaftNode ..> Sessions : done(predecessor)
+    HeldWrite --> RequestId
+    RequestHeld --> RequestId
+    LabSetup ..> ClientPolicy : withFifo
+```
+
+`RequestId.withoutFloor()` became `identity()`, which drops the floor and the
+predecessor. `Metric` gains the `FIFO` group with `held_writes`, and
+`PipelineScenario` a FIFO client and the catalog's `pipeline-W-fifo`
+([ADR-0028](../05-decisions/0028-fifo-client-order.md)).
