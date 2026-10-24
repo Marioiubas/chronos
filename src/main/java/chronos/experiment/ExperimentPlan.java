@@ -79,6 +79,13 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         public String format() {
             return "jitter=" + jitter + " loss=" + loss + (drift.isPresent() ? " drift=" + drift.getAsInt() : "");
         }
+
+        /** As a record prints, but without the drift when the line names none, as before ADR-0029. */
+        @Override
+        public String toString() {
+            return "Variation[jitter=" + jitter + ", loss=" + loss
+                    + (drift.isPresent() ? ", drift=" + drift.getAsInt() : "") + "]";
+        }
     }
 
     /** One run of the plan; without a cluster it runs on the scenario's own. */

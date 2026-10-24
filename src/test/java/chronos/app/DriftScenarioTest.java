@@ -331,6 +331,9 @@ public final class DriftScenarioTest {
         assertEquals(new NodeId(1), DriftScenario.run(ReadMode.LEASE, DriftScenario.Clock.FOLLOWERS, 3800, 5, 2,
                 RaftScenario.CONFIG, new NetworkConditions(0, 0, 0, 47)).cutOff());
         assertThrows(IllegalArgumentException.class, () -> DriftScenario.requireRate(0, 0));
+        // The check rounds down as the fault does: 3997 * 1001 / 1000 = 4000.997, and a clock at 1001 scaled by 3997
+        // runs at 4000, so the pair is accepted.
+        DriftScenario.requireRate(3997, 1);
         DriftScenario.requireRate(4000, 0);
     }
 

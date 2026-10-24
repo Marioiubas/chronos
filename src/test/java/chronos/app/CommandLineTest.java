@@ -4,6 +4,9 @@ import chronos.consensus.ReadMode;
 import chronos.network.NetworkConditions;
 import chronos.visualization.LabSetup;
 import java.awt.GraphicsEnvironment;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
@@ -251,6 +254,19 @@ public final class CommandLineTest {
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.labOptions(List.of("clients=1", "fifo=yes")));
     }
 
+    /** The last line the drift demo prints with {@code options}, run as the command line would run it. */
+    private static String lastLine(List<String> options) {
+        var captured = new ByteArrayOutputStream();
+        PrintStream original = System.out;
+        System.setOut(new PrintStream(captured, true, StandardCharsets.UTF_8));
+        try {
+            ChronosApplication.select("drift", options).run();
+        } finally {
+            System.setOut(original);
+        }
+        return captured.toString(StandardCharsets.UTF_8).lines().toList().getLast();
+    }
+
     private void driftAndTheFaultsClocksAreCheckedBeforeAnythingRuns() {
         // ADR-0029: drift=D for every demo but flood and for the lab; the drift demo's clock=leader|followers.
         assertEquals(new NetworkConditions(0, 0, 0, 47), ChronosApplication.raftOptions(List.of("drift=47")).conditions());
@@ -263,7 +279,10 @@ public final class CommandLineTest {
         assertTrue(ChronosApplication.select("raft", List.of("drift=300")) != null);
         assertTrue(ChronosApplication.select("drift", List.of("lease", "4000", "clock=followers")) != null);
         assertTrue(ChronosApplication.select("drift", List.of("read-index", "250", "clock=leader", "drift=900")) != null);
-        assertTrue(ChronosApplication.select("drift", List.of("lease", "100", "clock=followers", "clock=leader")) != null);
+        // Given twice, the last clock= wins: the leader's clock, as without the option, or the followers'.
+        assertEquals(lastLine(List.of("lease", "100")), lastLine(List.of("lease", "100", "clock=followers", "clock=leader")));
+        assertTrue(lastLine(List.of("lease", "100", "clock=leader", "clock=followers"))
+                .startsWith("# drift reads=lease clock=followers rate=100 "));
         assertTrue(ChronosApplication.select("flood", List.of("drift=0")) != null);
         assertEquals("The flood demo has no clocks to drift; drift=PER_MILLE is for the Raft demos and lab",
                 assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("drift=300")))

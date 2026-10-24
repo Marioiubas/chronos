@@ -119,6 +119,7 @@ public final class RaftNodeTest {
                 new TestCase("RaftNodeTest.majorityOfPreVotesStartsTheRealElection", suite::majorityOfPreVotesStartsTheRealElection),
                 new TestCase("RaftNodeTest.grantingAPreVoteChangesNothing", suite::grantingAPreVoteChangesNothing),
                 new TestCase("RaftNodeTest.voterRefusesEachPreVoteConditionAlone", suite::voterRefusesEachPreVoteConditionAlone),
+                new TestCase("RaftNodeTest.onlyALeaseBoundMakesAPreVoteVoterRefuseRealVotes", suite::onlyALeaseBoundMakesAPreVoteVoterRefuseRealVotes),
                 new TestCase("RaftNodeTest.refusalWithAHigherTermIsAdoptedButGrantsAreNot", suite::refusalWithAHigherTermIsAdoptedButGrantsAreNot),
                 new TestCase("RaftNodeTest.staleAndDuplicatePreVotesDoNotCount", suite::staleAndDuplicatePreVotesDoNotCount),
                 new TestCase("RaftNodeTest.preCandidateFollowsItsTermsLeaderAndIgnoresLateGrants", suite::preCandidateFollowsItsTermsLeaderAndIgnoresLateGrants),
@@ -610,6 +611,24 @@ public final class RaftNodeTest {
         leading.network().runUntil(new SimTime(10), 1000);
         assertEquals(Role.LEADER, leading.subject().state().role());
         assertEquals(List.of("t=10 PreVoteReply[term=1, granted=false]"), receivedOfKind(leading, N4, "PreVoteReply"));
+    }
+
+    private void onlyALeaseBoundMakesAPreVoteVoterRefuseRealVotes() {
+        // ADR-0024, corrected in v1.18: under PreVote alone a server that hears from a leader refuses pre-votes, and
+        // with a lease bound it refuses a real RequestVote too and keeps its term; without a lease bound it still
+        // grants one, as before the correction. n2's heartbeat of term 1 reaches n1 at t=2 (minimum timeout 50, so
+        // n1 hears from a leader until t=52); n3's RequestVote of term 2 reaches n1 at t=11.
+        for (boolean leased : List.of(false, true)) {
+            RaftConfig config = leased ? PRE_PATIENT.withLeaseBound(1100) : PRE_PATIENT;
+            var cluster = cluster(3, config, List.of(), Map.of(
+                    N2, List.of(new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0, List.of(), 0))),
+                    N3, List.of(new Planned(10, N1, new RaftMessage.RequestVote(2, 0, 0)))));
+            cluster.network().runUntil(new SimTime(13), 1000);
+            assertEquals(List.of(leased ? "t=12 VoteReply[term=1, granted=false]" : "t=12 VoteReply[term=2, granted=true]"),
+                    receivedOfKind(cluster, N3, "VoteReply"));
+            assertEquals(leased ? new RaftState(1, Role.FOLLOWER, null, N2) : new RaftState(2, Role.FOLLOWER, N3, null),
+                    cluster.subject().state());
+        }
     }
 
     private void refusalWithAHigherTermIsAdoptedButGrantsAreNot() {

@@ -112,7 +112,11 @@ public final class ExperimentPlanTest {
         assertRejected("at least one scenario", base + "conditions jitter=0 loss=0\n");
         assertRejected("at least one conditions", base + "scenario a\n");
         assertRejected("Repeated scenario: a", base + "scenario a\nscenario a\nconditions jitter=0 loss=0\n");
-        assertRejected("Repeated conditions", base + "scenario a\nconditions jitter=0 loss=0\nconditions jitter=0 loss=0\n");
+        // The message keeps its pre-ADR-0029 text without a drift, and names a drift when the lines do.
+        assertRejected("Repeated conditions: Variation[jitter=0, loss=0]",
+                base + "scenario a\nconditions jitter=0 loss=0\nconditions jitter=0 loss=0\n");
+        assertRejected("Repeated conditions: Variation[jitter=0, loss=0, drift=47]",
+                base + "scenario a\nconditions jitter=0 loss=0 drift=47\nconditions jitter=0 loss=0 drift=47\n");
         assertRejected("Each chart metric may appear once",
                 base + "scenario a\nconditions jitter=0 loss=0\nchart events\nchart events\n");
         assertRejected("Each series may appear once",

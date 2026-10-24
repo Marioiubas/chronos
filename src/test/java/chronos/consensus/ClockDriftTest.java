@@ -21,7 +21,8 @@ public final class ClockDriftTest {
         var suite = new ClockDriftTest();
         return List.of(
                 new TestCase("ClockDriftTest.everyServersClockDriftsAndNoClientsDoes", suite::everyServersClockDriftsAndNoClientsDoes),
-                new TestCase("ClockDriftTest.aFastFollowerDeposesTheLeaderOnlyWithoutPreVote", suite::aFastFollowerDeposesTheLeaderOnlyWithoutPreVote)
+                new TestCase("ClockDriftTest.aFastFollowerDeposesTheLeaderOnlyWithoutPreVote", suite::aFastFollowerDeposesTheLeaderOnlyWithoutPreVote),
+                new TestCase("ClockDriftTest.aSpareIsAServerAndItsClockDriftsToo", suite::aSpareIsAServerAndItsClockDriftsToo)
         );
     }
 
@@ -53,6 +54,16 @@ public final class ClockDriftTest {
         assertEquals(Map.of(1L, new NodeId(4)), RaftInvariants.leaders(network.trace()));
         assertTrue(lines(cluster).contains("t=25 NOTE n4 RaftState[term=1, role=LEADER, votedFor=n4, leader=n4]"));
         assertEquals(List.of(), cluster.violations());
+    }
+
+    private void aSpareIsAServerAndItsClockDriftsToo() {
+        // ADR-0029 item 3: RaftCluster names its servers, members and spares. Seed 0, drift 300: n1 to n5 draw 758, 713,
+        // 922, 1194, and 1120 as before, and the spare n6 draws 336 of 0..600 on its own stream, so it runs at 1036.
+        var cluster = RaftCluster.withSpares(Topology.fullMesh(6, 2), TIMING, new NetworkConditions(0, 0, 0, 300),
+                Map.of(), List.of(new NodeId(6)));
+        assertEquals(List.of("t=0 CLOCK n1 rate=758", "t=0 CLOCK n2 rate=713", "t=0 CLOCK n3 rate=922",
+                "t=0 CLOCK n4 rate=1194", "t=0 CLOCK n5 rate=1120", "t=0 CLOCK n6 rate=1036"), lines(cluster));
+        assertEquals(6L, cluster.network().draws());
     }
 
     private void aFastFollowerDeposesTheLeaderOnlyWithoutPreVote() {

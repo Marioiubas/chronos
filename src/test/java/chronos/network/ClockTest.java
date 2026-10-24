@@ -234,6 +234,8 @@ public final class ClockTest {
         assertEquals(0L, exact.draws());
         assertEquals(1000, exact.clockRate(N1));
         assertTrue(TraceFormat.header("x", pair(), exact.conditions()).endsWith(" loss=0"));
+        // Even without drift the call counts as the one allowed.
+        assertThrows(IllegalStateException.class, () -> exact.driftClocks(List.of(N1)));
         // Only the named clocks drift: n2 stays exact and draws nothing.
         var one = new SimulatedNetwork(pair(), id -> idle(), new NetworkConditions(0, 0, 0, 300));
         one.driftClocks(List.of(N1));
