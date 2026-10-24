@@ -563,6 +563,12 @@ would hide.
   stopping client abandons everything, later inputs included; a re-registering
   one resends with new numbers, ignores refusals meanwhile and expiry answers
   about its old session; reserved commands refused.
+- **The floor and keep-alives** (corrected before v1.19): `SessionClientTest`
+  checks that a write sent while a keep-alive is unanswered carries the
+  keep-alive's number as its floor, and the next number once it is answered or
+  refused where it went; `RaftClusterTest` runs the schedule that broke the
+  monitor before the correction (seed 42, jitter 4: a write overtook a
+  keep-alive) and asserts the floor, the applied entries, and no violation.
 - **The monitor** (`SessionExpiryTest`, hand-built traces): a request run in a
   session never opened, expired, or another client's; an expired answer in an
   open or an implicit session; two servers expiring different sessions at one

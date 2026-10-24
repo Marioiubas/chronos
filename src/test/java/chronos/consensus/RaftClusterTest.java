@@ -57,7 +57,8 @@ public final class RaftClusterTest {
                 new TestCase("RaftClusterTest.fifoClientsNeverReorderUnderFaults", suite::fifoClientsNeverReorderUnderFaults),
                 new TestCase("RaftClusterTest.aRegisteredFifoClientKeepsItsOrderAcrossAnExpiry", suite::aRegisteredFifoClientKeepsItsOrderAcrossAnExpiry),
                 new TestCase("RaftClusterTest.aPreVoteGrantedBeforeAnEchoBecomesNoVoteAfterIt", suite::aPreVoteGrantedBeforeAnEchoBecomesNoVoteAfterIt),
-                new TestCase("RaftClusterTest.aFollowerThatRecoversKeepsTheLeasesPromise", suite::aFollowerThatRecoversKeepsTheLeasesPromise)
+                new TestCase("RaftClusterTest.aFollowerThatRecoversKeepsTheLeasesPromise", suite::aFollowerThatRecoversKeepsTheLeasesPromise),
+                new TestCase("RaftClusterTest.aKeepAliveOnItsWayHoldsTheFloor", suite::aKeepAliveOnItsWayHoldsTheFloor)
         );
     }
 
@@ -938,6 +939,36 @@ public final class RaftClusterTest {
         assertTrue(sentAt(cluster, 159, "n2->n7",
                 "QueryReply[sequence=3, answered=true, value=null, index=1, leaderHint=n2, lease=true]"));
         assertEquals(Map.of(1L, new NodeId(2), 6L, new NodeId(5)), RaftInvariants.leaders(network.trace()));
+        assertEquals(List.of(), cluster.violations());
+    }
+
+    private void aKeepAliveOnItsWayHoldsTheFloor() {
+        // ADR-0022 and ADR-0023 (corrected before v1.19), found by the v1.19 planner. Seed 42, latency 2,
+        // jitter 4, a session timeout of 100. Client n6, a window of 2, registers at t=40 (session 2, opened
+        // at t=55) and keeps alive every 10 ticks. Its keep-alive n6#2 leaves at t=65 for n1, the leader;
+        // x=0, handed over at t=66, leaves as n6#3. The jitter draws give the keep-alive 3 extra ticks and
+        // x=0 none: x=0 arrives at t=68 and is appended at index 3, the keep-alive at t=70, at index 4.
+        // Before the correction x=0 carried floor 3 (the lowest unanswered write), so applying index 3
+        // forgot number 2, and every server ignored the keep-alive at index 4 as a duplicate it had never
+        // executed. Now the keep-alive's number holds the floor until it is answered: x=0 carries floor 2,
+        // and the keep-alive runs.
+        var servers = List.of(new NodeId(1), new NodeId(2), new NodeId(3), new NodeId(4), new NodeId(5));
+        var policy = ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 40, 20).withWindow(2)
+                .withSession(new SessionPolicy(10, SessionPolicy.AfterExpiry.STOP));
+        var cluster = RaftCluster.withClients(Topology.fullMesh(6, 2), CONFIG.withSessionTimeout(100),
+                new NetworkConditions(42, 4, 0), Map.of(new NodeId(6), new RaftClient(servers, List.of(), policy)));
+        cluster.network().scheduleInput(new SimTime(66), new NodeId(6), new ClientCommand("x=0"));
+        cluster.network().runUntil(new SimTime(120), 100_000);
+        assertTrue(sentAt(cluster, 65, "n6->n1", "ClientRequest[sequence=2, command=keepalive, session=2]"));
+        assertTrue(sentAt(cluster, 66, "n6->n1", "ClientRequest[sequence=3, command=x=0, session=2, floor=2]"));
+        var appliedAtN1 = cluster.network().trace().stream()
+                .filter(event -> event instanceof TraceEvent.Observed(_, NodeId node, EntryApplied applied)
+                        && node.equals(new NodeId(1)) && applied.index() >= 3 && applied.index() <= 4)
+                .map(event -> ((EntryApplied) ((TraceEvent.Observed) event).observation()).toString()).toList();
+        assertEquals(List.of(
+                "EntryApplied[index=3, term=1, command=x=0, request=n6#3, session=2, floor=2, duplicate=false, time=68]",
+                "EntryApplied[index=4, term=1, command=keepalive, request=n6#2, session=2, duplicate=false, time=70]"),
+                appliedAtN1);
         assertEquals(List.of(), cluster.violations());
     }
 }

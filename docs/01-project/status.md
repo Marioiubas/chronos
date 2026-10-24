@@ -343,6 +343,15 @@ Design: [ADR-0024](../05-decisions/0024-lease-reads.md).
   expired answer is never given in an open or implicit session; a server
   expires only open sessions, just before its next index; every server
   expires the same sessions at each index.
+- **A correction found while planning v1.19** (ADR-0022 and ADR-0023,
+  corrected): a keep-alive's number holds the floor that a client with a
+  window above 1 sends with its writes, until a success answers it or the
+  server it went to refuses it. Before, a write could overtake a keep-alive
+  under jitter, its floor made the session forget the keep-alive's number,
+  and every server ignored the keep-alive as a duplicate it had never
+  executed: a monitor violation, reachable only in the laboratory with
+  `expiry=T` and `window=W`. No packaged fixture or committed dataset
+  changed.
 - **The demo:** `sessions stop|reregister`: a steady client, a client cut off
   for 100 ticks at fixed ticks whatever it has done by then, and four
   visitors, with a timeout of 60 (`expiry=T` changes it).

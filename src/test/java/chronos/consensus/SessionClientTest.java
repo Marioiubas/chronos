@@ -31,7 +31,9 @@ public final class SessionClientTest {
                 new TestCase("SessionClientTest.aReregisteringClientResendsWithNewNumbersInItsNewSession", suite::aReregisteringClientResendsWithNewNumbersInItsNewSession),
                 new TestCase("SessionClientTest.sessionPoliciesAndReservedCommands", suite::sessionPoliciesAndReservedCommands),
                 new TestCase("SessionClientTest.aFifoClientRegisteringAgainResendsInIssueOrder", suite::aFifoClientRegisteringAgainResendsInIssueOrder),
-                new TestCase("SessionClientTest.aFifoClientIgnoresASuccessFromItsOldSession", suite::aFifoClientIgnoresASuccessFromItsOldSession)
+                new TestCase("SessionClientTest.aFifoClientIgnoresASuccessFromItsOldSession", suite::aFifoClientIgnoresASuccessFromItsOldSession),
+                new TestCase("SessionClientTest.anUnansweredKeepAliveHoldsTheFloor", suite::anUnansweredKeepAliveHoldsTheFloor),
+                new TestCase("SessionClientTest.aKeepAliveRefusedWhereItWentReleasesTheFloor", suite::aKeepAliveRefusedWhereItWentReleasesTheFloor)
         );
     }
 
@@ -212,6 +214,41 @@ public final class SessionClientTest {
         assertThrows(IllegalArgumentException.class, () -> new SessionOpened(0, 1));
         assertThrows(IllegalArgumentException.class, () -> new SessionOpened(2, 0));
         assertThrows(IllegalArgumentException.class, () -> new SessionLost(0));
+    }
+
+    /** A client with a window of 2 and a keep-alive every 5 ticks, registered by n1 as session 2 at t=3. */
+    private static RaftClient keepingAliveWithAWindow() {
+        return new RaftClient(SERVERS, List.of(), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 10).withWindow(2)
+                .withSession(new SessionPolicy(5, SessionPolicy.AfterExpiry.STOP)));
+    }
+
+    private void anUnansweredKeepAliveHoldsTheFloor() {
+        // Corrected before v1.19 (ADR-0022, ADR-0023; Ongaro 2014, §6.3: the floor is the lowest number without a
+        // response). Keep-alive 2 goes to n1 at t=8 (arrives t=9); x=1, handed over at t=9 before it is answered,
+        // carries floor 2, not 3, so a leader that appends x=1 first cannot forget number 2 before the keep-alive
+        // runs. n1's success for it arrives at t=10; x=2, handed over at t=11, carries floor 3.
+        var setup = setup(4, keepingAliveWithAWindow(), plans(
+                N1, List.of(to4(2, new RegisterReply(1, 2, N1)), to4(9, new ClientReply(2, true, N1)))));
+        setup.network().scheduleInput(new SimTime(9), N4, new ClientCommand("x=1"));
+        setup.network().scheduleInput(new SimTime(11), N4, new ClientCommand("x=2"));
+        run(setup, 13);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
+                "n1 t=10 ClientRequest[sequence=3, command=x=1, session=2, floor=2]",
+                "n1 t=12 ClientRequest[sequence=4, command=x=2, session=2, floor=3]"), setup.requests());
+    }
+
+    private void aKeepAliveRefusedWhereItWentReleasesTheFloor() {
+        // Corrected before v1.19. Keep-alive 2 goes to n1 at t=8; n1 refuses it with n2 as the hint (arrives t=10).
+        // The server it went to appended nothing, and it is never sent again, so its number no longer holds the
+        // floor: x=1, handed over at t=11, goes to n2 with floor 3.
+        var setup = setup(4, keepingAliveWithAWindow(), plans(
+                N1, List.of(to4(2, new RegisterReply(1, 2, N1)), to4(9, new ClientReply(2, false, N2)))));
+        setup.network().scheduleInput(new SimTime(11), N4, new ClientCommand("x=1"));
+        run(setup, 13);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
+                "n2 t=12 ClientRequest[sequence=3, command=x=1, session=2, floor=3]"), setup.requests());
     }
 
     /** Session 3 at t=3, a succeeds at t=5, the session expires at t=7, and session 9 opens at t=9. */

@@ -35,7 +35,8 @@ import java.util.TreeSet;
  * <p>Since v1.12 (ADR-0023) a client whose policy has a {@link SessionPolicy} registers at its start
  * tick, retrying like a write, and starts its operations once registered; its writes then name its
  * session. Each keep-alive interval that passes with nothing outstanding, it sends a keep-alive,
- * which is not retried: an unanswered one only moves its guess at the leader. Told its session
+ * which is not retried: an unanswered one only moves its guess at the leader. Until it is answered, its
+ * number holds the floor that writes carry, since it may still be appended (corrected before v1.19). Told its session
  * expired, it stops, abandoning every operation it has not finished and any handed to it later, or
  * registers again and resends its outstanding operations in the new session.
  *
@@ -126,7 +127,13 @@ public final class RaftClient implements NodeBehavior {
     private final TreeMap<Integer, Outstanding> slots = new TreeMap<>();
     /** Which operation each sequence number was for. */
     private final TreeMap<Long, Integer> operationOf = new TreeMap<>();
-    /** Sequence numbers of writes sent without a success reply yet: the lowest is the floor (ADR-0022). */
+    /**
+     * Sequence numbers of writes, and of keep-alives, sent without an answer yet: the lowest is the floor
+     * (ADR-0022). A keep-alive goes through the log with a number of its own, so the floor must not pass it while
+     * it may still be appended (Ongaro 2014, §6.3: "the lowest sequence number for which it has not yet received a
+     * response"). A keep-alive leaves on a success, or on a refusal from the server it was sent to, which appended
+     * nothing; it is never sent again.
+     */
     private final TreeSet<Long> unanswered = new TreeSet<>();
     /** The client's guess at the leader, where writes and leader reads go. */
     private NodeId guess;
@@ -590,12 +597,19 @@ public final class RaftClient implements NodeBehavior {
             return;
         }
         keepAliveSequence = nextSequence++;
+        unanswered.add(keepAliveSequence); // the floor waits for it (ADR-0022, corrected before v1.19)
         keepAliveTarget = guess;
         context.send(guess, new ClientRequest(keepAliveSequence, RaftNode.KEEPALIVE, 0, session));
     }
 
-    /** A refusal of the latest keep-alive moves the guess to the hint, or else to the next server, unless it moved already. */
+    /**
+     * A refusal of the latest keep-alive moves the guess to the hint, or else to the next server, unless it moved
+     * already. A success, or a refusal from the server it went to, answers it: its number no longer holds the floor.
+     */
     private void onKeepAliveReply(NodeId source, ClientReply reply) {
+        if (reply.applied() || source.equals(keepAliveTarget)) {
+            unanswered.remove(reply.sequence());
+        }
         keepAliveSequence = 0;
         if (!reply.applied() && source.equals(keepAliveTarget) && guess.equals(keepAliveTarget)) {
             boolean useful = reply.leaderHint() != null && servers.contains(reply.leaderHint());

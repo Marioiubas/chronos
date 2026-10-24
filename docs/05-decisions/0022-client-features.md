@@ -3,7 +3,7 @@ title: "ADR-0022 — Client features: several requests in flight, follower reads
 type: adr
 status: accepted
 created: 2026-10-22
-updated: 2026-10-22
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -68,12 +68,27 @@ Ongaro's dissertation (PDF SHA-256 `c9b8a814…`, the copy read for ADR-0016):
    none, and prints as before; a client with a window of 1 sends none. A
    request's identity stays its client and sequence number: two copies of one
    request may carry different floors.
+   - **Corrected before v1.19 (2026-10-24):** a registered client's
+     keep-alives ([ADR-0023](0023-session-expiry.md), item 8) go through the
+     log with numbers of their own, so the floor counts them too: it is the
+     lowest number, write or keep-alive, without an answer (Ongaro 2014, §6.3,
+     p. 71: "the lowest sequence number for which it has not yet received a
+     response"). A keep-alive's number holds the floor until a success
+     answers it, or a refusal comes from the server it went to, which appended
+     nothing; it is never sent again. Before, a write sent while a keep-alive
+     was on its way could overtake it under jitter; applying the write raised
+     the floor past the keep-alive's number, and every server then ignored the
+     keep-alive as a duplicate it had never executed, which the monitor
+     reported. Found by the v1.19 planner (seed 42, jitter 4, a window of 2;
+     `RaftClusterTest`). Only clients with a window above 1 send floors, and
+     no packaged fixture or committed dataset has a registered one.
 4. **A session keeps a floor.** A client's session is a floor and the numbers
    executed at or above it. A request below the floor, or already executed, is
    a duplicate, ignored as in ADR-0016 (item 6). After an entry applies, the
    session's floor rises to the entry's floor, and smaller numbers are
    forgotten.
-   - **Why that is safe:** a number below the floor had a success reply, which
+   - **Why that is safe:** a number below the floor had a success reply (or,
+     for a keep-alive, a refusal from where it went; corrected before v1.19), which
      a leader sends only after applying that request's entry. The client sent
      the later request after that reply, so its entry comes after the earlier
      one in every log, and every server has executed the earlier one before it

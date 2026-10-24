@@ -3,7 +3,7 @@ title: "ADR-0023 — Session expiry: registered clients, the log's time, and fau
 type: adr
 status: accepted
 created: 2026-10-22
-updated: 2026-10-22
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -108,6 +108,14 @@ H2 were not supported for that reason, not because of the protocol.
    the metrics do not count it as a command. It is not retried: if it is
    refused, or unanswered by the next interval, the client only moves its
    guess at the leader (to the hint, else the next server).
+   - **Corrected before v1.19 (2026-10-24):** a keep-alive's number holds the
+     floor that a client with a window above 1 sends with its writes
+     ([ADR-0022](0022-client-features.md), item 3), until a success answers it
+     or the server it went to refuses it. Before, a write could overtake a
+     keep-alive under jitter and make every server ignore the keep-alive as a
+     duplicate it had never executed (`RaftClusterTest`). A lost keep-alive is
+     never answered, so its number stays the floor for the rest of the
+     session.
 9. **After an expiry.** A client that is told its session expired observes
    `SessionLost` and, by its policy, either:
    - **stops:** abandons every operation outstanding or waiting, and any it is
