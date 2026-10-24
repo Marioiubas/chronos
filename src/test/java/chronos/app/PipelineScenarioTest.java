@@ -9,6 +9,7 @@ import chronos.experiment.Metric;
 import chronos.experiment.RunMetrics;
 import chronos.experiment.ScenarioRun;
 import chronos.network.NetworkConditions;
+import chronos.network.TraceFormat;
 import java.util.List;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
@@ -24,7 +25,11 @@ public final class PipelineScenarioTest {
                 new TestCase("PipelineScenarioTest.aWiderWindowFinishesSoonerAndKeepsAWindowOfNumbers", suite::aWiderWindowFinishesSoonerAndKeepsAWindowOfNumbers),
                 new TestCase("PipelineScenarioTest.writesInFlightMayExecuteOutOfOrder", suite::writesInFlightMayExecuteOutOfOrder),
                 new TestCase("PipelineScenarioTest.runsOnOtherClusterSizesAndParsesItsWindow", suite::runsOnOtherClusterSizesAndParsesItsWindow),
-                new TestCase("PipelineScenarioTest.renderingRepeatsAndSummarizes", suite::renderingRepeatsAndSummarizes)
+                new TestCase("PipelineScenarioTest.renderingRepeatsAndSummarizes", suite::renderingRepeatsAndSummarizes),
+                new TestCase("PipelineScenarioTest.withoutJitterAFifoRunIsThePlainRunNamingPredecessors", suite::withoutJitterAFifoRunIsThePlainRunNamingPredecessors),
+                new TestCase("PipelineScenarioTest.withJitterFifoOrderHoldsWhereThePlainRunReorders", suite::withJitterFifoOrderHoldsWhereThePlainRunReorders),
+                new TestCase("PipelineScenarioTest.aFifoWindowOfOneIsThePlainWindowOfOne", suite::aFifoWindowOfOneIsThePlainWindowOfOne),
+                new TestCase("PipelineScenarioTest.fifoWindowsNeverReorderUnderJitterAndLoss", suite::fifoWindowsNeverReorderUnderJitterAndLoss)
         );
     }
 
@@ -34,6 +39,21 @@ public final class PipelineScenarioTest {
 
     private static long value(RunMetrics metrics, Metric metric) {
         return metrics.get(metric).orElseThrow();
+    }
+
+    /** ADR-0028: the demo's run on its five servers, with FIFO order or without. */
+    private static PipelineScenario.Run run(int window, boolean fifo, NetworkConditions conditions) {
+        return PipelineScenario.run(window, fifo, RaftScenario.NODES, RaftScenario.LATENCY, RaftScenario.CONFIG, conditions);
+    }
+
+    private static List<String> lines(PipelineScenario.Run run) {
+        return run.cluster().network().trace().stream().map(TraceFormat::line).toList();
+    }
+
+    /** The {@code held=N} field of a FIFO summary line. */
+    private static long held(String summary) {
+        String field = summary.substring(summary.indexOf(" held=") + " held=".length());
+        return Long.parseLong(field.substring(0, field.indexOf(' ')));
     }
 
     private void aWiderWindowFinishesSoonerAndKeepsAWindowOfNumbers() {
@@ -117,5 +137,82 @@ public final class PipelineScenarioTest {
         assertTrue(value(metrics, Metric.CLIENT_COMPLETED) < 16);
         assertTrue(metrics.get(Metric.CLIENT_FINISH).isEmpty());
         assertEquals("none", PipelineScenario.text(metrics, Metric.CLIENT_FINISH));
+    }
+
+    private void withoutJitterAFifoRunIsThePlainRunNamingPredecessors() {
+        // ADR-0028: without jitter every write reaches the leader in the order it was sent, so nothing is held. The
+        // FIFO run is the plain one, but for its writes' after= fields, its name, and its summary's two fields.
+        var plain = PipelineScenario.render(4, RaftScenario.CONFIG, NetworkConditions.FIXED);
+        var fifo = PipelineScenario.render(4, true, RaftScenario.CONFIG, NetworkConditions.FIXED);
+        assertEquals(plain.size(), fifo.size());
+        assertEquals(plain.getFirst().replace("scenario=raft-pipeline-4 ", "scenario=raft-pipeline-4-fifo "),
+                fifo.getFirst());
+        assertTrue(fifo.getFirst().contains("scenario=raft-pipeline-4-fifo "));
+        assertEquals("# pipeline client=n6 window=4 fifo=on finish=72 completed=16/16 duplicates=0 reordered=0 held=0"
+                + " x@n1=16 session-size=4 leaders=term1:n1 converged=yes invariants=ok", fifo.getLast());
+        long named = 0;
+        for (int i = 1; i < plain.size() - 1; i++) {
+            named += fifo.get(i).contains(", after=") ? 1 : 0;
+            assertEquals(plain.get(i), fifo.get(i).replaceAll(", after=[0-9]+", ""));
+        }
+        assertTrue(named > 0);
+        assertEquals(List.of(), fifo.stream().filter(line -> line.contains("RequestHeld")).toList());
+        // The configuration's suffixes follow the name.
+        assertTrue(PipelineScenario.render(2, true, RaftScenario.CONFIG.withPreVote(true), NetworkConditions.FIXED)
+                .getFirst().contains("scenario=raft-pipeline-2-fifo-prevote "));
+    }
+
+    private void withJitterFifoOrderHoldsWhereThePlainRunReorders() {
+        // Seed 1 at jitter 2, the smallest development seed where the plain run reorders with one leader (n4): the
+        // FIFO run holds some copies back and executes every write in order, so x ends at 16.
+        var conditions = new NetworkConditions(1, 2, 0);
+        String plain = PipelineScenario.render(4, RaftScenario.CONFIG, conditions).getLast();
+        String fifo = PipelineScenario.render(4, true, RaftScenario.CONFIG, conditions).getLast();
+        assertTrue(plain.contains(" reordered=1 "));
+        assertTrue(plain.contains(" leaders=term1:n4 "));
+        assertTrue(fifo.contains(" window=4 fifo=on "));
+        assertTrue(fifo.contains(" reordered=0 held="));
+        assertTrue(held(fifo) > 0);
+        assertTrue(fifo.contains(" x@n4=16 "));
+        assertTrue(fifo.endsWith(" invariants=ok"));
+        assertEquals(held(fifo), PipelineScenario.held(run(4, true, conditions).cluster()));
+    }
+
+    private void aFifoWindowOfOneIsThePlainWindowOfOne() {
+        // With one write at a time the previous write has always succeeded: nothing is named or held, and the runs are
+        // the same, event for event and in every metric, also under jitter and loss.
+        for (NetworkConditions base : List.of(new NetworkConditions(0, 0, 0), new NetworkConditions(0, 2, 0),
+                new NetworkConditions(0, 2, 50))) {
+            for (long seed = 1; seed <= 10; seed++) {
+                var conditions = new NetworkConditions(seed, base.maxJitterTicks(), base.lossPerMille());
+                var plain = run(1, false, conditions);
+                var fifo = run(1, true, conditions);
+                var fifoLines = lines(fifo);
+                assertEquals(lines(plain), fifoLines);
+                assertEquals(List.of(), fifoLines.stream().filter(line -> line.contains("after=")).toList());
+                assertEquals(0L, PipelineScenario.held(fifo.cluster()));
+                var plainMetrics = metrics(plain);
+                var fifoMetrics = metrics(fifo);
+                for (Metric metric : Metric.values()) {
+                    assertEquals(plainMetrics.get(metric), fifoMetrics.get(metric));
+                }
+            }
+        }
+        String summary = PipelineScenario.render(1, true, RaftScenario.CONFIG, NetworkConditions.FIXED).getLast();
+        assertTrue(summary.startsWith("# pipeline client=n6 window=1 fifo=on "));
+        assertTrue(summary.contains(" reordered=0 held=0 "));
+    }
+
+    private void fifoWindowsNeverReorderUnderJitterAndLoss() {
+        // Development seeds 1-10 at jitter 2 with 100 per thousand lost: lost writes hold their successors until
+        // they are retried, and nothing executes out of order. The monitor checks each run, its FIFO rule included.
+        for (int window : List.of(2, 4, 8)) {
+            for (long seed = 1; seed <= 10; seed++) {
+                var metrics = metrics(run(window, true, new NetworkConditions(seed, 2, 100)));
+                assertEquals(0L, value(metrics, Metric.REORDERED_WRITES));
+                assertEquals(0L, value(metrics, Metric.VIOLATIONS));
+                assertEquals(0L, value(metrics, Metric.CLIENT_DUPLICATES));
+            }
+        }
     }
 }

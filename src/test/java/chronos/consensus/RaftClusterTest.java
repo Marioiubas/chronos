@@ -2,6 +2,9 @@ package chronos.consensus;
 
 import chronos.core.NodeId;
 import chronos.core.SimTime;
+import chronos.experiment.Metric;
+import chronos.experiment.RunMetrics;
+import chronos.experiment.ScenarioRun;
 import chronos.network.NetworkConditions;
 import chronos.network.Topology;
 import chronos.network.TraceEvent;
@@ -49,8 +52,87 @@ public final class RaftClusterTest {
                 new TestCase("RaftClusterTest.sparesAreValidatedServers", suite::sparesAreValidatedServers),
                 new TestCase("RaftClusterTest.membershipChangesKeepEveryInvariantUnderFaults", suite::membershipChangesKeepEveryInvariantUnderFaults),
                 new TestCase("RaftClusterTest.pipelinedClientsKeepEveryInvariantAndForgetBelowTheirFloors", suite::pipelinedClientsKeepEveryInvariantAndForgetBelowTheirFloors),
-                new TestCase("RaftClusterTest.followerReadsAreNeverStaleUnderFaults", suite::followerReadsAreNeverStaleUnderFaults)
+                new TestCase("RaftClusterTest.followerReadsAreNeverStaleUnderFaults", suite::followerReadsAreNeverStaleUnderFaults),
+                new TestCase("RaftClusterTest.fifoClientsNeverReorderUnderFaults", suite::fifoClientsNeverReorderUnderFaults),
+                new TestCase("RaftClusterTest.aRegisteredFifoClientKeepsItsOrderAcrossAnExpiry", suite::aRegisteredFifoClientKeepsItsOrderAcrossAnExpiry)
         );
+    }
+
+    /** n6's writes {@code x=1} to {@code x=16}. */
+    private static List<String> sixteenWrites() {
+        var writes = new ArrayList<String>();
+        for (int write = 1; write <= 16; write++) {
+            writes.add("x=" + write);
+        }
+        return writes;
+    }
+
+    /**
+     * Five servers and client n6 on a full mesh with latency 2. Run to t=80; crash the leader then, if there is
+     * one, until t=140; cut n1 and n2 off from t=160 to t=220; run to t=600. The run's metrics.
+     */
+    private static RunMetrics fifoRunUnderFaults(ClientPolicy policy, NetworkConditions conditions, List<String> violations) {
+        var servers = List.of(new NodeId(1), new NodeId(2), new NodeId(3), new NodeId(4), new NodeId(5));
+        var cluster = RaftCluster.withClients(Topology.fullMesh(6, 2), CONFIG, conditions,
+                Map.of(new NodeId(6), new RaftClient(servers, sixteenWrites(), policy)));
+        long events = cluster.network().runUntil(new SimTime(80), 1_000_000);
+        cluster.currentLeader().ifPresent(leader -> {
+            cluster.network().scheduleCrash(new SimTime(80), leader);
+            cluster.network().scheduleRecover(new SimTime(140), leader);
+        });
+        cluster.network().schedulePartition(new SimTime(160), List.of(new NodeId(1), new NodeId(2)));
+        cluster.network().scheduleHeal(new SimTime(220));
+        events += cluster.network().runUntil(new SimTime(600), 1_000_000);
+        violations.addAll(cluster.violations());
+        return RunMetrics.of(new ScenarioRun(cluster, events));
+    }
+
+    private void fifoClientsNeverReorderUnderFaults() {
+        // ADR-0028: a FIFO client with four or eight writes in flight, under jitter 3 and loss of 0, 100, or 200 per
+        // thousand, a leader crash, and a partition, seeds 1-20. Its writes never execute out of order, none runs
+        // twice, and the monitors (the FIFO rule included) find nothing. Not every run finishes by t=600: a lost
+        // write holds its successors until it is retried. The same runs without FIFO order do reorder.
+        for (int window : List.of(4, 8)) {
+            var policy = ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 40, 20).withWindow(window);
+            long plainRunsReordered = 0;
+            for (int loss : List.of(0, 100, 200)) {
+                for (long seed = 1; seed <= 20; seed++) {
+                    var conditions = new NetworkConditions(seed, 3, loss);
+                    var violations = new ArrayList<String>();
+                    var fifo = fifoRunUnderFaults(policy.withFifo(true), conditions, violations);
+                    assertEquals(List.of(), violations);
+                    assertEquals(0L, fifo.get(Metric.REORDERED_WRITES).orElseThrow());
+                    assertEquals(0L, fifo.get(Metric.CLIENT_DUPLICATES).orElseThrow());
+                    var plain = fifoRunUnderFaults(policy, conditions, violations);
+                    assertEquals(List.of(), violations);
+                    plainRunsReordered += plain.get(Metric.REORDERED_WRITES).orElseThrow() > 0 ? 1 : 0;
+                }
+            }
+            assertTrue(plainRunsReordered > 0);
+        }
+    }
+
+    private void aRegisteredFifoClientKeepsItsOrderAcrossAnExpiry() {
+        // ADR-0028 with ADR-0023: sessions expire after 60 ticks; client n6 keeps its session alive every 30 ticks
+        // and registers again after an expiry. Cut off from t=60 to t=160, its session expires in most runs; it then
+        // resends its outstanding writes in the order it issued them. Nothing executes out of order, across the
+        // expiry too, and the monitors find nothing.
+        var servers = List.of(new NodeId(1), new NodeId(2), new NodeId(3), new NodeId(4), new NodeId(5));
+        var policy = ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 40, 20).withWindow(4).withFifo(true)
+                .withSession(new SessionPolicy(30, SessionPolicy.AfterExpiry.REREGISTER));
+        long runsWithAnExpiry = 0;
+        for (long seed = 1; seed <= 20; seed++) {
+            var cluster = RaftCluster.withClients(Topology.fullMesh(6, 2), CONFIG.withSessionTimeout(60),
+                    new NetworkConditions(seed, 2, 50), Map.of(new NodeId(6), new RaftClient(servers, sixteenWrites(), policy)));
+            cluster.network().schedulePartition(new SimTime(60), List.of(new NodeId(6)));
+            cluster.network().scheduleHeal(new SimTime(160));
+            long events = cluster.network().runUntil(new SimTime(700), 1_000_000);
+            assertEquals(List.of(), cluster.violations());
+            assertEquals(0L, RunMetrics.of(new ScenarioRun(cluster, events)).get(Metric.REORDERED_WRITES).orElseThrow());
+            runsWithAnExpiry += cluster.network().trace().stream()
+                    .anyMatch(event -> event instanceof TraceEvent.Observed(_, _, SessionLost _)) ? 1 : 0;
+        }
+        assertTrue(runsWithAnExpiry > 0);
     }
 
     private void currentLeaderIgnoresCrashedNodes() {
