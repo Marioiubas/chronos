@@ -9,7 +9,8 @@ import java.util.Locale;
  * {@link Group#TRANSFERS} metrics (ADR-0019), the {@link Group#SNAPSHOTS} metrics (ADR-0020), the
  * {@link Group#MEMBERSHIP} metrics (ADR-0021), the {@link Group#SESSIONS} and {@link Group#LOAD}
  * metrics (ADR-0022), the {@link Group#EXPIRY} metrics (ADR-0023), the {@link Group#LEASE} metrics
- * (ADR-0024), and the {@link Group#ROUNDS} metrics (ADR-0027) are columns only in plans that ask for them.
+ * (ADR-0024), the {@link Group#ROUNDS} metrics (ADR-0027), and the {@link Group#FIFO} metrics (ADR-0028)
+ * are columns only in plans that ask for them.
  */
 public enum Metric {
     /** Scheduler events processed. */
@@ -116,14 +117,16 @@ public enum Metric {
      * with a round (ADR-0027). With a lease bound every broadcast is a round of its own and the messages carry its
      * number, so this then counts broadcasts, not read rounds.
      */
-    PROBE_ROUNDS(Group.ROUNDS);
+    PROBE_ROUNDS(Group.ROUNDS),
+    /** Write copies leaders held back until the write they name reached their log (ADR-0028). */
+    HELD_WRITES(Group.FIFO);
 
     /**
      * Which metrics a plan gets: always {@link #RUN}; each other group with the plan line
      * {@code metrics LABEL}, for example {@code metrics clients}.
      */
     public enum Group {
-        RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP, SESSIONS, LOAD, EXPIRY, LEASE, ROUNDS;
+        RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP, SESSIONS, LOAD, EXPIRY, LEASE, ROUNDS, FIFO;
 
         /** The name a {@code metrics} line uses, for example {@code clients}. */
         public String label() {

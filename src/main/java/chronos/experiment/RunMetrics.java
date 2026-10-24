@@ -18,6 +18,7 @@ import chronos.consensus.RaftNode;
 import chronos.consensus.RaftState;
 import chronos.consensus.ReadMode;
 import chronos.consensus.Reads;
+import chronos.consensus.RequestHeld;
 import chronos.consensus.Role;
 import chronos.consensus.SessionExpired;
 import chronos.consensus.SnapshotInstalled;
@@ -38,8 +39,8 @@ import java.util.TreeSet;
 /**
  * Every {@link Metric} of one finished run, computed from the typed trace and the final
  * cluster, never from text. A value is missing only where a metric says so. Client, read,
- * transfer, snapshot, membership, and session metrics, and probe rounds (ADR-0016, ADR-0018, ADR-0019,
- * ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0027) are 0 in a run without them, except {@link Metric#CLIENT_FINISH}, which is then missing; {@link Metric#ENTRIES_SENT} and {@link Metric#MAX_LOG} are measured
+ * transfer, snapshot, membership, session, and FIFO metrics, and probe rounds (ADR-0016, ADR-0018, ADR-0019,
+ * ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0027, ADR-0028) are 0 in a run without them, except {@link Metric#CLIENT_FINISH}, which is then missing; {@link Metric#ENTRIES_SENT} and {@link Metric#MAX_LOG} are measured
  * in every run. No-op, configuration, registration, and keep-alive entries are not client commands,
  * so the accepted and applied counts, and the client metrics, leave them out.
  */
@@ -92,6 +93,8 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         long expiredReplies = 0;
         // Probe rounds as leader, term, and round (ADR-0027).
         var rounds = new TreeSet<String>();
+        // ADR-0028: write copies leaders held back.
+        long held = 0;
         for (TraceEvent event : cluster.network().trace()) {
             switch (event) {
                 case TraceEvent.Sent(_, Message message) -> {
@@ -134,6 +137,7 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                 case TraceEvent.Observed(_, _, SnapshotTaken _) -> snapshotsTaken++;
                 case TraceEvent.Observed(_, _, SessionExpired expired) -> expiredSessions.add(expired.session());
                 case TraceEvent.Observed(_, _, SnapshotInstalled _) -> snapshotsInstalled++;
+                case TraceEvent.Observed(_, _, RequestHeld _) -> held++;
                 case TraceEvent.Observed(SimTime time, _, MembershipChangeStarted started) -> {
                     changes++;
                     changeStarts.put(started.term(), time);
@@ -233,6 +237,7 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         values.put(Metric.EXPIRED_REPLIES, OptionalLong.of(expiredReplies));
         values.put(Metric.SESSIONS_LIVE, OptionalLong.of(cluster.members().stream()
                 .mapToLong(id -> cluster.node(id).liveSessions()).max().orElse(0)));
+        values.put(Metric.HELD_WRITES, OptionalLong.of(held));
         return new RunMetrics(values);
     }
 

@@ -3,6 +3,7 @@ import chronos.core.NodeId;
 import chronos.ui.LabController;
 import chronos.ui.LabWindow;
 import chronos.visualization.ClusterView;
+import chronos.visualization.EntryView;
 import chronos.visualization.LabScript;
 import chronos.visualization.LabSession;
 import chronos.visualization.LabSetup;
@@ -36,7 +37,7 @@ import javax.swing.SwingUtilities;
  * <pre>
  * java tools/Chronos.java build
  * xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR [snapshot=N] [leasevote=on]
- *     [expiry=T] [lease=B] [batchreads=on] [spares=N] [clients=N [reads=MODE] [window=W]]
+ *     [expiry=T] [lease=B] [batchreads=on] [spares=N] [clients=N [reads=MODE] [window=W] [fifo=on]]
  * </pre>
  *
  * It opens the window, then acts like a user: the mouse pointer clicks nodes and buttons,
@@ -57,7 +58,10 @@ import javax.swing.SwingUtilities;
  * {@code spares=N} (ADR-0026) the first spare is added with Add to cluster, and then a member that
  * does not lead is removed with Remove from cluster; the script records {@code add} and
  * {@code remove} lines. With {@code batchreads=on} (ADR-0027) the leader batches reads; the
- * script's header carries it.
+ * script's header carries it. With {@code fifo=on} (ADR-0028; it needs clients and a window of at least 2)
+ * the first client writes {@code y=1} and is cut off at once, so the request is lost; healed, it
+ * writes {@code y=2}, which names {@code y=1}: the event log must show the leader's
+ * {@code RequestHeld}, and once {@code y=1} is retried both complete, in that order in the leader's log.
  *
  * <p>A walkthrough that fails disposes its window and exits with status 1, so a lost click
  * cannot leave the window, and the JVM, running.
@@ -85,6 +89,7 @@ public final class LabWalkthrough {
         int window = 1;
         int lease = 0;
         int spares = 0;
+        boolean fifo = false;
         boolean valid = args.length >= 1;
         for (int i = 1; valid && i < args.length; i++) {
             if (args[i].startsWith("snapshot=")) {
@@ -105,19 +110,21 @@ public final class LabWalkthrough {
                 reads = ReadMode.parse(args[i].substring("reads=".length()));
             } else if (args[i].startsWith("window=")) {
                 window = Integer.parseInt(args[i].substring("window=".length()));
+            } else if (args[i].equals("fifo=on")) {
+                fifo = true;
             } else {
                 valid = false;
             }
         }
-        if (!valid || GraphicsEnvironment.isHeadless()) {
+        if (!valid || (fifo && (clients == 0 || window < 2)) || GraphicsEnvironment.isHeadless()) {
             System.err.println("Usage (needs a display, e.g. xvfb-run): java -cp build/classes/main tools/LabWalkthrough.java"
                     + " OUT_DIR [snapshot=N] [leasevote=on] [expiry=T] [lease=B] [batchreads=on] [spares=N]"
-                    + " [clients=N [reads=MODE] [window=W]]");
+                    + " [clients=N [reads=MODE] [window=W] [fifo=on]]; fifo=on needs clients and a window of at least 2");
             System.exit(2);
         }
         setup = setup.withLeaseBound(lease).withSpares(spares);
         if (clients > 0) {
-            setup = setup.withClients(clients, reads, window);
+            setup = setup.withClients(clients, reads, window).withFifo(fifo);
         }
         Path out = Path.of(args[0]);
         Files.createDirectories(out);
@@ -199,6 +206,54 @@ public final class LabWalkthrough {
             note("client " + setup.clientNodes().getFirst() + " wrote x=2, then client " + setup.clientNodes().getLast()
                     + " read x (" + setup.reads().label() + "), then +20");
             screenshot("clients");
+        }
+
+        if (setup.fifo()) {
+            // ADR-0028: client 1 knows the leader now. Its y=1 is lost on a partition; y=2, sent after the heal,
+            // names y=1, so the leader holds it until y=1's retry arrives.
+            clickClient(1);
+            clickInto(textField());
+            selectAllAndType("y=1");
+            click(button("Send to selected"));
+            click(button("Partition"));
+            for (int step = 0; step < 3; step++) {
+                click(button("Step"));
+            }
+            click(button("Heal"));
+            clickInto(textField());
+            selectAllAndType("y=2");
+            click(button("Send to selected"));
+            click(button("Step"));
+            click(button("Step"));
+            settle();
+            var held = new AtomicReference<List<String>>();
+            onEdt(() -> held.set(controller.view().recentEvents().stream()
+                    .filter(line -> line.contains("RequestHeld[request=" + setup.clientNodes().getFirst() + "#")).toList()));
+            note("client " + setup.clientNodes().getFirst() + " wrote y=1, cut off at once (lost), healed, wrote y=2,"
+                    + " then two steps; held: " + held.get());
+            if (held.get().isEmpty()) {
+                throw new AssertionError("The event log shows no RequestHeld for client " + setup.clientNodes().getFirst());
+            }
+            screenshot("held");
+            for (int i = 0; i < 6; i++) {
+                click(button("+10"));
+            }
+            settle();
+            var order = new AtomicReference<String>();
+            onEdt(() -> {
+                var view = controller.view();
+                var statuses = view.client(setup.clientNodes().getFirst()).operations().stream()
+                        .filter(operation -> operation.text().startsWith("y=")).map(operation -> operation.status().name())
+                        .toList();
+                var log = view.leader().map(id -> view.node(id).log().stream().map(EntryView::command)
+                        .filter(command -> command.startsWith("y=")).distinct().toList()).orElse(List.of());
+                order.set("y statuses=" + statuses + " leader's log=" + log);
+            });
+            note("then +60: " + order.get());
+            if (!order.get().equals("y statuses=[DONE, DONE] leader's log=[y=1, y=2]")) {
+                throw new AssertionError("Expected y=1 and y=2 completed, in that order: " + order.get());
+            }
+            screenshot("released");
         }
 
         long expiry = setup.config().sessionTimeout();

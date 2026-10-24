@@ -1,0 +1,13 @@
+scenario,seed,jitter,loss,events,sent,delivered,dropped,first_leader_tick,leader_terms,final_term,commands,rejected,accepted,applied,accepted_not_applied,converged,violations,client_commands,client_requests,client_completed,client_executed,client_duplicates,client_finish,reordered_writes,session_size,held_writes
+pipeline-4,1,0,0,1412,912,912,0,26,1,1,0,0,16,16,0,1,0,16,20,16,16,0,76,0,4,0
+pipeline-4,2,0,0,1456,944,940,0,30,1,1,0,0,16,16,0,1,0,16,20,16,16,0,76,0,4,0
+pipeline-4,1,2,100,1136,799,712,84,28,1,1,0,0,16,16,0,1,0,16,22,16,16,0,104,5,4,0
+pipeline-4,2,2,100,1201,839,762,74,32,1,1,0,0,18,18,0,1,0,16,26,16,16,0,122,1,15,0
+pipeline-4-fifo,1,0,0,1412,912,912,0,26,1,1,0,0,16,16,0,1,0,16,20,16,16,0,76,0,4,0
+pipeline-4-fifo,2,0,0,1456,944,940,0,30,1,1,0,0,16,16,0,1,0,16,20,16,16,0,76,0,4,0
+pipeline-4-fifo,1,2,100,856,593,529,61,28,1,1,0,0,16,16,0,1,0,16,23,16,16,0,110,0,4,5
+pipeline-4-fifo,2,2,100,1167,815,737,75,32,1,1,0,0,18,18,0,1,0,16,26,16,16,0,124,0,15,1
+pipeline-8-fifo-checkquorum,1,0,0,1233,780,780,0,26,1,1,0,0,16,16,0,1,0,16,24,16,16,0,60,0,8,0
+pipeline-8-fifo-checkquorum,2,0,0,1248,796,792,0,30,1,1,0,0,16,16,0,1,0,16,24,16,16,0,60,0,8,0
+pipeline-8-fifo-checkquorum,1,2,100,916,622,555,64,28,1,1,0,0,19,19,0,1,0,16,36,16,16,0,116,0,2,8
+pipeline-8-fifo-checkquorum,2,2,100,978,666,601,61,32,1,1,0,0,18,18,0,1,0,16,30,16,16,0,125,0,13,7

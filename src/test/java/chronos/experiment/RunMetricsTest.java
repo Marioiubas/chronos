@@ -33,7 +33,8 @@ public final class RunMetricsTest {
                 new TestCase("RunMetricsTest.clientMetricsCountRequestsAnswersAndExecutions", suite::clientMetricsCountRequestsAnswersAndExecutions),
                 new TestCase("RunMetricsTest.reorderingCountsFirstExecutions", suite::reorderingCountsFirstExecutions),
                 new TestCase("RunMetricsTest.expiryMetricsTakeTheBusiestServerAndSkipKeepAlives", suite::expiryMetricsTakeTheBusiestServerAndSkipKeepAlives),
-                new TestCase("RunMetricsTest.probeRoundsCountDistinctRoundsOfEachLeaderAndTerm", suite::probeRoundsCountDistinctRoundsOfEachLeaderAndTerm)
+                new TestCase("RunMetricsTest.probeRoundsCountDistinctRoundsOfEachLeaderAndTerm", suite::probeRoundsCountDistinctRoundsOfEachLeaderAndTerm),
+                new TestCase("RunMetricsTest.heldWritesCountTheLeadersHolds", suite::heldWritesCountTheLeadersHolds)
         );
     }
 
@@ -324,5 +325,36 @@ public final class RunMetricsTest {
                 .TimerFired(_, _, String timer) && timer.equals(RaftNode.HEARTBEAT_TIMER)).count();
         assertTrue(heartbeats > 0);
         assertEquals(1 + heartbeats, value(leased, Metric.PROBE_ROUNDS));
+    }
+
+    private void heldWritesCountTheLeadersHolds() {
+        // ADR-0028: an exactly-once client with four writes in flight under jitter, with FIFO order and without. The
+        // metric counts the RequestHeld observations, every held copy; without FIFO order nothing is held.
+        var servers = List.of(N1, N2, new NodeId(3), new NodeId(4), new NodeId(5));
+        var client = new NodeId(6);
+        var writes = new java.util.ArrayList<String>();
+        for (int write = 1; write <= 16; write++) {
+            writes.add("x=" + write);
+        }
+        long heldInAll = 0;
+        for (long seed = 1; seed <= 5; seed++) {
+            for (boolean fifo : List.of(true, false)) {
+                var policy = chronos.consensus.ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 40, 20).withWindow(4)
+                        .withFifo(fifo);
+                var cluster = RaftCluster.withClients(Topology.fullMesh(6, 2), CONFIG, new NetworkConditions(seed, 2, 0),
+                        java.util.Map.of(client, new RaftClient(servers, writes, policy)));
+                long events = cluster.network().runUntil(new SimTime(400), 1_000_000);
+                long observed = cluster.network().trace().stream().filter(event -> event instanceof
+                        chronos.network.TraceEvent.Observed(_, _, chronos.consensus.RequestHeld _)).count();
+                long metric = value(RunMetrics.of(new ScenarioRun(cluster, events)), Metric.HELD_WRITES);
+                assertEquals(observed, metric);
+                if (fifo) {
+                    heldInAll += metric;
+                } else {
+                    assertEquals(0L, metric);
+                }
+            }
+        }
+        assertTrue(heldInAll > 0);
     }
 }

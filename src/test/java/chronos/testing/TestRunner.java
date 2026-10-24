@@ -20,6 +20,7 @@ import chronos.app.StaleLeaderScenarioTest;
 import chronos.chart.BarChartTest;
 import chronos.chart.LineChartTest;
 import chronos.consensus.ClientFeaturesTest;
+import chronos.consensus.FifoOrderTest;
 import chronos.consensus.SessionExpiryTest;
 import chronos.consensus.LeaseReadTest;
 import chronos.consensus.ReadBatchTest;
@@ -79,6 +80,7 @@ public final class TestRunner {
         cases.addAll(RaftNodeTest.cases());
         cases.addAll(MembershipTest.cases());
         cases.addAll(ClientFeaturesTest.cases());
+        cases.addAll(FifoOrderTest.cases());
         cases.addAll(SessionExpiryTest.cases());
         cases.addAll(SessionClientTest.cases());
         cases.addAll(LeaseReadTest.cases());

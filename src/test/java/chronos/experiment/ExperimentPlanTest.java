@@ -270,6 +270,19 @@ public final class ExperimentPlanTest {
                 List.of(), groups);
         groups.add(Metric.Group.READS);
         assertFalse(copied.measures(Metric.Group.READS));
+        // ADR-0028: metrics fifo measures held_writes, which only such a plan may chart; it prints last.
+        String ordering = "# chronos-experiment/1 name=f\nscenario pipeline-4-fifo\nseeds 1\nconditions jitter=2 loss=0\n"
+                + "chart held_writes\nmetrics clients\nmetrics fifo\n";
+        var fifo = ExperimentPlan.parse(ordering);
+        assertEquals(java.util.Set.of(Metric.Group.CLIENTS, Metric.Group.FIFO), fifo.measured());
+        assertEquals(List.of(Metric.HELD_WRITES), fifo.charts());
+        assertEquals(ordering, fifo.format());
+        assertEquals(fifo, ExperimentPlan.parse(ordering.replace("metrics clients\nmetrics fifo\n",
+                "metrics fifo\nmetrics clients\n")));
+        assertEquals(Metric.Group.FIFO, Metric.HELD_WRITES.group());
+        assertEquals("fifo", Metric.Group.FIFO.label());
+        assertRejected("Charting held_writes needs the line metrics fifo", base + "chart held_writes\nmetrics clients\n");
+        assertRejected("Line 6: Only one metrics fifo line", base + "metrics fifo\nmetrics fifo\n");
     }
 
     private static void assertRejected(String expectedFragment, String text) {

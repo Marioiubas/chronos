@@ -59,7 +59,8 @@ public final class ExperimentCommandsTest {
     }
 
     private void catalogNamesTheDemosAndResolvesScripts() {
-        // Twenty-five demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
+        // Twenty-nine demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
+        // The FIFO pipeline demos follow the plain ones (ADR-0028), -fifo before the configuration's suffixes.
         // The ten drift demos follow them in the six configurations with a vote rule (ADR-0024), then the two readers
         // demos with read batching in every configuration, -batchreads after the configuration's suffixes (ADR-0027).
         var names = new java.util.ArrayList<String>();
@@ -70,7 +71,7 @@ public final class ExperimentCommandsTest {
                     "stale-read-local", "stale-read-read-index", "handover-transfer", "handover-crash",
                     "handover-lost-target", "catch-up", "membership-add", "membership-remove",
                     "membership-remove-leader", "pipeline-1", "pipeline-2", "pipeline-4", "pipeline-8",
-                    "readers-read-index", "readers-follower", "sessions-stop", "sessions-reregister")) {
+                    "pipeline-1-fifo", "pipeline-2-fifo", "pipeline-4-fifo", "pipeline-8-fifo", "readers-read-index", "readers-follower", "sessions-stop", "sessions-reregister")) {
                 names.add(demo + suffix);
             }
             if (suffix.contains("prevote") || suffix.contains("leasevote")) {
@@ -99,6 +100,10 @@ public final class ExperimentCommandsTest {
         assertTrue(quorum.cluster().network().trace().stream().anyMatch(event -> TraceFormat.line(event).contains(" quorum")));
         assertFalse(own(demo("stale-leader-prevote"), NetworkConditions.FIXED).cluster().network().trace().stream()
                 .anyMatch(event -> TraceFormat.line(event).contains(" quorum")));
+        // ADR-0028: a FIFO pipeline demo is the pipeline demo with a FIFO client.
+        var conditions = new NetworkConditions(1, 2, 0);
+        assertEquals(PipelineScenario.run(4, true, RaftScenario.NODES, RaftScenario.LATENCY, RaftScenario.CONFIG.withPreVote(true),
+                conditions).cluster().network().trace(), own(demo("pipeline-4-fifo-prevote"), conditions).cluster().network().trace());
         var twin = own(demo("partition-majority-leader-prevote"), NetworkConditions.FIXED);
         assertEquals(PartitionScenario.run(PartitionScenario.Placement.MAJORITY_LEADER, RaftScenario.CONFIG.withPreVote(true),
                 NetworkConditions.FIXED).cluster().network().trace(), twin.cluster().network().trace());
@@ -311,18 +316,19 @@ public final class ExperimentCommandsTest {
             assertEquals(ScenarioCatalog.DEMO_SHAPE, demo.shape());
         }
         // The drift demos (ADR-0024) and the readers demos with read batching (ADR-0027) need three; the others come in
-        // blocks of twenty-five per configuration.
+        // blocks of twenty-nine per configuration, the four FIFO pipeline demos (ADR-0028) after the plain ones.
         assertEquals(60L, all.stream().filter(demo -> demo.name().startsWith("drift-")).count());
         assertTrue(all.stream().filter(demo -> demo.name().startsWith("drift-")).allMatch(demo -> demo.minimumNodes() == 3));
         assertEquals(16L, all.stream().filter(demo -> demo.name().endsWith("-batchreads")).count());
         assertTrue(all.stream().filter(demo -> demo.name().endsWith("-batchreads")).allMatch(demo -> demo.minimumNodes() == 3));
         var demos = all.stream().filter(demo -> !demo.name().startsWith("drift-") && !demo.name().endsWith("-batchreads"))
                 .toList();
-        assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3),
-                demos.subList(0, 25).stream().map(Scenario::minimumNodes).toList());
+        assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3),
+                demos.subList(0, 29).stream().map(Scenario::minimumNodes).toList());
+        assertEquals(8 * 29, demos.size());
         for (int config = 1; config < 8; config++) {
-            assertEquals(demos.subList(0, 25).stream().map(Scenario::minimumNodes).toList(),
-                    demos.subList(25 * config, 25 * config + 25).stream().map(Scenario::minimumNodes).toList());
+            assertEquals(demos.subList(0, 29).stream().map(Scenario::minimumNodes).toList(),
+                    demos.subList(29 * config, 29 * config + 29).stream().map(Scenario::minimumNodes).toList());
         }
         // On a plan's cluster a demo takes its nodes and timing, and keeps its PreVote and CheckQuorum.
         var conditions = new NetworkConditions(3, 1, 100);

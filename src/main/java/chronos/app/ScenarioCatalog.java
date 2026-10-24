@@ -29,7 +29,9 @@ import java.util.stream.Stream;
  * {@code membership-remove}, and {@code membership-remove-leader}; ADR-0021; since v1.11
  * {@code pipeline-1}, {@code pipeline-2}, {@code pipeline-4}, {@code pipeline-8},
  * {@code readers-read-index}, and {@code readers-follower}; ADR-0022; since v1.12 {@code sessions-stop}
- * and {@code sessions-reregister}; ADR-0023), each also with
+ * and {@code sessions-reregister}; ADR-0023; since v1.17 {@code pipeline-1-fifo} to {@code pipeline-8-fifo},
+ * after the plain pipeline demos; ADR-0028; {@code -fifo} is a scenario parameter, part of the name before
+ * the configuration's suffixes, as the window is), each also with
  * PreVote as {@code NAME-prevote} (ADR-0012), with CheckQuorum as {@code NAME-checkquorum}
  * (ADR-0013), with both as {@code NAME-prevote-checkquorum}, and each of these four with the vote
  * lease as {@code ...-leasevote} (ADR-0021); since v1.13 {@code drift-MODE-RATE} for lease and
@@ -76,7 +78,7 @@ final class ScenarioCatalog {
             OPTIONS.stream().map(config -> config.withVoteLease(true))).toList();
 
     /**
-     * The built-in demos by the names plans use, all twenty-five in each of {@link #CONFIGS}, in
+     * The built-in demos by the names plans use, all twenty-nine in each of {@link #CONFIGS}, in
      * that order, and the ten drift demos after them in each configuration with a vote rule, then the
      * two readers demos with read batching. Each runs on {@link #DEMO_SHAPE} unless a plan names a
      * cluster, whose timing then replaces the configuration's and keeps its PreVote,
@@ -151,6 +153,14 @@ final class ScenarioCatalog {
                         PipelineScenario.MINIMUM_NODES, (conditions, shape) -> {
                             var run = PipelineScenario.run(window, shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
                                     shape.applyTo(config), conditions);
+                            return new ScenarioRun(run.cluster(), run.events());
+                        }));
+            }
+            for (int window : PipelineScenario.WINDOWS) {
+                demos.add(new Named(RaftReport.name("pipeline-" + window + "-fifo", config), DEMO_SHAPE,
+                        PipelineScenario.MINIMUM_NODES, (conditions, shape) -> {
+                            var run = PipelineScenario.run(window, true, shape.nodes(),
+                                    shape.latencyOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
             }

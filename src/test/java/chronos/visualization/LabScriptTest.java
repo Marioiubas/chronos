@@ -1,6 +1,7 @@
 package chronos.visualization;
 
 import chronos.consensus.RaftConfig;
+import chronos.consensus.ReadMode;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.network.NetworkConditions;
@@ -134,6 +135,20 @@ public final class LabScriptTest {
         assertRejected("Line 1: Expected batchreads=on or batchreads=off but got maybe", HEADER + " batchreads=maybe\nt=1 end");
         assertRejected("Line 1: Unexpected or repeated header field batchreads=on",
                 HEADER + " batchreads=on batchreads=on\nt=1 end");
+        // FIFO order (ADR-0028) is written only when on, right after the window and before the spares.
+        var clients = setup.withClients(2, ReadMode.READ_INDEX, 4).withSpares(1);
+        var ordered = new LabScript(clients.withFifo(true), List.of(), new SimTime(9));
+        assertEquals("# chronos-lab/1 nodes=3 latency=4 timeout=30-45 heartbeat=10 seed=7 jitter=2 loss=150"
+                + " clients=2 window=4 fifo=on spares=1\nt=9 end\n", ordered.format());
+        assertEquals(ordered, LabScript.parse(ordered.format()));
+        assertTrue(LabScript.parse(ordered.format()).setup().fifo());
+        assertEquals("# chronos-lab/1 nodes=3 latency=4 timeout=30-45 heartbeat=10 seed=7 jitter=2 loss=150"
+                + " clients=2 window=4 spares=1\nt=9 end\n", new LabScript(clients, List.of(), new SimTime(9)).format());
+        assertEquals(clients, LabScript.parse("# chronos-lab/1 nodes=3 latency=4 timeout=30-45 heartbeat=10 seed=7"
+                + " jitter=2 loss=150 clients=2 window=4 fifo=off spares=1\nt=9 end").setup());
+        assertRejected("Line 1: FIFO order needs clients (ADR-0028)", HEADER + " fifo=on\nt=1 end");
+        assertRejected("Line 1: Expected fifo=on or fifo=off but got yes", HEADER + " clients=1 fifo=yes\nt=1 end");
+        assertRejected("Line 1: Unexpected or repeated header field fifo=on", HEADER + " clients=1 fifo=on fifo=on\nt=1 end");
     }
 
     private void ignoresBlankAndCommentLines() {

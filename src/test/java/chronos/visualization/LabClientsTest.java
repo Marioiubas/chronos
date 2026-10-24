@@ -4,6 +4,7 @@ import chronos.consensus.RaftClient;
 import chronos.consensus.ReadMode;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
+import chronos.network.TraceFormat;
 import java.util.List;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
@@ -24,7 +25,8 @@ public final class LabClientsTest {
                 new TestCase("LabClientsTest.scriptHeaderCarriesTheClients", suite::scriptHeaderCarriesTheClients),
                 new TestCase("LabClientsTest.sessionHandsClientsOperationsAndRefusesWhatCannotBe", suite::sessionHandsClientsOperationsAndRefusesWhatCannotBe),
                 new TestCase("LabClientsTest.viewShowsWhatBecameOfEachOperation", suite::viewShowsWhatBecameOfEachOperation),
-                new TestCase("LabClientsTest.withATimeoutClientsRegisterAndStopOnceTheirSessionExpires", suite::withATimeoutClientsRegisterAndStopOnceTheirSessionExpires)
+                new TestCase("LabClientsTest.withATimeoutClientsRegisterAndStopOnceTheirSessionExpires", suite::withATimeoutClientsRegisterAndStopOnceTheirSessionExpires),
+                new TestCase("LabClientsTest.aFifoClientsSecondWriteWaitsForItsLostFirst", suite::aFifoClientsSecondWriteWaitsForItsLostFirst)
         );
     }
 
@@ -194,5 +196,56 @@ public final class LabClientsTest {
                 true));
         assertThrows(IllegalArgumentException.class, () -> new ClientView(N6, ReadMode.LOCAL, null, 1, List.of(), true, -1,
                 false));
+    }
+
+    private void aFifoClientsSecondWriteWaitsForItsLostFirst() {
+        // ADR-0028, the walkthrough's FIFO step at fixed ticks. n6 writes x=2 (done at t=68). At t=90 it writes y=1 and
+        // is cut off at once, so y=1 is dropped at delivery (t=92). Healed at t=93, it writes y=2, which names y=1
+        // (number 2, still without a success): n1 holds y=2 at t=95. y=1's timer (40 ticks) sends it to n2, which
+        // refuses with n1 as hint; it reaches n1 at t=136, which appends y=1 at 3 and the held y=2 at 4 behind it.
+        String text = """
+                # chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8 seed=0 jitter=0 loss=0 clients=2 window=4 fifo=on
+                t=60 command n6 x=2
+                t=90 command n6 y=1
+                t=90 partition n6
+                t=93 heal
+                t=93 command n6 y=2
+                t=160 end
+                """;
+        var script = LabScript.parse(text);
+        assertEquals(text, script.format());
+        assertTrue(script.setup().fifo());
+        assertTrue(script.setup().policy(1).fifo());
+        var session = LabSession.replay(script);
+        var lines = session.cluster().network().trace().stream().map(TraceFormat::line).toList();
+        assertTrue(lines.contains("t=92 DROPPED #107 n6->n1 ClientRequest[sequence=2, command=y=1, floor=2] partitioned"));
+        assertEquals(List.of("t=95 NOTE n1 RequestHeld[request=n6#3, floor=2, after=2]"),
+                lines.stream().filter(line -> line.contains("RequestHeld")).toList());
+        assertEquals(List.of("t=136 NOTE n1 EntryAppended[index=3, term=1, command=y=1]",
+                "t=136 NOTE n1 EntryAppended[index=4, term=1, command=y=2]"),
+                lines.stream().filter(line -> line.startsWith("t=136 NOTE n1 EntryAppended")).toList());
+        assertEquals(List.of("t=68 NOTE n6 CommandCompleted[command=x=2, attempts=1]",
+                "t=142 NOTE n6 CommandCompleted[command=y=1, attempts=3]",
+                "t=142 NOTE n6 CommandCompleted[command=y=2, attempts=3]"),
+                lines.stream().filter(line -> line.contains("CommandCompleted")).toList());
+        assertEquals(List.of(), session.cluster().violations());
+        // The event log shows the hold while it is recent.
+        assertTrue(LabSession.replay(new LabScript(script.setup(), script.actions(), new SimTime(97))).view()
+                .recentEvents().contains("t=95 NOTE n1 RequestHeld[request=n6#3, floor=2, after=2]"));
+        // Every copy of a setup keeps FIFO order, and every client's policy has it; it needs clients.
+        var ordered = SETUP.withFifo(true);
+        for (LabSetup changed : List.of(ordered.with(new chronos.network.NetworkConditions(7, 1, 0)),
+                ordered.withPreVote(true), ordered.withCheckQuorum(true), ordered.withVoteLease(true).withLeaseBound(1100),
+                ordered.withSnapshotThreshold(8), ordered.withSessionTimeout(40), ordered.withClients(1, ReadMode.LOCAL, 2),
+                ordered.on(3, 1, ordered.config(), ordered.conditions()), ordered.withSpares(1))) {
+            assertTrue(changed.fifo());
+            assertTrue(changed.policy(1).fifo());
+        }
+        assertTrue(ordered.policy(2).fifo());
+        assertEquals(N2, ordered.policy(2).home());
+        assertFalse(SETUP.fifo() || SETUP.policy(1).fifo());
+        assertEquals(SETUP, ordered.withFifo(false));
+        assertThrows(IllegalArgumentException.class, () -> LabSetup.DEFAULT.withFifo(true));
+        assertThrows(IllegalArgumentException.class, () -> ordered.withClients(0, ReadMode.READ_INDEX, 1));
     }
 }

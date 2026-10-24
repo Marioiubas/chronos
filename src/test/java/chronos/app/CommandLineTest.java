@@ -16,7 +16,8 @@ public final class CommandLineTest {
         var suite = new CommandLineTest();
         return List.of(
                 new TestCase("CommandLineTest.validDemosAreSelectedWithoutRunning", suite::validDemosAreSelectedWithoutRunning),
-                new TestCase("CommandLineTest.invalidCommandLinesAreRejected", suite::invalidCommandLinesAreRejected)
+                new TestCase("CommandLineTest.invalidCommandLinesAreRejected", suite::invalidCommandLinesAreRejected),
+                new TestCase("CommandLineTest.fifoOrderIsAnOptionOfThePipelineDemoAndTheLab", suite::fifoOrderIsAnOptionOfThePipelineDemoAndTheLab)
         );
     }
 
@@ -225,5 +226,27 @@ public final class CommandLineTest {
         } else {
             assertTrue(ChronosApplication.select("lab", List.of("seed=3")) != null);
         }
+    }
+
+    private void fifoOrderIsAnOptionOfThePipelineDemoAndTheLab() {
+        // ADR-0028: fifo=on|off is the pipeline client's option, after the window, among the Raft demo options.
+        assertTrue(ChronosApplication.select("pipeline", List.of("4", "fifo=on")) != null);
+        assertTrue(ChronosApplication.select("pipeline", List.of("4", "seed=1", "fifo=off", "jitter=2", "prevote=on")) != null);
+        assertEquals("Expected fifo=on or fifo=off but got fifo=maybe", assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.select("pipeline", List.of("4", "fifo=maybe"))).getMessage());
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("pipeline", List.of("fifo=on")));
+        // It is a client option, not a server one: the other Raft demos do not know it.
+        assertEquals("Unknown option fifo", assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.select("raft", List.of("fifo=on"))).getMessage());
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("readers", List.of("follower", "fifo=on")));
+        // The lab's clients take it; it needs clients.
+        assertEquals(LabSetup.DEFAULT.withClients(2, ReadMode.READ_INDEX, 4).withFifo(true),
+                ChronosApplication.labOptions(List.of("clients=2", "window=4", "fifo=on")));
+        assertEquals(LabSetup.DEFAULT.withClients(2, ReadMode.READ_INDEX, 4),
+                ChronosApplication.labOptions(List.of("fifo=off", "clients=2", "window=4")));
+        assertEquals(LabSetup.DEFAULT, ChronosApplication.labOptions(List.of("fifo=off")));
+        assertEquals("FIFO order needs clients (ADR-0028)", assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.labOptions(List.of("fifo=on"))).getMessage());
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.labOptions(List.of("clients=1", "fifo=yes")));
     }
 }

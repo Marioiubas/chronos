@@ -37,7 +37,8 @@ import java.util.TreeMap;
  * with {@code clients=N}, and then {@code reads=MODE} and {@code window=W}: client nodes after
  * the servers, which a {@code command} action hands operations, {@code ?key} to read. A script's
  * smallest cluster counts its servers only. Since ADR-0026 the header may end with {@code spares=N}:
- * servers after the members and before the clients, outside the initial membership.
+ * servers after the members and before the clients, outside the initial membership. Since ADR-0028
+ * {@code fifo=on}, after the window, gives the clients FIFO order; it needs clients.
  */
 public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     public static final String SCHEMA = "chronos-lab/1";
@@ -59,10 +60,12 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     private static final String CLIENTS = "clients";
     private static final String READS = "reads";
     private static final String WINDOW = "window";
+    /** Whether the clients keep FIFO order (ADR-0028), {@code on} or {@code off} (the default). */
+    private static final String FIFO = "fifo";
     /** The optional spare servers (ADR-0026); 0 (the default) has none. */
     private static final String SPARES = "spares";
     private static final List<String> OPTIONAL_KEYS = List.of(PREVOTE, CHECKQUORUM, LEASEVOTE, SNAPSHOT, EXPIRY, LEASE,
-            BATCHREADS, CLIENTS, READS, WINDOW, SPARES);
+            BATCHREADS, CLIENTS, READS, WINDOW, FIFO, SPARES);
 
     public LabScript {
         Objects.requireNonNull(setup, "setup");
@@ -167,6 +170,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 + (setup.clients() > 0 ? " " + CLIENTS + "=" + setup.clients() : "")
                 + (setup.reads() != ReadMode.READ_INDEX ? " " + READS + "=" + setup.reads().label() : "")
                 + (setup.window() > 1 ? " " + WINDOW + "=" + setup.window() : "")
+                + (setup.fifo() ? " " + FIFO + "=on" : "")
                 + (setup.spares() > 0 ? " " + SPARES + "=" + setup.spares() : "");
     }
 
@@ -193,6 +197,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         String clients = values.remove(CLIENTS);
         String reads = values.remove(READS);
         String window = values.remove(WINDOW);
+        boolean fifo = isOn(FIFO, values.remove(FIFO));
         String spares = values.remove(SPARES);
         if (values.size() != HEADER_KEYS.size()) {
             throw new IllegalArgumentException("The header needs " + String.join(", ", HEADER_KEYS));
@@ -211,7 +216,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         return new LabSetup(Integer.parseInt(values.get("nodes")), Long.parseLong(values.get("latency")),
                 config, conditions, clients == null ? 0 : Integer.parseInt(clients),
                 reads == null ? ReadMode.READ_INDEX : ReadMode.parse(reads), window == null ? 1 : Integer.parseInt(window),
-                spares == null ? 0 : Integer.parseInt(spares));
+                spares == null ? 0 : Integer.parseInt(spares), fifo);
     }
 
     /** An optional field's value: missing or {@code off} is false, {@code on} is true. */

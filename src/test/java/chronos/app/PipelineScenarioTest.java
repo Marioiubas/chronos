@@ -176,6 +176,8 @@ public final class PipelineScenarioTest {
         assertTrue(fifo.contains(" x@n4=16 "));
         assertTrue(fifo.endsWith(" invariants=ok"));
         assertEquals(held(fifo), PipelineScenario.held(run(4, true, conditions).cluster()));
+        // The summary's count is the metric's (ADR-0028).
+        assertEquals(held(fifo), value(metrics(run(4, true, conditions)), Metric.HELD_WRITES));
     }
 
     private void aFifoWindowOfOneIsThePlainWindowOfOne() {

@@ -27,7 +27,8 @@ import java.util.List;
  * leadership transfer or without one (ADR-0019), {@code catch-up} a server that recovers
  * far behind, caught up with entries or, with snapshots, a snapshot (ADR-0020), and
  * {@code membership add|remove|remove-leader} a server added or removed, the leader included
- * (ADR-0021), {@code pipeline WINDOW} a client with several writes in flight, and
+ * (ADR-0021), {@code pipeline WINDOW} a client with several writes in flight, since ADR-0028 with
+ * {@code [fifo=on|off]} for FIFO client order, off by default, and
  * {@code readers read-index|follower} readers at the leader or at followers (ADR-0022), and
  * {@code sessions stop|reregister} registered clients whose sessions expire, one of them cut off
  * for longer than the timeout (ADR-0023), and {@code drift lease|read-index RATE} a reader cut off
@@ -44,8 +45,8 @@ import java.util.List;
  * prints the v0.1 demo.
  *
  * <p>Laboratory (ADR-0010): {@code lab} opens the Swing window (with the same options, and since
- * ADR-0022 {@code [clients=N] [reads=MODE] [window=W]} for clients, and since ADR-0026
- * {@code [spares=N]} for servers outside the initial membership),
+ * ADR-0022 {@code [clients=N] [reads=MODE] [window=W]} for clients, since ADR-0028 {@code [fifo=on|off]}
+ * for their FIFO order, and since ADR-0026 {@code [spares=N]} for servers outside the initial membership),
  * {@code script FILE} replays a {@code chronos-lab/1} script as a trace, and
  * {@code render FILE PNG} writes a picture of the laboratory at the script's end.
  *
@@ -64,11 +65,11 @@ public final class ChronosApplication {
             "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar handover transfer|crash|lost-target [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar membership add|remove|remove-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
-            "       java -jar chronos.jar pipeline WINDOW [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar pipeline WINDOW [fifo=on|off] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar sessions stop|reregister [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar drift lease|read-index RATE [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
-            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [clients=N] [reads=local|read-index|follower] [window=W] [spares=N]",
+            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [clients=N] [reads=local|read-index|follower] [window=W] [fifo=on|off] [spares=N]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
             "       java -jar chronos.jar experiment PLAN",
@@ -158,8 +159,19 @@ public final class ChronosApplication {
                     throw new IllegalArgumentException("The pipeline demo needs a window, for example 4");
                 }
                 int window = PipelineScenario.window(options.get(0));
-                RaftOptions raft = raftOptions(options.subList(1, options.size()));
-                yield () -> PipelineScenario.render(window, raft.config(), raft.conditions()).forEach(System.out::println);
+                boolean fifo = false;
+                var others = new ArrayList<String>();
+                for (String option : options.subList(1, options.size())) {
+                    if (option.startsWith("fifo=")) {
+                        fifo = isOn(option); // ADR-0028: the client's FIFO order
+                    } else {
+                        others.add(option);
+                    }
+                }
+                RaftOptions raft = raftOptions(others);
+                boolean ordered = fifo;
+                yield () -> PipelineScenario.render(window, ordered, raft.config(), raft.conditions())
+                        .forEach(System.out::println);
             }
             case "readers" -> {
                 if (options.isEmpty()) {
@@ -271,17 +283,21 @@ public final class ChronosApplication {
 
     /**
      * The lab's options: those of the Raft demos, plus {@code clients=N}, {@code reads=MODE}, and
-     * {@code window=W} for clients after the servers (ADR-0022), and {@code spares=N} for servers
-     * outside the initial membership (ADR-0026); without them there are none.
+     * {@code window=W} for clients after the servers (ADR-0022), {@code fifo=on|off} for their FIFO
+     * order (ADR-0028), which needs clients, and {@code spares=N} for servers outside the initial
+     * membership (ADR-0026); without them there are none.
      */
     static LabSetup labOptions(List<String> options) {
         int clients = 0;
         ReadMode reads = ReadMode.READ_INDEX;
         int window = 1;
         int spares = 0;
+        boolean fifo = false;
         var rest = new ArrayList<String>();
         for (String option : options) {
-            if (option.startsWith("spares=")) {
+            if (option.startsWith("fifo=")) {
+                fifo = isOn(option);
+            } else if (option.startsWith("spares=")) {
                 spares = Integer.parseInt(option.substring("spares=".length()));
             } else if (option.startsWith("clients=")) {
                 clients = Integer.parseInt(option.substring("clients=".length()));
@@ -294,7 +310,10 @@ public final class ChronosApplication {
             }
         }
         LabSetup setup = labSetup(raftOptions(rest)).withSpares(spares);
-        return clients == 0 && reads == ReadMode.READ_INDEX && window == 1 ? setup : setup.withClients(clients, reads, window);
+        if (clients != 0 || reads != ReadMode.READ_INDEX || window != 1) {
+            setup = setup.withClients(clients, reads, window);
+        }
+        return setup.withFifo(fifo); // a FIFO lab without clients fails here (ADR-0028)
     }
 
     /**

@@ -1,0 +1,10 @@
+# chronos-experiment/1 name=fifo
+scenario pipeline-4
+scenario pipeline-4-fifo
+scenario pipeline-8-fifo-checkquorum
+seeds 1-2
+conditions jitter=0 loss=0
+conditions jitter=2 loss=100
+metrics clients
+metrics sessions
+metrics fifo

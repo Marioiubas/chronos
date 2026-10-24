@@ -302,6 +302,10 @@ public final class Chronos {
         }
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-rounds.plan"), "experiment-rounds.csv",
                 "experiment-rounds.csv");
+        verifyDemo(List.of("pipeline", "4", "fifo=on"), "pipeline-4-fifo.trace", "pipeline-4-fifo-trace.txt");
+        verifyDemo(List.of("pipeline", "4", "fifo=on", "seed=1", "jitter=2"), "pipeline-4-fifo-jitter2.trace",
+                "pipeline-4-fifo-jitter2-trace.txt");
+        verifyDemo(List.of("experiment", "src/test/fixtures/experiment-fifo.plan"), "experiment-fifo.csv", "experiment-fifo.csv");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 
