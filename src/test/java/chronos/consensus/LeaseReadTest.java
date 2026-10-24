@@ -16,7 +16,8 @@ import static chronos.testing.TestSupport.*;
 
 /**
  * ADR-0024: lease-based reads on one real RaftNode (n1) with scripted peers (n2, n3) and a scripted
- * client (n4), the lease measured in n1's own ticks, and the log's time across a snapshot.
+ * client (n4), the lease measured in n1's own ticks, and the log's time across a snapshot; and ADR-0029:
+ * a lease starts at its round's start, never at an echo's arrival, and needs a majority's echoes.
  */
 public final class LeaseReadTest {
     private static final NodeId N1 = new NodeId(1);
@@ -43,7 +44,9 @@ public final class LeaseReadTest {
                 new TestCase("LeaseReadTest.aSingleServerLeasesFromItsOwnRounds", suite::aSingleServerLeasesFromItsOwnRounds),
                 new TestCase("LeaseReadTest.theLogsTimeNeverRunsBackwards", suite::theLogsTimeNeverRunsBackwards),
                 new TestCase("LeaseReadTest.aLeaseNeedsAVoteRuleAndABoundOfAtLeastOne", suite::aLeaseNeedsAVoteRuleAndABoundOfAtLeastOne),
-                new TestCase("LeaseReadTest.leaseValuesPrintOnlyWhatIsSet", suite::leaseValuesPrintOnlyWhatIsSet)
+                new TestCase("LeaseReadTest.leaseValuesPrintOnlyWhatIsSet", suite::leaseValuesPrintOnlyWhatIsSet),
+                new TestCase("LeaseReadTest.aSlowEchoStartsNoLaterLease", suite::aSlowEchoStartsNoLaterLease),
+                new TestCase("LeaseReadTest.oneEchoOfFiveStartsNoLease", suite::oneEchoOfFiveStartsNoLease)
         );
     }
 
@@ -267,5 +270,35 @@ public final class LeaseReadTest {
         var snapshot = Snapshot.of(1, 1, Map.of(), Map.of(), Map.of(), Map.of(), 0, null, 7);
         assertEquals("Snapshot[index=1, term=1, values={}, sessions={}, executed=0, time=7]", snapshot.toString());
         assertThrows(IllegalArgumentException.class, () -> Snapshot.of(1, 1, Map.of(), Map.of(), Map.of(), Map.of(), 0, null, -1));
+    }
+
+    private void aSlowEchoStartsNoLaterLease() {
+        // ADR-0029 item 8: n1 leads at t=12 and starts round 1. n2 got it at t=13 and counts its promise from then,
+        // but its echo is slow: sent at t=18, it arrives at t=19, and with n1 it is a majority of three. The lease
+        // still runs from the round's start, 12, to 12 + 8 = 20, not from the echo's arrival (19 to 27). Query 1,
+        // arriving at t=20, finds no lease and waits for a round that no peer echoes.
+        var cluster = leading(LEASING, List.of(new Planned(18, N1, new RaftMessage.AppendReply(1, true, 1, 1))),
+                List.of(), List.of(new Planned(19, N1, lease(1))));
+        cluster.network().runUntil(new SimTime(19), 1000);
+        assertEquals(20L, cluster.subject().leaseEnd());
+        cluster.network().runUntil(new SimTime(30), 1000);
+        assertEquals(List.of(), receivedOfKind(cluster, N4, "QueryReply"));
+    }
+
+    private void oneEchoOfFiveStartsNoLease() {
+        // ADR-0029 item 8: five servers; n1 leads from t=12 with the votes of n2 and n3. Only n2 echoes round 1, at
+        // t=14: with n1 that is two of five, no majority, so n1 holds no lease (and commits nothing), and query 1,
+        // arriving at t=16, waits.
+        var five = List.of(N1, N2, N3, N4, new NodeId(5));
+        NodeId client = new NodeId(6);
+        var cluster = cluster(6, new RaftNode(LEASING, five), Map.of(
+                N2, List.of(new Planned(11, N1, new RaftMessage.VoteReply(1, true)),
+                        new Planned(13, N1, new RaftMessage.AppendReply(1, true, 1, 1))),
+                N3, List.of(new Planned(11, N1, new RaftMessage.VoteReply(1, true))),
+                client, List.of(new Planned(15, N1, lease(1)))));
+        cluster.network().runUntil(new SimTime(15), 1000);
+        assertEquals(0L, cluster.subject().leaseEnd());
+        cluster.network().runUntil(new SimTime(30), 1000);
+        assertEquals(List.of(), receivedOfKind(cluster, client, "QueryReply"));
     }
 }

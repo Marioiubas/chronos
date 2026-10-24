@@ -23,6 +23,7 @@ import chronos.consensus.ClientFeaturesTest;
 import chronos.consensus.FifoOrderTest;
 import chronos.consensus.SessionExpiryTest;
 import chronos.consensus.LeaseReadTest;
+import chronos.consensus.ClockDriftTest;
 import chronos.consensus.ReadBatchTest;
 import chronos.consensus.SessionClientTest;
 import chronos.consensus.MembershipTest;
@@ -84,6 +85,7 @@ public final class TestRunner {
         cases.addAll(SessionExpiryTest.cases());
         cases.addAll(SessionClientTest.cases());
         cases.addAll(LeaseReadTest.cases());
+        cases.addAll(ClockDriftTest.cases());
         cases.addAll(ReadBatchTest.cases());
         cases.addAll(RaftClientTest.cases());
         cases.addAll(RaftClusterTest.cases());

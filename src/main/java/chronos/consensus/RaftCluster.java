@@ -20,7 +20,9 @@ import java.util.TreeSet;
  * (ADR-0016). Every server starts in the initial membership, except the spares given to
  * {@link #withSpares}, which start with none and may be added later (ADR-0021). It only wires the
  * nodes and offers read-only views for scenarios, tests, and the monitors; it never steers the
- * protocol. Scenario control (faults, inputs, running) goes through {@link #network()}.
+ * protocol. Scenario control (faults, inputs, running) goes through {@link #network()}. With drift
+ * in the conditions, every server's clock draws its rate before the start; clients keep exact
+ * clocks (ADR-0029).
  */
 public final class RaftCluster {
     private final SimulatedNetwork network;
@@ -103,6 +105,9 @@ public final class RaftCluster {
             return node;
         }, conditions);
         this.nodes = created;
+        // ADR-0029: every server's clock drifts with the conditions; a client's stays exact, because the monitor
+        // dates a read's start by its client's own reading (QueryAnswered.invokedAt).
+        network.driftClocks(servers);
         network.start();
     }
 
