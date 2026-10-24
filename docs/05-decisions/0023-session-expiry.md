@@ -212,13 +212,17 @@ H2 were not supported for that reason, not because of the protocol.
 - `Metric` gains a group; plans gain `metrics expiry`.
 - **Limits:**
   - one logical clock, so no clock skew between leaders;
-  - no LRU bound;
+  - no LRU bound; (An opt-in bound since
+    [ADR-0030](0030-sessions-continued.md).)
   - expiry happens only as entries apply;
-  - registrations are not deduplicated;
+  - registrations are not deduplicated; (Since
+    [ADR-0030](0030-sessions-continued.md), for clients with `retried`, while
+    their session is open.)
   - keep-alives are not retried, so under loss a client that is alive can
     still lose its session when several in a row go astray: §6.3's "expired
     too soon". The demo keeps alive every 20 ticks against a default timeout
-    of 60, which leaves little margin (found in development runs);
+    of 60, which leaves little margin (found in development runs); (Retried,
+    as an option, since ADR-0030.)
   - responses are not stored (writes have none), so a request below the floor
     is answered as applied, as in v1.11.
 
