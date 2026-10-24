@@ -9,6 +9,68 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.17 FIFO-order gate — 2026-10-24 (pending)
+
+The gate itself is still to come; the probe of the integrated code and the
+regression ran first.
+
+**Mutation probe** of the integrated code at `011afc7` (the code of `d80d32e`;
+the commits between them add EXP-0032 and its plan's name in a test list),
+from a clean worktree, with a no-op control that passed both `test` and
+`verify` (506 tests). Whole-file mutants ran as for v1.16 (`probe5.sh`, a
+300-second limit on `test`), four lists side by side, each mutant once, from
+06:27 to 09:43 UTC. The builder's mutants, written against its own branch,
+were rebuilt for the integrated code (`regress_build.py`); all forty applied.
+
+| Area (plan section f) | Mutants | Killed |
+|---|---|---|
+| The hold condition and `holds`: the log scan, the state machine, identities (items 1–4) | 5 | 5 |
+| `Sessions.done`: the floor and the registered branch (5) | 2 | 2 |
+| Release and replacement: the cascade, the key, a newer copy (6–8) | 3 | 3 |
+| Refusing held writes on a step-down or a transfer, the hint, recovery clearing them (9) | 5 | 5 |
+| The client: which write it names, resending in order, the old-session guard and its gate (10–12, 19, 20) | 6 | 6 |
+| The values and the policy: FIFO only with exactly-once, the bounds, `identity()` (13, 14, 16) | 7 | 7 |
+| The monitor (15) | 3 | 3 |
+| The metric and the demo's summary (17, 18) | 2 | 2 |
+| Every copy and entry point keeping FIFO order: the lab setup's copies and policy, the script header, the catalog, the command line, the policy's window copy | 7 | 7 |
+| The build audit's: a step-down that refuses its held writes but keeps them (`KEEP`); v1.16's `withBatchReads` dropping `fifo` (`LABSETUP8`) | 2 | 2 |
+| **v1.17 total** | **42** | **42** |
+
+- **One by `verify` only:** the command line's `pipeline` ignoring `fifo=`,
+  caught by the `pipeline-4-fifo.trace` fixture, as in the builder's probe.
+- **The builder's survivor** (the registered branch of `Sessions.done`) is
+  killed here by S3(d), added for it; the audit's two by S4b and the lab
+  merge test.
+- **No survivor, so no new test.**
+
+**Regression** at `011afc7`, the earlier mutants rebuilt against the new code
+(`regress_build.py`), 38 re-targeted by hand (`m117_retarget.py`) where v1.17
+changed the lines they mutate, run in the same four lists after the new
+mutants:
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| v1.16's, as its probe ran them, 2 re-targeted | 39 | 39 |
+| v1.15's, its re-check included, 12 re-targeted | 61 | 60 |
+| v1.14, v1.13, v1.12, v1.11, v1.10, v1.9, v1.8, v1.7, v1.6, and v1.5 as v1.16 ran them, 24 re-targeted | 933 | 920 |
+
+- **Re-targeted:** 38 mutants whose lines v1.17 changed: sixteen edit
+  `LabSetup`, whose copies now carry a ninth component and whose client
+  policy now asks for FIFO order (dropping spares, clients, or the batching
+  flag in a copy; a copy ignored; the policy's timeout or mode); three the
+  script's header and key list, which now carry `fifo`; and the others lines
+  that now carry `after` or a held write: `RequestId`'s identity, order, and
+  printing, `ClientRequest`'s printing, the leader's request identity, the
+  client's request and its resend after registering, `ClientPolicy`'s window
+  copy, the monitor's two identity lines, the pipeline's policy, the command
+  line's lab options, and a step-down that now refuses held writes beside its
+  transfer target and its reads. All 38 died by `test`.
+- **Survivors:** v1.15's `L4`, unreachable in a correct run, and only the
+  equivalent mutants recorded before: v1.13's `L26`; v1.12's `L11`; v1.11's
+  `W9`, `R3`, `R22`, `X7`, and `D15`; v1.10's `M63`; v1.9's `S26`; v1.8's
+  `T21` and `T25`; and v1.7's `Q17b` and `Q18`.
+- Five were killed by a hang and six by `verify` only, as in v1.16's round.
+
 ## v1.16 read-batching gate — 2026-10-24 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
