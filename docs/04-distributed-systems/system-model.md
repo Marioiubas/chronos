@@ -64,7 +64,10 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   execute a client's writes in another order than it issued them, and the
   model measures this instead of preventing it. A session forgets numbers
   below the client's acknowledged floor, which is safe because a number below
-  the floor had a success reply, sent only after it was applied. A follower
+  the floor had a success reply, sent only after it was applied (or, for a
+  keep-alive, a refusal from the server it went to, which appended nothing;
+  corrected before v1.19: before, a write could raise the floor past a
+  keep-alive still on its way). A follower
   may answer a read from its own state once it has applied a read index the
   leader confirmed with a majority after the read arrived (§6.4).
 - **Session expiry (v1.12, ADR-0023).** A client may register; its session is
@@ -75,6 +78,20 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   moves only when something is appended. A request in a session with no record
   does not run. Implicit sessions, of clients that never register, never
   expire.
+- **Sessions, continued (v1.19, ADR-0030).** A registration's number is its
+  identity: a copy whose client and number match an open session's opens
+  nothing, so a client that keeps its number (`retried`) has at most one
+  session per registration open at a time. Once that session is gone a later
+  copy opens another, which its client may never use. With `retried`,
+  keep-alives are retried, and their numbers hold the floor until a success.
+  An optional bound evicts the least recently used session by the index of
+  its latest entry: the same on every server, and without a clock. The log's
+  time runs at the stamping leader's rate, while clients keep exact clocks:
+  a fast leader ages sessions faster, and a leader change can make the log's
+  time jump or stand still. A session kept alive every K ticks and retried
+  after R survives k lost attempts in a row about while
+  (K + k·(R + 2λ))·ρ/1000 ≤ T, for the leader's rate ρ, latency λ, and
+  timeout T: an estimate, not a guarantee.
 - **Clocks and leases (v1.13, ADR-0024).** Each node reads its own clock, which
   runs at a rate in parts per thousand of true time, 1000 unless a clock fault
   changes it; timers count the node's own ticks. A rate is constant between

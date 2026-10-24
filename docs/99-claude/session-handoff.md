@@ -11,8 +11,14 @@ tags: [chronos]
 
 ## Current state (2026-10-24)
 
-**v0.1 through v1.18 are complete; v1.19 is next.** The owner chose each
-milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.18 are complete; v1.19 is built and not yet gated.** The
+owner chose each milestone after the original roadmap ended at v1.0.
+- **v1.19 sessions, continued (in progress):**
+  [ADR-0030](../05-decisions/0030-sessions-continued.md), the correction of
+  ADR-0022's floor for keep-alives before it, and the
+  [v1.19 journal](../07-journal/2026-10-24-v1.19-sessions-continued.md).
+  EXP-0034 is drafted with its two plans and must be pre-registered (pushed)
+  before any run on seeds 101–200; then the probe record and the gate.
 - **v1.18 clocks, continued:**
   [ADR-0029](../05-decisions/0029-clocks-continued.md), the correction of
   ADR-0024's voters' rules before it,
@@ -121,15 +127,16 @@ Other commands:
 - the demos `flood`, `raft`, `replicate`, `partition minority-leader|majority-leader`,
   `stale-leader`, `client MODE`, `stale-read MODE`, `handover VARIANT`,
   `catch-up`, `membership VARIANT`, `pipeline WINDOW [fifo=on]`, `readers MODE`,
-  `sessions stop|reregister`, and `drift lease|read-index RATE
+  `sessions stop|reregister [retried=on] [maxsessions=N]`, and `drift lease|read-index RATE
   [clock=followers]` (with `seed=… jitter=… loss=…`, and for the Raft demos
   `drift=D`, `prevote=on`, `checkquorum=on`, `leasevote=on`, `snapshot=N`,
   `expiry=T`, `lease=B`, and `batchreads=on`), and `ordering`;
 - `lab`, which needs a display, with `clients=N reads=MODE window=W` for
   clients, `fifo=on` for their FIFO order, `expiry=T` for clients that
   register, `lease=B` (with `leasevote=on` or `prevote=on`) for lease reads,
-  `batchreads=on` for a leader that batches reads, and `drift=D` for servers'
-  clocks drawn from 1000 ± D.
+  `batchreads=on` for a leader that batches reads, `drift=D` for servers'
+  clocks drawn from 1000 ± D, and `maxsessions=N` (with clients and
+  `expiry=T`) for a bound on open sessions.
 
 **Checking the real window in a cloud session:** Xvfb is in the base image.
 
@@ -139,7 +146,8 @@ xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalk
 
 It saves screenshots, which the `Read` tool can show, and exits non-zero if
 parity fails. It also takes `snapshot=N`, `leasevote=on`, `expiry=T`, `batchreads=on`,
-`lease=B`, and `clients=N reads=MODE window=W fifo=on` after the output
+`lease=B`, `drift=D`, `maxsessions=N` (with clients and `expiry=T`; without them it
+prints its usage and exits 2), and `clients=N reads=MODE window=W fifo=on` after the output
 directory; with clients it hands one a write and another a read, with
 `expiry=T` too it cuts the first client off for longer than the timeout, with
 `lease=B` it shows the leader's lease and halves its clock, and with `fifo=on`
@@ -196,6 +204,17 @@ will build them in parallel; the lead reviews, fixes, and integrates them in
 order, each still with its ADR first, a pre-registered experiment, a probe,
 and a gate. The plans live in the session's scratch space, not in the
 repository; what reaches the branch is recorded in each milestone's journal.
+
+**Lessons from v1.19 (the builder's):**
+- A prototype found a bug in shipped code. A property sweep written for
+  retried keep-alives broke the monitor; a search on the unchanged build
+  found the same floor violation without any retry. It landed as its own
+  correction before the ADR, with a regression test on the exact schedule.
+- A mutant the plan expects a test to kill can stop being distinct when the
+  code moves: the planner's P14 removed the unretried keep-alive's floor,
+  which after the correction is S0r; it was retargeted to the retried path.
+- Check a plan's counts on the integrated base, not the prototype's: the
+  catalog's demos per configuration were recounted (31) on the v1.18 code.
 
 **Lessons from v1.17:**
 - Gate a fix on the option it serves. The old-session guard (a FIFO client

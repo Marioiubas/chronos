@@ -1123,5 +1123,46 @@ applies to is a decision of whoever builds the network.
   is judged by an observer that sees every server at once, as the monitor
   judges stale reads.
 
+## v1.19: the state machine says what a registration did
+
+Sessions, continued (ADR-0030) adds one rule for copies and one for a bound,
+both decided where the sessions live.
+- **A method that returns what applying a registration did:**
+  `Sessions.register` returns a `Sessions.Registration` record, the session
+  it names and the sessions it evicted first, and `RaftNode.apply` turns it
+  into observations and the answer. The alternative, flags in `RaftNode`
+  (was it a copy, whom did it evict), would have split one decision across
+  two classes; the record keeps it in `Sessions`, which already owns
+  expiry.
+- **The state machine decides copies, not the leader:** copies of one
+  registration can be appended by different leaders at different indexes,
+  and a recovered server rebuilds its sessions from the snapshot and the
+  log. Only a decision made at apply time is the same on every server. A
+  leader-side check (as ADR-0028's leader holds a write) would be a second
+  path for one rule and could not catch a copy that arrives before the first
+  entry is applied.
+- **One policy flag for two client rules:** `SessionPolicy.retried` gives
+  both the same-number registration and the retried keep-alive, since both
+  are "the session's own requests retried like an exactly-once write". A
+  two-argument constructor and `withRetries` keep every earlier policy. The
+  cost, stated in the ADR: the experiment cannot separate the two effects.
+- **Recency by index, not by time:** each registered session keeps the index
+  of its latest applied entry. Indexes exist without a session timeout and
+  never tie, so the bound needs no clock, and drift changes evictions only
+  through timing.
+- **A boolean on `SessionExpired`, not a new observation:** an eviction is a
+  removal like an expiry, checked by the same per-index rule; the monitor
+  compares the kind of each removal too. The three-argument constructor and
+  a `toString` that prints `evicted=true` only when set keep every earlier
+  trace.
+- **Refused where no client registers:** `maxsessions=N` bounds registered
+  sessions only, so on a demo whose clients do not register, in a lab
+  without clients or a timeout, or in a plan where no scenario registers, it
+  would do nothing. Each refuses it with a message (CLAUDE.md: fail
+  explicitly on invalid state), as `fifo=on` without clients is refused.
+- **A measurement on the node, not state:** `RaftNode.peakSessions` survives
+  crashes and snapshot loads, like the counters a metric reads, and is never
+  read by the protocol.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

@@ -864,6 +864,63 @@ would hide.
   table, in `verify`. Every earlier fixture is unchanged.
 - **Experiment:** EXP-0033, drafted (not run).
 
+## Session retention checks (v1.19, implemented)
+
+- **Server** (`SessionRetentionTest`, one real leader with scripted clients,
+  latency 1): a copy of a registration (same client and number) opens nothing
+  while its session is open and is answered with it (index 3, session 2), a
+  new number or another client's number 1 opens a session; a copy after its
+  session expired opens another (session 3 at t=41); the bound of 2 evicts the
+  least recently used, a write and a copy counting as use (n3's session 3 at
+  index 5, then n4's session 5 at index 8, not n2's); a snapshot at index 4
+  prints `registered={2=n2#1:2 last=4, 3=n3#1: last=3}`, and after a crash
+  and a restore n4's registration evicts n3's session as before; an
+  installed snapshot counts toward the peak; value printing and the
+  snapshot's bounds on a session's latest index.
+- **Monitor** (`SessionRetentionTest`, hand-built traces): a second session
+  for an open registration; a copy with none open; an eviction of a session
+  that was not the least recently used; an eviction before an entry that
+  opens nothing; a server restored past a copy, whose index names no
+  session; two servers deciding differently on one registration; two servers
+  removing one session in different ways (`[3 (evicted)]`).
+- **Client** (`SessionClientTest`): with `retried`, the same number on every
+  registration attempt and a new number after an expiry; a keep-alive retried
+  to the next server and to the hint, none for a stale refusal, none while
+  one is outstanding, none after an expired answer; a late success that makes
+  its leader the guess; the floor held by an unanswered retried keep-alive,
+  and through a refusal (floor 2 where a client without retries sends 3).
+- **Demo and metrics** (`SessionsScenarioTest`, `RunMetricsTest`,
+  `ExperimentRunnerTest`): seed 9's copy (7, 0, 7 registrations, copies, and
+  open sessions without retries; 6, 1, 6 with them); the bound of four at
+  seed 0 with its three evictions (indexes 16, 22, 27) and its summary line;
+  bound 3 under loss in four configurations with no violation and a peak of
+  3; seed 27's retention values with and without retries; the counting rules
+  on an in-test cluster under a bound of one; the retention columns last,
+  and only with `metrics retention`.
+- **Property** (`RaftClusterTest`): six registered clients (retried or not,
+  FIFO or not, stopping or registering again) under a leader crash, a
+  partition, snapshots, a bound of 3, a timeout of 40, and loss, over the
+  four base configurations: 256 runs, no violation, never more open sessions
+  than the bound; copies, evictions, retried keep-alives, and installed
+  snapshots all occur.
+- **Plans and commands** (`ExperimentPlanTest`, `ExperimentCommandsTest`,
+  `CommandLineTest`): `maxsessions=N` in cluster lines, its format, column,
+  tag, and errors, all lines or none; the catalog's 31 demos per
+  configuration, the `-retried` entries running exactly what the command
+  line runs (drift included); a bounded plan without registering clients, or
+  with a script without them, refused with its message; `retried=on|off`;
+  `maxsessions=N` refused on every other demo, taken by `sessions` with or
+  without a timeout and by `lab` with clients and `expiry=T`.
+- **Laboratory** (`LabClientsTest`): the header's `maxsessions=N` after
+  `expiry=T`, refused without clients or a timeout; a bounded session with
+  two clients replays to the same view and trace. An Xvfb walkthrough with
+  `expiry=40 maxsessions=1 clients=2` ended with parity true and both clients
+  expired; without `expiry=` it printed its usage and exited 2.
+- **Fixtures:** `sessions reregister retried=on maxsessions=4 expiry=0` at
+  seed 0 (checked by hand), and the `experiment-retention.plan` table, in
+  `verify`. Every earlier fixture is unchanged.
+- **Experiment:** EXP-0034, drafted (not run).
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action

@@ -3,7 +3,7 @@ title: "Domain model and state ownership"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -59,6 +59,8 @@ tags: [chronos]
 | `LabController` | Selection, message, enablement, and the only path from buttons to the session | Plain class in `ui`, no Swing |
 | `ClusterCanvas`, `Inspector`, `LabPanel`, `LabWindow` | Draw the view, show a node's log, the whole window, the frame | Classes that own Swing components |
 | `LabCommands` | `lab`, `script`, `render` on the command line; file and image I/O | Application helper |
+| `Sessions` (+ `Registration`), `RegisteredSession` | A server's client sessions, implicit and registered (ADR-0023); a registered session's client, the number its registration carried, its numbers and floor, its last activity, and the index of its latest applied entry (ADR-0030); `register` says whether a registration opened a session or used the one its copy opened, and whom it evicted | Package-private state-machine class returning a record; immutable value record for snapshots |
+| `SessionExpired` | A registered session removed just before an index: expired by the log's time (ADR-0023), or `evicted` as the least recently used under `RaftConfig.maxSessions` (ADR-0030) | Value record implementing `Observation` |
 
 [Current class diagram](../09-diagrams/current-class-diagram.md).
 

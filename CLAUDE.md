@@ -22,7 +22,8 @@ controls in the laboratory (ADR-0026, EXP-0030); v1.16 one probe round for many
 reads (ADR-0027, EXP-0031); v1.17 FIFO client order as an option (ADR-0028,
 EXP-0032); v1.18 clocks, continued (ADR-0029, EXP-0033).
 **In progress:** the eleven milestones the owner chose after v1.17, in order
-(backlog): v1.19 sessions, continued, next; then v1.20 to v1.28.
+(backlog): v1.19 sessions, continued (ADR-0030; EXP-0034 drafted), built and not
+yet gated; then v1.20 to v1.28.
 Each needs an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are
@@ -103,7 +104,10 @@ readers follower` (or `read-index`; readers at followers or at the leader; `lab`
 take `batchreads=on`, one probe round for many reads, ADR-0027),
 `java -jar build/chronos.jar sessions stop` (or `reregister`; registered clients, one cut
 off longer than the session timeout, `expiry=T`, 60 by default; the Raft demos take
-`expiry=T` too; ADR-0023),
+`expiry=T` too; ADR-0023; `retried=on` retries the clients' registrations and keep-alives
+with their numbers, and `maxsessions=N` bounds the open sessions, evicting the least recently
+used, ADR-0030; `maxsessions=N` is taken only where clients register: this demo, plans'
+cluster lines, and `lab` with clients and `expiry=T`),
 `java -jar build/chronos.jar drift lease 100` (or `read-index`, any rate; a reader cut off with a
 leader whose clock then runs at that rate per thousand; `lease=B`, the bound, for the Raft demos and
 `lab` too, needs `prevote=on` or `leasevote=on`; ADR-0024; `clock=followers` changes every other
@@ -126,7 +130,8 @@ probe rounds leaders sent, ADR-0027; `series confirmed` for a
 leader that heard from a majority lately, with `unconfirmed_ticks`, ADR-0025; `metrics fifo`
 for write copies leaders held back, ADR-0028; `drift=D` at the end of every conditions line or none,
 a `drift` column, and `metrics clocks` for lease overlaps, clock spread, and the first leader's rank,
-ADR-0029).
+ADR-0029; `maxsessions=N` after `expiry=T` in cluster lines and `metrics retention` for copies,
+evictions, the peak of open sessions, lost sessions, and retried keep-alives, ADR-0030).
 Generated outputs stay in ignored `build/`;
 committed datasets live in `docs/06-experiments/data/` and are regenerated at a clean revision.
 `tools/LabWalkthrough.java` checks the real window manually (Xvfb in the cloud session).

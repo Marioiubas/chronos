@@ -1370,3 +1370,83 @@ leader's ([ADR-0029](../05-decisions/0029-clocks-continued.md)). Before
 ADR-0029, `RaftNode` refuses a `RequestVote` under any vote rule while a lease
 bound is set, and a recovered server counts its restart as leader contact
 (ADR-0024, corrected).
+
+## Sessions, continued (v1.19)
+
+```mermaid
+classDiagram
+    class Sessions {
+        +execute(RequestId, long, long) Verdict
+        +register(long, RequestId, long, int) Registration
+        +open(long, RequestId, long)
+    }
+    class Registration {
+        <<record>>
+        +long session
+        +SortedMap~Long,NodeId~ evicted
+    }
+    class Registered {
+        -NodeId client
+        -long registration
+        -long lastActive
+        -long lastIndex
+        -touch(long, long)
+    }
+    class RegisteredSession {
+        <<record>>
+        +NodeId client
+        +long registration
+        +SortedSet~Long~ executed
+        +long floor
+        +long lastActive
+        +long lastIndex
+    }
+    class SessionExpired {
+        <<record>>
+        +long index
+        +NodeId client
+        +long session
+        +boolean evicted
+    }
+    class SessionPolicy {
+        <<record>>
+        +long keepAlive
+        +AfterExpiry afterExpiry
+        +boolean retried
+        +withRetries(boolean) SessionPolicy
+    }
+    class RaftConfig {
+        <<record>>
+        +int maxSessions
+        +withMaxSessions(int) RaftConfig
+    }
+    class RaftNode {
+        -int peakSessions
+        +peakSessions() int
+    }
+    class RaftClient {
+        +KEEPALIVE_RETRY_TIMER$ String
+        -sendKeepAlive(NodeContext)
+    }
+    class ClusterShape {
+        <<record>>
+        +OptionalInt maxSessions
+        +withMaxSessions(int) ClusterShape
+    }
+    Sessions ..> Registration : returns
+    Sessions *-- Registered : by registration index
+    Registered ..> RegisteredSession : as a snapshot keeps it
+    RaftNode ..> Sessions : register(index, request, time, maxSessions)
+    RaftNode ..> SessionExpired : observes, evicted or not
+    RaftNode --> RaftConfig
+    RaftClient --> SessionPolicy : retried
+    ClusterShape ..> RaftConfig : applyTo
+```
+
+`RaftInvariants` keeps each node's open sessions by the registration that
+opened them and their latest index (a private `Open` record), and checks
+registrations, evictions, and the kind of each removal. `Metric` gains the
+`RETENTION` group; `SessionsScenario` takes `retried`, the catalog adds
+`sessions-stop-retried` and `sessions-reregister-retried`, and `LabSetup`
+gains `withMaxSessions`, refused without clients or a timeout
+([ADR-0030](../05-decisions/0030-sessions-continued.md)).

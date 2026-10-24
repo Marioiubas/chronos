@@ -157,6 +157,12 @@ plans record.
   [v1.18 journal](../07-journal/2026-10-24-v1.18-clocks-continued.md).
 - [ ] v1.19 **sessions, continued:** retried keep-alives, a bound on open
   sessions, and registrations that are not run twice (EXP-0027).
+  Built: [ADR-0030](../05-decisions/0030-sessions-continued.md) (after a
+  correction of ADR-0022's floor for keep-alives), code, tests, fixtures, and
+  the [v1.19 journal](../07-journal/2026-10-24-v1.19-sessions-continued.md);
+  EXP-0034 drafted, not run; the gate has not run. Left open by its ADR:
+  retried keep-alives for lab clients, a leader-side check for registration
+  copies, and a bound on implicit sessions.
 - [ ] v1.20 **availability with client load:** the `confirmed` series beside
   commands that actually commit, since a confirmed leader may still fail to
   commit (EXP-0029).
@@ -178,7 +184,7 @@ plans record.
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
-- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–82.
+- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–88.
 - [ ] Rewrite and rehearse the [presentation draft](../10-presentation/presentation-outline.md),
   including the AI-assistance slide, using the [rehearsal checklist](../10-presentation/rehearsal-checklist.md).
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.

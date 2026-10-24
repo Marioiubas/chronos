@@ -369,6 +369,27 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     acknowledged at t=64, and what the monitor would need to drift clients'
     clocks too.
 
+86. **The bound of four by hand (v1.19):** using the golden master
+    `sessions reregister retried=on maxsessions=4 expiry=0`, list each open
+    session's latest index when n10's and n11's registrations apply
+    (indexes 16 and 22), and derive which session each evicts and why n7,
+    which is alive, is evicted at index 22. Then derive EXP-0034's RB2 row
+    for bound 4 with the stopping client (2 evictions, 1 lost session, 17
+    commands) without running it.
+87. **Why the floor waits for keep-alives (v1.19):** in
+    `RaftClusterTest.aKeepAliveOnItsWayHoldsTheFloor`, say what floor x=0
+    carried before the correction, why applying index 3 then made every
+    server ignore index 4, and why a keep-alive refused where it went may
+    leave the floor without retries but must stay in it with them (compare
+    `aKeepAliveRefusedWhereItWentReleasesTheFloor` and
+    `aRefusedRetriedKeepAliveStillHoldsTheFloor`).
+88. **Not run twice, but only while open (v1.19):** using
+    `SessionRetentionTest.aCopyAfterItsSessionExpiredOpensAnother` and ADR-0030
+    item 3, explain why a copy of a registration opens a second session once
+    the first has expired, how a copy sent before the answer arrived can open
+    a session its client never uses, and what remembering registrations for
+    ever would cost.
+
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.
 
