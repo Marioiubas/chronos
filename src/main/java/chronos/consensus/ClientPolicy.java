@@ -10,9 +10,13 @@ import java.util.Objects;
  * tick it starts at, and its retry {@code timeout} in ticks. With a {@code session} policy it
  * registers first and works in a registered session (ADR-0023); null keeps the implicit session of
  * a client that never registers.
+ *
+ * <p>With {@code fifo} (ADR-0028) its writes keep the order it issued them: each names the one
+ * before it while that has no success, and a leader holds it back until it has that one. Only an
+ * exactly-once client may ask for it, because only its retries keep their numbers.
  */
 public record ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home, int window, long start,
-        long timeout, SessionPolicy session) {
+        long timeout, SessionPolicy session, boolean fifo) {
     public ClientPolicy {
         Objects.requireNonNull(mode, "mode");
         Objects.requireNonNull(readMode, "readMode");
@@ -25,6 +29,16 @@ public record ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home,
         if (start < 1 || timeout < 1) {
             throw new IllegalArgumentException("Start and timeout are at least one tick");
         }
+        if (fifo && mode != RaftClient.Mode.EXACTLY_ONCE) {
+            throw new IllegalArgumentException("FIFO order needs retries that keep their numbers (ADR-0028), not "
+                    + mode.label());
+        }
+    }
+
+    /** A policy without FIFO order. */
+    public ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home, int window, long start, long timeout,
+            SessionPolicy session) {
+        this(mode, readMode, home, window, start, timeout, session, false);
     }
 
     /** A policy without registration. */
@@ -39,22 +53,27 @@ public record ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home,
 
     /** The same policy reading at the leader in {@code mode}, {@link ReadMode#LOCAL} or {@link ReadMode#READ_INDEX}. */
     public ClientPolicy withReads(ReadMode mode) {
-        return new ClientPolicy(this.mode, mode, null, window, start, timeout, session);
+        return new ClientPolicy(this.mode, mode, null, window, start, timeout, session, fifo);
     }
 
     /** The same policy with follower reads, each sent first to {@code server}. */
     public ClientPolicy readingAt(NodeId server) {
         return new ClientPolicy(mode, ReadMode.FOLLOWER, Objects.requireNonNull(server, "server"), window, start,
-                timeout, session);
+                timeout, session, fifo);
     }
 
     /** The same policy with up to {@code operations} outstanding at once. */
     public ClientPolicy withWindow(int operations) {
-        return new ClientPolicy(mode, readMode, home, operations, start, timeout, session);
+        return new ClientPolicy(mode, readMode, home, operations, start, timeout, session, fifo);
     }
 
     /** The same policy registering and keeping its session as {@code policy} says; null never registers. */
     public ClientPolicy withSession(SessionPolicy policy) {
-        return new ClientPolicy(mode, readMode, home, window, start, timeout, policy);
+        return new ClientPolicy(mode, readMode, home, window, start, timeout, policy, fifo);
+    }
+
+    /** The same policy with FIFO order for its writes (ADR-0028), or without it. */
+    public ClientPolicy withFifo(boolean ordered) {
+        return new ClientPolicy(mode, readMode, home, window, start, timeout, session, ordered);
     }
 }

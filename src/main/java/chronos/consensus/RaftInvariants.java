@@ -371,7 +371,7 @@ public final class RaftInvariants {
             checkExpiries(at, node, applied.index());
             if (applied.request() != null) {
                 // A request is its client, session, and number; copies may carry different floors (ADR-0022).
-                RequestId request = applied.request().withoutFloor();
+                RequestId request = applied.request().identity();
                 var requests = executed.computeIfAbsent(node, id -> new TreeSet<>());
                 if (applied.executed() && !requests.add(request)) {
                     errors.add(at + "executed request " + request + " again at index " + applied.index());
@@ -540,7 +540,7 @@ public final class RaftInvariants {
             lastAppliedTerm.put(node, term);
             var requests = new TreeSet<RequestId>();
             applied.headMap(index, true).values().stream().map(LogEntry::request).filter(Objects::nonNull)
-                    .map(RequestId::withoutFloor).forEach(requests::add);
+                    .map(RequestId::identity).forEach(requests::add);
             executed.put(node, requests);
             var open = new TreeMap<Long, NodeId>();
             applied.headMap(index, true).forEach((at, entry) -> {

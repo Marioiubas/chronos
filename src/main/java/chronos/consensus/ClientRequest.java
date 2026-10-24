@@ -16,8 +16,13 @@ import java.util.Objects;
  * Only a registered client sends the reserved {@link RaftNode#KEEPALIVE}; no client sends the
  * commands of the entries servers make themselves: {@link RaftNode#NOOP}, {@link RaftNode#CONFIG},
  * and {@link RaftNode#REGISTER}.
+ *
+ * <p>With FIFO order (ADR-0028) a write also names, in {@code after}, the number of the client's
+ * previous write while that has no success; 0 means none, printed only when set. A request that
+ * names one carries a floor at or below it, and the number it names is below its own.
  */
-public record ClientRequest(long sequence, String command, long floor, long session) implements MessageBody {
+public record ClientRequest(long sequence, String command, long floor, long session, long after)
+        implements MessageBody {
     public ClientRequest {
         if (sequence < 1) {
             throw new IllegalArgumentException("Sequence numbers start at 1");
@@ -36,6 +41,22 @@ public record ClientRequest(long sequence, String command, long floor, long sess
         if (command.equals(RaftNode.KEEPALIVE) && session == 0) {
             throw new IllegalArgumentException("Only a registered client keeps its session alive");
         }
+        if (after < 0) {
+            throw new IllegalArgumentException("A request names no earlier write (0) or its number, not " + after
+                    + " (ADR-0028)");
+        }
+        if (after > 0 && (after >= sequence || floor < 1 || floor > after)) {
+            throw new IllegalArgumentException("A request that names write " + after + " needs a lower number than its "
+                    + sequence + " and a floor from 1 to " + after + ", not " + floor + " (ADR-0028)");
+        }
+        if (after > 0 && command.equals(RaftNode.KEEPALIVE)) {
+            throw new IllegalArgumentException("A keep-alive names no earlier write (ADR-0028)");
+        }
+    }
+
+    /** A request that names no earlier write. */
+    public ClientRequest(long sequence, String command, long floor, long session) {
+        this(sequence, command, floor, session, 0);
     }
 
     /** A request without a session. */
@@ -51,6 +72,7 @@ public record ClientRequest(long sequence, String command, long floor, long sess
     @Override
     public String toString() {
         return "ClientRequest[sequence=" + sequence + ", command=" + command
-                + (session == 0 ? "" : ", session=" + session) + (floor == 0 ? "" : ", floor=" + floor) + "]";
+                + (session == 0 ? "" : ", session=" + session) + (floor == 0 ? "" : ", floor=" + floor)
+                + (after == 0 ? "" : ", after=" + after) + "]";
     }
 }

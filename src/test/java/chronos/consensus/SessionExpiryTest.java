@@ -359,7 +359,7 @@ public final class SessionExpiryTest {
         private void sessionValuesPrintOnlyWhatIsSetAndRejectWhatCannotBe() {
             var n6 = new NodeId(6);
             assertEquals("n6#3, session=2, floor=1", new RequestId(n6, 3, 1, 2).toString());
-            assertEquals("n6#3, session=2", new RequestId(n6, 3, 1, 2).withoutFloor().toString());
+            assertEquals("n6#3, session=2", new RequestId(n6, 3, 1, 2).identity().toString());
             assertTrue(new RequestId(n6, 3, 0, 1).compareTo(new RequestId(n6, 2, 0, 2)) < 0);
             assertEquals("ClientRequest[sequence=4, command=keepalive, session=2, floor=1]",
                     new ClientRequest(4, RaftNode.KEEPALIVE, 1, 2).toString());
