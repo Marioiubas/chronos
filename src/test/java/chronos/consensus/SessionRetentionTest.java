@@ -262,6 +262,10 @@ public final class SessionRetentionTest {
                 .withSnapshotThreshold(3).withVoteLease(true).withSessionTimeout(9).withLeaseBound(1100).withBatchReads(true)
                 .maxSessions());
         assertThrows(IllegalArgumentException.class, () -> new RaftConfig(6, 6, 4).withMaxSessions(-1));
+        assertEquals(new SessionPolicy(5, SessionPolicy.AfterExpiry.STOP, false),
+                new SessionPolicy(5, SessionPolicy.AfterExpiry.STOP));
+        assertTrue(new SessionPolicy(5, SessionPolicy.AfterExpiry.STOP).withRetries(true).retried());
+        assertFalse(new SessionPolicy(5, SessionPolicy.AfterExpiry.STOP, true).withRetries(false).retried());
         // A session's latest entry lies between its registration and the snapshot's index: not past index 3, and not
         // before session 3's own registration.
         assertThrows(IllegalArgumentException.class, () -> Snapshot.of(3, 1, Map.of(), Map.of(), Map.of(),

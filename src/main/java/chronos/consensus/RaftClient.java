@@ -44,6 +44,13 @@ import java.util.TreeSet;
  * sends, the current number of the write it issued just before while that one has no success;
  * registering again, it resends its outstanding operations in the order it issued them; and it
  * completes a write only on a success of its current session.
+ *
+ * <p>Since v1.19 (ADR-0030) a client whose session policy is {@link SessionPolicy#retried()} sends every
+ * attempt of one registration with the number of the first, so the servers can tell a copy from a new
+ * registration, and retries a keep-alive like an exactly-once write: with its number, one at a time, under
+ * {@link #KEEPALIVE_RETRY_TIMER}, to the hint after a refusal and to the next server after the timeout,
+ * until a success or an answer that the session expired. Since it may still be appended after a refusal,
+ * its number holds the floor until a success or the session's loss.
  */
 public final class RaftClient implements NodeBehavior {
     /** Fires once, at the start tick. */
@@ -54,6 +61,8 @@ public final class RaftClient implements NodeBehavior {
     public static final String REGISTER_TIMER = "register";
     /** Fires every keep-alive interval while the client holds a session (ADR-0023). */
     public static final String KEEPALIVE_TIMER = "keepalive";
+    /** The retry timeout of an outstanding keep-alive, only with {@link SessionPolicy#retried()} (ADR-0030). */
+    public static final String KEEPALIVE_RETRY_TIMER = "keepalive-retry";
 
     /** What the client does when a request is refused or unanswered. */
     public enum Mode {
@@ -131,8 +140,8 @@ public final class RaftClient implements NodeBehavior {
      * Sequence numbers of writes, and of keep-alives, sent without an answer yet: the lowest is the floor
      * (ADR-0022). A keep-alive goes through the log with a number of its own, so the floor must not pass it while
      * it may still be appended (Ongaro 2014, §6.3: "the lowest sequence number for which it has not yet received a
-     * response"). A keep-alive leaves on a success, or on a refusal from the server it was sent to, which appended
-     * nothing; it is never sent again.
+     * response"). A keep-alive leaves on a success, or, without retries, on a refusal from the server it was sent
+     * to, which appended nothing; it is never sent again. A retried one stays through refusals (ADR-0030).
      */
     private final TreeSet<Long> unanswered = new TreeSet<>();
     /** The client's guess at the leader, where writes and leader reads go. */
@@ -322,6 +331,11 @@ public final class RaftClient implements NodeBehavior {
                 keepAlive(context);
                 return;
             }
+            case KEEPALIVE_RETRY_TIMER -> {
+                guess = after(keepAliveTarget);
+                sendKeepAlive(context);
+                return;
+            }
             default -> { }
         }
         Outstanding outstanding = null;
@@ -356,7 +370,7 @@ public final class RaftClient implements NodeBehavior {
                 return;
             }
             case ClientReply reply when keepAliveSequence != 0 && reply.sequence() == keepAliveSequence -> {
-                onKeepAliveReply(message.source(), reply);
+                onKeepAliveReply(context, message.source(), reply);
                 return;
             }
             default -> { }
@@ -505,12 +519,18 @@ public final class RaftClient implements NodeBehavior {
     private void register(NodeContext context) {
         registering = true;
         registerAttempts = 0;
+        registerSequence = 0;
         sendRegistration(context);
     }
 
-    /** Sends a registration attempt, with a new number, to the guessed leader. */
+    /**
+     * Sends a registration attempt to the guessed leader: with a new number, or, with retries (ADR-0030),
+     * with the number of this registration's first attempt.
+     */
     private void sendRegistration(NodeContext context) {
-        registerSequence = nextSequence++;
+        if (registerSequence == 0 || !policy.session().retried()) {
+            registerSequence = nextSequence++;
+        }
         registerTarget = guess;
         registerAttempts++;
         context.send(guess, new RegisterClient(registerSequence));
@@ -567,6 +587,7 @@ public final class RaftClient implements NodeBehavior {
         session = 0;
         keepAliveSequence = 0;
         context.cancelTimer(KEEPALIVE_TIMER);
+        context.cancelTimer(KEEPALIVE_RETRY_TIMER);
         unanswered.clear();
         for (Outstanding outstanding : slots.values()) {
             context.cancelTimer(timerOf(outstanding));
@@ -585,10 +606,19 @@ public final class RaftClient implements NodeBehavior {
 
     /**
      * Each interval: if the last keep-alive went unanswered and the guess has not moved since, the next
-     * server becomes the guess; with nothing outstanding, a new keep-alive goes to the guess.
+     * server becomes the guess; with nothing outstanding, a new keep-alive goes to the guess. With retries
+     * (ADR-0030) an outstanding keep-alive is still being retried, and a new one waits for it.
      */
     private void keepAlive(NodeContext context) {
         context.startTimer(KEEPALIVE_TIMER, policy.session().keepAlive());
+        if (policy.session().retried()) {
+            if (keepAliveSequence == 0 && slots.isEmpty()) {
+                keepAliveSequence = nextSequence++;
+                unanswered.add(keepAliveSequence); // the floor waits for it until a success (ADR-0030)
+                sendKeepAlive(context);
+            }
+            return;
+        }
         if (keepAliveSequence != 0 && guess.equals(keepAliveTarget)) {
             guess = after(keepAliveTarget);
         }
@@ -602,13 +632,37 @@ public final class RaftClient implements NodeBehavior {
         context.send(guess, new ClientRequest(keepAliveSequence, RaftNode.KEEPALIVE, 0, session));
     }
 
+    /** ADR-0030: sends the outstanding keep-alive, with its number, to the guessed leader, and waits for its answer. */
+    private void sendKeepAlive(NodeContext context) {
+        keepAliveTarget = guess;
+        context.send(guess, new ClientRequest(keepAliveSequence, RaftNode.KEEPALIVE, 0, session));
+        context.startTimer(KEEPALIVE_RETRY_TIMER, policy.timeout());
+    }
+
     /**
      * A refusal of the latest keep-alive moves the guess to the hint, or else to the next server, unless it moved
-     * already. A success, or a refusal from the server it went to, answers it: its number no longer holds the floor.
+     * already. A success, or without retries a refusal from the server it went to, answers it: its number no
+     * longer holds the floor. With retries (ADR-0030) a success ends the keep-alive and makes the leader that
+     * applied it the guess, and a refusal from where it went sends it again, with its number, to the hint or else
+     * to the next server; its number holds the floor until a success or the session's loss.
      */
-    private void onKeepAliveReply(NodeId source, ClientReply reply) {
-        if (reply.applied() || source.equals(keepAliveTarget)) {
-            unanswered.remove(reply.sequence());
+    private void onKeepAliveReply(NodeContext context, NodeId source, ClientReply reply) {
+        if (reply.applied() || (!policy.session().retried() && source.equals(keepAliveTarget))) {
+            unanswered.remove(reply.sequence()); // answered: applied, or refused where it went and not sent again
+        }
+        if (policy.session().retried()) {
+            if (reply.applied()) {
+                keepAliveSequence = 0;
+                context.cancelTimer(KEEPALIVE_RETRY_TIMER);
+                if (servers.contains(reply.leaderHint())) {
+                    guess = reply.leaderHint(); // the leader that applied it, as a write's success does
+                }
+            } else if (source.equals(keepAliveTarget)) {
+                boolean useful = reply.leaderHint() != null && servers.contains(reply.leaderHint());
+                guess = useful ? reply.leaderHint() : after(source);
+                sendKeepAlive(context);
+            }
+            return;
         }
         keepAliveSequence = 0;
         if (!reply.applied() && source.equals(keepAliveTarget) && guess.equals(keepAliveTarget)) {

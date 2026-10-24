@@ -12,7 +12,10 @@ import static chronos.consensus.RaftClientTest.setup;
 import static chronos.consensus.RaftClientTest.timers;
 import static chronos.testing.TestSupport.*;
 
-/** ADR-0023: one real RaftClient (n4) with a session policy against scripted servers n1 to n3. Latency 1. */
+/**
+ * ADR-0023: one real RaftClient (n4) with a session policy against scripted servers n1 to n3. Latency 1. Since
+ * ADR-0030 also with retried registrations and keep-alives.
+ */
 public final class SessionClientTest {
     private static final NodeId N1 = new NodeId(1);
     private static final NodeId N2 = new NodeId(2);
@@ -33,7 +36,14 @@ public final class SessionClientTest {
                 new TestCase("SessionClientTest.aFifoClientRegisteringAgainResendsInIssueOrder", suite::aFifoClientRegisteringAgainResendsInIssueOrder),
                 new TestCase("SessionClientTest.aFifoClientIgnoresASuccessFromItsOldSession", suite::aFifoClientIgnoresASuccessFromItsOldSession),
                 new TestCase("SessionClientTest.anUnansweredKeepAliveHoldsTheFloor", suite::anUnansweredKeepAliveHoldsTheFloor),
-                new TestCase("SessionClientTest.aKeepAliveRefusedWhereItWentReleasesTheFloor", suite::aKeepAliveRefusedWhereItWentReleasesTheFloor)
+                new TestCase("SessionClientTest.aKeepAliveRefusedWhereItWentReleasesTheFloor", suite::aKeepAliveRefusedWhereItWentReleasesTheFloor),
+                new TestCase("SessionClientTest.aRetriedRegistrationKeepsItsNumber", suite::aRetriedRegistrationKeepsItsNumber),
+                new TestCase("SessionClientTest.aRetriedClientRegisteringAgainTakesANewNumber", suite::aRetriedClientRegisteringAgainTakesANewNumber),
+                new TestCase("SessionClientTest.aRetriedKeepAliveIsSentAgainUntilAnswered", suite::aRetriedKeepAliveIsSentAgainUntilAnswered),
+                new TestCase("SessionClientTest.aRetriedKeepAlivesSuccessMakesItsLeaderTheGuess", suite::aRetriedKeepAlivesSuccessMakesItsLeaderTheGuess),
+                new TestCase("SessionClientTest.aRetriedKeepAliveHoldsTheFloorUntilASuccess", suite::aRetriedKeepAliveHoldsTheFloorUntilASuccess),
+                new TestCase("SessionClientTest.aRefusedRetriedKeepAliveStillHoldsTheFloor", suite::aRefusedRetriedKeepAliveStillHoldsTheFloor),
+                new TestCase("SessionClientTest.anExpiredKeepAliveIsNotRetried", suite::anExpiredKeepAliveIsNotRetried)
         );
     }
 
@@ -218,8 +228,13 @@ public final class SessionClientTest {
 
     /** A client with a window of 2 and a keep-alive every 5 ticks, registered by n1 as session 2 at t=3. */
     private static RaftClient keepingAliveWithAWindow() {
+        return keepingAliveWithAWindow(false);
+    }
+
+    /** The same, with retried session requests (ADR-0030) or without. */
+    private static RaftClient keepingAliveWithAWindow(boolean retried) {
         return new RaftClient(SERVERS, List.of(), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 10).withWindow(2)
-                .withSession(new SessionPolicy(5, SessionPolicy.AfterExpiry.STOP)));
+                .withSession(new SessionPolicy(5, SessionPolicy.AfterExpiry.STOP, retried)));
     }
 
     private void anUnansweredKeepAliveHoldsTheFloor() {
@@ -249,6 +264,120 @@ public final class SessionClientTest {
         assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
                 "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
                 "n2 t=12 ClientRequest[sequence=3, command=x=1, session=2, floor=3]"), setup.requests());
+    }
+
+    private void aRetriedRegistrationKeepsItsNumber() {
+        // ADR-0030: the schedule of registersBeforeItsOperationsRetryingLikeAWrite, with retries. Every attempt carries
+        // number 1: n1's refusal (t=3) sends it to n2, the timer (t=13) to n3, which registers it as session 7. A stale
+        // refusal from n1 (t=6) and a late success from n2 (t=17) change nothing; x=1 goes out as number 2.
+        var client = client(STOP.withRetries(true), 1, "x=1", "x=2");
+        var setup = setup(4, client, plans(
+                N1, List.of(to4(2, new RegisterReply(1, 0, N2)), to4(5, new RegisterReply(1, 0, N1))),
+                N2, List.of(to4(16, new RegisterReply(1, 5, N2))),
+                N3, List.of(to4(14, new RegisterReply(1, 7, N3)), to4(16, new ClientReply(2, true, N3)))));
+        run(setup, 19);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]", "n2 t=4 RegisterClient[sequence=1]",
+                "n3 t=14 RegisterClient[sequence=1]",
+                "n3 t=16 ClientRequest[sequence=2, command=x=1, session=7]",
+                "n3 t=18 ClientRequest[sequence=3, command=x=2, session=7]"), setup.requests());
+        assertEquals(List.of("t=15 SessionOpened[session=7, attempts=3]", "t=17 CommandCompleted[command=x=1, attempts=1]"),
+                setup.notes());
+        assertEquals(7L, client.session());
+    }
+
+    private void aRetriedClientRegisteringAgainTakesANewNumber() {
+        // ADR-0030, item 1: registering again after an expiry is a new registration. Session 3 opens at t=3; x=1 (2) is
+        // answered that the session expired (t=5); the client registers again with number 3, the next one, not 1, and
+        // resends x=1 as 4 in session 9 (t=7).
+        var client = client(REREGISTER.withRetries(true), 1, "x=1");
+        var setup = setup(4, client, plans(
+                N1, List.of(to4(2, new RegisterReply(1, 3, N1)), to4(4, ClientReply.sessionExpired(2, N1)),
+                        to4(6, new RegisterReply(3, 9, N1)))));
+        run(setup, 9);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]", "n1 t=4 ClientRequest[sequence=2, command=x=1, session=3]",
+                "n1 t=6 RegisterClient[sequence=3]", "n1 t=8 ClientRequest[sequence=4, command=x=1, session=9]"),
+                setup.requests());
+        assertEquals(List.of("t=3 SessionOpened[session=3, attempts=1]", "t=5 SessionLost[session=3]",
+                "t=7 SessionOpened[session=9, attempts=1]"), setup.notes());
+    }
+
+    private void aRetriedKeepAliveIsSentAgainUntilAnswered() {
+        // ADR-0030. Registered at t=3, a keep-alive every 5 ticks, a retry timeout of 10. Keep-alive 2 goes to n1 (t=8)
+        // and is not answered: at t=18 the retry timer sends it again, with its number, to n2; the interval timer at t=13
+        // and t=18 sends nothing new while it is outstanding. n1's late refusal (t=19) comes from where it no longer is,
+        // and sends nothing. n2 refuses with n3 as the hint (t=20), so it goes to n3 at once, which answers (t=22). The
+        // next interval (t=23) sends keep-alive 3 to n3, the leader that answered.
+        var idle = new RaftClient(SERVERS, List.of(), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 10)
+                .withSession(new SessionPolicy(5, SessionPolicy.AfterExpiry.STOP, true)));
+        var setup = setup(4, idle, plans(
+                N1, List.of(to4(2, new RegisterReply(1, 2, N1)), to4(18, new ClientReply(2, false, N3))),
+                N2, List.of(to4(19, new ClientReply(2, false, N3))),
+                N3, List.of(to4(21, new ClientReply(2, true, N3)))));
+        run(setup, 25);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
+                "n2 t=19 ClientRequest[sequence=2, command=keepalive, session=2]",
+                "n3 t=21 ClientRequest[sequence=2, command=keepalive, session=2]",
+                "n3 t=24 ClientRequest[sequence=3, command=keepalive, session=2]"), setup.requests());
+        assertEquals(List.of("t=1 start", "t=8 keepalive", "t=13 keepalive", "t=18 keepalive-retry", "t=18 keepalive",
+                "t=23 keepalive"), timers(setup));
+    }
+
+    private void aRetriedKeepAlivesSuccessMakesItsLeaderTheGuess() {
+        // ADR-0030, item 5 (the audit's m1). Keep-alive 2 goes to n1 (t=8); the retry timer at t=18 sends it to n2,
+        // which becomes the guess. n1's success arrives late (t=20): it ends the keep-alive and, as a write's success
+        // does, makes n1, the leader that applied it, the guess, so the next interval (t=23) sends keep-alive 3 to n1,
+        // not to n2.
+        var idle = new RaftClient(SERVERS, List.of(), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 10)
+                .withSession(new SessionPolicy(5, SessionPolicy.AfterExpiry.STOP, true)));
+        var setup = setup(4, idle, plans(
+                N1, List.of(to4(2, new RegisterReply(1, 2, N1)), to4(19, new ClientReply(2, true, N1)))));
+        run(setup, 25);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
+                "n1 t=24 ClientRequest[sequence=3, command=keepalive, session=2]",
+                "n2 t=19 ClientRequest[sequence=2, command=keepalive, session=2]"), setup.requests());
+    }
+
+    private void aRetriedKeepAliveHoldsTheFloorUntilASuccess() {
+        // ADR-0030: anUnansweredKeepAliveHoldsTheFloor with retries gives the same requests: x=1 carries floor 2 while
+        // keep-alive 2 is unanswered, and x=2 floor 3 once n1's success has arrived (t=10).
+        var setup = setup(4, keepingAliveWithAWindow(true), plans(
+                N1, List.of(to4(2, new RegisterReply(1, 2, N1)), to4(9, new ClientReply(2, true, N1)))));
+        setup.network().scheduleInput(new SimTime(9), N4, new ClientCommand("x=1"));
+        setup.network().scheduleInput(new SimTime(11), N4, new ClientCommand("x=2"));
+        run(setup, 13);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
+                "n1 t=10 ClientRequest[sequence=3, command=x=1, session=2, floor=2]",
+                "n1 t=12 ClientRequest[sequence=4, command=x=2, session=2, floor=3]"), setup.requests());
+    }
+
+    private void aRefusedRetriedKeepAliveStillHoldsTheFloor() {
+        // ADR-0030, the schedule of aKeepAliveRefusedWhereItWentReleasesTheFloor with retries. n1 refuses keep-alive 2
+        // with n2 as the hint (t=10); retried, it goes to n2 at once (t=11) and may still be appended, so its number
+        // still holds the floor: x=1, handed over at t=11, goes to n2 with floor 2.
+        var setup = setup(4, keepingAliveWithAWindow(true), plans(
+                N1, List.of(to4(2, new RegisterReply(1, 2, N1)), to4(9, new ClientReply(2, false, N2)))));
+        setup.network().scheduleInput(new SimTime(11), N4, new ClientCommand("x=1"));
+        run(setup, 13);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
+                "n2 t=11 ClientRequest[sequence=2, command=keepalive, session=2]",
+                "n2 t=12 ClientRequest[sequence=3, command=x=1, session=2, floor=2]"), setup.requests());
+    }
+
+    private void anExpiredKeepAliveIsNotRetried() {
+        // ADR-0030. Keep-alive 2 goes to n1 at t=8; n1 answers that the session expired (t=10). The client stops, and
+        // the keep-alive's retry timer, due at t=18, never fires.
+        var client = new RaftClient(SERVERS, List.of(), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 10)
+                .withSession(new SessionPolicy(5, SessionPolicy.AfterExpiry.STOP, true)));
+        var setup = setup(4, client, plans(
+                N1, List.of(to4(2, new RegisterReply(1, 2, N1)), to4(9, ClientReply.sessionExpired(2, N1)))));
+        run(setup, 30);
+        assertEquals(List.of("t=3 SessionOpened[session=2, attempts=1]", "t=10 SessionLost[session=2]"), setup.notes());
+        assertEquals(List.of("t=1 start", "t=8 keepalive"), timers(setup));
+        assertTrue(client.stopped());
     }
 
     /** Session 3 at t=3, a succeeds at t=5, the session expires at t=7, and session 9 opens at t=9. */
