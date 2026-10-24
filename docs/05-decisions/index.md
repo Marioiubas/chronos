@@ -3,7 +3,7 @@ title: "Architecture decision register"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -43,5 +43,6 @@ replacement; do not erase the old rationale.
 | [0026](0026-lab-membership-controls.md) | Membership controls in the laboratory: spares in the setup (`spares=N`), `add NODE SERVER` and `remove NODE SERVER` script lines that record the server the change was handed to, Add to cluster and Remove from cluster controls for the current leader, a members row in the inspector, servers outside the membership drawn dashed, and EXP-0030 replaying a recorded script on other seeds | Accepted |
 | [0027](0027-one-probe-round-for-many-reads.md) | One probe round for many reads (Ongaro §6.4): an opt-in `batchreads=on`, one round outstanding at the leader, reads served meanwhile waiting for the next round, the read index fixed when a read is served, the outstanding round judged again before a read waits, `-batchreads` names for the readers demos, optional round metrics, and EXP-0031 measuring it against EXP-0026 | Accepted |
 | [0028](0028-fifo-client-order.md) | FIFO client order as an option (Ongaro §11.1.2): an exactly-once client's `fifo=on` names, with each write, the write before it while that has no success; a leader holds a write until it has that one, in its log or its state machine, appends the held writes behind it, and refuses them when it steps down or starts a transfer; a FIFO client completes a write only on a success of its current session; a monitor check per incarnation; `metrics fifo`, `pipeline WINDOW fifo=on`, the catalog's `pipeline-W-fifo`, the lab's `fifo=on`; EXP-0032 pre-registered | Accepted |
+| [0029](0029-clocks-continued.md) | Clocks, continued: seeded drift on every server's clock (one rate per server drawn before the start from its own stream; clients exact), the drift demo's fault on every follower's clock (`clock=followers`) and scaled to the clock it finds, the lease still counted from its round's start ("from the first reply" is unsafe), the bound stated for every pair of a leader and an echoing follower with a rounding condition, `metrics clocks` (`lease_overlaps`, `clock_spread`, `first_leader_rank`), `drift=D` in plans, demos, and lab scripts; EXP-0033 drafted | Accepted |
 
 [ADR template](../90-templates/adr-template.md) · [Architecture](../02-architecture/overview.md)
