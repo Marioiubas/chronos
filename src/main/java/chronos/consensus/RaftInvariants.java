@@ -58,6 +58,9 @@ import java.util.TreeSet;
  *       open sessions, and every node that applies an index expires the same sessions just before it.
  *       Installing or restoring a snapshot at {@code k} opens the sessions registered at indexes up to
  *       {@code k} and not expired at any of them.</li>
+ *   <li>FIFO client order (ADR-0028): each node incarnation runs a request whose entry names the
+ *       client's write before it only after it ran that write, itself or through a snapshot it
+ *       installed or restored.</li>
  * </ul>
  *
  * <p>{@link #logViolations} checks the durable logs at the end of a run. A log holds the entries
@@ -370,7 +373,8 @@ public final class RaftInvariants {
             lastAppliedTerm.put(node, applied.term());
             checkExpiries(at, node, applied.index());
             if (applied.request() != null) {
-                // A request is its client, session, and number; copies may carry different floors (ADR-0022).
+                // A request is its client, session, and number; copies may carry different floors (ADR-0022)
+                // and name different predecessors (ADR-0028).
                 RequestId request = applied.request().identity();
                 var requests = executed.computeIfAbsent(node, id -> new TreeSet<>());
                 if (applied.executed() && !requests.add(request)) {
@@ -379,6 +383,12 @@ public final class RaftInvariants {
                 if (applied.duplicate() && requests.add(request)) {
                     errors.add(at + "ignored request " + request + " at index " + applied.index()
                             + " without having executed it");
+                }
+                // ADR-0028: a request that names the write before it runs only after this incarnation ran that write.
+                if (applied.executed()) {
+                    applied.request().predecessor().filter(previous -> !requests.contains(previous)).ifPresent(previous ->
+                            errors.add(at + "executed request " + request + " at index " + applied.index()
+                                    + " before the request it follows, " + previous));
                 }
                 checkSession(at, node, applied);
             }

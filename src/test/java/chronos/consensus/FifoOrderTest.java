@@ -5,6 +5,8 @@ import chronos.consensus.RaftNodeTest.Planned;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.network.MessageBody;
+import chronos.network.Observation;
+import chronos.network.TraceEvent;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -49,7 +51,11 @@ public final class FifoOrderTest {
                 new TestCase("FifoOrderTest.aServerThatLeadsAgainAfterACrashHoldsNothingFromBefore", suite::aServerThatLeadsAgainAfterACrashHoldsNothingFromBefore),
                 new TestCase("FifoOrderTest.aNewerCopyReplacesTheHeldOne", suite::aNewerCopyReplacesTheHeldOne),
                 new TestCase("FifoOrderTest.followersRefuseFifoWritesAndHoldNothing", suite::followersRefuseFifoWritesAndHoldNothing),
-                new TestCase("FifoOrderTest.chainsOfTwoClientsAreIndependent", suite::chainsOfTwoClientsAreIndependent)
+                new TestCase("FifoOrderTest.chainsOfTwoClientsAreIndependent", suite::chainsOfTwoClientsAreIndependent),
+                new TestCase("FifoOrderTest.monitorCatchesAWriteRunBeforeThePredecessorItNames", suite::monitorCatchesAWriteRunBeforeThePredecessorItNames),
+                new TestCase("FifoOrderTest.monitorAcceptsAWriteAfterItsPredecessorRanOrWasInstalled", suite::monitorAcceptsAWriteAfterItsPredecessorRanOrWasInstalled),
+                new TestCase("FifoOrderTest.monitorChecksOnlyExecutedCopies", suite::monitorChecksOnlyExecutedCopies),
+                new TestCase("FifoOrderTest.copiesThatNameDifferentPredecessorsAreOneRequest", suite::copiesThatNameDifferentPredecessorsAreOneRequest)
         );
     }
 
@@ -87,6 +93,20 @@ public final class FifoOrderTest {
 
     private static List<String> log(Cluster cluster) {
         return cluster.subject().log().stream().map(LogEntry::toString).toList();
+    }
+
+    private static TraceEvent at(long tick, int node, Observation observation) {
+        return new TraceEvent.Observed(new SimTime(tick), new NodeId(node), observation);
+    }
+
+    /** n{@code node} applies n6's request {@code request} at {@code index} in term 1, executed or ignored as a duplicate. */
+    private static TraceEvent applied(long tick, int node, long index, String command, RequestId request, boolean duplicate) {
+        return at(tick, node, new EntryApplied(index, 1, command, request, duplicate));
+    }
+
+    /** n6's write {@code sequence} with floor 1, naming write {@code after} (0 for none). */
+    private static RequestId n6(long sequence, long after) {
+        return new RequestId(N6, sequence, 1, 0, after);
     }
 
     private static String entry(long term, String command, String request) {
@@ -335,5 +355,48 @@ public final class FifoOrderTest {
         assertEquals(List.of("t=7 EntryAppended[index=1, term=1, command=noop]",
                 "t=10 EntryAppended[index=2, term=1, command=e]"), observed(cluster, EntryAppended.class));
         assertEquals(List.of(NOOP_1, entry(1, "e", "n5#1, floor=1")), log(cluster));
+    }
+
+    /** M-1: n1 runs n6#2, which names n6#1, without having run n6#1; another node's run does not count. */
+    private void monitorCatchesAWriteRunBeforeThePredecessorItNames() {
+        assertEquals(List.of("t=1 n1: executed request n6#2 at index 1 before the request it follows, n6#1"),
+                RaftInvariants.violations(List.of(applied(1, 1, 1, "y", n6(2, 1), false)), 3));
+        // n2 ran n6#1 at index 1; n1 runs n6#2 there (a state-machine violation too) without having run it.
+        var elsewhere = RaftInvariants.violations(List.of(applied(1, 2, 1, "x", n6(1, 0), false),
+                applied(2, 1, 1, "y", n6(2, 1), false)), 3);
+        assertTrue(elsewhere.contains("t=2 n1: executed request n6#2 at index 1 before the request it follows, n6#1"));
+    }
+
+    /** M-2, M-3: run after its predecessor, or after a snapshot that covers its predecessor. */
+    private void monitorAcceptsAWriteAfterItsPredecessorRanOrWasInstalled() {
+        assertEquals(List.of(), RaftInvariants.violations(List.of(applied(1, 1, 1, "x", n6(1, 0), false),
+                applied(2, 1, 2, "y", n6(2, 1), false)), 3));
+        // n2 applied n6#1 at 1; n1 installs a snapshot at 1, then applies n6#2 at 2.
+        assertEquals(List.of(), RaftInvariants.violations(List.of(applied(1, 2, 1, "x", n6(1, 0), false),
+                at(2, 1, new SnapshotInstalled(1, 1)), applied(3, 1, 2, "y", n6(2, 1), false)), 3));
+        // A restored snapshot counts the same way for the recovered incarnation.
+        assertEquals(List.of(), RaftInvariants.violations(List.of(applied(1, 1, 1, "x", n6(1, 0), false),
+                at(2, 1, new SnapshotTaken(1, 1)), new TraceEvent.Crashed(new SimTime(3), N1),
+                new TraceEvent.Recovered(new SimTime(4), N1), at(4, 1, new SnapshotRestored(1, 1)),
+                applied(5, 1, 2, "y", n6(2, 1), false)), 3));
+    }
+
+    /** No check for a copy that does not run: a duplicate, or a copy in a session with no record. */
+    private void monitorChecksOnlyExecutedCopies() {
+        // n6#2 ran first naming nobody (its predecessor had succeeded); a later copy names n6#1 and is a duplicate.
+        assertEquals(List.of(), RaftInvariants.violations(List.of(applied(1, 1, 1, "y", n6(2, 0), false),
+                applied(2, 1, 2, "y", n6(2, 1), true)), 3));
+        // An expired copy in session 5, which no node opened, runs nothing and is not checked.
+        var expired = new EntryApplied(1, 1, "y", new RequestId(N6, 2, 1, 5, 1), false, null, true, 0);
+        assertEquals(List.of(), RaftInvariants.violations(List.of(at(1, 1, expired)), 3));
+    }
+
+    /** M-4: two copies that differ only in what they name are one request: no second execution, no false ignore. */
+    private void copiesThatNameDifferentPredecessorsAreOneRequest() {
+        assertEquals(List.of(), RaftInvariants.violations(List.of(applied(1, 1, 1, "x", n6(1, 0), false),
+                applied(2, 1, 2, "y", n6(2, 1), false), applied(3, 1, 3, "y", n6(2, 0), true)), 3));
+        assertEquals(List.of("t=3 n1: executed request n6#2 again at index 3"),
+                RaftInvariants.violations(List.of(applied(1, 1, 1, "x", n6(1, 0), false),
+                        applied(2, 1, 2, "y", n6(2, 1), false), applied(3, 1, 3, "y", n6(2, 0), false)), 3));
     }
 }
