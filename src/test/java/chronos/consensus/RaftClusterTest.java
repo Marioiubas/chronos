@@ -82,7 +82,7 @@ public final class RaftClusterTest {
         });
         cluster.network().schedulePartition(new SimTime(160), List.of(new NodeId(1), new NodeId(2)));
         cluster.network().scheduleHeal(new SimTime(220));
-        events += cluster.network().runUntil(new SimTime(600), 1_000_000);
+        events += cluster.network().runUntil(new SimTime(1000), 1_000_000);
         violations.addAll(cluster.violations());
         return RunMetrics.of(new ScenarioRun(cluster, events));
     }
@@ -90,8 +90,9 @@ public final class RaftClusterTest {
     private void fifoClientsNeverReorderUnderFaults() {
         // ADR-0028: a FIFO client with four or eight writes in flight, under jitter 3 and loss of 0, 100, or 200 per
         // thousand, a leader crash, and a partition, seeds 1-20. Its writes never execute out of order, none runs
-        // twice, and the monitors (the FIFO rule included) find nothing. Not every run finishes by t=600: a lost
-        // write holds its successors until it is retried. The same runs without FIFO order do reorder.
+        // twice, the monitors (the FIFO rule included) find nothing, and every run finishes by t=1000; at t=600, 4 of 60
+        // at 200 per thousand with window 4 were still working, since a lost write holds its successors until it is
+        // retried. The same runs without FIFO order do reorder.
         for (int window : List.of(4, 8)) {
             var policy = ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 40, 20).withWindow(window);
             long plainRunsReordered = 0;
@@ -103,6 +104,7 @@ public final class RaftClusterTest {
                     assertEquals(List.of(), violations);
                     assertEquals(0L, fifo.get(Metric.REORDERED_WRITES).orElseThrow());
                     assertEquals(0L, fifo.get(Metric.CLIENT_DUPLICATES).orElseThrow());
+                    assertEquals(16L, fifo.get(Metric.CLIENT_COMPLETED).orElseThrow());
                     var plain = fifoRunUnderFaults(policy, conditions, violations);
                     assertEquals(List.of(), violations);
                     plainRunsReordered += plain.get(Metric.REORDERED_WRITES).orElseThrow() > 0 ? 1 : 0;

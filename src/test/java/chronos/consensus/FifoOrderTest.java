@@ -47,6 +47,7 @@ public final class FifoOrderTest {
                 new TestCase("FifoOrderTest.aPredecessorInTheLogRunOrBelowTheFloorReleasesAtOnce", suite::aPredecessorInTheLogRunOrBelowTheFloorReleasesAtOnce),
                 new TestCase("FifoOrderTest.aPredecessorCompactedInARegisteredSessionReleasesAtOnce", suite::aPredecessorCompactedInARegisteredSessionReleasesAtOnce),
                 new TestCase("FifoOrderTest.aLeaderThatStepsDownRefusesItsHeldWrites", suite::aLeaderThatStepsDownRefusesItsHeldWrites),
+                new TestCase("FifoOrderTest.aLeaderElectedAgainReleasesNoWriteItRefused", suite::aLeaderElectedAgainReleasesNoWriteItRefused),
                 new TestCase("FifoOrderTest.aTransferRefusesHeldWritesWithItsTarget", suite::aTransferRefusesHeldWritesWithItsTarget),
                 new TestCase("FifoOrderTest.aCrashLosesHeldWrites", suite::aCrashLosesHeldWrites),
                 new TestCase("FifoOrderTest.aServerThatLeadsAgainAfterACrashHoldsNothingFromBefore", suite::aServerThatLeadsAgainAfterACrashHoldsNothingFromBefore),
@@ -303,6 +304,27 @@ public final class FifoOrderTest {
         assertEquals(List.of("t=11 ClientReply[sequence=2, applied=false, leaderHint=null]"),
                 receivedOfKind(cluster, N4, "ClientReply"));
         assertEquals(List.of(NOOP_1), log(cluster));
+    }
+
+    /**
+     * S4b (from the build audit): as S4, n1 holds b (t=9) and steps down for n3's term 2 at t=10, refusing b. Its
+     * election timer, reset then, fires at t=16: it stands for term 3, and n2's vote (sent at t=16, its timers having
+     * started at t=0) makes it leader at t=17 with its no-op at 2. a arrives at t=19 and is appended at 3; b, refused
+     * at the step-down, is not released behind it.
+     */
+    private void aLeaderElectedAgainReleasesNoWriteItRefused() {
+        var cluster = cluster(4, new RaftNode(PROMPT, SERVERS), plans(
+                N2, List.of(vote(), toN1(16, new RaftMessage.VoteReply(3, true))),
+                N3, List.of(toN1(9, new RaftMessage.AppendEntries(2, 1, 1, List.of(), 0))),
+                N4, List.of(toN1(8, req(2, "b", 1, 1)), toN1(18, req(1, "a", 1, 0)))));
+        cluster.network().runUntil(new SimTime(22), 10_000);
+        assertEquals(new RaftState(3, Role.LEADER, N1, N1), cluster.subject().state());
+        assertEquals(List.of("t=9 RequestHeld[request=n4#2, floor=1, after=1]"), observed(cluster, RequestHeld.class));
+        assertEquals(List.of("t=11 ClientReply[sequence=2, applied=false, leaderHint=null]"),
+                receivedOfKind(cluster, N4, "ClientReply"));
+        assertEquals(List.of("t=7 EntryAppended[index=1, term=1, command=noop]",
+                "t=17 EntryAppended[index=2, term=3, command=noop]", "t=19 EntryAppended[index=3, term=3, command=a]"),
+                observed(cluster, EntryAppended.class));
     }
 
     /** S5: a leader that starts a transfer refuses the write it holds, naming the target. */

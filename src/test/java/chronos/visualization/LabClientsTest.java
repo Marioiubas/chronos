@@ -247,5 +247,11 @@ public final class LabClientsTest {
         assertEquals(SETUP, ordered.withFifo(false));
         assertThrows(IllegalArgumentException.class, () -> LabSetup.DEFAULT.withFifo(true));
         assertThrows(IllegalArgumentException.class, () -> ordered.withClients(0, ReadMode.READ_INDEX, 1));
+        // FIFO order and read batching (ADR-0027) survive each other's copies, in either order, and the header.
+        var both = LabSetup.DEFAULT.withClients(2, ReadMode.READ_INDEX, 4).withFifo(true).withBatchReads(true);
+        assertTrue(both.fifo());
+        assertTrue(both.config().batchReads());
+        assertEquals(both, LabSetup.DEFAULT.withBatchReads(true).withClients(2, ReadMode.READ_INDEX, 4).withFifo(true));
+        assertEquals(both, LabScript.parse(new LabScript(both, List.of(), new SimTime(9)).format()).setup());
     }
 }
