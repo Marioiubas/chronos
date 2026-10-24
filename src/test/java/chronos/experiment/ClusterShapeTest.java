@@ -47,6 +47,10 @@ public final class ClusterShapeTest {
                 shape.applyTo(base.withPreVote(true).withCheckQuorum(true)));
         assertEquals(new ClusterShape(5, 20, 40, 8), ClusterShape.of(5, base.withCheckQuorum(true)));
         assertEquals(shape, ClusterShape.of(7, shape.applyTo(base)));
+        // ADR-0027: read batching is a configuration flag the shape's timing keeps.
+        assertTrue(shape.applyTo(base.withBatchReads(true)).batchReads());
+        assertEquals(timing.withBatchReads(true), shape.applyTo(base.withBatchReads(true)));
+        assertFalse(shape.applyTo(base).batchReads());
     }
 
     private void formatsParsesAndNamesItself() {
