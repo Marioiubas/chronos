@@ -3,11 +3,73 @@ title: "Foundation verification evidence"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-10-23
+updated: 2026-10-24
 tags: [chronos]
 ---
 
 # Foundation verification evidence
+
+## v1.15 lab-membership gate — 2026-10-24 (pending)
+
+The gate runs from a clean worktree at the revision that records this probe.
+
+**Mutation probe** of the new code at `8b5af60`, from a clean worktree, with a
+no-op control that passed both `test` and `verify` (454 tests). Whole-file
+mutants ran as for v1.14 (`probe5.sh`, a 300-second limit on `test`), four
+lists side by side, each mutant once.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| The setup (numbering, the topology, every copy keeping the spares, validation) | 14 | 13 |
+| The script (the header field, the two lines, their arity, the nodes they name) | 10 | 9 |
+| The actions' lines | 2 | 2 |
+| The session (each line's input and recipient, refusals, the cluster with spares, what clients know) | 9 | 9 |
+| The read model (the memberships, the rule for "outside", their order) | 8 | 5 |
+| The inspector and the canvas (the members row, the dashed ring, the legend) | 6 | 4 |
+| The controller and the panel (which control is enabled, the message without a leader, the buttons) | 10 | 8 |
+| The command line and the catalog | 3 | 3 |
+| **v1.15 total** | **62** | **53** |
+
+- **Rules enforced twice over (2).** The views re-sorted members that
+  `Membership` already keeps sorted (`N1`, `V1`). `98fd4e2` removed the sorts;
+  the Javadoc says whose order it is.
+- **Tests were missing (6),** each checked against its mutant rebuilt for the
+  new code (`98fd4e2`):
+  - a lease bound's copy of a setup keeping the spares (`S10`);
+  - an unknown server in a `remove` line (`C10`), and an unknown recipient in
+    either line;
+  - the leader's own membership counting a server between its configuration's
+    append and its commit (`V3`): the earlier check came after the commit, when
+    the leader's membership and the committed one agree;
+  - the legend's rule for the dashed ring, never or always shown (`K2`, `K3`),
+    now `ClusterCanvas.legendShowsOutside`, tested with and without a spare;
+  - the controls' message when no server leads (`L7`).
+- **Unreachable in a correct run (1):** `L4` allows Remove from cluster in a
+  failed run. A run fails only when a node's callback throws, which no correct
+  run does; every control has the same guard, and none of them is tested.
+- **Re-check** at `98fd4e2`: the six above rebuilt for the new code, and one
+  more (an `add` line naming only its server), all died by `test`.
+
+**Regression** at `8b5af60`, the earlier mutants rebuilt against the new code
+(`regress_build.py`), 15 re-targeted by hand (`m115_retarget.py`) where v1.15
+changed the lines they mutate, run in the same four lists after the new
+mutants (a container restart stopped them after 493; the other 440 ran from
+the same worktree afterwards):
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| v1.14's, its re-check included, 2 re-targeted; `C11` dropped, its filter removed at `137a667` | 27 | 27 |
+| v1.13, v1.12, v1.11, v1.10, v1.9, v1.8, v1.7, v1.6, and v1.5 as v1.14 ran them, 13 re-targeted | 906 | 893 |
+
+- **Re-targeted:** thirteen lab mutants whose lines v1.15 changed (the setup's
+  topology, numbering, and copies, the script's node check and window field,
+  the session's cluster, the view's applied count and lease, and the catalog's
+  size rule), and v1.14's two window mutants, whose line `137a667` changed. All
+  fifteen died by `test`.
+- **Survivors:** only the equivalent mutants recorded before: v1.13's `L26`;
+  v1.12's `L11`; v1.11's `W9`, `R3`, `R22`, `X7`, and `D15`; v1.10's `M63`;
+  v1.9's `S26`; v1.8's `T21` and `T25`; and v1.7's `Q17b` and `Q18`.
+- Five were killed by a hang and six by `verify` only, as in v1.14's round.
 
 ## v1.14 confirmed-leader gate — 2026-10-23 (passed)
 
