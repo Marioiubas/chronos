@@ -9,7 +9,53 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.19 sessions gate — 2026-10-26 (pending)
+## v1.19 sessions gate — 2026-10-26 (passed)
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64. The machine restarted twice between the integration and the
+gate; the scratch space and the repository survived.
+
+**Source:** clean `001e124`, checked out in a separate `git worktree`. It
+contains, after v1.18's gate:
+- the correction of ADR-0022's floor for keep-alives `a7892a3`, found while
+  planning v1.19;
+- ADR-0030 `8521b56`; the code from `69735e4` to `9c57e73`, the notes `7b1406d`
+  and the builder's probe line `fe80231`; the build audit's tests `4ba6549` and
+  the refusal of a script's own bound `3aa6bcb`;
+- EXP-0034's pre-registration `17f599d`, its datasets `311817d`, and its
+  results `a1a4b34`;
+- the test from the probe `a8b6fc3` and the probe record `001e124`.
+
+Tool and sources were unmodified. After the gate, `5061218` corrected a
+sentence of v1.18's record (docs only).
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `001e124` | **Passed**, exit 0. 554 passed, 0 failed, 554 total. Architecture rules hold in 96 deterministic-package sources and 11 Swing/AWT sources. 141 Markdown files and 1363 local links. Fifty-seven packaged runs matched their fixtures and repeated their output |
+| `report` on every committed plan at `001e124`, compared below the provenance line | All 88 committed CSVs equal: EXP-0002, 0011, 0013 to 0022, both EXP-0023 plans, EXP-0024, both EXP-0025 plans, both EXP-0026 plans, EXP-0027 to EXP-0032, and both EXP-0033 and EXP-0034 plans (44230 runs) |
+
+**Hashes at `001e124`:** JAR SHA-256 `2035ddbb…886d776`, with
+`Chronos-Source-Digest` `540f2ba9…`, the digest EXP-0034 ran with at `17f599d`
+(`a8b6fc3` changed a test only).
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `001e124`, each run under a five-minute limit, all at the first
+attempt. With `expiry=40 maxsessions=1 clients=2`:
+- the recorded header is `# chronos-lab/1 nodes=5 latency=2 timeout=20-40
+  heartbeat=8 seed=0 jitter=0 loss=0 expiry=40 maxsessions=1 clients=2`;
+- n6 registered as session 2 and n7 as session 3, which evicted n6's session,
+  so n6's write `x=2` was answered that its session expired and abandoned,
+  and n6 showed `session=expired`; n7's read of `x` was answered `1 @5`;
+- the cut of n6, the partition (n5 leading at t=227), the heal, and the
+  transfer to n1 at t=267, by which n7's session had expired too; the recorded
+  script replayed headlessly to the same view.
+
+`maxsessions=1 clients=2` without `expiry=` printed the usage and exited 2.
+The runs with `drift=300 leasevote=on lease=1100 clients=2 reads=lease`, with
+`fifo=on clients=2 window=4`, with `batchreads=on clients=2 window=4 fifo=on`,
+with `batchreads=on clients=2`, with `spares=1 leasevote=on clients=1`, with
+`leasevote=on lease=1100 clients=2 reads=lease`, with `expiry=40 clients=2`,
+and without options passed as in v1.18's gate.
 
 **Mutation probe** of the integrated code at `a1a4b34` (the code of `3aa6bcb`,
 v1.19 with the build audit's tests and the refusal of a script's own bound;

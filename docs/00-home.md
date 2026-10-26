@@ -12,7 +12,7 @@ tags: [chronos]
 Chronos is a Java simulation laboratory built to make object-oriented design and
 distributed-systems behavior explainable through controlled experiments.
 
-**v0.1 through v1.18 complete:**
+**v0.1 through v1.19 complete:**
 - the scheduler;
 - a seeded virtual network with crashes, recovery, partitions, and client input;
 - Raft elections, log replication, commitment, and recovery, with invariant
@@ -38,11 +38,13 @@ distributed-systems behavior explainable through controlled experiments.
   the laboratory (v1.15), one probe round for many reads (v1.16), and FIFO
   client order as an option (v1.17);
 - seeded drift on every server's clock, a fast follower's clock, and lease
-  overlaps measured (v1.18).
+  overlaps measured (v1.18);
+- one session per registration, retried keep-alives, and an LRU bound on open
+  sessions (v1.19).
 
 The owner chose six milestones after v1.11, in order: v1.12 to v1.17, all six
 complete. After v1.17 the owner chose eleven more, in order: v1.18 to v1.28
-(the [backlog](99-claude/backlog.md) lists them); v1.18 is complete. See the
+(the [backlog](99-claude/backlog.md) lists them); v1.18 and v1.19 are complete. See the
 [roadmap](01-project/roadmap.md).
 Read the [status](01-project/status.md) before assuming a feature exists. The
 executable prints the demo traces, opens the laboratory, replays or renders lab
@@ -65,7 +67,7 @@ scripts, and runs experiment plans.
    [0017](05-decisions/0017-latency-in-cluster-lines.md),
    [0018](05-decisions/0018-read-only-queries.md),
    [0019](05-decisions/0019-leadership-transfer.md), and the newest,
-   [0029](05-decisions/0029-clocks-continued.md); the
+   [0030](05-decisions/0030-sessions-continued.md); the
    [decision index](05-decisions/index.md) lists them all).
 2. Consult [architecture](02-architecture/overview.md), [engine contract](02-architecture/deterministic-engine.md),
    and [accepted decisions](05-decisions/index.md).

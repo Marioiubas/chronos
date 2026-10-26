@@ -155,12 +155,14 @@ plans record.
   [EXP-0033](../06-experiments/EXP-0033-clocks-continued.md), the probe and
   the gate in [verification](../01-project/verification.md), and the
   [v1.18 journal](../07-journal/2026-10-24-v1.18-clocks-continued.md).
-- [ ] v1.19 **sessions, continued:** retried keep-alives, a bound on open
+- [x] v1.19 **sessions, continued:** retried keep-alives, a bound on open
   sessions, and registrations that are not run twice (EXP-0027).
-  Built: [ADR-0030](../05-decisions/0030-sessions-continued.md) (after a
-  correction of ADR-0022's floor for keep-alives), code, tests, fixtures, and
-  the [v1.19 journal](../07-journal/2026-10-24-v1.19-sessions-continued.md);
-  EXP-0034 run (12 of 13 hypotheses supported, RB3 not); the probe and the gate have not run. Left open by its ADR:
+  Done: [ADR-0030](../05-decisions/0030-sessions-continued.md) (after a
+  correction of ADR-0022's floor for keep-alives),
+  [EXP-0034](../06-experiments/EXP-0034-sessions-continued.md) (12 of 13
+  hypotheses supported, RB3 not), the probe and the gate in
+  [verification](../01-project/verification.md), and the
+  [v1.19 journal](../07-journal/2026-10-24-v1.19-sessions-continued.md). Left open by its ADR:
   retried keep-alives for lab clients, a leader-side check for registration
   copies, and a bound on implicit sessions.
 - [ ] v1.20 **availability with client load:** the `confirmed` series beside

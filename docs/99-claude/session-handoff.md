@@ -11,15 +11,14 @@ tags: [chronos]
 
 ## Current state (2026-10-24)
 
-**v0.1 through v1.18 are complete; v1.19 is built and not yet gated.** The
-owner chose each milestone after the original roadmap ended at v1.0.
-- **v1.19 sessions, continued (in progress):**
+**v0.1 through v1.19 are complete; v1.20 is next.** The owner chose each
+milestone after the original roadmap ended at v1.0.
+- **v1.19 sessions, continued:**
   [ADR-0030](../05-decisions/0030-sessions-continued.md), the correction of
-  ADR-0022's floor for keep-alives before it, and the
+  ADR-0022's floor for keep-alives before it,
+  [EXP-0034](../06-experiments/EXP-0034-sessions-continued.md) (12 of 13
+  hypotheses supported; RB3 not), and the
   [v1.19 journal](../07-journal/2026-10-24-v1.19-sessions-continued.md).
-  [EXP-0034](../06-experiments/EXP-0034-sessions-continued.md) ran on the
-  held-out seeds (12 of 13 supported; RB3 not); the probe record and the
-  gate are next.
 - **v1.18 clocks, continued:**
   [ADR-0029](../05-decisions/0029-clocks-continued.md), the correction of
   ADR-0024's voters' rules before it,
@@ -179,7 +178,7 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: v1.19, the second of eleven
+## Next step: v1.20, the third of eleven
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
 ("okay go ahead 1-6 in order"), and all six are complete:
@@ -194,8 +193,8 @@ After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
 After v1.17 the owner chose all eleven [backlog](backlog.md) candidates, in
 order ("okay go ahead with candidates 1-11 in order"): v1.18 to v1.28, each
 with its ADR first, which sets its scope, and each finished and verified
-before the next. v1.18, clocks continued, is complete; v1.19, sessions
-continued, is next. The owner and course items
+before the next. v1.18, clocks continued, and v1.19, sessions continued, are
+complete; v1.20, availability with client load, is next. The owner and course items
 in the backlog (hosted CI, the explain-back, the presentation, the course
 rules, a real desktop display, a license) remain.
 
