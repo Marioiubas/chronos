@@ -9,6 +9,71 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.19 sessions gate — 2026-10-26 (pending)
+
+**Mutation probe** of the integrated code at `a1a4b34` (the code of `3aa6bcb`,
+v1.19 with the build audit's tests and the refusal of a script's own bound;
+the commits after it add EXP-0034's record, datasets, and results), from a
+clean worktree, with a no-op control that passed both `test` and `verify` (554
+tests). Whole-file mutants, four lists side by side, each mutant once, under
+the fail-fast script v1.18's probe introduced (`probe6.sh`: the tests stop at
+a mutant's first failure, the tests that killed it before tried first; a
+mutant that passes every test runs the full `verify`). The lanes started at
+21:30 UTC on 2026-10-24; the machine restarted after 868 mutants, and the other
+326 ran from 19:11 to about 20:15 UTC on 2026-10-26, each lane resuming after
+its last recorded mutant. The 297 distinct tests named as a first failure
+each passed when run alone, first, in a fresh JVM, against the unchanged code.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| The session table: a registration's number, copies, the LRU scan and its ties, eviction before opening, touches by copies and requests | 13 | 11 |
+| The server: applying a registration, the duplicate's answer, the peak, snapshots that keep a session's registration and latest index, evicted expiries | 9 | 9 |
+| The client: the floor with a keep-alive on its way (step 0), retried registrations keeping their number, retried keep-alives, the retry timer, the hint | 14 | 14 |
+| The monitor: one session per open registration, evictions of the least recently used, copies, answers | 8 | 8 |
+| Metrics and plans: `metrics retention`, `maxsessions=N` in cluster lines | 10 | 10 |
+| The command line, the catalog, the demo, and the laboratory: `retried=on`, `maxsessions=N` and where it is refused, script headers | 17 | 17 |
+| **v1.19 total** (the builder's 47, the build audit's 23, and one for the refusal `3aa6bcb` added) | **71** | **69** |
+
+- **The two survivors are equivalent,** as the build audit found: latest
+  indexes never tie (each index touches at most one session), so `<` and `<=`
+  in the LRU scan pick the same session; and at most the bound's number of
+  sessions are open before any index, so one eviction always makes room
+  (`while` and `if` agree).
+- **Two died by `verify` only,** through the fixture
+  `sessions-reregister-retried-maxsessions4.trace`, as the plan expected.
+
+**Regression** at `a1a4b34`, v1.18's list rebuilt against the new code
+(`regress_build.py`), 45 re-targeted where v1.19 changed the lines they
+mutate: 28 by a scratch script that anchors on a unique line and repeats the
+same character edit, each checked by hand, and 17 by hand
+(`m119_retarget.py`). v1.19 added `maxSessions` to every `RaftConfig` copy and
+to `ClusterShape`, a third field to `SessionPolicy`, and `touch` and
+`register` to the session table, so most of them edit those lines.
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| Re-targeted | 45 | 45 |
+| v1.18's, as its probe ran them | 47 | 47 |
+| v1.17's | 41 | 41 |
+| v1.16 back to v1.5 | 989 | 974 |
+
+- **X1** (`RunMetrics` counting keep-alives as requests) was rebuilt by the
+  script into code that no longer compiles: v1.19 added a keep-alive case
+  that the unguarded case dominates. A compile failure is no kill, so it was
+  re-targeted by hand (the keep-alive case counts a request too) and run
+  again: killed by a test.
+- **One new survivor, now killed:** v1.12's `V20` drops the check that a
+  snapshot's session is named by an index it covers. ADR-0030's check on the
+  session's latest entry refuses the same snapshot with another message, and no
+  test read the message. `a8b6fc3` pins it; against `V20` the test fails.
+- **Survivors:** v1.15's `L4`, unreachable in a correct run, and only the
+  equivalent mutants recorded before: v1.13's `L26`; v1.12's `L11`; v1.11's
+  `W9`, `R3`, `R22`, `X7`, and `D15`; v1.10's `M63`; v1.9's `S26`; v1.8's
+  `T21` and `T25`; and v1.7's `Q17b` and `Q18`.
+- Six earlier mutants and v1.17's `M25` were killed by `verify` only, as
+  before; `H1` and `H2` by a hang; `C2r` stops the test runner as it registers
+  the cases.
+
 ## v1.18 clock-drift gate — 2026-10-24 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
