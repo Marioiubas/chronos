@@ -172,8 +172,8 @@ plans record.
   `committing` series with `stalled_ticks` and `longest_stall`, eight writer
   lab scripts, tests, a timeline fixture, and the
   [v1.20 journal](../07-journal/2026-10-24-v1.20-commands-that-commit.md);
-  [EXP-0035](../06-experiments/EXP-0035-commands-that-commit.md) drafted, not
-  run; the gate has not run. Left open by its ADR: a series of writes held
+  [EXP-0035](../06-experiments/EXP-0035-commands-that-commit.md) run (H0–H7
+  supported); the probe and the gate have not run. Left open by its ADR: a series of writes held
   at the leader, and the client's retry target after a timeout.
 - [ ] v1.21 **membership, continued:** catching a new server up before its
   change starts, and joint consensus (EXP-0025).

@@ -1,7 +1,7 @@
 ---
 title: "EXP-0035 — Commands that commit under message loss"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-24
 updated: 2026-10-24
 tags: [chronos]
@@ -235,12 +235,54 @@ against 19.44); what CheckQuorum does under load.
 
 ## Results
 
-Not run yet.
+Run at `55779a9` from a clean worktree, Temurin 25.0.4.1+1, Linux 6.18: 6000
+runs. Datasets in [data](data/), committed at `747d7b2`: the runs, summary,
+timeline, timeline-summary, and series tables of `exp-0035-load` and
+`exp-0035-dense`. H0's commands ran first, before any hypothesis was read.
+
+| Hypothesis | Result |
+|---|---|
+| H0 control | **Supported:** all five diffs against EXP-0029's committed tables were empty; no stall value in the 2000 elections-only rows; every `committing` sample there 0.00 |
+| H1 no loss | **Supported:** all four time metrics 0 in the 800 loss-free writer runs |
+| H2 load keeps the leader | **Supported:** all 12 means under their limits; unavailable 3.81 and 23.54 (plain, 200 and 300‰), 3.81 and 27.70 (CheckQuorum), 2.59 (both, 300‰); unconfirmed 3.85 and 24.14 (plain), 0.04 and 0.85 (PreVote), 3.85 and 28.18 (CheckQuorum), 3.37 (both, 300‰) |
+| H3 a confirmed leader that does not commit | **Supported:** stalled minus unconfirmed 12.12 to 14.32 at 200‰ (at least 8) and 23.59 to 27.63 at 300‰ (at least 12) |
+| H4 lost writes, a rough model | **Supported:** PreVote's stalled ticks 4.56, 12.16, and 24.86 against 3.6, 14.4, and 32.4: 1.27, 0.84, and 0.77 times |
+| H5 writing more often | **Supported:** every 5 ticks against every 10, ratios 0.061 to 0.130 (at most 0.4) |
+| H6 short stalls without elections | **Supported:** 100 of 100 PreVote runs under 20 at each loss (largest 18) |
+| H7 elections make long stalls | **Supported:** 41 plain runs at 40 or more (at least 15); 3 PreVote runs (at most 10) |
+
+**Exploratory** (no prediction):
+- **"Both" at 200‰:** 0.00 unavailable and 0.04 unconfirmed ticks with a write
+  every 10 ticks, against EXP-0029's 3.87 and 5.27.
+- **H4's model with a write every 5 ticks:** 0.92 and 2.71 stalled ticks
+  against 360·p⁴ = 0.58 and 2.92 at 200 and 300‰ (1.60 and 0.93 times).
+- **Plain against PreVote at 300‰:** 51.77 against 24.86 stalled ticks, a
+  difference of 26.91 beside the plain configuration's 23.54 unavailable ticks.
+
+## Analysis and limitations
+
+- **Load kept the leader in place.** A steady client's writes, each one an
+  AppendEntries round, made elections rarer: at 300‰ the plain configuration's
+  unavailable ticks fell from EXP-0029's 53.23 to 23.54, and with PreVote and
+  CheckQuorum from 22.06 to 2.59.
+- **A confirmed leader often did not commit.** Stalled ticks exceeded
+  unconfirmed ticks by 12 to 14 a run at 200‰ and 24 to 28 at 300‰: a leader
+  that hears from a majority can still go a minimum election timeout without
+  committing a client's write, because the writes themselves were lost.
+- **The loss model held within its factor of 2,** and writing twice as often cut
+  stalls to a tenth: a write lost now is followed by another soon.
+- **Elections make the long stalls:** 41 plain runs at 300‰ had a stall of 40
+  ticks or more, against 3 with PreVote.
+- **Limits:** the client's retry rule shapes the load (some writes take a detour
+  through a follower, some commit twice; ADR-0031's Limits); one cluster and
+  timing, jitter 0, no clock drift; the series tables sample every 10 ticks;
+  finite seeded runs are evidence, not proof.
 
 ## Run history
 
 | Date | Revision | Outcome |
 |---|---|---|
+| 2026-10-26 | `55779a9` | 6000 runs on seeds 101–200; H0–H7 supported |
 | 2026-10-24 | — | Planned; hypotheses committed before the first run |
 
 [EXP-0029](EXP-0029-confirmed-under-loss.md) ·

@@ -957,7 +957,7 @@ would hide.
   seeds 1–3 at 0 and 300‰ with `series committing`, checked by hand
   (replicate: 87 stalled ticks after its last command; pipeline-4: 307 or
   311), in `verify`. Every earlier fixture is unchanged.
-- **Experiment:** EXP-0035, drafted (not run).
+- **Experiment:** EXP-0035, run on the held-out seeds (H0–H7 supported).
 
 ## Laboratory checks (v0.5, implemented)
 

@@ -15,12 +15,10 @@ tags: [chronos]
 owner chose each milestone after the original roadmap ended at v1.0.
 - **v1.20 availability with client load (in progress):**
   [ADR-0031](../05-decisions/0031-commands-that-commit.md),
-  [EXP-0035](../06-experiments/EXP-0035-commands-that-commit.md) (drafted with
-  its two plans and eight writer scripts, not run), and the
+  [EXP-0035](../06-experiments/EXP-0035-commands-that-commit.md) (H0–H7
+  supported on the held-out seeds), and the
   [v1.20 journal](../07-journal/2026-10-24-v1.20-commands-that-commit.md).
-  EXP-0035 must be pre-registered (pushed) before any run on seeds 101–200,
-  and its H0 commands run before any hypothesis is read; then the probe
-  record and the gate.
+  The probe record and the gate are next.
 - **v1.19 sessions, continued:**
   [ADR-0030](../05-decisions/0030-sessions-continued.md), the correction of
   ADR-0022's floor for keep-alives before it,

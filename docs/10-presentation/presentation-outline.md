@@ -552,8 +552,8 @@ and `pipeline 4 fifo=on seed=1 jitter=2` (`held=5 reordered=0`), n4's
 
 **Shows:** the `available`, `confirmed`, and `committing` line charts at
 300‰ for the writer every 10 ticks, and a table of means at 300‰ from
-[EXP-0035](../06-experiments/EXP-0035-commands-that-commit.md), once it has
-run on the held-out seeds. Until then the slide has no result.
+[EXP-0035](../06-experiments/EXP-0035-commands-that-commit.md) (held-out seeds
+101–200).
 
 **Notes:**
 - **New in v1.20:** `committing`: the available leader committed a client
@@ -567,10 +567,9 @@ run on the held-out seeds. Until then the slide has no result.
 - **Not a strict hierarchy:** a commit can outlast the replies it rested on,
   so a leader can be committing while unconfirmed for a few ticks (seed 45 at
   300‰, t=109).
-- **Development seeds 1–100, not the result:** at 300‰ with a write every
-  10 ticks, the plain configuration had 19.44 unavailable, 19.99
-  unconfirmed, and 45.85 stalled ticks a run; PreVote 0.00, 1.17, and 24.90.
-  Replace these with the held-out numbers after the run.
+- **The result (held-out seeds):** at 300‰ with a write every 10 ticks, the
+  plain configuration had 23.54 unavailable, 24.14 unconfirmed, and 51.77
+  stalled ticks a run; PreVote 0.00, 0.85, and 24.86.
 - **Honest limits:** the client's retry rule shapes the load (some writes
   reach the leader through a refusal, some commit twice); one cluster, one
   timing, jitter 0, no drift.
