@@ -1,0 +1,22 @@
+# chronos-results/1 experiment=exp-0035-dense runs=2000 revision=55779a9f8640b7642f4f0ba39358b6f11b6b869c sources=728d5c9fa93b5fb402c69fa382518b3626353bcb23e52d09781389ee8f7560ac java=25.0.4.1+1-LTS
+scenario,jitter,loss,runs,unavailable_ticks_n,unavailable_ticks_mean,unavailable_ticks_min,unavailable_ticks_max,stale_ticks_n,stale_ticks_mean,stale_ticks_min,stale_ticks_max,settled_tick_n,settled_tick_mean,settled_tick_min,settled_tick_max,unconfirmed_ticks_n,unconfirmed_ticks_mean,unconfirmed_ticks_min,unconfirmed_ticks_max,stalled_ticks_n,stalled_ticks_mean,stalled_ticks_min,stalled_ticks_max,longest_stall_n,longest_stall_mean,longest_stall_min,longest_stall_max
+script:writes-every-5.script,0,0,100,100,0.00,0,0,100,0.00,0,0,100,26.90,24,37,100,0.00,0,0,100,0.00,0,0,100,0.00,0,0
+script:writes-every-5.script,0,50,100,100,0.00,0,0,100,0.00,0,0,100,27.12,24,53,100,0.00,0,0,100,0.00,0,0,100,0.00,0,0
+script:writes-every-5.script,0,100,100,100,0.00,0,0,100,0.00,0,0,100,28.73,24,57,100,0.00,0,0,100,0.05,0,5,100,0.05,0,5
+script:writes-every-5.script,0,200,100,100,0.00,0,0,100,0.00,0,0,100,31.76,24,72,100,0.00,0,0,100,1.11,0,10,100,1.07,0,10
+script:writes-every-5.script,0,300,100,100,2.83,0,51,100,0.25,0,5,100,62.08,24,368,100,2.87,0,51,100,6.74,0,72,100,6.05,0,66
+script:writes-every-5-prevote.script,0,0,100,100,0.00,0,0,100,0.00,0,0,100,30.90,28,41,100,0.00,0,0,100,0.00,0,0,100,0.00,0,0
+script:writes-every-5-prevote.script,0,50,100,100,0.00,0,0,100,0.00,0,0,100,31.54,28,71,100,0.00,0,0,100,0.00,0,0,100,0.00,0,0
+script:writes-every-5-prevote.script,0,100,100,100,0.00,0,0,100,0.00,0,0,100,33.63,28,72,100,0.00,0,0,100,0.00,0,0,100,0.00,0,0
+script:writes-every-5-prevote.script,0,200,100,100,0.00,0,0,100,0.00,0,0,100,40.58,28,100,100,0.00,0,0,100,0.92,0,10,100,0.91,0,9
+script:writes-every-5-prevote.script,0,300,100,100,0.00,0,0,100,0.00,0,0,100,52.17,28,237,100,0.06,0,5,100,2.71,0,22,100,2.43,0,18
+script:writes-every-5-checkquorum.script,0,0,100,100,0.00,0,0,100,0.00,0,0,100,26.90,24,37,100,0.00,0,0,100,0.00,0,0,100,0.00,0,0
+script:writes-every-5-checkquorum.script,0,50,100,100,0.00,0,0,100,0.00,0,0,100,27.12,24,53,100,0.00,0,0,100,0.00,0,0,100,0.00,0,0
+script:writes-every-5-checkquorum.script,0,100,100,100,0.00,0,0,100,0.00,0,0,100,28.73,24,57,100,0.00,0,0,100,0.05,0,5,100,0.05,0,5
+script:writes-every-5-checkquorum.script,0,200,100,100,0.00,0,0,100,0.00,0,0,100,31.76,24,72,100,0.00,0,0,100,1.11,0,10,100,1.07,0,10
+script:writes-every-5-checkquorum.script,0,300,100,100,3.11,0,51,100,0.25,0,5,100,62.56,24,368,100,3.15,0,51,100,6.81,0,72,100,6.12,0,66
+script:writes-every-5-prevote-checkquorum.script,0,0,100,100,0.00,0,0,100,0.00,0,0,100,30.90,28,41,100,0.00,0,0,100,0.00,0,0,100,0.00,0,0
+script:writes-every-5-prevote-checkquorum.script,0,50,100,100,0.00,0,0,100,0.00,0,0,100,31.54,28,71,100,0.00,0,0,100,0.00,0,0,100,0.00,0,0
+script:writes-every-5-prevote-checkquorum.script,0,100,100,100,0.00,0,0,100,0.00,0,0,100,33.63,28,72,100,0.00,0,0,100,0.00,0,0,100,0.00,0,0
+script:writes-every-5-prevote-checkquorum.script,0,200,100,100,0.00,0,0,100,0.00,0,0,100,40.58,28,100,100,0.00,0,0,100,0.92,0,10,100,0.91,0,9
+script:writes-every-5-prevote-checkquorum.script,0,300,100,100,0.03,0,3,100,0.00,0,0,99,52.11,28,237,100,0.09,0,8,100,2.74,0,22,100,2.46,0,18
