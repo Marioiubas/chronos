@@ -23,7 +23,8 @@ reads (ADR-0027, EXP-0031); v1.17 FIFO client order as an option (ADR-0028,
 EXP-0032); v1.18 clocks, continued (ADR-0029, EXP-0033); v1.19 sessions,
 continued (ADR-0030, EXP-0034).
 **In progress:** the eleven milestones the owner chose after v1.17, in order
-(backlog): v1.20 availability with client load, next; then v1.21 to v1.28.
+(backlog): v1.20 availability with client load (ADR-0031; EXP-0035 drafted), built
+and not yet gated; then v1.21 to v1.28.
 Each needs an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are
@@ -127,7 +128,9 @@ reordering, and session columns, and `metrics load` the busiest server, ADR-0022
 `expiry=T` in cluster lines and `metrics expiry` for registrations and expiries, ADR-0023;
 `metrics lease` for reads under a lease and fallbacks, ADR-0024; `metrics rounds` for the
 probe rounds leaders sent, ADR-0027; `series confirmed` for a
-leader that heard from a majority lately, with `unconfirmed_ticks`, ADR-0025; `metrics fifo`
+leader that heard from a majority lately, with `unconfirmed_ticks`, ADR-0025; `series committing`
+for a leader that committed a client command lately, with `stalled_ticks` and `longest_stall`,
+ADR-0031, whose load comes from the `writes-every-*` lab scripts in `docs/06-experiments/data`; `metrics fifo`
 for write copies leaders held back, ADR-0028; `drift=D` at the end of every conditions line or none,
 a `drift` column, and `metrics clocks` for lease overlaps, clock spread, and the first leader's rank,
 ADR-0029; `maxsessions=N` after `expiry=T` in cluster lines and `metrics retention` for copies,

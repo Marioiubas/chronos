@@ -81,7 +81,7 @@ What the code already gives:
      leader can be committing for a few ticks while unconfirmed; and after a
      membership change the old majority may not be a majority of the new one.
    - `confirmed` does not imply `committing`: without load never, and under load
-     what EXP-0035 measures.
+     what [EXP-0035](../06-experiments/EXP-0035-commands-that-commit.md) measures.
 
 ### Time metrics, only where asked for
 

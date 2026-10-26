@@ -9,10 +9,18 @@ tags: [chronos]
 
 # Current session handoff
 
-## Current state (2026-10-24)
+## Current state (2026-10-26)
 
-**v0.1 through v1.19 are complete; v1.20 is next.** The owner chose each
-milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.19 are complete; v1.20 is built and not yet gated.** The
+owner chose each milestone after the original roadmap ended at v1.0.
+- **v1.20 availability with client load (in progress):**
+  [ADR-0031](../05-decisions/0031-commands-that-commit.md),
+  [EXP-0035](../06-experiments/EXP-0035-commands-that-commit.md) (drafted with
+  its two plans and eight writer scripts, not run), and the
+  [v1.20 journal](../07-journal/2026-10-24-v1.20-commands-that-commit.md).
+  EXP-0035 must be pre-registered (pushed) before any run on seeds 101–200,
+  and its H0 commands run before any hypothesis is read; then the probe
+  record and the gate.
 - **v1.19 sessions, continued:**
   [ADR-0030](../05-decisions/0030-sessions-continued.md), the correction of
   ADR-0022's floor for keep-alives before it,
@@ -204,6 +212,18 @@ will build them in parallel; the lead reviews, fixes, and integrates them in
 order, each still with its ADR first, a pre-registered experiment, a probe,
 and a gate. The plans live in the session's scratch space, not in the
 repository; what reaches the branch is recorded in each milestone's journal.
+
+**Lessons from v1.20 (the builder's):**
+- Check early that a moved base leaves the plan's runs alone. v1.20's plan was
+  prototyped on another lineage; the writers' traces at seeds 0 and 45, the
+  fixture, and both development plans (6000 runs) were the prototype's byte
+  for byte on the v1.19 build (`be80c5e`), so every derived value carried over.
+- A test that loops over a `Map.of` meets its cases in an order that can
+  change between JVM runs; the writer test loops over lists, so a failure
+  names the same case every time.
+- A measure that reads one fact from another (commits from applies) needs a
+  test on the fact itself, in the package that owns it: the coupling test in
+  `RaftClusterTest` fails before the timeline measures the wrong thing.
 
 **Lessons from v1.19 (the builder's):**
 - A prototype found a bug in shipped code. A property sweep written for

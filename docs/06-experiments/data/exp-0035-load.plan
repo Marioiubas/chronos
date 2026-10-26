@@ -1,0 +1,18 @@
+# chronos-experiment/1 name=exp-0035-load
+scenario script:elections-only.script
+scenario script:elections-only-prevote.script
+scenario script:elections-only-checkquorum.script
+scenario script:elections-only-prevote-checkquorum.script
+scenario script:writes-every-10.script
+scenario script:writes-every-10-prevote.script
+scenario script:writes-every-10-checkquorum.script
+scenario script:writes-every-10-prevote-checkquorum.script
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=0 loss=50
+conditions jitter=0 loss=100
+conditions jitter=0 loss=200
+conditions jitter=0 loss=300
+series available
+series confirmed
+series committing

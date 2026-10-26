@@ -921,6 +921,44 @@ would hide.
   `verify`. Every earlier fixture is unchanged.
 - **Experiment:** EXP-0034, drafted (not run).
 
+## Commands that commit (v1.20, implemented)
+
+- **Timeline** (`TimelineTest`, hand-built traces, every value derived by
+  hand): a leader's client command commits for exactly the window (window 5:
+  committing at t=3 to 7 and 10 to 14; window 1: only t=3), while its no-op
+  and a follower's apply count for nothing and nothing confirms it; a
+  configuration entry, a registration, a keep-alive, and an earlier-term
+  entry do not count, and both stall metrics are then missing; a new term, a
+  crash, and a partition end the series; stalls count from the first
+  committing tick (5 ticks, the longest 3; none when committing to the end);
+  a commit outlasts its replies (five servers, window 10: committing at
+  t=18–27, confirmed only at 18–19, 1 stalled and 9 unconfirmed ticks); and
+  writer runs on seeds 1–3 at 0 and 300‰ are never committing or confirmed
+  above `available`, with no stall without loss.
+- **Runner and plan** (`ExperimentRunnerTest`, `ExperimentPlanTest`):
+  `TimeMetric.reported` gives the two stall metrics only with
+  `committing`, after `unconfirmed_ticks`; the `command` run commits at t=54
+  and stalls 27 ticks in one stretch, the quiet run has two empty cells; the
+  summary ends with `longest_stall_max`; the series table samples 1.00 at
+  t=60 and 70; `series committing` parses and formats back.
+- **Writers** (`ExperimentCommandsTest`): both writer scripts at their own
+  seed 0 are committing from their first client commit (t=36 every 10 ticks,
+  t=31 every 5) to t=400, with n1 confirmed by its votes at t=27; at seed 45
+  and 300‰, committing 1, 1, 1 and confirmed 1, 0, 1 at t=108–110 (the
+  exception on a real run, which also depends on the laboratory's same-tick
+  order and the client's retry rule). The two EXP-0035 plans load with the
+  other committed plans.
+- **Coupling** (`RaftClusterTest`): with the writer at 300‰, seeds 1–3, in
+  the four base configurations, and with snapshots and a leader crashed at
+  t=150 and recovered at t=200, every up server has applied exactly its
+  commit index at the end of every tick: the series reads commits from
+  applies, and a change that defers applying fails here first.
+- **Fixture:** the timeline table of the replicate and pipeline-4 demos on
+  seeds 1–3 at 0 and 300‰ with `series committing`, checked by hand
+  (replicate: 87 stalled ticks after its last command; pipeline-4: 307 or
+  311), in `verify`. Every earlier fixture is unchanged.
+- **Experiment:** EXP-0035, drafted (not run).
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action

@@ -168,6 +168,13 @@ plans record.
 - [ ] v1.20 **availability with client load:** the `confirmed` series beside
   commands that actually commit, since a confirmed leader may still fail to
   commit (EXP-0029).
+  Built: [ADR-0031](../05-decisions/0031-commands-that-commit.md), the
+  `committing` series with `stalled_ticks` and `longest_stall`, eight writer
+  lab scripts, tests, a timeline fixture, and the
+  [v1.20 journal](../07-journal/2026-10-24-v1.20-commands-that-commit.md);
+  [EXP-0035](../06-experiments/EXP-0035-commands-that-commit.md) drafted, not
+  run; the gate has not run. Left open by its ADR: a series of writes held
+  at the leader, and the client's retry target after a timeout.
 - [ ] v1.21 **membership, continued:** catching a new server up before its
   change starts, and joint consensus (EXP-0025).
 - [ ] v1.22 **transfers to an automatic target,** the most caught-up follower
@@ -186,7 +193,7 @@ plans record.
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
-- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–88.
+- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–91.
 - [ ] Rewrite and rehearse the [presentation draft](../10-presentation/presentation-outline.md),
   including the AI-assistance slide, using the [rehearsal checklist](../10-presentation/rehearsal-checklist.md).
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.

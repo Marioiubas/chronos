@@ -41,6 +41,7 @@ explain-back observations separately from generated code explanations.
 - [2026-10-24 — v1.17 FIFO client order as an option](2026-10-24-v1.17-fifo-client-order.md)
 - [2026-10-24 — v1.18 clocks, continued](2026-10-24-v1.18-clocks-continued.md)
 - [2026-10-24 — v1.19 sessions, continued](2026-10-24-v1.19-sessions-continued.md)
+- [2026-10-24 — v1.20 availability with client load](2026-10-24-v1.20-commands-that-commit.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

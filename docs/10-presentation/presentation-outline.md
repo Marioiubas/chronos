@@ -548,6 +548,33 @@ and `pipeline 4 fifo=on seed=1 jitter=2` (`held=5 reordered=0`), n4's
   retried; reads are not ordered with writes; across a session expiry a
   write may run again after later ones.
 
+## 12s. Result 20: three measures of availability (EXP-0035)
+
+**Shows:** the `available`, `confirmed`, and `committing` line charts at
+300‰ for the writer every 10 ticks, and a table of means at 300‰ from
+[EXP-0035](../06-experiments/EXP-0035-commands-that-commit.md), once it has
+run on the held-out seeds. Until then the slide has no result.
+
+**Notes:**
+- **New in v1.20:** `committing`: the available leader committed a client
+  command of its own term within the minimum election timeout. Three
+  measures, from weakest to strongest claim: a leader that could commit
+  (`available`), one that heard from a majority lately (`confirmed`), one
+  that did commit lately (`committing`)
+  ([ADR-0031](../05-decisions/0031-commands-that-commit.md)).
+- **Load is data:** a client handed a write every 10 (or 5) ticks, written
+  as a lab script; without load `committing` is always 0.
+- **Not a strict hierarchy:** a commit can outlast the replies it rested on,
+  so a leader can be committing while unconfirmed for a few ticks (seed 45 at
+  300‰, t=109).
+- **Development seeds 1–100, not the result:** at 300‰ with a write every
+  10 ticks, the plain configuration had 19.44 unavailable, 19.99
+  unconfirmed, and 45.85 stalled ticks a run; PreVote 0.00, 1.17, and 24.90.
+  Replace these with the held-out numbers after the run.
+- **Honest limits:** the client's retry rule shapes the load (some writes
+  reach the leader through a refusal, some commit twice); one cluster, one
+  timing, jitter 0, no drift.
+
 ## 13. How it is verified
 
 **Shows:** the `verify` output (test count, architecture, docs, golden-master

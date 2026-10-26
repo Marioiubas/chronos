@@ -1164,5 +1164,40 @@ both decided where the sessions live.
   crashes and snapshot loads, like the counters a metric reads, and is never
   read by the protocol.
 
+## v1.20: a third measure beside the first two
+
+`available` sees partitions and `confirmed` sees replies; neither says a
+command committed. v1.20 adds `committing` (ADR-0031) beside them, the way
+v1.14 added `confirmed`: a new `Series` value, two new `TimeMetric` values,
+and one more field in the timeline's private `NodeState`.
+- **Own-term applies, not first applications or acknowledgements:** a
+  leader applies an entry of its own term exactly when it commits it, and
+  the trace already records every apply with its term and command, so the
+  timeline needs no new observation. "The first application of an index
+  anywhere" would keep the series at 1 for a window after the leader
+  crashed; a client's completion would count a commit whose answer was lost
+  as a stall; and counting entries of earlier terms would make a new leader
+  "committing" before any write of its own committed. Own-term only also
+  makes the relation to `confirmed` provable (ADR-0031, item 2).
+- **A rule the measure leans on, pinned by a test:** the series is correct
+  only while a server applies what it commits in the same handler.
+  `RaftClusterTest.everyServerAppliesWhatItCommitsByTheEndOfEachTick` checks
+  that coupling, so a later change that defers applying fails in
+  `consensus`, not silently in a measurement.
+- **Which entries count is one private method:** `Timeline.isClientCommand`
+  reuses `RaftNode.serverMade` (the no-op, configuration entries,
+  registrations) and adds the keep-alive. Duplicates and expired-session
+  requests count, because the entry committed.
+- **The same pattern as `confirmed`:** `TimeMetric.reported(series)` gains
+  one switch case, so the two stall metrics appear only in plans that name
+  `series committing`, and every committed timeline table keeps its
+  columns.
+- **Load as data, not code:** the writers are lab scripts (ADR-0022's
+  `command` lines), which the experiment runner already replays with each
+  run's seed and conditions (ADR-0011). A plan directive for load, or a new
+  scenario class that hands writes straight to the leader, would have been
+  code for what eight short data files say, and the second would have
+  skipped the client's path, which is part of whether a command commits.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

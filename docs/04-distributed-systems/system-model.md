@@ -121,6 +121,16 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   timeline's `confirmed` series counts a leader as confirmed when replies and
   granted votes from a majority reached it within the minimum election
   timeout. It reads deliveries from the trace; the protocol is unchanged.
+- **Availability with client load (v1.20, ADR-0031).** Measurement only: a
+  timeline's `committing` series counts a leader as committing when it
+  applied a client command of its own term within the minimum election
+  timeout. A leader applies an entry of its term exactly when it commits it
+  (the commit rule of v0.4: only an entry of the current term stored on a
+  majority, and apply at once), so the series reads commits from the
+  trace's applies. A commit implies a recent majority of replies only when
+  the entry was appended within the window and the membership has not
+  changed since. The load comes from lab scripts, through the unchanged
+  client; the protocol is unchanged.
 - **Membership changes from the laboratory (v1.15, ADR-0026).** The same
   `AddServer` and `RemoveServer` inputs as scenarios, handed to a named
   server at a tick; nothing in the model changed.

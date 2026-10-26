@@ -389,6 +389,27 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     the first has expired, how a copy sent before the answer arrived can open
     a session its client never uses, and what remembering registrations for
     ever would cost.
+89. **Committing implies confirmed, mostly (v1.20):** prove ADR-0031's item 2
+    (a commit of an entry appended within the window, under an unchanged
+    membership, means a majority replied within the window), using
+    `advanceCommitIndex`, `onAppendReply`, and the timeline's `heard`. Then
+    find the exception in a real trace: `writes-every-10.script` at seed 45
+    and 300‰ (`TimelineTest.aCommitCanOutlastTheRepliesItRestedOn` and the
+    seed-45 case of `ExperimentCommandsTest`): which replies n4 had at
+    t=108, 109, and 110, and why it is committing but unconfirmed only at
+    t=109.
+90. **The model behind EXP-0035's H4 (v1.20):** derive 360·p^(20/k) stalled
+    ticks for a leader that stays in place with a write every k ticks, and
+    the two effects of the client's retry rule it leaves out: about
+    1 − (1 − p)² of the writes are sent to a follower first after a timeout,
+    and about p(1 − p) of the commits are copies. Say which way each pushes
+    the stalls, and why the model claims the size only within a factor of 2.
+91. **The fixture by hand (v1.20):** from the replicate and pipeline demos'
+    traces, derive the 87 stalled ticks of every loss-free replicate row and
+    the 311 of pipeline-4 at seed 3 (and 307 at seeds 1 and 2) in
+    `experiment-committing-timeline.csv`, and the 77 and 72 of replicate at
+    seed 3 and 300‰. Explain why idle ticks after a demo's last command count
+    as stalled.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

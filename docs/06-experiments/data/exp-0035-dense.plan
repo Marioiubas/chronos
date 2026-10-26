@@ -1,0 +1,14 @@
+# chronos-experiment/1 name=exp-0035-dense
+scenario script:writes-every-5.script
+scenario script:writes-every-5-prevote.script
+scenario script:writes-every-5-checkquorum.script
+scenario script:writes-every-5-prevote-checkquorum.script
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=0 loss=50
+conditions jitter=0 loss=100
+conditions jitter=0 loss=200
+conditions jitter=0 loss=300
+series available
+series confirmed
+series committing

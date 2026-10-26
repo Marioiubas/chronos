@@ -1450,3 +1450,62 @@ registrations, evictions, and the kind of each removal. `Metric` gains the
 `sessions-stop-retried` and `sessions-reregister-retried`, and `LabSetup`
 gains `withMaxSessions`, refused without clients or a timeout
 ([ADR-0030](../05-decisions/0030-sessions-continued.md)).
+
+## Commands that commit (v1.20)
+
+```mermaid
+classDiagram
+    class Timeline {
+        -long window
+        -committedWithin(NodeState, long, long)$ boolean
+        -isClientCommand(EntryApplied)$ boolean
+        +value(Series, long) long
+        +metric(TimeMetric) OptionalLong
+    }
+    class NodeState {
+        -long term
+        -Role role
+        -TreeMap~NodeId,Long~ heard
+        -long committed
+    }
+    class Series {
+        <<enumeration>>
+        AVAILABLE
+        LEADERS
+        TERM
+        APPLIED_SPREAD
+        CONFIRMED
+        COMMITTING
+    }
+    class TimeMetric {
+        <<enumeration>>
+        UNAVAILABLE_TICKS
+        STALE_TICKS
+        SETTLED_TICK
+        UNCONFIRMED_TICKS
+        STALLED_TICKS
+        LONGEST_STALL
+        +reported(Collection~Series~) List~TimeMetric~
+    }
+    class EntryApplied {
+        <<record>>
+        +long index
+        +long term
+        +String command
+    }
+    class RaftNode {
+        +serverMade(String)$ boolean
+        +KEEPALIVE$ String
+    }
+    Timeline *-- NodeState : one per server, private
+    Timeline ..> Series : samples
+    Timeline ..> TimeMetric : computes
+    Timeline ..> EntryApplied : replays
+    Timeline ..> RaftNode : which commands count
+```
+
+`NodeState.committed` is the last tick the node applied a client command of
+its current term, -1 for none; it is cleared on a new term and on a crash,
+as `heard` is. `committing` reads it only for the available leader. The load
+is eight lab scripts in `docs/06-experiments/data`, not new classes
+([ADR-0031](../05-decisions/0031-commands-that-commit.md)).

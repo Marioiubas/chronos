@@ -383,7 +383,7 @@ public final class ExperimentCommandsTest {
                 "exp-0025-addition.plan", "exp-0025-removal.plan", "exp-0026-pipeline.plan",
                 "exp-0026-readers.plan", "exp-0027.plan", "exp-0028.plan", "exp-0029.plan", "exp-0030.plan",
                 "exp-0031-readers.plan", "exp-0032-pipeline.plan", "exp-0033-drift.plan", "exp-0033-followers.plan",
-                "exp-0034-bound.plan", "exp-0034-retries.plan"),
+                "exp-0034-bound.plan", "exp-0034-retries.plan", "exp-0035-dense.plan", "exp-0035-load.plan"),
                 files(data, ".plan"));
         for (String plan : files(data, ".plan")) {
             ExperimentCommands.load(data + plan);
