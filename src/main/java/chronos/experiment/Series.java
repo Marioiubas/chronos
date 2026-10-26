@@ -24,7 +24,14 @@ public enum Series {
      * from members that with itself are a majority of its membership: replies and granted votes
      * delivered in its term (ADR-0025). Message loss lowers it; {@link #AVAILABLE} sees only partitions.
      */
-    CONFIRMED;
+    CONFIRMED,
+    /**
+     * 1 when the {@link #AVAILABLE} leader has, within the last minimum election timeout and in its current
+     * term, committed a client command: applied an entry that is not a no-op, a configuration entry, a
+     * registration, or a keep-alive (ADR-0031). A leader applies an entry of its term exactly when it commits
+     * it, so without client load this is always 0.
+     */
+    COMMITTING;
 
     /** The CSV value and plan name, for example {@code applied_spread}. */
     public String column() {

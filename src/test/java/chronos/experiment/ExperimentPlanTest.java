@@ -55,6 +55,10 @@ public final class ExperimentPlanTest {
         assertEquals(plan.runs(), timed.runs());
         assertEquals(List.of(), new ExperimentPlan("p", List.of("a"), List.of(1L), List.of(new Variation(0, 0)),
                 List.of()).series());
+        // ADR-0031: series committing parses after confirmed and formats back to the same text.
+        String committing = TEXT + "series confirmed\nseries committing\n";
+        assertEquals(List.of(Series.CONFIRMED, Series.COMMITTING), ExperimentPlan.parse(committing).series());
+        assertEquals(committing, ExperimentPlan.parse(committing).format());
         // Comments and blank lines are ignored; Windows line endings are accepted.
         var commented = ExperimentPlan.parse("\r\n# chronos-experiment/1 name=x\r\n\r\n# note\r\nscenario a\r\nseeds 0\r\nconditions jitter=0 loss=0\r\n");
         assertEquals(List.of(0L), commented.seeds());

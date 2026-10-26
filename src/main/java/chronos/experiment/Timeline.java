@@ -4,6 +4,7 @@ import chronos.consensus.EntryApplied;
 import chronos.consensus.Membership;
 import chronos.consensus.MembershipAdopted;
 import chronos.consensus.RaftMessage;
+import chronos.consensus.RaftNode;
 import chronos.consensus.RaftState;
 import chronos.consensus.Role;
 import chronos.consensus.SnapshotInstalled;
@@ -30,7 +31,9 @@ import java.util.TreeSet;
  * A node's membership starts as its bootstrap membership and follows its
  * {@link MembershipAdopted} observations (ADR-0021). For {@link Series#CONFIRMED} it also replays
  * deliveries: the replies and granted votes each node received in its current term, within a
- * window of ticks (ADR-0025).
+ * window of ticks (ADR-0025). For {@link Series#COMMITTING} it notes the last tick each node applied a
+ * client command of its current term, which a leader does exactly when it commits one, within the same
+ * window (ADR-0031).
  */
 public final class Timeline {
     private final long end;
@@ -50,6 +53,8 @@ public final class Timeline {
         Membership membership;
         /** The last tick each server's reply or granted vote reached this node in its current term. */
         final TreeMap<NodeId, Long> heard = new TreeMap<>();
+        /** The last tick this node applied a client command in its current term; -1 for none (ADR-0031). */
+        long committed = -1;
 
         NodeState(Membership membership) {
             this.membership = membership;
@@ -61,7 +66,10 @@ public final class Timeline {
         this.window = window;
     }
 
-    /** The timeline of a finished run, up to the tick it ended at; the window is its minimum election timeout. */
+    /**
+     * The timeline of a finished run, up to the tick it ended at; the window of {@link Series#CONFIRMED} and
+     * {@link Series#COMMITTING} is its minimum election timeout.
+     */
     public static Timeline of(ScenarioRun run) {
         var network = run.cluster().network();
         Membership bootstrap = run.cluster().bootstrap();
@@ -72,9 +80,9 @@ public final class Timeline {
 
     /**
      * The timeline of a trace of these members, whose membership never changes, sampled up to
-     * {@code end}; a leader is {@link Series#CONFIRMED} by what it heard in the last {@code window}
-     * ticks. The trace must be in time order, end no later than {@code end}, and name only these
-     * members.
+     * {@code end}; a leader is {@link Series#CONFIRMED} by what it heard, and {@link Series#COMMITTING}
+     * by what it committed, in the last {@code window} ticks. The trace must be in time order, end no
+     * later than {@code end}, and name only these members.
      */
     public static Timeline of(List<TraceEvent> trace, Collection<NodeId> members, long end, long window) {
         if (members.isEmpty()) {
@@ -135,6 +143,10 @@ public final class Timeline {
         long unavailable = 0;
         long firstConfirmed = -1;
         long unconfirmed = 0;
+        long firstCommitting = -1;
+        long stalled = 0;
+        long stall = 0;
+        long longestStall = 0;
         long stale = 0;
         int next = 0;
         for (long tick = 0; tick <= end; tick++) {
@@ -149,12 +161,19 @@ public final class Timeline {
                         NodeState known = known(nodes, node);
                         if (state.term() != known.term) {
                             known.heard.clear();
+                            known.committed = -1;
                         }
                         known.term = state.term();
                         known.role = state.role();
                         highestTerm = Math.max(highestTerm, state.term());
                     }
-                    case TraceEvent.Observed(_, NodeId node, EntryApplied applied) -> known(nodes, node).applied = applied.index();
+                    case TraceEvent.Observed(_, NodeId node, EntryApplied applied) -> {
+                        NodeState known = known(nodes, node);
+                        known.applied = applied.index();
+                        if (isClientCommand(applied) && applied.term() == known.term) {
+                            known.committed = tick;
+                        }
+                    }
                     case TraceEvent.Observed(_, NodeId node, SnapshotInstalled installed) ->
                             known(nodes, node).applied = installed.index();
                     case TraceEvent.Observed(_, NodeId node, SnapshotRestored restored) ->
@@ -165,6 +184,7 @@ public final class Timeline {
                         NodeState known = known(nodes, node);
                         known.up = false;
                         known.heard.clear();
+                        known.committed = -1;
                     }
                     case TraceEvent.Delivered(_, Message message) -> hear(nodes, message, tick);
                     case TraceEvent.Recovered(_, NodeId node) -> {
@@ -192,6 +212,18 @@ public final class Timeline {
             if (!confirmed && firstConfirmed >= 0) {
                 unconfirmed++;
             }
+            boolean committing = available != null && committedWithin(nodes.get(available.node()), tick, window);
+            samples.get(Series.COMMITTING)[index] = committing ? 1 : 0;
+            if (committing && firstCommitting < 0) {
+                firstCommitting = tick;
+            }
+            if (!committing && firstCommitting >= 0) {
+                stalled++;
+                stall++;
+                longestStall = Math.max(longestStall, stall);
+            } else {
+                stall = 0;
+            }
             if (!Objects.equals(available, current)) {
                 current = available;
                 currentSince = tick;
@@ -214,6 +246,25 @@ public final class Timeline {
         metrics.put(TimeMetric.SETTLED_TICK, current == null ? OptionalLong.empty() : OptionalLong.of(currentSince));
         metrics.put(TimeMetric.UNCONFIRMED_TICKS,
                 firstConfirmed < 0 ? OptionalLong.empty() : OptionalLong.of(unconfirmed));
+        metrics.put(TimeMetric.STALLED_TICKS, firstCommitting < 0 ? OptionalLong.empty() : OptionalLong.of(stalled));
+        metrics.put(TimeMetric.LONGEST_STALL,
+                firstCommitting < 0 ? OptionalLong.empty() : OptionalLong.of(longestStall));
+    }
+
+    /**
+     * ADR-0031: whether {@code leader} applied a client command of its current term in the last {@code window}
+     * ticks: the tick itself and the {@code window - 1} before it.
+     */
+    private static boolean committedWithin(NodeState leader, long tick, long window) {
+        return leader.committed >= 0 && leader.committed > tick - window;
+    }
+
+    /**
+     * ADR-0031: an entry a client asked for (or a scenario handed to a leader), not one servers make (a no-op,
+     * a configuration entry, a registration) nor a keep-alive.
+     */
+    private static boolean isClientCommand(EntryApplied applied) {
+        return !RaftNode.serverMade(applied.command()) && !applied.command().equals(RaftNode.KEEPALIVE);
     }
 
     /**

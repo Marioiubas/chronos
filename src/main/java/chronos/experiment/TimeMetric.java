@@ -20,12 +20,28 @@ public enum TimeMetric {
      * Ticks without a {@link Series#CONFIRMED} leader, from the first confirmed tick to the end; missing if
      * never confirmed (ADR-0025). Reported only by plans with {@code series confirmed}.
      */
-    UNCONFIRMED_TICKS;
+    UNCONFIRMED_TICKS,
+    /**
+     * Ticks without a {@link Series#COMMITTING} leader, from the first committing tick to the end; missing if
+     * never committing (ADR-0031). Reported only by plans with {@code series committing}.
+     */
+    STALLED_TICKS,
+    /**
+     * The most consecutive ticks without a {@link Series#COMMITTING} leader after the first committing tick;
+     * missing if never committing (ADR-0031). Reported only by plans with {@code series committing}.
+     */
+    LONGEST_STALL;
 
-    /** The time metrics a plan with these series reports: {@link #UNCONFIRMED_TICKS} only with {@code confirmed}. */
+    /**
+     * The time metrics a plan with these series reports: {@link #UNCONFIRMED_TICKS} only with {@code confirmed},
+     * {@link #STALLED_TICKS} and {@link #LONGEST_STALL} only with {@code committing}; the others always.
+     */
     public static List<TimeMetric> reported(Collection<Series> series) {
-        return Arrays.stream(values()).filter(metric -> metric != UNCONFIRMED_TICKS || series.contains(Series.CONFIRMED))
-                .toList();
+        return Arrays.stream(values()).filter(metric -> switch (metric) {
+            case UNCONFIRMED_TICKS -> series.contains(Series.CONFIRMED);
+            case STALLED_TICKS, LONGEST_STALL -> series.contains(Series.COMMITTING);
+            default -> true;
+        }).toList();
     }
 
     /** The CSV column, for example {@code settled_tick}. */

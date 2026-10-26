@@ -1,9 +1,15 @@
 package chronos.experiment;
 
+import chronos.consensus.ClientCommand;
+import chronos.consensus.ClientPolicy;
 import chronos.consensus.EntryApplied;
 import chronos.consensus.Membership;
 import chronos.consensus.MembershipAdopted;
+import chronos.consensus.RaftClient;
+import chronos.consensus.RaftCluster;
+import chronos.consensus.RaftConfig;
 import chronos.consensus.RaftMessage;
+import chronos.consensus.RaftNode;
 import chronos.consensus.RaftState;
 import chronos.consensus.Role;
 import chronos.consensus.SnapshotInstalled;
@@ -11,9 +17,13 @@ import chronos.consensus.SnapshotRestored;
 import chronos.consensus.SnapshotTaken;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
+import chronos.network.NetworkConditions;
+import chronos.network.Topology;
 import chronos.network.TraceEvent;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalLong;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
@@ -39,7 +49,12 @@ public final class TimelineTest {
                 new TestCase("TimelineTest.aLeaderIsConfirmedByWhatItHeardWithinTheWindow", suite::aLeaderIsConfirmedByWhatItHeardWithinTheWindow),
                 new TestCase("TimelineTest.onlyAcceptingMessagesOfTheLeadersTermConfirm", suite::onlyAcceptingMessagesOfTheLeadersTermConfirm),
                 new TestCase("TimelineTest.aConfirmedLeaderIsAvailableToo", suite::aConfirmedLeaderIsAvailableToo),
-                new TestCase("TimelineTest.aRunsWindowIsItsMinimumElectionTimeout", suite::aRunsWindowIsItsMinimumElectionTimeout)
+                new TestCase("TimelineTest.aRunsWindowIsItsMinimumElectionTimeout", suite::aRunsWindowIsItsMinimumElectionTimeout),
+                new TestCase("TimelineTest.aLeaderCommitsWhileItAppliedAClientCommandWithinTheWindow", suite::aLeaderCommitsWhileItAppliedAClientCommandWithinTheWindow),
+                new TestCase("TimelineTest.onlyClientCommandsOfTheLeadersOwnTermCount", suite::onlyClientCommandsOfTheLeadersOwnTermCount),
+                new TestCase("TimelineTest.stallsCountFromTheFirstCommittingTick", suite::stallsCountFromTheFirstCommittingTick),
+                new TestCase("TimelineTest.aCommitCanOutlastTheRepliesItRestedOn", suite::aCommitCanOutlastTheRepliesItRestedOn),
+                new TestCase("TimelineTest.committingIsNeverAboveAvailableInRunsWithAWriter", suite::committingIsNeverAboveAvailableInRunsWithAWriter)
         );
     }
 
@@ -68,6 +83,11 @@ public final class TimelineTest {
 
     private static TraceEvent applied(long tick, int node, long index) {
         return new TraceEvent.Observed(new SimTime(tick), n(node), new EntryApplied(index, 1, "c"));
+    }
+
+    /** {@code node} applied {@code command}, an entry of {@code term} at {@code index}, at {@code tick} (ADR-0031). */
+    private static TraceEvent applied(long tick, int node, long index, long term, String command) {
+        return new TraceEvent.Observed(new SimTime(tick), n(node), new EntryApplied(index, term, command));
     }
 
     private static List<Long> values(Timeline timeline, Series series) {
@@ -334,5 +354,127 @@ public final class TimelineTest {
         assertEquals(minimum.metric(TimeMetric.UNCONFIRMED_TICKS), fromRun.metric(TimeMetric.UNCONFIRMED_TICKS));
         assertEquals(values(minimum, Series.CONFIRMED), values(fromRun, Series.CONFIRMED));
         assertTrue(!values(maximum, Series.CONFIRMED).equals(values(minimum, Series.CONFIRMED)));
+    }
+
+    private void aLeaderCommitsWhileItAppliedAClientCommandWithinTheWindow() {
+        // ADR-0031, window 5. n1 leads term 1 from t=1 and applies its no-op at t=2, which is no client command.
+        // It applies x=1 at t=3: committing at 3 to 7 (3 > t - 5). n2, a follower, applies x=1 at t=9, which is not
+        // the leader's commit. n1 applies x=2 at t=10: committing at 10 to 14. Stalled at t=8 and 9.
+        var timeline = Timeline.of(List.of(
+                state(1, 1, 1, Role.LEADER), state(1, 2, 1, Role.FOLLOWER),
+                applied(2, 1, 1, 1, RaftNode.NOOP),
+                applied(3, 1, 2, 1, "x=1"),
+                applied(9, 2, 2, 1, "x=1"),
+                applied(10, 1, 3, 1, "x=2")), THREE, 14, 5);
+        assertEquals(List.of(0L, 0L, 0L, 1L, 1L, 1L, 1L, 1L, 0L, 0L, 1L, 1L, 1L, 1L, 1L), values(timeline, Series.COMMITTING));
+        // Nothing was delivered, so the leader is never confirmed: committing is not derived from confirmed.
+        assertEquals(Collections.nCopies(15, 0L), values(timeline, Series.CONFIRMED));
+        assertEquals(OptionalLong.of(2), timeline.metric(TimeMetric.STALLED_TICKS));
+        assertEquals(OptionalLong.of(2), timeline.metric(TimeMetric.LONGEST_STALL));
+        // With a window of one tick only the tick of the leader's apply counts.
+        var narrow = Timeline.of(List.of(state(1, 1, 1, Role.LEADER), applied(3, 1, 2, 1, "x=1")), THREE, 4, 1);
+        assertEquals(List.of(0L, 0L, 0L, 1L, 0L), values(narrow, Series.COMMITTING));
+    }
+
+    private void onlyClientCommandsOfTheLeadersOwnTermCount() {
+        // n1 leads term 2 from t=1, window 2. A configuration entry (t=2), a registration (t=3), and a keep-alive
+        // (t=4) are no client commands; x=1 of term 1, applied underneath at t=5, is not of n1's own term. So no
+        // tick is committing, and both stall metrics are missing.
+        var config = new TraceEvent.Observed(new SimTime(2), n(1),
+                new EntryApplied(2, 2, RaftNode.CONFIG, null, false, Membership.of(THREE)));
+        var timeline = Timeline.of(List.of(
+                state(1, 1, 2, Role.LEADER), config,
+                applied(3, 1, 3, 2, RaftNode.REGISTER),
+                applied(4, 1, 4, 2, RaftNode.KEEPALIVE),
+                applied(5, 1, 1, 1, "x=1")), THREE, 6, 2);
+        assertEquals(Collections.nCopies(7, 0L), values(timeline, Series.COMMITTING));
+        assertEquals(OptionalLong.empty(), timeline.metric(TimeMetric.STALLED_TICKS));
+        assertEquals(OptionalLong.empty(), timeline.metric(TimeMetric.LONGEST_STALL));
+        // A new term forgets the last commit: n1 commits x=1 at t=2 in term 1 and leads term 2 from t=3.
+        var newTerm = Timeline.of(List.of(
+                state(1, 1, 1, Role.LEADER), applied(2, 1, 2, 1, "x=1"), state(3, 1, 2, Role.LEADER)), THREE, 3, 5);
+        assertEquals(List.of(0L, 0L, 1L, 0L), values(newTerm, Series.COMMITTING));
+        // So does a crash. Recovered at t=4 with no new observation, n1 still counts as an available leader
+        // (the replay saw nothing else), but its commit of t=2 was forgotten at the crash.
+        var crashed = Timeline.of(List.of(
+                state(1, 1, 1, Role.LEADER), applied(2, 1, 2, 1, "x=1"),
+                new TraceEvent.Crashed(new SimTime(3), n(1)), new TraceEvent.Recovered(new SimTime(4), n(1))), THREE, 4, 5);
+        assertEquals(List.of(0L, 1L, 1L, 0L, 1L), values(crashed, Series.AVAILABLE));
+        assertEquals(List.of(0L, 0L, 1L, 0L, 0L), values(crashed, Series.COMMITTING));
+        // A leader cut off alone from t=3 is not available, so not committing, though its commit is in the window.
+        var cut = Timeline.of(List.of(
+                state(1, 1, 1, Role.LEADER), applied(2, 1, 2, 1, "x=1"),
+                new TraceEvent.Partitioned(new SimTime(3), List.of(n(1)), List.of(n(2), n(3)))), THREE, 4, 5);
+        assertEquals(List.of(0L, 0L, 1L, 0L, 0L), values(cut, Series.COMMITTING));
+    }
+
+    private void stallsCountFromTheFirstCommittingTick() {
+        // Window 3. n1 leads from t=1 and commits at t=4, 10, and 12: committing at 4 to 6 and 10 to 14. The ticks
+        // before the first commit are not stalls; 7 to 9 (three) and 15 to 16 (two) are: five, the longest three.
+        var timeline = Timeline.of(List.of(
+                state(1, 1, 1, Role.LEADER),
+                applied(4, 1, 1, 1, "a"), applied(10, 1, 2, 1, "b"), applied(12, 1, 3, 1, "c")), THREE, 16, 3);
+        assertEquals(List.of(0L, 0L, 0L, 0L, 1L, 1L, 1L, 0L, 0L, 0L, 1L, 1L, 1L, 1L, 1L, 0L, 0L),
+                values(timeline, Series.COMMITTING));
+        assertEquals(OptionalLong.of(5), timeline.metric(TimeMetric.STALLED_TICKS));
+        assertEquals(OptionalLong.of(3), timeline.metric(TimeMetric.LONGEST_STALL));
+        // Committing from t=2 to the end (window 5, end 3): no stall at all.
+        var steady = Timeline.of(List.of(state(1, 1, 1, Role.LEADER), applied(2, 1, 1, 1, "a")), THREE, 3, 5);
+        assertEquals(OptionalLong.of(0), steady.metric(TimeMetric.STALLED_TICKS));
+        assertEquals(OptionalLong.of(0), steady.metric(TimeMetric.LONGEST_STALL));
+    }
+
+    private void aCommitCanOutlastTheRepliesItRestedOn() {
+        // ADR-0031: committing does not imply confirmed. Five servers, window 10; n1 leads term 1 from t=1. n2's
+        // reply storing index 2 arrives at t=10 and n3's at t=18, when n1 commits x=1 at index 2 (n1, n2, n3 are a
+        // majority). Confirmed at t=18 and 19 only: from t=20 n2's reply is outside the window, and n1 and n3 are
+        // two of five. The commit counts to t=27, so the leader is committing but unconfirmed at t=20 to 27.
+        var timeline = Timeline.of(List.of(
+                state(1, 1, 1, Role.LEADER),
+                delivered(10, 2, 1, new RaftMessage.AppendReply(1, true, 2, 0)),
+                delivered(18, 3, 1, new RaftMessage.AppendReply(1, true, 2, 0)),
+                applied(18, 1, 2, 1, "x=1")), FIVE, 28, 10);
+        var confirmed = values(timeline, Series.CONFIRMED);
+        var committing = values(timeline, Series.COMMITTING);
+        for (int tick = 0; tick <= 28; tick++) {
+            assertEquals(tick == 18 || tick == 19 ? 1L : 0L, (long) confirmed.get(tick));
+            assertEquals(tick >= 18 && tick <= 27 ? 1L : 0L, (long) committing.get(tick));
+        }
+        assertEquals(OptionalLong.of(1), timeline.metric(TimeMetric.STALLED_TICKS));
+        assertEquals(OptionalLong.of(9), timeline.metric(TimeMetric.UNCONFIRMED_TICKS));
+    }
+
+    private void committingIsNeverAboveAvailableInRunsWithAWriter() {
+        // Five servers (timeouts 20-40, heartbeat 8, latency 2) and a client n6 handed x=i at t=10i for i = 1 to 39,
+        // with a window of 39 that never binds; seeds 1 to 3 at 0 and 300 per mille, to t=400. At every tick
+        // committing and confirmed are at most available. Without loss the leader commits every 10 ticks from its
+        // first client command, so nothing stalls and the last tick is committing. This is the writer scripts'
+        // policy, but here the inputs come before the timers of their tick, so under loss these runs differ from
+        // the scripts' (ADR-0031).
+        var config = new RaftConfig(20, 40, 8);
+        var servers = List.of(n(1), n(2), n(3), n(4), n(5));
+        for (int loss : List.of(0, 300)) {
+            for (long seed = 1; seed <= 3; seed++) {
+                var client = new RaftClient(servers, List.of(),
+                        ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 40).withWindow(39));
+                var cluster = RaftCluster.withClients(Topology.fullMesh(6, 2), config,
+                        new NetworkConditions(seed, 0, loss), Map.of(n(6), client));
+                for (int write = 1; write <= 39; write++) {
+                    cluster.network().scheduleInput(new SimTime(10L * write), n(6), new ClientCommand("x=" + write));
+                }
+                long events = cluster.network().runUntil(new SimTime(400), 2_000_000);
+                var timeline = Timeline.of(new ScenarioRun(cluster, events));
+                assertEquals(400L, timeline.end());
+                for (long tick = 0; tick <= timeline.end(); tick++) {
+                    long available = timeline.value(Series.AVAILABLE, tick);
+                    assertTrue(timeline.value(Series.COMMITTING, tick) <= available);
+                    assertTrue(timeline.value(Series.CONFIRMED, tick) <= available);
+                }
+                if (loss == 0) {
+                    assertEquals(OptionalLong.of(0), timeline.metric(TimeMetric.STALLED_TICKS));
+                    assertEquals(1L, timeline.value(Series.COMMITTING, 400));
+                }
+            }
+        }
     }
 }

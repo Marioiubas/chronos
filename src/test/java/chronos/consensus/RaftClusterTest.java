@@ -59,7 +59,8 @@ public final class RaftClusterTest {
                 new TestCase("RaftClusterTest.aPreVoteGrantedBeforeAnEchoBecomesNoVoteAfterIt", suite::aPreVoteGrantedBeforeAnEchoBecomesNoVoteAfterIt),
                 new TestCase("RaftClusterTest.aFollowerThatRecoversKeepsTheLeasesPromise", suite::aFollowerThatRecoversKeepsTheLeasesPromise),
                 new TestCase("RaftClusterTest.aKeepAliveOnItsWayHoldsTheFloor", suite::aKeepAliveOnItsWayHoldsTheFloor),
-                new TestCase("RaftClusterTest.registeredClientsKeepEveryInvariantUnderFaultsAndABound", suite::registeredClientsKeepEveryInvariantUnderFaultsAndABound)
+                new TestCase("RaftClusterTest.registeredClientsKeepEveryInvariantUnderFaultsAndABound", suite::registeredClientsKeepEveryInvariantUnderFaultsAndABound),
+                new TestCase("RaftClusterTest.everyServerAppliesWhatItCommitsByTheEndOfEachTick", suite::everyServerAppliesWhatItCommitsByTheEndOfEachTick)
         );
     }
 
@@ -1046,5 +1047,50 @@ public final class RaftClusterTest {
             }
         }
         assertTrue(copies > 0 && evictions > 0 && retries > 0 && installs > 0);
+    }
+
+    /**
+     * ADR-0031 rests on this coupling: a server applies what it commits in the same handler, so a leader's
+     * {@code EntryApplied} of an entry of its term is its commit of that entry, and the timeline's {@code committing}
+     * series may read commits from applies. A writer handed {@code x=i} every 10 ticks, at 300 per mille, seeds 1
+     * to 3, in all four configurations, and once more with a snapshot threshold of 8 and the leader of t=149
+     * crashed at t=150 and recovered at t=200: at the end of every tick every up server has applied exactly its
+     * commit index. A later change that defers applying fails here before the timeline measures the wrong thing.
+     */
+    private void everyServerAppliesWhatItCommitsByTheEndOfEachTick() {
+        var servers = List.of(new NodeId(1), new NodeId(2), new NodeId(3), new NodeId(4), new NodeId(5));
+        var configs = new ArrayList<>(ALL);
+        configs.add(CONFIG.withSnapshotThreshold(8));
+        for (RaftConfig config : configs) {
+            boolean faults = config.snapshotThreshold() > 0;
+            for (long seed = 1; seed <= 3; seed++) {
+                var client = new RaftClient(servers, List.of(),
+                        ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 40).withWindow(39));
+                var cluster = RaftCluster.withClients(Topology.fullMesh(6, 2), config, new NetworkConditions(seed, 0, 300),
+                        Map.of(new NodeId(6), client));
+                var network = cluster.network();
+                for (int write = 1; write <= 39; write++) {
+                    network.scheduleInput(new SimTime(10L * write), new NodeId(6), new ClientCommand("x=" + write));
+                }
+                NodeId crashed = null;
+                for (long tick = 1; tick <= 400; tick++) {
+                    network.runUntil(new SimTime(tick), 1_000_000);
+                    if (faults && tick == 149) {
+                        crashed = cluster.currentLeader().orElse(new NodeId(1));
+                        network.scheduleCrash(new SimTime(150), crashed);
+                    }
+                    if (faults && tick == 199) {
+                        network.scheduleRecover(new SimTime(200), crashed);
+                    }
+                    for (NodeId server : servers) {
+                        if (!network.isCrashed(server)) {
+                            RaftNode node = cluster.node(server);
+                            assertEquals(node.commitIndex(), node.appliedIndex());
+                        }
+                    }
+                }
+                assertEquals(List.of(), cluster.violations());
+            }
+        }
     }
 }

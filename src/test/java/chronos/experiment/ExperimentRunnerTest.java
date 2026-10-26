@@ -63,7 +63,8 @@ public final class ExperimentRunnerTest {
                 new TestCase("ExperimentRunnerTest.clusterLatencyIsAFifthColumnInEveryTable", suite::clusterLatencyIsAFifthColumnInEveryTable),
                 new TestCase("ExperimentRunnerTest.driftIsAColumnAfterLossOnlyWhenNamed", suite::driftIsAColumnAfterLossOnlyWhenNamed),
                 new TestCase("ExperimentRunnerTest.timelineSummaryDescribesEachGroupsTimeMetrics", suite::timelineSummaryDescribesEachGroupsTimeMetrics),
-                new TestCase("ExperimentRunnerTest.clientMetricsAreColumnsOnlyWhenThePlanAsks", suite::clientMetricsAreColumnsOnlyWhenThePlanAsks)
+                new TestCase("ExperimentRunnerTest.clientMetricsAreColumnsOnlyWhenThePlanAsks", suite::clientMetricsAreColumnsOnlyWhenThePlanAsks),
+                new TestCase("ExperimentRunnerTest.committingAddsTwoStallColumnsOnlyWhenAsked", suite::committingAddsTwoStallColumnsOnlyWhenAsked)
         );
     }
 
@@ -494,5 +495,33 @@ public final class ExperimentRunnerTest {
                 expiring.columns().subList(expiryColumns - 4, expiryColumns));
         assertEquals(List.of("0", "0", "0", "0"), expiring.rows().getFirst().subList(expiryColumns - 4, expiryColumns));
         assertFalse(sessions.columns().contains("sessions_live"));
+    }
+
+    private void committingAddsTwoStallColumnsOnlyWhenAsked() {
+        // ADR-0031: series committing adds stalled_ticks and longest_stall, after unconfirmed_ticks when that is asked
+        // for too, to the timeline table and its summary; without it the columns are as before.
+        assertEquals(List.of(TimeMetric.UNAVAILABLE_TICKS, TimeMetric.STALE_TICKS, TimeMetric.SETTLED_TICK,
+                TimeMetric.STALLED_TICKS, TimeMetric.LONGEST_STALL), TimeMetric.reported(List.of(Series.COMMITTING)));
+        assertEquals(List.of(TimeMetric.values()), TimeMetric.reported(List.of(Series.COMMITTING, Series.CONFIRMED)));
+        assertEquals(List.of(TimeMetric.UNAVAILABLE_TICKS, TimeMetric.STALE_TICKS, TimeMetric.SETTLED_TICK,
+                TimeMetric.UNCONFIRMED_TICKS), TimeMetric.reported(List.of(Series.CONFIRMED, Series.AVAILABLE)));
+        int[] calls = {0};
+        var plan = new ExperimentPlan("p", List.of("command", "quiet"), List.of(1L), List.of(new Variation(0, 0)),
+                List.of(), List.of(Series.CONFIRMED, Series.COMMITTING));
+        var results = runner(calls).execute(plan);
+        var timelines = results.timelines();
+        int columns = timelines.columns().size();
+        assertEquals(List.of("unconfirmed_ticks", "stalled_ticks", "longest_stall"),
+                timelines.columns().subList(columns - 3, columns));
+        // x=1 is handed to the leader at t=50 and appended; its AppendEntries arrive at t=52 and the replies at t=54,
+        // when the leader commits it: committing at 54 to 73 (window 20), then 27 stalled ticks to t=100, one stall.
+        // The quiet run commits nothing: both cells are empty.
+        assertEquals(List.of("27", "27"), timelines.rows().get(0).subList(columns - 2, columns));
+        assertEquals(List.of("", ""), timelines.rows().get(1).subList(columns - 2, columns));
+        assertEquals("longest_stall_max", ExperimentRunner.summarizeTimelines(plan, timelines).columns().getLast());
+        // The series table samples committing like any series: 1 at t=60 and 70, 0 at the other tens.
+        var command = results.series().rows().stream().filter(row -> row.get(0).equals("command")
+                && row.get(3).equals("committing")).map(row -> row.get(6)).toList();
+        assertEquals(List.of("0.00", "0.00", "0.00", "0.00", "0.00", "0.00", "1.00", "1.00", "0.00", "0.00", "0.00"), command);
     }
 }
