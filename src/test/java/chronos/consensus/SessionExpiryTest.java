@@ -412,8 +412,11 @@ public final class SessionExpiryTest {
             assertThrows(IllegalArgumentException.class, () -> new RegisteredSession(n6, 1, new TreeSet<>(), 0, -1, 2));
             assertThrows(IllegalArgumentException.class, () -> new RegisteredSession(n6, 0, new TreeSet<>(), 0, 0, 2));
             assertThrows(IllegalArgumentException.class, () -> new RegisteredSession(n6, 1, new TreeSet<>(), 0, 0, 0));
-            assertThrows(IllegalArgumentException.class, () -> Snapshot.of(3, 1, Map.of(), Map.of(), Map.of(),
-                    Map.of(4L, new RegisteredSession(n6, 1, new TreeSet<>(), 0, 0, 4)), 0, null));
+            // A session named beyond the snapshot is refused as such, before its latest entry is looked at (the v1.19
+            // probe: V20, which ADR-0030's check on the latest entry made silent).
+            assertEquals("A registered session is named by an index the snapshot covers, not 4",
+                    assertThrows(IllegalArgumentException.class, () -> Snapshot.of(3, 1, Map.of(), Map.of(), Map.of(),
+                            Map.of(4L, new RegisteredSession(n6, 1, new TreeSet<>(), 0, 0, 4)), 0, null)).getMessage());
         }
     }
 }
