@@ -1,0 +1,9 @@
+# chronos-experiment/1 name=committing
+scenario replicate
+scenario pipeline-4
+seeds 1-3
+conditions jitter=0 loss=0
+conditions jitter=0 loss=300
+series available
+series confirmed
+series committing

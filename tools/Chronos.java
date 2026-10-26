@@ -318,6 +318,9 @@ public final class Chronos {
                 "sessions-reregister-retried-maxsessions4.trace", "sessions-reregister-retried-maxsessions4-trace.txt");
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-retention.plan"), "experiment-retention.csv",
                 "experiment-retention.csv");
+        // ADR-0031: a timeline with the committing series, its stall metrics after unconfirmed_ticks.
+        verifyDemo(List.of("timeline", "src/test/fixtures/experiment-committing.plan"), "experiment-committing-timeline.csv",
+                "experiment-committing-timeline.csv");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 

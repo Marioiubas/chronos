@@ -1,0 +1,13 @@
+scenario,seed,jitter,loss,end_tick,unavailable_ticks,stale_ticks,settled_tick,unconfirmed_ticks,stalled_ticks,longest_stall
+replicate,1,0,0,200,0,0,26,0,87,87
+replicate,2,0,0,200,0,0,30,0,87,87
+replicate,3,0,0,200,0,0,25,0,87,87
+replicate,1,0,300,200,4,2,155,12,87,87
+replicate,2,0,300,200,98,5,175,98,124,124
+replicate,3,0,300,200,4,2,173,15,77,72
+pipeline-4,1,0,0,400,0,0,26,0,307,307
+pipeline-4,2,0,0,400,0,0,30,0,307,307
+pipeline-4,3,0,0,400,0,0,25,0,311,311
+pipeline-4,1,0,300,400,32,7,116,32,52,24
+pipeline-4,2,0,300,400,27,2,234,31,175,119
+pipeline-4,3,0,300,400,137,2,358,137,239,219
