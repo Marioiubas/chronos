@@ -99,9 +99,10 @@ Tool and sources were unmodified.
 | `report` on every committed plan at `5b7a2af`, compared below the provenance line | All 84 committed CSVs equal: EXP-0002, 0011, 0013 to 0022, both EXP-0023 plans, EXP-0024, both EXP-0025 plans, both EXP-0026 plans, EXP-0027 to EXP-0032, and both EXP-0033 plans (33430 runs) |
 
 **Hashes at `5b7a2af`:** JAR SHA-256 `743f3155…ef1b3d96`, with
-`Chronos-Source-Digest` `c7b5deee…`. The digest differs from the one EXP-0033
-ran with at `1a9a001`, since `713aa22` changed a test; no main source
-changed, and EXP-0033's datasets regenerate unchanged here, as every other
+`Chronos-Source-Digest` `c7b5deee…`, the digest EXP-0033 ran with at
+`1a9a001` (the digest covers `src/main/java` only, and `713aa22` changed a
+test; corrected 2026-10-26, the first version of this record said the digests
+differed); EXP-0033's datasets regenerate unchanged here, as every other
 committed dataset does.
 
 **Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
