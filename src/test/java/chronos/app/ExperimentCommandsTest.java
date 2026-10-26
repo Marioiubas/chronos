@@ -10,6 +10,8 @@ import chronos.experiment.Metric;
 import chronos.experiment.Scenario;
 import chronos.experiment.ScenarioRun;
 import chronos.experiment.Series;
+import chronos.experiment.TimeMetric;
+import chronos.experiment.Timeline;
 import chronos.network.NetworkConditions;
 import chronos.network.TraceFormat;
 import chronos.visualization.LabScript;
@@ -21,6 +23,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 import javax.imageio.ImageIO;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
@@ -38,6 +41,7 @@ public final class ExperimentCommandsTest {
                 new TestCase("ExperimentCommandsTest.reportWritesTablesWithProvenanceAndCharts", suite::reportWritesTablesWithProvenanceAndCharts),
                 new TestCase("ExperimentCommandsTest.chartsShowEachGroupsMeanAndRange", suite::chartsShowEachGroupsMeanAndRange),
                 new TestCase("ExperimentCommandsTest.committedPlansAndFigureScriptsStillLoad", suite::committedPlansAndFigureScriptsStillLoad),
+                new TestCase("ExperimentCommandsTest.theWriterScriptsCommitFromTheirFirstCommandWithoutLoss", suite::theWriterScriptsCommitFromTheirFirstCommandWithoutLoss),
                 new TestCase("ExperimentCommandsTest.seriesPlansAlsoWriteTimelinesSeriesAndLineCharts", suite::seriesPlansAlsoWriteTimelinesSeriesAndLineCharts),
                 new TestCase("ExperimentCommandsTest.demosRunOnAPlansClusterKeepingTheirOptions", suite::demosRunOnAPlansClusterKeepingTheirOptions),
                 new TestCase("ExperimentCommandsTest.scriptsRunOnAPlansClusterKeepingLatencyAndOptions", suite::scriptsRunOnAPlansClusterKeepingLatencyAndOptions),
@@ -805,5 +809,39 @@ public final class ExperimentCommandsTest {
         } catch (IOException failed) {
             throw new AssertionError(failed);
         }
+    }
+
+    private void theWriterScriptsCommitFromTheirFirstCommandWithoutLoss() {
+        // ADR-0031: EXP-0035's writers at their own seed 0 without loss. n1 leads term 1 from t=27, confirmed at once
+        // by its votes. Writing every 10 ticks, it commits x=1 and x=3 at t=36, x=2 at t=38, and then x=i at 10i + 6;
+        // writing every 5, x=1 and x=5 at t=31, x=2 to x=4 at t=32 to 34, and then x=i at 5i + 6. Either way it is
+        // committing from its first client commit to t=400: no stall.
+        String data = "docs/06-experiments/data/";
+        List<String> scripts = List.of("writes-every-10.script", "writes-every-5.script");
+        List<Long> firstCommits = List.of(36L, 31L);
+        for (int i = 0; i < scripts.size(); i++) {
+            var writer = ScenarioCatalog.script("script:" + scripts.get(i), LabCommands.read(data + scripts.get(i)));
+            var timeline = Timeline.of(writer.run(new NetworkConditions(0, 0, 0), writer.shape()));
+            long first = firstCommits.get(i);
+            assertEquals(0L, timeline.value(Series.CONFIRMED, 26));
+            assertEquals(1L, timeline.value(Series.CONFIRMED, 27));
+            assertEquals(0L, timeline.value(Series.COMMITTING, first - 1));
+            for (long tick = first; tick <= 400; tick++) {
+                assertEquals(1L, timeline.value(Series.COMMITTING, tick));
+            }
+            assertEquals(OptionalLong.of(0), timeline.metric(TimeMetric.STALLED_TICKS));
+            assertEquals(OptionalLong.of(0), timeline.metric(TimeMetric.LONGEST_STALL));
+        }
+        // ADR-0031's exception on a real run: writing every 10 ticks at seed 45 and 300 per mille, n4 commits x=8 at
+        // t=97 on n1's reply of t=89 and n2's of t=97. At t=108 n1's reply (89 > 88) and n2's of t=105 are in the
+        // window: confirmed, and committing (97 > 88). At t=109 n1's reply has left the window and n3's and n5's were
+        // lost since t=81: only n2 is heard, unconfirmed, yet still committing. At t=110 n3's reply arrives and n4
+        // commits x=5: both. The run also depends on the laboratory's same-tick order and the client's retry rule.
+        var writer = ScenarioCatalog.script("script:writes-every-10.script", LabCommands.read(data + "writes-every-10.script"));
+        var lossy = Timeline.of(writer.run(new NetworkConditions(45, 0, 300), writer.shape()));
+        assertEquals(List.of(1L, 1L, 1L), List.of(lossy.value(Series.COMMITTING, 108), lossy.value(Series.COMMITTING, 109),
+                lossy.value(Series.COMMITTING, 110)));
+        assertEquals(List.of(1L, 0L, 1L), List.of(lossy.value(Series.CONFIRMED, 108), lossy.value(Series.CONFIRMED, 109),
+                lossy.value(Series.CONFIRMED, 110)));
     }
 }
