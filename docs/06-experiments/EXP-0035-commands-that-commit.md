@@ -13,8 +13,9 @@ tags: [chronos]
 
 [EXP-0029](EXP-0029-confirmed-under-loss.md) measured how often the available
 leader had not heard from a majority lately (`confirmed`), on runs with no client
-commands. The open question it left, in the EXP-0029 row of the
-[open questions](../08-research/open-questions.md): "the same measure with client
+commands. The open question it left (the status note, v1.14's "Not yet"; until
+v1.20 also the EXP-0029 row of the
+[open questions](../08-research/open-questions.md)): "the same measure with client
 load, where a confirmed leader may still fail to commit".
 [ADR-0031](../05-decisions/0031-commands-that-commit.md) adds `committing`: the
 available leader committed a client command of its own term within the minimum
@@ -68,8 +69,9 @@ at once to the server the refusal names. Its window W equals its number of write
     of the writes (5%, 9%, 16%, 21%), is retried with its number, appended again,
     and applied as a duplicate: a second commit, which `committing` counts. The
     retry goes first to the next server, is refused, and lands about 50 ticks
-    after the first send (seed 45: `x=1` sent at t=10, retried to n2 at t=50,
-    refused at t=54, sent to n4 at t=56, committed at t=60).
+    after the first send (seed 45: `x=11`, sent to n4 at t=198, committed at
+    t=204, but its answer was lost; retried at t=238 to n5, refused, sent to n4
+    at t=242, and applied again as a duplicate at t=248).
 - **Why a confirmed leader does not commit.** With PreVote the leader stays in
   place, and a write commits about 6 ticks after it is handed over if it is sent
   straight to the leader and its one message arrives (probability 1 − p, with p
@@ -101,7 +103,8 @@ at once to the server the refusal names. Its window W equals its number of write
   The tables give `stalled_ticks` and `unconfirmed_ticks` from their own first
   ticks, so the comparison is of means, not run by run.
 
-**Development runs** (seeds 1–100, at the planning prototype; not part of the
+**Development runs** (seeds 1–100, at the planning prototype and again, byte for
+byte, at the build; not part of the
 result): every elections-only row equalled EXP-0029's plan's rows on the same
 seeds. Means (minimum–maximum) of the writers:
 
@@ -127,7 +130,10 @@ of PreVote's 24.90 stalled ticks at 300‰ (k = 10), 1.04 had no confirmed leade
 write. A leader was committing but unconfirmed in 5 runs (7 ticks), all at 300‰
 without PreVote and k = 10. The two effects of the client's retry rule, measured by
 an independent replay of these runs (plan audit, M1): 9%, 18–19%, 35%, and 46–49%
-of the writes took the detour at 50–300‰, and copies were 4%, 9%, 15–16%, and
+of the writes took the detour at 50–300‰ (the build audit, counting a first send
+to any server but the leader at a tick where a client timer fired before the
+hand-over, found 50–52% at 300‰, as 1 − (1 − p)² = 51% predicts; the two counts
+agree up to 200‰), and copies were 4%, 9%, 15–16%, and
 19–20% of the leader's commits. With PreVote and k = 10, the mean stalled ticks at
 100, 200, and 300‰ were 3.86, 13.76, and 24.90 as run; 2.71, 9.54, and 19.13 with
 every write handed over before the timers of its tick (no detours); and 6.02,
