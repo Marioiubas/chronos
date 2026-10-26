@@ -11,6 +11,7 @@ import chronos.consensus.RaftConfig;
 import chronos.consensus.RaftMessage;
 import chronos.consensus.RaftNode;
 import chronos.consensus.RaftState;
+import chronos.consensus.RequestId;
 import chronos.consensus.Role;
 import chronos.consensus.SnapshotInstalled;
 import chronos.consensus.SnapshotRestored;
@@ -54,7 +55,8 @@ public final class TimelineTest {
                 new TestCase("TimelineTest.onlyClientCommandsOfTheLeadersOwnTermCount", suite::onlyClientCommandsOfTheLeadersOwnTermCount),
                 new TestCase("TimelineTest.stallsCountFromTheFirstCommittingTick", suite::stallsCountFromTheFirstCommittingTick),
                 new TestCase("TimelineTest.aCommitCanOutlastTheRepliesItRestedOn", suite::aCommitCanOutlastTheRepliesItRestedOn),
-                new TestCase("TimelineTest.committingIsNeverAboveAvailableInRunsWithAWriter", suite::committingIsNeverAboveAvailableInRunsWithAWriter)
+                new TestCase("TimelineTest.committingIsNeverAboveAvailableInRunsWithAWriter", suite::committingIsNeverAboveAvailableInRunsWithAWriter),
+                new TestCase("TimelineTest.onlyANewTermOrACrashForgetsACommit", suite::onlyANewTermOrACrashForgetsACommit)
         );
     }
 
@@ -476,5 +478,33 @@ public final class TimelineTest {
                 }
             }
         }
+    }
+
+    private void onlyANewTermOrACrashForgetsACommit() {
+        // ADR-0031 item 1: a new term or a crash forgets a leader's commit, nothing else does. Five servers, window 10.
+        // n1 leads term 1 from t=1 and commits x=1 at t=2: committing at 2 to 11, through a partition that leaves it
+        // with the majority (t=4), the heal (t=6), and its adoption of a membership without n5 (t=8). n5, outside that
+        // membership, stands for term 2 at t=9: n1 stays available, and its later commits are still of its own term
+        // (term 1), whatever the highest term is. A copy of x=1 that the session ignores (t=12) and a request of an
+        // expired session (t=22) committed, so they count: committing at 12 to 31. The stall from t=32 to the end
+        // (t=34) also counts the ticks after n1 crashes at t=33, when no leader is available: 3 ticks, all one stall.
+        var timeline = Timeline.of(List.of(
+                state(1, 1, 1, Role.LEADER),
+                applied(2, 1, 2, 1, "x=1"),
+                new TraceEvent.Partitioned(new SimTime(4), List.of(n(4), n(5)), List.of(n(1), n(2), n(3))),
+                new TraceEvent.Healed(new SimTime(6)),
+                new TraceEvent.Observed(new SimTime(8), n(1), new MembershipAdopted(3, Membership.of(List.of(n(1), n(2),
+                        n(3), n(4))))),
+                state(9, 5, 2, Role.CANDIDATE),
+                new TraceEvent.Observed(new SimTime(12), n(1), new EntryApplied(4, 1, "x=1", new RequestId(n(6), 1), true)),
+                new TraceEvent.Observed(new SimTime(22), n(1), new EntryApplied(5, 1, "y=2", new RequestId(n(6), 2), false,
+                        null, true, 0)),
+                new TraceEvent.Crashed(new SimTime(33), n(1))), FIVE, 34, 10);
+        for (long tick = 0; tick <= 34; tick++) {
+            assertEquals(tick >= 2 && tick <= 31 ? 1L : 0L, timeline.value(Series.COMMITTING, tick));
+            assertEquals(tick >= 1 && tick <= 32 ? 1L : 0L, timeline.value(Series.AVAILABLE, tick));
+        }
+        assertEquals(OptionalLong.of(3), timeline.metric(TimeMetric.STALLED_TICKS));
+        assertEquals(OptionalLong.of(3), timeline.metric(TimeMetric.LONGEST_STALL));
     }
 }
