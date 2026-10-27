@@ -27,6 +27,7 @@ public final class RaftValuesTest {
                 new TestCase("RaftValuesTest.readsAreJudgedAgainstAcknowledgedWrites", suite::readsAreJudgedAgainstAcknowledgedWrites),
                 new TestCase("RaftValuesTest.transferValuesValidate", suite::transferValuesValidate),
                 new TestCase("RaftValuesTest.monitorChecksTransferDiscipline", suite::monitorChecksTransferDiscipline),
+                new TestCase("RaftValuesTest.monitorChecksTransferTargets", suite::monitorChecksTransferTargets),
                 new TestCase("RaftValuesTest.transfersAreDecidedByWhatHappensFirst", suite::transfersAreDecidedByWhatHappensFirst),
                 new TestCase("RaftValuesTest.snapshotValuesValidateCopyAndPrintRanges", suite::snapshotValuesValidateCopyAndPrintRanges),
                 new TestCase("RaftValuesTest.monitorChecksSnapshots", suite::monitorChecksSnapshots),
@@ -812,6 +813,24 @@ public final class RaftValuesTest {
         // Without a bootstrap for a server, or without any, the monitor refuses to guess.
         assertThrows(IllegalArgumentException.class, () -> membershipViolations(List.of(state(1, 6, 1, Role.LEADER, 6, 6))));
         assertThrows(IllegalArgumentException.class, () -> RaftInvariants.violations(elected, java.util.Map.of()));
+    }
+
+    private void monitorChecksTransferTargets() {
+        // ADR-0033: whoever chose it, a transfer goes to another node; with memberships, to another member.
+        assertSingleViolation("t=5 n1: started a transfer to itself", append(leading(), observed(5, 1, new TransferStarted(1, M1))));
+        assertEquals(List.of(), RaftInvariants.violations(append(leading(), observed(5, 1, new TransferStarted(1, M4))), 5));
+        var elected = List.of(state(1, 1, 1, Role.CANDIDATE, 1, 0), state(2, 2, 1, Role.FOLLOWER, 1, 0),
+                state(3, 1, 1, Role.LEADER, 1, 1));
+        assertEquals(List.of(), membershipViolations(append(elected, observed(5, 1, new TransferStarted(1, M3)))));
+        // n4 is a spare: a learner at most, never a member until a configuration entry makes it one.
+        assertEquals(List.of("t=5 n1: started a transfer to n4, outside its membership n1,n2,n3"),
+                membershipViolations(append(elected, observed(5, 1, new TransferStarted(1, M4)))));
+        var grown = new ArrayList<TraceEvent>(elected);
+        grown.add(observed(4, 1, new MembershipAdopted(2, members(M1, M2, M3, M4))));
+        assertEquals(List.of(), membershipViolations(append(grown, observed(5, 1, new TransferStarted(1, M4)))));
+        assertEquals(List.of("t=5 n1: started a transfer to itself"),
+                membershipViolations(append(elected, observed(5, 1, new TransferStarted(1, M1)))));
+        assertThrows(NullPointerException.class, () -> new AutoTransferRejected(null));
     }
 
     /** n1 leads term 1 of n1 to n3 and has applied its no-op at index 1. */

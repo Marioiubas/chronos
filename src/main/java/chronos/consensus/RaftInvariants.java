@@ -47,8 +47,9 @@ import java.util.TreeSet;
  *       {@link ReadMode#FOLLOWER} read is never stale ({@link Reads}). A {@link ReadMode#LOCAL}
  *       read may be.</li>
  *   <li>Transfer discipline (ADR-0019): a node starts a leadership transfer only while it is
- *       observed leading that term, and appends nothing until the transfer ends, by an abort
- *       or by any observation of it not leading that term.</li>
+ *       observed leading that term, only to another member of its latest membership (ADR-0033;
+ *       another node, without memberships), and appends nothing until the transfer ends, by an
+ *       abort or by any observation of it not leading that term.</li>
  *   <li>Configuration discipline (ADR-0021): a node appends a configuration entry only one
  *       server apart from its latest membership, or into a joint membership that leaves it, or out
  *       of a joint membership to its incoming members (ADR-0032), after applying the entry that
@@ -598,6 +599,13 @@ public final class RaftInvariants {
             if (lastRole.get(node) != Role.LEADER || lastTerm.get(node) != transfer.term()) {
                 errors.add(at(time, node) + "started a transfer to " + transfer.target() + " in term "
                         + transfer.term() + " without leading it");
+            }
+            // ADR-0033: a transfer goes to another member, whoever chose it (ADR-0019, ADR-0021).
+            Membership own = membershipOf(node);
+            if (transfer.target().equals(node)) {
+                errors.add(at(time, node) + "started a transfer to itself");
+            } else if (own != null && !own.contains(transfer.target())) {
+                errors.add(at(time, node) + "started a transfer to " + transfer.target() + ", outside its membership " + own);
             }
             transferring.put(node, transfer);
         }

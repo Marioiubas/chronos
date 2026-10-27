@@ -55,6 +55,14 @@ import java.util.TreeSet;
  * the leader aborts it and accepts client operations again. Observations:
  * {@link TransferStarted}, {@link TransferAborted}, and {@link TransferRejected}.
  *
+ * <p>A leader handed an {@link AutoTransfer} (v1.22, ADR-0033; Ongaro 2014, §3.10) chooses the target
+ * itself, once, when it accepts the request: among the other members of its membership that it heard
+ * from (an AppendReply of its term) within the minimum election timeout, counting its election as the
+ * last time it heard from a member not heard from since, the one with the highest match index; ties go
+ * to the first after it in server order, wrapping around. The transfer then runs as a named one. It is
+ * refused, observed as {@link AutoTransferRejected}, when a named transfer would be busy, or when no
+ * member qualifies.
+ *
  * <p>With a positive {@link RaftConfig#snapshotThreshold()} (v1.9, ADR-0020; Ongaro 2014, §5.1), a
  * server compacts its applied entries into a durable {@link Snapshot} of its key-value state and
  * sessions, and keeps only the entries after it; indexes stay absolute. A leader sends a peer
@@ -212,6 +220,12 @@ public final class RaftNode implements NodeBehavior {
      * Read only while {@link #transferTarget} is set, and each transfer starts it afresh.
      */
     private boolean timeoutNowSent;
+    /**
+     * ADR-0033: when this server last became leader, and when it last received each peer's AppendReply of
+     * that term. Read only while leading; becoming leader sets the one and clears the other.
+     */
+    private SimTime leaderSince;
+    private final TreeMap<NodeId, SimTime> lastReply = new TreeMap<>();
     /** The membership change this leader is making, as started; null when none (ADR-0021). */
     private MembershipChangeStarted pendingChange;
     /**
@@ -459,6 +473,7 @@ public final class RaftNode implements NodeBehavior {
                 replicateToAll(context);
             }
             case TransferLeadership(NodeId target) -> startTransfer(context, target);
+            case AutoTransfer _ -> startAutoTransfer(context);
             case MembershipChange change -> startChange(context, change);
             case CatchUp(NodeId server) -> startCatchUp(context, server);
             default -> throw new IllegalArgumentException("Not a client command, a transfer, a membership change, or a"
@@ -742,6 +757,7 @@ public final class RaftNode implements NodeBehavior {
             return; // stale: from an earlier term or role, or from a server no longer replicated to (ADR-0021)
         }
         heardSinceCheck.add(follower); // a refusal counts too: the follower accepted this leader
+        lastReply.put(follower, context.now()); // ADR-0033: so does it for an automatic transfer's choice
         confirmReads(context, follower, reply.probe());
         if (config.leaseBound() > 0) {
             echoedRounds.merge(follower, reply.probe(), Math::max);
@@ -830,6 +846,8 @@ public final class RaftNode implements NodeBehavior {
     private void becomeLeader(NodeContext context) {
         role = Role.LEADER;
         leader = context.self();
+        leaderSince = context.now();
+        lastReply.clear();
         context.cancelTimer(ELECTION_TIMER);
         nextIndex.clear();
         matchIndex.clear();
@@ -911,8 +929,7 @@ public final class RaftNode implements NodeBehavior {
             throw new IllegalArgumentException("Transfer to " + target + ", which is not a server");
         }
         TransferRejected.Reason refusal = role != Role.LEADER ? TransferRejected.Reason.NOT_LEADER
-                : transferTarget != null || pendingChange != null || membership.isJoint()
-                        || ownConfigurationUncommitted() ? TransferRejected.Reason.BUSY
+                : transferBusy() ? TransferRejected.Reason.BUSY
                 : target.equals(context.self()) ? TransferRejected.Reason.SELF
                 : !membership.contains(target) ? TransferRejected.Reason.NOT_MEMBER : null;
         if (refusal != null) {
@@ -929,6 +946,64 @@ public final class RaftNode implements NodeBehavior {
             sendAppendEntries(context, target); // its reply hands over once it shows the target caught up
         }
         handOverIfCaughtUp(context);
+    }
+
+    /**
+     * A leader already transferring or changing the membership (ADR-0021) accepts no transfer, named or
+     * automatic; a joint configuration, or an uncommitted configuration entry of its own term, is a change in
+     * progress too (ADR-0032).
+     */
+    private boolean transferBusy() {
+        return transferTarget != null || pendingChange != null || membership.isJoint() || ownConfigurationUncommitted();
+    }
+
+    /**
+     * ADR-0033: a leader that may transfer chooses its target once, now ({@link #mostCaughtUpMember}), and
+     * transfers to it as to a named target; with no member to choose it refuses.
+     */
+    private void startAutoTransfer(NodeContext context) {
+        if (role != Role.LEADER || transferBusy()) {
+            context.observe(new AutoTransferRejected(role != Role.LEADER ? AutoTransferRejected.Reason.NOT_LEADER
+                    : AutoTransferRejected.Reason.BUSY));
+            return;
+        }
+        Optional<NodeId> target = mostCaughtUpMember(context);
+        if (target.isEmpty()) {
+            context.observe(new AutoTransferRejected(AutoTransferRejected.Reason.NO_TARGET));
+            return;
+        }
+        startTransfer(context, target.get());
+    }
+
+    /**
+     * ADR-0033 (Ongaro 2014, §3.10: "one of its available followers"): among the members of this leader's
+     * membership other than itself that it heard from within the minimum election timeout, the one with the
+     * highest match index; ties go to the first after this leader in server order, wrapping around. Learners
+     * are not members, so none is chosen. Empty when no member qualifies.
+     */
+    private Optional<NodeId> mostCaughtUpMember(NodeContext context) {
+        NodeId self = context.self();
+        var order = new ArrayList<NodeId>(membership.members().tailSet(self));
+        order.addAll(membership.members().headSet(self));
+        NodeId best = null;
+        for (NodeId member : order) {
+            if (member.equals(self) || !heardFromLately(context, member)) {
+                continue;
+            }
+            if (best == null || matchIndex.get(member) > matchIndex.get(best)) {
+                best = member;
+            }
+        }
+        return Optional.ofNullable(best);
+    }
+
+    /**
+     * ADR-0033: this leader received an AppendReply of its term from {@code member} within the minimum election
+     * timeout, or has led for less than that and heard nothing from it yet.
+     */
+    private boolean heardFromLately(NodeContext context, NodeId member) {
+        SimTime heard = lastReply.getOrDefault(member, leaderSince);
+        return context.now().ticks() - heard.ticks() < config.electionTimeoutMin();
     }
 
     /** Step 3 of §3.10: once the target stores this leader's whole log, tell it to time out, once. */
