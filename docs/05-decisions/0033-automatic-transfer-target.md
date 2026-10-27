@@ -151,7 +151,11 @@ lease.
     available: the leader may choose it, and the transfer then aborts after the
     minimum election timeout, as a named one to a lost target does;
   - in the first round trip of a leadership the choice is by position alone: a
-    member never heard from, even one that did not vote, counts as available;
+    member never heard from, even one that did not vote, counts as available.
+    So a member down for two windows is never chosen by a leader that has heard
+    from its live members since its election, but a leader elected in the
+    asking tick (only after a leader change, so only under loss) has heard from
+    nobody yet, and takes the first member after it;
   - the window is the leader's own clock; under loss a live member whose replies
     were lost for a whole window is passed over, and a leader that heard from
     nobody refuses (`NO_TARGET`);

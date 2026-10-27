@@ -258,8 +258,9 @@ public final class HandoverScenarioTest {
             }
         }
         // The leader asked is the leader of the asking tick, not necessarily L. At seed 38 with jitter 1 and 100 per
-        // mille, n5 leads at t=120 and n1, the server after it, goes down; by t=160 n4 leads term 2 and is asked. It
-        // chooses n5, the first after it, which leads term 3 at t=174.
+        // mille, n5 leads at t=120 and n1, the server after it, goes down; n4 leads term 2 from t=159 and is asked at
+        // t=160. It has heard from nobody yet, so it chooses by position alone (ADR-0033's first-round-trip limit):
+        // n5, the first after it, which leads term 3 at t=174.
         var lossy = HandoverScenario.run(Variant.DOWN_AUTO, RaftScenario.CONFIG, new NetworkConditions(38, 1, 100));
         assertEquals(N1, lossy.target());
         assertEquals(new NodeId(4), lossy.leader());
