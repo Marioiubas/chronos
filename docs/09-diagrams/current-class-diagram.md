@@ -1636,7 +1636,7 @@ under `transferBusy()`, the clause `startTransfer` uses too, chooses with
 `mostCaughtUpMember` (the highest `matchIndex` among the members other than
 itself for which `heardFromLately` holds, in the membership's order from the
 member after the leader), and then calls `startTransfer` with the choice.
-`leaderSince` and `lastReply` are set and cleared by `becomeLeader` and read
-only while leading. `LabAction_AutoTransfer` stands for the nested record
+`leaderSince` and `lastReply` are reset by `becomeLeader`, `lastReply` is written
+by `onAppendReply`, and both are read only while leading. `LabAction_AutoTransfer` stands for the nested record
 `LabAction.AutoTransfer`, whose script line is `transfer NODE auto`
 ([ADR-0033](../05-decisions/0033-automatic-transfer-target.md)).

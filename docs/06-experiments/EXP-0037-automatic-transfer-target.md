@@ -29,7 +29,8 @@ choosing and no numbers.
 **Scenarios:** EXP-0023's `handover` demo: five servers, a writer on n6 handed
 `x=1` … `x=20` every 10 ticks from t=40 with a 20-tick timeout, latency 2,
 election timeout 20–40, heartbeat 8. At t=120, or the first tick after with a
-leader (M), the leader L faces maintenance. After a transfer ends the leader asked
+leader (M), the leader L faces maintenance. After a transfer ends, or after the
+leader refuses an automatic request (possible only under loss), the leader asked
 is crashed one tick later; crashed servers recover 80 ticks after that crash, and
 the run ends 280 ticks after it.
 - EXP-0023's arms: `transfer` (L named the server after it), `crash`,
@@ -62,12 +63,14 @@ without loss, and jitter 1 at 100‰; seeds 101–200: four plans, 9600 runs.
   from its live members since its election:** its last reply arrived by M + 3,
   so at M + 40 it has been silent for at least 37 ticks (> 20), and it has
   missed the writes appended since M. A live member is chosen, and without loss
-  the transfer completes in 4–6 unavailable ticks. A leader elected in the
-  asking tick (only after a leader change, so only under loss) has heard from
-  nobody yet, and takes the first member after it. Named, the transfer goes to
-  the down server, `TimeoutNow` is dropped, the leader aborts 20 ticks later and
-  is crashed, and the three servers left must all vote alike (EXP-0023's lost
-  target: at least 18 unavailable ticks).
+  the transfer completes in 4–6 unavailable ticks. A leader asked within a
+  round trip of its election (only after a leader change, so only under loss;
+  development seed 38: elected at t=159, asked at t=160) may have heard from
+  nobody yet, and then takes the first member after it. Named, the transfer
+  goes to the down server, which missed the writes since M, so `TimeoutNow` is
+  never sent and the leader's entries to it are dropped; the leader aborts 20
+  ticks later and is crashed, and the three servers left must all vote alike
+  (EXP-0023's lost target: at least 18 unavailable ticks).
 - **Under the vote lease without loss,** the only real election in a transfer run
   after the first is the target's, and its `RequestVote` carries the transfer's
   flag, which the lease does not refuse. The first election has no leader to hear
@@ -140,6 +143,12 @@ differing pair, or an incomplete transfer.
   not L), and the fixture plan `experiment-auto-transfers.plan` (seeds 1–2).
 - A development fuzz on seeds 1–100: 11 200 runs, 61 210 choices recomputed from
   the traces, 0 disagreements, 0 violations.
+- The build audit, on seeds 1–100: a property harness of 16 800 stories with an
+  oracle of its own (0 bad); its mutants led to three more test parts. It found
+  that a refused automatic request left the demo waiting as long as the leader
+  led; the scenario sentence above is the fix. At 200–400‰, 7 of 2 387 automatic
+  runs were refused `NO_TARGET`; none of the 3 000 development runs of this
+  record's automatic arms (at most 100‰) was.
 - **Development runs of the four plans on seeds 1–100**, which shaped the
   thresholds:
   - the control's five tables equal EXP-0023's development tables on seeds 1–100;

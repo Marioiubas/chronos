@@ -14,8 +14,8 @@ tags: [chronos]
 The fifth of the eleven milestones the owner chose after v1.17 ("okay go ahead
 with candidates 1-11 in order"): transfers to an automatic target, from
 [EXP-0023](../06-experiments/EXP-0023-leadership-transfer.md). Its row in the open
-questions says "Choosing a target automatically, and the §4.2.3 rule on real
-votes, are open".
+questions said, before v1.22, "Choosing a target automatically, and the §4.2.3
+rule on real votes, are open".
 
 [ADR-0019](0019-leadership-transfer.md) transfers only to a named target. It
 rejected choosing one: "Needs a notion of suitability this model does not have."
@@ -153,9 +153,10 @@ lease.
   - in the first round trip of a leadership the choice is by position alone: a
     member never heard from, even one that did not vote, counts as available.
     So a member down for two windows is never chosen by a leader that has heard
-    from its live members since its election, but a leader elected in the
-    asking tick (only after a leader change, so only under loss) has heard from
-    nobody yet, and takes the first member after it;
+    from its live members since its election, but a leader asked within a
+    round trip of its election (only after a leader change, so only under loss;
+    development seed 38: elected at t=159, asked at t=160) may have heard from
+    nobody yet, and then takes the first member after it;
   - the window is the leader's own clock; under loss a live member whose replies
     were lost for a whole window is passed over, and a leader that heard from
     nobody refuses (`NO_TARGET`);
