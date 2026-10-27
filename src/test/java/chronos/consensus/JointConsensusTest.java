@@ -326,6 +326,18 @@ public final class JointConsensusTest {
         run(transferring, 18);
         assertEquals(List.of("t=15 TransferRejected[target=n4, reason=BUSY]"), observed(transferring, TransferRejected.class));
         assertEquals(List.of("t=17 TransferStarted[term=2, target=n4]"), observed(transferring, TransferStarted.class));
+        // So does an automatic transfer (ADR-0033), refused before any choice: at t=12 for the joint configuration, at
+        // t=15 for the uncommitted C_new. At t=17 C_new = n1, n4, n5: n4 acknowledged C_new at t=16; n5, never heard
+        // from, counts from the election at t=11 and is 6 ticks old, so n4 is chosen.
+        var choosing = heirOfALaterTerm();
+        for (long at : List.of(12L, 15L, 17L)) {
+            choosing.network().scheduleInput(new SimTime(at), N1, new AutoTransfer());
+        }
+        run(choosing, 18);
+        assertEquals(List.of("t=12 AutoTransferRejected[reason=BUSY]", "t=15 AutoTransferRejected[reason=BUSY]"),
+                observed(choosing, AutoTransferRejected.class));
+        assertEquals(List.of(), observed(choosing, TransferRejected.class));
+        assertEquals(List.of("t=17 TransferStarted[term=2, target=n4]"), observed(choosing, TransferStarted.class));
     }
 
     private void anInheritedUncommittedEntryStillMakesAChangeWait() {

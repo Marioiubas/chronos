@@ -269,6 +269,15 @@ public final class HandoverScenarioTest {
                 new chronos.consensus.TransferStarted(2, new NodeId(5)), Transfers.Result.COMPLETED, new SimTime(174))),
                 transfers(lossy));
         assertEquals(List.of(), lossy.cluster().violations());
+        // The two timeouts count from M, the first tick at or after t=120 with a leader. At seed 17 with jitter 1 and 200
+        // per mille nobody leads from t=120 until n4 at t=159; n5, the server after it, goes down then, and n4 is asked
+        // at t=199, not at t=160, and chooses n2.
+        var late = HandoverScenario.run(Variant.DOWN_AUTO, RaftScenario.CONFIG, new NetworkConditions(17, 1, 200));
+        assertEquals(39L, late.delay());
+        assertEquals(new NodeId(5), late.target());
+        assertEquals(new SimTime(199), late.askedAt());
+        assertEquals(new NodeId(2), transfers(late).getFirst().transfer().target());
+        assertEquals(List.of(), late.cluster().violations());
     }
 
     private void renderingRepeatsAndSummarizes() {

@@ -154,6 +154,17 @@ public final class AutoTransferTest {
         input(stale, 24, new AutoTransfer());
         run(stale, 24);
         assertEquals(List.of("t=24 AutoTransferRejected[reason=NO_TARGET]"), observed(stale, AutoTransferRejected.class));
+        // A crash ends a leadership without a step-down, and the next one still counts afresh: n1 leads term 1 from
+        // t=7 and hears n2 at t=9, crashes at t=10 and recovers at t=11; its timer fires at t=17 and n2's vote makes it
+        // leader of term 2 at t=18. At t=19 n2's reply of t=9 (10 ticks old) is forgotten: both count from t=18.
+        var recovered = cluster(3, new RaftNode(PROMPT, List.of(N1, N2, N3), OLD, List.of()), plans(
+                N2, List.of(vote(6, 1), ack(8, 1, 1), vote(17, 2))));
+        recovered.network().scheduleCrash(new SimTime(10), N1);
+        recovered.network().scheduleRecover(new SimTime(11), N1);
+        input(recovered, 19, new AutoTransfer());
+        run(recovered, 19);
+        assertEquals(new RaftState(2, Role.LEADER, N1, N1), recovered.subject().state());
+        assertEquals(List.of("t=19 TransferStarted[term=2, target=n2]"), observed(recovered, TransferStarted.class));
     }
 
     /** The transfers started in a cluster, as {@code t=TICK TransferStarted[...]}. */
