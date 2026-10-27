@@ -9,6 +9,72 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.22 automatic-transfer gate — 2026-10-27 (pending)
+
+**Mutation probe** of the integrated code at `dd61431` (the code of `b5da006`,
+v1.22 with the build audit's fix of the demo's wait and its tests; the commits
+after it add EXP-0037's pre-registration, datasets, and results), from a clean
+worktree, with a no-op control that passed both `test` and `verify` (605
+tests). Whole-file mutants, four lists side by side under `nice`, each mutant
+once, under the fail-fast script `probe6.sh`, from 05:34 to 08:57 UTC on
+2026-10-27. The 335 distinct tests named as a first failure each passed when
+run alone, first, in a fresh JVM, against the unchanged code.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| The choice: the match index, the window of the minimum election timeout and its boundary, counted from the election and reset in each leadership (a crash included), ties to the first after the leader with wrap-around, learners never chosen, refusals (`NOT_LEADER`, `BUSY` while joint or with its own entry uncommitted, `NO_TARGET`), the shared busy rule | 25 | 24 |
+| The monitor: a transfer's target is a member and not the leader | 2 | 2 |
+| The demo: the down variants (the server after the leader down at M, the leader of the tick two timeouts after M asked), its recovery, the wait, the summary | 9 | 9 |
+| The laboratory: `transfer NODE auto` in scripts, the action's line, the control and a failed run, a client refused | 5 | 5 |
+| **v1.22 total** (the builder's 33: the plan's 24 and the plan audit's 9; the build audit's 8) | **41** | **40** |
+
+- **The survivor is equivalent,** as the builder and the build audit found:
+  `X9` records no reply time for a learner. It differs only for a member whose
+  latest reply came while it was a learner, until it answers as a member. A
+  transfer is refused until the entry that made it a member commits, and that
+  commit needs a reply from another member after the append, with a higher
+  match index. So whenever the learner's old reply would count, that member
+  counts too and outranks it. The build audit's targeted search gave identical
+  traces in 5600 stories.
+- **Two died by `verify` only,** through the fixtures, as the build audit
+  noted: `BA6` (the wait's events not counted) and `BA7` (`down=` printed for
+  `lost-target`).
+
+**Regression** at `dd61431`: v1.21's list of 1301 (with `M59` and `M60` as
+re-targeted by hand), rebuilt against the new code (`regress_build.py`).
+- 1292 were rebuilt by the script. The placement check flagged four; each was
+  the same edit at the same place, in code v1.22 reshaped: `H5`, `H1`, `H2`,
+  and `I7`.
+- 9 were re-targeted where v1.22 changed the lines they mutate: 6 by the
+  scratch script that repeats the same character edit, each checked by hand,
+  and 3 by hand. v1.22 moved the transfer's busy rule into a method that both
+  kinds of transfer use, and the down variants share the target's crash with
+  `lost-target`.
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| Re-targeted | 9 | 9 |
+| v1.21's, as its probe ran them | 62 | 59 |
+| v1.20's | 44 | 37 |
+| v1.19's | 71 | 69 |
+| v1.18's | 47 | 47 |
+| v1.17's | 42 | 42 |
+| v1.16 back to v1.5 | 1026 | 1012 |
+
+- **No new survivor.** The survivors are v1.21's three, v1.20's seven, and
+  v1.19's two equivalents, v1.15's `L4` (unreachable in a correct run), and the
+  equivalent mutants recorded before: v1.13's `L26r`; v1.12's `L11`; v1.11's
+  `W9`, `R3`, `R22`, `X7`, and `D15`; v1.10's `M63`; v1.9's `S26`; v1.8's
+  `T21` and `T25`; and v1.7's `Q17b` and `Q18`.
+- As before, these were killed by `verify` only:
+  - six earlier mutants;
+  - v1.17's `M25`;
+  - v1.19's `M27` and `M29`;
+  - v1.21's `B158`.
+
+  `H1` and `H2` were killed by a hang. `C2r` stops the test runner while it
+  registers the cases.
+
 ## v1.21 joint-consensus gate — 2026-10-27 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
