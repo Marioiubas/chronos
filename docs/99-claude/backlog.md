@@ -176,15 +176,15 @@ plans record.
   [verification](../01-project/verification.md), and the
   [v1.20 journal](../07-journal/2026-10-24-v1.20-commands-that-commit.md). Left open by its ADR: a series of writes held
   at the leader, and the client's retry target after a timeout.
-- [ ] v1.21 **membership, continued:** catching a new server up before its
+- [x] v1.21 **membership, continued:** catching a new server up before its
   change starts, and joint consensus (EXP-0025).
-  Built: [ADR-0032](../05-decisions/0032-joint-consensus-and-catch-up-ahead.md),
-  the `CatchUp` and `JointChange` inputs, the monitor's joint rules, the
-  `membership add-ahead`, `replace`, and `replace-joint` demos, tests,
-  fixtures, and the
-  [v1.21 journal](../07-journal/2026-10-24-v1.21-joint-consensus.md);
+  Done: [ADR-0032](../05-decisions/0032-joint-consensus-and-catch-up-ahead.md)
+  (the `CatchUp` and `JointChange` inputs, the monitor's joint rules, the
+  `membership add-ahead`, `replace`, and `replace-joint` demos),
   [EXP-0036](../06-experiments/EXP-0036-catch-up-ahead-and-joint-consensus.md)
-  run (H0–H8 supported, H9 not); the probe and the gate have not run. New candidates from its ADR: a
+  (H0–H8 supported, H9 not), the probe and the gate in
+  [verification](../01-project/verification.md), and the
+  [v1.21 journal](../07-journal/2026-10-24-v1.21-joint-consensus.md). New candidates from its ADR: a
   "Replace" control in the laboratory (a joint change by hand); durable
   learners, kept in the configuration so that a catch-up survives a leader
   change; and learners that serve reads with relaxed consistency (§4.2.1).

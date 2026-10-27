@@ -22,10 +22,9 @@ controls in the laboratory (ADR-0026, EXP-0030); v1.16 one probe round for many
 reads (ADR-0027, EXP-0031); v1.17 FIFO client order as an option (ADR-0028,
 EXP-0032); v1.18 clocks, continued (ADR-0029, EXP-0033); v1.19 sessions,
 continued (ADR-0030, EXP-0034); v1.20 availability with client load (ADR-0031,
-EXP-0035).
+EXP-0035); v1.21 catching up ahead and joint consensus (ADR-0032, EXP-0036).
 **In progress:** the eleven milestones the owner chose after v1.17, in order
-(backlog): v1.21 catching up ahead and joint consensus (ADR-0032; EXP-0036
-drafted), built and not yet gated; then v1.22 to v1.28.
+(backlog): v1.22 transfers to an automatic target, next; then v1.23 to v1.28.
 Each needs an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are

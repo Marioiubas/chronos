@@ -11,16 +11,13 @@ tags: [chronos]
 
 ## Current state (2026-10-27)
 
-**v0.1 through v1.20 are complete; v1.21 is built and not yet gated.** The
-owner chose each milestone after the original roadmap ended at v1.0.
-- **v1.21 membership, continued (in progress):**
+**v0.1 through v1.21 are complete; v1.22 is next.** The owner chose each
+milestone after the original roadmap ended at v1.0.
+- **v1.21 membership, continued:**
   [ADR-0032](../05-decisions/0032-joint-consensus-and-catch-up-ahead.md),
   [EXP-0036](../06-experiments/EXP-0036-catch-up-ahead-and-joint-consensus.md)
   (pre-registered at `9d0eb4b` and run: H0–H8 supported, H9 not), and the
   [v1.21 journal](../07-journal/2026-10-24-v1.21-joint-consensus.md).
-  Next: the probe record, two Xvfb walkthroughs (with no options and with
-  `spares=1`, since the membership controls read `Membership.members()`),
-  and the gate.
 - **v1.20 availability with client load:**
   [ADR-0031](../05-decisions/0031-commands-that-commit.md),
   [EXP-0035](../06-experiments/EXP-0035-commands-that-commit.md) (H0–H7
@@ -191,7 +188,7 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: v1.21, the fourth of eleven
+## Next step: v1.22, the fifth of eleven
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
 ("okay go ahead 1-6 in order"), and all six are complete:
@@ -207,8 +204,9 @@ After v1.17 the owner chose all eleven [backlog](backlog.md) candidates, in
 order ("okay go ahead with candidates 1-11 in order"): v1.18 to v1.28, each
 with its ADR first, which sets its scope, and each finished and verified
 before the next. v1.18, clocks continued, v1.19, sessions continued, and
-v1.20, availability with client load, are complete; v1.21, membership
-continued, is next. The owner and course items
+v1.20, availability with client load, and v1.21, membership continued, are
+complete; v1.22, transfers to an automatic target, is next. The owner and
+course items
 in the backlog (hosted CI, the explain-back, the presentation, the course
 rules, a real desktop display, a license) remain.
 

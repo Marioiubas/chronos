@@ -9,7 +9,43 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.21 joint-consensus gate — 2026-10-27 (pending)
+## v1.21 joint-consensus gate — 2026-10-27 (passed)
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `2ea5f61`, checked out in a separate `git worktree`. It
+contains, after v1.20's gate:
+- ADR-0032 with the build audit's text fixes `e230307`;
+- the code `1b3adf8`, `71ba036`, `90801a1`, and `fb32f5d` (with the fixtures);
+- the notes `19239b4` and the builder's probe line `49fa5e3`;
+- the build audit's tests `ebde907`;
+- EXP-0036's pre-registration `9d0eb4b`, its datasets `47cc092`, and its
+  results `21f1fd9`;
+- the probe record `2ea5f61`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `2ea5f61` | **Passed**, exit 0. 590 passed, 0 failed, 590 total. Architecture rules hold in 100 deterministic-package sources and 11 Swing/AWT sources. 147 Markdown files and 1474 local links. The packaged runs (sixty-two in status's count) matched their fixtures and repeated their output |
+| `report` on every committed plan at `2ea5f61`, compared below the provenance line | All 105 committed CSVs equal (55430 runs): every earlier dataset, EXP-0025's above all (the membership code changed), EXP-0030's (lab scripts with membership changes), and EXP-0036's own |
+
+**Hashes at `2ea5f61`:** JAR SHA-256 `a1fc1eac…4134f0`, with
+`Chronos-Source-Digest` `0717cd25…`, the digest EXP-0036 ran with at `9d0eb4b`.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `2ea5f61`, each run under a five-minute limit, all at the first
+attempt, with parity `true` in each. The plan asked for two:
+- without options;
+- with `spares=1`, since the membership controls read `Membership.members()`.
+  The header was `# chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8
+  seed=0 jitter=0 loss=0 spares=1`. Add to cluster made n6 a member
+  (`members=[n1, n2, n3, n4, n5, n6]` at t=177), and Remove from cluster took
+  n2 out (`members=[n1, n3, n4, n5, n6]`, n2 outside, at t=187).
+
+The eight runs of v1.20's gate passed as before. `maxsessions=1 clients=2`
+without `expiry=` printed the usage and exited 2.
 
 **Mutation probe** of the integrated code at `21f1fd9` (the code of `ebde907`,
 v1.21 with the build audit's tests; the commits after it add EXP-0036's
