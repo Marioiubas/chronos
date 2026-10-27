@@ -35,6 +35,7 @@ public final class RaftValuesTest {
                 new TestCase("RaftValuesTest.membershipValuesValidateAndPrintOnlyWhenSet", suite::membershipValuesValidateAndPrintOnlyWhenSet),
                 new TestCase("RaftValuesTest.monitorCountsVotesOverTheLeadersOwnMembership", suite::monitorCountsVotesOverTheLeadersOwnMembership),
                 new TestCase("RaftValuesTest.monitorChecksConfigurationDiscipline", suite::monitorChecksConfigurationDiscipline),
+                new TestCase("RaftValuesTest.monitorChecksJointConfigurations", suite::monitorChecksJointConfigurations),
                 new TestCase("RaftValuesTest.logMonitorCountsTheLatestCommittedMembership", suite::logMonitorCountsTheLatestCommittedMembership),
                 new TestCase("RaftValuesTest.sessionsCountEverythingBelowTheirFloorAsExecuted", suite::sessionsCountEverythingBelowTheirFloorAsExecuted),
                 new TestCase("RaftValuesTest.snapshotsKeepFloorsAndPrintThemFirst", suite::snapshotsKeepFloorsAndPrintThemFirst)
@@ -829,7 +830,7 @@ public final class RaftValuesTest {
                 observed(5, 1, new MembershipAdopted(2, four)));
         assertEquals(List.of(), membershipViolations(adding));
         // Two servers at once.
-        assertEquals(List.of("t=5 n1: appended configuration n1,n2,n3,n4,n5 at index 2, not one server apart from n1,n2,n3"),
+        assertEquals(List.of("t=5 n1: appended configuration n1,n2,n3,n4,n5 at index 2, which may not follow n1,n2,n3"),
                 membershipViolations(append(leadingAndApplied(), configAppended(5, 1, 2, 1, four.with(M5)))));
         // Before an entry of its term was applied (the 2015 fix): here nothing was applied yet.
         var notApplied = leadingAndApplied().subList(0, 4);
@@ -860,6 +861,50 @@ public final class RaftValuesTest {
         // Without memberships the monitor cannot judge a configuration entry.
         assertEquals(List.of("t=5 n1: appended configuration entry 2 without a known membership"),
                 RaftInvariants.violations(append(leadingAndApplied(), configAppended(5, 1, 2, 1, four)), 3));
+    }
+
+    private void monitorChecksJointConfigurations() {
+        var three = members(M1, M2, M3);
+        var next = members(M1, M4, M5);
+        var joint = three.jointWith(next);
+        // n1 enters C_old,new from its own membership, and leaves it for C_new once it has applied it.
+        var entering = append(append(leadingAndApplied(), configAppended(5, 1, 2, 1, joint)),
+                observed(5, 1, new MembershipAdopted(2, joint)));
+        assertEquals(List.of(), membershipViolations(entering));
+        var appliedJoint = observed(6, 1, new EntryApplied(2, 1, RaftNode.CONFIG, null, false, joint));
+        assertEquals(List.of(), membershipViolations(append(append(entering, appliedJoint), configAppended(7, 1, 3, 1, next))));
+        // Back to C_old, or on to C_new before C_old,new is applied.
+        assertEquals(List.of("t=7 n1: appended configuration n1,n2,n3 at index 3, which may not follow n1,n2,n3->n1,n4,n5"),
+                membershipViolations(append(append(entering, appliedJoint), configAppended(7, 1, 3, 1, three))));
+        assertEquals(List.of("t=6 n1: appended configuration entry 3 having applied through 1, before its configuration entry 2"),
+                membershipViolations(append(entering, configAppended(6, 1, 3, 1, next))));
+        // Straight from C_old to C_new (Figure 4.2), or into a joint configuration that leaves another membership.
+        assertEquals(List.of("t=5 n1: appended configuration n1,n4,n5 at index 2, which may not follow n1,n2,n3"),
+                membershipViolations(append(leadingAndApplied(), configAppended(5, 1, 2, 1, next))));
+        assertEquals(List.of("t=5 n1: appended configuration n1,n2->n1,n4,n5 at index 2, which may not follow n1,n2,n3"),
+                membershipViolations(append(leadingAndApplied(), configAppended(5, 1, 2, 1, members(M1, M2).jointWith(next)))));
+        // Under C_old,new a leader needs a majority of each half: n1, n2, and n3 are all of C_old but one of C_new.
+        var adopted = observed(1, 1, new MembershipAdopted(2, joint));
+        var oldOnly = List.of(adopted, state(2, 1, 2, Role.CANDIDATE, 1, 0), state(3, 2, 2, Role.FOLLOWER, 1, 0),
+                state(3, 3, 2, Role.FOLLOWER, 1, 0), state(4, 1, 2, Role.LEADER, 1, 1));
+        assertEquals(List.of("t=4 n1: leader in term 2 with only 3 observed votes of 5, not a majority of both halves of"
+                + " n1,n2,n3->n1,n4,n5"), membershipViolations(oldOnly));
+        var both = List.of(adopted, state(2, 1, 2, Role.CANDIDATE, 1, 0), state(3, 2, 2, Role.FOLLOWER, 1, 0),
+                state(3, 4, 2, Role.FOLLOWER, 1, 0), state(4, 1, 2, Role.LEADER, 1, 1));
+        assertEquals(List.of(), membershipViolations(both));
+        // At the end, an applied entry must be on a majority of each half of a committed C_old,new.
+        var leader = state(1, 1, 1, Role.LEADER, 1, 1);
+        var config = observed(3, 1, new EntryApplied(2, 1, RaftNode.CONFIG, null, false, joint));
+        var trace = List.of(leader, applied(2, 1, 1, 1, "a"), config);
+        var full = List.of(e(1, "a"), LogEntry.configuration(1, joint));
+        var offsets = new TreeMap<NodeId, Long>();
+        for (int node = 1; node <= 5; node++) {
+            offsets.put(new NodeId(node), 0L);
+        }
+        assertEquals(List.of(), RaftInvariants.logViolations(logs(full, List.of(), full, full, List.of()), offsets, three, trace));
+        assertEquals(List.of("applied entry 1 LogEntry[term=1, command=a] is stored on only 3 of 5 logs",
+                "applied entry 2 LogEntry[term=1, command=config, membership=n1,n2,n3->n1,n4,n5] is stored on only 3 of 5 logs"),
+                RaftInvariants.logViolations(logs(full, full, full, List.of(), List.of()), offsets, three, trace));
     }
 
     private void logMonitorCountsTheLatestCommittedMembership() {

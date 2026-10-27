@@ -21,7 +21,8 @@ import java.util.TreeSet;
  *   <li>Vote discipline: within a term, a node's vote never changes once cast.</li>
  *   <li>Leader legitimacy: a node becomes leader only after a majority of the
  *       cluster was observed voting for it in that term; with memberships (ADR-0021), a
- *       majority of the members of its own latest membership.</li>
+ *       majority of the members of its own latest membership, and with a joint membership
+ *       (ADR-0032), a majority of each half.</li>
  *   <li>Pre-vote keeps the term (ADR-0012): a node becomes a pre-candidate only in
  *       the term of its previous observation.</li>
  *   <li>One leadership per term (ADR-0013): once a node is observed in a term as
@@ -49,8 +50,9 @@ import java.util.TreeSet;
  *       observed leading that term, and appends nothing until the transfer ends, by an abort
  *       or by any observation of it not leading that term.</li>
  *   <li>Configuration discipline (ADR-0021): a node appends a configuration entry only one
- *       server apart from its latest membership, after applying the entry that membership comes
- *       from and an entry of the new entry's term. Each node's membership starts as its bootstrap
+ *       server apart from its latest membership, or into a joint membership that leaves it, or out
+ *       of a joint membership to its incoming members (ADR-0032), after applying the entry that
+ *       membership comes from and an entry of the new entry's term. Each node's membership starts as its bootstrap
  *       membership and follows its {@link MembershipAdopted} observations, across crashes.</li>
  *   <li>Session records (ADR-0023): each node incarnation opens a registered session when it applies
  *       its registration entry, and runs or ignores a request in a registered session only while that
@@ -78,7 +80,8 @@ import java.util.TreeSet;
  *       the indexes both keep.</li>
  *   <li>Leader completeness (end-of-run form): every applied entry is stored in the logs of a
  *       majority of the latest committed membership (the membership of the last configuration
- *       entry applied anywhere, else the initial one; every node, without memberships) and in the
+ *       entry applied anywhere, else the initial one; every node, without memberships; a majority
+ *       of each half, for a committed joint membership, ADR-0032) and in the
  *       log of the last observed leader. A log whose snapshot covers the index counts as storing
  *       it: the snapshot rules above check its term.</li>
  * </ul>
@@ -161,7 +164,8 @@ public final class RaftInvariants {
     /**
      * Like {@link #logViolations(Map, Map, List)}, for a cluster that started with the members of
      * {@code bootstrap} and may have changed them (ADR-0021): an applied entry must be stored in
-     * the logs of a majority of the latest committed membership.
+     * the logs of a majority of the latest committed membership, a majority of each half for a
+     * committed joint membership (ADR-0032).
      */
     public static List<String> logViolations(Map<NodeId, List<LogEntry>> finalLogs, Map<NodeId, Long> offsets,
             Membership bootstrap, List<TraceEvent> trace) {
@@ -376,7 +380,8 @@ public final class RaftInvariants {
                 if (existing == null && !majority) {
                     errors.add(at + "leader in term " + state.term() + " with only "
                             + (own == null ? supporters.size() : supporters.stream().filter(own::contains).count())
-                            + " observed votes of " + (own == null ? clusterSize : own.size()));
+                            + " observed votes of " + (own == null ? clusterSize : own.size())
+                            + (own != null && own.isJoint() ? ", not a majority of both halves of " + own : ""));
                 }
             }
         }
@@ -433,8 +438,9 @@ public final class RaftInvariants {
         }
 
         /**
-         * ADR-0021: one server apart from the node's membership, after applying the entry that
-         * membership comes from and an entry of this term (Ongaro, raft-dev, 10 July 2015).
+         * ADR-0021: one server apart from the node's membership, or into or out of a joint configuration
+         * (ADR-0032), after applying the entry that membership comes from and an entry of this term (Ongaro,
+         * raft-dev, 10 July 2015).
          */
         private void checkConfiguration(String at, NodeId node, EntryAppended entry) {
             Membership previous = membershipOf(node);
@@ -442,9 +448,9 @@ public final class RaftInvariants {
                 errors.add(at + "appended configuration entry " + entry.index() + " without a known membership");
                 return;
             }
-            if (!previous.differsByOne(entry.membership())) {
+            if (!previous.mayChangeTo(entry.membership())) {
                 errors.add(at + "appended configuration " + entry.membership() + " at index " + entry.index()
-                        + ", not one server apart from " + previous);
+                        + ", which may not follow " + previous);
             }
             long applied = nextApply.getOrDefault(node, 1L) - 1;
             if (applied < membershipIndexes.get(node)) {

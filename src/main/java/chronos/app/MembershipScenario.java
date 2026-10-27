@@ -3,6 +3,8 @@ package chronos.app;
 import chronos.app.PartitionScenario.Start;
 import chronos.consensus.AddServer;
 import chronos.consensus.ClientCommand;
+import chronos.consensus.JointChange;
+import chronos.consensus.Membership;
 import chronos.consensus.MembershipChange;
 import chronos.consensus.MembershipChangeAborted;
 import chronos.consensus.MembershipChangeCommitted;
@@ -135,9 +137,14 @@ public final class MembershipScenario {
         return List.copyOf(lines);
     }
 
-    /** {@code add-n4} or {@code remove-n2}. */
+    /** {@code add-n4}, {@code remove-n2}, or {@code joint-n1+n4+n5}. */
     static String label(MembershipChange change) {
-        return (change instanceof AddServer ? "add-" : "remove-") + change.server();
+        return switch (change) {
+            case AddServer(NodeId server) -> "add-" + server;
+            case RemoveServer(NodeId server) -> "remove-" + server;
+            case JointChange(Membership target) -> "joint-" + String.join("+",
+                    target.members().stream().map(NodeId::toString).toList());
+        };
     }
 
     /**

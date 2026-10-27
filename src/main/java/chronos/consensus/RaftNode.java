@@ -925,8 +925,15 @@ public final class RaftNode implements NodeBehavior {
      * removal is ready at once.
      */
     private void startChange(NodeContext context, MembershipChange requested) {
-        if (!servers.contains(requested.server())) {
-            throw new IllegalArgumentException("Membership change for " + requested.server() + ", which is not a server");
+        var named = switch (requested) {
+            case AddServer(NodeId server) -> List.of(server);
+            case RemoveServer(NodeId server) -> List.of(server);
+            case JointChange(Membership target) -> List.copyOf(target.members());
+        };
+        for (NodeId server : named) {
+            if (!servers.contains(server)) {
+                throw new IllegalArgumentException("Membership change for " + server + ", which is not a server");
+            }
         }
         MembershipChangeRejected.Reason refusal = role != Role.LEADER ? MembershipChangeRejected.Reason.NOT_LEADER
                 : pendingChange != null || transferTarget != null || !membership.contains(context.self())
@@ -957,6 +964,7 @@ public final class RaftNode implements NodeBehavior {
                     replicateToAll(context);
                 }
             }
+            case JointChange _ -> throw new UnsupportedOperationException("step 3");
         }
     }
 
