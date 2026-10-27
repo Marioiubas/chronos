@@ -118,7 +118,7 @@ Built (2026-10-24); experiment, probe, and gate pending. Design:
   every tick derived by hand (among them a candidate that wins only with both
   majorities, an heir that appends C_new for a change it did not start, and
   a learner caught up ahead that makes an addition ready at once); a cut
-  where the leader holds C_new but no majority of C_old, in three
+  where the leader's side holds all of C_new but no majority of C_old, in three
   configurations (it answers no lease read beyond its earlier lease, no
   ReadIndex read, and steps down under CheckQuorum); a property test of 1056
   joint changes under faults in 22 configurations; four fixtures checked by

@@ -1002,7 +1002,7 @@ would hide.
   fails when any one of the five call sites counts C_new alone: commitment
   (J1), votes and pre-votes (J2b), and CheckQuorum, the lease, and ReadIndex
   confirmations (J11). J11 (`decisionsNeedBothHalvesAcrossACut`) cuts a
-  `RaftCluster` so the leader holds C_new but no majority of C_old, in three
+  `RaftCluster` so the leader's side holds all of C_new but no majority of C_old, in three
   configurations: it answers 2 lease reads (under the lease it held before the
   cut) and no ReadIndex read, and steps down under CheckQuorum at t=95.
 - **Property test** (P1): 1056 joint changes to four targets (the leader

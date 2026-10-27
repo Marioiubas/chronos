@@ -81,7 +81,15 @@ these.
   when the members do, so the leader never compacts past it once it is caught
   up; a snapshot it needed came during the 100 ticks before q. Neither w nor the
   leader changes depend on the threshold, so whether and when an ahead addition
-  commits do not either.
+  commits do not either, when the request reaches the leader that started the
+  catch-up. A request that reaches another leader is EXP-0025's plain addition,
+  whose time can depend on the threshold (at q the leader has compacted, so the
+  new server needs a snapshot first); H4 leaves those runs out. One rare path
+  remains: an entry the leader appends in the tick the acknowledgements arrive,
+  between the one that commits and the learner's acknowledgement, makes a leader
+  with a threshold send the learner a snapshot instead, and w grows by 2L (the
+  plan's risk R4; development: 0 of 4692 one-term runs at L ≤ 9 in neighbouring
+  timings, and no one-term pair differing).
 - **Jitter 1** adds up to a tick to each message; the plain addition's catch-up
   round trip is gone from the change, so ahead additions should still be faster
   and commit at least as often.
@@ -141,9 +149,10 @@ these.
 - **H3 (beyond the bound):** in each of the eight groups at L = 10 and 12 (both
   thresholds, both jitters), at least **45** (L = 10) and **20** (L = 12) of the
   100 ahead additions commit. (EXP-0025 committed none there.)
-- **H4 (snapshots decide nothing):** at jitter 0, for every latency and seed, an
-  ahead addition's `membership_committed` and `membership_ticks` are equal with a
-  threshold of 2 and without (500 pairs).
+- **H4 (snapshots decide nothing):** at jitter 0, for every latency and seed where
+  both runs have `leader_terms` = 1, an ahead addition's `membership_committed`
+  and `membership_ticks` are equal with a threshold of 2 and without (development:
+  about 430 of the 500 pairs, 100, 100, 96, 79, and 53 by latency).
 - **H5 (never worse, with jitter):** at jitter 1, in each latency and threshold
   group, ahead commits at least as many additions as add, and where both commit
   some, the mean `membership_ticks` of the committed ahead additions is lower.
@@ -164,7 +173,7 @@ these.
 
 **Counterexamples:** H0: a violation. H1: any differing line. H2: a one-term
 ahead run at L ≤ 9 that does not commit or takes outside [2L, 4L]; fewer than 90
-at 4 ticks. H3: fewer commits in a group. H4: a differing pair. H5: fewer commits
+at 4 ticks. H3: fewer commits in a group. H4: a differing one-term pair. H5: fewer commits
 than add, or a mean not lower. H6: a run otherwise. H7: a group with fewer than
 90 one-term runs, or a one-term run otherwise. H8: a group with fewer than 90
 one-term runs, or an unavailable tick in a one-term run. H9: a run with fewer
@@ -173,7 +182,8 @@ than 30.
 **Exploratory, with no prediction:**
 - Part A, traced: which aborted ahead additions at L = 10 and 12 came from a
   leader change and which from an entry appended near q; what snapshots cost at
-  jitter 1; the ahead additions at L = 9, jitter 1, that abort (development: 4).
+  jitter 1; the ahead additions at L = 9, jitter 1, that abort (development: 4
+  per threshold, 8 in all).
 - Part B at 100‰: how often the target is reached within the run (the changes
   committed; a joint change finished by a later leader shows as aborted), how
   many changes were handed again, unavailable ticks, and writes; the writes at
@@ -188,17 +198,22 @@ than 30.
   1–2).
 - EXP-0025's committed rows, which H1 reproduces by construction.
 - Development sweeps on seeds 1–100 (67 200 joint changes under faults, 0
-  violations, every target reached), and the plan audit's adversarial search on
-  seeds 1–100 (4 456 800 runs, 0 violations).
+  violations, every target reached), the plan audit's adversarial search on
+  seeds 1–100 (4 456 800 runs, 0 violations), and the build audit's property
+  harness on seeds 1–100 (98 800 runs, ten checks, 0 violations), whose
+  fourteen surviving mutants led to seven more unit tests.
 - **Development runs of both plans on seeds 1–100**, which shaped H2's and H3's
   numbers:
   - Part A at jitter 0: ahead commits 100, 100, 100, 83, 38 of 100 at L = 2, 6, 9,
     10, 12 (add: 100, 100, 98, 0, 0); ticks exactly 4 at L = 2, 12–23 at L = 6
     (add 24), 18–36 at L = 9 (add 36), 20–39 at L = 10, 24–41 at L = 12. The
     mechanism above predicted every one of the 1000 runs' outcome and ticks. At
-    jitter 1: 100, 100, 96, 68, 42 commits, mean ticks 5.95, 14.74, 21.43 against
-    add's 9.78, 25.79, 37.53. Snapshots: 0 of 500 jitter-0 pairs differ (add: 94
-    differ in ticks).
+    jitter 1, without snapshots: 100, 100, 96, 68, 42 commits, mean ticks 5.95,
+    14.74, 21.43 against add's 9.78, 25.79, 37.53 (with a threshold of 2: 5.97,
+    14.99, 22.03 against 13.63, 25.82, 37.54). Snapshots: 0 of 500 jitter-0 pairs
+    differ (add: 94 differ in ticks); only two of them are plain additions after a
+    leader change, too few to show the case H4 now leaves out (the build audit
+    found 22 of 54 such pairs differing in neighbouring timings).
   - Part B: at jitter 0, 12L and 6L in all 400 runs; at jitter 1, 26–32 against
     13–16 (L = 2) and 75–81 against 37–41 (L = 6); every loss-free run had one
     leader term (800 of 800); no unavailable tick without loss; 30 of 30 writes
@@ -231,12 +246,16 @@ None of these used seeds 101–200.
 - **H1's check, before any hypothesis is read** (D = `docs/06-experiments/data`):
 
   ```sh
-  diff <(tail -n +2 D/exp-0025-addition-runs.csv) <(tail -n +2 OUT/exp-0036-ahead-runs.csv | head -n 2001)
-  diff <(tail -n +2 D/exp-0025-addition-summary.csv) <(tail -n +2 OUT/exp-0036-ahead-summary.csv | head -n 21)
+  for T in runs summary; do
+    N=$(tail -n +2 D/exp-0025-addition-$T.csv | wc -l)
+    diff <(tail -n +2 D/exp-0025-addition-$T.csv) <(tail -n +2 OUT/exp-0036-ahead-$T.csv | head -n "$N")
+  done
   ```
+  N is 2001 and 21 (the header and EXP-0025's rows); both diffs must be empty.
 - **Pairing** uses the run table's identity columns: H4 latency and seed at jitter
-  0; H5 groups by latency, threshold, and jitter; H7 latency and seed, among the
-  seeds where both variants' runs have `leader_terms` = 1. The
+  0, among the seeds where both runs have `leader_terms` = 1; H5 groups by
+  latency, threshold, and jitter; H7 latency and seed, among the seeds where both
+  variants' runs have `leader_terms` = 1. The
   timeline table pairs with the run table by scenario, latency, seed, jitter, and
   loss.
 - **The run:** the plans and these hypotheses are committed and pushed before the
