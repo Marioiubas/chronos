@@ -49,6 +49,9 @@ public final class JointConsensusTest {
                 new TestCase("JointConsensusTest.nothingElseStartsDuringTheJointPhase", suite::nothingElseStartsDuringTheJointPhase),
                 new TestCase("JointConsensusTest.anHeirRefusesChangesUntilItsOwnCNewCommits", suite::anHeirRefusesChangesUntilItsOwnCNewCommits),
                 new TestCase("JointConsensusTest.anInheritedUncommittedEntryStillMakesAChangeWait", suite::anInheritedUncommittedEntryStillMakesAChangeWait),
+                new TestCase("JointConsensusTest.aServerCaughtUpAheadIsReadyAtOnce", suite::aServerCaughtUpAheadIsReadyAtOnce),
+                new TestCase("JointConsensusTest.aCatchUpAheadHasNoDeadlineAndEndsWithTheLeadership", suite::aCatchUpAheadHasNoDeadlineAndEndsWithTheLeadership),
+                new TestCase("JointConsensusTest.aRecoveredLeaderForgetsItsLearners", suite::aRecoveredLeaderForgetsItsLearners),
                 new TestCase("JointConsensusTest.aServerOfTheOldHalfStandsDuringTheJointPhase", suite::aServerOfTheOldHalfStandsDuringTheJointPhase),
                 new TestCase("JointConsensusTest.snapshotsAndTruncationsKeepTheJointConfiguration", suite::snapshotsAndTruncationsKeepTheJointConfiguration),
                 new TestCase("JointConsensusTest.decisionsNeedBothHalvesAcrossACut", suite::decisionsNeedBothHalvesAcrossACut),
@@ -323,6 +326,88 @@ public final class JointConsensusTest {
                 observed(cluster, MembershipChangeStarted.class));
         assertEquals("t=12 EntryAppended[index=4, term=2, command=config, membership=n1,n2,n3]",
                 observed(cluster, EntryAppended.class).getLast());
+    }
+
+    private void aServerCaughtUpAheadIsReadyAtOnce() {
+        // n4 is caught up ahead from t=10: it holds index 1 at t=12, with no catch-up timer. Asked to add it at t=20,
+        // n1 finds round 1's target held already and appends the configuration entry at once.
+        var cluster = leading(plans(N2, List.of(ack(20, 2), ack(24, 3)), N4, List.of(ack(11, 1), ack(21, 2))));
+        cluster.network().scheduleInput(new SimTime(10), N1, new CatchUp(N4));
+        cluster.network().scheduleInput(new SimTime(20), N1, new AddServer(N4));
+        run(cluster, 22);
+        assertEquals(List.of("t=10 CatchUpStarted[term=1, server=n4]"), observed(cluster, CatchUpStarted.class));
+        // The first entries go on the request's tick (received at t=11), not with the next heartbeat.
+        assertEquals("t=11 AppendEntries[term=1, prevLogIndex=0, prevLogTerm=0, entries=[" + NOOP_1 + "], leaderCommit=1]",
+                receivedOfKind(cluster, N4, "AppendEntries").getFirst());
+        assertTrue(observed(cluster, EntryAppended.class).contains(
+                "t=20 EntryAppended[index=2, term=1, command=config, membership=n1,n2,n3,n4]"));
+        assertEquals(List.of("t=22 MembershipChangeCommitted[term=1, change=AddServer[server=n4], index=2]"),
+                observed(cluster, MembershipChangeCommitted.class));
+        assertEquals(List.of(), fired(cluster, RaftNode.CATCHUP_TIMER));
+        // Removed again (t=23, committed with n2 at t=25), n4 is no longer caught up ahead: added at t=27, it starts
+        // from index 1 (received at t=28).
+        cluster.network().scheduleInput(new SimTime(23), N1, new RemoveServer(N4));
+        cluster.network().scheduleInput(new SimTime(27), N1, new AddServer(N4));
+        run(cluster, 29);
+        assertTrue(observed(cluster, MembershipChangeCommitted.class).contains(
+                "t=25 MembershipChangeCommitted[term=1, change=RemoveServer[server=n4], index=3]"));
+        assertTrue(receivedOfKind(cluster, N4, "AppendEntries").stream().anyMatch(line -> line.startsWith("t=28 ")
+                && line.contains("prevLogIndex=0")));
+    }
+
+    private void aRecoveredLeaderForgetsItsLearners() {
+        // n1 catches n4 up from t=10, crashes at t=12 and recovers at t=13; its timer fires at t=19 and n2's term-2 vote
+        // makes it leader at t=20. Asked at t=22 to add n4, it starts from index 1 (received at t=23) and, n4 silent,
+        // aborts at t=28.
+        var cluster = leading(plans(N2, List.of(new Planned(19, N1, new RaftMessage.VoteReply(2, true)))));
+        cluster.network().scheduleInput(new SimTime(10), N1, new CatchUp(N4));
+        cluster.network().scheduleCrash(new SimTime(12), N1);
+        cluster.network().scheduleRecover(new SimTime(13), N1);
+        cluster.network().scheduleInput(new SimTime(22), N1, new AddServer(N4));
+        run(cluster, 30);
+        assertEquals(new RaftState(2, Role.LEADER, N1, N1), cluster.subject().state());
+        assertTrue(receivedOfKind(cluster, N4, "AppendEntries").stream().anyMatch(line -> line.startsWith("t=23 ")
+                && line.contains("prevLogIndex=0")));
+        assertEquals(List.of("t=28 MembershipChangeAborted[term=2, change=AddServer[server=n4], reason=TIMEOUT]"),
+                observed(cluster, MembershipChangeAborted.class));
+    }
+
+    private void aCatchUpAheadHasNoDeadlineAndEndsWithTheLeadership() {
+        // A silent n4 caught up ahead keeps getting heartbeats; an addition of it times out (t=26) but leaves it a
+        // learner. Refusals: a member, n1 itself, a server already caught up, and a non-leader.
+        var cluster = leading(plans(N2, List.of(new Planned(47, N1, new RaftMessage.VoteReply(3, true))),
+                N3, List.of(new Planned(40, N1, new RaftMessage.AppendEntries(2, 0, 0, List.of(), 0)))));
+        cluster.network().scheduleInput(new SimTime(10), N1, new CatchUp(N4));
+        cluster.network().scheduleInput(new SimTime(11), N1, new CatchUp(N4));
+        cluster.network().scheduleInput(new SimTime(11), N1, new CatchUp(N2));
+        cluster.network().scheduleInput(new SimTime(11), N1, new CatchUp(N1));
+        cluster.network().scheduleInput(new SimTime(20), N1, new AddServer(N4));
+        run(cluster, 40);
+        assertEquals(List.of("t=11 CatchUpRejected[server=n4, reason=NO_CHANGE]",
+                "t=11 CatchUpRejected[server=n2, reason=NO_CHANGE]", "t=11 CatchUpRejected[server=n1, reason=NO_CHANGE]"),
+                observed(cluster, CatchUpRejected.class));
+        assertEquals(List.of("t=26 MembershipChangeAborted[term=1, change=AddServer[server=n4], reason=TIMEOUT]"),
+                observed(cluster, MembershipChangeAborted.class));
+        var toN4 = receivedOfKind(cluster, N4, "AppendEntries").stream()
+                .map(line -> Long.parseLong(line.substring(2, line.indexOf(' ')))).toList();
+        assertTrue(toN4.contains(32L) && toN4.contains(36L) && toN4.contains(40L));
+        // n3 leads term 2 from t=41: n1 follows and sends n4 nothing more; it refuses to catch anyone up.
+        cluster.network().scheduleInput(new SimTime(45), N1, new CatchUp(N5));
+        run(cluster, 47);
+        assertTrue(receivedOfKind(cluster, N4, "AppendEntries").stream()
+                .allMatch(line -> Long.parseLong(line.substring(2, line.indexOf(' '))) <= 41));
+        assertEquals("t=45 CatchUpRejected[server=n5, reason=NOT_LEADER]", observed(cluster, CatchUpRejected.class).getLast());
+        // Leading again from t=48 (term 3), n1 has forgotten n4: asked to add it, it starts from index 1 and gives up
+        // at t=56.
+        cluster.network().scheduleInput(new SimTime(50), N1, new AddServer(N4));
+        run(cluster, 60);
+        assertEquals(new RaftState(3, Role.LEADER, N1, N1), cluster.subject().state());
+        assertEquals("t=56 MembershipChangeAborted[term=3, change=AddServer[server=n4], reason=TIMEOUT]",
+                observed(cluster, MembershipChangeAborted.class).getLast());
+        assertEquals("t=51 AppendEntries[term=3, prevLogIndex=0, prevLogTerm=0, entries=[" + NOOP_1 + ", "
+                + new LogEntry(3, RaftNode.NOOP) + "], leaderCommit=1]",
+                receivedOfKind(cluster, N4, "AppendEntries").stream().filter(line -> line.startsWith("t=51")).findFirst()
+                        .orElseThrow());
     }
 
     private void aServerOfTheOldHalfStandsDuringTheJointPhase() {

@@ -77,11 +77,14 @@ import java.util.TreeSet;
  * {@link MembershipChangeCommitted}, {@link MembershipChangeAborted}, and
  * {@link MembershipChangeRejected}.
  *
- * <p>Joint consensus (v1.21, ADR-0032; Ongaro 2014, §4.3): a leader handed a {@link JointChange} catches
- * every new server up, appends C_old,new, whose decisions need a majority of each half, and once that has
- * committed with an entry of its term, C_new; any leader whose latest configuration is a committed
- * C_old,new appends C_new. While a leader's latest configuration is joint, or its own configuration entry
- * is uncommitted, it refuses every change and every transfer.
+ * <p>Joint consensus and catching up ahead (v1.21, ADR-0032; Ongaro 2014, §4.2.1 and §4.3): a leader
+ * handed a {@link JointChange} catches every new server up, appends C_old,new, whose decisions need a
+ * majority of each half, and once that has committed with an entry of its term, C_new; any leader whose
+ * latest configuration is a committed C_old,new appends C_new. While a leader's latest configuration is
+ * joint, or its own configuration entry is uncommitted, it refuses every change and every transfer. A
+ * leader handed a {@link CatchUp} replicates to the server as a learner until a change makes it a member
+ * or the leader stops leading; a change for that server keeps its progress. Observations:
+ * {@link CatchUpStarted} and {@link CatchUpRejected}.
  *
  * <p>Client features (v1.11, ADR-0022; Ongaro 2014, §6.3-6.4): a session also keeps the floor its
  * client acknowledged, and forgets the numbers below it. A follower that knows its leader serves a
@@ -216,6 +219,8 @@ public final class RaftNode implements NodeBehavior {
      * new server, or a joint change's new servers (ADR-0032); empty otherwise.
      */
     private final TreeSet<NodeId> learners = new TreeSet<>();
+    /** ADR-0032: servers this leader catches up ahead of any change, with no rounds and no deadline. */
+    private final TreeSet<NodeId> catchingUp = new TreeSet<>();
     /** The learners' catch-up round, from 1, when it started, and the leader's last index then. */
     private int round;
     private SimTime roundStart;
@@ -429,6 +434,7 @@ public final class RaftNode implements NodeBehavior {
         probeRound = 0;
         transferTarget = null;
         clearChange();
+        catchingUp.clear();
         readQueue.clear();
         readBatch.clear();
         readRequest = null;
@@ -454,8 +460,9 @@ public final class RaftNode implements NodeBehavior {
             }
             case TransferLeadership(NodeId target) -> startTransfer(context, target);
             case MembershipChange change -> startChange(context, change);
-            default -> throw new IllegalArgumentException("Not a client command, a transfer, or a membership change: "
-                    + input);
+            case CatchUp(NodeId server) -> startCatchUp(context, server);
+            default -> throw new IllegalArgumentException("Not a client command, a transfer, a membership change, or a"
+                    + " catch-up: " + input);
         }
     }
 
@@ -866,6 +873,7 @@ public final class RaftNode implements NodeBehavior {
             context.cancelTimer(QUORUM_TIMER);
             context.cancelTimer(TRANSFER_TIMER);
             transferTarget = null;
+            catchingUp.clear();
             refuseHeldWrites(context, null);
             if (pendingChange != null) {
                 abortChange(context, MembershipChangeAborted.Reason.LEADERSHIP_LOST);
@@ -935,8 +943,8 @@ public final class RaftNode implements NodeBehavior {
      * ADR-0021: a leader with no change or transfer in progress, and in its own simple membership (ADR-0032),
      * with no configuration entry of its own uncommitted, starts a change that changes the membership, unless
      * it would remove the last member. An addition first catches the new server up from the first entry (or
-     * the snapshot), in rounds, and a joint change all its new servers together (ADR-0032). A removal, or a
-     * joint change that adds no server, is ready at once.
+     * the snapshot), in rounds, and a joint change all its new servers together (ADR-0032); a server caught up
+     * ahead keeps its progress. A removal, or a joint change that adds no server, is ready at once.
      */
     private void startChange(NodeContext context, MembershipChange requested) {
         var named = switch (requested) {
@@ -976,8 +984,10 @@ public final class RaftNode implements NodeBehavior {
         }
         for (NodeId server : added) {
             learners.add(server);
-            nextIndex.put(server, 1L); // the leader cannot know its log, so it starts from the beginning
-            matchIndex.put(server, 0L);
+            if (!catchingUp.contains(server)) {
+                nextIndex.put(server, 1L); // the leader cannot know its log, so it starts from the beginning
+                matchIndex.put(server, 0L);
+            }
         }
         round = 1;
         roundStart = context.now();
@@ -986,11 +996,39 @@ public final class RaftNode implements NodeBehavior {
         for (NodeId server : added) {
             sendAppendEntries(context, server);
         }
+        long last = lastIndex();
+        catchUp(context, false); // a server caught up ahead may hold the round's target already
+        if (lastIndex() > last) {
+            replicateToAll(context);
+        }
     }
 
     /** ADR-0032 (§4.3, p. 45): this leader's own configuration entry is not committed yet, so its change is in progress. */
     private boolean ownConfigurationUncommitted() {
         return membershipIndex > commitIndex && termAt(membershipIndex) == currentTerm;
+    }
+
+    /**
+     * ADR-0032: a leader catches a server that is neither a member nor replicated to up ahead of any change,
+     * as a learner that counts in no majority; it stops when it stops leading.
+     */
+    private void startCatchUp(NodeContext context, NodeId server) {
+        if (!servers.contains(server)) {
+            throw new IllegalArgumentException("Catch-up of " + server + ", which is not a server");
+        }
+        CatchUpRejected.Reason refusal = role != Role.LEADER ? CatchUpRejected.Reason.NOT_LEADER
+                : server.equals(context.self()) || membership.contains(server) || nextIndex.containsKey(server)
+                        ? CatchUpRejected.Reason.NO_CHANGE
+                : null;
+        if (refusal != null) {
+            context.observe(new CatchUpRejected(server, refusal));
+            return;
+        }
+        catchingUp.add(server);
+        nextIndex.put(server, 1L);
+        matchIndex.put(server, 0L);
+        context.observe(new CatchUpStarted(currentTerm, server));
+        sendAppendEntries(context, server);
     }
 
     /** The least any learner of the change in progress holds; only while it has learners. */
@@ -1047,18 +1085,24 @@ public final class RaftNode implements NodeBehavior {
             matchIndex.remove(removed);
         }
         learners.clear(); // an added server is a member from now on
+        catchingUp.removeAll(next.members());
         changeIndex = lastIndex() + 1;
         appendAsLeader(context, LogEntry.configuration(currentTerm, next));
         return true;
     }
 
-    /** Ends the change in progress without committing it; its learners are no longer replicated to. */
+    /**
+     * Ends the change in progress without committing it; its learners are no longer replicated to, except
+     * those caught up ahead (ADR-0032).
+     */
     private void abortChange(NodeContext context, MembershipChangeAborted.Reason reason) {
         context.observe(new MembershipChangeAborted(pendingChange.term(), pendingChange.change(), reason));
         context.cancelTimer(CATCHUP_TIMER);
         for (NodeId learner : learners) {
-            nextIndex.remove(learner);
-            matchIndex.remove(learner);
+            if (!catchingUp.contains(learner)) { // one caught up ahead stays a learner (ADR-0032)
+                nextIndex.remove(learner);
+                matchIndex.remove(learner);
+            }
         }
         clearChange();
     }
