@@ -1019,7 +1019,7 @@ would hide.
 - **Fixtures:** `membership-add-ahead`, `membership-replace`, and
   `membership-replace-joint` traces at seed 0, and a joint plan's run table,
   hand-checked, in `verify`. Every earlier fixture is unchanged.
-- **Experiment:** EXP-0036, drafted (not run).
+- **Experiment:** EXP-0036 on the held-out seeds (5200 runs; H0–H8 supported, H9 not).
 
 ## Laboratory checks (v0.5, implemented)
 

@@ -16,12 +16,11 @@ owner chose each milestone after the original roadmap ended at v1.0.
 - **v1.21 membership, continued (in progress):**
   [ADR-0032](../05-decisions/0032-joint-consensus-and-catch-up-ahead.md),
   [EXP-0036](../06-experiments/EXP-0036-catch-up-ahead-and-joint-consensus.md)
-  (drafted with its two plans, not run), and the
+  (pre-registered at `9d0eb4b` and run: H0–H8 supported, H9 not), and the
   [v1.21 journal](../07-journal/2026-10-24-v1.21-joint-consensus.md).
-  EXP-0036 must be pre-registered (pushed) before any run on seeds 101–200,
-  and H1's two `diff`s run before any hypothesis is read; then the probe
-  record, two Xvfb walkthroughs (with no options and with `spares=1`, since
-  the membership controls read `Membership.members()`), and the gate.
+  Next: the probe record, two Xvfb walkthroughs (with no options and with
+  `spares=1`, since the membership controls read `Membership.members()`),
+  and the gate.
 - **v1.20 availability with client load:**
   [ADR-0031](../05-decisions/0031-commands-that-commit.md),
   [EXP-0035](../06-experiments/EXP-0035-commands-that-commit.md) (H0–H7

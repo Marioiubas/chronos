@@ -184,7 +184,7 @@ plans record.
   fixtures, and the
   [v1.21 journal](../07-journal/2026-10-24-v1.21-joint-consensus.md);
   [EXP-0036](../06-experiments/EXP-0036-catch-up-ahead-and-joint-consensus.md)
-  drafted, not run; the gate has not run. New candidates from its ADR: a
+  run (H0–H8 supported, H9 not); the probe and the gate have not run. New candidates from its ADR: a
   "Replace" control in the laboratory (a joint change by hand); durable
   learners, kept in the configuration so that a catch-up survives a leader
   change; and learners that serve reads with relaxed consistency (§4.2.1).

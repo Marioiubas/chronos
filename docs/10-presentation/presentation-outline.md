@@ -581,8 +581,8 @@ and `pipeline 4 fifo=on seed=1 jitter=2` (`held=5 reordered=0`), n4's
 and committed at t=68, C_new appended at t=68 to n4 and n5 only, committed at
 t=72), beside the four steps of `membership replace` (committed at 68, 76,
 80, and 84), and the `membership_ticks` chart from
-[EXP-0036](../06-experiments/EXP-0036-catch-up-ahead-and-joint-consensus.md),
-once it has run on the held-out seeds. Until then the slide has no result.
+[EXP-0036](../06-experiments/EXP-0036-catch-up-ahead-and-joint-consensus.md)
+on the held-out seeds.
 
 **Notes:**
 - **New in v1.21:** joint consensus as an input (`JointChange`; Ongaro,
@@ -595,11 +595,13 @@ once it has run on the held-out seeds. Until then the slide has no result.
   24 and 12 ticks at latency 2 in the golden masters.
 - **Also new:** a leader can catch a server up ahead of its change
   (`CatchUp`), so the addition itself takes one round trip.
-- **Development seeds 1–100, not the result:** at jitter 0 the steps took
-  exactly 12L and the joint change exactly 6L in all 400 runs; at jitter 0
-  ahead additions committed in 83 and 38 of 100 runs at latency 10 and 12,
-  where every plain addition aborted. Replace these with the held-out numbers after
-  the run.
+- **Result (seeds 101–200, 5200 runs):** at jitter 0 the steps took exactly
+  12L and the joint change exactly 6L in all 400 runs; with jitter 1 the joint
+  change was faster in all 199 seed pairs (13–17 against 27–32 ticks at
+  latency 2). Ahead additions committed in 85 and 52 of 100 runs at latency 10
+  and 12, where every plain addition aborted. No tick was unavailable without
+  loss. One prediction failed: in one run of 400 the client's last write was
+  answered after the run's end (H9).
 - **Honest limits:** a joint change cannot be abandoned once C_old,new is
   appended; a catch-up ahead is forgotten when the leader changes; no
   laboratory control for either input.

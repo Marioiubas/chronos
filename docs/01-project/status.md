@@ -114,7 +114,7 @@ Built (2026-10-24); experiment, probe, and gate pending. Design:
   by 1–100 and the others as committed) gives the same 100 tables and 205
   charts with this build as with the build before v1.21; the 13 plans run as
   committed also equal their committed tables.
-- **Evidence: development only; EXP-0036 pending.** Scripted-peer tests with
+- **Evidence.** Scripted-peer tests with
   every tick derived by hand (among them a candidate that wins only with both
   majorities, an heir that appends C_new for a change it did not start, and
   a learner caught up ahead that makes an addition ready at once); a cut
@@ -124,8 +124,9 @@ Built (2026-10-24); experiment, probe, and gate pending. Design:
   joint changes under faults in 22 configurations; four fixtures checked by
   hand (at seed 0 the ahead addition commits 4 ticks after its request, and
   the replacement takes 24 ticks in four steps and 12 in one joint change);
-  and [EXP-0036](../06-experiments/EXP-0036-catch-up-ahead-and-joint-consensus.md),
-  drafted with two plans and not run.
+  and [EXP-0036](../06-experiments/EXP-0036-catch-up-ahead-and-joint-consensus.md)
+  on the held-out seeds (5200 runs): H0–H8 supported, H9 not (one run's last
+  write was answered after the run's end).
 - **Not yet:** durable learners (a catch-up that survives a leader change);
   laboratory controls and script lines for either input (the laboratory shows
   a joint membership's members as one set); learners that serve reads;

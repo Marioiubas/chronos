@@ -1,9 +1,9 @@
 ---
 title: "EXP-0036 — A server caught up ahead, and two servers replaced in one joint change"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-24
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -263,13 +263,78 @@ None of these used seeds 101–200.
 
 ## Results
 
-Not run yet.
+Run on 2026-10-27 from a clean worktree at the pre-registration commit
+`9d0eb4b` (pushed before the run), with Eclipse Temurin `25.0.4.1+1-LTS` on Linux
+6.18, source digest `0717cd25…`. 5200 runs; datasets committed as `47cc092`
+([ahead runs](data/exp-0036-ahead-runs.csv),
+[ahead summary](data/exp-0036-ahead-summary.csv),
+[replace runs](data/exp-0036-replace-runs.csv),
+[replace summary](data/exp-0036-replace-summary.csv), and the replace plan's
+[timeline](data/exp-0036-replace-timeline.csv),
+[timeline summary](data/exp-0036-replace-timeline-summary.csv), and
+[series](data/exp-0036-replace-series.csv) tables). H1's two diffs were run
+first and were empty. The hypotheses were then read with a scratch script that
+applies each one as written.
+
+| Hypothesis | Verdict | What the data show |
+|---|---|---|
+| H0 | Supported | 0 violations in 5200 runs |
+| H1 | Supported | Both diffs empty: the first 2000 rows and 20 summary rows equal EXP-0025's |
+| H2 | Supported | At jitter 0 every one-term ahead addition at L = 2, 6, 9 committed within [2L, 4L] (596 runs; 2 runs at L = 9 per threshold had a second term). At L = 2, 99 of 100 took exactly 4 ticks with each threshold |
+| H3 | Supported | Ahead additions committed: at L = 10, 85 and 73 of 100 (jitter 0 and 1, both thresholds); at L = 12, 52 and 49. Add committed none in any of the eight groups |
+| H4 | Supported | 440 jitter-0 pairs with one leader term each (100, 100, 98, 84, 58 by latency); none differed in commit or ticks between the thresholds |
+| H5 | Supported | At jitter 1 ahead committed at least as many as add in every group (100/100, 100/100, 98/71, 73/0, 49/0 by latency) and, where both committed, in fewer ticks on average: 6.41 against 9.80 (L = 2), 15.13 against 25.86 (L = 6), 21.27 against 37.45 (L = 9) without snapshots; with a threshold of 2, 6.29 against 14.20, 15.14 against 25.95, 21.31 against 37.45 |
+| H6 | Supported | At jitter 0 all 100 runs at each latency: `replace` committed 4 changes, aborted none, in 12L (24, 72) ticks; `replace-joint` committed 1 in 6L (12, 36) |
+| H7 | Supported | At jitter 1 without loss, 100 and 99 one-term runs per variant (L = 2, 6); every one committed all its changes and aborted none; `replace` took 27–32 and 74–80 ticks, `replace-joint` 13–17 and 36–42; the joint change was faster in all 199 seed pairs |
+| H8 | Supported | Every loss-free group had at least 99 one-term runs; none of them had an unavailable tick |
+| H9 | **Not supported** | 399 of 400 runs completed 30 writes. `membership-replace` at seed 157, jitter 1, completed 29 |
+
+**Why H9 failed.** The prediction reasoned only about the client's timeout. It
+missed the run's end (t = 360) and the client's queue. At seed 157 the first
+leader was elected at t = 59. The client's first write, handed at t = 40, tried
+every server in turn and completed at t = 82 after seven attempts. The writes
+handed every 10 ticks after it queued up behind it. At jitter 1 a write took 8
+to 11 ticks, so the backlog never drained. `x=30` was applied at t = 360, and
+the leader's answer was still in flight when the run ended. The write ran once:
+`client_executed` and `applied` are 30. The joint variant at the same seed
+completed 30. No safety
+property is involved. The counterexample is a measurement horizon, and H9 as
+stated is not supported.
+
+**Exploratory, with no prediction:**
+- **Aborted ahead additions at L ≥ 10.** At jitter 0, all 15 at L = 10 and 41 of
+  48 at L = 12 came from a leader change before the request, which turns it into
+  EXP-0025's plain addition. The other 7 at L = 12 had one leader term: an entry
+  appended near q left the learner more than 20 ticks behind. At jitter 1 the
+  counts were 25 of 27 and 46 of 51.
+- **At L = 9, jitter 1**, 2 ahead additions per threshold did not commit (4 in
+  all; development: 8). Both came after a leader change.
+- **Snapshots at jitter 1.** The two thresholds gave a different commit or tick
+  count in 36 ahead pairs at L = 2, and in 2 to 5 at the other latencies. The
+  mean ticks moved by at most 0.12. The plain addition at L = 2 took 14.20 ticks
+  with a threshold of 2, against 9.80 without.
+- **Part B at 100‰:** every run reached its target. `replace` aborted 1 change
+  at L = 2 and 17 at L = 6; `replace-joint` aborted 1 and 13, each handed again.
+  Unavailable ticks averaged 1.28 and 1.69 a run (`replace`) and 0.42 and 2.20
+  (`replace-joint`). Writes completed averaged 16.28 and 7.85 of 30 against
+  16.19 and 7.75.
+- **Writes at L = 6** without loss: 12.17 of 30 at jitter 0 in both variants
+  (11.46 and 11.45 at jitter 1). The client's 20-tick timeout is below a write's
+  round trip there, as predicted.
+- **Messages:** at jitter 0 the joint change sent 492.9 messages a run against
+  519.9 (L = 2), and 415.7 against 544.0 (L = 6).
+
+**What this does not show.** Finite seeded runs on one cluster shape and one
+writer; no loss in Part A; one replacement pattern (two of three members) in
+Part B. A joint change that cannot commit, durable learners, and changes under a
+partition are not measured.
 
 ## Run history
 
 | Date | Revision | Outcome |
 |---|---|---|
 | 2026-10-24 | — | Planned; hypotheses committed before the first run |
+| 2026-10-27 | `9d0eb4b` | Pre-registered and pushed; run on seeds 101–200 (datasets `47cc092`): H0–H8 supported, H9 not supported |
 
 [EXP-0025](EXP-0025-membership-changes.md) ·
 [ADR-0032](../05-decisions/0032-joint-consensus-and-catch-up-ahead.md) ·
