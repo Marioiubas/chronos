@@ -16,11 +16,9 @@ owner chose each milestone after the original roadmap ended at v1.0.
 - **v1.22 transfers to an automatic target (in progress):**
   [ADR-0033](../05-decisions/0033-automatic-transfer-target.md),
   [EXP-0037](../06-experiments/EXP-0037-automatic-transfer-target.md)
-  (drafted with its four plans, not run), and the
+  (pre-registered at `416d476` and run: H0–H6 supported), and the
   [v1.22 journal](../07-journal/2026-10-27-v1.22-automatic-transfer.md).
-  EXP-0037 must be pre-registered (pushed) before any run on seeds 101–200,
-  and H1's ten `diff`s run before any hypothesis is read; then the probe
-  record, three Xvfb walkthroughs (with no options, `spares=1`, and
+  Next: the probe record, three Xvfb walkthroughs (with no options, `spares=1`, and
   `leasevote=on`; the seventh screenshot shows Transfer (auto) in the
   inspector), and the gate, which regenerates EXP-0023's and EXP-0030's
   datasets above all.

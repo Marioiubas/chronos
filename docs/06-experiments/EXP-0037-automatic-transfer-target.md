@@ -1,7 +1,7 @@
 ---
 title: "EXP-0037 — Transfers to a target the leader chooses"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-27
 updated: 2026-10-27
 tags: [chronos]
@@ -206,13 +206,54 @@ None of these used seeds 101–200, except the v1.8 unit test named above.
 
 ## Results
 
-Not run yet.
+Run on 2026-10-27 from a clean worktree at the pre-registration commit
+`416d476` (pushed before the run), with Eclipse Temurin `25.0.4.1+1-LTS` on Linux
+6.18, source digest `be150b23…`. 9600 runs; datasets committed as `653db7e`
+(each plan's run, summary, timeline, timeline-summary, and series tables, for
+example [the down plan's runs](data/exp-0037-down-runs.csv) and
+[timeline](data/exp-0037-down-timeline.csv)). H1's ten diffs were run first and
+were empty. The hypotheses were then read with a scratch script that applies
+each one as written.
+
+| Hypothesis | Verdict | What the data show |
+|---|---|---|
+| H0 | Supported | 0 violations in 9600 runs |
+| H1 | Supported | All ten diffs empty: in both control plans the run and timeline tables (1800 rows), the summaries (18), and the series (756) equal EXP-0023's |
+| H2 | Supported | At jitter 0 without loss, all 400 `auto` runs equal their `transfer` pair in every column but `scenario`, in both tables |
+| H3 | Supported | At jitter 1 without loss every `auto` transfer completed; 10, 12, 10, and 12 runs differed from their pair (plain, PreVote, CheckQuorum, both), each with `transfer_ticks` from 6 to 9 |
+| H4 | Supported | Without loss every `down-target` run aborted and every `down-auto` run completed, and `down-auto` was less unavailable in all 800 pairs: 4 ticks at jitter 0 and 4–6 at jitter 1, against 20–110 (means 39.08–48.72) |
+| H5 | Supported | At 100‰, 86, 87, 87, and 87 of 100 `down-auto` transfers completed, and `down-auto` was less unavailable in 89, 87, 84, and 83 pairs |
+| H6 | Supported | Without loss all 800 vote-lease rows equal their rows without the lease, and every transfer completed |
+
+**Exploratory, with no prediction:**
+- **`auto` against `transfer` at 100‰:** 86 completions in each configuration
+  against 85, 87, 85, and 87; mean unavailable ticks 9.81 against 10.04 (plain),
+  10.01 against 9.75 (PreVote), 10.07 against 10.30, and 10.35 against 10.09;
+  11, 5, 11, and 5 runs differed from their pair. Under loss the choice neither
+  helps nor hurts on average here.
+- **The vote lease alone at 100‰** changed 14 to 15 of 100 runs in every arm
+  (`transfer`, `auto`, `crash`, `lost-target`), and cost `crash` 40.80
+  unavailable ticks against 37.53 and `lost-target` 58.48 against 55.15. With
+  PreVote as well it changed 1 run in 400. Without loss it changed 2 `crash`
+  runs at jitter 1 and nothing else.
+- **`down-auto` at 100‰:** of the 13 or 14 transfers per configuration that did
+  not complete, 9 to 11 aborted; the others ended neither way within the run.
+- **The client:** without loss at jitter 0 every arm completed its 20 writes;
+  the requests per run were 23.78 in `transfer`, `auto`, and `down-auto`, 24.31
+  in `crash`, 27.28 in `lost-target`, and 27.83 in `down-target`.
+
+**What this does not show.** Finite seeded runs on one cluster shape, one
+timing, and one writer; the leader chooses by the log and recent replies only,
+so a server that fails within a window of the request can still be chosen (not
+in these arms, where the down server failed two windows earlier); no partition
+and no membership change during a transfer.
 
 ## Run history
 
 | Date | Revision | Outcome |
 |---|---|---|
 | 2026-10-27 | — | Planned; hypotheses committed before the first run |
+| 2026-10-27 | `416d476` | Pre-registered and pushed; run on seeds 101–200 (datasets `653db7e`): H0–H6 supported |
 
 [EXP-0023](EXP-0023-leadership-transfer.md) ·
 [ADR-0033](../05-decisions/0033-automatic-transfer-target.md) ·

@@ -612,8 +612,8 @@ on the held-out seeds.
 side by side (n2 down from t=120; at t=160 n1 named n2 and aborted at t=180,
 24 unavailable ticks; asked to choose, n1 chose n3, which led at t=166, 4
 unavailable ticks), and the `transfers_completed` chart of `exp-0037-down` from
-[EXP-0037](../06-experiments/EXP-0037-automatic-transfer-target.md), once it
-has run on the held-out seeds. Until then the slide has no result.
+[EXP-0037](../06-experiments/EXP-0037-automatic-transfer-target.md) on the
+held-out seeds.
 
 **Notes:**
 - **New in v1.22:** a transfer whose target the leader chooses
@@ -625,10 +625,12 @@ has run on the held-out seeds. Until then the slide has no result.
   the named target (every follower tied); a server down for two election
   timeouts is passed over by a leader that has heard from its live members, so
   the chosen transfer completes where the named one aborts.
-- **Development seeds 1–100, not the result:** without loss `down-target`
-  aborted in all 800 runs and `down-auto` completed in all 800, unavailable for
-  4–6 ticks against 20–114. Replace these with the held-out numbers after the
-  run.
+- **Result (seeds 101–200, 9600 runs):** without loss `down-target` aborted
+  in all 800 runs and `down-auto` completed in all 800, unavailable for 4–6
+  ticks against 20–110; at 100‰, 86–87 of 100 chosen transfers completed. In
+  EXP-0023's own scenario the choice changed little: at jitter 0 without loss
+  every follower was tied, and the leader chose the named target in all 400
+  runs.
 - **Honest limits:** the leader sees only the log and recent replies; a server
   that fails within a window of the request can still be chosen, and then the
   transfer aborts as a named one would.

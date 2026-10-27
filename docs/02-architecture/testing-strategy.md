@@ -1084,7 +1084,7 @@ would hide.
   disagreements) and the plan auditor's hostile search (10 000 stories, each
   run twice, 58 140 choices recomputed in the leader's own clock, 0
   disagreements, 0 violations).
-- **Experiment:** EXP-0037, drafted (not run).
+- **Experiment:** EXP-0037 on the held-out seeds (9600 runs; H0–H6 supported).
 
 ## Laboratory checks (v0.5, implemented)
 

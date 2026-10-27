@@ -196,7 +196,7 @@ plans record.
   the laboratory's inspector and `transfer NODE auto`, tests, fixtures, and the
   [v1.22 journal](../07-journal/2026-10-27-v1.22-automatic-transfer.md);
   [EXP-0037](../06-experiments/EXP-0037-automatic-transfer-target.md)
-  drafted, not run; the gate has not run. New candidate from its ADR: a
+  run (H0–H6 supported); the probe and the gate have not run. New candidate from its ADR: a
   transfer target by preference (load, place), after per-link latency (v1.24).
 - [ ] v1.23 **message sizes and chunked snapshots,** and no snapshot for a
   follower one reply behind (EXP-0024).

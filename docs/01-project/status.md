@@ -111,7 +111,7 @@ Built (2026-10-27); experiment, probe, and gate pending. Design:
   EXP-0023's and EXP-0030's among them; the 13 plans run as committed also
   equal their 39 committed tables. The gate repeats this on the committed
   datasets.
-- **Evidence: development only; EXP-0037 pending.** Scripted-peer tests with
+- **Evidence.** Scripted-peer tests with
   every tick derived by hand (the match index rather than the next index,
   ties after the leader, the window at its boundary and counted from the
   election, afresh in each leadership, refusals counting and replies of other
@@ -121,7 +121,7 @@ Built (2026-10-27); experiment, probe, and gate pending. Design:
   faults in sixteen configurations; four fixtures checked by hand (at seed 0
   `auto` repeats `transfer` but for its input line; with n2 down, the named
   transfer aborts with 24 unavailable ticks and the chosen one hands over to
-  n3 in 4); and EXP-0037, drafted with four plans and not run.
+  n3 in 4); and EXP-0037 on the held-out seeds (9600 runs): H0–H6 supported.
 - **Not yet:** a preference beyond the log and recent contact (load, place);
   a target chosen again during the transfer or after an abort; a leader that
   transfers on its own.
