@@ -3,7 +3,7 @@ title: "Architecture decision register"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -47,5 +47,6 @@ replacement; do not erase the old rationale.
 | [0030](0030-sessions-continued.md) | Sessions, continued (Ongaro §6.3): a registration's number is its identity, so a copy of a registration opens nothing while the session it opened is open (a copy after that session is gone opens another); with `retried`, a client keeps one number for every attempt of a registration and retries keep-alives like an exactly-once write, their numbers holding the floor through refusals; an opt-in bound on open registered sessions (`maxsessions=N`) that evicts the least recently used by the index of its latest entry; monitor rules for both; `metrics retention`; `maxsessions=N` taken only where clients register; EXP-0034 drafted | Accepted |
 | [0031](0031-commands-that-commit.md) | Availability with client load: a `committing` series (the available leader applied a client command of its own term, which it does exactly when it commits it, within the minimum election timeout; no-ops, configuration entries, registrations, and keep-alives do not count), `stalled_ticks` and `longest_stall` only in plans that ask for it, eight writer lab scripts as the load, a timeline fixture, every committed dataset unchanged; EXP-0035 drafted | Accepted |
 | [0032](0032-joint-consensus-and-catch-up-ahead.md) | Membership, continued (Ongaro §4.2.1, §4.3): a `CatchUp` input that replicates to a server as a learner ahead of its change, with no rounds and no deadline, until a change makes it a member or the leader stops leading; a `JointChange` input to any new membership through C_old,new (a majority of each half for every decision) and then C_new, appended by any leader whose latest configuration is a committed C_old,new; every change and transfer refused while joint or while the leader's own configuration entry is uncommitted; a joint change cannot be abandoned (a stated limit); monitor rules for the new transitions; the `membership add-ahead`, `replace`, and `replace-joint` demos; EXP-0036 drafted | Accepted |
+| [0033](0033-automatic-transfer-target.md) | Transfers to an automatic target (Ongaro §3.10): an `AutoTransfer` input whose target the leader chooses once, when it accepts the request: among the other members of its latest membership it heard from (an `AppendReply` of its term, refusals included) within the minimum election timeout, counting from its election for a member not heard from yet, the highest match index, ties to the first after it in server order; then a named transfer; `AutoTransferRejected` (`NOT_LEADER`, `BUSY`, `NO_TARGET`); a monitor rule that a transfer goes to another member; the `handover auto`, `down-target`, and `down-auto` demos; Transfer (auto) in the lab's inspector and `transfer NODE auto` | Accepted |
 
 [ADR template](../90-templates/adr-template.md) · [Architecture](../02-architecture/overview.md)
