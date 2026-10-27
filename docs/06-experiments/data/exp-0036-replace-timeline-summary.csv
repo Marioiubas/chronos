@@ -1,0 +1,14 @@
+# chronos-results/1 experiment=exp-0036-replace runs=1200 revision=9d0eb4b1769470802284c0abb9838067f0f5985f sources=0717cd25cfcd79845217e86e03ffc229ae0f79b229cf6e89896f3780cbc924aa java=25.0.4.1+1-LTS
+scenario,nodes,timeout_min,timeout_max,heartbeat,latency,jitter,loss,runs,unavailable_ticks_n,unavailable_ticks_mean,unavailable_ticks_min,unavailable_ticks_max,stale_ticks_n,stale_ticks_mean,stale_ticks_min,stale_ticks_max,settled_tick_n,settled_tick_mean,settled_tick_min,settled_tick_max
+membership-replace,5,20,40,8,2,0,0,100,100,0.00,0,0,100,0.00,0,0,100,28.89,24,61
+membership-replace,5,20,40,8,2,1,0,100,100,0.00,0,0,100,0.00,0,0,100,29.86,24,61
+membership-replace,5,20,40,8,2,1,100,100,100,1.28,0,34,100,0.17,0,3,100,45.91,24,332
+membership-replace,5,20,40,8,6,0,0,100,100,0.00,0,0,100,0.00,0,0,100,40.88,32,101
+membership-replace,5,20,40,8,6,1,0,100,100,0.98,0,98,100,0.12,0,12,100,45.59,32,163
+membership-replace,5,20,40,8,6,1,100,100,100,1.69,0,50,100,0.55,0,7,99,60.30,33,369
+membership-replace-joint,5,20,40,8,2,0,0,100,100,0.00,0,0,100,0.00,0,0,100,28.89,24,61
+membership-replace-joint,5,20,40,8,2,1,0,100,100,0.00,0,0,100,0.00,0,0,100,29.86,24,61
+membership-replace-joint,5,20,40,8,2,1,100,100,100,0.42,0,38,100,0.06,0,4,100,34.76,24,222
+membership-replace-joint,5,20,40,8,6,0,0,100,100,0.00,0,0,100,0.00,0,0,100,40.88,32,101
+membership-replace-joint,5,20,40,8,6,1,0,100,100,0.98,0,98,100,0.12,0,12,100,45.59,32,163
+membership-replace-joint,5,20,40,8,6,1,100,100,100,2.20,0,83,100,0.53,0,12,98,53.26,33,374
