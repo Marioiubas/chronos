@@ -3,7 +3,7 @@ title: "Explain-back study plan"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -437,6 +437,29 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     joint configuration, and why the heir refuses a removal at t=12 and again
     at t=15 (`anHeirRefusesChangesUntilItsOwnCNewCommits`) for two different
     reasons.
+96. **Why `auto` equals `transfer` at jitter 0 (v1.22):** from
+    `handover-auto.trace`, find when n1 last heard from each follower before
+    t=120 and what match index each had. Derive from
+    `RaftNode.mostCaughtUpMember` why n1 chooses n2, and why the trace differs
+    from `handover-transfer.trace` in exactly three lines.
+97. **A choice that differs (v1.22):** on development seeds 1–100, run
+    `java -jar build/chronos.jar handover auto seed=S jitter=1` beside
+    `handover transfer seed=S jitter=1` and find a seed where the targets
+    differ. Show that the named target was one entry behind at the
+    maintenance tick and the chosen one was not, and derive EXP-0037's bound
+    of 9 ticks (3 + 3 + 3) for the chosen target to lead.
+98. **Two election timeouts, not one (v1.22):** in `handover-down-auto.trace`,
+    why is n2 not chosen at t=160? Then explain why
+    `HandoverScenario.DOWN_TIMEOUTS` is 2: with one timeout, at jitter 1 the
+    down server's last reply may still be within the leader's window, and only
+    the writes it missed would keep it from being chosen. Say what an idle
+    cluster would do then.
+99. **What the leader cannot see (v1.22):** explain why a server that crashes
+    in the tick of the request is chosen anyway when all are tied (the
+    `lost-target` case), why a leader asked in its first round trip chooses by
+    position alone, and why neither is a safety problem (Ongaro 2014, §3.10:
+    `TimeoutNow` is "equivalent to the target server's clock jumping
+    forwards quickly").
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

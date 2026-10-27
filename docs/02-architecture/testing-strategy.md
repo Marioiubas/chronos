@@ -3,7 +3,7 @@ title: "Testing and evidence strategy"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -1020,6 +1020,71 @@ would hide.
   `membership-replace-joint` traces at seed 0, and a joint plan's run table,
   hand-checked, in `verify`. Every earlier fixture is unchanged.
 - **Experiment:** EXP-0036 on the held-out seeds (5200 runs; H0–H8 supported, H9 not).
+
+## Automatic transfer targets (v1.22, implemented)
+
+- **Server rules** (`AutoTransferTest`, scripted peers with latency 1 and a
+  timeout of exactly 6, so the window "heard from lately" is 6 ticks; n1 leads
+  from t=7; every tick derived by hand):
+  - A1: of n2 (match 1), n3 and n4 (match 2), and n5 (none, but within 6 ticks
+    of the election), n3 is chosen at t=12, the first after n1 of the two most
+    caught up, and gets `TimeoutNow` at t=13; from an inherited log, where every
+    next index starts equal, the match index chooses n3 where the next index
+    would choose n2;
+  - A2: the window at its boundary: asked at t=15, only n3 qualifies, thanks to
+    a refusal heard at t=13; asked at t=14, n2 (heard at t=9) still does;
+  - A3: a member not heard from counts from the election (n2 at t=12,
+    `NO_TARGET` at t=13); each leadership counts afresh (term 3 from t=18
+    forgets n2's reply of term 1); a late reply of another term does not count
+    (`NO_TARGET` at t=24);
+  - the window's length (`theWindowIsTheMinimumElectionTimeout`, a
+    `RaftCluster` with timeouts 20–40): n2 crashes at t=60 after its last reply
+    reached n1 at t=55; asked at t=75 and at t=90 (past the minimum timeout,
+    within the maximum), n1 chooses n3, so a window of the maximum timeout
+    would fail it;
+  - A4: a learner caught up ahead holds the most but is never chosen; n2, one
+    entry behind, is chosen and caught up first;
+  - A5: `NOT_LEADER` for a follower, `BUSY` while transferring (and a named
+    transfer is refused `BUSY` too) and while a change is pending, `NO_TARGET`
+    for a leader that is the only member;
+  - A6: the choice is made once: n2, chosen when nobody holds the newest
+    entry, stays the target although n3 acknowledges it first; a refused
+    client operation names n2 as hint.
+- **Property test** (P1): automatic transfers handed every 20 ticks to the
+  leader of the moment and every 45 ticks to some server, with a follower
+  crashed for 50 ticks and, on even seeds, the leader cut off for 30, jitter
+  and loss, in sixteen configurations (PreVote, CheckQuorum, the vote lease,
+  with and without snapshots), seeds 1–4: no violation by either monitor, the
+  target rule included; every delivered request answered in its tick; starts
+  and all three refusals occur.
+- **The monitor** (`RaftValuesTest.monitorChecksTransferTargets`, hand-built
+  traces): a transfer to itself, and to a spare outside the membership, are
+  violations; to a member, or to a server a configuration entry made one, are
+  not.
+- **Demo** (`HandoverScenarioTest`): at seed 0 `auto` equals `transfer` but
+  for its input events, and on seeds 1–12 without jitter in four
+  configurations the chosen target is the named one, with leaders other than
+  n1 and n5 among them (so the wrap is tested); `down-target` aborts and
+  `down-auto` completes, never to the down server, with fewer unavailable
+  ticks, at seed 0 (24 against 4) and on seeds 1–8 at jitter 1 in four
+  configurations; at seed 38 with 100‰ the leader asked is the leader of the
+  asking tick (n4, not L).
+- **Laboratory:** `transfer NODE auto` parses, prints back, and needs only its
+  node; a recorded automatic transfer replays to the same trace; a non-leader
+  refuses it in the trace and a client is refused before anything is
+  recorded; the controller needs only a leader and no failed run; the panel's
+  control sits in the inspector.
+- **Fixtures:** `handover-auto` and `handover-down-auto` traces at seed 0, an
+  automatic-transfers plan's run table, and a lab script with automatic
+  transfers under the vote lease (where the window alone excludes a crashed
+  member that comes first), hand-checked, in `verify`. Every earlier fixture is
+  unchanged.
+- **Development evidence, not committed:** the planner's fuzz with an oracle
+  that recomputes every choice from the trace (11 200 runs, 61 210 choices, 0
+  disagreements) and the plan auditor's hostile search (10 000 stories, each
+  run twice, 58 140 choices recomputed in the leader's own clock, 0
+  disagreements, 0 violations).
+- **Experiment:** EXP-0037, drafted (not run).
 
 ## Laboratory checks (v0.5, implemented)
 

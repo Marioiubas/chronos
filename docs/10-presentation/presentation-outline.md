@@ -3,7 +3,7 @@ title: "University presentation outline"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -605,6 +605,33 @@ on the held-out seeds.
 - **Honest limits:** a joint change cannot be abandoned once C_old,new is
   appended; a catch-up ahead is forgotten when the leader changes; no
   laboratory control for either input.
+
+## 12u. Result 22: a named target against a chosen one, with a server down (EXP-0037)
+
+**Shows:** the golden masters `handover down-target` and `handover down-auto`
+side by side (n2 down from t=120; at t=160 n1 named n2 and aborted at t=180,
+24 unavailable ticks; asked to choose, n1 chose n3, which led at t=166, 4
+unavailable ticks), and the `transfers_completed` chart of `exp-0037-down` from
+[EXP-0037](../06-experiments/EXP-0037-automatic-transfer-target.md), once it
+has run on the held-out seeds. Until then the slide has no result.
+
+**Notes:**
+- **New in v1.22:** a transfer whose target the leader chooses
+  (`AutoTransfer`; Ongaro, §3.10's "available followers"): the member with the
+  highest match index among those it heard from within the minimum election
+  timeout, ties to the first after it, chosen once, then a named transfer
+  ([ADR-0033](../05-decisions/0033-automatic-transfer-target.md)).
+- **Derived before the run:** in EXP-0023's scenario at jitter 0 the choice is
+  the named target (every follower tied); a server down for two election
+  timeouts is passed over by a leader that has heard from its live members, so
+  the chosen transfer completes where the named one aborts.
+- **Development seeds 1–100, not the result:** without loss `down-target`
+  aborted in all 800 runs and `down-auto` completed in all 800, unavailable for
+  4–6 ticks against 20–114. Replace these with the held-out numbers after the
+  run.
+- **Honest limits:** the leader sees only the log and recent replies; a server
+  that fails within a window of the request can still be chosen, and then the
+  transfer aborts as a named one would.
 
 ## 13. How it is verified
 

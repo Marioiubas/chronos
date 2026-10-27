@@ -3,7 +3,7 @@ title: "Working glossary"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -65,6 +65,9 @@ tags: [chronos]
 | Leadership transfer | Ongaro's extension (2014, §3.10): a leader stops accepting client requests, catches a chosen follower up, and tells it to start an election at once, so a planned step-down costs a vote round instead of an election timeout (ADR-0019) |
 | TimeoutNow | The message a transferring leader sends its caught-up target; it has the same effect as the target's election timer firing |
 | Lost target | A transfer's target that is down; the transfer can only abort, after the minimum election timeout |
+| Automatic transfer | A transfer whose target the leader chooses itself, once, when it accepts the request (`AutoTransfer`, v1.22, ADR-0033): the most caught-up member it heard from lately; then a named transfer to it |
+| Heard from lately | Of a member, at its leader: the leader received an `AppendReply` of its own term from it (a refusal counts) within the minimum election timeout of its own clock, or, for a member not heard from yet in this leadership, the leader was elected within it (ADR-0033) |
+| Most caught-up member | Among the members heard from lately other than the leader, the one with the highest match index, ties to the first after the leader in server order, wrapping around (ADR-0033) |
 | Snapshot | A server's state machine at a log index: the key-value state, the client sessions, and how many commands ran, with the index and term it covers; it replaces every entry up to that index (Ongaro 2014, chapter 5; ADR-0020) |
 | Log compaction | Discarding applied entries that a snapshot covers, so the log stays short; in Chronos, once a server has applied `snapshot=N` entries since its last snapshot |
 | InstallSnapshot | The message a leader sends a peer whose next entry it has already discarded; the peer keeps a matching suffix or discards its log, and loads the snapshot |

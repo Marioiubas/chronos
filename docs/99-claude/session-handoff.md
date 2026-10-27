@@ -3,7 +3,7 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -11,8 +11,19 @@ tags: [chronos]
 
 ## Current state (2026-10-27)
 
-**v0.1 through v1.21 are complete; v1.22 is next.** The owner chose each
-milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.21 are complete; v1.22 is built and not yet gated.** The
+owner chose each milestone after the original roadmap ended at v1.0.
+- **v1.22 transfers to an automatic target (in progress):**
+  [ADR-0033](../05-decisions/0033-automatic-transfer-target.md),
+  [EXP-0037](../06-experiments/EXP-0037-automatic-transfer-target.md)
+  (drafted with its four plans, not run), and the
+  [v1.22 journal](../07-journal/2026-10-27-v1.22-automatic-transfer.md).
+  EXP-0037 must be pre-registered (pushed) before any run on seeds 101–200,
+  and H1's ten `diff`s run before any hypothesis is read; then the probe
+  record, three Xvfb walkthroughs (with no options, `spares=1`, and
+  `leasevote=on`; the seventh screenshot shows Transfer (auto) in the
+  inspector), and the gate, which regenerates EXP-0023's and EXP-0030's
+  datasets above all.
 - **v1.21 membership, continued:**
   [ADR-0032](../05-decisions/0032-joint-consensus-and-catch-up-ahead.md),
   [EXP-0036](../06-experiments/EXP-0036-catch-up-ahead-and-joint-consensus.md)
@@ -162,7 +173,8 @@ directory; with clients it hands one a write and another a read, with
 `expiry=T` too it cuts the first client off for longer than the timeout, with
 `lease=B` it shows the leader's lease and halves its clock, and with `fifo=on`
 (and a window of at least 2) it loses a client's write so that the next one is
-held. Run it under `timeout 300`; a failed
+held. Since v1.22 it also asks the leader for an automatic transfer with the
+inspector's Transfer (auto). Run it under `timeout 300`; a failed
 walkthrough exits with status 1. `render` gives a headless PNG without any display.
 
 Use a full JDK 25 or newer. Refer to [setup](../01-project/setup.md).
@@ -216,6 +228,17 @@ will build them in parallel; the lead reviews, fixes, and integrates them in
 order, each still with its ADR first, a pre-registered experiment, a probe,
 and a gate. The plans live in the session's scratch space, not in the
 repository; what reaches the branch is recorded in each milestone's journal.
+
+**Lessons from v1.22 (the builder's):**
+- The walkthrough clicks while Play runs on wall-clock time, so its ticks and
+  leaders differ from run to run (the planner's n5 chose n1; the builder's n1
+  chose n2). Parity, not the ticks, is what it checks.
+- A container restart can kill a foreground `verify`: check that the log ends
+  with "complete JDK-only verification" before committing, and rerun it if
+  not.
+- When a reviewed prototype diff applies cleanly to the build (`git apply
+  --check`), applying it and reviewing the result is faster and safer than
+  retyping it; the audit's fixes then go on top as separate edits.
 
 **Lessons from v1.21 (the builder's):**
 - A long check that ends while the machine restarts can still be trusted, but

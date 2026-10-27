@@ -3,7 +3,7 @@ title: "Raft invariants and evidence boundaries"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -29,6 +29,7 @@ member's durable log at the end of a run. Evidence:
 | Commit/apply discipline | Applied index ≤ commit index ≤ last local log index; monotonic advancement | Apply order is traced (1, 2, 3, … per incarnation); commit bounds are enforced in `RaftNode` and checked by scripted-peer tests |
 | Sessions and registrations (v1.12, [ADR-0023](../05-decisions/0023-session-expiry.md); v1.19, [ADR-0030](../05-decisions/0030-sessions-continued.md)) | A request runs only in a session open for its client; every node removes the same sessions just before an index. A registration opens a session only while no session it opened is open, and is a duplicate only while one is, alike on every node; an eviction takes the least recently used open session, only just before a registration that opens one; each removal is evicted or expired by time alike on every node | Trace, per node incarnation, with a snapshot's sessions replayed from the first node's applied entries. A registration is not held to "a request runs at most once": after its session is gone a copy may open another. Not monitored: the bound itself (the trace has no configuration); `sessions_peak` measures it |
 | Configuration discipline (v1.10, [ADR-0021](../05-decisions/0021-membership-changes.md); v1.21, [ADR-0032](../05-decisions/0032-joint-consensus-and-catch-up-ahead.md)) | A leader appends a configuration entry only one server apart from its latest simple membership, into a joint membership C_old,new that leaves it, or out of a joint membership to its incoming half C_new, and only after applying the entry its membership comes from and an entry of its term. A joint membership's majority is a majority of each half | Trace, per node, across crashes (`mayChangeTo`); leader legitimacy and the final-log check count a majority of each half of a joint membership. Not monitored: that a committed change matches the membership a leader reports |
+| Transfer discipline (v1.8, [ADR-0019](../05-decisions/0019-leadership-transfer.md); v1.22, [ADR-0033](../05-decisions/0033-automatic-transfer-target.md)) | A node starts a leadership transfer only while it leads that term, appends nothing until the transfer ends, and, since v1.22, transfers only to another member of its latest membership, whether the target was named or chosen | Trace, since v1.8 (leading the term, nothing appended while transferring); the target rule since v1.22 (a transfer to itself, or to a server outside its latest membership, is a violation; without memberships, a transfer to itself) |
 | FIFO client order (v1.17, [ADR-0028](../05-decisions/0028-fifo-client-order.md)) | A request whose entry names the client's write before it runs only after that write ran | Trace, since v1.17, per node incarnation: the write must be among those the incarnation ran, or those a snapshot it installed or restored covers. Duplicates and expired copies run nothing and are not checked. Not a full FIFO check: a write that names nobody is not checked, and `reordered_writes` measures order over first executions |
 
 **Which configurations can be in use together (v1.21, an argument, not a

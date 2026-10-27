@@ -3,7 +3,7 @@ title: "Incremental Raft development roadmap"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-22
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -58,8 +58,12 @@ clients that reuse a sequence number when they retry. Linearizable read-only
 queries (ReadIndex, §6.4) arrived in v1.7
 ([ADR-0018](../05-decisions/0018-read-only-queries.md)), at the leader;
 lease-based reads followed in v1.13. Leadership transfer (§3.10) arrived in v1.8
-([ADR-0019](../05-decisions/0019-leadership-transfer.md)), without the §4.2.3
-rule on real votes. Snapshots and log compaction (chapter 5) arrived in v1.9
+([ADR-0019](../05-decisions/0019-leadership-transfer.md)), to a named target and
+without the §4.2.3 rule on real votes, which v1.10 added as an option with the
+transfer's flag. Since v1.22
+([ADR-0033](../05-decisions/0033-automatic-transfer-target.md)) the leader can
+choose the target itself: the most caught-up member it heard from within the
+minimum election timeout, chosen once. Snapshots and log compaction (chapter 5) arrived in v1.9
 ([ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md)): per-server
 snapshots of the key-value state and the sessions, `InstallSnapshot` in one
 message, no byte sizes. Membership changes (chapter 4) arrived in v1.10

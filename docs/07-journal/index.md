@@ -3,7 +3,7 @@ title: "Development journal"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -43,6 +43,7 @@ explain-back observations separately from generated code explanations.
 - [2026-10-24 — v1.19 sessions, continued](2026-10-24-v1.19-sessions-continued.md)
 - [2026-10-24 — v1.20 availability with client load](2026-10-24-v1.20-commands-that-commit.md)
 - [2026-10-24 — v1.21 membership, continued](2026-10-24-v1.21-joint-consensus.md)
+- [2026-10-27 — v1.22 transfers to an automatic target](2026-10-27-v1.22-automatic-transfer.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

@@ -103,7 +103,9 @@ lease.
    `AutoTransfer`, and a script line `transfer NODE auto`.
 9. **No change to any vote rule.** The experiment measures transfers under the
    vote lease.
-10. **A pre-registered experiment (EXP-0037)** against EXP-0023's named targets.
+10. **A pre-registered experiment
+    ([EXP-0037](../06-experiments/EXP-0037-automatic-transfer-target.md))** against
+    EXP-0023's named targets.
 
 ## Alternatives
 

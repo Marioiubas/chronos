@@ -3,7 +3,7 @@ title: "Current UML class diagram"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -1583,3 +1583,60 @@ a membership. `learners` holds the servers the change in progress catches up
 (one for an addition, several for a joint change); `catchingUp` holds the
 servers caught up ahead, cleared on a step-down and a recovery
 ([ADR-0032](../05-decisions/0032-joint-consensus-and-catch-up-ahead.md)).
+
+## Automatic transfer targets (v1.22)
+
+```mermaid
+classDiagram
+    class AutoTransfer {
+        <<record>>
+    }
+    class AutoTransferRejected {
+        <<record>>
+        +Reason reason
+    }
+    class TransferLeadership {
+        <<record>>
+        +NodeId target
+    }
+    class TransferStarted {
+        <<record>>
+        +long term
+        +NodeId target
+    }
+    class RaftNode {
+        -SimTime leaderSince
+        -TreeMap~NodeId, SimTime~ lastReply
+        -startAutoTransfer(NodeContext)
+        -mostCaughtUpMember(NodeContext) Optional~NodeId~
+        -heardFromLately(NodeContext, NodeId) boolean
+        -transferBusy() boolean
+        -startTransfer(NodeContext, NodeId)
+    }
+    class LabAction {
+        <<sealed interface>>
+        +line() String
+    }
+    class LabAction_AutoTransfer {
+        <<record>>
+        +SimTime at
+        +NodeId node
+    }
+    RaftNode ..> AutoTransfer : input
+    RaftNode ..> TransferLeadership : input
+    RaftNode ..> TransferStarted : observes, names the choice
+    RaftNode ..> AutoTransferRejected : observes
+    LabAction <|.. LabAction_AutoTransfer
+    LabAction_AutoTransfer ..> AutoTransfer : handed to its node
+```
+
+`AutoTransfer` has no fields: the leader chooses the target. `AutoTransferRejected`'s
+`Reason` is `NOT_LEADER`, `BUSY`, or `NO_TARGET`. `startAutoTransfer` refuses
+under `transferBusy()`, the clause `startTransfer` uses too, chooses with
+`mostCaughtUpMember` (the highest `matchIndex` among the members other than
+itself for which `heardFromLately` holds, in the membership's order from the
+member after the leader), and then calls `startTransfer` with the choice.
+`leaderSince` and `lastReply` are set and cleared by `becomeLeader` and read
+only while leading. `LabAction_AutoTransfer` stands for the nested record
+`LabAction.AutoTransfer`, whose script line is `transfer NODE auto`
+([ADR-0033](../05-decisions/0033-automatic-transfer-target.md)).

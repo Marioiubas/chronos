@@ -24,7 +24,8 @@ EXP-0032); v1.18 clocks, continued (ADR-0029, EXP-0033); v1.19 sessions,
 continued (ADR-0030, EXP-0034); v1.20 availability with client load (ADR-0031,
 EXP-0035); v1.21 catching up ahead and joint consensus (ADR-0032, EXP-0036).
 **In progress:** the eleven milestones the owner chose after v1.17, in order
-(backlog): v1.22 transfers to an automatic target, next; then v1.23 to v1.28.
+(backlog): v1.22 transfers to an automatic target (ADR-0033; EXP-0037 drafted),
+built and not yet gated; then v1.23 to v1.28.
 Each needs an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are
@@ -89,8 +90,9 @@ and `lab` also take `prevote=on` and `checkquorum=on`),
 client on the network retries after a leader crash; ADR-0016),
 `java -jar build/chronos.jar stale-read local` (or `read-index`; a reader cut off with
 the old leader; ADR-0018),
-`java -jar build/chronos.jar handover transfer` (or `crash`, `lost-target`; a leader
-going down for maintenance; ADR-0019),
+`java -jar build/chronos.jar handover transfer` (or `crash`, `lost-target`, `auto`,
+`down-target`, `down-auto`; a leader going down for maintenance; ADR-0019, ADR-0033; lab
+scripts also take `transfer NODE auto`, the inspector's Transfer (auto)),
 `java -jar build/chronos.jar catch-up snapshot=8` (a server recovers far behind; without
 `snapshot=N` the leader resends every missed entry; the Raft demos and `lab` take
 `snapshot=N` too; ADR-0020),

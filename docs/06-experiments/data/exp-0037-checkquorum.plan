@@ -1,0 +1,18 @@
+# chronos-experiment/1 name=exp-0037-checkquorum
+scenario handover-transfer-checkquorum
+scenario handover-crash-checkquorum
+scenario handover-lost-target-checkquorum
+scenario handover-transfer-prevote-checkquorum
+scenario handover-crash-prevote-checkquorum
+scenario handover-lost-target-prevote-checkquorum
+scenario handover-auto-checkquorum
+scenario handover-auto-prevote-checkquorum
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+conditions jitter=1 loss=100
+chart transfers_completed
+chart client_requests
+series available
+metrics clients
+metrics transfers

@@ -3,7 +3,7 @@ title: "Design defense questions"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -149,6 +149,17 @@ tags: [chronos]
   if one of the five places that count a majority counted C_new alone?
 - Why does a server caught up ahead have no deadline, and why is it forgotten
   when the leader changes?
+- Why does an automatic transfer choose its target once, when the leader
+  accepts the request, and not again before `TimeoutNow`?
+- Why does the leader rank members by their match index and not by their next
+  index, as hashicorp/raft does?
+- What does "available" mean for an automatic transfer, and what can the
+  leader not see with it (a server that fails just after its latest reply; a
+  leadership's first round trip)?
+- Why did the §4.2.3 rule need no new code in v1.22, and what does EXP-0037
+  measure about it?
+- Why does EXP-0023's scenario show almost no difference between a named and
+  a chosen target, and where does the choice matter?
 - Why can a 3-node majority side stay leaderless longer than a 5-node cluster?
 - What does `RaftCluster` do, and why does it have no method that changes a node?
 - Why does the laboratory window never see a `RaftNode`, and what enforces that?

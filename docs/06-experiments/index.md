@@ -3,7 +3,7 @@ title: "Experiment register"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -51,6 +51,7 @@ and [template](../90-templates/experiment-template.md).
 | [EXP-0034](EXP-0034-sessions-continued.md) | Do clients that keep a registration's number open exactly one session each under loss, how much less often does a steady client lose its session when keep-alives are retried (with and without a leader clock that drifts), and what does an LRU bound of 5, 4, or 3 open sessions cost? | Verified (10 800 runs, seeds 101–200): retried clients opened one session per registration, and their copies were EXP-0027's extra sessions; retried keep-alives lost the steady client's session in 5, 28, and 4 runs against 19, 39, and 28; the bound held everywhere; RB3 not supported (a late first election evicted a live client at bound 5 without loss) |
 | [EXP-0035](EXP-0035-commands-that-commit.md) | With a client handed a write every 10 or 5 ticks, does load change `unavailable_ticks` and `unconfirmed_ticks` from EXP-0029's idle runs, how often does a confirmed leader go a whole window without committing a client command, and does writing twice as often change that? | Verified (6000 runs, seeds 101–200): the control repeated EXP-0029; load cut unavailable ticks at 300‰ from 53.23 to 23.54 (plain); stalled ticks exceeded unconfirmed ones by 24 to 28 a run at 300‰; writing every 5 ticks cut stalls to a tenth; H0–H7 supported |
 | [EXP-0036](EXP-0036-catch-up-ahead-and-joint-consensus.md) | What changes when a leader has caught a server up for 100 ticks before it is asked to add it (EXP-0025's additions over distance as the control), and how long does replacing two of three members take in four single-server changes or in one joint change, and at what cost in availability? | Verified (5200 runs, seeds 101–200): the control repeated EXP-0025; at jitter 0 a server caught up for 100 ticks was added in 4 ticks in 99 of 100 runs at latency 2 (add: 8) and in 85 and 52 of 100 runs at latency 10 and 12, where every plain addition aborted; replacing two of three members took exactly 12×latency in four steps and 6×latency in one joint change, with no unavailable tick without loss; H0–H8 supported, H9 not (one run's last write was answered after the run's end) |
+| [EXP-0037](EXP-0037-automatic-transfer-target.md) | In EXP-0023's maintenance scenario, what does letting the leader choose its transfer's target (the most caught-up member it heard from lately) change against the named target; with the server after the leader down for two election timeouts, what does naming it cost against letting the leader choose; and does a transfer, named or chosen, run under the vote lease as without it? | Drafted for pre-registration: four plans, 9600 runs on seeds 101–200 (EXP-0023's two plans with `auto` arms appended, whose first 1800 rows must repeat EXP-0023's; `down-target` against `down-auto` in four configurations; transfers, crashes, and lost targets under the vote lease); hypotheses H0–H6; not run |
 
 Build duration is not a simulation benchmark. Deterministic repeatability is not
 Raft correctness, real distributed performance, or a production reliability claim.

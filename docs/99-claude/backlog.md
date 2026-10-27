@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -190,6 +190,14 @@ plans record.
   change; and learners that serve reads with relaxed consistency (§4.2.1).
 - [ ] v1.22 **transfers to an automatic target,** the most caught-up follower
   (EXP-0023).
+  Built: [ADR-0033](../05-decisions/0033-automatic-transfer-target.md), the
+  `AutoTransfer` input and `AutoTransferRejected`, the monitor's target rule,
+  the `handover auto`, `down-target`, and `down-auto` demos, Transfer (auto) in
+  the laboratory's inspector and `transfer NODE auto`, tests, fixtures, and the
+  [v1.22 journal](../07-journal/2026-10-27-v1.22-automatic-transfer.md);
+  [EXP-0037](../06-experiments/EXP-0037-automatic-transfer-target.md)
+  drafted, not run; the gate has not run. New candidate from its ADR: a
+  transfer target by preference (load, place), after per-link latency (v1.24).
 - [ ] v1.23 **message sizes and chunked snapshots,** and no snapshot for a
   follower one reply behind (EXP-0024).
 - [ ] v1.24 **per-link latency,** so that a follower read can be nearer than
@@ -204,7 +212,7 @@ plans record.
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
-- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–95.
+- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–99.
 - [ ] Rewrite and rehearse the [presentation draft](../10-presentation/presentation-outline.md),
   including the AI-assistance slide, using the [rehearsal checklist](../10-presentation/rehearsal-checklist.md).
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.

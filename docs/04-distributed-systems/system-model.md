@@ -3,7 +3,7 @@ title: "Distributed-system and failure model"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -146,6 +146,16 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   lives as long as the leader's leadership. A learner counts in no majority.
   Removed servers are not shut down by the protocol; the replace demos stop
   them on purpose (§4.1).
+- **What a leader knows of a member's liveness (v1.22, ADR-0033).** Only
+  when it last received an `AppendReply` of its own term from it (a refusal
+  counts), in its own clock. An automatic transfer counts a member as
+  available when that was within the minimum election timeout, or, for a
+  member not heard from yet in this leadership, when the leader was elected
+  within it. A server that fails just after its latest reply looks available
+  for up to a window, and in a leadership's first round trip every member
+  does; a live member whose replies were all lost for a window looks gone.
+  It is a heuristic for choosing a target, never a safety rule: a transfer is
+  safe whoever is chosen.
 - **Membership changes from the laboratory (v1.15, ADR-0026).** The same
   `AddServer` and `RemoveServer` inputs as scenarios, handed to a named
   server at a tick; nothing in the model changed.

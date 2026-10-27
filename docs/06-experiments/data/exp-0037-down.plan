@@ -1,0 +1,18 @@
+# chronos-experiment/1 name=exp-0037-down
+scenario handover-down-target
+scenario handover-down-auto
+scenario handover-down-target-prevote
+scenario handover-down-auto-prevote
+scenario handover-down-target-checkquorum
+scenario handover-down-auto-checkquorum
+scenario handover-down-target-prevote-checkquorum
+scenario handover-down-auto-prevote-checkquorum
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+conditions jitter=1 loss=100
+chart transfers_completed
+chart client_requests
+series available
+metrics clients
+metrics transfers

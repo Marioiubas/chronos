@@ -3,7 +3,7 @@ title: "OOP design decisions mapped to code"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -1233,6 +1233,39 @@ two sets at once, C_old,new, whose every majority is a majority of each.
   recovery, like ADR-0021's learner. Durable learners would survive a leader
   change but need a third set in every configuration and entries of their
   own; the experiment measures what the volatile version costs.
+
+## v1.22: a separate request, and a choice made once
+
+An automatic transfer (ADR-0033; Ongaro 2014, §3.10) lets the leader choose
+its target among the members it heard from lately.
+- **A separate input and refusal rather than a nullable target:**
+  `AutoTransfer()` and `AutoTransferRejected(reason)` sit beside
+  `TransferLeadership(target)` and `TransferRejected(target, reason)`. A null
+  target in `TransferLeadership` would have meant "choose", and every reader of
+  the record would have had to know it; a refusal would have needed a target it
+  does not have. With two records nothing existing changes, so no trace or
+  fixture changes, and the refusal has its own `Reason` enum (`NOT_LEADER`,
+  `BUSY`, `NO_TARGET`), as `CatchUpRejected` has.
+- **The choice is made once, then the named transfer runs:**
+  `startAutoTransfer` chooses and calls `startTransfer` with the choice, so
+  steps 1 to 3, the abort, the hint, the lease, and held writes have one
+  implementation. The busy rule is one private method, `transferBusy()`, used
+  by both requests, so the two cannot drift apart. A transferring leader
+  appends nothing, so the chosen member's lead can only hold; choosing again
+  could win at most one round trip and would need a way to report a changed
+  target.
+- **The match index, not the next index:** the match index is what a member
+  has said it stores; the next index is the leader's guess, equal for every
+  member at the start of a leadership (hashicorp/raft ranks by it; A1's
+  second part shows the difference).
+- **What "heard from lately" costs in state:** a `TreeMap` of each member's
+  latest reply time and the tick of the election, both volatile and reset
+  when the server becomes leader, read only by the choice. Deterministic
+  iteration: the membership's `TreeSet` from the member after the leader,
+  wrapping around.
+- **The inspector, not the toolbar:** the toolbar is full at 1440 pixels, so
+  Transfer (auto) is a control row in the inspector, below Add to cluster and
+  Remove from cluster; it needs no selection.
 
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

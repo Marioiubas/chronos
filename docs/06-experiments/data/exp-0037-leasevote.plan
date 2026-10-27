@@ -1,0 +1,18 @@
+# chronos-experiment/1 name=exp-0037-leasevote
+scenario handover-transfer-leasevote
+scenario handover-crash-leasevote
+scenario handover-lost-target-leasevote
+scenario handover-auto-leasevote
+scenario handover-transfer-prevote-leasevote
+scenario handover-crash-prevote-leasevote
+scenario handover-lost-target-prevote-leasevote
+scenario handover-auto-prevote-leasevote
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+conditions jitter=1 loss=100
+chart transfers_completed
+chart client_requests
+series available
+metrics clients
+metrics transfers
