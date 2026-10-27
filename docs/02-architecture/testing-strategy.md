@@ -959,6 +959,68 @@ would hide.
   311), in `verify`. Every earlier fixture is unchanged.
 - **Experiment:** EXP-0035, run on the held-out seeds (H0–H7 supported).
 
+## Joint consensus and catching up ahead (v1.21, implemented)
+
+- **Values** (`JointConsensusTest` J0): `n1,n2,n3->n1,n4,n5` prints with the
+  outgoing half first; its members are both halves; `{n1,n2,n3}` and
+  `{n1,n4,n5}` are not majorities, `{n2,n3,n4,n5}` and `{n1,n2,n4}` are;
+  `leaving()`; the allowed transitions (into a joint membership that leaves
+  the simple one, out of it to its incoming half, never straight from C_old
+  to C_new); a joint membership refuses `with` and a simple one `leaving`;
+  invalid joint memberships and joint or empty targets are refused.
+- **The monitor** (`RaftValuesTest` M1, hand-built traces): entering and
+  leaving a joint membership is allowed; going back to C_old, going on to
+  C_new before C_old,new was applied, and going from C_old to C_new straight
+  are violations; a leader elected with C_old's majority only ("not a majority
+  of both halves of ..."); final logs whose applied entries lack a majority of
+  one half.
+- **Server rules** (`JointConsensusTest`, scripted peers, every tick derived
+  by hand):
+  - J1: a joint change catches both new servers up, appends C_old,new at
+    t=13, commits nothing with C_new's majority alone (t=15), commits it with
+    both (t=16), appends C_new at once to the new members only, and ends at
+    t=18; J1b: the slowest learner sets the timer (abort at t=16); J1c: a
+    target with no new server is ready at once;
+  - J2 and J2b: a candidate in C_old,new asks all four others and needs both
+    majorities, and loses with C_new's alone; J2's heir of a later term
+    refuses a removal and a transfer for the joint configuration alone
+    (t=12), then appends C_new for a change it did not start;
+  - J3: a leader outside C_new stops counting itself and steps down when C_new
+    commits; J4: everything else is refused while joint, for a starter and for
+    an heir; J4b: an heir refuses a change and a transfer until its own C_new
+    commits (t=15), then starts them (t=17); J10: an inherited uncommitted
+    entry of an earlier term still makes a change wait;
+  - J5: a server only in C_old still stands; J6: snapshots, recoveries,
+    truncations, and an installed snapshot keep and restore joint
+    configurations, and a kept C_new above the snapshot stays;
+  - J7, J8, J9: a server caught up ahead gets its first entries on the
+    input's tick, makes an addition ready at once, has no deadline, survives
+    an aborted addition, and is forgotten on a step-down and on a recovery;
+    once added it is no longer caught up ahead.
+- **Each call site of `Membership.isMajority` has its own test.** "One method
+  carries the joint rule" holds only while every decision calls it, so a test
+  fails when any one of the five call sites counts C_new alone: commitment
+  (J1), votes and pre-votes (J2b), and CheckQuorum, the lease, and ReadIndex
+  confirmations (J11). J11 (`decisionsNeedBothHalvesAcrossACut`) cuts a
+  `RaftCluster` so the leader holds C_new but no majority of C_old, in three
+  configurations: it answers 2 lease reads (under the lease it held before the
+  cut) and no ReadIndex read, and steps down under CheckQuorum at t=95.
+- **Property test** (P1): 1056 joint changes to four targets (the leader
+  staying, the leader replaced, no server in common, all six), under six
+  faults (none, the leader crashed or cut off, a new server crashed, another
+  member crashed, the leader and a new server cut off), in 22 configurations
+  (PreVote, CheckQuorum, the vote lease, snapshots, a lease bound with read
+  batching), seeds 1–2: no violation by either monitor, and every target
+  committed.
+- **Demo** (`MembershipScenarioTest` S1, S2): the ahead addition commits 2L
+  after its request; four steps take 12L and one joint change 6L; removed
+  servers are stopped the tick after their removal commits; other sizes and
+  every configuration over seeds.
+- **Fixtures:** `membership-add-ahead`, `membership-replace`, and
+  `membership-replace-joint` traces at seed 0, and a joint plan's run table,
+  hand-checked, in `verify`. Every earlier fixture is unchanged.
+- **Experiment:** EXP-0036, drafted (not run).
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action

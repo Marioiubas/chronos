@@ -574,6 +574,36 @@ and `pipeline 4 fifo=on seed=1 jitter=2` (`held=5 reordered=0`), n4's
   reach the leader through a refusal, some commit twice); one cluster, one
   timing, jitter 0, no drift.
 
+## 12t. Result 21: four steps or one joint change (EXP-0036)
+
+**Shows:** the timeline of the two configuration entries in the golden master
+`membership replace-joint` (C_old,new `n1,n2,n3->n1,n4,n5` appended at t=64
+and committed at t=68, C_new appended at t=68 to n4 and n5 only, committed at
+t=72), beside the four steps of `membership replace` (committed at 68, 76,
+80, and 84), and the `membership_ticks` chart from
+[EXP-0036](../06-experiments/EXP-0036-catch-up-ahead-and-joint-consensus.md),
+once it has run on the held-out seeds. Until then the slide has no result.
+
+**Notes:**
+- **New in v1.21:** joint consensus as an input (`JointChange`; Ongaro,
+  §4.3): every decision during C_old,new needs a majority of each half, and
+  any leader whose latest configuration is a committed C_old,new appends
+  C_new. Single-server changes stay the default, as the dissertation
+  recommends ([ADR-0032](../05-decisions/0032-joint-consensus-and-catch-up-ahead.md)).
+- **Derived before the run:** four steps take 12×latency (an addition 4L,
+  a removal 2L) and one joint change 6×latency (catch-up, C_old,new, C_new):
+  24 and 12 ticks at latency 2 in the golden masters.
+- **Also new:** a leader can catch a server up ahead of its change
+  (`CatchUp`), so the addition itself takes one round trip.
+- **Development seeds 1–100, not the result:** at jitter 0 the steps took
+  exactly 12L and the joint change exactly 6L in all 400 runs; at jitter 0
+  ahead additions committed in 83 and 38 of 100 runs at latency 10 and 12,
+  where every plain addition aborted. Replace these with the held-out numbers after
+  the run.
+- **Honest limits:** a joint change cannot be abandoned once C_old,new is
+  appended; a catch-up ahead is forgotten when the leader changes; no
+  laboratory control for either input.
+
 ## 13. How it is verified
 
 **Shows:** the `verify` output (test count, architecture, docs, golden-master

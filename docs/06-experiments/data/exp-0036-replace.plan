@@ -1,0 +1,13 @@
+# chronos-experiment/1 name=exp-0036-replace
+scenario membership-replace
+scenario membership-replace-joint
+cluster nodes=5 timeout=20-40 heartbeat=8 latency=2
+cluster nodes=5 timeout=20-40 heartbeat=8 latency=6
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+conditions jitter=1 loss=100
+chart membership_ticks
+series available
+metrics clients
+metrics membership

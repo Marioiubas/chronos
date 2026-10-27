@@ -1,0 +1,20 @@
+# chronos-experiment/1 name=exp-0036-ahead
+scenario membership-add
+scenario membership-add-ahead
+cluster nodes=5 timeout=20-60 heartbeat=8 latency=2 snapshot=0
+cluster nodes=5 timeout=20-60 heartbeat=8 latency=6 snapshot=0
+cluster nodes=5 timeout=20-60 heartbeat=8 latency=9 snapshot=0
+cluster nodes=5 timeout=20-60 heartbeat=8 latency=10 snapshot=0
+cluster nodes=5 timeout=20-60 heartbeat=8 latency=12 snapshot=0
+cluster nodes=5 timeout=20-60 heartbeat=8 latency=2 snapshot=2
+cluster nodes=5 timeout=20-60 heartbeat=8 latency=6 snapshot=2
+cluster nodes=5 timeout=20-60 heartbeat=8 latency=9 snapshot=2
+cluster nodes=5 timeout=20-60 heartbeat=8 latency=10 snapshot=2
+cluster nodes=5 timeout=20-60 heartbeat=8 latency=12 snapshot=2
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+chart membership_committed
+chart membership_ticks
+metrics membership
+metrics snapshots

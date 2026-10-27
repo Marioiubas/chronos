@@ -1509,3 +1509,77 @@ its current term, -1 for none; it is cleared on a new term and on a crash,
 as `heard` is. `committing` reads it only for the available leader. The load
 is eight lab scripts in `docs/06-experiments/data`, not new classes
 ([ADR-0031](../05-decisions/0031-commands-that-commit.md)).
+
+## Joint consensus and catching up ahead (v1.21)
+
+```mermaid
+classDiagram
+    class Membership {
+        <<record>>
+        +SortedSet~NodeId~ incoming
+        +SortedSet~NodeId~ outgoing
+        +members() SortedSet~NodeId~
+        +isJoint() boolean
+        +contains(NodeId) boolean
+        +isMajority(Collection~NodeId~) boolean
+        +jointWith(Membership) Membership
+        +leaving() Membership
+        +mayChangeTo(Membership) boolean
+    }
+    class MembershipChange {
+        <<sealed interface>>
+        +changes(Membership) boolean
+        +applyTo(Membership) Membership
+    }
+    class AddServer {
+        <<record>>
+        +NodeId server
+    }
+    class RemoveServer {
+        <<record>>
+        +NodeId server
+    }
+    class JointChange {
+        <<record>>
+        +Membership target
+    }
+    class CatchUp {
+        <<record>>
+        +NodeId server
+    }
+    class CatchUpStarted {
+        <<record>>
+        +long term
+        +NodeId server
+    }
+    class CatchUpRejected {
+        <<record>>
+        +NodeId server
+        +Reason reason
+    }
+    class RaftNode {
+        -TreeSet~NodeId~ learners
+        -TreeSet~NodeId~ catchingUp
+        -startCatchUp(NodeContext, NodeId)
+        -leaveJointConfiguration(NodeContext)
+        -ownConfigurationUncommitted() boolean
+        -slowestLearner() long
+    }
+    MembershipChange <|.. AddServer
+    MembershipChange <|.. RemoveServer
+    MembershipChange <|.. JointChange
+    JointChange --> Membership : target, simple
+    RaftNode --> Membership : latest configuration
+    RaftNode ..> CatchUp : input
+    RaftNode ..> CatchUpStarted : observes
+    RaftNode ..> CatchUpRejected : observes
+```
+
+A simple membership has no `outgoing` members. C_old,new has C_old as
+`outgoing` and C_new as `incoming`, prints as `n1,n2,n3->n1,n4,n5`, and its
+`isMajority` needs a majority of each half; every majority in `RaftNode` goes
+through it. `MembershipChange` no longer has `server()`: a joint change names
+a membership. `learners` holds the servers the change in progress catches up
+(one for an addition, several for a joint change); `catchingUp` holds the
+servers caught up ahead, cleared on a step-down and a recovery
+([ADR-0032](../05-decisions/0032-joint-consensus-and-catch-up-ahead.md)).

@@ -410,6 +410,33 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     `experiment-committing-timeline.csv`, and the 77 and 72 of replicate at
     seed 3 and 300‰. Explain why idle ticks after a demo's last command count
     as stalled.
+92. **Four steps or one joint change (v1.21):** from the golden masters
+    `membership-replace.trace` and `membership-replace-joint.trace`, derive
+    12×latency for the four single-server steps (4L for each addition, 2L for
+    each removal) and 6×latency for the joint change (one round trip each to
+    catch up, to commit C_old,new, and to commit C_new): 24 and 12 ticks at
+    latency 2. Say which acknowledgement commits C_old,new at t=68, and why n2
+    and n3 end with `commit=4`.
+93. **A learner caught up ahead (v1.21):** derive EXP-0036's
+    membership_ticks = 2L + w from `RaftNode.startChange` and `catchUp`, and
+    check it on `membership-add-ahead.trace` (w = 0, 4 ticks). Then find, on a
+    development seed at latency 12, a run where an entry appended near the
+    request makes w ≥ 20 and the addition abort, and say which timer fires
+    first.
+94. **C_old and C_new never decide alone (v1.21):** using the lemma in
+    [Raft invariants](../04-distributed-systems/raft-invariants.md), explain
+    why C_new is appended only after C_old,new commits, and why a candidate
+    that knows only C_old cannot win after that. Then use
+    `JointConsensusTest.aJointCandidateWithOnlyTheNewMajorityLoses` and
+    `decisionsNeedBothHalvesAcrossACut` to say what each of the five call sites
+    of `Membership.isMajority` would get wrong if it counted C_new alone.
+95. **Why an heir appends C_new (v1.21):** in
+    `JointConsensusTest.aJointCandidateNeedsBothMajoritiesAndCompletesTheChange`,
+    n1 inherits C_old,new and appends C_new for a change it did not start.
+    Explain what would happen if only the starting leader could leave the
+    joint configuration, and why the heir refuses a removal at t=12 and again
+    at t=15 (`anHeirRefusesChangesUntilItsOwnCNewCommits`) for two different
+    reasons.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

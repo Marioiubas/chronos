@@ -11,8 +11,17 @@ tags: [chronos]
 
 ## Current state (2026-10-27)
 
-**v0.1 through v1.20 are complete; v1.21 is next.** The owner chose each
-milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.20 are complete; v1.21 is built and not yet gated.** The
+owner chose each milestone after the original roadmap ended at v1.0.
+- **v1.21 membership, continued (in progress):**
+  [ADR-0032](../05-decisions/0032-joint-consensus-and-catch-up-ahead.md),
+  [EXP-0036](../06-experiments/EXP-0036-catch-up-ahead-and-joint-consensus.md)
+  (drafted with its two plans, not run), and the
+  [v1.21 journal](../07-journal/2026-10-24-v1.21-joint-consensus.md).
+  EXP-0036 must be pre-registered (pushed) before any run on seeds 101–200,
+  and H1's two `diff`s run before any hypothesis is read; then the probe
+  record, two Xvfb walkthroughs (with no options and with `spares=1`, since
+  the membership controls read `Membership.members()`), and the gate.
 - **v1.20 availability with client load:**
   [ADR-0031](../05-decisions/0031-commands-that-commit.md),
   [EXP-0035](../06-experiments/EXP-0035-commands-that-commit.md) (H0–H7
@@ -210,6 +219,16 @@ will build them in parallel; the lead reviews, fixes, and integrates them in
 order, each still with its ADR first, a pre-registered experiment, a probe,
 and a gate. The plans live in the session's scratch space, not in the
 repository; what reaches the branch is recorded in each milestone's journal.
+
+**Lessons from v1.21 (the builder's):**
+- A long check that ends while the machine restarts can still be trusted, but
+  only after checking that its log ends with the exit status and that no
+  source file is newer than the log.
+- A clause that the plan says no scenario reaches can be checked directly:
+  a scratch jar without b.5's and m1's clauses gave EXP-0036's development
+  tables byte for byte, so they decide nothing there.
+- On a moved base, generated fixtures equal to the prototype's are a cheap
+  first check; the key lines are still checked by hand against the rules.
 
 **Lessons from v1.20 (the builder's):**
 - Check early that a moved base leaves the plan's runs alone. v1.20's plan was

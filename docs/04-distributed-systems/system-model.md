@@ -131,6 +131,21 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   the entry was appended within the window and the membership has not
   changed since. The load comes from lab scripts, through the unchanged
   client; the protocol is unchanged.
+- **Joint configurations and learners (v1.21, ADR-0032).** A configuration
+  may be joint, C_old,new: its members are both halves, and every majority
+  (votes, pre-votes, commitment, CheckQuorum, ReadIndex confirmations, the
+  lease) is a majority of each half (§4.3). A joint change catches its new
+  servers up, appends C_old,new, and once that has committed with an entry of
+  the leader's term, C_new; any leader whose latest configuration is a
+  committed C_old,new appends C_new. Configurations in use together are
+  equal, consecutive, or siblings of one committed configuration, so their
+  majorities meet (an argument, not a proof; see
+  [Raft invariants](raft-invariants.md)). A learner is a server a leader
+  replicates to that is in no configuration: the servers a change catches up,
+  and since v1.21 a server caught up ahead of its change (`CatchUp`), which
+  lives as long as the leader's leadership. A learner counts in no majority.
+  Removed servers are not shut down by the protocol; the replace demos stop
+  them on purpose (§4.1).
 - **Membership changes from the laboratory (v1.15, ADR-0026).** The same
   `AddServer` and `RemoveServer` inputs as scenarios, handed to a named
   server at a tick; nothing in the model changed.
@@ -178,5 +193,5 @@ Different terms can coexist across a partition while commitment remains majority
 
 See [Raft invariants](raft-invariants.md), [development gates](raft-roadmap.md), and
 [primary Raft source](../08-research/sources.md). Fixed membership was the first scope;
-single-server membership changes arrived in v1.10. Joint consensus and Byzantine
-consensus remain deferred.
+single-server membership changes arrived in v1.10, and joint consensus in v1.21.
+Byzantine consensus remains deferred.

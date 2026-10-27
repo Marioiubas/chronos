@@ -24,7 +24,8 @@ EXP-0032); v1.18 clocks, continued (ADR-0029, EXP-0033); v1.19 sessions,
 continued (ADR-0030, EXP-0034); v1.20 availability with client load (ADR-0031,
 EXP-0035).
 **In progress:** the eleven milestones the owner chose after v1.17, in order
-(backlog): v1.21 membership, continued, next; then v1.22 to v1.28.
+(backlog): v1.21 catching up ahead and joint consensus (ADR-0032; EXP-0036
+drafted), built and not yet gated; then v1.22 to v1.28.
 Each needs an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are
@@ -94,9 +95,10 @@ going down for maintenance; ADR-0019),
 `java -jar build/chronos.jar catch-up snapshot=8` (a server recovers far behind; without
 `snapshot=N` the leader resends every missed entry; the Raft demos and `lab` take
 `snapshot=N` too; ADR-0020),
-`java -jar build/chronos.jar membership add` (or `remove`, `remove-leader`; servers
-added and removed one at a time; the Raft demos and `lab` also take `leasevote=on`;
-ADR-0021),
+`java -jar build/chronos.jar membership add` (or `remove`, `remove-leader`, `add-ahead`,
+`replace`, `replace-joint`; servers added and removed one at a time, a spare caught up
+ahead of its addition, or two members replaced step by step or in one joint change; the
+Raft demos and `lab` also take `leasevote=on`; ADR-0021, ADR-0032),
 `java -jar build/chronos.jar pipeline 4` (any window; a client with writes in flight;
 ADR-0022; `fifo=on` gives the client FIFO order, ADR-0028), `java -jar build/chronos.jar
 readers follower` (or `read-index`; readers at followers or at the leader; `lab` also takes

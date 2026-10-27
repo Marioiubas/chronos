@@ -28,7 +28,29 @@ member's durable log at the end of a run. Evidence:
 | State-machine safety | No two nodes apply different commands at the same log index | Trace, since v0.4, across nodes and incarnations |
 | Commit/apply discipline | Applied index ≤ commit index ≤ last local log index; monotonic advancement | Apply order is traced (1, 2, 3, … per incarnation); commit bounds are enforced in `RaftNode` and checked by scripted-peer tests |
 | Sessions and registrations (v1.12, [ADR-0023](../05-decisions/0023-session-expiry.md); v1.19, [ADR-0030](../05-decisions/0030-sessions-continued.md)) | A request runs only in a session open for its client; every node removes the same sessions just before an index. A registration opens a session only while no session it opened is open, and is a duplicate only while one is, alike on every node; an eviction takes the least recently used open session, only just before a registration that opens one; each removal is evicted or expired by time alike on every node | Trace, per node incarnation, with a snapshot's sessions replayed from the first node's applied entries. A registration is not held to "a request runs at most once": after its session is gone a copy may open another. Not monitored: the bound itself (the trace has no configuration); `sessions_peak` measures it |
+| Configuration discipline (v1.10, [ADR-0021](../05-decisions/0021-membership-changes.md); v1.21, [ADR-0032](../05-decisions/0032-joint-consensus-and-catch-up-ahead.md)) | A leader appends a configuration entry only one server apart from its latest simple membership, into a joint membership C_old,new that leaves it, or out of a joint membership to its incoming half C_new, and only after applying the entry its membership comes from and an entry of its term. A joint membership's majority is a majority of each half | Trace, per node, across crashes (`mayChangeTo`); leader legitimacy and the final-log check count a majority of each half of a joint membership. Not monitored: that a committed change matches the membership a leader reports |
 | FIFO client order (v1.17, [ADR-0028](../05-decisions/0028-fifo-client-order.md)) | A request whose entry names the client's write before it runs only after that write ran | Trace, since v1.17, per node incarnation: the write must be among those the incarnation ran, or those a snapshot it installed or restored covers. Duplicates and expired copies run nothing and are not checked. Not a full FIFO check: a write that names nobody is not checked, and `reordered_writes` measures order over first executions |
+
+**Which configurations can be in use together (v1.21, an argument, not a
+proof).** A server uses the latest configuration in its log. Four facts follow
+from the rules of [ADR-0021](../05-decisions/0021-membership-changes.md) and
+[ADR-0032](../05-decisions/0032-joint-consensus-and-catch-up-ahead.md):
+(F1) a leader appends a configuration entry only when its latest one is
+committed, one step at a time: C to C±1, C to (C, C'), or (C, C') to C';
+(F2) the majorities of consecutive configurations meet: any majority of C
+meets any majority of C±1 (§4.1), and every majority of (C, C') contains a
+majority of C and one of C'; (F3) two different
+successors of one committed configuration, appended in different terms, each
+meet it; (F4) once a configuration entry has committed, a candidate whose
+latest configuration is older cannot win, because the voters that stored the
+entry hold a log it lacks. So any two configurations that can elect leaders
+in one term, or decide while another server can win, are equal, consecutive,
+or siblings, and their majorities meet. In particular C_old and C_new never
+decide independently: C_new is appended only after C_old,new has committed,
+and from then on a candidate that knows only C_old cannot win (Ongaro 2014,
+§4.3, Figure 4.8). The monitor checks the consequences (one leader per term,
+the same entry applied at each index) on every traced run; the property test
+P1 and EXP-0036 exercise it.
 
 Indexes are one-based; index 0 with term 0 means "before the first entry". Empty
 logs, stale replies, reordered replies, and even-sized clusters each have explicit

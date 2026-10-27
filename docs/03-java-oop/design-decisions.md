@@ -1199,5 +1199,40 @@ and one more field in the timeline's private `NodeState`.
   code for what eight short data files say, and the second would have
   skipped the client's path, which is part of whether a command commits.
 
+## v1.21: a membership with two halves, not a second type
+
+Joint consensus (ADR-0032; Ongaro 2014, §4.3) needs a configuration that is
+two sets at once, C_old,new, whose every majority is a majority of each.
+- **Two halves in one record:** `Membership` keeps an `incoming` set and an
+  `outgoing` set that is empty for a simple configuration. A separate
+  `JointMembership` type (or an interface with two implementations) would
+  have forced every caller to ask which kind it holds. With one record,
+  `isMajority`, `contains`, and `members()` answer for both kinds, and every
+  majority in `RaftNode` (votes, pre-votes, commitment, CheckQuorum,
+  ReadIndex confirmations, the lease) already goes through `isMajority`: the
+  counterpart of the "about six comparisons" the dissertation says it changed
+  (p. 45). The compact constructor refuses a joint configuration with an
+  empty or identical incoming half, so an invalid one cannot exist.
+- **The price of one method carrying the rule:** a call site that stopped
+  calling it would break safety silently. So each call site has a test that
+  fails when it counts C_new alone (J1, J2b, J11), and the mutation probe
+  checks each one.
+- **Transitions are a method of the value:** `mayChangeTo` says which entry
+  may follow which (one server apart, into a joint configuration that leaves
+  this one, or out of it to its incoming half). The monitor calls it instead
+  of keeping its own copy of the rule.
+- **Opt-in by input, not by a flag:** `JointChange` and `CatchUp` are new
+  inputs beside `AddServer` and `RemoveServer`; no `RaftConfig` field and no
+  command-line option. An input cannot change an old run, so every earlier
+  trace stays as it was, and a flag that turned the single-server inputs
+  into joint changes would still have needed a new input for a change of
+  several servers. `MembershipChange` drops `server()`, which a joint change
+  does not have; callers that need the servers switch over the sealed type.
+- **A catch-up ahead is as volatile as the catch-up inside a change:** a set
+  of servers in the leader's volatile state, cleared on a step-down and on a
+  recovery, like ADR-0021's learner. Durable learners would survive a leader
+  change but need a third set in every configuration and entries of their
+  own; the experiment measures what the volatile version costs.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

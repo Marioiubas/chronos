@@ -66,7 +66,10 @@ message, no byte sizes. Membership changes (chapter 4) arrived in v1.10
 ([ADR-0021](../05-decisions/0021-membership-changes.md)): one server at a time,
 with catch-up rounds for a new server, Ongaro's 2015 rule (a leader commits an
 entry of its term before appending a configuration), and the §4.2.3 vote lease
-as an option; no joint consensus. Client features arrived in v1.11
+as an option. Joint consensus (§4.3) and catching a server up ahead of its
+change (§4.2.1) arrived in v1.21
+([ADR-0032](../05-decisions/0032-joint-consensus-and-catch-up-ahead.md)) as
+inputs beside the single-server ones, which stay the default. Client features arrived in v1.11
 ([ADR-0022](../05-decisions/0022-client-features.md)): several requests in
 flight per client with an acknowledged floor in each session (§6.3), and
 follower reads through a read index from the leader (§6.4). There is no FIFO

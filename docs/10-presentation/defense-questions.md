@@ -3,7 +3,7 @@ title: "Design defense questions"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-21
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -133,6 +133,22 @@ tags: [chronos]
   applied the entries its snapshot covers?
 - EXP-0024: compaction cut the entries carried to a third, yet the messages
   were as many. Why, and what would real message sizes change?
+- Why do single-server membership changes stay the default when joint
+  consensus can do any change in one step? What does each cost, and what did
+  the dissertation recommend?
+- Who appends C_new, and why must a leader that inherited C_old,new append it
+  too, although the change was not its own?
+- What did the v1.21 plan find while writing its safety argument (b.5), and
+  why is a change refused while the leader's own configuration entry is
+  uncommitted, but only waits for an earlier term's?
+- Why does a transfer wait for the leader's own configuration entry to
+  commit, although a transfer at that moment would be safe?
+- What happens when a majority of C_new fails after C_old,new is appended,
+  and why can no change undo it?
+- Why does a candidate in C_old,new need two majorities, and which tests fail
+  if one of the five places that count a majority counted C_new alone?
+- Why does a server caught up ahead have no deadline, and why is it forgotten
+  when the leader changes?
 - Why can a 3-node majority side stay leaderless longer than a 5-node cluster?
 - What does `RaftCluster` do, and why does it have no method that changes a node?
 - Why does the laboratory window never see a `RaftNode`, and what enforces that?

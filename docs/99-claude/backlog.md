@@ -178,6 +178,16 @@ plans record.
   at the leader, and the client's retry target after a timeout.
 - [ ] v1.21 **membership, continued:** catching a new server up before its
   change starts, and joint consensus (EXP-0025).
+  Built: [ADR-0032](../05-decisions/0032-joint-consensus-and-catch-up-ahead.md),
+  the `CatchUp` and `JointChange` inputs, the monitor's joint rules, the
+  `membership add-ahead`, `replace`, and `replace-joint` demos, tests,
+  fixtures, and the
+  [v1.21 journal](../07-journal/2026-10-24-v1.21-joint-consensus.md);
+  [EXP-0036](../06-experiments/EXP-0036-catch-up-ahead-and-joint-consensus.md)
+  drafted, not run; the gate has not run. New candidates from its ADR: a
+  "Replace" control in the laboratory (a joint change by hand); durable
+  learners, kept in the configuration so that a catch-up survives a leader
+  change; and learners that serve reads with relaxed consistency (§4.2.1).
 - [ ] v1.22 **transfers to an automatic target,** the most caught-up follower
   (EXP-0023).
 - [ ] v1.23 **message sizes and chunked snapshots,** and no snapshot for a
@@ -194,7 +204,7 @@ plans record.
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
-- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–91.
+- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–95.
 - [ ] Rewrite and rehearse the [presentation draft](../10-presentation/presentation-outline.md),
   including the AI-assistance slide, using the [rehearsal checklist](../10-presentation/rehearsal-checklist.md).
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.

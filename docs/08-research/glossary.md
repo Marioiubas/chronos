@@ -3,7 +3,7 @@ title: "Working glossary"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-21
+updated: 2026-10-24
 tags: [chronos]
 ---
 
@@ -83,6 +83,10 @@ tags: [chronos]
 | Dataset | A committed run table and summary under `docs/06-experiments/data/`, regenerable byte for byte at its revision |
 | Pre-registration | Committing an experiment's hypotheses and plan before the first run (EXP-0011) |
 | Converged (metric) | 1 when every node ends with the same, fully applied log at the horizon; a snapshot, so it can be 0 mid-election |
+| Learner (non-voting server) | A server a leader replicates to that is in no configuration, so it counts in no majority: the server an addition catches up (Ongaro 2014, §4.2.1; ADR-0021), the new servers of a joint change, or a server caught up ahead (ADR-0032) |
+| Joint consensus | Ongaro's first way to change the membership (2014, §4.3): the leader moves the cluster through C_old,new, where every decision needs a majority of the old configuration and a majority of the new one, and then to C_new; in Chronos an opt-in input, `JointChange` (ADR-0032) |
+| C_old,new | The joint configuration: C_old as its outgoing half, C_new as its incoming half; its members are both, and a majority is a majority of each. Printed `n1,n2,n3->n1,n4,n5` |
+| Catch-up ahead | A leader replicating to a server before any change for it starts (`CatchUp`, ADR-0032): no rounds and no deadline; a later addition keeps what the server holds; it ends when the server becomes a member or the leader stops leading |
 
 [Engine contract](../02-architecture/deterministic-engine.md) ·
 [System model](../04-distributed-systems/system-model.md)

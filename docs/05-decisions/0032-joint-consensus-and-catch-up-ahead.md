@@ -154,7 +154,8 @@ completeness" (§4.3, p. 43):
     shut down the tick after its removal commits, and an aborted change is handed
     again. Catalog names `membership-add-ahead`, `membership-replace`, and
     `membership-replace-joint`, in all eight configurations. No new metric.
-14. **A pre-registered experiment (EXP-0036):** catching a server up ahead against
+14. **A pre-registered experiment
+    ([EXP-0036](../06-experiments/EXP-0036-catch-up-ahead-and-joint-consensus.md)):** catching a server up ahead against
     EXP-0025's additions over distance, and replacing two servers in four steps
     against one joint change.
 

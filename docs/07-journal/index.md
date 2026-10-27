@@ -42,6 +42,7 @@ explain-back observations separately from generated code explanations.
 - [2026-10-24 — v1.18 clocks, continued](2026-10-24-v1.18-clocks-continued.md)
 - [2026-10-24 — v1.19 sessions, continued](2026-10-24-v1.19-sessions-continued.md)
 - [2026-10-24 — v1.20 availability with client load](2026-10-24-v1.20-commands-that-commit.md)
+- [2026-10-24 — v1.21 membership, continued](2026-10-24-v1.21-joint-consensus.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)
