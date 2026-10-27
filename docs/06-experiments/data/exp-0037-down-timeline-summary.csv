@@ -1,0 +1,26 @@
+# chronos-results/1 experiment=exp-0037-down runs=2400 revision=416d4761baf3e33bec05c9fc9035b1e6f8e335d0 sources=be150b2367516f8389270aca702294bff3211f6d50fd7b2dd51781e27585e02a java=25.0.4.1+1-LTS
+scenario,jitter,loss,runs,unavailable_ticks_n,unavailable_ticks_mean,unavailable_ticks_min,unavailable_ticks_max,stale_ticks_n,stale_ticks_mean,stale_ticks_min,stale_ticks_max,settled_tick_n,settled_tick_mean,settled_tick_min,settled_tick_max
+handover-down-target,0,0,100,100,39.94,20,110,100,0.00,0,0,100,220.94,201,291
+handover-down-target,1,0,100,100,39.22,20,108,100,0.00,0,0,100,220.22,201,289
+handover-down-target,1,100,100,100,56.63,5,146,100,0.28,0,3,100,249.72,166,460
+handover-down-auto,0,0,100,100,4.00,4,4,100,2.00,2,2,100,166.00,166,166
+handover-down-auto,1,0,100,100,5.04,4,6,100,2.39,2,3,100,168.41,166,173
+handover-down-auto,1,100,100,100,13.09,4,99,100,2.70,0,14,99,189.44,166,432
+handover-down-target-prevote,0,0,100,100,39.08,23,102,100,0.00,0,0,100,220.08,204,283
+handover-down-target-prevote,1,0,100,100,48.72,26,107,100,0.00,0,0,100,229.72,207,288
+handover-down-target-prevote,1,100,100,100,61.04,26,127,100,0.00,0,0,100,242.04,207,308
+handover-down-auto-prevote,0,0,100,100,4.00,4,4,100,2.00,2,2,100,166.00,166,166
+handover-down-auto-prevote,1,0,100,100,4.99,4,6,100,2.46,2,3,100,168.45,166,173
+handover-down-auto-prevote,1,100,100,100,14.49,4,109,100,2.73,0,10,100,179.79,166,286
+handover-down-target-checkquorum,0,0,100,100,39.94,20,110,100,0.00,0,0,100,220.94,201,291
+handover-down-target-checkquorum,1,0,100,100,39.22,20,108,100,0.00,0,0,100,220.22,201,289
+handover-down-target-checkquorum,1,100,100,100,58.98,5,146,100,0.28,0,3,100,252.81,166,460
+handover-down-auto-checkquorum,0,0,100,100,4.00,4,4,100,2.00,2,2,100,166.00,166,166
+handover-down-auto-checkquorum,1,0,100,100,5.04,4,6,100,2.39,2,3,100,168.41,166,173
+handover-down-auto-checkquorum,1,100,100,100,15.32,4,99,100,2.73,0,14,99,194.54,166,432
+handover-down-target-prevote-checkquorum,0,0,100,100,39.08,23,102,100,0.00,0,0,100,220.08,204,283
+handover-down-target-prevote-checkquorum,1,0,100,100,48.72,26,107,100,0.00,0,0,100,229.72,207,288
+handover-down-target-prevote-checkquorum,1,100,100,100,62.67,26,127,100,0.00,0,0,100,244.47,207,317
+handover-down-auto-prevote-checkquorum,0,0,100,100,4.00,4,4,100,2.00,2,2,100,166.00,166,166
+handover-down-auto-prevote-checkquorum,1,0,100,100,4.99,4,6,100,2.46,2,3,100,168.45,166,173
+handover-down-auto-prevote-checkquorum,1,100,100,100,18.35,4,109,100,2.73,0,10,100,187.25,166,286
