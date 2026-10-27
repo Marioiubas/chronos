@@ -9,6 +9,79 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.20 commands-that-commit gate — 2026-10-27 (pending)
+
+**Mutation probe** of the integrated code at `52a024f` (the code of `3bc29e1`,
+v1.20 with the build audit's test; the commits after it add EXP-0035's record,
+datasets, and results), from a clean worktree, with a no-op control that passed
+both `test` and `verify` (563 tests). Whole-file mutants, four lists side by
+side, each mutant once, under the fail-fast script `probe6.sh`, as in v1.19's
+probe. The lanes started at 20:37 UTC on 2026-10-26. The machine restarted
+twice: after 912 mutants (about 22:43 UTC), and again after 1214 (about 00:43
+UTC on 2026-10-27). Each lane resumed after its last recorded mutant, and the
+last finished at 00:50 UTC. The 302 distinct tests named as a first failure
+each passed when run alone, first, in a fresh JVM, against the unchanged code.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| Which commits count: client commands of the leader's own term; no-ops, configurations, registrations, and keep-alives do not; copies and requests of expired sessions do | 11 | 9 |
+| The window and the sample: a commit within the window, at the available leader, not tied to `confirmed` | 8 | 8 |
+| What forgets a commit: a new term and a crash, and nothing else (not a partition, heal, membership change, recovery, or snapshot) | 10 | 6 |
+| Stalls: `stalled_ticks` and `longest_stall`, counted from the first committing tick, a stall open at the end included | 10 | 10 |
+| Metrics and series: when the stall columns are reported, the `Series` constants | 3 | 2 |
+| The consensus behaviour the load relies on: applies keep up with the commit index, a retry timeout moves the client's guess | 2 | 2 |
+| **v1.20 total** (the builder's 23, the plan audit's 5, the build audit's 16) | **44** | **37** |
+
+- **The seven survivors are equivalent,** as the plan and the build audit
+  found:
+  - `A1` counts an apply only while the replay knows the node as leader. Only
+    the available leader's last commit is read, and a leader applies its own
+    entries while the replay knows it as leader.
+  - `A5` forgets a commit on recovery, not on the crash. A crashed node is
+    never available, so the value is not read in between.
+  - `B19` and `B12b` count a restored or installed snapshot as a commit. Only
+    followers restore or install snapshots, and a follower leads again only in
+    a new term, which forgets the commit.
+  - `B20` uses `>=` in the own-term check. An applied entry's term is above the
+    known term only inside the handler that raises the term, and that handler's
+    `RaftState` forgets the commit before the sample.
+  - `B02` forgets a commit only on a higher term. Terms never decrease.
+  - `B28` adds a `Series` constant before `COMMITTING`. No plan names it, and
+    the earlier constants keep their order.
+
+  The build audit ran the four in the middle against an oracle over 956 stories
+  and 4704 demo runs each, with no mismatch.
+
+**Regression** at `52a024f`: v1.19's list of 1193, rebuilt against the new
+code (`regress_build.py`). Five were re-targeted:
+- `C18`, where v1.20 changed the line it mutates, by the scratch script that
+  repeats the same character edit, checked by hand;
+- four by hand: v1.14's `M1` and `M2` (v1.20 rewrote the switch that reports a
+  metric), `C16` (the new-term case now also forgets a commit), and v1.16's
+  `M22r`, which swaps two blocks and so cannot be replayed by the script, as in
+  every probe since v1.17.
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| Re-targeted | 5 | 5 |
+| v1.19's, as its probe ran them | 71 | 69 |
+| v1.18's | 47 | 47 |
+| v1.17's | 42 | 42 |
+| v1.16 back to v1.5 | 1028 | 1014 |
+
+- **No new survivor.** The survivors are v1.19's `B01` and `EQ2`, v1.15's `L4`
+  (unreachable in a correct run), and the equivalent mutants recorded before:
+  v1.13's `L26r`; v1.12's `L11`; v1.11's `W9`, `R3`, `R22`, `X7`, and `D15`;
+  v1.10's `M63`; v1.9's `S26`; v1.8's `T21` and `T25`; and v1.7's `Q17b` and
+  `Q18`.
+- As before, these were killed by `verify` only:
+  - six earlier mutants;
+  - v1.17's `M25`;
+  - v1.19's `M27` and `M29`.
+
+  `H1` and `H2` were killed by a hang. `C2r` stops the test runner while it
+  registers the cases.
+
 ## v1.19 sessions gate — 2026-10-26 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
