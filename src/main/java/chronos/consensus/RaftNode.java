@@ -77,6 +77,12 @@ import java.util.TreeSet;
  * {@link MembershipChangeCommitted}, {@link MembershipChangeAborted}, and
  * {@link MembershipChangeRejected}.
  *
+ * <p>Joint consensus (v1.21, ADR-0032; Ongaro 2014, §4.3): a leader handed a {@link JointChange} catches
+ * every new server up, appends C_old,new, whose decisions need a majority of each half, and once that has
+ * committed with an entry of its term, C_new; any leader whose latest configuration is a committed
+ * C_old,new appends C_new. While a leader's latest configuration is joint, or its own configuration entry
+ * is uncommitted, it refuses every change and every transfer.
+ *
  * <p>Client features (v1.11, ADR-0022; Ongaro 2014, §6.3-6.4): a session also keeps the floor its
  * client acknowledged, and forgets the numbers below it. A follower that knows its leader serves a
  * {@link ReadMode#FOLLOWER} query: it asks the leader for a read index with a
@@ -205,9 +211,12 @@ public final class RaftNode implements NodeBehavior {
     private boolean timeoutNowSent;
     /** The membership change this leader is making, as started; null when none (ADR-0021). */
     private MembershipChangeStarted pendingChange;
-    /** The server an addition is catching up, until its configuration entry is appended; null otherwise. */
-    private NodeId learner;
-    /** The learner's catch-up round, from 1, when it started, and the leader's last index then. */
+    /**
+     * The servers a change is catching up, until its first configuration entry is appended: an addition's
+     * new server, or a joint change's new servers (ADR-0032); empty otherwise.
+     */
+    private final TreeSet<NodeId> learners = new TreeSet<>();
+    /** The learners' catch-up round, from 1, when it started, and the leader's last index then. */
     private int round;
     private SimTime roundStart;
     private long roundTarget;
@@ -485,7 +494,7 @@ public final class RaftNode implements NodeBehavior {
                 transferTarget = null;
             }
             case CATCHUP_TIMER -> {
-                if (role != Role.LEADER || learner == null || ready) {
+                if (role != Role.LEADER || learners.isEmpty() || ready) {
                     throw new IllegalStateException("Catch-up timer fired on a " + role + " catching no server up");
                 }
                 abortChange(context, MembershipChangeAborted.Reason.TIMEOUT);
@@ -733,6 +742,8 @@ public final class RaftNode implements NodeBehavior {
         }
         if (reply.success()) {
             long before = matchIndex.get(follower);
+            boolean learning = learners.contains(follower);
+            long slowest = learning ? slowestLearner() : 0;
             long match = Math.max(before, reply.matchIndex());
             matchIndex.put(follower, match);
             nextIndex.put(follower, Math.max(nextIndex.get(follower), match + 1));
@@ -741,10 +752,10 @@ public final class RaftNode implements NodeBehavior {
             if (role != Role.LEADER) {
                 return; // it committed a membership without itself and stepped down (ADR-0021)
             }
-            if (follower.equals(learner)) {
-                catchUp(context, match > before);
+            if (learning) {
+                catchUp(context, slowestLearner() > slowest);
                 if (!nextIndex.containsKey(follower)) {
-                    return; // its addition was aborted
+                    return; // its change was aborted
                 }
             }
             if (lastIndex() > last) {
@@ -884,14 +895,16 @@ public final class RaftNode implements NodeBehavior {
     /**
      * ADR-0019: a leader not already transferring, nor changing the membership (ADR-0021), hands
      * its leadership to another member. It stops accepting client operations, and tells the target
-     * to time out once it is caught up; the transfer timer bounds the wait.
+     * to time out once it is caught up; the transfer timer bounds the wait. A joint configuration, or
+     * an uncommitted configuration entry of its own term, is a change in progress too (ADR-0032).
      */
     private void startTransfer(NodeContext context, NodeId target) {
         if (!servers.contains(target)) {
             throw new IllegalArgumentException("Transfer to " + target + ", which is not a server");
         }
         TransferRejected.Reason refusal = role != Role.LEADER ? TransferRejected.Reason.NOT_LEADER
-                : transferTarget != null || pendingChange != null ? TransferRejected.Reason.BUSY
+                : transferTarget != null || pendingChange != null || membership.isJoint()
+                        || ownConfigurationUncommitted() ? TransferRejected.Reason.BUSY
                 : target.equals(context.self()) ? TransferRejected.Reason.SELF
                 : !membership.contains(target) ? TransferRejected.Reason.NOT_MEMBER : null;
         if (refusal != null) {
@@ -919,10 +932,11 @@ public final class RaftNode implements NodeBehavior {
     }
 
     /**
-     * ADR-0021: a leader with no change or transfer in progress, and in its own membership, starts
-     * a change that changes the membership, unless it would remove the last member. An addition
-     * first catches the new server up from the first entry (or the snapshot), in rounds; a
-     * removal is ready at once.
+     * ADR-0021: a leader with no change or transfer in progress, and in its own simple membership (ADR-0032),
+     * with no configuration entry of its own uncommitted, starts a change that changes the membership, unless
+     * it would remove the last member. An addition first catches the new server up from the first entry (or
+     * the snapshot), in rounds, and a joint change all its new servers together (ADR-0032). A removal, or a
+     * joint change that adds no server, is ready at once.
      */
     private void startChange(NodeContext context, MembershipChange requested) {
         var named = switch (requested) {
@@ -937,7 +951,7 @@ public final class RaftNode implements NodeBehavior {
         }
         MembershipChangeRejected.Reason refusal = role != Role.LEADER ? MembershipChangeRejected.Reason.NOT_LEADER
                 : pendingChange != null || transferTarget != null || !membership.contains(context.self())
-                        ? MembershipChangeRejected.Reason.BUSY
+                        || membership.isJoint() || ownConfigurationUncommitted() ? MembershipChangeRejected.Reason.BUSY
                 : !requested.changes(membership) ? MembershipChangeRejected.Reason.NO_CHANGE
                 : requested instanceof RemoveServer && membership.size() == 1 ? MembershipChangeRejected.Reason.LAST_MEMBER
                 : null;
@@ -947,32 +961,48 @@ public final class RaftNode implements NodeBehavior {
         }
         pendingChange = new MembershipChangeStarted(currentTerm, requested);
         context.observe(pendingChange);
-        switch (requested) {
-            case AddServer(NodeId server) -> {
-                learner = server;
-                nextIndex.put(server, 1L); // the leader cannot know its log, so it starts from the beginning
-                matchIndex.put(server, 0L);
-                round = 1;
-                roundStart = context.now();
-                roundTarget = lastIndex();
-                context.startTimer(CATCHUP_TIMER, config.electionTimeoutMin());
-                sendAppendEntries(context, server);
+        var added = switch (requested) {
+            case AddServer(NodeId server) -> List.of(server);
+            case RemoveServer _ -> List.<NodeId>of();
+            case JointChange(Membership target) ->
+                    target.incoming().stream().filter(server -> !membership.contains(server)).toList();
+        };
+        if (added.isEmpty()) { // a removal, or a joint change that adds no server: ready at once
+            ready = true;
+            if (appendConfigurationIfReady(context)) {
+                replicateToAll(context);
             }
-            case RemoveServer _ -> {
-                ready = true;
-                if (appendConfigurationIfReady(context)) {
-                    replicateToAll(context);
-                }
-            }
-            case JointChange _ -> throw new UnsupportedOperationException("step 3");
+            return;
+        }
+        for (NodeId server : added) {
+            learners.add(server);
+            nextIndex.put(server, 1L); // the leader cannot know its log, so it starts from the beginning
+            matchIndex.put(server, 0L);
+        }
+        round = 1;
+        roundStart = context.now();
+        roundTarget = lastIndex();
+        context.startTimer(CATCHUP_TIMER, config.electionTimeoutMin());
+        for (NodeId server : added) {
+            sendAppendEntries(context, server);
         }
     }
 
+    /** ADR-0032 (§4.3, p. 45): this leader's own configuration entry is not committed yet, so its change is in progress. */
+    private boolean ownConfigurationUncommitted() {
+        return membershipIndex > commitIndex && termAt(membershipIndex) == currentTerm;
+    }
+
+    /** The least any learner of the change in progress holds; only while it has learners. */
+    private long slowestLearner() {
+        return learners.stream().mapToLong(matchIndex::get).min().orElseThrow();
+    }
+
     /**
-     * §4.2.1: the learner's progress restarts the catch-up timer. A round ends once the learner
-     * holds the leader's last index from the round's start: within the minimum election timeout,
-     * the learner is ready; otherwise the next round starts, unless this was the last, which
-     * aborts the change.
+     * §4.2.1: the learners' progress restarts the catch-up timer: the slowest one's, when a joint change
+     * has several (ADR-0032). A round ends once every learner holds the leader's last index from the
+     * round's start: within the minimum election timeout, the change is ready; otherwise the next round
+     * starts, unless this was the last, which aborts the change.
      */
     private void catchUp(NodeContext context, boolean progressed) {
         if (ready) {
@@ -981,7 +1011,7 @@ public final class RaftNode implements NodeBehavior {
         if (progressed) {
             context.startTimer(CATCHUP_TIMER, config.electionTimeoutMin());
         }
-        while (learner != null && !ready && matchIndex.get(learner) >= roundTarget) {
+        while (!learners.isEmpty() && !ready && slowestLearner() >= roundTarget) {
             if (context.now().ticks() - roundStart.ticks() < config.electionTimeoutMin()) {
                 ready = true;
                 context.cancelTimer(CATCHUP_TIMER);
@@ -1016,17 +1046,17 @@ public final class RaftNode implements NodeBehavior {
             nextIndex.remove(removed);
             matchIndex.remove(removed);
         }
-        learner = null; // an added server is a member from now on
+        learners.clear(); // an added server is a member from now on
         changeIndex = lastIndex() + 1;
         appendAsLeader(context, LogEntry.configuration(currentTerm, next));
         return true;
     }
 
-    /** Ends the change in progress without committing it; a learner is no longer replicated to. */
+    /** Ends the change in progress without committing it; its learners are no longer replicated to. */
     private void abortChange(NodeContext context, MembershipChangeAborted.Reason reason) {
         context.observe(new MembershipChangeAborted(pendingChange.term(), pendingChange.change(), reason));
         context.cancelTimer(CATCHUP_TIMER);
-        if (learner != null) {
+        for (NodeId learner : learners) {
             nextIndex.remove(learner);
             matchIndex.remove(learner);
         }
@@ -1035,9 +1065,28 @@ public final class RaftNode implements NodeBehavior {
 
     private void clearChange() {
         pendingChange = null;
-        learner = null;
+        learners.clear();
         ready = false;
         changeIndex = 0;
+    }
+
+    /**
+     * ADR-0032 (§4.3): once C_old,new has committed, together with an entry of this leader's term, the leader
+     * appends C_new, whether it started the change or inherited it; the change it is making then ends with
+     * C_new. Servers only in C_old get no more entries.
+     */
+    private void leaveJointConfiguration(NodeContext context) {
+        Membership next = membership.leaving();
+        for (NodeId server : membership.outgoing()) {
+            if (!next.contains(server) && !server.equals(context.self())) {
+                nextIndex.remove(server);
+                matchIndex.remove(server);
+            }
+        }
+        if (pendingChange != null) {
+            changeIndex = lastIndex() + 1;
+        }
+        appendAsLeader(context, LogEntry.configuration(currentTerm, next));
     }
 
     /** True while this node takes client operations: it leads and is not transferring. */
@@ -1436,8 +1485,8 @@ public final class RaftNode implements NodeBehavior {
     }
 
     /**
-     * To every server this leader replicates to: the other members, and a learner (ADR-0021). With a
-     * lease bound, each such broadcast is a new round (ADR-0024).
+     * To every server this leader replicates to: the other members, and its learners (ADR-0021,
+     * ADR-0032). With a lease bound, each such broadcast is a new round (ADR-0024).
      */
     private void replicateToAll(NodeContext context) {
         if (config.leaseBound() > 0) {
@@ -1495,11 +1544,14 @@ public final class RaftNode implements NodeBehavior {
     }
 
     /**
-     * ADR-0021: the change whose configuration entry committed ends; a leader outside its
-     * committed membership steps down (§4.2.2); and a change waiting for a commit in this term
-     * appends its entry.
+     * ADR-0021: a committed joint configuration is left (ADR-0032); the change whose configuration entry
+     * committed ends; a leader outside its committed membership steps down (§4.2.2); and a change waiting
+     * for a commit in this term appends its entry.
      */
     private void afterCommit(NodeContext context) {
+        if (membership.isJoint() && membershipIndex <= commitIndex) {
+            leaveJointConfiguration(context);
+        }
         if (pendingChange != null && changeIndex != 0 && changeIndex <= commitIndex) {
             context.observe(new MembershipChangeCommitted(pendingChange.term(), pendingChange.change(), changeIndex));
             clearChange();
