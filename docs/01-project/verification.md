@@ -9,6 +9,78 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.21 joint-consensus gate — 2026-10-27 (pending)
+
+**Mutation probe** of the integrated code at `21f1fd9` (the code of `ebde907`,
+v1.21 with the build audit's tests; the commits after it add EXP-0036's
+pre-registration, datasets, and results), from a clean worktree, with a no-op
+control that passed both `test` and `verify` (590 tests). Whole-file mutants,
+four lists side by side under `nice`, each mutant once, under the fail-fast
+script `probe6.sh`, from 01:23 to 05:02 UTC on 2026-10-27, without a restart.
+The 325 distinct tests named as a first failure each passed when run alone,
+first, in a fresh JVM, against the unchanged code.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| Joint memberships: a majority of each half, the members and the halves, the transitions allowed, a joint change's target, the checks on a joint membership | 14 | 14 |
+| Joint changes in the leader: refusals while joint or with its own entry uncommitted, C_new appended by any leader whose latest configuration is a committed C_old,new, servers of C_old only leaving replication, a joint change with no new server, inputs that name a node that is not a server | 15 | 13 |
+| Decisions that need both halves: commitment, votes and pre-votes, CheckQuorum, the lease, ReadIndex; PreVote asking both halves | 6 | 6 |
+| Catching up ahead: progress kept by a later change, the timer and its progress rule, aborts, step-down and recovery forgetting it, refusals, several learners | 20 | 19 |
+| The monitor: the transitions it allows, C_new after an applied entry of its term, final logs of a committed C_old,new judged by both halves | 4 | 4 |
+| The demo driver: a change handed again after an abort or a refusal, to the leader of the moment; a removed server shut down after its removal commits; additions first | 5 | 5 |
+| **v1.21 total** (the builder's 44, the build audit's 20) | **64** | **61** |
+
+- **The three survivors are equivalent,** as the plan and the build audit
+  found:
+  - `RN16` drops the membership test in `startCatchUp`. At a leader every member
+    but itself is in `nextIndex`, so the `nextIndex` test already refuses a
+    member.
+  - `B32` decides whether a reply came from a learner after
+    `advanceCommitIndex` rather than before. A learner's reply cannot cause a
+    commit, so the learners are the same either way. The build audit's
+    instrumented search saw 18 339 learner replies and none of them committed
+    anything.
+  - `B104` returns from `afterCommit` after appending C_new. What follows finds
+    the change cleared or not yet committed, C_new uncommitted or already
+    handled by the nested call, and `appendConfigurationIfReady` refused.
+- **One died by `verify` only:** `B158` (no first `AppendEntries` at a change's
+  start to a learner caught up ahead) removes a message that every broadcast
+  sends anyway, and only the fixture `membership-add-ahead.trace` sees it.
+
+**Regression** at `21f1fd9`: v1.20's list of 1237, rebuilt against the new
+code (`regress_build.py`). v1.21 rewrote the membership change in `RaftNode`
+for several learners and joint changes, and the demo's spares by variant.
+- 1217 mutants were rebuilt by the script. A new check compared the lines
+  around each rebuilt edit with the lines around the original. It found two
+  placed elsewhere: `M59` and `M60` had matched a line with the old indentation
+  in another method (`M60`'s copy hung). Both were re-targeted by hand and run
+  again. On v1.20's rebuild the same check found no misplaced mutant.
+- 20 were re-targeted where v1.21 changed the lines they mutate: 10 by the
+  scratch script that repeats the same character edit, each checked by hand,
+  and 10 by hand (`m121_retarget.py`).
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| Re-targeted (20, and `M59` and `M60` again) | 22 | 22 |
+| v1.20's, as its probe ran them | 44 | 37 |
+| v1.19's | 71 | 69 |
+| v1.18's | 47 | 47 |
+| v1.17's | 42 | 42 |
+| v1.16 back to v1.5 | 1011 | 997 |
+
+- **No new survivor.** The survivors are v1.20's seven and v1.19's two
+  equivalents, v1.15's `L4` (unreachable in a correct run), and the
+  equivalent mutants recorded before: v1.13's `L26r`; v1.12's `L11`; v1.11's
+  `W9`, `R3`, `R22`, `X7`, and `D15`; v1.10's `M63`; v1.9's `S26`; v1.8's
+  `T21` and `T25`; and v1.7's `Q17b` and `Q18`.
+- As before, these were killed by `verify` only:
+  - six earlier mutants;
+  - v1.17's `M25`;
+  - v1.19's `M27` and `M29`.
+
+  `H1` and `H2` were killed by a hang. `C2r` stops the test runner while it
+  registers the cases.
+
 ## v1.20 commands-that-commit gate — 2026-10-27 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
