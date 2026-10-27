@@ -36,6 +36,7 @@ public final class RaftValuesTest {
                 new TestCase("RaftValuesTest.monitorCountsVotesOverTheLeadersOwnMembership", suite::monitorCountsVotesOverTheLeadersOwnMembership),
                 new TestCase("RaftValuesTest.monitorChecksConfigurationDiscipline", suite::monitorChecksConfigurationDiscipline),
                 new TestCase("RaftValuesTest.monitorChecksJointConfigurations", suite::monitorChecksJointConfigurations),
+                new TestCase("RaftValuesTest.monitorHoldsCNewToItsTermAndFinalLogsToBothHalves", suite::monitorHoldsCNewToItsTermAndFinalLogsToBothHalves),
                 new TestCase("RaftValuesTest.logMonitorCountsTheLatestCommittedMembership", suite::logMonitorCountsTheLatestCommittedMembership),
                 new TestCase("RaftValuesTest.sessionsCountEverythingBelowTheirFloorAsExecuted", suite::sessionsCountEverythingBelowTheirFloorAsExecuted),
                 new TestCase("RaftValuesTest.snapshotsKeepFloorsAndPrintThemFirst", suite::snapshotsKeepFloorsAndPrintThemFirst)
@@ -905,6 +906,40 @@ public final class RaftValuesTest {
         assertEquals(List.of("applied entry 1 LogEntry[term=1, command=a] is stored on only 3 of 5 logs",
                 "applied entry 2 LogEntry[term=1, command=config, membership=n1,n2,n3->n1,n4,n5] is stored on only 3 of 5 logs"),
                 RaftInvariants.logViolations(logs(full, full, full, List.of(), List.of()), offsets, three, trace));
+    }
+
+    /**
+     * The build audit's gaps (v1.21): C_new waits for an applied entry of its own term like any configuration entry
+     * (the 2015 rule), and a committed C_old,new's applied entries must be stored on a majority of each half, not of
+     * C_new alone.
+     */
+    private void monitorHoldsCNewToItsTermAndFinalLogsToBothHalves() {
+        var three = members(M1, M2, M3);
+        var next = members(M1, M4, M5);
+        var joint = three.jointWith(next);
+        var entering = append(append(leadingAndApplied(), configAppended(5, 1, 2, 1, joint)),
+                observed(5, 1, new MembershipAdopted(2, joint)));
+        // n1 applies C_old,new, then leads term 2 with n2's and n4's votes (both halves) and appends C_new at once.
+        var heir = new ArrayList<>(append(entering, observed(6, 1, new EntryApplied(2, 1, RaftNode.CONFIG, null, false, joint))));
+        heir.add(state(7, 1, 2, Role.CANDIDATE, 1, 0));
+        heir.add(state(8, 2, 2, Role.FOLLOWER, 1, 0));
+        heir.add(state(8, 4, 2, Role.FOLLOWER, 1, 0));
+        heir.add(state(9, 1, 2, Role.LEADER, 1, 1));
+        heir.add(configAppended(9, 1, 3, 2, next));
+        assertEquals(List.of("t=9 n1: appended configuration entry 3 in term 2 before applying an entry of that term"),
+                membershipViolations(heir));
+        // Final logs: n1, n4, and n5 are all of C_new but one of C_old.
+        var leader = state(1, 1, 1, Role.LEADER, 1, 1);
+        var config = observed(3, 1, new EntryApplied(2, 1, RaftNode.CONFIG, null, false, joint));
+        var trace = List.of(leader, applied(2, 1, 1, 1, "a"), config);
+        var full = List.of(e(1, "a"), LogEntry.configuration(1, joint));
+        var offsets = new TreeMap<NodeId, Long>();
+        for (int node = 1; node <= 5; node++) {
+            offsets.put(new NodeId(node), 0L);
+        }
+        assertEquals(List.of("applied entry 1 LogEntry[term=1, command=a] is stored on only 3 of 5 logs",
+                "applied entry 2 LogEntry[term=1, command=config, membership=n1,n2,n3->n1,n4,n5] is stored on only 3 of 5 logs"),
+                RaftInvariants.logViolations(logs(full, List.of(), List.of(), full, full), offsets, three, trace));
     }
 
     private void logMonitorCountsTheLatestCommittedMembership() {

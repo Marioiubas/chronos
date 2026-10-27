@@ -55,7 +55,12 @@ public final class JointConsensusTest {
                 new TestCase("JointConsensusTest.aServerOfTheOldHalfStandsDuringTheJointPhase", suite::aServerOfTheOldHalfStandsDuringTheJointPhase),
                 new TestCase("JointConsensusTest.snapshotsAndTruncationsKeepTheJointConfiguration", suite::snapshotsAndTruncationsKeepTheJointConfiguration),
                 new TestCase("JointConsensusTest.decisionsNeedBothHalvesAcrossACut", suite::decisionsNeedBothHalvesAcrossACut),
-                new TestCase("JointConsensusTest.jointChangesStaySafeUnderFaultsInEveryConfiguration", suite::jointChangesStaySafeUnderFaultsInEveryConfiguration)
+                new TestCase("JointConsensusTest.jointChangesStaySafeUnderFaultsInEveryConfiguration", suite::jointChangesStaySafeUnderFaultsInEveryConfiguration),
+                new TestCase("JointConsensusTest.transitionsAndInputErrorsAreExact", suite::transitionsAndInputErrorsAreExact),
+                new TestCase("JointConsensusTest.aLeaderOutsideItsMembershipDoesNotCatchItselfUp", suite::aLeaderOutsideItsMembershipDoesNotCatchItselfUp),
+                new TestCase("JointConsensusTest.aJointChangeWaitsForAServerCaughtUpAhead", suite::aJointChangeWaitsForAServerCaughtUpAhead),
+                new TestCase("JointConsensusTest.anAdditionKeepsAnotherServerCaughtUpAhead", suite::anAdditionKeepsAnotherServerCaughtUpAhead),
+                new TestCase("JointConsensusTest.aPreCandidateInAJointConfigurationAsksBothHalves", suite::aPreCandidateInAJointConfigurationAsksBothHalves)
         );
     }
 
@@ -105,6 +110,20 @@ public final class JointConsensusTest {
             }
         });
         return cluster(5, new RaftNode(PROMPT, FIVE, OLD, List.of()), all);
+    }
+
+    /** Like {@link #leading}, on a network of {@code size} nodes: those after n5 are scripted peers but not servers. */
+    private static Cluster leadingOn(int size, Map<NodeId, List<Planned>> extra) {
+        var all = new TreeMap<NodeId, List<Planned>>();
+        var n2 = new ArrayList<Planned>(List.of(new Planned(6, N1, new RaftMessage.VoteReply(1, true)), ack(8, 1)));
+        n2.addAll(extra.getOrDefault(N2, List.of()));
+        all.put(N2, n2);
+        extra.forEach((node, plan) -> {
+            if (!node.equals(N2)) {
+                all.put(node, plan);
+            }
+        });
+        return cluster(size, new RaftNode(PROMPT, FIVE, OLD, List.of()), all);
     }
 
     private void jointMajoritiesNeedBothHalves() {
@@ -668,5 +687,91 @@ public final class JointConsensusTest {
         network.runUntil(at.plus(500), 1_000_000);
         assertEquals(change.target(), cluster.committedMembership());
         return cluster;
+    }
+
+    /**
+     * The build audit's gaps (v1.21). A joint configuration leaves exactly the leader's membership and is left for
+     * exactly its incoming half (ADR-0032 item 12): neither a superset nor a subset will do. A joint membership
+     * refuses the single-server and joint operations. A joint change or a catch-up naming a node that is on the
+     * network but is not a server is an input error, not a learner.
+     */
+    private void transitionsAndInputErrorsAreExact() {
+        assertFalse(OLD.mayChangeTo(Membership.of(List.of(N1, N2, N3, N4)).jointWith(NEW)));
+        assertFalse(JOINT.mayChangeTo(Membership.of(List.of(N1, N4))));
+        assertThrows(IllegalStateException.class, () -> JOINT.without(N2));
+        assertThrows(IllegalStateException.class, () -> JOINT.jointWith(NEW));
+        var six = new NodeId(6);
+        var joint = leadingOn(6, plans());
+        joint.network().scheduleInput(new SimTime(10), N1, new JointChange(Membership.of(List.of(N1, N2, six))));
+        assertEquals("Membership change for n6, which is not a server",
+                assertThrows(IllegalArgumentException.class, () -> run(joint, 11)).getMessage());
+        var ahead = leadingOn(6, plans());
+        ahead.network().scheduleInput(new SimTime(10), N1, new CatchUp(six));
+        assertEquals("Catch-up of n6, which is not a server",
+                assertThrows(IllegalArgumentException.class, () -> run(ahead, 11)).getMessage());
+    }
+
+    /**
+     * J3's cluster: from t=14 n1 leads with C_new = n2, n4, n5, outside it, until C_new commits at t=17. Asked at t=15
+     * to catch itself up, it refuses (NO_CHANGE): it is not a member of its own membership, and not in its own
+     * replication either, so only the self test refuses it.
+     */
+    private void aLeaderOutsideItsMembershipDoesNotCatchItselfUp() {
+        var cluster = leading(plans(N2, List.of(ack(13, 2)), N4, List.of(ack(11, 1), ack(13, 2), ack(15, 3)),
+                N5, List.of(ack(11, 1), ack(16, 3))));
+        cluster.network().scheduleInput(new SimTime(10), N1, new JointChange(Membership.of(List.of(N2, N4, N5))));
+        cluster.network().scheduleInput(new SimTime(15), N1, new CatchUp(N1));
+        run(cluster, 18);
+        assertEquals(List.of("t=15 CatchUpRejected[server=n1, reason=NO_CHANGE]"), observed(cluster, CatchUpRejected.class));
+        assertEquals(new RaftState(1, Role.FOLLOWER, N1, null), cluster.subject().state());
+    }
+
+    /**
+     * ADR-0032 item 3 for a joint change: n4, caught up ahead from t=10 but silent, is still one of the change's
+     * learners at t=20, and the slowest. n5 holds the round's target at t=22, n4 never does, so the change is given
+     * up at t=26 with no C_old,new appended; n4 stays a learner and keeps getting entries.
+     */
+    private void aJointChangeWaitsForAServerCaughtUpAhead() {
+        var cluster = leading(plans(N5, List.of(ack(21, 1))));
+        cluster.network().scheduleInput(new SimTime(10), N1, new CatchUp(N4));
+        cluster.network().scheduleInput(new SimTime(20), N1, new JointChange(NEW));
+        run(cluster, 32);
+        assertEquals(List.of("t=26 MembershipChangeAborted[term=1, change=JointChange[target=n1,n4,n5], reason=TIMEOUT]"),
+                observed(cluster, MembershipChangeAborted.class));
+        assertEquals(List.of("t=7 EntryAppended[index=1, term=1, command=noop]"), observed(cluster, EntryAppended.class));
+        assertTrue(receivedOfKind(cluster, N4, "AppendEntries").stream()
+                .anyMatch(line -> Long.parseLong(line.substring(2, line.indexOf(' '))) > 27));
+    }
+
+    /**
+     * Two servers caught up ahead from t=10; adding n4 (entry 2 at t=20, committed at t=22) keeps n5 caught up ahead,
+     * so n5, holding index 2 since t=22, is added at once at t=24.
+     */
+    private void anAdditionKeepsAnotherServerCaughtUpAhead() {
+        var cluster = leading(plans(N2, List.of(ack(20, 2)), N4, List.of(ack(11, 1), ack(21, 2)),
+                N5, List.of(ack(11, 1), ack(21, 2))));
+        cluster.network().scheduleInput(new SimTime(10), N1, new CatchUp(N4));
+        cluster.network().scheduleInput(new SimTime(10), N1, new CatchUp(N5));
+        cluster.network().scheduleInput(new SimTime(20), N1, new AddServer(N4));
+        cluster.network().scheduleInput(new SimTime(24), N1, new AddServer(N5));
+        run(cluster, 25);
+        assertEquals(List.of("t=7 EntryAppended[index=1, term=1, command=noop]",
+                "t=20 EntryAppended[index=2, term=1, command=config, membership=n1,n2,n3,n4]",
+                "t=24 EntryAppended[index=3, term=1, command=config, membership=n1,n2,n3,n4,n5]"),
+                observed(cluster, EntryAppended.class));
+        assertEquals(List.of("t=22 MembershipChangeCommitted[term=1, change=AddServer[server=n4], index=2]"),
+                observed(cluster, MembershipChangeCommitted.class));
+        assertEquals(List.of(), fired(cluster, RaftNode.CATCHUP_TIMER));
+    }
+
+    /** J2's start with PreVote: n1, holding C_old,new, asks all four others for pre-votes, both halves. */
+    private void aPreCandidateInAJointConfigurationAsksBothHalves() {
+        var cluster = cluster(5, new RaftNode(PROMPT.withPreVote(true), FIVE, OLD, List.of()), plans(
+                N2, List.of(new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0,
+                        List.of(NOOP_1, LogEntry.configuration(1, JOINT)), 0)))));
+        run(cluster, 9);
+        for (NodeId peer : List.of(N2, N3, N4, N5)) {
+            assertEquals(List.of("t=9 PreVote[term=2, lastLogIndex=2, lastLogTerm=1]"), receivedOfKind(cluster, peer, "PreVote"));
+        }
     }
 }

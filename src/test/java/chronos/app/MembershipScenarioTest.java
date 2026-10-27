@@ -39,7 +39,8 @@ public final class MembershipScenarioTest {
                 new TestCase("MembershipScenarioTest.runsOnOtherClusterSizesAndParsesItsVariants", suite::runsOnOtherClusterSizesAndParsesItsVariants),
                 new TestCase("MembershipScenarioTest.changesListRefusalsAndAborts", suite::changesListRefusalsAndAborts),
                 new TestCase("MembershipScenarioTest.aSpareCaughtUpAheadIsAddedInOneRoundTrip", suite::aSpareCaughtUpAheadIsAddedInOneRoundTrip),
-                new TestCase("MembershipScenarioTest.twoServersAreReplacedInFourStepsOrOneJointChange", suite::twoServersAreReplacedInFourStepsOrOneJointChange)
+                new TestCase("MembershipScenarioTest.twoServersAreReplacedInFourStepsOrOneJointChange", suite::twoServersAreReplacedInFourStepsOrOneJointChange),
+                new TestCase("MembershipScenarioTest.changesGoAgainAndToTheLeaderOfTheMoment", suite::changesGoAgainAndToTheLeaderOfTheMoment)
         );
     }
 
@@ -218,5 +219,24 @@ public final class MembershipScenarioTest {
                         RaftScenario.CONFIG, NetworkConditions.FIXED).getLast());
         assertEquals("joint-n1+n4+n5", MembershipScenario.label(new JointChange(Membership.of(List.of(N1,
                 new NodeId(4), N5)))));
+    }
+
+    /**
+     * The build audit's gaps (v1.21). At latency 10 the learners' first replies arrive on the tick the catch-up timer
+     * fires, after it, so the joint change aborts at t=80; the driver hands it again on that tick, and replies to the
+     * first attempt's heartbeats, still on their way, make it ready at t=87; C_new commits at t=127. At t=120 the
+     * change has been open 40 ticks and is handed again, refused BUSY. In add-ahead at latency 9 and seed 8, n2
+     * catches n5 up from t=74 but n3 leads at t=174 and is the one asked: a plain addition, 4L.
+     */
+    private void changesGoAgainAndToTheLeaderOfTheMoment() {
+        var far = MembershipScenario.run(MembershipScenario.Variant.REPLACE_JOINT, 5, 10, RaftScenario.CONFIG,
+                NetworkConditions.FIXED);
+        assertEquals("n1:joint-n1+n4+n5@60:aborted-timeout@80,n1:joint-n1+n4+n5@80:committed@127,"
+                + "n1:joint-n1+n4+n5:rejected-busy@120", MembershipScenario.changes(far.cluster()));
+        var moved = MembershipScenario.run(MembershipScenario.Variant.ADD_AHEAD, 5, 9, new RaftConfig(20, 60, 8),
+                new NetworkConditions(8, 0, 0));
+        assertEquals("n2:n5@74", MembershipScenario.ahead(moved.cluster()));
+        assertEquals("n3:add-n5@174:committed@210", MembershipScenario.changes(moved.cluster()));
+        assertEquals(List.of(), moved.cluster().violations());
     }
 }
