@@ -1,0 +1,9 @@
+# chronos-experiment/1 name=auto-transfers
+scenario handover-auto
+scenario handover-down-target
+scenario handover-down-auto-prevote
+scenario handover-auto-leasevote
+seeds 1-2
+conditions jitter=0 loss=0
+conditions jitter=1 loss=100
+metrics transfers

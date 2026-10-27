@@ -65,7 +65,8 @@ public final class ExperimentCommandsTest {
     }
 
     private void catalogNamesTheDemosAndResolvesScripts() {
-        // Thirty-one demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
+        // Thirty-seven demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
+        // The automatic and down-server handover demos follow handover-lost-target (ADR-0033).
         // The FIFO pipeline demos follow the plain ones (ADR-0028), -fifo before the configuration's suffixes, and the
         // sessions demos with retried session requests follow the plain ones (ADR-0030), -retried likewise.
         // The ten drift demos follow them in the six configurations with a vote rule (ADR-0024), with the six of the
@@ -77,7 +78,8 @@ public final class ExperimentCommandsTest {
             for (String demo : List.of("raft", "replicate", "partition-minority-leader", "partition-majority-leader",
                     "stale-leader", "client-at-most-once", "client-at-least-once", "client-exactly-once",
                     "stale-read-local", "stale-read-read-index", "handover-transfer", "handover-crash",
-                    "handover-lost-target", "catch-up", "membership-add", "membership-remove",
+                    "handover-lost-target", "handover-auto", "handover-down-target", "handover-down-auto", "catch-up",
+                    "membership-add", "membership-remove",
                     "membership-remove-leader", "membership-add-ahead", "membership-replace",
                     "membership-replace-joint", "pipeline-1", "pipeline-2", "pipeline-4", "pipeline-8",
                     "pipeline-1-fifo", "pipeline-2-fifo", "pipeline-4-fifo", "pipeline-8-fifo", "readers-read-index", "readers-follower", "sessions-stop", "sessions-reregister",
@@ -405,7 +407,7 @@ public final class ExperimentCommandsTest {
             assertEquals(ScenarioCatalog.DEMO_SHAPE, demo.shape());
         }
         // The drift demos (ADR-0024) and the readers demos with read batching (ADR-0027) need three; the others come in
-        // blocks of thirty-one per configuration, the four FIFO pipeline demos (ADR-0028) after the plain ones, and the
+        // blocks of thirty-seven per configuration, the four FIFO pipeline demos (ADR-0028) after the plain ones, and the
         // sessions demos with retried session requests (ADR-0030) after the plain ones.
         assertEquals(96L, all.stream().filter(demo -> demo.name().startsWith("drift-")).count());
         assertTrue(all.stream().filter(demo -> demo.name().startsWith("drift-")).allMatch(demo -> demo.minimumNodes() == 3));
@@ -413,12 +415,12 @@ public final class ExperimentCommandsTest {
         assertTrue(all.stream().filter(demo -> demo.name().endsWith("-batchreads")).allMatch(demo -> demo.minimumNodes() == 3));
         var demos = all.stream().filter(demo -> !demo.name().startsWith("drift-") && !demo.name().endsWith("-batchreads"))
                 .toList();
-        assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3),
-                demos.subList(0, 34).stream().map(Scenario::minimumNodes).toList());
-        assertEquals(8 * 34, demos.size());
+        assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+                3, 3, 3, 3), demos.subList(0, 37).stream().map(Scenario::minimumNodes).toList());
+        assertEquals(8 * 37, demos.size());
         for (int config = 1; config < 8; config++) {
-            assertEquals(demos.subList(0, 34).stream().map(Scenario::minimumNodes).toList(),
-                    demos.subList(34 * config, 34 * config + 34).stream().map(Scenario::minimumNodes).toList());
+            assertEquals(demos.subList(0, 37).stream().map(Scenario::minimumNodes).toList(),
+                    demos.subList(37 * config, 37 * config + 37).stream().map(Scenario::minimumNodes).toList());
         }
         // On a plan's cluster a demo takes its nodes and timing, and keeps its PreVote and CheckQuorum.
         var conditions = new NetworkConditions(3, 1, 100);

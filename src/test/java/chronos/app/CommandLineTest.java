@@ -41,6 +41,8 @@ public final class CommandLineTest {
         assertTrue(ChronosApplication.select("stale-read", List.of("read-index", "checkquorum=on", "jitter=1")) != null);
         assertTrue(ChronosApplication.select("handover", List.of("transfer")) != null);
         assertTrue(ChronosApplication.select("handover", List.of("lost-target", "prevote=on", "loss=100")) != null);
+        assertTrue(ChronosApplication.select("handover", List.of("auto", "leasevote=on")) != null);
+        assertTrue(ChronosApplication.select("handover", List.of("down-auto", "jitter=1")) != null);
         // prevote=on|off sets only PreVote; the rest are network conditions, as before.
         var options = ChronosApplication.raftOptions(List.of("seed=3", "prevote=on", "loss=50"));
         assertEquals(RaftScenario.CONFIG.withPreVote(true), options.config());

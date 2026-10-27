@@ -23,7 +23,7 @@ import java.util.List;
  * {@code client at-most-once|at-least-once|exactly-once} a client on the network whose
  * leader crashes before answering (ADR-0016), {@code stale-read local|read-index} a
  * reader cut off with the old leader while a writer writes elsewhere (ADR-0018), and
- * {@code handover transfer|crash|lost-target} a leader going down for maintenance, after a
+ * {@code handover transfer|crash|lost-target|auto|down-target|down-auto} a leader going down for maintenance, after a
  * leadership transfer or without one (ADR-0019), {@code catch-up} a server that recovers
  * far behind, caught up with entries or, with snapshots, a snapshot (ADR-0020), and
  * {@code membership add|remove|remove-leader} a server added or removed, the leader included
@@ -74,7 +74,7 @@ public final class ChronosApplication {
             "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar client at-most-once|at-least-once|exactly-once [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
-            "       java -jar chronos.jar handover transfer|crash|lost-target [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
+            "       java -jar chronos.jar handover transfer|crash|lost-target|auto|down-target|down-auto [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar membership add|remove|remove-leader|add-ahead|replace|replace-joint [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar pipeline WINDOW [fifo=on|off] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
             "       java -jar chronos.jar readers read-index|follower [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [expiry=TICKS] [lease=BOUND] [batchreads=on|off]",
@@ -153,7 +153,8 @@ public final class ChronosApplication {
             }
             case "handover" -> {
                 if (options.isEmpty()) {
-                    throw new IllegalArgumentException("The handover demo needs transfer, crash, or lost-target");
+                    throw new IllegalArgumentException("The handover demo needs transfer, crash, lost-target, auto,"
+                            + " down-target, or down-auto");
                 }
                 HandoverScenario.Variant variant = HandoverScenario.Variant.parse(options.get(0));
                 RaftOptions raft = raftOptions(options.subList(1, options.size()));

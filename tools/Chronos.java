@@ -265,6 +265,11 @@ public final class Chronos {
         }
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-transfers.plan"), "experiment-transfers.csv",
                 "experiment-transfers.csv");
+        for (String variant : List.of("auto", "down-auto")) {
+            verifyDemo(List.of("handover", variant), "handover-" + variant + ".trace", "handover-" + variant + "-trace.txt");
+        }
+        verifyDemo(List.of("experiment", "src/test/fixtures/experiment-auto-transfers.plan"), "experiment-auto-transfers.csv",
+                "experiment-auto-transfers.csv");
         verifyDemo(List.of("catch-up"), "catch-up.trace", "catch-up-trace.txt");
         verifyDemo(List.of("catch-up", "snapshot=8"), "catch-up-snapshot8.trace", "catch-up-snapshot8-trace.txt");
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-snapshots.plan"), "experiment-snapshots.csv",

@@ -1,6 +1,7 @@
 package chronos.app;
 
 import chronos.app.HandoverScenario.Variant;
+import chronos.consensus.AutoTransferRejected;
 import chronos.consensus.ClientReply;
 import chronos.consensus.RaftConfig;
 import chronos.consensus.RaftState;
@@ -35,7 +36,10 @@ public final class HandoverScenarioTest {
                 new TestCase("HandoverScenarioTest.everyVariantOverSeedsAndConfigurations", suite::everyVariantOverSeedsAndConfigurations),
                 new TestCase("HandoverScenarioTest.runsOnOtherClusterSizesAndTimings", suite::runsOnOtherClusterSizesAndTimings),
                 new TestCase("HandoverScenarioTest.renderingRepeatsAndSummarizes", suite::renderingRepeatsAndSummarizes),
-                new TestCase("HandoverScenarioTest.transferMetricsOfTheHandCheckedRuns", suite::transferMetricsOfTheHandCheckedRuns)
+                new TestCase("HandoverScenarioTest.transferMetricsOfTheHandCheckedRuns", suite::transferMetricsOfTheHandCheckedRuns),
+                new TestCase("HandoverScenarioTest.anAutomaticTransferTakesTheNamedTargetWhenAllAreEqual", suite::anAutomaticTransferTakesTheNamedTargetWhenAllAreEqual),
+                new TestCase("HandoverScenarioTest.aServerDownForTwoTimeoutsIsNotChosen", suite::aServerDownForTwoTimeoutsIsNotChosen),
+                new TestCase("HandoverScenarioTest.aRefusedAutomaticTransferEndsTheWait", suite::aRefusedAutomaticTransferEndsTheWait)
         );
     }
 
@@ -172,7 +176,7 @@ public final class HandoverScenarioTest {
         assertEquals(slow.crashAt().ticks() + HandoverScenario.RUN_AFTER, slow.cluster().network().now().ticks());
         assertEquals(List.of(), slow.cluster().violations());
         // A lost target needs five servers, so that three are left; the others need three.
-        assertEquals(List.of(3, 3, 5), java.util.Arrays.stream(Variant.values()).map(Variant::minimumNodes).toList());
+        assertEquals(List.of(3, 3, 5, 3, 5, 5), java.util.Arrays.stream(Variant.values()).map(Variant::minimumNodes).toList());
         assertThrows(IllegalArgumentException.class, () -> HandoverScenario.run(Variant.TRANSFER, 2, 2, RaftScenario.CONFIG,
                 NetworkConditions.FIXED));
         try {
@@ -188,6 +192,84 @@ public final class HandoverScenarioTest {
         assertThrows(IllegalArgumentException.class, () -> Variant.parse("LOST_TARGET"));
     }
 
+    /** The trace without its input events: two runs that differ only in what they were asked compare equal. */
+    private static List<TraceEvent> withoutInputs(HandoverScenario.Run run) {
+        return run.cluster().network().trace().stream().filter(event -> !(event instanceof TraceEvent.Input)).toList();
+    }
+
+    private void anAutomaticTransferTakesTheNamedTargetWhenAllAreEqual() {
+        // ADR-0033: at seed 0, as in the transfer variant, every follower holds the whole log at t=120 and was heard
+        // from at t=119; the tie goes to the first after n1, n2, the server the transfer variant names.
+        var auto = HandoverScenario.run(Variant.AUTO, RaftScenario.CONFIG, NetworkConditions.FIXED);
+        var named = HandoverScenario.run(Variant.TRANSFER, RaftScenario.CONFIG, NetworkConditions.FIXED);
+        assertEquals(List.of(new Transfers.Outcome(new SimTime(120), N1, new chronos.consensus.TransferStarted(1, N2),
+                Transfers.Result.COMPLETED, new SimTime(126))), transfers(auto));
+        assertEquals(withoutInputs(named), withoutInputs(auto));
+        assertEquals(named.events(), auto.events());
+        // Without jitter or loss the same holds on every seed and configuration: the leader of the maintenance
+        // chooses the server after it, wrapping around, also when that is not n2.
+        int otherLeaders = 0;
+        for (RaftConfig config : ALL) {
+            for (long seed = 1; seed <= 12; seed++) {
+                var conditions = new NetworkConditions(seed, 0, 0);
+                var chosen = HandoverScenario.run(Variant.AUTO, config, conditions);
+                var asked = HandoverScenario.run(Variant.TRANSFER, config, conditions);
+                assertEquals(asked.target(), transfers(chosen).getFirst().transfer().target());
+                assertEquals(withoutInputs(asked), withoutInputs(chosen));
+                assertEquals(List.of(), chosen.cluster().violations());
+                if (!chosen.leader().equals(N1) && !chosen.leader().equals(new NodeId(5))) {
+                    otherLeaders++;
+                }
+            }
+        }
+        assertTrue(otherLeaders > 0);
+    }
+
+    private void aServerDownForTwoTimeoutsIsNotChosen() {
+        // ADR-0033: n2, the server after n1, crashes at t=120; at t=160 n1 last heard from it at t=119 and it holds
+        // less than the others. Named, the transfer goes to it and aborts at t=180; n1 is crashed at t=181 and the
+        // three servers left elect n3. Chosen, it goes to n3, the next after n1, which leads at t=166.
+        var named = HandoverScenario.run(Variant.DOWN_TARGET, RaftScenario.CONFIG, NetworkConditions.FIXED);
+        assertEquals(List.of(new Transfers.Outcome(new SimTime(160), N1, new chronos.consensus.TransferStarted(1, N2),
+                Transfers.Result.ABORTED, new SimTime(180))), transfers(named));
+        assertEquals(new SimTime(181), named.crashAt());
+        var chosen = HandoverScenario.run(Variant.DOWN_AUTO, RaftScenario.CONFIG, NetworkConditions.FIXED);
+        assertEquals(List.of(new Transfers.Outcome(new SimTime(160), N1, new chronos.consensus.TransferStarted(1, new NodeId(3)),
+                Transfers.Result.COMPLETED, new SimTime(166))), transfers(chosen));
+        assertEquals(new SimTime(160), chosen.askedAt());
+        assertEquals(new SimTime(165), chosen.crashAt());
+        assertEquals(4L, unavailable(chosen));
+        assertEquals(24L, unavailable(named));
+        // With jitter, in every configuration: the named transfer aborts, the chosen one completes, never to the
+        // server that is down, and costs fewer unavailable ticks.
+        for (RaftConfig config : ALL) {
+            for (long seed = 1; seed <= 8; seed++) {
+                var conditions = new NetworkConditions(seed, 1, 0);
+                var target = HandoverScenario.run(Variant.DOWN_TARGET, config, conditions);
+                var auto = HandoverScenario.run(Variant.DOWN_AUTO, config, conditions);
+                assertEquals(Transfers.Result.ABORTED, transfers(target).getFirst().result());
+                assertEquals(Transfers.Result.COMPLETED, transfers(auto).getFirst().result());
+                assertFalse(transfers(auto).getFirst().transfer().target().equals(auto.target()));
+                assertTrue(unavailable(auto) < unavailable(target));
+                for (var run : List.of(target, auto)) {
+                    assertEquals(List.of(), run.cluster().violations());
+                    assertEquals(20L, HandoverScenario.completed(run.cluster()));
+                }
+            }
+        }
+        // The leader asked is the leader of the asking tick, not necessarily L. At seed 38 with jitter 1 and 100 per
+        // mille, n5 leads at t=120 and n1, the server after it, goes down; by t=160 n4 leads term 2 and is asked. It
+        // chooses n5, the first after it, which leads term 3 at t=174.
+        var lossy = HandoverScenario.run(Variant.DOWN_AUTO, RaftScenario.CONFIG, new NetworkConditions(38, 1, 100));
+        assertEquals(N1, lossy.target());
+        assertEquals(new NodeId(4), lossy.leader());
+        assertEquals(new SimTime(160), lossy.askedAt());
+        assertEquals(List.of(new Transfers.Outcome(new SimTime(160), new NodeId(4),
+                new chronos.consensus.TransferStarted(2, new NodeId(5)), Transfers.Result.COMPLETED, new SimTime(174))),
+                transfers(lossy));
+        assertEquals(List.of(), lossy.cluster().violations());
+    }
+
     private void renderingRepeatsAndSummarizes() {
         var lines = HandoverScenario.render(Variant.TRANSFER, RaftScenario.CONFIG, NetworkConditions.FIXED);
         assertEquals(lines, HandoverScenario.render(Variant.TRANSFER, RaftScenario.CONFIG, NetworkConditions.FIXED));
@@ -197,13 +279,19 @@ public final class HandoverScenarioTest {
         assertEquals("# handover variant=crash maintenance=n1@120 crash=n1@120 transfers=none unavailable=21 writes=20/20"
                 + " leaders=term1:n1,term2:n2 converged=yes invariants=ok",
                 HandoverScenario.render(Variant.CRASH, RaftScenario.CONFIG, NetworkConditions.FIXED).getLast());
+        assertEquals("# handover variant=down-auto down=n2@120 maintenance=n1@160 crash=n1@165 transfers=n1->n3@160:completed@166"
+                + " unavailable=4 writes=20/20 leaders=term1:n1,term2:n3 converged=yes invariants=ok",
+                HandoverScenario.render(Variant.DOWN_AUTO, RaftScenario.CONFIG, NetworkConditions.FIXED).getLast());
     }
 
     private void transferMetricsOfTheHandCheckedRuns() {
         var expected = java.util.Map.of(
                 Variant.TRANSFER, List.of(1L, 1L, 0L, 6L),
                 Variant.CRASH, List.of(0L, 0L, 0L, 0L),
-                Variant.LOST_TARGET, List.of(1L, 0L, 1L, 0L));
+                Variant.LOST_TARGET, List.of(1L, 0L, 1L, 0L),
+                Variant.AUTO, List.of(1L, 1L, 0L, 6L),
+                Variant.DOWN_TARGET, List.of(1L, 0L, 1L, 0L),
+                Variant.DOWN_AUTO, List.of(1L, 1L, 0L, 6L));
         for (Variant variant : Variant.values()) {
             var run = HandoverScenario.run(variant, RaftScenario.CONFIG, NetworkConditions.FIXED);
             var metrics = RunMetrics.of(new ScenarioRun(run.cluster(), run.events()));
@@ -218,5 +306,20 @@ public final class HandoverScenarioTest {
         var metrics = RunMetrics.of(new ScenarioRun(failed.cluster(), failed.events()));
         assertEquals(List.of(1L, 0L, 0L, 0L), List.of(Metric.TRANSFERS, Metric.TRANSFERS_COMPLETED, Metric.TRANSFERS_ABORTED,
                 Metric.TRANSFER_TICKS).stream().map(metric -> metrics.get(metric).orElseThrow()).toList());
+    }
+
+    private void aRefusedAutomaticTransferEndsTheWait() {
+        // ADR-0033: a refused request starts no transfer, so there is no abort to wait for. With PreVote, seed 76, jitter 1
+        // and 400 per mille, n4 leads term 2 from t=84 and last heard its followers at t=93 to t=98; asked at t=120 it
+        // has no member to choose. It is crashed one tick later, as the crash variant would crash it, instead of being
+        // waited for as long as it leads.
+        var refused = HandoverScenario.run(Variant.AUTO, RaftScenario.CONFIG.withPreVote(true), new NetworkConditions(76, 1, 400));
+        assertEquals(new NodeId(4), refused.leader());
+        assertEquals(new SimTime(120), refused.askedAt());
+        assertEquals(new SimTime(121), refused.crashAt());
+        assertTrue(refused.cluster().network().trace().contains(new TraceEvent.Observed(new SimTime(120), new NodeId(4),
+                new AutoTransferRejected(AutoTransferRejected.Reason.NO_TARGET))));
+        assertEquals(List.of(), transfers(refused));
+        assertEquals(List.of(), refused.cluster().violations());
     }
 }

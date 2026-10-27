@@ -1,0 +1,17 @@
+scenario,seed,jitter,loss,events,sent,delivered,dropped,first_leader_tick,leader_terms,final_term,commands,rejected,accepted,applied,accepted_not_applied,converged,violations,transfers,transfers_completed,transfers_aborted,transfer_ticks
+handover-auto,1,0,0,1086,684,661,23,26,2,2,21,0,20,20,0,1,0,1,1,0,6
+handover-auto,2,0,0,1122,708,689,19,30,2,2,21,0,20,20,0,1,0,1,1,0,6
+handover-auto,1,1,100,952,650,567,83,28,2,2,21,0,20,20,0,1,0,1,1,0,7
+handover-auto,2,1,100,861,588,510,71,32,2,2,21,0,16,15,1,0,0,1,1,0,7
+handover-down-target,1,0,0,1062,671,637,30,26,2,3,21,0,20,20,0,1,0,1,0,1,0
+handover-down-target,2,0,0,1099,698,654,40,30,2,3,21,0,20,20,0,1,0,1,0,1,0
+handover-down-target,1,1,100,1047,724,620,102,28,2,4,21,0,22,22,0,1,0,1,0,1,0
+handover-down-target,2,1,100,990,690,587,100,32,2,2,21,0,20,20,0,0,0,1,0,1,0
+handover-down-auto-prevote,1,0,0,1131,720,673,47,30,2,2,21,0,20,20,0,1,0,1,1,0,6
+handover-down-auto-prevote,2,0,0,1089,694,644,50,34,2,2,21,0,20,20,0,1,0,1,1,0,6
+handover-down-auto-prevote,1,1,100,1040,714,604,110,33,2,2,21,0,24,24,0,1,0,1,1,0,8
+handover-down-auto-prevote,2,1,100,1093,769,658,105,36,2,2,21,0,24,23,1,0,0,1,0,1,0
+handover-auto-leasevote,1,0,0,1086,684,661,23,26,2,2,21,0,20,20,0,1,0,1,1,0,6
+handover-auto-leasevote,2,0,0,1122,708,689,19,30,2,2,21,0,20,20,0,1,0,1,1,0,6
+handover-auto-leasevote,1,1,100,952,650,567,83,28,2,2,21,0,20,20,0,1,0,1,1,0,7
+handover-auto-leasevote,2,1,100,861,588,510,71,32,2,2,21,0,16,15,1,0,0,1,1,0,7
