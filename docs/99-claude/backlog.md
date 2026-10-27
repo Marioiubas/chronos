@@ -188,15 +188,16 @@ plans record.
   "Replace" control in the laboratory (a joint change by hand); durable
   learners, kept in the configuration so that a catch-up survives a leader
   change; and learners that serve reads with relaxed consistency (§4.2.1).
-- [ ] v1.22 **transfers to an automatic target,** the most caught-up follower
+- [x] v1.22 **transfers to an automatic target,** the most caught-up follower
   (EXP-0023).
-  Built: [ADR-0033](../05-decisions/0033-automatic-transfer-target.md), the
+  Done: [ADR-0033](../05-decisions/0033-automatic-transfer-target.md) (the
   `AutoTransfer` input and `AutoTransferRejected`, the monitor's target rule,
   the `handover auto`, `down-target`, and `down-auto` demos, Transfer (auto) in
-  the laboratory's inspector and `transfer NODE auto`, tests, fixtures, and the
-  [v1.22 journal](../07-journal/2026-10-27-v1.22-automatic-transfer.md);
-  [EXP-0037](../06-experiments/EXP-0037-automatic-transfer-target.md)
-  run (H0–H6 supported); the probe and the gate have not run. New candidate from its ADR: a
+  the laboratory's inspector and `transfer NODE auto`),
+  [EXP-0037](../06-experiments/EXP-0037-automatic-transfer-target.md) (H0–H6
+  supported), the probe and the gate in
+  [verification](../01-project/verification.md), and the
+  [v1.22 journal](../07-journal/2026-10-27-v1.22-automatic-transfer.md). New candidate from its ADR: a
   transfer target by preference (load, place), after per-link latency (v1.24).
 - [ ] v1.23 **message sizes and chunked snapshots,** and no snapshot for a
   follower one reply behind (EXP-0024).

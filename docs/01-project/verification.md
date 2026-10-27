@@ -9,7 +9,46 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.22 automatic-transfer gate — 2026-10-27 (pending)
+## v1.22 automatic-transfer gate — 2026-10-27 (passed)
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `0f97140`, checked out in a separate `git worktree`. It
+contains, after v1.21's gate:
+- ADR-0033 `4ad52bd`;
+- the code `3d3ca1a`, `c7fa16c` (with the fixtures and the build audit's fix
+  of the demo's wait), and `8bb029b`;
+- the notes `4d7be97` and the builder's probe line `335b7e6`;
+- the build audit's tests `b5da006`;
+- EXP-0037's pre-registration `416d476`, its datasets `653db7e`, and its
+  results `dd61431`;
+- the probe record `0f97140`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `0f97140` | **Passed**, exit 0. 605 passed, 0 failed, 605 total. Architecture rules hold in 102 deterministic-package sources and 11 Swing/AWT sources. 150 Markdown files and 1529 local links. The packaged runs (sixty-six in status's count) matched their fixtures and repeated their output |
+| `report` on every committed plan at `0f97140`, compared below the provenance line | All 125 committed CSVs equal (65030 runs): every earlier dataset, EXP-0023's above all (the handover demo changed), EXP-0030's (lab scripts), and EXP-0037's own |
+
+**Hashes at `0f97140`:** JAR SHA-256 `4e374632…2b4d05`, with
+`Chronos-Source-Digest` `be150b23…`, the digest EXP-0037 ran with at `416d476`.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `0f97140`, each run under a five-minute limit, all at the first
+attempt, with parity `true` in each. The plan asked for three:
+- without options: the leader was asked to transfer to n1, which led at
+  t=157; then n1, asked to choose, chose n2, which led at t=167. The screenshot `07-auto-transferred.png`
+  shows **Transfer (auto)** as its own row in the inspector, below Add to
+  cluster and Remove from cluster, and n2 leading term 4;
+- with `spares=1`, the same, then n6 added with Add to cluster
+  (`members=[n1, n2, n3, n4, n5, n6]` at t=187) and n3 removed (t=197);
+- with `leasevote=on`, the same transfers: n2, elected on the transfer's
+  flag, led at t=167 under the vote lease.
+
+The eight other runs of v1.21's gate passed as before. `maxsessions=1 clients=2`
+without `expiry=` printed the usage and exited 2.
 
 **Mutation probe** of the integrated code at `dd61431` (the code of `b5da006`,
 v1.22 with the build audit's fix of the demo's wait and its tests; the commits
