@@ -274,6 +274,12 @@ public final class Chronos {
         }
         verifyDemo(List.of("membership", "remove", "leasevote=on"), "membership-remove-leasevote.trace",
                 "membership-remove-leasevote-trace.txt");
+        // ADR-0032: a spare caught up ahead, two members replaced step by step and in one joint change, and a plan.
+        for (String variant : List.of("add-ahead", "replace", "replace-joint")) {
+            verifyDemo(List.of("membership", variant), "membership-" + variant + ".trace", "membership-" + variant + "-trace.txt");
+        }
+        verifyDemo(List.of("experiment", "src/test/fixtures/experiment-joint.plan"), "experiment-joint.csv",
+                "experiment-joint.csv");
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-membership.plan"), "experiment-membership.csv",
                 "experiment-membership.csv");
         for (String window : List.of("1", "4")) {

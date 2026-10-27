@@ -206,7 +206,7 @@ public final class CommandLineTest {
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("flood", List.of("snapshot=8")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("catch-up", List.of("transfer")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("membership", List.of()));
-        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("membership", List.of("replace")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("membership", List.of("swap")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("membership", List.of("leasevote=on")));
         assertEquals("Expected leasevote=on or leasevote=off but got leasevote=1", assertThrows(IllegalArgumentException.class,
                 () -> ChronosApplication.select("membership", List.of("add", "leasevote=1"))).getMessage());

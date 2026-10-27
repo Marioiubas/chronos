@@ -1,6 +1,7 @@
 package chronos.app;
 
 import chronos.consensus.AddServer;
+import chronos.consensus.JointChange;
 import chronos.consensus.Membership;
 import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftConfig;
@@ -36,7 +37,9 @@ public final class MembershipScenarioTest {
                 new TestCase("MembershipScenarioTest.theLeaderRemovesItselfAndNeverStandsAgain", suite::theLeaderRemovesItselfAndNeverStandsAgain),
                 new TestCase("MembershipScenarioTest.everyVariantOverSeedsAndConfigurations", suite::everyVariantOverSeedsAndConfigurations),
                 new TestCase("MembershipScenarioTest.runsOnOtherClusterSizesAndParsesItsVariants", suite::runsOnOtherClusterSizesAndParsesItsVariants),
-                new TestCase("MembershipScenarioTest.changesListRefusalsAndAborts", suite::changesListRefusalsAndAborts)
+                new TestCase("MembershipScenarioTest.changesListRefusalsAndAborts", suite::changesListRefusalsAndAborts),
+                new TestCase("MembershipScenarioTest.aSpareCaughtUpAheadIsAddedInOneRoundTrip", suite::aSpareCaughtUpAheadIsAddedInOneRoundTrip),
+                new TestCase("MembershipScenarioTest.twoServersAreReplacedInFourStepsOrOneJointChange", suite::twoServersAreReplacedInFourStepsOrOneJointChange)
         );
     }
 
@@ -141,14 +144,18 @@ public final class MembershipScenarioTest {
                 var run = MembershipScenario.run(variant, nodes, 3, timing, NetworkConditions.FIXED);
                 assertEquals(nodes, run.cluster().members().size());
                 assertEquals(List.of(), run.cluster().violations());
-                assertEquals(1L, (long) membershipMetrics(run).get(1));
+                long changes = switch (variant) {
+                    case REPLACE -> 2L * ((nodes - 1) / 2);
+                    default -> 1L;
+                };
+                assertEquals(changes, (long) membershipMetrics(run).get(1));
             }
             assertThrows(IllegalArgumentException.class,
                     () -> MembershipScenario.run(variant, 2, 3, timing, NetworkConditions.FIXED));
             assertEquals(variant, MembershipScenario.Variant.parse(variant.label()));
         }
         assertEquals("remove-leader", MembershipScenario.Variant.REMOVE_LEADER.label());
-        assertThrows(IllegalArgumentException.class, () -> MembershipScenario.Variant.parse("replace"));
+        assertThrows(IllegalArgumentException.class, () -> MembershipScenario.Variant.parse("swap"));
         assertEquals("add-n4", MembershipScenario.label(new AddServer(new NodeId(4))));
         assertEquals("remove-n2", MembershipScenario.label(new RemoveServer(N2)));
     }
@@ -176,5 +183,40 @@ public final class MembershipScenarioTest {
         cluster.network().scheduleInput(new SimTime(151), leader, new AddServer(new NodeId(3)));
         cluster.network().runUntil(new SimTime(151), 100_000);
         assertTrue(MembershipScenario.changes(cluster).endsWith("," + leader + ":add-n3@151"));
+    }
+
+    private void aSpareCaughtUpAheadIsAddedInOneRoundTrip() {
+        // n5 is caught up from t=60. Asked at t=160, n1 finds it holding every entry (the write handed over at
+        // t=160 reaches n1 at t=162), so the configuration entry goes out at once and commits 2L = 4 ticks later.
+        var run = MembershipScenario.run(MembershipScenario.Variant.ADD_AHEAD, RaftScenario.CONFIG, NetworkConditions.FIXED);
+        assertEquals(new SimTime(160), run.at());
+        assertEquals(List.of(1L, 1L, 0L, 4L, 30L, 30L), membershipMetrics(run));
+        assertEquals("# membership variant=add-ahead request=add-n5@160 ahead=n1:n5@60 changes=n1:add-n5@160:committed@164"
+                + " membership=n1,n2,n3,n4,n5 unavailable=0 final-term=1 writes=30/30 leaders=term1:n1 converged=yes"
+                + " invariants=ok", MembershipScenario.render(MembershipScenario.Variant.ADD_AHEAD, RaftScenario.CONFIG,
+                        NetworkConditions.FIXED).getLast());
+    }
+
+    private void twoServersAreReplacedInFourStepsOrOneJointChange() {
+        // n1 leads at t=60 and keeps its place; n2 and n3 are replaced by the spares n4 and n5. Step by step: each
+        // addition takes 4L = 8 ticks (catch-up and commit) and each removal 2L = 4, handed over on the tick the
+        // step before commits: 24 ticks. Jointly: one round catches both up (t=64), C_old,new commits at t=68 and
+        // C_new at t=72: 6L = 12 ticks. Each removed server is shut down the tick after its removal commits.
+        var steps = MembershipScenario.run(MembershipScenario.Variant.REPLACE, RaftScenario.CONFIG, NetworkConditions.FIXED);
+        var joint = MembershipScenario.run(MembershipScenario.Variant.REPLACE_JOINT, RaftScenario.CONFIG,
+                NetworkConditions.FIXED);
+        assertEquals(List.of(4L, 4L, 0L, 24L, 30L, 30L), membershipMetrics(steps));
+        assertEquals(List.of(1L, 1L, 0L, 12L, 30L, 30L), membershipMetrics(joint));
+        assertEquals("# membership variant=replace request=add-n4@60 changes=n1:add-n4@60:committed@68,"
+                + "n1:add-n5@68:committed@76,n1:remove-n2@76:committed@80,n1:remove-n3@80:committed@84 stopped=n2@81,n3@85"
+                + " membership=n1,n4,n5 unavailable=0 final-term=1 writes=30/30 leaders=term1:n1 converged=yes invariants=ok",
+                MembershipScenario.render(MembershipScenario.Variant.REPLACE, RaftScenario.CONFIG, NetworkConditions.FIXED)
+                        .getLast());
+        assertEquals("# membership variant=replace-joint request=joint-n1+n4+n5@60 changes=n1:joint-n1+n4+n5@60:committed@72"
+                + " stopped=n2@73,n3@73 membership=n1,n4,n5 unavailable=0 final-term=1 writes=30/30 leaders=term1:n1"
+                + " converged=yes invariants=ok", MembershipScenario.render(MembershipScenario.Variant.REPLACE_JOINT,
+                        RaftScenario.CONFIG, NetworkConditions.FIXED).getLast());
+        assertEquals("joint-n1+n4+n5", MembershipScenario.label(new JointChange(Membership.of(List.of(N1,
+                new NodeId(4), N5)))));
     }
 }

@@ -27,7 +27,9 @@ import java.util.stream.Stream;
  * ADR-0016; since v1.7 {@code stale-read-local} and {@code stale-read-read-index}; ADR-0018;
  * since v1.8 {@code handover-transfer}, {@code handover-crash}, and {@code handover-lost-target};
  * ADR-0019; since v1.9 {@code catch-up}; ADR-0020; since v1.10 {@code membership-add},
- * {@code membership-remove}, and {@code membership-remove-leader}; ADR-0021; since v1.11
+ * {@code membership-remove}, and {@code membership-remove-leader}; ADR-0021; since v1.21
+ * {@code membership-add-ahead}, {@code membership-replace}, and {@code membership-replace-joint}, after
+ * them; ADR-0032; since v1.11
  * {@code pipeline-1}, {@code pipeline-2}, {@code pipeline-4}, {@code pipeline-8},
  * {@code readers-read-index}, and {@code readers-follower}; ADR-0022; since v1.12 {@code sessions-stop}
  * and {@code sessions-reregister}; ADR-0023; since v1.19 {@code sessions-stop-retried} and
