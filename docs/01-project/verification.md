@@ -9,7 +9,46 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.20 commands-that-commit gate — 2026-10-27 (pending)
+## v1.20 commands-that-commit gate — 2026-10-27 (passed)
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64. The machine restarted twice during the probe; the scratch
+space and the repository survived.
+
+**Source:** clean `c452691`, checked out in a separate `git worktree`. It
+contains, after v1.19's gate:
+- ADR-0031 with the build audit's text fixes `7cf1996`; the code `102b9df` and
+  `5843349`, the fixture `19b3202`, the notes `c9dc7d6`, and the builder's
+  probe line `f465296`; the build audit's test `3bc29e1`;
+- EXP-0035's pre-registration `55779a9`, its datasets `747d7b2`, and its
+  results `52a024f`;
+- the probe record `c452691`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `c452691` | **Passed**, exit 0. 563 passed, 0 failed, 563 total. Architecture rules hold in 96 deterministic-package sources and 11 Swing/AWT sources. 144 Markdown files and 1420 local links. Fifty-eight packaged runs matched their fixtures and repeated their output |
+| `report` on every committed plan at `c452691`, compared below the provenance line | All 98 committed CSVs equal (50230 runs): EXP-0002, 0011, 0013 to 0022, both EXP-0023 plans, EXP-0024, both EXP-0025 plans, both EXP-0026 plans, and EXP-0027 to EXP-0032. Also both plans each of EXP-0033, EXP-0034, and EXP-0035, with EXP-0018's and EXP-0029's timelines among them (the timeline code changed) |
+
+**Hashes at `c452691`:** JAR SHA-256 `524e2c21…7b3c42ad`, with
+`Chronos-Source-Digest` `728d5c9f…`, the digest EXP-0035 ran with at `55779a9`.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `c452691`, each run under a five-minute limit, all at the first
+attempt, with parity `true` in each. The laboratory is unchanged in v1.20.
+Nine runs passed as in v1.19's gate:
+- without options;
+- `expiry=40 maxsessions=1 clients=2`;
+- `drift=300 leasevote=on lease=1100 clients=2 reads=lease`;
+- `fifo=on clients=2 window=4`;
+- `batchreads=on clients=2 window=4 fifo=on`;
+- `batchreads=on clients=2`;
+- `spares=1 leasevote=on clients=1`;
+- `leasevote=on lease=1100 clients=2 reads=lease`;
+- `expiry=40 clients=2`.
+
+`maxsessions=1 clients=2` without `expiry=` printed the usage and exited 2.
 
 **Mutation probe** of the integrated code at `52a024f` (the code of `3bc29e1`,
 v1.20 with the build audit's test; the commits after it add EXP-0035's record,

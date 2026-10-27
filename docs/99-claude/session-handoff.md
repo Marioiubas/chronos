@@ -9,16 +9,15 @@ tags: [chronos]
 
 # Current session handoff
 
-## Current state (2026-10-26)
+## Current state (2026-10-27)
 
-**v0.1 through v1.19 are complete; v1.20 is built and not yet gated.** The
-owner chose each milestone after the original roadmap ended at v1.0.
-- **v1.20 availability with client load (in progress):**
+**v0.1 through v1.20 are complete; v1.21 is next.** The owner chose each
+milestone after the original roadmap ended at v1.0.
+- **v1.20 availability with client load:**
   [ADR-0031](../05-decisions/0031-commands-that-commit.md),
   [EXP-0035](../06-experiments/EXP-0035-commands-that-commit.md) (H0–H7
   supported on the held-out seeds), and the
   [v1.20 journal](../07-journal/2026-10-24-v1.20-commands-that-commit.md).
-  The probe record and the gate are next.
 - **v1.19 sessions, continued:**
   [ADR-0030](../05-decisions/0030-sessions-continued.md), the correction of
   ADR-0022's floor for keep-alives before it,
@@ -184,7 +183,7 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: v1.20, the third of eleven
+## Next step: v1.21, the fourth of eleven
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
 ("okay go ahead 1-6 in order"), and all six are complete:
@@ -199,8 +198,9 @@ After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
 After v1.17 the owner chose all eleven [backlog](backlog.md) candidates, in
 order ("okay go ahead with candidates 1-11 in order"): v1.18 to v1.28, each
 with its ADR first, which sets its scope, and each finished and verified
-before the next. v1.18, clocks continued, and v1.19, sessions continued, are
-complete; v1.20, availability with client load, is next. The owner and course items
+before the next. v1.18, clocks continued, v1.19, sessions continued, and
+v1.20, availability with client load, are complete; v1.21, membership
+continued, is next. The owner and course items
 in the backlog (hosted CI, the explain-back, the presentation, the course
 rules, a real desktop display, a license) remain.
 

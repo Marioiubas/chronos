@@ -165,15 +165,16 @@ plans record.
   [v1.19 journal](../07-journal/2026-10-24-v1.19-sessions-continued.md). Left open by its ADR:
   retried keep-alives for lab clients, a leader-side check for registration
   copies, and a bound on implicit sessions.
-- [ ] v1.20 **availability with client load:** the `confirmed` series beside
+- [x] v1.20 **availability with client load:** the `confirmed` series beside
   commands that actually commit, since a confirmed leader may still fail to
   commit (EXP-0029).
-  Built: [ADR-0031](../05-decisions/0031-commands-that-commit.md), the
+  Done: [ADR-0031](../05-decisions/0031-commands-that-commit.md) (the
   `committing` series with `stalled_ticks` and `longest_stall`, eight writer
-  lab scripts, tests, a timeline fixture, and the
-  [v1.20 journal](../07-journal/2026-10-24-v1.20-commands-that-commit.md);
-  [EXP-0035](../06-experiments/EXP-0035-commands-that-commit.md) run (H0–H7
-  supported); the probe and the gate have not run. Left open by its ADR: a series of writes held
+  lab scripts),
+  [EXP-0035](../06-experiments/EXP-0035-commands-that-commit.md) (H0–H7
+  supported), the probe and the gate in
+  [verification](../01-project/verification.md), and the
+  [v1.20 journal](../07-journal/2026-10-24-v1.20-commands-that-commit.md). Left open by its ADR: a series of writes held
   at the leader, and the client's retry target after a timeout.
 - [ ] v1.21 **membership, continued:** catching a new server up before its
   change starts, and joint consensus (EXP-0025).
