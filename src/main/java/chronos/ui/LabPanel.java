@@ -55,6 +55,8 @@ public final class LabPanel {
     final JButton partition = new JButton("Partition");
     final JButton heal = new JButton("Heal");
     final JButton transfer = new JButton("Transfer here");
+    /** ADR-0033: a transfer to a target the leader chooses, handed to the leader; in the inspector. */
+    final JButton transferAuto = new JButton("Transfer (auto)");
     final JTextField command = new JTextField("x=1", 8);
     final JButton toLeader = new JButton("Send to leader");
     final JButton toSelected = new JButton("Send to selected");
@@ -79,6 +81,7 @@ public final class LabPanel {
         partition.addActionListener(event -> controller.partitionSelected());
         heal.addActionListener(event -> controller.heal());
         transfer.addActionListener(event -> controller.transferToSelected());
+        transferAuto.addActionListener(event -> controller.transferAuto());
         toLeader.addActionListener(event -> controller.sendToLeader(command.getText()));
         toSelected.addActionListener(event -> controller.sendToSelected(command.getText()));
         setClock.addActionListener(event -> controller.setClockOfSelected(rate.getText()));
@@ -86,6 +89,8 @@ public final class LabPanel {
         removeServer.addActionListener(event -> controller.removeSelected());
         inspector.addControlRow(new JLabel("rate /1000"), rate, setClock);
         inspector.addControlRow(addServer, removeServer);
+        // ADR-0033: beside the membership controls, since the toolbar is full at 1440 pixels.
+        inspector.addControlRow(transferAuto);
         controller.addListener(this::refresh);
 
         var toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
@@ -196,6 +201,7 @@ public final class LabPanel {
         partition.setEnabled(controller.canPartition());
         heal.setEnabled(controller.canHeal());
         transfer.setEnabled(controller.canTransferToSelected());
+        transferAuto.setEnabled(controller.canTransferAuto());
         toLeader.setEnabled(running && view.leader().isPresent());
         toSelected.setEnabled(controller.canSendToSelected());
         setClock.setEnabled(controller.canSetClock());

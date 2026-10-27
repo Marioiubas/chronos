@@ -95,6 +95,9 @@ public final class LabClientsTest {
         assertThrows(IllegalStateException.class, () -> session.crash(N6));
         assertThrows(IllegalArgumentException.class, () -> session.transfer(N1, N6));
         assertThrows(IllegalArgumentException.class, () -> session.transfer(N6, N1));
+        // ADR-0033: nor does a client choose a target.
+        var refused = assertThrows(IllegalArgumentException.class, () -> session.autoTransfer(N6));
+        assertEquals("Only servers transfer leadership, not a client", refused.getMessage());
         assertEquals(2, session.actions().size());
         assertFalse(session.failed());
         session.advanceTo(new SimTime(80));

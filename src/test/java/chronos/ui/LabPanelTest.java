@@ -35,7 +35,8 @@ public final class LabPanelTest {
                 new TestCase("LabPanelTest.clientsAreSquaresAndTheInspectorListsTheirOperations", () -> onEdt(suite::clientsAreSquaresAndTheInspectorListsTheirOperations)),
                 new TestCase("LabPanelTest.aClientsSessionAndItsExpiryAreShown", () -> onEdt(suite::aClientsSessionAndItsExpiryAreShown)),
                 new TestCase("LabPanelTest.aServersClockAndLeaseAreShownAndSet", () -> onEdt(suite::aServersClockAndLeaseAreShownAndSet)),
-                new TestCase("LabPanelTest.theMembershipIsShownAndChangedFromTheInspector", () -> onEdt(suite::theMembershipIsShownAndChangedFromTheInspector))
+                new TestCase("LabPanelTest.theMembershipIsShownAndChangedFromTheInspector", () -> onEdt(suite::theMembershipIsShownAndChangedFromTheInspector)),
+                new TestCase("LabPanelTest.theAutomaticTransferSitsInTheInspector", () -> onEdt(suite::theAutomaticTransferSitsInTheInspector))
         );
     }
 
@@ -190,6 +191,21 @@ public final class LabPanelTest {
         assertFalse(panel.transfer.isEnabled());
         panel.reset.doClick();
         assertEquals(0L, controller.view().now().ticks());
+    }
+
+    private void theAutomaticTransferSitsInTheInspector() {
+        // ADR-0033: enabled once a node leads; it hands the leader an automatic transfer, recorded as transfer NODE auto.
+        var controller = new LabController(new LabSession(LabSetup.DEFAULT));
+        var panel = new LabPanel(controller);
+        assertFalse(panel.transferAuto.isEnabled());
+        controller.step(30);
+        assertTrue(panel.transferAuto.isEnabled());
+        panel.transferAuto.doClick();
+        assertEquals("Asked n1 to transfer to a target it chooses", panel.messageText());
+        assertTrue(panel.scriptText().contains("t=30 transfer n1 auto\nt=30 end"));
+        assertTrue(panel.eventsText().contains("t=30 NOTE n1 TransferStarted[term=1, target=n2]"));
+        // In the inspector beside the membership controls: the toolbar is full at 1440 pixels.
+        assertTrue(SwingUtilities.isDescendingFrom(panel.transferAuto, panel.inspector().component()));
     }
 
     private void playAdvancesOneTickPerTimerFiring() {

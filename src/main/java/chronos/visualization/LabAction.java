@@ -101,6 +101,22 @@ public sealed interface LabAction {
         }
     }
 
+    /**
+     * {@code node} is asked to transfer its leadership to a target it chooses itself (ADR-0033); only a leader
+     * accepts. The script line is {@code transfer NODE auto}.
+     */
+    record AutoTransfer(SimTime at, NodeId node) implements LabAction {
+        public AutoTransfer {
+            Objects.requireNonNull(at, "at");
+            Objects.requireNonNull(node, "node");
+        }
+
+        @Override
+        public String line() {
+            return "t=" + at.ticks() + " transfer " + node + " auto";
+        }
+    }
+
     /** Hands {@code AddServer(server)} to {@code node} (ADR-0026); a server that does not lead refuses it visibly. */
     record AddServer(SimTime at, NodeId node, NodeId server) implements LabAction {
         public AddServer {

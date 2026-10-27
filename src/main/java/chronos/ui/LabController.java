@@ -175,6 +175,11 @@ public final class LabController {
         return single().filter(view::isServer).isPresent() && view.leader().isPresent() && !view.failed();
     }
 
+    /** ADR-0033: an automatic transfer needs no selection, only a leader. */
+    public boolean canTransferAuto() {
+        return view.leader().isPresent() && !view.failed();
+    }
+
     /** Whether the selected node is a server outside the leader's membership, which it could add (ADR-0026). */
     public boolean canAddSelected() {
         return single().filter(view::isServer).filter(view::outsideMembership).isPresent() && view.leader().isPresent()
@@ -228,6 +233,16 @@ public final class LabController {
         }
         NodeId target = only();
         attempt(() -> session.transfer(leader.get(), target), "Asked " + leader.get() + " to transfer to " + target);
+    }
+
+    /** Asks whichever node leads now to hand its leadership to a target it chooses (ADR-0033). */
+    public void transferAuto() {
+        Optional<NodeId> leader = view.leader();
+        if (leader.isEmpty()) {
+            changed("No leader now to transfer from");
+            return;
+        }
+        attempt(() -> session.autoTransfer(leader.get()), "Asked " + leader.get() + " to transfer to a target it chooses");
     }
 
     private void send(NodeId node, String command) {

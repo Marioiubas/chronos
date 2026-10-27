@@ -24,6 +24,7 @@ public final class LabSessionTest {
                 new TestCase("LabSessionTest.stepSizeDoesNotChangeTheRun", suite::stepSizeDoesNotChangeTheRun),
                 new TestCase("LabSessionTest.rewindReexecutesAndDropsLaterActions", suite::rewindReexecutesAndDropsLaterActions),
                 new TestCase("LabSessionTest.aTransferIsRecordedAndReplayed", suite::aTransferIsRecordedAndReplayed),
+                new TestCase("LabSessionTest.anAutomaticTransferIsRecordedAndReplayed", suite::anAutomaticTransferIsRecordedAndReplayed),
                 new TestCase("LabSessionTest.aClockIsRecordedReplayedAndShownWithTheLease", suite::aClockIsRecordedReplayedAndShownWithTheLease),
                 new TestCase("LabSessionTest.seededDriftShowsEachServersDrawnRate", suite::seededDriftShowsEachServersDrawnRate)
         );
@@ -148,6 +149,7 @@ public final class LabSessionTest {
                 case LabAction.Partition partition -> rewound.partition(partition.side());
                 case LabAction.Heal _ -> rewound.heal();
                 case LabAction.Transfer transfer -> rewound.transfer(transfer.node(), transfer.target());
+                case LabAction.AutoTransfer transfer -> rewound.autoTransfer(transfer.node());
                 case LabAction.Clock clock -> rewound.clock(clock.node(), clock.rate());
                 case LabAction.AddServer add -> rewound.addServer(add.node(), add.server());
                 case LabAction.RemoveServer remove -> rewound.removeServer(remove.node(), remove.server());
@@ -178,6 +180,31 @@ public final class LabSessionTest {
                 && rejected.reason() == chronos.consensus.TransferRejected.Reason.NOT_LEADER));
         assertThrows(IllegalArgumentException.class, () -> session.transfer(N1, new NodeId(9)));
         assertThrows(IllegalArgumentException.class, () -> session.transfer(new NodeId(9), N1));
+        assertEquals(2, session.actions().size());
+    }
+
+    private void anAutomaticTransferIsRecordedAndReplayed() {
+        // ADR-0033: n1 leads term 1 from t=27; asked at t=40 to choose, it finds every member caught up and heard
+        // from, and hands over to the first after it, n2, which leads term 2. The script line names no target.
+        var session = new LabSession(LabSetup.DEFAULT);
+        session.advanceTo(new SimTime(40));
+        session.autoTransfer(N1);
+        assertEquals(List.of(new LabAction.AutoTransfer(new SimTime(40), N1)), session.actions());
+        assertEquals("t=40 transfer n1 auto", session.actions().getFirst().line());
+        assertTrue(session.cluster().network().trace().stream().anyMatch(event -> event instanceof TraceEvent.Observed(
+                SimTime time, NodeId node, chronos.consensus.TransferStarted started) && node.equals(N1)
+                && time.ticks() == 40 && started.target().equals(N2)));
+        session.advanceTo(new SimTime(60));
+        assertEquals(java.util.Optional.of(N2), session.leader());
+        assertEquals(List.of(), session.cluster().violations());
+        var script = LabScript.parse(session.script().format());
+        assertEquals(session.actions(), script.actions());
+        assertEquals(session.cluster().network().trace(), LabSession.replay(script).cluster().network().trace());
+        // A non-leader refuses it in the trace, with no target named.
+        session.autoTransfer(N1);
+        assertTrue(session.cluster().network().trace().stream().anyMatch(event -> event instanceof TraceEvent.Observed(
+                SimTime time, NodeId node, chronos.consensus.AutoTransferRejected rejected) && node.equals(N1)
+                && time.ticks() == 60 && rejected.reason() == chronos.consensus.AutoTransferRejected.Reason.NOT_LEADER));
         assertEquals(2, session.actions().size());
     }
 

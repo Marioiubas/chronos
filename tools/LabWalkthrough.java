@@ -43,7 +43,8 @@ import javax.swing.SwingUtilities;
  *
  * It opens the window, then acts like a user: the mouse pointer clicks nodes and buttons,
  * the keyboard types a command, Play runs on wall-clock time, and the leader is asked to
- * transfer its leadership to the next node. It saves a screenshot
+ * transfer its leadership to the next node, and then (ADR-0033) to a target it chooses itself,
+ * with the inspector's Transfer (auto). It saves a screenshot
  * after each step, the recorded script, and a parity verdict: the script replayed
  * headlessly must give the same view (nodes, partition, messages in flight, and the last
  * trace lines) as the window shows. With {@code snapshot=N} the lab compacts every N applied
@@ -313,6 +314,17 @@ public final class LabWalkthrough {
         settle();
         note("asked the leader to transfer to n" + target + " (ADR-0019), then +10");
         screenshot("transferred");
+
+        // ADR-0033: the leader of the moment chooses its own target, from the inspector's control.
+        onEdt(() -> leader.set(controller.view().leader().map(NodeId::number).orElse(0)));
+        int from = leader.get();
+        click(button("Transfer (auto)"));
+        click(button("+10"));
+        settle();
+        var chosen = new AtomicReference<String>();
+        onEdt(() -> chosen.set(controller.view().leader().map(NodeId::toString).orElse("none")));
+        note("asked n" + from + " to transfer to a target it chooses (ADR-0033), then +10: leader " + chosen.get());
+        screenshot("auto-transferred");
 
         if (setup.spares() > 0) {
             // ADR-0026: add the first spare from the inspector, then remove a member that does not lead.

@@ -24,7 +24,8 @@ import java.util.TreeMap;
  * </pre>
  *
  * <p>Actions: {@code crash NODE}, {@code recover NODE}, {@code partition NODES},
- * {@code heal}, {@code command NODE TEXT}, since ADR-0019 {@code transfer NODE TARGET}, since
+ * {@code heal}, {@code command NODE TEXT}, since ADR-0019 {@code transfer NODE TARGET} (since ADR-0033
+ * also {@code transfer NODE auto}, a target the leader chooses), since
  * ADR-0024 {@code clock NODE RATE}, a server's clock rate in parts per thousand, and since ADR-0026
  * {@code add NODE SERVER} and {@code remove NODE SERVER}, a membership change handed to NODE.
  *
@@ -71,6 +72,8 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     private static final String SPARES = "spares";
     /** The optional clock drift of every server in parts per thousand (ADR-0029); 0 (the default) has none. */
     private static final String DRIFT = "drift";
+    /** The target word of {@code transfer NODE auto} (ADR-0033): the leader chooses. */
+    private static final String AUTO = "auto";
     private static final List<String> OPTIONAL_KEYS = List.of(DRIFT, PREVOTE, CHECKQUORUM, LEASEVOTE, SNAPSHOT, EXPIRY,
             MAX_SESSIONS, LEASE, BATCHREADS, CLIENTS, READS, WINDOW, FIFO, SPARES);
 
@@ -279,7 +282,8 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 if (pair.length != 2) {
                     throw new IllegalArgumentException("Expected transfer NODE TARGET");
                 }
-                yield new LabAction.Transfer(at, parseNode(pair[0]), parseNode(pair[1]));
+                yield pair[1].equals(AUTO) ? new LabAction.AutoTransfer(at, parseNode(pair[0]))
+                        : new LabAction.Transfer(at, parseNode(pair[0]), parseNode(pair[1]));
             }
             case "add", "remove" -> {
                 String[] pair = argument.split(" ", -1);
@@ -315,6 +319,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
             case LabAction.Heal _ -> List.of();
             case LabAction.Command command -> List.of(command.node());
             case LabAction.Transfer transfer -> List.of(transfer.node(), transfer.target());
+            case LabAction.AutoTransfer transfer -> List.of(transfer.node());
             case LabAction.AddServer add -> List.of(add.node(), add.server());
             case LabAction.RemoveServer remove -> List.of(remove.node(), remove.server());
             case LabAction.Clock clock -> List.of(clock.node());

@@ -1,6 +1,7 @@
 package chronos.visualization;
 
 import chronos.consensus.AddServer;
+import chronos.consensus.AutoTransfer;
 import chronos.consensus.ClientCommand;
 import chronos.consensus.RaftClient;
 import chronos.consensus.RaftCluster;
@@ -152,6 +153,11 @@ public final class LabSession {
         apply(new LabAction.Transfer(now(), node, target));
     }
 
+    /** Asks {@code node} to transfer its leadership to a target it chooses (ADR-0033); a non-leader refuses it visibly. */
+    public void autoTransfer(NodeId node) {
+        apply(new LabAction.AutoTransfer(now(), node));
+    }
+
     /** Asks {@code node} to add {@code server} to the membership (ADR-0026); a non-leader refuses it visibly. */
     public void addServer(NodeId node, NodeId server) {
         apply(new LabAction.AddServer(now(), node, server));
@@ -220,6 +226,12 @@ public final class LabSession {
                     throw new IllegalArgumentException("Only servers transfer leadership, not a client");
                 }
                 network.scheduleInput(now(), transfer.node(), new TransferLeadership(transfer.target()));
+            }
+            case LabAction.AutoTransfer transfer -> {
+                if (isClient(transfer.node())) {
+                    throw new IllegalArgumentException("Only servers transfer leadership, not a client");
+                }
+                network.scheduleInput(now(), transfer.node(), new AutoTransfer());
             }
             case LabAction.AddServer add -> {
                 requireServers(add.node(), add.server());

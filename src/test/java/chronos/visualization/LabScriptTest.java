@@ -215,6 +215,14 @@ public final class LabScriptTest {
         assertEquals(4, LabScript.parse(HEADER + "\nt=5 transfer n1 n4\nt=7 end").minimumNodes());
         assertEquals(4, LabScript.parse(HEADER + "\nt=5 transfer n4 n2\nt=7 end").minimumNodes());
         assertRejected("Unknown node n6 in: t=5 transfer n1 n6", HEADER + "\nt=5 transfer n1 n6\nt=6 end");
+        // ADR-0033: an automatic transfer names one node, which the word auto follows, and reads back as itself.
+        var automatic = LabScript.parse(HEADER + "\nt=5 transfer n3 auto\nt=7 end");
+        assertEquals(List.of(new LabAction.AutoTransfer(new SimTime(5), new NodeId(3))), automatic.actions());
+        assertEquals(3, automatic.minimumNodes());
+        assertEquals(HEADER + "\nt=5 transfer n3 auto\nt=7 end\n", automatic.format());
+        assertRejected("Line 2: Expected transfer NODE TARGET", HEADER + "\nt=5 transfer n1 auto n2\nt=6 end");
+        assertRejected("Line 2: Expected a node like n3 but got 'auto'", HEADER + "\nt=5 transfer auto n1\nt=6 end");
+        assertThrows(NullPointerException.class, () -> new LabAction.AutoTransfer(SimTime.ZERO, null));
         assertThrows(IllegalArgumentException.class,
                 () -> new LabAction.Partition(SimTime.ZERO, List.of()));
         assertThrows(IllegalArgumentException.class,

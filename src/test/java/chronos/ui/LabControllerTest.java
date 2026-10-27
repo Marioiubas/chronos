@@ -24,7 +24,8 @@ public final class LabControllerTest {
                 new TestCase("LabControllerTest.controlsReachTheSessionAndNotifyListeners", suite::controlsReachTheSessionAndNotifyListeners),
                 new TestCase("LabControllerTest.refusalsBecomeMessagesNotExceptions", suite::refusalsBecomeMessagesNotExceptions),
                 new TestCase("LabControllerTest.rewindAndResetStartOverDeterministically", suite::rewindAndResetStartOverDeterministically),
-                new TestCase("LabControllerTest.clientsTakeOperationsButNeitherCrashesNorTransfers", suite::clientsTakeOperationsButNeitherCrashesNorTransfers)
+                new TestCase("LabControllerTest.clientsTakeOperationsButNeitherCrashesNorTransfers", suite::clientsTakeOperationsButNeitherCrashesNorTransfers),
+                new TestCase("LabControllerTest.anAutomaticTransferNeedsOnlyALeader", suite::anAutomaticTransferNeedsOnlyALeader)
         );
     }
 
@@ -153,6 +154,35 @@ public final class LabControllerTest {
         assertEquals("New run", controller.message());
         assertFalse(controller.script().contains("t=40"));
         assertEquals(List.<LabAction>of(), LabScript.parse(controller.script()).actions());
+    }
+
+    private void anAutomaticTransferNeedsOnlyALeader() {
+        // ADR-0033: no selection, only a leader; refused visibly without one.
+        var controller = controller();
+        assertFalse(controller.canTransferAuto());
+        controller.transferAuto();
+        assertEquals("No leader now to transfer from", controller.message());
+        // n1 leads from t=27; at t=30 it has heard from no follower yet, but has led for less than the minimum
+        // election timeout, so all qualify, equally caught up: it chooses n2, the first after it.
+        controller.step(30);
+        controller.select(new NodeId(3), false);
+        assertTrue(controller.canTransferAuto());
+        controller.transferAuto();
+        assertEquals("Asked n1 to transfer to a target it chooses", controller.message());
+        assertTrue(controller.script().endsWith("t=30 transfer n1 auto\nt=30 end\n"));
+        controller.step(20);
+        assertEquals(java.util.Optional.of(N2), controller.view().leader());
+        // A failed run takes no control: here n1 fails at t=30 on a transfer to a server that does not exist.
+        var session = new LabSession(LabSetup.DEFAULT);
+        session.advanceTo(new chronos.core.SimTime(30));
+        session.cluster().network().scheduleInput(new chronos.core.SimTime(30), N1,
+                new chronos.consensus.TransferLeadership(new NodeId(9)));
+        assertThrows(IllegalArgumentException.class,
+                () -> session.cluster().network().runUntil(new chronos.core.SimTime(30), 1000));
+        var failed = new LabController(session);
+        assertTrue(failed.view().failed());
+        assertTrue(failed.view().leader().isPresent());
+        assertFalse(failed.canTransferAuto());
     }
 
     private void clientsTakeOperationsButNeitherCrashesNorTransfers() {
