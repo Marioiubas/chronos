@@ -58,8 +58,13 @@ public final class SnapshotTransferTest {
                         suite::aLearnersChunksAreProgressForItsAddition),
                 new TestCase("SnapshotTransferTest.aJointChangeWaitsOnItsSlowestLearnersChunks",
                         suite::aJointChangeWaitsOnItsSlowestLearnersChunks),
+                new TestCase("SnapshotTransferTest.aFollowerOneReplyBehindGetsEntriesAnchoredAtTheSnapshot",
+                        suite::aFollowerOneReplyBehindGetsEntriesAnchoredAtTheSnapshot),
+                new TestCase("SnapshotTransferTest.chunksAnchorsAndBandwidthStaySafeUnderFaults",
+                        suite::chunksAnchorsAndBandwidthStaySafeUnderFaults),
                 new TestCase("SnapshotTransferTest.aChunkOfTheSameIndexButAnotherTermIsAnotherSnapshot",
                         suite::aChunkOfTheSameIndexButAnotherTermIsAnotherSnapshot),
+                new TestCase("SnapshotTransferTest.aChunkAnswerReopensTheAnchorsWindow", suite::aChunkAnswerReopensTheAnchorsWindow),
                 new TestCase("SnapshotTransferTest.aNewLeadershipStartsItsTransfersFromTheFirstRecord",
                         suite::aNewLeadershipStartsItsTransfersFromTheFirstRecord),
                 new TestCase("SnapshotTransferTest.aLearnerThatKeepsLosingItsPartIsAbortedOnTime",
@@ -318,6 +323,98 @@ public final class SnapshotTransferTest {
         assertTrue(observed(cluster, MembershipChangeAborted.class).getFirst().startsWith("t=16 "));
     }
 
+    private void aFollowerOneReplyBehindGetsEntriesAnchoredAtTheSnapshot() {
+        RaftConfig anchoring = PROMPT.withSnapshotThreshold(1).withSnapshotAnchor(true);
+        String whole = new RaftMessage.InstallSnapshot(1, FIVE_KEYS).toString();
+        // n1 sent n3 the no-op at 6 at t=7, and leads from t=7, so n3 counts as heard from until t=13. At the
+        // heartbeat of t=11 its next index (6) is the snapshot's: an AppendEntries anchored at 6 instead of the
+        // snapshot. By the heartbeat of t=15, n3 has been silent for 8 ticks: the snapshot.
+        var silent = leader(anchoring, List.of());
+        run(silent, 17);
+        assertEquals(List.of(
+                "t=7 RequestVote[term=1, lastLogIndex=5, lastLogTerm=1]",
+                "t=8 AppendEntries[term=1, prevLogIndex=5, prevLogTerm=1, entries=[LogEntry[term=1, command=noop]], "
+                        + "leaderCommit=0]",
+                "t=12 AppendEntries[term=1, prevLogIndex=6, prevLogTerm=1, entries=[], leaderCommit=6]",
+                "t=16 " + whole), received(silent, N3));
+        // A refusal shows n3 lacks what n1 sent it: the snapshot goes at once, and again with the next heartbeat.
+        var refusing = leader(anchoring, List.of(new Planned(12, N1, new RaftMessage.AppendReply(1, false, 0))));
+        run(refusing, 17);
+        assertEquals(List.of(
+                "t=7 RequestVote[term=1, lastLogIndex=5, lastLogTerm=1]",
+                "t=8 AppendEntries[term=1, prevLogIndex=5, prevLogTerm=1, entries=[LogEntry[term=1, command=noop]], "
+                        + "leaderCommit=0]",
+                "t=12 AppendEntries[term=1, prevLogIndex=6, prevLogTerm=1, entries=[], leaderCommit=6]",
+                "t=14 " + whole, "t=16 " + whole), received(refusing, N3));
+        // Without the anchor, the heartbeat of t=11 already sends the snapshot.
+        var plain = leader(PROMPT.withSnapshotThreshold(1), List.of());
+        run(plain, 13);
+        assertEquals(List.of("t=12 " + whole), receivedOfKind(plain, N3, "InstallSnapshot"));
+    }
+
+    private void chunksAnchorsAndBandwidthStaySafeUnderFaults() {
+        // Five servers and a writer (x1=1 ... x30=30, a key per write, every 10 ticks from t=40, exactly once,
+        // timeout 20), latency 2. The follower after the leader at t=60 crashes for 60 ticks; at t=125, while it catches
+        // up, the leader is asked for an automatic transfer (ADR-0033); on even seeds the leader is cut off alone at
+        // t=200 for 30. Every PreVote/CheckQuorum configuration, thresholds 2 and 5, chunks of 2, the anchor on and off,
+        // bandwidth 2, jitter 0-1, loss 0 or 100: no violation, final states included; every loss-free run converges.
+        int runs = 0;
+        int chunked = 0;
+        for (RaftConfig base : List.of(new RaftConfig(20, 40, 8), new RaftConfig(20, 40, 8).withPreVote(true),
+                new RaftConfig(20, 40, 8).withCheckQuorum(true),
+                new RaftConfig(20, 40, 8).withPreVote(true).withCheckQuorum(true))) {
+            for (int threshold : List.of(2, 5)) {
+                for (boolean anchor : List.of(false, true)) {
+                    for (long seed = 1; seed <= 4; seed++) {
+                        RaftConfig config = base.withSnapshotThreshold(threshold).withSnapshotChunk(2)
+                                .withSnapshotAnchor(anchor);
+                        var conditions = new NetworkConditions(seed, seed % 2, seed % 3 == 0 ? 100 : 0, 0, 2);
+                        RaftCluster cluster = faultyRun(config, conditions, seed);
+                        assertEquals(List.of(), cluster.violations());
+                        if (conditions.lossPerMille() == 0) {
+                            assertTrue(cluster.converged());
+                        }
+                        for (TraceEvent event : cluster.network().trace()) {
+                            if (event instanceof TraceEvent.Sent(SimTime time, chronos.network.Message message)
+                                    && message.body() instanceof RaftMessage.InstallSnapshot install && !install.done()) {
+                                chunked++;
+                            }
+                        }
+                        runs++;
+                    }
+                }
+            }
+        }
+        assertEquals(64, runs);
+        assertTrue(chunked > 0);
+    }
+
+    private static RaftCluster faultyRun(RaftConfig config, NetworkConditions conditions, long seed) {
+        var servers = List.of(N1, N2, N3, N4, N5);
+        NodeId writer = new NodeId(6);
+        var cluster = RaftCluster.withClients(Topology.fullMesh(6, 2), config, conditions,
+                Map.of(writer, new RaftClient(servers, List.of(), RaftClient.Mode.EXACTLY_ONCE, 40, 20)));
+        var network = cluster.network();
+        for (int write = 1; write <= 30; write++) {
+            network.scheduleInput(new SimTime(30 + 10L * write), writer, new ClientCommand("x" + write + "=" + write));
+        }
+        network.runUntil(new SimTime(60), 100_000);
+        NodeId leader = cluster.currentLeader().orElse(N1);
+        NodeId crashed = servers.get((servers.indexOf(leader) + 1) % servers.size());
+        network.scheduleCrash(new SimTime(60), crashed);
+        network.scheduleRecover(new SimTime(120), crashed);
+        network.runUntil(new SimTime(124), 100_000);
+        network.scheduleInput(new SimTime(125), cluster.currentLeader().orElse(N1), new AutoTransfer());
+        if (seed % 2 == 0) {
+            network.runUntil(new SimTime(200), 100_000);
+            NodeId cut = cluster.currentLeader().orElse(N1);
+            network.schedulePartition(new SimTime(200), List.of(cut));
+            network.scheduleHeal(new SimTime(230));
+        }
+        network.runUntil(new SimTime(600), 200_000);
+        return cluster;
+    }
+
     private void aChunkOfTheSameIndexButAnotherTermIsAnotherSnapshot() {
         // Two snapshots at index 6 of terms 1 and 2 cannot both be committed, so this pins the rule rather than a path a
         // run can take: a part belongs to the same snapshot only with the same index and term. A scripted leader n2 of
@@ -333,6 +430,25 @@ public final class SnapshotTransferTest {
                 "t=3 SnapshotReply[term=2, index=6, received=2]",
                 "t=5 SnapshotReply[term=2, index=6, received=2]",
                 "t=7 SnapshotReply[term=2, index=6, received=4]"), received(cluster, N2));
+    }
+
+    private void aChunkAnswerReopensTheAnchorsWindow() {
+        // The anchor with chunks of 2. As in the anchor test, the heartbeat of t=11 is anchored at 6 and that of t=15
+        // is the snapshot's first chunk (n3 silent for 8 ticks). n3's answer to it (sent t=16, holding 2 records) is
+        // hearing from it (ADR-0034 item 7): at t=17 n3 qualifies again, so instead of records 2-3 n1 sends an
+        // AppendEntries anchored at 6, and again with the heartbeat of t=19.
+        var cluster = leader(PROMPT.withSnapshotThreshold(1).withSnapshotChunk(2).withSnapshotAnchor(true),
+                List.of(new Planned(16, N1, new RaftMessage.SnapshotReply(1, 6, 2))));
+        run(cluster, 21);
+        String anchored = "AppendEntries[term=1, prevLogIndex=6, prevLogTerm=1, entries=[], leaderCommit=6]";
+        assertEquals(List.of(
+                "t=7 RequestVote[term=1, lastLogIndex=5, lastLogTerm=1]",
+                "t=8 AppendEntries[term=1, prevLogIndex=5, prevLogTerm=1, entries=[LogEntry[term=1, command=noop]], "
+                        + "leaderCommit=0]",
+                "t=12 " + anchored,
+                "t=16 " + chunk(FIVE_KEYS, 0, 2, false),
+                "t=18 " + anchored,
+                "t=20 " + anchored), received(cluster, N3));
     }
 
     private void aNewLeadershipStartsItsTransfersFromTheFirstRecord() {

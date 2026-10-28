@@ -121,13 +121,17 @@ public final class SnapshotPartsTest {
 
     private void everyWitherKeepsTheChunkAndTheAnchor() {
         // A configuration method that rebuilt the record without the new components would silently turn them off.
-        RaftConfig set = new RaftConfig(20, 40, 8).withSnapshotChunk(3);
+        RaftConfig set = new RaftConfig(20, 40, 8).withSnapshotChunk(3).withSnapshotAnchor(true);
         assertEquals(0, new RaftConfig(20, 40, 8).snapshotChunk());
+        assertFalse(new RaftConfig(20, 40, 8).snapshotAnchor());
         for (RaftConfig changed : List.of(set.withPreVote(true), set.withCheckQuorum(true), set.withSnapshotThreshold(5),
                 set.withVoteLease(true), set.withSessionTimeout(60), set.withPreVote(true).withLeaseBound(1100),
                 set.withBatchReads(true), set.withMaxSessions(2), set.withSnapshotChunk(3))) {
             assertEquals(3, changed.snapshotChunk());
+            assertTrue(changed.snapshotAnchor());
         }
+        assertTrue(set.withSnapshotChunk(5).snapshotAnchor());
+        assertEquals(3, set.withSnapshotAnchor(false).snapshotChunk());
     }
 
     private void serversThatAppliedTheSameIndexHoldTheSameState() {

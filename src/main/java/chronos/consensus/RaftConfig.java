@@ -30,11 +30,14 @@ package chronos.consensus;
  * are open at once: a registration that would open one more first evicts the least recently used
  * (ADR-0030; Ongaro 2014, §6.3); 0 sets no bound. With a positive {@code snapshotChunk}, a leader sends
  * a snapshot in chunks of at most that many records, one at a time, each after the follower acknowledged
- * the one before; 0 sends it whole (ADR-0034; Ongaro 2014, Figure 5.3).
+ * the one before; 0 sends it whole (ADR-0034; Ongaro 2014, Figure 5.3). With {@code snapshotAnchor}, a leader
+ * sends a follower whose next entry its snapshot replaced an AppendEntries anchored at the snapshot instead,
+ * when it already sent that follower the snapshot's last entry in its term, has had no refusal from it since,
+ * and heard from it within {@code electionTimeoutMin} (ADR-0034).
  */
 public record RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long heartbeatInterval,
         boolean preVote, boolean checkQuorum, int snapshotThreshold, boolean voteLease, long sessionTimeout,
-        int leaseBound, boolean batchReads, int maxSessions, int snapshotChunk) {
+        int leaseBound, boolean batchReads, int maxSessions, int snapshotChunk, boolean snapshotAnchor) {
     public RaftConfig {
         if (heartbeatInterval < 1 || heartbeatInterval >= electionTimeoutMin
                 || electionTimeoutMin > electionTimeoutMax) {
@@ -62,6 +65,14 @@ public record RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long 
             throw new IllegalArgumentException("A snapshot chunk is 0 (whole snapshots) or a number of records, not "
                     + snapshotChunk);
         }
+    }
+
+    /** Everything but the anchor, as before it (ADR-0034). */
+    public RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long heartbeatInterval,
+            boolean preVote, boolean checkQuorum, int snapshotThreshold, boolean voteLease, long sessionTimeout,
+            int leaseBound, boolean batchReads, int maxSessions, int snapshotChunk) {
+        this(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum, snapshotThreshold, voteLease,
+                sessionTimeout, leaseBound, batchReads, maxSessions, snapshotChunk, false);
     }
 
     /** Timing, options, snapshots, the vote lease, session expiry, leases, read batching, and a bound on sessions. */
@@ -122,43 +133,49 @@ public record RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long 
     /** The same configuration with PreVote switched on or off. */
     public RaftConfig withPreVote(boolean enabled) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, enabled, checkQuorum,
-                snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, maxSessions, snapshotChunk);
+                snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, maxSessions,
+                snapshotChunk, snapshotAnchor);
     }
 
     /** The same configuration with CheckQuorum switched on or off. */
     public RaftConfig withCheckQuorum(boolean enabled) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, enabled,
-                snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, maxSessions, snapshotChunk);
+                snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, maxSessions,
+                snapshotChunk, snapshotAnchor);
     }
 
     /** The same configuration with another snapshot threshold; 0 never compacts. */
     public RaftConfig withSnapshotThreshold(int entries) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum, entries,
-                voteLease, sessionTimeout, leaseBound, batchReads, maxSessions, snapshotChunk);
+                voteLease, sessionTimeout, leaseBound, batchReads, maxSessions, snapshotChunk, snapshotAnchor);
     }
 
     /** The same configuration with the vote lease switched on or off. */
     public RaftConfig withVoteLease(boolean enabled) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
-                snapshotThreshold, enabled, sessionTimeout, leaseBound, batchReads, maxSessions, snapshotChunk);
+                snapshotThreshold, enabled, sessionTimeout, leaseBound, batchReads, maxSessions,
+                snapshotChunk, snapshotAnchor);
     }
 
     /** The same configuration with another session timeout in ticks; 0 never expires a session. */
     public RaftConfig withSessionTimeout(long ticks) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
-                snapshotThreshold, voteLease, ticks, leaseBound, batchReads, maxSessions, snapshotChunk);
+                snapshotThreshold, voteLease, ticks, leaseBound, batchReads, maxSessions,
+                snapshotChunk, snapshotAnchor);
     }
 
     /** The same configuration with another lease bound in parts per thousand; 0 means no lease. */
     public RaftConfig withLeaseBound(int bound) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
-                snapshotThreshold, voteLease, sessionTimeout, bound, batchReads, maxSessions, snapshotChunk);
+                snapshotThreshold, voteLease, sessionTimeout, bound, batchReads, maxSessions,
+                snapshotChunk, snapshotAnchor);
     }
 
     /** The same configuration with read batching switched on or off (ADR-0027). */
     public RaftConfig withBatchReads(boolean enabled) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
-                snapshotThreshold, voteLease, sessionTimeout, leaseBound, enabled, maxSessions, snapshotChunk);
+                snapshotThreshold, voteLease, sessionTimeout, leaseBound, enabled, maxSessions,
+                snapshotChunk, snapshotAnchor);
     }
 
     /**
@@ -166,7 +183,8 @@ public record RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long 
      */
     public RaftConfig withMaxSessions(int sessions) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
-                snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, sessions, snapshotChunk);
+                snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, sessions,
+                snapshotChunk, snapshotAnchor);
     }
 
     /**
@@ -175,7 +193,18 @@ public record RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long 
      */
     public RaftConfig withSnapshotChunk(int records) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
-                snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, maxSessions, records);
+                snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, maxSessions,
+                records, snapshotAnchor);
+    }
+
+    /**
+     * The same configuration with a leader that anchors an AppendEntries at its snapshot, instead of sending the
+     * snapshot, for a follower it already sent the snapshot's last entry and still hears from (ADR-0034).
+     */
+    public RaftConfig withSnapshotAnchor(boolean enabled) {
+        return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
+                snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, maxSessions,
+                snapshotChunk, enabled);
     }
 
     /** The lease's length in the leader's own ticks (Figure 6.3: election timeout / clock drift bound); 0 without one. */

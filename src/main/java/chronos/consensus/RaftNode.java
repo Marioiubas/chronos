@@ -79,7 +79,11 @@ import java.util.TreeSet;
  * the records of one snapshot it has not finished, in memory, appends a chunk only right after them (a first
  * chunk of another snapshot replaces them), and installs the snapshot with the last chunk; every chunk is leader
  * contact. A chunk's answer of the leader's term is hearing from the follower, and a learner's records held,
- * past the most it held since its match index last grew, are catch-up progress.
+ * past the most it held since its match index last grew, are catch-up progress. With
+ * {@link RaftConfig#snapshotAnchor()}, a leader that already sent a follower its snapshot's last entry in this
+ * term, had no refusal from it since, and heard from it within the minimum election timeout sends it an
+ * AppendEntries anchored at the snapshot rather than the snapshot (Ongaro 2014, §5.1: the snapshot's index and
+ * term "anchor" the log); the follower's consistency check decides.
  *
  * <p>Membership changes, one server at a time (v1.10, ADR-0021; Ongaro 2014, chapter 4): a server's
  * membership is the latest one in its log, else its snapshot's, else its bootstrap membership
@@ -237,6 +241,11 @@ public final class RaftNode implements NodeBehavior {
      */
     private SimTime leaderSince;
     private final TreeMap<NodeId, SimTime> lastReply = new TreeMap<>();
+    /**
+     * ADR-0034: the highest index this leader sent each peer in an AppendEntries of its term (the entry it follows
+     * and the entries it carries), set back to the peer's match index by a refusal; becoming leader clears it.
+     */
+    private final TreeMap<NodeId, Long> sentIndex = new TreeMap<>();
     /** ADR-0034: the snapshot this leader is sending each peer in chunks, and how many of its records the peer holds. */
     private final TreeMap<NodeId, ChunkedTransfer> chunkedTransfers = new TreeMap<>();
     /**
@@ -938,6 +947,7 @@ public final class RaftNode implements NodeBehavior {
         } else {
             // Back off one entry and retry, never below what the follower already matches.
             nextIndex.put(follower, Math.max(matchIndex.get(follower) + 1, nextIndex.get(follower) - 1));
+            sentIndex.put(follower, matchIndex.get(follower)); // ADR-0034: it may lack what this leader sent it
             sendAppendEntries(context, follower);
         }
     }
@@ -995,7 +1005,8 @@ public final class RaftNode implements NodeBehavior {
         leader = context.self();
         leaderSince = context.now();
         lastReply.clear();
-        chunkedTransfers.clear(); // ADR-0034: a new leadership starts every transfer afresh
+        sentIndex.clear(); // ADR-0034: a new leadership has sent nothing yet, and starts every transfer afresh
+        chunkedTransfers.clear();
         heldRecords.clear();
         context.cancelTimer(ELECTION_TIMER);
         nextIndex.clear();
@@ -1330,10 +1341,11 @@ public final class RaftNode implements NodeBehavior {
         clearChange();
     }
 
-    /** A server this leader no longer replicates to: its progress, and since ADR-0034 its transfer and mark. */
+    /** A server this leader no longer replicates to: its progress, and since ADR-0034 what it sent it and its transfer. */
     private void forget(NodeId server) {
         nextIndex.remove(server);
         matchIndex.remove(server);
+        sentIndex.remove(server);
         chunkedTransfers.remove(server);
         heldRecords.remove(server);
     }
@@ -1774,20 +1786,35 @@ public final class RaftNode implements NodeBehavior {
     /**
      * Entries from the peer's nextIndex (at most a batch), after the entry they must follow; the
      * snapshot instead when the peer needs entries it replaced (ADR-0020), whole or a chunk of it
-     * (ADR-0034).
+     * (ADR-0034). With {@link RaftConfig#snapshotAnchor()}, entries anchored at the snapshot instead of
+     * the snapshot for a peer {@link #anchorsAtSnapshot} trusts to hold its last entry (ADR-0034).
      */
     private void sendAppendEntries(NodeContext context, NodeId peer) {
-        if (nextIndex.get(peer) <= snapshotIndex()) {
+        if (nextIndex.get(peer) <= snapshotIndex() && !anchorsAtSnapshot(context, peer)) {
             sendSnapshot(context, peer);
             return;
         }
-        long previous = nextIndex.get(peer) - 1;
+        long previous = Math.max(nextIndex.get(peer) - 1, snapshotIndex()); // anchored at the snapshot, if below it
         int from = Math.toIntExact(previous - snapshotIndex());
         int to = Math.min(log.size(), from + MAX_ENTRIES_PER_MESSAGE);
         var entries = List.copyOf(log.subList(from, to));
         long probe = config.leaseBound() > 0 || !awaitingConfirmation.isEmpty() ? probeRound : 0;
+        sentIndex.merge(peer, previous + entries.size(), Math::max);
         context.send(peer, new RaftMessage.AppendEntries(currentTerm, previous, termAt(previous), entries, commitIndex,
                 probe));
+    }
+
+    /**
+     * ADR-0034: whether a peer whose next entry the snapshot replaced is one reply behind rather than far behind:
+     * this leader already sent it the snapshot's last entry in this term, has had no refusal from it since (a refusal
+     * sets {@code sentIndex} back to its match index, below the snapshot), and heard from it within the minimum
+     * election timeout. Its acknowledgement is then most likely on its way, and an AppendEntries anchored at the
+     * snapshot's index and term passes its consistency check if it holds that entry; if not, it refuses, and the
+     * snapshot follows.
+     */
+    private boolean anchorsAtSnapshot(NodeContext context, NodeId peer) {
+        return config.snapshotAnchor() && sentIndex.getOrDefault(peer, 0L) >= snapshotIndex()
+                && heardFromLately(context, peer);
     }
 
     /**
