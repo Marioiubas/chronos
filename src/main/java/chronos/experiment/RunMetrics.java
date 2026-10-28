@@ -24,12 +24,14 @@ import chronos.consensus.Role;
 import chronos.consensus.SessionExpired;
 import chronos.consensus.SessionLost;
 import chronos.consensus.SnapshotInstalled;
+import chronos.consensus.SnapshotRestored;
 import chronos.consensus.SnapshotTaken;
 import chronos.consensus.Transfers;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.network.Message;
 import chronos.network.TraceEvent;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
@@ -104,10 +106,17 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         long lost = 0;
         var keepAlives = new TreeSet<String>();
         long keepAliveRetries = 0;
+        // ADR-0034: the records the messages sent carried, and those of snapshots.
+        long records = 0;
+        long snapshotRecords = 0;
         for (TraceEvent event : cluster.network().trace()) {
             switch (event) {
                 case TraceEvent.Sent(_, Message message) -> {
                     sent++;
+                    records += message.body().payload();
+                    if (message.body() instanceof RaftMessage.InstallSnapshot install) {
+                        snapshotRecords += install.payload();
+                    }
                     traffic.merge(message.source(), 1L, Long::sum);
                     switch (message.body()) {
                         case ClientRequest request when isClientCommand(request.command()) -> requests++;
@@ -265,6 +274,9 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                 .mapToLong(id -> cluster.node(id).peakSessions()).max().orElse(0)));
         values.put(Metric.SESSIONS_LOST, OptionalLong.of(lost));
         values.put(Metric.KEEPALIVE_RETRIES, OptionalLong.of(keepAliveRetries));
+        values.put(Metric.RECORDS_SENT, OptionalLong.of(records));
+        values.put(Metric.SNAPSHOT_RECORDS, OptionalLong.of(snapshotRecords));
+        values.put(Metric.CATCH_UP_TICKS, catchUpTicks(cluster.network().trace(), cluster.members()));
         clocks(cluster, values);
         return new RunMetrics(values);
     }
@@ -325,6 +337,48 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         values.put(Metric.LEASE_OVERLAPS, OptionalLong.of(overlaps));
         values.put(Metric.CLOCK_SPREAD, OptionalLong.of(spread));
         values.put(Metric.FIRST_LEADER_RANK, rank);
+    }
+
+    /**
+     * ADR-0034: for each recovery of a server, the ticks until it applied the highest index any server had applied
+     * when it recovered (its own snapshot restored counts), summed; missing when one never got there before its next
+     * crash or the end. Applied indexes follow {@link EntryApplied}, {@link SnapshotInstalled}, and
+     * {@link SnapshotRestored}, as the timeline's do. Only the recoveries of {@code members} count.
+     */
+    static OptionalLong catchUpTicks(List<TraceEvent> trace, Collection<NodeId> members) {
+        var applied = new TreeMap<NodeId, Long>();
+        // A recovered server still catching up: when it recovered, and the index it must reach.
+        var recovering = new TreeMap<NodeId, long[]>();
+        long total = 0;
+        boolean missing = false;
+        for (TraceEvent event : trace) {
+            switch (event) {
+                case TraceEvent.Recovered(SimTime time, NodeId node) when members.contains(node) ->
+                        recovering.put(node, new long[] {time.ticks(),
+                                applied.values().stream().mapToLong(Long::longValue).max().orElse(0)});
+                case TraceEvent.Crashed(_, NodeId node) -> missing |= recovering.remove(node) != null;
+                case TraceEvent.Observed(SimTime time, NodeId node, EntryApplied entry) ->
+                        total += reached(recovering, applied, node, entry.index(), time);
+                case TraceEvent.Observed(SimTime time, NodeId node, SnapshotInstalled installed) ->
+                        total += reached(recovering, applied, node, installed.index(), time);
+                case TraceEvent.Observed(SimTime time, NodeId node, SnapshotRestored restored) ->
+                        total += reached(recovering, applied, node, restored.index(), time);
+                default -> { }
+            }
+        }
+        return missing || !recovering.isEmpty() ? OptionalLong.empty() : OptionalLong.of(total);
+    }
+
+    /** Records that {@code node} applied {@code index} at {@code time}: the ticks its catch-up took, if this ends it. */
+    private static long reached(TreeMap<NodeId, long[]> recovering, TreeMap<NodeId, Long> applied, NodeId node,
+            long index, SimTime time) {
+        applied.put(node, index);
+        long[] recovery = recovering.get(node);
+        if (recovery == null || index < recovery[1]) {
+            return 0;
+        }
+        recovering.remove(node);
+        return time.ticks() - recovery[0];
     }
 
     /** The fastest rate over the slowest, per thousand, rounded up. */

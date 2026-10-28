@@ -9,8 +9,9 @@ import java.util.Locale;
  * {@link Group#TRANSFERS} metrics (ADR-0019), the {@link Group#SNAPSHOTS} metrics (ADR-0020), the
  * {@link Group#MEMBERSHIP} metrics (ADR-0021), the {@link Group#SESSIONS} and {@link Group#LOAD}
  * metrics (ADR-0022), the {@link Group#EXPIRY} metrics (ADR-0023), the {@link Group#LEASE} metrics
- * (ADR-0024), the {@link Group#ROUNDS} metrics (ADR-0027), the {@link Group#FIFO} metrics (ADR-0028), and the
- * {@link Group#CLOCKS} metrics (ADR-0029) are columns only in plans that ask for them.
+ * (ADR-0024), the {@link Group#ROUNDS} metrics (ADR-0027), the {@link Group#FIFO} metrics (ADR-0028), the
+ * {@link Group#CLOCKS} metrics (ADR-0029), the {@link Group#RETENTION} metrics (ADR-0030), and the
+ * {@link Group#SIZES} metrics (ADR-0034) are columns only in plans that ask for them.
  */
 public enum Metric {
     /** Scheduler events processed. */
@@ -157,7 +158,20 @@ public enum Metric {
     /** Times a client heard that its session had expired and acted on it, by either cause (ADR-0023, ADR-0030). */
     SESSIONS_LOST(Group.RETENTION),
     /** Keep-alive requests sent again with a number their client had sent before (ADR-0030). */
-    KEEPALIVE_RETRIES(Group.RETENTION);
+    KEEPALIVE_RETRIES(Group.RETENTION),
+    /**
+     * Records the messages handed to the network carried (ADR-0034): log entries, and the records of snapshots and of
+     * their chunks. Measured whether or not a bandwidth limits them.
+     */
+    RECORDS_SENT(Group.SIZES),
+    /** The records of the InstallSnapshot messages among them: whole snapshots and chunks. */
+    SNAPSHOT_RECORDS(Group.SIZES),
+    /**
+     * Ticks from each recovery of a server until it had applied the highest index any server had applied when it
+     * recovered, summed over recoveries; missing when a recovered server did not get there before it crashed again
+     * or the run ended.
+     */
+    CATCH_UP_TICKS(Group.SIZES);
 
     /**
      * Which metrics a plan gets: always {@link #RUN}; each other group with the plan line
@@ -165,7 +179,7 @@ public enum Metric {
      */
     public enum Group {
         RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP, SESSIONS, LOAD, EXPIRY, LEASE, ROUNDS, FIFO, CLOCKS,
-        RETENTION;
+        RETENTION, SIZES;
 
         /** The name a {@code metrics} line uses, for example {@code clients}. */
         public String label() {
