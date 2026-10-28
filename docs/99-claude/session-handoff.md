@@ -19,10 +19,11 @@ owner chose each milestone after the original roadmap ended at v1.0.
   (drafted with its two plans, not run), and the
   [v1.23 journal](../07-journal/2026-10-27-v1.23-message-sizes.md). EXP-0038
   must be pre-registered (pushed) before any run on seeds 101–200, and HA1's
-  five `diff`s run before any hypothesis is read; then the build audit, an Xvfb
-  walkthrough with `bandwidth=2 snapshot=4 chunk=2 anchor=on`, and the gate,
-  which regenerates every committed dataset (EXP-0024's above all) with every
-  option off.
+  five `diff`s run before any hypothesis is read. The build audit is done (its
+  tests and the walkthrough's options integrated); next the probe record, an
+  Xvfb walkthrough with `bandwidth=2 snapshot=4 chunk=2 anchor=on`, and the
+  gate, which regenerates every committed dataset (EXP-0024's above all) with
+  every option off.
 - **v1.22 transfers to an automatic target:**
   [ADR-0033](../05-decisions/0033-automatic-transfer-target.md),
   [EXP-0037](../06-experiments/EXP-0037-automatic-transfer-target.md)
@@ -222,7 +223,8 @@ with its ADR first, which sets its scope, and each finished and verified
 before the next. v1.18, clocks continued, v1.19, sessions continued, and
 v1.20, availability with client load, v1.21, membership continued, and v1.22,
 transfers to an automatic target, are complete; v1.23, message sizes and
-chunked snapshots, is next. The owner and course items
+chunked snapshots, is built and integrated, and its experiment and gate come
+next. The owner and course items
 in the backlog (hosted CI, the explain-back, the presentation, the course
 rules, a real desktop display, a license) remain.
 

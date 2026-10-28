@@ -25,7 +25,8 @@ continued (ADR-0030, EXP-0034); v1.20 availability with client load (ADR-0031,
 EXP-0035); v1.21 catching up ahead and joint consensus (ADR-0032, EXP-0036);
 v1.22 transfers to an automatic target (ADR-0033, EXP-0037).
 **In progress:** the eleven milestones the owner chose after v1.17, in order
-(backlog): v1.23 message sizes and chunked snapshots, next; then v1.24 to v1.28.
+(backlog): v1.23 message sizes and chunked snapshots (ADR-0034; EXP-0038 drafted),
+built and not yet gated; then v1.24 to v1.28.
 Each needs an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are
@@ -95,7 +96,10 @@ the old leader; ADR-0018),
 scripts also take `transfer NODE auto`, the inspector's Transfer (auto)),
 `java -jar build/chronos.jar catch-up snapshot=8` (a server recovers far behind; without
 `snapshot=N` the leader resends every missed entry; the Raft demos and `lab` take
-`snapshot=N` too; ADR-0020),
+`snapshot=N` too; ADR-0020; `wide=on` gives the state a key per write, and the Raft demos and
+`lab` take `bandwidth=B`, records a link carries per tick, `chunk=C`, snapshots sent in chunks
+of C records, and `anchor=on`, no snapshot for a follower one reply behind, as in
+`java -jar build/chronos.jar catch-up wide=on snapshot=8 chunk=4 bandwidth=2`; ADR-0034),
 `java -jar build/chronos.jar membership add` (or `remove`, `remove-leader`, `add-ahead`,
 `replace`, `replace-joint`; servers added and removed one at a time, a spare caught up
 ahead of its addition, or two members replaced step by step or in one joint change; the
@@ -123,7 +127,8 @@ ADR-0029),
 `timeline PLAN` (time metrics per run), or `report PLAN DIR` (CSVs with provenance, and
 charts; plans with `series` lines also get timeline, timeline-summary, and series tables
 and line charts; `cluster` lines run every scenario on other sizes and timings, ADR-0015,
-latencies, ADR-0017, and snapshot thresholds, ADR-0020;
+latencies, ADR-0017, snapshot thresholds, ADR-0020, and `bandwidth=B` after the latency
+and `chunk=C` after the threshold, with `metrics sizes` for records and catch-up ticks, ADR-0034;
 `metrics clients` adds client columns, ADR-0016; `metrics reads` read columns, ADR-0018;
 `metrics transfers` transfer columns, ADR-0019; `metrics snapshots` snapshot columns;
 `metrics membership` membership-change columns, ADR-0021; `metrics sessions` finish,

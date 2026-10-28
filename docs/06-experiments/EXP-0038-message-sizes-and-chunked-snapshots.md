@@ -265,7 +265,12 @@ None of these used seeds 101–200.
   jitter 1, where a live follower one reply behind installs a snapshot in one
   arm and not the other, which shifts the leader's applies (in development, 5
   of 100 `catch-up` and 2 of 100 `catch-up-wide` pairs of HB5 at jitter 1).
-  HB6's pairs run alike until the recovery, so their targets agree.
+  HB6's pairs differ before the recovery in the messages to C, which carry
+  several entries and arrive later at bandwidth 2, and rarely in an early
+  two-entry message among the live servers (4 of 400 development pairs); a
+  message of one record takes no extra tick at bandwidth 2, so the leader's
+  applies near the recovery, and the targets, agree (400 of 400 in
+  development).
 - **Missing values:** `catch_up_ticks` is empty in a run where C crashed again
   or had not caught up when the run ended; the summary averages the runs that
   have it, and its `catch_up_ticks_n` column says how many. The results must

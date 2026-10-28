@@ -1110,8 +1110,11 @@ would hide.
   waiting on its slowest learner, and a learner that keeps losing its part
   aborted on time (the high-water mark), whose mark starts again when its match
   index grows, when it is added again after an abort, and in a new leadership
-  (three tests from the builder's probe); a new leadership starting from record
-  0; the anchor (sent, refused then the snapshot, the window closed, reopened
+  (three tests from the builder's probe); from the build audit, a chunk answer
+  that moves no offset as hearing, the slowest learner's own chunks in a joint
+  change, a server caught up ahead keeping its mark, a server removed and added
+  again sent the snapshot, and a new leadership anchoring nothing on what an
+  older one sent; a new leadership starting from record 0; the anchor (sent, refused then the snapshot, the window closed, reopened
   by a chunk answer); an automatic transfer choosing a member in the middle of
   a chunked install, which then completes or aborts.
 - **Clusters:** the plan audit's crash-looping learner (an addition that
@@ -1126,13 +1129,15 @@ would hide.
 - **Measurement** (`SizesTest`): cluster lines with a bandwidth and a chunk;
   a cluster's bandwidth in each run's conditions; `catch_up_ticks` zero without
   a recovery, missing after a second crash, and ending at the index applied
-  when the server recovered (a hand-built trace); a chunk answer in the
+  when the server recovered and when it restores its own snapshot (hand-built
+  traces); a chunk answer in the
   `confirmed` series.
 - **Demo** (`CatchUpSizesTest`): records and catch-up of the hand-checked runs
   (881 and 507 records, 5 ticks), the anchor sparing only the second install at
   `T` = 4 and changing nothing at `T` = 8, the wide state's six chunks one
   round trip apart (install at t=333, 40 ticks, 530 records against 958 whole),
-  catalog names, the command line, and lab script headers.
+  catalog names, the command line (sizes with a bandwidth alone), and lab
+  script headers.
 - **Fixtures:** `catch-up snapshot=4 anchor=on`, `catch-up wide=on snapshot=8
   chunk=4 bandwidth=2`, and a sizes plan's run table, hand-checked, in
   `verify`. Every earlier fixture is unchanged.

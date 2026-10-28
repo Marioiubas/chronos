@@ -154,9 +154,10 @@ entries, and a snapshot's keys and sessions.
    ([ADR-0021](0021-membership-changes.md)) restarts when its slowest learner's
    progress grows: the lowest match index, then, among the learners at it, the
    fewest records any has held (as [ADR-0032](0032-joint-consensus-and-catch-up-ahead.md)'s
-   slowest learner, extended to records). A learner's records held are a
+   slowest learner, extended to records). Every peer's records held are a
    high-water mark: the most records of a snapshot it has said it holds since
-   its match index last grew. A learner receiving a large snapshot in chunks is
+   its match index last grew; a server caught up ahead keeps its mark when its
+   change starts. A learner receiving a large snapshot in chunks is
    not aborted for it, and one that loses its part (a crash) and receives it
    again makes no progress until it passes the most it held before, so it
    cannot keep a change pending for ever.
@@ -278,7 +279,7 @@ entries, and a snapshot's keys and sessions.
     the copies sent during the outage are already in flight at the recovery;
   - the one gap a bandwidth can open is before the first large message to a
     live follower that just started needing one: it waits up to a heartbeat
-    plus `R / bandwidth` ticks for a snapshot of `R` records. With CheckQuorum
+    plus `floor(R / bandwidth)` ticks for a snapshot of `R` records. With CheckQuorum
     the leader is on the other side of that gap: if most followers start
     needing a large message at once, their replies can miss a check when
     `R / bandwidth` approaches the election timeout;
