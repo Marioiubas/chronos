@@ -3,7 +3,7 @@ title: "ADR-0020 — Snapshots and log compaction (v1.9)"
 type: adr
 status: accepted
 created: 2026-10-21
-updated: 2026-10-21
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -226,3 +226,10 @@ recovery), [ADR-0016](0016-client-retries-and-deduplication.md) (sessions in the
 snapshot), [ADR-0018](0018-read-only-queries.md) (the key-value view), and
 [ADR-0017](0017-latency-in-cluster-lines.md) (an optional cluster column).
 Source: Ongaro 2014, chapter 5.
+
+Later (2026-10-27): [ADR-0034](0034-message-sizes-and-chunked-snapshots.md) gives messages sizes, in records rather
+than bytes, and revisits this record's "no chunks" alternative and its limits
+"no byte sizes, no chunks": a snapshot may be sent in chunks, and a leader may
+send a follower one reply behind an `AppendEntries` anchored at its snapshot
+instead of the snapshot, each an option that is off by default. With every
+option off this decision is unchanged.

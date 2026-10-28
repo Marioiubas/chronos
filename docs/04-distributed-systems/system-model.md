@@ -156,6 +156,17 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   does; a live member whose replies were all lost for a window looks gone.
   It is a heuristic for choosing a target, never a safety rule: a transfer is
   safe whoever is chosen.
+- **Message sizes and a bandwidth (v1.23, ADR-0034).** A message carries
+  records of replicated state: an `AppendEntries` one per entry, an
+  `InstallSnapshot` one per key, client, and registered session of its snapshot
+  (or chunk), every other message none. With an optional bandwidth `B`, the
+  same on every link, a message of `p` records arrives `floor(p / B)` ticks
+  after its latency and jitter alone would bring it. No draw is made, so the
+  seeded streams are unchanged. Links are not queues: each message starts
+  crossing when it is sent, so a small message can overtake a large one sent
+  before it on the same link, as jitter already allows, and a large message
+  never delays a heartbeat sent after it (head-of-line blocking is not
+  modeled). Sizes are records, not bytes; a header costs nothing.
 - **Membership changes from the laboratory (v1.15, ADR-0026).** The same
   `AddServer` and `RemoveServer` inputs as scenarios, handed to a named
   server at a tick; nothing in the model changed.

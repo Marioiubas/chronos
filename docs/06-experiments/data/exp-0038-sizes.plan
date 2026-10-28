@@ -1,0 +1,18 @@
+# chronos-experiment/1 name=exp-0038-sizes
+scenario catch-up
+scenario catch-up-wide
+cluster nodes=5 timeout=20-40 heartbeat=8 bandwidth=0 snapshot=0 chunk=0
+cluster nodes=5 timeout=20-40 heartbeat=8 bandwidth=0 snapshot=8 chunk=0
+cluster nodes=5 timeout=20-40 heartbeat=8 bandwidth=2 snapshot=0 chunk=0
+cluster nodes=5 timeout=20-40 heartbeat=8 bandwidth=2 snapshot=8 chunk=0
+cluster nodes=5 timeout=20-40 heartbeat=8 bandwidth=2 snapshot=8 chunk=4
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+conditions jitter=1 loss=100
+chart records_sent
+chart catch_up_ticks
+series applied_spread
+metrics clients
+metrics snapshots
+metrics sizes

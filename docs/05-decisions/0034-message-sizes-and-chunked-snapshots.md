@@ -205,8 +205,10 @@ entries, and a snapshot's keys and sessions.
     the entries it replaces. Catalog: `catch-up-wide` after `catch-up` in each
     configuration, and `catch-up-anchor` and `catch-up-wide-anchor` (each
     configuration's suffix before `-anchor`) after the batching readers.
-15. **A pre-registered experiment (EXP-0038):** the anchor on EXP-0024's plan,
-    and records and catch-up time over state width, bandwidth, and chunks.
+15. **A pre-registered experiment
+    ([EXP-0038](../06-experiments/EXP-0038-message-sizes-and-chunked-snapshots.md)):**
+    the anchor on EXP-0024's plan, and records and catch-up time over state
+    width, bandwidth, and chunks.
 
 ## Alternatives
 
@@ -324,4 +326,4 @@ entries, and a snapshot's keys and sessions.
   [ADR-0013](0013-checkquorum.md), [ADR-0025](0025-confirmed-leader-under-loss.md),
   [ADR-0021](0021-membership-changes.md)'s catch-up timer, and
   [ADR-0032](0032-joint-consensus-and-catch-up-ahead.md)'s slowest learner.
-- Measured by EXP-0038.
+- Measured by [EXP-0038](../06-experiments/EXP-0038-message-sizes-and-chunked-snapshots.md).

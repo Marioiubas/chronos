@@ -3,7 +3,7 @@ title: "ADR-0032 — Membership, continued: catching a server up ahead, and join
 type: adr
 status: accepted
 created: 2026-10-24
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -260,3 +260,7 @@ counts a majority of each half) and [ADR-0019](0019-leadership-transfer.md)
 (transfers wait for a joint configuration to end, and for the leader's own
 configuration entry to commit). Sources: Ongaro 2014, §4.1–4.4
 (pp. 33–46).
+
+Later (2026-10-27): [ADR-0034](0034-message-sizes-and-chunked-snapshots.md) item 8 extends the slowest learner to
+records: among the learners at the lowest match index, the fewest records any
+has held of a snapshot sent in chunks.

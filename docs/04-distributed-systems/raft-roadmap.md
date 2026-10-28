@@ -66,7 +66,13 @@ choose the target itself: the most caught-up member it heard from within the
 minimum election timeout, chosen once. Snapshots and log compaction (chapter 5) arrived in v1.9
 ([ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md)): per-server
 snapshots of the key-value state and the sessions, `InstallSnapshot` in one
-message, no byte sizes. Membership changes (chapter 4) arrived in v1.10
+message, no byte sizes. Since v1.23
+([ADR-0034](../05-decisions/0034-message-sizes-and-chunked-snapshots.md)) messages
+have sizes in records, links an optional bandwidth, snapshots may go in chunks
+(Figure 5.3's `offset` and `done`, answered with LogCabin's received count), and
+a leader may anchor an `AppendEntries` at its snapshot (§5.1) for a follower one
+reply behind instead of sending the snapshot; each is an option, off by default.
+Membership changes (chapter 4) arrived in v1.10
 ([ADR-0021](../05-decisions/0021-membership-changes.md)): one server at a time,
 with catch-up rounds for a new server, Ongaro's 2015 rule (a leader commits an
 entry of its term before appending a configuration), and the §4.2.3 vote lease

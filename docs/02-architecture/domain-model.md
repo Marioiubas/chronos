@@ -3,7 +3,7 @@ title: "Domain model and state ownership"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -20,9 +20,9 @@ tags: [chronos]
 | `DeterministicScheduler` | Enqueue, order, and advance events | Encapsulated state and composition |
 | private `ScheduledEvent` | Store time, sequence, action | Internal immutable record |
 | `SplitMix64` | Seeded 64-bit stream, unbiased bounded draws, keyed derivation, draw count | Encapsulated mutable state behind a small API |
-| `NetworkConditions` | Seed, max jitter, loss per mille; `FIXED` constant | Validated value record |
+| `NetworkConditions` | Seed, max jitter, loss per mille; since v1.18 a clock drift; since v1.23 a bandwidth in records per tick and `transmissionTicks` (ADR-0034); `FIXED` constant | Validated value record |
 | `DropReason` | `NO_LINK`, `LOST`, `NODE_DOWN`, or `PARTITIONED`, with trace label | Enum with behavior (label) |
-| `MessageBody` | Marker for immutable payload records | Open interface (extension point) |
+| `MessageBody` | Marker for immutable payload records; since v1.23 `payload()`, the records of replicated state it carries, 0 by default (ADR-0034) | Open interface (extension point) with a default method |
 | `Message` | Envelope: id, source, destination, send time, body | Immutable value record |
 | `Link` | Directed link with fixed latency ≥ 1 | Immutable value record |
 | `Topology` | Membership, links, sorted neighbors, latency lookup | Immutable class with private index |
@@ -61,6 +61,11 @@ tags: [chronos]
 | `LabCommands` | `lab`, `script`, `render` on the command line; file and image I/O | Application helper |
 | `Sessions` (+ `Registration`), `RegisteredSession` | A server's client sessions, implicit and registered (ADR-0023); a registered session's client, the number its registration carried, its numbers and floor, its last activity, and the index of its latest applied entry (ADR-0030); `register` says whether a registration opened a session or used the one its copy opened, and whom it evicted | Package-private state-machine class returning a record; immutable value record for snapshots |
 | `SessionExpired` | A registered session removed just before an index: expired by the log's time (ADR-0023), or `evicted` as the least recently used under `RaftConfig.maxSessions` (ADR-0030) | Value record implementing `Observation` |
+| `RaftMessage.SnapshotReply` | ADR-0034: a follower's answer to a chunk that did not complete a snapshot: the snapshot's index and how many of its records it holds | Value record in the sealed `RaftMessage` set |
+| `RaftMessage.InstallSnapshot` (offset, done) | ADR-0020's snapshot message; since ADR-0034 also a chunk: the records from `offset`, `done` on the last; prints as before when whole | Value record with a second constructor |
+| `Snapshot.records()`, `slice`, `append` | ADR-0034: a snapshot's records (keys, clients, registered sessions; the header is not one), a part of them, and two parts joined; `append` refuses another header or a record already held | Behavior on an immutable value record |
+| private `RaftNode.ChunkedTransfer`; `partialSnapshot`, `sentIndex`, `heldRecords` | ADR-0034: a leader's transfer to a peer (a snapshot and an offset), the part a follower holds, the highest index a leader sent each peer, and each peer's most records held since its match index grew; all volatile | Private record and fields in the server that owns them |
+| `RaftNode.AppliedState` | ADR-0034: a server's state machine (keys, sessions and floors, registered sessions, commands executed), compared by the final-state check | Public value record |
 
 [Current class diagram](../09-diagrams/current-class-diagram.md).
 

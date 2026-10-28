@@ -201,6 +201,18 @@ plans record.
   transfer target by preference (load, place), after per-link latency (v1.24).
 - [ ] v1.23 **message sizes and chunked snapshots,** and no snapshot for a
   follower one reply behind (EXP-0024).
+  Built: [ADR-0034](../05-decisions/0034-message-sizes-and-chunked-snapshots.md),
+  message sizes in records and an opt-in bandwidth, opt-in chunks with
+  `SnapshotReply`, an opt-in `AppendEntries` anchored at the snapshot, the
+  monitor's final-state check, `metrics sizes`, `bandwidth=` and `chunk=` in
+  cluster lines, `catch-up wide=on`, the options on the command line and in lab
+  scripts, tests, fixtures, and the
+  [v1.23 journal](../07-journal/2026-10-27-v1.23-message-sizes.md);
+  [EXP-0038](../06-experiments/EXP-0038-message-sizes-and-chunked-snapshots.md)
+  drafted, not run; the gate has not run. New candidates from its ADR: links
+  that queue (head-of-line blocking, with a leader that backs off an
+  unresponsive peer), and a bandwidth per link or per sender after per-link
+  latency (v1.24).
 - [ ] v1.24 **per-link latency,** so that a follower read can be nearer than
   the leader and the follower-read trade-off can turn (EXP-0026, EXP-0031).
 - [ ] v1.25 **reads ordered after a client's own writes,** on top of v1.17's
@@ -213,7 +225,7 @@ plans record.
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
-- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–99.
+- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–103.
 - [ ] Rewrite and rehearse the [presentation draft](../10-presentation/presentation-outline.md),
   including the AI-assistance slide, using the [rehearsal checklist](../10-presentation/rehearsal-checklist.md).
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.

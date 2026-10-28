@@ -3,7 +3,7 @@ title: "ADR-0021 — Membership changes, one server at a time (v1.10)"
 type: adr
 status: accepted
 created: 2026-10-21
-updated: 2026-10-21
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -230,3 +230,8 @@ Extends [ADR-0009](0009-replication-recovery-partitions.md) (replication),
 [ADR-0019](0019-leadership-transfer.md) (the transfer flag it left out), and
 [ADR-0020](0020-snapshots-and-log-compaction.md) (the membership in a
 snapshot). Sources: Ongaro 2014, chapter 4 and §5.1; Ongaro, raft-dev, 10 July 2015.
+
+Later (2026-10-27): [ADR-0034](0034-message-sizes-and-chunked-snapshots.md) item 8 also counts a learner's progress in
+a snapshot sent in chunks: its records held, past the most it held since its
+match index last grew, restart the catch-up timer. Rounds still end only on
+match indexes.

@@ -160,6 +160,14 @@ tags: [chronos]
   measure about it?
 - Why does EXP-0023's scenario show almost no difference between a named and
   a chosen target, and where does the choice matter?
+- Why are message sizes counted in records and not bytes, and why do links
+  not queue? What can the model not show because of that (a heartbeat delayed
+  behind a large message), and why is the delay rounded down?
+- Why can an `AppendEntries` anchored at the snapshot never install a wrong
+  state, and what is the worst it costs when the leader's guess is wrong?
+- Why does a chunked transfer keep its snapshot once the follower holds part
+  of it, and what can go wrong when compaction is faster than the transfer?
+- Why does a learner's progress in chunks count only past its high-water mark?
 - Why can a 3-node majority side stay leaderless longer than a 5-node cluster?
 - What does `RaftCluster` do, and why does it have no method that changes a node?
 - Why does the laboratory window never see a `RaftNode`, and what enforces that?

@@ -71,6 +71,10 @@ tags: [chronos]
 | Snapshot | A server's state machine at a log index: the key-value state, the client sessions, and how many commands ran, with the index and term it covers; it replaces every entry up to that index (Ongaro 2014, chapter 5; ADR-0020) |
 | Log compaction | Discarding applied entries that a snapshot covers, so the log stays short; in Chronos, once a server has applied `snapshot=N` entries since its last snapshot |
 | InstallSnapshot | The message a leader sends a peer whose next entry it has already discarded; the peer keeps a matching suffix or discards its log, and loads the snapshot |
+| Record (message size) | The unit of a message's size since v1.23 (ADR-0034): a log entry, or one key, client, or registered session of a snapshot; a header is not a record |
+| Bandwidth | Since v1.23, the records a link carries per tick (`bandwidth=B`, the same on every link): a message of `p` records arrives `floor(p / B)` ticks later; links do not queue |
+| Chunk | A part of a snapshot sent in one `InstallSnapshot` (`chunk=C` records, v1.23; Figure 5.3's offset and done); the follower answers with a `SnapshotReply` saying how many records it holds |
+| Anchored AppendEntries | Since v1.23 (`anchor=on`), an `AppendEntries` whose `prevLogIndex` is the leader's snapshot index, sent instead of the snapshot to a follower one reply behind; its consistency check decides (§5.1: the snapshot's index and term "anchor" the log) |
 | Timing ratio | A timing value divided by the minimum election timeout, such as heartbeats per timeout or latency per timeout. EXP-0021 found that results under loss follow these ratios, not the tick unit |
 | Session (client) | A server's record of which sequence numbers it has executed for each client; a request already in it is applied but not executed again (Ongaro 2014, section 6.3; ADR-0016) |
 | At-least-once / exactly-once | A client that retries with a new sequence number can have a command run twice (at-least-once); one that reuses the number lets the sessions filter the repeat (exactly-once). An at-most-once client never retries and may lose commands |

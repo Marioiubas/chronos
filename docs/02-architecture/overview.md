@@ -3,7 +3,7 @@ title: "Architecture overview"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -96,6 +96,20 @@ on its own.
   drift, which the runner adds as a column after `loss`; `experiment` gains
   the optional `clocks` metric group, measured from the trace. The drift
   demo's `DriftScenario.Clock` names whose clocks its fault changes.
+- Since v1.23 a message has a size
+  ([ADR-0034](../05-decisions/0034-message-sizes-and-chunked-snapshots.md)):
+  `MessageBody.payload()`, a default method of `network`'s interface that
+  answers 0 and that `consensus` overrides for `AppendEntries` (entries) and
+  `InstallSnapshot` (a snapshot's records), so `network` still knows nothing of
+  Raft. `NetworkConditions` may carry a bandwidth, which delays a message by its
+  records and makes no draw. A leader may send a snapshot in chunks
+  (`InstallSnapshot` with an offset and a done flag, answered by a new
+  `SnapshotReply`) and may anchor an `AppendEntries` at its snapshot; the
+  follower keeps a partial snapshot, the leader a transfer and the highest
+  index sent to each peer, all volatile. `RaftCluster.violations()` compares
+  final states. A `ClusterShape` may carry a bandwidth and a chunk;
+  `experiment` gains the optional `sizes` metric group. The trace gains a header
+  field only in runs with a bandwidth.
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).

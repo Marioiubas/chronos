@@ -3,7 +3,7 @@ title: "Package dependency rules"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-10-27
 tags: [chronos]
 ---
 
@@ -20,6 +20,12 @@ tags: [chronos]
 | `chronos.ui` | Core and visualization only | Simulation, network, consensus, experiment, chart, app; threads, I/O, wall time, randomness, hash order | Swing/AWT laboratory: controller, canvas, inspector, panel, window (v0.5) |
 | `chronos.chart` | Java standard library (AWT) only | Every other chronos package; threads, I/O (including `javax.imageio`), wall time, randomness, hash order | Bar charts drawn into an image from `ChartData` (v1.0) |
 | `chronos.app` | Everything below it | Algorithm implementation details | Composition root: demos; the `lab`, `script`, `render`, `experiment`, and `report` commands; the scenario catalog and provenance |
+
+**Message sizes (since v1.23, [ADR-0034](../05-decisions/0034-message-sizes-and-chunked-snapshots.md)).**
+A link's bandwidth needs each message's size, but `network` may not know Raft's
+messages. The size is a default method of `network`'s `MessageBody`,
+`payload()`, which answers 0; `consensus` overrides it in `AppendEntries` and
+`InstallSnapshot`. The dependency still points from `consensus` to `network`.
 
 **Mechanical enforcement (since v0.2).** `java tools/Chronos.java check-architecture`,
 also part of `verify`, scans `core`, `simulation`, `network`, `consensus`, `experiment`,

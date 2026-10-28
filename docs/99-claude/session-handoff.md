@@ -11,8 +11,18 @@ tags: [chronos]
 
 ## Current state (2026-10-27)
 
-**v0.1 through v1.22 are complete; v1.23 is next.** The owner chose each
-milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.22 are complete; v1.23 is built and not yet gated.** The
+owner chose each milestone after the original roadmap ended at v1.0.
+- **v1.23 message sizes and chunked snapshots (in progress):**
+  [ADR-0034](../05-decisions/0034-message-sizes-and-chunked-snapshots.md),
+  [EXP-0038](../06-experiments/EXP-0038-message-sizes-and-chunked-snapshots.md)
+  (drafted with its two plans, not run), and the
+  [v1.23 journal](../07-journal/2026-10-27-v1.23-message-sizes.md). EXP-0038
+  must be pre-registered (pushed) before any run on seeds 101–200, and HA1's
+  five `diff`s run before any hypothesis is read; then the build audit, an Xvfb
+  walkthrough with `bandwidth=2 snapshot=4 chunk=2 anchor=on`, and the gate,
+  which regenerates every committed dataset (EXP-0024's above all) with every
+  option off.
 - **v1.22 transfers to an automatic target:**
   [ADR-0033](../05-decisions/0033-automatic-transfer-target.md),
   [EXP-0037](../06-experiments/EXP-0037-automatic-transfer-target.md)
@@ -222,6 +232,14 @@ will build them in parallel; the lead reviews, fixes, and integrates them in
 order, each still with its ADR first, a pre-registered experiment, a probe,
 and a gate. The plans live in the session's scratch space, not in the
 repository; what reaches the branch is recorded in each milestone's journal.
+
+**Lessons from v1.23 (the builder's):**
+- Verifying an export of the index (`git checkout-index -a --prefix=DIR/`)
+  while writing the next step in the worktree keeps one Java job at a time
+  and commits exactly what was verified, since the commit takes the index.
+- A cluster test whose expected value comes from a run must be derived from
+  the trace before it is pinned (the crash-looping learner's t=463: the last
+  rise of its high-water mark at t=443 plus the minimum election timeout).
 
 **Lessons from v1.22 (the builder's):**
 - The walkthrough clicks while Play runs on wall-clock time, so its ticks and

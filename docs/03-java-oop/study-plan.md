@@ -460,6 +460,25 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     position alone, and why neither is a safety problem (Ongaro 2014, §3.10:
     `TimeoutNow` is "equivalent to the target server's clock jumping
     forwards quickly").
+100. **Counting records (v1.23):** in `catch-up-snapshot4-anchor.trace`, count
+    the records of each `InstallSnapshot` to n2 by hand (why does a snapshot at
+    4 carry four records and one at 8 five?) and arrive at the summary's
+    `snapshot-records=249` and `records-sent=502`.
+101. **The anchor's window (v1.23):** in the same trace, find n2's last reply
+    before its crash, and derive why the messages of t=67, 72, and 75 are
+    anchored at 4 while the one of t=82 is a snapshot. Then explain, from
+    `RaftNode.anchorsAtSnapshot`, why the heartbeat of t=307 is anchored at 28,
+    and why the anchor cannot install a wrong state (§5.1: the consistency
+    check decides).
+102. **Chunks and the bandwidth (v1.23):** in
+    `catch-up-wide-snapshot8-chunk4-bandwidth2.trace`, derive the delivery ticks
+    303, 309, 315, 321, 327, and 333 of the six chunks from the latency, the
+    bandwidth, and the follower's answers, and why a whole snapshot of the same
+    state arrives at t=305 (`floor(24 / 2) = 12`).
+103. **Why no queue (v1.23):** explain, with ADR-0020's resend on every
+    heartbeat, why links that queue would fill with copies to a crashed
+    follower, and what the model therefore cannot show (a heartbeat delayed
+    behind a large message).
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

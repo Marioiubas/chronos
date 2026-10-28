@@ -1267,5 +1267,39 @@ its target among the members it heard from lately.
   Transfer (auto) is a control row in the inspector, below Add to cluster and
   Remove from cluster; it needs no selection.
 
+## v1.23: a default method for sizes, and a private record for a transfer
+
+Message sizes, a bandwidth, snapshots in chunks, and an anchored
+`AppendEntries` (ADR-0034; Ongaro 2014, Figure 5.3 and §5.1).
+- **A default interface method instead of a size table:** a link's bandwidth
+  needs each message's size, and `network` may not know Raft's messages.
+  `MessageBody.payload()` answers 0, and `AppendEntries` and `InstallSnapshot`
+  override it. A table from message class to size would live in `network` and
+  name `consensus` types, reversing the dependency; a size passed with each send
+  would make every caller compute it. Polymorphism keeps the knowledge with the
+  record that has it.
+- **Two constructors, so old code reads the same:** `InstallSnapshot(term,
+  snapshot)` is `(term, snapshot, 0, true)`, its `toString` prints the offset and
+  the flag only for a chunk, and `NetworkConditions`, `RaftConfig`, and
+  `ClusterShape` keep their old constructors. No existing call changed, and no
+  trace or fixture changed with the options off.
+- **A private record for a transfer:** `ChunkedTransfer(snapshot, offset)` is a
+  leader's per-peer state, read and replaced in one class, so it is a private
+  nested record in `RaftNode`, replaced on every change rather than mutated, in
+  a `TreeMap` beside `nextIndex`. The follower's part is one nullable
+  `Snapshot` field, because a follower holds at most one.
+- **`Snapshot` assembles itself:** `slice` and `append` are methods of the
+  value they work on, and `append` refuses another header or a record already
+  held, so a broken assembly fails loudly instead of installing a wrong state.
+- **A high-water mark, not the offset, for a learner's progress:** the offset
+  moves back when a follower loses its part, so "the offset grew" would count
+  the same records again; a separate `TreeMap` of the most records each peer
+  has said it holds, cleared when its match index grows, makes progress
+  monotone (the plan audit's m2).
+- **`AppliedState` for the final-state check:** a public value record built by
+  the node, not a `Snapshot` (which needs an index and a term of at least 1,
+  which a server that applied nothing lacks), and not the keys alone, which let
+  a mutant that dropped a session's record through.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

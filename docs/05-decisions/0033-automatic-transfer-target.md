@@ -205,3 +205,8 @@ learners), [ADR-0024](0024-lease-reads.md) (the lease given up),
 and [ADR-0026](0026-lab-membership-controls.md) (the inspector's controls).
 Sources: Ongaro 2014, §3.10 (pp. 28–29) and §4.2.3 (p. 42); hashicorp/raft and
 etcd, as above.
+
+Later (2026-10-27): [ADR-0034](0034-message-sizes-and-chunked-snapshots.md) item 7 counts a `SnapshotReply` of the
+leader's term as hearing from a member, beside an `AppendReply` (item 2 here),
+so a member receiving a snapshot in chunks can be chosen; ADR-0034 states the
+cost among its limits.

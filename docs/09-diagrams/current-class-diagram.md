@@ -1640,3 +1640,85 @@ member after the leader), and then calls `startTransfer` with the choice.
 by `onAppendReply`, and both are read only while leading. `LabAction_AutoTransfer` stands for the nested record
 `LabAction.AutoTransfer`, whose script line is `transfer NODE auto`
 ([ADR-0033](../05-decisions/0033-automatic-transfer-target.md)).
+
+## Message sizes and chunked snapshots (v1.23)
+
+```mermaid
+classDiagram
+    class MessageBody {
+        <<interface>>
+        +payload() long
+    }
+    class NetworkConditions {
+        <<record>>
+        +int bandwidth
+        +withBandwidth(int) NetworkConditions
+        +transmissionTicks(long) long
+    }
+    class AppendEntries {
+        <<record>>
+        +payload() long
+    }
+    class InstallSnapshot {
+        <<record>>
+        +long term
+        +Snapshot snapshot
+        +long offset
+        +boolean done
+        +payload() long
+    }
+    class SnapshotReply {
+        <<record>>
+        +long term
+        +long index
+        +long received
+    }
+    class Snapshot {
+        <<record>>
+        +records() int
+        +slice(int, int) Snapshot
+        +append(Snapshot) Snapshot
+    }
+    class ChunkedTransfer {
+        <<private record>>
+        +Snapshot snapshot
+        +long offset
+    }
+    class AppliedState {
+        <<record>>
+        +SortedMap values
+        +SortedMap sessions
+        +SortedMap floors
+        +SortedMap registered
+        +long executed
+    }
+    class RaftNode {
+        -TreeMap~NodeId, Long~ sentIndex
+        -TreeMap~NodeId, ChunkedTransfer~ chunkedTransfers
+        -TreeMap~NodeId, Long~ heldRecords
+        -Snapshot partialSnapshot
+        +appliedState() AppliedState
+        -sendSnapshot(NodeContext, NodeId)
+        -anchorsAtSnapshot(NodeContext, NodeId) boolean
+        -receive(InstallSnapshot) Snapshot
+        -onSnapshotReply(NodeContext, NodeId, SnapshotReply)
+    }
+    MessageBody <|.. AppendEntries
+    MessageBody <|.. InstallSnapshot
+    MessageBody <|.. SnapshotReply
+    InstallSnapshot *-- Snapshot : a whole snapshot or a slice
+    RaftNode *-- ChunkedTransfer : one per peer, as leader
+    RaftNode ..> SnapshotReply : follower sends, leader reads
+    RaftNode ..> AppliedState : for the final-state check
+    NetworkConditions ..> MessageBody : transmissionTicks(payload)
+```
+
+`payload()` is a default method of `network`'s `MessageBody` that answers 0;
+`AppendEntries` (its entries) and `InstallSnapshot` (its snapshot's or chunk's
+records) override it, so `network` still names no `consensus` type.
+`AppendEntries`, `InstallSnapshot`, and `SnapshotReply` are records of the sealed
+`RaftMessage`. A whole snapshot is an `InstallSnapshot` with offset 0 and `done`.
+`ChunkedTransfer` is a private record of `RaftNode`; `sentIndex`,
+`chunkedTransfers`, and `heldRecords` are a leader's, cleared by `becomeLeader`;
+`partialSnapshot` is a follower's, cleared by `onRecover`
+([ADR-0034](../05-decisions/0034-message-sizes-and-chunked-snapshots.md)).

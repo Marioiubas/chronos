@@ -635,6 +635,29 @@ held-out seeds.
   that fails within a window of the request can still be chosen, and then the
   transfer aborts as a named one would.
 
+## 12v. Result 23: a snapshot's size, its chunks, and the anchor (EXP-0038)
+
+**Shows:** the golden masters `catch-up snapshot=4 anchor=on` (one install at
+t=301 where the plain run installs twice) and `catch-up wide=on snapshot=8
+chunk=4 bandwidth=2` (six chunks, the install at t=333), and the
+`records_sent` and `catch_up_ticks` charts of `exp-0038-sizes` from
+[EXP-0038](../06-experiments/EXP-0038-message-sizes-and-chunked-snapshots.md)
+on the held-out seeds, once it has run.
+
+**Notes:**
+- **New in v1.23:** messages sized in records, an optional bandwidth with no
+  queue, snapshots in chunks (Figure 5.3), and an optional `AppendEntries`
+  anchored at the snapshot for a follower one reply behind (§5.1)
+  ([ADR-0034](../05-decisions/0034-message-sizes-and-chunked-snapshots.md)).
+- **Derived before the run:** a snapshot of four keys is cheaper than the
+  entries it replaces, one of a key per write is not; chunks carry fewer
+  records but cost a round trip each after the recovery; the anchor changes
+  nothing where no follower is one reply behind and never adds an install.
+- **Result:** not run yet; no number belongs on this slide before EXP-0038's
+  held-out run.
+- **Honest limits:** records, not bytes; links do not queue, so the model
+  cannot show a heartbeat delayed behind a large message.
+
 ## 13. How it is verified
 
 **Shows:** the `verify` output (test count, architecture, docs, golden-master

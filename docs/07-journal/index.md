@@ -44,6 +44,7 @@ explain-back observations separately from generated code explanations.
 - [2026-10-24 — v1.20 availability with client load](2026-10-24-v1.20-commands-that-commit.md)
 - [2026-10-24 — v1.21 membership, continued](2026-10-24-v1.21-joint-consensus.md)
 - [2026-10-27 — v1.22 transfers to an automatic target](2026-10-27-v1.22-automatic-transfer.md)
+- [2026-10-27 — v1.23 message sizes and chunked snapshots](2026-10-27-v1.23-message-sizes.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

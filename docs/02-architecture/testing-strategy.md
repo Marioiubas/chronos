@@ -1086,6 +1086,62 @@ would hide.
   disagreements, 0 violations).
 - **Experiment:** EXP-0037 on the held-out seeds (9600 runs; H0–H6 supported).
 
+## Message sizes and chunked snapshots (v1.23, implemented)
+
+- **Network** (`BandwidthTest`): with latency 2 and bandwidth 2, loads of 5, 0,
+  1, 2, and 16 records sent at t=0 arrive at 4, 2, 2, 3, and 10, in the order
+  b0, c1, d2, a5, e16 (no queue: a small message overtakes a large one); a body
+  that does not override `payload()` carries 0; with jitter and loss the same
+  draws decide the same losses and each delivery is later by exactly
+  `floor(p / 3)`; validation and the trace header's `bandwidth=` field.
+- **Values** (`SnapshotPartsTest`): records (keys, a client with a session or
+  only a floor as one record, registered sessions); slices in that order with
+  the header in every part, appended back to the whole, another header or an
+  overlap refused; chunk messages print as before when whole; every wither of
+  `RaftConfig` keeps the chunk and the anchor; the final-state comparison.
+- **Server rules** (`SnapshotTransferTest`, scripted peers with latency 1 and a
+  timeout of exactly 6; every tick derived by hand): chunks one at a time and
+  resumed from the follower's answer, a heartbeat resending the current one; a
+  follower that lost its part; a chunk answer as hearing for CheckQuorum, and
+  one of an earlier term not (also for an automatic transfer); the follower's
+  assembly (in order, a gap, a duplicate, another snapshot, a crash, a covered
+  snapshot, the same index of another term); a transfer kept across a
+  compaction; a learner's chunks as progress for an addition, a joint change
+  waiting on its slowest learner, and a learner that keeps losing its part
+  aborted on time (the high-water mark); a new leadership starting from record
+  0; the anchor (sent, refused then the snapshot, the window closed, reopened
+  by a chunk answer); an automatic transfer choosing a member in the middle of
+  a chunked install, which then completes or aborts.
+- **Clusters:** the plan audit's crash-looping learner (an addition that
+  stayed pending without the high-water mark ends at t=463); the property test
+  `chunksAnchorsAndBandwidthStaySafeUnderFaults` (64 runs: four PreVote and
+  CheckQuorum configurations, thresholds 2 and 5, the anchor off and on, chunks
+  of 2, bandwidth 2, a crash, a partition on even seeds, and an automatic
+  transfer while the crashed follower catches up): no violation, final states
+  included.
+- **The monitor:** `theMonitorComparesFinalStates` (an impossible start) and a
+  hand-built comparison where a missing session is a different state.
+- **Measurement** (`SizesTest`): cluster lines with a bandwidth and a chunk;
+  a cluster's bandwidth in each run's conditions; `catch_up_ticks` zero without
+  a recovery, missing after a second crash, and ending at the index applied
+  when the server recovered (a hand-built trace); a chunk answer in the
+  `confirmed` series.
+- **Demo** (`CatchUpSizesTest`): records and catch-up of the hand-checked runs
+  (881 and 507 records, 5 ticks), the anchor sparing only the second install at
+  `T` = 4 and changing nothing at `T` = 8, the wide state's six chunks one
+  round trip apart (install at t=333, 40 ticks, 530 records against 958 whole),
+  catalog names, the command line, and lab script headers.
+- **Fixtures:** `catch-up snapshot=4 anchor=on`, `catch-up wide=on snapshot=8
+  chunk=4 bandwidth=2`, and a sizes plan's run table, hand-checked, in
+  `verify`. Every earlier fixture is unchanged.
+- **Development evidence, not committed:** every committed plan with seeds
+  101–200 replaced by 1–100 gives the same tables and charts as the build
+  before v1.23; EXP-0038's two plans on seeds 1–100 give the planner's tables
+  byte for byte; a sweep of every catalog demo (432) under chunks, the anchor,
+  and bandwidth, seeds 1–5 (34 560 runs), raised no exception and no violation
+  beyond the drift-lease demos' designed stale reads.
+- **Experiment:** EXP-0038 on the held-out seeds (planned).
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action

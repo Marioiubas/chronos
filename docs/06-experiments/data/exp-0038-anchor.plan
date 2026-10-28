@@ -1,0 +1,18 @@
+# chronos-experiment/1 name=exp-0038-anchor
+scenario catch-up
+scenario catch-up-anchor
+cluster nodes=5 timeout=20-40 heartbeat=8 snapshot=0
+cluster nodes=5 timeout=20-40 heartbeat=8 snapshot=4
+cluster nodes=5 timeout=20-40 heartbeat=8 snapshot=8
+cluster nodes=5 timeout=20-40 heartbeat=8 snapshot=16
+cluster nodes=5 timeout=20-40 heartbeat=8 snapshot=32
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+conditions jitter=1 loss=100
+chart entries_sent
+chart snapshots_sent
+chart max_log
+series applied_spread
+metrics clients
+metrics snapshots
