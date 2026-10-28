@@ -77,6 +77,8 @@ public final class SnapshotTransferTest {
                         suite::anAutomaticTransferMayChooseAMemberInTheMiddleOfAChunkedInstall),
                 new TestCase("SnapshotTransferTest.aLearnersProgressCountsAfreshOnceItsMatchIndexGrows",
                         suite::aLearnersProgressCountsAfreshOnceItsMatchIndexGrows),
+                new TestCase("SnapshotTransferTest.aServerRemovedAndAddedAgainIsSentTheSnapshot",
+                        suite::aServerRemovedAndAddedAgainIsSentTheSnapshot),
                 new TestCase("SnapshotTransferTest.anAbortedLearnerAddedAgainStartsItsProgressAfresh",
                         suite::anAbortedLearnerAddedAgainStartsItsProgressAfresh),
                 new TestCase("SnapshotTransferTest.aNewLeadershipForgetsTheRecordsPeersHeld",
@@ -166,6 +168,13 @@ public final class SnapshotTransferTest {
         var silent = leader(PROMPT.withSnapshotThreshold(1).withSnapshotChunk(2).withCheckQuorum(true), List.of());
         run(silent, 20);
         assertEquals(Role.FOLLOWER, silent.subject().state().role());
+        // An answer that moves no offset is hearing too (the build audit's BA2): n3 says twice that it holds nothing
+        // (t=13, t=17), which changes no transfer, but it shows n3 took n1's term, so the check of t=19 keeps n1.
+        var noNews = leader(PROMPT.withSnapshotThreshold(1).withSnapshotChunk(2).withCheckQuorum(true), List.of(
+                new Planned(12, N1, new RaftMessage.SnapshotReply(1, 6, 0)),
+                new Planned(16, N1, new RaftMessage.SnapshotReply(1, 6, 0))));
+        run(noNews, 20);
+        assertEquals(new RaftState(1, Role.LEADER, N1, N1), noNews.subject().state());
     }
 
     private void theMonitorComparesFinalStates() {
@@ -332,6 +341,26 @@ public final class SnapshotTransferTest {
         run(cluster, 18);
         assertEquals(1, observed(cluster, MembershipChangeAborted.class).size());
         assertTrue(observed(cluster, MembershipChangeAborted.class).getFirst().startsWith("t=16 "));
+        // The slowest learner's own chunks count, whatever the others hold (the build audit's BA1): n4 acknowledges the
+        // whole log at once (t=12; match 6, so n5, at 0, is the slowest learner), while n5 holds two records at t=15
+        // and four at t=20. Each answer restarts the timer (for t=21, then t=26); n5's acknowledgement (t=25) ends
+        // round 1 late (15 ticks), and round 2, with the same target, at once: C_old,new is appended at 7 at t=25.
+        // Counting n4's records (none, since its match grew) among the slowest would abort the change at t=16.
+        var joint = cluster(5, new RaftNode(PROMPT.withSnapshotThreshold(1).withSnapshotChunk(2),
+                List.of(N1, N2, N3, N4, N5), Membership.of(THREE), entries("a=1", "b=2", "c=3", "d=4", "e=5")), Map.of(
+                N2, List.of(new Planned(6, N1, new RaftMessage.VoteReply(1, true)),
+                        new Planned(8, N1, new RaftMessage.AppendReply(1, true, 6))),
+                N4, List.of(new Planned(11, N1, new RaftMessage.AppendReply(1, true, 6))),
+                N5, List.of(new Planned(14, N1, new RaftMessage.SnapshotReply(1, 6, 2)),
+                        new Planned(19, N1, new RaftMessage.SnapshotReply(1, 6, 4)),
+                        new Planned(24, N1, new RaftMessage.AppendReply(1, true, 6)))));
+        joint.network().scheduleInput(new SimTime(10), N1, new JointChange(Membership.of(List.of(N1, N2, N3, N4, N5))));
+        run(joint, 26);
+        assertEquals(List.of(), observed(joint, MembershipChangeAborted.class));
+        assertEquals(List.of("t=25 index=7"), observed(joint, EntryAppended.class).stream()
+                .filter(note -> note.contains("command=config"))
+                .map(note -> note.substring(0, note.indexOf(' ')) + " " + note.substring(note.indexOf("index="),
+                        note.indexOf(','))).toList());
     }
 
     private void aFollowerOneReplyBehindGetsEntriesAnchoredAtTheSnapshot() {
@@ -642,6 +671,39 @@ public final class SnapshotTransferTest {
                 observed(cluster, MembershipChangeAborted.class));
     }
 
+    private void aServerRemovedAndAddedAgainIsSentTheSnapshot() {
+        // The build audit's BA4, with the anchor and a threshold of 3 (n1 compacts at 6 at t=9 and not again): n4 is
+        // added at t=10 and sent the snapshot then and with the heartbeat of t=11 (received t=11 and t=12),
+        // acknowledges it (t=12), and is a member once C(n1-n4) at 7 commits (t=14, with n2's
+        // and n4's acknowledgements; n1 sent n4 entry 7 at t=12). RemoveServer(n4) at t=15 forgets n4 and appends
+        // C(n1-n3) at 8, which n2's acknowledgement commits at t=17. AddServer(n4) at t=18: n4's next index is 1 again
+        // and n1 sent it nothing reaching 6 since it started replicating to it anew, so the snapshot goes (received
+        // t=19), though n4 answered 4 ticks before. Entries anchored at 6 on what n1 sent n4 as a member would follow
+        // only if n1 kept that.
+        var subject = new RaftNode(PROMPT.withSnapshotThreshold(3).withSnapshotAnchor(true), List.of(N1, N2, N3, N4),
+                Membership.of(THREE), entries("a=1", "b=2", "c=3", "d=4", "e=5"));
+        var cluster = cluster(4, subject, Map.of(
+                N2, List.of(new Planned(6, N1, new RaftMessage.VoteReply(1, true)),
+                        new Planned(8, N1, new RaftMessage.AppendReply(1, true, 6)),
+                        new Planned(13, N1, new RaftMessage.AppendReply(1, true, 7)),
+                        new Planned(16, N1, new RaftMessage.AppendReply(1, true, 8))),
+                N4, List.of(new Planned(11, N1, new RaftMessage.AppendReply(1, true, 6)),
+                        new Planned(13, N1, new RaftMessage.AppendReply(1, true, 7)))));
+        cluster.network().scheduleInput(new SimTime(10), N1, new AddServer(N4));
+        cluster.network().scheduleInput(new SimTime(15), N1, new RemoveServer(N4));
+        cluster.network().scheduleInput(new SimTime(18), N1, new AddServer(N4));
+        run(cluster, 19);
+        assertEquals(List.of("t=9 SnapshotTaken[index=6, term=1]"), observed(cluster, SnapshotTaken.class));
+        assertEquals(3, observed(cluster, MembershipChangeStarted.class).size());
+        assertEquals(2, observed(cluster, MembershipChangeCommitted.class).size());
+        String whole = new RaftMessage.InstallSnapshot(1, subject.snapshot().orElseThrow()).toString();
+        assertEquals(List.of("t=11 " + whole, "t=12 " + whole, "t=19 " + whole),
+                receivedOfKind(cluster, N4, "InstallSnapshot"));
+        assertFalse(received(cluster, N4).contains("t=19 AppendEntries[term=1, prevLogIndex=6, prevLogTerm=1, "
+                + "entries=[LogEntry[term=1, command=config, membership=n1,n2,n3,n4], "
+                + "LogEntry[term=1, command=config, membership=n1,n2,n3]], leaderCommit=8]"));
+    }
+
     private void anAbortedLearnerAddedAgainStartsItsProgressAfresh() {
         // AddServer(n4) at t=10 (timer due t=16); n4 holds two records at t=11 (received t=12): progress, the timer
         // restarts for t=18, and n4 then falls silent: aborted at t=18, and n1 forgets n4. AddServer(n4) again at t=20
@@ -678,5 +740,37 @@ public final class SnapshotTransferTest {
         assertEquals(new RaftState(3, Role.LEADER, N1, N1), cluster.subject().state());
         assertEquals(List.of("t=32 MembershipChangeAborted[term=3, change=AddServer[server=n4], reason=TIMEOUT]"),
                 observed(cluster, MembershipChangeAborted.class));
+        // In one leadership the mark n4 reached while caught up ahead counts (the build audit's BA8): n4 holds two,
+        // then four records (t=12, t=14); AddServer(n4) at t=16 (timer due t=22) keeps its transfer, and n4's answer
+        // that it holds two (t=18, after losing its part) is not past four: no progress, aborted at t=22.
+        var ahead = withSpare(PROMPT.withSnapshotThreshold(1).withSnapshotChunk(2), List.of(
+                new Planned(11, N1, new RaftMessage.SnapshotReply(1, 6, 2)),
+                new Planned(13, N1, new RaftMessage.SnapshotReply(1, 6, 4)),
+                new Planned(17, N1, new RaftMessage.SnapshotReply(1, 6, 2))));
+        ahead.network().scheduleInput(new SimTime(10), N1, new CatchUp(N4));
+        ahead.network().scheduleInput(new SimTime(16), N1, new AddServer(N4));
+        run(ahead, 24);
+        assertEquals(List.of("t=22 MembershipChangeAborted[term=1, change=AddServer[server=n4], reason=TIMEOUT]"),
+                observed(ahead, MembershipChangeAborted.class));
+        // A new leadership also forgets what it sent each peer (the probe's AN7, which the build audit found
+        // observable): with the anchor, n1 catches n4 up ahead in term 1 (the snapshot at t=10 and with the heartbeat
+        // of t=11, n4's acknowledgement at t=12), and its heartbeat of t=15 reaches 6 for n4. In term 3 (leading from
+        // t=23, as above) AddServer(n4) at t=24 sends n4 the snapshot (received t=25): this leadership sent n4 nothing
+        // yet, so no AppendEntries is anchored at 6, although n1 counts n4 as heard from within its first 6 ticks.
+        var anchoring = withSpare(PROMPT.withSnapshotThreshold(1).withSnapshotAnchor(true), List.of(
+                new Planned(14, N1, new RaftMessage.AppendEntries(2, 6, 1, List.of(), 6)),
+                new Planned(22, N1, new RaftMessage.VoteReply(3, true))), List.of(
+                new Planned(11, N1, new RaftMessage.AppendReply(1, true, 6))));
+        anchoring.network().scheduleInput(new SimTime(10), N1, new CatchUp(N4));
+        anchoring.network().scheduleInput(new SimTime(24), N1, new AddServer(N4));
+        run(anchoring, 26);
+        assertEquals(new RaftState(3, Role.LEADER, N1, N1), anchoring.subject().state());
+        Snapshot six = anchoring.subject().snapshot().orElseThrow();
+        assertEquals(List.of("t=11 " + new RaftMessage.InstallSnapshot(1, six),
+                "t=12 " + new RaftMessage.InstallSnapshot(1, six), "t=25 " + new RaftMessage.InstallSnapshot(3, six)),
+                receivedOfKind(anchoring, N4, "InstallSnapshot"));
+        assertTrue(received(anchoring, N4).contains(
+                "t=16 AppendEntries[term=1, prevLogIndex=6, prevLogTerm=1, entries=[], leaderCommit=6]"));
+        assertFalse(received(anchoring, N4).stream().anyMatch(line -> line.startsWith("t=25 AppendEntries")));
     }
 }

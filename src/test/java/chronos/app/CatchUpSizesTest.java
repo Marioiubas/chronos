@@ -192,6 +192,11 @@ public final class CatchUpSizesTest {
         assertEquals(script, LabScript.parse(script.format()));
         assertEquals(LabSetup.DEFAULT, LabScript.parse("# chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8 seed=0"
                 + " jitter=0 loss=0 bandwidth=0 chunk=0 anchor=off\nt=9 end").setup());
+        // A bandwidth alone is an option of ADR-0034 too, so the summary gives the records and the catch-up (the build
+        // audit's BA6; catch-up 9 at seed 0: plan audit, derived values).
+        String summary = CatchUpScenario.render(CONFIG, NetworkConditions.FIXED.withBandwidth(2)).getLast();
+        assertTrue(summary.contains(" records-sent="));
+        assertTrue(summary.contains(" catch-up-ticks=9 "));
         // The trace header names the bandwidth only when there is one.
         assertTrue(CatchUpScenario.render(true, CONFIG.withSnapshotThreshold(8), NetworkConditions.FIXED.withBandwidth(2))
                 .getFirst().endsWith(" loss=0 bandwidth=2"));

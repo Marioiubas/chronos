@@ -8,6 +8,7 @@ import chronos.consensus.RaftMessage;
 import chronos.consensus.RaftState;
 import chronos.consensus.Role;
 import chronos.consensus.SnapshotInstalled;
+import chronos.consensus.SnapshotRestored;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.network.Message;
@@ -130,6 +131,13 @@ public final class SizesTest {
         var other = new ArrayList<>(trace);
         other.add(new TraceEvent.Recovered(new SimTime(15), new NodeId(4)));
         assertEquals(OptionalLong.of(6), RunMetrics.catchUpTicks(other, members));
+        // A server whose own snapshot holds the target has caught up when it restores it (the build audit's BA5): n1,
+        // which applied 3, crashes at t=20 and restores its snapshot at 3 when it recovers at t=21: 0 more ticks.
+        var restored = new ArrayList<>(trace);
+        restored.add(new TraceEvent.Crashed(new SimTime(20), new NodeId(1)));
+        restored.add(new TraceEvent.Recovered(new SimTime(21), new NodeId(1)));
+        restored.add(new TraceEvent.Observed(new SimTime(21), new NodeId(1), new SnapshotRestored(3, 1)));
+        assertEquals(OptionalLong.of(6), RunMetrics.catchUpTicks(restored, members));
     }
 
     private static TraceEvent applied(long tick, int node, long index) {
