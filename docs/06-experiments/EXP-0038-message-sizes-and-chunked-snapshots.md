@@ -3,7 +3,7 @@ title: "EXP-0038 — Message sizes, snapshots in chunks, and no snapshot for a f
 type: experiment
 status: planned
 created: 2026-10-27
-updated: 2026-10-27
+updated: 2026-10-28
 tags: [chronos]
 ---
 
@@ -287,6 +287,7 @@ Not run yet.
 | Date | Revision | Outcome |
 |---|---|---|
 | 2026-10-27 | — | Planned; hypotheses committed before the first run |
+| 2026-10-28 | `fed58d4` | Pre-registered: the record with the build audit's correction to the method, and the two plans, pushed before any run on seeds 101–200 |
 
 [EXP-0024](EXP-0024-snapshots-catch-up.md) ·
 [ADR-0034](../05-decisions/0034-message-sizes-and-chunked-snapshots.md) ·
