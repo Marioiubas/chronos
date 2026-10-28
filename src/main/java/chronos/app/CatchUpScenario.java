@@ -27,6 +27,9 @@ import java.util.Map;
  * is crashed; it recovers {@link #RECOVER_AFTER} ticks later, and the run ends {@link #RUN_AFTER}
  * ticks after its recovery. Without snapshots the leader sends it the missed entries in batches;
  * with a snapshot threshold, the leader has discarded them and installs its snapshot instead.
+ * Since v1.23 (ADR-0034) the writer may instead give each write a key of its own ({@code k01=1},
+ * {@code k02=2}, ...: {@code wide}), so the state grows with the log and a snapshot carries as many
+ * records as the entries it replaces.
  */
 public final class CatchUpScenario {
     public static final String NAME = "raft-catch-up";
@@ -59,13 +62,31 @@ public final class CatchUpScenario {
         return KEYS.get(write % KEYS.size()) + "=" + (write + 1);
     }
 
+    /**
+     * ADR-0034: the command of write {@code write} with a key per write: {@code k01=1}, {@code k02=2}, ...; two digits,
+     * so that a snapshot's keys, in order, are the writes in order.
+     */
+    static String command(boolean wide, int write) {
+        return wide ? String.format(java.util.Locale.ROOT, "k%02d=%d", write + 1, write + 1) : command(write);
+    }
+
     /** Runs on the demos' {@link RaftScenario#NODES} servers and {@link RaftScenario#LATENCY}. */
     static Run run(RaftConfig config, NetworkConditions conditions) {
-        return run(RaftScenario.NODES, RaftScenario.LATENCY, config, conditions);
+        return run(false, config, conditions);
+    }
+
+    /** Like {@link #run(RaftConfig, NetworkConditions)}, with a key per write when {@code wide} (ADR-0034). */
+    static Run run(boolean wide, RaftConfig config, NetworkConditions conditions) {
+        return run(wide, RaftScenario.NODES, RaftScenario.LATENCY, config, conditions);
+    }
+
+    /** The four keys' run on {@code nodes} servers with {@code latency}. */
+    static Run run(int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
+        return run(false, nodes, latency, config, conditions);
     }
 
     /** Runs the phases in time order; each decision uses only the state reached so far. */
-    static Run run(int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
+    static Run run(boolean wide, int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
         if (nodes < MINIMUM_NODES) {
             throw new IllegalArgumentException(NAME + " needs at least " + MINIMUM_NODES + " nodes, not " + nodes);
         }
@@ -78,7 +99,7 @@ public final class CatchUpScenario {
                 client, new RaftClient(servers, List.of(), RaftClient.Mode.EXACTLY_ONCE, WRITES_FROM.ticks(), TIMEOUT)));
         var network = cluster.network();
         for (int write = 0; write < WRITES; write++) {
-            network.scheduleInput(WRITES_FROM.plus(write * WRITE_EVERY), client, new ClientCommand(command(write)));
+            network.scheduleInput(WRITES_FROM.plus(write * WRITE_EVERY), client, new ClientCommand(command(wide, write)));
         }
         Start start = PartitionScenario.runToFirstLeader(cluster, CRASH_AT, CRASH_AT.plus(RECOVER_AFTER));
         NodeId leader = cluster.currentLeader().orElseThrow();
@@ -93,9 +114,14 @@ public final class CatchUpScenario {
 
     /** The trace, per-node states, and a summary: the crash, how the server caught up, and the monitor result. */
     public static List<String> render(RaftConfig config, NetworkConditions conditions) {
-        Run run = run(config, conditions);
+        return render(false, config, conditions);
+    }
+
+    /** Like {@link #render(RaftConfig, NetworkConditions)}, with a key per write when {@code wide} (ADR-0034). */
+    public static List<String> render(boolean wide, RaftConfig config, NetworkConditions conditions) {
+        Run run = run(wide, config, conditions);
         RaftCluster cluster = run.cluster();
-        var lines = RaftReport.body(RaftReport.name(NAME, config), cluster, run.events());
+        var lines = RaftReport.body(RaftReport.name(wide ? NAME + "-wide" : NAME, config), cluster, run.events());
         var metrics = RunMetrics.of(new ScenarioRun(cluster, run.events()));
         lines.add("# catch-up" + (run.delay() > 0 ? " delay=" + run.delay() : "")
                 + " leader=" + run.leader()
@@ -105,11 +131,26 @@ public final class CatchUpScenario {
                 + " installed=" + installs(cluster)
                 + " entries-sent=" + metrics.get(Metric.ENTRIES_SENT).orElseThrow()
                 + " max-log=" + metrics.get(Metric.MAX_LOG).orElseThrow()
+                + (sized(wide, config, conditions) ? " records-sent=" + metrics.get(Metric.RECORDS_SENT).orElseThrow()
+                        + " snapshot-records=" + metrics.get(Metric.SNAPSHOT_RECORDS).orElseThrow()
+                        + " catch-up-ticks=" + cell(metrics.get(Metric.CATCH_UP_TICKS)) : "")
                 + " writes=" + HandoverScenario.completed(cluster) + "/" + WRITES
                 + " leaders=" + RaftReport.leaders(cluster)
                 + " converged=" + (cluster.converged() ? "yes" : "no")
                 + " " + RaftReport.invariants(cluster));
         return List.copyOf(lines);
+    }
+
+    /**
+     * ADR-0034: whether a run uses any of v1.23's options (a key per write, a bandwidth, chunks, or the anchor), and so
+     * reports the records sent and the catch-up; without them the summary prints as before.
+     */
+    private static boolean sized(boolean wide, RaftConfig config, NetworkConditions conditions) {
+        return wide || conditions.bandwidth() > 0 || config.snapshotChunk() > 0 || config.snapshotAnchor();
+    }
+
+    private static String cell(java.util.OptionalLong value) {
+        return value.isPresent() ? Long.toString(value.getAsLong()) : "none";
     }
 
     /** Each installed snapshot as {@code node@tick:index}; {@code none} without. */

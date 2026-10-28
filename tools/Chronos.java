@@ -276,6 +276,13 @@ public final class Chronos {
         verifyDemo(List.of("catch-up", "snapshot=8"), "catch-up-snapshot8.trace", "catch-up-snapshot8-trace.txt");
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-snapshots.plan"), "experiment-snapshots.csv",
                 "experiment-snapshots.csv");
+        // ADR-0034: AppendEntries anchored at the snapshot, a wide state sent in chunks over a bandwidth, and a plan.
+        verifyDemo(List.of("catch-up", "snapshot=4", "anchor=on"), "catch-up-snapshot4-anchor.trace",
+                "catch-up-snapshot4-anchor-trace.txt");
+        verifyDemo(List.of("catch-up", "wide=on", "snapshot=8", "chunk=4", "bandwidth=2"),
+                "catch-up-wide-snapshot8-chunk4-bandwidth2.trace", "catch-up-wide-snapshot8-chunk4-bandwidth2-trace.txt");
+        verifyDemo(List.of("experiment", "src/test/fixtures/experiment-sizes.plan"), "experiment-sizes.csv",
+                "experiment-sizes.csv");
         for (String variant : List.of("add", "remove", "remove-leader")) {
             verifyDemo(List.of("membership", variant), "membership-" + variant + ".trace", "membership-" + variant + "-trace.txt");
         }

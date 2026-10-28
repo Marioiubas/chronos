@@ -42,7 +42,10 @@ import java.util.TreeMap;
  * {@code fifo=on}, after the window, gives the clients FIFO order; it needs clients. Since ADR-0029
  * {@code drift=D}, after {@code loss=}, gives every server a clock drawn from 1000 ± D per thousand;
  * without it the clocks are exact. Since ADR-0030 {@code maxsessions=N}, after {@code expiry=T}, bounds
- * the open registered sessions; it needs clients and a session timeout.
+ * the open registered sessions; it needs clients and a session timeout. Since ADR-0034 {@code bandwidth=B},
+ * after the drift, limits every link to B records per tick; {@code chunk=C}, after the threshold, sends
+ * snapshots in chunks of C records; and {@code anchor=on}, after {@code batchreads}, anchors AppendEntries at the
+ * snapshot for a follower one reply behind.
  */
 public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     public static final String SCHEMA = "chronos-lab/1";
@@ -74,8 +77,14 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     private static final String DRIFT = "drift";
     /** The target word of {@code transfer NODE auto} (ADR-0033): the leader chooses. */
     private static final String AUTO = "auto";
-    private static final List<String> OPTIONAL_KEYS = List.of(DRIFT, PREVOTE, CHECKQUORUM, LEASEVOTE, SNAPSHOT, EXPIRY,
-            MAX_SESSIONS, LEASE, BATCHREADS, CLIENTS, READS, WINDOW, FIFO, SPARES);
+    /** ADR-0034: the optional bandwidth of every link in records per tick; 0 (the default) sets no limit. */
+    private static final String BANDWIDTH = "bandwidth";
+    /** ADR-0034: the optional snapshot chunk in records; 0 (the default) sends snapshots whole. */
+    private static final String CHUNK = "chunk";
+    /** ADR-0034: AppendEntries anchored at the snapshot for a follower one reply behind, {@code on} or {@code off}. */
+    private static final String ANCHOR = "anchor";
+    private static final List<String> OPTIONAL_KEYS = List.of(DRIFT, BANDWIDTH, PREVOTE, CHECKQUORUM, LEASEVOTE,
+            SNAPSHOT, CHUNK, EXPIRY, MAX_SESSIONS, LEASE, BATCHREADS, ANCHOR, CLIENTS, READS, WINDOW, FIFO, SPARES);
 
     public LabScript {
         Objects.requireNonNull(setup, "setup");
@@ -171,14 +180,17 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 + " heartbeat=" + config.heartbeatInterval() + " seed=" + conditions.seed()
                 + " jitter=" + conditions.maxJitterTicks() + " loss=" + conditions.lossPerMille()
                 + (conditions.maxDriftPerMille() > 0 ? " " + DRIFT + "=" + conditions.maxDriftPerMille() : "")
+                + (conditions.bandwidth() > 0 ? " " + BANDWIDTH + "=" + conditions.bandwidth() : "")
                 + (config.preVote() ? " " + PREVOTE + "=on" : "")
                 + (config.checkQuorum() ? " " + CHECKQUORUM + "=on" : "")
                 + (config.voteLease() ? " " + LEASEVOTE + "=on" : "")
                 + (config.snapshotThreshold() > 0 ? " " + SNAPSHOT + "=" + config.snapshotThreshold() : "")
+                + (config.snapshotChunk() > 0 ? " " + CHUNK + "=" + config.snapshotChunk() : "")
                 + (config.sessionTimeout() > 0 ? " " + EXPIRY + "=" + config.sessionTimeout() : "")
                 + (config.maxSessions() > 0 ? " " + MAX_SESSIONS + "=" + config.maxSessions() : "")
                 + (config.leaseBound() > 0 ? " " + LEASE + "=" + config.leaseBound() : "")
                 + (config.batchReads() ? " " + BATCHREADS + "=on" : "")
+                + (config.snapshotAnchor() ? " " + ANCHOR + "=on" : "")
                 + (setup.clients() > 0 ? " " + CLIENTS + "=" + setup.clients() : "")
                 + (setup.reads() != ReadMode.READ_INDEX ? " " + READS + "=" + setup.reads().label() : "")
                 + (setup.window() > 1 ? " " + WINDOW + "=" + setup.window() : "")
@@ -213,6 +225,9 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         boolean fifo = isOn(FIFO, values.remove(FIFO));
         String spares = values.remove(SPARES);
         String drift = values.remove(DRIFT);
+        String bandwidth = values.remove(BANDWIDTH);
+        String chunk = values.remove(CHUNK);
+        boolean anchor = isOn(ANCHOR, values.remove(ANCHOR));
         if (values.size() != HEADER_KEYS.size()) {
             throw new IllegalArgumentException("The header needs " + String.join(", ", HEADER_KEYS));
         }
@@ -225,10 +240,11 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 .withVoteLease(voteLease).withSnapshotThreshold(snapshot == null ? 0 : Integer.parseInt(snapshot))
                 .withSessionTimeout(expiry == null ? 0 : Long.parseLong(expiry))
                 .withMaxSessions(maxSessions == null ? 0 : Integer.parseInt(maxSessions))
-                .withLeaseBound(lease == null ? 0 : Integer.parseInt(lease)).withBatchReads(batchReads);
+                .withLeaseBound(lease == null ? 0 : Integer.parseInt(lease)).withBatchReads(batchReads)
+                .withSnapshotChunk(chunk == null ? 0 : Integer.parseInt(chunk)).withSnapshotAnchor(anchor);
         var conditions = new NetworkConditions(Long.parseLong(values.get("seed")),
                 Long.parseLong(values.get("jitter")), Integer.parseInt(values.get("loss")),
-                drift == null ? 0 : Integer.parseInt(drift));
+                drift == null ? 0 : Integer.parseInt(drift), bandwidth == null ? 0 : Integer.parseInt(bandwidth));
         return new LabSetup(Integer.parseInt(values.get("nodes")), Long.parseLong(values.get("latency")),
                 config, conditions, clients == null ? 0 : Integer.parseInt(clients),
                 reads == null ? ReadMode.READ_INDEX : ReadMode.parse(reads), window == null ? 1 : Integer.parseInt(window),

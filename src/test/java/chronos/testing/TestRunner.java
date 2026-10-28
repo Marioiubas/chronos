@@ -10,6 +10,7 @@ import chronos.app.ReplicationScenarioTest;
 import chronos.app.ClientScenarioTest;
 import chronos.app.StaleReadScenarioTest;
 import chronos.app.CatchUpScenarioTest;
+import chronos.app.CatchUpSizesTest;
 import chronos.app.MembershipScenarioTest;
 import chronos.app.PipelineScenarioTest;
 import chronos.app.DriftScenarioTest;
@@ -110,6 +111,7 @@ public final class TestRunner {
         cases.addAll(StaleReadScenarioTest.cases());
         cases.addAll(HandoverScenarioTest.cases());
         cases.addAll(CatchUpScenarioTest.cases());
+        cases.addAll(CatchUpSizesTest.cases());
         cases.addAll(MembershipScenarioTest.cases());
         cases.addAll(PipelineScenarioTest.cases());
         cases.addAll(SessionsScenarioTest.cases());

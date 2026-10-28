@@ -1,0 +1,11 @@
+# chronos-experiment/1 name=sizes
+scenario catch-up
+scenario catch-up-wide
+scenario catch-up-anchor
+cluster nodes=5 timeout=20-40 heartbeat=8 bandwidth=2 snapshot=8 chunk=0
+cluster nodes=5 timeout=20-40 heartbeat=8 bandwidth=2 snapshot=8 chunk=4
+seeds 1-2
+conditions jitter=0 loss=0
+conditions jitter=1 loss=100
+metrics snapshots
+metrics sizes

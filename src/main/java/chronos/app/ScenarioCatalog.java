@@ -27,7 +27,8 @@ import java.util.stream.Stream;
  * ADR-0016; since v1.7 {@code stale-read-local} and {@code stale-read-read-index}; ADR-0018;
  * since v1.8 {@code handover-transfer}, {@code handover-crash}, and {@code handover-lost-target};
  * ADR-0019; since v1.22 {@code handover-auto}, {@code handover-down-target}, and {@code handover-down-auto},
- * after them; ADR-0033; since v1.9 {@code catch-up}; ADR-0020; since v1.10 {@code membership-add},
+ * after them; ADR-0033; since v1.9 {@code catch-up}; ADR-0020; since v1.23 {@code catch-up-wide}, after it, a
+ * key per write; ADR-0034; since v1.10 {@code membership-add},
  * {@code membership-remove}, and {@code membership-remove-leader}; ADR-0021; since v1.21
  * {@code membership-add-ahead}, {@code membership-replace}, and {@code membership-replace-joint}, after
  * them; ADR-0032; since v1.11
@@ -48,7 +49,10 @@ import java.util.stream.Stream;
  * {@code readers-read-index-batchreads} and {@code readers-follower-batchreads} in all eight
  * configurations, after the drift demos (ADR-0027); {@code -batchreads} is a configuration flag and
  * comes after the configuration's suffixes, while a scenario's own parameters (a mode, a window) come
- * before them; and {@code script:PATH} for a lab script, whose
+ * before them; since v1.23 {@code catch-up-anchor} and {@code catch-up-wide-anchor} in all eight configurations,
+ * after the batching readers, with AppendEntries anchored at the snapshot for a follower one reply behind
+ * (ADR-0034), {@code -anchor} being a configuration flag like {@code -batchreads}; and {@code script:PATH} for a
+ * lab script, whose
  * setup keeps its cluster and options but takes each run's seed and conditions. A plan's
  * {@code cluster} lines replace the nodes and timing of either kind (ADR-0015), and the
  * latency (ADR-0017), the snapshot threshold (ADR-0020), the session timeout (ADR-0023), and the
@@ -146,12 +150,8 @@ final class ScenarioCatalog {
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
             }
-            demos.add(new Named(RaftReport.name("catch-up", config), DEMO_SHAPE, CatchUpScenario.MINIMUM_NODES,
-                    (conditions, shape) -> {
-                        var run = CatchUpScenario.run(shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
-                                shape.applyTo(config), conditions);
-                        return new ScenarioRun(run.cluster(), run.events());
-                    }));
+            demos.add(catchUp(false, config));
+            demos.add(catchUp(true, config)); // ADR-0034: a key per write
             for (MembershipScenario.Variant variant : MembershipScenario.Variant.values()) {
                 demos.add(new Named(RaftReport.name("membership-" + variant.label(), config), DEMO_SHAPE,
                         MembershipScenario.MINIMUM_NODES, (conditions, shape) -> {
@@ -228,6 +228,10 @@ final class ScenarioCatalog {
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
             }
+            // ADR-0034: AppendEntries anchored at the snapshot for a follower one reply behind.
+            RaftConfig anchoring = config.withSnapshotAnchor(true);
+            demos.add(catchUp(false, anchoring));
+            demos.add(catchUp(true, anchoring));
         }
         return List.copyOf(demos);
     }
@@ -314,6 +318,16 @@ final class ScenarioCatalog {
                         + " scripts with clients and expiry=T");
             }
         }
+    }
+
+    /** The catch-up demo (ADR-0020), with a key per write when {@code wide} (ADR-0034), as {@code catch-up[-wide]}. */
+    private static Scenario catchUp(boolean wide, RaftConfig config) {
+        return new Named(RaftReport.name(wide ? "catch-up-wide" : "catch-up", config), DEMO_SHAPE,
+                CatchUpScenario.MINIMUM_NODES, (conditions, shape) -> {
+                    var run = CatchUpScenario.run(wide, shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
+                            shape.applyTo(config), conditions);
+                    return new ScenarioRun(run.cluster(), run.events());
+                });
     }
 
     private static Scenario partition(PartitionScenario.Placement placement, RaftConfig config) {

@@ -173,6 +173,18 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
                 fifo);
     }
 
+    /** The same setup with snapshots sent in chunks of at most {@code records} records (ADR-0034); 0 sends them whole. */
+    public LabSetup withSnapshotChunk(int records) {
+        return new LabSetup(nodes, latency, config.withSnapshotChunk(records), conditions, clients, reads, window, spares,
+                fifo);
+    }
+
+    /** The same setup with AppendEntries anchored at the snapshot for a follower one reply behind (ADR-0034). */
+    public LabSetup withSnapshotAnchor(boolean enabled) {
+        return new LabSetup(nodes, latency, config.withSnapshotAnchor(enabled), conditions, clients, reads, window, spares,
+                fifo);
+    }
+
     /** The same setup with {@code count} clients, their read mode, and their window (ADR-0022); FIFO order kept. */
     public LabSetup withClients(int count, ReadMode mode, int operations) {
         return new LabSetup(nodes, latency, config, conditions, count, mode, operations, spares, fifo);

@@ -71,7 +71,8 @@ public final class ExperimentCommandsTest {
         // sessions demos with retried session requests follow the plain ones (ADR-0030), -retried likewise.
         // The ten drift demos follow them in the six configurations with a vote rule (ADR-0024), with the six of the
         // followers' clocks after them (ADR-0029), then the two readers demos with read batching in every
-        // configuration, -batchreads after the configuration's suffixes (ADR-0027).
+        // configuration, -batchreads after the configuration's suffixes (ADR-0027), then the two catch-up demos with
+        // AppendEntries anchored at the snapshot, -anchor likewise (ADR-0034). catch-up-wide follows catch-up.
         var names = new java.util.ArrayList<String>();
         for (String suffix : List.of("", "-prevote", "-checkquorum", "-prevote-checkquorum", "-leasevote",
                 "-prevote-leasevote", "-checkquorum-leasevote", "-prevote-checkquorum-leasevote")) {
@@ -79,7 +80,7 @@ public final class ExperimentCommandsTest {
                     "stale-leader", "client-at-most-once", "client-at-least-once", "client-exactly-once",
                     "stale-read-local", "stale-read-read-index", "handover-transfer", "handover-crash",
                     "handover-lost-target", "handover-auto", "handover-down-target", "handover-down-auto", "catch-up",
-                    "membership-add", "membership-remove",
+                    "catch-up-wide", "membership-add", "membership-remove",
                     "membership-remove-leader", "membership-add-ahead", "membership-replace",
                     "membership-replace-joint", "pipeline-1", "pipeline-2", "pipeline-4", "pipeline-8",
                     "pipeline-1-fifo", "pipeline-2-fifo", "pipeline-4-fifo", "pipeline-8-fifo", "readers-read-index", "readers-follower", "sessions-stop", "sessions-reregister",
@@ -101,6 +102,8 @@ public final class ExperimentCommandsTest {
             for (String mode : List.of("read-index", "follower")) {
                 names.add("readers-" + mode + suffix + "-batchreads");
             }
+            names.add("catch-up" + suffix + "-anchor");
+            names.add("catch-up-wide" + suffix + "-anchor");
         }
         assertEquals(names, ScenarioCatalog.demos().stream().map(scenario -> scenario.name()).toList());
         var loaded = ExperimentCommands.load(SMOKE);
@@ -414,14 +417,17 @@ public final class ExperimentCommandsTest {
         assertTrue(all.stream().filter(demo -> demo.name().startsWith("drift-")).allMatch(demo -> demo.minimumNodes() == 3));
         assertEquals(16L, all.stream().filter(demo -> demo.name().endsWith("-batchreads")).count());
         assertTrue(all.stream().filter(demo -> demo.name().endsWith("-batchreads")).allMatch(demo -> demo.minimumNodes() == 3));
-        var demos = all.stream().filter(demo -> !demo.name().startsWith("drift-") && !demo.name().endsWith("-batchreads"))
-                .toList();
+        // ADR-0034: the anchored catch-up demos need three, like the others.
+        assertEquals(16L, all.stream().filter(demo -> demo.name().endsWith("-anchor")).count());
+        assertTrue(all.stream().filter(demo -> demo.name().endsWith("-anchor")).allMatch(demo -> demo.minimumNodes() == 3));
+        var demos = all.stream().filter(demo -> !demo.name().startsWith("drift-") && !demo.name().endsWith("-batchreads")
+                && !demo.name().endsWith("-anchor")).toList();
         assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
-                3, 3, 3, 3), demos.subList(0, 37).stream().map(Scenario::minimumNodes).toList());
-        assertEquals(8 * 37, demos.size());
+                3, 3, 3, 3, 3), demos.subList(0, 38).stream().map(Scenario::minimumNodes).toList());
+        assertEquals(8 * 38, demos.size());
         for (int config = 1; config < 8; config++) {
-            assertEquals(demos.subList(0, 37).stream().map(Scenario::minimumNodes).toList(),
-                    demos.subList(37 * config, 37 * config + 37).stream().map(Scenario::minimumNodes).toList());
+            assertEquals(demos.subList(0, 38).stream().map(Scenario::minimumNodes).toList(),
+                    demos.subList(38 * config, 38 * config + 38).stream().map(Scenario::minimumNodes).toList());
         }
         // On a plan's cluster a demo takes its nodes and timing, and keeps its PreVote and CheckQuorum.
         var conditions = new NetworkConditions(3, 1, 100);
