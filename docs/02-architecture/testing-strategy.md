@@ -1147,7 +1147,8 @@ would hide.
   byte for byte; a sweep of every catalog demo (432) under chunks, the anchor,
   and bandwidth, seeds 1–5 (34 560 runs), raised no exception and no violation
   beyond the drift-lease demos' designed stale reads.
-- **Experiment:** EXP-0038 on the held-out seeds (planned).
+- **Experiment:** EXP-0038 on the held-out seeds (6000 runs, 0 violations):
+  HA0–HA5 and HB0–HB7 supported.
 
 ## Laboratory checks (v0.5, implemented)
 

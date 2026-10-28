@@ -209,7 +209,7 @@ plans record.
   scripts, tests, fixtures, and the
   [v1.23 journal](../07-journal/2026-10-27-v1.23-message-sizes.md);
   [EXP-0038](../06-experiments/EXP-0038-message-sizes-and-chunked-snapshots.md)
-  drafted, not run; the gate has not run. New candidates from its ADR: links
+  run (HA0–HA5 and HB0–HB7 supported); the probe and the gate have not run. New candidates from its ADR: links
   that queue (head-of-line blocking, with a leader that backs off an
   unresponsive peer), and a bandwidth per link or per sender after per-link
   latency (v1.24).

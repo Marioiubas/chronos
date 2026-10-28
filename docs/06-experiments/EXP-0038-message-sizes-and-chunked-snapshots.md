@@ -1,7 +1,7 @@
 ---
 title: "EXP-0038 — Message sizes, snapshots in chunks, and no snapshot for a follower one reply behind"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-27
 updated: 2026-10-28
 tags: [chronos]
@@ -280,7 +280,68 @@ None of these used seeds 101–200.
 
 ## Results
 
-Not run yet.
+Run on 2026-10-28 from a clean worktree at the pre-registration commit
+`79c874c` (pushed before the run), with Eclipse Temurin `25.0.4.1+1-LTS` on Linux
+6.18, source digest `901c43c8…`. 6000 runs; datasets committed as `8422374`
+(each plan's run, summary, timeline, timeline-summary, and series tables, for
+example [the anchor plan's runs](data/exp-0038-anchor-runs.csv) and
+[the sizes plan's runs](data/exp-0038-sizes-runs.csv)). HA1's five diffs were
+run first and were empty. The hypotheses were then read with a scratch script
+that applies each one as written. No `catch_up_ticks` value is missing in any
+run of the sizes plan, lossy runs included (`catch_up_ticks_n` is 100 in every
+summary row).
+
+| Hypothesis | Verdict | What the data show |
+|---|---|---|
+| HA0 | Supported | 0 violations in 3000 runs |
+| HA1 | Supported | All five diffs empty: the anchor plan's run and timeline tables (1500 rows each), summary and timeline summary (15 rows each), and series (680 rows) begin with EXP-0024's |
+| HA2 | Supported | At jitter 0 all 400 pairs at `T` = 0, 8, 16, and 32 are identical |
+| HA3 | Supported | All 1000 loss-free anchored runs: no install at `T` = 0 and 32, one at 8 and 16, one or two at 4 (81 and 19 runs at jitter 0, 97 and 3 at jitter 1); all converged with 36 of 36 writes |
+| HA4 | Supported | No loss-free pair has more installs anchored (1000 pairs); at `T` = 4, jitter 0, 81 of 100 anchored runs installed once (the plain arm: 13) |
+| HA5 | Supported | At jitter 1 and 100‰ the anchored arm installed 136 of the plain arm's 284 (47.9%), 115 of 192 (59.9%), and 50 of 73 (68.5%) at `T` = 4, 8, and 16 |
+| HB0 | Supported | 0 violations in 3000 runs |
+| HB1 | Supported | All 600 `catch-up` rows at bandwidth 0 equal EXP-0024's rows on the 33 columns the tables share |
+| HB2 | Supported | All 600 `catch-up-wide` rows at bandwidth 0 equal their `catch-up` pair but for `scenario`, `records_sent`, and `snapshot_records` |
+| HB3 | Supported | Without loss `T` = 8 carried fewer records than `T` = 0 in all 400 `catch-up` pairs, and more in all 200 `catch-up-wide` pairs at jitter 0 (by 29 to 65 records) |
+| HB4 | Supported | Without loss chunks of 4 carried fewer records than the whole snapshot in all 400 pairs |
+| HB5 | Supported | Without loss chunks were slower in every pair at jitter 0 (exactly 4 ticks in all 100 `catch-up` pairs; 29 to 37 in `catch-up-wide`), in all 100 `catch-up-wide` pairs at jitter 1 (29 to 43), and in 100 of 100 `catch-up` pairs at jitter 1 (4 to 9; at least 90 required) |
+| HB6 | Supported | At `T` = 0 without loss bandwidth 2 was slower in all 100 `catch-up` pairs at jitter 0 (2 ticks in 58, 3 in 8, 4 in 34) and in 94 of 100 at jitter 1 (at least 85 required; 6 pairs were faster by 2 to 4 ticks) |
+| HB7 | Supported | All 2000 loss-free runs converged, completed 36 of 36 writes, and had one leader term |
+
+**Exploratory, with no prediction:**
+- **Which installs the anchor spared:** without loss at jitter 1 the plain arm
+  installed 232, 148, 132, and 20 snapshots at `T` = 4, 8, 16, and 32, the
+  anchored arm 103, 100, 100, and 0: exactly one per run at 8 and 16, which
+  HA3's design takes to be the recovered server's. The tables do not name the
+  installing server, so that the spared installs were the live followers' is
+  inferred from these counts, not observed.
+- **What the anchor sends instead:** mean `entries_sent` at jitter 1 without
+  loss rose from 286.4 to 288.1 at `T` = 4 and moved by at most 0.1 at the
+  other thresholds; snapshots sent fell from 5397 to 5032, 4389 to 4341, 2566
+  to 2534, and 20 to 0 (the leader resends a snapshot with each heartbeat to
+  a server that does not answer, the crashed one included, so sends far exceed
+  installs).
+- **Part A under loss:** 24 to 26 of 100 runs converged in every arm, the same
+  in both arms but at `T` = 8 (24 against 25); at `T` = 32 the anchored arm
+  installed 1 snapshot against 2.
+- **The wide state at jitter 1, whole against entries:** the whole snapshot
+  carried more records in 95 of 100 pairs at bandwidth 0 (means 939.5 against
+  903.5) and 88 at bandwidth 2 (955.3 against 923.4); catching up took as long
+  at bandwidth 0 (7.13 ticks, n = 100 each) and less with the snapshot at
+  bandwidth 2 (9.68 against 11.12, n = 100 each).
+- **Part B under loss:** 21 to 26 of 100 runs converged per arm (EXP-0024:
+  about a quarter); mean `catch_up_ticks` (n = 100 in every arm) ranged from
+  5.62 (entries, no bandwidth) to 16.93 for chunks of the small state and 28.05
+  for chunks of the wide one (at most 90 ticks).
+- **`applied_spread`:** in every loss-free arm at jitter 0 the mean spread
+  peaked at the t=300 sample, between 21.00 (bandwidth 2, whole) and 27.00
+  (chunks of the small state), except the wide state in chunks (29.00 at t=320),
+  and was 0 from the t=410 sample on.
+
+**What this does not show.** Records, not bytes; links that do not queue, so
+no heartbeat waits behind a large message; one bandwidth on every link, one
+chunk size, one cluster shape and timing; which server installed is not in the
+tables; finite seeded runs, not a proof.
 
 ## Run history
 
@@ -288,6 +349,7 @@ Not run yet.
 |---|---|---|
 | 2026-10-27 | — | Planned; hypotheses committed before the first run |
 | 2026-10-28 | `fed58d4` | Pre-registered: the record with the build audit's correction to the method, and the two plans, pushed before any run on seeds 101–200 |
+| 2026-10-28 | `79c874c` | Run on seeds 101–200 from the pre-registration commit (datasets `8422374`): HA0–HA5 and HB0–HB7 supported |
 
 [EXP-0024](EXP-0024-snapshots-catch-up.md) ·
 [ADR-0034](../05-decisions/0034-message-sizes-and-chunked-snapshots.md) ·

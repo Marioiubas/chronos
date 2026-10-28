@@ -642,7 +642,7 @@ t=301 where the plain run installs twice) and `catch-up wide=on snapshot=8
 chunk=4 bandwidth=2` (six chunks, the install at t=333), and the
 `records_sent` and `catch_up_ticks` charts of `exp-0038-sizes` from
 [EXP-0038](../06-experiments/EXP-0038-message-sizes-and-chunked-snapshots.md)
-on the held-out seeds, once it has run.
+on the held-out seeds.
 
 **Notes:**
 - **New in v1.23:** messages sized in records, an optional bandwidth with no
@@ -653,8 +653,12 @@ on the held-out seeds, once it has run.
   entries it replaces, one of a key per write is not; chunks carry fewer
   records but cost a round trip each after the recovery; the anchor changes
   nothing where no follower is one reply behind and never adds an install.
-- **Result:** not run yet; no number belongs on this slide before EXP-0038's
-  held-out run.
+- **Result (seeds 101–200, 6000 runs):** at threshold 4 and jitter 0 the
+  anchor left one install in 81 of 100 runs where the plain arm had one in 13,
+  and it never added one; under loss it installed 48–69% as many; chunks of 4
+  carried fewer records in all 400 pairs and cost exactly 4 ticks (one round
+  trip) for the small state at jitter 0, 29–37 for the wide one; a bandwidth of
+  2 slowed catching up from entries by 2–4 ticks at jitter 0.
 - **Honest limits:** records, not bytes; links do not queue, so the model
   cannot show a heartbeat delayed behind a large message.
 

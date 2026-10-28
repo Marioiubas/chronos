@@ -16,14 +16,12 @@ owner chose each milestone after the original roadmap ended at v1.0.
 - **v1.23 message sizes and chunked snapshots (in progress):**
   [ADR-0034](../05-decisions/0034-message-sizes-and-chunked-snapshots.md),
   [EXP-0038](../06-experiments/EXP-0038-message-sizes-and-chunked-snapshots.md)
-  (drafted with its two plans, not run), and the
-  [v1.23 journal](../07-journal/2026-10-27-v1.23-message-sizes.md). EXP-0038
-  must be pre-registered (pushed) before any run on seeds 101–200, and HA1's
-  five `diff`s run before any hypothesis is read. The build audit is done (its
-  tests and the walkthrough's options integrated); next the probe record, an
-  Xvfb walkthrough with `bandwidth=2 snapshot=4 chunk=2 anchor=on`, and the
-  gate, which regenerates every committed dataset (EXP-0024's above all) with
-  every option off.
+  (pre-registered at `79c874c` and run: HA0–HA5 and HB0–HB7 supported), and
+  the [v1.23 journal](../07-journal/2026-10-27-v1.23-message-sizes.md). The
+  build audit is done (its tests and the walkthrough's options integrated);
+  next the probe record, an Xvfb walkthrough with `bandwidth=2 snapshot=4
+  chunk=2 anchor=on`, and the gate, which regenerates every committed dataset
+  (EXP-0024's and EXP-0038's above all) with every option off.
 - **v1.22 transfers to an automatic target:**
   [ADR-0033](../05-decisions/0033-automatic-transfer-target.md),
   [EXP-0037](../06-experiments/EXP-0037-automatic-transfer-target.md)
