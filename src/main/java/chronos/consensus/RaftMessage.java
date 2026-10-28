@@ -88,6 +88,12 @@ public sealed interface RaftMessage extends MessageBody {
             this(term, prevLogIndex, prevLogTerm, entries, leaderCommit, 0);
         }
 
+        /** ADR-0034: each entry is a record. */
+        @Override
+        public long payload() {
+            return entries.size();
+        }
+
         @Override
         public String toString() {
             return "AppendEntries[term=" + term + ", prevLogIndex=" + prevLogIndex + ", prevLogTerm=" + prevLogTerm
@@ -134,8 +140,8 @@ public sealed interface RaftMessage extends MessageBody {
 
     /**
      * A leader sends a peer its snapshot when the peer needs entries the leader has already
-     * compacted (ADR-0020; Ongaro 2014, Figure 5.3). One message: the model has no sizes, so no
-     * chunks.
+     * compacted (ADR-0020; Ongaro 2014, Figure 5.3). One message, which carries the snapshot's
+     * records (ADR-0034).
      */
     record InstallSnapshot(long term, Snapshot snapshot) implements RaftMessage {
         public InstallSnapshot {
@@ -144,6 +150,12 @@ public sealed interface RaftMessage extends MessageBody {
                 throw new IllegalArgumentException("A leader of term " + term + " cannot hold a snapshot of term "
                         + snapshot.term());
             }
+        }
+
+        /** ADR-0034: the records of the snapshot this message carries. */
+        @Override
+        public long payload() {
+            return snapshot.records();
         }
     }
 

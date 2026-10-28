@@ -22,7 +22,9 @@ import java.util.function.Function;
  * delivered exactly once at {@code sentAt + latency}. With seeded conditions, each
  * link's own stream may add jitter (which can reorder a link's messages) or lose the
  * message. Same-tick arrivals follow send order. A send on a missing link is recorded
- * as sent, then dropped.
+ * as sent, then dropped. With a bandwidth in the conditions (ADR-0034), a message that
+ * carries records arrives later by the ticks they take to cross; links do not queue, so
+ * messages on one link do not wait for each other.
  *
  * <p>Timers fire only if not superseded or cancelled (ADR-0008). Each node reads its own
  * clock, and its timers count its own ticks (ADR-0024); every clock runs at true time
@@ -320,7 +322,9 @@ public final class SimulatedNetwork {
             trace.add(new TraceEvent.Dropped(now, message, DropReason.LOST));
             return;
         }
-        scheduler.scheduleAt(now.plus(delay.getAsLong()), clock -> deliver(message));
+        // ADR-0034: the records a message carries cross the link at the bandwidth's pace; no draws, no queue.
+        long transmission = conditions.transmissionTicks(body.payload());
+        scheduler.scheduleAt(now.plus(Math.addExact(delay.getAsLong(), transmission)), clock -> deliver(message));
     }
 
     /**

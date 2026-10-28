@@ -13,13 +13,39 @@ public final class SnapshotPartsTest {
     private static final NodeId N1 = new NodeId(1);
     private static final NodeId N2 = new NodeId(2);
     private static final NodeId N6 = new NodeId(6);
+    private static final NodeId N7 = new NodeId(7);
 
     public static List<TestCase> cases() {
         var suite = new SnapshotPartsTest();
         return List.of(
+                new TestCase("SnapshotPartsTest.recordsCountKeysClientsAndRegisteredSessions",
+                        suite::recordsCountKeysClientsAndRegisteredSessions),
                 new TestCase("SnapshotPartsTest.serversThatAppliedTheSameIndexHoldTheSameState",
                         suite::serversThatAppliedTheSameIndexHoldTheSameState)
         );
+    }
+
+    /**
+     * Index 12 of term 2: keys a, b, c; n6 with executed 1-3 and floor 1; n7 with only a floor; one registered session
+     * named 9: 3 + 2 + 1 = 6 records.
+     */
+    private static Snapshot rich() {
+        var registered = new TreeMap<Long, RegisteredSession>();
+        registered.put(9L, new RegisteredSession(N7, 4, new TreeSet<>(List.of(1L)), 0, 0, 11));
+        return Snapshot.of(12, 2, Map.of("a", "1", "b", "2", "c", "3"),
+                Map.of(N6, new TreeSet<>(List.of(1L, 2L, 3L))), Map.of(N6, 1L, N7, 2L), registered, 10,
+                Membership.of(List.of(N1, N2)), 0);
+    }
+
+    private void recordsCountKeysClientsAndRegisteredSessions() {
+        // A client is one record whether it has executed numbers, a floor, or both: n6 and n7 are two.
+        assertEquals(6, rich().records());
+        assertEquals(0, Snapshot.of(1, 1, Map.of(), Map.of(), 0).records());
+        // The catch-up demo's snapshot: four keys and n6's session.
+        assertEquals(5, Snapshot.of(24, 1, Map.of("a", "21", "b", "22", "c", "23", "d", "20"),
+                Map.of(N6, new TreeSet<>(List.of(1L, 2L))), 24).records());
+        // A message carries its snapshot's records.
+        assertEquals(6L, new RaftMessage.InstallSnapshot(2, rich()).payload());
     }
 
     private void serversThatAppliedTheSameIndexHoldTheSameState() {

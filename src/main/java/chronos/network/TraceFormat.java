@@ -12,8 +12,9 @@ import java.util.stream.Collectors;
  * the draw count. Schema 3 (ADR-0008) adds TIMER, NOTE, and CRASH lines and a footer
  * that names its stop rule. Schema 4 (ADR-0009) adds RECOVER, PARTITION, HEAL, and
  * INPUT lines, the {@code partitioned} drop reason, and input/fault footer counts.
- * Since ADR-0024 a CLOCK line, and since ADR-0029 a header field {@code drift=D}, appear
- * only in runs that use them, so the schema stays 4.
+ * Since ADR-0024 a CLOCK line, since ADR-0029 a header field {@code drift=D}, and since
+ * ADR-0034 a header field {@code bandwidth=B}, appear only in runs that use them, so the
+ * schema stays 4.
  */
 public final class TraceFormat {
     /** Version of the format below; change it whenever the format changes. */
@@ -54,7 +55,8 @@ public final class TraceFormat {
                 + " links=" + topology.links().size() + " rng=" + SplitMix64.IDENTITY
                 + " seed=" + conditions.seed() + " jitter=" + conditions.maxJitterTicks()
                 + " loss=" + conditions.lossPerMille()
-                + (conditions.maxDriftPerMille() > 0 ? " drift=" + conditions.maxDriftPerMille() : "");
+                + (conditions.maxDriftPerMille() > 0 ? " drift=" + conditions.maxDriftPerMille() : "")
+                + (conditions.bandwidth() > 0 ? " bandwidth=" + conditions.bandwidth() : "");
     }
 
     /**

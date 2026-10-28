@@ -7,4 +7,12 @@ package chronos.network;
  *
  * <p>Deliberately open (not sealed): tests and later consensus code add payloads.
  */
-public interface MessageBody {}
+public interface MessageBody {
+    /**
+     * The records of replicated state this message carries, which a link's bandwidth limits (ADR-0034): for
+     * example a log entry, or a key of a snapshot's state. A message of headers alone carries none, the default.
+     */
+    default long payload() {
+        return 0;
+    }
+}

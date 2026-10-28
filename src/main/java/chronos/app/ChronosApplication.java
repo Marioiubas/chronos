@@ -117,6 +117,10 @@ public final class ChronosApplication {
                     throw new IllegalArgumentException(
                             "The flood demo has no clocks to drift; drift=PER_MILLE is for the Raft demos and lab");
                 }
+                if (conditions.bandwidth() > 0) {
+                    throw new IllegalArgumentException("The flood demo's notes carry no records; bandwidth=RECORDS is for"
+                            + " the Raft demos and lab");
+                }
                 yield () -> FloodScenario.render(conditions).forEach(System.out::println);
             }
             case "raft" -> {
@@ -445,14 +449,16 @@ public final class ChronosApplication {
     }
 
     /**
-     * Parses {@code key=value} options, since ADR-0029 {@code drift=PER_MILLE} among them; unknown keys and malformed
-     * numbers are rejected, and an option given twice takes its last value.
+     * Parses {@code key=value} options, since ADR-0029 {@code drift=PER_MILLE} and since ADR-0034
+     * {@code bandwidth=RECORDS} among them; unknown keys and malformed numbers are rejected, and an option given twice
+     * takes its last value.
      */
     static NetworkConditions conditions(List<String> options) {
         long seed = 0;
         long jitter = 0;
         int loss = 0;
         int drift = 0;
+        int bandwidth = 0;
         for (String option : options) {
             String[] parts = option.split("=", 2);
             if (parts.length != 2) {
@@ -463,10 +469,11 @@ public final class ChronosApplication {
                 case "jitter" -> jitter = Long.parseLong(parts[1]);
                 case "loss" -> loss = Integer.parseInt(parts[1]);
                 case "drift" -> drift = Integer.parseInt(parts[1]);
+                case "bandwidth" -> bandwidth = Integer.parseInt(parts[1]);
                 default -> throw new IllegalArgumentException("Unknown option " + parts[0]);
             }
         }
-        return new NetworkConditions(seed, jitter, loss, drift);
+        return new NetworkConditions(seed, jitter, loss, drift, bandwidth);
     }
 
     private static void orderingDemo() {

@@ -128,6 +128,22 @@ public record Snapshot(long index, long term, SortedMap<String, String> values,
     }
 
     /**
+     * ADR-0034: how many records this snapshot carries, which a link's bandwidth limits: each key's value, each
+     * client's session (its numbers and floor), and each registered session. The header (index, term, executed
+     * count, membership, time) is not a record.
+     */
+    public int records() {
+        return values.size() + clients().size() + registered.size();
+    }
+
+    /** Every client with a session record: those with executed numbers, and those with only a floor. */
+    private TreeSet<NodeId> clients() {
+        var clients = new TreeSet<NodeId>(sessions.keySet());
+        clients.addAll(floors.keySet());
+        return clients;
+    }
+
+    /**
      * Sessions print as ranges of sequence numbers, for example {@code n6:1-12,14}, so a trace line stays short;
      * a floor comes first, as in {@code n6:<5,5-7} (ADR-0022). Registered sessions follow, by identifier, as
      * in {@code registered={6=n7:1-5@119}} (ADR-0023), and the time last, when set (ADR-0024).
