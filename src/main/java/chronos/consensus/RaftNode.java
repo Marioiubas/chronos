@@ -12,6 +12,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -377,6 +378,35 @@ public final class RaftNode implements NodeBehavior {
     /** The index of the last entry this incarnation applied, ignored duplicates included. */
     public long appliedIndex() {
         return lastApplied;
+    }
+
+    /** ADR-0034: this server's key-value state now, each key with its value; a copy. */
+    public SortedMap<String, String> values() {
+        return Collections.unmodifiableSortedMap(new TreeMap<>(values));
+    }
+
+    /**
+     * ADR-0034: a server's state machine as a snapshot at its applied index would keep it: the key-value state, each
+     * client's executed numbers and floor, the registered sessions, and how many commands it executed. Servers that
+     * applied through the same index hold equal ones (the final-state check). Not a {@link Snapshot}, which needs an
+     * index and a term of at least 1: a server that applied nothing has neither.
+     */
+    public record AppliedState(SortedMap<String, String> values, SortedMap<NodeId, SortedSet<Long>> sessions,
+            SortedMap<NodeId, Long> floors, SortedMap<Long, RegisteredSession> registered, long executed) {
+        public AppliedState {
+            values = Collections.unmodifiableSortedMap(new TreeMap<>(values));
+            var copied = new TreeMap<NodeId, SortedSet<Long>>();
+            sessions.forEach((client, numbers) -> copied.put(client, Collections.unmodifiableSortedSet(
+                    new TreeSet<>(numbers))));
+            sessions = Collections.unmodifiableSortedMap(copied);
+            floors = Collections.unmodifiableSortedMap(new TreeMap<>(floors));
+            registered = Collections.unmodifiableSortedMap(new TreeMap<>(registered));
+        }
+    }
+
+    /** ADR-0034: this server's state machine now, for the final-state check. */
+    public AppliedState appliedState() {
+        return new AppliedState(values, sessions.executed(), sessions.floors(), sessions.registered(), executedCount());
     }
 
     /** The value this server's state machine gives {@code key} now (ADR-0018), or null if nothing set it. */

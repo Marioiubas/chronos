@@ -211,13 +211,24 @@ public final class RaftCluster {
         return true;
     }
 
-    /** Trace-order violations followed by final-log violations; empty when all checks pass. */
+    /**
+     * Trace-order violations followed by final-log violations, then, since ADR-0034, final-state violations: servers
+     * that applied through the same index must hold the same state machine ({@link RaftNode#appliedState()}). Empty
+     * when all checks pass.
+     */
     public List<String> violations() {
         var trace = network.trace();
         var bootstraps = new TreeMap<NodeId, Membership>();
         nodes.keySet().forEach(id -> bootstraps.put(id, bootstrap.contains(id) ? bootstrap : Membership.EMPTY));
         var all = new ArrayList<String>(RaftInvariants.violations(trace, bootstraps));
         all.addAll(RaftInvariants.logViolations(logs(), snapshotIndexes(), bootstrap, trace));
+        var applied = new TreeMap<NodeId, Long>();
+        var states = new TreeMap<NodeId, RaftNode.AppliedState>();
+        nodes.forEach((id, node) -> {
+            applied.put(id, node.appliedIndex());
+            states.put(id, node.appliedState());
+        });
+        all.addAll(RaftInvariants.stateViolations(applied, states)); // ADR-0034
         return List.copyOf(all);
     }
 }

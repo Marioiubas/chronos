@@ -86,9 +86,38 @@ import java.util.TreeSet;
  *       log of the last observed leader. A log whose snapshot covers the index counts as storing
  *       it: the snapshot rules above check its term.</li>
  * </ul>
+ *
+ * <p>{@link #stateViolations} checks the state machines at the end of a run (ADR-0034): servers that
+ * applied through the same index hold the same state machine (keys, sessions and floors, registered
+ * sessions, commands executed), however each got there (applying entries, restoring its snapshot, or
+ * installing a leader's, whole or in chunks). It compares end states only: a state that differed
+ * earlier and was overwritten since goes unseen.
  */
 public final class RaftInvariants {
     private RaftInvariants() {}
+
+    /**
+     * ADR-0034: one violation for each server whose state differs from that of the first server, in node order, that
+     * applied through the same index; {@code applied} and {@code states} give every server's applied index and state
+     * (compared with {@code equals}). Empty when the states agree.
+     */
+    public static List<String> stateViolations(Map<NodeId, Long> applied, Map<NodeId, ?> states) {
+        if (!applied.keySet().equals(states.keySet())) {
+            throw new IllegalArgumentException("Applied indexes for " + applied.keySet() + " but states for "
+                    + states.keySet());
+        }
+        var errors = new ArrayList<String>();
+        var first = new TreeMap<Long, NodeId>();
+        for (NodeId node : new TreeSet<>(applied.keySet())) {
+            NodeId reference = first.putIfAbsent(applied.get(node), node);
+            if (reference != null && !states.get(reference).equals(states.get(node))) {
+                errors.add(node + " applied through index " + applied.get(node) + " like " + reference
+                        + " but holds the state " + states.get(node) + " where " + reference + " holds "
+                        + states.get(reference));
+            }
+        }
+        return List.copyOf(errors);
+    }
 
     /**
      * Violations in observation order, for a cluster of {@code clusterSize} whose membership never
