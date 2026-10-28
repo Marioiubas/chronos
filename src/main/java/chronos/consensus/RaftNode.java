@@ -58,7 +58,8 @@ import java.util.TreeSet;
  *
  * <p>A leader handed an {@link AutoTransfer} (v1.22, ADR-0033; Ongaro 2014, §3.10) chooses the target
  * itself, once, when it accepts the request: among the other members of its membership that it heard
- * from (an AppendReply of its term) within the minimum election timeout, counting its election as the
+ * from (an AppendReply of its term, or since ADR-0034 a SnapshotReply) within the minimum election timeout,
+ * counting its election as the
  * last time it heard from a member not heard from since, the one with the highest match index; ties go
  * to the first after it in server order, wrapping around. The transfer then runs as a named one. It is
  * refused, observed as {@link AutoTransferRejected}, when a named transfer would be busy, or when no
@@ -70,6 +71,15 @@ import java.util.TreeSet;
  * that needs compacted entries an {@link RaftMessage.InstallSnapshot}; a recovered server starts
  * from its snapshot. Observations: {@link SnapshotTaken}, {@link SnapshotInstalled}, and
  * {@link SnapshotRestored}.
+ *
+ * <p>Snapshots in chunks (v1.23, ADR-0034; Ongaro 2014, Figure 5.3). With a positive
+ * {@link RaftConfig#snapshotChunk()}, a leader sends a peer the snapshot it holds when the transfer starts in
+ * chunks of that many records, one chunk at a time: the next once the peer's {@link RaftMessage.SnapshotReply}
+ * says it holds the records before it, and the same one again with every heartbeat until then. A follower keeps
+ * the records of one snapshot it has not finished, in memory, appends a chunk only right after them (a first
+ * chunk of another snapshot replaces them), and installs the snapshot with the last chunk; every chunk is leader
+ * contact. A chunk's answer of the leader's term is hearing from the follower, and a learner's records held,
+ * past the most it held since its match index last grew, are catch-up progress.
  *
  * <p>Membership changes, one server at a time (v1.10, ADR-0021; Ongaro 2014, chapter 4): a server's
  * membership is the latest one in its log, else its snapshot's, else its bootstrap membership
@@ -227,6 +237,18 @@ public final class RaftNode implements NodeBehavior {
      */
     private SimTime leaderSince;
     private final TreeMap<NodeId, SimTime> lastReply = new TreeMap<>();
+    /** ADR-0034: the snapshot this leader is sending each peer in chunks, and how many of its records the peer holds. */
+    private final TreeMap<NodeId, ChunkedTransfer> chunkedTransfers = new TreeMap<>();
+    /**
+     * ADR-0034: the most records of a snapshot each peer has said it holds since its match index last grew (a
+     * high-water mark), so that a part lost and received again is not counted twice as a learner's progress.
+     */
+    private final TreeMap<NodeId, Long> heldRecords = new TreeMap<>();
+    /**
+     * ADR-0034: the first records of a snapshot a leader is sending this server in chunks, assembled in order;
+     * null when none. Volatile: a crash loses it, as a partly written snapshot file is never loaded (§5.1.3).
+     */
+    private Snapshot partialSnapshot;
     /** The membership change this leader is making, as started; null when none (ADR-0021). */
     private MembershipChangeStarted pendingChange;
     /**
@@ -277,6 +299,9 @@ public final class RaftNode implements NodeBehavior {
 
     /** ADR-0028: a client's write that a leader holds back, as it would append it. */
     private record HeldWrite(RequestId request, String command) {}
+
+    /** ADR-0034: a snapshot a leader sends a peer in chunks, kept until the peer has it all, and the records it holds. */
+    private record ChunkedTransfer(Snapshot snapshot, long offset) {}
 
     /** A query a follower serves (ADR-0022): who asked, and once granted, the read index to apply first. */
     private static final class FollowerRead {
@@ -484,6 +509,7 @@ public final class RaftNode implements NodeBehavior {
         readRequest = null;
         readsToApply.clear();
         heldWrites.clear();
+        partialSnapshot = null; // ADR-0034: no server loads a partly received snapshot
         lastObserved = null;
         onStart(context);
         if (snapshot != null) {
@@ -608,7 +634,7 @@ public final class RaftNode implements NodeBehavior {
             case RaftMessage.AppendReply reply -> onAppendReply(context, sender, reply);
             case RaftMessage.TimeoutNow request -> onTimeoutNow(context, request);
             case RaftMessage.InstallSnapshot install -> onInstallSnapshot(context, sender, install);
-            case RaftMessage.SnapshotReply _ -> { } // ADR-0034: no server sends one before it sends chunks
+            case RaftMessage.SnapshotReply reply -> onSnapshotReply(context, sender, reply);
             case RaftMessage.ReadIndex request -> onReadIndex(context, sender, request);
             case RaftMessage.ReadIndexReply reply -> onReadIndexReply(context, reply);
         }
@@ -757,7 +783,8 @@ public final class RaftNode implements NodeBehavior {
      * ADR-0020 (Figure 5.3): a leader's snapshot is accepted like an AppendEntries of its term. If it
      * goes beyond what this node has committed, the node keeps the entries after it when its log
      * holds the snapshot's last entry, else discards its whole log, and loads the snapshot's state.
-     * The reply's match index is the snapshot's index either way.
+     * The reply's match index is the snapshot's index either way. A chunk (ADR-0034) is leader contact
+     * too; until the last chunk completes the snapshot, the node answers how many of its records it holds.
      */
     private void onInstallSnapshot(NodeContext context, NodeId sender, RaftMessage.InstallSnapshot install) {
         if (install.term() < currentTerm) {
@@ -766,8 +793,14 @@ public final class RaftNode implements NodeBehavior {
         }
         followLeader(context, sender);
         boolean stood = stands(context);
-        Snapshot offered = install.snapshot();
-        if (offered.index() > commitIndex) {
+        Snapshot part = install.snapshot();
+        if (part.index() > commitIndex) {
+            Snapshot offered = receive(install);
+            if (offered == null) {
+                // An incomplete chunk changes neither the membership nor the commit index, so standing is unchanged.
+                context.send(sender, new RaftMessage.SnapshotReply(currentTerm, part.index(), received(part)));
+                return;
+            }
             if (offered.index() <= lastIndex() && termAt(offered.index()) == offered.term()) {
                 log.subList(0, Math.toIntExact(offered.index() - snapshotIndex())).clear();
             } else {
@@ -780,7 +813,83 @@ public final class RaftNode implements NodeBehavior {
             answerAppliedReads(context); // the snapshot may reach a granted follower read's index
         }
         restand(context, stood);
-        context.send(sender, new RaftMessage.AppendReply(currentTerm, true, offered.index()));
+        context.send(sender, new RaftMessage.AppendReply(currentTerm, true, part.index()));
+    }
+
+    /**
+     * ADR-0034 (Figure 5.3, steps 2-4): takes a whole snapshot, or a chunk, into the partial snapshot: a chunk of the
+     * snapshot it holds records of (the same index and term) only right after them, and a first chunk (offset 0) of
+     * another snapshot instead of them; any other chunk changes nothing (LogCabin ignores a chunk at another offset
+     * in the same way). Returns the complete snapshot once the last chunk is in, else null.
+     */
+    private Snapshot receive(RaftMessage.InstallSnapshot install) {
+        Snapshot part = install.snapshot();
+        boolean same = partialSnapshot != null && partialSnapshot.index() == part.index()
+                && partialSnapshot.term() == part.term();
+        if (same && install.offset() == partialSnapshot.records()) {
+            partialSnapshot = partialSnapshot.append(part);
+        } else if (!same && install.offset() == 0) {
+            partialSnapshot = part;
+        } else {
+            return null; // a chunk already held, one beyond a gap, or a later chunk of another snapshot
+        }
+        if (!install.done()) {
+            return null;
+        }
+        Snapshot complete = partialSnapshot;
+        partialSnapshot = null;
+        return complete;
+    }
+
+    /** ADR-0034: how many records of {@code part}'s snapshot this node holds: its partial snapshot's, or 0. */
+    private long received(Snapshot part) {
+        return partialSnapshot != null && partialSnapshot.index() == part.index() && partialSnapshot.term() == part.term()
+                ? partialSnapshot.records() : 0;
+    }
+
+    /**
+     * ADR-0034: a follower holds the first records of the snapshot this leader sends it in chunks. A reply of this
+     * term is hearing from it, like an AppendReply (CheckQuorum, ADR-0033's choice). One that moves the transfer's
+     * offset sends the chunk at the new offset at once (LogCabin: the offset is the follower's
+     * {@code bytes_stored}), and is progress for a change's slowest learner once that learner holds more records
+     * than it ever held since its match index last grew (ADR-0021's catch-up timer, ADR-0032's slowest learner).
+     */
+    private void onSnapshotReply(NodeContext context, NodeId follower, RaftMessage.SnapshotReply reply) {
+        if (role != Role.LEADER || reply.term() != currentTerm || !nextIndex.containsKey(follower)) {
+            return; // stale, as for an AppendReply: from an earlier term or role, or a server no longer replicated to
+        }
+        heardSinceCheck.add(follower); // the follower accepted this leader, as a refused AppendReply shows
+        lastReply.put(follower, context.now()); // ADR-0033's "heard from lately" too
+        ChunkedTransfer transfer = chunkedTransfers.get(follower);
+        if (transfer == null || transfer.snapshot().index() != reply.index() || transfer.offset() == reply.received()) {
+            return; // an answer to a transfer that ended, about another snapshot, or no news
+        }
+        if (reply.received() >= transfer.snapshot().records()) {
+            throw new IllegalStateException(follower + " holds " + reply.received() + " records of a snapshot of "
+                    + transfer.snapshot().records() + " without having installed it");
+        }
+        boolean learning = learners.contains(follower);
+        long slowest = learning ? slowestLearnerRecords() : 0;
+        chunkedTransfers.put(follower, new ChunkedTransfer(transfer.snapshot(), reply.received()));
+        heldRecords.merge(follower, reply.received(), Math::max);
+        if (learning && slowestLearnerRecords() > slowest) {
+            catchUp(context, true);
+            if (!nextIndex.containsKey(follower)) {
+                return; // its change was aborted (records alone never end a round; kept as onAppendReply has it)
+            }
+        }
+        sendAppendEntries(context, follower);
+    }
+
+    /**
+     * ADR-0034: among the learners with the lowest match index, the fewest records any has held of a snapshot this
+     * leader sends it in chunks since its match index last grew (0 for one that has held none): with
+     * {@link #slowestLearner()}, the slowest learner's progress. Only while the change has learners.
+     */
+    private long slowestLearnerRecords() {
+        long slowest = slowestLearner();
+        return learners.stream().filter(learner -> matchIndex.get(learner) == slowest)
+                .mapToLong(learner -> heldRecords.getOrDefault(learner, 0L)).min().orElseThrow();
     }
 
     private void onAppendReply(NodeContext context, NodeId follower, RaftMessage.AppendReply reply) {
@@ -800,6 +909,13 @@ public final class RaftNode implements NodeBehavior {
             long slowest = learning ? slowestLearner() : 0;
             long match = Math.max(before, reply.matchIndex());
             matchIndex.put(follower, match);
+            ChunkedTransfer transfer = chunkedTransfers.get(follower);
+            if (transfer != null && transfer.snapshot().index() <= match) {
+                chunkedTransfers.remove(follower); // ADR-0034: the follower holds what the transfer was sending
+            }
+            if (match > before) {
+                heldRecords.remove(follower); // ADR-0034: its progress is its match index again
+            }
             nextIndex.put(follower, Math.max(nextIndex.get(follower), match + 1));
             long last = lastIndex();
             advanceCommitIndex(context);
@@ -879,6 +995,8 @@ public final class RaftNode implements NodeBehavior {
         leader = context.self();
         leaderSince = context.now();
         lastReply.clear();
+        chunkedTransfers.clear(); // ADR-0034: a new leadership starts every transfer afresh
+        heldRecords.clear();
         context.cancelTimer(ELECTION_TIMER);
         nextIndex.clear();
         matchIndex.clear();
@@ -1029,8 +1147,9 @@ public final class RaftNode implements NodeBehavior {
     }
 
     /**
-     * ADR-0033: this leader received an AppendReply of its term from {@code member} within the minimum election
-     * timeout, or has led for less than that and heard nothing from it yet.
+     * ADR-0033: this leader received an AppendReply of its term (or, since ADR-0034, a SnapshotReply) from
+     * {@code member} within the minimum election timeout, or has led for less than that and heard nothing from it
+     * yet.
      */
     private boolean heardFromLately(NodeContext context, NodeId member) {
         SimTime heard = lastReply.getOrDefault(member, leaderSince);
@@ -1187,8 +1306,7 @@ public final class RaftNode implements NodeBehavior {
         }
         Membership next = pendingChange.change().applyTo(membership);
         if (pendingChange.change() instanceof RemoveServer(NodeId removed) && !removed.equals(context.self())) {
-            nextIndex.remove(removed);
-            matchIndex.remove(removed);
+            forget(removed);
         }
         learners.clear(); // an added server is a member from now on
         catchingUp.removeAll(next.members());
@@ -1206,11 +1324,18 @@ public final class RaftNode implements NodeBehavior {
         context.cancelTimer(CATCHUP_TIMER);
         for (NodeId learner : learners) {
             if (!catchingUp.contains(learner)) { // one caught up ahead stays a learner (ADR-0032)
-                nextIndex.remove(learner);
-                matchIndex.remove(learner);
+                forget(learner);
             }
         }
         clearChange();
+    }
+
+    /** A server this leader no longer replicates to: its progress, and since ADR-0034 its transfer and mark. */
+    private void forget(NodeId server) {
+        nextIndex.remove(server);
+        matchIndex.remove(server);
+        chunkedTransfers.remove(server);
+        heldRecords.remove(server);
     }
 
     private void clearChange() {
@@ -1229,8 +1354,7 @@ public final class RaftNode implements NodeBehavior {
         Membership next = membership.leaving();
         for (NodeId server : membership.outgoing()) {
             if (!next.contains(server) && !server.equals(context.self())) {
-                nextIndex.remove(server);
-                matchIndex.remove(server);
+                forget(server);
             }
         }
         if (pendingChange != null) {
@@ -1649,11 +1773,12 @@ public final class RaftNode implements NodeBehavior {
 
     /**
      * Entries from the peer's nextIndex (at most a batch), after the entry they must follow; the
-     * snapshot instead when the peer needs entries it replaced (ADR-0020).
+     * snapshot instead when the peer needs entries it replaced (ADR-0020), whole or a chunk of it
+     * (ADR-0034).
      */
     private void sendAppendEntries(NodeContext context, NodeId peer) {
         if (nextIndex.get(peer) <= snapshotIndex()) {
-            context.send(peer, new RaftMessage.InstallSnapshot(currentTerm, snapshot));
+            sendSnapshot(context, peer);
             return;
         }
         long previous = nextIndex.get(peer) - 1;
@@ -1663,6 +1788,30 @@ public final class RaftNode implements NodeBehavior {
         long probe = config.leaseBound() > 0 || !awaitingConfirmation.isEmpty() ? probeRound : 0;
         context.send(peer, new RaftMessage.AppendEntries(currentTerm, previous, termAt(previous), entries, commitIndex,
                 probe));
+    }
+
+    /**
+     * The snapshot to a peer that needs it: whole in one message (ADR-0020), or with {@link RaftConfig#snapshotChunk()}
+     * the next chunk of the snapshot this leader is sending it (ADR-0034). Once the peer holds part of a snapshot, the
+     * transfer keeps it, as LogCabin does, until the peer has it all or no longer needs it; a transfer the peer holds
+     * nothing of yet takes this leader's latest snapshot (a refinement of LogCabin's rule).
+     */
+    private void sendSnapshot(NodeContext context, NodeId peer) {
+        if (config.snapshotChunk() == 0) {
+            context.send(peer, new RaftMessage.InstallSnapshot(currentTerm, snapshot));
+            return;
+        }
+        ChunkedTransfer transfer = chunkedTransfers.get(peer);
+        if (transfer == null || transfer.snapshot().index() < nextIndex.get(peer)
+                || (transfer.offset() == 0 && transfer.snapshot().index() != snapshotIndex())) {
+            transfer = new ChunkedTransfer(snapshot, 0);
+            chunkedTransfers.put(peer, transfer);
+        }
+        int records = transfer.snapshot().records();
+        int from = Math.toIntExact(transfer.offset());
+        int to = Math.min(records, from + config.snapshotChunk());
+        context.send(peer, new RaftMessage.InstallSnapshot(currentTerm, transfer.snapshot().slice(from, to), from,
+                to == records));
     }
 
     /**

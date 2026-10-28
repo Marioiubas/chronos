@@ -164,6 +164,11 @@ public final class RaftNodeTest {
         );
     }
 
+    /** Everything a scripted peer received, with its tick (ADR-0034's tests read it from another class). */
+    static List<String> received(Cluster cluster, NodeId peer) {
+        return List.copyOf(cluster.peers().get(peer).received);
+    }
+
     /** Lines a peer received whose body starts with {@code kind}. */
     static List<String> receivedOfKind(Cluster cluster, NodeId peer, String kind) {
         return cluster.peers().get(peer).received.stream()
