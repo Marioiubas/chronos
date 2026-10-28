@@ -43,6 +43,7 @@ import chronos.experiment.ExperimentPlanTest;
 import chronos.experiment.ExperimentRunnerTest;
 import chronos.experiment.ResultTableTest;
 import chronos.experiment.RunMetricsTest;
+import chronos.experiment.SizesTest;
 import chronos.experiment.TimelineTest;
 import chronos.network.ClockTest;
 import chronos.network.FaultsAndInputsTest;
@@ -128,6 +129,7 @@ public final class TestRunner {
         cases.addAll(ResultTableTest.cases());
         cases.addAll(RunMetricsTest.cases());
         cases.addAll(TimelineTest.cases());
+        cases.addAll(SizesTest.cases());
         cases.addAll(ExperimentRunnerTest.cases());
         cases.addAll(BarChartTest.cases());
         cases.addAll(LineChartTest.cases());

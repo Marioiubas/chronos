@@ -608,6 +608,7 @@ public final class RaftNode implements NodeBehavior {
             case RaftMessage.AppendReply reply -> onAppendReply(context, sender, reply);
             case RaftMessage.TimeoutNow request -> onTimeoutNow(context, request);
             case RaftMessage.InstallSnapshot install -> onInstallSnapshot(context, sender, install);
+            case RaftMessage.SnapshotReply _ -> { } // ADR-0034: no server sends one before it sends chunks
             case RaftMessage.ReadIndex request -> onReadIndex(context, sender, request);
             case RaftMessage.ReadIndexReply reply -> onReadIndexReply(context, reply);
         }

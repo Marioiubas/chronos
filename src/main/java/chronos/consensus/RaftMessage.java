@@ -140,22 +140,52 @@ public sealed interface RaftMessage extends MessageBody {
 
     /**
      * A leader sends a peer its snapshot when the peer needs entries the leader has already
-     * compacted (ADR-0020; Ongaro 2014, Figure 5.3). One message, which carries the snapshot's
-     * records (ADR-0034).
+     * compacted (ADR-0020; Ongaro 2014, Figure 5.3). Whole, it is one message. In chunks (ADR-0034),
+     * {@code snapshot} holds only the records from {@code offset} on ({@link Snapshot#slice}), and
+     * {@code done} marks the last chunk; the offset and the flag print only then, so a whole snapshot
+     * prints as before.
      */
-    record InstallSnapshot(long term, Snapshot snapshot) implements RaftMessage {
+    record InstallSnapshot(long term, Snapshot snapshot, long offset, boolean done) implements RaftMessage {
         public InstallSnapshot {
             Objects.requireNonNull(snapshot, "snapshot");
             if (snapshot.term() > term) {
                 throw new IllegalArgumentException("A leader of term " + term + " cannot hold a snapshot of term "
                         + snapshot.term());
             }
+            if (offset < 0) {
+                throw new IllegalArgumentException("A chunk's offset is a number of records, not " + offset);
+            }
         }
 
-        /** ADR-0034: the records of the snapshot this message carries. */
+        /** A whole snapshot in one message (ADR-0020). */
+        public InstallSnapshot(long term, Snapshot snapshot) {
+            this(term, snapshot, 0, true);
+        }
+
+        /** ADR-0034: the records of the snapshot (or of its chunk) this message carries. */
         @Override
         public long payload() {
             return snapshot.records();
+        }
+
+        @Override
+        public String toString() {
+            return "InstallSnapshot[term=" + term + ", snapshot=" + snapshot
+                    + (offset == 0 && done ? "" : ", offset=" + offset + ", done=" + done) + "]";
+        }
+    }
+
+    /**
+     * ADR-0034: a follower's answer to a chunk of the snapshot at {@code index} that did not complete it: it holds
+     * that snapshot's first {@code received} records, and the leader resumes from there (0: start again). The last
+     * chunk is answered like a whole snapshot, with an {@link AppendReply}.
+     */
+    record SnapshotReply(long term, long index, long received) implements RaftMessage {
+        public SnapshotReply {
+            requireTerm(term);
+            if (index < 1 || received < 0) {
+                throw new IllegalArgumentException("A snapshot's index is at least 1 and its records received at least 0");
+            }
         }
     }
 

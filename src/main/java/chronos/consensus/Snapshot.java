@@ -136,6 +136,78 @@ public record Snapshot(long index, long term, SortedMap<String, String> values,
         return values.size() + clients().size() + registered.size();
     }
 
+    /**
+     * ADR-0034 (Ongaro 2014, Figure 5.3, chunks): this snapshot with only its records from {@code from}
+     * (inclusive) to {@code to} (exclusive), counted in the order of {@link #records()}: the keys in order, then
+     * the clients' sessions by client (a client's numbers and floor together), then the registered sessions by
+     * identifier. The header stays.
+     */
+    public Snapshot slice(int from, int to) {
+        if (from < 0 || to < from || to > records()) {
+            throw new IllegalArgumentException("A slice of records " + from + ".." + to + " of a snapshot of "
+                    + records());
+        }
+        var keptValues = new TreeMap<String, String>();
+        var keptSessions = new TreeMap<NodeId, SortedSet<Long>>();
+        var keptFloors = new TreeMap<NodeId, Long>();
+        var keptRegistered = new TreeMap<Long, RegisteredSession>();
+        int position = 0;
+        for (var value : values.entrySet()) {
+            if (position >= from && position < to) {
+                keptValues.put(value.getKey(), value.getValue());
+            }
+            position++;
+        }
+        for (NodeId client : clients()) {
+            if (position >= from && position < to) {
+                if (sessions.containsKey(client)) {
+                    keptSessions.put(client, sessions.get(client));
+                }
+                if (floors.containsKey(client)) {
+                    keptFloors.put(client, floors.get(client));
+                }
+            }
+            position++;
+        }
+        for (var session : registered.entrySet()) {
+            if (position >= from && position < to) {
+                keptRegistered.put(session.getKey(), session.getValue());
+            }
+            position++;
+        }
+        return new Snapshot(index, term, keptValues, keptSessions, keptFloors, keptRegistered, executed, membership,
+                time);
+    }
+
+    /**
+     * ADR-0034: this part of a snapshot followed by {@code next}, a part of the same snapshot (the same header: index,
+     * term, executed count, membership, time) whose records are all new to this one; the follower assembles a chunked
+     * snapshot this way. Another header, or a record already held, is refused.
+     */
+    public Snapshot append(Snapshot next) {
+        if (next.index != index || next.term != term || next.executed != executed
+                || !Objects.equals(next.membership, membership) || next.time != time) {
+            throw new IllegalArgumentException("A part of another snapshot: " + next + " after " + this);
+        }
+        var joinedValues = new TreeMap<String, String>(values);
+        var joinedSessions = new TreeMap<NodeId, SortedSet<Long>>(sessions);
+        var joinedFloors = new TreeMap<NodeId, Long>(floors);
+        var joinedRegistered = new TreeMap<Long, RegisteredSession>(registered);
+        boolean overlaps = next.values.keySet().stream().anyMatch(joinedValues::containsKey)
+                || next.clients().stream().anyMatch(client -> joinedSessions.containsKey(client)
+                        || joinedFloors.containsKey(client))
+                || next.registered.keySet().stream().anyMatch(joinedRegistered::containsKey);
+        if (overlaps) {
+            throw new IllegalArgumentException("Parts of a snapshot share no record: " + next + " after " + this);
+        }
+        joinedValues.putAll(next.values);
+        joinedSessions.putAll(next.sessions);
+        joinedFloors.putAll(next.floors);
+        joinedRegistered.putAll(next.registered);
+        return new Snapshot(index, term, joinedValues, joinedSessions, joinedFloors, joinedRegistered, executed,
+                membership, time);
+    }
+
     /** Every client with a session record: those with executed numbers, and those with only a floor. */
     private TreeSet<NodeId> clients() {
         var clients = new TreeSet<NodeId>(sessions.keySet());

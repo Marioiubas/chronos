@@ -268,8 +268,9 @@ public final class Timeline {
     }
 
     /**
-     * ADR-0025: a reply ({@code AppendReply}, success or refusal) or a granted vote delivered in the
-     * receiver's current term means the receiver heard from its sender at {@code tick}.
+     * ADR-0025: a reply ({@code AppendReply}, success or refusal; since ADR-0034 also a {@code SnapshotReply}) or
+     * a granted vote delivered in the receiver's current term means the receiver heard from its sender at
+     * {@code tick}.
      */
     private static void hear(TreeMap<NodeId, NodeState> nodes, Message message, long tick) {
         NodeState receiver = nodes.get(message.destination());
@@ -278,6 +279,7 @@ public final class Timeline {
         }
         long term = switch (message.body()) {
             case RaftMessage.AppendReply reply -> reply.term();
+            case RaftMessage.SnapshotReply reply -> reply.term(); // ADR-0034: a chunk's answer, like an AppendReply
             case RaftMessage.VoteReply vote when vote.granted() -> vote.term();
             default -> -1;
         };
