@@ -74,7 +74,13 @@ public final class SnapshotTransferTest {
                 new TestCase("SnapshotTransferTest.aChunkAnswerOfAnEarlierTermIsNotHearing",
                         suite::aChunkAnswerOfAnEarlierTermIsNotHearing),
                 new TestCase("SnapshotTransferTest.anAutomaticTransferMayChooseAMemberInTheMiddleOfAChunkedInstall",
-                        suite::anAutomaticTransferMayChooseAMemberInTheMiddleOfAChunkedInstall)
+                        suite::anAutomaticTransferMayChooseAMemberInTheMiddleOfAChunkedInstall),
+                new TestCase("SnapshotTransferTest.aLearnersProgressCountsAfreshOnceItsMatchIndexGrows",
+                        suite::aLearnersProgressCountsAfreshOnceItsMatchIndexGrows),
+                new TestCase("SnapshotTransferTest.anAbortedLearnerAddedAgainStartsItsProgressAfresh",
+                        suite::anAbortedLearnerAddedAgainStartsItsProgressAfresh),
+                new TestCase("SnapshotTransferTest.aNewLeadershipForgetsTheRecordsPeersHeld",
+                        suite::aNewLeadershipForgetsTheRecordsPeersHeld)
         );
     }
 
@@ -273,12 +279,17 @@ public final class SnapshotTransferTest {
      * sends what {@code n4} plans.
      */
     private static Cluster withSpare(RaftConfig config, List<Planned> n4) {
+        return withSpare(config, List.of(), n4);
+    }
+
+    /** As {@link #withSpare(RaftConfig, List)}, with {@code n2More} planned for n2 after its vote and acknowledgement. */
+    private static Cluster withSpare(RaftConfig config, List<Planned> n2More, List<Planned> n4) {
         var subject = new RaftNode(config, List.of(N1, N2, N3, N4), Membership.of(THREE),
                 entries("a=1", "b=2", "c=3", "d=4", "e=5"));
-        return cluster(4, subject, Map.of(
-                N2, List.of(new Planned(6, N1, new RaftMessage.VoteReply(1, true)),
-                        new Planned(8, N1, new RaftMessage.AppendReply(1, true, 6))),
-                N4, n4));
+        var n2 = new ArrayList<Planned>(List.of(new Planned(6, N1, new RaftMessage.VoteReply(1, true)),
+                new Planned(8, N1, new RaftMessage.AppendReply(1, true, 6))));
+        n2.addAll(n2More);
+        return cluster(4, subject, Map.of(N2, n2, N4, n4));
     }
 
     private void aLearnersChunksAreProgressForItsAddition() {
@@ -605,5 +616,67 @@ public final class SnapshotTransferTest {
         assertEquals(List.of("t=24 TransferAborted[term=1, target=n3]"), observed(stalled, TransferAborted.class));
         assertEquals(List.of("t=25 EntryAppended[index=7, term=1, command=f=6]"), observed(stalled, EntryAppended.class)
                 .stream().filter(note -> note.contains("f=6")).toList());
+    }
+
+    private void aLearnersProgressCountsAfreshOnceItsMatchIndexGrows() {
+        // As in aLearnersChunksAreProgressForItsAddition (n4 holds two and four records of the snapshot at 6 and installs
+        // it with the AppendReply of t=24), but n1 is handed f=6 at t=20 (index 7), which n2 acknowledges at t=21: n1
+        // commits 7 and compacts at 7 at t=22. n4's acknowledgement of 6 (t=25) ends round 1 too late (15 ticks after
+        // its start), so round 2 starts with target 7, and the grown match restarts the timer for t=31. n4 now needs the
+        // snapshot at 7 and holds two of its records at t=27 (received t=28): progress, since its match grew and its
+        // high-water mark starts again from 0, so the timer restarts for t=34. Nothing else arrives: the addition is
+        // aborted at t=34. Keeping the mark of the snapshot at 6 (four records) would have counted no progress and
+        // aborted it at t=31.
+        var cluster = withSpare(PROMPT.withSnapshotThreshold(1).withSnapshotChunk(2),
+                List.of(new Planned(21, N1, new RaftMessage.AppendReply(1, true, 7))), List.of(
+                new Planned(14, N1, new RaftMessage.SnapshotReply(1, 6, 2)),
+                new Planned(19, N1, new RaftMessage.SnapshotReply(1, 6, 4)),
+                new Planned(24, N1, new RaftMessage.AppendReply(1, true, 6)),
+                new Planned(27, N1, new RaftMessage.SnapshotReply(1, 7, 2))));
+        cluster.network().scheduleInput(new SimTime(10), N1, new AddServer(N4));
+        cluster.network().scheduleInput(new SimTime(20), N1, new ClientCommand("f=6"));
+        run(cluster, 36);
+        assertEquals(List.of("t=9 SnapshotTaken[index=6, term=1]", "t=22 SnapshotTaken[index=7, term=1]"),
+                observed(cluster, SnapshotTaken.class));
+        assertEquals(List.of("t=34 MembershipChangeAborted[term=1, change=AddServer[server=n4], reason=TIMEOUT]"),
+                observed(cluster, MembershipChangeAborted.class));
+    }
+
+    private void anAbortedLearnerAddedAgainStartsItsProgressAfresh() {
+        // AddServer(n4) at t=10 (timer due t=16); n4 holds two records at t=11 (received t=12): progress, the timer
+        // restarts for t=18, and n4 then falls silent: aborted at t=18, and n1 forgets n4. AddServer(n4) again at t=20
+        // (timer due t=26) starts a new transfer from record 0; n4 holds two records at t=22 (received t=23). Its
+        // high-water mark was forgotten with it, so this is progress: the timer restarts for t=29, and the second
+        // addition is aborted at t=29. A mark kept from the first attempt (two) would have counted none: aborted at t=26.
+        var cluster = withSpare(PROMPT.withSnapshotThreshold(1).withSnapshotChunk(2), List.of(
+                new Planned(11, N1, new RaftMessage.SnapshotReply(1, 6, 2)),
+                new Planned(22, N1, new RaftMessage.SnapshotReply(1, 6, 2))));
+        cluster.network().scheduleInput(new SimTime(10), N1, new AddServer(N4));
+        cluster.network().scheduleInput(new SimTime(20), N1, new AddServer(N4));
+        run(cluster, 31);
+        String aborted = " MembershipChangeAborted[term=1, change=AddServer[server=n4], reason=TIMEOUT]";
+        assertEquals(List.of("t=18" + aborted, "t=29" + aborted), observed(cluster, MembershipChangeAborted.class));
+    }
+
+    private void aNewLeadershipForgetsTheRecordsPeersHeld() {
+        // n1 leads term 1 from t=7 and compacts at 6 at t=9; it catches the spare n4 up ahead from t=10 (ADR-0032),
+        // and n4 holds two, then four records (answers sent t=11 and t=13). n2's AppendEntries of term 2 (sent t=14)
+        // makes n1 a follower at t=15, which ends the catch-up; n1 stands at t=21 for term 3 and n2's vote (sent t=22)
+        // elects it at t=23. AddServer(n4) at t=24 (timer due t=30) starts a transfer of the snapshot at 6 from record 0;
+        // n4 holds two records at t=25 (received t=26): progress in this leadership, which starts with no marks, so the
+        // timer restarts for t=32, where the addition is aborted. A mark kept from term 1 (four) would have counted
+        // none: aborted at t=30.
+        var cluster = withSpare(PROMPT.withSnapshotThreshold(1).withSnapshotChunk(2), List.of(
+                new Planned(14, N1, new RaftMessage.AppendEntries(2, 6, 1, List.of(), 6)),
+                new Planned(22, N1, new RaftMessage.VoteReply(3, true))), List.of(
+                new Planned(11, N1, new RaftMessage.SnapshotReply(1, 6, 2)),
+                new Planned(13, N1, new RaftMessage.SnapshotReply(1, 6, 4)),
+                new Planned(25, N1, new RaftMessage.SnapshotReply(3, 6, 2))));
+        cluster.network().scheduleInput(new SimTime(10), N1, new CatchUp(N4));
+        cluster.network().scheduleInput(new SimTime(24), N1, new AddServer(N4));
+        run(cluster, 34);
+        assertEquals(new RaftState(3, Role.LEADER, N1, N1), cluster.subject().state());
+        assertEquals(List.of("t=32 MembershipChangeAborted[term=3, change=AddServer[server=n4], reason=TIMEOUT]"),
+                observed(cluster, MembershipChangeAborted.class));
     }
 }

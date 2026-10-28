@@ -1108,7 +1108,9 @@ would hide.
   snapshot, the same index of another term); a transfer kept across a
   compaction; a learner's chunks as progress for an addition, a joint change
   waiting on its slowest learner, and a learner that keeps losing its part
-  aborted on time (the high-water mark); a new leadership starting from record
+  aborted on time (the high-water mark), whose mark starts again when its match
+  index grows, when it is added again after an abort, and in a new leadership
+  (three tests from the builder's probe); a new leadership starting from record
   0; the anchor (sent, refused then the snapshot, the window closed, reopened
   by a chunk answer); an automatic transfer choosing a member in the middle of
   a chunked install, which then completes or aborts.
