@@ -44,6 +44,7 @@ public final class RegionsScenarioTest {
                 new TestCase("RegionsScenarioTest.serializableReadsTakeOnlyTheTripHome", suite::serializableReadsTakeOnlyTheTripHome),
                 new TestCase("RegionsScenarioTest.metricsNameTheFirstLeaderAndCountMessagesBetweenRegions", suite::metricsNameTheFirstLeaderAndCountMessagesBetweenRegions),
                 new TestCase("RegionsScenarioTest.everyDemoRunsOnAPlacedCluster", suite::everyDemoRunsOnAPlacedCluster),
+                new TestCase("RegionsScenarioTest.theCommandLineAndTheLabTakeRegions", suite::theCommandLineAndTheLabTakeRegions),
                 new TestCase("RegionsScenarioTest.scriptsKeepTheirOwnRegions", suite::scriptsKeepTheirOwnRegions),
                 new TestCase("RegionsScenarioTest.everyLabSetupWitherKeepsItsRegions", suite::everyLabSetupWitherKeepsItsRegions)
         );
@@ -207,6 +208,70 @@ public final class RegionsScenarioTest {
         assertTrue(chunked.cluster().network().trace().stream().anyMatch(event -> event instanceof TraceEvent.Sent(
                 _, Message message) && message.body() instanceof chronos.consensus.RaftMessage.InstallSnapshot install
                 && install.offset() > 0));
+    }
+
+    private void theCommandLineAndTheLabTakeRegions() {
+        var raft = ChronosApplication.raftOptions(List.of("regions=abbaa", "far=8", "seed=3", "prevote=on"));
+        assertEquals(Mesh.placed(2, "abbaa", 8), raft.mesh());
+        assertEquals(3L, raft.conditions().seed());
+        assertTrue(raft.config().preVote());
+        assertEquals(Mesh.uniform(2), ChronosApplication.raftOptions(List.of("seed=3")).mesh());
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.raftOptions(List.of("regions=abbaa")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.raftOptions(List.of("far=8")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.raftOptions(List.of("regions=abba", "far=8")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.raftOptions(List.of("regions=abbaa", "far=1")));
+        assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.select("readers", List.of("follower", "regions=abbaa")));
+        ChronosApplication.select("readers", List.of("serializable", "regions=abbaa", "far=8"));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("stale-read", List.of("serializable")));
+        // The trace header names the placement after the configuration's suffixes.
+        assertTrue(ReadersScenario.render(ReadMode.SERIALIZABLE, far(8), RaftScenario.CONFIG.withPreVote(true), FIXED)
+                .getFirst().contains(" scenario=raft-readers-serializable-prevote-regions-abbaa-far8 nodes=9 "));
+        assertTrue(ReadersScenario.render(ReadMode.SERIALIZABLE, RaftScenario.CONFIG, FIXED).getFirst()
+                .contains(" scenario=raft-readers-serializable nodes=9 "));
+        // The lab: one letter per server, the members and then the spares; clients sit with the member they read at.
+        LabSetup lab = ChronosApplication.labOptions(List.of("regions=abbaa", "far=8", "clients=3", "reads=serializable"));
+        assertEquals("abbaa", lab.regions());
+        assertEquals(8L, lab.far());
+        assertEquals(ReadMode.SERIALIZABLE, lab.reads());
+        assertEquals(new NodeId(2), lab.policy(2).home());
+        assertEquals(java.util.OptionalLong.of(8), lab.topology().latency(new NodeId(6), new NodeId(2)));
+        assertEquals(java.util.OptionalLong.of(2), lab.topology().latency(new NodeId(7), new NodeId(2)));
+        assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.labOptions(List.of("regions=abbaa", "far=8", "spares=1")));
+        LabSetup spare = ChronosApplication.labOptions(List.of("spares=1", "regions=abbaab", "far=8", "clients=1"));
+        // The spare n6 sits in b; the client n7 sits with n1, in a.
+        assertEquals(java.util.OptionalLong.of(8), spare.topology().latency(new NodeId(6), new NodeId(1)));
+        assertEquals(java.util.OptionalLong.of(2), spare.topology().latency(new NodeId(7), new NodeId(1)));
+        // Clients follow the members, not the spares: the sixth client, n12, sits with n1 again, not with the spare.
+        LabSetup six = ChronosApplication.labOptions(List.of("spares=1", "regions=abbaab", "far=8", "clients=6"));
+        assertEquals(java.util.OptionalLong.of(2), six.topology().latency(new NodeId(12), new NodeId(1)));
+        assertEquals(java.util.OptionalLong.of(8), six.topology().latency(new NodeId(12), new NodeId(6)));
+        assertEquals(Mesh.uniform(2), ChronosApplication.labOptions(List.of()).mesh());
+        // Every Raft demo on the command line runs on the placement it is given: the trace header names it.
+        for (List<String> command : List.of(List.of("raft"), List.of("replicate"), List.of("partition", "minority-leader"),
+                List.of("client", "exactly-once"), List.of("stale-read", "local"), List.of("handover", "transfer"),
+                List.of("catch-up", "wide=on"), List.of("membership", "add"), List.of("pipeline", "4"),
+                List.of("readers", "serializable"), List.of("sessions", "stop"), List.of("drift", "lease", "100"),
+                List.of("stale-leader"))) {
+            var arguments = new ArrayList<>(command.subList(1, command.size()));
+            arguments.addAll(List.of("regions=abbaa", "far=3"));
+            String header = firstLine(command.getFirst(), arguments);
+            assertEquals(command + ": true", command + ": " + header.contains("-regions-abbaa-far3 nodes="));
+        }
+    }
+
+    /** The first line a demo prints with {@code options}, run as the command line would run it. */
+    private static String firstLine(String demo, List<String> options) {
+        var captured = new java.io.ByteArrayOutputStream();
+        java.io.PrintStream original = System.out;
+        System.setOut(new java.io.PrintStream(captured, true, java.nio.charset.StandardCharsets.UTF_8));
+        try {
+            ChronosApplication.select(demo, options).run();
+        } finally {
+            System.setOut(original);
+        }
+        return captured.toString(java.nio.charset.StandardCharsets.UTF_8).lines().findFirst().orElseThrow();
     }
 
     private void scriptsKeepTheirOwnRegions() {

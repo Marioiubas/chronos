@@ -38,7 +38,8 @@ import javax.swing.SwingUtilities;
  * <pre>
  * java tools/Chronos.java build
  * xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR [snapshot=N] [leasevote=on]
- *     [expiry=T] [lease=B] [batchreads=on] [spares=N] [drift=D] [bandwidth=B] [chunk=C] [anchor=on]
+ *     [expiry=T] [lease=B] [batchreads=on] [spares=N] [regions=LETTERS far=TICKS] [drift=D] [bandwidth=B]
+ *     [chunk=C] [anchor=on]
  *     [clients=N [reads=MODE] [window=W] [fifo=on]]
  * </pre>
  *
@@ -69,8 +70,11 @@ import javax.swing.SwingUtilities;
  * inspector's clock row shows each drawn rate, and the script's header carries {@code drift=D}.
  * With {@code bandwidth=B}, {@code chunk=C}, and {@code anchor=on} (ADR-0034) every link carries B records per
  * tick, snapshots go in chunks of C records, and a follower one reply behind gets AppendEntries anchored at the
- * snapshot; the script's header carries them. Every walkthrough also checks that the saved script parses back to
- * the same text, its header included.
+ * snapshot; the script's header carries them. With {@code regions=LETTERS far=TICKS} (ADR-0035; one letter per
+ * member and then per spare) the servers sit in regions, 2 ticks apart within one and {@code far} between two,
+ * each client with the member it reads at: messages between regions travel visibly slower on the canvas, a
+ * serializable client shows its home, and the script's header carries {@code regions=} and {@code far=}. Every
+ * walkthrough also checks that the saved script parses back to the same text, its header included.
  *
  * <p>A walkthrough that fails disposes its window and exits with status 1, so a lost click
  * cannot leave the window, and the JVM, running.
@@ -100,6 +104,8 @@ public final class LabWalkthrough {
         int spares = 0;
         boolean fifo = false;
         int maxSessions = 0;
+        String regions = null;
+        Long far = null;
         boolean valid = args.length >= 1;
         for (int i = 1; valid && i < args.length; i++) {
             if (args[i].startsWith("snapshot=")) {
@@ -116,6 +122,10 @@ public final class LabWalkthrough {
                 lease = Integer.parseInt(args[i].substring("lease=".length()));
             } else if (args[i].startsWith("spares=")) {
                 spares = Integer.parseInt(args[i].substring("spares=".length()));
+            } else if (args[i].startsWith("regions=")) {
+                regions = args[i].substring("regions=".length());
+            } else if (args[i].startsWith("far=")) {
+                far = Long.parseLong(args[i].substring("far=".length()));
             } else if (args[i].startsWith("clients=")) {
                 clients = Integer.parseInt(args[i].substring("clients=".length()));
             } else if (args[i].startsWith("reads=")) {
@@ -139,17 +149,22 @@ public final class LabWalkthrough {
                 valid = false;
             }
         }
-        if (!valid || (fifo && (clients == 0 || window < 2))
+        if (!valid || (fifo && (clients == 0 || window < 2)) || ((regions == null) != (far == null))
                 || (maxSessions > 0 && (clients == 0 || setup.config().sessionTimeout() == 0))
                 || GraphicsEnvironment.isHeadless()) {
             System.err.println("Usage (needs a display, e.g. xvfb-run): java -cp build/classes/main tools/LabWalkthrough.java"
-                    + " OUT_DIR [snapshot=N] [leasevote=on] [expiry=T] [lease=B] [batchreads=on] [spares=N] [drift=D]"
-                    + " [bandwidth=B] [chunk=C] [anchor=on]"
-                    + " [maxsessions=N] [clients=N [reads=MODE] [window=W] [fifo=on]]; fifo=on needs clients and a window"
-                    + " of at least 2, and maxsessions=N needs clients and expiry=T (ADR-0030)");
+                    + " OUT_DIR [snapshot=N] [leasevote=on] [expiry=T] [lease=B] [batchreads=on] [spares=N]"
+                    + " [regions=LETTERS far=TICKS] [drift=D] [bandwidth=B] [chunk=C] [anchor=on] [maxsessions=N]"
+                    + " [clients=N [reads=MODE] [window=W] [fifo=on]]; fifo=on needs clients and a window of at least 2,"
+                    + " maxsessions=N needs clients and expiry=T (ADR-0030), and regions= and far= come together"
+                    + " (ADR-0035)");
             System.exit(2);
         }
         setup = setup.withLeaseBound(lease).withSpares(spares);
+        if (regions != null) {
+            // ADR-0035: the letters name the members and then the spares, so they come after spares=N.
+            setup = setup.withRegions(regions, far);
+        }
         if (clients > 0) {
             setup = setup.withClients(clients, reads, window).withFifo(fifo).withMaxSessions(maxSessions);
         }

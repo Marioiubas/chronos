@@ -1,0 +1,12 @@
+# chronos-experiment/1 name=experiment-regions
+scenario readers-read-index
+scenario readers-follower
+scenario readers-serializable
+cluster nodes=5 timeout=20-40 heartbeat=8 latency=2 regions=abbaa far=2
+cluster nodes=5 timeout=20-40 heartbeat=8 latency=2 regions=abbaa far=8
+seeds 1-2
+conditions jitter=0 loss=0
+conditions jitter=1 loss=50
+metrics reads
+metrics load
+metrics places

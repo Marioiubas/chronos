@@ -5,6 +5,7 @@ import chronos.consensus.ReadMode;
 import chronos.consensus.RaftConfig;
 import chronos.consensus.SessionPolicy;
 import chronos.core.SimTime;
+import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
 import chronos.simulation.DeterministicScheduler;
 import chronos.visualization.LabScript;
@@ -56,8 +57,10 @@ import java.util.List;
  * take {@code [bandwidth=RECORDS]}, the records every link carries per tick, 0 (no limit) by default,
  * {@code [chunk=RECORDS]}, snapshots sent in chunks of that many records, 0 (whole) by default, and
  * {@code [anchor=on|off]}, AppendEntries anchored at the snapshot for a follower one reply behind, off by default;
- * {@code catch-up} also takes {@code [wide=on|off]}, a key per write. {@code ordering}
- * prints the v0.1 demo.
+ * {@code catch-up} also takes {@code [wide=on|off]}, a key per write. Since ADR-0035 they also take
+ * {@code [regions=LETTERS far=TICKS]}, together: the servers in regions, one letter per server (five for the demos;
+ * the members and then the spares in the lab), 2 ticks apart within a region and {@code far} between two, client
+ * {@code i} sitting with server ((i - 1) mod members) + 1. {@code ordering} prints the v0.1 demo.
  *
  * <p>Laboratory (ADR-0010): {@code lab} opens the Swing window (with the same options, and since
  * ADR-0022 {@code [clients=N] [reads=MODE] [window=W]} for clients, since ADR-0028 {@code [fifo=on|off]}
@@ -75,18 +78,18 @@ import java.util.List;
 public final class ChronosApplication {
     private static final String USAGE = String.join(System.lineSeparator(),
             "Usage: java -jar chronos.jar [flood] [seed=N] [jitter=TICKS] [loss=PER_MILLE]",
-            "       java -jar chronos.jar raft|replicate|stale-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
-            "       java -jar chronos.jar catch-up [wide=on|off] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
-            "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
-            "       java -jar chronos.jar client at-most-once|at-least-once|exactly-once [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
-            "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
-            "       java -jar chronos.jar handover transfer|crash|lost-target|auto|down-target|down-auto [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
-            "       java -jar chronos.jar membership add|remove|remove-leader|add-ahead|replace|replace-joint [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
-            "       java -jar chronos.jar pipeline WINDOW [fifo=on|off] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
-            "       java -jar chronos.jar readers read-index|follower|serializable [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
-            "       java -jar chronos.jar sessions stop|reregister [retried=on|off] [maxsessions=N] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
-            "       java -jar chronos.jar drift lease|read-index RATE [clock=leader|followers] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
-            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [clients=N] [reads=local|read-index|follower|serializable] [window=W] [fifo=on|off] [spares=N] [maxsessions=N, with clients and expiry]",
+            "       java -jar chronos.jar raft|replicate|stale-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
+            "       java -jar chronos.jar catch-up [wide=on|off] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
+            "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
+            "       java -jar chronos.jar client at-most-once|at-least-once|exactly-once [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
+            "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
+            "       java -jar chronos.jar handover transfer|crash|lost-target|auto|down-target|down-auto [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
+            "       java -jar chronos.jar membership add|remove|remove-leader|add-ahead|replace|replace-joint [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
+            "       java -jar chronos.jar pipeline WINDOW [fifo=on|off] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
+            "       java -jar chronos.jar readers read-index|follower|serializable [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
+            "       java -jar chronos.jar sessions stop|reregister [retried=on|off] [maxsessions=N] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
+            "       java -jar chronos.jar drift lease|read-index RATE [clock=leader|followers] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
+            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [clients=N] [reads=local|read-index|follower|serializable] [window=W] [fifo=on|off] [spares=N] [maxsessions=N, with clients and expiry]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
             "       java -jar chronos.jar experiment PLAN",
@@ -96,6 +99,9 @@ public final class ChronosApplication {
 
     /** ADR-0030: the option that bounds open sessions, taken only where clients register. */
     private static final String MAX_SESSIONS = "maxsessions=";
+    /** ADR-0035: the options that place the servers in regions, always together. */
+    private static final String REGIONS = "regions=";
+    private static final String FAR = "far=";
 
     private ChronosApplication() {}
 
@@ -131,11 +137,13 @@ public final class ChronosApplication {
             }
             case "raft" -> {
                 RaftOptions raft = raftOptions(options);
-                yield () -> RaftScenario.render(raft.config(), raft.conditions()).forEach(System.out::println);
+                yield () -> RaftScenario.render(raft.mesh(), raft.config(), raft.conditions())
+                        .forEach(System.out::println);
             }
             case "replicate" -> {
                 RaftOptions raft = raftOptions(options);
-                yield () -> ReplicationScenario.render(raft.config(), raft.conditions()).forEach(System.out::println);
+                yield () -> ReplicationScenario.render(raft.mesh(), raft.config(), raft.conditions())
+                        .forEach(System.out::println);
             }
             case "partition" -> {
                 if (options.isEmpty()) {
@@ -143,7 +151,8 @@ public final class ChronosApplication {
                 }
                 PartitionScenario.Placement placement = PartitionScenario.Placement.parse(options.get(0));
                 RaftOptions raft = raftOptions(options.subList(1, options.size()));
-                yield () -> PartitionScenario.render(placement, raft.config(), raft.conditions()).forEach(System.out::println);
+                yield () -> PartitionScenario.render(placement, raft.mesh(), raft.config(), raft.conditions())
+                        .forEach(System.out::println);
             }
             case "client" -> {
                 if (options.isEmpty()) {
@@ -151,7 +160,8 @@ public final class ChronosApplication {
                 }
                 RaftClient.Mode mode = RaftClient.Mode.parse(options.get(0));
                 RaftOptions raft = raftOptions(options.subList(1, options.size()));
-                yield () -> ClientScenario.render(mode, raft.config(), raft.conditions()).forEach(System.out::println);
+                yield () -> ClientScenario.render(mode, raft.mesh(), raft.config(), raft.conditions())
+                        .forEach(System.out::println);
             }
             case "stale-read" -> {
                 if (options.isEmpty()) {
@@ -159,7 +169,8 @@ public final class ChronosApplication {
                 }
                 ReadMode mode = StaleReadScenario.mode(options.get(0));
                 RaftOptions raft = raftOptions(options.subList(1, options.size()));
-                yield () -> StaleReadScenario.render(mode, raft.config(), raft.conditions()).forEach(System.out::println);
+                yield () -> StaleReadScenario.render(mode, raft.mesh(), raft.config(), raft.conditions())
+                        .forEach(System.out::println);
             }
             case "handover" -> {
                 if (options.isEmpty()) {
@@ -168,7 +179,8 @@ public final class ChronosApplication {
                 }
                 HandoverScenario.Variant variant = HandoverScenario.Variant.parse(options.get(0));
                 RaftOptions raft = raftOptions(options.subList(1, options.size()));
-                yield () -> HandoverScenario.render(variant, raft.config(), raft.conditions()).forEach(System.out::println);
+                yield () -> HandoverScenario.render(variant, raft.mesh(), raft.config(), raft.conditions())
+                        .forEach(System.out::println);
             }
             case "catch-up" -> {
                 boolean wide = false;
@@ -182,7 +194,7 @@ public final class ChronosApplication {
                 }
                 RaftOptions raft = raftOptions(others);
                 boolean keyPerWrite = wide;
-                yield () -> CatchUpScenario.render(keyPerWrite, raft.config(), raft.conditions())
+                yield () -> CatchUpScenario.render(keyPerWrite, raft.mesh(), raft.config(), raft.conditions())
                         .forEach(System.out::println);
             }
             case "membership" -> {
@@ -192,7 +204,7 @@ public final class ChronosApplication {
                 }
                 MembershipScenario.Variant variant = MembershipScenario.Variant.parse(options.get(0));
                 RaftOptions raft = raftOptions(options.subList(1, options.size()));
-                yield () -> MembershipScenario.render(variant, raft.config(), raft.conditions())
+                yield () -> MembershipScenario.render(variant, raft.mesh(), raft.config(), raft.conditions())
                         .forEach(System.out::println);
             }
             case "pipeline" -> {
@@ -211,7 +223,7 @@ public final class ChronosApplication {
                 }
                 RaftOptions raft = raftOptions(others);
                 boolean ordered = fifo;
-                yield () -> PipelineScenario.render(window, ordered, raft.config(), raft.conditions())
+                yield () -> PipelineScenario.render(window, ordered, raft.mesh(), raft.config(), raft.conditions())
                         .forEach(System.out::println);
             }
             case "readers" -> {
@@ -220,7 +232,8 @@ public final class ChronosApplication {
                 }
                 ReadMode mode = ReadersScenario.mode(options.get(0));
                 RaftOptions raft = raftOptions(options.subList(1, options.size()));
-                yield () -> ReadersScenario.render(mode, raft.config(), raft.conditions()).forEach(System.out::println);
+                yield () -> ReadersScenario.render(mode, raft.mesh(), raft.config(), raft.conditions())
+                        .forEach(System.out::println);
             }
             case "sessions" -> {
                 if (options.isEmpty()) {
@@ -239,7 +252,7 @@ public final class ChronosApplication {
                 }
                 RaftOptions raft = sessionsOptions(others);
                 boolean retrying = retried;
-                yield () -> SessionsScenario.render(afterExpiry, retrying, raft.config(), raft.conditions())
+                yield () -> SessionsScenario.render(afterExpiry, retrying, raft.mesh(), raft.config(), raft.conditions())
                         .forEach(System.out::println);
             }
             case "drift" -> {
@@ -269,12 +282,13 @@ public final class ChronosApplication {
                 }
                 // ADR-0029: the fault scales a drawn rate, so the drift can push a rate beyond 4000.
                 DriftScenario.requireRate(rate, raft.conditions().maxDriftPerMille());
-                yield () -> DriftScenario.render(mode, target, rate, raft.config(), raft.conditions())
+                yield () -> DriftScenario.render(mode, target, rate, raft.mesh(), raft.config(), raft.conditions())
                         .forEach(System.out::println);
             }
             case "stale-leader" -> {
                 RaftOptions raft = raftOptions(options);
-                yield () -> StaleLeaderScenario.render(raft.config(), raft.conditions()).forEach(System.out::println);
+                yield () -> StaleLeaderScenario.render(raft.mesh(), raft.config(), raft.conditions())
+                        .forEach(System.out::println);
             }
             case "lab" -> {
                 LabSetup setup = labOptions(options);
@@ -334,9 +348,14 @@ public final class ChronosApplication {
 
     /**
      * A Raft demo's options: the demos' timing with PreVote, CheckQuorum, and the vote lease on
-     * or off and a snapshot threshold, and the network conditions.
+     * or off and a snapshot threshold, the network conditions, and the links (ADR-0035).
      */
-    record RaftOptions(RaftConfig config, NetworkConditions conditions) {}
+    record RaftOptions(RaftConfig config, NetworkConditions conditions, Mesh mesh) {
+        /** On the demos' own mesh: every link {@link RaftScenario#LATENCY} ticks. */
+        RaftOptions(RaftConfig config, NetworkConditions conditions) {
+            this(config, conditions, Mesh.uniform(RaftScenario.LATENCY));
+        }
+    }
 
     /** The lab's setup: the default cluster with these network conditions, options, threshold, timeout, and bound. */
     static LabSetup labSetup(RaftOptions raft) {
@@ -354,7 +373,8 @@ public final class ChronosApplication {
      * order (ADR-0028), which needs clients, {@code spares=N} for servers outside the initial
      * membership (ADR-0026), and {@code maxsessions=N} for a bound on open sessions (ADR-0030), which
      * needs clients and {@code expiry=T}, since lab clients register only with a session timeout;
-     * without them there are none.
+     * without them there are none. Its {@code regions=LETTERS far=TICKS} (ADR-0035) name the members and then the
+     * spares, so they are applied after {@code spares=N}.
      */
     static LabSetup labOptions(List<String> options) {
         int clients = 0;
@@ -363,10 +383,13 @@ public final class ChronosApplication {
         int spares = 0;
         boolean fifo = false;
         Integer maxSessions = null;
+        var placement = new ArrayList<String>();
         var rest = new ArrayList<String>();
         for (String option : options) {
             if (option.startsWith(MAX_SESSIONS)) {
                 maxSessions = Integer.parseInt(option.substring(MAX_SESSIONS.length()));
+            } else if (option.startsWith(REGIONS) || option.startsWith(FAR)) {
+                placement.add(option);
             } else if (option.startsWith("fifo=")) {
                 fifo = isOn(option);
             } else if (option.startsWith("spares=")) {
@@ -386,6 +409,11 @@ public final class ChronosApplication {
             setup = setup.withClients(clients, reads, window);
         }
         setup = setup.withFifo(fifo); // a FIFO lab without clients fails here (ADR-0028)
+        Mesh mesh = mesh(placement, setup.nodes() + setup.spares());
+        if (mesh.isPlaced()) {
+            // ADR-0035: the letters name the members and then the spares, so they come after spares=N.
+            setup = setup.withRegions(mesh.regions(), mesh.far());
+        }
         // A bound without clients or a timeout fails here: nothing in the lab would register (ADR-0030).
         return maxSessions == null ? setup : setup.withMaxSessions(maxSessions);
     }
@@ -394,16 +422,20 @@ public final class ChronosApplication {
      * Like {@link #conditions}, plus {@code prevote=on|off} (ADR-0012), {@code checkquorum=on|off}
      * (ADR-0013), {@code leasevote=on|off} (ADR-0021), {@code snapshot=ENTRIES} (ADR-0020),
      * {@code expiry=TICKS} (ADR-0023), {@code batchreads=on|off} (ADR-0027), and {@code lease=BOUND}
-     * (ADR-0024), applied last so that the vote rule it needs may come after it. {@code maxsessions=N}
+     * (ADR-0024), applied last so that the vote rule it needs may come after it, and
+     * {@code regions=LETTERS far=TICKS} (ADR-0035). {@code maxsessions=N}
      * (ADR-0030) is refused: these demos' clients do not register, so a bound would do nothing; the
      * sessions demo and the lab take it themselves.
      */
     static RaftOptions raftOptions(List<String> options) {
         RaftConfig config = RaftScenario.CONFIG;
         Integer lease = null;
+        var placement = new ArrayList<String>();
         var network = new ArrayList<String>();
         for (String option : options) {
-            if (option.startsWith("prevote=")) {
+            if (option.startsWith(REGIONS) || option.startsWith(FAR)) {
+                placement.add(option);
+            } else if (option.startsWith("prevote=")) {
                 config = config.withPreVote(isOn(option));
             } else if (option.startsWith("checkquorum=")) {
                 config = config.withCheckQuorum(isOn(option));
@@ -428,7 +460,36 @@ public final class ChronosApplication {
                 network.add(option);
             }
         }
-        return new RaftOptions(lease == null ? config : config.withLeaseBound(lease), conditions(network));
+        return new RaftOptions(lease == null ? config : config.withLeaseBound(lease), conditions(network),
+                mesh(placement, RaftScenario.NODES));
+    }
+
+    /**
+     * ADR-0035: {@code regions=LETTERS far=TICKS}, both or neither, for {@code servers} servers, with the demos'
+     * latency within a region; neither gives the demos' own mesh. Given twice, an option takes its last value.
+     */
+    static Mesh mesh(List<String> options, int servers) {
+        String regions = null;
+        Long far = null;
+        for (String option : options) {
+            if (option.startsWith(REGIONS)) {
+                regions = option.substring(REGIONS.length());
+            } else {
+                far = Long.parseLong(option.substring(FAR.length()));
+            }
+        }
+        if ((regions == null) != (far == null)) {
+            throw new IllegalArgumentException("Name the servers' regions and the latency between two together, for"
+                    + " example regions=abbaa far=8 (ADR-0035)");
+        }
+        if (regions == null) {
+            return Mesh.uniform(RaftScenario.LATENCY);
+        }
+        if (regions.length() != servers) {
+            throw new IllegalArgumentException("regions=" + regions + " places " + regions.length() + " servers, not "
+                    + servers + ": one letter per server");
+        }
+        return Mesh.placed(RaftScenario.LATENCY, regions, far);
     }
 
     /** The drift demo's options: those of the Raft demos, with the vote lease unless a vote rule is on, and {@link DriftScenario#BOUND} unless {@code lease=B} names a bound. */
@@ -441,7 +502,7 @@ public final class ChronosApplication {
                 config = config.withLeaseBound(Integer.parseInt(option.substring("lease=".length())));
             }
         }
-        return new RaftOptions(config, raft.conditions());
+        return new RaftOptions(config, raft.conditions(), raft.mesh());
     }
 
     /**
@@ -457,7 +518,8 @@ public final class ChronosApplication {
             }
         }
         boolean named = options.stream().anyMatch(option -> option.startsWith("expiry="));
-        return new RaftOptions(named ? config : config.withSessionTimeout(SessionsScenario.EXPIRY), raft.conditions());
+        return new RaftOptions(named ? config : config.withSessionTimeout(SessionsScenario.EXPIRY), raft.conditions(),
+                raft.mesh());
     }
 
     /** {@code KEY=on} is true and {@code KEY=off} is false; any other value is invalid. */

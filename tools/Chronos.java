@@ -341,8 +341,13 @@ public final class Chronos {
         // ADR-0031: a timeline with the committing series, its stall metrics after unconfirmed_ticks.
         verifyDemo(List.of("timeline", "src/test/fixtures/experiment-committing.plan"), "experiment-committing-timeline.csv",
                 "experiment-committing-timeline.csv");
-        // ADR-0035: serializable reads at the readers' homes.
+        // ADR-0035: serializable reads at the readers' homes, follower reads on servers in regions far from the
+        // leader, and a plan over regions.
         verifyDemo(List.of("readers", "serializable"), "readers-serializable.trace", "readers-serializable-trace.txt");
+        verifyDemo(List.of("readers", "follower", "regions=abbaa", "far=8"), "readers-follower-regions-abbaa-far8.trace",
+                "readers-follower-regions-abbaa-far8-trace.txt");
+        verifyDemo(List.of("experiment", "src/test/fixtures/experiment-regions.plan"), "experiment-regions.csv",
+                "experiment-regions.csv");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 
