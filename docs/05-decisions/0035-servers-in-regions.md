@@ -89,9 +89,10 @@ one round per read at the leader. In the development runs that shaped EXP-0039
 rounds ([ADR-0027](0027-one-probe-round-for-many-reads.md)), batched ones often
 did at a far latency of 4, and neither did once the far round trip reached the
 follower's give-up time. A nearer server can make a read faster only if the
-read does not involve the leader, which is what p. 72 calls serializability,
-§11.7.1 says is "in conflict with Raft's strong leader approach", and etcd
-offers as an option.
+read does not involve the leader, which is what p. 72 calls serializability
+and etcd offers as an option; §11.7.1 lists avoiding the hop to the leader
+among optimizations it finds mostly "in conflict with Raft's strong leader
+approach".
 
 ## Decision
 
@@ -232,8 +233,10 @@ offers as an option.
     the request and their clients retry (the readers demo at far 8: 2·8 + 4 = 20
     ticks, the minimum timeout; the give-up timer, armed when the request left,
     fires before the grant that arrives in the same tick, because equal ticks run
-    in insertion order, so far 8 sits exactly on the boundary and a minimum
-    timeout of 21 would refuse nothing); the readers' own 40-tick timer resends a
+    in insertion order, so far 8 sits exactly on the boundary and, under a leader
+    in the larger region, a minimum timeout of 21 would refuse nothing; under a
+    leader in the smaller one a far home's round, `2·8 + 2·8` = 32 ticks, is
+    refused either way); the readers' own 40-tick timer resends a
     read but does not change its read time, because the first answer still
     completes it; a lease (ADR-0024) runs from a round's start, so a leader whose
     round trip plus heartbeat exceeds the lease has gaps in which lease reads
