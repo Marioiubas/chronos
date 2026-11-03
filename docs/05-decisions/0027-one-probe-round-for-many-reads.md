@@ -3,7 +3,7 @@ title: "ADR-0027 — One probe round for many reads (v1.16)"
 type: adr
 status: accepted
 created: 2026-10-24
-updated: 2026-10-24
+updated: 2026-10-28
 tags: [chronos]
 ---
 
@@ -121,6 +121,11 @@ nothing about a read that arrived after it was sent.
       plan's network delays a message by more than latency plus jitter. The
       stale-read demo's cut-off leader confirms no round at all. The evidence
       for item 3 is a unit test that the unsafe-join mutant fails.
+    - Later (2026-10-28): with servers in regions
+      ([ADR-0035](0035-servers-in-regions.md)) one far message can outlast five
+      near ones, so a plan's network can now delay a message by more than the
+      near latency plus jitter. The join stays safe (a read waits for the next
+      round), and its evidence stays the unit test.
 
 ## Alternatives
 

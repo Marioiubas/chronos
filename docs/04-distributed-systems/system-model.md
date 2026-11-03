@@ -3,7 +3,7 @@ title: "Distributed-system and failure model"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-27
+updated: 2026-10-28
 tags: [chronos]
 ---
 
@@ -90,8 +90,9 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   a fast leader ages sessions faster, and a leader change can make the log's
   time jump or stand still. A session kept alive every K ticks and retried
   after R survives k lost attempts in a row about while
-  (K + k·(R + 2λ))·ρ/1000 ≤ T, for the leader's rate ρ, latency λ, and
-  timeout T: an estimate, not a guarantee.
+  (K + k·(R + 2λ))·ρ/1000 ≤ T, for the leader's rate ρ, latency λ (since
+  v1.24, the latency between the client and the leader, far when they sit in
+  different regions), and timeout T: an estimate, not a guarantee.
 - **Clocks and leases (v1.13, ADR-0024).** Each node reads its own clock, which
   runs at a rate in parts per thousand of true time, 1000 unless a clock fault
   changes it; timers count the node's own ticks. A rate is constant between
@@ -167,6 +168,22 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   before it on the same link, as jitter already allows, and a large message
   never delays a heartbeat sent after it (head-of-line blocking is not
   modeled). Sizes are records, not bytes; a header costs nothing.
+- **Servers in regions (v1.24, ADR-0035).** Optionally, each server sits in a
+  region named by a letter: two servers in one region are the near latency
+  apart, two in different regions the far latency, in both directions, fixed
+  for the run. Regions have no shape (every two are equally far apart), and the
+  far latency is at least the near one, so latencies obey the triangle
+  inequality and no detour through a third node is shorter than a link. Client
+  `i` sits with server `((i − 1) mod servers) + 1`. Each link keeps its own
+  seeded stream and draw order, so a placed run loses the same messages as one
+  without regions and delivers each later by its link's extra latency. Timing
+  is stated, not enforced (§3.9): a far majority lengthens a leader's rounds,
+  and timers keep their configured lengths.
+- **Serializable reads (v1.24, ADR-0035).** A `serializable` read is answered
+  at once by the client's home server from its own state machine, in any role,
+  with the index it has applied. The value is the log's at that index (State
+  Machine Safety), but the read may miss a write acknowledged before it began,
+  and a client that retries at another server may see an older state.
 - **Membership changes from the laboratory (v1.15, ADR-0026).** The same
   `AddServer` and `RemoveServer` inputs as scenarios, handed to a named
   server at a tick; nothing in the model changed.

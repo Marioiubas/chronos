@@ -3,7 +3,7 @@ title: "Testing and evidence strategy"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-27
+updated: 2026-10-28
 tags: [chronos]
 ---
 
@@ -1149,6 +1149,44 @@ would hide.
   beyond the drift-lease demos' designed stale reads.
 - **Experiment:** EXP-0038 on the held-out seeds (6000 runs, 0 violations):
   HA0–HA5 and HB0–HB7 supported.
+
+## Servers in regions and serializable reads (v1.24, implemented)
+
+- **Network** (`MeshTest`): each link's latency on `abbaa` with far 8 (40 far
+  ordered pairs of 72, every link equal to its reverse), later nodes placed with
+  the first ones in turn, validation (a placed mesh checked even when its far
+  latency equals the near one), a uniform mesh equal to `Topology.fullMesh`,
+  and jitter and loss drawing exactly as before on each link whatever its
+  latency (the same messages lost, each delivered later by its link's extra
+  latency).
+- **Server and client** (`SerializableReadTest`, scripted peers with latency
+  1): serializable reads answered at once by a follower, a candidate, a new
+  leader before its no-op commits, and a transferring leader (with its target
+  as hint), a `read-index` query refused as before; a client that reads home
+  first and at the next server after a timeout; the mode's predicates; a stale
+  serializable read measured, not a violation, and a wrong value a violation;
+  a property test on servers in regions under crashes, partitions, jitter, and
+  loss in four configurations.
+- **Plans** (`RegionsTest`): cluster lines with regions, columns, cells, tags,
+  field order with ADR-0034's bandwidth and chunk, every wither keeping the
+  regions, all or none, validation; `far_messages` on a hand-built trace.
+- **Demos** (`RegionsScenarioTest`): the far-equals-near equivalence, trace for
+  trace, in every readers mode with and without batching; `read_ticks` derived
+  by hand per leader and far latency (48f + 192, 64f + 208, 92f + 416,
+  92f + 312, 144); the far-8 give-up at t=67, in the tick the grant arrives;
+  `far_messages` counted directly; every catalog demo and a chunked wide
+  catch-up on a placed cluster; the command line (every Raft demo's trace header
+  names its placement) and the lab; scripts that keep their own regions; every
+  `LabSetup` wither keeping the regions. `LabClientsTest`: a serializable
+  client's home in the read model.
+- **Fixtures:** `readers serializable`, `readers follower regions=abbaa
+  far=8`, and a regions plan's run table, hand-checked, in `verify`. Every
+  earlier fixture is unchanged.
+- **Development evidence, not committed:** every committed plan with seeds
+  101–200 replaced by 1–100 gives the same tables and charts as v1.23's build;
+  EXP-0039's two plans on seeds 1–100 give the planner's tables; the planner's
+  sweep of every catalog demo on placed clusters (b.7 of the plan).
+- **Experiment:** EXP-0039 on the held-out seeds (planned).
 
 ## Laboratory checks (v0.5, implemented)
 

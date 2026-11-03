@@ -4,7 +4,8 @@ package chronos.consensus;
  * Raft timing in ticks, and two opt-in rules. Each election timeout is drawn uniformly
  * from {@code [electionTimeoutMin, electionTimeoutMax]}. Leader stability is a liveness
  * property: it assumes the heartbeat interval plus message latency stays below the
- * minimum timeout. Safety must not depend on these values.
+ * minimum timeout; on servers in regions, the largest link latency (ADR-0035). Safety must not depend on these
+ * values.
  *
  * <p>With {@code preVote}, a node whose election timer fires first asks whether a
  * majority would vote for it, and raises its term only if so (ADR-0012). With

@@ -1,0 +1,21 @@
+# chronos-experiment/1 name=exp-0039-regions
+scenario readers-read-index
+scenario readers-read-index-batchreads
+scenario readers-follower
+scenario readers-follower-batchreads
+scenario readers-serializable
+cluster nodes=5 timeout=20-40 heartbeat=8 latency=2 regions=abbaa far=2
+cluster nodes=5 timeout=20-40 heartbeat=8 latency=2 regions=abbaa far=4
+cluster nodes=5 timeout=20-40 heartbeat=8 latency=2 regions=abbaa far=8
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+conditions jitter=1 loss=50
+chart read_ticks
+chart stale_reads
+chart far_messages
+metrics clients
+metrics reads
+metrics load
+metrics rounds
+metrics places

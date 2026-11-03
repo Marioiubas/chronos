@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-27
+updated: 2026-10-28
 tags: [chronos]
 ---
 
@@ -216,6 +216,19 @@ plans record.
   latency (v1.24).
 - [ ] v1.24 **per-link latency,** so that a follower read can be nearer than
   the leader and the follower-read trade-off can turn (EXP-0026, EXP-0031).
+  Built: [ADR-0035](../05-decisions/0035-servers-in-regions.md), servers in
+  regions (`network.Mesh`, `regions=LETTERS far=TICKS`: one latency within a
+  region and another between two, symmetric, no shape), clients placed with a
+  server, an opt-in `serializable` read mode answered at once by the client's
+  home from its own state, `metrics places`, regions in cluster lines, demos,
+  the lab, and scripts, the catalog's `readers-serializable`, tests, fixtures,
+  and the [v1.24 journal](../07-journal/2026-10-27-v1.24-regions.md);
+  [EXP-0039](../06-experiments/EXP-0039-servers-in-regions.md) drafted, not
+  run; the gate has not run. New candidates from its ADR: asymmetric links,
+  latency that changes during a run, a client's own region, placement-aware
+  leadership (a transfer target or a first leader by place), monotonic reads
+  for serializable clients (v1.25 is the natural place), lease reads at
+  followers, and regions drawn in the laboratory (v1.26).
 - [ ] v1.25 **reads ordered after a client's own writes,** on top of v1.17's
   FIFO order (ADR-0028).
 - [ ] v1.26 **a graphical time axis in the laboratory** beside the event log

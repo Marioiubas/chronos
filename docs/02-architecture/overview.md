@@ -3,7 +3,7 @@ title: "Architecture overview"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-27
+updated: 2026-10-28
 tags: [chronos]
 ---
 
@@ -110,6 +110,18 @@ on its own.
   final states. A `ClusterShape` may carry a bandwidth and a chunk;
   `experiment` gains the optional `sizes` metric group. The trace gains a header
   field only in runs with a bandwidth.
+- Since v1.24 servers may sit in regions
+  ([ADR-0035](../05-decisions/0035-servers-in-regions.md)): `network.Mesh`, a
+  value built from `core` and `network` types only, chooses each link's latency
+  (near within a region, far between two) and hands `Topology` its links;
+  without regions it returns `Topology.fullMesh` itself, so `SimulatedNetwork`,
+  its streams, and the trace format are untouched. Every scenario builds its
+  links through `RaftScenario.topology(mesh, servers, clients)`; a
+  `ClusterShape`, a `LabSetup`, and a lab script may carry regions. `consensus`
+  gains `ReadMode.SERIALIZABLE`, answered in one branch at the top of
+  `RaftNode`'s query handler, and the predicates `linearizable()` and
+  `readsAtHome()`; `experiment` gains the optional `places` metric group. No
+  `ui` class changed.
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).

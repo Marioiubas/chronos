@@ -3,7 +3,7 @@ title: "Package dependency rules"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-27
+updated: 2026-10-28
 tags: [chronos]
 ---
 
@@ -26,6 +26,12 @@ A link's bandwidth needs each message's size, but `network` may not know Raft's
 messages. The size is a default method of `network`'s `MessageBody`,
 `payload()`, which answers 0; `consensus` overrides it in `AppendEntries` and
 `InstallSnapshot`. The dependency still points from `consensus` to `network`.
+
+**Servers in regions (since v1.24, [ADR-0035](../05-decisions/0035-servers-in-regions.md)).**
+`network.Mesh` chooses link latencies from region letters; it uses only
+`core`'s `NodeId` and `network`'s own `Link` and `Topology`, so no rule
+changed. `experiment` (`ClusterShape.meshOr`), `visualization` (`LabSetup`),
+and `app` (the scenarios) build meshes; `ui` sees none.
 
 **Mechanical enforcement (since v0.2).** `java tools/Chronos.java check-architecture`,
 also part of `verify`, scans `core`, `simulation`, `network`, `consensus`, `experiment`,

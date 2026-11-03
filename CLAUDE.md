@@ -107,10 +107,13 @@ ahead of its addition, or two members replaced step by step or in one joint chan
 Raft demos and `lab` also take `leasevote=on`; ADR-0021, ADR-0032),
 `java -jar build/chronos.jar pipeline 4` (any window; a client with writes in flight;
 ADR-0022; `fifo=on` gives the client FIFO order, ADR-0028), `java -jar build/chronos.jar
-readers follower` (or `read-index`; readers at followers or at the leader; `lab` also takes
+readers follower` (or `read-index`, or `serializable`; readers at followers, at the leader, or
+answered at once by their home server from its own state, possibly stale, ADR-0035; `lab` also takes
 `clients=N reads=MODE window=W fifo=on`, and
 `spares=N`, servers a membership change can add, ADR-0026; the Raft demos and `lab`
-take `batchreads=on`, one probe round for many reads, ADR-0027),
+take `batchreads=on`, one probe round for many reads, ADR-0027, and `regions=LETTERS far=TICKS`,
+servers in regions 2 ticks apart within one and `far` between two, as in `java -jar build/chronos.jar
+readers follower regions=abbaa far=8`, ADR-0035),
 `java -jar build/chronos.jar sessions stop` (or `reregister`; registered clients, one cut
 off longer than the session timeout, `expiry=T`, 60 by default; the Raft demos take
 `expiry=T` too; ADR-0023; `retried=on` retries the clients' registrations and keep-alives
@@ -143,7 +146,9 @@ ADR-0031, whose load comes from the `writes-every-*` lab scripts in `docs/06-exp
 for write copies leaders held back, ADR-0028; `drift=D` at the end of every conditions line or none,
 a `drift` column, and `metrics clocks` for lease overlaps, clock spread, and the first leader's rank,
 ADR-0029; `maxsessions=N` after `expiry=T` in cluster lines and `metrics retention` for copies,
-evictions, the peak of open sessions, lost sessions, and retried keep-alives, ADR-0030).
+evictions, the peak of open sessions, lost sessions, and retried keep-alives, ADR-0030;
+`regions=LETTERS far=TICKS` right after `latency=` in cluster lines, all lines or none, and
+`metrics places` for messages between regions and the first leader, ADR-0035).
 Generated outputs stay in ignored `build/`;
 committed datasets live in `docs/06-experiments/data/` and are regenerated at a clean revision.
 `tools/LabWalkthrough.java` checks the real window manually (Xvfb in the cloud session).

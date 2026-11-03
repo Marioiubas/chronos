@@ -3,7 +3,7 @@ title: "Current UML class diagram"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-27
+updated: 2026-10-28
 tags: [chronos]
 ---
 
@@ -1722,3 +1722,62 @@ records) override it, so `network` still names no `consensus` type.
 `chunkedTransfers`, and `heldRecords` are a leader's, cleared by `becomeLeader`;
 `partialSnapshot` is a follower's, cleared by `onRecover`
 ([ADR-0034](../05-decisions/0034-message-sizes-and-chunked-snapshots.md)).
+
+## Servers in regions and serializable reads (v1.24)
+
+```mermaid
+classDiagram
+    class Mesh {
+        <<record>>
+        +long latency
+        +String regions
+        +long far
+        +uniform(long)$ Mesh
+        +placed(long, String, long)$ Mesh
+        +isPlaced() boolean
+        +regionOf(int, int) char
+        +latency(int, int, int) long
+        +topology(int, int) Topology
+    }
+    class ReadMode {
+        <<enumeration>>
+        LOCAL
+        READ_INDEX
+        FOLLOWER
+        LEASE
+        SERIALIZABLE
+        +linearizable() boolean
+        +readsAtHome() boolean
+    }
+    class ClusterShape {
+        <<record>>
+        +Optional~String~ regions
+        +OptionalLong far
+        +withRegions(String, long) ClusterShape
+        +meshOr(long) Mesh
+    }
+    class LabSetup {
+        <<record>>
+        +String regions
+        +long far
+        +mesh() Mesh
+        +withRegions(String, long) LabSetup
+    }
+    class RaftScenario {
+        +topology(Mesh, int, int)$ Topology
+    }
+    Mesh ..> Topology : fullMesh without regions
+    Mesh ..> Link : one per ordered pair
+    ClusterShape ..> Mesh : meshOr
+    LabSetup ..> Mesh : mesh, topology
+    RaftScenario ..> Mesh : every scenario's links
+    ClientPolicy ..> ReadMode : readsAtHome, a home
+    RaftInvariants ..> ReadMode : linearizable
+```
+
+`Mesh` is a `network` value built from `core`'s `NodeId` and `network`'s own
+`Link` and `Topology`. Without regions `topology` returns `Topology.fullMesh`
+itself. `RaftNode` answers a `SERIALIZABLE` query in one branch at the top of
+its query handler; `RunMetrics` counts `far_messages` from the trace and the
+topology and names the `first_leader`
+([ADR-0035](../05-decisions/0035-servers-in-regions.md)).

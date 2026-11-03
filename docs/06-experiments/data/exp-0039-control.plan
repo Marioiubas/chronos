@@ -1,0 +1,17 @@
+# chronos-experiment/1 name=exp-0039-control
+scenario readers-read-index
+scenario readers-read-index-batchreads
+scenario readers-follower
+scenario readers-follower-batchreads
+scenario readers-serializable
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+conditions jitter=1 loss=50
+chart busiest_messages
+chart probe_rounds
+chart read_ticks
+metrics clients
+metrics reads
+metrics load
+metrics rounds

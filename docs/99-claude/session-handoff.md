@@ -3,16 +3,26 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-10-27
+updated: 2026-10-28
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Current state (2026-10-27)
+## Current state (2026-10-28)
 
-**v0.1 through v1.23 are complete; v1.24 is next.** The owner chose each
-milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.23 are complete; v1.24 is built and not yet gated.** The
+owner chose each milestone after the original roadmap ended at v1.0.
+- **v1.24 servers in regions, and serializable reads (in progress):**
+  [ADR-0035](../05-decisions/0035-servers-in-regions.md),
+  [EXP-0039](../06-experiments/EXP-0039-servers-in-regions.md) (drafted with
+  its two plans, not run), and the
+  [v1.24 journal](../07-journal/2026-10-27-v1.24-regions.md). EXP-0039 must be
+  pre-registered (pushed) before any run on seeds 101–200, and HA1's two
+  `diff`s run before any hypothesis is read; then the build audit, Xvfb
+  walkthroughs with `regions=abbaa far=8 clients=3 reads=serializable` and
+  with `spares=1 regions=abbaab far=8`, and the gate, which regenerates every
+  committed dataset (EXP-0031's above all) with every option off.
 - **v1.23 message sizes and chunked snapshots:**
   [ADR-0034](../05-decisions/0034-message-sizes-and-chunked-snapshots.md),
   [EXP-0038](../06-experiments/EXP-0038-message-sizes-and-chunked-snapshots.md)
@@ -229,6 +239,17 @@ will build them in parallel; the lead reviews, fixes, and integrates them in
 order, each still with its ADR first, a pre-registered experiment, a probe,
 and a gate. The plans live in the session's scratch space, not in the
 repository; what reaches the branch is recorded in each milestone's journal.
+
+**Lessons from v1.24 (the builder's):**
+- When v1.24's prototype was written on v1.22 and built on v1.23, the clean
+  hunks went in with `git apply` and the 29 conflicting ones by hand; the quiet
+  hazard was a wither that rebuilt a record with an older, shorter
+  constructor. A test that passes a value through every wither catches it.
+- A test comment that says when something happens must be read off the trace:
+  the lab's first leader at seed 0 is n1 at t=27, and a leader's heartbeat
+  timer is not reset by an append (`LabClientsTest`'s older comment says t=41).
+- To commit one step while the next is half written, copy the next step's
+  files aside, restore them from the index, verify, commit, and copy them back.
 
 **Lessons from v1.23 (the builder's):**
 - Verifying an export of the index (`git checkout-index -a --prefix=DIR/`)

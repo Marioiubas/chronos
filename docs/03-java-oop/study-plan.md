@@ -3,7 +3,7 @@ title: "Explain-back study plan"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-27
+updated: 2026-10-28
 tags: [chronos]
 ---
 
@@ -479,6 +479,22 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     heartbeat, why links that queue would fill with copies to a crashed
     follower, and what the model therefore cannot show (a heartbeat delayed
     behind a large message).
+104. **Why a follower read is never faster (v1.24):** with two latency levels
+    and far at least near, prove `d(c, L) ≤ d(c, F) + d(F, L)` for any three
+    distinct nodes, and derive from it, with ADR-0035's formulas, that
+    `readers follower` on `abbaa` is never faster per read than `readers
+    read-index` under a stable leader. Then derive 48f + 192 and 92f + 416 for
+    n1 leading.
+105. **The far-8 tie (v1.24):** in `readers-follower-regions-abbaa-far8.trace`,
+    find n2's request leaving at t=47 and n1's grant scheduled at t=59; explain
+    why n2's `readindex` timer fires first at t=67 (equal ticks run in
+    insertion order) and why a minimum election timeout of 21 would change the
+    outcome.
+106. **A stale read that is not a violation (v1.24):** in
+    `readers-serializable.trace`, find the second window's reads answered at
+    t=53 from index 1 and the write acknowledged at t=48; explain why `Reads`
+    marks them stale and why the monitor reports nothing
+    (`ReadMode.linearizable()`).
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

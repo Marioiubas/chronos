@@ -3,7 +3,7 @@ title: "Domain model and state ownership"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-27
+updated: 2026-10-28
 tags: [chronos]
 ---
 
@@ -26,6 +26,7 @@ tags: [chronos]
 | `Message` | Envelope: id, source, destination, send time, body | Immutable value record |
 | `Link` | Directed link with fixed latency ≥ 1 | Immutable value record |
 | `Topology` | Membership, links, sorted neighbors, latency lookup | Immutable class with private index |
+| `Mesh` | Since v1.24 (ADR-0035): a full mesh's latencies, one for every link or one within a region and another between two (`regions`, one letter per named node; later nodes placed with the first ones in turn); `uniform` and `placed` factories; `topology(nodes, cycle)`, which without regions is `Topology.fullMesh` | Validated value record with two factories |
 | `NodeBehavior` | `onStart`, `onMessage`, `onTimer`, `onRecover`, `onInput` reactions of one node | Strategy interface with defaults |
 | `NodeContext` | `self`, `now`, `neighbors`, `send`, timers, `draw`, `observe` for one node | Capability interface |
 | `SimulatedNetwork` | Owns scheduler, topology, behaviors, trace; routes messages | Composition root of the simulator |
@@ -51,7 +52,7 @@ tags: [chronos]
 | `PartitionScenario` (+ `Placement` enum) | EXP-0002: 2/3 split, commands on both sides, heal | Application scenario (phased script) |
 | `RaftReport` | Shared per-node and summary lines for the Raft demos | Package-private presentation helper |
 | `ChronosApplication` | Choose and run a demo or lab command | Entry point |
-| `LabSetup` | Nodes, latency, Raft timing, network conditions of a lab run | Validated value record |
+| `LabSetup` | Nodes, latency, Raft timing, network conditions of a lab run; since v1.24 the servers' regions and the far latency, empty letters and `far` equal to the latency without them (ADR-0035) | Validated value record |
 | `LabAction` (`Crash`, `Recover`, `Partition`, `Heal`, `Command`) | One recorded control with its tick and script line | Sealed interface + records |
 | `LabScript` | Setup + actions + end tick; `chronos-lab/1` format and parse | Value record with a parser |
 | `LabSession` | Single-writer lab run: advance, controls at the current tick, replay, rewind | Controller over a `RaftCluster` (composition) |

@@ -3,7 +3,7 @@ title: "OOP design decisions mapped to code"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-27
+updated: 2026-10-28
 tags: [chronos]
 ---
 
@@ -1300,6 +1300,33 @@ Message sizes, a bandwidth, snapshots in chunks, and an anchored
   the node, not a `Snapshot` (which needs an index and a term of at least 1,
   which a server that applied nothing lacks), and not the keys alone, which let
   a mutant that dropped a session's record through.
+
+## v1.24: a value record with two factories, and two predicates on an enum
+
+- **`Mesh` is a value record with one validation and two factories.**
+  `uniform(latency)` and `placed(latency, regions, far)` name the two ways to
+  build one; the compact constructor holds the rules both share (letters only,
+  far at least the latency, far equal to it without regions). `topology` returns
+  `Topology.fullMesh` itself for a uniform mesh, so the old construction is not
+  copied but called, and no earlier run can change.
+- **`Optional` fields in `ClusterShape`, an empty string in `LabSetup`:** a
+  cluster line may omit any field, so `ClusterShape` holds `Optional<String>
+  regions` and `OptionalLong far` like its other optional fields; a lab setup
+  always has links, so `LabSetup` mirrors `Mesh`'s own form (empty letters, far
+  equal to the latency) and hands out `mesh()`.
+- **Withers keep every component.** A record with many components is easy to
+  rebuild with an older, shorter constructor that silently drops the new ones
+  (the plan audit's m8); every wither of `ClusterShape` and `LabSetup` calls
+  the canonical constructor, and a test passes a placed shape and a placed
+  setup through each of them.
+- **Two predicates instead of mode lists:** `ReadMode.linearizable()` and
+  `readsAtHome()` say what the monitor and the client need to know about a
+  mode, so `RaftInvariants`, `RaftClient`, `ClientPolicy`, `ClientView`, and
+  `LabSetup` ask the enum instead of comparing with one or two constants. For
+  the four old modes they answer exactly what the old comparisons did.
+- **One branch, first:** a serializable query is answered at the top of
+  `RaftNode`'s query handler and returns, so it cannot reach the read queues,
+  the lease, or the transfer rules; nothing else in `RaftNode` changed.
 
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

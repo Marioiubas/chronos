@@ -3,7 +3,7 @@ title: "ADR-0022 — Client features: several requests in flight, follower reads
 type: adr
 status: accepted
 created: 2026-10-22
-updated: 2026-10-24
+updated: 2026-10-28
 tags: [chronos]
 ---
 
@@ -234,6 +234,10 @@ lease), on any cluster of at least three servers, and on the command line.
   starts one probe round per request (its own queries or a follower's); no
   session expiry; clients still do not recover; no geographic latency, so a
   follower read is never nearer than the leader.
+  - Later (2026-10-28): [ADR-0035](0035-servers-in-regions.md) places servers
+    in regions, so a follower can be nearer than the leader; a follower read,
+    which still asks the leader, is then never faster than the same read at the
+    leader.
 
 ## Implementation notes
 
@@ -295,3 +299,7 @@ sessions), [ADR-0018](0018-read-only-queries.md) (reads),
 [ADR-0010](0010-swing-laboratory.md) (the laboratory), and
 [ADR-0011](0011-experiment-runner.md) (metrics). Source: Ongaro 2014, §6.3,
 §6.4, §11.1.2, and §11.7.1.
+
+Later (2026-10-28): its rejected alternative of a follower that answers at once
+from its own state is taken up as a separate mode, `serializable`, by
+[ADR-0035](0035-servers-in-regions.md); follower reads keep their meaning.

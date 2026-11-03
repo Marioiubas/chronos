@@ -3,7 +3,7 @@ title: "Design defense questions"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-27
+updated: 2026-10-28
 tags: [chronos]
 ---
 
@@ -168,6 +168,16 @@ tags: [chronos]
 - Why does a chunked transfer keep its snapshot once the follower holds part
   of it, and what can go wrong when compaction is faster than the transfer?
 - Why does a learner's progress in chunks count only past its high-water mark?
+- Why can a follower read never be faster than the same read at a stable
+  leader, even when the follower is near and the leader far? (The triangle
+  inequality: with two latency levels, `d(c, L) ≤ d(c, F) + d(F, L)`, and a
+  follower read still asks the leader.) Then what can a near server make
+  faster, and at what price?
+- Why is a stale serializable read not a violation, when a stale follower read
+  is? What does the monitor still check for it, and why is that check sound
+  whichever role the answering server has?
+- Why does far 8 in EXP-0039 sit exactly on the follower's give-up boundary,
+  and what decides the tie?
 - Why can a 3-node majority side stay leaderless longer than a 5-node cluster?
 - What does `RaftCluster` do, and why does it have no method that changes a node?
 - Why does the laboratory window never see a `RaftNode`, and what enforces that?
