@@ -11,17 +11,13 @@ tags: [chronos]
 
 ## Current state (2026-10-27)
 
-**v0.1 through v1.22 are complete; v1.23 is built and not yet gated.** The
-owner chose each milestone after the original roadmap ended at v1.0.
-- **v1.23 message sizes and chunked snapshots (in progress):**
+**v0.1 through v1.23 are complete; v1.24 is next.** The owner chose each
+milestone after the original roadmap ended at v1.0.
+- **v1.23 message sizes and chunked snapshots:**
   [ADR-0034](../05-decisions/0034-message-sizes-and-chunked-snapshots.md),
   [EXP-0038](../06-experiments/EXP-0038-message-sizes-and-chunked-snapshots.md)
   (pre-registered at `79c874c` and run: HA0–HA5 and HB0–HB7 supported), and
-  the [v1.23 journal](../07-journal/2026-10-27-v1.23-message-sizes.md). The
-  build audit is done (its tests and the walkthrough's options integrated);
-  next the probe record, an Xvfb walkthrough with `bandwidth=2 snapshot=4
-  chunk=2 anchor=on`, and the gate, which regenerates every committed dataset
-  (EXP-0024's and EXP-0038's above all) with every option off.
+  the [v1.23 journal](../07-journal/2026-10-27-v1.23-message-sizes.md).
 - **v1.22 transfers to an automatic target:**
   [ADR-0033](../05-decisions/0033-automatic-transfer-target.md),
   [EXP-0037](../06-experiments/EXP-0037-automatic-transfer-target.md)
@@ -203,7 +199,7 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: v1.23, the sixth of eleven
+## Next step: v1.24, the seventh of eleven
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
 ("okay go ahead 1-6 in order"), and all six are complete:
@@ -219,10 +215,11 @@ After v1.17 the owner chose all eleven [backlog](backlog.md) candidates, in
 order ("okay go ahead with candidates 1-11 in order"): v1.18 to v1.28, each
 with its ADR first, which sets its scope, and each finished and verified
 before the next. v1.18, clocks continued, v1.19, sessions continued, and
-v1.20, availability with client load, v1.21, membership continued, and v1.22,
-transfers to an automatic target, are complete; v1.23, message sizes and
-chunked snapshots, is built and integrated, and its experiment and gate come
-next. The owner and course items
+v1.20, availability with client load, v1.21, membership continued, v1.22,
+transfers to an automatic target, and v1.23, message sizes and chunked
+snapshots, are complete; v1.24, per-link latency (servers in regions) and
+serializable reads, is next: built, and in its build audit. The owner and
+course items
 in the backlog (hosted CI, the explain-back, the presentation, the course
 rules, a real desktop display, a license) remain.
 

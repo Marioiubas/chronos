@@ -3,13 +3,52 @@ title: "Foundation verification evidence"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-11-03
 tags: [chronos]
 ---
 
 # Foundation verification evidence
 
-## v1.23 sizes-and-chunks gate — 2026-11-03 (pending)
+## v1.23 sizes-and-chunks gate — 2026-11-03 (passed)
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `f4c0c87`, checked out in a separate `git worktree`. It
+contains, after v1.22's gate:
+- ADR-0034 `bcb1b8f`;
+- the code `5cf23df`, `b34c55f`, `f262ffa`, `045c2af`, `d7bad66`, `2d42bf5`,
+  and `eb359d4` (with the fixtures);
+- the notes `a361c1a` and the builder's probe tests `7b19038`;
+- the build audit's tests `90584cb`, the walkthrough's options `77c0c4d`, and
+  its notes `fed58d4`;
+- EXP-0038's pre-registration `79c874c`, its datasets `8422374`, and its
+  results `fea1f27`;
+- the probe record `f4c0c87`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `f4c0c87` | **Passed**, exit 0. 648 passed, 0 failed, 648 total. Architecture rules hold in 102 deterministic-package sources and 11 Swing/AWT sources. 153 Markdown files and 1598 local links. The packaged runs (sixty-nine in status's count) matched their fixtures and repeated their output |
+| `report` on every committed plan at `f4c0c87`, compared below the provenance line | All 135 committed CSVs equal (71030 runs): every earlier dataset with every new option off, EXP-0024's above all, and EXP-0038's own |
+
+**Hashes at `f4c0c87`:** JAR SHA-256 `3e3fc2ed…8d2bb6`, with
+`Chronos-Source-Digest` `901c43c8…`, the digest EXP-0038 ran with at `79c874c`.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `f4c0c87`, each run under a five-minute limit, all at the first
+attempt, with parity `true` in each and, new in v1.23's walkthrough tool, each
+saved script parsing back to the same text, header included. The plan asked
+for one with the new options: `bandwidth=2 snapshot=4 chunk=2 anchor=on`. The
+leader, asked to transfer, handed over to n1, which led at t=157 with a
+snapshot at 4; n1, asked to choose, chose n2, which led at t=167 and took a
+snapshot at 5 (`07-auto-transferred.png` shows n1's inspector with snapshot 4,
+and n2 leading term 4). The saved header was `# chronos-lab/1 nodes=5
+latency=2 timeout=20-40 heartbeat=8 seed=0 jitter=0 loss=0 bandwidth=2
+snapshot=4 chunk=2 anchor=on`. The eleven runs of v1.22's gate passed as
+before; `maxsessions=1 clients=2` without `expiry=` printed the usage and
+exited 2.
 
 **Mutation probe** of the integrated code at `fea1f27` (the code of `77c0c4d`,
 v1.23 with its build audit's tests and the walkthrough's options; the commits
