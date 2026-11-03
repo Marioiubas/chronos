@@ -15,8 +15,8 @@ tags: [chronos]
 owner chose each milestone after the original roadmap ended at v1.0.
 - **v1.24 servers in regions, and serializable reads (in progress):**
   [ADR-0035](../05-decisions/0035-servers-in-regions.md),
-  [EXP-0039](../06-experiments/EXP-0039-servers-in-regions.md) (drafted with
-  its two plans, not run), and the
+  [EXP-0039](../06-experiments/EXP-0039-servers-in-regions.md) (pre-registered
+  at `068e1f0` and run: HA0–HA3 and HB0–HB10 supported), and the
   [v1.24 journal](../07-journal/2026-10-27-v1.24-regions.md). EXP-0039 must be
   pre-registered (pushed) before any run on seeds 101–200, and HA1's two
   `diff`s run before any hypothesis is read. The build audit is done (its

@@ -1188,7 +1188,8 @@ would hide.
   101–200 replaced by 1–100 gives the same tables and charts as v1.23's build;
   EXP-0039's two plans on seeds 1–100 give the planner's tables; the planner's
   sweep of every catalog demo on placed clusters (b.7 of the plan).
-- **Experiment:** EXP-0039 on the held-out seeds (planned).
+- **Experiment:** EXP-0039 on the held-out seeds (6000 runs, 0 violations):
+  HA0–HA3 and HB0–HB10 supported.
 
 ## Laboratory checks (v0.5, implemented)
 

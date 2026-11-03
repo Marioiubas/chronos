@@ -223,8 +223,8 @@ plans record.
   home from its own state, `metrics places`, regions in cluster lines, demos,
   the lab, and scripts, the catalog's `readers-serializable`, tests, fixtures,
   and the [v1.24 journal](../07-journal/2026-10-27-v1.24-regions.md);
-  [EXP-0039](../06-experiments/EXP-0039-servers-in-regions.md) drafted, not
-  run; the gate has not run. New candidates from its ADR: asymmetric links,
+  [EXP-0039](../06-experiments/EXP-0039-servers-in-regions.md) run (HA0–HA3
+  and HB0–HB10 supported); the probe and the gate have not run. New candidates from its ADR: asymmetric links,
   latency that changes during a run, a client's own region, placement-aware
   leadership (a transfer target or a first leader by place), monotonic reads
   for serializable clients (v1.25 is the natural place), lease reads at

@@ -1,7 +1,7 @@
 ---
 title: "EXP-0039 — Servers in regions, and serializable reads at a near server"
 type: experiment
-status: planned
+status: verified
 created: 2026-10-28
 updated: 2026-11-03
 tags: [chronos]
@@ -261,7 +261,61 @@ None of these used seeds 101–200.
 
 ## Results
 
-Not run yet.
+Run on 2026-11-03 from a clean worktree at the pre-registration commit
+`068e1f0` (pushed before the run), with Eclipse Temurin `25.0.4.1+1-LTS` on Linux
+6.18, source digest `b7f4bf90…`. 6000 runs; datasets committed as `8263832`
+(each plan's run and summary tables: [the control's runs](data/exp-0039-control-runs.csv)
+and [the regions plan's runs](data/exp-0039-regions-runs.csv)). HA1's two diffs
+were run first and were empty. The hypotheses were then read with a scratch
+script that applies each one as written.
+
+| Hypothesis | Verdict | What the data show |
+|---|---|---|
+| HA0 | Supported | 0 violations and 0 duplicate executions in 1500 runs; 0 stale reads in the four linearizable arms |
+| HA1 | Supported | Both diffs empty: the control's run table (1200 rows) and summary (12 rows) begin with EXP-0031's |
+| HA2 | Supported | `readers-serializable`: `read_ticks` = 144 in all 100 runs at jitter 0; 171 to 195, with 36 reads, in all 100 at jitter 1 |
+| HA3 | Supported | Runs with a stale serializable read: 66, 49, and 52 of 100 (jitter 0, jitter 1, 50‰) |
+| HB0 | Supported | 0 violations and 0 duplicate executions in 4500 runs; 0 stale reads in the linearizable arms |
+| HB1 | Supported | All 1500 rows at far 2 equal the control's on the 28 shared columns, with no far message |
+| HB2 | Supported | `read_ticks` = 144 in every jitter-0 run at far 2, 4, and 8; equal across the three far latencies for all 200 loss-free seeds |
+| HB3 | Supported | Qualifying `readers-read-index` runs at jitter 0: 100, 94, and 85 at far 2, 4, and 8 (at least 95, 80, 70), every one on its leader's formula |
+| HB4 | Supported | Every qualifying `readers-follower` run at jitter 0 on its leader's formula at far 2 (100 runs) and far 4 (94) |
+| HB5 | Supported | Follower reads slower per read in every loss-free pair with one leader term: 100 of 100 at far 2 and 4, 100 and 98 of 98 at far 8 (jitter 0, jitter 1), unbatched and batched alike |
+| HB6 | Supported | Serializable reads faster per read than all four other arms in every loss-free pair (600) |
+| HB7 | Supported | All 73 qualifying far-8 follower runs with a first leader in `a` above HB4's formula (smallest margin 484 ticks) |
+| HB8 | Supported | First leader in `a` at far 8: 85 runs at jitter 0 and 85 at jitter 1 (at least 70), against 61 and 62 at far 2 |
+| HB9 | Supported | (a) 100 of 100 pairs at far 4 and 8 in every condition; (b) 100 and 100 at far 4 (at least 90 and 85); (c) 100, 100, and 100 at far 8 (at least 90) |
+| HB10 | Supported | Runs with a stale serializable read: 66, 49, 52 at far 2; 61, 39, 41 at far 4; 73, 58, 54 at far 8 (at least 20) |
+
+**Reported as found, with no prediction:**
+- **Follower reads answered by the horizon at far 8:** all 36 reads in 169 of
+  the 200 loss-free `readers-follower` runs and 163 of `readers-follower-batchreads`
+  (every run at far 2 and 4, and every run of the other arms).
+- **Mean `read_ticks` at jitter 0** (far 2, 4, 8): reads at the leader 325.44,
+  481.60, 763.12; batched 369.44, 560.96, 856.96; follower reads 539.68,
+  780.48, 1717.91; batched 578.64, 942.20, 1792.36; serializable 144 at every
+  far latency.
+- **Staleness with the far latency:** stale serializable reads, summed over
+  the 100 seeds, 624, 612, and 908 at jitter 0; 219, 125, and 341 at jitter 1;
+  169, 122, and 252 under 50‰ (far 2, 4, 8).
+- **`busiest_messages`** (means at jitter 0, far 2, 4, 8): reads at the leader
+  986.50, 949.67, 899.10; serializable 352.42, 375.99, 388.30.
+- **`first_leader_tick`** (means): 26.90, 30.13, and 34.43 at jitter 0, 28.34,
+  32.16, and 36.43 at jitter 1.
+- **HB5's pairs with more than one leader term:** none without loss at far 2
+  and 4, two at far 8 (jitter 1), all slower; under 50‰, 4 to 11 per group,
+  with one pair in two groups where the follower arm was not slower.
+- **Batched follower reads against a batching leader in far messages** (pairs
+  of 100 with strictly fewer, jitter 0 / jitter 1 / 50‰): 67, 37, 38 at far 4;
+  0, 0, 1 at far 8.
+- **Under 50‰**, serializable reads were faster than every other arm in 99 of
+  100 pairs at far 2 and all 100 at far 4 and 8.
+
+**What this does not show.** Two latency levels in one placement (`abbaa`);
+symmetric links; no client region of its own; read times at a fixed timing
+(20–40, heartbeat 8), where far 8 sits on the follower's give-up boundary;
+staleness counted in reads, not in how old a value was; finite seeded runs,
+not a proof.
 
 ## Run history
 
@@ -269,6 +323,7 @@ Not run yet.
 |---|---|---|
 | 2026-10-28 | — | Planned; hypotheses committed before the first run |
 | 2026-11-03 | `a592202` | Pre-registered: the record with the build audit's one wording fix, and the two plans, pushed before any run on seeds 101–200 |
+| 2026-11-03 | `068e1f0` | Run on seeds 101–200 from the pre-registration commit (datasets `8263832`): HA0–HA3 and HB0–HB10 supported |
 
 [EXP-0026](EXP-0026-pipelining-and-follower-reads.md) ·
 [EXP-0031](EXP-0031-one-round-for-many-reads.md) ·
