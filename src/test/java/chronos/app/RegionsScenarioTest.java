@@ -1,5 +1,6 @@
 package chronos.app;
 
+import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftConfig;
 import chronos.consensus.ReadMode;
 import chronos.consensus.SnapshotInstalled;
@@ -18,6 +19,7 @@ import chronos.visualization.LabScript;
 import chronos.visualization.LabSetup;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
@@ -178,6 +180,22 @@ public final class RegionsScenarioTest {
             assertEquals(0L, metrics(readers(mode, far(2), RaftScenario.CONFIG, FIXED)).get(Metric.FAR_MESSAGES)
                     .orElseThrow());
         }
+        // first_leader is the first server seen leading, not the latest (ADR-0035 item 10): in the raft demo on far 8,
+        // n1 leads from t=39 (n2's and n3's far votes, as in the readers demo) and is crashed at t=80, so another
+        // server leads at the horizon; first_leader stays 1.
+        var raft = RaftScenario.run(RaftScenario.NODES, far(8), RaftScenario.CONFIG, FIXED);
+        assertEquals(Optional.of(new NodeId(1)), raft.crashedLeader());
+        assertTrue(raft.cluster().currentLeader().isPresent());
+        assertFalse(raft.cluster().currentLeader().orElseThrow().equals(new NodeId(1)));
+        var raftMetrics = RunMetrics.of(new ScenarioRun(raft.cluster(), raft.events()));
+        assertEquals(39L, raftMetrics.get(Metric.FIRST_LEADER_TICK).orElseThrow());
+        assertEquals(1L, raftMetrics.get(Metric.FIRST_LEADER).orElseThrow());
+        // And it is missing when no server led: the first election timeout at seed 0 falls at t=23, so by t=20 nobody has.
+        var early = new RaftCluster(far(8).topology(5, 5), RaftScenario.CONFIG, FIXED);
+        long events = early.network().runUntil(new SimTime(20), 10_000);
+        var none = RunMetrics.of(new ScenarioRun(early, events));
+        assertTrue(none.get(Metric.FIRST_LEADER_TICK).isEmpty());
+        assertTrue(none.get(Metric.FIRST_LEADER).isEmpty());
     }
 
     private void everyDemoRunsOnAPlacedCluster() {
@@ -218,6 +236,9 @@ public final class RegionsScenarioTest {
         assertEquals(Mesh.uniform(2), ChronosApplication.raftOptions(List.of("seed=3")).mesh());
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.raftOptions(List.of("regions=abbaa")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.raftOptions(List.of("far=8")));
+        // Given twice, an option takes its last value (ChronosApplication.mesh).
+        assertEquals(Mesh.placed(2, "abbaa", 8), ChronosApplication.raftOptions(List.of("regions=aaaaa", "far=3",
+                "regions=abbaa", "far=8")).mesh());
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.raftOptions(List.of("regions=abba", "far=8")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.raftOptions(List.of("regions=abbaa", "far=1")));
         assertThrows(IllegalArgumentException.class,
@@ -285,6 +306,9 @@ public final class RegionsScenarioTest {
         assertEquals(Mesh.placed(2, "abbaa", 8), script.setup().mesh());
         assertThrows(IllegalArgumentException.class, () -> LabScript.parse(text.replace(" far=8", "")));
         assertThrows(IllegalArgumentException.class, () -> LabScript.parse(text.replace("regions=abbaa", "regions=abba")));
+        // Regions need letters: an empty regions= is refused, even with far equal to the latency.
+        assertThrows(IllegalArgumentException.class, () -> LabScript.parse(text.replace("regions=abbaa far=8",
+                "regions= far=2")));
         // On a plan's cluster a placed script keeps its links: a line naming a latency is refused, a line without one
         // runs it as recorded.
         Scenario placed = ScenarioCatalog.script("script:placed", script);

@@ -38,6 +38,8 @@ public final class SerializableReadTest {
                 new TestCase("SerializableReadTest.anyServerAnswersAtOnceFromItsOwnState", suite::anyServerAnswersAtOnceFromItsOwnState),
                 new TestCase("SerializableReadTest.aNewLeaderAnswersBeforeItsNoOpCommits", suite::aNewLeaderAnswersBeforeItsNoOpCommits),
                 new TestCase("SerializableReadTest.aTransferringLeaderAnswersWithItsTargetAsHint", suite::aTransferringLeaderAnswersWithItsTargetAsHint),
+                new TestCase("SerializableReadTest.aFollowerWithoutALeaderOrHalfwayThroughASnapshotAnswersToo", suite::aFollowerWithoutALeaderOrHalfwayThroughASnapshotAnswersToo),
+                new TestCase("SerializableReadTest.serversOutsideTheirMembershipAnswerToo", suite::serversOutsideTheirMembershipAnswerToo),
                 new TestCase("SerializableReadTest.aClientReadsAtItsHomeAndRetriesAtTheNextServer", suite::aClientReadsAtItsHomeAndRetriesAtTheNextServer),
                 new TestCase("SerializableReadTest.theModeReadsAtAHomeAndIsNotLinearizable", suite::theModeReadsAtAHomeAndIsNotLinearizable),
                 new TestCase("SerializableReadTest.staleSerializableReadsAreMeasuredNotViolations", suite::staleSerializableReadsAreMeasuredNotViolations),
@@ -102,6 +104,49 @@ public final class SerializableReadTest {
                 "t=13 QueryReply[sequence=2, answered=false, value=null, index=0, leaderHint=n2]"),
                 receivedOfKind(cluster, N4, "QueryReply"));
         assertEquals(new RaftState(1, Role.LEADER, N1, N1), cluster.subject().state());
+    }
+
+    private void aFollowerWithoutALeaderOrHalfwayThroughASnapshotAnswersToo() {
+        // ADR-0035 item 7, "whatever its role": t=2, n1 has just started, follows nobody, and has applied nothing; a
+        // serializable read is answered at once from index 0 with no hint (at n4 at t=3). t=3: the first chunk of n2's
+        // snapshot at 6 (records 0-1 of five; ADR-0034) makes n1 follow n2 and hold part of the snapshot, which it does
+        // not apply until the last chunk; a read at t=4 is answered from index 0 again, now with n2 as hint (at n4 at
+        // t=5). t=6: the last chunk (records 2-4) completes and installs the snapshot; a read at t=7 sees a=1 at index 6
+        // (at n4 at t=8).
+        Snapshot five = Snapshot.of(6, 1, Map.of("a", "1", "b", "2", "c", "3", "d", "4", "e", "5"), Map.of(), 6);
+        var cluster = cluster(4, new RaftNode(PROMPT, SERVERS), Map.of(
+                N2, List.of(at(2, new RaftMessage.InstallSnapshot(1, five.slice(0, 2), 0, false)),
+                        at(5, new RaftMessage.InstallSnapshot(1, five.slice(2, 5), 2, true))),
+                N4, List.of(at(1, new ClientQuery(1, "a", ReadMode.SERIALIZABLE)),
+                        at(3, new ClientQuery(2, "a", ReadMode.SERIALIZABLE)),
+                        at(6, new ClientQuery(3, "a", ReadMode.SERIALIZABLE)))));
+        cluster.network().runUntil(new SimTime(9), 1000);
+        assertEquals(List.of("t=3 QueryReply[sequence=1, answered=true, value=null, index=0, leaderHint=null]",
+                "t=5 QueryReply[sequence=2, answered=true, value=null, index=0, leaderHint=n2]",
+                "t=8 QueryReply[sequence=3, answered=true, value=1, index=6, leaderHint=n2]"),
+                receivedOfKind(cluster, N4, "QueryReply"));
+        assertEquals(6L, cluster.subject().appliedIndex());
+    }
+
+    private void serversOutsideTheirMembershipAnswerToo() {
+        // ADR-0035 item 7 and the plan's b.4: a spare never added (its bootstrap membership is empty) answers a
+        // serializable read at once from its state at index 0, with no hint (sent at 1, at n4 at t=3). A server removed
+        // by a committed configuration entry, still running, answers from what it applied: n2, leading term 1, sends n1
+        // x=1 and a configuration of n2 and n3 with commit 2 (sent at 1, applied at t=2); a read sent at 3 sees x=1 at
+        // index 2, with n2 as hint (at n4 at t=5).
+        var spare = cluster(4, new RaftNode(PROMPT, SERVERS, Membership.EMPTY, List.of()), Map.of(
+                N4, List.of(at(1, new ClientQuery(1, "x", ReadMode.SERIALIZABLE)))));
+        spare.network().runUntil(new SimTime(4), 1000);
+        assertEquals(List.of("t=3 QueryReply[sequence=1, answered=true, value=null, index=0, leaderHint=null]"),
+                receivedOfKind(spare, N4, "QueryReply"));
+        var removed = cluster(4, new RaftNode(PROMPT, SERVERS), Map.of(
+                N2, List.of(at(1, new RaftMessage.AppendEntries(1, 0, 0, List.of(new LogEntry(1, "x=1"),
+                        LogEntry.configuration(1, Membership.of(List.of(N2, N3)))), 2))),
+                N4, List.of(at(3, new ClientQuery(1, "x", ReadMode.SERIALIZABLE)))));
+        removed.network().runUntil(new SimTime(6), 1000);
+        assertEquals(Membership.of(List.of(N2, N3)), removed.subject().membership());
+        assertEquals(List.of("t=5 QueryReply[sequence=1, answered=true, value=1, index=2, leaderHint=n2]"),
+                receivedOfKind(removed, N4, "QueryReply"));
     }
 
     private void aClientReadsAtItsHomeAndRetriesAtTheNextServer() {
