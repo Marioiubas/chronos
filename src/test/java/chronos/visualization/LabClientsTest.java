@@ -26,7 +26,8 @@ public final class LabClientsTest {
                 new TestCase("LabClientsTest.sessionHandsClientsOperationsAndRefusesWhatCannotBe", suite::sessionHandsClientsOperationsAndRefusesWhatCannotBe),
                 new TestCase("LabClientsTest.viewShowsWhatBecameOfEachOperation", suite::viewShowsWhatBecameOfEachOperation),
                 new TestCase("LabClientsTest.withATimeoutClientsRegisterAndStopOnceTheirSessionExpires", suite::withATimeoutClientsRegisterAndStopOnceTheirSessionExpires),
-                new TestCase("LabClientsTest.aFifoClientsSecondWriteWaitsForItsLostFirst", suite::aFifoClientsSecondWriteWaitsForItsLostFirst)
+                new TestCase("LabClientsTest.aFifoClientsSecondWriteWaitsForItsLostFirst", suite::aFifoClientsSecondWriteWaitsForItsLostFirst),
+                new TestCase("LabClientsTest.serializableClientsReadAtTheirHomesAtOnce", suite::serializableClientsReadAtTheirHomesAtOnce)
         );
     }
 
@@ -278,5 +279,40 @@ public final class LabClientsTest {
         assertTrue(both.config().batchReads());
         assertEquals(both, LabSetup.DEFAULT.withBatchReads(true).withClients(2, ReadMode.READ_INDEX, 4).withFifo(true));
         assertEquals(both, LabScript.parse(new LabScript(both, List.of(), new SimTime(9)).format()).setup());
+    }
+
+    private void serializableClientsReadAtTheirHomesAtOnce() {
+        // ADR-0035: three serializable clients, n6, n7, n8, read at n1, n2, n3, as follower readers would. n1 leads
+        // from t=27 and heartbeats every 8 ticks (51, 59, ...). n6's write x=1, handed at t=50, reaches n1 at t=52,
+        // which appends it and commits it at t=56 (done at n6 at t=58); its heartbeat at t=59 tells the followers at
+        // t=61. n7's read at t=70 reaches its home n2 at t=72, which answers at once from its own state, x=1 at index 2
+        // (at n7 at t=74), and asks nobody: no read-index request is sent.
+        var setup = LabSetup.DEFAULT.withClients(3, ReadMode.SERIALIZABLE, 1);
+        assertEquals(List.of(N1, N2, new NodeId(3)), List.of(setup.policy(1).home(), setup.policy(2).home(),
+                setup.policy(3).home()));
+        assertEquals(ReadMode.SERIALIZABLE, setup.policy(2).readMode());
+        var session = new LabSession(setup);
+        session.advanceTo(new SimTime(50));
+        session.command(N6, "x=1");
+        session.advanceTo(new SimTime(70));
+        session.command(N7, "?x");
+        session.advanceTo(new SimTime(80));
+        ClusterView view = session.view();
+        assertEquals(ReadMode.SERIALIZABLE, view.client(N7).reads());
+        assertEquals(N2, view.client(N7).home());
+        assertEquals(N1, view.client(N6).home());
+        assertEquals(List.of(new ClientView.Operation("?x", ClientView.Status.DONE, "1 @2")), view.client(N7).operations());
+        assertEquals(List.of("t=74 QueryAnswered[key=x, value=1, index=2, mode=SERIALIZABLE, invokedAt=70, attempts=1]"),
+                session.cluster().network().trace().stream()
+                        .filter(event -> event instanceof chronos.network.TraceEvent.Observed(var time, var node, var note)
+                                && node.equals(N7) && note instanceof chronos.consensus.QueryAnswered)
+                        .map(event -> {
+                            var observed = (chronos.network.TraceEvent.Observed) event;
+                            return "t=" + observed.time().ticks() + " " + observed.observation();
+                        }).toList());
+        assertEquals(0L, session.cluster().network().trace().stream()
+                .filter(event -> event instanceof chronos.network.TraceEvent.Sent(var time, var message)
+                        && message.body() instanceof chronos.consensus.RaftMessage.ReadIndex).count());
+        assertEquals(session.view(), LabSession.replay(session.script()).view());
     }
 }

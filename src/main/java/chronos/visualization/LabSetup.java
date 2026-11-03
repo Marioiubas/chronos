@@ -19,8 +19,9 @@ import java.util.Objects;
  * <p>Since ADR-0022 it may also have {@code clients}: client nodes after the servers, each
  * exactly once, with no operations of its own, the maximum election timeout as its retry
  * timeout, {@code window} operations outstanding at most, and reads in mode {@code reads}; in
- * {@link ReadMode#FOLLOWER} mode client {@code i} (from 1) reads at server {@code i}, wrapping
- * around. Without clients the read mode is {@link ReadMode#READ_INDEX} and the window 1.
+ * {@link ReadMode#FOLLOWER} mode, and since ADR-0035 in {@link ReadMode#SERIALIZABLE} mode, client {@code i} (from
+ * 1) reads at server {@code i}, wrapping around. Without clients the read mode is {@link ReadMode#READ_INDEX} and the
+ * window 1.
  *
  * <p>Since ADR-0023, with a session timeout in its configuration, the clients register, keep alive
  * every half timeout (rounded down; none for a timeout of 1), and stop once their session expires,
@@ -114,7 +115,7 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
         if (config.sessionTimeout() > 0) {
             policy = policy.withSession(new SessionPolicy(config.sessionTimeout() / 2, SessionPolicy.AfterExpiry.STOP));
         }
-        return reads == ReadMode.FOLLOWER ? policy.readingAt(new NodeId((i - 1) % nodes + 1)) : policy.withReads(reads);
+        return reads.readsAtHome() ? policy.readingAt(new NodeId((i - 1) % nodes + 1), reads) : policy.withReads(reads);
     }
 
     /** The same setup with other network conditions. */

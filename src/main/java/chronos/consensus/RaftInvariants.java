@@ -46,7 +46,7 @@ import java.util.TreeSet;
  *   <li>Linearizable reads (ADR-0018, ADR-0022): a {@link ReadMode#READ_INDEX} or
  *       {@link ReadMode#FOLLOWER} read is never stale ({@link Reads}), nor a {@link ReadMode#LEASE} one
  *       (ADR-0024): a stale lease read is a violation whatever broke the bound. A {@link ReadMode#LOCAL}
- *       read may be.</li>
+ *       read may be, and so may a {@link ReadMode#SERIALIZABLE} one (ADR-0035).</li>
  *   <li>Transfer discipline (ADR-0019): a node starts a leadership transfer only while it is
  *       observed leading that term, only to another member of its latest membership (ADR-0033;
  *       another node, without memberships), and appends nothing until the transfer ends, by an
@@ -651,7 +651,7 @@ public final class RaftInvariants {
                 errors.add(at + "read " + read.key() + "=" + read.value() + " at index " + read.index()
                         + " where the log gives " + outcome.expected());
             }
-            if (read.mode() != ReadMode.LOCAL && outcome.stale()) {
+            if (read.mode().linearizable() && outcome.stale()) {
                 errors.add(at + "linearizable read of " + read.key() + " at index " + read.index()
                         + " missed a write acknowledged at index " + outcome.acknowledgedIndex() + " before it began");
             }

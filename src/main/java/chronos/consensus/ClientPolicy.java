@@ -6,7 +6,8 @@ import java.util.Objects;
 /**
  * How a {@link RaftClient} works (ADR-0022): its retry {@code mode} (ADR-0016), its
  * {@code readMode} (ADR-0018), the {@code home} server it sends each read to first, only for
- * {@link ReadMode#FOLLOWER} reads, how many operations it keeps outstanding ({@code window}), the
+ * {@link ReadMode#FOLLOWER} and, since ADR-0035, {@link ReadMode#SERIALIZABLE} reads, how many operations it keeps
+ * outstanding ({@code window}), the
  * tick it starts at, and its retry {@code timeout} in ticks. With a {@code session} policy it
  * registers first and works in a registered session (ADR-0023); null keeps the implicit session of
  * a client that never registers.
@@ -20,8 +21,9 @@ public record ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home,
     public ClientPolicy {
         Objects.requireNonNull(mode, "mode");
         Objects.requireNonNull(readMode, "readMode");
-        if ((readMode == ReadMode.FOLLOWER) != (home != null)) {
-            throw new IllegalArgumentException("A client has a home server exactly when it reads at followers");
+        if (readMode.readsAtHome() != (home != null)) {
+            throw new IllegalArgumentException("A client has a home server exactly when it reads at followers or"
+                    + " serializably");
         }
         if (window < 1) {
             throw new IllegalArgumentException("A client keeps at least one operation outstanding, not " + window);
@@ -58,8 +60,16 @@ public record ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home,
 
     /** The same policy with follower reads, each sent first to {@code server}. */
     public ClientPolicy readingAt(NodeId server) {
-        return new ClientPolicy(mode, ReadMode.FOLLOWER, Objects.requireNonNull(server, "server"), window, start,
-                timeout, session, fifo);
+        return readingAt(server, ReadMode.FOLLOWER);
+    }
+
+    /**
+     * The same policy reading in {@code reads}, a mode that reads at a home ({@link ReadMode#FOLLOWER} or
+     * {@link ReadMode#SERIALIZABLE}), with each read sent first to {@code server} (ADR-0035).
+     */
+    public ClientPolicy readingAt(NodeId server, ReadMode reads) {
+        return new ClientPolicy(mode, reads, Objects.requireNonNull(server, "server"), window, start, timeout, session,
+                fifo);
     }
 
     /** The same policy with up to {@code operations} outstanding at once. */

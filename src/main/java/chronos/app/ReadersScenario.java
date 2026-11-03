@@ -26,13 +26,16 @@ import java.util.TreeMap;
  * {@link #READERS} readers on the next nodes, each reading {@code x} {@link #READS} times from
  * {@link #READS_FROM} with a window of {@link #WINDOW}. In {@link ReadMode#FOLLOWER} mode reader
  * {@code i} (from 1) reads at the server after the {@code i}th, wrapping around; in
- * {@link ReadMode#READ_INDEX} mode every reader reads at the leader. The run ends at
- * {@link #HORIZON}.
+ * {@link ReadMode#READ_INDEX} mode every reader reads at the leader. Since ADR-0035, in
+ * {@link ReadMode#SERIALIZABLE} mode reader {@code i} reads at the same server as in follower mode, which
+ * answers at once from its own state. The run ends at {@link #HORIZON}.
  */
 public final class ReadersScenario {
     public static final String NAME = "raft-readers";
-    /** The two modes compared: reads at the leader, and at followers. */
+    /** The two linearizable modes compared: reads at the leader, and at followers. */
     static final List<ReadMode> MODES = List.of(ReadMode.READ_INDEX, ReadMode.FOLLOWER);
+    /** Every mode the demo runs: {@link #MODES}, then serializable reads at the followers' homes (ADR-0035). */
+    static final List<ReadMode> ALL_MODES = List.of(ReadMode.READ_INDEX, ReadMode.FOLLOWER, ReadMode.SERIALIZABLE);
     static final List<String> WRITES = List.of("x=1", "x=2", "x=3", "x=4");
     static final int READERS = 3;
     static final int READS = 12;
@@ -49,11 +52,12 @@ public final class ReadersScenario {
     /** A finished run: the cluster, its event count, the writer, and the readers. */
     record Run(RaftCluster cluster, long events, NodeId writer, List<NodeId> readers) {}
 
-    /** One of {@link #MODES} by its label. */
+    /** One of {@link #ALL_MODES} by its label. */
     static ReadMode mode(String label) {
         ReadMode mode = ReadMode.parse(label);
-        if (!MODES.contains(mode)) {
-            throw new IllegalArgumentException("The readers demo compares read-index and follower, not " + label);
+        if (!ALL_MODES.contains(mode)) {
+            throw new IllegalArgumentException("The readers demo compares read-index, follower, and serializable, not "
+                    + label);
         }
         return mode;
     }
@@ -67,8 +71,9 @@ public final class ReadersScenario {
         if (nodes < MINIMUM_NODES) {
             throw new IllegalArgumentException(NAME + " needs at least " + MINIMUM_NODES + " nodes, not " + nodes);
         }
-        if (!MODES.contains(mode)) {
-            throw new IllegalArgumentException(NAME + " compares read-index and follower, not " + mode.label());
+        if (!ALL_MODES.contains(mode)) {
+            throw new IllegalArgumentException(NAME + " compares read-index, follower, and serializable, not "
+                    + mode.label());
         }
         var servers = new ArrayList<NodeId>();
         for (int number = 1; number <= nodes; number++) {
@@ -81,8 +86,8 @@ public final class ReadersScenario {
         var readers = new ArrayList<NodeId>();
         for (int reader = 1; reader <= READERS; reader++) {
             var policy = ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, READS_FROM.ticks(), TIMEOUT).withWindow(WINDOW);
-            if (mode == ReadMode.FOLLOWER) {
-                policy = policy.readingAt(servers.get(reader % nodes));
+            if (mode.readsAtHome()) {
+                policy = policy.readingAt(servers.get(reader % nodes), mode);
             }
             NodeId id = new NodeId(nodes + 1 + reader);
             readers.add(id);

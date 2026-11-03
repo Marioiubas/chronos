@@ -117,6 +117,10 @@ import java.util.TreeSet;
  * holds such a request like one of its own {@code READ_INDEX} queries and answers it with a
  * {@link RaftMessage.ReadIndexReply}.
  *
+ * <p>Serializable reads (v1.24, ADR-0035; Ongaro 2014, p. 72): any server answers a
+ * {@link ReadMode#SERIALIZABLE} query at once from its own state machine, whatever its role, with its hint; it asks
+ * nobody, so the answer may be stale.
+ *
  * <p>FIFO client order (v1.17, ADR-0028; Ongaro 2014, §11.1.2): a leader appends a request that names
  * the write before it only once it has that write, in its log or its state machine; until then it
  * holds the request back and observes {@link RequestHeld}. Appending a request appends the writes held
@@ -1447,7 +1451,8 @@ public final class RaftNode implements NodeBehavior {
     }
 
     /**
-     * A non-leader refuses with its hint, unless it serves a follower read (ADR-0022). A leader
+     * Any server answers a {@code SERIALIZABLE} query at once from its own state (ADR-0035). Otherwise a
+     * non-leader refuses with its hint, unless it serves a follower read (ADR-0022). A leader
      * answers a {@code LOCAL} query at once, and holds a {@code READ_INDEX} or {@code FOLLOWER} one
      * until it has committed an entry of its term (step 1 of Ongaro's §6.4) and a majority has
      * confirmed a probe round started for it (steps 2-3).
@@ -1455,6 +1460,10 @@ public final class RaftNode implements NodeBehavior {
     private void onClientQuery(NodeContext context, NodeId client, ClientQuery query) {
         if (servers.contains(client)) {
             throw new IllegalArgumentException("Client query from server " + client);
+        }
+        if (query.mode() == ReadMode.SERIALIZABLE) {
+            context.send(client, QueryReply.answer(query.sequence(), values.get(query.key()), lastApplied, hint()));
+            return;
         }
         if (query.mode() == ReadMode.FOLLOWER && role != Role.LEADER) {
             serveAtFollower(context, client, query);

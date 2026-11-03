@@ -65,7 +65,8 @@ public final class ExperimentCommandsTest {
     }
 
     private void catalogNamesTheDemosAndResolvesScripts() {
-        // Thirty-seven demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
+        // Thirty-nine demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
+        // The serializable readers demo follows the follower one (ADR-0035).
         // The automatic and down-server handover demos follow handover-lost-target (ADR-0033).
         // The FIFO pipeline demos follow the plain ones (ADR-0028), -fifo before the configuration's suffixes, and the
         // sessions demos with retried session requests follow the plain ones (ADR-0030), -retried likewise.
@@ -83,7 +84,8 @@ public final class ExperimentCommandsTest {
                     "catch-up-wide", "membership-add", "membership-remove",
                     "membership-remove-leader", "membership-add-ahead", "membership-replace",
                     "membership-replace-joint", "pipeline-1", "pipeline-2", "pipeline-4", "pipeline-8",
-                    "pipeline-1-fifo", "pipeline-2-fifo", "pipeline-4-fifo", "pipeline-8-fifo", "readers-read-index", "readers-follower", "sessions-stop", "sessions-reregister",
+                    "pipeline-1-fifo", "pipeline-2-fifo", "pipeline-4-fifo", "pipeline-8-fifo", "readers-read-index", "readers-follower",
+                    "readers-serializable", "sessions-stop", "sessions-reregister",
                     "sessions-stop-retried", "sessions-reregister-retried")) {
                 names.add(demo + suffix);
             }
@@ -411,8 +413,9 @@ public final class ExperimentCommandsTest {
             assertEquals(ScenarioCatalog.DEMO_SHAPE, demo.shape());
         }
         // The drift demos (ADR-0024) and the readers demos with read batching (ADR-0027) need three; the others come in
-        // blocks of thirty-seven per configuration, the four FIFO pipeline demos (ADR-0028) after the plain ones, and the
-        // sessions demos with retried session requests (ADR-0030) after the plain ones.
+        // blocks of thirty-nine per configuration, the four FIFO pipeline demos (ADR-0028) after the plain ones, the
+        // serializable readers demo (ADR-0035) after the follower one, and the sessions demos with retried session
+        // requests (ADR-0030) after the plain ones.
         assertEquals(96L, all.stream().filter(demo -> demo.name().startsWith("drift-")).count());
         assertTrue(all.stream().filter(demo -> demo.name().startsWith("drift-")).allMatch(demo -> demo.minimumNodes() == 3));
         assertEquals(16L, all.stream().filter(demo -> demo.name().endsWith("-batchreads")).count());
@@ -423,11 +426,11 @@ public final class ExperimentCommandsTest {
         var demos = all.stream().filter(demo -> !demo.name().startsWith("drift-") && !demo.name().endsWith("-batchreads")
                 && !demo.name().endsWith("-anchor")).toList();
         assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
-                3, 3, 3, 3, 3), demos.subList(0, 38).stream().map(Scenario::minimumNodes).toList());
-        assertEquals(8 * 38, demos.size());
+                3, 3, 3, 3, 3, 3), demos.subList(0, 39).stream().map(Scenario::minimumNodes).toList());
+        assertEquals(8 * 39, demos.size());
         for (int config = 1; config < 8; config++) {
-            assertEquals(demos.subList(0, 38).stream().map(Scenario::minimumNodes).toList(),
-                    demos.subList(38 * config, 38 * config + 38).stream().map(Scenario::minimumNodes).toList());
+            assertEquals(demos.subList(0, 39).stream().map(Scenario::minimumNodes).toList(),
+                    demos.subList(39 * config, 39 * config + 39).stream().map(Scenario::minimumNodes).toList());
         }
         // On a plan's cluster a demo takes its nodes and timing, and keeps its PreVote and CheckQuorum.
         var conditions = new NetworkConditions(3, 1, 100);

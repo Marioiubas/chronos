@@ -29,8 +29,9 @@ import java.util.TreeSet;
  *
  * <p>Since v1.11 (ADR-0022) its {@link ClientPolicy} says how it works. With a window above 1 it
  * keeps that many operations outstanding, each in a slot with its own retry timer, and sends
- * with each write its acknowledged floor. With {@link ReadMode#FOLLOWER} each read goes first to
- * the policy's home server. A window of 1 behaves exactly as before.
+ * with each write its acknowledged floor. With {@link ReadMode#FOLLOWER}, and since ADR-0035
+ * {@link ReadMode#SERIALIZABLE}, each read goes first to the policy's home server. A window of 1 behaves exactly as
+ * before.
  *
  * <p>Since v1.12 (ADR-0023) a client whose policy has a {@link SessionPolicy} registers at its start
  * tick, retrying like a write, and starts its operations once registered; its writes then name its
@@ -709,8 +710,9 @@ public final class RaftClient implements NodeBehavior {
         return policy.window() == 1 ? REQUEST_TIMER : REQUEST_TIMER + "-" + outstanding.slot;
     }
 
+    /** A read sent first to the home server: a follower read (ADR-0022) or a serializable one (ADR-0035). */
     private boolean followerRead(Outstanding outstanding) {
-        return policy.readMode() == ReadMode.FOLLOWER && isRead(operations.get(outstanding.operation));
+        return policy.readMode().readsAtHome() && isRead(operations.get(outstanding.operation));
     }
 
     /** Validates and appends an operation: a read of a valid key, or a write not seen before. */

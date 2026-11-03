@@ -341,6 +341,8 @@ public final class Chronos {
         // ADR-0031: a timeline with the committing series, its stall metrics after unconfirmed_ticks.
         verifyDemo(List.of("timeline", "src/test/fixtures/experiment-committing.plan"), "experiment-committing-timeline.csv",
                 "experiment-committing-timeline.csv");
+        // ADR-0035: serializable reads at the readers' homes.
+        verifyDemo(List.of("readers", "serializable"), "readers-serializable.trace", "readers-serializable-trace.txt");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 

@@ -7,7 +7,8 @@ import java.util.Objects;
 
 /**
  * What the laboratory shows about one client at one tick (ADR-0022): its read mode, its home
- * server for follower reads (null otherwise), its window, and every operation handed to it so
+ * server for follower reads and, since ADR-0035, serializable ones (null otherwise), its window, and every
+ * operation handed to it so
  * far, in order, with what became of it. Since ADR-0023 also whether it registers, its session
  * now (0 for none), and whether it stopped after its session expired.
  */
@@ -33,8 +34,9 @@ public record ClientView(NodeId id, ReadMode reads, NodeId home, int window, Lis
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(reads, "reads");
         operations = List.copyOf(operations);
-        if (window < 1 || (reads == ReadMode.FOLLOWER) != (home != null)) {
-            throw new IllegalArgumentException("A client has a window of at least 1, and a home exactly for follower reads");
+        if (window < 1 || reads.readsAtHome() != (home != null)) {
+            throw new IllegalArgumentException("A client has a window of at least 1, and a home exactly for follower"
+                    + " and serializable reads");
         }
         if (session < 0 || (!registers && (session != 0 || stopped)) || (stopped && session != 0)) {
             throw new IllegalArgumentException("Only a registering client has a session, and none once it stopped");

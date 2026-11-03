@@ -33,7 +33,8 @@ import java.util.stream.Stream;
  * {@code membership-add-ahead}, {@code membership-replace}, and {@code membership-replace-joint}, after
  * them; ADR-0032; since v1.11
  * {@code pipeline-1}, {@code pipeline-2}, {@code pipeline-4}, {@code pipeline-8},
- * {@code readers-read-index}, and {@code readers-follower}; ADR-0022; since v1.12 {@code sessions-stop}
+ * {@code readers-read-index}, and {@code readers-follower}; ADR-0022; since v1.24 {@code readers-serializable}, after
+ * them; ADR-0035; since v1.12 {@code sessions-stop}
  * and {@code sessions-reregister}; ADR-0023; since v1.19 {@code sessions-stop-retried} and
  * {@code sessions-reregister-retried}, after them, whose clients retry their registrations and
  * keep-alives; ADR-0030; {@code -retried} is a scenario parameter; since v1.17 {@code pipeline-1-fifo} to {@code pipeline-8-fifo},
@@ -93,7 +94,7 @@ final class ScenarioCatalog {
             OPTIONS.stream().map(config -> config.withVoteLease(true))).toList();
 
     /**
-     * The built-in demos by the names plans use, all thirty-eight in each of {@link #CONFIGS}, in
+     * The built-in demos by the names plans use, all thirty-nine in each of {@link #CONFIGS}, in
      * that order, and the sixteen drift demos after them in each configuration with a vote rule (the
      * leader's five rates, then the followers' three, for each read mode), then the
      * two readers demos with read batching, then the two catch-up demos with AppendEntries anchored at
@@ -177,7 +178,7 @@ final class ScenarioCatalog {
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
             }
-            for (ReadMode mode : ReadersScenario.MODES) {
+            for (ReadMode mode : ReadersScenario.ALL_MODES) {
                 demos.add(new Named(RaftReport.name("readers-" + mode.label(), config), DEMO_SHAPE,
                         ReadersScenario.MINIMUM_NODES, (conditions, shape) -> {
                             var run = ReadersScenario.run(mode, shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
