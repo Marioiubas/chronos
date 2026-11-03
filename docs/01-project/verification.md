@@ -9,6 +9,86 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.23 sizes-and-chunks gate — 2026-11-03 (pending)
+
+**Mutation probe** of the integrated code at `fea1f27` (the code of `77c0c4d`,
+v1.23 with its build audit's tests and the walkthrough's options; the commits
+after it add notes, EXP-0038's pre-registration, datasets, and results), from a
+clean worktree, with a no-op control that passed both `test` and `verify` (648
+tests). Whole-file mutants, three lists side by side under `nice`, each mutant
+once, under the fail-fast script `probe6.sh`: from 11:28 to 13:45 UTC on
+2026-10-28, when the container restarted, and resumed from each list's last
+result from 19:33 to 22:31 UTC on 2026-11-03. The 370 distinct tests named as a
+first failure each passed when run alone, first, in a fresh JVM, against the
+unchanged code.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| Sizes and the bandwidth: payloads in records, the delay's floor, the trace header | 7 | 7 |
+| Snapshot records and slices | 4 | 4 |
+| The follower's assembly: order, a gap, a duplicate, another snapshot, a crash, a covered snapshot | 8 | 8 |
+| The leader's chunks: one in flight, resumed from the answer, kept across compaction, forgotten, an answer as hearing | 17 | 15 |
+| A learner's progress: the slowest learner's records, the high-water mark | 11 | 10 |
+| The anchor: the sent index, the window, a refusal, a new leadership | 11 | 8 |
+| The monitor's final-state check | 2 | 2 |
+| Measurement, plans, the demo, and the laboratory | 16 | 16 |
+| **v1.23 total** (the builder's 68: the plan's 51, the plan audit's 11, and the builder's 6; the build audit's 8) | **76** | **70** |
+
+- **The six survivors are equivalent or efficiency only,** as argued before
+  the probe and checked by the build audit's harness (0 of 8 000 stories
+  differ for the five equivalents): `LC13` (a transfer kept below the next
+  index; a covering reply removes it), `AN6` (the sent index put, not raised;
+  each send reaches as far as the one before, and a refusal sets it anyway),
+  `X3` (no next-index guard on a chunk answer; a server no longer replicated
+  to has no transfer), `X40` (a refusal removes the sent index instead of
+  setting it to the match; below the snapshot both decide alike), and `GD1`
+  (no guard after the catch-up in a chunk answer; a round ends only on match
+  indexes). `BA7` (an anchored message's reach counted from the next index)
+  changes only how often a snapshot is sent, when the leader compacts again
+  inside the window; no test pins it.
+- **`AN7` is killed,** by the build audit's test of a new leadership: the
+  builder had argued it equivalent; the build audit found it observable.
+- **`LC12`** (a finished transfer not removed) **died by `verify` only,**
+  through the sizes plan's fixture, as the plan expected.
+
+**Regression** at `fea1f27`: v1.22's list of 1342, rebuilt against the new
+code (`regress_build.py`).
+- 1297 were rebuilt by the script. The placement check flagged 17; each was
+  the same edit at the same place, in code v1.23 reshaped (the snapshot's
+  install now goes through the chunk assembly, `RaftConfig` gained two
+  components, `ClusterShape` two fields).
+- 45 were re-targeted where v1.23 changed the lines they mutate: 27 by the
+  scratch script that repeats the same character edit, each checked by hand,
+  and 18 by hand. `ClusterShape.parse` became one loop over its optional
+  fields, the leader forgets a peer in one method, and the snapshot's install
+  goes through the chunk assembly.
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| Re-targeted | 45 | 45 |
+| v1.22's, as its probe ran them | 41 | 40 |
+| v1.21's | 63 | 60 |
+| v1.20's | 44 | 37 |
+| v1.19's | 68 | 66 |
+| v1.18's | 45 | 45 |
+| v1.17's | 41 | 41 |
+| v1.16 back to v1.5 | 995 | 981 |
+
+- **No new survivor.** The survivors are v1.22's `X9`, v1.21's three, v1.20's
+  seven, and v1.19's two equivalents, v1.15's `L4` (unreachable in a correct
+  run), and the equivalent mutants recorded before: v1.13's `L26r`; v1.12's
+  `L11`; v1.11's `W9`, `R3`, `R22`, `X7`, and `D15`; v1.10's `M63`; v1.9's
+  `S26`; v1.8's `T21` and `T25`; and v1.7's `Q17b` and `Q18`.
+- As before, these were killed by `verify` only:
+  - six earlier mutants;
+  - v1.17's `M25`;
+  - v1.19's `M27` and `M29`;
+  - v1.21's `B158`;
+  - v1.22's `BA6` and `BA7`.
+
+  `H1` and `H2` were killed by a hang. `C2r` stops the test runner while it
+  registers the cases.
+
 ## v1.22 automatic-transfer gate — 2026-10-27 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
