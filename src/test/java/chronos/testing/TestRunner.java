@@ -48,6 +48,7 @@ import chronos.experiment.SizesTest;
 import chronos.experiment.TimelineTest;
 import chronos.network.ClockTest;
 import chronos.network.FaultsAndInputsTest;
+import chronos.network.MeshTest;
 import chronos.network.NetworkValuesTest;
 import chronos.network.NodeFacilitiesTest;
 import chronos.network.BandwidthTest;
@@ -78,6 +79,7 @@ public final class TestRunner {
         cases.addAll(SplitMix64Test.cases());
         cases.addAll(NetworkValuesTest.cases());
         cases.addAll(TopologyTest.cases());
+        cases.addAll(MeshTest.cases());
         cases.addAll(TraceFormatTest.cases());
         cases.addAll(SimulatedNetworkTest.cases());
         cases.addAll(SeededNetworkTest.cases());
