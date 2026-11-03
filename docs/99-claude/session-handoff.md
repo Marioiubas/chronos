@@ -19,10 +19,11 @@ owner chose each milestone after the original roadmap ended at v1.0.
   its two plans, not run), and the
   [v1.24 journal](../07-journal/2026-10-27-v1.24-regions.md). EXP-0039 must be
   pre-registered (pushed) before any run on seeds 101–200, and HA1's two
-  `diff`s run before any hypothesis is read; then the build audit, Xvfb
-  walkthroughs with `regions=abbaa far=8 clients=3 reads=serializable` and
-  with `spares=1 regions=abbaab far=8`, and the gate, which regenerates every
-  committed dataset (EXP-0031's above all) with every option off.
+  `diff`s run before any hypothesis is read. The build audit is done (its
+  tests and ADR wording integrated); next the probe record, Xvfb walkthroughs
+  with `regions=abbaa far=8 clients=3 reads=serializable` and with `spares=1
+  regions=abbaab far=8`, and the gate, which regenerates every committed
+  dataset (EXP-0031's and EXP-0039's above all) with every option off.
 - **v1.23 message sizes and chunked snapshots:**
   [ADR-0034](../05-decisions/0034-message-sizes-and-chunked-snapshots.md),
   [EXP-0038](../06-experiments/EXP-0038-message-sizes-and-chunked-snapshots.md)
@@ -228,7 +229,9 @@ before the next. v1.18, clocks continued, v1.19, sessions continued, and
 v1.20, availability with client load, v1.21, membership continued, v1.22,
 transfers to an automatic target, and v1.23, message sizes and chunked
 snapshots, are complete; v1.24, per-link latency (servers in regions) and
-serializable reads, is next: built, and in its build audit. The owner and
+serializable reads, is built and integrated, and its experiment and gate come
+next; v1.25, reads that follow what a client has seen, is planned, audited, and
+being built. The owner and
 course items
 in the backlog (hosted CI, the explain-back, the presentation, the course
 rules, a real desktop display, a license) remain.

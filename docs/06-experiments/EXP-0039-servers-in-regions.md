@@ -198,7 +198,7 @@ batching leader in far messages.
   all 12 groups (lossy: 96, 98, 98 unbatched, 96, 100, 99 batched); HB6 in 100
   of 100 loss-free pairs; HB7 in 79 of 79 (smallest margin 484 ticks); first
   leader in `a` in 61, 70, 88 runs at jitter 0 and 59, 69, 87 at jitter 1 (far
-  2, 4, 8); HB9 (a) in 100 of 100 pairs in all 12 groups, (b) 99, 100, and 93
+  2, 4, 8); HB9 (a) in 100 of 100 pairs in all 12 comparisons, (b) 99, 100, and 93
   (the last lossy) at far 4, (c) 100, 100, 100 at far 8; runs with a stale
   serializable read 35 to 80 per group; `readers-follower` answered all 36
   reads in 176 of 200 loss-free runs at far 8 (batched: 170).

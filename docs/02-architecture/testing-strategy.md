@@ -1162,7 +1162,9 @@ would hide.
 - **Server and client** (`SerializableReadTest`, scripted peers with latency
   1): serializable reads answered at once by a follower, a candidate, a new
   leader before its no-op commits, and a transferring leader (with its target
-  as hint), a `read-index` query refused as before; a client that reads home
+  as hint), and, from the build audit, by a follower that knows no leader, one
+  holding part of a chunked snapshot, a spare never added, and a removed
+  server; a `read-index` query refused as before; a client that reads home
   first and at the next server after a timeout; the mode's predicates; a stale
   serializable read measured, not a violation, and a wrong value a violation;
   a property test on servers in regions under crashes, partitions, jitter, and
