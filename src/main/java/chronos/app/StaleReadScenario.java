@@ -10,8 +10,8 @@ import chronos.consensus.ReadMode;
 import chronos.consensus.Reads;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
+import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
-import chronos.network.Topology;
 import chronos.network.TraceEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -68,6 +68,11 @@ public final class StaleReadScenario {
 
     /** Runs the phases in time order; each decision uses only the state reached so far. */
     static Run run(ReadMode mode, int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
+        return run(mode, nodes, Mesh.uniform(latency), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh}: one latency for every link, or regions for the servers (ADR-0035). */
+    static Run run(ReadMode mode, int nodes, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
         if (nodes < MINIMUM_NODES) {
             throw new IllegalArgumentException(NAME + " needs at least " + MINIMUM_NODES + " nodes, not " + nodes);
         }
@@ -80,7 +85,7 @@ public final class StaleReadScenario {
         }
         NodeId writer = new NodeId(nodes + 1);
         NodeId reader = new NodeId(nodes + 2);
-        var cluster = RaftCluster.withClients(Topology.fullMesh(nodes + 2, latency), config, conditions, Map.of(
+        var cluster = RaftCluster.withClients(RaftScenario.topology(mesh, nodes, 2), config, conditions, Map.of(
                 writer, new RaftClient(servers, List.of(FIRST), RaftClient.Mode.EXACTLY_ONCE, mode, WRITE_AT.ticks(), TIMEOUT),
                 reader, new RaftClient(servers, List.of(READ), RaftClient.Mode.EXACTLY_ONCE, mode, READ_AT.ticks(), TIMEOUT)));
         var network = cluster.network();
@@ -105,8 +110,14 @@ public final class StaleReadScenario {
 
     /** The trace, per-node states, and a summary: the cut, each read's answer, and the monitor result. */
     public static List<String> render(ReadMode mode, RaftConfig config, NetworkConditions conditions) {
-        Run run = run(mode, config, conditions);
-        var lines = RaftReport.body(RaftReport.name(NAME + "-" + mode.label(), config), run.cluster(), run.events());
+        return render(mode, Mesh.uniform(RaftScenario.LATENCY), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh} (ADR-0035). */
+    public static List<String> render(ReadMode mode, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
+        Run run = run(mode, RaftScenario.NODES, mesh, config, conditions);
+        var lines = RaftReport.body(RaftReport.name(NAME + "-" + mode.label(), config, mesh), run.cluster(),
+                run.events());
         lines.add("# stale-read mode=" + mode.label() + (run.delay() > 0 ? " delay=" + run.delay() : "")
                 + " cut=" + run.oldLeader() + "," + run.reader() + "@" + CUT_AT.plus(run.delay()).ticks()
                 + " second-read=" + run.secondReadAt().ticks()

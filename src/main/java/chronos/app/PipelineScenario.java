@@ -10,8 +10,8 @@ import chronos.core.SimTime;
 import chronos.experiment.Metric;
 import chronos.experiment.RunMetrics;
 import chronos.experiment.ScenarioRun;
+import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
-import chronos.network.Topology;
 import chronos.network.TraceEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -75,6 +75,11 @@ public final class PipelineScenario {
 
     /** Like {@link #run(int, int, long, RaftConfig, NetworkConditions)}, the client with FIFO order or without (ADR-0028). */
     static Run run(int window, boolean fifo, int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
+        return run(window, fifo, nodes, Mesh.uniform(latency), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh}: one latency for every link, or regions for the servers (ADR-0035). */
+    static Run run(int window, boolean fifo, int nodes, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
         if (nodes < MINIMUM_NODES) {
             throw new IllegalArgumentException(NAME + " needs at least " + MINIMUM_NODES + " nodes, not " + nodes);
         }
@@ -85,7 +90,7 @@ public final class PipelineScenario {
         NodeId client = new NodeId(nodes + 1);
         var policy = ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, WRITES_FROM.ticks(), TIMEOUT).withWindow(window)
                 .withFifo(fifo);
-        var cluster = RaftCluster.withClients(Topology.fullMesh(nodes + 1, latency), config, conditions,
+        var cluster = RaftCluster.withClients(RaftScenario.topology(mesh, nodes, 1), config, conditions,
                 Map.of(client, new RaftClient(servers, writes(), policy)));
         long events = cluster.network().runUntil(HORIZON, RaftScenario.EVENT_BUDGET);
         return new Run(cluster, events, client);
@@ -101,9 +106,15 @@ public final class PipelineScenario {
      * {@code -fifo}, and the summary adds {@code fifo=on} and the write copies leaders held back.
      */
     public static List<String> render(int window, boolean fifo, RaftConfig config, NetworkConditions conditions) {
-        Run run = run(window, fifo, RaftScenario.NODES, RaftScenario.LATENCY, config, conditions);
+        return render(window, fifo, Mesh.uniform(RaftScenario.LATENCY), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh} (ADR-0035). */
+    public static List<String> render(int window, boolean fifo, Mesh mesh, RaftConfig config,
+            NetworkConditions conditions) {
+        Run run = run(window, fifo, RaftScenario.NODES, mesh, config, conditions);
         RaftCluster cluster = run.cluster();
-        var lines = RaftReport.body(RaftReport.name(NAME + "-" + window + (fifo ? "-fifo" : ""), config), cluster,
+        var lines = RaftReport.body(RaftReport.name(NAME + "-" + window + (fifo ? "-fifo" : ""), config, mesh), cluster,
                 run.events());
         var metrics = RunMetrics.of(new ScenarioRun(cluster, run.events()));
         NodeId reporter = cluster.currentLeader().orElse(cluster.members().getFirst());

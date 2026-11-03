@@ -5,6 +5,7 @@ import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftConfig;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
+import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +37,12 @@ public final class ReplicationScenario {
 
     /** Runs the phases in time order; each decision uses only the state reached so far. */
     static Run run(int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
-        var cluster = RaftScenario.cluster(NAME, nodes, MINIMUM_NODES, latency, config, conditions);
+        return run(nodes, Mesh.uniform(latency), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh}: one latency for every link, or regions for the servers (ADR-0035). */
+    static Run run(int nodes, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
+        var cluster = RaftScenario.cluster(NAME, nodes, MINIMUM_NODES, mesh, config, conditions);
         var network = cluster.network();
         var targets = new ArrayList<NodeId>();
         long events = network.runUntil(COMMAND_TIMES.get(0), RaftScenario.EVENT_BUDGET);
@@ -56,8 +62,13 @@ public final class ReplicationScenario {
 
     /** The trace, per-node states, and a replication summary with the invariant result. */
     public static List<String> render(RaftConfig config, NetworkConditions conditions) {
-        Run run = run(config, conditions);
-        var lines = RaftReport.body(RaftReport.name(NAME, config), run.cluster(), run.events());
+        return render(Mesh.uniform(RaftScenario.LATENCY), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh} (ADR-0035). */
+    public static List<String> render(Mesh mesh, RaftConfig config, NetworkConditions conditions) {
+        Run run = run(RaftScenario.NODES, mesh, config, conditions);
+        var lines = RaftReport.body(RaftReport.name(NAME, config, mesh), run.cluster(), run.events());
         var sent = new ArrayList<String>();
         for (int i = 0; i < COMMANDS.size(); i++) {
             sent.add(COMMANDS.get(i) + "@" + run.targets().get(i) + "@" + COMMAND_TIMES.get(i).ticks());

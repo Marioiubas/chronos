@@ -11,8 +11,8 @@ import chronos.core.SimTime;
 import chronos.experiment.Metric;
 import chronos.experiment.RunMetrics;
 import chronos.experiment.ScenarioRun;
+import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
-import chronos.network.Topology;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -128,6 +128,12 @@ public final class DriftScenario {
      */
     static Run run(ReadMode reads, Clock clock, int rate, int nodes, long latency, RaftConfig config,
             NetworkConditions conditions) {
+        return run(reads, clock, rate, nodes, Mesh.uniform(latency), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh}: one latency for every link, or regions for the servers (ADR-0035). */
+    static Run run(ReadMode reads, Clock clock, int rate, int nodes, Mesh mesh, RaftConfig config,
+            NetworkConditions conditions) {
         if (nodes < MINIMUM_NODES) {
             throw new IllegalArgumentException(NAME + " needs at least " + MINIMUM_NODES + " nodes, not " + nodes);
         }
@@ -146,7 +152,7 @@ public final class DriftScenario {
                 TIMEOUT)));
         clients.put(reader, new RaftClient(servers, List.of(), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, START,
                 TIMEOUT).withReads(reads)));
-        var cluster = RaftCluster.withClients(Topology.fullMesh(nodes + clients.size(), latency), leasing(config),
+        var cluster = RaftCluster.withClients(RaftScenario.topology(mesh, nodes, clients.size()), leasing(config),
                 conditions, clients);
         var network = cluster.network();
         for (int i = 0; i < WRITES_AT.size(); i++) {
@@ -183,12 +189,18 @@ public final class DriftScenario {
      */
     public static List<String> render(ReadMode reads, Clock clock, int rate, RaftConfig config,
             NetworkConditions conditions) {
-        Run run = run(reads, clock, rate, RaftScenario.NODES, RaftScenario.LATENCY, config, conditions);
+        return render(reads, clock, rate, Mesh.uniform(RaftScenario.LATENCY), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh} (ADR-0035). */
+    public static List<String> render(ReadMode reads, Clock clock, int rate, Mesh mesh, RaftConfig config,
+            NetworkConditions conditions) {
+        Run run = run(reads, clock, rate, RaftScenario.NODES, mesh, config, conditions);
         RaftCluster cluster = run.cluster();
         RaftConfig used = leasing(config);
         String variant = clock == Clock.FOLLOWERS ? "-followers" : "";
-        var lines = RaftReport.body(RaftReport.name(NAME + "-" + reads.label() + variant + "-" + rate, used), cluster,
-                run.events());
+        var lines = RaftReport.body(RaftReport.name(NAME + "-" + reads.label() + variant + "-" + rate, used, mesh),
+                cluster, run.events());
         var metrics = RunMetrics.of(new ScenarioRun(cluster, run.events()));
         var writes = new ArrayList<String>();
         for (int i = 1; i <= WRITES_AT.size(); i++) {

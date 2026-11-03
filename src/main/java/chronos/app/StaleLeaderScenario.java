@@ -7,6 +7,7 @@ import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftConfig;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
+import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
 import chronos.network.TraceEvent;
 import java.util.ArrayList;
@@ -46,7 +47,12 @@ public final class StaleLeaderScenario {
 
     /** Runs the phases in time order; each decision uses only the state reached so far. */
     static Run run(int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
-        var cluster = RaftScenario.cluster(NAME, nodes, MINIMUM_NODES, latency, config, conditions);
+        return run(nodes, Mesh.uniform(latency), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh}: one latency for every link, or regions for the servers (ADR-0035). */
+    static Run run(int nodes, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
+        var cluster = RaftScenario.cluster(NAME, nodes, MINIMUM_NODES, mesh, config, conditions);
         var network = cluster.network();
         Start start = PartitionScenario.runToFirstLeader(cluster, CUT_AT, HORIZON);
         long events = start.events();
@@ -71,8 +77,13 @@ public final class StaleLeaderScenario {
 
     /** The trace, per-node states, and a summary: each command's outcome, the leaders, and the monitor result. */
     public static List<String> render(RaftConfig config, NetworkConditions conditions) {
-        Run run = run(config, conditions);
-        var lines = RaftReport.body(RaftReport.name(NAME, config), run.cluster(), run.events());
+        return render(Mesh.uniform(RaftScenario.LATENCY), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh} (ADR-0035). */
+    public static List<String> render(Mesh mesh, RaftConfig config, NetworkConditions conditions) {
+        Run run = run(RaftScenario.NODES, mesh, config, conditions);
+        var lines = RaftReport.body(RaftReport.name(NAME, config, mesh), run.cluster(), run.events());
         lines.add("# stale-leader" + (run.delay() > 0 ? " delay=" + run.delay() : "")
                 + " old-leader=" + run.oldLeader()
                 + " commands=" + run.sent().stream().map(Sent::toString).collect(Collectors.joining(","))

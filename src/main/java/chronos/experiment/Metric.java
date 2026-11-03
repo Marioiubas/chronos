@@ -10,8 +10,9 @@ import java.util.Locale;
  * {@link Group#MEMBERSHIP} metrics (ADR-0021), the {@link Group#SESSIONS} and {@link Group#LOAD}
  * metrics (ADR-0022), the {@link Group#EXPIRY} metrics (ADR-0023), the {@link Group#LEASE} metrics
  * (ADR-0024), the {@link Group#ROUNDS} metrics (ADR-0027), the {@link Group#FIFO} metrics (ADR-0028), the
- * {@link Group#CLOCKS} metrics (ADR-0029), the {@link Group#RETENTION} metrics (ADR-0030), and the
- * {@link Group#SIZES} metrics (ADR-0034) are columns only in plans that ask for them.
+ * {@link Group#CLOCKS} metrics (ADR-0029), the {@link Group#RETENTION} metrics (ADR-0030), the
+ * {@link Group#SIZES} metrics (ADR-0034), and the {@link Group#PLACES} metrics (ADR-0035) are columns only in plans
+ * that ask for them.
  */
 public enum Metric {
     /** Scheduler events processed. */
@@ -171,7 +172,14 @@ public enum Metric {
      * recovered, summed over recoveries; missing when a recovered server did not get there before it crashed again
      * or the run ended.
      */
-    CATCH_UP_TICKS(Group.SIZES);
+    CATCH_UP_TICKS(Group.SIZES),
+    /**
+     * Messages handed to a link slower than the network's fastest (ADR-0035): on a mesh with regions, the messages
+     * between two regions; 0 when every link has the same latency. Counted when sent, as {@link #SENT} counts them.
+     */
+    FAR_MESSAGES(Group.PLACES),
+    /** The number of the first server observed leading, as {@link #FIRST_LEADER_TICK} dates it; missing without one. */
+    FIRST_LEADER(Group.PLACES);
 
     /**
      * Which metrics a plan gets: always {@link #RUN}; each other group with the plan line
@@ -179,7 +187,7 @@ public enum Metric {
      */
     public enum Group {
         RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP, SESSIONS, LOAD, EXPIRY, LEASE, ROUNDS, FIFO, CLOCKS,
-        RETENTION, SIZES;
+        RETENTION, SIZES, PLACES;
 
         /** The name a {@code metrics} line uses, for example {@code clients}. */
         public String label() {

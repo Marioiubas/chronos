@@ -6,6 +6,7 @@ import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftConfig;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
+import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
 import chronos.network.TraceEvent;
 import java.util.ArrayList;
@@ -106,7 +107,12 @@ public final class PartitionScenario {
      * unchanged, and {@link Run#delay()} records the wait.
      */
     static Run run(Placement placement, int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
-        var cluster = RaftScenario.cluster(NAME, nodes, MINIMUM_NODES, latency, config, conditions);
+        return run(placement, nodes, Mesh.uniform(latency), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh}: one latency for every link, or regions for the servers (ADR-0035). */
+    static Run run(Placement placement, int nodes, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
+        var cluster = RaftScenario.cluster(NAME, nodes, MINIMUM_NODES, mesh, config, conditions);
         var network = cluster.network();
         Start start = runToFirstLeader(cluster, PARTITION_AT, HORIZON);
         long events = start.events();
@@ -134,8 +140,14 @@ public final class PartitionScenario {
 
     /** The trace, per-node states, and a partition summary with the invariant result. */
     public static List<String> render(Placement placement, RaftConfig config, NetworkConditions conditions) {
-        Run run = run(placement, config, conditions);
-        var lines = RaftReport.body(RaftReport.name(NAME + "-" + placement.label(), config), run.cluster(), run.events());
+        return render(placement, Mesh.uniform(RaftScenario.LATENCY), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh} (ADR-0035). */
+    public static List<String> render(Placement placement, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
+        Run run = run(placement, RaftScenario.NODES, mesh, config, conditions);
+        var lines = RaftReport.body(RaftReport.name(NAME + "-" + placement.label(), config, mesh), run.cluster(),
+                run.events());
         var outcomes = new ArrayList<String>();
         for (Sent sent : run.sent()) {
             outcomes.add(sent.command() + ":" + (applied(run.cluster(), sent.command()) ? "applied" : "not-applied"));

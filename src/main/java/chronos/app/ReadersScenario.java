@@ -12,8 +12,8 @@ import chronos.core.SimTime;
 import chronos.experiment.Metric;
 import chronos.experiment.RunMetrics;
 import chronos.experiment.ScenarioRun;
+import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
-import chronos.network.Topology;
 import chronos.network.TraceEvent;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,7 +28,9 @@ import java.util.TreeMap;
  * {@code i} (from 1) reads at the server after the {@code i}th, wrapping around; in
  * {@link ReadMode#READ_INDEX} mode every reader reads at the leader. Since ADR-0035, in
  * {@link ReadMode#SERIALIZABLE} mode reader {@code i} reads at the same server as in follower mode, which
- * answers at once from its own state. The run ends at {@link #HORIZON}.
+ * answers at once from its own state; and on a mesh with regions every client sits with a server, the writer
+ * with n1 and reader {@code i} with the server it reads at in those two modes. The run ends at
+ * {@link #HORIZON}.
  */
 public final class ReadersScenario {
     public static final String NAME = "raft-readers";
@@ -43,7 +45,10 @@ public final class ReadersScenario {
     public static final SimTime WRITES_FROM = new SimTime(40);
     public static final SimTime READS_FROM = new SimTime(45);
     public static final SimTime HORIZON = new SimTime(300);
-    /** Longer than a follower read that waits for the next read-index request without faults (10 latencies). */
+    /**
+     * Longer than a follower read that waits for the next read-index request without faults (10 latencies) on one
+     * latency everywhere; on servers in regions a far leader can make reads wait longer (ADR-0035).
+     */
     static final long TIMEOUT = 40;
     static final int MINIMUM_NODES = 3;
 
@@ -68,6 +73,11 @@ public final class ReadersScenario {
     }
 
     static Run run(ReadMode mode, int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
+        return run(mode, nodes, Mesh.uniform(latency), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh}: one latency for every link, or regions for the servers (ADR-0035). */
+    static Run run(ReadMode mode, int nodes, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
         if (nodes < MINIMUM_NODES) {
             throw new IllegalArgumentException(NAME + " needs at least " + MINIMUM_NODES + " nodes, not " + nodes);
         }
@@ -93,7 +103,7 @@ public final class ReadersScenario {
             readers.add(id);
             clients.put(id, new RaftClient(servers, Collections.nCopies(READS, "?x"), policy));
         }
-        var cluster = RaftCluster.withClients(Topology.fullMesh(nodes + 1 + READERS, latency), config, conditions,
+        var cluster = RaftCluster.withClients(RaftScenario.topology(mesh, nodes, 1 + READERS), config, conditions,
                 clients);
         long events = cluster.network().runUntil(HORIZON, RaftScenario.EVENT_BUDGET);
         return new Run(cluster, events, writer, List.copyOf(readers));
@@ -101,9 +111,14 @@ public final class ReadersScenario {
 
     /** The trace, per-node states, and a summary: reads answered, staleness, latency, and the busiest server. */
     public static List<String> render(ReadMode mode, RaftConfig config, NetworkConditions conditions) {
-        Run run = run(mode, config, conditions);
+        return render(mode, Mesh.uniform(RaftScenario.LATENCY), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh} (ADR-0035). */
+    public static List<String> render(ReadMode mode, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
+        Run run = run(mode, RaftScenario.NODES, mesh, config, conditions);
         RaftCluster cluster = run.cluster();
-        var lines = RaftReport.body(RaftReport.name(NAME + "-" + mode.label(), config), cluster, run.events());
+        var lines = RaftReport.body(RaftReport.name(NAME + "-" + mode.label(), config, mesh), cluster, run.events());
         var metrics = RunMetrics.of(new ScenarioRun(cluster, run.events()));
         List<Reads.Outcome> reads = Reads.of(cluster.network().trace());
         lines.add("# readers mode=" + mode.label() + " writer=" + run.writer() + " readers=" + run.readers()

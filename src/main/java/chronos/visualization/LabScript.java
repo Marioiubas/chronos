@@ -45,7 +45,10 @@ import java.util.TreeMap;
  * the open registered sessions; it needs clients and a session timeout. Since ADR-0034 {@code bandwidth=B},
  * after the drift, limits every link to B records per tick; {@code chunk=C}, after the threshold, sends
  * snapshots in chunks of C records; and {@code anchor=on}, after {@code batchreads}, anchors AppendEntries at the
- * snapshot for a follower one reply behind.
+ * snapshot for a follower one reply behind. Since ADR-0035 {@code regions=LETTERS far=TICKS}, together, after the
+ * bandwidth (after the drift without one), places the servers (the members, then the spares) in regions,
+ * {@code latency} ticks apart within one and {@code far} between two; each client sits with the member it reads at
+ * in follower and serializable modes.
  */
 public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     public static final String SCHEMA = "chronos-lab/1";
@@ -83,8 +86,12 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     private static final String CHUNK = "chunk";
     /** ADR-0034: AppendEntries anchored at the snapshot for a follower one reply behind, {@code on} or {@code off}. */
     private static final String ANCHOR = "anchor";
-    private static final List<String> OPTIONAL_KEYS = List.of(DRIFT, BANDWIDTH, PREVOTE, CHECKQUORUM, LEASEVOTE,
-            SNAPSHOT, CHUNK, EXPIRY, MAX_SESSIONS, LEASE, BATCHREADS, ANCHOR, CLIENTS, READS, WINDOW, FIFO, SPARES);
+    /** ADR-0035: the optional regions of the servers and the latency between two; none by default. */
+    private static final String REGIONS = "regions";
+    private static final String FAR = "far";
+    private static final List<String> OPTIONAL_KEYS = List.of(DRIFT, BANDWIDTH, REGIONS, FAR, PREVOTE, CHECKQUORUM,
+            LEASEVOTE, SNAPSHOT, CHUNK, EXPIRY, MAX_SESSIONS, LEASE, BATCHREADS, ANCHOR, CLIENTS, READS, WINDOW, FIFO,
+            SPARES);
 
     public LabScript {
         Objects.requireNonNull(setup, "setup");
@@ -181,6 +188,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 + " jitter=" + conditions.maxJitterTicks() + " loss=" + conditions.lossPerMille()
                 + (conditions.maxDriftPerMille() > 0 ? " " + DRIFT + "=" + conditions.maxDriftPerMille() : "")
                 + (conditions.bandwidth() > 0 ? " " + BANDWIDTH + "=" + conditions.bandwidth() : "")
+                + (setup.mesh().isPlaced() ? " " + REGIONS + "=" + setup.regions() + " " + FAR + "=" + setup.far() : "")
                 + (config.preVote() ? " " + PREVOTE + "=on" : "")
                 + (config.checkQuorum() ? " " + CHECKQUORUM + "=on" : "")
                 + (config.voteLease() ? " " + LEASEVOTE + "=on" : "")
@@ -228,6 +236,11 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         String bandwidth = values.remove(BANDWIDTH);
         String chunk = values.remove(CHUNK);
         boolean anchor = isOn(ANCHOR, values.remove(ANCHOR));
+        String regions = values.remove(REGIONS);
+        String far = values.remove(FAR);
+        if ((regions == null) != (far == null) || (regions != null && regions.isEmpty())) {
+            throw new IllegalArgumentException("Expected regions=LETTERS and far=TICKS together");
+        }
         if (values.size() != HEADER_KEYS.size()) {
             throw new IllegalArgumentException("The header needs " + String.join(", ", HEADER_KEYS));
         }
@@ -245,10 +258,12 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         var conditions = new NetworkConditions(Long.parseLong(values.get("seed")),
                 Long.parseLong(values.get("jitter")), Integer.parseInt(values.get("loss")),
                 drift == null ? 0 : Integer.parseInt(drift), bandwidth == null ? 0 : Integer.parseInt(bandwidth));
-        return new LabSetup(Integer.parseInt(values.get("nodes")), Long.parseLong(values.get("latency")),
+        long latency = Long.parseLong(values.get("latency"));
+        return new LabSetup(Integer.parseInt(values.get("nodes")), latency,
                 config, conditions, clients == null ? 0 : Integer.parseInt(clients),
                 reads == null ? ReadMode.READ_INDEX : ReadMode.parse(reads), window == null ? 1 : Integer.parseInt(window),
-                spares == null ? 0 : Integer.parseInt(spares), fifo);
+                spares == null ? 0 : Integer.parseInt(spares), fifo, regions == null ? "" : regions,
+                far == null ? latency : Long.parseLong(far));
     }
 
     /** An optional field's value: missing or {@code off} is false, {@code on} is true. */

@@ -29,7 +29,9 @@ import chronos.consensus.SnapshotTaken;
 import chronos.consensus.Transfers;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
+import chronos.network.Link;
 import chronos.network.Message;
+import chronos.network.Topology;
 import chronos.network.TraceEvent;
 import java.util.Collection;
 import java.util.Collections;
@@ -71,6 +73,7 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         long rejected = 0;
         long finalTerm = 0;
         SimTime firstLeader = null;
+        NodeId firstLeaderNode = null;
         // Entries as (index, term, command) so equal commands at different positions stay distinct.
         var accepted = new TreeSet<String>();
         var applied = new TreeSet<String>();
@@ -142,10 +145,11 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                 }
                 case TraceEvent.Dropped _ -> dropped++;
                 case TraceEvent.Input _ -> commands++;
-                case TraceEvent.Observed(SimTime time, _, RaftState state) -> {
+                case TraceEvent.Observed(SimTime time, NodeId node, RaftState state) -> {
                     finalTerm = Math.max(finalTerm, state.term());
                     if (state.role() == Role.LEADER && firstLeader == null) {
                         firstLeader = time;
+                        firstLeaderNode = node;
                     }
                 }
                 case TraceEvent.Observed(_, _, CommandRejected _) -> rejected++;
@@ -277,6 +281,10 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         values.put(Metric.RECORDS_SENT, OptionalLong.of(records));
         values.put(Metric.SNAPSHOT_RECORDS, OptionalLong.of(snapshotRecords));
         values.put(Metric.CATCH_UP_TICKS, catchUpTicks(cluster.network().trace(), cluster.members()));
+        values.put(Metric.FAR_MESSAGES, OptionalLong.of(farMessages(cluster.network().trace(),
+                cluster.network().topology())));
+        values.put(Metric.FIRST_LEADER,
+                firstLeaderNode == null ? OptionalLong.empty() : OptionalLong.of(firstLeaderNode.number()));
         clocks(cluster, values);
         return new RunMetrics(values);
     }
@@ -379,6 +387,23 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         }
         recovering.remove(node);
         return time.ticks() - recovery[0];
+    }
+
+    /**
+     * ADR-0035: the messages handed to a link slower than the topology's fastest link; a message with no link counts
+     * in neither. On a mesh with regions these are the messages between two regions; when every link has the same
+     * latency there are none.
+     */
+    static long farMessages(List<TraceEvent> trace, Topology topology) {
+        long fastest = topology.links().stream().mapToLong(Link::latencyTicks).min().orElse(0);
+        long far = 0;
+        for (TraceEvent event : trace) {
+            if (event instanceof TraceEvent.Sent(_, Message message)
+                    && topology.latency(message.source(), message.destination()).orElse(fastest) > fastest) {
+                far++;
+            }
+        }
+        return far;
     }
 
     /** The fastest rate over the slowest, per thousand, rounded up. */

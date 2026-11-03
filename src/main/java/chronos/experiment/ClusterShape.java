@@ -1,10 +1,12 @@
 package chronos.experiment;
 
 import chronos.consensus.RaftConfig;
+import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 
@@ -15,10 +17,12 @@ import java.util.OptionalLong;
  * (ADR-0030), and optionally every link's bandwidth and a snapshot chunk (ADR-0034). A plan's
  * {@code cluster} lines name shapes; a scenario has its own for plans without them. Without a latency,
  * a scenario keeps its own, and likewise its threshold, its timeout, its bound, its bandwidth, and its
- * chunk.
+ * chunk. Since ADR-0035 a shape with a latency may place its servers in {@code regions}, one letter per
+ * server, with {@code far} ticks between two regions: then the latency is that within a region.
  */
 public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long heartbeat, OptionalLong latency,
-        OptionalInt snapshot, OptionalLong expiry, OptionalInt maxSessions, OptionalInt bandwidth, OptionalInt chunk) {
+        OptionalInt snapshot, OptionalLong expiry, OptionalInt maxSessions, OptionalInt bandwidth, OptionalInt chunk,
+        Optional<String> regions, OptionalLong far) {
     /** The identity columns a plan with {@code cluster} lines adds after {@code scenario}. */
     public static final List<String> COLUMNS = List.of("nodes", "timeout_min", "timeout_max", "heartbeat");
     /** The identity column after {@link #COLUMNS} when the plan's clusters name a latency. */
@@ -33,6 +37,8 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
     public static final String EXPIRY_COLUMN = "expiry";
     /** The identity column after the others when the plan's clusters name a bound on open sessions (ADR-0030). */
     public static final String MAX_SESSIONS_COLUMN = "max_sessions";
+    /** The identity columns right after the latency's when the plan's clusters place servers in regions (ADR-0035). */
+    public static final List<String> REGION_COLUMNS = List.of("regions", "far");
 
     public ClusterShape {
         Objects.requireNonNull(latency, "latency");
@@ -41,17 +47,40 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
         Objects.requireNonNull(maxSessions, "maxSessions");
         Objects.requireNonNull(bandwidth, "bandwidth");
         Objects.requireNonNull(chunk, "chunk");
+        Objects.requireNonNull(regions, "regions");
+        Objects.requireNonNull(far, "far");
         if (nodes < 1) {
             throw new IllegalArgumentException("A cluster needs at least one node");
         }
         if (latency.isPresent() && latency.getAsLong() < 1) {
             throw new IllegalArgumentException("A cluster's latency is at least 1 tick");
         }
+        if (regions.isPresent() != far.isPresent()) {
+            throw new IllegalArgumentException(TOGETHER);
+        }
+        if (regions.isPresent()) {
+            if (latency.isEmpty()) {
+                throw new IllegalArgumentException("A cluster with regions names its latency within a region too");
+            }
+            if (regions.get().length() != nodes) {
+                throw new IllegalArgumentException("regions=" + regions.get() + " places " + regions.get().length()
+                        + " servers, not " + nodes);
+            }
+            // Validate the letters and the latencies through the type that will use them (ADR-0035).
+            Mesh.placed(latency.getAsLong(), regions.get(), far.getAsLong());
+        }
         // Validate the timing, the threshold, the timeout, the bound, and the chunk through the type that will use
         // them, and the bandwidth through the network's conditions (ADR-0034).
         new RaftConfig(timeoutMin, timeoutMax, heartbeat, false, false, snapshot.orElse(0), false, expiry.orElse(0))
                 .withMaxSessions(maxSessions.orElse(0)).withSnapshotChunk(chunk.orElse(0));
         NetworkConditions.FIXED.withBandwidth(bandwidth.orElse(0));
+    }
+
+    /** A shape without regions, as before ADR-0035. */
+    public ClusterShape(int nodes, long timeoutMin, long timeoutMax, long heartbeat, OptionalLong latency,
+            OptionalInt snapshot, OptionalLong expiry, OptionalInt maxSessions, OptionalInt bandwidth, OptionalInt chunk) {
+        this(nodes, timeoutMin, timeoutMax, heartbeat, latency, snapshot, expiry, maxSessions, bandwidth, chunk,
+                Optional.empty(), OptionalLong.empty());
     }
 
     /** A shape without a bandwidth or a snapshot chunk, as before ADR-0034. */
@@ -87,37 +116,46 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
     /** The same shape with every link's latency set to {@code ticks}. */
     public ClusterShape withLatency(long ticks) {
         return new ClusterShape(nodes, timeoutMin, timeoutMax, heartbeat, OptionalLong.of(ticks), snapshot, expiry,
-                maxSessions, bandwidth, chunk);
+                maxSessions, bandwidth, chunk, regions, far);
     }
 
     /** The same shape with a snapshot threshold of {@code entries}; 0 never compacts. */
     public ClusterShape withSnapshot(int entries) {
         return new ClusterShape(nodes, timeoutMin, timeoutMax, heartbeat, latency, OptionalInt.of(entries), expiry,
-                maxSessions, bandwidth, chunk);
+                maxSessions, bandwidth, chunk, regions, far);
     }
 
     /** The same shape with a session timeout of {@code ticks}; 0 never expires a session (ADR-0023). */
     public ClusterShape withExpiry(long ticks) {
         return new ClusterShape(nodes, timeoutMin, timeoutMax, heartbeat, latency, snapshot, OptionalLong.of(ticks),
-                maxSessions, bandwidth, chunk);
+                maxSessions, bandwidth, chunk, regions, far);
     }
 
     /** The same shape with at most {@code sessions} registered sessions open at once; 0 sets no bound (ADR-0030). */
     public ClusterShape withMaxSessions(int sessions) {
         return new ClusterShape(nodes, timeoutMin, timeoutMax, heartbeat, latency, snapshot, expiry,
-                OptionalInt.of(sessions), bandwidth, chunk);
+                OptionalInt.of(sessions), bandwidth, chunk, regions, far);
     }
 
     /** The same shape with every link carrying at most {@code records} per tick; 0 sets no limit (ADR-0034). */
     public ClusterShape withBandwidth(int records) {
         return new ClusterShape(nodes, timeoutMin, timeoutMax, heartbeat, latency, snapshot, expiry, maxSessions,
-                OptionalInt.of(records), chunk);
+                OptionalInt.of(records), chunk, regions, far);
     }
 
     /** The same shape with snapshots sent in chunks of at most {@code records} records; 0 sends them whole (ADR-0034). */
     public ClusterShape withChunk(int records) {
         return new ClusterShape(nodes, timeoutMin, timeoutMax, heartbeat, latency, snapshot, expiry, maxSessions,
-                bandwidth, OptionalInt.of(records));
+                bandwidth, OptionalInt.of(records), regions, far);
+    }
+
+    /**
+     * The same shape with its servers in {@code letters}, one region per server, and {@code ticks} between two
+     * regions (ADR-0035); it needs a latency, the latency within a region.
+     */
+    public ClusterShape withRegions(String letters, long ticks) {
+        return new ClusterShape(nodes, timeoutMin, timeoutMax, heartbeat, latency, snapshot, expiry, maxSessions,
+                bandwidth, chunk, Optional.of(letters), OptionalLong.of(ticks));
     }
 
     /** {@code conditions} with this shape's bandwidth when it names one (ADR-0034); unchanged otherwise. */
@@ -128,6 +166,15 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
     /** This shape's latency, or {@code own}, the scenario's, when it names none. */
     public long latencyOr(long own) {
         return latency.orElse(own);
+    }
+
+    /**
+     * The links a scenario builds on this shape (ADR-0035): its regions, with its latency within one and its far
+     * latency between two; else one latency for every link, its own or {@code own}, the scenario's.
+     */
+    public Mesh meshOr(long own) {
+        return regions.isPresent() ? Mesh.placed(latency.getAsLong(), regions.get(), far.getAsLong())
+                : Mesh.uniform(latencyOr(own));
     }
 
     /**
@@ -144,12 +191,14 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
 
     /**
      * {@link #COLUMNS}, followed by {@link #LATENCY_COLUMN} when this shape names a latency, then
-     * {@link #SNAPSHOT_COLUMN} when it names a threshold, then {@link #EXPIRY_COLUMN} when it names
-     * a timeout.
+     * {@link #REGION_COLUMNS} when it names regions (ADR-0035), then {@link #BANDWIDTH_COLUMN},
+     * {@link #SNAPSHOT_COLUMN}, {@link #CHUNK_COLUMN}, {@link #EXPIRY_COLUMN}, and {@link #MAX_SESSIONS_COLUMN}, each
+     * when it names that field.
      */
     public List<String> columns() {
         var columns = new ArrayList<>(COLUMNS);
         latency.ifPresent(ticks -> columns.add(LATENCY_COLUMN));
+        regions.ifPresent(letters -> columns.addAll(REGION_COLUMNS));
         bandwidth.ifPresent(records -> columns.add(BANDWIDTH_COLUMN));
         snapshot.ifPresent(entries -> columns.add(SNAPSHOT_COLUMN));
         chunk.ifPresent(records -> columns.add(CHUNK_COLUMN));
@@ -163,6 +212,7 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
         var cells = new ArrayList<>(List.of(Integer.toString(nodes), Long.toString(timeoutMin),
                 Long.toString(timeoutMax), Long.toString(heartbeat)));
         latency.ifPresent(ticks -> cells.add(Long.toString(ticks)));
+        regions.ifPresent(letters -> cells.addAll(List.of(letters, Long.toString(far.getAsLong()))));
         bandwidth.ifPresent(records -> cells.add(Integer.toString(records)));
         snapshot.ifPresent(entries -> cells.add(Integer.toString(entries)));
         chunk.ifPresent(records -> cells.add(Integer.toString(records)));
@@ -173,11 +223,13 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
 
     /**
      * The plan text after {@code cluster}, for example {@code nodes=5 timeout=20-40 heartbeat=8 latency=2},
+     * {@code nodes=5 timeout=20-40 heartbeat=8 latency=2 regions=abbaa far=8},
      * {@code nodes=5 timeout=20-40 heartbeat=8 snapshot=16}, or {@code nodes=5 timeout=20-40 heartbeat=8 expiry=60}.
      */
     public String format() {
         return "nodes=" + nodes + " timeout=" + timeoutMin + "-" + timeoutMax + " heartbeat=" + heartbeat
                 + (latency.isPresent() ? " latency=" + latency.getAsLong() : "")
+                + (regions.isPresent() ? " regions=" + regions.get() + " far=" + far.getAsLong() : "")
                 + (bandwidth.isPresent() ? " bandwidth=" + bandwidth.getAsInt() : "")
                 + (snapshot.isPresent() ? " snapshot=" + snapshot.getAsInt() : "")
                 + (chunk.isPresent() ? " chunk=" + chunk.getAsInt() : "")
@@ -187,12 +239,13 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
 
     /**
      * A short name for files, for example {@code n5-t20-40-h8}, or {@code n5-t20-40-h8-lat2} with a
-     * latency ({@code l} already names the loss in chart files), then {@code -snap16} with a threshold,
-     * then {@code -exp60} with a session timeout.
+     * latency ({@code l} already names the loss in chart files), then {@code -regions-abbaa-far8} with regions
+     * (ADR-0035), then {@code -snap16} with a threshold, then {@code -exp60} with a session timeout.
      */
     public String tag() {
         return "n" + nodes + "-t" + timeoutMin + "-" + timeoutMax + "-h" + heartbeat
                 + (latency.isPresent() ? "-lat" + latency.getAsLong() : "")
+                + (regions.isPresent() ? "-regions-" + regions.get() + "-far" + far.getAsLong() : "")
                 + (bandwidth.isPresent() ? "-bw" + bandwidth.getAsInt() : "")
                 + (snapshot.isPresent() ? "-snap" + snapshot.getAsInt() : "")
                 + (chunk.isPresent() ? "-chunk" + chunk.getAsInt() : "")
@@ -200,7 +253,10 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
                 + (maxSessions.isPresent() ? "-max" + maxSessions.getAsInt() : "");
     }
 
-    /** Reads the text {@link #format()} writes, with the fields in that order. */
+    /**
+     * Reads the text {@link #format()} writes, with the fields in that order; {@code regions=} and {@code far=} come
+     * together, right after the latency (ADR-0035).
+     */
     public static ClusterShape parse(String text) {
         String[] fields = text.split(" ", -1);
         if (fields.length < 3 || !fields[0].startsWith("nodes=") || !fields[1].startsWith("timeout=")
@@ -214,11 +270,22 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
         var shape = new ClusterShape(Integer.parseInt(fields[0].substring("nodes=".length())), Long.parseLong(timeout[0]),
                 Long.parseLong(timeout[1]), Long.parseLong(fields[2].substring("heartbeat=".length())));
         int field = 3;
+        String letters = null; // ADR-0035: the regions, held until far= arrives
         for (String key : OPTIONAL_FIELDS) {
             if (field < fields.length && fields[field].startsWith(key + "=")) {
                 String value = fields[field].substring(key.length() + 1);
                 shape = switch (key) {
                     case "latency" -> shape.withLatency(Long.parseLong(value));
+                    case "regions" -> {
+                        letters = value;
+                        yield shape;
+                    }
+                    case "far" -> {
+                        if (letters == null) {
+                            throw new IllegalArgumentException(TOGETHER);
+                        }
+                        yield shape.withRegions(letters, Long.parseLong(value));
+                    }
                     case "bandwidth" -> shape.withBandwidth(Integer.parseInt(value));
                     case "snapshot" -> shape.withSnapshot(Integer.parseInt(value));
                     case "chunk" -> shape.withChunk(Integer.parseInt(value));
@@ -231,15 +298,22 @@ public record ClusterShape(int nodes, long timeoutMin, long timeoutMax, long hea
         if (field != fields.length) {
             throw syntax();
         }
+        if (letters != null && shape.regions().isEmpty()) {
+            throw new IllegalArgumentException(TOGETHER);
+        }
         return shape;
     }
 
     /** The optional fields of a cluster line, in the order they must appear. */
-    private static final List<String> OPTIONAL_FIELDS = List.of("latency", "bandwidth", "snapshot", "chunk", "expiry",
-            "maxsessions");
+    private static final List<String> OPTIONAL_FIELDS = List.of("latency", "regions", "far", "bandwidth", "snapshot",
+            "chunk", "expiry", "maxsessions");
+
+    /** ADR-0035: regions without the latency between two, or the reverse. */
+    private static final String TOGETHER = "A cluster names its regions and the latency between them together";
 
     private static IllegalArgumentException syntax() {
         return new IllegalArgumentException("Expected cluster nodes=N timeout=MIN-MAX heartbeat=TICKS [latency=TICKS]"
-                + " [bandwidth=RECORDS] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [maxsessions=N]");
+                + " [regions=LETTERS far=TICKS] [bandwidth=RECORDS] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS]"
+                + " [maxsessions=N]");
     }
 }

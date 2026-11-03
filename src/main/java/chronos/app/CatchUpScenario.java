@@ -11,8 +11,8 @@ import chronos.core.SimTime;
 import chronos.experiment.Metric;
 import chronos.experiment.RunMetrics;
 import chronos.experiment.ScenarioRun;
+import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
-import chronos.network.Topology;
 import chronos.network.TraceEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -85,8 +85,16 @@ public final class CatchUpScenario {
         return run(false, nodes, latency, config, conditions);
     }
 
-    /** Runs the phases in time order; each decision uses only the state reached so far. */
+    /** Like the other, with every link taking {@code latency}. */
     static Run run(boolean wide, int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
+        return run(wide, nodes, Mesh.uniform(latency), config, conditions);
+    }
+
+    /**
+     * Runs the phases in time order; each decision uses only the state reached so far. The links are {@code mesh}'s:
+     * one latency for every link, or regions for the servers, the writer with n1 (ADR-0035).
+     */
+    static Run run(boolean wide, int nodes, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
         if (nodes < MINIMUM_NODES) {
             throw new IllegalArgumentException(NAME + " needs at least " + MINIMUM_NODES + " nodes, not " + nodes);
         }
@@ -95,7 +103,7 @@ public final class CatchUpScenario {
             servers.add(new NodeId(number));
         }
         NodeId client = new NodeId(nodes + 1);
-        var cluster = RaftCluster.withClients(Topology.fullMesh(nodes + 1, latency), config, conditions, Map.of(
+        var cluster = RaftCluster.withClients(RaftScenario.topology(mesh, nodes, 1), config, conditions, Map.of(
                 client, new RaftClient(servers, List.of(), RaftClient.Mode.EXACTLY_ONCE, WRITES_FROM.ticks(), TIMEOUT)));
         var network = cluster.network();
         for (int write = 0; write < WRITES; write++) {
@@ -119,9 +127,15 @@ public final class CatchUpScenario {
 
     /** Like {@link #render(RaftConfig, NetworkConditions)}, with a key per write when {@code wide} (ADR-0034). */
     public static List<String> render(boolean wide, RaftConfig config, NetworkConditions conditions) {
-        Run run = run(wide, config, conditions);
+        return render(wide, Mesh.uniform(RaftScenario.LATENCY), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh} (ADR-0035). */
+    public static List<String> render(boolean wide, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
+        Run run = run(wide, RaftScenario.NODES, mesh, config, conditions);
         RaftCluster cluster = run.cluster();
-        var lines = RaftReport.body(RaftReport.name(wide ? NAME + "-wide" : NAME, config), cluster, run.events());
+        var lines = RaftReport.body(RaftReport.name(wide ? NAME + "-wide" : NAME, config, mesh), cluster,
+                run.events());
         var metrics = RunMetrics.of(new ScenarioRun(cluster, run.events()));
         lines.add("# catch-up" + (run.delay() > 0 ? " delay=" + run.delay() : "")
                 + " leader=" + run.leader()

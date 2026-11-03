@@ -23,8 +23,8 @@ import chronos.experiment.RunMetrics;
 import chronos.experiment.ScenarioRun;
 import chronos.experiment.TimeMetric;
 import chronos.experiment.Timeline;
+import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
-import chronos.network.Topology;
 import chronos.network.TraceEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -116,6 +116,11 @@ public final class MembershipScenario {
 
     /** Runs the phases in time order; each decision uses only the state reached so far. */
     static Run run(Variant variant, int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
+        return run(variant, nodes, Mesh.uniform(latency), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh}: one latency for every link, or regions for the servers (ADR-0035). */
+    static Run run(Variant variant, int nodes, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
         if (nodes < MINIMUM_NODES) {
             throw new IllegalArgumentException(NAME + "-" + variant.label() + " needs at least " + MINIMUM_NODES
                     + " nodes, not " + nodes);
@@ -132,7 +137,7 @@ public final class MembershipScenario {
         var members = new ArrayList<>(servers);
         members.removeAll(spares);
         NodeId client = new NodeId(nodes + 1);
-        var cluster = RaftCluster.withSpares(Topology.fullMesh(nodes + 1, latency), config, conditions, Map.of(
+        var cluster = RaftCluster.withSpares(RaftScenario.topology(mesh, nodes, 1), config, conditions, Map.of(
                 client, new RaftClient(servers, List.of(), RaftClient.Mode.EXACTLY_ONCE, WRITES_FROM.ticks(), TIMEOUT)),
                 spares);
         var network = cluster.network();
@@ -227,9 +232,14 @@ public final class MembershipScenario {
 
     /** The trace, per-node states, and a summary: the request, how the change went, its cost, and the monitor result. */
     public static List<String> render(Variant variant, RaftConfig config, NetworkConditions conditions) {
-        Run run = run(variant, config, conditions);
+        return render(variant, Mesh.uniform(RaftScenario.LATENCY), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh} (ADR-0035). */
+    public static List<String> render(Variant variant, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
+        Run run = run(variant, RaftScenario.NODES, mesh, config, conditions);
         RaftCluster cluster = run.cluster();
-        var lines = RaftReport.body(RaftReport.name(NAME + "-" + variant.label(), config), cluster, run.events());
+        var lines = RaftReport.body(RaftReport.name(NAME + "-" + variant.label(), config, mesh), cluster, run.events());
         var scenarioRun = new ScenarioRun(cluster, run.events());
         var metrics = RunMetrics.of(scenarioRun);
         lines.add("# membership variant=" + variant.label() + (run.delay() > 0 ? " delay=" + run.delay() : "")

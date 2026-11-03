@@ -57,7 +57,8 @@ import java.util.stream.Stream;
  * setup keeps its cluster and options but takes each run's seed and conditions. A plan's
  * {@code cluster} lines replace the nodes and timing of either kind (ADR-0015), and the
  * latency (ADR-0017), the snapshot threshold (ADR-0020), the session timeout (ADR-0023), and the
- * bound on open sessions (ADR-0030) if they name them. A bound needs a scenario whose clients register
+ * bound on open sessions (ADR-0030) if they name them, and since ADR-0035 the regions of the servers and the latency
+ * between two. A bound needs a scenario whose clients register
  * under it: a {@code sessions-*} demo, or a script with clients and a session timeout.
  */
 final class ScenarioCatalog {
@@ -101,7 +102,8 @@ final class ScenarioCatalog {
      * the snapshot (ADR-0034). Each runs on {@link #DEMO_SHAPE} unless a plan names a
      * cluster, whose timing then replaces the configuration's and keeps its PreVote,
      * CheckQuorum, vote lease, and read batching settings. Its latency, if it names one, replaces
-     * {@link RaftScenario#LATENCY} (ADR-0017), its snapshot threshold, if it names one, the
+     * {@link RaftScenario#LATENCY} (ADR-0017), and its regions, if it names them, place the servers, near within a
+     * region and far between two (ADR-0035); its snapshot threshold, if it names one, the
      * configuration's 0 (ADR-0020), and its session timeout, if it names one, the scenario's own:
      * {@link SessionsScenario#EXPIRY} for the sessions demos, 0 for the others (ADR-0023).
      */
@@ -110,13 +112,13 @@ final class ScenarioCatalog {
         for (RaftConfig config : CONFIGS) {
             demos.add(new Named(RaftReport.name("raft", config), DEMO_SHAPE, RaftScenario.MINIMUM_NODES,
                     (conditions, shape) -> {
-                        var run = RaftScenario.run(shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
+                        var run = RaftScenario.run(shape.nodes(), shape.meshOr(RaftScenario.LATENCY),
                                 shape.applyTo(config), conditions);
                         return new ScenarioRun(run.cluster(), run.events());
                     }));
             demos.add(new Named(RaftReport.name("replicate", config), DEMO_SHAPE, ReplicationScenario.MINIMUM_NODES,
                     (conditions, shape) -> {
-                        var run = ReplicationScenario.run(shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
+                        var run = ReplicationScenario.run(shape.nodes(), shape.meshOr(RaftScenario.LATENCY),
                                 shape.applyTo(config), conditions);
                         return new ScenarioRun(run.cluster(), run.events());
                     }));
@@ -124,7 +126,7 @@ final class ScenarioCatalog {
             demos.add(partition(PartitionScenario.Placement.MAJORITY_LEADER, config));
             demos.add(new Named(RaftReport.name("stale-leader", config), DEMO_SHAPE, StaleLeaderScenario.MINIMUM_NODES,
                     (conditions, shape) -> {
-                        var run = StaleLeaderScenario.run(shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
+                        var run = StaleLeaderScenario.run(shape.nodes(), shape.meshOr(RaftScenario.LATENCY),
                                 shape.applyTo(config), conditions);
                         return new ScenarioRun(run.cluster(), run.events());
                     }));
@@ -132,7 +134,7 @@ final class ScenarioCatalog {
                 demos.add(new Named(RaftReport.name("client-" + mode.label(), config), DEMO_SHAPE,
                         ClientScenario.MINIMUM_NODES, (conditions, shape) -> {
                             var run = ClientScenario.run(mode, shape.nodes(),
-                                    shape.latencyOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
+                                    shape.meshOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
             }
@@ -140,7 +142,7 @@ final class ScenarioCatalog {
                 demos.add(new Named(RaftReport.name("stale-read-" + mode.label(), config), DEMO_SHAPE,
                         StaleReadScenario.MINIMUM_NODES, (conditions, shape) -> {
                             var run = StaleReadScenario.run(mode, shape.nodes(),
-                                    shape.latencyOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
+                                    shape.meshOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
             }
@@ -148,7 +150,7 @@ final class ScenarioCatalog {
                 demos.add(new Named(RaftReport.name("handover-" + variant.label(), config), DEMO_SHAPE,
                         variant.minimumNodes(), (conditions, shape) -> {
                             var run = HandoverScenario.run(variant, shape.nodes(),
-                                    shape.latencyOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
+                                    shape.meshOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
             }
@@ -158,15 +160,15 @@ final class ScenarioCatalog {
                 demos.add(new Named(RaftReport.name("membership-" + variant.label(), config), DEMO_SHAPE,
                         MembershipScenario.MINIMUM_NODES, (conditions, shape) -> {
                             var run = MembershipScenario.run(variant, shape.nodes(),
-                                    shape.latencyOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
+                                    shape.meshOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
             }
             for (int window : PipelineScenario.WINDOWS) {
                 demos.add(new Named(RaftReport.name("pipeline-" + window, config), DEMO_SHAPE,
                         PipelineScenario.MINIMUM_NODES, (conditions, shape) -> {
-                            var run = PipelineScenario.run(window, shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
-                                    shape.applyTo(config), conditions);
+                            var run = PipelineScenario.run(window, false, shape.nodes(),
+                                    shape.meshOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
             }
@@ -174,14 +176,14 @@ final class ScenarioCatalog {
                 demos.add(new Named(RaftReport.name("pipeline-" + window + "-fifo", config), DEMO_SHAPE,
                         PipelineScenario.MINIMUM_NODES, (conditions, shape) -> {
                             var run = PipelineScenario.run(window, true, shape.nodes(),
-                                    shape.latencyOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
+                                    shape.meshOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
             }
             for (ReadMode mode : ReadersScenario.ALL_MODES) {
                 demos.add(new Named(RaftReport.name("readers-" + mode.label(), config), DEMO_SHAPE,
                         ReadersScenario.MINIMUM_NODES, (conditions, shape) -> {
-                            var run = ReadersScenario.run(mode, shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
+                            var run = ReadersScenario.run(mode, shape.nodes(), shape.meshOr(RaftScenario.LATENCY),
                                     shape.applyTo(config), conditions);
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
@@ -191,7 +193,7 @@ final class ScenarioCatalog {
                     demos.add(new Named(RaftReport.name(SESSIONS_PREFIX + afterExpiry.label() + (retried ? "-retried" : ""),
                             config), DEMO_SHAPE, SessionsScenario.MINIMUM_NODES, (conditions, shape) -> {
                                 var run = SessionsScenario.run(afterExpiry, retried, shape.nodes(),
-                                        shape.latencyOr(RaftScenario.LATENCY),
+                                        shape.meshOr(RaftScenario.LATENCY),
                                         shape.applyTo(config.withSessionTimeout(SessionsScenario.EXPIRY)), conditions);
                                 return new ScenarioRun(run.cluster(), run.events());
                             }));
@@ -202,8 +204,8 @@ final class ScenarioCatalog {
                     for (int rate : DriftScenario.RATES) {
                         demos.add(new Named(RaftReport.name("drift-" + mode.label() + "-" + rate, config), DEMO_SHAPE,
                                 DriftScenario.MINIMUM_NODES, (conditions, shape) -> {
-                                    var run = DriftScenario.run(mode, rate, shape.nodes(),
-                                            shape.latencyOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
+                                    var run = DriftScenario.run(mode, DriftScenario.Clock.LEADER, rate, shape.nodes(),
+                                            shape.meshOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
                                     return new ScenarioRun(run.cluster(), run.events());
                                 }));
                     }
@@ -214,7 +216,7 @@ final class ScenarioCatalog {
                         demos.add(new Named(RaftReport.name("drift-" + mode.label() + "-followers-" + rate, config),
                                 DEMO_SHAPE, DriftScenario.MINIMUM_NODES, (conditions, shape) -> {
                                     var run = DriftScenario.run(mode, DriftScenario.Clock.FOLLOWERS, rate,
-                                            shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
+                                            shape.nodes(), shape.meshOr(RaftScenario.LATENCY),
                                             shape.applyTo(config), conditions);
                                     return new ScenarioRun(run.cluster(), run.events());
                                 }));
@@ -225,7 +227,7 @@ final class ScenarioCatalog {
             for (ReadMode mode : ReadersScenario.MODES) {
                 demos.add(new Named(RaftReport.name("readers-" + mode.label(), batching), DEMO_SHAPE,
                         ReadersScenario.MINIMUM_NODES, (conditions, shape) -> {
-                            var run = ReadersScenario.run(mode, shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
+                            var run = ReadersScenario.run(mode, shape.nodes(), shape.meshOr(RaftScenario.LATENCY),
                                     shape.applyTo(batching), conditions);
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
@@ -241,9 +243,10 @@ final class ScenarioCatalog {
     /**
      * A lab script replayed with each run's seed and conditions instead of its own. Its own
      * cluster is its header's nodes and timing; on a plan's cluster it takes that cluster's
-     * nodes and timing, its latency if it names one (ADR-0017), and its snapshot threshold if it
-     * names one (ADR-0020), and keeps its PreVote, CheckQuorum, and vote lease settings, actions,
-     * and end.
+     * nodes and timing, its latency and regions if it names them (ADR-0017, ADR-0035), and its snapshot threshold
+     * if it names one (ADR-0020), and keeps its PreVote, CheckQuorum, and vote lease settings, actions,
+     * and end. A script whose header places its servers in regions keeps its own links and is refused a cluster line
+     * that names a latency.
      */
     static Scenario script(String name, LabScript script) {
         LabSetup setup = script.setup();
@@ -255,8 +258,15 @@ final class ScenarioCatalog {
                         throw new IllegalArgumentException(name + " has " + (setup.spares() > 0 ? "spares" : "clients")
                                 + " and runs only on its own " + setup.nodes() + " members, not " + shape.nodes());
                     }
-                    var onShape = setup.on(shape.nodes(), shape.latencyOr(setup.latency()),
-                            shape.applyTo(setup.config()), conditions);
+                    if (setup.mesh().isPlaced() && shape.latency().isPresent()) {
+                        // ADR-0035: a script whose servers sit in regions keeps its own links.
+                        throw new IllegalArgumentException(name + " places its servers in regions and runs only on its"
+                                + " own links, not on a cluster line that names a latency");
+                    }
+                    var onShape = setup.mesh().isPlaced() ? setup.on(shape.nodes(), setup.mesh(),
+                            shape.applyTo(setup.config()), conditions)
+                            : setup.on(shape.nodes(), shape.meshOr(setup.latency()), shape.applyTo(setup.config()),
+                                    conditions);
                     LabSession session = LabSession.replay(new LabScript(onShape, script.actions(), script.end()));
                     return new ScenarioRun(session.cluster(), session.events());
                 });
@@ -326,7 +336,7 @@ final class ScenarioCatalog {
     private static Scenario catchUp(boolean wide, RaftConfig config) {
         return new Named(RaftReport.name(wide ? "catch-up-wide" : "catch-up", config), DEMO_SHAPE,
                 CatchUpScenario.MINIMUM_NODES, (conditions, shape) -> {
-                    var run = CatchUpScenario.run(wide, shape.nodes(), shape.latencyOr(RaftScenario.LATENCY),
+                    var run = CatchUpScenario.run(wide, shape.nodes(), shape.meshOr(RaftScenario.LATENCY),
                             shape.applyTo(config), conditions);
                     return new ScenarioRun(run.cluster(), run.events());
                 });
@@ -336,7 +346,7 @@ final class ScenarioCatalog {
         return new Named(RaftReport.name("partition-" + placement.label(), config), DEMO_SHAPE,
                 PartitionScenario.MINIMUM_NODES, (conditions, shape) -> {
                     var run = PartitionScenario.run(placement, shape.nodes(),
-                            shape.latencyOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
+                            shape.meshOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
                     return new ScenarioRun(run.cluster(), run.events());
                 });
     }

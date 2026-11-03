@@ -16,8 +16,8 @@ import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.experiment.TimeMetric;
 import chronos.experiment.Timeline;
+import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
-import chronos.network.Topology;
 import chronos.network.TraceEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,7 +50,8 @@ public final class HandoverScenario {
     /**
      * ADR-0033: how many minimum election timeouts the server after L has been down when a {@code down-}
      * variant's leader is asked to transfer. Two are enough for the leader to know, on any cluster whose
-     * latency and jitter together stay below one: its last reply has then aged past the leader's window.
+     * largest link latency and jitter together stay below one (on servers in regions, the far latency; ADR-0035):
+     * its last reply has then aged past the leader's window.
      */
     static final long DOWN_TIMEOUTS = 2;
 
@@ -132,6 +133,11 @@ public final class HandoverScenario {
 
     /** Runs the phases in time order; each decision uses only the state reached so far. */
     static Run run(Variant variant, int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
+        return run(variant, nodes, Mesh.uniform(latency), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh}: one latency for every link, or regions for the servers (ADR-0035). */
+    static Run run(Variant variant, int nodes, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
         if (nodes < variant.minimumNodes()) {
             throw new IllegalArgumentException(NAME + "-" + variant.label() + " needs at least " + variant.minimumNodes()
                     + " nodes, not " + nodes);
@@ -141,7 +147,7 @@ public final class HandoverScenario {
             servers.add(new NodeId(number));
         }
         NodeId client = new NodeId(nodes + 1);
-        var cluster = RaftCluster.withClients(Topology.fullMesh(nodes + 1, latency), config, conditions, Map.of(
+        var cluster = RaftCluster.withClients(RaftScenario.topology(mesh, nodes, 1), config, conditions, Map.of(
                 client, new RaftClient(servers, List.of(), RaftClient.Mode.EXACTLY_ONCE, WRITES_FROM.ticks(), TIMEOUT)));
         var network = cluster.network();
         for (int write = 0; write < WRITES; write++) {
@@ -187,9 +193,14 @@ public final class HandoverScenario {
 
     /** The trace, per-node states, and a summary: the maintenance, the transfer, the cost, and the monitor result. */
     public static List<String> render(Variant variant, RaftConfig config, NetworkConditions conditions) {
-        Run run = run(variant, config, conditions);
+        return render(variant, Mesh.uniform(RaftScenario.LATENCY), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh} (ADR-0035). */
+    public static List<String> render(Variant variant, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
+        Run run = run(variant, RaftScenario.NODES, mesh, config, conditions);
         RaftCluster cluster = run.cluster();
-        var lines = RaftReport.body(RaftReport.name(NAME + "-" + variant.label(), config), cluster, run.events());
+        var lines = RaftReport.body(RaftReport.name(NAME + "-" + variant.label(), config, mesh), cluster, run.events());
         var network = cluster.network();
         var timeline = Timeline.of(network.trace(), cluster.members(), network.now().ticks(),
                 cluster.config().electionTimeoutMin());

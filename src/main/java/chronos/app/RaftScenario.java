@@ -4,6 +4,7 @@ import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftConfig;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
+import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
 import chronos.network.SimulatedNetwork;
 import chronos.network.Topology;
@@ -41,10 +42,30 @@ public final class RaftScenario {
      */
     static RaftCluster cluster(String scenario, int nodes, int minimum, long latency, RaftConfig config,
             NetworkConditions conditions) {
+        return cluster(scenario, nodes, minimum, Mesh.uniform(latency), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh}: one latency for every link, or regions for the servers (ADR-0035). */
+    static RaftCluster cluster(String scenario, int nodes, int minimum, Mesh mesh, RaftConfig config,
+            NetworkConditions conditions) {
         if (nodes < minimum) {
             throw new IllegalArgumentException(scenario + " needs at least " + minimum + " nodes, not " + nodes);
         }
-        return new RaftCluster(Topology.fullMesh(nodes, latency), config, conditions);
+        return new RaftCluster(topology(mesh, nodes, 0), config, conditions);
+    }
+
+    /**
+     * The demos' full mesh of {@code servers} servers and then {@code clients} clients (ADR-0035): without regions
+     * every link takes the mesh's latency, as {@link Topology#fullMesh} builds it; with regions, which must name
+     * every server, client {@code i} (from 1) sits in the region of server ((i - 1) mod servers) + 1, the server a
+     * follower-reading client of the readers demo reads at.
+     */
+    static Topology topology(Mesh mesh, int servers, int clients) {
+        if (mesh.isPlaced() && mesh.regions().length() != servers) {
+            throw new IllegalArgumentException("regions=" + mesh.regions() + " places " + mesh.regions().length()
+                    + " servers, not " + servers);
+        }
+        return mesh.topology(servers + clients, servers);
     }
 
     /** A finished run: the cluster, its scheduler event count, and the crashed leader if any. */
@@ -61,7 +82,12 @@ public final class RaftScenario {
 
     /** Runs to {@link #CRASH_AT}, crashes whichever node then leads, and continues to {@link #HORIZON}. */
     static Run run(int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
-        var cluster = cluster(NAME, nodes, MINIMUM_NODES, latency, config, conditions);
+        return run(nodes, Mesh.uniform(latency), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh} (ADR-0035). */
+    static Run run(int nodes, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
+        var cluster = cluster(NAME, nodes, MINIMUM_NODES, mesh, config, conditions);
         long events = cluster.network().runUntil(CRASH_AT, EVENT_BUDGET);
         Optional<NodeId> leader = cluster.currentLeader();
         leader.ifPresent(id -> cluster.network().scheduleCrash(CRASH_AT, id));
@@ -71,8 +97,13 @@ public final class RaftScenario {
 
     /** The trace, per-node states, and a Raft summary with the invariant result. */
     public static List<String> render(RaftConfig config, NetworkConditions conditions) {
-        Run run = run(config, conditions);
-        var lines = RaftReport.body(RaftReport.name(NAME, config), run.cluster(), run.events());
+        return render(Mesh.uniform(LATENCY), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh} (ADR-0035). */
+    public static List<String> render(Mesh mesh, RaftConfig config, NetworkConditions conditions) {
+        Run run = run(NODES, mesh, config, conditions);
+        var lines = RaftReport.body(RaftReport.name(NAME, config, mesh), run.cluster(), run.events());
         lines.add("# raft crash=" + run.crashedLeader().map(id -> id + "@" + CRASH_AT.ticks()).orElse("none")
                 + " leaders=" + RaftReport.leaders(run.cluster()) + " " + RaftReport.invariants(run.cluster()));
         return List.copyOf(lines);

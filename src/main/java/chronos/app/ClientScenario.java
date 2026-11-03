@@ -10,8 +10,8 @@ import chronos.consensus.RaftConfig;
 import chronos.consensus.RaftNode;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
+import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
-import chronos.network.Topology;
 import chronos.network.TraceEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,6 +61,11 @@ public final class ClientScenario {
      * link, the client's included, has {@code latency} ticks.
      */
     static Run run(RaftClient.Mode mode, int nodes, long latency, RaftConfig config, NetworkConditions conditions) {
+        return run(mode, nodes, Mesh.uniform(latency), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh}: one latency for every link, or regions for the servers (ADR-0035). */
+    static Run run(RaftClient.Mode mode, int nodes, Mesh mesh, RaftConfig config, NetworkConditions conditions) {
         if (nodes < MINIMUM_NODES) {
             throw new IllegalArgumentException(NAME + " needs at least " + MINIMUM_NODES + " nodes, not " + nodes);
         }
@@ -69,7 +74,7 @@ public final class ClientScenario {
             servers.add(new NodeId(number));
         }
         NodeId client = new NodeId(nodes + 1);
-        var cluster = RaftCluster.withClients(Topology.fullMesh(nodes + 1, latency), config, conditions,
+        var cluster = RaftCluster.withClients(RaftScenario.topology(mesh, nodes, 1), config, conditions,
                 Map.of(client, new RaftClient(servers, COMMANDS, mode, START_AT.ticks(), TIMEOUT)));
         var network = cluster.network();
         long events = network.runUntil(START_AT, RaftScenario.EVENT_BUDGET);
@@ -87,8 +92,15 @@ public final class ClientScenario {
 
     /** The trace, per-node states, and a summary: the crash, each command's fate, and the monitor result. */
     public static List<String> render(RaftClient.Mode mode, RaftConfig config, NetworkConditions conditions) {
-        Run run = run(mode, config, conditions);
-        var lines = RaftReport.body(RaftReport.name(NAME + "-" + mode.label(), config), run.cluster(), run.events());
+        return render(mode, Mesh.uniform(RaftScenario.LATENCY), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh} (ADR-0035). */
+    public static List<String> render(RaftClient.Mode mode, Mesh mesh, RaftConfig config,
+            NetworkConditions conditions) {
+        Run run = run(mode, RaftScenario.NODES, mesh, config, conditions);
+        var lines = RaftReport.body(RaftReport.name(NAME + "-" + mode.label(), config, mesh), run.cluster(),
+                run.events());
         var fates = new ArrayList<String>();
         for (String command : COMMANDS) {
             fates.add(command + ":" + outcome(run.cluster(), command) + ":executed=" + executions(run.cluster(), command));

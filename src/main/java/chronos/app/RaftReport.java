@@ -7,6 +7,7 @@ import chronos.consensus.RaftInvariants;
 import chronos.consensus.RaftNode;
 import chronos.consensus.RaftState;
 import chronos.core.NodeId;
+import chronos.network.Mesh;
 import chronos.network.SimulatedNetwork;
 import chronos.network.TraceFormat;
 import java.util.ArrayList;
@@ -39,6 +40,14 @@ final class RaftReport {
                 + (config.maxSessions() > 0 ? "-maxsessions" + config.maxSessions() : "")
                 + (config.leaseBound() > 0 ? "-lease" + config.leaseBound() : "")
                 + (config.batchReads() ? "-batchreads" : "") + (config.snapshotAnchor() ? "-anchor" : "");
+    }
+
+    /**
+     * {@link #name(String, RaftConfig)}, then {@code -regions-R-farF} when the mesh places its servers in regions R
+     * with F ticks between two (ADR-0035), after every configuration suffix.
+     */
+    static String name(String base, RaftConfig config, Mesh mesh) {
+        return name(base, config) + (mesh.isPlaced() ? "-regions-" + mesh.regions() + "-far" + mesh.far() : "");
     }
 
     /**

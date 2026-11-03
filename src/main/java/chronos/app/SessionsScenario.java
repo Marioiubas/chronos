@@ -11,8 +11,8 @@ import chronos.core.SimTime;
 import chronos.experiment.Metric;
 import chronos.experiment.RunMetrics;
 import chronos.experiment.ScenarioRun;
+import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
-import chronos.network.Topology;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap;
@@ -79,6 +79,12 @@ public final class SessionsScenario {
      */
     static Run run(SessionPolicy.AfterExpiry afterExpiry, boolean retried, int nodes, long latency, RaftConfig config,
             NetworkConditions conditions) {
+        return run(afterExpiry, retried, nodes, Mesh.uniform(latency), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh}: one latency for every link, or regions for the servers (ADR-0035). */
+    static Run run(SessionPolicy.AfterExpiry afterExpiry, boolean retried, int nodes, Mesh mesh, RaftConfig config,
+            NetworkConditions conditions) {
         if (nodes < MINIMUM_NODES) {
             throw new IllegalArgumentException(NAME + " needs at least " + MINIMUM_NODES + " nodes, not " + nodes);
         }
@@ -106,7 +112,7 @@ public final class SessionsScenario {
             }
             clients.put(id, new RaftClient(servers, commands, policy(VISITORS_AT.get(visitor), quiet)));
         }
-        var cluster = RaftCluster.withClients(Topology.fullMesh(nodes + clients.size(), latency), config, conditions,
+        var cluster = RaftCluster.withClients(RaftScenario.topology(mesh, nodes, clients.size()), config, conditions,
                 clients);
         var network = cluster.network();
         network.scheduleInput(Y_AT, cutOff, new ClientCommand("y=1"));
@@ -133,10 +139,16 @@ public final class SessionsScenario {
     /** Like {@link #render(SessionPolicy.AfterExpiry, RaftConfig, NetworkConditions)}, with retried session requests or not (ADR-0030). */
     public static List<String> render(SessionPolicy.AfterExpiry afterExpiry, boolean retried, RaftConfig config,
             NetworkConditions conditions) {
-        Run run = run(afterExpiry, retried, RaftScenario.NODES, RaftScenario.LATENCY, config, conditions);
+        return render(afterExpiry, retried, Mesh.uniform(RaftScenario.LATENCY), config, conditions);
+    }
+
+    /** Like the other, on {@code mesh} (ADR-0035). */
+    public static List<String> render(SessionPolicy.AfterExpiry afterExpiry, boolean retried, Mesh mesh,
+            RaftConfig config, NetworkConditions conditions) {
+        Run run = run(afterExpiry, retried, RaftScenario.NODES, mesh, config, conditions);
         RaftCluster cluster = run.cluster();
-        var lines = RaftReport.body(RaftReport.name(NAME + "-" + afterExpiry.label() + (retried ? "-retried" : ""), config),
-                cluster, run.events());
+        var lines = RaftReport.body(RaftReport.name(NAME + "-" + afterExpiry.label() + (retried ? "-retried" : ""),
+                config, mesh), cluster, run.events());
         var metrics = RunMetrics.of(new ScenarioRun(cluster, run.events()));
         var fates = new ArrayList<String>();
         for (String command : List.of("x=5", "y=1", "z=1")) {
