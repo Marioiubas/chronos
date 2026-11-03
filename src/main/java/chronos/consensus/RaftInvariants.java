@@ -44,7 +44,8 @@ import java.util.TreeSet;
  *   <li>Read values (ADR-0018): an answered read's value is the key's value in the
  *       executed log at the read's index.</li>
  *   <li>Linearizable reads (ADR-0018, ADR-0022): a {@link ReadMode#READ_INDEX} or
- *       {@link ReadMode#FOLLOWER} read is never stale ({@link Reads}). A {@link ReadMode#LOCAL}
+ *       {@link ReadMode#FOLLOWER} read is never stale ({@link Reads}), nor a {@link ReadMode#LEASE} one
+ *       (ADR-0024): a stale lease read is a violation whatever broke the bound. A {@link ReadMode#LOCAL}
  *       read may be.</li>
  *   <li>Transfer discipline (ADR-0019): a node starts a leadership transfer only while it is
  *       observed leading that term, only to another member of its latest membership (ADR-0033;

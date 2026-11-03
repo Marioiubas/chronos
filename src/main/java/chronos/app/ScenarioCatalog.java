@@ -93,10 +93,11 @@ final class ScenarioCatalog {
             OPTIONS.stream().map(config -> config.withVoteLease(true))).toList();
 
     /**
-     * The built-in demos by the names plans use, all twenty-nine in each of {@link #CONFIGS}, in
+     * The built-in demos by the names plans use, all thirty-eight in each of {@link #CONFIGS}, in
      * that order, and the sixteen drift demos after them in each configuration with a vote rule (the
      * leader's five rates, then the followers' three, for each read mode), then the
-     * two readers demos with read batching. Each runs on {@link #DEMO_SHAPE} unless a plan names a
+     * two readers demos with read batching, then the two catch-up demos with AppendEntries anchored at
+     * the snapshot (ADR-0034). Each runs on {@link #DEMO_SHAPE} unless a plan names a
      * cluster, whose timing then replaces the configuration's and keeps its PreVote,
      * CheckQuorum, vote lease, and read batching settings. Its latency, if it names one, replaces
      * {@link RaftScenario#LATENCY} (ADR-0017), its snapshot threshold, if it names one, the
