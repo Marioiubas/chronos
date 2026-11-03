@@ -3,7 +3,7 @@ title: "EXP-0039 — Servers in regions, and serializable reads at a near server
 type: experiment
 status: planned
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-11-03
 tags: [chronos]
 ---
 
@@ -268,6 +268,7 @@ Not run yet.
 | Date | Revision | Outcome |
 |---|---|---|
 | 2026-10-28 | — | Planned; hypotheses committed before the first run |
+| 2026-11-03 | `a592202` | Pre-registered: the record with the build audit's one wording fix, and the two plans, pushed before any run on seeds 101–200 |
 
 [EXP-0026](EXP-0026-pipelining-and-follower-reads.md) ·
 [EXP-0031](EXP-0031-one-round-for-many-reads.md) ·
