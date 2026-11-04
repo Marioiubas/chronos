@@ -3,7 +3,7 @@ title: "Domain model and state ownership"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-28
+updated: 2026-11-03
 tags: [chronos]
 ---
 
@@ -66,6 +66,10 @@ tags: [chronos]
 | `RaftMessage.InstallSnapshot` (offset, done) | ADR-0020's snapshot message; since ADR-0034 also a chunk: the records from `offset`, `done` on the last; prints as before when whole | Value record with a second constructor |
 | `Snapshot.records()`, `slice`, `append` | ADR-0034: a snapshot's records (keys, clients, registered sessions; the header is not one), a part of them, and two parts joined; `append` refuses another header or a record already held | Behavior on an immutable value record |
 | private `RaftNode.ChunkedTransfer`; `partialSnapshot`, `sentIndex`, `heldRecords` | ADR-0034: a leader's transfer to a peer (a snapshot and an offset), the part a follower holds, the highest index a leader sent each peer, and each peer's most records held since its match index grew; all volatile | Private record and fields in the server that owns them |
+| `ClientPolicy.seen`; `ClientQuery.seen`, `ClientRequest.seen`, `RequestId.seen` | ADR-0036: whether a client tracks the highest log index it has seen, and the index it sent with a query, a request, or a copy of one (`OptionalLong`, empty for a client that does not track; printed only when present); `RequestId.identity()` drops it | Value-record components with custom `toString`s |
+| `ClientReply.index` | ADR-0036: the log index of the entry whose application a success answers, for a request that carried `seen`; 0 otherwise | Value-record component |
+| `QueryHeld` | ADR-0036: a server did not answer a query at once because it had applied less than its client had seen (a serializable query held, a local or lease query served by ReadIndex) | Value record implementing `Observation` |
+| `Reads.Before` | ADR-0036: what a client had seen when it sent a query (its highest acknowledged own write's first execution, its highest answer, whether the query was tracked), kept per client and sequence number by `Reads` | Value record |
 | `RaftNode.AppliedState` | ADR-0034: a server's state machine (keys, sessions and floors, registered sessions, commands executed), compared by the final-state check | Public value record |
 
 [Current class diagram](../09-diagrams/current-class-diagram.md).

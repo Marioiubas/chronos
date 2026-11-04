@@ -3,7 +3,7 @@ title: "Current UML class diagram"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-28
+updated: 2026-11-03
 tags: [chronos]
 ---
 
@@ -1781,3 +1781,74 @@ itself. `RaftNode` answers a `SERIALIZABLE` query in one branch at the top of
 its query handler; `RunMetrics` counts `far_messages` from the trace and the
 topology and names the `first_leader`
 ([ADR-0035](../05-decisions/0035-servers-in-regions.md)).
+
+## Reads that follow what a client has seen (v1.25)
+
+```mermaid
+classDiagram
+    class ClientPolicy {
+        <<record>>
+        +boolean seen
+        +withSeen(boolean) ClientPolicy
+    }
+    class ClientQuery {
+        <<record>>
+        +OptionalLong seen
+        +seenIndex() long
+    }
+    class ClientRequest {
+        <<record>>
+        +OptionalLong seen
+    }
+    class RequestId {
+        <<record>>
+        +OptionalLong seen
+        +identity() RequestId
+    }
+    class ClientReply {
+        <<record>>
+        +long index
+        +success(long, NodeId, long)$ ClientReply
+    }
+    class QueryHeld {
+        <<record>>
+        +NodeId client
+        +long sequence
+        +ReadMode mode
+        +long seen
+        +long applied
+    }
+    class Before {
+        <<record>>
+        +long ownWrite
+        +long answered
+        +boolean tracked
+    }
+    class RaftClient {
+        -long seen
+        +seen() long
+        -seenToSend() OptionalLong
+    }
+    class ReadBackScenario {
+        +run(ReadMode, boolean, int, Mesh, RaftConfig, NetworkConditions)$ Run
+        +render(ReadMode, boolean, Mesh, RaftConfig, NetworkConditions)$ List~String~
+    }
+    RaftClient --> ClientPolicy : seen
+    RaftClient ..> ClientQuery : sends seen
+    RaftClient ..> ClientRequest : sends seen
+    RaftNode ..> RequestId : keeps the copy's seen
+    RaftNode ..> ClientReply : a success names its index
+    RaftNode ..> QueryHeld : observes
+    Reads *-- Before : one per query sent
+    RaftInvariants ..> Before : tracked reads
+    ReadBackScenario ..> ClientPolicy : withSeen
+    LabSetup ..> ClientPolicy : withSeen
+```
+
+`QueryHeld` implements `Observation`; `Before` is a record nested in `Reads`,
+whose `Outcome` carries the `Before` of the query that was answered. A held
+serializable query waits in `RaftNode`'s `readsToApply`, the list of granted
+follower reads, and is answered by the same `answerAppliedReads`; a local or
+lease query below `seen` joins the ReadIndex path. `RunMetrics` counts
+`missed_own_writes` and `backward_reads` from the outcomes and `held_reads` from
+`QueryHeld` ([ADR-0036](../05-decisions/0036-reads-that-follow-what-a-client-has-seen.md)).

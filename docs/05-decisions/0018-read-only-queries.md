@@ -3,7 +3,7 @@ title: "ADR-0018 — Read-only queries with several clients (v1.7)"
 type: adr
 status: accepted
 created: 2026-10-21
-updated: 2026-10-21
+updated: 2026-11-03
 tags: [chronos]
 ---
 
@@ -213,6 +213,11 @@ the dissertation's example.
 Extends [ADR-0016](0016-client-retries-and-deduplication.md) (clients),
 [ADR-0013](0013-checkquorum.md) (the stale-leader scenario), and
 [ADR-0011](0011-experiment-runner.md) (metrics). Source: Ongaro 2014, §6.4.
+
+Later (2026-11-03): for a client that tracks the highest index it has seen
+([ADR-0036](0036-reads-that-follow-what-a-client-has-seen.md)), a leader that
+has applied less than that index serves a `local` query by ReadIndex instead of
+answering it at once.
 
 ## Implementation notes (2026-10-21)
 

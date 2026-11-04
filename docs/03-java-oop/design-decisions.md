@@ -3,7 +3,7 @@ title: "OOP design decisions mapped to code"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-28
+updated: 2026-11-03
 tags: [chronos]
 ---
 
@@ -1327,6 +1327,39 @@ Message sizes, a bandwidth, snapshots in chunks, and an anchored
 - **One branch, first:** a serializable query is answered at the top of
   `RaftNode`'s query handler and returns, so it cannot reach the read queues,
   the lease, or the transfer rules; nothing else in `RaftNode` changed.
+
+## v1.25: an optional component that prints only when present
+
+- **`OptionalLong seen` with a custom `toString`.** `ClientQuery` was a plain
+  record whose generated `toString` every trace prints; adding a component
+  would have changed every trace line with a query. Its `toString` now writes
+  the old form by hand and appends `, seen=N` only when present, as
+  `ClientRequest`, `RequestId`, and `ClientReply` already did for their optional
+  fields. Empty means "this client does not track"; present, even as 0, means
+  it does, so the server and the monitor can tell the two apart.
+- **The log keeps the value, `identity()` drops it.** `RequestId.seen` is
+  copy-specific, like the floor and the predecessor: two copies of one request
+  may carry different values. Deduplication, held writes, and the monitor
+  compare identities (or client, session, and number), so a second copy is
+  still a duplicate; `compareTo` orders `seen` last, empty first, so no earlier
+  comparison changes. The value, not a flag, is kept so that each applied entry
+  shows in the trace that the write landed above what its client had seen.
+- **A delegating constructor per older shape, and every wither on the
+  canonical one.** `ClientPolicy` keeps its eight-component constructor and
+  `LabSetup` its eleven-component one, each delegating with `false`; every
+  wither calls the canonical constructor, so none drops `seen` (ADR-0035's
+  lesson). A test passes a tracking policy and a tracking lab setup through
+  every wither, and the probe has one mutant per wither.
+- **A held serializable read reuses an existing list.** `readsToApply` already
+  held follower reads waiting for this server to apply their read index; a held
+  serializable query is the same shape (a client, a query, an index to reach)
+  and is answered by the same method, so no new list, timer, or recovery code
+  was needed. Its hint differs: a serializable answer names `hint()`, a follower
+  read its leader.
+- **One record of what a client had seen per query.** `Reads.Before` is taken
+  when the query is sent and looked up when its answer arrives, through the
+  delivered reply, so a read answered by an earlier attempt is judged by what
+  that attempt promised.
 
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

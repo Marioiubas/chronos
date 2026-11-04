@@ -3,7 +3,7 @@ title: "ADR-0028 — FIFO client order as an option (v1.17)"
 type: adr
 status: accepted
 created: 2026-10-24
-updated: 2026-10-24
+updated: 2026-11-03
 tags: [chronos]
 ---
 
@@ -163,6 +163,11 @@ ADR-0023), and an at-least-once retry takes a new one (ADR-0016).
   and stating the limit instead: one more anomaly to explain; ignoring it costs one
   condition, gated on FIFO order.
 - **Ordering reads with writes:** not part of §11.1.2's statement; left open.
+  - Later (2026-11-03): taken up by
+    [ADR-0036](0036-reads-that-follow-what-a-client-has-seen.md): a client that
+    tracks the highest index it has seen (`seen=on`) reads only from a state at
+    or after its acknowledged writes, and with FIFO order also after every write
+    it issued before one of them.
 
 ## Consequences
 
@@ -221,3 +226,7 @@ the default), [ADR-0016](0016-client-retries-and-deduplication.md) (exactly-once
 sessions), and [ADR-0023](0023-session-expiry.md) (registered sessions); measured
 against [EXP-0026](../06-experiments/EXP-0026-pipelining-and-follower-reads.md).
 Sources: Ongaro 2014, §11.1.2 (pp. 149–150), §6.3 (p. 71), §10.2.2 (p. 143).
+
+Later (2026-11-03): [ADR-0036](0036-reads-that-follow-what-a-client-has-seen.md)
+orders a tracking client's reads after its acknowledged writes, on top of this
+FIFO order (its item 7).

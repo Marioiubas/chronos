@@ -3,7 +3,7 @@ title: "ADR-0024 — Lease-based reads and clocks that drift (v1.13)"
 type: adr
 status: accepted
 created: 2026-10-23
-updated: 2026-10-24
+updated: 2026-11-03
 tags: [chronos]
 ---
 
@@ -264,3 +264,10 @@ Extends [ADR-0018](0018-read-only-queries.md) (read modes, probe rounds),
 [ADR-0023](0023-session-expiry.md) (the log's time). Sources: Ongaro 2014,
 §6.4.1 and Figure 6.3 (p. 74), §4.2.3; etcd `raft.go` v3.6.0; LogCabin
 `Server/RaftConsensus.h`.
+
+Later (2026-11-03): for a client that tracks the highest index it has seen
+([ADR-0036](0036-reads-that-follow-what-a-client-has-seen.md)), a leader under
+its lease that has applied less than that index serves a `lease` query by
+ReadIndex instead of answering it at once. Within the bound this never happens;
+beyond it, the client is not shown a state older than one it has seen, though
+the read can still miss other clients' writes.

@@ -3,7 +3,7 @@ title: "Package dependency rules"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-28
+updated: 2026-11-03
 tags: [chronos]
 ---
 
@@ -32,6 +32,12 @@ messages. The size is a default method of `network`'s `MessageBody`,
 `core`'s `NodeId` and `network`'s own `Link` and `Topology`, so no rule
 changed. `experiment` (`ClusterShape.meshOr`), `visualization` (`LabSetup`),
 and `app` (the scenarios) build meshes; `ui` sees none.
+
+**What a client has seen (since v1.25, [ADR-0036](../05-decisions/0036-reads-that-follow-what-a-client-has-seen.md)).**
+Everything new is in `consensus` (`QueryHeld`, the `seen` fields, `Reads.Before`)
+or above it (`experiment`'s `seen` metric group, `app`'s `ReadBackScenario`,
+`visualization`'s `LabSetup.seen`); `java.util.OptionalLong` is the only new
+library type, and no rule changed.
 
 **Mechanical enforcement (since v0.2).** `java tools/Chronos.java check-architecture`,
 also part of `verify`, scans `core`, `simulation`, `network`, `consensus`, `experiment`,

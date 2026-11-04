@@ -3,7 +3,7 @@ title: "Distributed-system and failure model"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-10-28
+updated: 2026-11-03
 tags: [chronos]
 ---
 
@@ -183,7 +183,22 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   at once by the client's home server from its own state machine, in any role,
   with the index it has applied. The value is the log's at that index (State
   Machine Safety), but the read may miss a write acknowledged before it began,
-  and a client that retries at another server may see an older state.
+  and a client that retries at another server may see an older state, unless
+  the client tracks what it has seen (v1.25, below).
+- **What a client may observe (v1.25, ADR-0036).** Opt-in per client
+  (`seen=on`, Ongaro §6.4.1): the client keeps the highest log index any answer
+  gave it and sends it with every query, write, and keep-alive; a success to a
+  request that carried it names its entry's index. A server that has applied
+  less holds a serializable read until it has (no server timer; a crash loses
+  it), and a leader serves a local or lease read below it by ReadIndex. So a
+  tracking client never reads a state older than one it has read, nor older
+  than one that contains its acknowledged writes: read-your-writes and
+  monotonic reads, per client, from one index. A write follows the client's
+  reads without a mechanism: the copy that runs is appended above everything
+  committed. Nothing is promised about other clients' writes (no causal order
+  across clients) or about the client's writes still in flight; the guarantee
+  is about states (indexes), not values, since an earlier write that runs again
+  later can overwrite a later one.
 - **Membership changes from the laboratory (v1.15, ADR-0026).** The same
   `AddServer` and `RemoveServer` inputs as scenarios, handed to a named
   server at a tick; nothing in the model changed.
@@ -201,7 +216,10 @@ v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
   transfer. Then a client's first executions follow the order it issued its
   writes. Across a session expiry a write that ran in the old session without
   its success reaching the client runs again in the new one. Reads are not
-  ordered with writes. Without the option, ADR-0022's model stands.
+  ordered with writes, unless the client also tracks what it has seen (v1.25,
+  ADR-0036): then a read that follows an acknowledged write follows every write
+  the client issued before that one too. Without the option, ADR-0022's model
+  stands.
 
 **Since v1.6** an experiment can set the fixed latency of every link per
 cluster ([ADR-0017](../05-decisions/0017-latency-in-cluster-lines.md)).

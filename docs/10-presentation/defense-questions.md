@@ -3,7 +3,7 @@ title: "Design defense questions"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-28
+updated: 2026-11-03
 tags: [chronos]
 ---
 
@@ -178,6 +178,18 @@ tags: [chronos]
   whichever role the answering server has?
 - Why does far 8 in EXP-0039 sit exactly on the follower's give-up boundary,
   and what decides the tie?
+- Why does a read-index or follower read need no check against what its client
+  has seen, while a serializable, local, or lease read does? (Every index a
+  client can have seen was committed before it sent the query; a read index is
+  fixed after the query arrived and confirmed by a round, so it covers it. The
+  other three answer from the server's own state at once.)
+- Why is ADR-0036's guarantee per client? What would ZooKeeper's `sync()` add
+  when client A tells client B about a write, and why does the model offer no
+  such channel?
+- Does `seen=on` give a client back the value it wrote? (Not always: the
+  guarantee is about states, not values; an earlier write of the same key that
+  runs again later can overwrite it, and the read then shows the earlier value,
+  correctly by the rule.)
 - Why can a 3-node majority side stay leaderless longer than a 5-node cluster?
 - What does `RaftCluster` do, and why does it have no method that changes a node?
 - Why does the laboratory window never see a `RaftNode`, and what enforces that?

@@ -3,7 +3,7 @@ title: "Testing and evidence strategy"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-28
+updated: 2026-11-03
 tags: [chronos]
 ---
 
@@ -1190,6 +1190,53 @@ would hide.
   sweep of every catalog demo on placed clusters (b.7 of the plan).
 - **Experiment:** EXP-0039 on the held-out seeds (6000 runs, 0 violations):
   HA0–HA3 and HB0–HB10 supported.
+
+## Reads that follow what a client has seen (v1.25, implemented)
+
+- **Values** (`SeenTest.seenValuesPrintOnlyWhenTracked`): every message prints
+  as before without `seen`, and with it `seen=` (and a success's `index=`) last;
+  validation; `RequestId.identity()` drops `seen`, and `compareTo` orders an
+  empty one first; every `ClientPolicy` wither keeps it.
+- **Server** (`SeenTest`, scripted peers with latency 1): a serializable read
+  held until the server has applied what its client saw (a two-step commit, so
+  an off-by-one wait shows); a recovered server holding a tracked read and
+  answering an untracked one from index 0; a read held before a crash not
+  answered after the recovery; a new leader serving a tracked local read by
+  ReadIndex (the no-op's commit, then a confirmed round); a transferring leader
+  answering a held read with its target as hint; a leader under its lease
+  serving a tracked lease read by ReadIndex; a success naming its index only
+  for a request that carried `seen`, and a duplicate copy's success naming the
+  copy's index.
+- **Client:** a real `RaftClient` against scripted servers sends the highest
+  index any answer gave it, late answers included, never lowers it, and sends
+  it with a registered session's keep-alives.
+- **Monitor:** hand-built traces of a missed own write, a read that went back,
+  an untracked read (measured, not a violation), a query sent before the
+  success it would need, a read answered by an earlier attempt judged by that
+  attempt, and an answer linked to its own client's query when another client
+  reads too.
+- **Property** (`trackingClientsNeverMissWhatTheySawUnderFaults`): tracking
+  clients in every read mode, one with FIFO order and a window, on servers in
+  regions under a crash of a home, a partition with the leader, jitter, loss,
+  and drift beyond a lease bound, in five configurations: no read misses what
+  its client saw, and the FIFO client's reads see every write issued before its
+  latest acknowledged one.
+- **Demos** (`ReadBackScenarioTest`): read times derived by hand per leader and
+  far latency (24f + 144, 72f + 48, 96); the far-8 holds at seed 0 (t=62 at n4,
+  t=182 at n2 and n3; 101 read ticks); the linearizable modes the same runs,
+  line for line, with and without `seen` but for its fields; the command line,
+  the lab's policy, a script's header, and every `LabSetup` wither keeping
+  `seen`. `ExperimentCommandsTest`: the six catalog names per configuration and
+  a `-seen` twin.
+- **Fixtures:** `read-back serializable seen=on regions=abbaa far=8` and a seen
+  plan's run table, hand-checked, in `verify`. Every earlier fixture is
+  unchanged.
+- **Development evidence, not committed:** every committed plan with seeds
+  101–200 replaced by 1–100 gives the same tables and charts as v1.24's build;
+  EXP-0040's plan on seeds 1–100 gives the planner's and the plan auditor's
+  tables; the planner's and the auditor's random searches with tracking
+  clients (0 bad).
+- **Experiment:** EXP-0040 on the held-out seeds (planned).
 
 ## Laboratory checks (v0.5, implemented)
 

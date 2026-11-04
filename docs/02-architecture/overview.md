@@ -3,7 +3,7 @@ title: "Architecture overview"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-28
+updated: 2026-11-03
 tags: [chronos]
 ---
 
@@ -122,6 +122,18 @@ on its own.
   `RaftNode`'s query handler, and the predicates `linearizable()` and
   `readsAtHome()`; `experiment` gains the optional `places` metric group. No
   `ui` class changed.
+- Since v1.25 a client may track what it has seen
+  ([ADR-0036](../05-decisions/0036-reads-that-follow-what-a-client-has-seen.md)):
+  `consensus` only. `ClientPolicy.seen` makes a `RaftClient` keep the highest
+  index any answer gave it and send it on `ClientQuery`, `ClientRequest`, and
+  keep-alives (`OptionalLong`, empty otherwise, so every earlier trace prints the
+  same); the entry keeps it in `RequestId.seen`, and the success names its index
+  (`ClientReply.index`). `RaftNode` holds a serializable query below it in the
+  list that already held granted follower reads, and serves a local or lease
+  query below it by ReadIndex, observing `QueryHeld`; `Reads` records what each
+  client had seen when it sent each query (`Reads.Before`), which the monitor and
+  the new `seen` metric group share. `app` gains `ReadBackScenario`; the lab's
+  `LabSetup` and `LabScript` carry `seen`. No `ui` class changed.
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).

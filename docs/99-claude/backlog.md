@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-28
+updated: 2026-11-03
 tags: [chronos]
 ---
 
@@ -231,7 +231,23 @@ plans record.
   for serializable clients (v1.25 is the natural place), lease reads at
   followers, and regions drawn in the laboratory (v1.26).
 - [ ] v1.25 **reads ordered after a client's own writes,** on top of v1.17's
-  FIFO order (ADR-0028).
+  FIFO order (ADR-0028). Built: [ADR-0036](../05-decisions/0036-reads-that-follow-what-a-client-has-seen.md),
+  an opt-in client option (`seen=on`) by which a client keeps the highest log
+  index any answer gave it and sends it with every request (Ongaro §6.4.1); a
+  success names its entry's index; a server holds a serializable read until it
+  has applied that index, and a leader serves a local or lease read below it by
+  ReadIndex (`QueryHeld`); read-your-writes and monotonic reads per client, and
+  with FIFO order the writes issued before an acknowledged one; a monitor rule,
+  `metrics seen`, the `read-back` demo and its six catalog names, the lab's
+  `seen=on`, tests, fixtures, and the
+  [v1.25 journal](../07-journal/2026-11-03-v1.25-read-back.md);
+  [EXP-0040](../06-experiments/EXP-0040-reads-that-follow-what-a-client-has-seen.md)
+  drafted, not run (it needs EXP-0039's held-out tables committed first); the
+  gate has not run. New candidates from its ADR: causal order across clients (a
+  client handing another what it has seen, ZooKeeper's `sync()` case), reads
+  ordered after a client's writes still in flight, a server that redirects or
+  refuses a read it cannot serve yet instead of holding it, and a client's index
+  in the laboratory's inspector (v1.26).
 - [ ] v1.26 **a graphical time axis in the laboratory** beside the event log
   and rewind.
 - [ ] v1.27 **disk faults:** durable writes that are not atomic or are lost.

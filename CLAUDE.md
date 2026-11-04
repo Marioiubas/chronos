@@ -115,6 +115,11 @@ answered at once by their home server from its own state, possibly stale, ADR-00
 take `batchreads=on`, one probe round for many reads, ADR-0027, and `regions=LETTERS far=TICKS`,
 servers in regions 2 ticks apart within one and `far` between two, as in `java -jar build/chronos.jar
 readers follower regions=abbaa far=8`, ADR-0035),
+`java -jar build/chronos.jar read-back serializable seen=on` (or `read-index`, `follower`, with or
+without `seen=on`; four clients that write a key and read it back at the server they sit with, `seen=on`
+having each track the highest index it has seen so that a read waits for what its client saw, as in
+`java -jar build/chronos.jar read-back serializable seen=on regions=abbaa far=8`; `lab` also takes
+`seen=on` with clients; ADR-0036),
 `java -jar build/chronos.jar sessions stop` (or `reregister`; registered clients, one cut
 off longer than the session timeout, `expiry=T`, 60 by default; the Raft demos take
 `expiry=T` too; ADR-0023; `retried=on` retries the clients' registrations and keep-alives
@@ -149,7 +154,9 @@ a `drift` column, and `metrics clocks` for lease overlaps, clock spread, and the
 ADR-0029; `maxsessions=N` after `expiry=T` in cluster lines and `metrics retention` for copies,
 evictions, the peak of open sessions, lost sessions, and retried keep-alives, ADR-0030;
 `regions=LETTERS far=TICKS` right after `latency=` in cluster lines, all lines or none, and
-`metrics places` for messages between regions and the first leader, ADR-0035).
+`metrics places` for messages between regions and the first leader, ADR-0035; `metrics seen` for
+reads below a client's own acknowledged write or below an answer it had heard, and held reads,
+ADR-0036).
 Generated outputs stay in ignored `build/`;
 committed datasets live in `docs/06-experiments/data/` and are regenerated at a clean revision.
 `tools/LabWalkthrough.java` checks the real window manually (Xvfb in the cloud session).

@@ -3,7 +3,7 @@ title: "Explain-back study plan"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-28
+updated: 2026-11-03
 tags: [chronos]
 ---
 
@@ -495,6 +495,23 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     t=53 from index 1 and the write acknowledged at t=48; explain why `Reads`
     marks them stale and why the monitor reports nothing
     (`ReadMode.linearizable()`).
+107. **A read held for one heartbeat (v1.25):** in
+    `read-back-serializable-seen-regions-abbaa-far8.trace`, find n9's write
+    `d=2` applied at index 7 at t=58, its success at t=60, n4's `QueryHeld`
+    (seen 7, applied 5) at t=62, n1's heartbeat sent at t=63 with commit 7, and
+    the answer at t=65. Derive why a hold at a near home lasts at most `H − n` =
+    6 ticks whatever the far latency, and why the same run without `seen` answers
+    `d=1` from index 5.
+108. **Why a read-index read needs no check (v1.25):** using ADR-0036 item 5 and
+    Ongaro's step 3 (p. 73), show that every index a client can have seen was
+    committed before it sent its query, and that a confirmed read index fixed
+    after the query arrived covers it. Then explain why the monitor still checks
+    the rule in every mode, and what `theLinearizableModesRunTheSameWithOrWithoutSeen`
+    shows.
+109. **Indexes, not values (v1.25):** construct a run in which an at-least-once
+    client's earlier write runs again after a later one of the same key, and
+    explain why its tracked read then shows the earlier value without breaking
+    ADR-0036's rule.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

@@ -3,7 +3,7 @@ title: "ADR-0035 — Servers in regions, and serializable reads at a near server
 type: adr
 status: accepted
 created: 2026-10-27
-updated: 2026-10-27
+updated: 2026-11-03
 tags: [chronos]
 ---
 
@@ -253,6 +253,12 @@ approach".
   - serializable reads may be stale, may go backwards when a client retries at
     another server (no monotonic reads, §6.4.1), and a server cut off or removed
     answers from its last state for as long as it runs;
+    - Later (2026-11-03): a client with `seen=on`
+      ([ADR-0036](0036-reads-that-follow-what-a-client-has-seen.md)) gets §6.4.1's
+      monotonic reads: a server holds its serializable read until it has applied
+      the highest index the client has seen, so the read neither goes back nor
+      misses the client's own acknowledged writes. It can still miss other
+      clients' writes;
   - a placed lab script runs only on its own number of servers, and a script
     with spares cannot take a cluster line's regions (item 6);
   - the demos' schedules were designed for 2 ticks everywhere (ADR-0017, item 5);

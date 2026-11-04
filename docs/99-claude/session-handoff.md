@@ -3,16 +3,28 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-10-28
+updated: 2026-11-03
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Current state (2026-10-28)
+## Current state (2026-11-03)
 
-**v0.1 through v1.24 are complete; v1.25 is next.** The owner chose each
-milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.24 are complete; v1.25 is built and not yet gated.** The
+owner chose each milestone after the original roadmap ended at v1.0.
+- **v1.25 reads that follow what a client has seen (in progress):**
+  [ADR-0036](../05-decisions/0036-reads-that-follow-what-a-client-has-seen.md),
+  [EXP-0040](../06-experiments/EXP-0040-reads-that-follow-what-a-client-has-seen.md)
+  (drafted with its plan, not run), and the
+  [v1.25 journal](../07-journal/2026-11-03-v1.25-read-back.md). Built on
+  v1.24's build (`d6e6d39`); its commits are replayed once v1.24 lands.
+  EXP-0040's H1 needs EXP-0039's held-out regions tables committed first, and
+  its record names their commit at pre-registration (pushed) before any run on
+  seeds 101–200; H1's two `diff`s run before any hypothesis is read. Then the
+  build audit, Xvfb walkthroughs with `clients=4 reads=serializable seen=on`,
+  with and without `regions=abbaa far=8`, and the gate, which regenerates
+  every committed dataset with every option off.
 - **v1.24 servers in regions, and serializable reads:**
   [ADR-0035](../05-decisions/0035-servers-in-regions.md),
   [EXP-0039](../06-experiments/EXP-0039-servers-in-regions.md) (pre-registered
@@ -235,6 +247,18 @@ will build them in parallel; the lead reviews, fixes, and integrates them in
 order, each still with its ADR first, a pre-registered experiment, a probe,
 and a gate. The plans live in the session's scratch space, not in the
 repository; what reaches the branch is recorded in each milestone's journal.
+
+**Lessons from v1.25 (the builder's):**
+- A record that gains an optional component keeps every trace unchanged only if
+  its `toString` is written by hand (a generated one prints every component);
+  `OptionalLong` tells "does not track" from "tracks, and has seen 0".
+- Tests asked for by an audit can be derived from scripted messages before the
+  first run, exactly as the plan's own: the four added here (a read lost with a
+  crash, a duplicate's index, keep-alives carrying `seen`, a read judged by the
+  attempt answered) all passed on their first run with the hand-derived lines.
+- Building the base and the new jar from `git archive` exports gives byte-equal
+  jars to the planner's and auditor's, so their development tables can be
+  compared below the provenance line without trusting anyone's build.
 
 **Lessons from v1.24 (the builder's):**
 - When v1.24's prototype was written on v1.22 and built on v1.23, the clean
