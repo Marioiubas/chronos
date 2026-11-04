@@ -3,7 +3,7 @@ title: "ADR-0009 — Log replication, recovery, partitions, and client input (v0
 type: adr
 status: accepted
 created: 2026-10-20
-updated: 2026-10-20
+updated: 2026-11-03
 tags: [chronos]
 ---
 
@@ -58,6 +58,12 @@ v0.3 left these gaps:
      most 16 entries, and `leaderCommit`.
    - It sends them on election, every heartbeat, after a client command, and to
      one peer after each reply from that peer that leaves entries unsent.
+   - **Clarified in v1.25 (2026-11-03):** "unsent" means at or above
+     `nextIndex`, which item 7 sets to `matchIndex + 1` after each success.
+     The leader does not track entries in flight: after a success that leaves
+     entries above the peer's match index, it sends all of them, those already
+     sent and not yet acknowledged included (`RaftNode.onAppendReply`). No
+     behavior changes; EXP-0040's message counts show the repeats.
 6. **Follower consistency check.** If the follower has no entry at `prevLogIndex`
    with `prevLogTerm`, it replies failure. Otherwise, for each incoming entry:
    - an existing entry with a **different term** is truncated, together with

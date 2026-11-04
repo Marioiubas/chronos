@@ -6,9 +6,13 @@ import chronos.network.MessageBody;
 /**
  * A server's answer to a {@link ClientQuery} (ADR-0018). When {@code answered}, {@code value}
  * is the key's value (null if never set) in the answering server's state machine at applied
- * index {@code index}, and {@code leaderHint} is the leader: the server itself, or for a
- * follower read (ADR-0022) the follower's leader, or null if it knows none now. Otherwise the
- * server refused, with the leader it knows, or null, and {@code value} is null and {@code index} 0.
+ * index {@code index}, and {@code leaderHint} is where the client should send its next request: a
+ * leader names itself, and a follower answering a follower read (ADR-0022) names its leader. A
+ * server answering a serializable read (ADR-0035), in any role, names the target of a transfer it
+ * is making (ADR-0019), else the leader it knows: itself if it leads, its leader if it follows, or
+ * null if it knows none now. Otherwise the server refused, and {@code value} is null and
+ * {@code index} 0: a leader that is transferring names its target, any other server the leader it
+ * knows or null, and a leader that steps down with reads waiting names none.
  * {@code lease} marks an answer a leader gave under its lease, without a round (ADR-0024).
  */
 public record QueryReply(long sequence, boolean answered, String value, long index, NodeId leaderHint, boolean lease)

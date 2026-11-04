@@ -53,7 +53,10 @@ public record ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home,
         return new ClientPolicy(mode, ReadMode.READ_INDEX, null, 1, start, timeout);
     }
 
-    /** The same policy reading at the leader in {@code mode}, {@link ReadMode#LOCAL} or {@link ReadMode#READ_INDEX}. */
+    /**
+     * The same policy reading at the leader in {@code mode}: {@link ReadMode#LOCAL}, {@link ReadMode#READ_INDEX}, or
+     * {@link ReadMode#LEASE}.
+     */
     public ClientPolicy withReads(ReadMode mode) {
         return new ClientPolicy(this.mode, mode, null, window, start, timeout, session, fifo);
     }
