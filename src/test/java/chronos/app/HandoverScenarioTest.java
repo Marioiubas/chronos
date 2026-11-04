@@ -80,7 +80,7 @@ public final class HandoverScenarioTest {
         // The write sent at t=120 was refused with the target as hint.
         assertTrue(run.cluster().network().trace().stream().anyMatch(event -> event instanceof TraceEvent.Sent(
                 SimTime time, Message message) && time.ticks() == 122 && message.source().equals(N1)
-                && message.body() instanceof ClientReply(long sequence, boolean applied, NodeId hint, _) && !applied && N2.equals(hint)));
+                && message.body() instanceof ClientReply(long sequence, boolean applied, NodeId hint, _, _) && !applied && N2.equals(hint)));
         // With PreVote the target still stands at once with a real vote request, and never pre-votes.
         var preVote = HandoverScenario.run(Variant.TRANSFER, RaftScenario.CONFIG.withPreVote(true), NetworkConditions.FIXED);
         assertEquals(Transfers.Result.COMPLETED, transfers(preVote).getFirst().result());
@@ -109,7 +109,7 @@ public final class HandoverScenarioTest {
                 SimTime time, NodeId node, RaftState _) && node.equals(N1) && time.ticks() > 120 && time.ticks() < 141));
         assertTrue(run.cluster().network().trace().stream().anyMatch(event -> event instanceof TraceEvent.Sent(
                 SimTime time, Message message) && time.ticks() > 120 && time.ticks() < 140 && message.source().equals(N1)
-                && message.body() instanceof ClientReply(long sequence, boolean applied, NodeId hint, _) && !applied && N2.equals(hint)));
+                && message.body() instanceof ClientReply(long sequence, boolean applied, NodeId hint, _, _) && !applied && N2.equals(hint)));
         // With two servers down the three left must all agree: n4 and n5 split term 2, and n3 led term 3 at t=207.
         assertEquals(66L, unavailable(run));
         assertEquals("term1:n1,term3:n3", RaftReport.leaders(run.cluster()));

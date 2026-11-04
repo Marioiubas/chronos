@@ -2,6 +2,7 @@ package chronos.consensus;
 
 import chronos.network.MessageBody;
 import java.util.Objects;
+import java.util.OptionalLong;
 
 /**
  * A client asks a server to run {@code command} (ADR-0016). The client is the envelope's
@@ -20,8 +21,13 @@ import java.util.Objects;
  * <p>With FIFO order (ADR-0028) a write also names, in {@code after}, the number of the client's
  * previous write while that has no success; 0 means none, printed only when set. A request that
  * names one carries a floor at or below it, and the number it names is below its own.
+ *
+ * <p>Since ADR-0036 a client that tracks what it has seen sends, with every request, {@code seen}: the highest log
+ * index it has seen in an answer (Ongaro 2014, §6.4.1, p. 75: clients "would provide this information to servers on
+ * each request"). A leader appends the request whatever its value, and answers its success with the index the entry
+ * ran at, which the client then has seen. Empty for a client that does not track, printed last and only when present.
  */
-public record ClientRequest(long sequence, String command, long floor, long session, long after)
+public record ClientRequest(long sequence, String command, long floor, long session, long after, OptionalLong seen)
         implements MessageBody {
     public ClientRequest {
         if (sequence < 1) {
@@ -52,6 +58,12 @@ public record ClientRequest(long sequence, String command, long floor, long sess
         if (after > 0 && command.equals(RaftNode.KEEPALIVE)) {
             throw new IllegalArgumentException("A keep-alive names no earlier write (ADR-0028)");
         }
+        ClientQuery.requireSeen(seen);
+    }
+
+    /** A request from a client that does not track what it has seen. */
+    public ClientRequest(long sequence, String command, long floor, long session, long after) {
+        this(sequence, command, floor, session, after, OptionalLong.empty());
     }
 
     /** A request that names no earlier write. */
@@ -73,6 +85,6 @@ public record ClientRequest(long sequence, String command, long floor, long sess
     public String toString() {
         return "ClientRequest[sequence=" + sequence + ", command=" + command
                 + (session == 0 ? "" : ", session=" + session) + (floor == 0 ? "" : ", floor=" + floor)
-                + (after == 0 ? "" : ", after=" + after) + "]";
+                + (after == 0 ? "" : ", after=" + after) + (seen.isPresent() ? ", seen=" + seen.getAsLong() : "") + "]";
     }
 }

@@ -3,6 +3,7 @@ package chronos.consensus;
 import chronos.core.NodeId;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * Which client request a log entry came from (ADR-0016): the client's node and the
@@ -22,8 +23,17 @@ import java.util.Optional;
  * the client's write just before it, in the same session: its {@link #predecessor()}. It prints as
  * {@code n6#5, floor=3, after=4}, last and only when set; two copies of one request may name
  * different predecessors, or none.
+ *
+ * <p>Since ADR-0036 a request from a client that tracks what it has seen carries {@code seen}, the highest log index
+ * the client had seen when it sent this copy: the leader that applies the entry then answers with the entry's index. It
+ * prints as {@code n6#5, seen=12}, last and only when present; two copies of one request may carry different values.
+ * Only its presence decides whether a success names an index. The log keeps the value rather than a flag so that every
+ * applied entry shows, in the trace, that the write landed above what its client had seen when it sent this copy.
+ * Two copies with different values are different {@code RequestId}s. Deduplication goes by client, session, and
+ * number, and {@link #identity()}, which held writes and the monitor use, drops it, as it drops the floor and the
+ * predecessor.
  */
-public record RequestId(NodeId client, long sequence, long floor, long session, long after)
+public record RequestId(NodeId client, long sequence, long floor, long session, long after, OptionalLong seen)
         implements Comparable<RequestId> {
     public RequestId {
         Objects.requireNonNull(client, "client");
@@ -46,6 +56,12 @@ public record RequestId(NodeId client, long sequence, long floor, long session, 
             throw new IllegalArgumentException("A request that names write " + after + " needs a lower number than its "
                     + sequence + " and a floor from 1 to " + after + ", not " + floor + " (ADR-0028)");
         }
+        ClientQuery.requireSeen(seen);
+    }
+
+    /** A request from a client that does not track what it has seen. */
+    public RequestId(NodeId client, long sequence, long floor, long session, long after) {
+        this(client, sequence, floor, session, after, OptionalLong.empty());
     }
 
     /** A request that names no earlier write. */
@@ -63,9 +79,9 @@ public record RequestId(NodeId client, long sequence, long floor, long session, 
         this(client, sequence, 0);
     }
 
-    /** The request itself, whatever floor and predecessor this copy carried: its client, session, and number. */
+    /** The request itself, whatever floor, predecessor, and seen index this copy carried: client, session, number. */
     public RequestId identity() {
-        return floor == 0 && after == 0 ? this : new RequestId(client, sequence, 0, session, 0);
+        return floor == 0 && after == 0 && seen.isEmpty() ? this : new RequestId(client, sequence, 0, session, 0);
     }
 
     /** ADR-0028: the write this copy names as the one before it, as its identity; empty when it names none. */
@@ -88,12 +104,17 @@ public record RequestId(NodeId client, long sequence, long floor, long session, 
             return bySequence;
         }
         int byFloor = Long.compare(floor, other.floor);
-        return byFloor != 0 ? byFloor : Long.compare(after, other.after);
+        if (byFloor != 0) {
+            return byFloor;
+        }
+        int byAfter = Long.compare(after, other.after);
+        return byAfter != 0 ? byAfter : Long.compare(seen.orElse(-1), other.seen.orElse(-1)); // absent first
     }
 
     @Override
     public String toString() {
         return client + "#" + sequence + (session == 0 ? "" : ", session=" + session)
-                + (floor == 0 ? "" : ", floor=" + floor) + (after == 0 ? "" : ", after=" + after);
+                + (floor == 0 ? "" : ", floor=" + floor) + (after == 0 ? "" : ", after=" + after)
+                + (seen.isPresent() ? ", seen=" + seen.getAsLong() : "");
     }
 }

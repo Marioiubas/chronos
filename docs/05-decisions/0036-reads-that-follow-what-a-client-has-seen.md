@@ -95,9 +95,9 @@ decision (no copy could be fetched); nothing here quotes it.
      The log keeps the value anyway: every applied entry of a tracking client
      then shows in the trace that the write landed above what its client had
      seen when it sent that copy (item 6). Two copies of one request with
-     different values are different `RequestId`s; `identity()`, which
-     deduplication, sessions, held writes, and the monitor use, drops `seen` as
-     it drops the floor and the predecessor.
+     different values are different `RequestId`s. Deduplication goes by
+     client, session, and number, and `identity()`, which held writes and the
+     monitor use, drops `seen` as it drops the floor and the predecessor.
 
 ### Servers
 

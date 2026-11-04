@@ -15,9 +15,15 @@ import java.util.Objects;
  * <p>With {@code fifo} (ADR-0028) its writes keep the order it issued them: each names the one
  * before it while that has no success, and a leader holds it back until it has that one. Only an
  * exactly-once client may ask for it, because only its retries keep their numbers.
+ *
+ * <p>With {@code seen} (ADR-0036) it keeps the highest log index any answer has given it, its own writes' successes
+ * and its reads' answers alike, and sends it with every query, write, and keep-alive; servers answer its reads only
+ * from a state at least that far, so a read reflects every write of its own whose success it had heard, and never
+ * goes back from a state it had read, before it sent the query (Ongaro 2014, §6.4.1, p. 75). Any retry mode, read
+ * mode, and window may track.
  */
 public record ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home, int window, long start,
-        long timeout, SessionPolicy session, boolean fifo) {
+        long timeout, SessionPolicy session, boolean fifo, boolean seen) {
     public ClientPolicy {
         Objects.requireNonNull(mode, "mode");
         Objects.requireNonNull(readMode, "readMode");
@@ -35,6 +41,12 @@ public record ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home,
             throw new IllegalArgumentException("FIFO order needs retries that keep their numbers (ADR-0028), not "
                     + mode.label());
         }
+    }
+
+    /** A policy that does not track what it has seen. */
+    public ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home, int window, long start, long timeout,
+            SessionPolicy session, boolean fifo) {
+        this(mode, readMode, home, window, start, timeout, session, fifo, false);
     }
 
     /** A policy without FIFO order. */
@@ -58,7 +70,7 @@ public record ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home,
      * {@link ReadMode#LEASE}.
      */
     public ClientPolicy withReads(ReadMode mode) {
-        return new ClientPolicy(this.mode, mode, null, window, start, timeout, session, fifo);
+        return new ClientPolicy(this.mode, mode, null, window, start, timeout, session, fifo, seen);
     }
 
     /** The same policy with follower reads, each sent first to {@code server}. */
@@ -72,21 +84,26 @@ public record ClientPolicy(RaftClient.Mode mode, ReadMode readMode, NodeId home,
      */
     public ClientPolicy readingAt(NodeId server, ReadMode reads) {
         return new ClientPolicy(mode, reads, Objects.requireNonNull(server, "server"), window, start, timeout, session,
-                fifo);
+                fifo, seen);
     }
 
     /** The same policy with up to {@code operations} outstanding at once. */
     public ClientPolicy withWindow(int operations) {
-        return new ClientPolicy(mode, readMode, home, operations, start, timeout, session, fifo);
+        return new ClientPolicy(mode, readMode, home, operations, start, timeout, session, fifo, seen);
     }
 
     /** The same policy registering and keeping its session as {@code policy} says; null never registers. */
     public ClientPolicy withSession(SessionPolicy policy) {
-        return new ClientPolicy(mode, readMode, home, window, start, timeout, policy, fifo);
+        return new ClientPolicy(mode, readMode, home, window, start, timeout, policy, fifo, seen);
     }
 
     /** The same policy with FIFO order for its writes (ADR-0028), or without it. */
     public ClientPolicy withFifo(boolean ordered) {
-        return new ClientPolicy(mode, readMode, home, window, start, timeout, session, ordered);
+        return new ClientPolicy(mode, readMode, home, window, start, timeout, session, ordered, seen);
+    }
+
+    /** The same policy keeping the highest index it has seen and sending it with every request (ADR-0036), or not. */
+    public ClientPolicy withSeen(boolean tracking) {
+        return new ClientPolicy(mode, readMode, home, window, start, timeout, session, fifo, tracking);
     }
 }
