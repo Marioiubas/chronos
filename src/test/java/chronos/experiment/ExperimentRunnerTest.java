@@ -435,7 +435,7 @@ public final class ExperimentRunnerTest {
         assertEquals(java.util.Arrays.stream(Metric.values()).filter(metric -> metric.group() == Metric.Group.RUN
                 || metric.group() == Metric.Group.READS).toList(), ExperimentRunner.metrics(reading));
         var all = new ExperimentPlan("p", List.of("quiet"), List.of(1L), List.of(new Variation(0, 0)), List.of(),
-                List.of(), List.of(), java.util.Set.of(Metric.Group.PLACES, Metric.Group.SIZES,
+                List.of(), List.of(), java.util.Set.of(Metric.Group.SEEN, Metric.Group.PLACES, Metric.Group.SIZES,
                         Metric.Group.RETENTION, Metric.Group.CLOCKS,
                         Metric.Group.FIFO,
                         Metric.Group.ROUNDS, Metric.Group.LEASE, Metric.Group.EXPIRY, Metric.Group.LOAD,

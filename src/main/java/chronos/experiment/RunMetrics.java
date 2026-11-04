@@ -11,6 +11,7 @@ import chronos.consensus.MembershipChangeAborted;
 import chronos.consensus.MembershipChangeCommitted;
 import chronos.consensus.MembershipChangeStarted;
 import chronos.consensus.QueryAnswered;
+import chronos.consensus.QueryHeld;
 import chronos.consensus.QueryReply;
 import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftInvariants;
@@ -103,6 +104,8 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         var rounds = new TreeSet<String>();
         // ADR-0028: write copies leaders held back.
         long held = 0;
+        // ADR-0036: queries servers did not answer at once for what their clients had seen.
+        long heldReads = 0;
         // ADR-0030: registrations applied as copies, sessions evicted, sessions lost, and keep-alives sent again.
         var copies = new TreeSet<Long>();
         var evicted = new TreeSet<Long>();
@@ -171,6 +174,7 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                 case TraceEvent.Observed(_, _, SessionLost _) -> lost++;
                 case TraceEvent.Observed(_, _, SnapshotInstalled _) -> snapshotsInstalled++;
                 case TraceEvent.Observed(_, _, RequestHeld _) -> held++;
+                case TraceEvent.Observed(_, _, QueryHeld _) -> heldReads++;
                 case TraceEvent.Observed(SimTime time, _, MembershipChangeStarted started) -> {
                     changes++;
                     changeStarts.put(started.term(), time);
@@ -285,6 +289,9 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
                 cluster.network().topology())));
         values.put(Metric.FIRST_LEADER,
                 firstLeaderNode == null ? OptionalLong.empty() : OptionalLong.of(firstLeaderNode.number()));
+        values.put(Metric.MISSED_OWN_WRITES, OptionalLong.of(reads.stream().filter(Reads.Outcome::missedOwnWrite).count()));
+        values.put(Metric.BACKWARD_READS, OptionalLong.of(reads.stream().filter(Reads.Outcome::wentBackward).count()));
+        values.put(Metric.HELD_READS, OptionalLong.of(heldReads));
         clocks(cluster, values);
         return new RunMetrics(values);
     }

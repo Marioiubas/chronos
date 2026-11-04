@@ -40,8 +40,8 @@ import java.util.stream.Collectors;
  * names one or none does. Each {@code metrics} line adds
  * one optional {@link Metric.Group}: clients (ADR-0016), reads (ADR-0018), transfers (ADR-0019), snapshots
  * (ADR-0020), membership (ADR-0021), sessions and load (ADR-0022), expiry (ADR-0023), lease (ADR-0024),
- * rounds (ADR-0027), fifo (ADR-0028), clocks (ADR-0029), retention (ADR-0030), sizes (ADR-0034), or places
- * (ADR-0035); only a plan that measures a
+ * rounds (ADR-0027), fifo (ADR-0028), clocks (ADR-0029), retention (ADR-0030), sizes (ADR-0034), places
+ * (ADR-0035), or seen (ADR-0036); only a plan that measures a
  * group may chart its metrics.
  */
 public record ExperimentPlan(String name, List<String> scenarios, List<Long> seeds,

@@ -11,8 +11,8 @@ import java.util.Locale;
  * metrics (ADR-0022), the {@link Group#EXPIRY} metrics (ADR-0023), the {@link Group#LEASE} metrics
  * (ADR-0024), the {@link Group#ROUNDS} metrics (ADR-0027), the {@link Group#FIFO} metrics (ADR-0028), the
  * {@link Group#CLOCKS} metrics (ADR-0029), the {@link Group#RETENTION} metrics (ADR-0030), the
- * {@link Group#SIZES} metrics (ADR-0034), and the {@link Group#PLACES} metrics (ADR-0035) are columns only in plans
- * that ask for them.
+ * {@link Group#SIZES} metrics (ADR-0034), the {@link Group#PLACES} metrics (ADR-0035), and the {@link Group#SEEN}
+ * metrics (ADR-0036) are columns only in plans that ask for them.
  */
 public enum Metric {
     /** Scheduler events processed. */
@@ -179,7 +179,22 @@ public enum Metric {
      */
     FAR_MESSAGES(Group.PLACES),
     /** The number of the first server observed leading, as {@link #FIRST_LEADER_TICK} dates it; missing without one. */
-    FIRST_LEADER(Group.PLACES);
+    FIRST_LEADER(Group.PLACES),
+    /**
+     * Answered reads served below a write of their own client whose success the client had heard before it sent the
+     * query that was answered (ADR-0036), in every read mode and whether or not the client tracks what it has seen.
+     */
+    MISSED_OWN_WRITES(Group.SEEN),
+    /**
+     * Answered reads served below the index of an answer their client had heard before it sent the query that was
+     * answered: the client saw the state go back (ADR-0036).
+     */
+    BACKWARD_READS(Group.SEEN),
+    /**
+     * Queries servers did not answer at once because they had applied less than the index the query's client had
+     * seen (ADR-0036): serializable ones held until applied, local and lease ones served by ReadIndex instead.
+     */
+    HELD_READS(Group.SEEN);
 
     /**
      * Which metrics a plan gets: always {@link #RUN}; each other group with the plan line
@@ -187,7 +202,7 @@ public enum Metric {
      */
     public enum Group {
         RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP, SESSIONS, LOAD, EXPIRY, LEASE, ROUNDS, FIFO, CLOCKS,
-        RETENTION, SIZES, PLACES;
+        RETENTION, SIZES, PLACES, SEEN;
 
         /** The name a {@code metrics} line uses, for example {@code clients}. */
         public String label() {
