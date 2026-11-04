@@ -51,6 +51,9 @@ public final class SeenTest {
                 new TestCase("SeenTest.aSuccessNamesItsIndexOnlyForARequestThatCarriedSeen", suite::aSuccessNamesItsIndexOnlyForARequestThatCarriedSeen),
                 new TestCase("SeenTest.aTrackingClientSendsTheHighestIndexAnyAnswerGaveIt", suite::aTrackingClientSendsTheHighestIndexAnyAnswerGaveIt),
                 new TestCase("SeenTest.theMonitorHoldsATrackingClientToWhatItHadSeen", suite::theMonitorHoldsATrackingClientToWhatItHadSeen),
+                new TestCase("SeenTest.aHeldReadOutlivesItsLeadersStepDown", suite::aHeldReadOutlivesItsLeadersStepDown),
+                new TestCase("SeenTest.aDeposedLeaderServesALocalReadBelowWhatItsClientSawByReadIndex", suite::aDeposedLeaderServesALocalReadBelowWhatItsClientSawByReadIndex),
+                new TestCase("SeenTest.aKeepAlivesSuccessNamesItsIndex", suite::aKeepAlivesSuccessNamesItsIndex),
                 new TestCase("SeenTest.seenValuesPrintOnlyWhenTracked", suite::seenValuesPrintOnlyWhenTracked),
                 new TestCase("SeenTest.trackingClientsNeverMissWhatTheySawUnderFaults", suite::trackingClientsNeverMissWhatTheySawUnderFaults)
         );
@@ -169,6 +172,63 @@ public final class SeenTest {
         assertEquals(List.of("t=14 TimeoutNow[term=2]"), receivedOfKind(cluster, N3, "TimeoutNow"));
     }
 
+    private void aHeldReadOutlivesItsLeadersStepDown() {
+        // A held serializable read is not refused when its server steps down (ADR-0036 item 4, "whatever its role"):
+        // it is answered once that server has applied the client's seen. As above, n1 leads term 2 from t=10 with its
+        // no-op at index 2 and nothing applied; a read whose client has seen index 1 is held at t=11. At t=12 n2's
+        // AppendEntries of term 3 (sent at 11: prevLogIndex 1 of term 1, its own no-op at index 2, commit 2) makes n1
+        // step down, replace its term-2 no-op, and apply x=1 and n2's no-op: the held read is answered from index 2
+        // with x=1 and n1's new leader n2 as hint (at n4 at t=13).
+        var cluster = cluster(4, new RaftNode(PROMPT, SERVERS), Map.of(
+                N2, List.of(at(1, new RaftMessage.AppendEntries(1, 0, 0, List.of(new LogEntry(1, "x=1")), 0)),
+                        at(11, new RaftMessage.AppendEntries(3, 1, 1, List.of(new LogEntry(3, RaftNode.NOOP)), 2))),
+                N3, List.of(at(9, new RaftMessage.VoteReply(2, true))),
+                N4, List.of(at(10, query(1, ReadMode.SERIALIZABLE, 1)))));
+        cluster.network().runUntil(new SimTime(14), 1000);
+        assertEquals(List.of("t=11 QueryHeld[client=n4, sequence=1, mode=SERIALIZABLE, seen=1, applied=0]"),
+                observed(cluster, QueryHeld.class));
+        assertEquals(List.of("t=13 QueryReply[sequence=1, answered=true, value=1, index=2, leaderHint=n2]"),
+                receivedOfKind(cluster, N4, "QueryReply"));
+        assertEquals(new RaftState(3, Role.FOLLOWER, null, N2), cluster.subject().state());
+    }
+
+    private void aDeposedLeaderServesALocalReadBelowWhatItsClientSawByReadIndex() {
+        // A leader that has committed in its term can still have applied less than a client has seen: in a run, an index
+        // a newer leader committed. n2's vote (sent at 6) elects n1 at t=7 (no-op at index 1); n2's reply (sent at 8)
+        // commits it at t=9. Two local reads arrive at t=11: untracked, answered at once from index 1 (at n4 at t=12);
+        // with seen 5, QueryHeld and served by ReadIndex (item 4), whose round nobody echoes here, so it is not
+        // answered. Answering it at once because the leader committed in its term would answer below what the client
+        // saw.
+        var cluster = cluster(4, new RaftNode(PROMPT, SERVERS), Map.of(
+                N2, List.of(at(6, new RaftMessage.VoteReply(1, true)), at(8, new RaftMessage.AppendReply(1, true, 1))),
+                N4, List.of(at(10, query(1, ReadMode.LOCAL, 5)), at(10, new ClientQuery(2, "x", ReadMode.LOCAL)))));
+        cluster.network().runUntil(new SimTime(15), 1000);
+        assertEquals(new RaftState(1, Role.LEADER, N1, N1), cluster.subject().state());
+        assertEquals(List.of("t=11 QueryHeld[client=n4, sequence=1, mode=LOCAL, seen=5, applied=1]"),
+                observed(cluster, QueryHeld.class));
+        assertEquals(List.of("t=12 QueryReply[sequence=2, answered=true, value=null, index=1, leaderHint=n1]"),
+                receivedOfKind(cluster, N4, "QueryReply"));
+    }
+
+    private void aKeepAlivesSuccessNamesItsIndex() {
+        // ADR-0036 items 2 and 3 at a real leader: a keep-alive that carries seen is answered with its entry's index,
+        // one that carries nothing as before. n1 leads from t=7 (no-op at index 1); n4's registration (sent at 7) is
+        // appended at index 2 and committed by n2's reply (sent at 9) at t=10: session 2. Two keep-alives of session 2
+        // sent at 11, one with seen 0 and one without, are appended at indexes 3 and 4 at t=12; n2's reply (sent at
+        // 13) commits them at t=14, and the successes reach n4 at t=15.
+        var cluster = cluster(4, new RaftNode(PROMPT.withSessionTimeout(100), SERVERS), Map.of(
+                N2, List.of(at(6, new RaftMessage.VoteReply(1, true)), at(9, new RaftMessage.AppendReply(1, true, 2)),
+                        at(13, new RaftMessage.AppendReply(1, true, 4))),
+                N4, List.of(at(7, new RegisterClient(1)),
+                        at(11, new ClientRequest(2, RaftNode.KEEPALIVE, 0, 2, 0, OptionalLong.of(0))),
+                        at(11, new ClientRequest(3, RaftNode.KEEPALIVE, 0, 2)))));
+        cluster.network().runUntil(new SimTime(16), 1000);
+        assertEquals(List.of("t=11 RegisterReply[sequence=1, session=2, leaderHint=n1]"),
+                receivedOfKind(cluster, N4, "RegisterReply"));
+        assertEquals(List.of("t=15 ClientReply[sequence=2, applied=true, leaderHint=n1, index=3]",
+                "t=15 ClientReply[sequence=3, applied=true, leaderHint=n1]"), receivedOfKind(cluster, N4, "ClientReply"));
+    }
+
     private void aLeaderUnderLeaseServesByReadIndexWhatItHasNotApplied() {
         // As in LeaseReadTest: n2's vote makes n1 leader at t=12 (round 1); n2's echo of round 1 (sent at 13) commits the
         // no-op at t=14 and gives a lease from 12 to 20. Two lease reads arrive at t=16, after the heartbeat of round 2:
@@ -251,6 +311,16 @@ public final class SeenTest {
                 "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2, seen=0]",
                 "n1 t=14 ClientRequest[sequence=3, command=keepalive, session=2, seen=5]"), kept.requests());
         assertEquals(5L, idle.seen());
+        // With retried keep-alives (ADR-0030) every keep-alive goes out through the retrying path; it carries seen too.
+        var retrying = new RaftClient(SERVERS, List.of(), ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, 10)
+                .withSession(new SessionPolicy(5, SessionPolicy.AfterExpiry.STOP, true)).withSeen(true));
+        var resent = RaftClientTest.setup(4, retrying, Map.of(N1, List.of(
+                new RaftClientTest.Planned(2, N4, new RegisterReply(1, 2, N1)),
+                new RaftClientTest.Planned(9, N4, ClientReply.success(2, N1, 5)))));
+        resent.network().runUntil(new SimTime(15), 1000);
+        assertEquals(List.of("n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2, seen=0]",
+                "n1 t=14 ClientRequest[sequence=3, command=keepalive, session=2, seen=5]"), resent.requests());
     }
 
     private void theMonitorHoldsATrackingClientToWhatItHadSeen() {
@@ -302,6 +372,22 @@ public final class SeenTest {
         assertEquals(List.of("t=6 n7: read of x at index 3 went back from index 5, read before it sent the query"),
                 RaftInvariants.violations(back, 3));
         assertTrue(Reads.of(back).getLast().wentBackward());
+        // What a client has read is the highest index of its answers, not the latest: after reads at 5 and then 3, a
+        // read at 4 still went back from 5.
+        var twice = new ArrayList<>(back);
+        twice.addAll(read(7, 4, OptionalLong.of(5), "1", 4));
+        assertEquals(List.of("t=6 n7: read of x at index 3 went back from index 5, read before it sent the query",
+                "t=8 n7: read of x at index 4 went back from index 5, read before it sent the query"),
+                RaftInvariants.violations(twice, 3));
+        // Likewise its own writes: with a window, y=2 (index 2) may be acknowledged before x=1 (index 1); a read sent
+        // after both is held to index 2, not to the write acknowledged last.
+        var outOfOrder = new ArrayList<TraceEvent>(List.of(write.getFirst(),
+                new TraceEvent.Observed(new SimTime(1), N1, new EntryApplied(2, 1, "y=2", new RequestId(N7, 5), false)),
+                new TraceEvent.Observed(new SimTime(2), N7, new CommandCompleted("y=2", 1)),
+                new TraceEvent.Observed(new SimTime(3), N7, new CommandCompleted("x=1", 1))));
+        outOfOrder.addAll(read(4, 6, OptionalLong.of(2), "1", 1));
+        assertEquals(List.of("t=5 n7: read of x at index 1 missed its own write at index 2, acknowledged before it sent"
+                + " the query"), RaftInvariants.violations(outOfOrder, 3));
     }
 
     /**

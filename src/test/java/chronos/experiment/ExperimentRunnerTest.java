@@ -442,6 +442,13 @@ public final class ExperimentRunnerTest {
                         Metric.Group.SESSIONS, Metric.Group.MEMBERSHIP, Metric.Group.SNAPSHOTS, Metric.Group.TRANSFERS,
                         Metric.Group.READS, Metric.Group.CLIENTS));
         assertEquals(List.of(Metric.values()), ExperimentRunner.metrics(all));
+        // ADR-0036: the seen metrics come after every other column, places included, so a plan that adds them keeps
+        // the columns of the same plan without them as a prefix (EXP-0040's H1 compares EXP-0039's tables so).
+        var placesAndSeen = ExperimentRunner.metrics(new ExperimentPlan("p", List.of("quiet"), List.of(1L),
+                List.of(new Variation(0, 0)), List.of(), List.of(), List.of(),
+                java.util.Set.of(Metric.Group.PLACES, Metric.Group.SEEN)));
+        assertEquals(List.of(Metric.FAR_MESSAGES, Metric.FIRST_LEADER, Metric.MISSED_OWN_WRITES, Metric.BACKWARD_READS,
+                Metric.HELD_READS), placesAndSeen.subList(placesAndSeen.size() - 5, placesAndSeen.size()));
         // ADR-0030: the retention metrics come last, and only with metrics retention; 0 without registered clients.
         var retaining = runner(calls).run(new ExperimentPlan("p", List.of("quiet"), List.of(1L),
                 List.of(new Variation(0, 0)), List.of(), List.of(), List.of(), java.util.Set.of(Metric.Group.RETENTION)));

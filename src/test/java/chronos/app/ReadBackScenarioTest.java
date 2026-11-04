@@ -2,6 +2,9 @@ package chronos.app;
 
 import chronos.consensus.ClientPolicy;
 import chronos.consensus.QueryHeld;
+import chronos.consensus.QueryReply;
+import chronos.consensus.RaftClient;
+import chronos.consensus.RaftCluster;
 import chronos.consensus.RaftConfig;
 import chronos.consensus.ReadMode;
 import chronos.core.NodeId;
@@ -10,7 +13,9 @@ import chronos.experiment.Metric;
 import chronos.experiment.RunMetrics;
 import chronos.experiment.ScenarioRun;
 import chronos.network.Mesh;
+import chronos.network.Message;
 import chronos.network.NetworkConditions;
+import chronos.network.Topology;
 import chronos.network.TraceEvent;
 import chronos.network.TraceFormat;
 import chronos.visualization.LabScript;
@@ -18,7 +23,10 @@ import chronos.visualization.LabSetup;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
 
@@ -48,6 +56,7 @@ public final class ReadBackScenarioTest {
                 new TestCase("ReadBackScenarioTest.serializableReadsMissTheirClientsOwnWrites", suite::serializableReadsMissTheirClientsOwnWrites),
                 new TestCase("ReadBackScenarioTest.seenReadsWaitAtHomeForTheirClientsOwnWrites", suite::seenReadsWaitAtHomeForTheirClientsOwnWrites),
                 new TestCase("ReadBackScenarioTest.theLinearizableModesRunTheSameWithOrWithoutSeen", suite::theLinearizableModesRunTheSameWithOrWithoutSeen),
+                new TestCase("ReadBackScenarioTest.aDeposedLeaderServesATrackedLocalReadByReadIndex", suite::aDeposedLeaderServesATrackedLocalReadByReadIndex),
                 new TestCase("ReadBackScenarioTest.theCommandLineTheLabAndScriptsTakeSeen", suite::theCommandLineTheLabAndScriptsTakeSeen)
         );
     }
@@ -143,6 +152,51 @@ public final class ReadBackScenarioTest {
                 }
             }
         }
+    }
+
+    private void aDeposedLeaderServesATrackedLocalReadByReadIndex() {
+        // ADR-0036 item 4 (D4) in a real cluster: five servers, latency 2, seed 0, and one tracking client n6 reading
+        // a=... in local mode after writing a=1. Once n6 has seen a=1's success (index 2), the leader n1 is cut off
+        // alone (t=41); n5 leads term 2 and answers n6's read from index 3, its no-op (t=93), so n6 has seen 3 while n1,
+        // still leading term 1 and having committed in it, has applied 2. Then n6 is cut off with n1 (t=93). Its next
+        // reads go round the servers, one per 20-tick timeout; each that reaches n1 (t=115, 215, 315, 415, 515) is not
+        // answered from index 2 but served by ReadIndex, whose round nobody can confirm: QueryHeld, no answer, no
+        // violation. held_reads counts these local holds too (Metric.HELD_READS).
+        var servers = List.of(new NodeId(1), new NodeId(2), new NodeId(3), new NodeId(4), new NodeId(5));
+        var reader = new NodeId(6);
+        var operations = new ArrayList<>(List.of("a=1"));
+        for (int read = 0; read < 80; read++) {
+            operations.add("?a");
+        }
+        var client = new RaftClient(servers, operations, ClientPolicy.of(chronos.consensus.RaftClient.Mode.EXACTLY_ONCE,
+                1, 20).withReads(ReadMode.LOCAL).withSeen(true));
+        var cluster = RaftCluster.withClients(Topology.fullMesh(6, 2), RaftScenario.CONFIG, FIXED,
+                new TreeMap<>(Map.of(reader, client)));
+        var network = cluster.network();
+        int phase = 0;
+        for (long tick = 1; tick <= 600; tick++) {
+            network.runUntil(new SimTime(tick), 1_000_000);
+            if (phase == 0 && client.seen() > 0) {
+                network.schedulePartition(new SimTime(tick), List.of(new NodeId(1)));
+                assertEquals(41L, tick);
+                phase = 1;
+            } else if (phase == 1 && client.seen() > cluster.node(new NodeId(1)).appliedIndex()) {
+                network.schedulePartition(new SimTime(tick), List.of(new NodeId(1), reader));
+                assertEquals(93L, tick);
+                assertEquals(3L, client.seen());
+                phase = 2;
+            }
+        }
+        var held = network.trace().stream().filter(event -> event instanceof TraceEvent.Observed(_, _, QueryHeld _))
+                .map(TraceFormat::line).toList();
+        assertEquals(List.of(115, 215, 315, 415, 515).stream().map(tick -> "t=" + tick
+                + " NOTE n1 QueryHeld[client=n6, sequence=" + (8 + (tick - 115) / 20) + ", mode=LOCAL, seen=3, applied=2]")
+                .toList(), held);
+        assertTrue(network.trace().stream().noneMatch(event -> event instanceof TraceEvent.Sent(_, Message message)
+                && message.source().equals(new NodeId(1)) && message.body() instanceof QueryReply reply
+                && reply.answered()));
+        assertEquals(List.of(), cluster.violations());
+        assertEquals(5L, RunMetrics.of(new ScenarioRun(cluster, 0)).get(Metric.HELD_READS).orElseThrow());
     }
 
     /** The last line the read-back demo prints with {@code options}, run as the command line would run it. */
