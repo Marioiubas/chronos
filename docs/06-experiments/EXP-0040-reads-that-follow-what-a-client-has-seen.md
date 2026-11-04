@@ -3,7 +3,7 @@ title: "EXP-0040 — Reads that follow what a client has seen"
 type: experiment
 status: planned
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -269,6 +269,7 @@ Not run yet.
 | Date | Revision | Outcome |
 |---|---|---|
 | 2026-11-03 | — | Planned; hypotheses committed before the first run |
+| 2026-11-04 | `23b7aee` | Pre-registered: the record with the build audit's correction to H4's condition and H1 naming EXP-0039's committed tables (`8263832`), and the plan, pushed before any run on seeds 101–200 |
 
 [EXP-0039](EXP-0039-servers-in-regions.md) ·
 [ADR-0036](../05-decisions/0036-reads-that-follow-what-a-client-has-seen.md) ·
