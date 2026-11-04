@@ -76,7 +76,7 @@ seed, far latency, and condition. Loss-free conditions are jitter 0 and jitter
   lines cut to their first 37 columns, and the summary's first 46 lines cut to
   their first 115 columns, equal EXP-0039's committed held-out regions tables,
   `docs/06-experiments/data/exp-0039-regions-runs.csv` and
-  `exp-0039-regions-summary.csv` (commit to be named at pre-registration),
+  `exp-0039-regions-summary.csv` (committed at `8263832`),
   line for line. EXP-0040 is not run before those tables are committed.
   *Counterexample:* any differing line.
 - **H2 (the linearizable arms ignore `seen`):** every `read-back-read-index-seen`

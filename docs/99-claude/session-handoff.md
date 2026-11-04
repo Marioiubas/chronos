@@ -18,13 +18,14 @@ owner chose each milestone after the original roadmap ended at v1.0.
   [EXP-0040](../06-experiments/EXP-0040-reads-that-follow-what-a-client-has-seen.md)
   (drafted with its plan, not run), and the
   [v1.25 journal](../07-journal/2026-11-03-v1.25-read-back.md). Built on
-  v1.24's build (`d6e6d39`); its commits are replayed once v1.24 lands.
-  EXP-0040's H1 needs EXP-0039's held-out regions tables committed first, and
-  its record names their commit at pre-registration (pushed) before any run on
-  seeds 101–200; H1's two `diff`s run before any hypothesis is read. Then the
-  build audit, Xvfb walkthroughs with `clients=4 reads=serializable seen=on`,
-  with and without `regions=abbaa far=8`, and the gate, which regenerates
-  every committed dataset with every option off.
+  v1.24's audited code (`d6e6d39`) and replayed after v1.24's gate. EXP-0040's
+  H1 names EXP-0039's committed regions tables (`8263832`); EXP-0040 must be
+  pre-registered (pushed) before any run on seeds 101–200, and H1's two
+  `diff`s run before any hypothesis is read. The build audit is done (its
+  tests and EXP-0040's wording integrated); next the probe record, Xvfb
+  walkthroughs with `clients=4 reads=serializable seen=on`, with and without
+  `regions=abbaa far=8`, and the gate, which regenerates every committed
+  dataset (EXP-0039's and EXP-0040's above all) with every option off.
 - **v1.24 servers in regions, and serializable reads:**
   [ADR-0035](../05-decisions/0035-servers-in-regions.md),
   [EXP-0039](../06-experiments/EXP-0039-servers-in-regions.md) (pre-registered
@@ -235,8 +236,10 @@ before the next. v1.18, clocks continued, v1.19, sessions continued, and
 v1.20, availability with client load, v1.21, membership continued, v1.22,
 transfers to an automatic target, v1.23, message sizes and chunked
 snapshots, and v1.24, per-link latency (servers in regions) and serializable
-reads, are complete; v1.25, reads that follow what a client has seen, is next:
-planned, audited, and built on v1.24's audited code. The owner and
+reads, are complete; v1.25, reads that follow what a client has seen, is
+built, audited, and integrated, and its experiment and gate come next; v1.26,
+a graphical time axis in the laboratory, is planned, audited, and being built.
+The owner and
 course items
 in the backlog (hosted CI, the explain-back, the presentation, the course
 rules, a real desktop display, a license) remain.

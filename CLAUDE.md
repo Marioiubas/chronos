@@ -27,8 +27,8 @@ v1.22 transfers to an automatic target (ADR-0033, EXP-0037); v1.23 message sizes
 and chunked snapshots (ADR-0034, EXP-0038); v1.24 per-link latency (servers in
 regions) and serializable reads (ADR-0035, EXP-0039).
 **In progress:** the eleven milestones the owner chose after v1.17, in order
-(backlog): v1.25 reads that follow what a client has seen, next; then v1.26 to
-v1.28.
+(backlog): v1.25 reads that follow what a client has seen (ADR-0036; EXP-0040
+drafted), built and not yet gated; then v1.26 to v1.28.
 Each needs an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are

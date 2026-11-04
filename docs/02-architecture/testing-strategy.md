@@ -1206,11 +1206,15 @@ would hide.
   answering a held read with its target as hint; a leader under its lease
   serving a tracked lease read by ReadIndex; a success naming its index only
   for a request that carried `seen`, and a duplicate copy's success naming the
-  copy's index.
+  copy's index; from the build audit, a held read outliving its server's
+  step-down, a deposed leader serving a tracked local read below what its
+  client saw by ReadIndex (also in a real cluster, `ReadBackScenarioTest`), and
+  a keep-alive's success naming its index.
 - **Client:** a real `RaftClient` against scripted servers sends the highest
   index any answer gave it, late answers included, never lowers it, and sends
-  it with a registered session's keep-alives.
-- **Monitor:** hand-built traces of a missed own write, a read that went back,
+  it with a registered session's keep-alives, retried ones included.
+- **Monitor:** hand-built traces of a missed own write, a read that went back
+  (from the highest index read or written, not the latest),
   an untracked read (measured, not a violation), a query sent before the
   success it would need, a read answered by an earlier attempt judged by that
   attempt, and an answer linked to its own client's query when another client
