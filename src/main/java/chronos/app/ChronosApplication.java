@@ -34,6 +34,8 @@ import java.util.List;
  * {@code [fifo=on|off]} for FIFO client order, off by default, and
  * {@code readers read-index|follower|serializable} readers at the leader or at followers (ADR-0022), or, since
  * ADR-0035, serializable readers answered at once by their home servers, and
+ * {@code read-back read-index|follower|serializable} clients that write a key and read it back (ADR-0036), with
+ * {@code [seen=on|off]}, off by default, for clients that track the highest index they have seen, and
  * {@code sessions stop|reregister} registered clients whose sessions expire, one of them cut off
  * for longer than the timeout (ADR-0023), since ADR-0030 with {@code [retried=on|off]}, off by default,
  * for clients that retry their registrations and keep-alives with their numbers, and
@@ -87,6 +89,7 @@ public final class ChronosApplication {
             "       java -jar chronos.jar membership add|remove|remove-leader|add-ahead|replace|replace-joint [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
             "       java -jar chronos.jar pipeline WINDOW [fifo=on|off] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
             "       java -jar chronos.jar readers read-index|follower|serializable [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
+            "       java -jar chronos.jar read-back read-index|follower|serializable [seen=on|off] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
             "       java -jar chronos.jar sessions stop|reregister [retried=on|off] [maxsessions=N] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
             "       java -jar chronos.jar drift lease|read-index RATE [clock=leader|followers] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
             "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [clients=N] [reads=local|read-index|follower|serializable] [window=W] [fifo=on|off] [spares=N] [maxsessions=N, with clients and expiry]",
@@ -233,6 +236,25 @@ public final class ChronosApplication {
                 ReadMode mode = ReadersScenario.mode(options.get(0));
                 RaftOptions raft = raftOptions(options.subList(1, options.size()));
                 yield () -> ReadersScenario.render(mode, raft.mesh(), raft.config(), raft.conditions())
+                        .forEach(System.out::println);
+            }
+            case "read-back" -> {
+                if (options.isEmpty()) {
+                    throw new IllegalArgumentException("The read-back demo needs read-index, follower, or serializable");
+                }
+                ReadMode mode = ReadBackScenario.mode(options.get(0));
+                boolean seen = false;
+                var others = new ArrayList<String>();
+                for (String option : options.subList(1, options.size())) {
+                    if (option.startsWith("seen=")) {
+                        seen = isOn(option); // ADR-0036: the clients track the highest index they have seen
+                    } else {
+                        others.add(option);
+                    }
+                }
+                RaftOptions raft = raftOptions(others);
+                boolean tracking = seen;
+                yield () -> ReadBackScenario.render(mode, tracking, raft.mesh(), raft.config(), raft.conditions())
                         .forEach(System.out::println);
             }
             case "sessions" -> {

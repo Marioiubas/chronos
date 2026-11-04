@@ -65,8 +65,9 @@ public final class ExperimentCommandsTest {
     }
 
     private void catalogNamesTheDemosAndResolvesScripts() {
-        // Thirty-nine demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
-        // The serializable readers demo follows the follower one (ADR-0035).
+        // Forty-five demos in each of eight configurations, in this order; the vote lease's four last (ADR-0021).
+        // The serializable readers demo follows the follower one (ADR-0035), and the six read-back demos the readers
+        // demos, -seen before the configuration's suffixes (ADR-0036).
         // The automatic and down-server handover demos follow handover-lost-target (ADR-0033).
         // The FIFO pipeline demos follow the plain ones (ADR-0028), -fifo before the configuration's suffixes, and the
         // sessions demos with retried session requests follow the plain ones (ADR-0030), -retried likewise.
@@ -85,7 +86,9 @@ public final class ExperimentCommandsTest {
                     "membership-remove-leader", "membership-add-ahead", "membership-replace",
                     "membership-replace-joint", "pipeline-1", "pipeline-2", "pipeline-4", "pipeline-8",
                     "pipeline-1-fifo", "pipeline-2-fifo", "pipeline-4-fifo", "pipeline-8-fifo", "readers-read-index", "readers-follower",
-                    "readers-serializable", "sessions-stop", "sessions-reregister",
+                    "readers-serializable", "read-back-read-index", "read-back-follower", "read-back-serializable",
+                    "read-back-read-index-seen", "read-back-follower-seen", "read-back-serializable-seen",
+                    "sessions-stop", "sessions-reregister",
                     "sessions-stop-retried", "sessions-reregister-retried")) {
                 names.add(demo + suffix);
             }
@@ -126,6 +129,10 @@ public final class ExperimentCommandsTest {
         var conditions = new NetworkConditions(1, 2, 0);
         assertEquals(PipelineScenario.run(4, true, RaftScenario.NODES, RaftScenario.LATENCY, RaftScenario.CONFIG.withPreVote(true),
                 conditions).cluster().network().trace(), own(demo("pipeline-4-fifo-prevote"), conditions).cluster().network().trace());
+        // ADR-0036: a -seen read-back demo is the read-back demo whose clients track what they have seen.
+        assertEquals(ReadBackScenario.run(ReadMode.SERIALIZABLE, true, RaftScenario.NODES, chronos.network.Mesh.uniform(2),
+                RaftScenario.CONFIG.withPreVote(true), conditions).cluster().network().trace(),
+                own(demo("read-back-serializable-seen-prevote"), conditions).cluster().network().trace());
         var twin = own(demo("partition-majority-leader-prevote"), NetworkConditions.FIXED);
         assertEquals(PartitionScenario.run(PartitionScenario.Placement.MAJORITY_LEADER, RaftScenario.CONFIG.withPreVote(true),
                 NetworkConditions.FIXED).cluster().network().trace(), twin.cluster().network().trace());
@@ -413,9 +420,9 @@ public final class ExperimentCommandsTest {
             assertEquals(ScenarioCatalog.DEMO_SHAPE, demo.shape());
         }
         // The drift demos (ADR-0024) and the readers demos with read batching (ADR-0027) need three; the others come in
-        // blocks of thirty-nine per configuration, the four FIFO pipeline demos (ADR-0028) after the plain ones, the
-        // serializable readers demo (ADR-0035) after the follower one, and the sessions demos with retried session
-        // requests (ADR-0030) after the plain ones.
+        // blocks of forty-five per configuration, the four FIFO pipeline demos (ADR-0028) after the plain ones, the
+        // serializable readers demo (ADR-0035) after the follower one, the six read-back demos (ADR-0036) after the
+        // readers demos, and the sessions demos with retried session requests (ADR-0030) after the plain ones.
         assertEquals(96L, all.stream().filter(demo -> demo.name().startsWith("drift-")).count());
         assertTrue(all.stream().filter(demo -> demo.name().startsWith("drift-")).allMatch(demo -> demo.minimumNodes() == 3));
         assertEquals(16L, all.stream().filter(demo -> demo.name().endsWith("-batchreads")).count());
@@ -426,11 +433,11 @@ public final class ExperimentCommandsTest {
         var demos = all.stream().filter(demo -> !demo.name().startsWith("drift-") && !demo.name().endsWith("-batchreads")
                 && !demo.name().endsWith("-anchor")).toList();
         assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
-                3, 3, 3, 3, 3, 3), demos.subList(0, 39).stream().map(Scenario::minimumNodes).toList());
-        assertEquals(8 * 39, demos.size());
+                3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3), demos.subList(0, 45).stream().map(Scenario::minimumNodes).toList());
+        assertEquals(8 * 45, demos.size());
         for (int config = 1; config < 8; config++) {
-            assertEquals(demos.subList(0, 39).stream().map(Scenario::minimumNodes).toList(),
-                    demos.subList(39 * config, 39 * config + 39).stream().map(Scenario::minimumNodes).toList());
+            assertEquals(demos.subList(0, 45).stream().map(Scenario::minimumNodes).toList(),
+                    demos.subList(45 * config, 45 * config + 45).stream().map(Scenario::minimumNodes).toList());
         }
         // On a plan's cluster a demo takes its nodes and timing, and keeps its PreVote and CheckQuorum.
         var conditions = new NetworkConditions(3, 1, 100);

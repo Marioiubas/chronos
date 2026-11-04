@@ -348,6 +348,12 @@ public final class Chronos {
                 "readers-follower-regions-abbaa-far8-trace.txt");
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-regions.plan"), "experiment-regions.csv",
                 "experiment-regions.csv");
+        // ADR-0036: clients that write a key and read it back at a near home, the leader far, each tracking the highest
+        // index it has seen, and a plan over the read-back arms.
+        verifyDemo(List.of("read-back", "serializable", "seen=on", "regions=abbaa", "far=8"),
+                "read-back-serializable-seen-regions-abbaa-far8.trace", "read-back-serializable-seen-regions-abbaa-far8-trace.txt");
+        verifyDemo(List.of("experiment", "src/test/fixtures/experiment-seen.plan"), "experiment-seen.csv",
+                "experiment-seen.csv");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 

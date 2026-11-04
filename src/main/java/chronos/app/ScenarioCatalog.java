@@ -34,7 +34,9 @@ import java.util.stream.Stream;
  * them; ADR-0032; since v1.11
  * {@code pipeline-1}, {@code pipeline-2}, {@code pipeline-4}, {@code pipeline-8},
  * {@code readers-read-index}, and {@code readers-follower}; ADR-0022; since v1.24 {@code readers-serializable}, after
- * them; ADR-0035; since v1.12 {@code sessions-stop}
+ * them; ADR-0035; since v1.25 {@code read-back-read-index}, {@code read-back-follower}, and
+ * {@code read-back-serializable}, then the three with {@code -seen}, after the readers demos; ADR-0036; {@code -seen}
+ * is a scenario parameter, as {@code -fifo} is; since v1.12 {@code sessions-stop}
  * and {@code sessions-reregister}; ADR-0023; since v1.19 {@code sessions-stop-retried} and
  * {@code sessions-reregister-retried}, after them, whose clients retry their registrations and
  * keep-alives; ADR-0030; {@code -retried} is a scenario parameter; since v1.17 {@code pipeline-1-fifo} to {@code pipeline-8-fifo},
@@ -95,7 +97,7 @@ final class ScenarioCatalog {
             OPTIONS.stream().map(config -> config.withVoteLease(true))).toList();
 
     /**
-     * The built-in demos by the names plans use, all thirty-nine in each of {@link #CONFIGS}, in
+     * The built-in demos by the names plans use, all forty-five in each of {@link #CONFIGS}, in
      * that order, and the sixteen drift demos after them in each configuration with a vote rule (the
      * leader's five rates, then the followers' three, for each read mode), then the
      * two readers demos with read batching, then the two catch-up demos with AppendEntries anchored at
@@ -187,6 +189,17 @@ final class ScenarioCatalog {
                                     shape.applyTo(config), conditions);
                             return new ScenarioRun(run.cluster(), run.events());
                         }));
+            }
+            // ADR-0036: clients that write a key and read it back, then the same with clients that track what they saw.
+            for (boolean seen : List.of(false, true)) {
+                for (ReadMode mode : ReadBackScenario.MODES) {
+                    demos.add(new Named(RaftReport.name(ReadBackScenario.label(mode, seen), config), DEMO_SHAPE,
+                            ReadBackScenario.MINIMUM_NODES, (conditions, shape) -> {
+                                var run = ReadBackScenario.run(mode, seen, shape.nodes(),
+                                        shape.meshOr(RaftScenario.LATENCY), shape.applyTo(config), conditions);
+                                return new ScenarioRun(run.cluster(), run.events());
+                            }));
+                }
             }
             for (boolean retried : List.of(false, true)) {
                 for (SessionPolicy.AfterExpiry afterExpiry : SessionPolicy.AfterExpiry.values()) {
