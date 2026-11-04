@@ -89,8 +89,9 @@ seed, far latency, and condition. Loss-free conditions are jitter 0 and jitter
 - **H4 (`seen` removes the misses, by holding exactly there):** in
   `read-back-serializable-seen`, `missed_own_writes` = 0 and `backward_reads` =
   0 in every run. In the six loss-free groups, among seeds whose
-  `read-back-serializable-seen` row has `accepted` = `client_commands` (no write
-  appended twice), `held_reads` > 0 exactly where the same seed's
+  `read-back-serializable-seen` row has `accepted` = `client_completed` =
+  `client_commands` (every write appended once and acknowledged: none appended
+  twice), `held_reads` > 0 exactly where the same seed's
   `read-back-serializable` row has `missed_own_writes` > 0; seeds the condition
   excludes are reported. *Counterexample:* a missed or backward read in the
   `-seen` arm; one included loss-free pair with a hold and no miss, or a miss
@@ -136,7 +137,9 @@ execution. A retry needs either the client's 40-tick timeout, which no
 loss-free development run at this timing reached, or a leader change with a
 write in flight: the old leader never answers it, and the new one appends the
 retry again and names the later copy's index. Both append a write twice, which
-the condition `accepted` = `client_commands` excludes. With it the pairing is
+the condition excludes (`accepted` counts every client entry a leader appended,
+and with every write acknowledged each was appended at least once, so `accepted`
+= `client_commands` leaves none appended twice). With it the pairing is
 exact: before the first hold every serializable read is answered at once at its
 home, whose applied index never falls without a crash, so the first hold's
 `seen` is the first execution of its client's own write, which the twin's
@@ -178,7 +181,7 @@ leader term, and the seeds H4's condition excludes.
   | 4 | 268.80 | 346.32 | 96.00 | 111.12 | 5.15 | 4.35 |
   | 8 | 370.56 | 690.48 | 96.00 | 103.51 | 2.87 | 5.30 |
 
-  At jitter 1 without loss `seen` cost 7.5, 6.6, and 9.6 ticks over 24 reads
+  At jitter 1 without loss `seen` cost 7.5, 6.65, and 9.6 ticks over 24 reads
   (127.40 against 119.90, 126.40 against 119.75, 129.40 against 119.85 at far
   2, 4, 8); at 50‰ loss 17.3, 13.7, and 15.3. `stale_reads` means with `seen`
   0.00, 0.09, 0.06 at far 2, 0.10, 0.35, 0.16 at far 4, and 0.22, 2.11, 1.61 at
@@ -188,9 +191,9 @@ leader term, and the seeds H4's condition excludes.
   serializable read at jitter 0 took exactly 10 ticks at far 2, 4, and 8 (the
   plan's auditor), the bound `n + H`.
 - Why `seen` raises `sent` and `busiest_messages` though it adds no message
-  type (far 2, jitter 0: `sent` 951.6 against 1204.5, `busiest_messages` 902.9
-  against 1155.8): a held read delays its client's next write, which then
-  reaches the leader alone instead of in the same tick as the other clients'
+  type (far 2, jitter 0, with `seen` against without: `sent` 1204.5 against
+  951.6, `busiest_messages` 1155.8 against 902.9): a held read delays its
+  client's next write, which then reaches the leader alone instead of in the same tick as the other clients'
   writes. After each success from a follower a leader sends it every entry above
   its match index ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)
   item 7, `nextIndex = matchIndex + 1`, and `RaftNode.onAppendReply`; the
