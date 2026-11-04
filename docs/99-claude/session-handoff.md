@@ -18,10 +18,8 @@ owner chose each milestone after the original roadmap ended at v1.0.
   [EXP-0040](../06-experiments/EXP-0040-reads-that-follow-what-a-client-has-seen.md)
   (drafted with its plan, not run), and the
   [v1.25 journal](../07-journal/2026-11-03-v1.25-read-back.md). Built on
-  v1.24's audited code (`d6e6d39`) and replayed after v1.24's gate. EXP-0040's
-  H1 names EXP-0039's committed regions tables (`8263832`); EXP-0040 must be
-  pre-registered (pushed) before any run on seeds 101–200, and H1's two
-  `diff`s run before any hypothesis is read. The build audit is done (its
+  v1.24's audited code (`d6e6d39`) and replayed after v1.24's gate. EXP-0040
+  was pre-registered at `201029a` and run: H0–H8 supported. The build audit is done (its
   tests and EXP-0040's wording integrated); next the probe record, Xvfb
   walkthroughs with `clients=4 reads=serializable seen=on`, with and without
   `regions=abbaa far=8`, and the gate, which regenerates every committed

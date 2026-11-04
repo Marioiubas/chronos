@@ -242,8 +242,7 @@ plans record.
   `seen=on`, tests, fixtures, and the
   [v1.25 journal](../07-journal/2026-11-03-v1.25-read-back.md);
   [EXP-0040](../06-experiments/EXP-0040-reads-that-follow-what-a-client-has-seen.md)
-  drafted, not run (it needs EXP-0039's held-out tables committed first); the
-  gate has not run. New candidates from its ADR: causal order across clients (a
+  run (H0–H8 supported); the probe and the gate have not run. New candidates from its ADR: causal order across clients (a
   client handing another what it has seen, ZooKeeper's `sync()` case), reads
   ordered after a client's writes still in flight, a server that redirects or
   refuses a read it cannot serve yet instead of holding it, and a client's index

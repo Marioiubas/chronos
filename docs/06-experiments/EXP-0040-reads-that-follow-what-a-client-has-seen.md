@@ -1,7 +1,7 @@
 ---
 title: "EXP-0040 — Reads that follow what a client has seen"
 type: experiment
-status: planned
+status: verified
 created: 2026-11-03
 updated: 2026-11-04
 tags: [chronos]
@@ -262,7 +262,55 @@ None of these used seeds 101–200.
 
 ## Results
 
-Not run yet.
+Run on 2026-11-04 from a clean worktree at the pre-registration commit
+`201029a` (pushed before the run), with Eclipse Temurin `25.0.4.1+1-LTS` on Linux
+6.18, source digest `80fda791…`. 9900 runs; datasets committed as `b1d8f03`
+([runs](data/exp-0040-read-back-runs.csv) and
+[summary](data/exp-0040-read-back-summary.csv)). H1's two diffs were run first
+and were empty. The hypotheses were then read with a scratch script that
+applies each one as written.
+
+| Hypothesis | Verdict | What the data show |
+|---|---|---|
+| H0 | Supported | 0 violations and 0 duplicate executions in 9900 runs |
+| H1 | Supported | Both diffs empty: the run table's first 4500 rows cut to 37 columns and the summary's first 45 rows cut to 115 columns equal EXP-0039's committed regions tables (`8263832`) |
+| H2 | Supported | Every `-seen` row of the two linearizable arms equals its twin in every column but `scenario` (900 and 900) |
+| H3 | Supported | Runs with a missed own write in `read-back-serializable`: 81 to 100 of 100 per group (81, 99, 99 at far 2; 100, 95, 100 at far 4; 100, 98, 99 at far 8; at least 60) |
+| H4 | Supported | No missed or backward read in the 900 `read-back-serializable-seen` runs; in the six loss-free groups a hold exactly where the twin missed in every included pair (100, 100, 100, 100, 100, and 98 of 98; two seeds excluded at far 8, jitter 1, see below) |
+| H5 | Supported | `read-back-serializable` took 96 ticks in all 300 runs at jitter 0; with `seen`, 96 to 108, 97 to 136, and 97 to 140 at far 2, 4, 8 (100 runs each, all with one leader term and 24 reads) |
+| H6 | Supported | Per read, `seen` was cheaper than reads at the leader and follower reads in all 600 loss-free pairs each (smallest margins 3.5 and 6.5 ticks per read, far 2, jitter 0); at 50‰ cheaper than reads at the leader in 92, 98, 99 runs (at least 75, 85, 90) and than follower reads in 100, 100, 100 (at least 90) |
+| H7 | Supported | Qualifying `read-back-read-index` runs at jitter 0: 100, 94, and 85 at far 2, 4, 8 (at least 95, 80, 70), every one on its leader's formula |
+| H8 | Supported | `read-back-serializable-seen` had a stale read in 92 runs at far 8 with jitter 1 and in 83 with loss (at least 60) |
+
+**Reported as found, with no prediction:**
+- **The cost** (means at jitter 0, far 2, 4, 8): `read_ticks` 96, 96, 96 without
+  `seen` and 103.08, 111.18, 104.82 with it, against 192.00, 267.84, 379.20 for
+  reads at the leader and 268.80, 345.36, 698.48 for follower reads;
+  `held_reads` 2.43, 5.28, 3.13 per run. At jitter 1 without loss `seen` cost
+  8.2, 6.5, and 10.0 ticks over 24 reads (127.88 against 119.66, 126.10 against
+  119.58, 129.69 against 119.71); at 50‰, 15.6, 13.7, and 16.6.
+- **H4's excluded seeds:** in the loss-free groups, two at far 8 with jitter 1
+  (116 and 159), each with more than one leader term and a write appended twice;
+  both held a read where the twin missed one. Under 50‰ the condition excluded
+  72, 73, and 78 runs of 100, and the hold and the miss still paired in all 100
+  runs of each lossy group.
+- **Stale reads with `seen`** (other clients' writes, which `seen` does not
+  cover): means 0.00, 0.06, 0.08 at far 2, 0.05, 0.23, 0.19 at far 4, and 0.40,
+  2.09, 1.40 at far 8 (jitter 0, jitter 1, 50‰), in 0 to 92 runs of 100 per
+  group against 0 to 94 without `seen`.
+- **`sent` and `busiest_messages`** at far 2, jitter 0: 1230.1 and 1180.6 with
+  `seen` against 951.9 and 902.3 without (a held read delays its client's next
+  write, which then reaches the leader alone).
+- **`far_messages`** with `seen` against without: 799.8 and 711.6 at far 4, 882.0
+  and 858.5 at far 8 (jitter 0).
+- **Follower reads finishing at far 8:** all 24 reads in 85 runs at jitter 0
+  and 81 at jitter 1 (EXP-0039's tie at the minimum timeout); every run at far
+  2 and 4.
+
+**What this does not show.** One placement (`abbaa`), one timing, four clients
+on their own keys; the guarantee is per client and about indexes, not values;
+a held read at a server that never catches up stays for the run; finite seeded
+runs, not a proof.
 
 ## Run history
 
@@ -270,6 +318,7 @@ Not run yet.
 |---|---|---|
 | 2026-11-03 | — | Planned; hypotheses committed before the first run |
 | 2026-11-04 | `23b7aee` | Pre-registered: the record with the build audit's correction to H4's condition and H1 naming EXP-0039's committed tables (`8263832`), and the plan, pushed before any run on seeds 101–200 |
+| 2026-11-04 | `201029a` | Run on seeds 101–200 from the pre-registration commit (datasets `b1d8f03`): H0–H8 supported |
 
 [EXP-0039](EXP-0039-servers-in-regions.md) ·
 [ADR-0036](../05-decisions/0036-reads-that-follow-what-a-client-has-seen.md) ·

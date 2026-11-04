@@ -1240,7 +1240,8 @@ would hide.
   EXP-0040's plan on seeds 1–100 gives the planner's and the plan auditor's
   tables; the planner's and the auditor's random searches with tracking
   clients (0 bad).
-- **Experiment:** EXP-0040 on the held-out seeds (planned).
+- **Experiment:** EXP-0040 on the held-out seeds (9900 runs, 0 violations):
+  H0–H8 supported.
 
 ## Laboratory checks (v0.5, implemented)
 
