@@ -9,6 +9,80 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.24 regions gate — 2026-11-04 (pending)
+
+**Mutation probe** of the integrated code at `51c26a2` (the code of `d6e6d39`,
+v1.24 with its build audit's tests and ADR wording; the commits after it add
+notes, EXP-0039's pre-registration, datasets, and results), from a clean
+worktree, with a no-op control that passed both `test` and `verify` (675
+tests). Whole-file mutants, three lists side by side under `nice`, each mutant
+once, under the fail-fast script `probe6.sh`: from 23:09 UTC on 2026-11-03 to
+01:51 UTC on 2026-11-04, when the container restarted, and resumed from each
+list's last result until 04:00 UTC. The 393 distinct tests named as a first
+failure each passed when run alone, first, in a fresh JVM, against the
+unchanged code.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| The mesh: latency near and far, later nodes placed with the first in turn, validation, clients placed with a server | 8 | 8 |
+| Serializable reads at a server in every role: the branch, the index, the hint, a transferring leader, a spare, a removed server, a part of a chunked snapshot, no leader known | 12 | 10 |
+| The mode and its clients: reads at home, the guess for writes, not linearizable | 6 | 6 |
+| The monitor's read rule: serializable reads measured, LEASE reads judged | 3 | 3 |
+| Plans and measurement: regions in cluster lines, all lines or none, columns and tags, `far_messages`, `first_leader` | 13 | 13 |
+| Demos, the command line, the laboratory, and scripts: the readers' third mode, letters and far, homes, withers keeping the regions, a placed script's own links | 21 | 21 |
+| **v1.24 total** (the builder's 55: the plan's 37, the plan audit's 15, and three for the merge with v1.23; the build audit's 8, one of them the builder's `X1` again) | **63** | **61** |
+
+- **The survivor is equivalent,** as the builder and both audits found: `X1`
+  (a serializable answer naming the commit index instead of the applied one;
+  it appears twice, from the builder's list and the build audit's). The commit
+  index is raised in two places, each followed in the same handler by the loop
+  that applies up to it, and a loaded snapshot sets both, so the two are equal
+  whenever a query is handled; the build audit's harness found 0 of 300 trace
+  hashes different.
+- **The build audit's seven** that had survived its own probe (a spare, a
+  removed server, a part of a chunked snapshot, and no leader known refusing
+  serializable reads; `first_leader` first and missing; a repeated option; an
+  empty `regions=`) died by the tests it added.
+
+**Regression** at `51c26a2`: v1.23's list of 1418, rebuilt against the new
+code (`regress_build.py`).
+- 1378 were rebuilt by the script. The placement check flagged 13; each was
+  the same edit at the same place, in code v1.24 reshaped (the mesh in the
+  demos, two more `LabSetup` components, a home for serializable reads).
+- 40 were re-targeted where v1.24 changed the lines they mutate: 27 by the
+  scratch script that repeats the same character edit, each checked by hand,
+  and 13 by hand. `LabSetup`'s withers carry the regions, the demos build their
+  clusters from a mesh, a client has a home for serializable reads too, and a
+  placed script keeps its own links in the catalog.
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| Re-targeted | 40 | 40 |
+| v1.23's, as its probe ran them | 76 | 70 |
+| v1.22's | 41 | 40 |
+| v1.21's | 64 | 61 |
+| v1.20's | 44 | 37 |
+| v1.19's | 69 | 67 |
+| v1.18's | 47 | 47 |
+| v1.17's | 39 | 39 |
+| v1.16 back to v1.5 | 998 | 984 |
+
+- **No new survivor.** The survivors are v1.23's six (its five equivalents and
+  `BA7`), v1.22's `X9`, v1.21's three, v1.20's seven, and v1.19's two
+  equivalents, v1.15's `L4` (unreachable in a correct run), and the equivalent
+  mutants recorded before: v1.13's `L26r`; v1.12's `L11`; v1.11's `W9`, `R3`,
+  `R22`, `X7`, and `D15`; v1.10's `M63`; v1.9's `S26`; v1.8's `T21` and `T25`;
+  and v1.7's `Q17b` and `Q18`.
+- As before, these were killed by `verify` only:
+  - six earlier mutants;
+  - v1.17's `M25` and v1.19's `M27` (both re-targeted), and v1.19's `M29`;
+  - v1.21's `B158`;
+  - v1.22's `BA6` and `BA7`;
+  - v1.23's `LC12`.
+
+  `H1` and `H2` were killed by a hang. `C2r` stops the test runner while it
+  registers the cases.
+
 ## v1.23 sizes-and-chunks gate — 2026-11-03 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
