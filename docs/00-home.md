@@ -12,7 +12,7 @@ tags: [chronos]
 Chronos is a Java simulation laboratory built to make object-oriented design and
 distributed-systems behavior explainable through controlled experiments.
 
-**v0.1 through v1.23 complete:**
+**v0.1 through v1.24 complete:**
 - the scheduler;
 - a seeded virtual network with crashes, recovery, partitions, and client input;
 - Raft elections, log replication, commitment, and recovery, with invariant
@@ -48,11 +48,13 @@ distributed-systems behavior explainable through controlled experiments.
 - a transfer to a target the leader chooses: the most caught-up member it heard
   from lately (v1.22);
 - message sizes in records with an optional bandwidth, snapshots sent in
-  chunks, and no snapshot for a follower one reply behind (v1.23).
+  chunks, and no snapshot for a follower one reply behind (v1.23);
+- servers in regions, with one latency within a region and another between
+  two, and serializable reads answered at once by a near server (v1.24).
 
 The owner chose six milestones after v1.11, in order: v1.12 to v1.17, all six
 complete. After v1.17 the owner chose eleven more, in order: v1.18 to v1.28
-(the [backlog](99-claude/backlog.md) lists them); v1.18 to v1.23 are complete. See the
+(the [backlog](99-claude/backlog.md) lists them); v1.18 to v1.24 are complete. See the
 [roadmap](01-project/roadmap.md).
 Read the [status](01-project/status.md) before assuming a feature exists. The
 executable prints the demo traces, opens the laboratory, replays or renders lab
@@ -75,7 +77,7 @@ scripts, and runs experiment plans.
    [0017](05-decisions/0017-latency-in-cluster-lines.md),
    [0018](05-decisions/0018-read-only-queries.md),
    [0019](05-decisions/0019-leadership-transfer.md), and the newest,
-   [0034](05-decisions/0034-message-sizes-and-chunked-snapshots.md); the
+   [0035](05-decisions/0035-servers-in-regions.md); the
    [decision index](05-decisions/index.md) lists them all).
 2. Consult [architecture](02-architecture/overview.md), [engine contract](02-architecture/deterministic-engine.md),
    and [accepted decisions](05-decisions/index.md).

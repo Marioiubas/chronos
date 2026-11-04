@@ -11,19 +11,13 @@ tags: [chronos]
 
 ## Current state (2026-10-28)
 
-**v0.1 through v1.23 are complete; v1.24 is built and not yet gated.** The
-owner chose each milestone after the original roadmap ended at v1.0.
-- **v1.24 servers in regions, and serializable reads (in progress):**
+**v0.1 through v1.24 are complete; v1.25 is next.** The owner chose each
+milestone after the original roadmap ended at v1.0.
+- **v1.24 servers in regions, and serializable reads:**
   [ADR-0035](../05-decisions/0035-servers-in-regions.md),
   [EXP-0039](../06-experiments/EXP-0039-servers-in-regions.md) (pre-registered
   at `068e1f0` and run: HA0–HA3 and HB0–HB10 supported), and the
-  [v1.24 journal](../07-journal/2026-10-27-v1.24-regions.md). EXP-0039 must be
-  pre-registered (pushed) before any run on seeds 101–200, and HA1's two
-  `diff`s run before any hypothesis is read. The build audit is done (its
-  tests and ADR wording integrated); next the probe record, Xvfb walkthroughs
-  with `regions=abbaa far=8 clients=3 reads=serializable` and with `spares=1
-  regions=abbaab far=8`, and the gate, which regenerates every committed
-  dataset (EXP-0031's and EXP-0039's above all) with every option off.
+  [v1.24 journal](../07-journal/2026-10-27-v1.24-regions.md).
 - **v1.23 message sizes and chunked snapshots:**
   [ADR-0034](../05-decisions/0034-message-sizes-and-chunked-snapshots.md),
   [EXP-0038](../06-experiments/EXP-0038-message-sizes-and-chunked-snapshots.md)
@@ -210,7 +204,7 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: v1.24, the seventh of eleven
+## Next step: v1.25, the eighth of eleven
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
 ("okay go ahead 1-6 in order"), and all six are complete:
@@ -227,11 +221,10 @@ order ("okay go ahead with candidates 1-11 in order"): v1.18 to v1.28, each
 with its ADR first, which sets its scope, and each finished and verified
 before the next. v1.18, clocks continued, v1.19, sessions continued, and
 v1.20, availability with client load, v1.21, membership continued, v1.22,
-transfers to an automatic target, and v1.23, message sizes and chunked
-snapshots, are complete; v1.24, per-link latency (servers in regions) and
-serializable reads, is built and integrated, and its experiment and gate come
-next; v1.25, reads that follow what a client has seen, is planned, audited, and
-being built. The owner and
+transfers to an automatic target, v1.23, message sizes and chunked
+snapshots, and v1.24, per-link latency (servers in regions) and serializable
+reads, are complete; v1.25, reads that follow what a client has seen, is next:
+planned, audited, and built on v1.24's audited code. The owner and
 course items
 in the backlog (hosted CI, the explain-back, the presentation, the course
 rules, a real desktop display, a license) remain.

@@ -9,7 +9,47 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.24 regions gate — 2026-11-04 (pending)
+## v1.24 regions gate — 2026-11-04 (passed)
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `14e0caa`, checked out in a separate `git worktree`. It
+contains, after v1.23's gate:
+- the comment corrections `f2be54c` and ADR-0035 `40e7161`;
+- the code `7938391`, `2e935bc`, `77609aa`, and `0b1f065` (with the fixtures);
+- the notes `2617094` and the builder's probe line `b56077b`;
+- the build audit's tests `a06ddaf`, its ADR wording `d6e6d39`, and its notes
+  `a592202`;
+- EXP-0039's pre-registration `068e1f0`, its datasets `8263832`, and its
+  results `51c26a2`;
+- the probe record `14e0caa`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `14e0caa` | **Passed**, exit 0. 675 passed, 0 failed, 675 total. Architecture rules hold in 103 deterministic-package sources and 11 Swing/AWT sources. 156 Markdown files and 1667 local links. The packaged runs (seventy-two in status's count) matched their fixtures and repeated their output |
+| `report` on every committed plan at `14e0caa`, compared below the provenance line | All 139 committed CSVs equal (77030 runs): every earlier dataset with regions off, EXP-0031's above all, and EXP-0039's own |
+
+**Hashes at `14e0caa`:** JAR SHA-256 `d9bb1eb4…7e0a2b`, with
+`Chronos-Source-Digest` `b7f4bf90…`, the digest EXP-0039 ran with at `068e1f0`.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `14e0caa`, each run under a five-minute limit, all at the first
+attempt, with parity `true` in each and each saved script parsing back to the
+same text. The plan asked for two with regions:
+- `regions=abbaa far=8 clients=3 reads=serializable`: client n8's read of `x`
+  went to its home n3 and was answered at once from index 0, before n3 had
+  applied anything (`04-clients.png` shows the inspector's "reads serializable,
+  home n3" and the answer `- @0`): a stale read, as ADR-0035 allows;
+- `spares=1 regions=abbaab far=8`: the spare added and a member removed, with
+  the header naming the six letters.
+
+A third combined regions with a spare, bandwidth, drift, and follower readers
+(the header `drift=50 bandwidth=2 regions=abbaab far=8 clients=2 reads=follower
+window=2 spares=1`). The twelve runs of v1.23's gate passed as before;
+`maxsessions=1 clients=2` without `expiry=` printed the usage and exited 2.
 
 **Mutation probe** of the integrated code at `51c26a2` (the code of `d6e6d39`,
 v1.24 with its build audit's tests and ADR wording; the commits after it add
