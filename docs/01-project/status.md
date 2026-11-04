@@ -111,6 +111,9 @@ pending. Design: [ADR-0036](../05-decisions/0036-reads-that-follow-what-a-client
   runs per jar) gives the same 141 tables and 320 charts with this build as
   with v1.24's build; the 13 plans run as committed also equal their 39
   committed tables.
+- **Probe.** 65 single-edit mutants (the plan's 41, the plan audit's 13, and
+  one for each remaining `LabSetup` wither): all 65 killed by `test`, each by
+  the test meant for it; none equivalent.
 - **Evidence.** Scripted-peer tests (a held serializable read, a recovered
   server, a read lost with a crash, a new leader's local read, a transferring
   leader's held read, a lease read below `seen`, successes naming their index),
