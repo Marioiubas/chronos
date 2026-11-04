@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -52,6 +53,13 @@ import java.util.TreeSet;
  * {@link #KEEPALIVE_RETRY_TIMER}, to the hint after a refusal and to the next server after the timeout,
  * until a success or an answer that the session expired. Since it may still be appended after a refusal,
  * its number holds the floor until a success or the session's loss.
+ *
+ * <p>Since v1.25 (ADR-0036) a client whose policy tracks what it has {@link ClientPolicy#seen() seen} keeps the highest
+ * log index any answer has given it: a success of one of its requests, which then names the index its entry ran at,
+ * or an answered read, at the index it was read at. It raises it with every such answer it receives, late ones
+ * included, and sends it with every query, write, and keep-alive. Servers answer its reads only from a state at
+ * least that far, so a read reflects every write of its own whose success it had heard, and never goes back from a
+ * state it had read, before it sent the query (Ongaro 2014, §6.4.1, p. 75). Registrations carry nothing.
  */
 public final class RaftClient implements NodeBehavior {
     /** Fires once, at the start tick. */
@@ -164,6 +172,8 @@ public final class RaftClient implements NodeBehavior {
     /** The latest keep-alive without an answer, and where it went; 0 when none. */
     private long keepAliveSequence;
     private NodeId keepAliveTarget;
+    /** ADR-0036: the highest log index an answer has given this client; 0 before any. Sent only when it tracks. */
+    private long seen;
 
     /** A client with one operation at a time whose reads, if any, are linearizable. */
     public RaftClient(List<NodeId> servers, List<String> operations, Mode mode, long start, long timeout) {
@@ -247,6 +257,11 @@ public final class RaftClient implements NodeBehavior {
     /** True once the client stopped after its session expired (ADR-0023). */
     public boolean stopped() {
         return stopped;
+    }
+
+    /** ADR-0036: the highest log index an answer has given this client so far; 0 before any. */
+    public long seen() {
+        return seen;
     }
 
     /** The answer to the read at {@code position}, once it completed. */
@@ -360,6 +375,14 @@ public final class RaftClient implements NodeBehavior {
     public void onMessage(NodeContext context, Message message) {
         if (!servers.contains(message.source())) {
             throw new IllegalArgumentException("Reply from non-server " + message.source());
+        }
+        if (policy.seen()) {
+            // ADR-0036: every index an answer names has been seen, whatever becomes of the answer below.
+            switch (message.body()) {
+                case ClientReply reply -> seen = Math.max(seen, reply.index());
+                case QueryReply reply -> seen = Math.max(seen, reply.index());
+                default -> { }
+            }
         }
         switch (message.body()) {
             case RegisterReply reply -> {
@@ -499,11 +522,12 @@ public final class RaftClient implements NodeBehavior {
         outstanding.target = followerRead(outstanding) ? outstanding.next : guess;
         outstanding.attempts++;
         if (isRead(operation)) {
-            context.send(outstanding.target, new ClientQuery(outstanding.sequence, keyOf(operation), policy.readMode()));
+            context.send(outstanding.target, new ClientQuery(outstanding.sequence, keyOf(operation), policy.readMode(),
+                    seenToSend()));
         } else {
             long floor = policy.window() > 1 ? unanswered.first() : 0;
             context.send(outstanding.target, new ClientRequest(outstanding.sequence, operation, floor, session,
-                    predecessorOf(outstanding)));
+                    predecessorOf(outstanding), seenToSend()));
         }
         context.startTimer(timerOf(outstanding), policy.timeout());
     }
@@ -630,13 +654,13 @@ public final class RaftClient implements NodeBehavior {
         keepAliveSequence = nextSequence++;
         unanswered.add(keepAliveSequence); // the floor waits for it (ADR-0022, corrected before v1.19)
         keepAliveTarget = guess;
-        context.send(guess, new ClientRequest(keepAliveSequence, RaftNode.KEEPALIVE, 0, session));
+        context.send(guess, new ClientRequest(keepAliveSequence, RaftNode.KEEPALIVE, 0, session, 0, seenToSend()));
     }
 
     /** ADR-0030: sends the outstanding keep-alive, with its number, to the guessed leader, and waits for its answer. */
     private void sendKeepAlive(NodeContext context) {
         keepAliveTarget = guess;
-        context.send(guess, new ClientRequest(keepAliveSequence, RaftNode.KEEPALIVE, 0, session));
+        context.send(guess, new ClientRequest(keepAliveSequence, RaftNode.KEEPALIVE, 0, session, 0, seenToSend()));
         context.startTimer(KEEPALIVE_RETRY_TIMER, policy.timeout());
     }
 
@@ -703,6 +727,11 @@ public final class RaftClient implements NodeBehavior {
             }
         }
         return 0;
+    }
+
+    /** ADR-0036: the index this client has seen, for a client that tracks it; nothing otherwise. */
+    private OptionalLong seenToSend() {
+        return policy.seen() ? OptionalLong.of(seen) : OptionalLong.empty();
     }
 
     /** {@code request} with a window of 1, as before ADR-0022; else one timer per slot. */

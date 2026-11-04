@@ -73,6 +73,10 @@ import java.util.TreeSet;
  *   <li>FIFO client order (ADR-0028): each node incarnation runs a request whose entry names the
  *       client's write before it only after it ran that write, itself or through a snapshot it
  *       installed or restored.</li>
+ *   <li>What a client has seen (ADR-0036): a read whose query carried the index its client had seen is served at
+ *       an index no lower than the first execution of any write of that client whose success the client had heard,
+ *       nor than any earlier answer it had heard, before it sent that query ({@link Reads}), in every read mode.
+ *       Clients never recover, so this holds per client for the whole run.</li>
  * </ul>
  *
  * <p>{@link #logViolations} checks the durable logs at the end of a run. A log holds the entries
@@ -654,6 +658,14 @@ public final class RaftInvariants {
             if (read.mode().linearizable() && outcome.stale()) {
                 errors.add(at + "linearizable read of " + read.key() + " at index " + read.index()
                         + " missed a write acknowledged at index " + outcome.acknowledgedIndex() + " before it began");
+            }
+            if (outcome.before().tracked() && outcome.missedOwnWrite()) {
+                errors.add(at + "read of " + read.key() + " at index " + read.index() + " missed its own write at index "
+                        + outcome.before().ownWrite() + ", acknowledged before it sent the query");
+            }
+            if (outcome.before().tracked() && outcome.wentBackward()) {
+                errors.add(at + "read of " + read.key() + " at index " + read.index() + " went back from index "
+                        + outcome.before().answered() + ", read before it sent the query");
             }
         }
 

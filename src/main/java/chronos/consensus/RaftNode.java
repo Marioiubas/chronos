@@ -121,6 +121,13 @@ import java.util.TreeSet;
  * {@link ReadMode#SERIALIZABLE} query at once from its own state machine, whatever its role, with its hint; it asks
  * nobody, so the answer may be stale.
  *
+ * <p>What a client has seen (v1.25, ADR-0036; Ongaro 2014, §6.4.1, p. 75): a query may name the highest index its
+ * client has seen. A server that has applied less does not answer it at once: it holds a {@code SERIALIZABLE} query
+ * until it has applied that far, and a leader serves a {@code LOCAL} or {@code LEASE} query by ReadIndex instead;
+ * either way it observes {@link QueryHeld}. A read served by ReadIndex, at the leader or a follower, gets an index
+ * at least as high without a check of its own. A request that names what its client has seen is answered, on
+ * success, with the index its entry ran at.
+ *
  * <p>FIFO client order (v1.17, ADR-0028; Ongaro 2014, §11.1.2): a leader appends a request that names
  * the write before it only once it has that write, in its log or its state machine; until then it
  * holds the request back and observes {@link RequestHeld}. Appending a request appends the writes held
@@ -284,7 +291,10 @@ public final class RaftNode implements NodeBehavior {
     /** The follower reads of the outstanding read-index request, and its name; null when none is outstanding. */
     private final List<FollowerRead> readBatch = new ArrayList<>();
     private RequestId readRequest;
-    /** Granted follower reads waiting until this server has applied their read index. */
+    /**
+     * Granted follower reads waiting until this server has applied their read index, and since ADR-0036
+     * {@code SERIALIZABLE} queries held until it has applied the index their client has seen.
+     */
     private final List<FollowerRead> readsToApply = new ArrayList<>();
     /** ADR-0028: client writes held back until the write they name reaches this leader's log, keyed by that write's identity. */
     private final TreeMap<RequestId, HeldWrite> heldWrites = new TreeMap<>();
@@ -1401,7 +1411,8 @@ public final class RaftNode implements NodeBehavior {
             context.send(client, new ClientReply(request.sequence(), false, hint()));
             return;
         }
-        var id = new RequestId(client, request.sequence(), request.floor(), request.session(), request.after());
+        var id = new RequestId(client, request.sequence(), request.floor(), request.session(), request.after(),
+                request.seen());
         Optional<RequestId> predecessor = id.predecessor();
         if (predecessor.isPresent() && !holds(predecessor.get())) {
             heldWrites.put(predecessor.get(), new HeldWrite(id, request.command())); // a newer copy replaces an older one
@@ -1451,10 +1462,11 @@ public final class RaftNode implements NodeBehavior {
     }
 
     /**
-     * Any server answers a {@code SERIALIZABLE} query at once from its own state (ADR-0035). Otherwise a
-     * non-leader refuses with its hint, unless it serves a follower read (ADR-0022). A leader
-     * answers a {@code LOCAL} query at once, and holds a {@code READ_INDEX} or {@code FOLLOWER} one
-     * until it has committed an entry of its term (step 1 of Ongaro's §6.4) and a majority has
+     * Any server answers a {@code SERIALIZABLE} query at once from its own state (ADR-0035), once it has applied the
+     * index the query's client has seen (ADR-0036); until then it holds it. Otherwise a non-leader refuses with its
+     * hint, unless it serves a follower read (ADR-0022). A leader answers a {@code LOCAL} query at once if it has
+     * applied that index, else serves it as {@code READ_INDEX} (ADR-0036); it holds a {@code READ_INDEX} or
+     * {@code FOLLOWER} one until it has committed an entry of its term (step 1 of Ongaro's §6.4) and a majority has
      * confirmed a probe round started for it (steps 2-3).
      */
     private void onClientQuery(NodeContext context, NodeId client, ClientQuery query) {
@@ -1462,7 +1474,15 @@ public final class RaftNode implements NodeBehavior {
             throw new IllegalArgumentException("Client query from server " + client);
         }
         if (query.mode() == ReadMode.SERIALIZABLE) {
-            context.send(client, QueryReply.answer(query.sequence(), values.get(query.key()), lastApplied, hint()));
+            if (lastApplied >= query.seenIndex()) {
+                context.send(client, QueryReply.answer(query.sequence(), values.get(query.key()), lastApplied, hint()));
+            } else {
+                // ADR-0036: a follower read whose index the client named; answerAppliedReads answers it.
+                var read = new FollowerRead(client, query);
+                read.readIndex = query.seenIndex();
+                readsToApply.add(read);
+                context.observe(new QueryHeld(client, query.sequence(), query.mode(), query.seenIndex(), lastApplied));
+            }
             return;
         }
         if (query.mode() == ReadMode.FOLLOWER && role != Role.LEADER) {
@@ -1474,9 +1494,15 @@ public final class RaftNode implements NodeBehavior {
             return;
         }
         var read = new PendingRead(client, query, null);
-        if (query.mode() == ReadMode.LOCAL) {
+        if (query.mode() == ReadMode.LOCAL && lastApplied >= query.seenIndex()) {
             answer(context, read);
-        } else if (termAt(commitIndex) != currentTerm) {
+            return;
+        }
+        if (query.mode() == ReadMode.LOCAL) {
+            // ADR-0036: this leader has applied less than its client has seen, so it confirms its leadership first.
+            context.observe(new QueryHeld(client, query.sequence(), query.mode(), query.seenIndex(), lastApplied));
+        }
+        if (termAt(commitIndex) != currentTerm) {
             awaitingCommit.add(read);
         } else {
             serve(context, List.of(read));
@@ -1485,17 +1511,22 @@ public final class RaftNode implements NodeBehavior {
 
     /**
      * After a commit in this term: a {@code LEASE} query is answered at once while this leader holds
-     * its lease (ADR-0024); every other read has its index fixed now (step 2) and waits for a round.
+     * its lease (ADR-0024) and has applied the index its client has seen (ADR-0036); every other read has its index
+     * fixed now (step 2) and waits for a round.
      */
     private void serve(NodeContext context, List<PendingRead> reads) {
         var probed = new ArrayList<PendingRead>();
         for (PendingRead read : reads) {
             if (read.forwarded == null && read.query.mode() == ReadMode.LEASE && holdsLease(context)) {
-                answer(context, read, true);
-            } else {
-                read.readIndex = commitIndex;
-                probed.add(read);
+                if (lastApplied >= read.query.seenIndex()) {
+                    answer(context, read, true);
+                    continue;
+                }
+                context.observe(new QueryHeld(read.client, read.query.sequence(), read.query.mode(),
+                        read.query.seenIndex(), lastApplied));
             }
+            read.readIndex = commitIndex;
+            probed.add(read);
         }
         if (!probed.isEmpty()) {
             probeOrQueue(context, probed);
@@ -1737,13 +1768,16 @@ public final class RaftNode implements NodeBehavior {
         reads.clear();
     }
 
-    /** Steps 4 and 5 at a follower: a granted read whose index this server has applied is answered from its own state. */
+    /**
+     * Steps 4 and 5 at a follower: a granted read whose index this server has applied is answered from its own state,
+     * with its leader as hint; so is a held {@code SERIALIZABLE} query, with this server's hint (ADR-0036).
+     */
     private void answerAppliedReads(NodeContext context) {
         var answered = new ArrayList<FollowerRead>();
         for (FollowerRead read : readsToApply) {
             if (read.readIndex <= lastApplied) {
                 context.send(read.client, QueryReply.answer(read.query.sequence(), values.get(read.query.key()),
-                        lastApplied, leader));
+                        lastApplied, read.query.mode() == ReadMode.SERIALIZABLE ? hint() : leader));
                 answered.add(read);
             }
         }
@@ -1936,7 +1970,7 @@ public final class RaftNode implements NodeBehavior {
                 context.send(request.client(), entry.command().equals(REGISTER)
                         ? new RegisterReply(request.sequence(), session, context.self())
                         : verdict == Sessions.Verdict.EXPIRED ? ClientReply.sessionExpired(request.sequence(), context.self())
-                        : new ClientReply(request.sequence(), true, context.self()));
+                        : ClientReply.success(request.sequence(), context.self(), request.seen().isPresent() ? index : 0));
             }
         }
         answerAppliedReads(context);
