@@ -40,7 +40,7 @@ import javax.swing.SwingUtilities;
  * xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR [snapshot=N] [leasevote=on]
  *     [expiry=T] [lease=B] [batchreads=on] [spares=N] [regions=LETTERS far=TICKS] [drift=D] [bandwidth=B]
  *     [chunk=C] [anchor=on]
- *     [clients=N [reads=MODE] [window=W] [fifo=on]]
+ *     [clients=N [reads=MODE] [window=W] [fifo=on] [seen=on]]
  * </pre>
  *
  * It opens the window, then acts like a user: the mouse pointer clicks nodes and buttons,
@@ -73,8 +73,13 @@ import javax.swing.SwingUtilities;
  * snapshot; the script's header carries them. With {@code regions=LETTERS far=TICKS} (ADR-0035; one letter per
  * member and then per spare) the servers sit in regions, 2 ticks apart within one and {@code far} between two,
  * each client with the member it reads at: messages between regions travel visibly slower on the canvas, a
- * serializable client shows its home, and the script's header carries {@code regions=} and {@code far=}. Every
- * walkthrough also checks that the saved script parses back to the same text, its header included.
+ * serializable client shows its home, and the script's header carries {@code regions=} and {@code far=}. With
+ * {@code seen=on} (ADR-0036; it needs clients) the clients send the highest index they have seen: the first client
+ * writes {@code z=1} and then reads {@code z}; the read must give 1, the event log must show its query carrying
+ * {@code seen=}, and the script's header carries {@code seen=on}; then the second client, which sits with server 2,
+ * writes {@code w=1} and reads {@code w} at its home: the read must give 1, and any hold (a {@code QueryHeld} note in
+ * the event log) is printed. Every walkthrough also checks that the saved script
+ * parses back to the same text, its header included.
  *
  * <p>A walkthrough that fails disposes its window and exits with status 1, so a lost click
  * cannot leave the window, and the JVM, running.
@@ -103,6 +108,7 @@ public final class LabWalkthrough {
         int lease = 0;
         int spares = 0;
         boolean fifo = false;
+        boolean seen = false;
         int maxSessions = 0;
         String regions = null;
         Long far = null;
@@ -134,6 +140,8 @@ public final class LabWalkthrough {
                 window = Integer.parseInt(args[i].substring("window=".length()));
             } else if (args[i].equals("fifo=on")) {
                 fifo = true;
+            } else if (args[i].equals("seen=on")) {
+                seen = true;
             } else if (args[i].startsWith("drift=")) {
                 // The walkthrough runs at seed 0 without jitter or loss; only the drift (and a bandwidth) is chosen.
                 int drift = Integer.parseInt(args[i].substring("drift=".length()));
@@ -149,13 +157,14 @@ public final class LabWalkthrough {
                 valid = false;
             }
         }
-        if (!valid || (fifo && (clients == 0 || window < 2)) || ((regions == null) != (far == null))
+        if (!valid || (fifo && (clients == 0 || window < 2)) || (seen && clients == 0) || ((regions == null) != (far == null))
                 || (maxSessions > 0 && (clients == 0 || setup.config().sessionTimeout() == 0))
                 || GraphicsEnvironment.isHeadless()) {
             System.err.println("Usage (needs a display, e.g. xvfb-run): java -cp build/classes/main tools/LabWalkthrough.java"
                     + " OUT_DIR [snapshot=N] [leasevote=on] [expiry=T] [lease=B] [batchreads=on] [spares=N]"
                     + " [regions=LETTERS far=TICKS] [drift=D] [bandwidth=B] [chunk=C] [anchor=on] [maxsessions=N]"
-                    + " [clients=N [reads=MODE] [window=W] [fifo=on]]; fifo=on needs clients and a window of at least 2,"
+                    + " [clients=N [reads=MODE] [window=W] [fifo=on] [seen=on]]; fifo=on needs clients and a window of at"
+                    + " least 2, seen=on needs clients (ADR-0036),"
                     + " maxsessions=N needs clients and expiry=T (ADR-0030), and regions= and far= come together"
                     + " (ADR-0035)");
             System.exit(2);
@@ -166,7 +175,7 @@ public final class LabWalkthrough {
             setup = setup.withRegions(regions, far);
         }
         if (clients > 0) {
-            setup = setup.withClients(clients, reads, window).withFifo(fifo).withMaxSessions(maxSessions);
+            setup = setup.withClients(clients, reads, window).withFifo(fifo).withSeen(seen).withMaxSessions(maxSessions);
         }
         Path out = Path.of(args[0]);
         Files.createDirectories(out);
@@ -296,6 +305,66 @@ public final class LabWalkthrough {
                 throw new AssertionError("Expected y=1 and y=2 completed, in that order: " + order.get());
             }
             screenshot("released");
+        }
+
+        if (setup.seen()) {
+            // ADR-0036: client 1 knows the leader now; it writes z=1, and its read of z, sent once the write succeeded,
+            // carries the index of that write, so whichever server answers it has applied z=1.
+            clickClient(1);
+            clickInto(textField());
+            selectAllAndType("z=1");
+            click(button("Send to selected"));
+            clickInto(textField());
+            selectAllAndType("?z");
+            click(button("Send to selected"));
+            var answer = new AtomicReference<String>();
+            var tracked = new java.util.TreeSet<String>();
+            for (int i = 0; i < 4; i++) {
+                click(button("+10"));
+                settle();
+                onEdt(() -> controller.view().recentEvents().stream().filter(line -> line.contains("ClientQuery[")
+                        && line.contains("key=z") && line.contains(", seen=")).forEach(tracked::add));
+            }
+            onEdt(() -> answer.set(controller.view().client(setup.clientNodes().getFirst()).operations().stream()
+                    .filter(operation -> operation.text().equals("?z"))
+                    .map(operation -> operation.status() + ":" + operation.answer()).findFirst().orElse("none")));
+            note("client " + setup.clientNodes().getFirst() + " wrote z=1 and read z, then +40: " + answer.get()
+                    + "; queries with seen: " + tracked);
+            if (!answer.get().startsWith("DONE:1 @") || tracked.isEmpty()) { // an answer shows its value @ its index
+                throw new AssertionError("Expected the read of z to give 1, its query carrying seen=: " + answer.get());
+            }
+            screenshot("seen");
+            if (setup.clients() >= 2) {
+                // Client 2 sits with server 2 (in region b under regions=abbaa, away from a leader in a): it writes w=1
+                // and reads w at its home in follower or serializable mode. If the home has not heard of the commit when
+                // the read arrives, it holds the read, which shows as a QueryHeld note in the event log. The holds are
+                // printed, not required: whether one happens depends on when the leader's next message reaches the home.
+                NodeId second = setup.clientNodes().get(1);
+                clickClient(2);
+                clickInto(textField());
+                selectAllAndType("w=1");
+                click(button("Send to selected"));
+                clickInto(textField());
+                selectAllAndType("?w");
+                click(button("Send to selected"));
+                var holds = new java.util.TreeSet<String>();
+                for (int i = 0; i < 4; i++) {
+                    click(button("+10"));
+                    settle();
+                    onEdt(() -> controller.view().recentEvents().stream()
+                            .filter(line -> line.contains("QueryHeld[client=" + second + ",")).forEach(holds::add));
+                }
+                var read = new AtomicReference<String>();
+                onEdt(() -> read.set(controller.view().client(second).operations().stream()
+                        .filter(operation -> operation.text().equals("?w"))
+                        .map(operation -> operation.status() + ":" + operation.answer()).findFirst().orElse("none")));
+                note("client " + second + " wrote w=1 and read w (home " + setup.policy(2).home() + "), then +40: "
+                        + read.get() + "; holds: " + (holds.isEmpty() ? "none" : holds));
+                if (!read.get().startsWith("DONE:1 @")) {
+                    throw new AssertionError("Expected the read of w to give 1: " + read.get());
+                }
+                screenshot("seen-home");
+            }
         }
 
         long expiry = setup.config().sessionTimeout();

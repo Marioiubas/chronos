@@ -43,9 +43,13 @@ import java.util.Objects;
  * with {@code latency} ticks within a region and {@code far} between two; client {@code i} (from 1) sits with
  * member ((i - 1) mod nodes) + 1, the server it reads at in follower and serializable modes. Without regions
  * {@code regions} is empty and {@code far} equals the latency.
+ *
+ * <p>Since ADR-0036 its clients may track what they have seen ({@code seen}): each sends, with every request, the
+ * highest log index an answer has given it, and servers answer its reads only from a state at least that far. It
+ * needs clients.
  */
 public record LabSetup(int nodes, long latency, RaftConfig config, NetworkConditions conditions, int clients,
-        ReadMode reads, int window, int spares, boolean fifo, String regions, long far) {
+        ReadMode reads, int window, int spares, boolean fifo, String regions, long far, boolean seen) {
     /** Five nodes, latency 2, timeouts 20-40, heartbeat 8, fixed latency: the Raft demos' setup. */
     public static final LabSetup DEFAULT = new LabSetup(5, 2, new RaftConfig(20, 40, 8), NetworkConditions.FIXED);
 
@@ -68,6 +72,9 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
         if (fifo && clients == 0) {
             throw new IllegalArgumentException("FIFO order needs clients (ADR-0028)");
         }
+        if (seen && clients == 0) {
+            throw new IllegalArgumentException("Tracking what clients have seen needs clients (ADR-0036)");
+        }
         if (config.maxSessions() > 0 && (clients == 0 || config.sessionTimeout() == 0)) {
             throw new IllegalArgumentException("maxsessions=" + config.maxSessions() + " needs clients and expiry=T in"
                     + " the lab: only lab clients register, and only with a session timeout (ADR-0023, ADR-0030)");
@@ -77,6 +84,12 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
             throw new IllegalArgumentException("regions=" + regions + " places " + regions.length() + " servers, not "
                     + (nodes + spares) + (spares > 0 ? " (the members, then the spares)" : ""));
         }
+    }
+
+    /** A lab whose clients do not track what they have seen, as before ADR-0036. */
+    public LabSetup(int nodes, long latency, RaftConfig config, NetworkConditions conditions, int clients, ReadMode reads,
+            int window, int spares, boolean fifo, String regions, long far) {
+        this(nodes, latency, config, conditions, clients, reads, window, spares, fifo, regions, far, false);
     }
 
     /** A lab without regions, as before ADR-0035. */
@@ -136,7 +149,7 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
             throw new IllegalArgumentException("No lab client " + i + " among " + clients);
         }
         var policy = ClientPolicy.of(RaftClient.Mode.EXACTLY_ONCE, 1, config.electionTimeoutMax()).withWindow(window)
-                .withFifo(fifo);
+                .withFifo(fifo).withSeen(seen);
         if (config.sessionTimeout() > 0) {
             policy = policy.withSession(new SessionPolicy(config.sessionTimeout() / 2, SessionPolicy.AfterExpiry.STOP));
         }
@@ -145,37 +158,37 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
 
     /** The same setup with other network conditions. */
     public LabSetup with(NetworkConditions newConditions) {
-        return new LabSetup(nodes, latency, config, newConditions, clients, reads, window, spares, fifo, regions, far);
+        return new LabSetup(nodes, latency, config, newConditions, clients, reads, window, spares, fifo, regions, far, seen);
     }
 
     /** The same setup with PreVote switched on or off (ADR-0012). */
     public LabSetup withPreVote(boolean enabled) {
         return new LabSetup(nodes, latency, config.withPreVote(enabled), conditions, clients, reads, window, spares,
-                fifo, regions, far);
+                fifo, regions, far, seen);
     }
 
     /** The same setup with CheckQuorum switched on or off (ADR-0013). */
     public LabSetup withCheckQuorum(boolean enabled) {
         return new LabSetup(nodes, latency, config.withCheckQuorum(enabled), conditions, clients, reads, window, spares,
-                fifo, regions, far);
+                fifo, regions, far, seen);
     }
 
     /** The same setup with the vote lease switched on or off (ADR-0021). */
     public LabSetup withVoteLease(boolean enabled) {
         return new LabSetup(nodes, latency, config.withVoteLease(enabled), conditions, clients, reads, window, spares,
-                fifo, regions, far);
+                fifo, regions, far, seen);
     }
 
     /** The same setup with another snapshot threshold (ADR-0020); 0 never compacts. */
     public LabSetup withSnapshotThreshold(int entries) {
         return new LabSetup(nodes, latency, config.withSnapshotThreshold(entries), conditions, clients, reads, window, spares,
-                fifo, regions, far);
+                fifo, regions, far, seen);
     }
 
     /** The same setup with another session timeout (ADR-0023); 0 never expires a session, and clients do not register. */
     public LabSetup withSessionTimeout(long ticks) {
         return new LabSetup(nodes, latency, config.withSessionTimeout(ticks), conditions, clients, reads, window, spares,
-                fifo, regions, far);
+                fifo, regions, far, seen);
     }
 
     /**
@@ -184,36 +197,36 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
      */
     public LabSetup withMaxSessions(int sessions) {
         return new LabSetup(nodes, latency, config.withMaxSessions(sessions), conditions, clients, reads, window, spares,
-                fifo, regions, far);
+                fifo, regions, far, seen);
     }
 
     /** The same setup with another lease bound in parts per thousand (ADR-0024); 0 means no lease. */
     public LabSetup withLeaseBound(int bound) {
         return new LabSetup(nodes, latency, config.withLeaseBound(bound), conditions, clients, reads, window, spares,
-                fifo, regions, far);
+                fifo, regions, far, seen);
     }
 
     /** The same setup with read batching switched on or off (ADR-0027). */
     public LabSetup withBatchReads(boolean enabled) {
         return new LabSetup(nodes, latency, config.withBatchReads(enabled), conditions, clients, reads, window, spares,
-                fifo, regions, far);
+                fifo, regions, far, seen);
     }
 
     /** The same setup with snapshots sent in chunks of at most {@code records} records (ADR-0034); 0 sends them whole. */
     public LabSetup withSnapshotChunk(int records) {
         return new LabSetup(nodes, latency, config.withSnapshotChunk(records), conditions, clients, reads, window, spares,
-                fifo, regions, far);
+                fifo, regions, far, seen);
     }
 
     /** The same setup with AppendEntries anchored at the snapshot for a follower one reply behind (ADR-0034). */
     public LabSetup withSnapshotAnchor(boolean enabled) {
         return new LabSetup(nodes, latency, config.withSnapshotAnchor(enabled), conditions, clients, reads, window, spares,
-                fifo, regions, far);
+                fifo, regions, far, seen);
     }
 
     /** The same setup with {@code count} clients, their read mode, and their window (ADR-0022); FIFO order kept. */
     public LabSetup withClients(int count, ReadMode mode, int operations) {
-        return new LabSetup(nodes, latency, config, conditions, count, mode, operations, spares, fifo, regions, far);
+        return new LabSetup(nodes, latency, config, conditions, count, mode, operations, spares, fifo, regions, far, seen);
     }
 
     /**
@@ -230,22 +243,30 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
      */
     public LabSetup on(int servers, Mesh links, RaftConfig timing, NetworkConditions newConditions) {
         return new LabSetup(servers, links.latency(), timing, newConditions, clients, reads, window, spares, fifo,
-                links.regions(), links.far());
+                links.regions(), links.far(), seen);
     }
 
     /** The same setup with its servers in {@code letters} and {@code ticks} between two regions (ADR-0035). */
     public LabSetup withRegions(String letters, long ticks) {
-        return new LabSetup(nodes, latency, config, conditions, clients, reads, window, spares, fifo, letters, ticks);
+        return new LabSetup(nodes, latency, config, conditions, clients, reads, window, spares, fifo, letters, ticks,
+                seen);
     }
 
     /** The same setup with {@code count} spare servers (ADR-0026). */
     public LabSetup withSpares(int count) {
-        return new LabSetup(nodes, latency, config, conditions, clients, reads, window, count, fifo, regions, far);
+        return new LabSetup(nodes, latency, config, conditions, clients, reads, window, count, fifo, regions, far, seen);
     }
 
     /** The same setup with its clients keeping FIFO order, or not (ADR-0028); FIFO order needs clients. */
     public LabSetup withFifo(boolean ordered) {
-        return new LabSetup(nodes, latency, config, conditions, clients, reads, window, spares, ordered, regions, far);
+        return new LabSetup(nodes, latency, config, conditions, clients, reads, window, spares, ordered, regions, far,
+                seen);
+    }
+
+    /** The same setup with its clients tracking what they have seen, or not (ADR-0036); tracking needs clients. */
+    public LabSetup withSeen(boolean tracking) {
+        return new LabSetup(nodes, latency, config, conditions, clients, reads, window, spares, fifo, regions, far,
+                tracking);
     }
 
     private static List<NodeId> numbered(int from, int to) {

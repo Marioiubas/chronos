@@ -66,7 +66,8 @@ import java.util.List;
  *
  * <p>Laboratory (ADR-0010): {@code lab} opens the Swing window (with the same options, and since
  * ADR-0022 {@code [clients=N] [reads=MODE] [window=W]} for clients, since ADR-0028 {@code [fifo=on|off]}
- * for their FIFO order, since ADR-0026 {@code [spares=N]} for servers outside the initial membership,
+ * for their FIFO order, since ADR-0036 {@code [seen=on|off]} for clients that track the highest index they have
+ * seen, which needs clients too, since ADR-0026 {@code [spares=N]} for servers outside the initial membership,
  * and since ADR-0030 {@code [maxsessions=N]}, which needs clients and {@code expiry=T}),
  * {@code script FILE} replays a {@code chronos-lab/1} script as a trace, and
  * {@code render FILE PNG} writes a picture of the laboratory at the script's end.
@@ -92,7 +93,7 @@ public final class ChronosApplication {
             "       java -jar chronos.jar read-back read-index|follower|serializable [seen=on|off] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
             "       java -jar chronos.jar sessions stop|reregister [retried=on|off] [maxsessions=N] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
             "       java -jar chronos.jar drift lease|read-index RATE [clock=leader|followers] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off]",
-            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [clients=N] [reads=local|read-index|follower|serializable] [window=W] [fifo=on|off] [spares=N] [maxsessions=N, with clients and expiry]",
+            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [clients=N] [reads=local|read-index|follower|serializable] [window=W] [fifo=on|off] [seen=on|off] [spares=N] [maxsessions=N, with clients and expiry]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
             "       java -jar chronos.jar experiment PLAN",
@@ -392,7 +393,8 @@ public final class ChronosApplication {
     /**
      * The lab's options: those of the Raft demos, plus {@code clients=N}, {@code reads=MODE}, and
      * {@code window=W} for clients after the servers (ADR-0022), {@code fifo=on|off} for their FIFO
-     * order (ADR-0028), which needs clients, {@code spares=N} for servers outside the initial
+     * order (ADR-0028), which needs clients, {@code seen=on|off} for clients that track what they have seen (ADR-0036),
+     * which needs clients too, {@code spares=N} for servers outside the initial
      * membership (ADR-0026), and {@code maxsessions=N} for a bound on open sessions (ADR-0030), which
      * needs clients and {@code expiry=T}, since lab clients register only with a session timeout;
      * without them there are none. Its {@code regions=LETTERS far=TICKS} (ADR-0035) name the members and then the
@@ -404,6 +406,7 @@ public final class ChronosApplication {
         int window = 1;
         int spares = 0;
         boolean fifo = false;
+        boolean seen = false;
         Integer maxSessions = null;
         var placement = new ArrayList<String>();
         var rest = new ArrayList<String>();
@@ -414,6 +417,8 @@ public final class ChronosApplication {
                 placement.add(option);
             } else if (option.startsWith("fifo=")) {
                 fifo = isOn(option);
+            } else if (option.startsWith("seen=")) {
+                seen = isOn(option);
             } else if (option.startsWith("spares=")) {
                 spares = Integer.parseInt(option.substring("spares=".length()));
             } else if (option.startsWith("clients=")) {
@@ -431,6 +436,7 @@ public final class ChronosApplication {
             setup = setup.withClients(clients, reads, window);
         }
         setup = setup.withFifo(fifo); // a FIFO lab without clients fails here (ADR-0028)
+        setup = setup.withSeen(seen); // so does one whose clients track what they have seen (ADR-0036)
         Mesh mesh = mesh(placement, setup.nodes() + setup.spares());
         if (mesh.isPlaced()) {
             // ADR-0035: the letters name the members and then the spares, so they come after spares=N.

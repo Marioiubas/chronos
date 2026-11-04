@@ -1,7 +1,11 @@
 package chronos.app;
 
+import chronos.consensus.ClientPolicy;
 import chronos.consensus.QueryHeld;
+import chronos.consensus.RaftConfig;
 import chronos.consensus.ReadMode;
+import chronos.core.NodeId;
+import chronos.core.SimTime;
 import chronos.experiment.Metric;
 import chronos.experiment.RunMetrics;
 import chronos.experiment.ScenarioRun;
@@ -9,6 +13,11 @@ import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
 import chronos.network.TraceEvent;
 import chronos.network.TraceFormat;
+import chronos.visualization.LabScript;
+import chronos.visualization.LabSetup;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
@@ -38,7 +47,8 @@ public final class ReadBackScenarioTest {
                 new TestCase("ReadBackScenarioTest.readsAtTheLeaderCostTheTripToItAndItsRound", suite::readsAtTheLeaderCostTheTripToItAndItsRound),
                 new TestCase("ReadBackScenarioTest.serializableReadsMissTheirClientsOwnWrites", suite::serializableReadsMissTheirClientsOwnWrites),
                 new TestCase("ReadBackScenarioTest.seenReadsWaitAtHomeForTheirClientsOwnWrites", suite::seenReadsWaitAtHomeForTheirClientsOwnWrites),
-                new TestCase("ReadBackScenarioTest.theLinearizableModesRunTheSameWithOrWithoutSeen", suite::theLinearizableModesRunTheSameWithOrWithoutSeen)
+                new TestCase("ReadBackScenarioTest.theLinearizableModesRunTheSameWithOrWithoutSeen", suite::theLinearizableModesRunTheSameWithOrWithoutSeen),
+                new TestCase("ReadBackScenarioTest.theCommandLineTheLabAndScriptsTakeSeen", suite::theCommandLineTheLabAndScriptsTakeSeen)
         );
     }
 
@@ -135,6 +145,19 @@ public final class ReadBackScenarioTest {
         }
     }
 
+    /** The last line the read-back demo prints with {@code options}, run as the command line would run it. */
+    private static String lastLine(List<String> options) {
+        var captured = new ByteArrayOutputStream();
+        PrintStream original = System.out;
+        System.setOut(new PrintStream(captured, true, StandardCharsets.UTF_8));
+        try {
+            ChronosApplication.select("read-back", options).run();
+        } finally {
+            System.setOut(original);
+        }
+        return captured.toString(StandardCharsets.UTF_8).lines().toList().getLast();
+    }
+
     private static List<String> lines(ReadBackScenario.Run run) {
         return run.cluster().network().trace().stream().map(TraceFormat::line).toList();
     }
@@ -142,5 +165,49 @@ public final class ReadBackScenarioTest {
     /** A trace line as a client that does not track what it has seen would have it. */
     private static String withoutSeen(String line) {
         return line.replaceAll(", seen=[0-9]+", "").replaceAll("(ClientReply\\[[^\\]]*), index=[0-9]+", "$1");
+    }
+
+    private void theCommandLineTheLabAndScriptsTakeSeen() {
+        // The command line: the fixture's summary line with seen=on; seen=off (the last one wins) is the twin's.
+        assertTrue(lastLine(List.of("serializable", "seen=on", "regions=abbaa", "far=8")).startsWith(
+                "# read-back mode=serializable seen=on clients=[n6, n7, n8, n9] writes=24/24 reads=24/24 missed-own=0"
+                        + " backward=0 held=3 stale=0 read-ticks=101 "));
+        assertTrue(lastLine(List.of("serializable", "seen=on", "seen=off", "regions=abbaa", "far=8")).startsWith(
+                "# read-back mode=serializable clients=[n6, n7, n8, n9] writes=24/24 reads=24/24 missed-own=5"));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("read-back", List.of()));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("read-back", List.of("local")));
+        assertThrows(IllegalArgumentException.class,
+                () -> ChronosApplication.select("read-back", List.of("serializable", "seen=yes")));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("readers", List.of("follower",
+                "seen=on")));
+        assertTrue(ReadBackScenario.render(ReadMode.SERIALIZABLE, true, far(8), RaftScenario.CONFIG.withPreVote(true), FIXED)
+                .getFirst().contains(" scenario=raft-read-back-serializable-seen-prevote-regions-abbaa-far8 nodes=9 "));
+        assertTrue(ReadBackScenario.render(ReadMode.READ_INDEX, false, Mesh.uniform(2), RaftScenario.CONFIG, FIXED)
+                .getFirst().contains(" scenario=raft-read-back-read-index nodes=9 "));
+        // The lab: clients that track what they have seen; tracking needs clients.
+        LabSetup lab = ChronosApplication.labOptions(List.of("clients=4", "reads=serializable", "seen=on"));
+        assertTrue(lab.seen());
+        assertTrue(lab.policy(2).seen());
+        assertEquals(new NodeId(2), lab.policy(2).home());
+        assertFalse(ChronosApplication.labOptions(List.of("clients=4")).policy(1).seen());
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.labOptions(List.of("seen=on")));
+        // A script records it after fifo=on and parses back to the same text.
+        var script = new LabScript(lab.withFifo(true), List.of(), new SimTime(10)).format();
+        assertTrue(script.lines().findFirst().orElseThrow().endsWith(" clients=4 reads=serializable fifo=on seen=on"));
+        assertEquals(script, LabScript.parse(script).format());
+        assertTrue(LabScript.parse(script).setup().seen());
+        // Every way of deriving a lab setup keeps it (ADR-0035's lesson about withers).
+        LabSetup tracking = lab.withSessionTimeout(60);
+        for (LabSetup derived : List.of(tracking.with(new NetworkConditions(1, 1, 0)), tracking.withPreVote(true),
+                tracking.withCheckQuorum(true), tracking.withVoteLease(true), tracking.withSnapshotThreshold(4),
+                tracking.withSessionTimeout(30), tracking.withMaxSessions(2), tracking.withPreVote(true).withLeaseBound(1100),
+                tracking.withBatchReads(true), tracking.withSnapshotChunk(2), tracking.withSnapshotAnchor(true),
+                tracking.withClients(3, ReadMode.LOCAL, 2), tracking.on(5, far(8), new RaftConfig(20, 40, 8), FIXED),
+                tracking.withRegions("abbaa", 8), tracking.withSpares(1), tracking.withFifo(true))) {
+            assertTrue(derived.seen());
+        }
+        assertFalse(tracking.withSeen(false).seen());
+        assertEquals(ClientPolicy.of(chronos.consensus.RaftClient.Mode.EXACTLY_ONCE, 1, 40).withWindow(1).withSeen(true)
+                .readingAt(new NodeId(2), ReadMode.SERIALIZABLE), lab.policy(2));
     }
 }

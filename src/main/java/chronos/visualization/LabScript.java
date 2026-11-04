@@ -48,7 +48,8 @@ import java.util.TreeMap;
  * snapshot for a follower one reply behind. Since ADR-0035 {@code regions=LETTERS far=TICKS}, together, after the
  * bandwidth (after the drift without one), places the servers (the members, then the spares) in regions,
  * {@code latency} ticks apart within one and {@code far} between two; each client sits with the member it reads at
- * in follower and serializable modes.
+ * in follower and serializable modes. Since ADR-0036 {@code seen=on}, after {@code fifo}, has the clients track the
+ * highest index they have seen and send it with every request; it needs clients.
  */
 public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     public static final String SCHEMA = "chronos-lab/1";
@@ -74,6 +75,8 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     private static final String WINDOW = "window";
     /** Whether the clients keep FIFO order (ADR-0028), {@code on} or {@code off} (the default). */
     private static final String FIFO = "fifo";
+    /** Whether the clients track what they have seen (ADR-0036), {@code on} or {@code off} (the default). */
+    private static final String SEEN = "seen";
     /** The optional spare servers (ADR-0026); 0 (the default) has none. */
     private static final String SPARES = "spares";
     /** The optional clock drift of every server in parts per thousand (ADR-0029); 0 (the default) has none. */
@@ -91,7 +94,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     private static final String FAR = "far";
     private static final List<String> OPTIONAL_KEYS = List.of(DRIFT, BANDWIDTH, REGIONS, FAR, PREVOTE, CHECKQUORUM,
             LEASEVOTE, SNAPSHOT, CHUNK, EXPIRY, MAX_SESSIONS, LEASE, BATCHREADS, ANCHOR, CLIENTS, READS, WINDOW, FIFO,
-            SPARES);
+            SEEN, SPARES);
 
     public LabScript {
         Objects.requireNonNull(setup, "setup");
@@ -203,6 +206,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 + (setup.reads() != ReadMode.READ_INDEX ? " " + READS + "=" + setup.reads().label() : "")
                 + (setup.window() > 1 ? " " + WINDOW + "=" + setup.window() : "")
                 + (setup.fifo() ? " " + FIFO + "=on" : "")
+                + (setup.seen() ? " " + SEEN + "=on" : "")
                 + (setup.spares() > 0 ? " " + SPARES + "=" + setup.spares() : "");
     }
 
@@ -231,6 +235,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         String reads = values.remove(READS);
         String window = values.remove(WINDOW);
         boolean fifo = isOn(FIFO, values.remove(FIFO));
+        boolean seen = isOn(SEEN, values.remove(SEEN));
         String spares = values.remove(SPARES);
         String drift = values.remove(DRIFT);
         String bandwidth = values.remove(BANDWIDTH);
@@ -263,7 +268,7 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 config, conditions, clients == null ? 0 : Integer.parseInt(clients),
                 reads == null ? ReadMode.READ_INDEX : ReadMode.parse(reads), window == null ? 1 : Integer.parseInt(window),
                 spares == null ? 0 : Integer.parseInt(spares), fifo, regions == null ? "" : regions,
-                far == null ? latency : Long.parseLong(far));
+                far == null ? latency : Long.parseLong(far), seen);
     }
 
     /** An optional field's value: missing or {@code off} is false, {@code on} is true. */
