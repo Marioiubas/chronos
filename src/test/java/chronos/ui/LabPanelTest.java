@@ -2,17 +2,29 @@ package chronos.ui;
 
 import chronos.consensus.ReadMode;
 import chronos.core.NodeId;
+import chronos.visualization.LabScript;
 import chronos.visualization.LabSession;
 import chronos.visualization.LabSetup;
 import chronos.visualization.NodeView;
+import chronos.visualization.TimeAxis;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Dimension;
 import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.lang.reflect.InvocationTargetException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.Set;
+import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
@@ -36,7 +48,11 @@ public final class LabPanelTest {
                 new TestCase("LabPanelTest.aClientsSessionAndItsExpiryAreShown", () -> onEdt(suite::aClientsSessionAndItsExpiryAreShown)),
                 new TestCase("LabPanelTest.aServersClockAndLeaseAreShownAndSet", () -> onEdt(suite::aServersClockAndLeaseAreShownAndSet)),
                 new TestCase("LabPanelTest.theMembershipIsShownAndChangedFromTheInspector", () -> onEdt(suite::theMembershipIsShownAndChangedFromTheInspector)),
-                new TestCase("LabPanelTest.theAutomaticTransferSitsInTheInspector", () -> onEdt(suite::theAutomaticTransferSitsInTheInspector))
+                new TestCase("LabPanelTest.theAutomaticTransferSitsInTheInspector", () -> onEdt(suite::theAutomaticTransferSitsInTheInspector)),
+                new TestCase("LabPanelTest.theTimeAxisPaintsLanesCutsActionsMarksAndTheCurrentTick", () -> onEdt(suite::theTimeAxisPaintsLanesCutsActionsMarksAndTheCurrentTick)),
+                new TestCase("LabPanelTest.aClickOnTheAxisMovesTheRunAndTheReadoutDescribesTheTick", () -> onEdt(suite::aClickOnTheAxisMovesTheRunAndTheReadoutDescribesTheTick)),
+                new TestCase("LabPanelTest.zoomShowsFewerTicksAroundTheCurrentOneAndBack", () -> onEdt(suite::zoomShowsFewerTicksAroundTheCurrentOneAndBack)),
+                new TestCase("LabPanelTest.theAxisScrollsBeyondTenLanesAndTheWindowFitsTheScreen", () -> onEdt(suite::theAxisScrollsBeyondTenLanesAndTheWindowFitsTheScreen))
         );
     }
 
@@ -451,5 +467,244 @@ public final class LabPanelTest {
         withClient.select(new NodeId(7), false);
         assertFalse(withClient.canAddSelected());
         assertFalse(withClient.canRemoveSelected());
+    }
+
+    /** Width at which the plot holds 1005 pixels: 5 per tick for a run to t=200 (ticks 0 to 200). */
+    private static final int AXIS_WIDTH = TimeAxisCanvas.LABELS + 1005 + TimeAxisCanvas.RIGHT;
+
+    private static LabController replayed(String fixture) {
+        try {
+            return new LabController(LabSession.replay(LabScript.parse(
+                    Files.readString(Path.of("src/test/fixtures", fixture + ".script")))));
+        } catch (IOException unreadable) {
+            throw new UncheckedIOException(unreadable);
+        }
+    }
+
+    private static BufferedImage paint(TimeAxisCanvas axis) {
+        int height = TimeAxisCanvas.height(axis.axis());
+        axis.component().setSize(AXIS_WIDTH, height);
+        var image = new BufferedImage(AXIS_WIDTH, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = image.createGraphics();
+        axis.component().paint(graphics);
+        graphics.dispose();
+        return image;
+    }
+
+    private static TimeAxisCanvas canvasFor(LabController controller) {
+        return new TimeAxisCanvas(controller.axis(), controller.view().now().ticks());
+    }
+
+    /** The middle of a row's band, where a span is drawn (rows: actions, then servers, then the network). */
+    private static int middleOf(int row) {
+        return TimeAxisCanvas.rowY(row) + TimeAxisCanvas.ROW / 2;
+    }
+
+    /** Two pixels into a tick's column of five. */
+    private static int at(long tick) {
+        return TimeAxisCanvas.LABELS + 5 * (int) tick + 2;
+    }
+
+    /** Sends a mouse event at {@code x} in the first server's lane, as the window would. */
+    private static void mouse(JComponent surface, int id, int x) {
+        surface.dispatchEvent(new MouseEvent(surface, id, 0, 0, x, middleOf(1), id == MouseEvent.MOUSE_CLICKED ? 1 : 0,
+                false));
+    }
+
+    private void theTimeAxisPaintsLanesCutsActionsMarksAndTheCurrentTick() {
+        // The lab-session fixture at t=200 (spans read from its trace in TimeAxisTest): ticks 0-200 at 5 pixels each.
+        var controller = replayed("lab-session");
+        var axis = canvasFor(controller);
+        var image = paint(axis);
+        assertEquals(1005, axis.plotWidth());
+        assertEquals(ClusterCanvas.LEADER.getRGB(), image.getRGB(at(80), middleOf(1))); // n1 L1 27-126
+        assertEquals(ClusterCanvas.CANDIDATE.getRGB(), image.getRGB(at(25), middleOf(4))); // n4 C1 24-28
+        assertEquals(ClusterCanvas.DOWN.getRGB(), image.getRGB(at(130), middleOf(5))); // n5 D2 110-149
+        assertEquals(ClusterCanvas.FOLLOWER.getRGB(), image.getRGB(at(130), middleOf(2))); // n2 F1 25-129
+        assertEquals(TimeAxisCanvas.CUT.getRGB(), image.getRGB(at(80), middleOf(6))); // cut 50-119
+        assertEquals(TimeAxisCanvas.BACKGROUND.getRGB(), image.getRGB(at(130), middleOf(6)));
+        // The crash at t=110: a triangle in the actions row, at the middle of its column.
+        assertEquals(TimeAxisCanvas.ACTION.getRGB(), image.getRGB(TimeAxisCanvas.LABELS + 5 * 110 + 3, TimeAxisCanvas.rowY(0) + 5));
+        assertEquals(TimeAxisCanvas.BACKGROUND.getRGB(), image.getRGB(TimeAxisCanvas.LABELS + 5 * 111 + 3, TimeAxisCanvas.rowY(0) + 5));
+        // The current tick: a black line at the end of tick 200, the plot's right edge.
+        assertEquals(Color.BLACK.getRGB(), image.getRGB(TimeAxisCanvas.LABELS + 1005 - 1, middleOf(3)));
+        // After a click back to t=100 the run to t=200 is ahead: its ticks are faded, and the line moves to the end of
+        // tick 100. Tick 100 itself is the current tick's own column, drawn plain (the plan audit's X8).
+        controller.goTo(100);
+        axis.show(controller.axis(), controller.view().now().ticks());
+        var back = paint(axis);
+        assertEquals(ClusterCanvas.LEADER.getRGB(), back.getRGB(at(80), middleOf(1)));
+        assertEquals(ClusterCanvas.LEADER.getRGB(), back.getRGB(at(100), middleOf(1)));
+        assertEquals(TimeAxisCanvas.faded(ClusterCanvas.LEADER).getRGB(), back.getRGB(at(101), middleOf(1)));
+        assertEquals(TimeAxisCanvas.faded(ClusterCanvas.LEADER).getRGB(), back.getRGB(at(105), middleOf(5)));
+        assertEquals(TimeAxisCanvas.faded(ClusterCanvas.DOWN).getRGB(), back.getRGB(at(130), middleOf(5)));
+        assertEquals(TimeAxisCanvas.faded(TimeAxisCanvas.CUT).getRGB(), back.getRGB(at(110), middleOf(6)));
+        assertEquals(TimeAxisCanvas.faded(TimeAxisCanvas.ACTION).getRGB(),
+                back.getRGB(TimeAxisCanvas.LABELS + 5 * 110 + 3, TimeAxisCanvas.rowY(0) + 5));
+        assertEquals(Color.BLACK.getRGB(), back.getRGB(TimeAxisCanvas.LABELS + 5 * 101 - 1, middleOf(3)));
+        assertEquals(new Color(0xE0 + (255 - 0xE0) * 3 / 5, 0xA1 + (255 - 0xA1) * 3 / 5, 0x00 + 255 * 3 / 5),
+                TimeAxisCanvas.faded(ClusterCanvas.LEADER));
+        // A mark: the transfer n1 starts at t=40 in lab-auto-transfer, a bar over n1's lane.
+        var marked = paint(canvasFor(replayed("lab-auto-transfer")));
+        assertEquals(TimeAxisCanvas.markColor(TimeAxis.Kind.TRANSFER).getRGB(),
+                marked.getRGB(TimeAxisCanvas.LABELS + 5 * 40 + 3, middleOf(1)));
+        assertEquals(8L, Arrays.stream(TimeAxis.Kind.values()).map(kind -> TimeAxisCanvas.markColor(kind).getRGB())
+                .distinct().count());
+        // The drawing order: followers, down, leader, pre-candidate, candidate.
+        assertEquals(4, TimeAxisCanvas.priority(NodeView.Status.CANDIDATE));
+        assertTrue(TimeAxisCanvas.priority(NodeView.Status.FOLLOWER) < TimeAxisCanvas.priority(NodeView.Status.DOWN)
+                && TimeAxisCanvas.priority(NodeView.Status.DOWN) < TimeAxisCanvas.priority(NodeView.Status.LEADER)
+                && TimeAxisCanvas.priority(NodeView.Status.LEADER) < TimeAxisCanvas.priority(NodeView.Status.PRE_CANDIDATE)
+                && TimeAxisCanvas.priority(NodeView.Status.PRE_CANDIDATE) < TimeAxisCanvas.priority(NodeView.Status.CANDIDATE));
+        // Compressed: 1000 ticks in 200 pixels, five ticks a pixel; a candidate's single tick still shows.
+        var n1 = new NodeId(1);
+        var brief = new TimeAxis(999, List.of(new TimeAxis.Lane(n1, true, "",
+                List.of(new TimeAxis.Span(0, 500, NodeView.Status.FOLLOWER, 0),
+                        new TimeAxis.Span(501, 501, NodeView.Status.CANDIDATE, 1),
+                        new TimeAxis.Span(502, 999, NodeView.Status.FOLLOWER, 1)))),
+                List.of(), List.of(), List.of());
+        var compressed = new TimeAxisCanvas(brief, 999);
+        compressed.component().setSize(TimeAxisCanvas.LABELS + 200 + TimeAxisCanvas.RIGHT, TimeAxisCanvas.height(brief));
+        var small = new BufferedImage(compressed.component().getWidth(), compressed.component().getHeight(),
+                BufferedImage.TYPE_INT_RGB);
+        Graphics2D smallGraphics = small.createGraphics();
+        compressed.component().paint(smallGraphics);
+        smallGraphics.dispose();
+        assertEquals(ClusterCanvas.CANDIDATE.getRGB(), small.getRGB(TimeAxisCanvas.LABELS + 100, middleOf(1)));
+        assertEquals(ClusterCanvas.FOLLOWER.getRGB(), small.getRGB(TimeAxisCanvas.LABELS + 99, middleOf(1)));
+        assertEquals(ClusterCanvas.FOLLOWER.getRGB(), small.getRGB(TimeAxisCanvas.LABELS + 101, middleOf(1)));
+        // Clients have lanes after the network row.
+        var withClients = canvasFor(replayed("lab-clients"));
+        assertEquals(6, withClients.networkRow()); // rows: the actions, five servers, the network, then two clients
+        assertEquals(7, withClients.laneRow(5));
+        assertEquals(TimeAxisCanvas.RULER + TimeAxisCanvas.ROW * 9 + 4, TimeAxisCanvas.height(withClients.axis()));
+    }
+
+    private void aClickOnTheAxisMovesTheRunAndTheReadoutDescribesTheTick() {
+        var controller = replayed("lab-session");
+        var panel = new LabPanel(controller);
+        var surface = panel.axis().component();
+        surface.setSize(AXIS_WIDTH, TimeAxisCanvas.height(controller.axis()));
+        assertEquals("t=200  leader n3 term 3", panel.readoutText());
+        mouse(surface, MouseEvent.MOUSE_MOVED, at(100));
+        assertEquals("t=100  leader n5 term 2  cut n1,n2  command n5 y=2", panel.readoutText());
+        mouse(surface, MouseEvent.MOUSE_EXITED, 0);
+        assertEquals("t=200  leader n3 term 3", panel.readoutText());
+        // A click on the lane names does nothing; a click in the plot moves the run to that tick.
+        mouse(surface, MouseEvent.MOUSE_CLICKED, 10);
+        assertEquals(200L, controller.view().now().ticks());
+        mouse(surface, MouseEvent.MOUSE_CLICKED, at(100));
+        assertEquals(100L, controller.view().now().ticks());
+        assertEquals(OptionalLong.of(200), controller.aheadTo());
+        assertEquals("Back at t=100; the run to t=200 is kept ahead", panel.messageText());
+        assertEquals("t=100  leader n5 term 2  cut n1,n2  command n5 y=2", panel.readoutText());
+        assertTrue(panel.scriptText().endsWith("t=100 command n5 y=2\nt=100 end\n"));
+        // A tick of the recording ahead is marked as such (the plan audit's m2).
+        mouse(surface, MouseEvent.MOUSE_MOVED, at(150));
+        assertEquals("ahead t=150  leader n3 term 3  recover n5", panel.readoutText());
+        // tickAt maps every pixel of a column to its tick and clamps to the window.
+        assertEquals(0L, panel.axis().tickAt(TimeAxisCanvas.LABELS + 4));
+        assertEquals(1L, panel.axis().tickAt(TimeAxisCanvas.LABELS + 5));
+        assertEquals(200L, panel.axis().tickAt(TimeAxisCanvas.LABELS + 1004));
+        assertEquals(200L, panel.axis().tickAt(5000));
+        // A short run shows 100 ticks; hovering past its last tick describes the current tick (the audit's X11).
+        var young = new LabController(new LabSession(LabSetup.DEFAULT));
+        young.step(40);
+        var youngPanel = new LabPanel(young);
+        var youngSurface = youngPanel.axis().component();
+        youngSurface.setSize(AXIS_WIDTH, TimeAxisCanvas.height(young.axis()));
+        int eighty = TimeAxisCanvas.LABELS + (int) Math.round(80.5 * 1005 / 100);
+        assertEquals(80L, youngPanel.axis().tickAt(eighty));
+        mouse(youngSurface, MouseEvent.MOUSE_MOVED, eighty);
+        assertEquals(young.axis().describe(40), youngPanel.readoutText());
+        // The axis sits between the cluster canvas and the event log.
+        var laidOut = new LabPanel(replayed("lab-session"));
+        laidOut.snapshot(1280, 800);
+        var canvas = laidOut.canvas().component();
+        var axisBox = SwingUtilities.convertRectangle(laidOut.axis().component().getParent(),
+                laidOut.axis().component().getBounds(), laidOut.component());
+        var canvasBox = SwingUtilities.convertRectangle(canvas.getParent(), canvas.getBounds(), laidOut.component());
+        assertTrue(axisBox.y >= canvasBox.y + canvasBox.height);
+        assertEquals(TimeAxisCanvas.height(laidOut.axis().axis()), axisBox.height);
+        var events = laidOut.eventsArea();
+        var eventsBox = SwingUtilities.convertRectangle(events.getParent(), events.getBounds(), laidOut.component());
+        assertTrue(eventsBox.y >= axisBox.y + axisBox.height);
+        assertTrue(canvas.getHeight() > 300);
+    }
+
+    private void zoomShowsFewerTicksAroundTheCurrentOneAndBack() {
+        var controller = replayed("lab-session");
+        var panel = new LabPanel(controller);
+        var axis = panel.axis();
+        axis.component().setSize(AXIS_WIDTH, 200);
+        assertEquals(List.of(0L, 200L), window(axis));
+        panel.zoomIn.doClick(); // the largest of 20, 40, 80, 160, ... below 201 ticks
+        assertEquals(List.of(41L, 200L), window(axis));
+        panel.zoomIn.doClick();
+        assertEquals(List.of(121L, 200L), window(axis));
+        panel.zoomIn.doClick();
+        panel.zoomIn.doClick();
+        assertEquals(List.of(181L, 200L), window(axis));
+        panel.zoomIn.doClick(); // at 20 ticks it stops
+        assertEquals(20L, axis.span());
+        // Around the current tick: back at t=100, 20 ticks from 90 to 109.
+        controller.goTo(100);
+        assertEquals(List.of(90L, 109L), window(axis));
+        for (int i = 0; i < 3; i++) {
+            panel.zoomOut.doClick();
+        }
+        assertEquals(List.of(20L, 179L), window(axis));
+        panel.zoomOut.doClick();
+        assertEquals(List.of(0L, 200L), window(axis));
+        assertEquals(0L, axis.span());
+        // A short run still shows 100 ticks.
+        var fresh = new LabPanel(new LabController(new LabSession(LabSetup.DEFAULT)));
+        assertEquals(List.of(0L, 99L), window(fresh.axis()));
+        // A run of exactly 160 ticks (0 to 159) zooms in to 80, not to all 160.
+        var exact = new LabController(new LabSession(LabSetup.DEFAULT));
+        exact.step(159);
+        var exactPanel = new LabPanel(exact);
+        exactPanel.zoomIn.doClick();
+        assertEquals(List.of(80L, 159L), window(exactPanel.axis()));
+    }
+
+    private static List<Long> window(TimeAxisCanvas axis) {
+        long[] shown = axis.window();
+        return List.of(shown[0], shown[1]);
+    }
+
+    private void theAxisScrollsBeyondTenLanesAndTheWindowFitsTheScreen() {
+        // The plan audit's M2: each lane adds a row to the axis up to ten lanes; beyond, the axis scrolls, so the
+        // panel's preferred height, what a frame packs to, stops growing. (Each run is at t=60, where the event log
+        // has lines in all three.)
+        var plainPanel = panelWith(0);
+        var fivePanel = panelWith(5);
+        var eightPanel = panelWith(8);
+        assertEquals(TimeAxisCanvas.height(5), plainPanel.axisScroll().getPreferredSize().height);
+        assertEquals(TimeAxisCanvas.height(TimeAxisCanvas.MAX_LANES), fivePanel.axisScroll().getPreferredSize().height);
+        assertEquals(TimeAxisCanvas.height(TimeAxisCanvas.MAX_LANES), eightPanel.axisScroll().getPreferredSize().height);
+        int plain = plainPanel.component().getPreferredSize().height;
+        int five = fivePanel.component().getPreferredSize().height;
+        assertEquals(5 * TimeAxisCanvas.ROW, five - plain);
+        assertEquals(five, eightPanel.component().getPreferredSize().height);
+        // Laid out, the eight clients' axis keeps its full height inside the scroll pane, and the canvas keeps its room.
+        eightPanel.snapshot(1280, 800);
+        assertEquals(TimeAxisCanvas.height(13), eightPanel.axis().component().getHeight());
+        assertEquals(TimeAxisCanvas.height(TimeAxisCanvas.MAX_LANES), eightPanel.axisScroll().getViewport().getHeight());
+        assertTrue(eightPanel.canvas().component().getHeight() > 250);
+        // A packed frame larger than the screen's usable area is clamped to it, at its corner; one that fits is not.
+        assertEquals(Optional.empty(), LabWindow.clamped(new Dimension(1359, 952), new Rectangle(0, 0, 1440, 960)));
+        assertEquals(Optional.of(new Rectangle(0, 24, 1359, 700)),
+                LabWindow.clamped(new Dimension(1359, 952), new Rectangle(0, 24, 1366, 700)));
+        assertEquals(Optional.of(new Rectangle(0, 0, 1280, 800)),
+                LabWindow.clamped(new Dimension(1359, 952), new Rectangle(0, 0, 1280, 800)));
+    }
+
+    /** A panel over a run at t=60 with {@code clients} clients (none for 0). */
+    private static LabPanel panelWith(int clients) {
+        LabSetup setup = clients == 0 ? LabSetup.DEFAULT : LabSetup.DEFAULT.withClients(clients, ReadMode.READ_INDEX, 1);
+        var controller = new LabController(new LabSession(setup));
+        controller.step(60);
+        return new LabPanel(controller);
     }
 }

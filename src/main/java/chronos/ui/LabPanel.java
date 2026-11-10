@@ -1,5 +1,6 @@
 package chronos.ui;
 
+import chronos.visualization.TimeAxis;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
@@ -20,12 +21,13 @@ import javax.swing.JSeparator;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
 
 /**
- * The whole laboratory view (ADR-0010): toolbar, cluster canvas, inspector, event log,
- * and the current script, all redrawn from the controller's latest view. It does not
+ * The whole laboratory view (ADR-0010): toolbar, cluster canvas, inspector, the time axis (ADR-0037) with its
+ * readout and zoom, event log, and the current script, all redrawn from the controller's latest view. It does not
  * need a frame, so it can be laid out and painted without a display ({@link #snapshot}).
  *
  * <p>Play is a {@link Timer} on the Event Dispatch Thread that advances one tick per
@@ -34,14 +36,28 @@ import javax.swing.Timer;
 public final class LabPanel {
     /** Milliseconds between ticks while playing. */
     static final int PLAY_DELAY_MS = 120;
+    /** Text rows of the event log and the script, fewer since the time axis sits above them (ADR-0037). */
+    static final int EVENT_ROWS = 6;
 
     private final LabController controller;
     private final JPanel root = new JPanel(new BorderLayout());
     private final ClusterCanvas canvas;
     private final Inspector inspector = new Inspector();
-    private final JTextArea events = new JTextArea(9, 90);
+    private final JTextArea events = new JTextArea(EVENT_ROWS, 90);
     private final JScrollPane eventsScroll = new JScrollPane(events);
-    private final JTextArea script = new JTextArea(9, 90);
+    private final JTextArea script = new JTextArea(EVENT_ROWS, 90);
+    /** ADR-0037: the run on a time axis, above the event log; a click moves the run to a tick. */
+    private final TimeAxisCanvas axis;
+    /** The axis scrolls beyond {@link TimeAxisCanvas#MAX_LANES} lanes. */
+    private final JScrollPane axisScroll;
+    /** ADR-0037: the tick under the pointer, or the current one, described in one line. */
+    private final JLabel readout = new JLabel(" ");
+    /** The tick under the pointer, or -1 when the pointer is not over the plot. */
+    private long hovered = -1;
+    /** The axis drawn last, which the readout describes while the pointer moves. */
+    private TimeAxis shownAxis;
+    final JButton zoomIn = new JButton("Zoom in");
+    final JButton zoomOut = new JButton("Zoom out");
     private final JLabel clock = new JLabel();
     private final JLabel message = new JLabel(" ");
     private final Timer timer = new Timer(PLAY_DELAY_MS, event -> playTick());
@@ -71,6 +87,19 @@ public final class LabPanel {
         this.controller = controller;
         this.canvas = new ClusterCanvas(controller.view());
         canvas.onNodeClick(controller::select);
+        this.shownAxis = controller.axis();
+        this.axis = new TimeAxisCanvas(shownAxis, controller.view().now().ticks());
+        this.axisScroll = new JScrollPane(axis.component(), ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        axisScroll.setBorder(BorderFactory.createEmptyBorder());
+        axisScroll.getVerticalScrollBar().setUnitIncrement(TimeAxisCanvas.ROW);
+        axis.onTick(controller::goTo);
+        axis.onHover(tick -> {
+            hovered = tick;
+            showReadout();
+        });
+        zoomIn.addActionListener(event -> axis.zoomIn());
+        zoomOut.addActionListener(event -> axis.zoomOut());
         step.addActionListener(event -> controller.step(1));
         stepTen.addActionListener(event -> controller.step(10));
         play.addActionListener(event -> togglePlay());
@@ -107,7 +136,19 @@ public final class LabPanel {
         var tabs = new JTabbedPane();
         tabs.addTab("Events", eventsScroll);
         tabs.addTab("Script", new JScrollPane(script));
+        var axisBar = new JPanel(new BorderLayout(6, 0));
+        readout.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        readout.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 0));
+        axisBar.add(readout, BorderLayout.CENTER);
+        var zoom = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 2));
+        zoom.add(zoomIn);
+        zoom.add(zoomOut);
+        axisBar.add(zoom, BorderLayout.EAST);
+        var timeline = new JPanel(new BorderLayout());
+        timeline.add(axisScroll, BorderLayout.CENTER);
+        timeline.add(axisBar, BorderLayout.SOUTH);
         var south = new JPanel(new BorderLayout());
+        south.add(timeline, BorderLayout.NORTH);
         south.add(tabs, BorderLayout.CENTER);
         message.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
         south.add(message, BorderLayout.SOUTH);
@@ -169,8 +210,26 @@ public final class LabPanel {
         return inspector;
     }
 
+    TimeAxisCanvas axis() {
+        return axis;
+    }
+
+    /** The scroll pane around the time axis, for layout checks. */
+    JScrollPane axisScroll() {
+        return axisScroll;
+    }
+
+    String readoutText() {
+        return readout.getText();
+    }
+
     String eventsText() {
         return events.getText();
+    }
+
+    /** The event log's scroll pane, for layout checks. */
+    JComponent eventsArea() {
+        return eventsScroll;
     }
 
     String scriptText() {
@@ -184,6 +243,9 @@ public final class LabPanel {
     private void refresh() {
         var view = controller.view();
         canvas.show(view, controller.selection());
+        shownAxis = controller.axis();
+        axis.show(shownAxis, view.now().ticks());
+        showReadout();
         inspector.show(view, controller.selection());
         clock.setText("t=" + view.now().ticks() + "   leader " + view.leader().map(Object::toString).orElse("none"));
         events.setText(String.join("\n", view.recentEvents()));
@@ -207,6 +269,16 @@ public final class LabPanel {
         setClock.setEnabled(controller.canSetClock());
         addServer.setEnabled(controller.canAddSelected());
         removeServer.setEnabled(controller.canRemoveSelected());
+    }
+
+    /**
+     * The readout describes the tick under the pointer, or the current tick when the pointer is elsewhere or past the
+     * axis's last tick; a tick of the recording ahead is marked {@code ahead} (ADR-0037).
+     */
+    private void showReadout() {
+        long now = controller.view().now().ticks();
+        long tick = hovered >= 0 && hovered <= shownAxis.end() ? hovered : now;
+        readout.setText((tick > now ? "ahead " : "") + shownAxis.describe(tick));
     }
 
     private static JComponent separator() {
