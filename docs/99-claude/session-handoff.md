@@ -3,7 +3,7 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-11-03
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -11,8 +11,22 @@ tags: [chronos]
 
 ## Current state (2026-11-10)
 
-**v0.1 through v1.25 are complete; v1.26 is next.** The owner chose each
-milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.25 are complete; v1.26 is built and not yet gated.** The
+owner chose each milestone after the original roadmap ended at v1.0.
+- **v1.26 a time axis in the laboratory (in progress):**
+  [ADR-0037](../05-decisions/0037-time-axis-in-the-laboratory.md),
+  [EXP-0041](../06-experiments/EXP-0041-time-axis.md) (drafted with its plan
+  and four scripts, not run), and the
+  [v1.26 journal](../07-journal/2026-11-04-v1.26-time-axis.md). Built on
+  v1.25's build after its build audit (`5c0f45e`); and replayed onto the
+  work branch after v1.25's gate (`35cecc3`). EXP-0041 must be pre-registered (pushed) before any run on
+  seeds 101–200, with both commands (`report` and `axis-check`) from a clean
+  worktree, and C1 on EXP-0030's committed plan; the power check (three broken
+  `RaftNode` builds on seeds 1–10) can be repeated at the registered revision.
+  Then the build audit, Xvfb walkthroughs with no options, `clients=4
+  reads=serializable seen=on regions=abbaa far=8`, and `spares=1 leasevote=on
+  lease=1200 snapshot=4`, and the gate, which regenerates every committed
+  dataset with the axis unused.
 - **v1.25 reads that follow what a client has seen:**
   [ADR-0036](../05-decisions/0036-reads-that-follow-what-a-client-has-seen.md),
   [EXP-0040](../06-experiments/EXP-0040-reads-that-follow-what-a-client-has-seen.md)
@@ -244,6 +258,21 @@ will build them in parallel; the lead reviews, fixes, and integrates them in
 order, each still with its ADR first, a pre-registered experiment, a probe,
 and a gate. The plans live in the session's scratch space, not in the
 repository; what reaches the branch is recorded in each milestone's journal.
+
+**Lessons from v1.26 (the builder's):**
+- `refs/stash` is shared by every worktree of the repository: a builder in a
+  scratch worktree must not stash (it would move the user's stash). To commit
+  one step while the next is half written, verify an export of the index
+  instead.
+- A layout test of the packed window must compare runs at the same tick: a
+  fresh session at t=0 has no event lines, so the event log has no horizontal
+  scroll bar and the window is 15 pixels shorter than a moment later.
+- A named class extending a Swing component trips `-Xlint:serial`; the v0.5
+  answer (an anonymous subclass owned by a plain class) also covers a scroll
+  pane that caps its own height, so no `@SuppressWarnings` was needed.
+- An audit's "drive the real controller" fix cost nothing measurable here:
+  `axis-check` took about as long with a `LabController` per return point as
+  with the session calls, because stepping the run tick by tick dominates.
 
 **Lessons from v1.25 (the builder's):**
 - A record that gains an optional component keeps every trace unchanged only if

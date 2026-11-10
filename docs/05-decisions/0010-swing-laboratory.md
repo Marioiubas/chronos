@@ -3,7 +3,7 @@ title: "ADR-0010 — Swing/AWT laboratory with recorded, replayable sessions (v0
 type: adr
 status: accepted
 created: 2026-10-20
-updated: 2026-10-20
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -174,6 +174,10 @@ Builds on [ADR-0009](0009-replication-recovery-partitions.md),
 [ADR-0005](0005-jdk-only-project.md), and [ADR-0001](0001-deterministic-event-loop.md).
 [Package boundaries](../02-architecture/package-boundaries.md) ·
 [Roadmap](../01-project/roadmap.md)
+
+Extended (2026-11-04) by [ADR-0037](0037-time-axis-in-the-laboratory.md): a click
+on the laboratory's time axis re-executes the run the same way as item 10, but
+keeps the run it left as a recording ahead; Rewind 10 keeps item 10's meaning.
 
 ## Implementation notes (2026-10-20)
 

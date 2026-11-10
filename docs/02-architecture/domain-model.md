@@ -3,7 +3,7 @@ title: "Domain model and state ownership"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-11-03
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -55,10 +55,13 @@ tags: [chronos]
 | `LabSetup` | Nodes, latency, Raft timing, network conditions of a lab run; since v1.24 the servers' regions and the far latency, empty letters and `far` equal to the latency without them (ADR-0035) | Validated value record |
 | `LabAction` (`Crash`, `Recover`, `Partition`, `Heal`, `Command`) | One recorded control with its tick and script line | Sealed interface + records |
 | `LabScript` | Setup + actions + end tick; `chronos-lab/1` format and parse | Value record with a parser |
-| `LabSession` | Single-writer lab run: advance, controls at the current tick, replay, rewind | Controller over a `RaftCluster` (composition) |
+| `LabSession` | Single-writer lab run: advance, controls at the current tick, replay, rewind, and since v1.26 follow (continue along a recorded run it begins; `replay` is `follow` from tick 0) | Controller over a `RaftCluster` (composition) |
+| `TimeAxis` (+ `Span`, `Lane`, `Cut`, `Mark`, `Kind`) | ADR-0037: a lab run's history read from its trace and actions: per server, spans of ticks with one status and term at their end; the partitions; the actions; marks for a closed list of notes; queries at any tick and `chronos-axis/1` text | Immutable value record with nested records, built by a private builder |
 | `ClusterView`, `NodeView` (+ `Status`), `EntryView`, `MessageView` | Immutable snapshot for the window | View-model records |
-| `LabController` | Selection, message, enablement, and the only path from buttons to the session | Plain class in `ui`, no Swing |
-| `ClusterCanvas`, `Inspector`, `LabPanel`, `LabWindow` | Draw the view, show a node's log, the whole window, the frame | Classes that own Swing components |
+| `LabController` | Selection, message, enablement, and the only path from buttons to the session; since v1.26 `goTo` (a click on the time axis) and the recording ahead a click back keeps | Plain class in `ui`, no Swing |
+| `ClusterCanvas`, `Inspector`, `LabPanel`, `LabWindow` | Draw the view, show a node's log, the whole window, the frame (clamped to the screen since v1.26) | Classes that own Swing components |
+| `TimeAxisCanvas` | ADR-0037: draws a `TimeAxis` under the cluster canvas (lanes, cuts, actions, marks, the current tick, the recording faded), zooms, and turns a click into a tick | Class that owns its Swing component (an anonymous one, as `ClusterCanvas`); the panel puts it in a scroll pane capped at ten lanes |
+| `AxisCheck` | ADR-0037: `axis-check PLAN [DIR]`: the axis against the view at every tick, the jump against the steps, and the way back through `LabController` (EXP-0041) | Package-private application helper |
 | `LabCommands` | `lab`, `script`, `render` on the command line; file and image I/O | Application helper |
 | `Sessions` (+ `Registration`), `RegisteredSession` | A server's client sessions, implicit and registered (ADR-0023); a registered session's client, the number its registration carried, its numbers and floor, its last activity, and the index of its latest applied entry (ADR-0030); `register` says whether a registration opened a session or used the one its copy opened, and whom it evicted | Package-private state-machine class returning a record; immutable value record for snapshots |
 | `SessionExpired` | A registered session removed just before an index: expired by the log's time (ADR-0023), or `evicted` as the least recently used under `RaftConfig.maxSessions` (ADR-0030) | Value record implementing `Observation` |

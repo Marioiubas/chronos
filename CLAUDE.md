@@ -134,7 +134,9 @@ server's clock instead, as in `java -jar build/chronos.jar drift lease 4000 cloc
 `drift=D`, for every demo but `flood` and for `lab`, draws each server's clock rate from 1000 ± D;
 ADR-0029),
 `java -jar build/chronos.jar ordering` (v0.1 ordering demo), `lab` (window; needs a display),
-`script FILE` (replay a lab script), `render FILE PNG`, `experiment PLAN` (CSV rows),
+`script FILE` (replay a lab script), `render FILE PNG`, `axis FILE` (a script's time axis as text) and
+`axis-check PLAN [DIR]` (the axis against the view at every tick, and the way back, for plans of lab scripts;
+ADR-0037), `experiment PLAN` (CSV rows),
 `timeline PLAN` (time metrics per run), or `report PLAN DIR` (CSVs with provenance, and
 charts; plans with `series` lines also get timeline, timeline-summary, and series tables
 and line charts; `cluster` lines run every scenario on other sizes and timings, ADR-0015,

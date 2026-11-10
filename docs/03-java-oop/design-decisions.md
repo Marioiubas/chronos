@@ -3,7 +3,7 @@ title: "OOP design decisions mapped to code"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-03
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -1360,6 +1360,43 @@ Message sizes, a bandwidth, snapshots in chunks, and an anchored
   when the query is sent and looked up when its answer arrives, through the
   delivered reply, so a read answered by an earlier attempt is judged by what
   that attempt promised.
+
+## v1.26: a canvas that owns its component, spans, and one nullable field
+
+- **Composition again.** `TimeAxisCanvas` owns its Swing component, as
+  `ClusterCanvas` does, instead of extending `JComponent`: the panel asks it for
+  `component()`, and its drawing, zoom, and pixel geometry are package-private
+  methods the tests call directly. The component is an anonymous class that
+  only paints. The cap of ten lanes is the panel's layout decision, so it sits
+  in the panel: an anonymous scroll pane whose preferred height stops at ten
+  lanes. A first version made the canvas's component a named `Scrollable`
+  subclass, which needed `@SuppressWarnings("serial")`; the anonymous pane keeps
+  the v0.5 rule that no named class extends a Swing component.
+- **Spans rather than per-tick arrays.** The experiment timeline keeps a value
+  per tick; the axis keeps maximal runs of ticks with one status and term
+  (`Span`), which map to rectangles, are linear in changes rather than ticks,
+  and still answer "what at tick t". It repeats `Timeline`'s end-of-tick rule
+  in a private builder rather than bending `Timeline`, which measures series.
+- **An immutable record of nested records.** `TimeAxis` is built once per
+  refresh from the trace and the actions and never changes; the canvas and the
+  readout read it. A closed list of mark kinds is an enum, and the mapping from
+  notes is one `switch` over the observation types with a `default` of none.
+- **The recording ahead as one nullable field with one invariant.**
+  `LabController.ahead` is null, or a run whose beginning is the session (same
+  setup, the session's actions first, the rest later than now, a later last
+  tick). Every operation keeps it: a click back sets it, a step or click ahead
+  follows it and drops it at its end, an applied control, Rewind 10, and Reset
+  drop it. A separate "history" class would have duplicated the session; a list
+  of sessions would have invited stale copies.
+- **`follow` as the one way forward along a script.** `replay` became
+  `follow` from tick 0 with the same calls in the same order, so the click
+  forward, a step along the recording, and a headless replay share one method,
+  and its refusals check read state only, before anything changes.
+- **A check that drives the real controller.** `AxisCheck` builds a
+  `LabController` over a finished run and clicks it, instead of calling the
+  session methods a click calls, so EXP-0041's way back measures the class the
+  window uses. Its comparisons take the runs they compare as arguments, so a
+  test can hand them a different run and see them count it.
 
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

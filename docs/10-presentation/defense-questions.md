@@ -3,7 +3,7 @@ title: "Design defense questions"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-03
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -199,6 +199,11 @@ tags: [chronos]
   extending them?
 - How is the UI tested without a screen, and what did the Xvfb walkthrough add?
 - Why is rewind a re-execution, and what does it cost as runs grow?
+- What does a click back on the time axis keep that Rewind 10 drops, and why is
+  the script still parity-safe after it (ADR-0037)?
+- How do you know the time axis shows what the view showed at every tick, and
+  what would it look like if a server changed its term without noting it
+  (EXP-0041's H1 and its broken builds)?
 - Why is an experiment a plan file (scenarios × conditions × seeds) and not a loop
   in code?
 - Why is `Scenario` declared in `experiment` but implemented in `app`? Which

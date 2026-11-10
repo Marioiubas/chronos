@@ -3,7 +3,7 @@ title: "Working glossary"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-27
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -49,7 +49,10 @@ tags: [chronos]
 | Lab session | An interactive Raft run whose controls apply at the current tick and are recorded (v0.5) |
 | Lab script | `chronos-lab/1` text: setup header, one control per line with its tick, an end tick; replays the identical trace |
 | Headless parity | The window and the command line produce the same trace from the same script |
-| Rewind | Re-execution from tick 0 with the recorded controls up to a tick; later controls are dropped |
+| Rewind | Re-execution from tick 0 with the recorded controls up to a tick; Rewind 10 drops the later controls (a new branch), while a click back on the time axis keeps them as the recording ahead (v1.26, ADR-0037) |
+| Time axis | The laboratory's history of a run under the cluster canvas (v1.26, ADR-0037): each server's status and term at the end of every tick, the partitions, the actions, and marks for a closed list of notes, read from the trace; a click on it moves the run to a tick |
+| Span | A maximal run of ticks at whose end a server had one status and term, for example `L1 27-126`; the time axis's lanes are made of spans |
+| Recording ahead | The run a click back on the time axis left behind, drawn faded beyond the current tick; steps and clicks ahead re-execute its actions until its end, and a control, Rewind 10, or Reset drops it (ADR-0037) |
 | Read model / view | Immutable records (`ClusterView`, `NodeView`) the window draws; never simulation objects |
 | Event Dispatch Thread | Swing's single UI thread; all lab work runs on it, so the session has one writer |
 | Disruptive rejoin | A node that was cut off returns with a higher term and deposes a working leader; opt-in PreVote prevents it (v1.1, EXP-0013) |

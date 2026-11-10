@@ -3,7 +3,7 @@ title: "EXP-0010 — Laboratory: headless parity, real window, and test strength
 type: experiment
 status: verified
 created: 2026-10-20
-updated: 2026-10-20
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -168,6 +168,8 @@ Limits:
 - **No usability or accessibility review.** The colors were not checked for
   color-blind contrast.
 - **The "timeline" is the event log plus rewind**, not a graphical time axis.
+  (2026-11-04: v1.26 added one, [ADR-0037](../05-decisions/0037-time-axis-in-the-laboratory.md);
+  this record stays as it was run.)
 - **Cost is not measured.** Rebuilding a view is O(trace length) and rewind
   re-executes from tick 0; neither was measured on long runs. Fine at hundreds
   of ticks, as observed, with no benchmark claim.

@@ -3,7 +3,7 @@ title: "Testing and evidence strategy"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-03
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -1242,6 +1242,58 @@ would hide.
   clients (0 bad).
 - **Experiment:** EXP-0040 on the held-out seeds (9900 runs, 0 violations):
   H0–H8 supported.
+
+## A time axis in the laboratory (v1.26, implemented)
+
+- **Read model** (`TimeAxisTest`): the lab-session fixture's spans, cuts,
+  leaders, sides, description, and text read by hand from its trace (n1
+  `F0 0-22 C1 23-26 L1 27-126 F2 127-129 F3 130-200`, the cut n1,n2 at 50–119,
+  n5 leading at 71 while n1 still leads term 1 on its side); the axis against
+  the view at every tick of the four lab fixtures; marks on the lane of the node
+  that noted them (transfers, membership changes, a refusal, clients' done
+  marks) and region letters; every kind of mark from fifteen notes, and none for
+  other notes; a hand-built trace for the end of each tick (two notes in one
+  tick, a crash at tick 0 with no empty span, a partition healed in its tick,
+  one replaced by another, a recovery); explicit failures, among them a late
+  note that would change no span.
+- **Session** (`LabSessionTest`): following a run rewound to t=50 in steps
+  applies an action at exactly the tick and ends with the run's trace, view,
+  and script; `follow` refuses a later tick than the run's end, an earlier one
+  than now, another setup, a session that is not the run's beginning, and a run
+  whose next action is past (with its own message); a script with two actions
+  at t=0 replays and keeps both when rewound to t=0.
+- **Controller** (`LabControllerTest`): a click back keeps the recording, a
+  second click back goes from the recording, a click ahead along it and at its
+  end gives the same view and script; steps re-execute a recorded crash; a
+  negative step, a refused control, and a click to the current tick keep the
+  recording; an applied control, Rewind 10, and Reset drop it and say so; a
+  click back to t=0 keeps the actions there.
+- **Panel** (`LabPanelTest`, headless): pixels of lanes, cuts, actions, marks,
+  the current tick, the recording faded and the current tick's own column
+  plain, at five pixels a tick; a candidate's one tick visible in a compressed
+  column; clicks, `tickAt`, the readout (also past a short run's end, and
+  `ahead` for a tick of the recording); zoom windows; the layout (the axis
+  between the canvas and the event log); the axis's height bounded at ten lanes
+  (the panel's preferred height equal with five and eight clients) and the
+  frame clamped to the screen.
+- **Axis check** (`AxisCheckTest`): lab-session's measures counted by hand
+  (27 spans, 22 one tick late, 20 return ticks); the return ticks; a plan's
+  table and report with provenance; a plan with drift on its conditions lines;
+  the comparison counting each kind of difference it is shown (tick 0 too); the
+  jump compared with the run it is given (another run gives 0); the returns,
+  driven through `LabController`, counting a view kept from another tick and a
+  run that comes back elsewhere, and leaving the run where it was.
+- **Fixtures:** `axis` on four lab scripts and `axis-check` on a plan of them,
+  checked by hand (and, for the axes, against a derivation from each trace's
+  text alone), in `verify`. Every earlier fixture is unchanged.
+- **By hand:** the walkthrough under Xvfb clicks the axis back (parity with a
+  headless replay of the script's prefix), forward to the end (the same view
+  and script), and into a new branch, in three configurations.
+- **Development evidence, not committed:** every committed plan with seeds
+  101–200 replaced by 1–100 gives the same tables and charts as v1.25's build;
+  EXP-0041's plan on seeds 1–100 gives the planner's and the plan auditor's
+  tables; three broken `RaftNode` builds show H1 can fail on these runs.
+- **Experiment:** EXP-0041 on the held-out seeds (planned).
 
 ## Laboratory checks (v0.5, implemented)
 

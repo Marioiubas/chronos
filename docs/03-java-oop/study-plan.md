@@ -3,7 +3,7 @@ title: "Explain-back study plan"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-03
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -512,6 +512,21 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     client's earlier write runs again after a later one of the same key, and
     explain why its tracked read then shows the earlier value without breaking
     ADR-0036's rule.
+110. **The end of a tick (v1.26):** in `lab-session.trace`, find n1's
+    `RaftState` notes at t=23 and t=27, n5's crash at t=110, and the heal at
+    t=120, and derive by hand the spans `C1 23-26 L1 27-126` of n1 and
+    `L2 71-109 D2 110-149` of n5 and the cut `n1,n2 50-119` in
+    `lab-session.axis`. Explain why two notes in one tick make one span change,
+    and why the leader at t=71 is n5 though n1 still leads term 1.
+111. **What a click back keeps (v1.26):** with `LabControllerTest`'s run (x=1 at
+    t=40, n2 crashed at t=60), click back to t=45, then to t=30, then forward to
+    t=50 and t=60. Say after each click what the session, the script, and the
+    recording ahead are, and why the script is ADR-0010's rewind script, so
+    parity needs no new rule.
+112. **Why the axis can agree with the view (v1.26):** list where `RaftNode`
+    calls `observe`, the three kinds of handling that end without it, and why
+    none of them changes a role or a term. Then explain what EXP-0041's H1 would
+    show if one did, using the broken builds P1–P3 in its record.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

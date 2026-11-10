@@ -3,7 +3,7 @@ title: "Package dependency rules"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-03
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -38,6 +38,14 @@ Everything new is in `consensus` (`QueryHeld`, the `seen` fields, `Reads.Before`
 or above it (`experiment`'s `seen` metric group, `app`'s `ReadBackScenario`,
 `visualization`'s `LabSetup.seen`); `java.util.OptionalLong` is the only new
 library type, and no rule changed.
+
+**A time axis in the laboratory (since v1.26, [ADR-0037](../05-decisions/0037-time-axis-in-the-laboratory.md)).**
+`visualization.TimeAxis` reads the trace's typed notes and faults (`consensus`
+and `network` types it already used) and is under the deterministic rules;
+`ui.TimeAxisCanvas` sees only `TimeAxis` and `ClusterCanvas`'s colors, under
+the AWT rules; `app.AxisCheck` drives `ui.LabController` headlessly, as
+`LabCommands` already used `ui`. No rule changed: 105 deterministic and 12 AWT
+sources.
 
 **Mechanical enforcement (since v0.2).** `java tools/Chronos.java check-architecture`,
 also part of `verify`, scans `core`, `simulation`, `network`, `consensus`, `experiment`,

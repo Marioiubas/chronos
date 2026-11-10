@@ -3,7 +3,7 @@ title: "Architecture overview"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-03
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -134,6 +134,21 @@ on its own.
   client had seen when it sent each query (`Reads.Before`), which the monitor and
   the new `seen` metric group share. `app` gains `ReadBackScenario`; the lab's
   `LabSetup` and `LabScript` carry `seen`. No `ui` class changed.
+- Since v1.26 the laboratory has a time axis
+  ([ADR-0037](../05-decisions/0037-time-axis-in-the-laboratory.md)), with no
+  change below `visualization`. `visualization.TimeAxis` replays a lab run's
+  trace (`RaftState` notes, crashes, recoveries, partitions, and a closed list
+  of other notes) by ADR-0014's end-of-tick rule into spans, cuts, and marks;
+  `LabSession.follow` continues a session along a recorded run, and `replay` is
+  `follow` from tick 0. In `ui`, `TimeAxisCanvas` draws the axis and
+  `LabController` keeps the run a click back left (`ahead`, one nullable field
+  with one invariant: the session is the beginning of the recording).
+  `app.AxisCheck` drives the controller headlessly for EXP-0041. The axis can
+  agree with the view only because `RaftNode` notes its state (`observe`) at the
+  end of its start, every timer, and every Raft message, and afresh on recovery;
+  inputs, client messages, and a vote refused under the vote lease end without a
+  note, and none of them changes a role or a term (ADR-0037's experiment tests
+  it). A later change that steps down on an input must note it there.
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).

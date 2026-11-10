@@ -3,7 +3,7 @@ title: "Current UML class diagram"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-11-03
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -1852,3 +1852,80 @@ follower reads, and is answered by the same `answerAppliedReads`; a local or
 lease query below `seen` joins the ReadIndex path. `RunMetrics` counts
 `missed_own_writes` and `backward_reads` from the outcomes and `held_reads` from
 `QueryHeld` ([ADR-0036](../05-decisions/0036-reads-that-follow-what-a-client-has-seen.md)).
+
+## A time axis in the laboratory (v1.26)
+
+```mermaid
+classDiagram
+    class TimeAxis {
+        <<record>>
+        +long end
+        +List~Lane~ lanes
+        +List~Cut~ cuts
+        +List~LabAction~ actions
+        +List~Mark~ marks
+        +of(LabSession)$ TimeAxis
+        +of(LabSetup, List, List, long)$ TimeAxis
+        +status(NodeId, long) Status
+        +term(NodeId, long) long
+        +leader(long) Optional
+        +side(long) List
+        +describe(long) String
+        +format() String
+    }
+    class Span {
+        <<record>>
+        +long from
+        +long to
+        +Status status
+        +long term
+    }
+    class Mark {
+        <<record>>
+        +long tick
+        +NodeId node
+        +Kind kind
+        +String text
+    }
+    class LabSession {
+        +follow(LabScript, SimTime) void
+    }
+    class LabController {
+        -LabSession ahead
+        +goTo(long) void
+        +axis() TimeAxis
+        +aheadTo() OptionalLong
+    }
+    class TimeAxisCanvas {
+        -JComponent component
+        -long span
+        +show(TimeAxis, long) void
+        +zoomIn() void
+        +zoomOut() void
+        +tickAt(int) long
+    }
+    class AxisCheck {
+        +check(LabScript)$ long[]
+        +measure(LabScript, Stepped, LabSession)$ long[]
+        +returnMismatches(LabSession, Map, LabSession)$ long
+    }
+    TimeAxis *-- Lane
+    Lane *-- Span
+    TimeAxis *-- Cut
+    TimeAxis *-- Mark
+    TimeAxis ..> LabSession : reads its trace
+    LabController --> LabSession : session and ahead
+    LabController ..> TimeAxis : builds
+    LabPanel *-- TimeAxisCanvas
+    TimeAxisCanvas --> TimeAxis : draws
+    AxisCheck ..> LabController : clicks
+    AxisCheck ..> TimeAxis : compares
+    LabCommands ..> TimeAxis : axis FILE
+```
+
+`TimeAxis` and its nested records live in `visualization`; `Kind` is an enum of
+the eight mark kinds. `TimeAxisCanvas` lives in `ui` and owns an anonymous
+component, as `ClusterCanvas` does; `LabPanel` puts it in a scroll pane that asks
+for at most ten lanes. `AxisCheck` (with its `Shown` and `Stepped` records) and
+`ScenarioCatalog.onRun` live in `app`
+([ADR-0037](../05-decisions/0037-time-axis-in-the-laboratory.md)).

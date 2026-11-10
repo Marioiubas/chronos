@@ -3,7 +3,7 @@ title: "Presentation figures"
 type: reference
 status: accepted
 created: 2026-10-20
-updated: 2026-10-21
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -13,6 +13,10 @@ Every figure in the [deck](presentation-outline.md) is produced by a command fro
 committed inputs, into the ignored `build/figures/` directory. Figures are
 regenerated, not committed ([ADR-0011](../05-decisions/0011-experiment-runner.md)):
 their pixels depend on the machine's fonts, while their inputs do not.
+Since v1.26 each picture `render` writes has the time axis under the ring
+([ADR-0037](../05-decisions/0037-time-axis-in-the-laboratory.md)): every
+server's status over the whole run, the cut on the network row, and the actions
+above; the figures' scripts are unchanged.
 
 ## Regenerate everything
 

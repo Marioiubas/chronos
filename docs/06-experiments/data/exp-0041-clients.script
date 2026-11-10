@@ -1,0 +1,18 @@
+# chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8 seed=0 jitter=0 loss=0 regions=abbaa far=6 snapshot=8 chunk=2 expiry=60 maxsessions=2 batchreads=on anchor=on clients=3 reads=serializable window=2 fifo=on seen=on
+t=40 command n6 a=1
+t=40 command n6 b=1
+t=45 command n7 c=1
+t=50 command n8 ?a
+t=55 command n6 ?b
+t=60 partition n7
+t=65 command n7 c=2
+t=80 crash n2
+t=90 command n6 a=2
+t=95 command n8 ?c
+t=100 command n6 ?a
+t=150 heal
+t=160 recover n2
+t=170 command n7 c=3
+t=180 command n8 ?c
+t=200 command n6 ?a
+t=260 end

@@ -3,7 +3,7 @@ title: "Live demonstration plan"
 type: reference
 status: accepted
 created: 2026-10-20
-updated: 2026-10-20
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -44,6 +44,12 @@ every time. They match [split.script](figures/split.script) and
    "replaying this text gives the same trace, headlessly", then show
    `java -jar build/chronos.jar script docs/10-presentation/figures/healed.script`
    in the terminal. Its last line shows `invariants=ok`.
+7. **Optional: look back** ([ADR-0037](../05-decisions/0037-time-axis-in-the-laboratory.md)).
+   On the time axis under the ring, click just left of the red cut on the
+   network row (t=79). The run is re-executed to there: one leader, n1, and the
+   run after it stays drawn faded ahead. Say: "this is re-execution, not a saved
+   picture". Click the axis's right end: the window is back at t=200, as in
+   step 5, with the same script.
 
 If the exact ticks drift (an extra Step), the story stays the same. Only the
 leader of term 2 might differ; select whichever node leads the three-node side.

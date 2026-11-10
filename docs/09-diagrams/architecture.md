@@ -3,7 +3,7 @@ title: "Architecture and package dependencies"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-20
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -25,7 +25,7 @@ flowchart TD
     Network --> Scheduler[simulation: scheduler, SplitMix64]
     Network --> Core
     Scheduler --> Core[core: SimTime, NodeId, SimulationClock]
-    App --> UI[ui: LabController, LabPanel, ClusterCanvas, Inspector, LabWindow]
+    App --> UI[ui: LabController, LabPanel, ClusterCanvas, TimeAxisCanvas, Inspector, LabWindow]
     App --> Lab
     UI --> Lab[visualization: LabSession, LabScript, ClusterView]
     UI --> Core

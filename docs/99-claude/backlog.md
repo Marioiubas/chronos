@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-03
+updated: 2026-11-04
 tags: [chronos]
 ---
 
@@ -249,14 +249,31 @@ plans record.
   refuses a read it cannot serve yet instead of holding it, and a client's index
   in the laboratory's inspector (v1.26).
 - [ ] v1.26 **a graphical time axis in the laboratory** beside the event log
-  and rewind.
+  and rewind. Built: [ADR-0037](../05-decisions/0037-time-axis-in-the-laboratory.md),
+  a headless `TimeAxis` read from a lab run's trace and actions (spans of one
+  status and term per server, cuts, actions, marks for a closed list of notes),
+  drawn under the cluster canvas with a readout and zoom; a click moves the run
+  to a tick, back by re-execution as ADR-0010's rewind while keeping the run
+  left as a recording ahead, forward along it (`LabSession.follow`); clicks are
+  never recorded; `axis FILE` and `axis-check PLAN [DIR]`, tests, five
+  fixtures, the walkthrough's clicks, and the
+  [v1.26 journal](../07-journal/2026-11-04-v1.26-time-axis.md);
+  [EXP-0041](../06-experiments/EXP-0041-time-axis.md) drafted, not run; the
+  gate has not run. **Left for later, unscheduled candidates:** regions drawn on
+  the cluster canvas (from v1.24) and a client's `seen` index in the inspector
+  (from v1.25), both pointed at v1.26, were left out for scope: neither concerns
+  time (ADR-0037's scope; the axis already shows each server's region letter and
+  every held read with the index it waits for). New candidates from its ADR:
+  messages on the axis (a sequence diagram), lanes for commit indexes or
+  configurations, saving the recording ahead, and snapshots of state for a
+  faster click back in long runs.
 - [ ] v1.27 **disk faults:** durable writes that are not atomic or are lost.
 - [ ] v1.28 **replayable runs from files:** an event schema for persisted runs.
 
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
-- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–103.
+- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–112.
 - [ ] Rewrite and rehearse the [presentation draft](../10-presentation/presentation-outline.md),
   including the AI-assistance slide, using the [rehearsal checklist](../10-presentation/rehearsal-checklist.md).
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.

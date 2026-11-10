@@ -1,0 +1,11 @@
+# chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8 seed=0 jitter=0 loss=0 leasevote=on snapshot=4 spares=1
+t=40 add n1 n6
+t=60 command n1 x=1
+t=70 command n1 y=1
+t=90 remove n1 n2
+t=120 crash n1
+t=150 recover n1
+t=170 transfer n3 auto
+t=200 remove n4 n1
+t=230 add n4 n2
+t=300 end
