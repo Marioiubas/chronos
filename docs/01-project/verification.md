@@ -3,11 +3,93 @@ title: "Foundation verification evidence"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-11-03
+updated: 2026-11-10
 tags: [chronos]
 ---
 
 # Foundation verification evidence
+
+## v1.25 read-back gate — 2026-11-10 (pending)
+
+**Mutation probe** of the integrated code at `4fa05a1`: the code of `bef5c3c`, which is v1.25 with its build audit's
+tests. The commits after it add EXP-0040's wording, notes, EXP-0040's pre-registration, datasets, and results.
+
+The probe ran from a clean worktree, with a no-op control that passed both `test` and `verify` (695 tests). Whole-file
+mutants were run in three lists side by side under `nice`, each mutant once, under the fail-fast script `probe6.sh`:
+- from 04:40 UTC on 2026-11-04 to 09:52 UTC, when the container stopped;
+- resumed from each list's last result at 11:33 UTC on 2026-11-10, with the control run again first (passed, 695
+  tests), until 11:56 UTC.
+
+The 409 distinct tests named as a first failure each passed when run alone, first, in a fresh JVM, against the unchanged
+code.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| Holding reads at the server: serializable reads held until applied, local and lease reads below `seen` served by ReadIndex, the note, the hint, a snapshot, a crash, a step-down, a deposed leader | 15 | 15 |
+| Successes naming their entry's index: only for a request that carried `seen`, a duplicate copy's, a keep-alive's | 6 | 6 |
+| The client: the highest index it was given, sent with queries, writes, and keep-alives (retried ones included) | 7 | 7 |
+| The monitor's two rules: a missed own write and a read that went back, from the highest index read or written | 10 | 10 |
+| Values and withers: `ClientPolicy`, `RequestId`, `ClientReply`, `QueryHeld` | 8 | 8 |
+| Metrics, the `read-back` demo, the catalog, the laboratory, scripts, and the command line | 28 | 28 |
+| **v1.25 total** (the builder's 65: the plan's 41, the plan audit's 13, and one per wither of `LabSetup` not otherwise covered; the build audit's 9) | **74** | **74** |
+
+- **No survivor, and none killed by `verify` only.** Each of the 74 died in `test`, first by the test expected to kill it.
+- **The build audit's eight** that had survived its own probe died by the tests it added:
+  - `held_reads` counting serializable holds only;
+  - the seen metrics declared before the places metrics;
+  - a retried keep-alive without `seen`;
+  - a held read dropped at a step-down;
+  - the monitor keeping the latest answer or acknowledged write, not the highest;
+  - a deposed leader answering a local read below `seen`;
+  - a keep-alive's success without its index.
+- The audit's ninth (a follower read joining the outstanding request) dies in an ADR-0022 test.
+
+**Regression** at `4fa05a1`: v1.24's list of 1481 earlier mutants (its 1418 and its 63 new ones), rebuilt against the new
+code (`regress_build.py`).
+- **1444 were rebuilt by the script.** The placement check flagged 25:
+  - 22 were the same edit at the same place, in code v1.25 reshaped (the read paths in `RaftNode`, the client's sends,
+    the monitor's `Reads`, and `RunMetrics`);
+  - three (`L9`, `Q3`, `Q4`) had landed on the held-read branch of local reads and were placed by hand on the branch
+    that answers at once.
+- **40 were re-targeted** where v1.25 changed the lines they mutate:
+  - 22 by the scratch script that repeats the same character edit, each checked by hand;
+  - 18 by hand: eleven the script could not place, four it placed on a constructor that does not exist, and the three
+    above.
+- Reasons for the re-targeting: `LabSetup` has a twelfth component, `seen`, and its withers carry it; the client policy
+  carries `seen`; `LabScript` has a `SEEN` key; `RequestId` keeps `seen` out of its order; a success names its index; a
+  local read below `seen` is held before probing.
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| Re-targeted | 40 | 40 |
+| v1.24's | 58 | 56 |
+| v1.23's | 76 | 70 |
+| v1.22's | 41 | 40 |
+| v1.21's | 64 | 61 |
+| v1.20's | 44 | 37 |
+| v1.19's | 71 | 69 |
+| v1.18's | 47 | 47 |
+| v1.17's | 37 | 37 |
+| v1.16 back to v1.5 | 1003 | 989 |
+
+- **No new survivor.** The survivors are the ones recorded before:
+  - v1.24's equivalent `X1`, counted twice;
+  - v1.23's six (its five equivalents and `BA7`);
+  - v1.22's `X9`;
+  - v1.21's three;
+  - v1.20's seven;
+  - v1.19's two equivalents;
+  - v1.15's `L4` (unreachable in a correct run);
+  - the equivalent mutants recorded before: v1.13's `L26r`; v1.12's `L11`; v1.11's `W9`, `R3`, `R22`, `X7`, and
+    `D15`; v1.10's `M63`; v1.9's `S26`; v1.8's `T21` and `T25`; and v1.7's `Q17b` and `Q18`.
+- As before, these were killed by `verify` only:
+  - six earlier mutants;
+  - v1.17's `M25`, and v1.19's `M27` and `M29`;
+  - v1.21's `B158`;
+  - v1.22's `BA6` and `BA7`;
+  - v1.23's `LC12`.
+
+  `H1` and `H2` were killed by a hang. `C2r` stops the test runner while it registers the cases.
 
 ## v1.24 regions gate — 2026-11-04 (passed)
 
