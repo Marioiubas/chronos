@@ -87,8 +87,10 @@ Latency 2 everywhere at jitter 0.
 build's last code commit; not part of the result.) The run and summary tables of all three plans, and their 49 charts,
 equal the planner's at the prototype's revision and the plan auditor's, below the provenance line.
 - **Safety:** with the rule, 0 of 4 200 runs had a violation, a lost commit, a split term, a double vote, or a halt;
-  in the `election` arms persisting first, the leader's own no-op or a voter's last write was lost in every run with
-  lost writes, harmlessly. No server halted in any run.
+  in the `election` arms persisting first the cut caught unsynced writes in every run, none of them acknowledged:
+  the new leader's no-op (with a client write it had just appended in 6 runs at disk 4 and 20 at disk 8), and at disk
+  8, where 8 runs had no leader by the deadline, also candidates' own terms and votes (10 runs) and voters' new terms
+  and votes (4 runs). No server halted in any run.
 - **Without the rule, lost writes:** lost commits in 0, 65, and 100 of 100 `writes` runs at disks 2, 4, and 8 at jitter
   0 (0, 31, 99 at jitter 1); split terms in 0, 50, and 99 `election` runs (0, 16, 99). With torn writes: 13, 5, 19, 28
   lost-commit runs and 8, 0, 17, 17 split-term runs at disks 4 and 8 (jitter 0, 1, 0, 1), never more than with lost
@@ -99,7 +101,7 @@ equal the planner's at the prototype's revision and the plan auditor's, below th
 - **Cost:** at jitter 0 the sixteen writes finished exactly `32·disk` later one at a time and `8·disk` later four at a
   time in 98, 90, and 33 of 100 runs at disks 1, 2, and 4, and never sooner (minimum exactly the bound in all 600
   runs; medians 32, 64, 130 and 8, 16, 34). With jitter the bound does not hold run by run (84 of 100 `pipeline-1` runs
-  at disk 1 below 32), which is why H5 is stated at jitter 0 only.
+  at disk 1 below 32 at jitter 2 without loss), which is why H5 is stated at jitter 0 only.
 - **Liveness:** persisting first, the client did not finish by t=300 in 0 runs of any group at disk 2, 0 to 3 at disk
   4, and 83, 98 (`writes`) and 72, 83 to 85 (`election`) at disk 8; the median first leader came at t=65.5 (jitter 0)
   and 67 (jitter 1) at disk 8 persisting first, against 27 and 27.5 answering early, and the median final term was 5 to
@@ -137,7 +139,7 @@ Counts are runs out of 100 per group (scenario, cluster line, conditions). In H1
   control's run of the same scenario and seed by at least `32·disk` for `pipeline-1` (32, 64, 128 at `disk` 1, 2, 4)
   and at least `8·disk` for `pipeline-4`. Exact by derivation for runs whose leader is elected before the client starts
   and whose writes are not retried; on the others the bound rests on the disk only delaying. Refuted by one run below
-  its bound.
+  its bound, or by a run whose client does not finish by the horizon (every such run finished in development).
 - **H6 (the rule's cost to liveness).** In each `exp-0042-power` group with `persist=first`, the client finishes its
   six writes by t=300 in every run at `disk=2`, and fails to in at least 50 of 100 runs at `disk=8`: the first election
   waits for two syncs and is often split, so the first leader comes late, and each write then takes 24 ticks at jitter 0
