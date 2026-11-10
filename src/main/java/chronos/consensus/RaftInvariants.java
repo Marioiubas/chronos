@@ -77,6 +77,10 @@ import java.util.TreeSet;
  *       an index no lower than the first execution of any write of that client whose success the client had heard,
  *       nor than any earlier answer it had heard, before it sent that query ({@link Reads}), in every read mode.
  *       Clients never recover, so this holds per client for the whole run.</li>
+ *   <li>Disks (ADR-0038): a server that recovered from what its disk held ({@link DiskRestored}) is checked from that
+ *       state on: its term and vote are those its disk kept, so losing a write is not itself a violation; what it
+ *       does after (two leaders in a term, a second leadership of a term, an index applied twice with different
+ *       entries) is checked as above. A server that halted ({@link Halted}) met a state Raft rules out: a violation.</li>
  * </ul>
  *
  * <p>{@link #logViolations} checks the durable logs at the end of a run. A log holds the entries
@@ -169,6 +173,9 @@ public final class RaftInvariants {
                 case TraceEvent.Observed(_, NodeId node, MembershipAdopted adopted) -> checker.onAdopted(node, adopted);
                 case TraceEvent.Observed(SimTime time, NodeId node, SessionExpired expired) ->
                         checker.onSessionExpired(time, node, expired);
+                case TraceEvent.Observed(_, NodeId node, DiskRestored restored) -> checker.onDiskRestored(node, restored);
+                case TraceEvent.Observed(SimTime time, NodeId node, Halted halted) ->
+                        checker.errors.add(TraceChecker.at(time, node) + "halted: " + halted.reason());
                 case TraceEvent.Recovered(_, NodeId node) -> checker.onRecovered(node);
                 default -> { }
             }
@@ -666,6 +673,27 @@ public final class RaftInvariants {
             if (outcome.before().tracked() && outcome.wentBackward()) {
                 errors.add(at + "read of " + read.key() + " at index " + read.index() + " went back from index "
                         + outcome.before().answered() + ", read before it sent the query");
+            }
+        }
+
+        /**
+         * ADR-0038: the server restarts from what its disk kept, so its term and vote are checked from there: votes it
+         * cast in later terms, or a vote its disk lost in that term, no longer count as its.
+         */
+        void onDiskRestored(NodeId node, DiskRestored restored) {
+            Long before = lastTerm.put(node, restored.term());
+            if (lastRole.put(node, Role.FOLLOWER) == Role.LEADER) {
+                // Its leadership of the term it held before the crash ended there, whatever its disk kept.
+                leadershipsEnded.computeIfAbsent(node, id -> new TreeSet<>()).add(before);
+            }
+            for (var cast : votes.tailMap(restored.term(), false).values()) {
+                cast.remove(node);
+            }
+            var votesInTerm = votes.computeIfAbsent(restored.term(), term -> new TreeMap<>());
+            if (restored.vote() == null) {
+                votesInTerm.remove(node);
+            } else {
+                votesInTerm.put(node, restored.vote());
             }
         }
 

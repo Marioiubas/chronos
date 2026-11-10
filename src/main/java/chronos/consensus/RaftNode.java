@@ -6,6 +6,7 @@ import chronos.network.Message;
 import chronos.network.MessageBody;
 import chronos.network.NodeBehavior;
 import chronos.network.NodeContext;
+import chronos.network.Observation;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -147,6 +148,18 @@ import java.util.TreeSet;
  * answers with that session. With a positive {@link RaftConfig#maxSessions()}, a registration that would
  * open one session too many first evicts the open session whose latest entry has the lowest index,
  * observed as an evicted {@link SessionExpired}.
+ *
+ * <p>A disk (v1.27, ADR-0038; Ongaro 2014, §3.8 and Figure 3.1): with a positive {@link RaftConfig#diskDelay()}, every
+ * change to the durable state is also a write to the server's {@link Disk}, durable only once a sync, started by the
+ * first write since the last one and due that many of its own ticks later, covers it. A crash loses the writes not yet
+ * synced (with {@link RaftConfig#tornWrites()} it keeps a prefix of them, drawn from the server's disk stream), and a
+ * recovered server starts from what its disk holds, observed as {@link DiskRestored}. Unless
+ * {@link RaftConfig#persistLater()}, a server sends nothing while it has unsynced writes: what it sends waits, in order,
+ * for the sync; a leader counts itself toward a commit only for entries it has synced (§10.2.1), and a candidate
+ * counts its own vote only once synced (Ongaro 2014, chapter 8, p. 113: a server "requests its own vote with an
+ * asynchronous RequestVote request message"). With it, a server answers at once; one that then meets a state Raft
+ * rules out at one of two checks (a second leader in its term, a committed entry to truncate) halts for the rest of
+ * the run, observed as {@link Halted}; every other failure still fails the run.
  */
 public final class RaftNode implements NodeBehavior {
     public static final String ELECTION_TIMER = "election";
@@ -159,6 +172,8 @@ public final class RaftNode implements NodeBehavior {
     public static final String CATCHUP_TIMER = "catchup";
     /** How long a follower waits for the answer to its read-index request before giving it up (ADR-0022). */
     public static final String READ_INDEX_TIMER = "readindex";
+    /** When the writes a server made since its last sync become durable (ADR-0038); started only with a disk. */
+    public static final String SYNC_TIMER = "sync";
     /** Command a new leader appends so entries from earlier terms can commit through it (Raft section 8). */
     public static final String NOOP = "noop";
     /** Command of a configuration entry (ADR-0021); only such an entry carries a membership. */
@@ -192,6 +207,11 @@ public final class RaftNode implements NodeBehavior {
      */
     private Membership membership;
     private long membershipIndex;
+    /**
+     * ADR-0038: the stable storage that holds the four fields above as a crash leaves them; null without a disk, when
+     * the fields themselves are what a crash keeps.
+     */
+    private final Disk disk;
 
     // Volatile state: onRecover resets all of it.
     private Role role = Role.FOLLOWER;
@@ -298,6 +318,10 @@ public final class RaftNode implements NodeBehavior {
     private final List<FollowerRead> readsToApply = new ArrayList<>();
     /** ADR-0028: client writes held back until the write they name reaches this leader's log, keyed by that write's identity. */
     private final TreeMap<RequestId, HeldWrite> heldWrites = new TreeMap<>();
+    /** ADR-0038 (Figure 3.1): what this server sent while it had unsynced writes, in order, until the sync. */
+    private final List<HeldMessage> outbox = new ArrayList<>();
+    /** ADR-0038: true once this server, answering before its writes were synced, met a state Raft rules out. */
+    private boolean halted;
     private RaftState lastObserved;
 
     /**
@@ -325,6 +349,9 @@ public final class RaftNode implements NodeBehavior {
 
     /** ADR-0034: a snapshot a leader sends a peer in chunks, kept until the peer has it all, and the records it holds. */
     private record ChunkedTransfer(Snapshot snapshot, long offset) {}
+
+    /** ADR-0038: a message sent while this server had unsynced writes, held until they are synced. */
+    private record HeldMessage(NodeId destination, MessageBody body) {}
 
     /** A query a follower serves (ADR-0022): who asked, and once granted, the read index to apply first. */
     private static final class FollowerRead {
@@ -370,6 +397,7 @@ public final class RaftNode implements NodeBehavior {
             }
         }
         loadMembership();
+        this.disk = config.diskDelay() > 0 ? new Disk(image()) : null;
     }
 
     /** The current term, role, vote, and known leader. */
@@ -380,6 +408,37 @@ public final class RaftNode implements NodeBehavior {
     /** A copy of the durable log's entries after the snapshot: all of them without one. */
     public List<LogEntry> log() {
         return List.copyOf(log);
+    }
+
+    /**
+     * ADR-0038: the entries after the snapshot that this server's disk holds, as a crash now would leave them with no
+     * unsynced write kept; {@link #log()} without a disk.
+     */
+    public List<LogEntry> storedLog() {
+        return disk == null ? log() : disk.synced().log();
+    }
+
+    /**
+     * ADR-0038: the snapshot index this server's disk holds, as {@link #storedLog()}; {@link #snapshotIndex()} without a
+     * disk.
+     */
+    public long storedSnapshotIndex() {
+        return disk == null ? snapshotIndex() : disk.synced().snapshotIndex();
+    }
+
+    /** ADR-0038: how many of this server's writes are not durable yet; 0 without a disk. */
+    public int unsyncedWrites() {
+        return disk == null ? 0 : disk.pending();
+    }
+
+    /** ADR-0038: how many messages wait for this server's next sync; 0 without a disk, or when it answers early. */
+    public int heldMessages() {
+        return outbox.size();
+    }
+
+    /** ADR-0038: whether this server halted on a state Raft rules out; only ever when it answers before it persists. */
+    public boolean halted() {
+        return halted;
     }
 
     /**
@@ -495,6 +554,7 @@ public final class RaftNode implements NodeBehavior {
 
     @Override
     public void onStart(NodeContext context) {
+        context = gate(context);
         if (!servers.contains(context.self())) {
             throw new IllegalStateException(context.self() + " is not one of the servers " + servers);
         }
@@ -508,6 +568,18 @@ public final class RaftNode implements NodeBehavior {
      */
     @Override
     public void onRecover(NodeContext context) {
+        if (halted) {
+            return; // ADR-0038: a halted server stays stopped for the rest of the run
+        }
+        NodeContext gated = gate(context);
+        guarded(gated, () -> recover(gated));
+    }
+
+    private void recover(NodeContext context) {
+        outbox.clear(); // ADR-0038: what waited for a sync was never sent
+        if (disk != null) {
+            restore(context);
+        }
         role = Role.FOLLOWER;
         votesReceived.clear();
         leader = null;
@@ -542,6 +614,14 @@ public final class RaftNode implements NodeBehavior {
 
     @Override
     public void onInput(NodeContext context, MessageBody input) {
+        if (halted) {
+            return;
+        }
+        NodeContext gated = gate(context);
+        guarded(gated, () -> input(gated, input));
+    }
+
+    private void input(NodeContext context, MessageBody input) {
         switch (input) {
             case ClientCommand(String command) -> {
                 if (!acceptsClients()) {
@@ -562,6 +642,14 @@ public final class RaftNode implements NodeBehavior {
 
     @Override
     public void onTimer(NodeContext context, String timer) {
+        if (halted) {
+            return;
+        }
+        NodeContext gated = gate(context);
+        guarded(gated, () -> timer(gated, timer));
+    }
+
+    private void timer(NodeContext context, String timer) {
         switch (timer) {
             case ELECTION_TIMER -> {
                 if (role == Role.LEADER || !stands(context)) {
@@ -606,6 +694,12 @@ public final class RaftNode implements NodeBehavior {
                 }
                 giveUpReadIndex(context);
             }
+            case SYNC_TIMER -> {
+                if (disk == null || !disk.dirty()) {
+                    throw new IllegalStateException("Sync timer fired with nothing to sync");
+                }
+                sync(context);
+            }
             default -> throw new IllegalArgumentException("Unknown timer " + timer);
         }
         observe(context);
@@ -613,6 +707,14 @@ public final class RaftNode implements NodeBehavior {
 
     @Override
     public void onMessage(NodeContext context, Message message) {
+        if (halted) {
+            return;
+        }
+        NodeContext gated = gate(context);
+        guarded(gated, () -> receive(gated, message));
+    }
+
+    private void receive(NodeContext context, Message message) {
         if (message.body() instanceof ClientRequest request) {
             onClientRequest(context, message.source(), request);
             return;
@@ -646,6 +748,7 @@ public final class RaftNode implements NodeBehavior {
         if (body.term() > currentTerm && !isProposal(body)) {
             currentTerm = body.term();
             votedFor = null;
+            write(context, new Disk.TermAndVote(currentTerm, null));
             stepDown(context, null);
         }
         switch (body) {
@@ -670,7 +773,10 @@ public final class RaftNode implements NodeBehavior {
                 && (votedFor == null || votedFor.equals(candidate))
                 && candidateLog.isAtLeastAsUpToDateAs(last());
         if (grant) {
-            votedFor = candidate;
+            if (votedFor == null) {
+                votedFor = candidate;
+                write(context, new Disk.TermAndVote(currentTerm, candidate));
+            }
             if (role == Role.PRE_CANDIDATE) {
                 stepDown(context, null); // it now backs a candidate of its own term
             }
@@ -771,9 +877,10 @@ public final class RaftNode implements NodeBehavior {
                     continue; // already present; never truncate a matching entry
                 }
                 reconfigured |= membershipIndex >= index; // falls back to an earlier membership
-                truncateFrom(index);
+                truncateFrom(context, index);
             }
             log.add(entry);
+            write(context, new Disk.Append(entry));
             reconfigured |= entry.membership() != null;
         }
         if (reconfigured) {
@@ -791,7 +898,7 @@ public final class RaftNode implements NodeBehavior {
     /** The sender leads this node's term: a candidate or pre-candidate steps down, and the election timer restarts. */
     private void followLeader(NodeContext context, NodeId sender) {
         if (role == Role.LEADER || (leader != null && !leader.equals(sender))) {
-            throw new IllegalStateException("Two leaders in term " + currentTerm + ": "
+            throw new ImpossibleState("Two leaders in term " + currentTerm + ": "
                     + (role == Role.LEADER ? context.self() : leader) + " and " + sender);
         }
         if (role == Role.CANDIDATE || role == Role.PRE_CANDIDATE) {
@@ -824,12 +931,7 @@ public final class RaftNode implements NodeBehavior {
                 context.send(sender, new RaftMessage.SnapshotReply(currentTerm, part.index(), received(part)));
                 return;
             }
-            if (offered.index() <= lastIndex() && termAt(offered.index()) == offered.term()) {
-                log.subList(0, Math.toIntExact(offered.index() - snapshotIndex())).clear();
-            } else {
-                log.clear();
-            }
-            snapshot = offered;
+            storeSnapshot(context, offered);
             loadSnapshotState();
             context.observe(new SnapshotInstalled(offered.index(), offered.term()));
             reloadMembership(context);
@@ -994,18 +1096,23 @@ public final class RaftNode implements NodeBehavior {
     /**
      * Raise the term, vote for this node, and ask the other members for votes; {@code transfer}
      * marks an election a {@link RaftMessage.TimeoutNow} started (ADR-0021). The node's own vote
-     * counts only if it is a member (Ongaro 2014, §4.2.2).
+     * counts only if it is a member (Ongaro 2014, §4.2.2), and with a disk, persisting first, only once its disk holds
+     * it (ADR-0038): a node alone in its membership then leads at its sync, not at once.
      */
     private void startElection(NodeContext context, boolean transfer) {
         currentTerm = Math.incrementExact(currentTerm);
         role = Role.CANDIDATE;
         votedFor = context.self();
+        write(context, new Disk.TermAndVote(currentTerm, votedFor));
         votesReceived.clear();
         votesReceived.add(context.self());
         leader = null;
         resetElectionTimer(context);
         if (hasMajority()) {
-            becomeLeader(context);
+            // ADR-0038: its own vote counts once its disk holds it; otherwise it leads at the sync.
+            if (disk == null || config.persistLater() || !disk.dirty()) {
+                becomeLeader(context);
+            }
             return;
         }
         LogPosition last = last();
@@ -1799,6 +1906,7 @@ public final class RaftNode implements NodeBehavior {
      */
     private void appendAsLeader(NodeContext context, LogEntry entry) {
         log.add(config.sessionTimeout() > 0 ? entry.at(Math.max(context.now().ticks(), lastTime())) : entry);
+        write(context, new Disk.Append(log.getLast()));
         context.observe(new EntryAppended(lastIndex(), currentTerm, entry.command(), entry.membership()));
         if (entry.membership() != null) {
             membership = entry.membership();
@@ -1892,7 +2000,9 @@ public final class RaftNode implements NodeBehavior {
     private void advanceCommitIndex(NodeContext context) {
         for (long n = lastIndex(); n > commitIndex && termAt(n) == currentTerm; n--) {
             var stored = new TreeSet<NodeId>();
-            stored.add(context.self());
+            if (storesDurably(n)) {
+                stored.add(context.self());
+            }
             for (var peer : matchIndex.entrySet()) {
                 if (peer.getValue() >= n) {
                     stored.add(peer.getKey());
@@ -1987,8 +2097,7 @@ public final class RaftNode implements NodeBehavior {
         }
         var taken = Snapshot.of(lastApplied, termAt(lastApplied), values, sessions.executed(), sessions.floors(),
                 sessions.registered(), executedCount(), configurationAt(lastApplied), entryAt(lastApplied).time());
-        log.subList(0, Math.toIntExact(lastApplied - snapshotIndex())).clear();
-        snapshot = taken;
+        storeSnapshot(context, taken);
         snapshotExecuted = taken.executed();
         stateMachine.clear();
         context.observe(new SnapshotTaken(taken.index(), taken.term()));
@@ -2091,11 +2200,196 @@ public final class RaftNode implements NodeBehavior {
     }
 
     /** Drop the entry at {@code index} and everything after it; committed entries are never dropped. */
-    private void truncateFrom(long index) {
+    private void truncateFrom(NodeContext context, long index) {
         if (index <= commitIndex) {
-            throw new IllegalStateException("Refusing to truncate committed entry " + index);
+            throw new ImpossibleState("Refusing to truncate committed entry " + index);
         }
         log.subList(Math.toIntExact(index - snapshotIndex() - 1), log.size()).clear();
+        write(context, new Disk.Truncate(index));
+    }
+
+    /**
+     * Stores {@code stored} as this server's snapshot and drops the entries it covers: those after its last entry stay
+     * when the log holds that entry (a compaction, or a leader's snapshot of a prefix of this log), and the whole log
+     * goes otherwise (Figure 5.3). One write to the disk (ADR-0038).
+     */
+    private void storeSnapshot(NodeContext context, Snapshot stored) {
+        if (stored.index() <= lastIndex() && termAt(stored.index()) == stored.term()) {
+            log.subList(0, Math.toIntExact(stored.index() - snapshotIndex())).clear();
+        } else {
+            log.clear();
+        }
+        snapshot = stored;
+        write(context, new Disk.Install(stored));
+    }
+
+    /** ADR-0038: the durable state in memory, as the disk should hold it once synced. */
+    private Disk.Image image() {
+        return new Disk.Image(currentTerm, votedFor, snapshot, log);
+    }
+
+    /** ADR-0038: records a change to the durable state on the disk, if any; the first write since a sync starts one. */
+    private void write(NodeContext context, Disk.Write write) {
+        if (disk != null && disk.write(write)) {
+            context.startTimer(SYNC_TIMER, config.diskDelay());
+        }
+    }
+
+    /**
+     * ADR-0038: the sync completes. Every write so far is durable; the messages held for it leave, in order; a leader
+     * that counts itself only for synced entries (§10.2.1) may now commit more; and a candidate whose own vote, now
+     * synced, is a majority of its membership leads.
+     */
+    private void sync(NodeContext context) {
+        disk.sync(image());
+        var held = List.copyOf(outbox);
+        outbox.clear();
+        for (HeldMessage message : held) {
+            context.send(message.destination(), message.body());
+        }
+        if (role == Role.LEADER && !config.persistLater()) {
+            advanceCommitIndex(context);
+        }
+        if (role == Role.CANDIDATE && hasMajority()) {
+            becomeLeader(context);
+        }
+    }
+
+    /**
+     * §10.2.1 (ADR-0038): whether this leader counts itself as storing the entry at {@code index} of its term: once
+     * its disk holds the entry; at once without a disk, or when it answers before it persists.
+     */
+    private boolean storesDurably(long index) {
+        return disk == null || config.persistLater() || disk.synced().holds(index, termAt(index));
+    }
+
+    /**
+     * ADR-0038: after a crash, the durable state is what the disk holds, with none of the unsynced writes or, with
+     * torn writes, a prefix of them of a length drawn uniformly from none to all; observed when there were any.
+     */
+    private void restore(NodeContext context) {
+        int unsynced = disk.pending();
+        if (unsynced == 0) {
+            return;
+        }
+        int kept = config.tornWrites() ? Math.toIntExact(context.drawDisk(unsynced + 1L)) : 0;
+        Disk.Image restored = disk.restore(kept);
+        currentTerm = restored.term();
+        votedFor = restored.vote();
+        snapshot = restored.snapshot();
+        log.clear();
+        log.addAll(restored.log());
+        context.observe(new DiskRestored(kept, unsynced - kept, currentTerm, votedFor, lastIndex()));
+        reloadMembership(context);
+    }
+
+    /** ADR-0038: with a disk and the rule that a server persists before it answers, a context that holds its sends. */
+    private NodeContext gate(NodeContext context) {
+        return disk == null || config.persistLater() || context instanceof Gate ? context : new Gate(context);
+    }
+
+    /**
+     * ADR-0038 (item 6): runs a callback. A server that answers before it persists halts when the callback meets one of
+     * the two states Raft rules out that lost writes can lead it into ({@link ImpossibleState}); every other failure,
+     * and under the rule or without a disk every failure, fails the run.
+     */
+    private void guarded(NodeContext context, Runnable callback) {
+        if (!config.persistLater()) {
+            callback.run();
+            return;
+        }
+        try {
+            callback.run();
+        } catch (ImpossibleState impossible) {
+            halt(context, impossible);
+        }
+    }
+
+    /** ADR-0038: stops for the rest of the run, noting the check's message: no timers, no role, nothing more done. */
+    private void halt(NodeContext context, ImpossibleState impossible) {
+        halted = true;
+        for (String timer : List.of(ELECTION_TIMER, HEARTBEAT_TIMER, QUORUM_TIMER, TRANSFER_TIMER, CATCHUP_TIMER,
+                READ_INDEX_TIMER, SYNC_TIMER)) {
+            context.cancelTimer(timer);
+        }
+        role = Role.FOLLOWER;
+        leader = null;
+        context.observe(new Halted(impossible.getMessage()));
+        observe(context);
+    }
+
+    /**
+     * ADR-0038 (item 6): a state Raft rules out, met at one of two checks: a second leader in this server's term
+     * ({@code followLeader}) and a committed entry to truncate ({@code truncateFrom}). A server answering before it
+     * persists halts on it; any other server fails the run, as on every other failure.
+     */
+    static final class ImpossibleState extends IllegalStateException {
+        private static final long serialVersionUID = 1L;
+
+        ImpossibleState(String message) {
+            super(message);
+        }
+    }
+
+    /**
+     * ADR-0038 (Figure 3.1: persistent state is "Updated on stable storage before responding to RPCs"): this server's
+     * context, holding every message it sends while it has unsynced writes until they are synced.
+     */
+    private final class Gate implements NodeContext {
+        private final NodeContext inner;
+
+        private Gate(NodeContext inner) {
+            this.inner = inner;
+        }
+
+        @Override
+        public NodeId self() {
+            return inner.self();
+        }
+
+        @Override
+        public SimTime now() {
+            return inner.now();
+        }
+
+        @Override
+        public List<NodeId> neighbors() {
+            return inner.neighbors();
+        }
+
+        @Override
+        public void send(NodeId destination, MessageBody body) {
+            if (disk.dirty()) {
+                outbox.add(new HeldMessage(destination, body));
+            } else {
+                inner.send(destination, body);
+            }
+        }
+
+        @Override
+        public void startTimer(String name, long delayTicks) {
+            inner.startTimer(name, delayTicks);
+        }
+
+        @Override
+        public void cancelTimer(String name) {
+            inner.cancelTimer(name);
+        }
+
+        @Override
+        public long draw(long bound) {
+            return inner.draw(bound);
+        }
+
+        @Override
+        public long drawDisk(long bound) {
+            return inner.drawDisk(bound);
+        }
+
+        @Override
+        public void observe(Observation observation) {
+            inner.observe(observation);
+        }
     }
 
     private boolean hasMajority() {

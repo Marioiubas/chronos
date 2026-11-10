@@ -173,17 +173,24 @@ public final class RaftCluster {
         return Optional.ofNullable(best);
     }
 
-    /** Every member's durable log, crashed members included: the entries after its snapshot index. */
+    /**
+     * Every member's durable log, crashed members included: the entries after its snapshot index. Since ADR-0038 a
+     * crashed member's is the one its disk holds, without its unsynced writes; the same as its log without a disk.
+     */
     public TreeMap<NodeId, List<LogEntry>> logs() {
         var logs = new TreeMap<NodeId, List<LogEntry>>();
-        nodes.forEach((id, node) -> logs.put(id, node.log()));
+        nodes.forEach((id, node) -> logs.put(id, network.isCrashed(id) ? node.storedLog() : node.log()));
         return logs;
     }
 
-    /** Every member's snapshot index (ADR-0020), 0 without a snapshot: where its log starts. */
+    /**
+     * Every member's snapshot index (ADR-0020), 0 without a snapshot: where its log starts; a crashed member's as its
+     * disk holds it, like {@link #logs()} (ADR-0038).
+     */
     public TreeMap<NodeId, Long> snapshotIndexes() {
         var indexes = new TreeMap<NodeId, Long>();
-        nodes.forEach((id, node) -> indexes.put(id, node.snapshotIndex()));
+        nodes.forEach((id, node) -> indexes.put(id, network.isCrashed(id) ? node.storedSnapshotIndex()
+                : node.snapshotIndex()));
         return indexes;
     }
 
