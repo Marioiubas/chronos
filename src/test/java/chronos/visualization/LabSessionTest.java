@@ -13,6 +13,7 @@ import static chronos.testing.TestSupport.*;
 public final class LabSessionTest {
     private static final NodeId N1 = new NodeId(1);
     private static final NodeId N2 = new NodeId(2);
+    private static final NodeId N3 = new NodeId(3);
     private static final NodeId N5 = new NodeId(5);
 
     public static List<TestCase> cases() {
@@ -26,7 +27,10 @@ public final class LabSessionTest {
                 new TestCase("LabSessionTest.aTransferIsRecordedAndReplayed", suite::aTransferIsRecordedAndReplayed),
                 new TestCase("LabSessionTest.anAutomaticTransferIsRecordedAndReplayed", suite::anAutomaticTransferIsRecordedAndReplayed),
                 new TestCase("LabSessionTest.aClockIsRecordedReplayedAndShownWithTheLease", suite::aClockIsRecordedReplayedAndShownWithTheLease),
-                new TestCase("LabSessionTest.seededDriftShowsEachServersDrawnRate", suite::seededDriftShowsEachServersDrawnRate)
+                new TestCase("LabSessionTest.seededDriftShowsEachServersDrawnRate", suite::seededDriftShowsEachServersDrawnRate),
+                new TestCase("LabSessionTest.followingARecordedRunInStepsIsReplayingIt", suite::followingARecordedRunInStepsIsReplayingIt),
+                new TestCase("LabSessionTest.followRefusesARunTheSessionDoesNotBegin", suite::followRefusesARunTheSessionDoesNotBegin),
+                new TestCase("LabSessionTest.actionsAtTickZeroReplayAndSurviveARewindToZero", suite::actionsAtTickZeroReplayAndSurviveARewindToZero)
         );
     }
 
@@ -268,5 +272,81 @@ public final class LabSessionTest {
         String text = session.script().format();
         assertTrue(text.lines().findFirst().orElseThrow().endsWith(" loss=0 drift=300 clients=1"));
         assertEquals(session.cluster().network().trace(), LabSession.replay(LabScript.parse(text)).cluster().network().trace());
+    }
+
+    private void followingARecordedRunInStepsIsReplayingIt() {
+        // ADR-0037: a session rewound to t=50 keeps the partition at t=50; following the run from there re-applies the
+        // command at t=55, the crash at t=110, and the rest, to the very trace of the run.
+        var full = story(1000);
+        LabScript run = full.script();
+        var back = full.rewoundTo(new SimTime(50));
+        assertEquals(2, back.actions().size());
+        back.follow(run, new SimTime(54));
+        assertEquals(2, back.actions().size());
+        back.follow(run, new SimTime(55)); // the command at exactly t=55 is applied
+        assertEquals(full.actions().subList(0, 3), back.actions());
+        back.follow(run, new SimTime(55)); // to where it is: nothing more
+        assertEquals(3, back.actions().size());
+        back.follow(run, new SimTime(130));
+        assertEquals(full.actions().subList(0, 6), back.actions());
+        assertEquals(new SimTime(130), back.now());
+        assertTrue(back.cluster().network().trace().stream()
+                .anyMatch(event -> event instanceof TraceEvent.Crashed && event.time().equals(new SimTime(110))));
+        back.follow(run, run.end());
+        assertEquals(full.cluster().network().trace(), back.cluster().network().trace());
+        assertEquals(full.view(), back.view());
+        assertEquals(run, back.script());
+        // From tick 0 in one call it is the replay.
+        var fresh = new LabSession(LabSetup.DEFAULT);
+        fresh.follow(run, run.end());
+        assertEquals(full.cluster().network().trace(), fresh.cluster().network().trace());
+    }
+
+    private void followRefusesARunTheSessionDoesNotBegin() {
+        var full = story(1000);
+        LabScript run = full.script();
+        var back = full.rewoundTo(new SimTime(60));
+        // Not past the run's end, and not backwards.
+        assertThrows(IllegalArgumentException.class, () -> back.follow(run, new SimTime(201)));
+        assertThrows(IllegalArgumentException.class, () -> back.follow(run, new SimTime(59)));
+        // Another setup.
+        var preVote = new LabScript(LabSetup.DEFAULT.withPreVote(true), run.actions(), run.end());
+        assertThrows(IllegalArgumentException.class, () -> back.follow(preVote, new SimTime(100)));
+        // A session with an action the run does not have at that place is not its beginning.
+        var branched = full.rewoundTo(new SimTime(60));
+        branched.command(N1, "other=1");
+        assertThrows(IllegalArgumentException.class, () -> branched.follow(run, new SimTime(100)));
+        // A run whose next action (x=1 at t=40) is earlier than the session's tick cannot be followed either; follow's
+        // own check refuses it, before the scheduler would refuse a horizon in the past with another message.
+        var late = new LabSession(LabSetup.DEFAULT);
+        late.advanceTo(new SimTime(45));
+        assertEquals("This session is not the beginning of the run",
+                assertThrows(IllegalArgumentException.class, () -> late.follow(run, new SimTime(100))).getMessage());
+        // Refusals change nothing.
+        assertEquals(new SimTime(60), back.now());
+        assertEquals(3, back.actions().size());
+        assertEquals(new SimTime(60), branched.now());
+        assertEquals(4, branched.actions().size());
+        assertEquals(new SimTime(45), late.now());
+        assertEquals(0, late.actions().size());
+    }
+
+    private void actionsAtTickZeroReplayAndSurviveARewindToZero() {
+        // An action at t=0 comes no earlier than a fresh session's tick, so follow, and with it replay, takes it.
+        var session = new LabSession(LabSetup.DEFAULT);
+        session.crash(N3);
+        session.partition(List.of(N1));
+        session.advanceTo(new SimTime(30));
+        String text = session.script().format();
+        assertTrue(text.contains("\nt=0 crash n3\nt=0 partition n1\nt=30 end\n"));
+        var replayed = LabSession.replay(LabScript.parse(text));
+        assertEquals(2, replayed.actions().size());
+        assertEquals(session.cluster().network().trace(), replayed.cluster().network().trace());
+        assertEquals(NodeView.Status.DOWN, replayed.view().node(N3).status());
+        // Rewound to t=0, both actions are kept, as ADR-0010's rewind keeps every action at or before the tick.
+        var atZero = session.rewoundTo(SimTime.ZERO);
+        assertEquals(session.actions(), atZero.actions());
+        assertEquals(NodeView.Status.DOWN, atZero.view().node(N3).status());
+        assertEquals(List.of(N1), atZero.view().partitionSide());
     }
 }

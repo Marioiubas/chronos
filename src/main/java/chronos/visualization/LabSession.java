@@ -53,15 +53,46 @@ public final class LabSession {
         }
     }
 
-    /** Runs a script headlessly: advance to each action's tick, apply it, then advance to the end. */
+    /**
+     * Runs a script headlessly: advance to each action's tick, apply it, then advance to the end. Since ADR-0037 this
+     * is {@link #follow} from tick 0, with the same calls in the same order.
+     */
     public static LabSession replay(LabScript script) {
         var session = new LabSession(script.setup());
-        for (LabAction action : script.actions()) {
-            session.advanceTo(action.at());
-            session.apply(action);
-        }
-        session.advanceTo(script.end());
+        session.follow(script, script.end());
         return session;
+    }
+
+    /**
+     * Continues this session along {@code run}, a recorded run it is the beginning of (ADR-0037): advances to each of
+     * the run's later actions at or before {@code tick}, applies it, and then advances to {@code tick}, exactly as
+     * {@link #replay} does from tick 0. Fails, changing nothing, unless the run has this session's setup, this
+     * session's actions are the run's first actions, the run's other actions come no earlier than now, and
+     * {@code tick} lies from now to the run's end.
+     */
+    public void follow(LabScript run, SimTime tick) {
+        Objects.requireNonNull(run, "run");
+        Objects.requireNonNull(tick, "tick");
+        if (!run.setup().equals(setup)) {
+            throw new IllegalArgumentException("The run has another setup than this session");
+        }
+        if (tick.compareTo(now()) < 0 || tick.compareTo(run.end()) > 0) {
+            throw new IllegalArgumentException("Cannot follow the run to t=" + tick.ticks() + " from t=" + now().ticks()
+                    + "; it ends at t=" + run.end().ticks());
+        }
+        List<LabAction> recorded = run.actions();
+        if (recorded.size() < actions.size() || !recorded.subList(0, actions.size()).equals(actions)
+                || (recorded.size() > actions.size() && recorded.get(actions.size()).at().compareTo(now()) < 0)) {
+            throw new IllegalArgumentException("This session is not the beginning of the run");
+        }
+        for (LabAction action : recorded.subList(actions.size(), recorded.size())) {
+            if (action.at().compareTo(tick) > 0) {
+                break;
+            }
+            advanceTo(action.at());
+            apply(action);
+        }
+        advanceTo(tick);
     }
 
     /**
