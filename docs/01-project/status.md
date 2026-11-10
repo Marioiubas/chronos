@@ -120,6 +120,11 @@ and the build audit pending. Design:
   replaced by 1–100 and 13 as committed; 86 930 runs per jar) gives the same
   143 tables and 329 charts with this build as with v1.25's build; the 13 plans
   run as committed also equal their 39 committed tables.
+- **Probe.** 69 single-edit mutants (the plan's 52, the plan audit's 12, and
+  five of the builder's): 67 killed by `test`, each by the test meant for it;
+  X2 (a tie between two leaders of one term, which election safety excludes)
+  equivalent; B5 (the axis comparison on the way back) killed after its
+  arguments were split (`a841a65`), with two more mutants of the same line.
 - **Evidence.** The axis of four lab fixtures read by hand from their traces
   (and derived again from each trace's text alone), the axis against the view at
   every tick of the fixtures, every kind of mark, edge cases of the end of a
