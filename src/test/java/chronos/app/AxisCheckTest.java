@@ -36,6 +36,7 @@ public final class AxisCheckTest {
                 new TestCase("AxisCheckTest.returnTicksAreEveryStepAndAroundEachAction", suite::returnTicksAreEveryStepAndAroundEachAction),
                 new TestCase("AxisCheckTest.aPlanOfScriptsGivesARowPerRunWithProvenanceInItsFile", suite::aPlanOfScriptsGivesARowPerRunWithProvenanceInItsFile),
                 new TestCase("AxisCheckTest.aPlanWithDriftNamesItInEveryRow", suite::aPlanWithDriftNamesItInEveryRow),
+                new TestCase("AxisCheckTest.aPlanWithClusterLinesNamesTheirCellsInEveryRow", suite::aPlanWithClusterLinesNamesTheirCellsInEveryRow),
                 new TestCase("AxisCheckTest.theComparisonCountsEachDifferenceItIsShown", suite::theComparisonCountsEachDifferenceItIsShown),
                 new TestCase("AxisCheckTest.aJumpThatLeadsElsewhereIsSeen", suite::aJumpThatLeadsElsewhereIsSeen),
                 new TestCase("AxisCheckTest.aReturnThatLeadsElsewhereIsCounted", suite::aReturnThatLeadsElsewhereIsCounted)
@@ -120,6 +121,30 @@ public final class AxisCheckTest {
         assertEquals(List.of("0", "0", "0"), drifted.subList(9, 12));
         assertEquals(Long.parseLong(drifted.get(7)) - 5, Long.parseLong(drifted.get(12)));
         assertEquals(List.of("1", "20", "0"), drifted.subList(13, 16));
+    }
+
+    private void aPlanWithClusterLinesNamesTheirCellsInEveryRow() {
+        // The build audit's BA7: a plan's cluster lines put the cluster's cells after the scenario, as the experiment
+        // runner's rows do. The first cluster is lab-session's own shape, so its run is the fixture's; the second has
+        // seven servers, so one tick late differs at its spans minus seven.
+        ExperimentPlan plan = ExperimentPlan.parse("# chronos-experiment/1 name=clustered\nscenario script:lab-session.script\n"
+                + "seeds 0-0\nconditions jitter=0 loss=0\ncluster nodes=5 timeout=20-40 heartbeat=8\n"
+                + "cluster nodes=7 timeout=30-60 heartbeat=10\n");
+        ResultTable table = AxisCheck.table(plan, FIXTURES.toAbsolutePath());
+        var columns = new ArrayList<>(List.of("scenario", "nodes", "timeout_min", "timeout_max", "heartbeat", "seed",
+                "jitter", "loss"));
+        columns.addAll(AxisCheck.MEASURES);
+        assertEquals(columns, table.columns());
+        assertEquals(2, table.rows().size());
+        var first = new ArrayList<>(List.of("script:lab-session.script", "5", "20", "40", "8", "0", "0", "0"));
+        LAB_SESSION.forEach(value -> first.add(Long.toString(value)));
+        assertEquals(first, table.rows().get(0));
+        List<String> seven = table.rows().get(1);
+        assertEquals(List.of("script:lab-session.script", "7", "30", "60", "10", "0", "0", "0", "200", "7"),
+                seven.subList(0, 10));
+        assertEquals(List.of("0", "0", "0"), seven.subList(12, 15));
+        assertEquals(Long.parseLong(seven.get(10)) - 7, Long.parseLong(seven.get(15)));
+        assertEquals(List.of("1", "20", "0"), seven.subList(16, 19));
     }
 
     private void theComparisonCountsEachDifferenceItIsShown() {

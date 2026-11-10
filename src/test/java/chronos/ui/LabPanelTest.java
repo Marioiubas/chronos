@@ -52,7 +52,8 @@ public final class LabPanelTest {
                 new TestCase("LabPanelTest.theTimeAxisPaintsLanesCutsActionsMarksAndTheCurrentTick", () -> onEdt(suite::theTimeAxisPaintsLanesCutsActionsMarksAndTheCurrentTick)),
                 new TestCase("LabPanelTest.aClickOnTheAxisMovesTheRunAndTheReadoutDescribesTheTick", () -> onEdt(suite::aClickOnTheAxisMovesTheRunAndTheReadoutDescribesTheTick)),
                 new TestCase("LabPanelTest.zoomShowsFewerTicksAroundTheCurrentOneAndBack", () -> onEdt(suite::zoomShowsFewerTicksAroundTheCurrentOneAndBack)),
-                new TestCase("LabPanelTest.theAxisScrollsBeyondTenLanesAndTheWindowFitsTheScreen", () -> onEdt(suite::theAxisScrollsBeyondTenLanesAndTheWindowFitsTheScreen))
+                new TestCase("LabPanelTest.theAxisScrollsBeyondTenLanesAndTheWindowFitsTheScreen", () -> onEdt(suite::theAxisScrollsBeyondTenLanesAndTheWindowFitsTheScreen)),
+                new TestCase("LabPanelTest.theAxisEdgesFadeMarksAndLabelTermsAsTheAdrSays", () -> onEdt(suite::theAxisEdgesFadeMarksAndLabelTermsAsTheAdrSays))
         );
     }
 
@@ -705,6 +706,49 @@ public final class LabPanelTest {
                 LabWindow.clamped(new Dimension(1359, 952), new Rectangle(0, 24, 1366, 700)));
         assertEquals(Optional.of(new Rectangle(0, 0, 1280, 800)),
                 LabWindow.clamped(new Dimension(1359, 952), new Rectangle(0, 0, 1280, 800)));
+    }
+
+    private void theAxisEdgesFadeMarksAndLabelTermsAsTheAdrSays() {
+        // The build audit's mutants BA1-BA4, BA9, BA10: the readout at the recording's last tick and over the lane
+        // names, a click on the plot's first pixel, a mark of the recording drawn faded, the white line between two
+        // spans of one status, and a leader's term written in its span. lab-session, 5 pixels a tick (ticks 0-200).
+        var controller = replayed("lab-session");
+        var panel = new LabPanel(controller);
+        var surface = panel.axis().component();
+        surface.setSize(AXIS_WIDTH, TimeAxisCanvas.height(controller.axis()));
+        controller.goTo(100);
+        // t=200, the recording's last tick, is on the axis: the readout describes it, marked ahead.
+        mouse(surface, MouseEvent.MOUSE_MOVED, at(200));
+        assertEquals("ahead t=200  leader n3 term 3", panel.readoutText());
+        // Over the lane names the pointer is on no tick: the readout describes the current one.
+        mouse(surface, MouseEvent.MOUSE_MOVED, 10);
+        assertEquals("t=100  leader n5 term 2  cut n1,n2  command n5 y=2", panel.readoutText());
+        // The plot's first pixel is in tick 0's column: a click there goes back to t=0, keeping the run to t=200.
+        mouse(surface, MouseEvent.MOUSE_CLICKED, TimeAxisCanvas.LABELS);
+        assertEquals(0L, controller.view().now().ticks());
+        assertEquals("Back at t=0; the run to t=200 is kept ahead", panel.messageText());
+        // n1's spans F2 127-129 and F3 130-200 have one status: a white line at the left edge of tick 130 (x = 706)
+        // separates them; the next pixel is the follower's. n1's L1 27-126 is wide enough for its term, "t1",
+        // written from x(27) + 3 = 194: some pixel there is not the leader's color.
+        var image = paint(canvasFor(replayed("lab-session")));
+        assertEquals(TimeAxisCanvas.BACKGROUND.getRGB(), image.getRGB(TimeAxisCanvas.LABELS + 5 * 130, middleOf(1)));
+        assertEquals(ClusterCanvas.FOLLOWER.getRGB(), image.getRGB(TimeAxisCanvas.LABELS + 5 * 130 + 1, middleOf(1)));
+        boolean written = false;
+        for (int x = TimeAxisCanvas.LABELS + 5 * 27 + 3; x < TimeAxisCanvas.LABELS + 5 * 27 + 20; x++) {
+            for (int y = TimeAxisCanvas.rowY(1) + 3; y < TimeAxisCanvas.rowY(1) + TimeAxisCanvas.ROW - 3; y++) {
+                written |= image.getRGB(x, y) != ClusterCanvas.LEADER.getRGB();
+            }
+        }
+        assertTrue(written);
+        // lab-auto-transfer back at t=100: the transfer mark at t=40 (n1's lane) stays plain; the one at t=130 (n2's
+        // lane, row 2) belongs to the recording ahead and is faded, as its spans are.
+        var transfers = replayed("lab-auto-transfer");
+        transfers.goTo(100);
+        var back = paint(canvasFor(transfers));
+        assertEquals(TimeAxisCanvas.markColor(TimeAxis.Kind.TRANSFER).getRGB(),
+                back.getRGB(TimeAxisCanvas.LABELS + 5 * 40 + 3, middleOf(1)));
+        assertEquals(TimeAxisCanvas.faded(TimeAxisCanvas.markColor(TimeAxis.Kind.TRANSFER)).getRGB(),
+                back.getRGB(TimeAxisCanvas.LABELS + 5 * 130 + 3, middleOf(2)));
     }
 
     /** A panel over a run at t=60 with {@code clients} clients (none for 0). */

@@ -31,7 +31,8 @@ public final class LabControllerTest {
                 new TestCase("LabControllerTest.anAutomaticTransferNeedsOnlyALeader", suite::anAutomaticTransferNeedsOnlyALeader),
                 new TestCase("LabControllerTest.aClickBackKeepsTheRunAheadAndAClickForwardReplaysIt", suite::aClickBackKeepsTheRunAheadAndAClickForwardReplaysIt),
                 new TestCase("LabControllerTest.stepsFollowTheRunAheadAndControlsBranchFromIt", suite::stepsFollowTheRunAheadAndControlsBranchFromIt),
-                new TestCase("LabControllerTest.aClickBackToTickZeroKeepsTheActionsThere", suite::aClickBackToTickZeroKeepsTheActionsThere)
+                new TestCase("LabControllerTest.aClickBackToTickZeroKeepsTheActionsThere", suite::aClickBackToTickZeroKeepsTheActionsThere),
+                new TestCase("LabControllerTest.aClickAtTheCurrentTickChangesNothing", suite::aClickAtTheCurrentTickChangesNothing)
         );
     }
 
@@ -327,6 +328,24 @@ public final class LabControllerTest {
         assertEquals(List.of(N1), controller.view().partitionSide());
         controller.goTo(30);
         assertEquals(script, controller.script());
+        assertEquals(OptionalLong.empty(), controller.aheadTo());
+    }
+
+    private void aClickAtTheCurrentTickChangesNothing() {
+        // The plan's b.3: a click at the current tick changes nothing, so the message stays what it was (the build
+        // audit's BA8), with or without a recording ahead.
+        var controller = crashedAtSixty();
+        controller.goTo(45);
+        controller.select(N1, false);
+        assertEquals("", controller.message());
+        controller.goTo(45);
+        assertEquals("", controller.message());
+        assertEquals(45L, controller.view().now().ticks());
+        assertEquals(OptionalLong.of(60), controller.aheadTo());
+        controller.goTo(60);
+        controller.select(N2, false);
+        controller.goTo(60);
+        assertEquals("", controller.message());
         assertEquals(OptionalLong.empty(), controller.aheadTo());
     }
 }
