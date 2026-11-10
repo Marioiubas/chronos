@@ -1315,7 +1315,10 @@ would hide.
   forgets what it acknowledged; a lost vote granted twice only when answered
   early; held replies leave in order at one sync; a repeated grant writes
   nothing; a truncation and a snapshot as writes, and a lost configuration
-  entry forgotten at recovery.
+  entry forgotten at recovery; from the build audit
+  (`aLeadersInputWaitsForItsSyncToo`), a client command handed to a leader as
+  an input joins its unsynced writes and its `AppendEntries` leave only at the
+  sync, after the heartbeat held before it.
 - **Self-counts** (the plan audit's M1): a server alone in its membership leads
   at its sync (t=9), not at its timeout (t=6), and applies its no-op at the next
   sync (t=12); crashed one tick after it stood, it keeps its term 0, stands
@@ -1325,7 +1328,12 @@ would hide.
   check's message, its last state note a follower, no timer or send after, and
   through a recovery; persisting first or without a disk, the same states fail
   the run; a leader told to time out and a message from a non-server fail the
-  run even answering early.
+  run even answering early. From the build audit
+  (`aLostWriteCanReachATransferCheckThatFailsTheRun`): answering early, a
+  follower's lost acknowledgement leads its leader to hand over to it while it
+  stands for the leader's term, and the `TimeoutNow` check fails the run, a
+  limit ADR-0038 names; persisting first, the acknowledgement waits for the sync
+  and dies with the crash.
 - **The disk, the monitor, the cluster:** the disk's replay, its refusal of a
   change made without a write, Figure 5.3's rule, and its restore; the monitor
   on hand-built traces (a restored term and vote, a second leader, a leadership

@@ -18,15 +18,16 @@ owner chose each milestone after the original roadmap ended at v1.0.
   [EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md) (drafted with
   its three plans, not run), and the
   [v1.27 journal](../07-journal/2026-11-04-v1.27-disk-faults.md). Built on
-  v1.26's build after its build audit (`8d0e6e1`); and replayed onto the
+  v1.26's build after its build audit (`8d0e6e1`) and replayed onto the
   work branch after v1.26's gate (`de8559d`). EXP-0042 must be pre-registered (pushed) before
   any run on seeds 101–200, with one `report` per plan from a clean worktree;
   C1 compares the control's run table with the committed
-  `exp-0026-pipeline-runs.csv`. Then the build audit, Xvfb walkthroughs with
-  `disk=4` and `disk=4 persist=later torn=on clients=2` (each crashes the leader
-  and must show a `DISK` mark), and the gate, which regenerates every committed
-  dataset without a disk and repeats a persist-first search with membership
-  changes down to one member.
+  `exp-0026-pipeline-runs.csv`. The build audit is done (a limit and its test,
+  two tests, and EXP-0042's wording integrated); next EXP-0042's run, the probe
+  record, Xvfb walkthroughs with `disk=4` and `disk=4 persist=later torn=on
+  clients=2` (each crashes the leader and must show a `DISK` mark), and the
+  gate, which regenerates every committed dataset without a disk and repeats a
+  persist-first search with membership changes down to one member.
 - **v1.26 a time axis in the laboratory:**
   [ADR-0037](../05-decisions/0037-time-axis-in-the-laboratory.md),
   [EXP-0041](../06-experiments/EXP-0041-time-axis.md) (pre-registered at
@@ -249,9 +250,10 @@ transfers to an automatic target, v1.23, message sizes and chunked
 snapshots, v1.24, per-link latency (servers in regions) and serializable
 reads, v1.25, reads that follow what a client has seen, and v1.26, a
 graphical time axis in the laboratory, are complete; v1.27, disk faults, is
-next: built on v1.26's audited code and audited, with its build audit's fixes
-on its build branch; v1.28, replayable runs from files, is planned, audited,
-and being built.
+built, audited, and integrated, and its experiment and gate come next; v1.28,
+replayable runs from files, is planned, audited, and being built, with a
+correction of the laboratory toolbar's hidden last button (found in v1.27) as
+its first step.
 The owner and
 course items
 in the backlog (hosted CI, the explain-back, the presentation, the course
