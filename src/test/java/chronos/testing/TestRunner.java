@@ -70,6 +70,7 @@ import chronos.visualization.LabScriptTest;
 import chronos.visualization.LabClientsTest;
 import chronos.visualization.LabMembershipTest;
 import chronos.visualization.LabSessionTest;
+import chronos.visualization.TimeAxisTest;
 import java.util.ArrayList;
 
 /** Explicitly registered, dependency-free test suites; nonzero exit on any failure. */
@@ -137,6 +138,7 @@ public final class TestRunner {
         cases.addAll(LabControllerTest.cases());
         cases.addAll(LabPanelTest.cases());
         cases.addAll(LabCommandsTest.cases());
+        cases.addAll(TimeAxisTest.cases());
         cases.addAll(ClusterShapeTest.cases());
         cases.addAll(RegionsTest.cases());
         cases.addAll(ExperimentPlanTest.cases());

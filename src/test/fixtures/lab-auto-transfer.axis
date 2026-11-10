@@ -1,0 +1,13 @@
+# chronos-axis/1 end=200 servers=5 clients=0
+n1 F0 0-22 C1 23-26 L1 27-43 F2 44-133 F3 134-200
+n2 F0 0-24 F1 25-41 C2 42-45 L2 46-133 F3 134-200
+n3 F0 0-24 F1 25-43 F2 44-79 D2 80-200
+n4 F0 0-23 C1 24-28 F1 29-43 F2 44-131 C3 132-135 L3 136-200
+n5 F0 0-22 C1 23-28 F1 29-43 F2 44-133 F3 134-200
+action t=40 transfer n1 auto
+action t=80 crash n3
+action t=130 transfer n2 auto
+action t=150 transfer n1 auto
+mark t=40 n1 transfer to n2
+mark t=130 n2 transfer to n4
+mark t=150 n1 refused transfer (auto) (NOT_LEADER)

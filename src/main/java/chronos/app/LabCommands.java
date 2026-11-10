@@ -6,6 +6,7 @@ import chronos.ui.LabWindow;
 import chronos.visualization.LabScript;
 import chronos.visualization.LabSession;
 import chronos.visualization.LabSetup;
+import chronos.visualization.TimeAxis;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -46,6 +47,11 @@ final class LabCommands {
                 + " converged=" + (session.cluster().converged() ? "yes" : "no")
                 + " " + RaftReport.invariants(session.cluster()));
         return List.copyOf(lines);
+    }
+
+    /** The time axis of the replayed run as text (ADR-0037). */
+    static String axis(LabScript script) {
+        return TimeAxis.of(LabSession.replay(script)).format();
     }
 
     /**

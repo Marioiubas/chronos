@@ -1,0 +1,19 @@
+# chronos-axis/1 end=240 servers=5 clients=2
+n1 F0 0-22 C1 23-26 L1 27-166 F3 167-173 F4 174-186 F5 187-240
+n2 F0 0-24 F1 25-114 C2 115-137 C3 138-171 C4 172-186 F5 187-240
+n3 F0 0-24 F1 25-173 F4 174-184 C5 185-188 L5 189-240
+n4 F0 0-23 C1 24-28 F1 29-173 F4 174-186 F5 187-240
+n5 F0 0-22 C1 23-28 F1 29-173 F4 174-186 F5 187-240
+n6 client
+n7 client
+cut n2,n7 80-159
+action t=50 command n6 x=1
+action t=60 command n7 ?x
+action t=80 partition n2,n7
+action t=82 command n6 x=2
+action t=90 command n7 ?x
+action t=160 heal
+mark t=58 n6 done x=1
+mark t=72 n7 done ?x = 1 @2
+mark t=90 n6 done x=2
+mark t=210 n7 done ?x = 2 @4

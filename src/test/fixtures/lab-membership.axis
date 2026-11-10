@@ -1,0 +1,15 @@
+# chronos-axis/1 end=200 servers=6 clients=0
+n1 F0 0-22 C1 23-26 L1 27-200
+n2 F0 0-24 F1 25-152 C2 153-185 C3 186-200
+n3 F0 0-24 F1 25-200
+n4 F0 0-23 C1 24-28 F1 29-200
+n5 F0 0-22 C1 23-28 F1 29-200
+n6 F0 0-41 F1 42-200
+action t=40 add n1 n6
+action t=120 remove n1 n2
+action t=125 add n3 n2
+mark t=40 n1 membership add n6
+mark t=48 n1 membership add n6 committed at 2
+mark t=120 n1 membership remove n2
+mark t=124 n1 membership remove n2 committed at 3
+mark t=125 n3 refused add n2 (NOT_LEADER)

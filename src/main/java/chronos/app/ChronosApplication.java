@@ -70,7 +70,8 @@ import java.util.List;
  * seen, which needs clients too, since ADR-0026 {@code [spares=N]} for servers outside the initial membership,
  * and since ADR-0030 {@code [maxsessions=N]}, which needs clients and {@code expiry=T}),
  * {@code script FILE} replays a {@code chronos-lab/1} script as a trace, and
- * {@code render FILE PNG} writes a picture of the laboratory at the script's end.
+ * {@code render FILE PNG} writes a picture of the laboratory at the script's end, and since ADR-0037
+ * {@code axis FILE} prints the time axis of a script's run as text.
  *
  * <p>Experiments (ADR-0011): {@code experiment PLAN} prints one CSV row per run of a
  * {@code chronos-experiment/1} plan, {@code timeline PLAN} one row per run of its time
@@ -96,6 +97,7 @@ public final class ChronosApplication {
             "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [clients=N] [reads=local|read-index|follower|serializable] [window=W] [fifo=on|off] [seen=on|off] [spares=N] [maxsessions=N, with clients and expiry]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
+            "       java -jar chronos.jar axis FILE",
             "       java -jar chronos.jar experiment PLAN",
             "       java -jar chronos.jar timeline PLAN",
             "       java -jar chronos.jar report PLAN DIR",
@@ -335,6 +337,13 @@ public final class ChronosApplication {
                 LabScript script = LabCommands.read(options.get(0));
                 Path png = Path.of(options.get(1));
                 yield () -> System.out.println(LabCommands.renderPng(script, png));
+            }
+            case "axis" -> {
+                if (options.size() != 1) {
+                    throw new IllegalArgumentException("The axis command needs one script file");
+                }
+                LabScript script = LabCommands.read(options.get(0));
+                yield () -> System.out.print(LabCommands.axis(script));
             }
             case "experiment" -> {
                 if (options.size() != 1) {

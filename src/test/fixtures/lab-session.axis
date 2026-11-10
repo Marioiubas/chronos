@@ -1,0 +1,14 @@
+# chronos-axis/1 end=200 servers=5 clients=0
+n1 F0 0-22 C1 23-26 L1 27-126 F2 127-129 F3 130-200
+n2 F0 0-24 F1 25-129 F3 130-200
+n3 F0 0-24 F1 25-68 F2 69-127 C3 128-131 L3 132-200
+n4 F0 0-23 C1 24-28 F1 29-68 F2 69-127 C3 128-133 F3 134-200
+n5 F0 0-22 C1 23-28 F1 29-66 C2 67-70 L2 71-109 D2 110-149 F2 150-157 F3 158-200
+cut n1,n2 50-119
+action t=40 command n1 x=1
+action t=50 partition n1,n2
+action t=55 command n1 lost=1
+action t=100 command n5 y=2
+action t=110 crash n5
+action t=120 heal
+action t=150 recover n5
