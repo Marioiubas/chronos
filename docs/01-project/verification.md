@@ -9,7 +9,51 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.26 time-axis gate — 2026-11-10 (pending)
+## v1.26 time-axis gate — 2026-11-10 (passed)
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**Source:** clean `1b24664`, checked out in a separate `git worktree`. It
+contains, after v1.25's gate:
+- ADR-0037 `b9358fe`;
+- the code `d9a5697`, `c03ca25`, `394e2cc`, `afc252e`, `ec8cf3b`, `cb75592`,
+  `4d27465`, and `a841a65` (with the fixtures);
+- the notes `a4f84ac` and the builder's probe line `1b3c42f`;
+- the build audit's width fix `e3b4526`, its tests `2228ed7`, EXP-0041's
+  wording `8d0e6e1`, and the integration notes `70fce25`;
+- EXP-0041's pre-registration `3440a48`, its datasets `9078540`, and its
+  results `1aadb20`;
+- the probe record `1b24664`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `1b24664` | **Passed**, exit 0. 721 passed, 0 failed, 721 total. Architecture rules hold in 105 deterministic-package sources and 12 Swing/AWT sources. 162 Markdown files and 1777 local links. The packaged runs matched their fixtures and repeated their output |
+| `report` on every committed plan at `1b24664`, and `axis-check` on EXP-0041's, compared below the provenance line | All 144 committed CSVs equal (89730 runs): every earlier dataset with the axis unused, and EXP-0041's runs, summary, and axis tables |
+
+**Hashes at `1b24664`:** JAR SHA-256 `1de2f053…2d54635`, with
+`Chronos-Source-Digest` `61db84e8…`, the digest EXP-0041 ran with at `3440a48`.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb, against the build at
+`1b24664`, each run under a five-minute limit, all at the first attempt, with
+parity `true` in each and each saved script parsing back to the same text.
+Each walk clicks the time axis back, at the run's end, and into a new branch.
+The plan asked for three configurations at 1440×960:
+- no options: the window 1367×857; a click on the axis at t=50 went back with
+  the run to t=167 kept ahead, the view equal to a headless replay of the script
+  up to t=50; a click at t=167 gave the same view and script as before;
+- `clients=4 reads=serializable seen=on regions=abbaa far=8`: the window
+  1367×936; back at t=150 with the run to t=267 kept, and forward to it;
+- `spares=1 leasevote=on lease=1200 snapshot=4`: the window 1367×888; back at
+  t=60 with the run to t=207 kept, and forward to it.
+
+The build audit asked for one more, with no options on a 1366×768 screen: the
+window was clamped to 1366×768, the only run that exercises the clamp, and the
+same clicks and checks passed. The eighteen runs of v1.25's gate passed as
+before; `maxsessions=1 clients=2` without `expiry=` printed the usage and
+exited 2.
 
 **Mutation probe** of the integrated code at `1aadb20`: the code of `8d0e6e1`, which is v1.26 with its build audit's
 width fix and tests. The commits after it add notes, EXP-0041's pre-registration, datasets, and results.

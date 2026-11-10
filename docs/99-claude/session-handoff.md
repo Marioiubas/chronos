@@ -11,21 +11,13 @@ tags: [chronos]
 
 ## Current state (2026-11-10)
 
-**v0.1 through v1.25 are complete; v1.26 is built and not yet gated.** The
-owner chose each milestone after the original roadmap ended at v1.0.
-- **v1.26 a time axis in the laboratory (in progress):**
+**v0.1 through v1.26 are complete; v1.27 is next.** The owner chose each
+milestone after the original roadmap ended at v1.0.
+- **v1.26 a time axis in the laboratory:**
   [ADR-0037](../05-decisions/0037-time-axis-in-the-laboratory.md),
   [EXP-0041](../06-experiments/EXP-0041-time-axis.md) (pre-registered at
   `3440a48` and run: H0–H3 supported), and the
-  [v1.26 journal](../07-journal/2026-11-04-v1.26-time-axis.md). Built on
-  v1.25's build after its build audit (`5c0f45e`) and replayed onto the
-  work branch after v1.25's gate (`35cecc3`). The build audit is done (its
-  width fix, three tests, and EXP-0041's wording integrated); next the probe
-  record, Xvfb walkthroughs with no
-  options, `clients=4 reads=serializable seen=on regions=abbaa far=8`,
-  `spares=1 leasevote=on lease=1200 snapshot=4`, and one on a 1366x768 screen
-  (the only run that exercises the window's clamp), and the gate, which
-  regenerates every committed dataset with the axis unused.
+  [v1.26 journal](../07-journal/2026-11-04-v1.26-time-axis.md).
 - **v1.25 reads that follow what a client has seen:**
   [ADR-0036](../05-decisions/0036-reads-that-follow-what-a-client-has-seen.md),
   [EXP-0040](../06-experiments/EXP-0040-reads-that-follow-what-a-client-has-seen.md)
@@ -222,7 +214,7 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: v1.26, the ninth of eleven
+## Next step: v1.27, the tenth of eleven
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
 ("okay go ahead 1-6 in order"), and all six are complete:
@@ -241,11 +233,11 @@ before the next. v1.18, clocks continued, v1.19, sessions continued, and
 v1.20, availability with client load, v1.21, membership continued, v1.22,
 transfers to an automatic target, v1.23, message sizes and chunked
 snapshots, v1.24, per-link latency (servers in regions) and serializable
-reads, and v1.25, reads that follow what a client has seen, are complete;
-v1.26, a graphical time axis in the laboratory, is built, audited, and
-integrated, and its experiment and gate come next;
-v1.27, disk faults, is planned, audited, and being built; v1.28, replayable
-runs from files, is being planned.
+reads, v1.25, reads that follow what a client has seen, and v1.26, a
+graphical time axis in the laboratory, are complete; v1.27, disk faults, is
+next: built on v1.26's audited code and audited, with its build audit's fixes
+on its build branch; v1.28, replayable runs from files, is planned, audited,
+and being built.
 The owner and
 course items
 in the backlog (hosted CI, the explain-back, the presentation, the course
