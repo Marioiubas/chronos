@@ -58,7 +58,8 @@ public final class DiskTest {
                 new TestCase("DiskTest.aLostConfigurationEntryIsForgottenOnRecovery", suite::aLostConfigurationEntryIsForgottenOnRecovery),
                 new TestCase("DiskTest.aCrashedServersLogIsWhatItsDiskHolds", suite::aCrashedServersLogIsWhatItsDiskHolds),
                 new TestCase("DiskTest.aHaltedServerStaysHaltedThroughARecovery", suite::aHaltedServerStaysHaltedThroughARecovery),
-                new TestCase("DiskTest.aRepeatedGrantWritesNothing", suite::aRepeatedGrantWritesNothing)
+                new TestCase("DiskTest.aRepeatedGrantWritesNothing", suite::aRepeatedGrantWritesNothing),
+                new TestCase("DiskTest.aLeadersInputWaitsForItsSyncToo", suite::aLeadersInputWaitsForItsSyncToo)
         );
     }
 
@@ -642,6 +643,28 @@ public final class DiskTest {
         assertTrue(cluster.subject().halted());
         assertTrue(cluster.network().trace().stream().noneMatch(event -> event.time().ticks() >= 14
                 && event instanceof TraceEvent.Observed(_, NodeId node, _) && node.equals(N1)));
+    }
+
+    private void aLeadersInputWaitsForItsSyncToo() {
+        // Persisting first, an input is answered through the gate like a message (build audit, mutant BA2). n1 stands
+        // for term 1 at t=6 (its term and vote a write, the sync due at 9, its RequestVotes held until then); n2's grant,
+        // sent at 10, makes it leader at 11 (its no-op a write, the sync due at 14, its heartbeats held). A client
+        // command handed to it as an input at t=12 joins that batch: its AppendEntries wait too, so n2 has none
+        // at t=13 (two unsynced writes); the sync at 14 releases the heartbeat held at 11 and then the input's AppendEntries,
+        // which reach n2 at 15 in that order, both entries on n1's disk.
+        var cluster = cluster(3, new RaftNode(PROMPT, SERVERS),
+                Map.of(N2, List.of(new Planned(10, N1, new RaftMessage.VoteReply(1, true)))));
+        cluster.network().scheduleInput(new SimTime(12), N1, new ClientCommand("x=1"));
+        cluster.network().runUntil(new SimTime(13), 1000);
+        assertEquals(List.of("t=10 RequestVote[term=1, lastLogIndex=0, lastLogTerm=0]"), received(cluster, N2));
+        assertEquals(2, cluster.subject().unsyncedWrites());
+        cluster.network().runUntil(new SimTime(15), 1000);
+        assertEquals(List.of("t=10 RequestVote[term=1, lastLogIndex=0, lastLogTerm=0]",
+                "t=15 AppendEntries[term=1, prevLogIndex=0, prevLogTerm=0, entries=[LogEntry[term=1, command=noop]], leaderCommit=0]",
+                "t=15 AppendEntries[term=1, prevLogIndex=0, prevLogTerm=0, entries=[LogEntry[term=1, command=noop], "
+                        + "LogEntry[term=1, command=x=1]], leaderCommit=0]"), received(cluster, N2));
+        assertEquals(List.of(new LogEntry(1, RaftNode.NOOP), new LogEntry(1, "x=1")),
+                cluster.subject().storedLog().stream().map(entry -> new LogEntry(entry.term(), entry.command())).toList());
     }
 
     private void aRepeatedGrantWritesNothing() {

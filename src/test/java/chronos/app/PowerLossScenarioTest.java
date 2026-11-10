@@ -113,6 +113,8 @@ public final class PowerLossScenarioTest {
         assertEquals(List.of("t=83 n2 kept=1 lost=0 term=1 last=4", "t=83 n3 kept=1 lost=0 term=1 last=4",
                 "t=83 n4 kept=0 lost=1 term=1 last=3", "t=83 n5 kept=0 lost=1 term=1 last=3"), restores(run));
         assertEquals(List.of(), run.cluster().violations());
+        // The summary's lost= names only the servers that lost writes (build audit, mutant BA7).
+        assertEquals("n4:1,n5:1", PowerLossScenario.lost(run.cluster()));
     }
 
     private void theCommandLineTakesTheDiskOptions() {
