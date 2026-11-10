@@ -19,7 +19,8 @@ and come back. Two questions:
 1. **Does the axis show what happened?** At the end of every tick, does it give every server the status and term the
    laboratory's view showed at that tick, the same leader, and the same cut?
 2. **Does the way back lead to the same run?** Going back to a tick with the laboratory's controller, is the view the
-   one the run showed there; and coming forward again along the recording, is the run the same?
+   one the run showed there; and coming forward again along the recording, are the script, the view, and the time axis
+   the run's?
 
 ## Scenarios
 
@@ -72,7 +73,8 @@ without loss, with drift 300 (every server's clock drawn from 1000 ± 300 per th
   rule); the side of the last partition or heal.
 - **Re-execution performs the same calls in the same order** (ADR-0010): a run drains its queue in (time, sequence)
   order however its advances are split, and a control is scheduled after its tick is drained. So stepping and jumping
-  give one trace (H2), and a click back, a step, and a click forward give the original run (H3). The event budget
+  give one trace (H2), and a click back, a step, and a click forward give back the original run's script, view, and
+  time axis (H3; the whole trace is compared in H2). The event budget
   (1 000 000 events for each advance between two recorded actions) is far above any run here: a whole development run
   processed at most 1 934 scheduler events.
 - **What one tick late looks like (C2):** if the axis agrees with the view at every tick, then comparing the axis at
@@ -92,20 +94,21 @@ with `seeds 1-10` (280 runs). Not part of the result.
 |---|---|---|
 | none | 0 of 280 | 0 |
 | P1: no note at the end of a Raft message's handling | 280 of 280 | 0 |
-| P2: a leader handed a transfer request steps down on the input, without a note | 17 of 80 transfer-script runs (faults 5 of 40, guarded 12 of 40); 0 elsewhere | 0 |
+| P2: a leader handed a named transfer request (`TransferLeadership`) steps down on the input, without a note | 17 of 80 transfer-script runs (faults 5 of 40, guarded 12 of 40); 0 elsewhere | 0 |
 | P3: a leader whose log holds more than 6 entries steps down on a client request, without a note | 73 of 80 client-script runs (clients 33 of 40, `writes-every-10` 40 of 40); 0 elsewhere | 0 |
 
 So H1, as registered, catches the failure the first mechanism worries about on both paths that end without a note: an
 input and a client message. Its coverage of the input path depends on whether a scripted control applies on a seed: the
-named transfer applies only where its sender leads (transfer marks in 183 of the 400 development runs of the faults
-script and 175 of the guarded one, by the plan audit's count). H2 and H3 are blind to these variants, as they should be:
+named transfer starts only where its sender leads, in 95 of the 400 development runs of the faults script and 115 of the
+guarded one (a transfer of either kind starts in 183 and 175; the build audit's count). H2 and H3 are blind to these variants, as they should be:
 they test re-execution, not notes.
 
 ## Development runs
 
 (Seeds 1–100, the plan with `seeds 1-100`, at the build's revision; not part of the result.) All 2800 runs had 0
 violations, 0 status, leader, and side mismatches over 1 066 800 ticks and 5 574 800 server-ticks, `jump_equal` 1, and
-0 mismatches at 108 800 return points; `shifted_mismatches` equalled spans minus servers, and was above 0, in every run.
+0 mismatches at 108 800 return points (2 400 of them at a run's last tick, where a click moves nothing and only the
+view kept there is compared); `shifted_mismatches` equalled spans minus servers, and was above 0, in every run.
 Spans per run ranged from 11 (`elections-long` and `writes-every-10` without loss: the first election only) to 65 (the
 guarded and membership scripts); marks from 0 (`elections-long`) to 39 (`writes-every-10`, one per completed write).
 The tables equal, row for row, the planner's at the prototype's revision (whose return points used the session's calls
