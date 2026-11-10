@@ -35,10 +35,21 @@ package chronos.consensus;
  * sends a follower whose next entry its snapshot replaced an AppendEntries anchored at the snapshot instead,
  * when it already sent that follower the snapshot's last entry in its term, has had no refusal from it since,
  * and heard from it within {@code electionTimeoutMin} (ADR-0034).
+ *
+ * <p>With a positive {@code diskDelay} (ADR-0038; Ongaro 2014, §3.8 and Figure 3.1), a server's writes to stable
+ * storage (its term and vote, log entries, truncations, and snapshots) reach the disk only when a sync completes,
+ * {@code diskDelay} of its own ticks after its first write since the last one, and a crash loses every write not yet
+ * synced. Unless {@code persistLater}, the server sends nothing while it has unsynced writes (Figure 3.1: "Updated on
+ * stable storage before responding to RPCs"), and a leader counts itself toward a commit only for entries it has
+ * synced (§10.2.1). With {@code persistLater} it answers at once, before its writes are stable, as a server that
+ * skips the rule or a disk that acknowledges a sync it has not done would. With {@code tornWrites} a crash keeps a
+ * prefix of the unsynced writes, of a length drawn from the server's own disk stream, instead of none. 0, the
+ * default, makes every write durable at once, as before; the other two need a disk.
  */
 public record RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long heartbeatInterval,
         boolean preVote, boolean checkQuorum, int snapshotThreshold, boolean voteLease, long sessionTimeout,
-        int leaseBound, boolean batchReads, int maxSessions, int snapshotChunk, boolean snapshotAnchor) {
+        int leaseBound, boolean batchReads, int maxSessions, int snapshotChunk, boolean snapshotAnchor, int diskDelay,
+        boolean persistLater, boolean tornWrites) {
     public RaftConfig {
         if (heartbeatInterval < 1 || heartbeatInterval >= electionTimeoutMin
                 || electionTimeoutMin > electionTimeoutMax) {
@@ -66,6 +77,22 @@ public record RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long 
             throw new IllegalArgumentException("A snapshot chunk is 0 (whole snapshots) or a number of records, not "
                     + snapshotChunk);
         }
+        if (diskDelay < 0) {
+            throw new IllegalArgumentException("A disk delay is 0 (every write durable at once) or a number of ticks,"
+                    + " not " + diskDelay);
+        }
+        if (diskDelay == 0 && (persistLater || tornWrites)) {
+            throw new IllegalArgumentException("Answering before a write is synced, and torn writes, need a disk delay"
+                    + " (ADR-0038)");
+        }
+    }
+
+    /** Everything but the disk, as before it (ADR-0038). */
+    public RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long heartbeatInterval,
+            boolean preVote, boolean checkQuorum, int snapshotThreshold, boolean voteLease, long sessionTimeout,
+            int leaseBound, boolean batchReads, int maxSessions, int snapshotChunk, boolean snapshotAnchor) {
+        this(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum, snapshotThreshold, voteLease,
+                sessionTimeout, leaseBound, batchReads, maxSessions, snapshotChunk, snapshotAnchor, 0, false, false);
     }
 
     /** Everything but the anchor, as before it (ADR-0034). */
@@ -135,48 +162,49 @@ public record RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long 
     public RaftConfig withPreVote(boolean enabled) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, enabled, checkQuorum,
                 snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, maxSessions,
-                snapshotChunk, snapshotAnchor);
+                snapshotChunk, snapshotAnchor, diskDelay, persistLater, tornWrites);
     }
 
     /** The same configuration with CheckQuorum switched on or off. */
     public RaftConfig withCheckQuorum(boolean enabled) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, enabled,
                 snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, maxSessions,
-                snapshotChunk, snapshotAnchor);
+                snapshotChunk, snapshotAnchor, diskDelay, persistLater, tornWrites);
     }
 
     /** The same configuration with another snapshot threshold; 0 never compacts. */
     public RaftConfig withSnapshotThreshold(int entries) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum, entries,
-                voteLease, sessionTimeout, leaseBound, batchReads, maxSessions, snapshotChunk, snapshotAnchor);
+                voteLease, sessionTimeout, leaseBound, batchReads, maxSessions, snapshotChunk, snapshotAnchor, diskDelay,
+                persistLater, tornWrites);
     }
 
     /** The same configuration with the vote lease switched on or off. */
     public RaftConfig withVoteLease(boolean enabled) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
                 snapshotThreshold, enabled, sessionTimeout, leaseBound, batchReads, maxSessions,
-                snapshotChunk, snapshotAnchor);
+                snapshotChunk, snapshotAnchor, diskDelay, persistLater, tornWrites);
     }
 
     /** The same configuration with another session timeout in ticks; 0 never expires a session. */
     public RaftConfig withSessionTimeout(long ticks) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
                 snapshotThreshold, voteLease, ticks, leaseBound, batchReads, maxSessions,
-                snapshotChunk, snapshotAnchor);
+                snapshotChunk, snapshotAnchor, diskDelay, persistLater, tornWrites);
     }
 
     /** The same configuration with another lease bound in parts per thousand; 0 means no lease. */
     public RaftConfig withLeaseBound(int bound) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
                 snapshotThreshold, voteLease, sessionTimeout, bound, batchReads, maxSessions,
-                snapshotChunk, snapshotAnchor);
+                snapshotChunk, snapshotAnchor, diskDelay, persistLater, tornWrites);
     }
 
     /** The same configuration with read batching switched on or off (ADR-0027). */
     public RaftConfig withBatchReads(boolean enabled) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
                 snapshotThreshold, voteLease, sessionTimeout, leaseBound, enabled, maxSessions,
-                snapshotChunk, snapshotAnchor);
+                snapshotChunk, snapshotAnchor, diskDelay, persistLater, tornWrites);
     }
 
     /**
@@ -185,7 +213,7 @@ public record RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long 
     public RaftConfig withMaxSessions(int sessions) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
                 snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, sessions,
-                snapshotChunk, snapshotAnchor);
+                snapshotChunk, snapshotAnchor, diskDelay, persistLater, tornWrites);
     }
 
     /**
@@ -195,7 +223,7 @@ public record RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long 
     public RaftConfig withSnapshotChunk(int records) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
                 snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, maxSessions,
-                records, snapshotAnchor);
+                records, snapshotAnchor, diskDelay, persistLater, tornWrites);
     }
 
     /**
@@ -205,7 +233,31 @@ public record RaftConfig(long electionTimeoutMin, long electionTimeoutMax, long 
     public RaftConfig withSnapshotAnchor(boolean enabled) {
         return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
                 snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, maxSessions,
-                snapshotChunk, enabled);
+                snapshotChunk, enabled, diskDelay, persistLater, tornWrites);
+    }
+
+    /**
+     * The same configuration with writes to stable storage that take {@code ticks} of the server's own clock to sync
+     * (ADR-0038); 0 makes every write durable at once, and then neither answering early nor torn writes may be on.
+     */
+    public RaftConfig withDiskDelay(int ticks) {
+        return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
+                snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, maxSessions, snapshotChunk,
+                snapshotAnchor, ticks, persistLater, tornWrites);
+    }
+
+    /** The same configuration with servers that answer before their writes are synced, or not (ADR-0038). */
+    public RaftConfig withPersistLater(boolean enabled) {
+        return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
+                snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, maxSessions, snapshotChunk,
+                snapshotAnchor, diskDelay, enabled, tornWrites);
+    }
+
+    /** The same configuration with a crash that keeps a drawn prefix of the unsynced writes, or none (ADR-0038). */
+    public RaftConfig withTornWrites(boolean enabled) {
+        return new RaftConfig(electionTimeoutMin, electionTimeoutMax, heartbeatInterval, preVote, checkQuorum,
+                snapshotThreshold, voteLease, sessionTimeout, leaseBound, batchReads, maxSessions, snapshotChunk,
+                snapshotAnchor, diskDelay, persistLater, enabled);
     }
 
     /** The lease's length in the leader's own ticks (Figure 6.3: election timeout / clock drift bound); 0 without one. */

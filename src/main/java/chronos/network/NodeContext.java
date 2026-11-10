@@ -39,6 +39,12 @@ public interface NodeContext {
     /** A uniform value in {@code [0, bound)} from this node's own keyed stream. */
     long draw(long bound);
 
+    /**
+     * A uniform value in {@code [0, bound)} from this node's own disk stream (ADR-0038), a keyed stream apart from
+     * {@link #draw}'s, for the faults of the node's own storage; a node that never calls it draws nothing from it.
+     */
+    long drawDisk(long bound);
+
     /** Record a typed fact about this node's state in the trace. */
     void observe(Observation observation);
 }

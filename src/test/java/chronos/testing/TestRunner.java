@@ -30,6 +30,8 @@ import chronos.consensus.LeaseReadTest;
 import chronos.consensus.ClockDriftTest;
 import chronos.consensus.ReadBatchTest;
 import chronos.consensus.SeenTest;
+import chronos.consensus.DiskTest;
+import chronos.network.DiskStreamTest;
 import chronos.consensus.SerializableReadTest;
 import chronos.consensus.SessionClientTest;
 import chronos.consensus.SessionRetentionTest;
@@ -112,6 +114,8 @@ public final class TestRunner {
         cases.addAll(ReadBatchTest.cases());
         cases.addAll(SerializableReadTest.cases());
         cases.addAll(SeenTest.cases());
+        cases.addAll(DiskTest.cases());
+        cases.addAll(DiskStreamTest.cases());
         cases.addAll(RaftClientTest.cases());
         cases.addAll(RaftClusterTest.cases());
         cases.addAll(RaftScenarioTest.cases());

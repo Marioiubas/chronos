@@ -43,6 +43,8 @@ public final class SimulatedNetwork {
     static final long NODE_DOMAIN = 2;
     /** Stream key domain for the per-node clock streams of {@link #driftClocks} (ADR-0029). */
     static final long CLOCK_DOMAIN = 3;
+    /** Stream key domain for the per-node disk streams of {@link NodeContext#drawDisk} (ADR-0038). */
+    static final long DISK_DOMAIN = 4;
 
     private final DeterministicScheduler scheduler = new DeterministicScheduler();
     private final Topology topology;
@@ -52,6 +54,8 @@ public final class SimulatedNetwork {
     private final TreeMap<NodeId, SplitMix64> nodeStreams = new TreeMap<>();
     /** ADR-0029: the stream each drifting clock drew its rate from; empty without drift. */
     private final TreeMap<NodeId, SplitMix64> clockStreams = new TreeMap<>();
+    /** ADR-0038: each node's disk stream, created at its first {@link NodeContext#drawDisk}; empty until then. */
+    private final TreeMap<NodeId, SplitMix64> diskStreams = new TreeMap<>();
     /** True once {@link #driftClocks} has accepted its nodes: rates are drawn once per run. */
     private boolean drifted;
     /** Per node, each pending timer's generation and due reading; any other generation is stale. */
@@ -243,7 +247,7 @@ public final class SimulatedNetwork {
         return conditions;
     }
 
-    /** Total generator draws so far across link, node, and clock streams; recorded in trace footers. */
+    /** Total generator draws so far across link, node, clock, and disk streams; recorded in trace footers. */
     public long draws() {
         long total = 0;
         for (TreeMap<NodeId, SplitMix64> outgoing : linkStreams.values()) {
@@ -255,6 +259,9 @@ public final class SimulatedNetwork {
             total += stream.draws();
         }
         for (SplitMix64 stream : clockStreams.values()) {
+            total += stream.draws();
+        }
+        for (SplitMix64 stream : diskStreams.values()) {
             total += stream.draws();
         }
         return total;
@@ -414,6 +421,12 @@ public final class SimulatedNetwork {
                 id -> SplitMix64.stream(conditions.seed(), NODE_DOMAIN, id.number())).nextLong(bound);
     }
 
+    private long drawDisk(NodeId node, long bound) {
+        requireActive(node);
+        return diskStreams.computeIfAbsent(node,
+                id -> SplitMix64.stream(conditions.seed(), DISK_DOMAIN, id.number())).nextLong(bound);
+    }
+
     private void observe(NodeId node, Observation observation) {
         requireActive(node);
         trace.add(new TraceEvent.Observed(scheduler.now(), node, Objects.requireNonNull(observation, "observation")));
@@ -522,6 +535,11 @@ public final class SimulatedNetwork {
         @Override
         public long draw(long bound) {
             return SimulatedNetwork.this.draw(self, bound);
+        }
+
+        @Override
+        public long drawDisk(long bound) {
+            return SimulatedNetwork.this.drawDisk(self, bound);
         }
 
         @Override
