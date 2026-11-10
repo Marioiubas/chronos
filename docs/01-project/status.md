@@ -135,8 +135,12 @@ experiment, gate, and the build audit pending. Design:
   4, 8 answering early; the tables equal the planner's and the plan auditor's);
   the walkthrough under Xvfb with a disk, persisting first and answering early.
   EXP-0042 on the held-out seeds is not run yet.
-- **Probe.** The builder's probe (95 single-edit mutants) runs after the notes
-  commit; its result is recorded in the journal.
+- **Probe.** 95 single-edit mutants (the plan's 68, the plan audit's 18, one
+  per M1 edit, the halt's catch widened back to every failure, a plain
+  exception at each named check, and four of the builder's): all 95 killed by
+  `test`, 94 first by the test meant for it and one (DK7, the replay keeping an
+  old vote) by another disk test, as in the plan's and the audit's probes; none
+  needed `verify`, none equivalent.
 - **Not yet:** recovery that knows it lost data (a new identity, abstaining from
   votes, recovery from replicas), corruption and latent sector errors, the
   leader's parallel write, a disk that writes at a rate or reorders, a lab
