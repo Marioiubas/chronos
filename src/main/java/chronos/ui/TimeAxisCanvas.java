@@ -62,7 +62,9 @@ final class TimeAxisCanvas {
         this.axis = initial;
         this.now = current;
         component.setOpaque(true);
-        component.setPreferredSize(new Dimension(900, height(initial)));
+        // A scroll pane's viewport widens a plain view to its own width but never narrows it, so the axis asks for no
+        // more width than its margins: in a narrow window it still fits, current tick included, instead of being cut.
+        component.setPreferredSize(new Dimension(LABELS + RIGHT, height(initial)));
     }
 
     JComponent component() {

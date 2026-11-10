@@ -692,6 +692,13 @@ public final class LabPanelTest {
         assertEquals(TimeAxisCanvas.height(13), eightPanel.axis().component().getHeight());
         assertEquals(TimeAxisCanvas.height(LabPanel.AXIS_LANES), eightPanel.axisScroll().getViewport().getHeight());
         assertTrue(eightPanel.canvas().component().getHeight() > 250);
+        // In a window narrower than before, the axis is as wide as its viewport, so the run's last tick and the
+        // current-tick line stay in view (the build audit: a plain view of 900 pixels was cut at 800).
+        plainPanel.snapshot(800, 700);
+        var narrow = plainPanel.axis();
+        assertEquals(800, plainPanel.axisScroll().getViewport().getWidth());
+        assertEquals(800, narrow.component().getWidth());
+        assertEquals(800 - TimeAxisCanvas.RIGHT, (int) narrow.x(narrow.wholeEnd() + 1)); // ticks 0-99 end inside
         // A packed frame larger than the screen's usable area is clamped to it, at its corner; one that fits is not.
         assertEquals(Optional.empty(), LabWindow.clamped(new Dimension(1359, 952), new Rectangle(0, 0, 1440, 960)));
         assertEquals(Optional.of(new Rectangle(0, 24, 1359, 700)),
