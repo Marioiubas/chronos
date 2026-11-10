@@ -171,3 +171,4 @@ Not run.
 | Date | Revision | Outcome |
 |---|---|---|
 | 2026-11-10 | — | Planned; hypotheses committed before the first run |
+| 2026-11-10 | `84b1aa4` | Pre-registered: the record with the build audit's wording (`576e1a5`) and the three plans, pushed before any run on seeds 101–200 |
