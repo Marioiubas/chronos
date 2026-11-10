@@ -1,0 +1,8 @@
+# chronos-experiment/1 name=axis-check
+scenario script:lab-session.script
+scenario script:lab-clients.script
+scenario script:lab-membership.script
+scenario script:lab-auto-transfer.script
+seeds 0-1
+conditions jitter=0 loss=0
+conditions jitter=1 loss=50

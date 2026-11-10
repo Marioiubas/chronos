@@ -1,0 +1,17 @@
+scenario,seed,jitter,loss,end_tick,actions,spans,marks,status_mismatches,leader_mismatches,side_mismatches,shifted_mismatches,jump_equal,returns,return_mismatches
+script:lab-session.script,0,0,0,200,7,27,0,0,0,0,22,1,20,0
+script:lab-session.script,1,0,0,200,7,23,3,0,0,0,18,1,20,0
+script:lab-session.script,0,1,50,200,7,36,3,0,0,0,31,1,20,0
+script:lab-session.script,1,1,50,200,7,23,3,0,0,0,18,1,20,0
+script:lab-clients.script,0,0,0,240,6,27,4,0,0,0,22,1,21,0
+script:lab-clients.script,1,0,0,240,6,25,4,0,0,0,20,1,21,0
+script:lab-clients.script,0,1,50,240,6,30,4,0,0,0,25,1,21,0
+script:lab-clients.script,1,1,50,240,6,29,4,0,0,0,24,1,21,0
+script:lab-membership.script,0,0,0,200,3,17,5,0,0,0,11,1,14,0
+script:lab-membership.script,1,0,0,200,3,12,3,0,0,0,6,1,14,0
+script:lab-membership.script,0,1,50,200,3,20,4,0,0,0,14,1,14,0
+script:lab-membership.script,1,1,50,200,3,12,3,0,0,0,6,1,14,0
+script:lab-auto-transfer.script,0,0,0,200,4,25,3,0,0,0,20,1,16,0
+script:lab-auto-transfer.script,1,0,0,200,4,12,3,0,0,0,7,1,16,0
+script:lab-auto-transfer.script,0,1,50,200,4,23,3,0,0,0,18,1,16,0
+script:lab-auto-transfer.script,1,1,50,200,4,12,3,0,0,0,7,1,16,0

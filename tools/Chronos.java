@@ -354,10 +354,11 @@ public final class Chronos {
                 "read-back-serializable-seen-regions-abbaa-far8.trace", "read-back-serializable-seen-regions-abbaa-far8-trace.txt");
         verifyDemo(List.of("experiment", "src/test/fixtures/experiment-seen.plan"), "experiment-seen.csv",
                 "experiment-seen.csv");
-        // ADR-0037: the time axis of four lab scripts as text.
+        // ADR-0037: the time axis of four lab scripts as text, and the axis check of a plan of them.
         for (String script : List.of("lab-session", "lab-clients", "lab-membership", "lab-auto-transfer")) {
             verifyDemo(List.of("axis", "src/test/fixtures/" + script + ".script"), script + ".axis", script + "-axis.txt");
         }
+        verifyDemo(List.of("axis-check", "src/test/fixtures/axis-check.plan"), "axis-check.csv", "axis-check.csv");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 

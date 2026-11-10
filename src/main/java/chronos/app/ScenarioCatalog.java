@@ -265,24 +265,34 @@ final class ScenarioCatalog {
         LabSetup setup = script.setup();
         return new Named(name, ClusterShape.of(setup.nodes(), setup.config()), script.minimumNodes(),
                 (conditions, shape) -> {
-                    if ((setup.clients() > 0 || setup.spares() > 0) && shape.nodes() != setup.nodes()) {
-                        // Spares and clients are numbered after the members, so another size would rename them
-                        // (ADR-0022, ADR-0026).
-                        throw new IllegalArgumentException(name + " has " + (setup.spares() > 0 ? "spares" : "clients")
-                                + " and runs only on its own " + setup.nodes() + " members, not " + shape.nodes());
-                    }
-                    if (setup.mesh().isPlaced() && shape.latency().isPresent()) {
-                        // ADR-0035: a script whose servers sit in regions keeps its own links.
-                        throw new IllegalArgumentException(name + " places its servers in regions and runs only on its"
-                                + " own links, not on a cluster line that names a latency");
-                    }
-                    var onShape = setup.mesh().isPlaced() ? setup.on(shape.nodes(), setup.mesh(),
-                            shape.applyTo(setup.config()), conditions)
-                            : setup.on(shape.nodes(), shape.meshOr(setup.latency()), shape.applyTo(setup.config()),
-                                    conditions);
-                    LabSession session = LabSession.replay(new LabScript(onShape, script.actions(), script.end()));
+                    LabSession session = LabSession.replay(onRun(name, script, conditions, shape));
                     return new ScenarioRun(session.cluster(), session.events());
                 });
+    }
+
+    /**
+     * The script a run of the scenario {@code name} replays: its actions and end on its setup moved to {@code shape}
+     * and {@code conditions}, as {@link #script} describes, with the same refusals; the time axis check replays the
+     * same (ADR-0037).
+     */
+    static LabScript onRun(String name, LabScript script, NetworkConditions conditions, ClusterShape shape) {
+        LabSetup setup = script.setup();
+        if ((setup.clients() > 0 || setup.spares() > 0) && shape.nodes() != setup.nodes()) {
+            // Spares and clients are numbered after the members, so another size would rename them
+            // (ADR-0022, ADR-0026).
+            throw new IllegalArgumentException(name + " has " + (setup.spares() > 0 ? "spares" : "clients")
+                    + " and runs only on its own " + setup.nodes() + " members, not " + shape.nodes());
+        }
+        if (setup.mesh().isPlaced() && shape.latency().isPresent()) {
+            // ADR-0035: a script whose servers sit in regions keeps its own links.
+            throw new IllegalArgumentException(name + " places its servers in regions and runs only on its"
+                    + " own links, not on a cluster line that names a latency");
+        }
+        var onShape = setup.mesh().isPlaced() ? setup.on(shape.nodes(), setup.mesh(),
+                shape.applyTo(setup.config()), conditions)
+                : setup.on(shape.nodes(), shape.meshOr(setup.latency()), shape.applyTo(setup.config()),
+                        conditions);
+        return new LabScript(onShape, script.actions(), script.end());
     }
 
     /**

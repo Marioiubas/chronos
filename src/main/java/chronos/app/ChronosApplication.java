@@ -71,7 +71,8 @@ import java.util.List;
  * and since ADR-0030 {@code [maxsessions=N]}, which needs clients and {@code expiry=T}),
  * {@code script FILE} replays a {@code chronos-lab/1} script as a trace, and
  * {@code render FILE PNG} writes a picture of the laboratory at the script's end, and since ADR-0037
- * {@code axis FILE} prints the time axis of a script's run as text.
+ * {@code axis FILE} prints the time axis of a script's run as text, and {@code axis-check PLAN [DIR]} checks the time
+ * axis and the way back of every run of a plan of lab scripts (EXP-0041).
  *
  * <p>Experiments (ADR-0011): {@code experiment PLAN} prints one CSV row per run of a
  * {@code chronos-experiment/1} plan, {@code timeline PLAN} one row per run of its time
@@ -98,6 +99,7 @@ public final class ChronosApplication {
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
             "       java -jar chronos.jar axis FILE",
+            "       java -jar chronos.jar axis-check PLAN [DIR]",
             "       java -jar chronos.jar experiment PLAN",
             "       java -jar chronos.jar timeline PLAN",
             "       java -jar chronos.jar report PLAN DIR",
@@ -344,6 +346,21 @@ public final class ChronosApplication {
                 }
                 LabScript script = LabCommands.read(options.get(0));
                 yield () -> System.out.print(LabCommands.axis(script));
+            }
+            case "axis-check" -> {
+                if (options.isEmpty() || options.size() > 2) {
+                    throw new IllegalArgumentException("The axis-check command needs a plan file and, to write a table"
+                            + " with provenance, an output directory");
+                }
+                ExperimentCommands.Loaded loaded = ExperimentCommands.load(options.get(0));
+                AxisCheck.requireScripts(loaded.plan());
+                Path planDirectory = Path.of(options.get(0)).toAbsolutePath().getParent();
+                if (options.size() == 1) {
+                    yield () -> System.out.print(AxisCheck.table(loaded.plan(), planDirectory).toCsv());
+                }
+                Path directory = Path.of(options.get(1));
+                yield () -> System.out.println(AxisCheck.report(loaded.plan(), planDirectory, directory,
+                        Provenance.current()));
             }
             case "experiment" -> {
                 if (options.size() != 1) {

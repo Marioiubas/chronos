@@ -167,8 +167,10 @@ public final class CommandLineTest {
         assertTrue(ChronosApplication.select("ordering", List.of()) != null);
         assertTrue(ChronosApplication.select("script", List.of(FIXTURE_SCRIPT)) != null);
         assertTrue(ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.png")) != null);
-        // ADR-0037: the time axis of a script.
+        // ADR-0037: the time axis of a script, and the axis check of a plan of scripts, with or without a directory.
         assertTrue(ChronosApplication.select("axis", List.of(FIXTURE_SCRIPT)) != null);
+        assertTrue(ChronosApplication.select("axis-check", List.of("src/test/fixtures/axis-check.plan")) != null);
+        assertTrue(ChronosApplication.select("axis-check", List.of("src/test/fixtures/axis-check.plan", "build/axis")) != null);
         assertTrue(ChronosApplication.select("experiment", List.of("src/test/fixtures/experiment-smoke.plan")) != null);
         assertTrue(ChronosApplication.select("timeline", List.of("src/test/fixtures/experiment-smoke.plan")) != null);
         assertTrue(ChronosApplication.select("report", List.of("src/test/fixtures/experiment-smoke.plan", "build/report")) != null);
@@ -202,6 +204,12 @@ public final class CommandLineTest {
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("render", List.of(FIXTURE_SCRIPT)));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("axis", List.of()));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("axis", List.of(FIXTURE_SCRIPT, FIXTURE_SCRIPT)));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("axis-check", List.of()));
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("axis-check",
+                List.of("src/test/fixtures/axis-check.plan", "a", "b")));
+        // A plan of demos is refused before it runs.
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("axis-check",
+                List.of("src/test/fixtures/experiment-smoke.plan")));
         assertThrows(IllegalArgumentException.class,
                 () -> ChronosApplication.select("render", List.of(FIXTURE_SCRIPT, "build/lab.txt")));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("lab", List.of("speed=2")));
