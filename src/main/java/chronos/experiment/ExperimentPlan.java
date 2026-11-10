@@ -34,14 +34,14 @@ import java.util.stream.Collectors;
  * a plan without them means what it meant before, and without {@code cluster} lines each
  * scenario runs on its own cluster. Either every {@code cluster} line names a latency or none
  * does (ADR-0017), and likewise regions (ADR-0035), a snapshot threshold (ADR-0020), a session timeout (ADR-0023), a
- * bound on open sessions (ADR-0030), a bandwidth, and a snapshot chunk (ADR-0034); a cluster's
+ * bound on open sessions (ADR-0030), a bandwidth, and a snapshot chunk (ADR-0034), and a disk (ADR-0038); a cluster's
  * bandwidth joins each run's network conditions. A {@code conditions} line may end
  * with {@code drift=D}, the clock drift of every server (ADR-0029); either every conditions line
  * names one or none does. Each {@code metrics} line adds
  * one optional {@link Metric.Group}: clients (ADR-0016), reads (ADR-0018), transfers (ADR-0019), snapshots
  * (ADR-0020), membership (ADR-0021), sessions and load (ADR-0022), expiry (ADR-0023), lease (ADR-0024),
  * rounds (ADR-0027), fifo (ADR-0028), clocks (ADR-0029), retention (ADR-0030), sizes (ADR-0034), places
- * (ADR-0035), or seen (ADR-0036); only a plan that measures a
+ * (ADR-0035), seen (ADR-0036), or disk (ADR-0038); only a plan that measures a
  * group may chart its metrics.
  */
 public record ExperimentPlan(String name, List<String> scenarios, List<Long> seeds,
@@ -149,6 +149,9 @@ public record ExperimentPlan(String name, List<String> scenarios, List<Long> see
         }
         if (clusters.stream().map(cluster -> cluster.chunk().isPresent()).distinct().count() > 1) {
             throw new IllegalArgumentException("Either every cluster line names a snapshot chunk or none does");
+        }
+        if (clusters.stream().map(cluster -> cluster.disk().isPresent()).distinct().count() > 1) {
+            throw new IllegalArgumentException("Either every cluster line names a disk or none does");
         }
         measured = Set.copyOf(measured);
         if (measured.contains(Metric.Group.RUN)) {

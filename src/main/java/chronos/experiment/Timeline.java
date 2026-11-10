@@ -1,5 +1,6 @@
 package chronos.experiment;
 
+import chronos.consensus.DiskRestored;
 import chronos.consensus.EntryApplied;
 import chronos.consensus.Membership;
 import chronos.consensus.MembershipAdopted;
@@ -33,7 +34,10 @@ import java.util.TreeSet;
  * deliveries: the replies and granted votes each node received in its current term, within a
  * window of ticks (ADR-0025). For {@link Series#COMMITTING} it notes the last tick each node applied a
  * client command of its current term, which a leader does exactly when it commits one, within the same
- * window (ADR-0031).
+ * window (ADR-0031). Two available leaders at once contradict election safety and fail loudly, unless a server
+ * had lost writes in a crash before that tick (a {@link DiskRestored} note with a loss, ADR-0038): then the tick has
+ * no available leader. After the first lost write the timeline leaves election safety to the monitor
+ * ({@code RaftInvariants}), which still reports every split, for the rest of the run, harmless losses included.
  */
 public final class Timeline {
     private final long end;
@@ -148,6 +152,7 @@ public final class Timeline {
         long stall = 0;
         long longestStall = 0;
         long stale = 0;
+        boolean lostWrites = false; // ADR-0038: whether a server has lost writes in a crash so far
         int next = 0;
         for (long tick = 0; tick <= end; tick++) {
             for (; next < trace.size() && trace.get(next).time().ticks() <= tick; next++) {
@@ -180,6 +185,7 @@ public final class Timeline {
                             known(nodes, node).applied = restored.index();
                     case TraceEvent.Observed(_, NodeId node, MembershipAdopted adopted) ->
                             known(nodes, node).membership = adopted.membership();
+                    case TraceEvent.Observed(_, _, DiskRestored restored) -> lostWrites |= restored.lost() > 0;
                     case TraceEvent.Crashed(_, NodeId node) -> {
                         NodeState known = known(nodes, node);
                         known.up = false;
@@ -197,7 +203,7 @@ public final class Timeline {
                     default -> { }
                 }
             }
-            Leadership available = available(nodes, side, tick);
+            Leadership available = available(nodes, side, tick, lostWrites);
             long leaders = nodes.values().stream().filter(state -> state.up && state.role == Role.LEADER).count();
             int index = Math.toIntExact(tick);
             samples.get(Series.AVAILABLE)[index] = available == null ? 0 : 1;
@@ -306,9 +312,12 @@ public final class Timeline {
 
     /**
      * The up leader whose side's up members of its own membership are a majority of it and hold
-     * no higher term, or null. Two at once would contradict election safety, so that fails loudly.
+     * no higher term, or null. Two at once would contradict election safety, so that fails loudly, unless servers
+     * had lost writes before ({@code lostWrites}, ADR-0038): then neither is available, and election safety is the
+     * monitor's to check.
      */
-    private static Leadership available(TreeMap<NodeId, NodeState> nodes, TreeSet<NodeId> side, long tick) {
+    private static Leadership available(TreeMap<NodeId, NodeState> nodes, TreeSet<NodeId> side, long tick,
+            boolean lostWrites) {
         var found = new ArrayList<Leadership>();
         for (var entry : nodes.entrySet()) {
             NodeState leader = entry.getValue();
@@ -329,8 +338,11 @@ public final class Timeline {
                 found.add(new Leadership(entry.getKey(), leader.term));
             }
         }
-        if (found.size() > 1) {
+        if (found.size() > 1 && !lostWrites) {
             throw new IllegalStateException("Two available leaders at t=" + tick + ": " + found);
+        }
+        if (found.size() > 1) {
+            return null; // ADR-0038: a split after lost writes; neither leader serves the whole cluster
         }
         return found.isEmpty() ? null : found.getFirst();
     }

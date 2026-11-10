@@ -11,8 +11,8 @@ import java.util.Locale;
  * metrics (ADR-0022), the {@link Group#EXPIRY} metrics (ADR-0023), the {@link Group#LEASE} metrics
  * (ADR-0024), the {@link Group#ROUNDS} metrics (ADR-0027), the {@link Group#FIFO} metrics (ADR-0028), the
  * {@link Group#CLOCKS} metrics (ADR-0029), the {@link Group#RETENTION} metrics (ADR-0030), the
- * {@link Group#SIZES} metrics (ADR-0034), the {@link Group#PLACES} metrics (ADR-0035), and the {@link Group#SEEN}
- * metrics (ADR-0036) are columns only in plans that ask for them.
+ * {@link Group#SIZES} metrics (ADR-0034), the {@link Group#PLACES} metrics (ADR-0035), the {@link Group#SEEN}
+ * metrics (ADR-0036), and the {@link Group#DISK} metrics (ADR-0038) are columns only in plans that ask for them.
  */
 public enum Metric {
     /** Scheduler events processed. */
@@ -194,7 +194,29 @@ public enum Metric {
      * Queries servers did not answer at once because they had applied less than the index the query's client had
      * seen (ADR-0036): serializable ones held until applied, local and lease ones served by ReadIndex instead.
      */
-    HELD_READS(Group.SEEN);
+    HELD_READS(Group.SEEN),
+    /** Syncs servers completed: firings of their {@code sync} timer (ADR-0038). */
+    SYNCS(Group.DISK),
+    /** Writes servers lost in crashes, summed over recoveries: those not synced and, with torn writes, not kept. */
+    WRITES_LOST(Group.DISK),
+    /**
+     * Votes granted to a second candidate in a term: for each server and term, the distinct candidates it sent a granted
+     * {@code VoteReply} to, beyond the first, summed (ADR-0038). Raft's vote is one per term; only a lost vote breaks it.
+     */
+    DOUBLE_VOTES(Group.DISK),
+    /**
+     * Terms in which a leadership started twice (ADR-0038): two servers observed leading the term, or one leading it
+     * again after its leadership of it ended (a crash included). Election Safety broken, as the monitor's two checks
+     * of it say.
+     */
+    SPLIT_TERMS(Group.DISK),
+    /**
+     * Log indexes at which some server applied an entry other than the first one applied there (ADR-0038): a committed
+     * entry lost and replaced, State Machine Safety broken.
+     */
+    LOST_COMMITS(Group.DISK),
+    /** Servers that halted on a state Raft rules out, answering before they persisted (ADR-0038). */
+    HALTS(Group.DISK);
 
     /**
      * Which metrics a plan gets: always {@link #RUN}; each other group with the plan line
@@ -202,7 +224,7 @@ public enum Metric {
      */
     public enum Group {
         RUN, CLIENTS, READS, TRANSFERS, SNAPSHOTS, MEMBERSHIP, SESSIONS, LOAD, EXPIRY, LEASE, ROUNDS, FIFO, CLOCKS,
-        RETENTION, SIZES, PLACES, SEEN;
+        RETENTION, SIZES, PLACES, SEEN, DISK;
 
         /** The name a {@code metrics} line uses, for example {@code clients}. */
         public String label() {

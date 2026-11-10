@@ -4,8 +4,10 @@ import chronos.consensus.ClientReply;
 import chronos.consensus.ClientRequest;
 import chronos.consensus.CommandCompleted;
 import chronos.consensus.CommandRejected;
+import chronos.consensus.DiskRestored;
 import chronos.consensus.EntryAppended;
 import chronos.consensus.EntryApplied;
+import chronos.consensus.Halted;
 import chronos.consensus.LogEntry;
 import chronos.consensus.MembershipChangeAborted;
 import chronos.consensus.MembershipChangeCommitted;
@@ -292,8 +294,62 @@ public record RunMetrics(Map<Metric, OptionalLong> values) {
         values.put(Metric.MISSED_OWN_WRITES, OptionalLong.of(reads.stream().filter(Reads.Outcome::missedOwnWrite).count()));
         values.put(Metric.BACKWARD_READS, OptionalLong.of(reads.stream().filter(Reads.Outcome::wentBackward).count()));
         values.put(Metric.HELD_READS, OptionalLong.of(heldReads));
+        disk(cluster.network().trace(), values);
         clocks(cluster, values);
         return new RunMetrics(values);
+    }
+
+    /**
+     * ADR-0038, from the trace: syncs (firings of the {@code sync} timer), writes lost in crashes, votes granted to a second
+     * candidate in a term (sent {@code VoteReply} grants), terms whose leadership started twice, indexes applied with two
+     * different entries, and halts. Each is 0 in a run without a disk.
+     */
+    static void disk(List<TraceEvent> trace, Map<Metric, OptionalLong> values) {
+        long syncs = 0;
+        long writesLost = 0;
+        long halts = 0;
+        var granted = new TreeMap<NodeId, TreeMap<Long, TreeSet<NodeId>>>();
+        var leaderships = new TreeMap<Long, Long>();
+        var leading = new TreeMap<NodeId, Long>();
+        var applied = new TreeMap<Long, LogEntry>();
+        var replaced = new TreeSet<Long>();
+        for (TraceEvent event : trace) {
+            switch (event) {
+                case TraceEvent.TimerFired(_, _, String timer) when timer.equals(RaftNode.SYNC_TIMER) -> syncs++;
+                case TraceEvent.Observed(_, _, DiskRestored restored) -> writesLost += restored.lost();
+                case TraceEvent.Observed(_, _, Halted _) -> halts++;
+                case TraceEvent.Observed(_, NodeId node, RaftState state) -> {
+                    // A leadership starts when a server is observed leading a term it was not leading at its last note.
+                    Long led = state.role() == Role.LEADER ? leading.put(node, state.term()) : leading.remove(node);
+                    if (state.role() == Role.LEADER && (led == null || led != state.term())) {
+                        leaderships.merge(state.term(), 1L, Long::sum);
+                    }
+                }
+                case TraceEvent.Crashed(_, NodeId node) -> leading.remove(node);
+                case TraceEvent.Observed(_, _, EntryApplied entry) -> {
+                    LogEntry first = applied.putIfAbsent(entry.index(), entry.entry());
+                    if (first != null && !first.equals(entry.entry())) {
+                        replaced.add(entry.index());
+                    }
+                }
+                case TraceEvent.Sent(_, Message message) when message.body() instanceof RaftMessage.VoteReply reply
+                        && reply.granted() -> granted.computeIfAbsent(message.source(), voter -> new TreeMap<>())
+                        .computeIfAbsent(reply.term(), term -> new TreeSet<>()).add(message.destination());
+                default -> { }
+            }
+        }
+        long doubleVotes = 0;
+        for (var terms : granted.values()) {
+            for (var candidates : terms.values()) {
+                doubleVotes += candidates.size() - 1;
+            }
+        }
+        values.put(Metric.SYNCS, OptionalLong.of(syncs));
+        values.put(Metric.WRITES_LOST, OptionalLong.of(writesLost));
+        values.put(Metric.DOUBLE_VOTES, OptionalLong.of(doubleVotes));
+        values.put(Metric.SPLIT_TERMS, OptionalLong.of(leaderships.values().stream().filter(count -> count > 1).count()));
+        values.put(Metric.LOST_COMMITS, OptionalLong.of(replaced.size()));
+        values.put(Metric.HALTS, OptionalLong.of(halts));
     }
 
     /**
