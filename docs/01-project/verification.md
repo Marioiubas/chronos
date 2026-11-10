@@ -9,7 +9,47 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.25 read-back gate — 2026-11-10 (pending)
+## v1.25 read-back gate — 2026-11-10 (passed)
+
+**Environment:** the same cloud session in a restarted container, Eclipse
+Temurin `25.0.4.1+1-LTS`, Linux 6.18 x86_64.
+
+**Source:** clean `f109f5e`, checked out in a separate `git worktree`. It
+contains, after v1.24's gate:
+- the comment corrections `2583f45` and ADR-0036 `cad75f8`;
+- the code `c3ba1e5`, `beda471`, `6c22963`, `2617712`, and `3a72984` (with the
+  fixtures);
+- the notes `e6f5c50` and the builder's probe line `d784d71`;
+- the build audit's tests `bef5c3c`, EXP-0040's wording `5c0f45e`, and the
+  integration notes `23b7aee`;
+- EXP-0040's pre-registration `201029a`, its datasets `b1d8f03`, and its
+  results `4fa05a1`;
+- the probe record `f109f5e`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `f109f5e` | **Passed**, exit 0. 695 passed, 0 failed, 695 total. Architecture rules hold in 104 deterministic-package sources and 11 Swing/AWT sources. 159 Markdown files and 1727 local links. The packaged runs matched their fixtures and repeated their output |
+| `report` on every committed plan at `f109f5e`, compared below the provenance line | All 141 committed CSVs equal (86930 runs): every earlier dataset with `seen` off, EXP-0039's above all, and EXP-0040's own |
+
+**Hashes at `f109f5e`:** JAR SHA-256 `c4686878…29a42bc`, with
+`Chronos-Source-Digest` `80fda791…`, the digest EXP-0040 ran with at `201029a`.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `f109f5e`, each run under a five-minute limit, all at the first
+attempt, with parity `true` in each and each saved script parsing back to the
+same text. The plan asked for two with `seen=on`:
+- `clients=4 reads=serializable seen=on`: client n7 wrote `w=1` and read `w` at
+  its home n2, which held the read at t=121 (`QueryHeld` with seen 5, applied
+  4) and answered `DONE:1 @5`; the queries carried `seen`;
+- the same with `regions=abbaa far=8`: the hold at n2 at t=133, the same
+  answer, and the header naming the regions.
+
+A third combined `seen=on` with sessions and read-index reads (`expiry=40
+clients=2 reads=read-index seen=on`): no hold, as ADR-0036 says for reads that
+go through ReadIndex. The fifteen runs of v1.24's gate passed as before;
+`maxsessions=1 clients=2` without `expiry=` printed the usage and exited 2.
 
 **Mutation probe** of the integrated code at `4fa05a1`: the code of `bef5c3c`, which is v1.25 with its build audit's
 tests. The commits after it add EXP-0040's wording, notes, EXP-0040's pre-registration, datasets, and results.

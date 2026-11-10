@@ -230,8 +230,8 @@ plans record.
   leadership (a transfer target or a first leader by place), monotonic reads
   for serializable clients (v1.25 is the natural place), lease reads at
   followers, and regions drawn in the laboratory (v1.26).
-- [ ] v1.25 **reads ordered after a client's own writes,** on top of v1.17's
-  FIFO order (ADR-0028). Built: [ADR-0036](../05-decisions/0036-reads-that-follow-what-a-client-has-seen.md),
+- [x] v1.25 **reads ordered after a client's own writes,** on top of v1.17's
+  FIFO order (ADR-0028). Done: [ADR-0036](../05-decisions/0036-reads-that-follow-what-a-client-has-seen.md),
   an opt-in client option (`seen=on`) by which a client keeps the highest log
   index any answer gave it and sends it with every request (Ongaro §6.4.1); a
   success names its entry's index; a server holds a serializable read until it
@@ -242,7 +242,8 @@ plans record.
   `seen=on`, tests, fixtures, and the
   [v1.25 journal](../07-journal/2026-11-03-v1.25-read-back.md);
   [EXP-0040](../06-experiments/EXP-0040-reads-that-follow-what-a-client-has-seen.md)
-  run (H0–H8 supported); the probe and the gate have not run. New candidates from its ADR: causal order across clients (a
+  (H0–H8 supported), the probe and the gate in
+  [verification](../01-project/verification.md). New candidates from its ADR: causal order across clients (a
   client handing another what it has seen, ZooKeeper's `sync()` case), reads
   ordered after a client's writes still in flight, a server that redirects or
   refuses a read it cannot serve yet instead of holding it, and a client's index
