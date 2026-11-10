@@ -9,6 +9,78 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.26 time-axis gate — 2026-11-10 (pending)
+
+**Mutation probe** of the integrated code at `1aadb20`: the code of `8d0e6e1`, which is v1.26 with its build audit's
+width fix and tests. The commits after it add notes, EXP-0041's pre-registration, datasets, and results.
+
+The probe ran from a clean worktree, with a no-op control that passed both `test` and `verify` (721 tests). Whole-file
+mutants were run in three lists side by side under `nice`, each mutant once, under the fail-fast script `probe6.sh`,
+from 12:50 to 17:46 UTC on 2026-11-10.
+
+The 432 distinct tests named as a first failure each passed when run alone, first, in a fresh JVM, against the unchanged
+code.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| The read model `TimeAxis`: spans by the end-of-tick rule, leaders and terms, cuts, actions, every kind of mark, validation | 17 | 16 |
+| `LabSession.follow`: continuing along a recorded run, replay as following from tick 0, actions at t=0 | 7 | 7 |
+| Clicks in the controller: back keeps the recording, steps and clicks ahead follow it, controls, Rewind 10, and Reset drop it and say so, a click at the current tick | 14 | 14 |
+| The window: the canvas's lanes, cuts, marks, faded recording, current tick, zoom, and readout; the panel's clicks and scroll; the frame's clamp | 27 | 26 |
+| `axis-check`: the comparisons at every tick and one tick late, the one-jump replay, the way back, the rows' identity | 16 | 15 |
+| **v1.26 total** (the builder's 71: the plan's 52, the plan audit's 12, five of the builder's, and two more after the way back's arguments were split; the build audit's 10) | **81** | **78** |
+
+- **Every kill came in `test`,** each first by the test expected to kill it, except X29, for which none was named.
+- **The three survivors are those the builder and the build audit argued:**
+  - **X2** (the leader rule's tie goes to the last server) is equivalent: a tie needs two up servers leading one term,
+    which election safety excludes and the monitor checks in every run.
+  - **The build audit's BA6** (the way back's step skipped) is equivalent for a correct controller: a step along the
+    recording followed by a click at the run's end reaches the same view, script, and axis as the click alone.
+  - **The build audit's BA5** (the window's clamp computed but not applied) needs a display. The gate's walkthrough on a
+    1366x768 screen exercises it.
+- **The build audit's other eight** died by the three cases it added.
+
+**Regression** at `1aadb20`: v1.25's list of 1555 earlier mutants (its 1481 and its 74 new ones), rebuilt against the
+new code (`regress_build.py`).
+- **1546 were rebuilt by the script.** The placement check flagged none.
+- **9 were re-targeted by the scratch script** that repeats the same character edit, each checked by hand:
+  - eight that no longer applied, in code v1.26 moved: the catalog's script setups, and the controller's Add server;
+  - v1.11's `M22r`, whose two hunks swap a pair of lines, so that the rebuild applied them back to back and changed
+    nothing.
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| Re-targeted | 9 | 9 |
+| v1.25's | 74 | 74 |
+| v1.24's | 61 | 59 |
+| v1.23's | 76 | 70 |
+| v1.22's | 41 | 40 |
+| v1.21's | 64 | 61 |
+| v1.20's | 44 | 37 |
+| v1.19's | 71 | 69 |
+| v1.18's | 47 | 47 |
+| v1.17's | 42 | 42 |
+| v1.16 back to v1.5 | 1026 | 1012 |
+
+- **No new survivor.** The survivors are the ones recorded before:
+  - v1.24's equivalent `X1`, counted twice;
+  - v1.23's six (its five equivalents and `BA7`);
+  - v1.22's `X9`;
+  - v1.21's three;
+  - v1.20's seven;
+  - v1.19's two equivalents;
+  - v1.15's `L4` (unreachable in a correct run);
+  - the equivalent mutants recorded before: v1.13's `L26r`; v1.12's `L11`; v1.11's `W9`, `R3`, `R22`, `X7`, and
+    `D15`; v1.10's `M63`; v1.9's `S26`; v1.8's `T21` and `T25`; and v1.7's `Q17b` and `Q18`.
+- As before, these were killed by `verify` only:
+  - six earlier mutants;
+  - v1.17's `M25`, and v1.19's `M27` and `M29`;
+  - v1.21's `B158`;
+  - v1.22's `BA6` and `BA7`;
+  - v1.23's `LC12`.
+
+  `H1` and `H2` were killed by a hang. `C2r` stops the test runner while it registers the cases.
+
 ## v1.25 read-back gate — 2026-11-10 (passed)
 
 **Environment:** the same cloud session in a restarted container, Eclipse
