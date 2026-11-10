@@ -172,26 +172,32 @@ public final class AxisCheckTest {
     private void aReturnThatLeadsElsewhereIsCounted() {
         LabScript script = sessionFixture();
         var run = LabSession.replay(script);
+        String text = run.script().format();
+        TimeAxis axis = TimeAxis.of(run);
         var kept = new TreeMap<Long, ClusterView>();
         kept.put(25L, run.rewoundTo(new SimTime(25)).view());
         kept.put(100L, run.rewoundTo(new SimTime(100)).view());
         kept.put(200L, run.view()); // the run's end: no click, nothing to come back from
-        assertEquals(0L, AxisCheck.returnMismatches(run, kept, run));
+        assertEquals(0L, AxisCheck.returnMismatches(run, kept, text, run.view(), axis));
         // The controller re-executes into sessions of its own: the run has not moved.
         assertEquals(new SimTime(200), run.now());
         assertTrue(AxisCheck.sameRun(run, LabSession.replay(script)));
         // Compared with a run that has one more action at its end, every return point comes back elsewhere.
-        var longer = new LabScript(script.setup(), Stream.concat(script.actions().stream(), Stream.of(
-                new LabAction.Command(new SimTime(200), new NodeId(3), "z=1"))).toList(), script.end());
-        assertFalse(AxisCheck.sameRun(run, LabSession.replay(longer)));
-        assertEquals(3L, AxisCheck.returnMismatches(run, kept, LabSession.replay(longer)));
+        var longer = LabSession.replay(new LabScript(script.setup(), Stream.concat(script.actions().stream(), Stream.of(
+                new LabAction.Command(new SimTime(200), new NodeId(3), "z=1"))).toList(), script.end()));
+        assertFalse(AxisCheck.sameRun(run, longer));
+        assertEquals(3L, AxisCheck.returnMismatches(run, kept, longer.script().format(), longer.view(), TimeAxis.of(longer)));
         // A command refused at t=10 leaves the view at t=200 as it was, but not the script, the axis, or the trace.
         var other = LabSession.replay(refusedAtTen(script));
         assertEquals(run.view(), other.view());
         assertFalse(AxisCheck.sameRun(run, other));
-        assertEquals(3L, AxisCheck.returnMismatches(run, kept, other));
+        assertEquals(3L, AxisCheck.returnMismatches(run, kept, other.script().format(), other.view(), TimeAxis.of(other)));
+        // Each thing compared on the way back counts alone: another script, another view, another axis.
+        assertEquals(3L, AxisCheck.returnMismatches(run, kept, other.script().format(), run.view(), axis));
+        assertEquals(3L, AxisCheck.returnMismatches(run, kept, text, longer.view(), axis));
+        assertEquals(3L, AxisCheck.returnMismatches(run, kept, text, run.view(), TimeAxis.of(other)));
         // A view kept from another tick is a mismatch where it was kept.
         kept.put(25L, run.rewoundTo(new SimTime(24)).view());
-        assertEquals(1L, AxisCheck.returnMismatches(run, kept, run));
+        assertEquals(1L, AxisCheck.returnMismatches(run, kept, text, run.view(), axis));
     }
 }

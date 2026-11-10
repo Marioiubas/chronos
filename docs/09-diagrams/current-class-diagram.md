@@ -1907,7 +1907,7 @@ classDiagram
     class AxisCheck {
         +check(LabScript)$ long[]
         +measure(LabScript, Stepped, LabSession)$ long[]
-        +returnMismatches(LabSession, Map, LabSession)$ long
+        +returnMismatches(LabSession, Map, String, ClusterView, TimeAxis)$ long
     }
     TimeAxis *-- Lane
     Lane *-- Span

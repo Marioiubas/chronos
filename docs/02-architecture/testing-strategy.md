@@ -1281,8 +1281,9 @@ would hide.
   table and report with provenance; a plan with drift on its conditions lines;
   the comparison counting each kind of difference it is shown (tick 0 too); the
   jump compared with the run it is given (another run gives 0); the returns,
-  driven through `LabController`, counting a view kept from another tick and a
-  run that comes back elsewhere, and leaving the run where it was.
+  driven through `LabController`, counting a view kept from another tick and,
+  one at a time, another script, view, or axis to come back to, and leaving the
+  run where it was.
 - **Fixtures:** `axis` on four lab scripts and `axis-check` on a plan of them,
   checked by hand (and, for the axes, against a derivation from each trace's
   text alone), in `verify`. Every earlier fixture is unchanged.

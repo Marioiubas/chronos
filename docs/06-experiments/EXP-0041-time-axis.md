@@ -142,7 +142,8 @@ rather than the controller) and, for seeds 1–10, the plan auditor's.
   the tick as a click does, steps once along the recording it keeps, and clicks the run's end; the view at the tick and
   the script, view, and time axis at the end are compared, and no recording may remain (`return_mismatches`). The
   comparison of `jump_equal` takes the one-jump run as an argument, and a test gives it another run (0); the comparison
-  of returns is given another run in a test too (every return point counted).
+  of returns takes the script, view, and axis it expects as arguments, and a test gives it another of each, one at a
+  time (every return point counted).
 - **C1:** `report docs/06-experiments/data/exp-0030.plan OUT`, compared below the provenance line with the committed
   `exp-0030-runs.csv` and `exp-0030-summary.csv` (EXP-0030's seeds were published with its result; this repeats no
   new held-out run).

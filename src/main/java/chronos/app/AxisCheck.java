@@ -142,7 +142,8 @@ final class AxisCheck {
         long spans = axis.lanes().stream().mapToLong(lane -> lane.spans().size()).sum();
         return new long[] {script.end().ticks(), script.actions().size(), spans, axis.marks().size(), same[0], same[1],
                 same[2], late[0], sameRun(jumped, stepped.session()) ? 1 : 0, stepped.kept().size(),
-                returnMismatches(stepped.session(), stepped.kept(), stepped.session())};
+                returnMismatches(stepped.session(), stepped.kept(), stepped.session().script().format(),
+                        stepped.session().view(), axis)};
     }
 
     /**
@@ -185,14 +186,13 @@ final class AxisCheck {
      * run's end, goes back to the tick ({@link LabController#goTo}), which re-executes the run there and keeps it as the
      * recording ahead; then it steps one tick along the recording and clicks the run's end. Counts the return points
      * where the view gone back to differs from the one kept for that tick, or where the controller, come back, has
-     * another script, view, or time axis than {@code expected}, or still keeps a recording. {@code run} itself is
-     * never moved: the controller re-executes into sessions of its own.
+     * another script text than {@code script}, another view than {@code last}, or another time axis than {@code axis},
+     * or still keeps a recording. {@code run} itself is never moved: the controller re-executes into sessions of its
+     * own. The check passes the run's own script, view, and axis; a test passes others, one at a time.
      */
-    static long returnMismatches(LabSession run, Map<Long, ClusterView> kept, LabSession expected) {
+    static long returnMismatches(LabSession run, Map<Long, ClusterView> kept, String script, ClusterView last,
+            TimeAxis axis) {
         long end = run.now().ticks();
-        String script = expected.script().format();
-        ClusterView last = expected.view();
-        TimeAxis axis = TimeAxis.of(expected);
         long mismatches = 0;
         for (Map.Entry<Long, ClusterView> back : kept.entrySet()) {
             long tick = back.getKey();
