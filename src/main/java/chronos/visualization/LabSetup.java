@@ -224,6 +224,17 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
                 fifo, regions, far, seen);
     }
 
+    /**
+     * The same setup with a disk on every server that syncs {@code ticks} after its first unsynced write, servers that
+     * answer before they persist when {@code later}, and crashes that tear the unsynced writes when {@code torn}
+     * (ADR-0038); 0 ticks for no disk, and then neither of the others.
+     */
+    public LabSetup withDisk(int ticks, boolean later, boolean torn) {
+        return new LabSetup(nodes, latency, config.withPersistLater(false).withTornWrites(false).withDiskDelay(ticks)
+                .withPersistLater(later).withTornWrites(torn), conditions, clients, reads, window, spares, fifo, regions,
+                far, seen);
+    }
+
     /** The same setup with {@code count} clients, their read mode, and their window (ADR-0022); FIFO order kept. */
     public LabSetup withClients(int count, ReadMode mode, int operations) {
         return new LabSetup(nodes, latency, config, conditions, count, mode, operations, spares, fifo, regions, far, seen);

@@ -549,7 +549,7 @@ public final class LabPanelTest {
         var marked = paint(canvasFor(replayed("lab-auto-transfer")));
         assertEquals(TimeAxisCanvas.markColor(TimeAxis.Kind.TRANSFER).getRGB(),
                 marked.getRGB(TimeAxisCanvas.LABELS + 5 * 40 + 3, middleOf(1)));
-        assertEquals(8L, Arrays.stream(TimeAxis.Kind.values()).map(kind -> TimeAxisCanvas.markColor(kind).getRGB())
+        assertEquals(9L, Arrays.stream(TimeAxis.Kind.values()).map(kind -> TimeAxisCanvas.markColor(kind).getRGB())
                 .distinct().count());
         // The drawing order: followers, down, leader, pre-candidate, candidate.
         assertEquals(4, TimeAxisCanvas.priority(NodeView.Status.CANDIDATE));

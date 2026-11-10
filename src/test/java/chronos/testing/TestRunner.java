@@ -33,6 +33,7 @@ import chronos.consensus.SeenTest;
 import chronos.consensus.DiskTest;
 import chronos.app.PowerLossScenarioTest;
 import chronos.experiment.DiskPlanTest;
+import chronos.visualization.DiskLabTest;
 import chronos.network.DiskStreamTest;
 import chronos.consensus.SerializableReadTest;
 import chronos.consensus.SessionClientTest;
@@ -119,6 +120,7 @@ public final class TestRunner {
         cases.addAll(DiskTest.cases());
         cases.addAll(PowerLossScenarioTest.cases());
         cases.addAll(DiskPlanTest.cases());
+        cases.addAll(DiskLabTest.cases());
         cases.addAll(DiskStreamTest.cases());
         cases.addAll(RaftClientTest.cases());
         cases.addAll(RaftClusterTest.cases());

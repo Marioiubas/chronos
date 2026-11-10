@@ -10,6 +10,7 @@ import chronos.visualization.LabAction;
 import chronos.visualization.LabScript;
 import chronos.visualization.LabSession;
 import chronos.visualization.LabSetup;
+import chronos.visualization.TimeAxis;
 import java.awt.AWTException;
 import java.awt.Component;
 import java.awt.Container;
@@ -41,7 +42,7 @@ import javax.swing.SwingUtilities;
  * java tools/Chronos.java build
  * xvfb-run -a -s "-screen 0 1440x960x24" java -cp build/classes/main tools/LabWalkthrough.java OUT_DIR [snapshot=N] [leasevote=on]
  *     [expiry=T] [lease=B] [batchreads=on] [spares=N] [regions=LETTERS far=TICKS] [drift=D] [bandwidth=B]
- *     [chunk=C] [anchor=on]
+ *     [chunk=C] [anchor=on] [disk=D [persist=later] [torn=on]]
  *     [clients=N [reads=MODE] [window=W] [fifo=on] [seen=on]]
  * </pre>
  *
@@ -80,8 +81,11 @@ import javax.swing.SwingUtilities;
  * writes {@code z=1} and then reads {@code z}; the read must give 1, the event log must show its query carrying
  * {@code seen=}, and the script's header carries {@code seen=on}; then the second client, which sits with server 2,
  * writes {@code w=1} and reads {@code w} at its home: the read must give 1, and any hold (a {@code QueryHeld} note in
- * the event log) is printed. Every walkthrough also checks that the saved script
- * parses back to the same text, its header included. At the end (ADR-0037) it clicks the time axis: back to the tick
+ * the event log) is printed. With {@code disk=D} (ADR-0038), and with it {@code persist=later} and {@code torn=on},
+ * every server has a disk that syncs D ticks after its first unsynced write: after {@code x=1} the leader is sent
+ * {@code d=1} and crashed at once, while the entry is not yet on its disk, then recovered 10 ticks later; the time axis
+ * must show a {@code DISK} mark for its restore, and the script's header carries the disk. Every walkthrough also
+ * checks that the saved script parses back to the same text, its header included. At the end (ADR-0037) it clicks the time axis: back to the tick
  * before the recorded partition, where the window must equal a headless replay of the script up to that tick; forward
  * at the run's end, which must give the same view and script back; zoom in and out; and back again, where a command
  * starts a new branch and drops the run kept ahead.
@@ -117,6 +121,9 @@ public final class LabWalkthrough {
         int maxSessions = 0;
         String regions = null;
         Long far = null;
+        int disk = 0; // ADR-0038: a disk, then answering early and torn writes
+        boolean later = false;
+        boolean torn = false;
         boolean valid = args.length >= 1;
         for (int i = 1; valid && i < args.length; i++) {
             if (args[i].startsWith("snapshot=")) {
@@ -158,23 +165,30 @@ public final class LabWalkthrough {
                 setup = setup.withSnapshotChunk(Integer.parseInt(args[i].substring("chunk=".length())));
             } else if (args[i].equals("anchor=on")) {
                 setup = setup.withSnapshotAnchor(true);
+            } else if (args[i].startsWith("disk=")) {
+                disk = Integer.parseInt(args[i].substring("disk=".length()));
+            } else if (args[i].equals("persist=later")) {
+                later = true;
+            } else if (args[i].equals("torn=on")) {
+                torn = true;
             } else {
                 valid = false;
             }
         }
-        if (!valid || (fifo && (clients == 0 || window < 2)) || (seen && clients == 0) || ((regions == null) != (far == null))
+        if (!valid || ((later || torn) && disk == 0) || (fifo && (clients == 0 || window < 2)) || (seen && clients == 0) || ((regions == null) != (far == null))
                 || (maxSessions > 0 && (clients == 0 || setup.config().sessionTimeout() == 0))
                 || GraphicsEnvironment.isHeadless()) {
             System.err.println("Usage (needs a display, e.g. xvfb-run): java -cp build/classes/main tools/LabWalkthrough.java"
                     + " OUT_DIR [snapshot=N] [leasevote=on] [expiry=T] [lease=B] [batchreads=on] [spares=N]"
                     + " [regions=LETTERS far=TICKS] [drift=D] [bandwidth=B] [chunk=C] [anchor=on] [maxsessions=N]"
+                    + " [disk=D [persist=later] [torn=on]]"
                     + " [clients=N [reads=MODE] [window=W] [fifo=on] [seen=on]]; fifo=on needs clients and a window of at"
                     + " least 2, seen=on needs clients (ADR-0036),"
                     + " maxsessions=N needs clients and expiry=T (ADR-0030), and regions= and far= come together"
                     + " (ADR-0035)");
             System.exit(2);
         }
-        setup = setup.withLeaseBound(lease).withSpares(spares);
+        setup = setup.withLeaseBound(lease).withSpares(spares).withDisk(disk, later, torn);
         if (regions != null) {
             // ADR-0035: the letters name the members and then the spares, so they come after spares=N.
             setup = setup.withRegions(regions, far);
@@ -239,6 +253,43 @@ public final class LabWalkthrough {
         settle();
         note("sent x=1 to the leader, then +10");
         screenshot("committed");
+
+        if (setup.config().diskDelay() > 0) {
+            // ADR-0038 (plan audit m2): the leader appends d=1, a write its disk does not hold yet, and crashes at the same
+            // tick; recovered 10 ticks later, it restores what its disk kept, and the axis marks the restore.
+            var crashing = new AtomicReference<Integer>();
+            onEdt(() -> crashing.set(controller.view().leader().map(NodeId::number).orElse(1)));
+            clickNode(crashing.get(), false);
+            clickInto(textField());
+            selectAllAndType("d=1");
+            click(button("Send to selected"));
+            click(button("Crash"));
+            click(button("+10"));
+            click(button("Recover"));
+            click(button("Step"));
+            settle();
+            var marks = new AtomicReference<List<String>>();
+            onEdt(() -> marks.set(controller.axis().marks().stream().filter(mark -> mark.kind() == TimeAxis.Kind.DISK)
+                    .map(mark -> "t=" + mark.tick() + " " + mark.node() + " " + mark.text()).toList()));
+            note("sent d=1 to the leader n" + crashing.get() + " and crashed it at once, then +10, Recover, and a step:"
+                    + " DISK marks " + marks.get());
+            if (marks.get().isEmpty()) {
+                throw new AssertionError("The time axis shows no DISK mark after n" + crashing.get() + "'s restore");
+            }
+            screenshot("disk");
+            // A leader again before the next steps: they send to it, and with none the toolbar's label is wider, which
+            // can push its last button past the window's edge.
+            var leading = new AtomicReference<Boolean>(false);
+            for (int i = 0; i < 12 && !leading.get(); i++) {
+                click(button("+10"));
+                settle();
+                onEdt(() -> leading.set(controller.view().leader().isPresent()));
+            }
+            note("then +10 until a leader is elected again: " + leading.get());
+            if (!leading.get()) {
+                throw new AssertionError("No leader within 120 ticks of n" + crashing.get() + "'s recovery");
+            }
+        }
 
         if (setup.config().leaseBound() > 0) {
             var leader = new AtomicReference<Integer>();

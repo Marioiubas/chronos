@@ -5,6 +5,8 @@ import chronos.consensus.AutoTransferRejected;
 import chronos.consensus.CommandAbandoned;
 import chronos.consensus.CommandCompleted;
 import chronos.consensus.CommandRejected;
+import chronos.consensus.DiskRestored;
+import chronos.consensus.Halted;
 import chronos.consensus.JointChange;
 import chronos.consensus.MembershipChange;
 import chronos.consensus.MembershipChangeAborted;
@@ -109,7 +111,9 @@ public record TimeAxis(long end, List<Lane> lanes, List<Cut> cuts, List<LabActio
         /** A client gave an operation up. */
         ABANDONED,
         /** A client's session opened or was lost (ADR-0023). */
-        SESSION
+        SESSION,
+        /** A server restarted from what its disk kept, or halted on a state Raft rules out (ADR-0038). */
+        DISK
     }
 
     /**
@@ -366,6 +370,9 @@ public record TimeAxis(long end, List<Lane> lanes, List<Cut> cuts, List<LabActio
             case CommandAbandoned abandoned -> new Mark(tick, node, Kind.ABANDONED, abandoned.command());
             case SessionOpened opened -> new Mark(tick, node, Kind.SESSION, opened.session() + " opened");
             case SessionLost lost -> new Mark(tick, node, Kind.SESSION, lost.session() + " lost");
+            case DiskRestored restored -> new Mark(tick, node, Kind.DISK, restored.lost() + " of "
+                    + (restored.kept() + restored.lost()) + " unsynced writes lost");
+            case Halted halted -> new Mark(tick, node, Kind.DISK, "halted: " + halted.reason());
             default -> null;
         });
     }

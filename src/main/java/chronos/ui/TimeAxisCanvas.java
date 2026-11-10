@@ -242,6 +242,7 @@ final class TimeAxisCanvas {
             case DONE -> new Color(0x2E, 0x7D, 0x32);
             case ABANDONED -> new Color(0xE6, 0x51, 0x00);
             case SESSION -> new Color(0x45, 0x5A, 0x64);
+            case DISK -> new Color(0xB7, 0x1C, 0x1C);
         };
     }
 

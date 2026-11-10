@@ -3,10 +3,13 @@ package chronos.app;
 import chronos.consensus.DiskRestored;
 import chronos.consensus.RaftConfig;
 import chronos.core.NodeId;
+import chronos.core.SimTime;
 import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
 import chronos.network.TraceEvent;
 import chronos.testing.TestSupport.TestCase;
+import chronos.visualization.LabScript;
+import chronos.visualization.LabSetup;
 import java.util.ArrayList;
 import java.util.List;
 import static chronos.testing.TestSupport.*;
@@ -25,7 +28,8 @@ public final class PowerLossScenarioTest {
                 new TestCase("PowerLossScenarioTest.persistingFirstLosesNothingItAcknowledged", suite::persistingFirstLosesNothingItAcknowledged),
                 new TestCase("PowerLossScenarioTest.answeringEarlyElectsASecondLeaderOfATerm", suite::answeringEarlyElectsASecondLeaderOfATerm),
                 new TestCase("PowerLossScenarioTest.tornWritesKeepThePrefixTheirDrawsGive", suite::tornWritesKeepThePrefixTheirDrawsGive),
-                new TestCase("PowerLossScenarioTest.theCommandLineTakesTheDiskOptions", suite::theCommandLineTakesTheDiskOptions)
+                new TestCase("PowerLossScenarioTest.theCommandLineTakesTheDiskOptions", suite::theCommandLineTakesTheDiskOptions),
+                new TestCase("PowerLossScenarioTest.theLabCommandGivesItsServersTheDisk", suite::theLabCommandGivesItsServersTheDisk)
         );
     }
 
@@ -147,5 +151,24 @@ public final class PowerLossScenarioTest {
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("power-loss", List.of("crash")));
         // Without the options every name is as before.
         assertEquals("raft-election", RaftReport.name(RaftScenario.NAME, RaftScenario.CONFIG));
+    }
+
+    private void theLabCommandGivesItsServersTheDisk() {
+        // The lab's options carry the disk, its rule, and its tears into the laboratory's setup, and its scripts' header
+        // after the anchor (plan audit M3); without them the lab has no disk and its header is as before.
+        LabSetup lab = ChronosApplication.labOptions(List.of("disk=4", "persist=later", "torn=on", "clients=1"));
+        assertEquals(List.of(4, true, true), List.of(lab.config().diskDelay(), lab.config().persistLater(),
+                lab.config().tornWrites()));
+        assertEquals("# chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8 seed=0 jitter=0 loss=0 disk=4"
+                + " persist=later torn=on clients=1\nt=60 end\n", new LabScript(lab, List.of(), new SimTime(60)).format());
+        LabSetup first = ChronosApplication.labOptions(List.of("disk=2"));
+        assertEquals(List.of(2, false, false), List.of(first.config().diskDelay(), first.config().persistLater(),
+                first.config().tornWrites()));
+        LabSetup plain = ChronosApplication.labOptions(List.of());
+        assertEquals(0, plain.config().diskDelay());
+        assertEquals(LabSetup.DEFAULT, plain);
+        assertEquals("# chronos-lab/1 nodes=5 latency=2 timeout=20-40 heartbeat=8 seed=0 jitter=0 loss=0\nt=60 end\n",
+                new LabScript(plain, List.of(), new SimTime(60)).format());
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.labOptions(List.of("torn=on")));
     }
 }

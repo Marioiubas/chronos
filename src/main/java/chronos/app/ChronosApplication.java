@@ -420,14 +420,18 @@ public final class ChronosApplication {
         }
     }
 
-    /** The lab's setup: the default cluster with these network conditions, options, threshold, timeout, and bound. */
+    /**
+     * The lab's setup: the default cluster with these network conditions, options, threshold, timeout, bound, and disk
+     * (ADR-0038).
+     */
     static LabSetup labSetup(RaftOptions raft) {
         return LabSetup.DEFAULT.with(raft.conditions()).withPreVote(raft.config().preVote())
                 .withCheckQuorum(raft.config().checkQuorum()).withVoteLease(raft.config().voteLease())
                 .withSnapshotThreshold(raft.config().snapshotThreshold())
                 .withSessionTimeout(raft.config().sessionTimeout()).withLeaseBound(raft.config().leaseBound())
                 .withBatchReads(raft.config().batchReads()).withSnapshotChunk(raft.config().snapshotChunk())
-                .withSnapshotAnchor(raft.config().snapshotAnchor());
+                .withSnapshotAnchor(raft.config().snapshotAnchor())
+                .withDisk(raft.config().diskDelay(), raft.config().persistLater(), raft.config().tornWrites());
     }
 
     /**

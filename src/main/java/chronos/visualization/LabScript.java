@@ -49,7 +49,10 @@ import java.util.TreeMap;
  * bandwidth (after the drift without one), places the servers (the members, then the spares) in regions,
  * {@code latency} ticks apart within one and {@code far} between two; each client sits with the member it reads at
  * in follower and serializable modes. Since ADR-0036 {@code seen=on}, after {@code fifo}, has the clients track the
- * highest index they have seen and send it with every request; it needs clients.
+ * highest index they have seen and send it with every request; it needs clients. Since ADR-0038 {@code disk=D}, after
+ * {@code anchor}, gives every server a disk that takes D ticks to sync, and then {@code persist=later} has the servers
+ * answer before they persist and {@code torn=on} has a crash keep a prefix of the unsynced writes; either named
+ * without a disk is refused.
  */
 public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     public static final String SCHEMA = "chronos-lab/1";
@@ -92,9 +95,13 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
     /** ADR-0035: the optional regions of the servers and the latency between two; none by default. */
     private static final String REGIONS = "regions";
     private static final String FAR = "far";
+    /** ADR-0038: the optional disk delay in ticks, 0 (the default) for none; the rule, and torn writes. */
+    private static final String DISK = "disk";
+    private static final String PERSIST = "persist";
+    private static final String TORN = "torn";
     private static final List<String> OPTIONAL_KEYS = List.of(DRIFT, BANDWIDTH, REGIONS, FAR, PREVOTE, CHECKQUORUM,
-            LEASEVOTE, SNAPSHOT, CHUNK, EXPIRY, MAX_SESSIONS, LEASE, BATCHREADS, ANCHOR, CLIENTS, READS, WINDOW, FIFO,
-            SEEN, SPARES);
+            LEASEVOTE, SNAPSHOT, CHUNK, EXPIRY, MAX_SESSIONS, LEASE, BATCHREADS, ANCHOR, DISK, PERSIST, TORN, CLIENTS,
+            READS, WINDOW, FIFO, SEEN, SPARES);
 
     public LabScript {
         Objects.requireNonNull(setup, "setup");
@@ -202,6 +209,9 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 + (config.leaseBound() > 0 ? " " + LEASE + "=" + config.leaseBound() : "")
                 + (config.batchReads() ? " " + BATCHREADS + "=on" : "")
                 + (config.snapshotAnchor() ? " " + ANCHOR + "=on" : "")
+                + (config.diskDelay() > 0 ? " " + DISK + "=" + config.diskDelay() : "")
+                + (config.persistLater() ? " " + PERSIST + "=later" : "")
+                + (config.tornWrites() ? " " + TORN + "=on" : "")
                 + (setup.clients() > 0 ? " " + CLIENTS + "=" + setup.clients() : "")
                 + (setup.reads() != ReadMode.READ_INDEX ? " " + READS + "=" + setup.reads().label() : "")
                 + (setup.window() > 1 ? " " + WINDOW + "=" + setup.window() : "")
@@ -241,6 +251,19 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         String bandwidth = values.remove(BANDWIDTH);
         String chunk = values.remove(CHUNK);
         boolean anchor = isOn(ANCHOR, values.remove(ANCHOR));
+        String disk = values.remove(DISK);
+        String persist = values.remove(PERSIST);
+        String tears = values.remove(TORN);
+        boolean torn = isOn(TORN, tears);
+        boolean later = switch (persist == null ? "first" : persist) {
+            case "first" -> false;
+            case "later" -> true;
+            default -> throw new IllegalArgumentException("Expected persist=first or persist=later but got " + persist);
+        };
+        if ((persist != null || tears != null) && (disk == null || Integer.parseInt(disk) == 0)) {
+            // ADR-0038: as in cluster lines and on the command line, the rule and the tears need a disk.
+            throw new IllegalArgumentException("persist= and torn= follow disk=TICKS of at least 1 (ADR-0038)");
+        }
         String regions = values.remove(REGIONS);
         String far = values.remove(FAR);
         if ((regions == null) != (far == null) || (regions != null && regions.isEmpty())) {
@@ -259,7 +282,8 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 .withSessionTimeout(expiry == null ? 0 : Long.parseLong(expiry))
                 .withMaxSessions(maxSessions == null ? 0 : Integer.parseInt(maxSessions))
                 .withLeaseBound(lease == null ? 0 : Integer.parseInt(lease)).withBatchReads(batchReads)
-                .withSnapshotChunk(chunk == null ? 0 : Integer.parseInt(chunk)).withSnapshotAnchor(anchor);
+                .withSnapshotChunk(chunk == null ? 0 : Integer.parseInt(chunk)).withSnapshotAnchor(anchor)
+                .withDiskDelay(disk == null ? 0 : Integer.parseInt(disk)).withPersistLater(later).withTornWrites(torn);
         var conditions = new NetworkConditions(Long.parseLong(values.get("seed")),
                 Long.parseLong(values.get("jitter")), Integer.parseInt(values.get("loss")),
                 drift == null ? 0 : Integer.parseInt(drift), bandwidth == null ? 0 : Integer.parseInt(bandwidth));
