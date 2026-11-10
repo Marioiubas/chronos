@@ -285,9 +285,11 @@ plans record.
   corruption and latent sector errors, the leader's parallel write (§10.2.1), a
   disk that writes at a rate or reorders, a laboratory control that cuts every
   server's power at once, and a halted server drawn as stopped. Observed by the
-  builder, not fixed: with no leader the lab's toolbar label is wider, and at a
-  window 1367 pixels wide its last button (Send to selected) falls past the
-  window's edge.
+  builder, not fixed (pre-existing): with no leader, once the toolbar's clock
+  label outgrows its width at t=0, when the window was packed, the toolbar's last
+  button (Send to selected) wraps onto a second row the one-row toolbar does not
+  show; a correction commit with a headless layout test comes before v1.28's
+  ADR.
 - [ ] v1.28 **replayable runs from files:** an event schema for persisted runs.
 
 ## Open owner and course items

@@ -215,6 +215,11 @@ costs, and nothing enforces the requirement.
   the rule a lost write is routine); election safety is then the monitor's alone.
 - Answering early, the monitor sees a vote granted twice only through what follows from it (a second leadership of
   a term); `double_votes` counts the grants themselves.
+- Answering early, a lost write can also reach a check that is not one of item 6's two: a `TimeoutNow` of a server's
+  own term reaching it as a candidate or a leader (`onTimeoutNow`), when the leader that sent it took the server for
+  caught up from an acknowledgement the server's crash then lost (a partition, a heal, and a transfer; DiskTest
+  `aLostWriteCanReachATransferCheckThatFailsTheRun`). Such a run fails, as every other failure does; the searches on
+  development seeds never reached it, and EXP-0042's scenarios have no transfers.
 - A halted server stays up on the network, receives messages, and ignores them; the laboratory shows it as the
   follower it last noted, with its `DISK` mark on the time axis and its note in the event log.
 - While a server is down, the report's node lines and the laboratory show the log it held in memory, writes its

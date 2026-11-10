@@ -48,6 +48,7 @@ public final class DiskTest {
                 new TestCase("DiskTest.aServerAnsweringEarlyHaltsWhereOthersFail", suite::aServerAnsweringEarlyHaltsWhereOthersFail),
                 new TestCase("DiskTest.aFollowerAskedToTruncateAnAppliedEntryHalts", suite::aFollowerAskedToTruncateAnAppliedEntryHalts),
                 new TestCase("DiskTest.everyOtherFailureStillFailsTheRunWhenAnsweringEarly", suite::everyOtherFailureStillFailsTheRunWhenAnsweringEarly),
+                new TestCase("DiskTest.aLostWriteCanReachATransferCheckThatFailsTheRun", suite::aLostWriteCanReachATransferCheckThatFailsTheRun),
                 new TestCase("DiskTest.theDiskReplaysItsWritesAndRefusesAnUnwrittenChange", suite::theDiskReplaysItsWritesAndRefusesAnUnwrittenChange),
                 new TestCase("DiskTest.theMonitorChecksARestoredServerFromWhatItsDiskKept", suite::theMonitorChecksARestoredServerFromWhatItsDiskKept),
                 new TestCase("DiskTest.aDiskNeedsADelayForItsOptions", suite::aDiskNeedsADelayForItsOptions),
@@ -275,7 +276,9 @@ public final class DiskTest {
     private void everyOtherFailureStillFailsTheRunWhenAnsweringEarly() {
         // Only the two named checks halt a server answering early (plan audit M2). A leader told to time out (n1 leads
         // term 1 at t=8; n3's TimeoutNow of term 1 reaches it at t=10) fails the run, as does a Raft message from n4,
-        // which is not a server (at t=2): a defect is reported, not counted as a halt.
+        // which is not a server (at t=2): neither is counted as a halt. (A TimeoutNow of its own term reaches a leader
+        // only from a second leader of that term, which lost writes can make; such a state fails the run all the same,
+        // as aLostWriteCanReachATransferCheckThatFailsTheRun shows for a candidate.)
         var leader = cluster(3, new RaftNode(PROMPT.withPersistLater(true), SERVERS), Map.of(
                 N2, List.of(new Planned(7, N1, new RaftMessage.VoteReply(1, true))),
                 N3, List.of(new Planned(9, N1, new RaftMessage.TimeoutNow(1)))));
@@ -288,6 +291,36 @@ public final class DiskTest {
         assertThrows(IllegalArgumentException.class, () -> stranger.network().runUntil(new SimTime(10), 1000));
         assertTrue(stranger.network().failed());
         assertFalse(stranger.subject().halted());
+    }
+
+    private void aLostWriteCanReachATransferCheckThatFailsTheRun() {
+        // Answering early (build audit B27-m1): n2, leading term 1, sends a at t=1; at t=2 n1 adopts term 1 (write 1, the
+        // sync due at 5), appends a (write 2), and acknowledges at once: n2 hears matchIndex 1 at t=3, so to n2 n1 is
+        // caught up. n1 crashes at t=3 and recovers at t=4 with term 0 (both writes lost). n2's heartbeats do not reach
+        // it (a partition, here n2 simply sends none), so n1 stands for term 1 at 4 + 6 = 10 and asks n2 for its vote at
+        // 11. n2, still leading term 1, is asked to hand over to n1, caught up by its match index, and sends TimeoutNow of
+        // term 1 at t=11: at t=12 n1, a candidate of term 1, is told to time out. That check is not one of the two that
+        // halt, so the run fails, though a lost write led there.
+        var plans = Map.of(N2, List.of(new Planned(1, N1, new RaftMessage.AppendEntries(1, 0, 0,
+                List.of(new LogEntry(1, "a")), 0)), new Planned(11, N1, new RaftMessage.TimeoutNow(1))));
+        var later = cluster(3, new RaftNode(PROMPT.withPersistLater(true), SERVERS), plans);
+        later.network().scheduleCrash(new SimTime(3), N1);
+        later.network().scheduleRecover(new SimTime(4), N1);
+        var failure = assertThrows(IllegalStateException.class, () -> later.network().runUntil(new SimTime(20), 1000));
+        assertEquals("A CANDIDATE of term 1 was told to time out", failure.getMessage());
+        assertTrue(later.network().failed());
+        assertFalse(later.subject().halted());
+        assertEquals(List.of("t=3 AppendReply[term=1, success=true, matchIndex=1]",
+                "t=11 RequestVote[term=1, lastLogIndex=0, lastLogTerm=0]"), received(later, N2));
+        assertEquals(List.of("t=4 DiskRestored[kept=0, lost=2, term=0, vote=null, lastIndex=0]"),
+                observed(later, DiskRestored.class));
+        // Persisting first, n1's acknowledgement waits for the sync and dies with the crash, and its RequestVotes wait
+        // for the sync of t=13: by t=11 n2 has heard nothing from n1, so a leader would never take it for caught up.
+        var first = cluster(3, new RaftNode(PROMPT, SERVERS), plans);
+        first.network().scheduleCrash(new SimTime(3), N1);
+        first.network().scheduleRecover(new SimTime(4), N1);
+        first.network().runUntil(new SimTime(11), 1000);
+        assertEquals(List.of(), received(first, N2));
     }
 
     private void theDiskReplaysItsWritesAndRefusesAnUnwrittenChange() {
