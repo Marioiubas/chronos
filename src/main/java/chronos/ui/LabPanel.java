@@ -38,6 +38,11 @@ public final class LabPanel {
     static final int PLAY_DELAY_MS = 120;
     /** Text rows of the event log and the script, fewer since the time axis sits above them (ADR-0037). */
     static final int EVENT_ROWS = 6;
+    /**
+     * The time axis asks for room for this many lanes at most and scrolls beyond them, so that many clients do not
+     * make the window taller than a screen (ADR-0037).
+     */
+    static final int AXIS_LANES = 10;
 
     private final LabController controller;
     private final JPanel root = new JPanel(new BorderLayout());
@@ -48,7 +53,7 @@ public final class LabPanel {
     private final JTextArea script = new JTextArea(EVENT_ROWS, 90);
     /** ADR-0037: the run on a time axis, above the event log; a click moves the run to a tick. */
     private final TimeAxisCanvas axis;
-    /** The axis scrolls beyond {@link TimeAxisCanvas#MAX_LANES} lanes. */
+    /** The axis scrolls beyond {@link #AXIS_LANES} lanes. */
     private final JScrollPane axisScroll;
     /** ADR-0037: the tick under the pointer, or the current one, described in one line. */
     private final JLabel readout = new JLabel(" ");
@@ -89,8 +94,15 @@ public final class LabPanel {
         canvas.onNodeClick(controller::select);
         this.shownAxis = controller.axis();
         this.axis = new TimeAxisCanvas(shownAxis, controller.view().now().ticks());
+        // The view fills the viewport's width (it is not Scrollable); the pane asks for at most AXIS_LANES lanes.
         this.axisScroll = new JScrollPane(axis.component(), ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
-                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER) {
+            @Override
+            public Dimension getPreferredSize() {
+                Dimension preferred = super.getPreferredSize();
+                return new Dimension(preferred.width, Math.min(preferred.height, TimeAxisCanvas.height(AXIS_LANES)));
+            }
+        };
         axisScroll.setBorder(BorderFactory.createEmptyBorder());
         axisScroll.getVerticalScrollBar().setUnitIncrement(TimeAxisCanvas.ROW);
         axis.onTick(controller::goTo);

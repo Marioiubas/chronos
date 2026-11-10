@@ -681,8 +681,8 @@ public final class LabPanelTest {
         var fivePanel = panelWith(5);
         var eightPanel = panelWith(8);
         assertEquals(TimeAxisCanvas.height(5), plainPanel.axisScroll().getPreferredSize().height);
-        assertEquals(TimeAxisCanvas.height(TimeAxisCanvas.MAX_LANES), fivePanel.axisScroll().getPreferredSize().height);
-        assertEquals(TimeAxisCanvas.height(TimeAxisCanvas.MAX_LANES), eightPanel.axisScroll().getPreferredSize().height);
+        assertEquals(TimeAxisCanvas.height(LabPanel.AXIS_LANES), fivePanel.axisScroll().getPreferredSize().height);
+        assertEquals(TimeAxisCanvas.height(LabPanel.AXIS_LANES), eightPanel.axisScroll().getPreferredSize().height);
         int plain = plainPanel.component().getPreferredSize().height;
         int five = fivePanel.component().getPreferredSize().height;
         assertEquals(5 * TimeAxisCanvas.ROW, five - plain);
@@ -690,7 +690,7 @@ public final class LabPanelTest {
         // Laid out, the eight clients' axis keeps its full height inside the scroll pane, and the canvas keeps its room.
         eightPanel.snapshot(1280, 800);
         assertEquals(TimeAxisCanvas.height(13), eightPanel.axis().component().getHeight());
-        assertEquals(TimeAxisCanvas.height(TimeAxisCanvas.MAX_LANES), eightPanel.axisScroll().getViewport().getHeight());
+        assertEquals(TimeAxisCanvas.height(LabPanel.AXIS_LANES), eightPanel.axisScroll().getViewport().getHeight());
         assertTrue(eightPanel.canvas().component().getHeight() > 250);
         // A packed frame larger than the screen's usable area is clamped to it, at its corner; one that fits is not.
         assertEquals(Optional.empty(), LabWindow.clamped(new Dimension(1359, 952), new Rectangle(0, 0, 1440, 960)));

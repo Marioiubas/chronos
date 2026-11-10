@@ -9,7 +9,6 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -17,8 +16,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.LongConsumer;
 import javax.swing.JComponent;
-import javax.swing.Scrollable;
-import javax.swing.SwingConstants;
 
 /**
  * Draws a {@link TimeAxis} (ADR-0037): a row of the recorded actions, a lane per server colored by its status at the
@@ -30,9 +27,6 @@ import javax.swing.SwingConstants;
  * 40, 80, or more ticks around the current tick, halved by each zoom in and doubled by each zoom out. When a pixel
  * column covers several ticks, the statuses are drawn followers first, then down, leader, pre-candidate, and candidate,
  * so a brief election stays visible.
- *
- * <p>Its component is {@link Scrollable}: in a scroll pane it asks for room for at most {@link #MAX_LANES} lanes and
- * scrolls beyond them, so many clients do not make the window taller than a screen.
  */
 final class TimeAxisCanvas {
     /** The column of lane names on the left. */
@@ -47,15 +41,18 @@ final class TimeAxisCanvas {
     static final long MIN_WHOLE = 100;
     /** Zooming in stops at this many ticks. */
     static final long MIN_SPAN = 20;
-    /** In a scroll pane, the axis asks for room for this many lanes at most, and scrolls beyond them. */
-    static final int MAX_LANES = 10;
     static final Color BACKGROUND = Color.WHITE;
     static final Color CUT = new Color(0xC6, 0x28, 0x28);
     static final Color ACTION = new Color(0x37, 0x47, 0x4F);
     static final Color CLIENT_LANE = new Color(0xEC, 0xEF, 0xF1);
     static final Color GRID = new Color(0xE0, 0xE0, 0xE0);
 
-    private final JComponent component = new Surface();
+    private final JComponent component = new JComponent() {
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            draw((Graphics2D) graphics);
+        }
+    };
     private TimeAxis axis;
     private long now;
     /** The ticks shown when zoomed in; 0 shows the whole run. */
@@ -390,45 +387,5 @@ final class TimeAxisCanvas {
     private void label(Graphics2D g, String text, int row) {
         g.setColor(Color.DARK_GRAY);
         g.drawString(text, 4, rowY(row) + ROW - 4);
-    }
-
-    /**
-     * The drawing surface. As a {@link Scrollable} it fills the viewport's width and asks for the height of at most
-     * {@link #MAX_LANES} lanes; a taller axis scrolls one row at a time. Never serialized, like every Swing component
-     * here.
-     */
-    @SuppressWarnings("serial")
-    private final class Surface extends JComponent implements Scrollable {
-        @Override
-        protected void paintComponent(Graphics graphics) {
-            draw((Graphics2D) graphics);
-        }
-
-        @Override
-        public Dimension getPreferredScrollableViewportSize() {
-            Dimension preferred = getPreferredSize();
-            return new Dimension(preferred.width, Math.min(preferred.height, height(MAX_LANES)));
-        }
-
-        @Override
-        public int getScrollableUnitIncrement(Rectangle visible, int orientation, int direction) {
-            return ROW;
-        }
-
-        @Override
-        public int getScrollableBlockIncrement(Rectangle visible, int orientation, int direction) {
-            int extent = orientation == SwingConstants.VERTICAL ? visible.height : visible.width;
-            return Math.max(ROW, extent - ROW);
-        }
-
-        @Override
-        public boolean getScrollableTracksViewportWidth() {
-            return true;
-        }
-
-        @Override
-        public boolean getScrollableTracksViewportHeight() {
-            return false;
-        }
     }
 }
