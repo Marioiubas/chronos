@@ -3,7 +3,7 @@ title: "Explain-back study plan"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-04
+updated: 2026-11-10
 tags: [chronos]
 ---
 
@@ -527,6 +527,26 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     calls `observe`, the three kinds of handling that end without it, and why
     none of them changes a role or a term. Then explain what EXP-0041's H1 would
     show if one did, using the broken builds P1–P3 in its record.
+
+113. **The rule, tick by tick (v1.27):** in `power-loss-writes.trace` (persisting
+    first) and `power-loss-writes-later.trace` (answering early), follow the
+    third write from the leader's append to its application (t=74 to 86, and
+    t=58 to 62). Derive the 12 ticks against 4 from the disk delay and the
+    latency, and say which write each follower loses at the cut in the second
+    trace and why the cluster then applies another entry at index 4.
+114. **The self-count and the self-vote (v1.27):** using §10.2.1 (pp. 141–142)
+    and chapter 8 (p. 113), explain why a leader counts itself only for entries
+    its disk holds and a candidate its own vote only once synced, why neither
+    changes anything with two or more members, and what goes wrong for a server
+    alone in its configuration without the second (`DiskTest`'s
+    `aLoneCandidateCountsItsOwnVoteOnlyOnceSynced`).
+115. **A torn prefix (v1.27):** with `SplitMix64.stream(0, 4, node).nextLong(2)`
+    for n2 to n5 (1, 1, 0, 0), derive which followers keep the third write in
+    `PowerLossScenarioTest`'s torn run, and why no committed entry is lost there
+    although two followers lost it.
+116. **Why only two checks halt (v1.27):** name the two checks, show a run
+    answering early that reaches each, and explain why catching every failure
+    instead would let a missing write pass as a fault of the disk.
 
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.

@@ -3,7 +3,7 @@ title: "Deterministic event engine contract"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-24
+updated: 2026-11-10
 tags: [chronos]
 ---
 
@@ -77,6 +77,14 @@ since v0.3 one per node for `NodeContext.draw`, which Raft election timeouts use
 [ADR-0029](../05-decisions/0029-clocks-continued.md)): with a drift in the
 conditions, `SimulatedNetwork.driftClocks` draws each named node's rate once,
 in ascending node order, before the start; without drift it draws nothing.
+Since v1.27 each node also has a disk stream (disk domain 4,
+[ADR-0038](../05-decisions/0038-disks-and-lost-writes.md)) for
+`NodeContext.drawDisk`, created at the node's first draw from it: a server with a
+disk and torn writes draws once per recovery that had unsynced writes, with bound
+`n + 1` for its `n` unsynced writes, and nothing else draws from it; the footer's
+draw count includes it. The disk's only event source is the node timer `sync`,
+ordered like every timer, so a crash scheduled before a sync started comes first
+at a shared tick.
 Keying makes a consumer's
 draws independent of other consumers' activity and of creation order. Draw order
 inside a stream is part of the documented contract: for a linked send, the loss

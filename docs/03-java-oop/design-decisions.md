@@ -3,7 +3,7 @@ title: "OOP design decisions mapped to code"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-04
+updated: 2026-11-10
 tags: [chronos]
 ---
 
@@ -1397,6 +1397,44 @@ Message sizes, a bandwidth, snapshots in chunks, and an anchored
   session methods a click calls, so EXP-0041's way back measures the class the
   window uses. Its comparisons take the runs they compare as arguments, so a
   test can hand them a different run and see them count it.
+
+## v1.27: a collaborator for the disk, a decorator for the gate, and a sealed set of writes
+
+- **The disk as a collaborator, not a subclass.** `RaftNode` keeps its term,
+  vote, log, and snapshot as before and owns a package-private `Disk` (null
+  without one) that holds the image a crash would leave and the writes not yet
+  synced. A "durable node" subclass, or a node whose fields lived on the disk,
+  would have changed every read of the term or the log; with a collaborator the
+  in-memory fields stay the single source of truth for behavior, and the disk
+  only answers "what would a crash leave".
+- **`Write` as a sealed interface of records.** A term with its vote, an append,
+  a truncation, and a snapshot are four records under `sealed interface Write`;
+  `Image.after` replays them with one exhaustive `switch`, so a fifth kind of
+  write cannot be added without the replay handling it (the compiler refuses a
+  missing case). The records are values: a crash keeps a prefix of a list of
+  them, and a test builds them by hand.
+- **A check that a change was written.** Every sync replays the pending writes
+  on the last image and compares the result with an `Image` of the fields in
+  memory; a change made without a write fails there, explicitly, instead of
+  surfacing later as a lost write that was never lost. This is why seven write
+  sites can each be pinned by a test.
+- **The gate as a decorator of `NodeContext`.** Holding a server's sends while
+  its disk is dirty could have been a check at every `send` call (some hundred
+  of them). Instead each callback wraps its context in a private `Gate` that
+  delegates every method and diverts `send` to an outbox while the disk is
+  dirty; the sync flushes the outbox through the plain context. Without a disk,
+  or answering early, the callback gets the network's context itself, so the
+  old paths are untouched.
+- **A narrow exception type for the states Raft rules out.** The plan audit
+  showed that catching every `RuntimeException` under `persist=later` would turn
+  defects into counted halts. `ImpossibleState`, a package-private subclass of
+  `IllegalStateException` with one constructor, is thrown at exactly two checks;
+  `guarded` catches only it, and only answering early. Elsewhere it is still an
+  `IllegalStateException`, so the run fails as before.
+- **Randomness behind the network's interface.** The tear's draw goes through
+  `NodeContext.drawDisk`, a fourth keyed stream the network owns and counts,
+  rather than a generator in `RaftNode`: ADR-0007's rule of one stream per
+  consumer, and the footer's draw count, stay true.
 
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-04
+updated: 2026-11-10
 tags: [chronos]
 ---
 
@@ -268,6 +268,26 @@ plans record.
   configurations, saving the recording ahead, and snapshots of state for a
   faster click back in long runs.
 - [ ] v1.27 **disk faults:** durable writes that are not atomic or are lost.
+  Built: [ADR-0038](../05-decisions/0038-disks-and-lost-writes.md), an opt-in
+  disk per server (`disk=TICKS`) whose writes sync after a delay, a crash that
+  loses or tears (`torn=on`) the unsynced writes, the rule that a server
+  persists before it answers (the default; the leader's self-count and, from
+  the plan audit, the candidate's self-vote), answering early (`persist=later`)
+  with halts at two named checks only, the monitor following each disk,
+  `metrics disk`, disks in cluster lines, the demos, `lab`, scripts, and the
+  walkthrough, the `power-loss writes|election` demo, `DISK` marks on the time
+  axis, tests, four fixtures, and the
+  [v1.27 journal](../07-journal/2026-11-04-v1.27-disk-faults.md);
+  [EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md) drafted, not
+  run; the gate has not run. New candidates from its ADR: recovery that knows it
+  lost data (rejoining with a new identity, §3.8; abstaining from votes until
+  caught up, §11.7.3; protocol-aware recovery from replicas, FAST 2018),
+  corruption and latent sector errors, the leader's parallel write (§10.2.1), a
+  disk that writes at a rate or reorders, a laboratory control that cuts every
+  server's power at once, and a halted server drawn as stopped. Observed by the
+  builder, not fixed: with no leader the lab's toolbar label is wider, and at a
+  window 1367 pixels wide its last button (Send to selected) falls past the
+  window's edge.
 - [ ] v1.28 **replayable runs from files:** an event schema for persisted runs.
 
 ## Open owner and course items

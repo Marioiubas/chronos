@@ -122,6 +122,12 @@ without `seen=on`; four clients that write a key and read it back at the server 
 having each track the highest index it has seen so that a read waits for what its client saw, as in
 `java -jar build/chronos.jar read-back serializable seen=on regions=abbaa far=8`; `lab` also takes
 `seen=on` with clients; ADR-0036),
+`java -jar build/chronos.jar power-loss writes` (or `election`; every server loses power at once, right
+after the leader applies the third write or after the first leader is observed, and is back 20 ticks later,
+with a disk of 4 unless `disk=` names another; `persist=later` has servers answer before their writes are
+synced, as in `java -jar build/chronos.jar power-loss writes persist=later`, and `torn=on` has a crash keep
+a drawn prefix of the unsynced writes; the Raft demos and `lab` take `disk=TICKS`, `persist=first|later`,
+and `torn=on|off` too, the last two only with a disk; ADR-0038),
 `java -jar build/chronos.jar sessions stop` (or `reregister`; registered clients, one cut
 off longer than the session timeout, `expiry=T`, 60 by default; the Raft demos take
 `expiry=T` too; ADR-0023; `retried=on` retries the clients' registrations and keep-alives
@@ -160,7 +166,9 @@ evictions, the peak of open sessions, lost sessions, and retried keep-alives, AD
 `regions=LETTERS far=TICKS` right after `latency=` in cluster lines, all lines or none, and
 `metrics places` for messages between regions and the first leader, ADR-0035; `metrics seen` for
 reads below a client's own acknowledged write or below an answer it had heard, and held reads,
-ADR-0036).
+ADR-0036; `disk=TICKS [persist=first|later] [torn=on|off]` at the end of every cluster line or none, and
+`metrics disk` for syncs, writes lost, votes granted twice, terms led twice, lost commits, and halts,
+ADR-0038).
 Generated outputs stay in ignored `build/`;
 committed datasets live in `docs/06-experiments/data/` and are regenerated at a clean revision.
 `tools/LabWalkthrough.java` checks the real window manually (Xvfb in the cloud session).

@@ -85,6 +85,7 @@ java -jar build/chronos.jar partition majority-leader prevote=on
 java -jar build/chronos.jar stale-leader prevote=on checkquorum=on
 java -jar build/chronos.jar handover transfer
 java -jar build/chronos.jar catch-up snapshot=8
+java -jar build/chronos.jar power-loss writes persist=later
 java -jar build/chronos.jar ordering
 java -jar build/chronos.jar lab
 java -jar build/chronos.jar script src/test/fixtures/lab-session.script
@@ -230,6 +231,31 @@ t=301 NOTE n2 SnapshotInstalled[index=24, term=1]
 
 [EXP-0024](docs/06-experiments/EXP-0024-snapshots-catch-up.md) compares five
 thresholds in 1500 runs.
+
+`power-loss` (v1.27, [ADR-0038](docs/05-decisions/0038-disks-and-lost-writes.md))
+gives every server a disk whose writes become durable only at a sync, 4 ticks
+after the first unsynced write, and cuts every server's power at once, one tick
+after the leader applies the third write (`writes`) or one tick after the first
+leader is observed (`election`), for 20 ticks. Persisting first, the default, a
+server sends nothing while it has unsynced writes, and nothing acknowledged is
+lost. With `persist=later` servers answer at once: the followers acknowledge the
+third write and lose it at the cut, and the next leader's no-op takes its index
+([fixture](src/test/fixtures/power-loss-writes-later.trace)):
+
+```text
+t=62 TIMER n1 sync
+...
+t=62 NOTE n1 EntryApplied[index=4, term=1, command=x=3, request=n6#3, duplicate=false]
+...
+t=63 CRASH n1
+...
+t=83 NOTE n2 DiskRestored[kept=0, lost=1, term=1, vote=n1, lastIndex=3]
+...
+# power-loss variant=writes disk=4 persist=later off=63 on=83 lost=n2:1,n3:1,n4:1,n5:1 acknowledged=6 ... leaders=term1:n1,term2:n3 converged=yes invariants=7-violations
+```
+
+[EXP-0042](docs/06-experiments/EXP-0042-disks-and-lost-writes.md) registers
+9000 runs at three disk delays, with and without the rule.
 
 `java -jar build/chronos.jar lab` opens the laboratory window (it needs a display):
 - nodes are colored by role, and messages travel along the links;

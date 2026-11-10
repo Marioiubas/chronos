@@ -3,7 +3,7 @@ title: "Architecture overview"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-04
+updated: 2026-11-10
 tags: [chronos]
 ---
 
@@ -149,6 +149,24 @@ on its own.
   inputs, client messages, and a vote refused under the vote lease end without a
   note, and none of them changes a role or a term (ADR-0037's experiment tests
   it). A later change that steps down on an input must note it there.
+- Since v1.27 a server may have a disk
+  ([ADR-0038](../05-decisions/0038-disks-and-lost-writes.md)), and the disk lives
+  in `consensus`, not in the network: the network knows nothing of Raft's state
+  and never tells a server it crashed (ADR-0008), so a server applies its loss
+  when it recovers, which is equivalent because a crashed server does nothing in
+  between. `RaftNode` keeps its four durable fields and changes them at once; a
+  package-private `Disk` records each change as a write and holds the image a
+  crash would leave, and every sync replays the writes on the last image and
+  compares the result with memory. Persisting first, every callback's context is
+  wrapped in a private `Gate` that holds sends while the disk is dirty and
+  releases them in order at the sync; a callback that throws runs through
+  `guarded`, which halts a server answering early only on `ImpossibleState`. The
+  only randomness is the disk stream, `NodeContext.drawDisk` (domain 4 in
+  `SimulatedNetwork`, beside link 1, node 2, and clock 3); the only new event
+  source is the node timer `sync`. `experiment` gains the `disk` metric group,
+  cluster lines with a disk, and the timeline's rule after a lost write; `app`
+  gains `PowerLossScenario`; the lab's setup, scripts, and axis carry the disk
+  (`TimeAxis.Kind.DISK`, drawn by `TimeAxisCanvas`).
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).
@@ -164,6 +182,7 @@ on its own.
 | Per-node state | Each node's own `NodeBehavior` instance | None; distinct instances enforced |
 | Demo output | `ChronosApplication` and the scenarios (`RaftReport` for Raft lines) | Console only |
 | Per-node Raft state (durable and volatile) | Each `RaftNode` | Copies via `state()`, `log()`, `commitIndex()`, `appliedCommands()`; typed observations in the trace |
+| What a server's disk holds, its unsynced writes, and its held messages (ADR-0038) | Each `RaftNode`'s private `Disk` and outbox | `storedLog()`, `storedSnapshotIndex()`, `unsyncedWrites()`, `heldMessages()`, `halted()`; `DiskRestored` and `Halted` notes |
 | Lab run, recorded actions | `LabSession` (single writer, EDT only) | `ClusterView` snapshots; `LabScript` text |
 | Selection, message, play state | `LabController`, `LabPanel` | Swing widgets redrawn from the latest view |
 | Faults, inputs, and randomness | Scenario control on `SimulatedNetwork`; seeded keyed streams | Traced as `CRASH`/`RECOVER`/`PARTITION`/`HEAL`/`INPUT` lines; seed in the header |

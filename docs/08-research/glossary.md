@@ -3,7 +3,7 @@ title: "Working glossary"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-04
+updated: 2026-11-10
 tags: [chronos]
 ---
 
@@ -38,8 +38,14 @@ tags: [chronos]
 | Safety | Something invalid never happens under the model |
 | Liveness | Useful progress eventually occurs under explicitly stated assumptions |
 | Partition | Two sides that cannot reach each other in either direction until a heal (v0.4) |
-| Durable state | State retained by the modeled crash/recovery boundary |
-| Recovery | A crashed node restarts with its durable state (term, vote, log); everything else is reset (v0.4) |
+| Durable state | State retained by the modeled crash/recovery boundary; with a disk (v1.27), only what a sync made stable |
+| Recovery | A crashed node restarts with its durable state (term, vote, log); everything else is reset (v0.4). With a disk (v1.27) it restarts from what its disk holds, losing or tearing its unsynced writes (`DiskRestored`) |
+| Sync | The moment a server's disk makes every write so far durable: `disk` ticks of its own clock after its first write since the last sync, a timer named `sync` (ADR-0038) |
+| Unsynced write | A change to the term and vote, the log, or the snapshot made in memory and written, but not yet covered by a sync; a crash loses it (ADR-0038) |
+| Torn write | A crash that keeps a prefix of the unsynced writes, its length drawn from the server's disk stream, rather than none (`torn=on`, ADR-0038); writes tear between records, never inside one |
+| Persist first / persist later | Whether a server sends nothing while it has unsynced writes, and counts itself and its own vote only once synced (`persist=first`, Figure 3.1's rule, the default with a disk), or answers at once (`persist=later`, the hazard; ADR-0038) |
+| Halt | A server answering early that meets one of two states Raft rules out ("Two leaders in term", "Refusing to truncate committed entry") stops for the rest of the run (`Halted`); a violation (ADR-0038) |
+| Group commit | One sync covers every write made before it completes, however many (ADR-0038) |
 | Client command | A `ClientCommand` handed to a node as scenario input; only a leader accepts it, others reject it visibly |
 | Consistency check | A follower accepts AppendEntries only if its log has an entry at `prevLogIndex` with `prevLogTerm` |
 | Commit index | Highest log index known to be stored on a majority with a current-term entry at or above it; volatile |

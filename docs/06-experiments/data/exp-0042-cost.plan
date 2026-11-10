@@ -1,0 +1,18 @@
+# chronos-experiment/1 name=exp-0042-cost
+scenario pipeline-1
+scenario pipeline-4
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=1
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=1 persist=later
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=2
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=2 persist=later
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=4
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=4 persist=later
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=2 loss=0
+conditions jitter=2 loss=50
+chart client_finish
+chart syncs
+metrics clients
+metrics sessions
+metrics disk

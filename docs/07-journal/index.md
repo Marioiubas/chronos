@@ -3,7 +3,7 @@ title: "Development journal"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-04
+updated: 2026-11-10
 tags: [chronos]
 ---
 
@@ -48,6 +48,7 @@ explain-back observations separately from generated code explanations.
 - [2026-10-27 — v1.24 servers in regions and serializable reads](2026-10-27-v1.24-regions.md)
 - [2026-11-03 — v1.25 reads that follow what a client has seen](2026-11-03-v1.25-read-back.md)
 - [2026-11-04 — v1.26 a time axis in the laboratory](2026-11-04-v1.26-time-axis.md)
+- [2026-11-04 — v1.27 disks and lost writes](2026-11-04-v1.27-disk-faults.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

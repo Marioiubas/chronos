@@ -3,7 +3,7 @@ title: "Domain model and state ownership"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-11-04
+updated: 2026-11-10
 tags: [chronos]
 ---
 
@@ -74,6 +74,11 @@ tags: [chronos]
 | `QueryHeld` | ADR-0036: a server did not answer a query at once because it had applied less than its client had seen (a serializable query held, a local or lease query served by ReadIndex) | Value record implementing `Observation` |
 | `Reads.Before` | ADR-0036: what a client had seen when it sent a query (its highest acknowledged own write's first execution, its highest answer, whether the query was tracked), kept per client and sequence number by `Reads` | Value record |
 | `RaftNode.AppliedState` | ADR-0034: a server's state machine (keys, sessions and floors, registered sessions, commands executed), compared by the final-state check | Public value record |
+| `Disk` (+ `Write`: `TermAndVote`, `Append`, `Truncate`, `Install`; `Image`) | ADR-0038: a server's stable storage: the image a crash would leave (term, vote, snapshot, log), the writes not yet synced in the order made, a sync that replays them and fails on a change made without a write, and a restore that keeps a prefix | Package-private class owned by one `RaftNode`; a sealed interface of records; an immutable image |
+| private `RaftNode.Gate`, `HeldMessage`; `outbox`, `halted` | ADR-0038: the context that holds a server's sends while its disk has unsynced writes (persisting first), what it held in order, and whether a server answering early halted | Private decorator of `NodeContext`, record, and fields; the outbox is volatile, cleared at recovery |
+| `RaftNode.ImpossibleState` | ADR-0038: a state Raft rules out, met at one of two checks ("Two leaders in term", "Refusing to truncate committed entry"); the only failure that halts a server answering early | Package-private unchecked exception (an `IllegalStateException`) |
+| `DiskRestored`, `Halted` | ADR-0038: a recovery from what the disk kept (kept and lost writes, term, vote, last index); a server answering early that halted, with the check's message | Value records implementing `Observation` |
+| `PowerLossScenario` (+ `Variant`) | ADR-0038: every server loses power one tick after the third write is applied (`WRITES`) or the first leader is observed (`ELECTION`), and gets it back 20 ticks later | Application scenario (phased script) |
 
 [Current class diagram](../09-diagrams/current-class-diagram.md).
 
@@ -91,4 +96,9 @@ so a subclass hierarchy for node roles is not the default design.
 
 Keep persistent term/vote/log distinct from volatile role/timer/commit bookkeeping.
 A crash must not silently erase modeled durable state once recovery is supported.
+Since v1.27 (ADR-0038) the persistent fields have two forms when a server has a
+disk: the fields in memory, changed at once, and the `Disk`'s image, which holds
+only what a sync made durable; a crash keeps the image (or the image and a drawn
+prefix of the unsynced writes), never the fields. Without a disk the fields are
+the image, as before.
 See [system model](../04-distributed-systems/system-model.md).

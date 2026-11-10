@@ -1,0 +1,24 @@
+# chronos-experiment/1 name=exp-0042-power
+scenario power-loss-writes
+scenario power-loss-election
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=2
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=2 torn=on
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=2 persist=later
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=2 persist=later torn=on
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=4
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=4 torn=on
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=4 persist=later
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=4 persist=later torn=on
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=8
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=8 torn=on
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=later
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=later torn=on
+seeds 101-200
+conditions jitter=0 loss=0
+conditions jitter=1 loss=0
+chart lost_commits
+chart split_terms
+chart writes_lost
+metrics clients
+metrics sessions
+metrics disk

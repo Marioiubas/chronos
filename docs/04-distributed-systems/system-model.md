@@ -3,7 +3,7 @@ title: "Distributed-system and failure model"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-11-03
+updated: 2026-11-10
 tags: [chronos]
 ---
 
@@ -20,8 +20,13 @@ later deliveries to it are dropped. Its in-flight sends still arrive
 ([ADR-0008](../05-decisions/0008-timers-and-raft-elections.md)). **Implemented in
 v0.4** ([ADR-0009](../05-decisions/0009-replication-recovery-partitions.md)):
 - **Recovery.** A recovered node keeps the fields its behavior documents as
-  durable (for Raft: term, vote, log) and resets the volatile ones. Durable
-  writes are instantaneous and atomic.
+  durable (for Raft: term, vote, log) and resets the volatile ones. Without a
+  disk, durable writes are instantaneous and atomic. Since v1.27
+  ([ADR-0038](../05-decisions/0038-disks-and-lost-writes.md)) a Raft server may
+  have a disk: each durable change is a write that becomes stable only at a
+  sync, a fixed delay of the server's own ticks after its first unsynced write,
+  and a recovered server keeps what was synced, plus, with torn writes, a prefix
+  of the rest drawn from its disk stream; it observes `DiskRestored`.
 - **Partitions.** A partition splits the nodes into two sides that cannot reach
   each other in either direction, until a heal. Whether a message arrives is
   decided at its delivery time, so a message in flight across a new cut is
@@ -233,8 +238,10 @@ outcome, not an operating-system race. Byzantine/corrupt-message behavior is exc
 
 A crashed node stops processing. Recovery restores modeled durable term/vote/log
 state but resets explicitly defined volatile state. Persistent storage modeling must
-precede recovery claims. Disk flush latency, real process crashes, and power-loss
-semantics are separate from virtual node crashes.
+precede recovery claims. Since v1.27 (ADR-0038) a disk's flush latency and what a
+crash loses of unsynced writes are modeled (a power loss is every server crashing
+at one tick); real process crashes, corruption, latent sector errors, and a disk
+that loses data it synced long ago are not.
 
 Safety and liveness need different evidence. Arbitrary delay/partition cannot justify
 a promise of eventual leader election. Liveness experiments must state eventual

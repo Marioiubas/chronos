@@ -3,7 +3,7 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-11-04
+updated: 2026-11-10
 tags: [chronos]
 ---
 
@@ -11,8 +11,22 @@ tags: [chronos]
 
 ## Current state (2026-11-10)
 
-**v0.1 through v1.26 are complete; v1.27 is next.** The owner chose each
-milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.26 are complete; v1.27 is built and not yet gated.** The
+owner chose each milestone after the original roadmap ended at v1.0.
+- **v1.27 disks and lost writes (in progress):**
+  [ADR-0038](../05-decisions/0038-disks-and-lost-writes.md),
+  [EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md) (drafted with
+  its three plans, not run), and the
+  [v1.27 journal](../07-journal/2026-11-04-v1.27-disk-faults.md). Built on
+  v1.26's build after its build audit (`8d0e6e1`); and replayed onto the
+  work branch after v1.26's gate (`de8559d`). EXP-0042 must be pre-registered (pushed) before
+  any run on seeds 101–200, with one `report` per plan from a clean worktree;
+  C1 compares the control's run table with the committed
+  `exp-0026-pipeline-runs.csv`. Then the build audit, Xvfb walkthroughs with
+  `disk=4` and `disk=4 persist=later torn=on clients=2` (each crashes the leader
+  and must show a `DISK` mark), and the gate, which regenerates every committed
+  dataset without a disk and repeats a persist-first search with membership
+  changes down to one member.
 - **v1.26 a time axis in the laboratory:**
   [ADR-0037](../05-decisions/0037-time-axis-in-the-laboratory.md),
   [EXP-0041](../06-experiments/EXP-0041-time-axis.md) (pre-registered at

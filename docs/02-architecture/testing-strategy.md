@@ -3,7 +3,7 @@ title: "Testing and evidence strategy"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-04
+updated: 2026-11-10
 tags: [chronos]
 ---
 
@@ -1303,6 +1303,68 @@ would hide.
 - **Experiment:** EXP-0041 on the held-out seeds (2800 runs, 0 violations,
   0 mismatches over 1 066 800 ticks and 108 800 return points): H0–H3, C1,
   and C2 supported.
+
+## Disks and lost writes (v1.27, implemented)
+
+- **The server, against scripted peers** (`DiskTest`, every link latency 1, a
+  disk of 3): a follower's reply waits for its sync (t=2 writes, t=5 sync, t=6
+  arrival; at t=3 without a disk or answering early); a crash before the sync
+  loses the three writes and the reply, one at the sync's own tick scheduled
+  earlier loses them too, one after it nothing; a torn crash keeps the prefix
+  the disk stream draws (1 of 3, one draw more in the footer); answering early
+  forgets what it acknowledged; a lost vote granted twice only when answered
+  early; held replies leave in order at one sync; a repeated grant writes
+  nothing; a truncation and a snapshot as writes, and a lost configuration
+  entry forgotten at recovery.
+- **Self-counts** (the plan audit's M1): a server alone in its membership leads
+  at its sync (t=9), not at its timeout (t=6), and applies its no-op at the next
+  sync (t=12); crashed one tick after it stood, it keeps its term 0, stands
+  again, leads term 1 once (t=18), and the monitor reports nothing.
+- **Halting** (the plan audit's M2): answering early, a second leader of its
+  term and a truncation of an applied entry each halt the server with the
+  check's message, its last state note a follower, no timer or send after, and
+  through a recovery; persisting first or without a disk, the same states fail
+  the run; a leader told to time out and a message from a non-server fail the
+  run even answering early.
+- **The disk, the monitor, the cluster:** the disk's replay, its refusal of a
+  change made without a write, Figure 5.3's rule, and its restore; the monitor
+  on hand-built traces (a restored term and vote, a second leader, a leadership
+  of a term again, a torn restore, a halt); a crashed server's log and snapshot
+  index as its disk holds them.
+- **Configuration** (the plan audit's M3): the options need a disk; each of the
+  thirteen `RaftConfig` withers keeps the disk, its rule, and its tears, and
+  given its field's own value returns the same configuration; the command line's
+  option paths that apply withers after the disk (a lease bound, the drift and
+  sessions demos) keep it; the `lab` command's setup carries it into the
+  laboratory and its scripts.
+- **A property test:** five servers losing power at once at t=63 (seeds 1–10,
+  lost and torn): no violation persisting first, some answering early; a
+  one-server cluster and three servers removed down to one member, with crashes
+  aimed at every election, persisting first: no violation, and some crashes hit
+  a lone candidate whose vote was not yet synced.
+- **Plans, metrics, timeline** (`DiskPlanTest`): cluster lines with a disk, its
+  refusals and columns; the six disk metrics on a hand-built trace; the timeline
+  failing on two leaders unless a write was lost before, a lossless restore
+  after the loss keeping the tolerance, and the monitor still reporting the
+  split.
+- **Demo and command line** (`PowerLossScenarioTest`): the ticks of the
+  `power-loss` runs derived from their traces, torn prefixes from the draws,
+  the options and their refusals without a disk.
+- **Laboratory** (`DiskLabTest`, `LabPanelTest`): the header after the anchor,
+  its refusals; the axis's marks for a restore and a halt; nine mark colors.
+- **Network** (`DiskStreamTest`): the disk stream keyed by domain 4, counted in
+  the footer, refused outside a callback.
+- **Fixtures:** three `power-loss` traces and a disk plan's run table, checked
+  by hand and equal to the prototype's, in `verify`. Every earlier fixture is
+  unchanged (the fixtures' diff adds five files).
+- **By hand:** the walkthrough under Xvfb with a disk, persisting first and
+  answering early with torn writes and clients: it crashes the leader right
+  after a command and finds a `DISK` mark on the axis.
+- **Development evidence, not committed:** every committed plan with seeds
+  101–200 replaced by 1–100 gives the same tables and charts as v1.26's build;
+  EXP-0042's plans on seeds 1–100 give the planner's and the plan auditor's
+  tables; the plan audit's search harness, persisting first, finds no bad run.
+- **Experiment:** EXP-0042 on the held-out seeds (planned).
 
 ## Laboratory checks (v0.5, implemented)
 

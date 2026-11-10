@@ -3,7 +3,7 @@ title: "Raft invariants and evidence boundaries"
 type: reference
 status: implemented
 created: 2026-10-17
-updated: 2026-11-03
+updated: 2026-11-10
 tags: [chronos]
 ---
 
@@ -18,10 +18,10 @@ member's durable log at the end of a run. Evidence:
 
 | Property | Meaning | Monitored |
 |---|---|---|
-| Election safety | At most one elected leader per term; votes counted by distinct member ID | Trace, since v0.3; `RaftNode` also fails on a second same-term leader |
+| Election safety | At most one elected leader per term; votes counted by distinct member ID | Trace, since v0.3; `RaftNode` also fails on a second same-term leader, except that since v1.27 a server with a disk answering early halts there instead (`Halted`, a violation) |
 | Leader legitimacy | A leader was observed holding a majority of votes in its term (an extra check) | Trace, since v0.3 |
-| Term monotonicity | Current term never decreases through messages or recovery | Trace, since v0.3 |
-| Vote discipline | A member grants at most one candidate its vote in a term, retaining it across recovery | Trace, since v0.3 (recovery tested since v0.4) |
+| Term monotonicity | Current term never decreases through messages or recovery | Trace, since v0.3. Since v1.27 a server with a disk may recover with an earlier term than it held (`DiskRestored`): the monitor then checks it from the term its disk kept, so the loss is not itself a violation; persisting first, nothing it sent carried the lost term |
+| Vote discipline | A member grants at most one candidate its vote in a term, retaining it across recovery | Trace, since v0.3 (recovery tested since v0.4). Since v1.27, after a `DiskRestored` the server's votes in later terms are forgotten and its vote in the restored term is the one its disk kept; persisting first, a grant leaves only once its term and vote are synced, so no restore frees a vote anyone heard; `double_votes` counts grants answering early |
 | Leader append-only | Leader does not overwrite/remove its own log entries | By construction (only followers truncate); not separately monitored |
 | Log matching | Same index+term implies matching prefix | Final logs, since v0.4 |
 | Leader completeness | Committed entry is retained in leaders elected in later terms | Final logs, end-of-run form: every applied entry is on a majority and in the last leader's log |
@@ -34,6 +34,58 @@ member's durable log at the end of a run. Evidence:
 | Transfer discipline (v1.8, [ADR-0019](../05-decisions/0019-leadership-transfer.md); v1.22, [ADR-0033](../05-decisions/0033-automatic-transfer-target.md)) | A node starts a leadership transfer only while it leads that term, appends nothing until the transfer ends, and, since v1.22, transfers only to another member of its latest membership, whether the target was named or chosen | Trace, since v1.8 (leading the term, nothing appended while transferring); the target rule since v1.22 (a transfer to itself, or to a server outside its latest membership, is a violation; without memberships, a transfer to itself) |
 | FIFO client order (v1.17, [ADR-0028](../05-decisions/0028-fifo-client-order.md)) | A request whose entry names the client's write before it runs only after that write ran | Trace, since v1.17, per node incarnation: the write must be among those the incarnation ran, or those a snapshot it installed or restored covers. Duplicates and expired copies run nothing and are not checked. Not a full FIFO check: a write that names nobody is not checked, and `reordered_writes` measures order over first executions |
 | What a client has seen (v1.25, [ADR-0036](../05-decisions/0036-reads-that-follow-what-a-client-has-seen.md)) | A read whose query carried the highest index its client had seen is served at an index no lower than the first execution of any write of that client whose success the client had observed, and no lower than any answer to its reads it had observed, before it sent that query, in every read mode | Trace, since v1.25 (`Reads.Before`): "before" is trace order (the `CommandCompleted` or `QueryAnswered` precedes the query's `Sent`); an answer is judged by the attempt that was answered, linked through the delivered reply. Clients never recover, so the rule holds per client for the whole run. Untracked clients are measured (`missed_own_writes`, `backward_reads`), not checked; writes following reads hold by construction and are not monitored |
+
+**Disks (v1.27, [ADR-0038](../05-decisions/0038-disks-and-lost-writes.md); an
+argument, not a proof).** Claim: if every server persists before it answers,
+then whatever servers crash, at whatever ticks, with lost or torn unsynced
+writes, the run satisfies every property above.
+1. *Nothing anyone learned is lost.* A server with unsynced writes sends nothing
+   (the `Gate`), so every message it ever sent left when its disk held its whole
+   durable state; a crash loses only writes made since its last sync, which no
+   message reflects.
+2. *A restored state is one the server passed through.* The pending writes are
+   records in the order made, and a crash keeps the synced image plus a prefix of
+   them. Adopting a term (with its cleared vote), granting a vote, appending one
+   entry, and truncating a suffix are the formal specification's own steps
+   (Ongaro 2014, p. 113: implementations "may safely truncate the entries back to
+   front, one or more at a time"); a snapshot record is atomic by the rename
+   (§5.1.3) and drops its prefix after storing it (§5.1), in one record, so that
+   order cannot be inverted. By 1, the server had told nobody anything after that
+   state, so to the rest of the cluster the crash is indistinguishable from a
+   crash at that earlier instant, which Raft's proof covers.
+3. *Commitment counts only durable copies.* A follower acknowledges entries only
+   after its sync; a leader counts itself only for entries its disk holds
+   (§10.2.1); so a majority of match indexes is a majority of durable copies, and
+   crashes lose only unsynced writes. Leader Completeness and State Machine
+   Safety follow as in Raft.
+4. *A vote is never granted twice, its own included.* A grant leaves only once
+   `TermAndVote(T, C)` is durable, so a restore has term ≥ T and, at T, vote C.
+   A candidate's vote for itself is a vote given without a message: the
+   specification asks for it with a RequestVote to itself (p. 113: a server "does
+   not grant itself a vote in the same step. Instead, it requests its own vote
+   with an asynchronous RequestVote request message"), so the candidate counts it
+   toward a majority only once its disk holds it. With two or more members that
+   changes nothing, since a majority needs another answer and every message
+   waits for the sync; with one member alone in its configuration the server
+   leads at its sync, and a crash before it loses a term nobody led on. (The plan
+   audit found the gap: counting the vote at once, a lone server crashed within
+   the delay led its term a second time.)
+5. *A term never goes back as seen from outside:* any message carrying term T
+   left after T was durable.
+
+With earlier options: PreVote changes nothing durable; CheckQuorum hears a
+follower's replies later, by up to the delay; snapshots and their installation
+are one write each, a lost one leaving the older snapshot and the full log;
+membership changes, single and joint, are configuration entries, and a lost one
+is dropped at recovery and the server falls back to the membership its log then
+holds; in a one-member configuration the self-count and the self-vote are the
+whole majority, which item 4 covers; transfers' `TimeoutNow` waits behind pending
+writes; leases count from a round's start, which holding only delays, so they
+stay conservative. Evidence: scripted-peer tests, a property test persisting
+first under power cuts, a one-server cluster, and membership changes down to one
+member, and the plan audit's search (development seeds only). Answering early
+(`persist=later`), the same faults lose committed entries and split terms
+([EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md), planned).
 
 **Which configurations can be in use together (v1.21, an argument, not a
 proof).** A server uses the latest configuration in its log. Four facts follow
