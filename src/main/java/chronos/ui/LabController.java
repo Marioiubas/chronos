@@ -5,10 +5,12 @@ import chronos.core.SimTime;
 import chronos.visualization.ClusterView;
 import chronos.visualization.LabSession;
 import chronos.visualization.NodeView;
+import chronos.visualization.TimeAxis;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -24,9 +26,24 @@ import java.util.TreeSet;
  * <p>With clients (ADR-0022), "send to selected" on a client hands it an operation; only a
  * server can be crashed, recovered, or handed leadership, and a partition may cut clients off
  * with servers.
+ *
+ * <p>The time axis (ADR-0037) moves the run to a clicked tick ({@link #goTo}). Going back re-executes the run up to
+ * that tick, as Rewind does, but keeps the run it left as a recording ahead: stepping, playing, or a click ahead
+ * re-executes the recording's actions at their ticks, until the session reaches the recording's end. A control, Rewind,
+ * or Reset starts a new branch and drops the recording, and says so. Without a click on the axis there is never a
+ * recording, and every control behaves as before.
  */
 public final class LabController {
+    /** The end of a message whose control dropped the recording ahead (ADR-0037). */
+    static final String DROPPED = "; the run ahead was dropped";
+
     private LabSession session;
+    /**
+     * The run left by the latest click back on the axis, or null for none (ADR-0037). While it is not null,
+     * {@link #session} is its beginning: the same setup, its actions the recording's first ones, the recording's other
+     * actions later than now, and the recording's last tick later than now.
+     */
+    private LabSession ahead;
     private final TreeSet<NodeId> selection = new TreeSet<>();
     private final List<Runnable> listeners = new ArrayList<>();
     private ClusterView view;
@@ -76,20 +93,80 @@ public final class LabController {
         changed("");
     }
 
+    /** Advances {@code ticks}; along the recording ahead, if there is one, re-executing its actions (ADR-0037). */
     public void step(long ticks) {
-        attempt(() -> session.advance(ticks), "");
+        attempt(() -> {
+            if (ticks < 0) {
+                session.advance(ticks); // refused with the session's message, as before ADR-0037
+            }
+            forwardTo(session.now().ticks() + ticks);
+        }, "");
     }
 
-    /** Re-executes the run up to {@code ticks} earlier; actions after that point are dropped. */
+    /**
+     * Re-executes the run up to {@code ticks} earlier; actions after that point are dropped (ADR-0010), and so is any
+     * recording ahead (ADR-0037).
+     */
     public void rewind(long ticks) {
         long target = Math.max(0, session.now().ticks() - ticks);
-        attempt(() -> session = session.rewoundTo(new SimTime(target)), "Rewound to t=" + target);
+        String dropped = ahead != null ? DROPPED : "";
+        attempt(() -> {
+            session = session.rewoundTo(new SimTime(target));
+            ahead = null;
+        }, "Rewound to t=" + target + dropped);
     }
 
-    /** A new run with the same setup and no actions. */
+    /**
+     * Moves the run to {@code tick}, as a click on the time axis does (ADR-0037). Back: re-executes the recorded run up
+     * to that tick (ADR-0010's rewind) and keeps it as the recording ahead. Forward: re-executes the recording ahead up
+     * to that tick, and then, or without a recording, advances without actions. Nothing is recorded in the script but
+     * the actions re-executed.
+     */
+    public void goTo(long tick) {
+        if (tick < 0) {
+            throw new IllegalArgumentException("Ticks are not negative: " + tick);
+        }
+        long now = session.now().ticks();
+        if (tick < now) {
+            LabSession recorded = ahead != null ? ahead : session;
+            attempt(() -> {
+                session = recorded.rewoundTo(new SimTime(tick));
+                ahead = recorded;
+            }, "Back at t=" + tick + "; the run to t=" + recorded.now().ticks() + " is kept ahead");
+        } else if (tick > now) {
+            attempt(() -> forwardTo(tick), "At t=" + tick + (ahead != null && tick < ahead.now().ticks()
+                    ? "; the run to t=" + ahead.now().ticks() + " is kept ahead" : ""));
+        }
+    }
+
+    /** The run the time axis shows: the recording ahead if there is one, else the session's own run (ADR-0037). */
+    public TimeAxis axis() {
+        return TimeAxis.of(ahead != null ? ahead : session);
+    }
+
+    /** The last tick of the recording ahead, if a click back left one (ADR-0037). */
+    public OptionalLong aheadTo() {
+        return ahead == null ? OptionalLong.empty() : OptionalLong.of(ahead.now().ticks());
+    }
+
+    /** A new run with the same setup and no actions; any recording ahead is dropped (ADR-0037). */
     public void reset() {
+        String dropped = ahead != null ? DROPPED : "";
         session = new LabSession(session.setup());
-        changed("New run");
+        ahead = null;
+        changed("New run" + dropped);
+    }
+
+    /** Along the recording ahead up to its end, then without actions; drops the recording once it is reached. */
+    private void forwardTo(long tick) {
+        if (ahead != null) {
+            long along = Math.min(tick, ahead.now().ticks());
+            session.follow(ahead.script(), new SimTime(along));
+            if (along == ahead.now().ticks()) {
+                ahead = null;
+            }
+        }
+        session.advanceTo(new SimTime(tick));
     }
 
     public boolean canCrash() {
@@ -98,7 +175,7 @@ public final class LabController {
     }
 
     public void crashSelected() {
-        attempt(() -> session.crash(only()), "Crashed " + selectionText());
+        act(() -> session.crash(only()), "Crashed " + selectionText());
     }
 
     public boolean canRecover() {
@@ -107,7 +184,7 @@ public final class LabController {
     }
 
     public void recoverSelected() {
-        attempt(() -> session.recover(only()), "Recovered " + selectionText());
+        act(() -> session.recover(only()), "Recovered " + selectionText());
     }
 
     /** True when the selection is a non-empty proper subset of the nodes, clients included. */
@@ -116,7 +193,7 @@ public final class LabController {
     }
 
     public void partitionSelected() {
-        attempt(() -> session.partition(selection), "Partitioned " + selectionText() + " from the rest");
+        act(() -> session.partition(selection), "Partitioned " + selectionText() + " from the rest");
     }
 
     public boolean canHeal() {
@@ -124,7 +201,7 @@ public final class LabController {
     }
 
     public void heal() {
-        attempt(session::heal, "Healed");
+        act(session::heal, "Healed");
     }
 
     /** Sends to whichever node leads now and records that node; refuses if nobody leads. */
@@ -168,7 +245,7 @@ public final class LabController {
             return;
         }
         NodeId node = only();
-        attempt(() -> session.clock(node, rate), node + "'s clock runs at " + rate + "/1000");
+        act(() -> session.clock(node, rate), node + "'s clock runs at " + rate + "/1000");
     }
 
     public boolean canTransferToSelected() {
@@ -214,9 +291,9 @@ public final class LabController {
         }
         NodeId server = only();
         if (add) {
-            attempt(() -> session.addServer(leader.get(), server), "Asked " + leader.get() + " to add " + server);
+            act(() -> session.addServer(leader.get(), server), "Asked " + leader.get() + " to add " + server);
         } else {
-            attempt(() -> session.removeServer(leader.get(), server), "Asked " + leader.get() + " to remove " + server);
+            act(() -> session.removeServer(leader.get(), server), "Asked " + leader.get() + " to remove " + server);
         }
     }
 
@@ -232,7 +309,7 @@ public final class LabController {
             return;
         }
         NodeId target = only();
-        attempt(() -> session.transfer(leader.get(), target), "Asked " + leader.get() + " to transfer to " + target);
+        act(() -> session.transfer(leader.get(), target), "Asked " + leader.get() + " to transfer to " + target);
     }
 
     /** Asks whichever node leads now to hand its leadership to a target it chooses (ADR-0033). */
@@ -242,7 +319,7 @@ public final class LabController {
             changed("No leader now to transfer from");
             return;
         }
-        attempt(() -> session.autoTransfer(leader.get()), "Asked " + leader.get() + " to transfer to a target it chooses");
+        act(() -> session.autoTransfer(leader.get()), "Asked " + leader.get() + " to transfer to a target it chooses");
     }
 
     private void send(NodeId node, String command) {
@@ -251,7 +328,7 @@ public final class LabController {
             changed("Type a command first, for example x=1");
             return;
         }
-        attempt(() -> session.command(node, text),
+        act(() -> session.command(node, text),
                 (view.isServer(node) ? "Sent " + text + " to " : "Handed " + text + " to client ") + node);
     }
 
@@ -277,6 +354,25 @@ public final class LabController {
         } catch (IllegalArgumentException | IllegalStateException refused) {
             changed(refused.getMessage());
         }
+    }
+
+    /**
+     * A control: like {@link #attempt}; a control the session recorded starts a new branch and drops any recording
+     * ahead, even if the run then failed in it (ADR-0037). A control refused before it was recorded keeps the
+     * recording.
+     */
+    private void act(Runnable control, String success) {
+        String dropped = ahead != null ? DROPPED : "";
+        attempt(() -> {
+            int applied = session.actions().size();
+            try {
+                control.run();
+            } finally {
+                if (session.actions().size() != applied) {
+                    ahead = null;
+                }
+            }
+        }, success + dropped);
     }
 
     private void changed(String newMessage) {

@@ -2,12 +2,14 @@ package chronos.ui;
 
 import chronos.consensus.ReadMode;
 import chronos.core.NodeId;
+import chronos.core.SimTime;
 import chronos.visualization.LabAction;
 import chronos.visualization.LabScript;
 import chronos.visualization.LabSession;
 import chronos.visualization.LabSetup;
 import chronos.visualization.NodeView;
 import java.util.List;
+import java.util.OptionalLong;
 import java.util.Set;
 import chronos.testing.TestSupport.TestCase;
 import static chronos.testing.TestSupport.*;
@@ -16,6 +18,7 @@ import static chronos.testing.TestSupport.*;
 public final class LabControllerTest {
     private static final NodeId N1 = new NodeId(1);
     private static final NodeId N2 = new NodeId(2);
+    private static final NodeId N3 = new NodeId(3);
 
     public static List<TestCase> cases() {
         var suite = new LabControllerTest();
@@ -25,7 +28,10 @@ public final class LabControllerTest {
                 new TestCase("LabControllerTest.refusalsBecomeMessagesNotExceptions", suite::refusalsBecomeMessagesNotExceptions),
                 new TestCase("LabControllerTest.rewindAndResetStartOverDeterministically", suite::rewindAndResetStartOverDeterministically),
                 new TestCase("LabControllerTest.clientsTakeOperationsButNeitherCrashesNorTransfers", suite::clientsTakeOperationsButNeitherCrashesNorTransfers),
-                new TestCase("LabControllerTest.anAutomaticTransferNeedsOnlyALeader", suite::anAutomaticTransferNeedsOnlyALeader)
+                new TestCase("LabControllerTest.anAutomaticTransferNeedsOnlyALeader", suite::anAutomaticTransferNeedsOnlyALeader),
+                new TestCase("LabControllerTest.aClickBackKeepsTheRunAheadAndAClickForwardReplaysIt", suite::aClickBackKeepsTheRunAheadAndAClickForwardReplaysIt),
+                new TestCase("LabControllerTest.stepsFollowTheRunAheadAndControlsBranchFromIt", suite::stepsFollowTheRunAheadAndControlsBranchFromIt),
+                new TestCase("LabControllerTest.aClickBackToTickZeroKeepsTheActionsThere", suite::aClickBackToTickZeroKeepsTheActionsThere)
         );
     }
 
@@ -212,5 +218,115 @@ public final class LabControllerTest {
             controller.select(new NodeId(i), true);
         }
         assertFalse(controller.canPartition());
+    }
+
+    /** At t=60, after x=1 to the leader at t=40 and n2 crashed at t=60 (as in rewindAndResetStartOverDeterministically). */
+    private static LabController crashedAtSixty() {
+        var controller = controller();
+        controller.step(40);
+        controller.sendToLeader("x=1");
+        controller.step(20);
+        controller.select(N2, false);
+        controller.crashSelected();
+        return controller;
+    }
+
+    private void aClickBackKeepsTheRunAheadAndAClickForwardReplaysIt() {
+        // ADR-0037: back to t=45 re-executes the run to there, as Rewind does, and keeps the run to t=60 ahead.
+        var controller = crashedAtSixty();
+        var atSixty = controller.view();
+        String script = controller.script();
+        assertEquals(OptionalLong.empty(), controller.aheadTo());
+        assertEquals(60L, controller.axis().end());
+        controller.goTo(45);
+        assertEquals(45L, controller.view().now().ticks());
+        assertEquals("Back at t=45; the run to t=60 is kept ahead", controller.message());
+        assertEquals(OptionalLong.of(60), controller.aheadTo());
+        assertEquals(LabSession.replay(new LabScript(LabSetup.DEFAULT, LabScript.parse(script).actions().subList(0, 1),
+                new SimTime(45))).view(), controller.view());
+        assertEquals("t=40 command n1 x=1\nt=45 end\n", controller.script().substring(controller.script().indexOf('\n') + 1));
+        // The axis still shows the whole recorded run, crash included; the view shows t=45.
+        assertEquals(60L, controller.axis().end());
+        assertEquals(NodeView.Status.DOWN, controller.axis().status(N2, 60));
+        assertEquals(NodeView.Status.FOLLOWER, controller.view().node(N2).status());
+        // Further back: the recording stays the run to t=60, not the session at t=45.
+        controller.goTo(30);
+        assertEquals("Back at t=30; the run to t=60 is kept ahead", controller.message());
+        controller.goTo(50);
+        assertEquals("At t=50; the run to t=60 is kept ahead", controller.message());
+        // At its end the run is the one left, view and script, and nothing is ahead any more.
+        controller.goTo(60);
+        assertEquals("At t=60", controller.message());
+        assertEquals(atSixty, controller.view());
+        assertEquals(script, controller.script());
+        assertEquals(OptionalLong.empty(), controller.aheadTo());
+        // Beyond the run's end, and without a recording, a click runs on without actions; to the current tick nothing
+        // changes.
+        controller.goTo(70);
+        assertEquals(70L, controller.view().now().ticks());
+        assertEquals("At t=70", controller.message());
+        controller.goTo(70);
+        assertEquals(70L, controller.view().now().ticks());
+        assertThrows(IllegalArgumentException.class, () -> controller.goTo(-1));
+    }
+
+    private void stepsFollowTheRunAheadAndControlsBranchFromIt() {
+        // Back at t=55, ten steps re-execute the crash recorded at t=60: n2 is down again.
+        var controller = crashedAtSixty();
+        controller.goTo(55);
+        controller.step(10);
+        assertEquals(65L, controller.view().now().ticks());
+        assertEquals(NodeView.Status.DOWN, controller.view().node(N2).status());
+        assertTrue(controller.script().contains("t=60 crash n2\n"));
+        assertEquals(OptionalLong.empty(), controller.aheadTo());
+        // A negative step is refused with the session's message, as before, and keeps the recording.
+        controller.goTo(55);
+        controller.step(-1);
+        assertEquals("Cannot advance by a negative number of ticks", controller.message());
+        assertEquals(55L, controller.view().now().ticks());
+        assertEquals(OptionalLong.of(65), controller.aheadTo());
+        // A refused control keeps the run ahead; one that applies starts a new branch and drops it.
+        controller.select(N1, false);
+        controller.recoverSelected();
+        assertEquals("n1 is not down", controller.message());
+        assertEquals(OptionalLong.of(65), controller.aheadTo());
+        controller.sendToLeader("y=2");
+        assertEquals("Sent y=2 to n1; the run ahead was dropped", controller.message());
+        assertEquals(OptionalLong.empty(), controller.aheadTo());
+        controller.step(10);
+        assertEquals(NodeView.Status.FOLLOWER, controller.view().node(N2).status());
+        assertFalse(controller.script().contains("crash"));
+        assertEquals(65L, controller.axis().end());
+        // Rewind and Reset drop the run ahead too, as before ADR-0037, and say so.
+        controller.goTo(50);
+        controller.rewind(10);
+        assertEquals("Rewound to t=40; the run ahead was dropped", controller.message());
+        assertEquals(OptionalLong.empty(), controller.aheadTo());
+        assertEquals(40L, controller.axis().end());
+        controller.goTo(20);
+        controller.reset();
+        assertEquals("New run; the run ahead was dropped", controller.message());
+        assertEquals(OptionalLong.empty(), controller.aheadTo());
+        assertEquals(0L, controller.axis().end());
+    }
+
+    private void aClickBackToTickZeroKeepsTheActionsThere() {
+        // Two controls at t=0, then a click back to t=0: both are kept, as ADR-0010's rewind keeps actions at the tick.
+        var controller = controller();
+        controller.select(N3, false);
+        controller.crashSelected();
+        controller.select(N1, false);
+        controller.partitionSelected();
+        controller.step(30);
+        String script = controller.script();
+        controller.goTo(0);
+        assertEquals("Back at t=0; the run to t=30 is kept ahead", controller.message());
+        assertEquals("t=0 crash n3\nt=0 partition n1\nt=0 end\n",
+                controller.script().substring(controller.script().indexOf('\n') + 1));
+        assertEquals(NodeView.Status.DOWN, controller.view().node(N3).status());
+        assertEquals(List.of(N1), controller.view().partitionSide());
+        controller.goTo(30);
+        assertEquals(script, controller.script());
+        assertEquals(OptionalLong.empty(), controller.aheadTo());
     }
 }
