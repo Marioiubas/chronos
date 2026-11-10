@@ -1266,13 +1266,19 @@ would hide.
   second click back goes from the recording, a click ahead along it and at its
   end gives the same view and script; steps re-execute a recorded crash; a
   negative step, a refused control, and a click to the current tick keep the
-  recording; an applied control, Rewind 10, and Reset drop it and say so; a
-  click back to t=0 keeps the actions there.
+  recording (`aClickAtTheCurrentTickChangesNothing`, from the build audit: the
+  message stays what it was); an applied control, Rewind 10, and Reset drop it
+  and say so; a click back to t=0 keeps the actions there.
 - **Panel** (`LabPanelTest`, headless): pixels of lanes, cuts, actions, marks,
   the current tick, the recording faded and the current tick's own column
   plain, at five pixels a tick; a candidate's one tick visible in a compressed
   column; clicks, `tickAt`, the readout (also past a short run's end, and
-  `ahead` for a tick of the recording); zoom windows; the layout (the axis
+  `ahead` for a tick of the recording); from the build audit
+  (`theAxisEdgesFadeMarksAndLabelTermsAsTheAdrSays`), the readout at the
+  recording's last tick and over the lane names, a click on the plot's first
+  pixel, a faded mark of the recording, the white line between two spans of one
+  status, and a leader's term in its span; an axis as wide as an 800-pixel
+  viewport; zoom windows; the layout (the axis
   between the canvas and the event log); the axis's height bounded at ten lanes
   (the panel's preferred height equal with five and eight clients) and the
   frame clamped to the screen.

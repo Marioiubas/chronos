@@ -18,15 +18,17 @@ owner chose each milestone after the original roadmap ended at v1.0.
   [EXP-0041](../06-experiments/EXP-0041-time-axis.md) (drafted with its plan
   and four scripts, not run), and the
   [v1.26 journal](../07-journal/2026-11-04-v1.26-time-axis.md). Built on
-  v1.25's build after its build audit (`5c0f45e`); and replayed onto the
+  v1.25's build after its build audit (`5c0f45e`) and replayed onto the
   work branch after v1.25's gate (`35cecc3`). EXP-0041 must be pre-registered (pushed) before any run on
   seeds 101–200, with both commands (`report` and `axis-check`) from a clean
   worktree, and C1 on EXP-0030's committed plan; the power check (three broken
   `RaftNode` builds on seeds 1–10) can be repeated at the registered revision.
-  Then the build audit, Xvfb walkthroughs with no options, `clients=4
-  reads=serializable seen=on regions=abbaa far=8`, and `spares=1 leasevote=on
-  lease=1200 snapshot=4`, and the gate, which regenerates every committed
-  dataset with the axis unused.
+  The build audit is done (its width fix, three tests, and EXP-0041's wording
+  integrated); next EXP-0041's run, the probe record, Xvfb walkthroughs with no
+  options, `clients=4 reads=serializable seen=on regions=abbaa far=8`,
+  `spares=1 leasevote=on lease=1200 snapshot=4`, and one on a 1366x768 screen
+  (the only run that exercises the window's clamp), and the gate, which
+  regenerates every committed dataset with the axis unused.
 - **v1.25 reads that follow what a client has seen:**
   [ADR-0036](../05-decisions/0036-reads-that-follow-what-a-client-has-seen.md),
   [EXP-0040](../06-experiments/EXP-0040-reads-that-follow-what-a-client-has-seen.md)
@@ -243,8 +245,8 @@ v1.20, availability with client load, v1.21, membership continued, v1.22,
 transfers to an automatic target, v1.23, message sizes and chunked
 snapshots, v1.24, per-link latency (servers in regions) and serializable
 reads, and v1.25, reads that follow what a client has seen, are complete;
-v1.26, a graphical time axis in the laboratory, is next: built on v1.25's
-audited code and audited, with its build audit's fixes on its build branch;
+v1.26, a graphical time axis in the laboratory, is built, audited, and
+integrated, and its experiment and gate come next;
 v1.27, disk faults, is planned, audited, and being built; v1.28, replayable
 runs from files, is being planned.
 The owner and
