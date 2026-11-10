@@ -1,10 +1,12 @@
 import chronos.consensus.ReadMode;
 import chronos.core.NodeId;
+import chronos.core.SimTime;
 import chronos.network.NetworkConditions;
 import chronos.ui.LabController;
 import chronos.ui.LabWindow;
 import chronos.visualization.ClusterView;
 import chronos.visualization.EntryView;
+import chronos.visualization.LabAction;
 import chronos.visualization.LabScript;
 import chronos.visualization.LabSession;
 import chronos.visualization.LabSetup;
@@ -79,7 +81,10 @@ import javax.swing.SwingUtilities;
  * {@code seen=}, and the script's header carries {@code seen=on}; then the second client, which sits with server 2,
  * writes {@code w=1} and reads {@code w} at its home: the read must give 1, and any hold (a {@code QueryHeld} note in
  * the event log) is printed. Every walkthrough also checks that the saved script
- * parses back to the same text, its header included.
+ * parses back to the same text, its header included. At the end (ADR-0037) it clicks the time axis: back to the tick
+ * before the recorded partition, where the window must equal a headless replay of the script up to that tick; forward
+ * at the run's end, which must give the same view and script back; zoom in and out; and back again, where a command
+ * starts a new branch and drops the run kept ahead.
  *
  * <p>A walkthrough that fails disposes its window and exits with status 1, so a lost click
  * cannot leave the window, and the JVM, running.
@@ -209,6 +214,14 @@ public final class LabWalkthrough {
             frame = LabWindow.open(controller);
         });
         awaitReady();
+        var size = new AtomicReference<String>();
+        onEdt(() -> {
+            Rectangle usable = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+            size.set(frame.getWidth() + "x" + frame.getHeight() + " on a usable screen of " + usable.width + "x"
+                    + usable.height);
+        });
+        log.add("window " + size.get() + " (ADR-0037: clamped to the screen if larger)");
+        System.out.println(log.getLast());
         screenshot("open");
 
         startPlay();
@@ -444,6 +457,8 @@ public final class LabWalkthrough {
             screenshot("removed");
         }
 
+        walkTheAxis();
+
         var script = new AtomicReference<String>();
         var shown = new AtomicReference<ClusterView>();
         onEdt(() -> {
@@ -460,6 +475,95 @@ public final class LabWalkthrough {
         Files.write(out.resolve("walkthrough.log"), log, StandardCharsets.UTF_8);
         onEdt(frame::dispose);
         System.exit(parity && roundTrip ? 0 : 1);
+    }
+
+    /**
+     * ADR-0037: a click on the time axis goes back to the tick before the recorded partition; the window must show what a
+     * headless replay of the script up to that tick shows, with the run kept ahead. A click at the run's end comes back:
+     * the same view and the same script as before. Zoom in and out. Then back again, and a command there starts a new
+     * branch: the run ahead is dropped and the script ends with the command.
+     */
+    private void walkTheAxis() throws Exception {
+        var before = new AtomicReference<ClusterView>();
+        var beforeScript = new AtomicReference<String>();
+        onEdt(() -> {
+            before.set(controller.view());
+            beforeScript.set(controller.script());
+        });
+        long end = before.get().now().ticks();
+        LabScript recorded = LabScript.parse(beforeScript.get());
+        long target = recorded.actions().stream().filter(action -> action instanceof LabAction.Partition)
+                .mapToLong(action -> action.at().ticks()).findFirst().orElse(end / 2) - 1;
+        clickAxis(target, end);
+        var back = new AtomicReference<ClusterView>();
+        var ahead = new AtomicReference<String>();
+        onEdt(() -> {
+            back.set(controller.view());
+            ahead.set(controller.aheadTo().isPresent() ? Long.toString(controller.aheadTo().getAsLong()) : "none");
+        });
+        long at = back.get().now().ticks();
+        var kept = recorded.actions().stream().filter(action -> action.at().ticks() <= at).toList();
+        boolean backParity = LabSession.replay(new LabScript(recorded.setup(), kept, new SimTime(at)))
+                .view().equals(back.get());
+        note("clicked the time axis at t=" + target + " (ADR-0037): now t=" + at + ", the run to t=" + ahead.get()
+                + " kept ahead; the view equals a headless replay of the script up to t=" + at + ": " + backParity);
+        if (Math.abs(at - target) > 1 || !backParity || !ahead.get().equals(Long.toString(end))) {
+            throw new AssertionError("The click back went to t=" + at + " (aimed at " + target + "), ahead " + ahead.get()
+                    + ", parity " + backParity);
+        }
+        screenshot("axis-back");
+        clickAxis(end, end);
+        var again = new AtomicReference<ClusterView>();
+        var againScript = new AtomicReference<String>();
+        onEdt(() -> {
+            again.set(controller.view());
+            againScript.set(controller.script());
+        });
+        boolean returned = again.get().equals(before.get()) && againScript.get().equals(beforeScript.get());
+        note("clicked the axis at the run's end, t=" + end + ": the same view and script as before the click back: "
+                + returned);
+        if (!returned) {
+            throw new AssertionError("Coming forward along the run kept ahead did not give the run back");
+        }
+        screenshot("axis-forward");
+        click(button("Zoom in"));
+        click(button("Zoom in"));
+        settle();
+        screenshot("axis-zoomed");
+        click(button("Zoom out"));
+        click(button("Zoom out"));
+        clickAxis(target, end);
+        clickNode(1, false);
+        clickInto(textField());
+        selectAllAndType("b=1");
+        click(button("Send to selected"));
+        click(button("+10"));
+        settle();
+        var branched = new AtomicReference<String>();
+        onEdt(() -> branched.set("ahead " + (controller.aheadTo().isPresent() ? "kept" : "dropped") + ", script ends "
+                + controller.script().lines().filter(line -> !line.endsWith(" end")).reduce((first, last) -> last)
+                        .orElse("")));
+        note("back at t=" + target + " again, sent b=1 to n1 (a new branch), then +10: " + branched.get());
+        if (!branched.get().startsWith("ahead dropped") || !branched.get().endsWith(" command n1 b=1")) {
+            throw new AssertionError("A command after a click back must drop the run ahead: " + branched.get());
+        }
+        screenshot("axis-branch");
+    }
+
+    /** Clicks the middle of {@code tick}'s column on the time axis, whose whole window is ticks 0 to max(end, 99). */
+    private void clickAxis(long tick, long end) throws Exception {
+        var surface = new AtomicReference<JComponent>();
+        onEdt(() -> surface.set(find(frame.getContentPane(), component -> component.getClass().getName()
+                .startsWith("chronos.ui.TimeAxisCanvas"))));
+        Point origin = surface.get().getLocationOnScreen();
+        int plot = surface.get().getWidth() - 56 - 10; // TimeAxisCanvas.LABELS and RIGHT
+        long ticks = Math.max(end, 99) + 1;
+        int x = origin.x + 56 + (int) Math.round((tick + 0.5) * plot / ticks);
+        int y = origin.y + 18 + 16 + 8; // the first server's lane: TimeAxisCanvas.RULER, one ROW, half a ROW
+        robot.mouseMove(x, y);
+        robot.mousePress(InputEvent.BUTTON1_DOWN_MASK);
+        robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK);
+        settle();
     }
 
     /** Like {@link #note}, with the leader's membership and whether the node is outside it (ADR-0026). */
