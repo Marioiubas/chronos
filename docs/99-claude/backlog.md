@@ -258,8 +258,8 @@ plans record.
   never recorded; `axis FILE` and `axis-check PLAN [DIR]`, tests, five
   fixtures, the walkthrough's clicks, and the
   [v1.26 journal](../07-journal/2026-11-04-v1.26-time-axis.md);
-  [EXP-0041](../06-experiments/EXP-0041-time-axis.md) drafted, not run; the
-  gate has not run. **Left for later, unscheduled candidates:** regions drawn on
+  [EXP-0041](../06-experiments/EXP-0041-time-axis.md) run (H0–H3 supported);
+  the probe and the gate have not run. **Left for later, unscheduled candidates:** regions drawn on
   the cluster canvas (from v1.24) and a client's `seen` index in the inspector
   (from v1.25), both pointed at v1.26, were left out for scope: neither concerns
   time (ADR-0037's scope; the axis already shows each server's region letter and

@@ -1300,7 +1300,9 @@ would hide.
   101–200 replaced by 1–100 gives the same tables and charts as v1.25's build;
   EXP-0041's plan on seeds 1–100 gives the planner's and the plan auditor's
   tables; three broken `RaftNode` builds show H1 can fail on these runs.
-- **Experiment:** EXP-0041 on the held-out seeds (planned).
+- **Experiment:** EXP-0041 on the held-out seeds (2800 runs, 0 violations,
+  0 mismatches over 1 066 800 ticks and 108 800 return points): H0–H3, C1,
+  and C2 supported.
 
 ## Laboratory checks (v0.5, implemented)
 

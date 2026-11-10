@@ -15,16 +15,13 @@ tags: [chronos]
 owner chose each milestone after the original roadmap ended at v1.0.
 - **v1.26 a time axis in the laboratory (in progress):**
   [ADR-0037](../05-decisions/0037-time-axis-in-the-laboratory.md),
-  [EXP-0041](../06-experiments/EXP-0041-time-axis.md) (drafted with its plan
-  and four scripts, not run), and the
+  [EXP-0041](../06-experiments/EXP-0041-time-axis.md) (pre-registered at
+  `3440a48` and run: H0–H3 supported), and the
   [v1.26 journal](../07-journal/2026-11-04-v1.26-time-axis.md). Built on
   v1.25's build after its build audit (`5c0f45e`) and replayed onto the
-  work branch after v1.25's gate (`35cecc3`). EXP-0041 must be pre-registered (pushed) before any run on
-  seeds 101–200, with both commands (`report` and `axis-check`) from a clean
-  worktree, and C1 on EXP-0030's committed plan; the power check (three broken
-  `RaftNode` builds on seeds 1–10) can be repeated at the registered revision.
-  The build audit is done (its width fix, three tests, and EXP-0041's wording
-  integrated); next EXP-0041's run, the probe record, Xvfb walkthroughs with no
+  work branch after v1.25's gate (`35cecc3`). The build audit is done (its
+  width fix, three tests, and EXP-0041's wording integrated); next the probe
+  record, Xvfb walkthroughs with no
   options, `clients=4 reads=serializable seen=on regions=abbaa far=8`,
   `spares=1 leasevote=on lease=1200 snapshot=4`, and one on a 1366x768 screen
   (the only run that exercises the window's clamp), and the gate, which

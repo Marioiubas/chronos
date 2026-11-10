@@ -1,7 +1,7 @@
 ---
 title: "EXP-0041 — The time axis: does it show the run, and does the way back lead to the same run?"
 type: experiment
-status: planned
+status: verified
 created: 2026-11-04
 updated: 2026-11-10
 tags: [chronos]
@@ -155,7 +155,36 @@ rather than the controller) and, for seeds 1–10, the plan auditor's.
 
 ## Results
 
-Not run.
+Run on 2026-11-10 from a clean worktree at the pre-registration commit `3440a48` (pushed before the run), with
+Eclipse Temurin `25.0.4.1+1-LTS` on Linux 6.18, source digest `61db84e8…`. 2800 runs; datasets committed as
+`9078540` ([runs](data/exp-0041-runs.csv), [summary](data/exp-0041-summary.csv), and
+[axis](data/exp-0041-axis.csv)). C1's two diffs were run first and were empty. The hypotheses were then read with a
+scratch script that applies each one as written.
+
+| Hypothesis | Verdict | What the data show |
+|---|---|---|
+| H0 | Supported | 0 violations in all 2800 runs |
+| H1 | Supported | 0 status, leader, and side mismatches in all 2800 rows, over 1 066 800 ticks and 5 574 800 server-ticks |
+| H2 | Supported | `jump_equal` 1 in every row: each run stepped one tick at a time gave the trace and final view of its one-jump replay |
+| H3 | Supported | 0 mismatches at 108 800 return points: at each, the controller clicked back showed the view the run showed there, and after a step along the recording and a click at the run's end the script, view, and time axis were the run's, with no recording left |
+| C1 | Supported | `report` on EXP-0030's committed plan at `3440a48` gave `exp-0030-runs.csv` (600 runs) and `exp-0030-summary.csv` equal to the committed files below the provenance line |
+| C2 | Supported | `shifted_mismatches` equalled spans minus the servers (5, or 6 for the membership script and the recorded lease-vote script), and was above 0, in every row |
+
+**Reported as found, with no prediction:**
+- **Spans per run** (one status and term per server): 11 to 66, from 11 (`elections-long` and `writes-every-10`,
+  the first election only, under every condition) to 66 (the guarded script); by script, faults 21–57, guarded 22–66, clients 13–48, membership 14–63,
+  recorded lease vote 12–46, `writes-every-10` 11–22, `elections-long` 11–35.
+- **Marks per run:** 0 (`elections-long`) to 39 (`writes-every-10`, one per completed write); clients 3–30,
+  membership 7–19, the others 2–6.
+- **Return points by script:** faults and guarded 13 600 each, clients 14 800, membership 11 600, recorded lease vote
+  6800, `writes-every-10` 35 200, `elections-long` 13 200. The ticks, server-ticks, and return points equal the
+  development run's, as they must: every run of these scripts ends at its script's end tick.
+
+**What this does not show.** Seven scripts at seed-drawn timings and four conditions; the axis agrees with the view
+because every change of a role or term is noted by the end of its tick, which this run checks on these runs and does
+not prove for code paths they never reach (the development power table shows three such omissions caught on these
+scripts, two of them only where a scripted control or a client message reaches them); a click back re-executes from tick 0, so its cost grows with the tick; finite seeded runs, not a
+proof.
 
 ## Run history
 
@@ -163,3 +192,4 @@ Not run.
 |---|---|---|
 | 2026-11-04 | — | Planned; hypotheses committed before the first run |
 | 2026-11-10 | `70fce25` | Pre-registered: the record with the build audit's wording (`8d0e6e1`), the plan, and its four scripts, pushed before any run on seeds 101–200 |
+| 2026-11-10 | `3440a48` | Run on seeds 101–200 from the pre-registration commit (datasets `9078540`): H0–H3, C1, and C2 supported |
