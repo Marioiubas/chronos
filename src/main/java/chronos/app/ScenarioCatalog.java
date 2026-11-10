@@ -249,6 +249,15 @@ final class ScenarioCatalog {
             RaftConfig anchoring = config.withSnapshotAnchor(true);
             demos.add(catchUp(false, anchoring));
             demos.add(catchUp(true, anchoring));
+            // ADR-0038: every server loses power at once; the demo's own disk unless a cluster line names one.
+            for (PowerLossScenario.Variant variant : PowerLossScenario.Variant.values()) {
+                demos.add(new Named(RaftReport.name("power-loss-" + variant.label(), config), DEMO_SHAPE,
+                        PowerLossScenario.MINIMUM_NODES, (conditions, shape) -> {
+                            var run = PowerLossScenario.run(variant, shape.nodes(), shape.meshOr(RaftScenario.LATENCY),
+                                    shape.applyTo(config), conditions);
+                            return new ScenarioRun(run.cluster(), run.events());
+                        }));
+            }
         }
         return List.copyOf(demos);
     }

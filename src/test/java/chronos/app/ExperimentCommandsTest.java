@@ -109,6 +109,9 @@ public final class ExperimentCommandsTest {
             }
             names.add("catch-up" + suffix + "-anchor");
             names.add("catch-up-wide" + suffix + "-anchor");
+            // ADR-0038: the power-loss demos last in every configuration.
+            names.add("power-loss-writes" + suffix);
+            names.add("power-loss-election" + suffix);
         }
         assertEquals(names, ScenarioCatalog.demos().stream().map(scenario -> scenario.name()).toList());
         var loaded = ExperimentCommands.load(SMOKE);
@@ -431,8 +434,11 @@ public final class ExperimentCommandsTest {
         // ADR-0034: the anchored catch-up demos need three, like the others.
         assertEquals(16L, all.stream().filter(demo -> demo.name().endsWith("-anchor")).count());
         assertTrue(all.stream().filter(demo -> demo.name().endsWith("-anchor")).allMatch(demo -> demo.minimumNodes() == 3));
+        // ADR-0038: the power-loss demos need three.
+        assertEquals(16L, all.stream().filter(demo -> demo.name().startsWith("power-loss-")).count());
+        assertTrue(all.stream().filter(demo -> demo.name().startsWith("power-loss-")).allMatch(demo -> demo.minimumNodes() == 3));
         var demos = all.stream().filter(demo -> !demo.name().startsWith("drift-") && !demo.name().endsWith("-batchreads")
-                && !demo.name().endsWith("-anchor")).toList();
+                && !demo.name().endsWith("-anchor") && !demo.name().startsWith("power-loss-")).toList();
         assertEquals(List.of(3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 5, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
                 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3), demos.subList(0, 45).stream().map(Scenario::minimumNodes).toList());
         assertEquals(8 * 45, demos.size());

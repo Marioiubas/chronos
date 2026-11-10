@@ -1,0 +1,9 @@
+# chronos-experiment/1 name=experiment-disk
+scenario power-loss-writes
+scenario power-loss-election
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=4
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=4 persist=later
+cluster nodes=5 timeout=20-40 heartbeat=8 disk=4 persist=later torn=on
+seeds 1-2
+conditions jitter=0 loss=0
+metrics disk

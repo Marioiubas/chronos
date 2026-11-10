@@ -39,7 +39,9 @@ final class RaftReport {
                 + (config.sessionTimeout() > 0 ? "-expiry" + config.sessionTimeout() : "")
                 + (config.maxSessions() > 0 ? "-maxsessions" + config.maxSessions() : "")
                 + (config.leaseBound() > 0 ? "-lease" + config.leaseBound() : "")
-                + (config.batchReads() ? "-batchreads" : "") + (config.snapshotAnchor() ? "-anchor" : "");
+                + (config.batchReads() ? "-batchreads" : "") + (config.snapshotAnchor() ? "-anchor" : "")
+                + (config.diskDelay() > 0 ? "-disk" + config.diskDelay() : "") + (config.persistLater() ? "-later" : "")
+                + (config.tornWrites() ? "-torn" : "");
     }
 
     /**
