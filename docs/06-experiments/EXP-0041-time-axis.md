@@ -3,7 +3,7 @@ title: "EXP-0041 — The time axis: does it show the run, and does the way back 
 type: experiment
 status: planned
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-11-10
 tags: [chronos]
 ---
 
@@ -162,3 +162,4 @@ Not run.
 | Date | Revision | Outcome |
 |---|---|---|
 | 2026-11-04 | — | Planned; hypotheses committed before the first run |
+| 2026-11-10 | `70fce25` | Pre-registered: the record with the build audit's wording (`8d0e6e1`), the plan, and its four scripts, pushed before any run on seeds 101–200 |
