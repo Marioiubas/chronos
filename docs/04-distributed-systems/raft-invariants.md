@@ -85,7 +85,8 @@ stay conservative. Evidence: scripted-peer tests, a property test persisting
 first under power cuts, a one-server cluster, and membership changes down to one
 member, and the plan audit's search (development seeds only). Answering early
 (`persist=later`), the same faults lose committed entries and split terms
-([EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md), planned).
+([EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md): on seeds 101–200, 0 violations in 4 200 runs
+persisting first; answering early, lost commits in up to 100 and split terms in up to 99 runs of 100).
 
 **Which configurations can be in use together (v1.21, an argument, not a
 proof).** A server uses the latest configuration in its log. Four facts follow

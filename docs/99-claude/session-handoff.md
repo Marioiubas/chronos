@@ -15,15 +15,12 @@ tags: [chronos]
 owner chose each milestone after the original roadmap ended at v1.0.
 - **v1.27 disks and lost writes (in progress):**
   [ADR-0038](../05-decisions/0038-disks-and-lost-writes.md),
-  [EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md) (drafted with
-  its three plans, not run), and the
+  [EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md) (pre-registered
+  at `54bb9ce` and run: H0–H4 and H6 supported, H5 not), and the
   [v1.27 journal](../07-journal/2026-11-04-v1.27-disk-faults.md). Built on
   v1.26's build after its build audit (`8d0e6e1`) and replayed onto the
-  work branch after v1.26's gate (`de8559d`). EXP-0042 must be pre-registered (pushed) before
-  any run on seeds 101–200, with one `report` per plan from a clean worktree;
-  C1 compares the control's run table with the committed
-  `exp-0026-pipeline-runs.csv`. The build audit is done (a limit and its test,
-  two tests, and EXP-0042's wording integrated); next EXP-0042's run, the probe
+  work branch after v1.26's gate (`de8559d`). The build audit is done (a limit
+  and its test, two tests, and EXP-0042's wording integrated); next the probe
   record, Xvfb walkthroughs with `disk=4` and `disk=4 persist=later torn=on
   clients=2` (each crashes the leader and must show a `DISK` mark), and the
   gate, which regenerates every committed dataset without a disk and repeats a

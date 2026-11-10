@@ -278,8 +278,8 @@ plans record.
   walkthrough, the `power-loss writes|election` demo, `DISK` marks on the time
   axis, tests, four fixtures, and the
   [v1.27 journal](../07-journal/2026-11-04-v1.27-disk-faults.md);
-  [EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md) drafted, not
-  run; the gate has not run. New candidates from its ADR: recovery that knows it
+  [EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md) run (H0–H4 and
+  H6 supported, H5 not); the probe and the gate have not run. New candidates from its ADR: recovery that knows it
   lost data (rejoining with a new identity, §3.8; abstaining from votes until
   caught up, §11.7.3; protocol-aware recovery from replicas, FAST 2018),
   corruption and latent sector errors, the leader's parallel write (§10.2.1), a

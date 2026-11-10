@@ -1372,7 +1372,9 @@ would hide.
   101–200 replaced by 1–100 gives the same tables and charts as v1.26's build;
   EXP-0042's plans on seeds 1–100 give the planner's and the plan auditor's
   tables; the plan audit's search harness, persisting first, finds no bad run.
-- **Experiment:** EXP-0042 on the held-out seeds (planned).
+- **Experiment:** EXP-0042 on the held-out seeds (9000 runs): H0–H4, H6, C1,
+  and C2 supported; H5 not supported (one seed's writes cost less than two
+  whole syncs each, by group commit).
 
 ## Laboratory checks (v0.5, implemented)
 

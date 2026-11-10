@@ -1,7 +1,7 @@
 ---
 title: "EXP-0042 — Disks: does persisting before answering keep Raft safe when the power fails, and what does it cost?"
 type: experiment
-status: planned
+status: verified
 created: 2026-11-10
 updated: 2026-11-10
 tags: [chronos]
@@ -164,7 +164,47 @@ Counts are runs out of 100 per group (scenario, cluster line, conditions). In H1
 
 ## Results
 
-Not run.
+Run on 2026-11-10 from a clean worktree at the pre-registration commit `54bb9ce` (pushed before the run), with
+Eclipse Temurin `25.0.4.1+1-LTS` on Linux 6.18, source digest `408ebd38…`. 9000 runs; datasets committed as
+`e70d6b4` (runs and summaries of [the power plan](data/exp-0042-power-runs.csv), [the cost plan](data/exp-0042-cost-runs.csv),
+and [the control](data/exp-0042-control-runs.csv)). C1's comparison was run first and was empty. The hypotheses were
+then read with a scratch script that applies each one as written.
+
+| Hypothesis | Verdict | What the data show |
+|---|---|---|
+| H0 | Supported | 0 runs of the 4 200 persisting first with a violation, a lost commit, a split term, a vote granted twice, or a halt |
+| H1 | Supported | Runs with a lost commit, `power-loss-writes` answering early with lost writes: 0 and 0 at `disk=2` (jitter 0, 1); 66 and 21 at `disk=4` (at least 40, 15); 100 and 99 at `disk=8` (all 100, at least 80) |
+| H2 | Supported | Runs with a split term, `power-loss-election` answering early with lost writes: 0 and 0 at `disk=2`; 57 and 15 at `disk=4` (at least 30, 5); 99 and 98 at `disk=8` (at least 80 each) |
+| H3 | Supported | In all 4 800 power runs a violation came exactly with a lost commit, a split term, or a halt; every run with a violation, a lost commit, or a split term had lost writes; no server halted; every split term at `disk=4` came with a vote granted twice |
+| H4 | Supported | Torn writes never gave more runs with a lost commit or split term than lost writes, in any of the 12 groups (at `disk=8`, jitter 0: 16 against 100 lost commits, 22 against 99 split terms) |
+| H5 | **Not supported** | 598 of the 600 runs at jitter 0 persisting first were at least `32·disk` (`pipeline-1`) or `8·disk` (`pipeline-4`) later than the control, 468 exactly at the bound and 130 above it; one seed (124) at `disk=4` was 3 ticks under it in both scenarios (125 against 128, 29 against 32). See below |
+| H6 | Supported | Persisting first, every client finished by t=300 at `disk=2`; at `disk=8`, 87 and 94 (`writes`, jitter 0 and 1) and 67 and 82 (`election`) of 100 did not with lost writes, 87, 94, 66, and 76 with torn writes (at least 50) |
+| C1 | Supported | `exp-0042-control`'s 600 rows equal the committed `exp-0026-pipeline-runs.csv` rows of `pipeline-1` and `pipeline-4`, cell for cell |
+| C2 | Supported | All 1 800 cost runs answering early equal the control's run of the same scenario, seed, and conditions in the eight columns |
+
+**Why H5 failed.** The derivation behind the bound counts one sync per write on every server: a write waits for the
+leader's sync, its `AppendEntries` for each follower's, two whole syncs, `2·disk` ticks per write. Group commit (D3)
+lets a write join a sync already pending. In seed 124 at `disk=4` that happened once on every server: the run made 85
+syncs instead of 90 (`pipeline-1`) and 25 instead of 30 (`pipeline-4`), and the client finished 3 ticks under the
+bound. Across all 600 runs, these two are the only ones with fewer syncs than one per write per server, and the only
+ones under the bound; the 130 above it include all 34 runs with more syncs (a later election, a retry). No development run (seeds
+1–100) had fewer syncs, so the record's condition ("exact … for runs whose leader is elected before the client starts
+and whose writes are not retried; on the others the bound rests on the disk only delaying") missed this case: the
+disk only delays a run against no disk, but a shared sync can make one write cheaper than two whole syncs. So
+`2·disk` per write is the rule's usual cost (468 of 600 runs exactly), not a lower bound.
+
+**Reported as found, with no prediction:**
+- **The first leader** (median tick, jitter 0 and 1): 26 and 27 answering early at every delay; persisting first, 30
+  and 31 at `disk=2`, 34 and 36 at `disk=4`, 46 and 65 at `disk=8`.
+- **Lost writes persisting first** (runs of 100 with any): in `power-loss-election` 98 to 100 with lost writes and
+  45 to 55 with torn ones, at every delay; in `power-loss-writes` 0 at `disk=2`, 0 or 1 at `disk=4`, and 31 to 57 at
+  `disk=8`. None led to a violation (H0).
+- **Votes granted twice answering early** (runs of 100): 72 and 35 at `disk=4` and 74 and 71 at `disk=8` in
+  `power-loss-election` with lost writes (jitter 0, 1); 0 in `power-loss-writes`.
+
+**What this does not show.** Two power-loss scenarios that cut every server at once, five servers, one placement,
+two jitters, no loss; one disk delay per run and the same on every server; no recovery that knows it lost data;
+finite seeded runs, not a proof.
 
 ## Run history
 
@@ -172,3 +212,4 @@ Not run.
 |---|---|---|
 | 2026-11-10 | — | Planned; hypotheses committed before the first run |
 | 2026-11-10 | `84b1aa4` | Pre-registered: the record with the build audit's wording (`576e1a5`) and the three plans, pushed before any run on seeds 101–200 |
+| 2026-11-10 | `54bb9ce` | Run on seeds 101–200 from the pre-registration commit (datasets `e70d6b4`): H0–H4, H6, C1, and C2 supported; H5 not supported (one seed under its bound, by group commit) |
