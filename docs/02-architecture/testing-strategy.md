@@ -1437,6 +1437,14 @@ would hide.
   auditor re-derived those).
 - **Probe:** 98 mutants; every one killed by `test` or `verify` but X9 and B5
   (equivalent) and X14 (harmless); RY5 and B7 by assertions added after it.
+- **From the build audit:** a file with its fields in another order, a lone
+  carriage return, or a number out of its field's range is refused with its
+  line (`RunFileTest.anotherFieldOrderOrANumberOutOfRangeIsRefusedWithItsLine`);
+  text is digested as UTF-8 (`textIsDigestedAsUtf8`); a control the run never
+  executed is left out of the replay at the controls' ticks
+  (`RunCommandsTest.aControlThatNeverRanIsNotReplayedAtItsTick`); `record`
+  refuses `scenario=` or `seed=` for a script, an unreadable input, and a
+  filter that matches no run, with its usage, before anything runs.
 - **Experiment:** EXP-0043 on the held-out seeds (planned).
 
 ## Laboratory checks (v0.5, implemented)

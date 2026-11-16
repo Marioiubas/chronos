@@ -40,7 +40,7 @@ bandwidths:
 
 **This experiment runs only after every experiment registered before it has run.** It executes every plan's held-out
 runs and writes their run tables, which would show a pending experiment's results before its own run. At the time of
-writing EXP-0038 to EXP-0041 have run on the work branch and committed their run tables; EXP-0042's three plans have not.
+writing EXP-0038 to EXP-0042 have all run on the work branch and committed their run tables (EXP-0042's at `e70d6b4`).
 Each loop below also guards this mechanically: it skips a plan on seeds 101-200 whose own run table is not committed, and
 prints `WAITING NAME`.
 
