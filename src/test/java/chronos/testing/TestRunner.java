@@ -75,6 +75,7 @@ import chronos.simulation.DeterministicSchedulerTest;
 import chronos.simulation.SplitMix64Test;
 import chronos.ui.LabControllerTest;
 import chronos.ui.LabPanelTest;
+import chronos.ui.RunLabTest;
 import chronos.visualization.ClusterViewTest;
 import chronos.visualization.LabScriptTest;
 import chronos.visualization.LabClientsTest;
@@ -159,6 +160,7 @@ public final class TestRunner {
         cases.addAll(ClusterSetupTest.cases());
         cases.addAll(RunFileTest.cases());
         cases.addAll(RunCommandsTest.cases());
+        cases.addAll(RunLabTest.cases());
         cases.addAll(ClusterShapeTest.cases());
         cases.addAll(RegionsTest.cases());
         cases.addAll(ExperimentPlanTest.cases());

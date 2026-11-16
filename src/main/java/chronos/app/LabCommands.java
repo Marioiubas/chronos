@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
 
@@ -81,9 +82,32 @@ final class LabCommands {
         return controller;
     }
 
+    /**
+     * What {@code lab} opens (ADR-0039): a new run of {@code setup}, or a recorded {@code run} read from a run file, and
+     * where Save run writes, if anywhere. Exactly one of the setup and the run is present.
+     */
+    record Start(Optional<LabSetup> setup, Optional<LabScript> run, Optional<Path> out) {
+        Start {
+            if (setup.isPresent() == run.isPresent()) {
+                throw new IllegalArgumentException("The laboratory opens a new run or a recorded one");
+            }
+        }
+    }
+
+    /**
+     * The controller the window opens on: a new session of the setup, or tick 0 of the recorded run with the rest ahead
+     * (ADR-0039), saving runs to {@code out} if it is given.
+     */
+    static LabController controller(Start start) {
+        LabController controller = start.run().map(LabController::following)
+                .orElseGet(() -> new LabController(new LabSession(start.setup().orElseThrow())));
+        start.out().ifPresent(file -> controller.saveWith(ChronosApplication.runSaver(file)));
+        return controller;
+    }
+
     /** Opens the window on the Event Dispatch Thread; the program ends when it is closed. */
-    static void open(LabSetup setup) {
-        SwingUtilities.invokeLater(() -> LabWindow.open(new LabController(new LabSession(setup))));
+    static void open(Start start) {
+        SwingUtilities.invokeLater(() -> LabWindow.open(controller(start)));
     }
 
     private static void onEventDispatchThread(Runnable work) {

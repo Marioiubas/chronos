@@ -11,6 +11,9 @@ import chronos.network.Control;
 import chronos.network.NetworkConditions;
 import chronos.network.Topology;
 import chronos.testing.TestSupport.TestCase;
+import chronos.ui.LabController;
+import chronos.visualization.LabScript;
+import chronos.visualization.LabSession;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -45,6 +48,7 @@ public final class RunCommandsTest {
                 new TestCase("RunCommandsTest.replayCheckMeasuresEveryRunOfAPlan", suite::replayCheckMeasuresEveryRunOfAPlan),
                 new TestCase("RunCommandsTest.aControlOneTickAheadIsAheadBesideOneForItsOwnTick",
                         suite::aControlOneTickAheadIsAheadBesideOneForItsOwnTick),
+                new TestCase("RunCommandsTest.theLaboratoryOpensAndSavesRunFiles", suite::theLaboratoryOpensAndSavesRunFiles),
                 new TestCase("RunCommandsTest.commandLinesAreCheckedBeforeAnythingRuns",
                         suite::commandLinesAreCheckedBeforeAnythingRuns)
         );
@@ -262,6 +266,46 @@ public final class RunCommandsTest {
         assertTrue(plainFile.matches(plainFile.replayAtTheirTicks()));
     }
 
+    private void theLaboratoryOpensAndSavesRunFiles() {
+        Path dir = fresh("lab");
+        Path out = dir.resolve("saved.run");
+        LabScript script = LabCommands.read(SCRIPT.toString());
+        assertEquals("Saved the run to t=200 in " + out, RunCommands.save(LabSession.replay(script), out, TESTS));
+        assertEquals(script, RunCommands.openable(out));
+        // A saved run whose recorded trace is not the one its script replays to does not open.
+        RunFile file = RunCommands.parse(out);
+        List<String> trace = new ArrayList<>(file.trace().orElseThrow());
+        trace.set(1, trace.get(1) + " ");
+        var other = new RunFile(file.name(), file.provenance(), file.lab(), file.cluster(), file.controls(), file.end(),
+                file.events(), file.draws(), trace.size(), RunFile.sha256(RunFile.text(trace)), Optional.of(trace));
+        Path changed = dir.resolve("changed.run");
+        write(changed, other.format());
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> RunCommands.openable(changed)).getMessage()
+                .contains("the laboratory's replay of it gives another trace"));
+        // A demo's run does not open in the laboratory.
+        Path demos = fresh("lab-demo");
+        RunCommands.record(SMOKE, demos, FULL, Optional.of("raft"), OptionalLong.of(1), TESTS);
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> RunCommands.openable(
+                demos.resolve("smoke-00001.run"))).getMessage().contains("was not written by the laboratory"));
+
+        // lab FILE.run out=FILE, as the command line reads it (the plan audit's m5): the window's controller starts at
+        // tick 0 with the run ahead, Save run is enabled, and it writes the whole run, which opens again.
+        Path again = dir.resolve("again.run");
+        LabController opened = ChronosApplication.labController(List.of(out.toString(), "out=" + again));
+        assertEquals(0L, opened.view().now().ticks());
+        assertEquals(OptionalLong.of(200), opened.aheadTo());
+        assertTrue(opened.canSave());
+        opened.step(20);
+        opened.save();
+        assertEquals("Saved the run to t=200 in " + again, opened.message());
+        assertEquals(script, RunCommands.openable(again));
+        // Without out=FILE nothing is saved; a new run of the setup's options takes out=FILE too.
+        assertFalse(ChronosApplication.labController(List.of(out.toString())).canSave());
+        LabController fresh = ChronosApplication.labController(List.of("seed=3", "out=" + dir.resolve("new.run")));
+        assertTrue(fresh.canSave());
+        assertEquals(OptionalLong.empty(), fresh.aheadTo());
+    }
+
     private static String flag(boolean value) {
         return value ? "1" : "0";
     }
@@ -295,6 +339,10 @@ public final class RunCommandsTest {
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("replay-check", List.of()));
         assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("replay-check",
                 List.of(SMOKE.toString(), "a", "b")));
+        // The laboratory opens a run file only alone, with out=FILE at most, and only one it can open.
+        assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("lab", List.of("a.run", "seed=1")));
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("lab",
+                List.of(DIR.resolve("missing.run").toString()))).getMessage().startsWith("Cannot read "));
     }
 
     private static Path fresh(String name) {

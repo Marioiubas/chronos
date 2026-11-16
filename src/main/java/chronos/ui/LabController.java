@@ -3,6 +3,7 @@ package chronos.ui;
 import chronos.core.NodeId;
 import chronos.core.SimTime;
 import chronos.visualization.ClusterView;
+import chronos.visualization.LabScript;
 import chronos.visualization.LabSession;
 import chronos.visualization.NodeView;
 import chronos.visualization.TimeAxis;
@@ -13,6 +14,7 @@ import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Function;
 
 /**
  * The laboratory's UI state and the only place buttons reach the session (ADR-0010).
@@ -32,6 +34,10 @@ import java.util.TreeSet;
  * re-executes the recording's actions at their ticks, until the session reaches the recording's end. A control, Rewind,
  * or Reset starts a new branch and drops the recording, and says so. Without a click on the axis there is never a
  * recording, and every control behaves as before.
+ *
+ * <p>Run files (ADR-0039): a controller can start at tick 0 of a recorded run with the rest as the recording ahead
+ * ({@link #following}), and Save run hands the run the window holds to a saver the laboratory was given
+ * ({@link #saveWith}); the file I/O stays in the saver, outside {@code ui}.
  */
 public final class LabController {
     /** The end of a message whose control dropped the recording ahead (ADR-0037). */
@@ -48,10 +54,64 @@ public final class LabController {
     private final List<Runnable> listeners = new ArrayList<>();
     private ClusterView view;
     private String message = "";
+    /** ADR-0039: writes a run where the laboratory was told to save it and says where, or null without one. */
+    private Function<LabSession, String> saver;
 
     public LabController(LabSession session) {
         this.session = Objects.requireNonNull(session, "session");
         this.view = session.view();
+    }
+
+    /**
+     * A controller at tick 0 of a recorded {@code run}, with the rest of the run as the recording ahead (ADR-0037,
+     * ADR-0039): Step, Play, and clicks on the time axis follow it, a control branches off it. The actions at tick 0
+     * are applied, as a click back to tick 0 applies them. A run that ends at tick 0 has nothing ahead.
+     */
+    public static LabController following(LabScript run) {
+        LabSession recorded = LabSession.replay(run);
+        if (run.end().ticks() == 0) {
+            var controller = new LabController(recorded);
+            controller.changed("Opened a run that ends at t=0");
+            return controller;
+        }
+        var controller = new LabController(recorded.rewoundTo(SimTime.ZERO));
+        controller.ahead = recorded;
+        controller.changed("Opened a run to t=" + run.end().ticks() + ": step, play, or click the time axis to follow"
+                + " it");
+        return controller;
+    }
+
+    /**
+     * Lets Save run write the run the window holds through {@code saver} (ADR-0039), which returns the message to show:
+     * the recording ahead if there is one, which the session begins, else the session's own run.
+     */
+    public void saveWith(Function<LabSession, String> saver) {
+        this.saver = Objects.requireNonNull(saver, "saver");
+        changed(message);
+    }
+
+    /** True when the laboratory was told where to save runs. */
+    public boolean canSave() {
+        return saver != null;
+    }
+
+    /**
+     * Saves the run the window holds (ADR-0039): the recording ahead if any, else the session's run so far. A saver
+     * that cannot write says why, and the reason becomes the message.
+     */
+    public void save() {
+        if (saver == null) {
+            changed("Start the laboratory with out=FILE to save its runs");
+            return;
+        }
+        LabSession run = ahead != null ? ahead : session;
+        String outcome;
+        try {
+            outcome = saver.apply(run);
+        } catch (IllegalArgumentException | IllegalStateException refused) {
+            outcome = refused.getMessage();
+        }
+        changed(outcome);
     }
 
     /** Runs after every change, so the window can redraw from {@link #view()}. */

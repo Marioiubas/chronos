@@ -8,7 +8,9 @@ import chronos.core.SimTime;
 import chronos.network.Mesh;
 import chronos.network.NetworkConditions;
 import chronos.simulation.DeterministicScheduler;
+import chronos.ui.LabController;
 import chronos.visualization.LabScript;
+import chronos.visualization.LabSession;
 import chronos.visualization.LabSetup;
 import java.awt.GraphicsEnvironment;
 import java.nio.file.Files;
@@ -17,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.function.Function;
 
 /**
  * Entry point. Headless demos: {@code flood} prints the five-node flood trace, {@code raft}
@@ -75,11 +78,12 @@ import java.util.OptionalLong;
  * ADR-0022 {@code [clients=N] [reads=MODE] [window=W]} for clients, since ADR-0028 {@code [fifo=on|off]}
  * for their FIFO order, since ADR-0036 {@code [seen=on|off]} for clients that track the highest index they have
  * seen, which needs clients too, since ADR-0026 {@code [spares=N]} for servers outside the initial membership,
- * and since ADR-0030 {@code [maxsessions=N]}, which needs clients and {@code expiry=T}),
- * {@code script FILE} replays a {@code chronos-lab/1} script as a trace, and
- * {@code render FILE PNG} writes a picture of the laboratory at the script's end, and since ADR-0037
- * {@code axis FILE} prints the time axis of a script's run as text, and {@code axis-check PLAN [DIR]} checks the time
- * axis and the way back of every run of a plan of lab scripts (EXP-0041).
+ * since ADR-0030 {@code [maxsessions=N]}, which needs clients and {@code expiry=T}, and since ADR-0039
+ * {@code [out=FILE]}, where Save run writes the run the window holds as a run file; {@code lab FILE.run [out=FILE]}
+ * opens a run the laboratory wrote at tick 0 with the rest ahead), {@code script FILE} replays a
+ * {@code chronos-lab/1} script as a trace, and {@code render FILE PNG} writes a picture of the laboratory at the
+ * script's end, and since ADR-0037 {@code axis FILE} prints the time axis of a script's run as text, and
+ * {@code axis-check PLAN [DIR]} checks the time axis and the way back of every run of a plan of lab scripts (EXP-0041).
  *
  * <p>Run files (ADR-0039): {@code record SCRIPT FILE.run} writes a script's run as a {@code chronos-run/1} file with
  * its trace, {@code record PLAN DIR [scenario=NAME] [seed=N]} each run of a plan (or those chosen) with its trace's
@@ -110,7 +114,8 @@ public final class ChronosApplication {
             "       java -jar chronos.jar sessions stop|reregister [retried=on|off] [maxsessions=N] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off]",
             "       java -jar chronos.jar drift lease|read-index RATE [clock=leader|followers] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off]",
             "       java -jar chronos.jar power-loss writes|election [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off]",
-            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off] [clients=N] [reads=local|read-index|follower|serializable] [window=W] [fifo=on|off] [seen=on|off] [spares=N] [maxsessions=N, with clients and expiry]",
+            "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off] [clients=N] [reads=local|read-index|follower|serializable] [window=W] [fifo=on|off] [seen=on|off] [spares=N] [maxsessions=N, with clients and expiry] [out=FILE]",
+            "       java -jar chronos.jar lab FILE.run [out=FILE]",
             "       java -jar chronos.jar script FILE",
             "       java -jar chronos.jar render FILE PNG",
             "       java -jar chronos.jar axis FILE",
@@ -124,6 +129,8 @@ public final class ChronosApplication {
             "       java -jar chronos.jar report PLAN DIR",
             "       java -jar chronos.jar ordering");
 
+    /** ADR-0039: the laboratory's option naming the file Save run writes. */
+    private static final String OUT = "out=";
     /** ADR-0030: the option that bounds open sessions, taken only where clients register. */
     private static final String MAX_SESSIONS = "maxsessions=";
     /** ADR-0035: the options that place the servers in regions, always together. */
@@ -131,6 +138,57 @@ public final class ChronosApplication {
     private static final String FAR = "far=";
 
     private ChronosApplication() {}
+
+    /**
+     * ADR-0039: the laboratory's Save run for {@code lab out=FILE}: writes the run the window holds to {@code out} as a
+     * run file and returns the message to show. Public for the walkthrough, which drives the real window.
+     */
+    public static Function<LabSession, String> runSaver(Path out) {
+        return session -> RunCommands.save(session, out, Provenance.current());
+    }
+
+    /**
+     * ADR-0039: the lab script of a run file the laboratory can open ({@code lab FILE.run}), refused otherwise: a file
+     * that is changed, not written by the laboratory, or whose script replays to another trace. Public for the
+     * walkthrough.
+     */
+    public static LabScript openRun(Path file) {
+        return RunCommands.openable(file);
+    }
+
+    /**
+     * ADR-0039: the controller {@code lab OPTIONS} opens its window on, built without a window: a new run of the
+     * options' setup, or tick 0 of a recorded run ({@code FILE.run}) with the rest ahead, with Save run writing to
+     * {@code out=FILE} if given. Public for the walkthrough, which reopens a saved run as {@code lab FILE.run out=FILE}
+     * does.
+     */
+    public static LabController labController(List<String> options) {
+        return LabCommands.controller(labStart(options));
+    }
+
+    /**
+     * Reads {@code lab}'s options (ADR-0039): {@code out=FILE} anywhere, and either a first option {@code FILE.run}
+     * alone, opened and checked now, or the setup's options.
+     */
+    static LabCommands.Start labStart(List<String> options) {
+        Optional<Path> out = Optional.empty();
+        var rest = new ArrayList<String>();
+        for (String option : options) {
+            if (option.startsWith(OUT)) {
+                out = Optional.of(Path.of(option.substring(OUT.length())));
+            } else {
+                rest.add(option);
+            }
+        }
+        if (!rest.isEmpty() && rest.getFirst().endsWith(RunCommands.SUFFIX)) {
+            if (rest.size() != 1) {
+                throw new IllegalArgumentException("A recorded run brings its own setup: lab FILE.run takes only"
+                        + " out=FILE");
+            }
+            return new LabCommands.Start(Optional.empty(), Optional.of(openRun(Path.of(rest.getFirst()))), out);
+        }
+        return new LabCommands.Start(Optional.of(labOptions(rest)), Optional.empty(), out);
+    }
 
     public static void main(String[] args) {
         String demo = args.length == 0 ? "flood" : args[0];
@@ -346,12 +404,13 @@ public final class ChronosApplication {
                         .forEach(System.out::println);
             }
             case "lab" -> {
-                LabSetup setup = labOptions(options);
+                // ADR-0039: out=FILE saves runs there; a first option FILE.run opens that recorded run.
+                LabCommands.Start start = labStart(options);
                 if (GraphicsEnvironment.isHeadless()) {
                     throw new IllegalArgumentException("No display is available for the lab window;"
                             + " use 'script FILE' or 'render FILE PNG' instead");
                 }
-                yield () -> LabCommands.open(setup);
+                yield () -> LabCommands.open(start);
             }
             case "script" -> {
                 if (options.size() != 1) {

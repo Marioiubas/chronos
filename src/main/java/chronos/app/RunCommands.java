@@ -391,6 +391,41 @@ final class RunCommands {
                 "# wrote " + runs + " (" + checked.replayedRuns().rows().size() + " runs)");
     }
 
+    // ---- the laboratory ----
+
+    /**
+     * The lab script of a run file the laboratory can open: written by the laboratory, every control given as the
+     * laboratory gives it, and its script's replay giving the recorded trace. Refused otherwise, before the window
+     * opens.
+     */
+    static LabScript openable(Path path) {
+        RunFile file = parse(path);
+        LabScript script = file.labScript();
+        if (!file.labDigest(script).equals(file.traceDigest())) {
+            throw new IllegalArgumentException("Refused " + path + ": the laboratory's replay of it gives another trace"
+                    + " than the one recorded; replay FILE shows where it differs");
+        }
+        return script;
+    }
+
+    /**
+     * Writes the run of a laboratory session to {@code out} with its trace; returns the message the window shows. A
+     * failure to write becomes an {@link IllegalStateException} with the reason, which the window shows instead.
+     */
+    static String save(LabSession run, Path out, Provenance provenance) {
+        RunFile file = RunFile.ofLab(RunFile.labName(run.setup()), run, provenance, true);
+        try {
+            Path parent = out.toAbsolutePath().getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+            Files.writeString(out, file.format(), StandardCharsets.UTF_8);
+        } catch (IOException failed) {
+            throw new IllegalStateException("Cannot write " + out + ": " + failed.getMessage(), failed);
+        }
+        return "Saved the run to t=" + file.end() + " in " + out;
+    }
+
     // ---- files ----
 
     private static String read(Path file) {

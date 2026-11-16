@@ -92,6 +92,8 @@ public final class LabPanel {
     /** ADR-0026: membership changes for the selected server, handed to the leader. */
     final JButton addServer = new JButton("Add to cluster");
     final JButton removeServer = new JButton("Remove from cluster");
+    /** ADR-0039: writes the run the window holds as a run file, where {@code lab out=FILE} said. */
+    final JButton saveRun = new JButton("Save run");
 
     public LabPanel(LabController controller) {
         this.controller = controller;
@@ -133,10 +135,13 @@ public final class LabPanel {
         setClock.addActionListener(event -> controller.setClockOfSelected(rate.getText()));
         addServer.addActionListener(event -> controller.addSelected());
         removeServer.addActionListener(event -> controller.removeSelected());
+        saveRun.addActionListener(event -> controller.save());
         inspector.addControlRow(new JLabel("rate /1000"), rate, setClock);
         inspector.addControlRow(addServer, removeServer);
         // ADR-0033: beside the membership controls, since the toolbar is full at 1440 pixels.
         inspector.addControlRow(transferAuto);
+        // ADR-0039: the run as a whole, beside the other inspector controls.
+        inspector.addControlRow(saveRun);
         controller.addListener(this::refresh);
 
         clock.setFont(clock.getFont().deriveFont(Font.BOLD, 14f));
@@ -290,6 +295,7 @@ public final class LabPanel {
         setClock.setEnabled(controller.canSetClock());
         addServer.setEnabled(controller.canAddSelected());
         removeServer.setEnabled(controller.canRemoveSelected());
+        saveRun.setEnabled(controller.canSave());
     }
 
     /**
