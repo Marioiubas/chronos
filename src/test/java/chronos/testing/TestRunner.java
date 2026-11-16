@@ -24,6 +24,7 @@ import chronos.app.StaleLeaderScenarioTest;
 import chronos.chart.BarChartTest;
 import chronos.chart.LineChartTest;
 import chronos.consensus.ClientFeaturesTest;
+import chronos.consensus.ClusterSetupTest;
 import chronos.consensus.FifoOrderTest;
 import chronos.consensus.SessionExpiryTest;
 import chronos.consensus.LeaseReadTest;
@@ -153,6 +154,7 @@ public final class TestRunner {
         cases.addAll(TimeAxisTest.cases());
         cases.addAll(AxisCheckTest.cases());
         cases.addAll(ControlLogTest.cases());
+        cases.addAll(ClusterSetupTest.cases());
         cases.addAll(ClusterShapeTest.cases());
         cases.addAll(RegionsTest.cases());
         cases.addAll(ExperimentPlanTest.cases());

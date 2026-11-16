@@ -1,6 +1,7 @@
 package chronos.visualization;
 
 import chronos.consensus.ClientPolicy;
+import chronos.consensus.ClusterSetup;
 import chronos.consensus.RaftClient;
 import chronos.consensus.RaftConfig;
 import chronos.consensus.ReadMode;
@@ -12,6 +13,7 @@ import chronos.network.Topology;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.TreeMap;
 
 /**
  * The cluster a lab session runs: {@code nodes} Raft members on a full mesh whose links
@@ -141,6 +143,20 @@ public record LabSetup(int nodes, long latency, RaftConfig config, NetworkCondit
     /** The client nodes, after the servers. */
     public List<NodeId> clientNodes() {
         return numbered(nodes + spares + 1, nodes + spares + clients);
+    }
+
+    /**
+     * The cluster this setup builds, as data (ADR-0039): its topology, configuration, and conditions, client {@code i}
+     * with no operations and {@link #policy(int) policy(i)}, and the spares. {@link LabSession} builds its cluster from
+     * it, so a run file of a lab run rebuilds the same cluster.
+     */
+    public ClusterSetup clusterSetup() {
+        var lab = new TreeMap<NodeId, ClusterSetup.Client>();
+        for (int i = 1; i <= clients; i++) {
+            lab.put(clientNodes().get(i - 1), new ClusterSetup.Client(List.of(), policy(i)));
+        }
+        Topology links = topology();
+        return new ClusterSetup(links.nodes(), links.links(), config, conditions, lab, spareNodes());
     }
 
     /** The policy of lab client {@code i}, from 1. */

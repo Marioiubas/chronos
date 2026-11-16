@@ -30,6 +30,8 @@ public final class RaftCluster {
     private final TreeMap<NodeId, RaftClient> clients;
     private final Membership bootstrap;
     private final RaftConfig config;
+    /** ADR-0039: how this cluster was built, or null for one started from given logs. */
+    private final ClusterSetup setup;
 
     public RaftCluster(Topology topology, RaftConfig config, NetworkConditions conditions) {
         this(topology, config, conditions, new TreeMap<>());
@@ -52,6 +54,18 @@ public final class RaftCluster {
     public static RaftCluster withSpares(Topology topology, RaftConfig config, NetworkConditions conditions,
             Map<NodeId, RaftClient> clients, Collection<NodeId> spares) {
         return new RaftCluster(topology, config, conditions, Map.of(), clients, spares);
+    }
+
+    /**
+     * The cluster {@code setup} describes, built as it was (ADR-0039): its clients with their operations and policies,
+     * its spares, every other node a server.
+     */
+    public static RaftCluster of(ClusterSetup setup) {
+        List<NodeId> servers = setup.servers();
+        var clients = new TreeMap<NodeId, RaftClient>();
+        setup.clients().forEach((node, client) ->
+                clients.put(node, new RaftClient(servers, client.operations(), client.policy())));
+        return withSpares(setup.topology(), setup.config(), setup.conditions(), clients, setup.spares());
     }
 
     /**
@@ -105,6 +119,12 @@ public final class RaftCluster {
             return node;
         }, conditions);
         this.nodes = created;
+        // ADR-0039: the clients' operations before the start, so that the same cluster can be built again.
+        var clientSetups = new TreeMap<NodeId, ClusterSetup.Client>();
+        this.clients.forEach((id, client) -> clientSetups.put(id, new ClusterSetup.Client(client.operations(),
+                client.policy())));
+        this.setup = logs.isEmpty() ? new ClusterSetup(topology.nodes(), topology.links(), config, conditions,
+                clientSetups, List.copyOf(spares)) : null;
         // ADR-0029: every server's clock drifts with the conditions; a client's stays exact, because the monitor
         // dates a read's start by its client's own reading (QueryAnswered.invokedAt).
         network.driftClocks(servers);
@@ -113,6 +133,18 @@ public final class RaftCluster {
 
     public SimulatedNetwork network() {
         return network;
+    }
+
+    /**
+     * How this cluster was built (ADR-0039), from which {@link #of} builds it again; with the network's
+     * {@link SimulatedNetwork#controls()} it is everything a run file needs to replay the run. Fails for a cluster
+     * started from given logs.
+     */
+    public ClusterSetup setup() {
+        if (setup == null) {
+            throw new IllegalStateException("A cluster started from given logs has no setup to build it again");
+        }
+        return setup;
     }
 
     public RaftNode node(NodeId id) {

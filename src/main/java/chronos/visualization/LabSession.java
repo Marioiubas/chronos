@@ -15,7 +15,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.TreeMap;
 
 /**
  * An interactive Raft run that can always be replayed (ADR-0010). Time moves only through
@@ -41,16 +40,8 @@ public final class LabSession {
 
     public LabSession(LabSetup setup) {
         this.setup = Objects.requireNonNull(setup, "setup");
-        if (setup.clients() == 0 && setup.spares() == 0) {
-            this.cluster = new RaftCluster(setup.topology(), setup.config(), setup.conditions());
-        } else {
-            var clients = new TreeMap<NodeId, RaftClient>();
-            for (int i = 1; i <= setup.clients(); i++) {
-                clients.put(setup.clientNodes().get(i - 1), new RaftClient(setup.servers(), List.of(), setup.policy(i)));
-            }
-            this.cluster = RaftCluster.withSpares(setup.topology(), setup.config(), setup.conditions(), clients,
-                    setup.spareNodes());
-        }
+        // ADR-0039: the cluster its setup describes as data, so that a run file of this session rebuilds the same one.
+        this.cluster = RaftCluster.of(setup.clusterSetup());
     }
 
     /**
