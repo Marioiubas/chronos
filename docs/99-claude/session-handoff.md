@@ -11,8 +11,23 @@ tags: [chronos]
 
 ## Current state (2026-11-16)
 
-**v0.1 through v1.27 are complete; v1.28 is next.** The owner chose each
-milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.27 are complete; v1.28 is built and not yet gated.** The
+owner chose each milestone after the original roadmap ended at v1.0.
+- **v1.28 replayable runs from files (in progress):**
+  [ADR-0039](../05-decisions/0039-replayable-runs-from-files.md),
+  EXP-0043 (drafted, no plan of
+  its own, not run), and the
+  [v1.28 journal](../07-journal/2026-11-10-v1.28-run-files.md). Built on
+  v1.27's build after its build audit (`576e1a5`), after a correction commit for
+  the toolbar's hidden last button (B27-m2); and replayed onto the work branch
+  after v1.27's gate (`be76c63`). EXP-0043 runs last: its three loops execute every committed
+  plan's held-out runs, so it waits until every experiment registered before it
+  has run (EXP-0042 at the time of writing), and each loop prints `WAITING` for
+  a plan with seeds 101–200 and no committed run table. Then the build audit,
+  Xvfb walkthroughs (plain, `clients=2 reads=follower spares=1`, and with
+  `disk=3 torn=on drift=40`), `lab walkthrough.run out=FILE` by hand, and the
+  gate, which regenerates every committed dataset and checks the four run-file
+  fixtures by hand.
 - **v1.27 disks and lost writes:**
   [ADR-0038](../05-decisions/0038-disks-and-lost-writes.md),
   [EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md) (pre-registered

@@ -1376,6 +1376,67 @@ would hide.
   and C2 supported; H5 not supported (one seed's writes cost less than two
   whole syncs each, by group commit).
 
+## Replayable runs from files (v1.28, implemented)
+
+- **The network's record** (`ControlLogTest`, a two-node pinger): calls kept in
+  order with consecutive runs merged and a refused control left out; a heal
+  given at t=0 for t=2 delivers the note the same heal given at t=2 drops; a
+  run that stopped (a budget of 1 against two starts) and a control before the
+  start make `controls()` refuse; a run refused for its arguments does not (the
+  plan audit's m2); events and draws by domain counted by hand (link 1, node 2,
+  clock 1, disk 2 for one seeded pair).
+- **The setup** (`ClusterSetupTest`): a cluster with a client and a spare
+  keeps its setup, operations handed later stay inputs, `RaftCluster.of` builds
+  the same trace, a cluster from given logs has none, spares given in reverse
+  order are kept sorted, and setups no cluster has are refused.
+- **The file** (`RunFileTest`, 13 cases): the tiny run's first 16 lines and its
+  trace; read back (also with `\r\n`) and replayed to a match, its digest form
+  too; every control and input kind's line, the laboratory's ten equal to
+  `LabAction.line()`; every option with the lab header's key and order, and
+  clients with every field; strict refusals, each with its line (one byte
+  changed, `chronos-run/2`, `prevote=off`, `seed=00`, two runs in a row, a
+  control before the latest run, a resealed trace line, a missing `java=`,
+  and more); resealed lab headers in another form; files that could not run
+  (unknown nodes, a partition of every node, no member, a home that is not a
+  server); a replay compared on its end, events, and draws; a replay that
+  differs (the line, the digests, a stop) and the build that wrote it; a
+  control given ahead against the replay at its tick (the vote requests at t=25
+  delivered in one and dropped in the other); what the laboratory opens; what
+  has no line; and a command with a character outside ASCII digested as UTF-8.
+- **Commands** (`RunCommandsTest`): `record` of a script (15 calls, 606 trace
+  lines) replays as `script` prints it; a plan's runs recorded one file each,
+  numbered in plan order, digest files by default; changed and resealed files
+  refused during selection; `replay-check` on the smoke plan (16 rows, the
+  `naive_match` column, the M3 columns, and the summary); the plan audit's
+  counterexample on the demos' timing (a clock change at t=63 re-times n1's
+  heartbeat to t=64; a crash given in the same gap for t=64 comes first in the
+  run and after the heartbeat at its tick: `given_ahead` counts it); the
+  laboratory's open and save, through `lab FILE.run out=FILE` as the command
+  line reads it; and the command lines with their defaults.
+- **Laboratory** (`RunLabTest`): a recorded run opens at tick 0 with the rest
+  ahead and is followed to its end; Save run hands the whole run, or after a
+  branch the session's, to the saver, and a saver's failure becomes the
+  message; the button needs a saver. `LabPanelTest` checks the toolbar's rows.
+- **Fixtures:** `lab-session.run` and `replicate-seed2.run`, written from class
+  directories, and their replays, checked by hand (the trace lines equal
+  `lab-session.trace`'s; the replay equals `replicate seed=2`'s output but for
+  the trace's name and the last line), in `verify`; and the command line's exit
+  status there, 1 for `replicate-seed2-edited.run` (a control changed and
+  resealed) and 2 for `replicate-seed2-changed.run` (a byte changed). Every
+  earlier fixture is unchanged (the fixtures' diff adds six files).
+- **By hand:** the walkthrough under Xvfb saves a run after a click back and
+  opens it again as `lab FILE.run out=FILE` does, at tick 0 with the run ahead,
+  plain, with clients and a spare, and with a disk, torn writes, and drift.
+- **Development evidence, not committed:** every committed plan with seeds
+  101–200 replaced by 1–100 (47 plans, 98 730 runs) gives the same 151 tables
+  and 379 charts as v1.27's build, and the 13 plans run as committed their 39
+  committed tables; EXP-0043's procedure on those runs: every run replays to
+  its trace, counts, and metrics, every lab run's derived script too, every one
+  of 789 840 one-byte corruptions is refused, the files are identical in two
+  JVMs with different locales, and every row equals the planner's (the plan
+  auditor re-derived those).
+- **Experiment:** EXP-0043 on the held-out seeds (planned).
+
 ## Laboratory checks (v0.5, implemented)
 
 - **Script format** (`LabScriptTest`): an exact text round trip for every action

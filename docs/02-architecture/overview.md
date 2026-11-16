@@ -167,6 +167,25 @@ on its own.
   cluster lines with a disk, and the timeline's rule after a lost write; `app`
   gains `PowerLossScenario`; the lab's setup, scripts, and axis carry the disk
   (`TimeAxis.Kind.DISK`, drawn by `TimeAxisCanvas`).
+- Since v1.28 a run can be kept as a file and replayed from it
+  ([ADR-0039](../05-decisions/0039-replayable-runs-from-files.md)), with no
+  change to the engine's behavior. Every event stays a callback; only the
+  driver's calls come from outside the simulation, so the network keeps them as
+  data (`SimulatedNetwork.controls()`: `network.Control`, runs to a tick and the
+  six controls, in order, with consecutive runs merged), and a cluster keeps how
+  it was built (`consensus.ClusterSetup`, `RaftCluster.setup()` and
+  `RaftCluster.of`). `app.RunFile` writes both, with the end, events, draws by
+  stream domain (`network.StreamDraws`), and the trace or its SHA-256, as
+  `chronos-run/1` text sealed by the file's SHA-256, reads it strictly, and
+  replays it by re-execution; `app.RunCommands` holds `record`, `replay`,
+  `replay-check`, and the laboratory's open and save, so file I/O stays in
+  `app`. `LabSession` builds its cluster from `LabSetup.clusterSetup()`; in `ui`,
+  `LabController.following` opens a recorded run at tick 0 with the rest ahead,
+  and Save run hands the run to a saver function the window is given. What a
+  replay needs is the order of the calls, runs included: a control given ahead
+  of its tick sits before events of that tick queued later, which the trace's
+  own lines cannot say. A driver must keep to the network's door: one that
+  changed a node or a client directly would make a run its file cannot replay.
 - The engine never imports Swing/AWT, and `check-architecture` enforces these
   rules mechanically. See
 [package boundaries](package-boundaries.md) and the [architecture diagram](../09-diagrams/architecture.md).
@@ -185,16 +204,21 @@ on its own.
 | What a server's disk holds, its unsynced writes, and its held messages (ADR-0038) | Each `RaftNode`'s private `Disk` and outbox | `storedLog()`, `storedSnapshotIndex()`, `unsyncedWrites()`, `heldMessages()`, `halted()`; `DiskRestored` and `Halted` notes |
 | Lab run, recorded actions | `LabSession` (single writer, EDT only) | `ClusterView` snapshots; `LabScript` text |
 | Selection, message, play state | `LabController`, `LabPanel` | Swing widgets redrawn from the latest view |
-| Faults, inputs, and randomness | Scenario control on `SimulatedNetwork`; seeded keyed streams | Traced as `CRASH`/`RECOVER`/`PARTITION`/`HEAL`/`INPUT` lines; seed in the header |
+| Faults, inputs, and randomness | Scenario control on `SimulatedNetwork`; seeded keyed streams | Traced as `CRASH`/`RECOVER`/`PARTITION`/`HEAL`/`INPUT` lines; seed in the header; since v1.28 kept as data in call order (`controls()`), with the draws by domain (`streamDraws()`) |
+| How a cluster was built, a run's calls (ADR-0039) | `RaftCluster` (`ClusterSetup`, captured before the start) and `SimulatedNetwork` (`controls()`) | `RunFile`: `chronos-run/1` text with the trace or its SHA-256, sealed by the file's SHA-256 |
 | Experiment plan, results | `ExperimentPlan` and `ResultTable` (immutable records); a fresh cluster per run | CSV text; the summary; chart data built in `app` |
 | Provenance | The JAR manifest written by `build` | `Provenance.current()`; the first line of each result file |
 
 The scheduler is an infrastructure primitive; the network is the first simulator
-layer on top of it. Lambda callbacks remain unsuitable for persisted replay. The
-trace is a typed, comparable observation stream (`chronos-trace/4` since v0.4), not a
-replay log. The replayable *inputs* are the laboratory's `chronos-lab/1` scripts
-(v0.5): setup, controls with their ticks, and an end tick. They are also the
-`chronos-experiment/1` plans (v1.0): scenarios, conditions, and seeds.
+layer on top of it. Lambda callbacks remain unsuitable for persisted replay, and
+they are not persisted. The trace is still an output: a typed, comparable
+observation stream (`chronos-trace/4` since v0.4), not a replay log. The replayable
+*inputs* are the laboratory's `chronos-lab/1` scripts (v0.5): setup, controls with
+their ticks, and an end tick. They are also the `chronos-experiment/1` plans (v1.0):
+scenarios, conditions, and seeds. Since v1.28 a run file (`chronos-run/1`,
+ADR-0039) is the persisted replay log of one run's inputs: how the cluster was
+built and every call the driver made, in order, replayed by re-execution on the
+same build; what a scenario's code decided is kept as the controls it gave.
 
 [Engine semantics](deterministic-engine.md) · [Domain model](domain-model.md) ·
 [Testing strategy](testing-strategy.md) · [ADRs](../05-decisions/index.md)

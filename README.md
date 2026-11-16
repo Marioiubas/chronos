@@ -90,6 +90,8 @@ java -jar build/chronos.jar ordering
 java -jar build/chronos.jar lab
 java -jar build/chronos.jar script src/test/fixtures/lab-session.script
 java -jar build/chronos.jar render src/test/fixtures/lab-session.script build/lab.png
+java -jar build/chronos.jar record src/test/fixtures/lab-session.script build/lab-session.run
+java -jar build/chronos.jar replay src/test/fixtures/replicate-seed2.run
 java -jar build/chronos.jar experiment docs/06-experiments/data/exp-0011.plan
 java -jar build/chronos.jar report docs/06-experiments/data/exp-0011.plan build/report
 ```
@@ -268,6 +270,36 @@ Its Script tab shows the run as `chronos-lab/1` text, for example
 [src/test/fixtures/lab-session.script](src/test/fixtures/lab-session.script).
 `script FILE` replays such a script headlessly, and `render FILE PNG` paints the
 window's end state into an image without a display.
+
+A run can be kept as a file (v1.28,
+[ADR-0039](docs/05-decisions/0039-replayable-runs-from-files.md)): a
+`chronos-run/1` file holds how the cluster was built and every call its driver
+made on the network, in order (the runs to a tick and the controls between
+them), with the trace or its SHA-256, and ends with the SHA-256 of everything
+before it. `record SCRIPT FILE.run` writes a script's run, `record PLAN DIR` each
+run of a plan (with `scenario=NAME` and `seed=N` to choose), and `replay` builds
+the run again from the file's data alone, with no scenario code, and compares
+([fixture](src/test/fixtures/replicate-seed2.run), the `replicate` demo's run at
+seed 2):
+
+```text
+run t=90
+t=90 command n2 x=3
+t=120 recover n1
+run t=200
+end t=200 events=322
+draws link=0 node=107 clock=0 disk=0
+digest lines=482 sha256=cc09cd0c3bbec29be05e296d87f55526f64cea8d3bf9ed6e67e82a5522dd137b
+...
+# replay match: 482 trace lines, sha256 cc09cd0c...; written by a build that cannot be compared (sources unknown)
+```
+
+The recovery was given at t=90 for t=120; replayed at its own tick it would come
+after events of that tick that were queued later, so the file keeps the order of
+the calls. `lab out=FILE` adds Save run to the window, and `lab FILE.run` opens a
+run the laboratory wrote at tick 0 with the rest ahead.
+EXP-0043 registers the replay
+of every run behind every committed dataset.
 
 `java -jar build/chronos.jar experiment PLAN` runs a `chronos-experiment/1` plan
 and prints one CSV row per run, for example

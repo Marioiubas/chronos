@@ -3,7 +3,7 @@ title: "Design defense questions"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-04
+updated: 2026-11-10
 tags: [chronos]
 ---
 
@@ -201,6 +201,13 @@ tags: [chronos]
 - Why is rewind a re-execution, and what does it cost as runs grow?
 - What does a click back on the time axis keep that Rewind 10 drops, and why is
   the script still parity-safe after it (ADR-0037)?
+- Why does a run file keep the order of the driver's calls, runs included, and
+  not only the ticks its controls take effect? Construct a run in which a
+  control given one tick ahead lands on the other side of an event of its tick
+  (ADR-0039 item 11: a clock change and a crash given in the same gap).
+- Why is a run file a record of a run's inputs, replayed by re-execution, and not
+  a log of its events? What would an event log need that the trace does not
+  give, and what would it buy (ADR-0039's Alternatives)?
 - How do you know the time axis shows what the view showed at every tick, and
   what would it look like if a server changed its term without noting it
   (EXP-0041's H1 and its broken builds)?

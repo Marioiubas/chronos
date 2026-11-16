@@ -143,7 +143,12 @@ ADR-0029),
 `java -jar build/chronos.jar ordering` (v0.1 ordering demo), `lab` (window; needs a display),
 `script FILE` (replay a lab script), `render FILE PNG`, `axis FILE` (a script's time axis as text) and
 `axis-check PLAN [DIR]` (the axis against the view at every tick, and the way back, for plans of lab scripts;
-ADR-0037), `experiment PLAN` (CSV rows),
+ADR-0037), `record SCRIPT FILE.run` (a script's run as a `chronos-run/1` file with its trace) and
+`record PLAN DIR [scenario=NAME] [seed=N]` (each run of a plan with its trace's SHA-256 alone; `trace=full|digest`
+chooses the form), `replay FILE.run|DIR` (each run built again from its file's data alone and compared; exit 0, 1 for
+a mismatch, 2 for a refused file), `replay-check PLAN [DIR]` (EXP-0043's measures for every run of a plan), and
+`lab ... out=FILE` (Save run in the inspector) and `lab FILE.run [out=FILE]` (a run the laboratory wrote, opened at
+tick 0 with the rest ahead; ADR-0039), `experiment PLAN` (CSV rows),
 `timeline PLAN` (time metrics per run), or `report PLAN DIR` (CSVs with provenance, and
 charts; plans with `series` lines also get timeline, timeline-summary, and series tables
 and line charts; `cluster` lines run every scenario on other sizes and timings, ADR-0015,

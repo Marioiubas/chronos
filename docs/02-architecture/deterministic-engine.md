@@ -91,10 +91,23 @@ inside a stream is part of the documented contract: for a linked send, the loss
 draw comes first, then the jitter draw. Traces record the generator identity and
 seed in the header and the total draw count in the footer. A seed alone is still
 insufficient: a replayable run also needs the source revision, configuration,
-schema version, and initial state.
+schema version, and initial state. Since v1.28 a run file holds them
+([ADR-0039](../05-decisions/0039-replayable-runs-from-files.md)): `chronos-run/1`
+as its schema, the build's revision and source digest, the cluster's setup (its
+configuration and conditions with the seed), and, as the initial state, the setup
+itself, since a cluster with a setup starts empty (one started from given logs has
+none, and no file). With them it keeps every call the driver made on the network,
+in order, and the draws by domain.
 
 No serialization, cancellation, rewind, or bounded CPU execution of an individual
-callback is implemented. The v0.2 network adds a typed observation stream on top of
+callback is implemented: callbacks stay lambdas in memory. Rewind (the
+laboratory's, since v0.5, [ADR-0010](../05-decisions/0010-swing-laboratory.md)) and
+run files (v1.28) work on whole runs instead, by re-execution: a fresh network
+built the same way and given the same calls in the same order executes the same
+events in the same `(time, sequence)` order. The calls must include the runs
+between the controls: a control given at tick g for a later tick d is inserted at
+g and executes before the events of d inserted after it, so the tick a control was
+given, which the trace does not show, is part of the input. The v0.2 network adds a typed observation stream on top of
 the scheduler ([ADR-0006](../05-decisions/0006-virtual-network-model.md)); the
 scheduler itself is unchanged. See [testing](testing-strategy.md),
 [ADR-0001](../05-decisions/0001-deterministic-event-loop.md), and

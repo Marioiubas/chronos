@@ -3,7 +3,7 @@ title: "Package dependency rules"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-04
+updated: 2026-11-10
 tags: [chronos]
 ---
 
@@ -19,7 +19,7 @@ tags: [chronos]
 | `chronos.visualization` | Core, simulation, network, consensus | UI toolkits, chart, `ui`, `app`; everything `network` must avoid | Headless lab session, replayable scripts, immutable read model (v0.5) |
 | `chronos.ui` | Core and visualization only | Simulation, network, consensus, experiment, chart, app; threads, I/O, wall time, randomness, hash order | Swing/AWT laboratory: controller, canvas, inspector, panel, window (v0.5) |
 | `chronos.chart` | Java standard library (AWT) only | Every other chronos package; threads, I/O (including `javax.imageio`), wall time, randomness, hash order | Bar charts drawn into an image from `ChartData` (v1.0) |
-| `chronos.app` | Everything below it | Algorithm implementation details | Composition root: demos; the `lab`, `script`, `render`, `experiment`, and `report` commands; the scenario catalog and provenance |
+| `chronos.app` | Everything below it | Algorithm implementation details | Composition root: demos; the `lab`, `script`, `render`, `experiment`, and `report` commands; the scenario catalog and provenance; since v1.28 run files and the `record`, `replay`, and `replay-check` commands |
 
 **Message sizes (since v1.23, [ADR-0034](../05-decisions/0034-message-sizes-and-chunked-snapshots.md)).**
 A link's bandwidth needs each message's size, but `network` may not know Raft's
@@ -46,6 +46,17 @@ and `network` types it already used) and is under the deterministic rules;
 the AWT rules; `app.AxisCheck` drives `ui.LabController` headlessly, as
 `LabCommands` already used `ui`. No rule changed: 105 deterministic and 12 AWT
 sources.
+
+**Run files (since v1.28, [ADR-0039](../05-decisions/0039-replayable-runs-from-files.md)).**
+`network.Control` and `network.StreamDraws` use only `core` and `network` types;
+`consensus.ClusterSetup` uses `network`'s `Link`, `Topology`, and
+`NetworkConditions`; both packages stay under the deterministic rules (lists and
+sorted maps only). The file format, its SHA-256, and every file read and write
+are in `app` (`RunFile`, `RunCommands`). `ui.LabController` opens a recorded run
+from a `visualization.LabScript` and saves through a `java.util.function.Function`
+it is given, so `ui` still does no I/O and sees no `app` type; `ui.ToolbarLayout`,
+the toolbar's layout (a correction before v1.28), implements AWT's
+`LayoutManager`. No rule changed: 111 deterministic and 13 AWT sources.
 
 **Mechanical enforcement (since v0.2).** `java tools/Chronos.java check-architecture`,
 also part of `verify`, scans `core`, `simulation`, `network`, `consensus`, `experiment`,

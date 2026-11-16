@@ -293,11 +293,28 @@ plans record.
   toolbar takes as many rows as its buttons need (`ToolbarLayout`, with a
   headless layout test; [v1.28 journal](../07-journal/2026-11-10-v1.28-run-files.md)).
 - [ ] v1.28 **replayable runs from files:** an event schema for persisted runs.
+  Built: [ADR-0039](../05-decisions/0039-replayable-runs-from-files.md), a
+  run's inputs as data: the network keeps its driver's calls in order (runs to
+  a tick, merged when consecutive, and the six controls), a cluster keeps how
+  it was built, and a `chronos-run/1` file holds the build, the setup, the
+  calls, the end, events, draws by domain, and the trace or its SHA-256, sealed
+  by the file's SHA-256 and read strictly (resealed edits refused where they
+  break the written form, files that could not run refused); `record`, `replay`
+  (exit 0, 1, 2), `replay-check`; the laboratory's `lab FILE.run`, `out=FILE`,
+  and Save run; the walkthrough; tests, four fixtures and two exit-status
+  files, and the [v1.28 journal](../07-journal/2026-11-10-v1.28-run-files.md);
+  EXP-0043 drafted, not run
+  (it runs last: it executes every committed plan's held-out runs, and its
+  loops wait for a plan whose own run table is not committed); the gate has not
+  run. New candidates from its ADR: a log of a run's events that re-drives one
+  node without the network (record-and-replay debugging), replay across builds
+  as a regression check, failed runs as files, `out=FILE` on the demos' command
+  lines, and opening a demo's run in the laboratory.
 
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
-- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–112.
+- [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–120.
 - [ ] Rewrite and rehearse the [presentation draft](../10-presentation/presentation-outline.md),
   including the AI-assistance slide, using the [rehearsal checklist](../10-presentation/rehearsal-checklist.md).
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.

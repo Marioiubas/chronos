@@ -1436,6 +1436,32 @@ Message sizes, a bandwidth, snapshots in chunks, and an anchored
   rather than a generator in `RaftNode`: ADR-0007's rule of one stream per
   consumer, and the footer's draw count, stay true.
 
+## v1.28: a sealed record of calls, a setup record, a reader object, and a function for saving
+
+- **`Control` as a sealed interface of records.** A run to a tick and the six
+  controls are seven records under `sealed interface Control`. The network keeps
+  them in a `List` in call order; a run file writes each with one exhaustive
+  `switch`, and the replay gives each back with another, so a new kind of
+  control does not compile until both handle it. The records are values: a test
+  compares a whole list of calls with `equals`.
+- **`ClusterSetup` as data, captured, not reconstructed.** `RaftCluster` builds
+  the record in its constructor from what it was given, before the start, and
+  `RaftCluster.of(setup)` calls the same private constructor. A second way to
+  build a cluster, kept beside the first, could drift from it; one constructor
+  and one record cannot. `LabSession` now builds through it too, so the
+  laboratory and a replay build one way.
+- **`RunFile` as a value record with a private reader class.** Writing is a
+  method of the record (`format`), reading a static factory (`parse`) that hands
+  the lines to a private `Reader` holding the position, so every refusal can
+  name its line without a mutable field on the record. The record's constructor
+  checks the invariants every file must keep (the given-tick rule, merged runs,
+  the end, the trace against its SHA-256), whoever builds it.
+- **A function for saving.** `ui` may not do file I/O (ADR-0010), so
+  `LabController` gets a `Function<LabSession, String>` that `app` makes
+  (`ChronosApplication.runSaver`): the controller decides which run to save, the
+  function writes it and says where. A test passes a function that records what
+  it was given, or throws, without a file.
+
 ## A correction before v1.28: a layout manager, not a component subclass
 
 - **`ToolbarLayout` implements `java.awt.LayoutManager`.** The toolbar's last

@@ -548,6 +548,25 @@ predict the effect, then check the code/test evidence. Keep answers in your own 
     answering early that reaches each, and explain why catching every failure
     instead would let a missing write pass as a fault of the disk.
 
+117. **A run file, line by line (v1.28):** in `src/test/fixtures/replicate-seed2.run`,
+    say what each line is, which call each `run` and control line was, why the
+    recovery's line sits after `run t=90` although it takes effect at t=120, and
+    why the file holds no message and no drawn value. Then recompute its last line with
+    `sha256sum` and say what a changed byte, and a resealed edit, would do.
+118. **The given tick (v1.28):** in `ControlLogTest`'s pinger, derive the two
+    traces of a heal given at t=0 for t=2 and of the same heal given at t=2;
+    then, with `RunCommandsTest`'s clock change at t=63 and crash given for t=64,
+    explain why one tick ahead can still matter and what `given_ahead` counts.
+119. **Why replay works (v1.28):** using ADR-0001's order and ADR-0007's keyed
+    streams, argue by induction over executed events that two networks built the
+    same way and given the same calls in the same order record the same trace,
+    and name what would break it (a driver that changed a node directly, a
+    different build).
+120. **Opening a run in the laboratory (v1.28):** explain why `lab FILE.run`
+    starts at tick 0 with the rest ahead, why a demo's file is refused there, and
+    why Save run gets a function instead of writing the file itself (ADR-0010's
+    `ui` rule).
+
 Record what you could and could not explain in the [journal](../07-journal/index.md).
 Professor approval of Java 25, dependencies, and AI use is unconfirmed.
 

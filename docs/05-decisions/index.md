@@ -3,7 +3,7 @@ title: "Architecture decision register"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-27
+updated: 2026-11-10
 tags: [chronos]
 ---
 

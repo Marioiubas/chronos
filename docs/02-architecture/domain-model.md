@@ -29,7 +29,9 @@ tags: [chronos]
 | `Mesh` | Since v1.24 (ADR-0035): a full mesh's latencies, one for every link or one within a region and another between two (`regions`, one letter per named node; later nodes placed with the first ones in turn); `uniform` and `placed` factories; `topology(nodes, cycle)`, which without regions is `Topology.fullMesh` | Validated value record with two factories |
 | `NodeBehavior` | `onStart`, `onMessage`, `onTimer`, `onRecover`, `onInput` reactions of one node | Strategy interface with defaults |
 | `NodeContext` | `self`, `now`, `neighbors`, `send`, timers, `draw`, `observe` for one node | Capability interface |
-| `SimulatedNetwork` | Owns scheduler, topology, behaviors, trace; routes messages | Composition root of the simulator |
+| `SimulatedNetwork` | Owns scheduler, topology, behaviors, trace; routes messages; since v1.28 keeps its driver's calls in order (`controls()`), the events its runs processed, and the draws by domain (ADR-0039) | Composition root of the simulator |
+| `Control` (`Run`, `Crash`, `Recover`, `Partition`, `Heal`, `Clock`, `Input`) | ADR-0039: one call a run's driver made on the network after the start: a run to a tick, or a control with the tick it takes effect; given at the latest run's tick | Sealed interface + records |
+| `StreamDraws` | ADR-0039: a run's generator draws by stream domain (link, node, clock, disk); their total is the footer's `draws=` | Value record |
 | `TraceEvent` (`Sent`, `Delivered`, `Dropped(reason)`) | Observations | Sealed interface + records |
 | `TraceFormat` | Render `chronos-trace/4` lines, header, and footer | Presentation, separate from data |
 | `Observation` | Marker for typed node facts in the trace | Open interface (extension point) |
@@ -45,7 +47,8 @@ tags: [chronos]
 | `RaftInvariants` | Election, state-machine, and apply-order checks over a trace; log matching and completeness over final logs | Stateless monitor (utility) with a private checker |
 | `ClientCommand` | A client command given to a node as input | Value record implementing `MessageBody` |
 | `EntryAppended`, `EntryApplied`, `CommandRejected` | Leader appended; entry applied; non-leader refused | Value records implementing `Observation` |
-| `RaftCluster` | One `RaftNode` per member on one network; leader lookup, logs, combined monitor | Read-only facade (composition) |
+| `RaftCluster` | One `RaftNode` per member on one network; leader lookup, logs, combined monitor; since v1.28 `setup()` and `of(setup)` (ADR-0039) | Read-only facade (composition) |
+| `ClusterSetup` (+ `Client`) | ADR-0039: how a cluster was built: nodes and links, configuration, conditions, each client's operations at the start and its policy, the spares (sorted); every other node a server | Validated value record; none for a cluster from given logs |
 | `FloodScenario` | Demo topology, flood behavior, rendering | Application scenario |
 | `RaftScenario` | Five-node election, leader crash, re-election, summary | Application scenario |
 | `ReplicationScenario` | Commands to the leader, follower crash and recovery | Application scenario (phased script) |
@@ -58,10 +61,12 @@ tags: [chronos]
 | `LabSession` | Single-writer lab run: advance, controls at the current tick, replay, rewind, and since v1.26 follow (continue along a recorded run it begins; `replay` is `follow` from tick 0) | Controller over a `RaftCluster` (composition) |
 | `TimeAxis` (+ `Span`, `Lane`, `Cut`, `Mark`, `Kind`) | ADR-0037: a lab run's history read from its trace and actions: per server, spans of ticks with one status and term at their end; the partitions; the actions; marks for a closed list of notes; queries at any tick and `chronos-axis/1` text | Immutable value record with nested records, built by a private builder |
 | `ClusterView`, `NodeView` (+ `Status`), `EntryView`, `MessageView` | Immutable snapshot for the window | View-model records |
-| `LabController` | Selection, message, enablement, and the only path from buttons to the session; since v1.26 `goTo` (a click on the time axis) and the recording ahead a click back keeps | Plain class in `ui`, no Swing |
+| `LabController` | Selection, message, enablement, and the only path from buttons to the session; since v1.26 `goTo` (a click on the time axis) and the recording ahead a click back keeps; since v1.28 `following` (a recorded run at tick 0 with the rest ahead) and Save run through a saver function it is given (ADR-0039) | Plain class in `ui`, no Swing, no file I/O |
 | `ClusterCanvas`, `Inspector`, `LabPanel`, `LabWindow` | Draw the view, show a node's log, the whole window, the frame (clamped to the screen since v1.26) | Classes that own Swing components |
 | `ToolbarLayout` | The toolbar's layout: a left-aligned row like `FlowLayout`'s, wrapped where it wraps, with a preferred height that counts the rows, so a longer clock label adds a shown row instead of hiding the last button (a correction before v1.28) | Package-private class implementing `java.awt.LayoutManager`; extends nothing |
 | `TimeAxisCanvas` | ADR-0037: draws a `TimeAxis` under the cluster canvas (lanes, cuts, actions, marks, the current tick, the recording faded), zooms, and turns a click into a tick | Class that owns its Swing component (an anonymous one, as `ClusterCanvas`); the panel puts it in a scroll pane capped at ten lanes |
+| `RunFile` (+ `Replayed`) | ADR-0039: one finished run as `chronos-run/1` text: name, build, setup (a lab header or the generic lines), the calls, end, events, draws, the trace or its SHA-256, the file's SHA-256; strict reading with a line number on every refusal; replay by re-execution, the replay at the controls' own ticks, and the laboratory's script of a lab run | Package-private value record in `app` with a private reader class |
+| `RunCommands` (+ `Executed`, `Outcome`, `Checked`, `Trace`) | ADR-0039: `record`, `replay`, `replay-check` (EXP-0043's measures), and the laboratory's open and save; file I/O | Package-private application helper |
 | `AxisCheck` | ADR-0037: `axis-check PLAN [DIR]`: the axis against the view at every tick, the jump against the steps, and the way back through `LabController` (EXP-0041) | Package-private application helper |
 | `LabCommands` | `lab`, `script`, `render` on the command line; file and image I/O | Application helper |
 | `Sessions` (+ `Registration`), `RegisteredSession` | A server's client sessions, implicit and registered (ADR-0023); a registered session's client, the number its registration carried, its numbers and floor, its last activity, and the index of its latest applied entry (ADR-0030); `register` says whether a registration opened a session or used the one its copy opened, and whom it evicted | Package-private state-machine class returning a record; immutable value record for snapshots |
