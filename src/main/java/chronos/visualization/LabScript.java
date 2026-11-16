@@ -189,7 +189,8 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
         return new LabScript(setup, actions, end);
     }
 
-    static String header(LabSetup setup) {
+    /** The header line of a script with {@code setup}, as {@link #format()} writes it; a run file reuses it (ADR-0039). */
+    public static String header(LabSetup setup) {
         RaftConfig config = setup.config();
         NetworkConditions conditions = setup.conditions();
         return "# " + SCHEMA + " nodes=" + setup.nodes() + " latency=" + setup.latency()
@@ -220,7 +221,8 @@ public record LabScript(LabSetup setup, List<LabAction> actions, SimTime end) {
                 + (setup.spares() > 0 ? " " + SPARES + "=" + setup.spares() : "");
     }
 
-    private static LabSetup parseHeader(String line) {
+    /** Reads a header line as {@link #parse} does, refusing what it refuses; a run file reuses it (ADR-0039). */
+    public static LabSetup parseHeader(String line) {
         String[] tokens = line.split(" ");
         if (tokens.length < 2 || !tokens[0].equals("#") || !tokens[1].equals(SCHEMA)) {
             throw new IllegalArgumentException("Expected a header starting with # " + SCHEMA);

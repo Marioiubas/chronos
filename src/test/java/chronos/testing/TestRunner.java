@@ -1,6 +1,7 @@
 package chronos.testing;
 
 import chronos.app.AxisCheckTest;
+import chronos.app.RunFileTest;
 import chronos.app.CommandLineTest;
 import chronos.app.ExperimentCommandsTest;
 import chronos.app.FloodScenarioTest;
@@ -155,6 +156,7 @@ public final class TestRunner {
         cases.addAll(AxisCheckTest.cases());
         cases.addAll(ControlLogTest.cases());
         cases.addAll(ClusterSetupTest.cases());
+        cases.addAll(RunFileTest.cases());
         cases.addAll(ClusterShapeTest.cases());
         cases.addAll(RegionsTest.cases());
         cases.addAll(ExperimentPlanTest.cases());
