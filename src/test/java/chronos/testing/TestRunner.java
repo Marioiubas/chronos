@@ -58,6 +58,7 @@ import chronos.experiment.RunMetricsTest;
 import chronos.experiment.SizesTest;
 import chronos.experiment.TimelineTest;
 import chronos.network.ClockTest;
+import chronos.network.ControlLogTest;
 import chronos.network.FaultsAndInputsTest;
 import chronos.network.MeshTest;
 import chronos.network.NetworkValuesTest;
@@ -151,6 +152,7 @@ public final class TestRunner {
         cases.addAll(LabCommandsTest.cases());
         cases.addAll(TimeAxisTest.cases());
         cases.addAll(AxisCheckTest.cases());
+        cases.addAll(ControlLogTest.cases());
         cases.addAll(ClusterShapeTest.cases());
         cases.addAll(RegionsTest.cases());
         cases.addAll(ExperimentPlanTest.cases());

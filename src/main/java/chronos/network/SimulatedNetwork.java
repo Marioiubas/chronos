@@ -35,6 +35,9 @@ import java.util.function.Function;
  * is up and not partitioned from its source. A callback failure freezes the run, as
  * in the scheduler. Not thread-safe; traces are reproducible when behaviors are
  * deterministic.
+ *
+ * <p>The network keeps every call its driver makes after the start, runs and controls in order, as data
+ * ({@link #controls()}, ADR-0039): on a network built the same way, the same calls give the same trace.
  */
 public final class SimulatedNetwork {
     /** Stream key domain for per-link streams (ADR-0007). */
@@ -65,6 +68,16 @@ public final class SimulatedNetwork {
     /** One side of the current partition; empty when the network is whole. */
     private TreeSet<NodeId> partitionSide = new TreeSet<>();
     private final List<TraceEvent> trace = new ArrayList<>();
+    /** ADR-0039: every call the driver made after the start, in order, with consecutive runs merged. */
+    private final List<Control> controls = new ArrayList<>();
+    /** ADR-0039: the scheduler events the completed runs processed, stale timer firings included. */
+    private long events;
+    /**
+     * ADR-0039: why {@link #controls} no longer reproduce the run, or null: a run threw (a callback failed or the budget
+     * ran out), which stops the network inside a tick, or a control was given before the start, which a network built
+     * again (and started at once, as a cluster is) cannot repeat.
+     */
+    private String unreplayable;
     private long nextMessageId = 1;
     private long nextTimerGeneration = 1;
     private boolean started;
@@ -139,16 +152,70 @@ public final class SimulatedNetwork {
         }));
     }
 
-    /** Runs until no events remain, under the scheduler's event-budget contract. */
+    /**
+     * Runs until no events remain, under the scheduler's event-budget contract. Recorded as a run to the tick it ends
+     * at (ADR-0039): with nothing left, running to that tick does the same.
+     */
     public long runUntilIdle(long maxEvents) {
         requireStarted();
-        return scheduler.runUntilIdle(maxEvents);
+        requireBudget(maxEvents);
+        boolean completed = false;
+        try {
+            long processed = scheduler.runUntilIdle(maxEvents);
+            completed = true;
+            return ran(processed);
+        } finally {
+            stoppedUnless(completed);
+        }
     }
 
     /** Runs events up to {@code horizon}, then advances the clock to it (ADR-0008). */
     public long runUntil(SimTime horizon, long maxEvents) {
         requireStarted();
-        return scheduler.runUntil(horizon, maxEvents);
+        Objects.requireNonNull(horizon, "horizon");
+        if (horizon.compareTo(now()) < 0) {
+            throw new IllegalArgumentException("Horizon is in the past");
+        }
+        requireBudget(maxEvents);
+        boolean completed = false;
+        try {
+            long processed = scheduler.runUntil(horizon, maxEvents);
+            completed = true;
+            return ran(processed);
+        } finally {
+            stoppedUnless(completed);
+        }
+    }
+
+    /**
+     * The scheduler's own argument check, made before a run starts, so that a run refused for its arguments does not
+     * count as one that stopped early (ADR-0039).
+     */
+    private static void requireBudget(long maxEvents) {
+        if (maxEvents <= 0) {
+            throw new IllegalArgumentException("Event budget must be positive");
+        }
+    }
+
+    /** A run that threw stopped the network inside a tick, where no list of calls can put it again (ADR-0039). */
+    private void stoppedUnless(boolean completed) {
+        if (!completed && unreplayable == null) {
+            unreplayable = "A run stopped early at t=" + now().ticks()
+                    + " (a callback failed or the event budget ran out); its calls do not reproduce it";
+        }
+    }
+
+    /**
+     * Counts a completed run's events and records it (ADR-0039). A run right after another merges with it: two runs
+     * with nothing given between them process the same events, in the same order, as one run to the later tick.
+     */
+    private long ran(long processed) {
+        events = Math.addExact(events, processed);
+        if (!controls.isEmpty() && controls.getLast() instanceof Control.Run) {
+            controls.removeLast();
+        }
+        controls.add(new Control.Run(scheduler.now()));
+        return processed;
     }
 
     /**
@@ -160,6 +227,7 @@ public final class SimulatedNetwork {
         requireScenarioControl();
         requireKnown(node);
         scheduler.scheduleAt(at, clock -> crash(node));
+        given(new Control.Crash(at, node));
     }
 
     /**
@@ -171,6 +239,7 @@ public final class SimulatedNetwork {
         requireScenarioControl();
         requireKnown(node);
         scheduler.scheduleAt(at, clock -> recover(node));
+        given(new Control.Recover(at, node));
     }
 
     /**
@@ -185,12 +254,14 @@ public final class SimulatedNetwork {
             throw new IllegalArgumentException("A partition side must be a non-empty proper subset of the nodes");
         }
         scheduler.scheduleAt(at, clock -> partition(copy));
+        given(new Control.Partition(at, List.copyOf(copy)));
     }
 
     /** Scenario control: from {@code at} the network is whole again. */
     public void scheduleHeal(SimTime at) {
         requireScenarioControl();
         scheduler.scheduleAt(at, clock -> heal());
+        given(new Control.Heal(at));
     }
 
     /**
@@ -204,6 +275,7 @@ public final class SimulatedNetwork {
         requireKnown(node);
         NodeClock.requireRate(rate);
         scheduler.scheduleAt(at, clock -> changeClock(node, rate));
+        given(new Control.Clock(at, node, rate));
     }
 
     /** Scenario control: at {@code at} a client hands {@code input} to the node, if it is up. */
@@ -212,6 +284,50 @@ public final class SimulatedNetwork {
         requireKnown(node);
         Objects.requireNonNull(input, "input");
         scheduler.scheduleAt(at, clock -> input(node, input));
+        given(new Control.Input(at, node, input));
+    }
+
+    /**
+     * ADR-0039: every call the driver made since the start, in order: runs (consecutive ones merged) and the controls
+     * given between them. Replayed in order on a network built the same way, they give the same trace. Fails once a
+     * run has thrown, because the network then stopped inside a tick, where no call can put it again, or once a control
+     * was given before the start.
+     */
+    public List<Control> controls() {
+        if (unreplayable != null) {
+            throw new IllegalStateException(unreplayable);
+        }
+        return List.copyOf(controls);
+    }
+
+    /** ADR-0039: the scheduler events every completed run processed so far, stale timer firings included. */
+    public long events() {
+        return events;
+    }
+
+    /** ADR-0039: the generator draws so far, by stream domain; their total is {@link #draws()}. */
+    public StreamDraws streamDraws() {
+        long links = 0;
+        for (TreeMap<NodeId, SplitMix64> outgoing : linkStreams.values()) {
+            links += sum(outgoing);
+        }
+        return new StreamDraws(links, sum(nodeStreams), sum(clockStreams), sum(diskStreams));
+    }
+
+    private static long sum(TreeMap<NodeId, SplitMix64> streams) {
+        long total = 0;
+        for (SplitMix64 stream : streams.values()) {
+            total += stream.draws();
+        }
+        return total;
+    }
+
+    /** Records a control the scheduler accepted (ADR-0039); one it refused never gets here. */
+    private void given(Control control) {
+        if (!started && unreplayable == null) {
+            unreplayable = "A control was given before the start; a network built again starts first";
+        }
+        controls.add(control);
     }
 
     public SimTime now() {
@@ -249,22 +365,7 @@ public final class SimulatedNetwork {
 
     /** Total generator draws so far across link, node, clock, and disk streams; recorded in trace footers. */
     public long draws() {
-        long total = 0;
-        for (TreeMap<NodeId, SplitMix64> outgoing : linkStreams.values()) {
-            for (SplitMix64 stream : outgoing.values()) {
-                total += stream.draws();
-            }
-        }
-        for (SplitMix64 stream : nodeStreams.values()) {
-            total += stream.draws();
-        }
-        for (SplitMix64 stream : clockStreams.values()) {
-            total += stream.draws();
-        }
-        for (SplitMix64 stream : diskStreams.values()) {
-            total += stream.draws();
-        }
-        return total;
+        return streamDraws().total();
     }
 
     /** Immutable snapshot of every observation so far, in recording order. */
