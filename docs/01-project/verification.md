@@ -9,6 +9,90 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.27 disk-faults gate — 2026-11-16 (pending)
+
+**Mutation probe** of the integrated code at `8d35605`: the code of `576e1a5`, which is v1.27 with its build audit's
+limit, tests, and EXP-0042 wording. The commits after it add notes, EXP-0042's pre-registration, datasets, and results.
+
+The probe ran from a clean worktree, with a no-op control that passed both `test` and `verify` (755 tests). Whole-file
+mutants were run in three lists side by side under `nice`, each mutant once, under the fail-fast script `probe6.sh`:
+- from 18:39 to 19:54 UTC on 2026-11-10, when the container stopped;
+- resumed from each list's last result at 19:30 UTC on 2026-11-16, with the control run again first (passed, 755
+  tests), until 22:13 UTC.
+
+The 462 distinct tests named as a first failure each passed when run alone, first, in a fresh JVM, against the unchanged
+code.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| The disk: writes, the sync's replay and its check, restores, torn prefixes | 7 | 7 |
+| The server: persisting first (the gate, the self-count, the candidate's self-vote), answering early, halts at the two named checks, restores, truncations and snapshots as writes | 42 | 41 |
+| The monitor and the cluster: a restored term and vote, splits, final logs, a crashed server's stored log | 7 | 7 |
+| The configuration and the disk stream: the options, every wither keeping the disk, the network's fourth domain | 15 | 15 |
+| Plans, metrics, and the timeline: cluster lines, `metrics disk`, the split tolerated after a lost write | 17 | 17 |
+| The `power-loss` demo, the command line, the laboratory, scripts, and the time axis's `DISK` mark | 19 | 19 |
+| **v1.27 total** (the builder's 95: the plan's 68, the plan audit's 18, one per edit of the candidate's self-vote, the halt's catch widened back, a plain exception at each named check, and four of the builder's; the build audit's 12) | **107** | **106** |
+
+- **Every kill came in `test`.** Each died first by the test expected to kill it, except the builder's DK7 (the replay
+  keeping an old vote), which `aLostVoteIsGrantedTwiceOnlyWhenAnsweredEarly` kills first, as in the builder's and the
+  plan audit's probes.
+- **The survivor is the build audit's BA1:** the leader's commit index advanced before its held messages leave at a
+  sync. The audit argued it harmless (its nit 2): persisting first, with two or more members no acknowledgement can
+  come before the leader's own sync, so the order matters only when the leader's copy is a majority by itself, a
+  one-member configuration, where no message waits on it.
+- **The build audit's other survivors** (an input at a leader skipping the hold, the summary's `lost=` naming servers
+  that lost nothing) and the one `verify` alone caught (timer callbacks skipping the hold) died by the two cases it
+  added, in `test`.
+
+**Regression** at `8d35605`: v1.26's list of 1636 earlier mutants (its 1555 and its 81 new ones), rebuilt against the
+new code (`regress_build.py`).
+- **1610 were rebuilt by the script.** The placement check flagged 21. Each was the same edit at the same line, in code
+  v1.27 extended (a configuration's and a cluster line's disk fields, the lab header, the report's name, the snapshot's
+  store).
+- **26 were re-targeted** where v1.27 changed the lines they mutate:
+  - 17 by the scratch script that repeats the same character edit, each checked by hand;
+  - 9 by hand. A snapshot is now stored by one method for an installed snapshot and a compaction alike, so the four
+    snapshot mutants are placed to reach only the case they reached before (a compaction stores at the applied index,
+    an install above the commit index). The metrics' column order moved past the new disk group; a cluster line names
+    a disk after `maxsessions=`; two withers that dropped the regions now keep the disk; a script header's keys gained
+    the disk's.
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| Re-targeted | 26 | 26 |
+| v1.26's | 81 | 78 |
+| v1.25's | 73 | 73 |
+| v1.24's | 61 | 59 |
+| v1.23's | 73 | 67 |
+| v1.22's | 41 | 40 |
+| v1.21's | 64 | 61 |
+| v1.20's | 44 | 37 |
+| v1.19's | 68 | 66 |
+| v1.18's | 47 | 47 |
+| v1.17's | 41 | 41 |
+| v1.16 back to v1.5 | 1017 | 1003 |
+
+- **No new survivor.** The survivors are the ones recorded before:
+  - v1.26's three (`X2` and the build audit's `BA6`, both equivalent, and `BA5`, the window's clamp, which needs a
+    display);
+  - v1.24's equivalent `X1`, counted twice;
+  - v1.23's six (its five equivalents and `BA7`);
+  - v1.22's `X9`;
+  - v1.21's three;
+  - v1.20's seven;
+  - v1.19's two equivalents;
+  - v1.15's `L4` (unreachable in a correct run);
+  - the equivalent mutants recorded before: v1.13's `L26r`; v1.12's `L11`; v1.11's `W9`, `R3`, `R22`, `X7`, and
+    `D15`; v1.10's `M63`; v1.9's `S26`; v1.8's `T21` and `T25`; and v1.7's `Q17b` and `Q18`.
+- As before, these were killed by `verify` only:
+  - six earlier mutants;
+  - v1.17's `M25`, and v1.19's `M27` and `M29`;
+  - v1.21's `B158`;
+  - v1.22's `BA6` and `BA7`;
+  - v1.23's `LC12`.
+
+  `H1` and `H2` were killed by a hang. `C2r` stops the test runner while it registers the cases.
+
 ## v1.26 time-axis gate — 2026-11-10 (passed)
 
 **Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
