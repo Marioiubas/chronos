@@ -88,7 +88,11 @@ import javax.swing.SwingUtilities;
  * checks that the saved script parses back to the same text, its header included. At the end (ADR-0037) it clicks the time axis: back to the tick
  * before the recorded partition, where the window must equal a headless replay of the script up to that tick; forward
  * at the run's end, which must give the same view and script back; zoom in and out; and back again, where a command
- * starts a new branch and drops the run kept ahead.
+ * starts a new branch and drops the run kept ahead. Last (ADR-0039) it clicks the axis back again and presses Save run,
+ * which writes the whole run, the part kept ahead included, to {@code walkthrough.run}; the file must open again as
+ * {@code lab walkthrough.run out=again.run} opens it, in a new window at tick 0 with the run ahead and Save run
+ * enabled, where +10 twice and a click at the run's end must give the same script and the view a headless replay gives,
+ * and Save run there must write {@code again.run}, which opens to the same run.
  *
  * <p>A walkthrough that fails disposes its window and exits with status 1, so a lost click
  * cannot leave the window, and the JVM, running.
@@ -523,9 +527,70 @@ public final class LabWalkthrough {
         boolean roundTrip = LabScript.parse(script.get()).format().equals(script.get());
         note("header: " + script.get().lines().findFirst().orElse("") + "; the script parses back to the same text: "
                 + roundTrip);
+        boolean runFile = walkTheRunFile();
         Files.write(out.resolve("walkthrough.log"), log, StandardCharsets.UTF_8);
         onEdt(frame::dispose);
-        System.exit(parity && roundTrip ? 0 : 1);
+        System.exit(parity && roundTrip && runFile ? 0 : 1);
+    }
+
+    /**
+     * ADR-0039: back to 15 ticks before the end on the time axis, Save run writes the whole run, the recording ahead
+     * included, to {@code walkthrough.run}; the file opens again (its lab script replays to its recorded trace) in a new
+     * window, as {@code lab walkthrough.run out=again.run} opens it: at tick 0 with the run ahead and Save run enabled
+     * (the plan audit's m5). +10 twice and a click at the run's end follow it to the same script and the view a headless
+     * replay gives; Save run there writes {@code again.run}, which opens to the same run.
+     */
+    private boolean walkTheRunFile() throws Exception {
+        Path file = out.resolve("walkthrough.run");
+        Path again = out.resolve("again.run");
+        var saved = new AtomicReference<String>();
+        var shown = new AtomicReference<String>();
+        onEdt(() -> {
+            controller.saveWith(chronos.app.ChronosApplication.runSaver(file));
+            shown.set(controller.script());
+        });
+        long end = LabScript.parse(shown.get()).end().ticks();
+        clickAxis(end - 15, end);
+        click(button("Save run"));
+        settle();
+        onEdt(() -> saved.set(controller.message()));
+        note("clicked the axis at t=" + (end - 15) + " and Save run: " + saved.get());
+        LabScript reopened = chronos.app.ChronosApplication.openRun(file);
+        boolean whole = reopened.format().equals(shown.get());
+        note("walkthrough.run opens again: its lab script is the whole run, to t=" + reopened.end().ticks() + ": " + whole);
+        onEdt(() -> {
+            frame.dispose();
+            controller = chronos.app.ChronosApplication.labController(List.of(file.toString(), "out=" + again));
+            frame = LabWindow.open(controller);
+        });
+        awaitReady();
+        screenshot("run-opened");
+        var opened = new AtomicReference<String>();
+        onEdt(() -> opened.set("t=" + controller.view().now().ticks() + ", ahead to t="
+                + controller.aheadTo().orElse(-1) + ", Save run enabled: " + controller.canSave()));
+        note("opened walkthrough.run in a new window as lab walkthrough.run out=again.run: " + opened.get());
+        click(button("+10"));
+        click(button("+10"));
+        clickAxis(end, end);
+        var followed = new AtomicReference<String>();
+        var view = new AtomicReference<ClusterView>();
+        onEdt(() -> {
+            followed.set(controller.script());
+            view.set(controller.view());
+        });
+        boolean same = followed.get().equals(shown.get())
+                && LabSession.replay(reopened).view().equals(view.get());
+        note("+10 twice and a click at t=" + end + " follow the opened run to the same script and view: " + same);
+        screenshot("run-followed");
+        click(button("Save run"));
+        settle();
+        var savedAgain = new AtomicReference<String>();
+        onEdt(() -> savedAgain.set(controller.message()));
+        boolean twice = savedAgain.get().equals("Saved the run to t=" + end + " in " + again)
+                && chronos.app.ChronosApplication.openRun(again).format().equals(shown.get());
+        note("Save run in the opened window: " + savedAgain.get() + "; again.run opens to the same run: " + twice);
+        return saved.get().equals("Saved the run to t=" + end + " in " + file) && whole
+                && opened.get().equals("t=0, ahead to t=" + end + ", Save run enabled: true") && same && twice;
     }
 
     /**
