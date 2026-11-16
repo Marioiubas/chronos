@@ -64,6 +64,11 @@ public final class LabPanel {
     final JButton zoomIn = new JButton("Zoom in");
     final JButton zoomOut = new JButton("Zoom out");
     private final JLabel clock = new JLabel();
+    /**
+     * The clock, the run's buttons, the faults, and the command; as many rows as they need at the window's width, so a
+     * longer clock label wraps the last button onto a row that is shown (the v1.27 build audit's B27-m2).
+     */
+    private final JPanel toolbar = new JPanel(new ToolbarLayout(6, 4));
     private final JLabel message = new JLabel(" ");
     private final Timer timer = new Timer(PLAY_DELAY_MS, event -> playTick());
     final JButton step = new JButton("Step");
@@ -134,7 +139,6 @@ public final class LabPanel {
         inspector.addControlRow(transferAuto);
         controller.addListener(this::refresh);
 
-        var toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
         clock.setFont(clock.getFont().deriveFont(Font.BOLD, 14f));
         toolbar.add(clock);
         for (JComponent control : List.of(step, stepTen, play, rewind, reset, separator(), crash, recover,
@@ -224,6 +228,11 @@ public final class LabPanel {
 
     TimeAxisCanvas axis() {
         return axis;
+    }
+
+    /** The toolbar, for layout checks. */
+    JComponent toolbar() {
+        return toolbar;
     }
 
     /** The scroll pane around the time axis, for layout checks. */

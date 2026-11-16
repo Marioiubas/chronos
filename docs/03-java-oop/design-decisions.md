@@ -1436,5 +1436,16 @@ Message sizes, a bandwidth, snapshots in chunks, and an anchored
   rather than a generator in `RaftNode`: ADR-0007's rule of one stream per
   consumer, and the footer's draw count, stay true.
 
+## A correction before v1.28: a layout manager, not a component subclass
+
+- **`ToolbarLayout` implements `java.awt.LayoutManager`.** The toolbar's last
+  button was hidden once the clock label grew, because `FlowLayout` wraps a row
+  but reports one row's height. The fix is a strategy object the toolbar's
+  `JPanel` is given, not a subclass of `JPanel` or `FlowLayout`: the v0.5 rule
+  keeps Swing classes as fields and collaborators, and a layout manager is
+  exactly the interface Swing asks for. It places components where a
+  left-aligned `FlowLayout` does (a test compares the two), so only the
+  reported height changes.
+
 [SOLID reasoning](study-plan.md): single responsibility and dependency inversion are
 useful review lenses, not reasons to create unused layers. See [ADRs](../05-decisions/index.md).

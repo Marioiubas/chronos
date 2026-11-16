@@ -53,7 +53,8 @@ public final class LabPanelTest {
                 new TestCase("LabPanelTest.aClickOnTheAxisMovesTheRunAndTheReadoutDescribesTheTick", () -> onEdt(suite::aClickOnTheAxisMovesTheRunAndTheReadoutDescribesTheTick)),
                 new TestCase("LabPanelTest.zoomShowsFewerTicksAroundTheCurrentOneAndBack", () -> onEdt(suite::zoomShowsFewerTicksAroundTheCurrentOneAndBack)),
                 new TestCase("LabPanelTest.theAxisScrollsBeyondTenLanesAndTheWindowFitsTheScreen", () -> onEdt(suite::theAxisScrollsBeyondTenLanesAndTheWindowFitsTheScreen)),
-                new TestCase("LabPanelTest.theAxisEdgesFadeMarksAndLabelTermsAsTheAdrSays", () -> onEdt(suite::theAxisEdgesFadeMarksAndLabelTermsAsTheAdrSays))
+                new TestCase("LabPanelTest.theAxisEdgesFadeMarksAndLabelTermsAsTheAdrSays", () -> onEdt(suite::theAxisEdgesFadeMarksAndLabelTermsAsTheAdrSays)),
+                new TestCase("LabPanelTest.theToolbarGrowsARowWhenItsClockNoLongerFits", () -> onEdt(suite::theToolbarGrowsARowWhenItsClockNoLongerFits))
         );
     }
 
@@ -749,6 +750,66 @@ public final class LabPanelTest {
                 back.getRGB(TimeAxisCanvas.LABELS + 5 * 40 + 3, middleOf(1)));
         assertEquals(TimeAxisCanvas.faded(TimeAxisCanvas.markColor(TimeAxis.Kind.TRANSFER)).getRGB(),
                 back.getRGB(TimeAxisCanvas.LABELS + 5 * 130 + 3, middleOf(2)));
+    }
+
+    /**
+     * The v1.27 build audit's B27-m2: a window packed at t=0 is exactly as wide as its toolbar's one row. With the
+     * leader and two more servers down, the clock label "t=101   leader none" no longer fits that row, and the last
+     * button (Send to selected) wraps onto a second row. The toolbar takes both rows, so every button lies inside it
+     * and is shown; the canvas below gives up the row. Where the row fits, every component sits where a left-aligned
+     * FlowLayout with the same gaps puts it, and the packed size is the same.
+     */
+    private void theToolbarGrowsARowWhenItsClockNoLongerFits() {
+        var controller = new LabController(new LabSession(LabSetup.DEFAULT));
+        var panel = new LabPanel(controller);
+        JComponent toolbar = panel.toolbar();
+        var flow = new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 6, 4);
+        // Before the first layout the toolbar has no width: one row, as FlowLayout reports it.
+        assertEquals(flow.preferredLayoutSize(toolbar), toolbar.getPreferredSize());
+        Dimension packed = panel.component().getPreferredSize();
+        assertEquals(toolbar.getPreferredSize().width, packed.width);
+        panel.snapshot(packed.width, packed.height);
+        int oneRow = toolbar.getHeight();
+        assertEquals(flow.preferredLayoutSize(toolbar).height, oneRow);
+        assertEquals(flowBounds(toolbar, flow), bounds(toolbar));
+        assertEquals(0, panel.toSelected.getY() - panel.step.getY());
+        int canvasHeight = panel.canvas().component().getHeight();
+
+        controller.step(100);
+        NodeId leader = controller.view().leader().orElseThrow();
+        assertEquals(N1, leader);
+        for (NodeId node : List.of(N1, N2, N3)) {
+            controller.select(node, false);
+            controller.crashSelected();
+        }
+        controller.clearSelection();
+        controller.step(1);
+        panel.snapshot(packed.width, packed.height);
+        var clock = (javax.swing.JLabel) toolbar.getComponent(0);
+        assertEquals("t=101   leader none", clock.getText());
+        assertTrue(toolbar.getPreferredSize().width > packed.width);
+        // Two rows: Send to selected starts the second, where FlowLayout puts it too, and the toolbar holds both.
+        assertEquals(flowBounds(toolbar, flow), bounds(toolbar));
+        assertTrue(panel.toSelected.getY() > panel.step.getY() + panel.step.getHeight());
+        assertEquals(oneRow + panel.toSelected.getHeight() + 4, toolbar.getHeight());
+        for (java.awt.Component component : toolbar.getComponents()) {
+            Rectangle box = component.getBounds();
+            assertTrue(component.isVisible() && box.x >= 0 && box.y >= 0 && box.x + box.width <= toolbar.getWidth()
+                    && box.y + box.height <= toolbar.getHeight());
+        }
+        assertEquals(canvasHeight - (toolbar.getHeight() - oneRow), panel.canvas().component().getHeight());
+    }
+
+    private static List<Rectangle> bounds(JComponent container) {
+        return Arrays.stream(container.getComponents()).map(java.awt.Component::getBounds).toList();
+    }
+
+    /** Where FlowLayout puts the components at the container's size; then lays them out again as the panel does. */
+    private static List<Rectangle> flowBounds(JComponent container, java.awt.FlowLayout flow) {
+        flow.layoutContainer(container);
+        List<Rectangle> placed = bounds(container);
+        container.getLayout().layoutContainer(container);
+        return placed;
     }
 
     /** A panel over a run at t=60 with {@code clients} clients (none for 0). */

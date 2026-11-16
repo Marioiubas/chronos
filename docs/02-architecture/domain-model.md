@@ -60,6 +60,7 @@ tags: [chronos]
 | `ClusterView`, `NodeView` (+ `Status`), `EntryView`, `MessageView` | Immutable snapshot for the window | View-model records |
 | `LabController` | Selection, message, enablement, and the only path from buttons to the session; since v1.26 `goTo` (a click on the time axis) and the recording ahead a click back keeps | Plain class in `ui`, no Swing |
 | `ClusterCanvas`, `Inspector`, `LabPanel`, `LabWindow` | Draw the view, show a node's log, the whole window, the frame (clamped to the screen since v1.26) | Classes that own Swing components |
+| `ToolbarLayout` | The toolbar's layout: a left-aligned row like `FlowLayout`'s, wrapped where it wraps, with a preferred height that counts the rows, so a longer clock label adds a shown row instead of hiding the last button (a correction before v1.28) | Package-private class implementing `java.awt.LayoutManager`; extends nothing |
 | `TimeAxisCanvas` | ADR-0037: draws a `TimeAxis` under the cluster canvas (lanes, cuts, actions, marks, the current tick, the recording faded), zooms, and turns a click into a tick | Class that owns its Swing component (an anonymous one, as `ClusterCanvas`); the panel puts it in a scroll pane capped at ten lanes |
 | `AxisCheck` | ADR-0037: `axis-check PLAN [DIR]`: the axis against the view at every tick, the jump against the steps, and the way back through `LabController` (EXP-0041) | Package-private application helper |
 | `LabCommands` | `lab`, `script`, `render` on the command line; file and image I/O | Application helper |
