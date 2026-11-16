@@ -69,7 +69,9 @@ public final class RunFileTest {
                         suite::aFileThatCouldNotRunIsRefusedWithItsLine),
                 new TestCase("RunFileTest.aReplayComparesTheEndEventsAndDrawsToo",
                         suite::aReplayComparesTheEndEventsAndDrawsToo),
-                new TestCase("RunFileTest.textIsDigestedAsUtf8", suite::textIsDigestedAsUtf8)
+                new TestCase("RunFileTest.textIsDigestedAsUtf8", suite::textIsDigestedAsUtf8),
+                new TestCase("RunFileTest.anotherFieldOrderOrANumberOutOfRangeIsRefusedWithItsLine",
+                        suite::anotherFieldOrderOrANumberOutOfRangeIsRefusedWithItsLine)
         );
     }
 
@@ -479,6 +481,41 @@ public final class RunFileTest {
         // operation, and the configuration).
         assertTrue(refusal(resealed(clientsBody.replace(" home=n2 ", " home=n4 "))).startsWith("Line 12: the setup does"
                 + " not build a cluster: Home n4 is not one of the servers"));
+    }
+
+    /**
+     * The build audit's B28-m1: a resealed file whose provenance, end, draws, or digest line has its fields in another
+     * order, or a lone carriage return for a line break, is refused at that line (the reader read the values, but this
+     * build writes them in one form), and so is a number too large for its field (a loss, a clock rate, a line count),
+     * with its line, not with an {@link ArithmeticException}.
+     */
+    private void anotherFieldOrderOrANumberOutOfRangeIsRefusedWithItsLine() {
+        RaftCluster cluster = tiny();
+        String text = RunFile.of("tiny", cluster, BUILD, false).format();
+        String body = text.substring(0, text.lastIndexOf("sha256 "));
+        long node = cluster.network().streamDraws().node();
+        long events = cluster.network().events();
+        assertTrue(refusal(resealed(body.replace("provenance revision=r1 source=s1 java=25",
+                "provenance java=25 source=s1 revision=r1"))).startsWith("Line 3: not written as this build writes it"));
+        assertTrue(refusal(resealed(body.replace("end t=100 events=" + events, "end events=" + events + " t=100")))
+                .startsWith("Line 14: not written as this build writes it"));
+        assertTrue(refusal(resealed(body.replace("draws link=0 node=" + node + " clock=0 disk=0",
+                "draws disk=0 clock=0 node=" + node + " link=0"))).startsWith("Line 15: not written as this build"));
+        String digest = body.lines().filter(line -> line.startsWith("digest ")).findFirst().orElseThrow();
+        String[] fields = digest.substring("digest ".length()).split(" ");
+        assertTrue(refusal(resealed(body.replace(digest, "digest " + fields[1] + " " + fields[0])))
+                .startsWith("Line 16: not written as this build writes it"));
+        // A lone carriage return read as a line break.
+        assertTrue(refusal(resealed(body.replace("x=1\nrun t=60\n", "x=1\rrun t=60\n")))
+                .startsWith("Line 10: not written as this build writes it"));
+        for (String big : List.of("2147483648", "9999999999", "9223372036854775807")) {
+            assertTrue(refusal(resealed(body.replace(" loss=0", " loss=" + big)))
+                    .startsWith("Line 9: a number out of its field's range"));
+            assertTrue(refusal(resealed(body.replace("t=60 crash n2", "t=60 clock n2 " + big)))
+                    .startsWith("Line 12: a number out of its field's range"));
+            assertTrue(refusal(resealed(body.replace(fields[0], "lines=" + big)))
+                    .startsWith("Line 16: a number out of its field's range"));
+        }
     }
 
     /**

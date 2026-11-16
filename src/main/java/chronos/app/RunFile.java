@@ -349,7 +349,21 @@ record RunFile(String name, Provenance provenance, Optional<LabSetup> lab, Clust
             throw new IllegalArgumentException("Line " + (lines.size() + 1) + ": the file changed after it was written"
                     + " (its lines have SHA-256 " + actual + ")");
         }
-        return new Reader(lines).file();
+        RunFile read = new Reader(lines).file();
+        // The whole file in the one form this build writes (the build audit's B28-m1): a field order, a lone carriage
+        // return, or any other text the reader took but would not write is refused at the first line that differs.
+        String again = read.format();
+        if (!again.equals(file)) {
+            String[] given = file.split("\n", -1);
+            String[] written = again.split("\n", -1);
+            int line = 0;
+            while (line < given.length && line < written.length && given[line].equals(written[line])) {
+                line++;
+            }
+            throw new IllegalArgumentException("Line " + (line + 1) + ": not written as this build writes it: "
+                    + (line < written.length ? written[line] : "(nothing)"));
+        }
+        return read;
     }
 
     /** Reads the lines of a file whose SHA-256 matched, in order, each in its one place. */
@@ -366,6 +380,10 @@ record RunFile(String name, Provenance provenance, Optional<LabSetup> lab, Clust
                 return read();
             } catch (IllegalArgumentException invalid) {
                 throw new IllegalArgumentException("Line " + Math.max(1, next) + ": " + invalid.getMessage(), invalid);
+            } catch (ArithmeticException outOfRange) {
+                // A count that does not fit its field (the build audit's B28-m1): refused like any other bad number.
+                throw new IllegalArgumentException("Line " + Math.max(1, next) + ": a number out of its field's range ("
+                        + outOfRange.getMessage() + ")", outOfRange);
             }
         }
 
