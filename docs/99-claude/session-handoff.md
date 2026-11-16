@@ -9,22 +9,15 @@ tags: [chronos]
 
 # Current session handoff
 
-## Current state (2026-11-10)
+## Current state (2026-11-16)
 
-**v0.1 through v1.26 are complete; v1.27 is built and not yet gated.** The
-owner chose each milestone after the original roadmap ended at v1.0.
-- **v1.27 disks and lost writes (in progress):**
+**v0.1 through v1.27 are complete; v1.28 is next.** The owner chose each
+milestone after the original roadmap ended at v1.0.
+- **v1.27 disks and lost writes:**
   [ADR-0038](../05-decisions/0038-disks-and-lost-writes.md),
   [EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md) (pre-registered
   at `54bb9ce` and run: H0–H4 and H6 supported, H5 not), and the
-  [v1.27 journal](../07-journal/2026-11-04-v1.27-disk-faults.md). Built on
-  v1.26's build after its build audit (`8d0e6e1`) and replayed onto the
-  work branch after v1.26's gate (`de8559d`). The build audit is done (a limit
-  and its test, two tests, and EXP-0042's wording integrated); next the probe
-  record, Xvfb walkthroughs with `disk=4` and `disk=4 persist=later torn=on
-  clients=2` (each crashes the leader and must show a `DISK` mark), and the
-  gate, which regenerates every committed dataset without a disk and repeats a
-  persist-first search with membership changes down to one member.
+  [v1.27 journal](../07-journal/2026-11-04-v1.27-disk-faults.md).
 - **v1.26 a time axis in the laboratory:**
   [ADR-0037](../05-decisions/0037-time-axis-in-the-laboratory.md),
   [EXP-0041](../06-experiments/EXP-0041-time-axis.md) (pre-registered at
@@ -226,7 +219,7 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: v1.27, the tenth of eleven
+## Next step: v1.28, the last of eleven
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
 ("okay go ahead 1-6 in order"), and all six are complete:
@@ -246,11 +239,11 @@ v1.20, availability with client load, v1.21, membership continued, v1.22,
 transfers to an automatic target, v1.23, message sizes and chunked
 snapshots, v1.24, per-link latency (servers in regions) and serializable
 reads, v1.25, reads that follow what a client has seen, and v1.26, a
-graphical time axis in the laboratory, are complete; v1.27, disk faults, is
-built, audited, and integrated, and its experiment and gate come next; v1.28,
-replayable runs from files, is planned, audited, and being built, with a
-correction of the laboratory toolbar's hidden last button (found in v1.27) as
-its first step.
+graphical time axis in the laboratory, and v1.27, disk faults, are complete;
+v1.28, replayable runs from files, is next: built on v1.27's audited code, with
+a correction of the laboratory toolbar's hidden last button (found in v1.27) as
+its first commit, and audited, with its build audit's fixes on its build
+branch.
 The owner and
 course items
 in the backlog (hosted CI, the explain-back, the presentation, the course

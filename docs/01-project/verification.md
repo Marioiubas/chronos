@@ -9,7 +9,48 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.27 disk-faults gate — 2026-11-16 (pending)
+## v1.27 disk-faults gate — 2026-11-16 (passed)
+
+**Environment:** the same cloud session in a restarted container, Eclipse
+Temurin `25.0.4.1+1-LTS`, Linux 6.18 x86_64.
+
+**Source:** clean `a885f23`, checked out in a separate `git worktree`. It
+contains, after v1.26's gate:
+- ADR-0038 `483c383`;
+- the code `016d63e`, `1583351`, `2fd8057`, `c183321`, and `8c21796` (with the
+  fixtures);
+- the notes `d2ba483` and the builder's probe line `55fbb0e`;
+- the build audit's limit and its test `857c21e`, its tests `c78541a`,
+  EXP-0042's wording `576e1a5`, and the integration notes `84b1aa4`;
+- EXP-0042's pre-registration `54bb9ce`, its datasets `e70d6b4`, and its
+  results `8d35605`;
+- the probe record `a885f23`.
+
+Tool and sources were unmodified.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `a885f23` | **Passed**, exit 0. 755 passed, 0 failed, 755 total. Architecture rules hold in 108 deterministic-package sources and 12 Swing/AWT sources. 165 Markdown files and 1837 local links. The packaged runs matched their fixtures and repeated their output |
+| `report` on every committed plan at `a885f23` (and `axis-check` on EXP-0041's), compared below the provenance line | All 150 committed CSVs equal (98730 runs): every earlier dataset without a disk, and EXP-0042's runs and summaries |
+| The build audit's property harness (`Prop127`, development seeds 1–100), compiled against the gate's classes: power, churn (membership changes down to one member), lone (one to three servers), and split families, each persisting first and answering early | 6800 runs, 0 bad: no violation, lost commit, split term, double vote, or halt persisting first; answering early, 897 runs with violations and 31 with halts, every one after lost writes and every halt at a named check. Each family's counts equal the build audit's own run byte for byte |
+
+**Hashes at `a885f23`:** JAR SHA-256 `dfd3df67…115e4ef4`, with
+`Chronos-Source-Digest` `408ebd38…`, the digest EXP-0042 ran with at `54bb9ce`.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `a885f23`, each run under a five-minute limit, all at the first
+attempt, with parity `true` in each and each saved script parsing back to the
+same text. The plan asked for two with a disk; each sends a write to the
+leader, crashes it at once, recovers it ten ticks later, and looks for the
+time axis' `DISK` mark:
+- `disk=4`: `DISK` mark at t=61 on n1, "1 of 1 unsynced writes lost";
+- `disk=4 persist=later torn=on clients=2`: the mark at t=61 on n1, "0 of 1
+  unsynced writes lost" (the drawn prefix kept the write), the clients' write
+  and read done, and the header naming the disk, its rule, and its tears.
+
+The twenty runs of v1.26's gate passed as before, the one on a 1366×768 screen
+included; `maxsessions=1 clients=2` without `expiry=` printed the usage and
+exited 2.
 
 **Mutation probe** of the integrated code at `8d35605`: the code of `576e1a5`, which is v1.27 with its build audit's
 limit, tests, and EXP-0042 wording. The commits after it add notes, EXP-0042's pre-registration, datasets, and results.

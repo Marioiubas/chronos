@@ -267,8 +267,8 @@ plans record.
   messages on the axis (a sequence diagram), lanes for commit indexes or
   configurations, saving the recording ahead, and snapshots of state for a
   faster click back in long runs.
-- [ ] v1.27 **disk faults:** durable writes that are not atomic or are lost.
-  Built: [ADR-0038](../05-decisions/0038-disks-and-lost-writes.md), an opt-in
+- [x] v1.27 **disk faults:** durable writes that are not atomic or are lost.
+  Done: [ADR-0038](../05-decisions/0038-disks-and-lost-writes.md), an opt-in
   disk per server (`disk=TICKS`) whose writes sync after a delay, a crash that
   loses or tears (`torn=on`) the unsynced writes, the rule that a server
   persists before it answers (the default; the leader's self-count and, from
@@ -278,8 +278,9 @@ plans record.
   walkthrough, the `power-loss writes|election` demo, `DISK` marks on the time
   axis, tests, four fixtures, and the
   [v1.27 journal](../07-journal/2026-11-04-v1.27-disk-faults.md);
-  [EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md) run (H0–H4 and
-  H6 supported, H5 not); the probe and the gate have not run. New candidates from its ADR: recovery that knows it
+  [EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md) (H0–H4 and H6
+  supported, H5 not), the probe and the gate in
+  [verification](../01-project/verification.md). New candidates from its ADR: recovery that knows it
   lost data (rejoining with a new identity, §3.8; abstaining from votes until
   caught up, §11.7.3; protocol-aware recovery from replicas, FAST 2018),
   corruption and latent sector errors, the leader's parallel write (§10.2.1), a
