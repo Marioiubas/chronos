@@ -1,0 +1,264 @@
+# EXP-0043's three loops, as printed, from a clean worktree at e5eea6e (the pre-registration, pushed before any run).
+# The container restarted twice during loop 1. Attempt 1 was discarded whole (attempt 2 began from a new worktree and
+# an empty output directory). Attempt 3, the resumable form of the same loops, kept each plan whose replay-check had
+# finished in attempt 2 ("kept"), ran the rest of loop 1 (exp-0042-power), and ran loops 2 and 3 in full. Each
+# attempt's header gives the revision, the JVM, the kernel, the jar's SHA-256 (attempt 3), and the source digest.
+# --- attempt 1 (interrupted by a container restart)
+rev=e5eea6e dirty=0 start=2026-11-16T22:54:12Z
+openjdk version "25.0.4.1" 2026-08-18 LTS
+OpenJDK Runtime Environment Temurin-25.0.4.1+1 (build 25.0.4.1+1-LTS)
+Linux 6.18.44-fc-v470
+Chronos-Source-Digest: 55ab8637e88db2c89c69634090c7e64d226fb6c4665204446
+== loop 1: replay-check 22:54:15
+# --- attempt 2 (interrupted by a container restart)
+rev=e5eea6e dirty=0 start=2026-11-16T23:03:35Z
+openjdk version "25.0.4.1" 2026-08-18 LTS
+OpenJDK Runtime Environment Temurin-25.0.4.1+1 (build 25.0.4.1+1-LTS)
+Linux 6.18.44-fc-v470
+Chronos-Source-Digest: 55ab8637e88db2c89c69634090c7e64d226fb6c4665204446
+== loop 1: replay-check 23:03:41
+# --- attempt 3
+rev=e5eea6e dirty=0 attempt=2026-11-16T23:36:31Z
+openjdk version "25.0.4.1" 2026-08-18 LTS
+OpenJDK Runtime Environment Temurin-25.0.4.1+1 (build 25.0.4.1+1-LTS)
+Linux 6.18.44-fc-v509
+436e0c70ed5d9f091732284791255db2dafd8f88054a6c70a19c13b312fb33a6
+Chronos-Source-Digest: 55ab8637e88db2c89c69634090c7e64d226fb6c4665204446
+== loop 1: replay-check 23:36:34
+kept exp-0002
+kept exp-0011
+kept exp-0013
+kept exp-0014
+kept exp-0015
+kept exp-0016
+kept exp-0017
+kept exp-0018
+kept exp-0019
+kept exp-0020
+kept exp-0021-long
+kept exp-0021-short
+kept exp-0022
+kept exp-0023-base
+kept exp-0023-checkquorum
+kept exp-0024
+kept exp-0025-addition
+kept exp-0025-removal
+kept exp-0026-pipeline
+kept exp-0026-readers
+kept exp-0027
+kept exp-0028
+kept exp-0029
+kept exp-0030
+kept exp-0031-readers
+kept exp-0032-pipeline
+kept exp-0033-drift
+kept exp-0033-followers
+kept exp-0034-bound
+kept exp-0034-retries
+kept exp-0035-dense
+kept exp-0035-load
+kept exp-0036-ahead
+kept exp-0036-replace
+kept exp-0037-base
+kept exp-0037-checkquorum
+kept exp-0037-down
+kept exp-0037-leasevote
+kept exp-0038-anchor
+kept exp-0038-sizes
+kept exp-0039-control
+kept exp-0039-regions
+kept exp-0040-read-back
+kept exp-0041
+kept exp-0042-control
+kept exp-0042-cost
+== loop 2: C1 23:36:56
+SAME exp-0002
+SAME exp-0011
+SAME exp-0013
+SAME exp-0014
+SAME exp-0015
+SAME exp-0016
+SAME exp-0017
+SAME exp-0018
+SAME exp-0019
+SAME exp-0020
+SAME exp-0021-long
+SAME exp-0021-short
+SAME exp-0022
+SAME exp-0023-base
+SAME exp-0023-checkquorum
+SAME exp-0024
+SAME exp-0025-addition
+SAME exp-0025-removal
+SAME exp-0026-pipeline
+SAME exp-0026-readers
+SAME exp-0027
+SAME exp-0028
+SAME exp-0029
+SAME exp-0030
+SAME exp-0031-readers
+SAME exp-0032-pipeline
+SAME exp-0033-drift
+SAME exp-0033-followers
+SAME exp-0034-bound
+SAME exp-0034-retries
+SAME exp-0035-dense
+SAME exp-0035-load
+SAME exp-0036-ahead
+SAME exp-0036-replace
+SAME exp-0037-base
+SAME exp-0037-checkquorum
+SAME exp-0037-down
+SAME exp-0037-leasevote
+SAME exp-0038-anchor
+SAME exp-0038-sizes
+SAME exp-0039-control
+SAME exp-0039-regions
+SAME exp-0040-read-back
+SAME exp-0041
+SAME exp-0042-control
+SAME exp-0042-cost
+SAME exp-0042-power
+== loop 3: H4 23:36:58
+IDENTICAL exp-0002
+status 0 exp-0002
+# replay 80 of 80 files matched
+IDENTICAL exp-0011
+status 0 exp-0011
+# replay 150 of 150 files matched
+IDENTICAL exp-0013
+status 0 exp-0013
+# replay 160 of 160 files matched
+IDENTICAL exp-0014
+status 0 exp-0014
+# replay 300 of 300 files matched
+IDENTICAL exp-0015
+status 0 exp-0015
+# replay 240 of 240 files matched
+IDENTICAL exp-0016
+status 0 exp-0016
+# replay 600 of 600 files matched
+IDENTICAL exp-0017
+status 0 exp-0017
+# replay 160 of 160 files matched
+IDENTICAL exp-0018
+status 0 exp-0018
+# replay 600 of 600 files matched
+IDENTICAL exp-0019
+status 0 exp-0019
+# replay 1800 of 1800 files matched
+IDENTICAL exp-0020
+status 0 exp-0020
+# replay 480 of 480 files matched
+IDENTICAL exp-0021-long
+status 0 exp-0021-long
+# replay 1200 of 1200 files matched
+IDENTICAL exp-0021-short
+status 0 exp-0021-short
+# replay 800 of 800 files matched
+IDENTICAL exp-0022
+status 0 exp-0022
+# replay 960 of 960 files matched
+IDENTICAL exp-0023-base
+status 0 exp-0023-base
+# replay 1800 of 1800 files matched
+IDENTICAL exp-0023-checkquorum
+status 0 exp-0023-checkquorum
+# replay 1800 of 1800 files matched
+IDENTICAL exp-0024
+status 0 exp-0024
+# replay 1500 of 1500 files matched
+IDENTICAL exp-0025-addition
+status 0 exp-0025-addition
+# replay 2000 of 2000 files matched
+IDENTICAL exp-0025-removal
+status 0 exp-0025-removal
+# replay 1200 of 1200 files matched
+IDENTICAL exp-0026-pipeline
+status 0 exp-0026-pipeline
+# replay 1200 of 1200 files matched
+IDENTICAL exp-0026-readers
+status 0 exp-0026-readers
+# replay 600 of 600 files matched
+IDENTICAL exp-0027
+status 0 exp-0027
+# replay 1800 of 1800 files matched
+IDENTICAL exp-0028
+status 0 exp-0028
+# replay 3000 of 3000 files matched
+IDENTICAL exp-0029
+status 0 exp-0029
+# replay 2000 of 2000 files matched
+IDENTICAL exp-0030
+status 0 exp-0030
+# replay 600 of 600 files matched
+IDENTICAL exp-0031-readers
+status 0 exp-0031-readers
+# replay 1200 of 1200 files matched
+IDENTICAL exp-0032-pipeline
+status 0 exp-0032-pipeline
+# replay 2400 of 2400 files matched
+IDENTICAL exp-0033-drift
+status 0 exp-0033-drift
+# replay 2400 of 2400 files matched
+IDENTICAL exp-0033-followers
+status 0 exp-0033-followers
+# replay 2400 of 2400 files matched
+IDENTICAL exp-0034-bound
+status 0 exp-0034-bound
+# replay 4800 of 4800 files matched
+IDENTICAL exp-0034-retries
+status 0 exp-0034-retries
+# replay 6000 of 6000 files matched
+IDENTICAL exp-0035-dense
+status 0 exp-0035-dense
+# replay 2000 of 2000 files matched
+IDENTICAL exp-0035-load
+status 0 exp-0035-load
+# replay 4000 of 4000 files matched
+IDENTICAL exp-0036-ahead
+status 0 exp-0036-ahead
+# replay 4000 of 4000 files matched
+IDENTICAL exp-0036-replace
+status 0 exp-0036-replace
+# replay 1200 of 1200 files matched
+IDENTICAL exp-0037-base
+status 0 exp-0037-base
+# replay 2400 of 2400 files matched
+IDENTICAL exp-0037-checkquorum
+status 0 exp-0037-checkquorum
+# replay 2400 of 2400 files matched
+IDENTICAL exp-0037-down
+status 0 exp-0037-down
+# replay 2400 of 2400 files matched
+IDENTICAL exp-0037-leasevote
+status 0 exp-0037-leasevote
+# replay 2400 of 2400 files matched
+IDENTICAL exp-0038-anchor
+status 0 exp-0038-anchor
+# replay 3000 of 3000 files matched
+IDENTICAL exp-0038-sizes
+status 0 exp-0038-sizes
+# replay 3000 of 3000 files matched
+IDENTICAL exp-0039-control
+status 0 exp-0039-control
+# replay 1500 of 1500 files matched
+IDENTICAL exp-0039-regions
+status 0 exp-0039-regions
+# replay 4500 of 4500 files matched
+IDENTICAL exp-0040-read-back
+status 0 exp-0040-read-back
+# replay 9900 of 9900 files matched
+IDENTICAL exp-0041
+status 0 exp-0041
+# replay 2800 of 2800 files matched
+IDENTICAL exp-0042-control
+status 0 exp-0042-control
+# replay 600 of 600 files matched
+IDENTICAL exp-0042-cost
+status 0 exp-0042-cost
+# replay 3600 of 3600 files matched
+IDENTICAL exp-0042-power
+status 0 exp-0042-power
+# replay 4800 of 4800 files matched
+done 2026-11-16T23:56:42Z
