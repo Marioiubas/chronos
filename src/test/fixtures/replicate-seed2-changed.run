@@ -1,0 +1,25 @@
+# chronos-run/1
+name replicate
+provenance revision=unknown source=unknown java=25.0.4.1+1-LTS
+setup cluster
+links n1 -,2,2,2,2
+links n2 2,-,2,2,2
+links n3 2,2,-,2,2
+links n4 2,2,2,-,2
+links n5 2,2,2,2,-
+config timeout=20-40 heartbeat=8
+conditions rng=splitmix64 seed=3 jitter=0 loss=0
+run t=60
+t=60 command n2 x=1
+run t=75
+t=75 crash n1
+run t=80
+t=80 command n2 y=2
+run t=90
+t=90 command n2 x=3
+t=120 recover n1
+run t=200
+end t=200 events=322
+draws link=0 node=107 clock=0 disk=0
+digest lines=482 sha256=cc09cd0c3bbec29be05e296d87f55526f64cea8d3bf9ed6e67e82a5522dd137b
+sha256 5612310b4d849ae601693d8956c3131c37ca73bedbebce1fedc38f78a9606331

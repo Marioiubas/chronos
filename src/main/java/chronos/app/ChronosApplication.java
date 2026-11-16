@@ -11,9 +11,12 @@ import chronos.simulation.DeterministicScheduler;
 import chronos.visualization.LabScript;
 import chronos.visualization.LabSetup;
 import java.awt.GraphicsEnvironment;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * Entry point. Headless demos: {@code flood} prints the five-node flood trace, {@code raft}
@@ -78,6 +81,13 @@ import java.util.List;
  * {@code axis FILE} prints the time axis of a script's run as text, and {@code axis-check PLAN [DIR]} checks the time
  * axis and the way back of every run of a plan of lab scripts (EXP-0041).
  *
+ * <p>Run files (ADR-0039): {@code record SCRIPT FILE.run} writes a script's run as a {@code chronos-run/1} file with
+ * its trace, {@code record PLAN DIR [scenario=NAME] [seed=N]} each run of a plan (or those chosen) with its trace's
+ * SHA-256 alone ({@code trace=full} or {@code trace=digest} chooses the other form), {@code replay FILE.run|DIR} builds
+ * each run again from its file's data and compares it with the record (exit 0 for matches, 1 for a mismatch, 2 for a
+ * file refused before anything ran), and {@code replay-check PLAN [DIR]} does both for every run of a plan and
+ * measures EXP-0043.
+ *
  * <p>Experiments (ADR-0011): {@code experiment PLAN} prints one CSV row per run of a
  * {@code chronos-experiment/1} plan, {@code timeline PLAN} one row per run of its time
  * metrics (ADR-0014), and {@code report PLAN DIR} writes the run table, the summary (both
@@ -105,6 +115,10 @@ public final class ChronosApplication {
             "       java -jar chronos.jar render FILE PNG",
             "       java -jar chronos.jar axis FILE",
             "       java -jar chronos.jar axis-check PLAN [DIR]",
+            "       java -jar chronos.jar record SCRIPT FILE.run [trace=full|digest]",
+            "       java -jar chronos.jar record PLAN DIR [scenario=NAME] [seed=N] [trace=digest|full]",
+            "       java -jar chronos.jar replay FILE.run|DIR",
+            "       java -jar chronos.jar replay-check PLAN [DIR]",
             "       java -jar chronos.jar experiment PLAN",
             "       java -jar chronos.jar timeline PLAN",
             "       java -jar chronos.jar report PLAN DIR",
@@ -375,6 +389,71 @@ public final class ChronosApplication {
                 Path directory = Path.of(options.get(1));
                 yield () -> System.out.println(AxisCheck.report(loaded.plan(), planDirectory, directory,
                         Provenance.current()));
+            }
+            case "record" -> {
+                // ADR-0039: record SCRIPT FILE.run, or record PLAN DIR [scenario=NAME] [seed=N]; nothing runs until
+                // selected. trace=full|digest chooses the form; a script keeps its trace and a plan's runs their SHA-256
+                // alone unless told otherwise.
+                Optional<RunCommands.Trace> trace = Optional.empty();
+                Optional<String> scenario = Optional.empty();
+                OptionalLong seed = OptionalLong.empty();
+                var paths = new ArrayList<String>();
+                for (String option : options) {
+                    if (option.equals("trace=full")) {
+                        trace = Optional.of(RunCommands.Trace.FULL);
+                    } else if (option.equals("trace=digest")) {
+                        trace = Optional.of(RunCommands.Trace.DIGEST);
+                    } else if (option.startsWith("scenario=")) {
+                        scenario = Optional.of(option.substring("scenario=".length()));
+                    } else if (option.startsWith("seed=")) {
+                        seed = OptionalLong.of(Long.parseLong(option.substring("seed=".length())));
+                    } else {
+                        paths.add(option);
+                    }
+                }
+                if (paths.size() != 2) {
+                    throw new IllegalArgumentException("The record command needs a script and a run file, or a plan"
+                            + " and a directory");
+                }
+                Optional<RunCommands.Trace> form = trace;
+                Optional<String> named = scenario;
+                OptionalLong seeded = seed;
+                yield () -> RunCommands.record(Path.of(paths.get(0)), Path.of(paths.get(1)), form, named, seeded,
+                        Provenance.current()).forEach(System.out::println);
+            }
+            case "replay" -> {
+                if (options.size() != 1) {
+                    throw new IllegalArgumentException("The replay command needs a run file or a directory of them");
+                }
+                Path path = Path.of(options.get(0));
+                // ADR-0039: a file that cannot be read or is refused, alone or in a directory, is refused here, before
+                // anything runs (exit 2).
+                if (Files.isDirectory(path)) {
+                    RunCommands.parseAll(path);
+                } else {
+                    RunCommands.parse(path);
+                }
+                yield () -> {
+                    RunCommands.Outcome outcome = RunCommands.replay(path, Provenance.current());
+                    outcome.lines().forEach(System.out::println);
+                    if (outcome.status() != 0) {
+                        System.exit(outcome.status());
+                    }
+                };
+            }
+            case "replay-check" -> {
+                if (options.isEmpty() || options.size() > 2) {
+                    throw new IllegalArgumentException("The replay-check command needs a plan file and, to write"
+                            + " tables with provenance, an output directory");
+                }
+                ExperimentCommands.Loaded loaded = ExperimentCommands.load(options.get(0));
+                Path planDirectory = Path.of(options.get(0)).toAbsolutePath().getParent();
+                if (options.size() == 1) {
+                    yield () -> System.out.print(RunCommands.check(loaded.plan(), planDirectory).toCsv());
+                }
+                Path directory = Path.of(options.get(1));
+                yield () -> RunCommands.checkReport(loaded.plan(), planDirectory, directory, Provenance.current())
+                        .forEach(System.out::println);
             }
             case "experiment" -> {
                 if (options.size() != 1) {

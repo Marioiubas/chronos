@@ -368,6 +368,19 @@ public final class Chronos {
             verifyDemo(List.of("axis", "src/test/fixtures/" + script + ".script"), script + ".axis", script + "-axis.txt");
         }
         verifyDemo(List.of("axis-check", "src/test/fixtures/axis-check.plan"), "axis-check.csv", "axis-check.csv");
+        // ADR-0039: run files replayed from their data alone, one of a lab session with its trace and one of a demo with
+        // its trace's SHA-256 only; both written from class directories, so the build that wrote them is unknown. Then
+        // the exit status: 1 for a file resealed after a control was changed (another run), 2 for a file with a byte
+        // changed after it was written (refused before anything runs).
+        verifyDemo(List.of("replay", "src/test/fixtures/lab-session.run"), "lab-session-replay.txt",
+                "lab-session-replay.txt");
+        verifyDemo(List.of("replay", "src/test/fixtures/replicate-seed2.run"), "replicate-seed2-replay.txt",
+                "replicate-seed2-replay.txt");
+        verifyStatus(List.of("replay", "src/test/fixtures/replicate-seed2-edited.run"), 1,
+                "# replay mismatch: recorded 482 trace lines with sha256 cc09cd0c", "replicate-seed2-edited");
+        verifyStatus(List.of("replay", "src/test/fixtures/replicate-seed2-changed.run"), 2,
+                "Refused src/test/fixtures/replicate-seed2-changed.run: Line 25: the file changed after it was written",
+                "replicate-seed2-changed");
         System.out.println("PASS: packaged demos matched their fixtures and repeated traces");
     }
 
@@ -383,6 +396,30 @@ public final class Chronos {
         if (!expected.equals(first) || !first.equals(second)) {
             throw new IllegalStateException("Packaged demo differs from src/test/fixtures/" + fixture
                     + " or between runs; actual output is in build/" + report);
+        }
+    }
+
+    /**
+     * Runs the JAR once and checks its exit status: with {@code status} 2 (a refusal) the first line it printed as an
+     * error, otherwise the last line of its output, must start with {@code prefix}. Both go to build/NAME.out and .err.
+     */
+    private static void verifyStatus(List<String> demoArguments, int status, String prefix, String name)
+            throws IOException, InterruptedException {
+        String executable = System.getProperty("os.name").startsWith("Windows") ? "java.exe" : "java";
+        var command = new ArrayList<String>();
+        command.add(Path.of(System.getProperty("java.home"), "bin", executable).toString());
+        command.addAll(List.of("-jar", JAR.toString()));
+        command.addAll(demoArguments);
+        Path out = BUILD.resolve(name + ".out");
+        Path err = BUILD.resolve(name + ".err");
+        int exit = new ProcessBuilder(command).directory(ROOT.toFile()).redirectOutput(out.toFile())
+                .redirectError(err.toFile()).start().waitFor();
+        List<String> lines = normalize(Files.readString(status == 2 ? err : out, StandardCharsets.UTF_8)).lines()
+                .toList();
+        String line = lines.isEmpty() ? "" : status == 2 ? lines.getFirst() : lines.getLast();
+        if (exit != status || !line.startsWith(prefix)) {
+            throw new IllegalStateException("Packaged command " + String.join(" ", demoArguments) + " exited " + exit
+                    + ", not " + status + ", or printed another line; see build/" + name + ".out and .err");
         }
     }
 
