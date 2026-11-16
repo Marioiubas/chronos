@@ -313,12 +313,16 @@ public final class RunFileTest {
         assertEquals(Optional.of("t=0: Event budget exhausted; events remain"), stopped.stopped());
         assertEquals("stopped at t=0: Event budget exhausted; events remain", fewer.compare(stopped));
         assertFalse(fewer.matches(stopped));
-        // A replay that stopped never matches, even one whose digest were the recorded one (no real stop has it: the
-        // footer counts completed runs only).
-        RunFile.Replayed forged = new RunFile.Replayed(stopped.cluster(), file.trace().orElseThrow(), file.traceDigest(),
+        // A replay that stopped never matches, even one whose digest and counts were the recorded ones (no real stop
+        // has them: the footer and the network count completed runs only). The builder's probe: with the faithful
+        // replay's network the forged stop carries the recorded counts too, so only the stop itself refuses it (RY5).
+        RunFile.Replayed faithful = file.replay();
+        assertTrue(file.matches(faithful));
+        RunFile.Replayed forged = new RunFile.Replayed(faithful.cluster(), file.trace().orElseThrow(), file.traceDigest(),
                 Optional.of("t=0: stopped"));
         assertFalse(file.matches(forged));
-        RunFile.Replayed faithful = file.replay();
+        assertFalse(file.matches(new RunFile.Replayed(stopped.cluster(), file.trace().orElseThrow(),
+                file.traceDigest(), Optional.of("t=0: stopped"))));
         assertTrue(file.matches(new RunFile.Replayed(faithful.cluster(), file.trace().orElseThrow(), file.traceDigest(),
                 Optional.empty())));
         // Who wrote it: this build, another, or a build that cannot be compared.

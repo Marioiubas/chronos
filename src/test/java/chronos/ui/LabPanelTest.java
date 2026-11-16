@@ -773,6 +773,13 @@ public final class LabPanelTest {
         assertEquals(flow.preferredLayoutSize(toolbar).height, oneRow);
         assertEquals(flowBounds(toolbar, flow), bounds(toolbar));
         assertEquals(0, panel.toSelected.getY() - panel.step.getY());
+        // One pixel narrower the row still fits, as FlowLayout counts it (not the gap before a component): one row, and
+        // the last button where FlowLayout puts it (the builder's probe, B7).
+        panel.snapshot(packed.width - 1, packed.height);
+        assertEquals(oneRow, toolbar.getHeight());
+        assertEquals(flowBounds(toolbar, flow), bounds(toolbar));
+        assertEquals(0, panel.toSelected.getY() - panel.step.getY());
+        panel.snapshot(packed.width, packed.height);
         int canvasHeight = panel.canvas().component().getHeight();
 
         controller.step(100);
