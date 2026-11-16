@@ -3,7 +3,7 @@ title: "EXP-0043 — Replayable runs: does a run replay from its file alone, and
 type: experiment
 status: planned
 created: 2026-11-10
-updated: 2026-11-10
+updated: 2026-11-16
 tags: [chronos]
 ---
 
@@ -169,3 +169,4 @@ Not run.
 | Date | Revision | Outcome |
 |---|---|---|
 | 2026-11-10 | — | Planned; hypotheses committed before the first run |
+| 2026-11-16 | `f0cf87c` | Pre-registered: the record with the build audit's fixes (`afacea9`, `c83ec08`, `233de41`) and wording (`32e9932`), pushed before any run on seeds 101–200, after EXP-0038 to EXP-0042 have all run |
