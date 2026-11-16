@@ -152,6 +152,27 @@ final class RunCommands {
                 + bytes + " bytes)");
     }
 
+    /**
+     * What {@code record} can check before anything runs (the build audit's B28-m3): the input can be read and parsed,
+     * a lab script takes no {@code scenario=} or {@code seed=}, and a plan's choice names at least one of its runs.
+     */
+    static void checkRecord(Path input, Optional<String> scenario, OptionalLong seed) {
+        String text = read(input);
+        if (text.startsWith("# " + LabScript.SCHEMA)) {
+            if (scenario.isPresent() || seed.isPresent()) {
+                throw new IllegalArgumentException("scenario= and seed= choose runs of a plan, not of a lab script");
+            }
+            LabScript.parse(text);
+            return;
+        }
+        ExperimentPlan plan = ExperimentCommands.load(input.toString()).plan();
+        boolean chosen = plan.runs().stream().anyMatch(spec -> scenario.map(spec.scenario()::equals).orElse(true)
+                && (seed.isEmpty() || seed.getAsLong() == spec.seed()));
+        if (!chosen) {
+            throw new IllegalArgumentException("No run of plan " + plan.name() + " matches");
+        }
+    }
+
     // ---- replay ----
 
     /** What a replay printed and how it ended: 0 for a match, 1 for a mismatch or a stop. */

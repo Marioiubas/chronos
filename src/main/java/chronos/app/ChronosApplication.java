@@ -477,6 +477,7 @@ public final class ChronosApplication {
                 Optional<RunCommands.Trace> form = trace;
                 Optional<String> named = scenario;
                 OptionalLong seeded = seed;
+                RunCommands.checkRecord(Path.of(paths.get(0)), named, seeded);
                 yield () -> RunCommands.record(Path.of(paths.get(0)), Path.of(paths.get(1)), form, named, seeded,
                         Provenance.current()).forEach(System.out::println);
             }

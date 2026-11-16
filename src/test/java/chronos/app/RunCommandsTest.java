@@ -360,6 +360,16 @@ public final class RunCommandsTest {
                 List.of(script, "a.run", "trace=lines"), List.of(script, "a.run", "seed=x"))) {
             assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("record", options));
         }
+        // The build audit's B28-m3: what record can check is refused before anything runs, not as a stack trace from
+        // the run: a script with scenario= or seed=, an input that cannot be read, and a choice no run of the plan has.
+        Path none = DIR.resolve("refused-at-selection");
+        for (List<String> options : List.of(List.of(script, "a.run", "scenario=raft"), List.of(script, "a.run", "seed=1"),
+                List.of(DIR.resolve("missing.plan").toString(), none.toString()),
+                List.of(SMOKE.toString(), none.toString(), "scenario=nothing"),
+                List.of(SMOKE.toString(), none.toString(), "seed=99"))) {
+            assertThrows(IllegalArgumentException.class, () -> ChronosApplication.select("record", options));
+        }
+        assertFalse(Files.exists(none));
         // Selected, not run: nothing is written; run, trace=digest leaves a script's trace out.
         Path out = fresh("select").resolve("a.run");
         Runnable record = ChronosApplication.select("record", List.of(script, out.toString(), "trace=digest"));
