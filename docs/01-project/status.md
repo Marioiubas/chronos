@@ -105,7 +105,8 @@ experiment, build audit, and gate pending. Design:
   the file's SHA-256 first, then every line in its one written form, with its
   line number on every refusal; a resealed edit is refused where it breaks the
   form (a lab header in another order, a control on an unknown node, a setup
-  that builds no cluster) or shown by the replay as a mismatch.
+  that builds no cluster) or shown by the replay as a mismatch, unless it
+  changes nothing the run does.
 - **Commands:** `record SCRIPT FILE.run` (with the trace), `record PLAN DIR
   [scenario=NAME] [seed=N]` (each run, with the trace's SHA-256 alone;
   `trace=full|digest` chooses), `replay FILE.run|DIR` (the run built again from

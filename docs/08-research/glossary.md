@@ -33,7 +33,7 @@ tags: [chronos]
 | Trace | Ordered observations (`chronos-trace/4` lines since v0.4); comparable across reruns, an output, not a replay log; a run file carries it or its SHA-256 |
 | Run file | `chronos-run/1` text (v1.28, ADR-0039): one finished run's inputs as data (the build, how the cluster was built, every call its driver made on the network in order, the end, events, and draws by domain), with the trace or its SHA-256, sealed by the file's SHA-256; replayed by re-execution on the same build |
 | Given tick | The tick of the latest run when a control was given (0 before any run); it decides where the control falls among the events of the tick it takes effect, and follows from the order of the calls |
-| Replay | Reconstructing a run from recorded deterministic inputs: a lab script (v0.5) or a plan's seeded run (v1.0) |
+| Replay | Reconstructing a run from recorded deterministic inputs: a lab script (v0.5), a plan's seeded run (v1.0), or a run file (v1.28) |
 | Time travel | Restoring an earlier state or reconstructing it; future work beyond basic replay |
 | Term | Raft's logical election epoch, distinct from simulation time |
 | Quorum | Majority of fixed cluster membership in the initial Raft model |

@@ -116,7 +116,9 @@ results.
    that leaves no node on the other side, and a setup that does not build a cluster (no member left, a client's home that
    is not a server). A refusal is explicit, never a guess. **The SHA-256 is not a signature:** it refuses an accidental
    change; a deliberate one can be resealed (`sha256sum`), and is then refused by strict reading where it breaks the
-   written form, or shown by the replay as a mismatch.
+   written form, or shown by the replay as a mismatch; an edit that changes nothing the run does (a recovery of a
+   server that is up, two controls of one tick that commute, a control for a tick past the end) replays to a match,
+   since the replay compares what the run did, not the file's text.
 6. **Stability.** A later optional field (a configuration option, a policy field) is written only where it is used, so
    files that do not use it keep their meaning and their exact text; an older build refuses a file that uses it (unknown
    field). A later control or input kind gets a line (`Control` is sealed, so a new kind does not compile without one, and

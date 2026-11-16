@@ -3,7 +3,7 @@ title: "Presentation figures"
 type: reference
 status: accepted
 created: 2026-10-20
-updated: 2026-11-04
+updated: 2026-11-10
 tags: [chronos]
 ---
 
@@ -16,7 +16,10 @@ their pixels depend on the machine's fonts, while their inputs do not.
 Since v1.26 each picture `render` writes has the time axis under the ring
 ([ADR-0037](../05-decisions/0037-time-axis-in-the-laboratory.md)): every
 server's status over the whole run, the cut on the network row, and the actions
-above; the figures' scripts are unchanged.
+above; the figures' scripts are unchanged. Since v1.28's toolbar correction
+([v1.28 journal](../07-journal/2026-11-10-v1.28-run-files.md)) a picture shows
+the toolbar's second row (Send to selected) at the picture's 1 280 pixels, and
+everything below it sits 29 pixels lower.
 
 ## Regenerate everything
 
