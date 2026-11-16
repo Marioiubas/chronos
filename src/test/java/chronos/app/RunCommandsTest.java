@@ -14,6 +14,7 @@ import chronos.testing.TestSupport.TestCase;
 import chronos.ui.LabController;
 import chronos.visualization.LabScript;
 import chronos.visualization.LabSession;
+import chronos.visualization.LabSetup;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -48,6 +49,8 @@ public final class RunCommandsTest {
                 new TestCase("RunCommandsTest.replayCheckMeasuresEveryRunOfAPlan", suite::replayCheckMeasuresEveryRunOfAPlan),
                 new TestCase("RunCommandsTest.aControlOneTickAheadIsAheadBesideOneForItsOwnTick",
                         suite::aControlOneTickAheadIsAheadBesideOneForItsOwnTick),
+                new TestCase("RunCommandsTest.aControlThatNeverRanIsNotReplayedAtItsTick",
+                        suite::aControlThatNeverRanIsNotReplayedAtItsTick),
                 new TestCase("RunCommandsTest.theLaboratoryOpensAndSavesRunFiles", suite::theLaboratoryOpensAndSavesRunFiles),
                 new TestCase("RunCommandsTest.commandLinesAreCheckedBeforeAnythingRuns",
                         suite::commandLinesAreCheckedBeforeAnythingRuns)
@@ -264,6 +267,47 @@ public final class RunCommandsTest {
         RunFile plainFile = RunFile.of("plain", plain, TESTS, true);
         assertEquals(0, RunCommands.givenAhead(plainFile.controls()));
         assertTrue(plainFile.matches(plainFile.replayAtTheirTicks()));
+    }
+
+    /**
+     * The build audit's B28-m2: a control the run never executed, given after its last run (here at that run's own
+     * tick) or for a tick past its end, has no line in the trace, and the replay at the controls' ticks leaves it out,
+     * as the trace's own lines would. Before, the first replayed as a crash at t=100 although it is not given ahead
+     * (C2a's case), and the second stopped at a run back to t=100.
+     */
+    private void aControlThatNeverRanIsNotReplayedAtItsTick() {
+        NodeId n1 = new NodeId(1);
+        NodeId n2 = new NodeId(2);
+        var last = new RaftCluster(Topology.fullMesh(3, 2), new RaftConfig(20, 40, 8), NetworkConditions.FIXED);
+        last.network().runUntil(new SimTime(100), 100_000);
+        last.network().scheduleCrash(new SimTime(100), n1);
+        RunFile after = RunFile.of("after", last, TESTS, true);
+        assertEquals(List.of(new Control.Run(new SimTime(100)), new Control.Crash(new SimTime(100), n1)),
+                after.controls());
+        assertEquals(List.of(), RunFile.executed(after.controls()));
+        assertFalse(after.trace().orElseThrow().contains("t=100 CRASH n1"));
+        assertTrue(after.matches(after.replay()));
+        assertEquals(0, RunCommands.givenAhead(after.controls()));
+        assertTrue(after.matches(after.replayAtTheirTicks()));
+
+        var past = new RaftCluster(Topology.fullMesh(3, 2), new RaftConfig(20, 40, 8), NetworkConditions.FIXED);
+        past.network().runUntil(new SimTime(60), 100_000);
+        past.network().scheduleCrash(new SimTime(60), n2);
+        past.network().scheduleRecover(new SimTime(300), n2);
+        past.network().runUntil(new SimTime(100), 100_000);
+        RunFile beyond = RunFile.of("beyond", past, TESTS, true);
+        assertEquals(List.of(new Control.Crash(new SimTime(60), n2)), RunFile.executed(beyond.controls()));
+        assertTrue(beyond.matches(beyond.replay()));
+        assertTrue(beyond.matches(beyond.replayAtTheirTicks()));
+
+        // The laboratory runs at once after each action, so a lab file never ends with a control; one that does is
+        // not one of its runs (the build audit's BA10 survived without this).
+        LabSession session = new LabSession(LabSetup.DEFAULT);
+        session.advance(10);
+        session.cluster().network().scheduleCrash(new SimTime(10), n1);
+        RunFile lab = RunFile.ofLab("lab-script", session, TESTS, true);
+        assertTrue(assertThrows(IllegalArgumentException.class, lab::labScript).getMessage()
+                .contains("otherwise than the laboratory does"));
     }
 
     private void theLaboratoryOpensAndSavesRunFiles() {

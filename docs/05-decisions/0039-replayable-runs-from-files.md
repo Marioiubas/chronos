@@ -166,7 +166,8 @@ results.
     any run, the nodes' starts at tick 0), can queue events for d after it. So the replay at the controls' own ticks
     equals the run when no control is given two or more ticks ahead, and none one tick ahead in a gap at g that holds, or
     is followed at g by, a control for g (none for t=1 before any run); `given_ahead` counts the controls that break
-    this. A clock change at t=63 that re-times the leader's heartbeat to t=64, followed in the same gap by a crash given
+    this. A control the run never executed (given after its last run, or for a tick past its end) has no line in the
+    trace, and the replay at the controls' ticks leaves it out. A clock change at t=63 that re-times the leader's heartbeat to t=64, followed in the same gap by a crash given
     for t=64, is such a case: in the run the crash comes before the heartbeat; at its own tick, after it.
 
 ## Alternatives

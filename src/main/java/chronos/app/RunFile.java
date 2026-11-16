@@ -784,18 +784,40 @@ record RunFile(String name, Provenance provenance, Optional<LabSetup> lab, Clust
     /**
      * The control of EXP-0043: the same controls, each given at the tick it takes effect, after the run reached it, in
      * the order of those ticks, and run there at once, as the laboratory applies an action; that is what the trace's
-     * own fault and input lines say. It differs from {@link #replay()} wherever a control was given ahead of its tick.
+     * own fault and input lines say, so a control the run never executed is left out ({@link #executed}). It differs
+     * from {@link #replay()} wherever a control was given ahead of its tick.
      */
     Replayed replayAtTheirTicks() {
         var calls = new ArrayList<Control>();
-        controls.stream().filter(control -> !(control instanceof Control.Run))
-                .sorted(Comparator.comparing(Control::at)).forEach(control -> {
+        executed(controls).stream().sorted(Comparator.comparing(Control::at)).forEach(control -> {
                     calls.add(new Control.Run(control.at()));
                     calls.add(control);
                     calls.add(new Control.Run(control.at()));
                 });
         calls.add(new Control.Run(new SimTime(end)));
         return replay(calls, Math.addExact(Math.multiplyExact(events, 4), 1_000_000));
+    }
+
+    /**
+     * The controls a run with these calls executed, in order: each given before its last run and taking effect by that
+     * run's tick. One given after the last run, or for a tick past the end, never ran: the trace has no line for it, so
+     * the replay at the controls' ticks leaves it out (the build audit's B28-m2).
+     */
+    static List<Control> executed(List<Control> calls) {
+        int last = -1;
+        for (int i = 0; i < calls.size(); i++) {
+            if (calls.get(i) instanceof Control.Run) {
+                last = i;
+            }
+        }
+        var executed = new ArrayList<Control>();
+        for (int i = 0; i < last; i++) {
+            Control control = calls.get(i);
+            if (!(control instanceof Control.Run) && control.at().compareTo(calls.get(last).at()) <= 0) {
+                executed.add(control);
+            }
+        }
+        return List.copyOf(executed);
     }
 
     private Replayed replay(List<Control> calls, long budget) {

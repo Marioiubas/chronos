@@ -56,8 +56,9 @@ prints `WAITING NAME`.
   necessarily before the control: the controls still to run at g when it was given (those for g in the same gap of calls,
   or in a later gap while the clock read g; before any run, the nodes' starts) can queue events for g + 1 behind it. So
   the replay at the controls' own ticks equals the run when no control is given two or more ticks ahead and none one tick
-  ahead beside a control for its given tick (none for t=1 before any run). `given_ahead` counts the controls that break
-  this; a run with `given_ahead` 0 replays the same at their ticks by this argument, two controls for one tick included.
+  ahead beside a control for its given tick (none for t=1 before any run). A control the run never executed (given
+  after its last run, or for a tick past its end) has no line in the trace and is left out of that replay; no
+  development run of a committed plan has one. `given_ahead` counts the controls that break this; a run with `given_ahead` 0 replays the same at their ticks by this argument, two controls for one tick included.
   Where `given_ahead` is above 0 the two differ when an event of the control's tick was queued after it and its effect
   changes what that event does: a delivery sent within the last latency ticks, a timer started after the given tick.
 - **Corruption.** The file's last line is the SHA-256 of every byte before it, checked before anything is read; a byte
