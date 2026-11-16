@@ -298,7 +298,7 @@ The recovery was given at t=90 for t=120; replayed at its own tick it would come
 after events of that tick that were queued later, so the file keeps the order of
 the calls. `lab out=FILE` adds Save run to the window, and `lab FILE.run` opens a
 run the laboratory wrote at tick 0 with the rest ahead.
-EXP-0043 registers the replay
+[EXP-0043](docs/06-experiments/EXP-0043-replayable-runs.md) registers the replay
 of every run behind every committed dataset.
 
 `java -jar build/chronos.jar experiment PLAN` runs a `chronos-experiment/1` plan

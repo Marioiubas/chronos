@@ -303,7 +303,7 @@ plans record.
   (exit 0, 1, 2), `replay-check`; the laboratory's `lab FILE.run`, `out=FILE`,
   and Save run; the walkthrough; tests, four fixtures and two exit-status
   files, and the [v1.28 journal](../07-journal/2026-11-10-v1.28-run-files.md);
-  EXP-0043 drafted, not run
+  [EXP-0043](../06-experiments/EXP-0043-replayable-runs.md) drafted, not run
   (it runs last: it executes every committed plan's held-out runs, and its
   loops wait for a plan whose own run table is not committed); the gate has not
   run. New candidates from its ADR: a log of a run's events that re-drives one

@@ -15,7 +15,7 @@ tags: [chronos]
 owner chose each milestone after the original roadmap ended at v1.0.
 - **v1.28 replayable runs from files (in progress):**
   [ADR-0039](../05-decisions/0039-replayable-runs-from-files.md),
-  EXP-0043 (drafted, no plan of
+  [EXP-0043](../06-experiments/EXP-0043-replayable-runs.md) (drafted, no plan of
   its own, not run), and the
   [v1.28 journal](../07-journal/2026-11-10-v1.28-run-files.md). Built on
   v1.27's build after its build audit (`576e1a5`), after a correction commit for
