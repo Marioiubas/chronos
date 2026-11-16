@@ -85,7 +85,7 @@ only the standard JDK.
 
 ## What v1.28 does
 
-Built (2026-11-10) on v1.27's build after its build audit; the probe,
+Built (2026-11-10) on v1.27's build after its build audit, and probed; the
 experiment, build audit, and gate pending. Design:
 [ADR-0039](../05-decisions/0039-replayable-runs-from-files.md).
 - **A correction first** (B27-m2, pre-existing): the laboratory's toolbar takes
@@ -142,6 +142,13 @@ experiment, build audit, and gate pending. Design:
   for the 13 plans run as committed to the committed one; no run without a
   control given ahead differs at the controls' ticks (42 830), 50 668 of the
   55 900 with one do (90.6 %). EXP-0043 on the held-out seeds is not run yet.
+- **Probe.** 98 single-edit mutants (the plan's 66, the plan audit's 23, and
+  nine of the builder's: the toolbar's rows and wrap, M1's rule, M2's three
+  checks, M3's column, m2): 92 killed by `test` first by the test meant for
+  them, one by another test, one (`replay` exiting 0 on a mismatch) by
+  `verify`'s exit-status check; two survivors (RY5, a stopped replay that may
+  match, and B7, a wrap one gap early) are killed by two stronger assertions
+  added after the probe; X9 and B5 are equivalent and X14 harmless.
 - **Not yet:** a log of a run's events that re-drives one node, replay across
   builds as a promise, failed runs as files, `out=` on the demos, and opening a
   demo's run in the laboratory.

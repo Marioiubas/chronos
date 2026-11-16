@@ -1435,6 +1435,8 @@ would hide.
   of 789 840 one-byte corruptions is refused, the files are identical in two
   JVMs with different locales, and every row equals the planner's (the plan
   auditor re-derived those).
+- **Probe:** 98 mutants; every one killed by `test` or `verify` but X9 and B5
+  (equivalent) and X14 (harmless); RY5 and B7 by assertions added after it.
 - **Experiment:** EXP-0043 on the held-out seeds (planned).
 
 ## Laboratory checks (v0.5, implemented)
