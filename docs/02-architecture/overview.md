@@ -220,5 +220,5 @@ ADR-0039) is the persisted replay log of one run's inputs: how the cluster was
 built and every call the driver made, in order, replayed by re-execution on the
 same build; what a scenario's code decided is kept as the controls it gave.
 
-[Engine semantics](deterministic-engine.md) · [Domain model](domain-model.md) ·
+[Code map](code-map.md) · [Engine semantics](deterministic-engine.md) · [Domain model](domain-model.md) ·
 [Testing strategy](testing-strategy.md) · [ADRs](../05-decisions/index.md)

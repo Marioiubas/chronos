@@ -106,6 +106,7 @@ scripts, and runs experiment plans.
 | Explain the Java design | [OOP objectives](03-java-oop/learning-objectives.md) → [Design mapping](03-java-oop/design-decisions.md) |
 | Study consensus | [System model](04-distributed-systems/system-model.md) → [Raft roadmap](04-distributed-systems/raft-roadmap.md) |
 | Run an experiment | [Methodology](06-experiments/methodology.md) → [Experiment index](06-experiments/index.md) |
+| Prepare a defense | [Core study path](03-java-oop/core-study-path.md) → [Code map](02-architecture/code-map.md) → [Defense questions](10-presentation/defense-questions.md) |
 | Prepare a presentation | [Outline](10-presentation/presentation-outline.md) → [Figures](10-presentation/figures.md) → [Live demo](10-presentation/live-demo.md) → [Rehearsal](10-presentation/rehearsal-checklist.md) → [Defense questions](10-presentation/defense-questions.md) |
 | Initialize Claude Code | [Workflow](99-claude/workflow.md) → [Initialization prompt](99-claude/initialization-prompt.md) |
 

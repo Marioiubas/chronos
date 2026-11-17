@@ -3,7 +3,7 @@ title: "Explain-back study plan"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-10
+updated: 2026-11-17
 tags: [chronos]
 ---
 
@@ -11,6 +11,9 @@ tags: [chronos]
 
 For every milestone, first trace an example manually, then change one rule and
 predict the effect, then check the code/test evidence. Keep answers in your own words.
+
+To prepare a defense, start with the [core study path](core-study-path.md):
+twenty-one of these items, in order, each with its code, test, and experiment.
 
 1. **Values and encapsulation:** explain why negative time is rejected at creation;
    show how a queue can be corrupted if its sort keys are mutable.
