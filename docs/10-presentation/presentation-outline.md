@@ -3,14 +3,16 @@ title: "University presentation outline"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-27
+updated: 2026-11-17
 tags: [chronos]
 ---
 
 # University presentation outline
 
 A draft deck for about 20 minutes plus questions: one heading per slide, what the
-slide shows, and speaker notes. The draft is for the student to rehearse,
+slide shows, and speaker notes. The main deck (slides 1–19) tells one story in
+five results; the backup slides after it keep every other result, for questions
+([ADR-0040](../05-decisions/0040-ready-to-defend.md)). The draft is for the student to rehearse,
 reword, and cut. It is not evidence of understanding, and the course's own rules
 (length, AI disclosure, required sections) override it.
 
@@ -85,6 +87,10 @@ partition, heal, loss, jitter.
   partition at delivery time, are dropped and traced.
 - Each link draws from its own seeded stream, so changing one link's traffic
   does not shift another link's randomness.
+- Since v1.13 each node has its own clock, which can drift; since v1.23
+  messages have sizes and links a bandwidth; since v1.24 servers can sit in
+  regions, with longer links between them; since v1.27 each server can have a
+  disk that syncs late.
 
 ## 7. Raft in Chronos
 
@@ -94,26 +100,25 @@ rule (current term only, hence the no-op), and the monitors' list.
 **Notes:**
 - Implemented: elections, heartbeats, log replication, commitment, apply,
   durable versus volatile state on crash and recovery.
-- Opt-in since v1.1: PreVote (slide 12b); since v1.2: CheckQuorum (slide 12c).
-  Since v1.4, experiments can vary the heartbeat and the cluster size (slide 12e).
-  Since v1.5, a client on the network can retry, exactly once (slide 12f).
-  Since v1.6, experiments can also set the link latency (slide 12g). Since
-  v1.7, clients can read, stale or linearizable (slide 12h). Since v1.8, a
-  leader can hand over before maintenance (slide 12i). Since v1.9, servers can
-  compact their logs into snapshots (slide 12j). Since v1.10, servers can be
-  added and removed one at a time (slide 12k). Since v1.11, a client can keep
-  several writes in flight, and read at a follower (slide 12l). Since v1.12,
-  clients can register, and idle sessions expire by the log's time (slide 12m).
-  Since v1.13, each node has its own clock, and a leader can answer reads
-  under a lease (slide 12n). Since v1.14, timelines also show whether the
-  leader has heard from a majority lately (slide 12o). Since v1.15, the
-  laboratory can add a spare and remove a member (slide 12p). Since v1.16, a
-  leader can confirm many reads with one probe round (slide 12q). Since v1.17,
-  a client can ask for FIFO order of its writes (slide 12r).
-- Not implemented: joint consensus.
-- The monitors check election safety, log matching, leader completeness, and
-  state-machine safety on every trace. They can find counterexamples; they do not
-  prove correctness.
+- Opt-in, each with its ADR and an experiment:
+  - PreVote and CheckQuorum (Ongaro §9.6, §6.2);
+  - client sessions for exactly once;
+  - reads at the leader by ReadIndex or under a lease, at followers, or
+    serializable at a near server;
+  - leadership transfer, to a named or a chosen target;
+  - snapshots, sent in chunks;
+  - membership changes, one server at a time or by joint consensus;
+  - session expiry and a bound on open sessions;
+  - FIFO client order;
+  - disks that sync late.
+
+  The [status](../01-project/status.md) lists them all.
+- With every option off, the runs behind every committed dataset and fixture
+  are unchanged by later milestones: each gate regenerates them byte for byte.
+- The monitors check, on every trace, election safety, log matching, leader
+  completeness, state-machine safety, and the rules for reads, sessions,
+  transfers, and membership. They can find counterexamples; they do not prove
+  correctness.
 
 ## 8. Live demo: a partition
 
@@ -138,6 +143,10 @@ partition with a leader on the small side, then the heal.
   `noop, noop, b=2`.
 - Every click is recorded at a tick, so the session is a script that replays the
   same trace headlessly.
+- Since v1.26 a time axis under the ring shows every server's status over the
+  whole run, and a click on it moves the run to that tick (backup B25). Since
+  v1.28 the window saves the run it holds as a file, and opens it again
+  (slide 15).
 
 ## 10. From runs to experiments
 
@@ -149,8 +158,10 @@ pipeline plan → runs → metrics → CSV → summary → chart, and a provenan
 - Metrics are computed from the typed trace, never by parsing text.
 - Each result file starts with the commit and a SHA-256 of the sources, so the
   numbers are bound to the code that produced them.
+- Each experiment's hypotheses are committed and pushed before its held-out
+  runs (seeds 101–200), which run once; development uses seeds 1–100.
 
-## 11. Result 1: no minority commit (EXP-0002)
+## 11. Result 1 of 5: no minority commit (EXP-0002)
 
 **Shows:** the `accepted_not_applied` chart, plus the
 [EXP-0002](../06-experiments/EXP-0002-majority-partition.md) summary: 80 runs and
@@ -163,20 +174,7 @@ pipeline plan → runs → metrics → CSV → summary → chart, and a provenan
 - Finding: a healed minority with a higher term deposes a working leader. That
   is correct Raft without PreVote, at a cost in availability.
 
-## 12. Result 2: loss and elections (EXP-0011)
-
-**Shows:** the `first_leader_tick` and `leader_terms` charts
-([EXP-0011](../06-experiments/EXP-0011-loss-and-elections.md)).
-
-**Notes:**
-- The hypotheses were committed before the run, and all four held.
-- From 0‰ to 300‰ loss, the mean first leader moved from tick 27.1 to 49.2,
-  and leader terms went from exactly 1 to 3.9 on average. Lost heartbeats alone
-  depose leaders.
-- Caveat: `converged` is a snapshot at the horizon. The 12 non-converged runs
-  were all mid-election in their last 25 ticks.
-
-## 12b. Result 3: PreVote before and after (EXP-0013, EXP-0014)
+## 12. Result 2 of 5: PreVote before and after (EXP-0013, EXP-0014)
 
 **Shows:** the `leader_terms` charts of
 [EXP-0013](../06-experiments/EXP-0013-prevote-partition.md) and
@@ -197,7 +195,159 @@ pipeline plan → runs → metrics → CSV → summary → chart, and a provenan
 - **Honesty:** the hypotheses were committed first. One aborted attempt and its
   fix are in the record.
 
-## 12c. Result 4: CheckQuorum (EXP-0015, EXP-0016)
+## 13. Result 3 of 5: stale reads and ReadIndex (EXP-0022)
+
+**Shows:** the `stale_reads` bar chart of
+[EXP-0022](../06-experiments/EXP-0022-stale-reads.md), and the
+`stale-read local` trace around t=133–138.
+
+**Notes:**
+- **New in v1.7:** clients read as well as write. A leader cut off with a
+  reader, after the majority elected a new leader and committed `x=2`, answers
+  `x=1`: the stale read of Ongaro's §6.4.
+- **ReadIndex** answers only after a majority has confirmed, after the read
+  arrived, that nobody replaced the leader. No stale read in 480 runs; the
+  price is waiting (about 150 ticks here, for the heal).
+- **CheckQuorum** also prevented every stale read, but by timing: the old
+  leader stepped down before the read arrived, once by a single tick.
+- **Honest result:** one prediction failed in 1 of 120 runs, on the scenario's
+  deadline, the same lesson as EXP-0020.
+
+## 14. Result 4 of 5: persist before you answer (EXP-0042)
+
+**Shows:** the `lost_commits` and `split_terms` charts of `exp-0042-power` at
+disk 4, persisting first and answering early
+([EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md)), and the third
+write in `power-loss writes`, run with and without `persist=later`.
+
+**Notes:**
+- **New in v1.27:** a server's writes reach its disk only at a sync, `disk`
+  ticks after its first unsynced write. A crash loses what was not synced, or
+  keeps a drawn prefix of it (`torn=on`). The rule from Ongaro's Figure 3.1
+  and §10.2.1: persist before you answer
+  ([ADR-0038](../05-decisions/0038-disks-and-lost-writes.md)).
+- **Result (seeds 101–200, 9000 runs):** persisting first, no violation in
+  4 200 runs. Answering early, after every server lost power at once, at jitter
+  0 and disks 2, 4, and 8:
+  - a committed write was lost in 0, 66, and 100 runs of 100 (the writes
+    scenario);
+  - a term had two leaders in 0, 57, and 99 (the election scenario).
+
+  Every one of them came after lost writes.
+- **Cost:** persisting first, each write cost two syncs (`2·disk` ticks),
+  exactly in 468 of the 600 loss-free runs and more in 130.
+- **Honest result:** one prediction failed. In one seed at disk 4, the client
+  finished 3 ticks under the registered bound, because group commit let a write
+  share a sync already pending (H5 not supported); the record says why.
+
+## 15. Result 5 of 5: every run replays from its file (EXP-0043)
+
+**Shows:** `src/test/fixtures/replicate-seed2.run` (25 lines: the setup, every
+call the driver made, the end, the draws, the trace's SHA-256, and the file's
+own SHA-256), the output of `replay` on it, and the measures of
+[EXP-0043](../06-experiments/EXP-0043-replayable-runs.md).
+
+**Notes:**
+- **New in v1.28:** a run is written as its inputs, not its events: how the
+  cluster was built, and every call its driver made, in order. A replay builds
+  the cluster again and makes the same calls. Determinism (slide 3) is why the
+  trace comes out byte for byte
+  ([ADR-0039](../05-decisions/0039-replayable-runs-from-files.md)).
+- **Result (every committed plan, 98 730 runs, 91 200 on seeds 101–200):**
+  - every run replayed to its trace and metrics;
+  - all 789 840 one-byte corruptions were refused;
+  - files written in two JVMs with different locales and time zones were
+    identical;
+  - every replayed run table equalled the committed one.
+- **Why the order of calls is in the file:** replaying each control at its own
+  tick instead changed the run in 90.7 % of the runs where a control was given
+  ahead of its tick, and in none of the others, as derived before the run.
+- **Limits:** replay is promised on the build that wrote the file, and the
+  file's SHA-256 catches accidents, not a forger.
+
+## 16. How it is verified
+
+**Shows:** the `verify` output (788 tests, the architecture and vault checks,
+the packaged runs against their fixtures) and the probe totals from
+[verification](../01-project/verification.md).
+
+**Notes:**
+- Golden masters show that the same inputs give the same trace. Mutation probes
+  show that the tests notice injected defects: the v1.28 probe ran 1 852
+  mutants, every earlier milestone's included, after a no-op control.
+- Every experiment's hypotheses were committed before its held-out run, and
+  every committed dataset is regenerated byte for byte at each milestone's gate.
+- None of this proves Raft correct for all executions. Finite seeded runs are
+  evidence, not proof.
+- Hosted CI is blocked by billing, so the runs are local, in a cloud session,
+  and recorded with revision and JDK.
+
+## 17. Limits and future work
+
+**Shows:** a short list:
+- ticks are not seconds, and records are not bytes;
+- loss is independent per message, and links do not queue;
+- latency differs only by region, and is the same both ways;
+- a disk has one delay per server, and a server that knows it lost data has no
+  safe way back yet;
+- replay works on the same build only;
+- the window has run only under Xvfb, never on a real display;
+- finite seeded runs are evidence, not proofs.
+
+**Notes:**
+- Name the next experiment you would run, and what would falsify it: for
+  example, a server rejoining after it lost its disk (the open question of
+  [ADR-0038](../05-decisions/0038-disks-and-lost-writes.md)), or replay across
+  builds as a regression check.
+
+## 18. AI assistance and my role
+
+**Shows:** the disclosure the course requires.
+
+**Notes:**
+- **What the record shows:** the code, tests, experiments, and this vault were
+  written with Claude Code, an AI assistant, working from the owner's
+  instructions. Since v1.16, separate AI agents planned, audited, built, and
+  audited each milestone, and the lead integrated their work. Almost every
+  commit names the AI as co-author, and each milestone's journal records what
+  the AI did.
+- **Your part, in your own words:** which decisions you made, which parts you
+  can explain without notes (the
+  [core study path](../03-java-oop/core-study-path.md) is a checklist), and how
+  you checked the work. The vault does not claim this for you.
+- Confirm the course's rules on AI assistance before presenting.
+- Do not present generated text as proof of understanding.
+
+## 19. Questions
+
+**Shows:** the repository and the vault's start page.
+
+**Notes:**
+- Practice with the [defense questions](defense-questions.md) and the
+  [core study path](../03-java-oop/core-study-path.md).
+- The backup slides below answer "what about…?" questions on every other
+  experiment.
+
+## Backup slides
+
+Every other result, kept from earlier drafts with its numbers as recorded, in
+the order of the experiments. Each points to its record; check a number there
+before using it.
+
+### B1. Loss and elections (EXP-0011)
+
+**Shows:** the `first_leader_tick` and `leader_terms` charts
+([EXP-0011](../06-experiments/EXP-0011-loss-and-elections.md)).
+
+**Notes:**
+- The hypotheses were committed before the run, and all four held.
+- From 0‰ to 300‰ loss, the mean first leader moved from tick 27.1 to 49.2,
+  and leader terms went from exactly 1 to 3.9 on average. Lost heartbeats alone
+  depose leaders.
+- Caveat: `converged` is a snapshot at the horizon. The 12 non-converged runs
+  were all mid-election in their last 25 ticks.
+
+### B2. CheckQuorum (EXP-0015, EXP-0016)
 
 **Shows:**
 - the `accepted_not_applied` and `leader_terms` charts of
@@ -222,7 +372,7 @@ pipeline plan → runs → metrics → CSV → summary → chart, and a provenan
 - **Cost:** none up to 10% message loss. At 30%, 12 of 30 runs had a working
   leader step down although nothing had failed.
 
-## 12d. Result 5: over time (EXP-0017, EXP-0018)
+### B3. Over time (EXP-0017, EXP-0018)
 
 **Shows:** the `leaders` line chart of
 [EXP-0017](../06-experiments/EXP-0017-stale-leader-time.md) without loss, and the
@@ -241,7 +391,7 @@ pipeline plan → runs → metrics → CSV → summary → chart, and a provenan
 - **An old question answered:** EXP-0011's non-converged runs were still
   settling when the run ended. A manual analysis is now a table lookup.
 
-## 12e. Result 6: heartbeat and cluster size (EXP-0019)
+### B4. Heartbeat and cluster size (EXP-0019)
 
 **Shows:** the `available` line charts of
 [EXP-0019](../06-experiments/EXP-0019-timing-and-size.md) at 300‰ for
@@ -262,7 +412,7 @@ heartbeat 4 and heartbeat 12 (five nodes), side by side.
   (a leader needs its only two peers' replies). The second difference was
   small and is reported as narrow.
 
-## 12f. Result 7: retries and exactly-once (EXP-0020)
+### B5. Retries and exactly-once (EXP-0020)
 
 **Shows:** the `client_duplicates` bar chart of
 [EXP-0020](../06-experiments/EXP-0020-client-retries.md), and the
@@ -281,7 +431,7 @@ heartbeat 4 and heartbeat 12 (five nodes), side by side.
 - **Honest result:** two of the six predictions failed under loss, because the
   scenario's crash did not always happen. The record says why.
 
-## 12g. Result 8: the window against the ratios (EXP-0021)
+### B6. The window against the ratios (EXP-0021)
 
 **Shows:** the `leader_terms` bar charts of
 [EXP-0021](../06-experiments/EXP-0021-window-and-ratios.md) for cluster C
@@ -303,25 +453,7 @@ run twice as long), side by side; then cluster W (40–80, heartbeat 8).
   often CheckQuorum stepped down: a leader counts replies per window, and
   latency only shifts them.
 
-## 12h. Result 9: stale reads and ReadIndex (EXP-0022)
-
-**Shows:** the `stale_reads` bar chart of
-[EXP-0022](../06-experiments/EXP-0022-stale-reads.md), and the
-`stale-read local` trace around t=133–138.
-
-**Notes:**
-- **New in v1.7:** clients read as well as write. A leader cut off with a
-  reader, after the majority elected a new leader and committed `x=2`, answers
-  `x=1`: the stale read of Ongaro's §6.4.
-- **ReadIndex** answers only after a majority has confirmed, after the read
-  arrived, that nobody replaced the leader. No stale read in 480 runs; the
-  price is waiting (about 150 ticks here, for the heal).
-- **CheckQuorum** also prevented every stale read, but by timing: the old
-  leader stepped down before the read arrived, once by a single tick.
-- **Honest result:** one prediction failed in 1 of 120 runs, on the scenario's
-  deadline, the same lesson as EXP-0020.
-
-## 12i. Result 10: leadership transfer (EXP-0023)
+### B7. Leadership transfer (EXP-0023)
 
 **Shows:** the `transfers_completed` bar chart of
 [EXP-0023](../06-experiments/EXP-0023-leadership-transfer.md), and the
@@ -340,7 +472,7 @@ run twice as long), side by side; then cluster W (40–80, heartbeat 8).
   are no published numbers to compare with; the first expectation for a lost
   target was wrong, and a hand-checked trace showed why.
 
-## 12j. Result 11: snapshots for a server far behind (EXP-0024)
+### B8. Snapshots for a server far behind (EXP-0024)
 
 **Shows:** the `catch-up snapshot=8` trace at t=301 (the install) and its
 summary line, and the table of entries carried per threshold from
@@ -361,7 +493,7 @@ one per threshold, so the table compares them).
   heartbeat does; with jitter a follower one reply behind was sometimes sent a
   snapshot it did not need.
 
-## 12k. Result 12: membership changes (EXP-0025)
+### B9. Membership changes (EXP-0025)
 
 **Shows:** the `membership remove` summary line beside `membership remove
 leasevote=on`, and the table of additions committed per latency from
@@ -381,7 +513,7 @@ leasevote=on`, and the table of additions committed per latency from
 - **Honest limits:** one server at a time, no joint consensus, and the same
   latency on every link.
 
-## 12l. Result 13: writes in flight and follower reads (EXP-0026)
+### B10. Writes in flight and follower reads (EXP-0026)
 
 **Shows:** the `pipeline 1` and `pipeline 8` summary lines, n1's log from
 `pipeline 4 seed=5 jitter=2` (`x=3, x=1, x=4, x=2, …`), and the reads table
@@ -402,9 +534,9 @@ from [EXP-0026](../06-experiments/EXP-0026-pipelining-and-follower-reads.md).
 - **The trade:** a follower read took about 1.7 times as long, and the
   busiest server handled 42% fewer messages (28% with jitter).
 - **Honest limits:** the leader runs one probe round per query; no FIFO
-  option (one since v1.17, slide 12r); clients in fixed places.
+  option (one since v1.17, backup B16); clients in fixed places.
 
-## 12m. Result 14: what a session timeout keeps and costs (EXP-0027)
+### B11. What a session timeout keeps and costs (EXP-0027)
 
 **Shows:** the `sessions stop` and `sessions reregister` summary lines, n1's
 `SessionExpired` notes from `sessions stop`, and the table of means from
@@ -429,7 +561,7 @@ from [EXP-0026](../06-experiments/EXP-0026-pipelining-and-follower-reads.md).
 - **Honest limits:** one logical clock; keep-alives are not retried; one cut
   of 100 ticks.
 
-## 12n. Result 15: what a lease buys, and when a slow clock breaks it (EXP-0028)
+### B12. What a lease buys, and when a slow clock breaks it (EXP-0028)
 
 **Shows:** the `drift lease 1000` and `drift lease 100` summary lines, the
 reader's answers from `drift lease 100`, and the table of runs with a stale
@@ -452,7 +584,7 @@ read by rate from [EXP-0028](../06-experiments/EXP-0028-lease-reads.md).
 - **Honest limits:** one slow leader per run; a fast follower's clock is not
   measured; the lease counts from a round's start; finite runs are evidence.
 
-## 12o. Result 16: available is not confirmed under loss (EXP-0029)
+### B13. Available is not confirmed under loss (EXP-0029)
 
 **Shows:** the `confirmed` and `available` line charts at 300‰ and the table
 of means at 200 and 300‰ from
@@ -472,7 +604,7 @@ of means at 200 and 300‰ from
 - **Honest limits:** no client load; one cluster and timing; the window is a
   choice.
 
-## 12p. Result 17: a recorded membership change is literal (EXP-0030)
+### B14. A recorded membership change is literal (EXP-0030)
 
 **Shows:** the window with a spare (dashed ring) and the members row, then the
 `membership_changes` and `leader_terms` charts from
@@ -492,7 +624,7 @@ of means at 200 and 300‰ from
 - **Honest limits:** one pair of scripts, one recipient, one cluster;
   refusals traced in four runs.
 
-## 12q. Result 18: one probe round for many reads (EXP-0031)
+### B15. One probe round for many reads (EXP-0031)
 
 **Shows:** the `readers read-index` summary lines with and without
 `batchreads=on` (`read-ticks=288 busiest=n1:976` against `read-ticks=332
@@ -521,7 +653,7 @@ from
   in what they cost; a read that arrives during a round waits up to one more
   round trip.
 
-## 12r. Result 19: FIFO client order (EXP-0032)
+### B16. FIFO client order (EXP-0032)
 
 **Shows:** the summary lines of `pipeline 4 seed=1 jitter=2` (`reordered=1`)
 and `pipeline 4 fifo=on seed=1 jitter=2` (`held=5 reordered=0`), n4's
@@ -548,7 +680,31 @@ and `pipeline 4 fifo=on seed=1 jitter=2` (`held=5 reordered=0`), n4's
   retried; reads are not ordered with writes; across a session expiry a
   write may run again after later ones.
 
-## 12s. Result 20: three measures of availability (EXP-0035)
+### B17. Clocks that drift on every server (EXP-0033)
+
+**Shows:** the summary of [EXP-0033](../06-experiments/EXP-0033-clocks-continued.md).
+
+**Notes:**
+- 4 800 runs. Inside the lease bound, no stale read and no overlapping leases;
+  drift alone, up to 900‰, broke no lease.
+- The fastest clock won the first election in 43% and 64% of runs, at drift 300
+  and 900.
+- Fast followers broke the lease's promise once (with no read), and cost the
+  next leader its lease.
+
+### B18. Sessions, continued (EXP-0034)
+
+**Shows:** the summary of [EXP-0034](../06-experiments/EXP-0034-sessions-continued.md).
+
+**Notes:**
+- 10 800 runs. Clients that keep a registration's number opened one session
+  each.
+- Retried keep-alives lost the steady client's session in 5, 28, and 4 runs,
+  against 19, 39, and 28 without.
+- One prediction failed: a late first election evicted a live client at a bound
+  of 5 open sessions, without loss.
+
+### B19. Three measures of availability (EXP-0035)
 
 **Shows:** the `available`, `confirmed`, and `committing` line charts at
 300‰ for the writer every 10 ticks, and a table of means at 300‰ from
@@ -574,7 +730,7 @@ and `pipeline 4 fifo=on seed=1 jitter=2` (`held=5 reordered=0`), n4's
   reach the leader through a refusal, some commit twice); one cluster, one
   timing, jitter 0, no drift.
 
-## 12t. Result 21: four steps or one joint change (EXP-0036)
+### B20. Four steps or one joint change (EXP-0036)
 
 **Shows:** the timeline of the two configuration entries in the golden master
 `membership replace-joint` (C_old,new `n1,n2,n3->n1,n4,n5` appended at t=64
@@ -606,7 +762,7 @@ on the held-out seeds.
   appended; a catch-up ahead is forgotten when the leader changes; no
   laboratory control for either input.
 
-## 12u. Result 22: a named target against a chosen one, with a server down (EXP-0037)
+### B21. A named target against a chosen one, with a server down (EXP-0037)
 
 **Shows:** the golden masters `handover down-target` and `handover down-auto`
 side by side (n2 down from t=120; at t=160 n1 named n2 and aborted at t=180,
@@ -635,7 +791,7 @@ held-out seeds.
   that fails within a window of the request can still be chosen, and then the
   transfer aborts as a named one would.
 
-## 12v. Result 23: a snapshot's size, its chunks, and the anchor (EXP-0038)
+### B22. A snapshot's size, its chunks, and the anchor (EXP-0038)
 
 **Shows:** the golden masters `catch-up snapshot=4 anchor=on` (one install at
 t=301 where the plain run installs twice) and `catch-up wide=on snapshot=8
@@ -662,48 +818,37 @@ on the held-out seeds.
 - **Honest limits:** records, not bytes; links do not queue, so the model
   cannot show a heartbeat delayed behind a large message.
 
-## 13. How it is verified
+### B23. Servers in regions (EXP-0039)
 
-**Shows:** the `verify` output (test count, architecture, docs, golden-master
-demos) and the mutation-probe totals from
-[verification](../01-project/verification.md).
+**Shows:** the summary of [EXP-0039](../06-experiments/EXP-0039-servers-in-regions.md).
 
 **Notes:**
-- Golden masters show that the same inputs give the same trace. Mutation probes
-  show that the tests notice injected defects.
-- Neither proves Raft correct for all executions. Finite seeded runs are
-  evidence, not proof.
-- Hosted CI is blocked by billing, so the runs are local and recorded with
-  revision and JDK.
+- 6 000 runs. Follower reads were slower than reads at the leader in every
+  loss-free pair with one leader term.
+- Serializable reads at the home server took 144 ticks at every far latency,
+  faster than any other read, and were stale in 39 to 73 runs of 100 per group.
 
-## 14. Limits and future work
+### B24. Reads that follow what a client has seen (EXP-0040)
 
-**Shows:** a short list: membership changes one server at a time only, and
-messages without sizes (so snapshots cost what a heartbeat does); ticks are not
-seconds; loss is independent per message; "available" sees partitions, not
-loss; latency is the same on every link; one request at a time per client;
-reads only at the leader; one leadership transfer at a time, to a named target.
+**Shows:** the summary of [EXP-0040](../06-experiments/EXP-0040-reads-that-follow-what-a-client-has-seen.md).
 
 **Notes:**
-- Name the next experiment you would run (for example, latency that differs per
-  link, or a read issued during a partition) and what would falsify it.
+- 9 900 runs. Without `seen`, a serializable read at the near server missed its
+  client's own write in 81 to 100 runs of 100 per group; with it, never.
+- The wait cost 7 to 15 ticks over 24 reads at jitter 0, still cheaper than any
+  linearizable read.
 
-## 15. AI assistance and my role
+### B25. The time axis (EXP-0041)
 
-**Shows:** the disclosure the course requires.
-
-**Notes:**
-- Write this slide yourself. Say which parts you designed, which were drafted
-  with AI assistance, and how you checked them (reading, tests, explanations).
-- Do not present generated text as proof of understanding.
-
-## 16. Questions
-
-**Shows:** the repository and the vault's start page.
+**Shows:** the summary of [EXP-0041](../06-experiments/EXP-0041-time-axis.md).
 
 **Notes:**
-- Practice with the [defense questions](defense-questions.md).
+- 2 800 runs. The axis gave every server the view's status and term at every
+  tick (1 066 800 ticks).
+- At 108 800 return points, going back showed the past as it was and led
+  forward to the same run.
 
 [Figures](figures.md) · [Live demo](live-demo.md) ·
 [Rehearsal checklist](rehearsal-checklist.md) ·
-[Defense questions](defense-questions.md) · [Status](../01-project/status.md)
+[Defense questions](defense-questions.md) · [Core study path](../03-java-oop/core-study-path.md) ·
+[Status](../01-project/status.md)

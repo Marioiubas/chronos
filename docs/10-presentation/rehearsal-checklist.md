@@ -3,7 +3,7 @@ title: "Rehearsal checklist"
 type: reference
 status: accepted
 created: 2026-10-20
-updated: 2026-10-21
+updated: 2026-11-17
 tags: [chronos]
 ---
 
@@ -18,16 +18,19 @@ template.
       disclosure, and whether a live demo is allowed.
 - [ ] Rewrite each slide of the [deck outline](presentation-outline.md) in your
       own words; cut what you cannot explain.
-- [ ] Write slide 15 (AI assistance and your role) yourself.
+- [ ] Write slide 18 (AI assistance and your role) yourself.
 - [ ] For every number on a slide, open its source (experiment record, dataset,
       or `verify` output) and confirm it.
+- [ ] Work through the [core study path](../03-java-oop/core-study-path.md):
+      explain each item aloud, then check it against its test.
 - [ ] Answer every [defense question](defense-questions.md) aloud, without notes,
       pointing at the code or test that supports the answer. Mark the ones you
       could not answer, and study those first
       ([study plan](../03-java-oop/study-plan.md)).
-- [ ] Be ready to say what is **not** shown: PreVote is opt-in and there is no
-      CheckQuorum; no membership changes or snapshots; ticks are not seconds;
-      finite seeded runs are evidence, not proof.
+- [ ] Be ready to say what is **not** shown (slide 17): every option is opt-in
+      and measured only in its own scenarios; ticks are not seconds and records
+      are not bytes; replay works on the same build only; the window has run
+      only under Xvfb; finite seeded runs are evidence, not proof.
 
 ## Machine (the day before, and again on the day)
 
@@ -50,8 +53,9 @@ template.
 - [ ] Time the whole talk; target about 20 minutes, leaving room for questions.
 - [ ] Practice the fallback: present slides 8–9 from the PNGs and the terminal
       replay alone.
-- [ ] Practice one sentence for "what would you do next?" (for example,
-      CheckQuorum, tested on the cut-off leader that still accepts commands).
+- [ ] Practice one sentence for "what would you do next?" (for example, a
+      server that rejoins safely after losing its disk, or replay across builds
+      as a regression check).
 
 [Deck outline](presentation-outline.md) · [Live demo](live-demo.md) ·
 [Figures](figures.md)

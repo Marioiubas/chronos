@@ -3,7 +3,7 @@ title: "Design defense questions"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-10
+updated: 2026-11-17
 tags: [chronos]
 ---
 
@@ -160,6 +160,15 @@ tags: [chronos]
   measure about it?
 - Why does EXP-0023's scenario show almost no difference between a named and
   a chosen target, and where does the choice matter?
+- With servers in regions, why was a follower read at a near server slower
+  than a read at the leader, and what does a serializable read at the home
+  server buy and give up (ADR-0035, EXP-0039)?
+- Why must a server persist before it answers? Construct a run in which a
+  server that answers early grants a second vote in one term after a power
+  loss, and say what persisting first changes (ADR-0038, EXP-0042).
+- EXP-0042's H5 was not supported: what bound did it predict, why was one seed
+  3 ticks under it, and why is reporting that better than widening the bound
+  after the run?
 - Why are message sizes counted in records and not bytes, and why do links
   not queue? What can the model not show because of that (a heartbeat delayed
   behind a large message), and why is the delay rounded down?

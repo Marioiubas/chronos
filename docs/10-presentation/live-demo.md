@@ -3,7 +3,7 @@ title: "Live demonstration plan"
 type: reference
 status: accepted
 created: 2026-10-20
-updated: 2026-11-04
+updated: 2026-11-17
 tags: [chronos]
 ---
 
@@ -20,7 +20,8 @@ every time. They match [split.script](figures/split.script) and
   regenerate the [figures](figures.md). Keep both open in another window.
 - Start the window once to check the display and font size:
   `java -jar build/chronos.jar lab`. On a high-resolution projector, try
-  `java -Dsun.java2d.uiScale=2 -jar build/chronos.jar lab`.
+  `java -Dsun.java2d.uiScale=2 -jar build/chronos.jar lab`. For step 8, start
+  it as `java -jar build/chronos.jar lab out=demo.run`.
 
 ## Steps
 
@@ -50,6 +51,13 @@ every time. They match [split.script](figures/split.script) and
    run after it stays drawn faded ahead. Say: "this is re-execution, not a saved
    picture". Click the axis's right end: the window is back at t=200, as in
    step 5, with the same script.
+8. **Optional: save and reopen** ([ADR-0039](../05-decisions/0039-replayable-runs-from-files.md);
+   only if the window was started with `out=demo.run`). Press **Save run** in
+   the inspector. In the terminal, `java -jar build/chronos.jar replay demo.run`
+   prints `# replay match`: the file holds the setup and every click at its
+   tick, not the events, and running it again gives the same trace (slide 15).
+   `java -jar build/chronos.jar lab demo.run` opens it at tick 0 with the rest of
+   the run ahead.
 
 If the exact ticks drift (an extra Step), the story stays the same. Only the
 leader of term 2 might differ; select whichever node leads the three-node side.
