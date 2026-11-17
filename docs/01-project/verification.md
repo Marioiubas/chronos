@@ -3,11 +3,73 @@ title: "Foundation verification evidence"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-11-10
+updated: 2026-11-17
 tags: [chronos]
 ---
 
 # Foundation verification evidence
+
+## v1.28 run-files gate — 2026-11-17 (pending: the probe)
+
+**Environment:** the same cloud session in a container restarted several times,
+Eclipse Temurin `25.0.4.1+1-LTS`, Linux 6.18 x86_64 (kernel build
+`6.18.44-fc-v509`).
+
+**Source:** clean `9ddf23c`, checked out in a separate `git worktree`. It
+contains, after v1.27's gate:
+- the toolbar's correction `d1ec2d1`;
+- ADR-0039 `ec4b7df`;
+- the code `a5a4f49`, `1a64cb4`, `e867c1b`, `99897ad`, `dc1371b`, and `01285c8`
+  (with the fixtures);
+- the notes `b0a7337`, EXP-0043's draft `87371e3`, the tests `c5b8bec`, and the
+  journal `90e9e21`;
+- the build audit's fixes `afacea9`, `c83ec08`, and `233de41`, its wording
+  `32e9932`, and the integration notes `f0cf87c`;
+- EXP-0043's pre-registration `e5eea6e`, its datasets `cfb3512`, and its
+  results `9ddf23c`.
+
+Tool and sources were unmodified.
+
+**Restarts.** The container restarted once during the walkthroughs. The rest of
+the gate was run again from the same worktree and build. That run kept the 19
+walkthroughs already finished; each later stage was recorded as it finished.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` at `9ddf23c` | **Passed**, exit 0. 788 passed, 0 failed, 788 total. Architecture rules hold in 111 deterministic-package sources and 13 Swing/AWT sources. 168 Markdown files and 1889 local links. The packaged runs matched their fixtures and repeated their output, `replay` of the resealed and the changed fixture exiting 1 and 2 |
+| `report` on every committed plan at `9ddf23c` (and `axis-check` on EXP-0041's), compared below the provenance line | All 150 committed CSVs equal (98730 runs) |
+| `replay-check` on every committed plan, compared with EXP-0043's committed summaries below the provenance line | All 47 equal |
+| The four run-file fixtures by hand | Each file's last line is the SHA-256 of the text above it, except `replicate-seed2-changed.run`, whose seed was changed from 2 to 3 under the original's digest; `replicate-seed2-edited.run` crashes `n3` instead of `n1` at t=75 and is resealed. `replay` exits 0 on `replicate-seed2.run` and `lab-session.run`, 1 on the edited file (482 recorded trace lines, 454 replayed), and 2 on the changed one |
+| The build audits' property harnesses (development seeds 1–100), compiled against the gate's classes | v1.27's `Prop127`: 6800 runs, 0 bad, as at v1.27's gate. v1.28's `Prop128`: 3000 random stories written, read back, and replayed with every check equal, 16 000 of 16 000 corruptions refused, the files byte for byte the build audit's own; with the audit's never-run fix, the 100 stories ending in a control given after the last run no longer differ at the controls' ticks (100 at the audit). 1000 laboratory sessions saved, reopened, and followed, every check equal; every file equal to the audit's but for the provenance line (the audit ran its jar, the gate its classes) |
+
+**Hashes at `9ddf23c`:** JAR SHA-256 `12fb2b72…095945bb`, with
+`Chronos-Source-Digest` `55ab8637…`, the digest EXP-0043 ran with at `e5eea6e`.
+
+**Window:** `tools/LabWalkthrough.java` under Xvfb at 1440×960, against the
+build at `9ddf23c`, each run under a five-minute limit, all at the first
+attempt, with parity `true` in each and each saved script parsing back to the
+same text. Since v1.28 each walkthrough also:
+- saves the run after a click back;
+- opens the file as `lab walkthrough.run out=again.run` opens it, at t=0 with
+  the run ahead and Save run enabled;
+- follows it to the same script and view;
+- saves it again.
+
+The packaged jar's `replay` matched both saved files (exit 0) in every run. The
+runs:
+- the plan's three: plain (to t=61), `clients=2 reads=follower spares=1` (to
+  t=79), and `disk=3 torn=on drift=40` (to t=101);
+- the twenty of v1.27's gate, the 1366×768 screen included.
+
+`maxsessions=1 clients=2` without `expiry=` printed the usage and exited 2.
+By hand, `lab walkthrough.run out=FILE` from the packaged jar opened its window
+and stayed open until `timeout` ended it after 40 s (exit 124), printing
+nothing.
+
+In 3 of the harness's 1000 sessions the file saved again from the opened window
+has one more line than the first, a `run t=0` after the setup, as the build
+audit found (its nit 1). Both files replay to a match (exit 0). "The file saved
+again is identical" holds for the walkthroughs' runs.
 
 ## v1.27 disk-faults gate — 2026-11-16 (passed)
 
