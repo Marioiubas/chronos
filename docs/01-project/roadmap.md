@@ -3,7 +3,7 @@ title: "Milestone roadmap"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-10
+updated: 2026-11-17
 tags: [chronos]
 ---
 
@@ -46,7 +46,7 @@ Complete and review each stage before expanding scope. Versions are goals, not d
 | v1.25 | Reads ordered after a client's own writes (eighth of eleven) | An opt-in client option (`seen=on`) by which a client keeps the highest log index any answer gave it and sends it with every request (Ongaro §6.4.1); a success names its entry's index; a server holds a serializable read until it has applied that index, and a leader serves a local or lease read below it by ReadIndex; read-your-writes and monotonic reads per client, and with FIFO order the writes issued before an acknowledged one; a monitor rule, `metrics seen`, the `read-back` demo, the lab's `seen=on`; with every option off every fixture and committed dataset unchanged | Complete ([ADR-0036](../05-decisions/0036-reads-that-follow-what-a-client-has-seen.md), [EXP-0040](../06-experiments/EXP-0040-reads-that-follow-what-a-client-has-seen.md)) |
 | v1.26 | A graphical time axis in the laboratory (ninth of eleven) | A headless `TimeAxis` read from a lab run's trace and actions (per server, spans of one status and term by the end-of-tick rule; the partitions; the actions; marks for a closed list of notes), drawn under the cluster canvas with a readout and zoom; a click moves the run to a tick, back by re-execution as ADR-0010's rewind while keeping the run left as a recording ahead, forward along it; clicks never recorded, so the script format and parity are unchanged; `axis FILE` and `axis-check PLAN [DIR]`; with the axis unused every fixture and committed dataset unchanged | Complete ([ADR-0037](../05-decisions/0037-time-axis-in-the-laboratory.md), [EXP-0041](../06-experiments/EXP-0041-time-axis.md)) |
 | v1.27 | Disk faults (tenth of eleven) | An opt-in disk per server whose writes sync after a delay (group commit), a crash that loses or tears the unsynced writes, the rule that a server persists before it answers (with the leader's self-count and the candidate's self-vote), answering early as the hazard with halts at two named checks, the monitor following each server's disk, `metrics disk`, disks in cluster lines, the demos, `lab`, and scripts, the `power-loss` demo, `DISK` marks on the time axis; without a disk every fixture and committed dataset unchanged | Complete ([ADR-0038](../05-decisions/0038-disks-and-lost-writes.md), [EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md)) |
-| v1.28 | Replayable runs from files (eleventh of eleven) | A run's inputs as data, not its events: the network keeps its driver's calls in order, a cluster keeps how it was built, and a `chronos-run/1` file holds the build, the setup, the calls, the end, events, draws by domain, and the trace or its SHA-256, sealed by its own SHA-256 and read strictly; replay by re-execution (`replay`, exit 0, 1, 2), `record`, `replay-check`; the laboratory opens its own runs at tick 0 with the rest ahead and saves the run it holds (`lab FILE.run`, `out=FILE`, Save run); without the feature every fixture and committed dataset unchanged | Implemented and probed; experiment, build audit, and gate in progress ([ADR-0039](../05-decisions/0039-replayable-runs-from-files.md); [EXP-0043](../06-experiments/EXP-0043-replayable-runs.md) drafted) |
+| v1.28 | Replayable runs from files (eleventh of eleven) | A run's inputs as data, not its events: the network keeps its driver's calls in order, a cluster keeps how it was built, and a `chronos-run/1` file holds the build, the setup, the calls, the end, events, draws by domain, and the trace or its SHA-256, sealed by its own SHA-256 and read strictly; replay by re-execution (`replay`, exit 0, 1, 2), `record`, `replay-check`; the laboratory opens its own runs at tick 0 with the rest ahead and saves the run it holds (`lab FILE.run`, `out=FILE`, Save run); without the feature every fixture and committed dataset unchanged | Complete ([ADR-0039](../05-decisions/0039-replayable-runs-from-files.md), [EXP-0043](../06-experiments/EXP-0043-replayable-runs.md)) |
 
 v0.4 was built in that order: replication without faults, then crash recovery,
 then partitions. Do not use finite seeded runs to claim consensus correctness for
@@ -67,8 +67,9 @@ in order"): v1.12 to v1.17 above, each with its own ADR first, each finished and
 verified before the next; all six are complete. **After v1.17** the owner
 chose all eleven remaining candidates, in order ("okay go ahead with candidates
 1-11 in order"): v1.18 to v1.28 above, each with its own ADR first, which sets
-its scope, each finished and verified before the next. True backward time
-travel is still not planned.
+its scope, each finished and verified before the next; all eleven are
+complete, and no milestone is chosen after them. True backward time travel is
+still not planned.
 
 [Raft development gates](../04-distributed-systems/raft-roadmap.md) ·
 [Future UI boundary](../02-architecture/package-boundaries.md) ·

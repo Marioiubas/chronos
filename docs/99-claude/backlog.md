@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-10
+updated: 2026-11-17
 tags: [chronos]
 ---
 
@@ -292,8 +292,8 @@ plans record.
   toolbar did not show. Fixed in a correction commit before v1.28's ADR: the
   toolbar takes as many rows as its buttons need (`ToolbarLayout`, with a
   headless layout test; [v1.28 journal](../07-journal/2026-11-10-v1.28-run-files.md)).
-- [ ] v1.28 **replayable runs from files:** an event schema for persisted runs.
-  Built: [ADR-0039](../05-decisions/0039-replayable-runs-from-files.md), a
+- [x] v1.28 **replayable runs from files:** an event schema for persisted runs.
+  Done: [ADR-0039](../05-decisions/0039-replayable-runs-from-files.md), a
   run's inputs as data: the network keeps its driver's calls in order (runs to
   a tick, merged when consecutive, and the six controls), a cluster keeps how
   it was built, and a `chronos-run/1` file holds the build, the setup, the
@@ -304,11 +304,15 @@ plans record.
   and Save run; the walkthrough; tests, four fixtures and two exit-status
   files, and the [v1.28 journal](../07-journal/2026-11-10-v1.28-run-files.md);
   [EXP-0043](../06-experiments/EXP-0043-replayable-runs.md) run (H1–H4, C1, and
-  C2 supported); the probe and the gate have not run. New candidates from its
-  ADR: a log of a run's events that re-drives one node without the network
-  (record-and-replay debugging), replay across builds
-  as a regression check, failed runs as files, `out=FILE` on the demos' command
-  lines, and opening a demo's run in the laboratory.
+  C2 supported), the probe and the gate in
+  [verification](../01-project/verification.md). New candidates from its ADR:
+  a log of a run's events that re-drives one node without the network
+  (record-and-replay debugging), replay across builds as a regression check,
+  failed runs as files, `out=FILE` on the demos' command lines, and opening a
+  demo's run in the laboratory. A small cleanup the probe found: `RaftCluster`
+  and `ClusterSetup` both refuse a client on an unknown node and a spare that is
+  not a server, so the first checks are redundant (the earlier mutants K4 and
+  K5 survive as equivalent).
 
 ## Open owner and course items
 

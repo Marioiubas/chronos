@@ -1445,6 +1445,10 @@ would hide.
   (`RunCommandsTest.aControlThatNeverRanIsNotReplayedAtItsTick`); `record`
   refuses `scenario=` or `seed=` for a script, an unreadable input, and a
   filter that matches no run, with its usage, before anything runs.
+- **From the probe of the integrated code:** a refused clock change leaves
+  nothing scheduled (`ClockTest.clockFaultsAreTracedValidatedAndOutliveCrashes`
+  runs past its tick). Two earlier mutants (K4, K5) are equivalent since
+  `ClusterSetup` repeats their checks.
 - **Experiment:** EXP-0043 on every committed plan (98 730 runs, 91 200 on
   the held-out seeds): H1–H4, C1, and C2 supported; every run replayed from
   its file, and 50 690 of the 55 900 runs with a control given ahead differ

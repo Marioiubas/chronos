@@ -3,30 +3,23 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-11-10
+updated: 2026-11-17
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Current state (2026-11-16)
+## Current state (2026-11-17)
 
-**v0.1 through v1.27 are complete; v1.28 is built and not yet gated.** The
+**v0.1 through v1.28 are complete; no milestone is chosen after them.** The
 owner chose each milestone after the original roadmap ended at v1.0.
-- **v1.28 replayable runs from files (in progress):**
+- **v1.28 replayable runs from files:**
   [ADR-0039](../05-decisions/0039-replayable-runs-from-files.md),
   [EXP-0043](../06-experiments/EXP-0043-replayable-runs.md) (pre-registered at
   `e5eea6e` and run: H1–H4, C1, and C2 supported), and the
-  [v1.28 journal](../07-journal/2026-11-10-v1.28-run-files.md). Built on
-  v1.27's build after its build audit (`576e1a5`), after a correction commit for
-  the toolbar's hidden last button (B27-m2), and replayed onto the work branch
-  after v1.27's gate (`be76c63`). The build audit is done (its strict reading,
-  never-run controls, `record`'s refusals, and wording integrated); EXP-0043 ran
-  last, after every experiment registered before it, and was resumed after two
-  container restarts; next the probe record, Xvfb walkthroughs (plain, `clients=2 reads=follower
-  spares=1`, and with `disk=3 torn=on drift=40`), `lab walkthrough.run
-  out=FILE` by hand, and the gate, which regenerates every committed dataset and
-  checks the four run-file fixtures by hand.
+  [v1.28 journal](../07-journal/2026-11-10-v1.28-run-files.md). Its first
+  commit corrected the laboratory toolbar's hidden last button (found in
+  v1.27). EXP-0043 ran last, after every experiment registered before it.
 - **v1.27 disks and lost writes:**
   [ADR-0038](../05-decisions/0038-disks-and-lost-writes.md),
   [EXP-0042](../06-experiments/EXP-0042-disks-and-lost-writes.md) (pre-registered
@@ -233,7 +226,7 @@ For each milestone:
    (`probe4.sh` in the session's scratch space used `timeout 300`); a hang is a
    detected failure.
 
-## Next step: v1.28, the last of eleven
+## Next step: the owner's choice
 
 After v1.11 the owner chose all six [backlog](backlog.md) candidates, in order
 ("okay go ahead 1-6 in order"), and all six are complete:
@@ -253,10 +246,10 @@ v1.20, availability with client load, v1.21, membership continued, v1.22,
 transfers to an automatic target, v1.23, message sizes and chunked
 snapshots, v1.24, per-link latency (servers in regions) and serializable
 reads, v1.25, reads that follow what a client has seen, and v1.26, a
-graphical time axis in the laboratory, and v1.27, disk faults, are complete;
-v1.28, replayable runs from files, the last, is built, audited, and
-integrated, with a correction of the laboratory toolbar's hidden last button
-(found in v1.27) as its first commit; its experiment and gate come next.
+graphical time axis in the laboratory, v1.27, disk faults, and v1.28,
+replayable runs from files, are complete. No milestone is chosen after them:
+the next is the owner's to choose (each ADR left candidates in the
+backlog), with its ADR first.
 The owner and
 course items
 in the backlog (hosted CI, the explain-back, the presentation, the course
@@ -268,6 +261,17 @@ will build them in parallel; the lead reviews, fixes, and integrates them in
 order, each still with its ADR first, a pre-registered experiment, a probe,
 and a gate. The plans live in the session's scratch space, not in the
 repository; what reaches the branch is recorded in each milestone's journal.
+
+**Lessons from v1.28 (the lead's):**
+- The cloud container restarted four times in about three hours (2026-11-16
+  to 17), each time a reboot of the machine. Make every long run
+  resumable by its own units: a plan in an experiment's loop, a stage of the
+  gate, a mutant of the probe. Keep each unit's finished output, and say in the
+  record which attempt produced what.
+- A value that repeats a check made elsewhere can turn an earlier mutant into a
+  survivor. Compare every result of the regression with the previous probe's,
+  not only the survivors you expect. Here that found two equivalent mutants
+  and one test gap (`c93a94b`).
 
 **Lessons from v1.26 (the builder's):**
 - `refs/stash` is shared by every worktree of the repository: a builder in a
