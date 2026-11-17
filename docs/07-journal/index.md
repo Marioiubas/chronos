@@ -50,6 +50,7 @@ explain-back observations separately from generated code explanations.
 - [2026-11-04 — v1.26 a time axis in the laboratory](2026-11-04-v1.26-time-axis.md)
 - [2026-11-04 — v1.27 disks and lost writes](2026-11-04-v1.27-disk-faults.md)
 - [2026-11-10 — v1.28 replayable runs from files](2026-11-10-v1.28-run-files.md)
+- [2026-11-17 — v1.29 ready to defend](2026-11-17-v1.29-ready-to-defend.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)
