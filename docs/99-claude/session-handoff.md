@@ -11,8 +11,21 @@ tags: [chronos]
 
 ## Current state (2026-11-17)
 
-**v0.1 through v1.28 are complete; no milestone is chosen after them.** The
+**v0.1 through v1.29 are complete; no milestone is chosen after them.** The
 owner chose each milestone after the original roadmap ended at v1.0.
+- **v1.29 ready to defend:**
+  [ADR-0040](../05-decisions/0040-ready-to-defend.md) and the
+  [v1.29 journal](../07-journal/2026-11-17-v1.29-ready-to-defend.md). No new
+  behaviour:
+  - the [core study path](../03-java-oop/core-study-path.md), 21 items;
+  - the [code map](../02-architecture/code-map.md);
+  - the [presentation](../10-presentation/presentation-outline.md), one story
+    in five results, with the rest as backup slides;
+  - the per-milestone history moved out of the status note.
+
+  An independent audit corrected four false claims in the deck. Explain-back
+  sessions start when the student asks, one core item at a time; they are
+  practice, never recorded as mastery.
 - **v1.28 replayable runs from files:**
   [ADR-0039](../05-decisions/0039-replayable-runs-from-files.md),
   [EXP-0043](../06-experiments/EXP-0043-replayable-runs.md) (pre-registered at
@@ -247,9 +260,10 @@ transfers to an automatic target, v1.23, message sizes and chunked
 snapshots, v1.24, per-link latency (servers in regions) and serializable
 reads, v1.25, reads that follow what a client has seen, and v1.26, a
 graphical time axis in the laboratory, v1.27, disk faults, and v1.28,
-replayable runs from files, are complete. No milestone is chosen after them:
-the next is the owner's to choose (each ADR left candidates in the
-backlog), with its ADR first.
+replayable runs from files, are complete. After them, v1.29, ready to defend
+(chosen 2026-11-17, "start"), added no behaviour and prepared the defense. No
+milestone is chosen after it: the next is the owner's to choose (each ADR left
+candidates in the backlog), with its ADR first.
 The owner and
 course items
 in the backlog (hosted CI, the explain-back, the presentation, the course

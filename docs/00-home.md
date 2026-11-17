@@ -12,7 +12,7 @@ tags: [chronos]
 Chronos is a Java simulation laboratory built to make object-oriented design and
 distributed-systems behavior explainable through controlled experiments.
 
-**v0.1 through v1.28 complete:**
+**v0.1 through v1.29 complete:**
 - the scheduler;
 - a seeded virtual network with crashes, recovery, partitions, and client input;
 - Raft elections, log replication, commitment, and recovery, with invariant
@@ -62,12 +62,14 @@ distributed-systems behavior explainable through controlled experiments.
   (v1.27);
 - runs written as files of data, replayed by running them again, refused when a
   byte changes, and opened in the laboratory at tick 0 with the rest ahead
-  (v1.28).
+  (v1.28);
+- material to defend it: a core study path, a code map, and the presentation
+  refreshed (v1.29).
 
 The owner chose six milestones after v1.11, in order: v1.12 to v1.17, all six
 complete. After v1.17 the owner chose eleven more, in order: v1.18 to v1.28
-(the [backlog](99-claude/backlog.md) lists them); all eleven are complete, and
-none is chosen after them. See the
+(the [backlog](99-claude/backlog.md) lists them); all eleven are complete. v1.29
+prepared the defense; no milestone is chosen after it. See the
 [roadmap](01-project/roadmap.md).
 Read the [status](01-project/status.md) before assuming a feature exists. The
 executable prints the demo traces, opens the laboratory, replays or renders lab
@@ -90,7 +92,7 @@ scripts, and runs experiment plans.
    [0017](05-decisions/0017-latency-in-cluster-lines.md),
    [0018](05-decisions/0018-read-only-queries.md),
    [0019](05-decisions/0019-leadership-transfer.md), and the newest,
-   [0039](05-decisions/0039-replayable-runs-from-files.md); the
+   [0040](05-decisions/0040-ready-to-defend.md); the
    [decision index](05-decisions/index.md) lists them all).
 2. Consult [architecture](02-architecture/overview.md), [engine contract](02-architecture/deterministic-engine.md),
    and [accepted decisions](05-decisions/index.md).

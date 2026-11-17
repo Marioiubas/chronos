@@ -316,8 +316,8 @@ plans record.
 
 ## Chosen (2026-11-17: "start", after the suggestion of a milestone to defend)
 
-- [ ] v1.29 **ready to defend:** [ADR-0040](../05-decisions/0040-ready-to-defend.md).
-  No new behaviour: a core study path of about twenty items, a code map, the
+- [x] v1.29 **ready to defend:** [ADR-0040](../05-decisions/0040-ready-to-defend.md),
+  the gate in [verification](../01-project/verification.md). No new behaviour: a core study path of about twenty items, a code map, the
   presentation refreshed for v1.28, the status note's per-milestone history in
   its own note, and the duplicate checks explained (kept, not removed).
 

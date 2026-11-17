@@ -58,8 +58,12 @@ tags: [chronos]
 - **v1.28 replayable runs from files: complete**, the last of the eleven, and
   verified on Java 25 (2026-11-17; final revision in
   [verification](verification.md)). No milestone is chosen after it.
-- v1.29 ready to defend: in progress
-  ([ADR-0040](../05-decisions/0040-ready-to-defend.md)); no new behaviour.
+- **v1.29 ready to defend: complete** (2026-11-17;
+  [ADR-0040](../05-decisions/0040-ready-to-defend.md), gate in
+  [verification](verification.md)): no new behaviour; a
+  [core study path](../03-java-oop/core-study-path.md), a
+  [code map](../02-architecture/code-map.md), the presentation refreshed, and
+  this note split. No milestone is chosen after it.
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.

@@ -9,6 +9,33 @@ tags: [chronos]
 
 # Foundation verification evidence
 
+## v1.29 ready-to-defend gate — 2026-11-17 (passed)
+
+**Environment:** the same cloud session, Eclipse Temurin `25.0.4.1+1-LTS`,
+Linux 6.18 x86_64.
+
+**What changed:** no behaviour ([ADR-0040](../05-decisions/0040-ready-to-defend.md)).
+One comment in `RaftCluster` (`47fec24`); everything else is in the vault:
+- the status split `1ccd91e`;
+- the core study path and code map `e812c12`;
+- the presentation `8b04cfa`;
+- the journal `40236ff`;
+- the audit's corrections `c7a1944`.
+
+No experiment and no mutation probe: there is no behaviour to measure, and
+none changed.
+
+| Command | Actual result |
+|---|---|
+| `java tools/Chronos.java verify` from a clean worktree at `8b04cfa` | **Passed**, exit 0. 788 passed, 0 failed. Architecture rules hold in 111 deterministic-package sources and 13 Swing/AWT sources. 172 Markdown files and 2024 local links. The packaged runs matched their fixtures |
+| `report` on every committed plan from a clean worktree at `8b04cfa` (and `axis-check` on EXP-0041's), compared below the provenance line | All 150 committed CSVs equal (98 730 runs, 47 plans). The comment changed the source digest (`7ab08dc4…`), not one output |
+| Every command the core study path names, and the three figure scripts, against the packaged jar | Exit 0 each; the figure scripts replayed with `invariants=ok` and rendered |
+| An independent audit (a separate agent) of every name, number, and claim in the new and refreshed notes, at `8b04cfa` | 16 findings, among them four false claims in the deck: held-out seeds before EXP-0023, latency "only by region", replay "on the same build only", and "600 loss-free runs". It also found three stale sentences in the status note, and a reason the ADR missed for keeping the cluster's spare check (a spare named twice). All corrected in `c7a1944` |
+| `java tools/Chronos.java verify` from a clean worktree at `c7a1944` | **Passed**, exit 0. 788 passed, 0 failed. JAR SHA-256 `7f500dc0…`, `Chronos-Source-Digest` `7ab08dc4…` |
+
+The audit also ran the study path's commands and the test suite (788 passed)
+in its own clean worktree, and ran no committed plan.
+
 ## v1.28 run-files gate — 2026-11-17 (passed)
 
 **Mutation probe** of the integrated code at `e5eea6e`: the code of `32e9932`, which is v1.28 with its build audit's
