@@ -51,6 +51,7 @@ repository root.
 ### 3. Three kinds of failure (plan item 5)
 - **Explain:** an exhausted budget, a failing callback, and an invalid argument,
   and why only the callback freezes the run.
+- **Read:** `simulation.DeterministicScheduler`.
 - **Pinned by:** `DeterministicSchedulerTest.budgetStopsZeroTimeLoopsAndAllowsContinuation`,
   `actionFailurePropagatesAndFreezesFurtherMutation`, and
   `validatesArgumentsBeforeQueueMutation`.
@@ -78,6 +79,7 @@ repository root.
 ### 6. Majorities (plan item 14)
 - **Explain:** the majority of four servers, and why half of an even cluster can
   neither elect nor commit.
+- **Read:** `consensus.Membership` (`isMajority`).
 - **Pinned by:** `RaftNodeTest.halfOfAnEvenClusterIsNotAMajority` and
   `halfOfAnEvenClusterCannotCommit`.
 
@@ -92,6 +94,7 @@ repository root.
 ### 8. The current-term rule (plan item 16)
 - **Explain:** why a leader must not commit an entry of an earlier term by
   counting copies, and what its no-op changes (the Raft paper's Figure 8).
+- **Read:** `consensus.RaftNode` (how the leader advances its commit index).
 - **Pinned by:** `RaftNodeTest.leaderCommitsEarlierTermsOnlyThroughItsNoop`.
 
 ### 9. A minority cannot commit (plan item 17)

@@ -100,6 +100,7 @@ before presenting its numbers.
 | `exp-0042-power-lost_commits-n5-t20-40-h8-disk4-later.png` | [exp-0042-power.plan](../06-experiments/data/exp-0042-power.plan) | 14 | Answering early at disk 4: 0.66 and 0.21 of the `power-loss-writes` runs lost a committed write (jitter 0, 1); `power-loss-election` 0 |
 | `exp-0042-power-lost_commits-n5-t20-40-h8-disk4.png` | same plan | 14 | Persisting first at disk 4: every bar 0 |
 | `exp-0042-power-split_terms-n5-t20-40-h8-disk4-later.png` | same plan | 14 | Answering early at disk 4: 0.57 and 0.15 of the `power-loss-election` runs had a term with two leaders; `power-loss-writes` 0 |
+| `exp-0042-power-split_terms-n5-t20-40-h8-disk4.png` | same plan | 14 | Persisting first at disk 4: every bar 0 |
 | `power-loss-first.txt`, `power-loss-later.txt` | `power-loss writes`, with and without `persist=later` | 14 | The third write from the leader's append to its application: t=74 to 86 persisting first, t=58 to 62 answering early (study plan item 113) |
 | `replicate-seed2.run` | [the fixture](../../src/test/fixtures/replicate-seed2.run) | 15 | 25 lines: the setup, the calls (`run t=…` and the controls), the end, the draws, the trace's SHA-256, the file's own SHA-256 |
 | `replay.txt` | `replay src/test/fixtures/replicate-seed2.run` | 15 | `# replay match: 482 trace lines`, and the trace's SHA-256 |

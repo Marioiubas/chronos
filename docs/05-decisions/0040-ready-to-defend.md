@@ -42,7 +42,7 @@ the code.
    latest milestone. Each names:
    - the study-plan item it comes from;
    - the code to read;
-   - the test or trace that shows it;
+   - the test that pins it, or the record that shows it;
    - the experiment that measured it, if any.
 
    It replaces nothing: the full plan stays, and the path points into it.
@@ -90,8 +90,11 @@ the code.
 - **Remove the duplicate checks from `RaftCluster`.** Rejected. Without them the
   cluster builds its network and nodes before refusing. A setup that is wrong in
   two ways would also be refused by its other check first, with another message.
-  That is a small change of behaviour in a milestone that promises none, and it
-  saves a few lines at the cost of an explanation.
+  And a spare named twice, which the cluster refuses, `ClusterSetup` only
+  de-duplicates, so `RaftCluster.withSpares` would accept it silently (no
+  command can produce one; the independent audit found this). That is a change
+  of behaviour in a milestone that promises none, and it saves a few lines at
+  the cost of an explanation.
 - **Rewrite the study plan to twenty items.** Rejected: the 120 items are
   evidence of what each milestone asks to be understood. A path over them keeps
   both.

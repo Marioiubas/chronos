@@ -20,13 +20,13 @@ and a test is named `Class.method` as the test runner prints it. The
 
 | Package | Holds | Size (main) |
 |---|---|---|
-| `core` | `SimTime`, `NodeId`: values every package shares | 3 files |
+| `core` | `SimTime`, `NodeId`: values shared by every package but `chart` | 3 files |
 | `simulation` | `DeterministicScheduler` (the one event loop), `SplitMix64` (seeded draws) | 3 files |
 | `network` | `SimulatedNetwork`: nodes, links, delivery, timers, clocks, faults, inputs, the trace, and the control log | 17 files |
 | `consensus` | `RaftNode` (one server), `RaftClient`, `RaftCluster` (wiring), `RaftInvariants` (the monitor), and the values they exchange | 65 files |
 | `experiment` | Plans, the runner, metrics, timelines, result tables | 12 files |
 | `visualization` | The headless laboratory: `LabSession`, scripts, the read model, the time axis | 11 files |
-| `ui` | The Swing window; it sees `visualization` only | 8 files |
+| `ui` | The Swing window; it sees `core` and `visualization` only | 8 files |
 | `chart` | Bar and line charts; it sees no other chronos package | 5 files |
 | `app` | The command line, the demos (scenarios), experiment commands, run files | 25 files |
 
@@ -48,7 +48,7 @@ and a test is named `Class.method` as the test runner prints it. The
 | PreVote | `consensus.RaftNode`, `consensus.RaftConfig` | `RaftNodeTest.grantingAPreVoteChangesNothing` | [ADR-0012](../05-decisions/0012-prevote.md) · [EXP-0013](../06-experiments/EXP-0013-prevote-partition.md) |
 | CheckQuorum | `consensus.RaftNode` | `RaftNodeTest.leaderWithoutAMajorityOfRepliesStepsDownInItsTerm` | [ADR-0013](../05-decisions/0013-checkquorum.md) · [EXP-0015](../06-experiments/EXP-0015-checkquorum-stale-leader.md) |
 | Clients, retries, and exactly once | `consensus.RaftClient`, `consensus.Sessions` | `ClientScenarioTest.exactlyOnceExecutesEveryCommandOnce` | [ADR-0016](../05-decisions/0016-client-retries-and-deduplication.md) · [EXP-0020](../06-experiments/EXP-0020-client-retries.md) |
-| Reads: local, ReadIndex, lease, serializable | `consensus.RaftNode`, `consensus.ReadMode`, `consensus.Reads` | `RaftValuesTest.readsAreJudgedAgainstAcknowledgedWrites` | [ADR-0018](../05-decisions/0018-read-only-queries.md), [ADR-0024](../05-decisions/0024-lease-reads.md) · [EXP-0022](../06-experiments/EXP-0022-stale-reads.md) |
+| Reads: local, ReadIndex, lease, serializable | `consensus.RaftNode`, `consensus.ReadMode`, `consensus.Reads` | `RaftValuesTest.readsAreJudgedAgainstAcknowledgedWrites`, `SerializableReadTest.anyServerAnswersAtOnceFromItsOwnState` | [ADR-0018](../05-decisions/0018-read-only-queries.md), [ADR-0024](../05-decisions/0024-lease-reads.md), [ADR-0035](../05-decisions/0035-servers-in-regions.md) · [EXP-0022](../06-experiments/EXP-0022-stale-reads.md), [EXP-0039](../06-experiments/EXP-0039-servers-in-regions.md) |
 | Leadership transfer | `consensus.RaftNode`, `consensus.Transfers` | `HandoverScenarioTest.aTransferHandsOverWithinOneVoteRound` | [ADR-0019](../05-decisions/0019-leadership-transfer.md), [ADR-0033](../05-decisions/0033-automatic-transfer-target.md) |
 | Snapshots | `consensus.Snapshot` | `CatchUpScenarioTest.withSnapshotsOneInstallReplacesThem` | [ADR-0020](../05-decisions/0020-snapshots-and-log-compaction.md) · [EXP-0024](../06-experiments/EXP-0024-snapshots-catch-up.md) |
 | Membership changes and joint consensus | `consensus.Membership` | `MembershipTest.additionCatchesUpThenAppendsAndCommitsItsConfiguration`, `JointConsensusTest.jointMajoritiesNeedBothHalves` | [ADR-0021](../05-decisions/0021-membership-changes.md), [ADR-0032](../05-decisions/0032-joint-consensus-and-catch-up-ahead.md) · [EXP-0025](../06-experiments/EXP-0025-membership-changes.md) |

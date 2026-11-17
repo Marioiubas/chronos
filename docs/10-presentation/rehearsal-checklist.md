@@ -29,7 +29,8 @@ template.
       ([study plan](../03-java-oop/study-plan.md)).
 - [ ] Be ready to say what is **not** shown (slide 17): every option is opt-in
       and measured only in its own scenarios; ticks are not seconds and records
-      are not bytes; replay works on the same build only; the window has run
+      are not bytes; replay is promised only on the build that wrote the
+      file; the window has run
       only under Xvfb; finite seeded runs are evidence, not proof.
 
 ## Machine (the day before, and again on the day)

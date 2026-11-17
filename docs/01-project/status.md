@@ -101,8 +101,8 @@ unchanged in v1.29 ([ADR-0040](../05-decisions/0040-ready-to-defend.md)).
   configurations are not drawn. A click back re-executes from tick 0, so its
   cost grows with the tick clicked, and the event budget of one advance can
   refuse a very long one; the recording ahead lives in the window only and is
-  not saved. That the axis agrees with the view at every tick is EXP-0041's
-  hypothesis, not yet run on held-out seeds.
+  not saved. That the axis agrees with the view at every tick held on the
+  held-out seeds (EXP-0041, 2800 runs), which is evidence, not proof.
 - PreVote and CheckQuorum are opt-in and off by default, so the demos still show
   the disruptive rejoin and the stale leader unless switched on.
 - CheckQuorum bounds a cut-off leader's losses but does not end them: commands
@@ -197,9 +197,9 @@ unchanged in v1.29 ([ADR-0040](../05-decisions/0040-ready-to-defend.md)).
   follows from it. A halted server stays up and ignores everything; the
   laboratory shows it as the follower it last noted. While a server is down,
   the report and the laboratory show its log in memory, writes its recovery
-  will drop included. Whether the rule keeps every run safe when the power
-  fails, and what it costs, is EXP-0042's question, not yet run on held-out
-  seeds.
+  will drop included. On the held-out seeds, persisting first kept every power
+  loss safe in 4 200 runs (EXP-0042), which is evidence, not proof; its cost
+  bound failed in one seed (group commit).
 - Run files (v1.28, ADR-0039) replay a run on the build that wrote it; on
   another build a match or a mismatch is reported, not promised. They cover
   runs of a `RaftCluster` built without given logs (not `flood`, `ordering`,
@@ -222,9 +222,11 @@ unchanged in v1.29 ([ADR-0040](../05-decisions/0040-ready-to-defend.md)).
   commands that commit, but only under a load a plan supplies), and the
   series tables sample every 10 ticks.
 - Plans vary seeds and network conditions, and since v1.4 cluster lines vary
-  the size, the Raft timing, the latency, the snapshot threshold, the
-  session timeout, and since v1.19 the bound on open sessions; a line's
-  latency applies to every link.
+  the size, the Raft timing, the latency, the snapshot threshold, the session
+  timeout, since v1.19 the bound on open sessions, since v1.23 the bandwidth
+  and the snapshot chunk, since v1.24 regions with a far latency between them,
+  and since v1.27 a disk; without regions, a line's latency applies to every
+  link.
 - The presentation materials are drafts. They are not evidence that the student
   understands the code, and the course has not approved them.
 

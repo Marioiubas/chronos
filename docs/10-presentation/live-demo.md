@@ -55,7 +55,8 @@ every time. They match [split.script](figures/split.script) and
    only if the window was started with `out=demo.run`). Press **Save run** in
    the inspector. In the terminal, `java -jar build/chronos.jar replay demo.run`
    prints `# replay match`: the file holds the setup and every click at its
-   tick, not the events, and running it again gives the same trace (slide 15).
+   tick, plus the recorded trace to compare against, and replay rebuilds the
+   run from the clicks, not from the trace (slide 15).
    `java -jar build/chronos.jar lab demo.run` opens it at tick 0 with the rest of
    the run ahead.
 
