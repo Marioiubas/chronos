@@ -180,6 +180,11 @@ public final class ClockTest {
         assertThrows(IllegalArgumentException.class, () -> network.scheduleClockRate(new SimTime(30), N1, 4001));
         assertThrows(IllegalArgumentException.class,
                 () -> network.scheduleClockRate(new SimTime(30), new NodeId(9), 500));
+        // A refused change leaves nothing behind: the run goes past its tick at the rate it had (the network checks a
+        // rate before it schedules the change, not only when it records the control, ADR-0039).
+        network.runUntil(new SimTime(31), 100);
+        assertFalse(network.failed());
+        assertEquals(500, network.clockRate(N1));
         assertThrows(IllegalArgumentException.class, () -> network.clockRate(new NodeId(9)));
         assertThrows(IllegalArgumentException.class, () -> new TraceEvent.ClockChanged(SimTime.ZERO, N1, 0));
         // A node cannot change a clock: it is scenario control.
