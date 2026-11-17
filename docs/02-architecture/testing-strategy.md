@@ -1445,7 +1445,10 @@ would hide.
   (`RunCommandsTest.aControlThatNeverRanIsNotReplayedAtItsTick`); `record`
   refuses `scenario=` or `seed=` for a script, an unreadable input, and a
   filter that matches no run, with its usage, before anything runs.
-- **Experiment:** EXP-0043 on the held-out seeds (planned).
+- **Experiment:** EXP-0043 on every committed plan (98 730 runs, 91 200 on
+  the held-out seeds): H1–H4, C1, and C2 supported; every run replayed from
+  its file, and 50 690 of the 55 900 runs with a control given ahead differ
+  at the controls' ticks (90.7 %), none of the others.
 
 ## Laboratory checks (v0.5, implemented)
 

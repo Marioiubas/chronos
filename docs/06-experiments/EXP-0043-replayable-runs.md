@@ -1,9 +1,9 @@
 ---
 title: "EXP-0043 — Replayable runs: does a run replay from its file alone, and does the schema need the order of its calls?"
 type: experiment
-status: planned
+status: verified
 created: 2026-11-10
-updated: 2026-11-16
+updated: 2026-11-17
 tags: [chronos]
 ---
 
@@ -162,7 +162,52 @@ done
 
 ## Results
 
-Not run.
+Run on 2026-11-16 from a clean worktree at the pre-registration commit `e5eea6e` (pushed before the run), with
+Eclipse Temurin `25.0.4.1+1-LTS` on Linux 6.18, source digest `55ab8637…`, jar SHA-256 `436e0c70…`. 98 730 runs
+of the 47 plans (91 200 on seeds 101–200 and 7 530 with their committed seeds); datasets committed as `cfb3512` (each plan's
+[summary](data/exp-0043/) and [the loops' printed lines](data/exp-0043/exp-0043-loops.txt)). No loop printed `WAITING`
+or `FAILED`, and every replayed plan has as many rows as its committed run table.
+
+**Two container restarts.** The container restarted twice during loop 1. The first attempt was discarded whole: the
+second began from a new worktree and an empty output directory. The third ran the same loops in a resumable form
+(scratch, not in the repository). It kept the 46 plans whose `replay-check` had finished in the second attempt, with
+the same worktree and jar, and ran `exp-0042-power`'s `replay-check` and loops 2 and 3 in full. The loops file shows
+all three attempts. The kept plans ran on kernel build `6.18.44-fc-v470`; the rest on `-fc-v509`.
+
+The hypotheses were read with a scratch script that applies each one as written to the per-run tables (regenerated at
+the revision, not committed) and the loops' lines; C2 was also counted from the committed summaries, with the same
+result.
+
+| Hypothesis | Verdict | What the data show |
+|---|---|---|
+| H1 | Supported | 98 730 of 98 730 runs with `match` and `metrics_equal` 1; every summary's `match_min` and `metrics_equal_min` is 1 |
+| H2 | Supported | 16 850 of 16 850 runs of lab scripts with `lab_match` 1 |
+| H3 | Supported | Every run `refused` 8 of its 8 corrupted files: 789 840 of 789 840 refused |
+| H4 | Supported | 47 of 47 plans `IDENTICAL`, recorded in two JVMs (the second in `ar-EG` and `Pacific/Kiritimati`); `replay` in a third JVM exited 0 for all 47, every file matching |
+| C1 | Supported | 47 of 47 replayed run tables equal the committed ones below the provenance line (`SAME`) |
+| C2 | Supported | (a) 0 of the 42 830 runs without a control given ahead differ at the controls' ticks (every `none_and_differs_max` 0); (b) 50 690 of the 55 900 runs with one do (90.7 %; the summaries give the same counts), and each of the 114 pairs of a plan and a scenario with such runs has at least one |
+
+**Reported as found, with no prediction:**
+- **The split of the runs** is the development run's: of the 209 pairs of a plan and a scenario, 114 gave a control
+  ahead in every run and 95 in none; no pair mixed.
+- **The fewest runs that differ** in a pair: `partition-majority-leader-prevote` in EXP-0013's plan, 20 of 40. These
+  are the development run's runs, since the 13 plans keep their seeds.
+- **The lowest share:** `power-loss-writes` in EXP-0042's plan, 42 of 2 400 (48 in development), then
+  `power-loss-election`, 144 of 2 400.
+- **Over all runs:** 50 690 of 55 900 differ, against 50 668 in development (90.6 %).
+- **Sizes:** a full file averaged 204 KB (at most 1.0 MB) and a digest file 1.3 KB (at most 2 983 bytes). The runs
+  gave 1 850 774 controls in all.
+
+**What this does not show.**
+- **The same build only.** A file replays on the build that wrote it; nothing here replays across builds.
+- **The committed plans' runs only.** These are the plans' scenarios and options, not every possible run (the build
+  audit's random harness covered others on development seeds).
+- **The trace, not the state.** A replay compares the trace and the file's counts, not the nodes' state beyond what
+  the trace shows.
+- **Accidental changes only.** The corruptions are one byte at seeded positions. A file edited and resealed with a
+  new SHA-256 is read if it keeps the written form: the digest is not a signature.
+- **One environment.** One JVM vendor and version, and one operating system.
+- **Evidence, not proof.** These are finite seeded runs.
 
 ## Run history
 
@@ -170,3 +215,4 @@ Not run.
 |---|---|---|
 | 2026-11-10 | — | Planned; hypotheses committed before the first run |
 | 2026-11-16 | `f0cf87c` | Pre-registered: the record with the build audit's fixes (`afacea9`, `c83ec08`, `233de41`) and wording (`32e9932`), pushed before any run on seeds 101–200, after EXP-0038 to EXP-0042 have all run |
+| 2026-11-16 | `e5eea6e` | Run on every committed plan from the pre-registration commit, resumed after two container restarts (datasets `cfb3512`): H1–H4, C1, and C2 supported |

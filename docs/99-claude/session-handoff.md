@@ -15,18 +15,15 @@ tags: [chronos]
 owner chose each milestone after the original roadmap ended at v1.0.
 - **v1.28 replayable runs from files (in progress):**
   [ADR-0039](../05-decisions/0039-replayable-runs-from-files.md),
-  [EXP-0043](../06-experiments/EXP-0043-replayable-runs.md) (drafted, no plan of
-  its own, not run), and the
+  [EXP-0043](../06-experiments/EXP-0043-replayable-runs.md) (pre-registered at
+  `e5eea6e` and run: H1–H4, C1, and C2 supported), and the
   [v1.28 journal](../07-journal/2026-11-10-v1.28-run-files.md). Built on
   v1.27's build after its build audit (`576e1a5`), after a correction commit for
   the toolbar's hidden last button (B27-m2), and replayed onto the work branch
-  after v1.27's gate (`be76c63`). EXP-0043 runs last: its three loops execute
-  every committed plan's held-out runs, so it waits until every experiment
-  registered before it has run (all have now, EXP-0042 included), and each loop
-  prints `WAITING` for a plan with seeds 101–200 and no committed run table. The
-  build audit is done (its strict reading, never-run controls, `record`'s
-  refusals, and wording integrated); next EXP-0043's pre-registration and run,
-  the probe record, Xvfb walkthroughs (plain, `clients=2 reads=follower
+  after v1.27's gate (`be76c63`). The build audit is done (its strict reading,
+  never-run controls, `record`'s refusals, and wording integrated); EXP-0043 ran
+  last, after every experiment registered before it, and was resumed after two
+  container restarts; next the probe record, Xvfb walkthroughs (plain, `clients=2 reads=follower
   spares=1`, and with `disk=3 torn=on drift=40`), `lab walkthrough.run
   out=FILE` by hand, and the gate, which regenerates every committed dataset and
   checks the four run-file fixtures by hand.
