@@ -85,6 +85,9 @@ public final class RaftCluster {
         this.config = Objects.requireNonNull(config, "config");
         var servers = new TreeSet<>(topology.nodes());
         servers.removeAll(this.clients.keySet());
+        // ClusterSetup, built below, refuses a client on an unknown node and a spare that is not a server too, with the
+        // same messages: it is a value also read from run files, so it checks itself (ADR-0039). These checks come
+        // first so that a wrong cluster is refused before any node is built (ADR-0040).
         for (NodeId id : this.clients.keySet()) {
             if (!topology.contains(id)) {
                 throw new IllegalArgumentException("Client on unknown node " + id);
