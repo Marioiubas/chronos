@@ -314,6 +314,13 @@ plans record.
   not a server, so the first checks are redundant (the earlier mutants K4 and
   K5 survive as equivalent).
 
+## Chosen (2026-11-17: "start", after the suggestion of a milestone to defend)
+
+- [ ] v1.29 **ready to defend:** [ADR-0040](../05-decisions/0040-ready-to-defend.md).
+  No new behaviour: a core study path of about twenty items, a code map, the
+  presentation refreshed for v1.28, the status note's per-milestone history in
+  its own note, and the duplicate checks explained (kept, not removed).
+
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.

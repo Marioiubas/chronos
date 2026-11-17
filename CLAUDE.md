@@ -29,8 +29,9 @@ regions) and serializable reads (ADR-0035, EXP-0039); v1.25 reads that follow
 what a client has seen (ADR-0036, EXP-0040); v1.26 a time axis in the
 laboratory (ADR-0037, EXP-0041); v1.27 disk faults (ADR-0038, EXP-0042); v1.28
 replayable runs from files (ADR-0039, EXP-0043).
-**No milestone is in progress:** all eleven the owner chose after v1.17 are
-complete. The next needs the owner's choice (the backlog lists candidates).
+All eleven milestones the owner chose after v1.17 are complete. **In progress:**
+v1.29 ready to defend (ADR-0040), chosen 2026-11-17: no new behaviour; a core
+study path, a code map, the presentation refreshed, the status note split.
 Each needs an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are
