@@ -9,7 +9,100 @@ tags: [chronos]
 
 # Foundation verification evidence
 
-## v1.28 run-files gate — 2026-11-17 (pending: the probe)
+## v1.28 run-files gate — 2026-11-17 (passed)
+
+**Mutation probe** of the integrated code at `e5eea6e`: the code of `32e9932`, which is v1.28 with its build audit's
+fixes and wording; the commits after it, up to `9ddf23c`, add notes, EXP-0043's pre-registration, datasets, and
+results.
+
+The probe ran from a clean worktree, with a no-op control that passed both `test` and `verify` (788 tests). Whole-file
+mutants were run in three lists side by side under `nice`, each mutant once, under the fail-fast script `probe6.sh`,
+from 23:06 UTC on 2026-11-16 until 03:56 UTC on 2026-11-17. The container restarted three times. Each time the lists
+resumed from their last results, with the control run again first; it passed each time (788 tests).
+
+The 493 distinct tests named as a first failure each passed when run alone, first, in a fresh JVM, against the
+unchanged code.
+
+| Area | Mutants | Killed |
+|---|---|---|
+| The network's control log, its stop, and its counts by stream domain | 19 | 19 |
+| The cluster as data: a setup's clients, spares, and servers, built again as they were | 9 | 9 |
+| The run file: writing, the strict reading, its digest, and the replay at the controls' ticks | 51 | 49 |
+| The commands: `record`, `replay`, `replay-check`, and their refusals | 20 | 19 |
+| The laboratory: Save run, reopening a run, and the toolbar's second row | 10 | 10 |
+| **v1.28 total** (the builder's 98: the plan's 66, the plan audit's 23, and nine of the builder's; the build audit's 11) | **109** | **106** |
+
+- **Kills.** Every kill came in `test`, but the builder's `X19`, which `verify` kills by its exit-status check
+  (`replay` of the resealed fixture must exit 1), as the builder's probe found and as intended. The build audit's
+  `BA10` died by the assertion its fix added.
+- **The three survivors** are the ones the builder's and the build audit's probes recorded:
+  - `X9` (lines joined without the first line break) is equivalent: no line of a file or trace is empty.
+  - `B5` (`ahead_and_differs` for every run that differs) is equivalent in every reachable run, since the build
+    audit's fix leaves out a control the run never executed.
+  - `X14` (a budget one larger than recorded) is harmless: a replay that needs more events still ends as a mismatch.
+- **Rebuilding.** Two of the new mutants were re-targeted by the scratch script, each checked by hand, where the build
+  audit's fixes had changed their lines.
+
+**Regression** at `e5eea6e`: v1.27's list of 1743 earlier mutants (its 1636 and its 107 new ones), rebuilt against the
+new code (`regress_build.py`).
+- **1735 were rebuilt by the script.** The placement check flagged none.
+- **8 were re-targeted** where v1.28 moved the lines they mutate:
+  - 7 by hand. A laboratory session now builds its cluster from `LabSetup.clusterSetup()` through `RaftCluster.of`.
+    The five mutants of the old construction were placed there: no clients built, spares as members, spares without
+    clients built plain, every client with client 1's policy, and clients knowing only the members. The network's
+    draw total is now `StreamDraws.total()` over four domains, which takes the two mutants that left a domain out.
+  - 1 by v1.27's own re-targeted copy (`M22r`), whose file v1.28 did not change.
+
+| Earlier mutants | Mutants | Killed |
+|---|---|---|
+| Re-targeted | 8 | 8 |
+| v1.27's | 106 | 105 |
+| v1.26's | 81 | 78 |
+| v1.25's | 74 | 74 |
+| v1.24's | 63 | 61 |
+| v1.23's | 76 | 70 |
+| v1.22's | 41 | 40 |
+| v1.21's | 64 | 61 |
+| v1.20's | 44 | 37 |
+| v1.19's | 71 | 69 |
+| v1.18's | 46 | 46 |
+| v1.17's | 42 | 42 |
+| v1.16 back to v1.5 | 1027 | 1010 |
+
+- **Three earlier mutants survived that v1.27 killed.** Each disables a check that v1.28 repeats in a value it
+  added:
+  - `K4-client-anywhere` and `K5-unknown-spare` are equivalent. They stop `RaftCluster` from refusing a client on a
+    node outside the topology, or a spare that is not a server. `ClusterSetup` refuses the same client or spare with
+    the same message, and every cluster with clients or spares builds one (a cluster from given logs has neither).
+  - `W9-schedule-unvalidated` (`scheduleClockRate` no longer checks the rate) was refused only after the change was
+    scheduled, since `Control.Clock` checks the rate too. So a refused change left a bad change in the scheduler,
+    which the test did not run into. The test now runs past the refused change's tick (`c93a94b`, test only), and the
+    mutant fails it. Every caller in the program checks a rate first, so no run of the program differed.
+- **Every other survivor** is one recorded before:
+  - v1.27's `BA1`;
+  - v1.26's three (`X2`, `BA5`, `BA6`);
+  - v1.24's equivalent `X1`, counted twice;
+  - v1.23's six;
+  - v1.22's `X9`;
+  - v1.21's three;
+  - v1.20's seven;
+  - v1.19's two equivalents;
+  - v1.15's `L4`;
+  - the equivalents recorded since v1.7: `L26r`, `L11`, `W9`, `R3`, `R22`, `X7`, `D15`, `M63`, `S26`, `T21`,
+    `T25`, `Q17b`, and `Q18`.
+- **Killed by `verify` only, as before:**
+  - six earlier mutants;
+  - v1.17's `M25`, and v1.19's `M27` and `M29`;
+  - v1.21's `B158`;
+  - v1.22's `BA6` and `BA7`;
+  - v1.23's `LC12`.
+
+  `H1` and `H2` were killed by a hang. `C2r` stops the test runner while it registers the cases.
+
+**The final revision.** `verify` from a clean worktree at `c93a94b`, the test above: **passed**, exit 0. 788 passed, 0
+failed, with the same architecture, vault, and packaged-run checks. JAR SHA-256 `0676256f…`, `Chronos-Source-Digest`
+`55ab8637…` (unchanged, since the sources are).
+
 
 **Environment:** the same cloud session in a container restarted several times,
 Eclipse Temurin `25.0.4.1+1-LTS`, Linux 6.18 x86_64 (kernel build
