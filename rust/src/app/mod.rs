@@ -2,4 +2,7 @@
 
 pub mod flood;
 pub mod options;
+pub mod partition;
 pub mod raft;
+pub mod replicate;
+pub mod stale_leader;

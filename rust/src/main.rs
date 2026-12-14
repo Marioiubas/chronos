@@ -90,6 +90,61 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
             }
             Box::new(move || print(app::raft::render(&raft.mesh, raft.config, raft.conditions)?))
         }
+        "replicate" => {
+            let raft = app::raft::raft_options(options)?;
+            if !raft.unported.is_empty() {
+                return Ok(Selection::Unported(format!(
+                    "replicate {}",
+                    raft.unported.join(" ")
+                )));
+            }
+            Box::new(move || {
+                print(app::replicate::render(
+                    &raft.mesh,
+                    raft.config,
+                    raft.conditions,
+                )?)
+            })
+        }
+        "partition" => {
+            let Some(label) = options.first() else {
+                return Err(Error::Argument(
+                    "The partition demo needs minority-leader or majority-leader".into(),
+                ));
+            };
+            let placement = app::partition::Placement::parse(label)?;
+            let raft = app::raft::raft_options(&options[1..])?;
+            if !raft.unported.is_empty() {
+                return Ok(Selection::Unported(format!(
+                    "partition {label} {}",
+                    raft.unported.join(" ")
+                )));
+            }
+            Box::new(move || {
+                print(app::partition::render(
+                    placement,
+                    &raft.mesh,
+                    raft.config,
+                    raft.conditions,
+                )?)
+            })
+        }
+        "stale-leader" => {
+            let raft = app::raft::raft_options(options)?;
+            if !raft.unported.is_empty() {
+                return Ok(Selection::Unported(format!(
+                    "stale-leader {}",
+                    raft.unported.join(" ")
+                )));
+            }
+            Box::new(move || {
+                print(app::stale_leader::render(
+                    &raft.mesh,
+                    raft.config,
+                    raft.conditions,
+                )?)
+            })
+        }
         "ordering" if options.is_empty() => Box::new(ordering_demo),
         "ordering" => return Err(Error::Argument("The ordering demo takes no options".into())),
         _ => return Ok(Selection::Unported(demo.to_string())),

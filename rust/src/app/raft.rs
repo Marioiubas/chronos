@@ -14,7 +14,7 @@ const MINIMUM_NODES: i32 = 3;
 pub const LATENCY: i64 = 2;
 pub const CRASH_AT: SimTime = SimTime::at(80);
 pub const HORIZON: SimTime = SimTime::at(160);
-const EVENT_BUDGET: i64 = 100_000;
+pub const EVENT_BUDGET: i64 = 100_000;
 
 /// Election timeouts of 20 to 40 ticks and heartbeats every 8.
 pub fn config() -> RaftConfig {

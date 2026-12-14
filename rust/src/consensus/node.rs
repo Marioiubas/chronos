@@ -288,9 +288,31 @@ impl RaftNode {
                 match_index,
                 ..
             } => self.on_append_reply(context, sender, *term, *success, *match_index)?,
+            RaftBody::ClientCommand { .. } => {
+                return argument(format!("Not a server message: {body}"));
+            }
         }
         self.observe(context);
         Ok(())
+    }
+
+    /// A client command handed to this server as input (ADR-0009): a leader appends and replicates it; anyone
+    /// else refuses it visibly, naming the leader it knows.
+    pub fn on_input(&mut self, context: &mut Context<'_>, input: &RaftBody) -> Result<()> {
+        let RaftBody::ClientCommand { command } = input else {
+            return argument(format!(
+                "Not a client command, a transfer, a membership change, or a catch-up: {input}"
+            ));
+        };
+        if self.role != Role::Leader {
+            context.observe(RaftNote::CommandRejected {
+                command: command.clone(),
+                leader_hint: self.leader,
+            });
+            return Ok(());
+        }
+        self.append_as_leader(context, command)?;
+        self.replicate_to_all(context)
     }
 
     fn on_request_vote(
@@ -759,5 +781,9 @@ impl NodeBehavior<Raft> for Server {
 
     fn on_recover(&mut self, context: &mut NodeContext<'_, Raft>) -> Result<()> {
         self.0.borrow_mut().on_recover(context)
+    }
+
+    fn on_input(&mut self, context: &mut NodeContext<'_, Raft>, input: &RaftBody) -> Result<()> {
+        self.0.borrow_mut().on_input(context, input)
     }
 }

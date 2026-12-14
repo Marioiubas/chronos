@@ -54,6 +54,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-14 — R1: the engine in Rust](2026-12-14-r1-rust-engine.md)
 - [2026-12-14 — R2: the network and the flood in Rust](2026-12-14-r2-rust-network.md)
 - [2026-12-14 — R3: Raft elections in Rust](2026-12-14-r3-rust-raft.md)
+- [2026-12-14 — R4: replication and partitions in Rust](2026-12-14-r4-rust-replication.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

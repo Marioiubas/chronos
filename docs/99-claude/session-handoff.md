@@ -3,7 +3,7 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-11-17
+updated: 2026-12-14
 tags: [chronos]
 ---
 
@@ -14,10 +14,11 @@ tags: [chronos]
 **v0.1 through v1.29 are complete. In progress: a parallel Rust port**
 ([ADR-0041](../05-decisions/0041-rust-port.md)) in `rust/`, std only, each
 command checked byte for byte against the Java fixtures (`cargo test --release`
-in `rust/`); R1, the engine, R2, the network and `flood`, and R3, the Raft
-core and `raft`, are done
-([R3 journal](../07-journal/2026-12-14-r3-rust-raft.md)); R4, replication with
-clients and partitions, is next. CI has a second job, `rust-port`; the last two
+in `rust/`); R1, the engine, R2, the network and `flood`, R3, the Raft
+core and `raft`, and R4, `replicate`, `partition`, and `stale-leader`, are done
+([R3 journal](../07-journal/2026-12-14-r3-rust-raft.md),
+[R4 journal](../07-journal/2026-12-14-r4-rust-replication.md)); R5, the
+v1.1–v1.28 options in build order from PreVote, is next. CI has a second job, `rust-port`; the last two
 GitHub runs never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a

@@ -355,12 +355,25 @@ pub enum RaftNote {
         term: i64,
         command: String,
     },
+    /// A non-leader refused a client command; `leader_hint` is the leader it knows.
+    CommandRejected {
+        command: String,
+        leader_hint: Option<NodeId>,
+    },
 }
 
 impl fmt::Display for RaftNote {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             RaftNote::State(state) => write!(f, "{state}"),
+            RaftNote::CommandRejected {
+                command,
+                leader_hint,
+            } => write!(
+                f,
+                "CommandRejected[command={command}, leaderHint={}]",
+                Named(*leader_hint)
+            ),
             RaftNote::Appended {
                 index,
                 term,
@@ -412,6 +425,10 @@ pub enum RaftBody {
         match_index: i64,
         probe: i64,
     },
+    /// A client's command, handed to a node as scenario input (ADR-0009); only a leader accepts it.
+    ClientCommand {
+        command: String,
+    },
 }
 
 impl RaftBody {
@@ -421,6 +438,7 @@ impl RaftBody {
             | RaftBody::VoteReply { term, .. }
             | RaftBody::AppendEntries { term, .. }
             | RaftBody::AppendReply { term, .. } => *term,
+            RaftBody::ClientCommand { .. } => 0,
         }
     }
 
@@ -480,6 +498,7 @@ impl RaftBody {
                 }
                 require_probe(*probe)?;
             }
+            RaftBody::ClientCommand { .. } => {}
         }
         Ok(self)
     }
@@ -531,6 +550,7 @@ impl fmt::Display for RaftBody {
                 "AppendReply[term={term}, success={success}, matchIndex={match_index}{}]",
                 probe_text(*probe)
             ),
+            RaftBody::ClientCommand { command } => write!(f, "ClientCommand[command={command}]"),
         }
     }
 }

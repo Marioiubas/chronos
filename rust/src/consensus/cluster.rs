@@ -82,9 +82,21 @@ impl RaftCluster {
 
     /// The live leader of the highest term, the first in node order among equals.
     pub fn current_leader(&self) -> Option<NodeId> {
+        let all: Vec<NodeId> = self.nodes.keys().copied().collect();
+        self.current_leader_among(&all)
+            .expect("every node of the cluster is known to it")
+    }
+
+    /// Like [`current_leader`](Self::current_leader), but only among `candidates`, such as one side of a
+    /// partition.
+    pub fn current_leader_among(&self, candidates: &[NodeId]) -> Result<Option<NodeId>> {
+        let ordered: BTreeSet<NodeId> = candidates.iter().copied().collect();
         let mut best = None;
         let mut best_term = -1;
-        for (&id, node) in &self.nodes {
+        for id in ordered {
+            let Some(node) = self.nodes.get(&id) else {
+                return argument(format!("Unknown node {id}"));
+            };
             let state = node.borrow().state();
             if !self.network.is_crashed(id) && state.role == Role::Leader && state.term > best_term
             {
@@ -92,7 +104,36 @@ impl RaftCluster {
                 best_term = state.term;
             }
         }
-        best
+        Ok(best)
+    }
+
+    /// The membership the trace committed last, or the bootstrap one.
+    pub fn committed_membership(&self) -> Membership {
+        invariants::committed_membership(self.network.trace(), &self.bootstrap)
+    }
+
+    /// True when every member of the committed membership has the same last index and term, has applied through
+    /// it, and holds the same entry wherever two members both keep one (ADR-0020).
+    pub fn converged(&self) -> Result<bool> {
+        let members = self.committed_membership().members();
+        let counted: Vec<Ref<'_, RaftNode>> = members
+            .iter()
+            .map(|&id| self.node(id))
+            .collect::<Result<_>>()?;
+        // The member keeping the most entries keeps every index any other member keeps; the first among equals.
+        let Some(longest) = counted.iter().min_by_key(|node| node.snapshot_index()) else {
+            return argument("A committed membership has members");
+        };
+        for node in &counted {
+            if node.last()? != longest.last()? || node.applied_index() != node.last_index() {
+                return Ok(false);
+            }
+            let skipped = (node.snapshot_index() - longest.snapshot_index()) as usize;
+            if node.log() != &longest.log()[skipped..] {
+                return Ok(false);
+            }
+        }
+        Ok(true)
     }
 
     /// Each server's log as its disk holds it while it is down, else as it is.

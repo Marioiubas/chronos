@@ -1,7 +1,8 @@
 //! Tests ported from the Java Raft tests: `RaftNodeTest` (one real server, n1, against scripted peers) for the core
-//! algorithm, `RaftValuesTest` for the values and the invariant monitor, and a sweep of the election demo. Cases
-//! for options, client commands, and other features come with the milestones that port them; Java's case of a
-//! foreign message body has no Rust form, since a server's messages are one closed type.
+//! algorithm with client commands (R4), `RaftValuesTest` for the values and the invariant monitor, and sweeps of
+//! the election, replication, partition, and stale-leader demos. Cases for options and later features come with
+//! the milestones that port them; Java's case of a foreign message body has no Rust form, since a server's messages
+//! are one closed type.
 
 use super::invariants::{self, AppliedState};
 use super::node::Server;
@@ -629,6 +630,154 @@ fn leader_commits_earlier_terms_only_through_its_noop() {
     );
 }
 
+fn command(text: &str) -> RaftBody {
+    RaftBody::ClientCommand {
+        command: text.to_string(),
+    }
+}
+
+fn rejected_notes(note: &RaftNote) -> bool {
+    matches!(note, RaftNote::CommandRejected { .. })
+}
+
+#[test]
+fn leader_batches_entries_and_continues_after_replies() {
+    // n1 leads term 1 from t=8; twenty commands arrive at t=9; n2 acknowledges one batch.
+    let mut c = cluster(
+        3,
+        prompt(),
+        vec![],
+        vec![(
+            N2,
+            vec![
+                (7, N1, vote_reply(1, true)),
+                (
+                    10,
+                    N1,
+                    append_reply(1, true, MAX_ENTRIES_PER_MESSAGE as i64),
+                ),
+            ],
+        )],
+    );
+    let mut commands = vec![NOOP.to_string()];
+    for i in 1..=20 {
+        commands.push(format!("c{i}"));
+        c.network
+            .schedule_input(SimTime::at(9), N1, command(&format!("c{i}")))
+            .unwrap();
+    }
+    c.run_until(12).unwrap();
+    let to_n2 = c.received(N2);
+    let listed = |from: usize, to: usize| {
+        let batch: Vec<String> = commands[from..to]
+            .iter()
+            .map(|c| e(1, c).to_string())
+            .collect();
+        format!("[{}]", batch.join(", "))
+    };
+    assert_eq!(
+        to_n2
+            .iter()
+            .rfind(|line| line.starts_with("t=10 "))
+            .unwrap(),
+        &format!(
+            "t=10 AppendEntries[term=1, prevLogIndex=0, prevLogTerm=0, entries={}, leaderCommit=0]",
+            listed(0, 16)
+        )
+    );
+    // The reply at t=11 commits the first batch and immediately triggers the rest.
+    assert!(to_n2.contains(&format!(
+        "t=12 AppendEntries[term=1, prevLogIndex=16, prevLogTerm=1, entries={}, leaderCommit=16]",
+        listed(16, 21)
+    )));
+    assert_eq!(c.commit(), 16);
+    assert_eq!(c.applied(), commands[..16].to_vec());
+    assert_eq!(c.log().len(), 21);
+}
+
+#[test]
+fn non_leaders_reject_commands_visibly() {
+    let mut c = cluster(
+        3,
+        patient(),
+        vec![],
+        vec![(N2, vec![(1, N1, append(1, 0, 0, vec![], 0))])],
+    );
+    c.network
+        .schedule_input(SimTime::at(1), N1, command("early"))
+        .unwrap();
+    c.network
+        .schedule_input(SimTime::at(3), N1, command("late"))
+        .unwrap();
+    // Java's foreign input is a Note; here, a server message handed over as input.
+    c.network
+        .schedule_input(SimTime::at(4), N1, vote_reply(1, true))
+        .unwrap();
+    c.run_until(3).unwrap();
+    assert_eq!(
+        c.observed(rejected_notes),
+        strings(&[
+            "t=1 CommandRejected[command=early, leaderHint=null]",
+            "t=3 CommandRejected[command=late, leaderHint=n2]",
+        ])
+    );
+    assert!(c.log().is_empty());
+    assert!(matches!(c.run_until(5), Err(Error::Argument(_))));
+}
+
+#[test]
+fn a_client_command_is_no_server_message() {
+    let mut c = cluster(
+        3,
+        patient(),
+        vec![],
+        vec![(N2, vec![(1, N1, command("x=1"))])],
+    );
+    assert!(matches!(c.run_until(3), Err(Error::Argument(_))));
+}
+
+#[test]
+fn convergence_and_leaders_among_a_side() {
+    let mut cluster = RaftCluster::new(
+        Topology::full_mesh(5, 2).unwrap(),
+        RaftConfig::new(20, 40, 8).unwrap(),
+        NetworkConditions::FIXED,
+    )
+    .unwrap();
+    cluster
+        .network_mut()
+        .run_until(SimTime::at(60), 100_000)
+        .unwrap();
+    let leader = cluster.current_leader().unwrap();
+    let others: Vec<NodeId> = cluster
+        .members()
+        .into_iter()
+        .filter(|&id| id != leader)
+        .collect();
+    assert_eq!(
+        cluster.current_leader_among(&[leader]).unwrap(),
+        Some(leader)
+    );
+    assert_eq!(cluster.current_leader_among(&others).unwrap(), None);
+    assert!(cluster.current_leader_among(&[NodeId::of(9)]).is_err());
+    cluster
+        .network_mut()
+        .schedule_input(SimTime::at(60), leader, command("x=1"))
+        .unwrap();
+    // The entry is on the leader alone right after it is appended, then everywhere and applied.
+    cluster
+        .network_mut()
+        .run_until(SimTime::at(60), 100_000)
+        .unwrap();
+    assert!(!cluster.converged().unwrap());
+    cluster
+        .network_mut()
+        .run_until(SimTime::at(100), 100_000)
+        .unwrap();
+    assert!(cluster.converged().unwrap());
+    assert_eq!(cluster.violations().unwrap(), Vec::<String>::new());
+}
+
 #[test]
 fn leader_backs_off_one_entry_but_never_below_match() {
     // n1 holds [a, b], leads term 1 from t=8, and appends its no-op at index 3.
@@ -1203,4 +1352,50 @@ fn election_demo_keeps_the_invariants_across_seeds_and_repeats() {
             assert_eq!(first, again);
         }
     }
+}
+
+type Render = fn(&crate::network::Mesh, NetworkConditions) -> crate::error::Result<Vec<String>>;
+
+/// The R4 demos over seeds and faults: every run that finds a leader keeps the invariants and repeats exactly;
+/// a run with no leader to place its fault around fails with the state error Java throws, never a violation.
+#[test]
+fn replication_demos_keep_the_invariants_across_seeds_and_repeat() {
+    use crate::app::{partition, raft, replicate, stale_leader};
+    let mesh = crate::network::Mesh::uniform(2).unwrap();
+    let demos: [(&str, Render); 4] = [
+        ("replicate", |m, c| replicate::render(m, raft::config(), c)),
+        ("minority-leader", |m, c| {
+            partition::render(partition::Placement::MinorityLeader, m, raft::config(), c)
+        }),
+        ("majority-leader", |m, c| {
+            partition::render(partition::Placement::MajorityLeader, m, raft::config(), c)
+        }),
+        ("stale-leader", |m, c| {
+            stale_leader::render(m, raft::config(), c)
+        }),
+    ];
+    let mut leaderless = 0;
+    for (name, render) in demos {
+        for seed in 0..25 {
+            for (jitter, loss) in [(0, 0), (3, 150), (6, 400)] {
+                let conditions = NetworkConditions::seeded(seed, jitter, loss).unwrap();
+                let first = match render(&mesh, conditions) {
+                    Ok(lines) => lines,
+                    Err(Error::State(message)) if message.starts_with("No leader from") => {
+                        leaderless += 1;
+                        continue;
+                    }
+                    Err(other) => panic!("{name} seed={seed} jitter={jitter} loss={loss}: {other}"),
+                };
+                let verdict = first.last().unwrap();
+                assert!(
+                    verdict.ends_with("invariants=ok"),
+                    "{name} seed={seed} jitter={jitter} loss={loss}: {verdict}"
+                );
+                assert_eq!(first, render(&mesh, conditions).unwrap());
+            }
+        }
+    }
+    // Heavy loss can leave a window without a leader, but rarely.
+    assert!(leaderless < 20, "{leaderless} leaderless runs");
 }

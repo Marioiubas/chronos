@@ -119,3 +119,75 @@ fn raft_options_are_checked_as_in_java_and_unported_ones_refused() {
         assert!(output.stdout.is_empty());
     }
 }
+
+#[test]
+fn replicate() {
+    check(&["replicate"], "replicate.trace");
+}
+
+#[test]
+fn partition_minority_leader() {
+    check(
+        &["partition", "minority-leader"],
+        "partition-minority-leader.trace",
+    );
+}
+
+#[test]
+fn partition_majority_leader() {
+    check(
+        &["partition", "majority-leader"],
+        "partition-majority-leader.trace",
+    );
+}
+
+/// The R4 demos refuse what Java refuses, with its messages, and name the options the port lacks.
+#[test]
+fn r4_demos_check_their_options_as_in_java() {
+    for (args, message) in [
+        (
+            &["partition"][..],
+            "The partition demo needs minority-leader or majority-leader",
+        ),
+        (
+            &["partition", "sideways"],
+            "Expected minority-leader or majority-leader but got sideways",
+        ),
+        (
+            &["replicate", "prevote=maybe"],
+            "Expected prevote=on or prevote=off but got prevote=maybe",
+        ),
+        (
+            &["partition", "majority-leader", "prevote=on"],
+            "Not yet ported to Rust: partition majority-leader prevote=on (ADR-0041); the Java program runs it.",
+        ),
+        (
+            &["stale-leader", "prevote=on", "checkquorum=on"],
+            "Not yet ported to Rust: stale-leader prevote=on checkquorum=on (ADR-0041); the Java program runs it.",
+        ),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(Some(2), output.status.code(), "{args:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
+        assert!(output.stdout.is_empty());
+    }
+}
+
+/// A run with no leader to place the cut around fails with Java's message and status one, printing nothing.
+#[test]
+fn a_run_without_a_leader_fails_with_status_one() {
+    let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+        .args(["stale-leader", "seed=0", "jitter=10", "loss=500"])
+        .output()
+        .unwrap();
+    assert_eq!(Some(1), output.status.code());
+    assert!(output.stdout.is_empty());
+    assert_eq!(
+        "No leader from t=80 to t=300 to place the partition around\n",
+        String::from_utf8(output.stderr).unwrap()
+    );
+}
