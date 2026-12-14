@@ -20,3 +20,23 @@ jobs:
           java-version: '25'
       - name: Verify with the JDK only
         run: java tools/Chronos.java verify
+
+  rust-port:
+    # The Rust port (ADR-0041) is checked on its own, against the Java fixtures.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the pinned Rust toolchain with rustup
+        run: |
+          rustup toolchain install 1.97.0 --profile minimal --component rustfmt,clippy
+          rustup default 1.97.0
+      - name: Formatting
+        run: cargo fmt --check
+      - name: Lints
+        run: cargo clippy --release --all-targets -- -D warnings
+      - name: Unit and parity tests against the Java fixtures
+        run: cargo test --release
