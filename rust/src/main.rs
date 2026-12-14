@@ -1,34 +1,88 @@
 //! The `chronos` command line, ported from the Java `ChronosApplication` one command at a time (ADR-0041).
 //! A command not yet ported is refused with exit status 2, as the Java program refuses an unknown one.
 
+use chronos::app;
 use chronos::core::SimTime;
-use chronos::error::Result;
+use chronos::error::{Error, Result};
 use chronos::simulation::DeterministicScheduler;
 use std::process::ExitCode;
 
+/// The Java program's usage text, printed after an argument error as the Java program prints it.
+const USAGE: &str = concat!(
+    "Usage: java -jar chronos.jar [flood] [seed=N] [jitter=TICKS] [loss=PER_MILLE]\n",
+    "       java -jar chronos.jar raft|replicate|stale-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off]\n",
+    "       java -jar chronos.jar catch-up [wide=on|off] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off]\n",
+    "       java -jar chronos.jar partition minority-leader|majority-leader [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off]\n",
+    "       java -jar chronos.jar client at-most-once|at-least-once|exactly-once [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off]\n",
+    "       java -jar chronos.jar stale-read local|read-index [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off]\n",
+    "       java -jar chronos.jar handover transfer|crash|lost-target|auto|down-target|down-auto [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off]\n",
+    "       java -jar chronos.jar membership add|remove|remove-leader|add-ahead|replace|replace-joint [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off]\n",
+    "       java -jar chronos.jar pipeline WINDOW [fifo=on|off] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off]\n",
+    "       java -jar chronos.jar readers read-index|follower|serializable [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off]\n",
+    "       java -jar chronos.jar read-back read-index|follower|serializable [seen=on|off] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off]\n",
+    "       java -jar chronos.jar sessions stop|reregister [retried=on|off] [maxsessions=N] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off]\n",
+    "       java -jar chronos.jar drift lease|read-index RATE [clock=leader|followers] [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off]\n",
+    "       java -jar chronos.jar power-loss writes|election [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off]\n",
+    "       java -jar chronos.jar lab [seed=N] [jitter=TICKS] [loss=PER_MILLE] [drift=PER_MILLE] [bandwidth=RECORDS] [regions=LETTERS far=TICKS] [prevote=on|off] [checkquorum=on|off] [leasevote=on|off] [snapshot=ENTRIES] [chunk=RECORDS] [expiry=TICKS] [lease=BOUND] [batchreads=on|off] [anchor=on|off] [disk=TICKS] [persist=first|later] [torn=on|off] [clients=N] [reads=local|read-index|follower|serializable] [window=W] [fifo=on|off] [seen=on|off] [spares=N] [maxsessions=N, with clients and expiry] [out=FILE]\n",
+    "       java -jar chronos.jar lab FILE.run [out=FILE]\n",
+    "       java -jar chronos.jar script FILE\n",
+    "       java -jar chronos.jar render FILE PNG\n",
+    "       java -jar chronos.jar axis FILE\n",
+    "       java -jar chronos.jar axis-check PLAN [DIR]\n",
+    "       java -jar chronos.jar record SCRIPT FILE.run [trace=full|digest]\n",
+    "       java -jar chronos.jar record PLAN DIR [scenario=NAME] [seed=N] [trace=digest|full]\n",
+    "       java -jar chronos.jar replay FILE.run|DIR\n",
+    "       java -jar chronos.jar replay-check PLAN [DIR]\n",
+    "       java -jar chronos.jar experiment PLAN\n",
+    "       java -jar chronos.jar timeline PLAN\n",
+    "       java -jar chronos.jar report PLAN DIR\n",
+    "       java -jar chronos.jar ordering",
+);
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let result = match args.first().map(String::as_str) {
-        Some("ordering") if args.len() == 1 => ordering_demo(),
-        Some("ordering") => Err(chronos::error::Error::Argument(
-            "The ordering demo takes no options".into(),
-        )),
-        Some(other) => {
-            eprintln!("Not yet ported to Rust: {other} (ADR-0041); the Java program runs it.");
+    let demo = args.first().map(String::as_str).unwrap_or("flood");
+    let options = args.get(1..).unwrap_or(&[]);
+    // As in Java, the command line is checked before anything runs, so a usage error never masks a run failure.
+    let selected = match select(demo, options) {
+        Ok(Some(selected)) => selected,
+        Ok(None) => {
+            eprintln!("Not yet ported to Rust: {demo} (ADR-0041); the Java program runs it.");
             return ExitCode::from(2);
         }
-        None => {
-            eprintln!("Not yet ported to Rust: the default flood demo (ADR-0041); the Java program runs it.");
+        Err(error) => {
+            eprintln!("{error}");
+            eprintln!("{USAGE}");
             return ExitCode::from(2);
         }
     };
-    match result {
+    match selected() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("{error}");
-            ExitCode::from(2)
+            ExitCode::from(1)
         }
     }
+}
+
+type Command = Box<dyn FnOnce() -> Result<()>>;
+
+/// The command for a demo and its options, validated; `None` for a command not yet ported.
+fn select(demo: &str, options: &[String]) -> Result<Option<Command>> {
+    Ok(Some(match demo {
+        "flood" => {
+            let conditions = app::flood::conditions(options)?;
+            Box::new(move || print(app::flood::render(conditions)?))
+        }
+        "ordering" if options.is_empty() => Box::new(ordering_demo),
+        "ordering" => return Err(Error::Argument("The ordering demo takes no options".into())),
+        _ => return Ok(None),
+    }))
+}
+
+fn print(lines: Vec<String>) -> Result<()> {
+    lines.iter().for_each(|line| println!("{line}"));
+    Ok(())
 }
 
 /// Three events, two at one tick: they run in time order, and ties in insertion order (ADR-0001).

@@ -65,8 +65,8 @@ tags: [chronos]
   [code map](../02-architecture/code-map.md), the presentation refreshed, and
   this note split.
 - **A parallel Rust port** ([ADR-0041](../05-decisions/0041-rust-port.md), in
-  `rust/`, chosen 2026-12-14): R1 (the engine) done; `ordering` matches its
-  Java fixture byte for byte. The Java project is unchanged and authoritative.
+  `rust/`, chosen 2026-12-14): R1 (the engine) and R2 (the network) done;
+  `ordering` and both `flood` demos match their Java fixtures byte for byte. The Java project is unchanged and authoritative.
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.

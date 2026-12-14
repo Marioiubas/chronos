@@ -14,7 +14,9 @@ tags: [chronos]
 **v0.1 through v1.29 are complete. In progress: a parallel Rust port**
 ([ADR-0041](../05-decisions/0041-rust-port.md)) in `rust/`, std only, each
 command checked byte for byte against the Java fixtures (`cargo test --release`
-in `rust/`); R1, the engine, is done and R2, the network, is next. The Java
+in `rust/`); R1, the engine, and R2, the network and `flood`, are done
+([R2 journal](../07-journal/2026-12-14-r2-rust-network.md)); R3, Raft
+elections, is next. The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a
 fresh container may need it installed again. The owner chose each milestone
 after the original roadmap ended at v1.0.

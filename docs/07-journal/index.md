@@ -52,6 +52,7 @@ explain-back observations separately from generated code explanations.
 - [2026-11-10 — v1.28 replayable runs from files](2026-11-10-v1.28-run-files.md)
 - [2026-11-17 — v1.29 ready to defend](2026-11-17-v1.29-ready-to-defend.md)
 - [2026-12-14 — R1: the engine in Rust](2026-12-14-r1-rust-engine.md)
+- [2026-12-14 — R2: the network and the flood in Rust](2026-12-14-r2-rust-network.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

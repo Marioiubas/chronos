@@ -6,7 +6,7 @@ The Java project in `src/` stays authoritative; this tree uses the Rust standard
 ```sh
 cd rust
 cargo test --release        # unit tests and the parity list
-cargo run --release -- ordering
+cargo run --release -- flood seed=42 jitter=3 loss=150
 ```
 
 `tests/parity.rs` runs the binary and compares its output, byte for byte, with the Java golden fixtures in
@@ -15,4 +15,5 @@ cargo run --release -- ordering
 | Milestone | Ported | Parity |
 |---|---|---|
 | R1 | `core` (`SimTime`, `NodeId`), `simulation` (scheduler, `SplitMix64`), 25 unit tests | `ordering` |
-| R2 | `network`, the `flood` demos | next |
+| R2 | `network` (topology, mesh, clocks, seeded links, timers, faults, inputs, controls, trace format), the flood scenario, 57 more unit tests | `flood` (the default), `flood seed=42 jitter=3 loss=150` |
+| R3 | Raft elections | next |

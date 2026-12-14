@@ -32,3 +32,8 @@ pub(crate) fn argument<T>(message: impl Into<String>) -> Result<T> {
 pub(crate) fn state<T>(message: impl Into<String>) -> Result<T> {
     Err(Error::State(message.into()))
 }
+
+/// Checked `long` arithmetic: `None` from a checked operation is Java's `ArithmeticException` from `Math.*Exact`.
+pub(crate) fn exact(value: Option<i64>) -> Result<i64> {
+    value.ok_or_else(|| Error::Argument("long overflow".into()))
+}

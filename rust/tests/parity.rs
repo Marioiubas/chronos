@@ -47,3 +47,43 @@ fn an_unported_command_is_refused_with_status_two() {
         .unwrap();
     assert_eq!(Some(2), status.code());
 }
+
+#[test]
+fn flood_once_is_the_default_command() {
+    check(&[], "flood-once.trace");
+    check(&["flood"], "flood-once.trace");
+}
+
+#[test]
+fn flood_seeded() {
+    check(
+        &["flood", "seed=42", "jitter=3", "loss=150"],
+        "flood-seeded.trace",
+    );
+}
+
+#[test]
+fn invalid_flood_options_are_refused_with_the_java_message_and_status_two() {
+    for (args, message) in [
+        (&["flood", "seed"][..], "Expected key=value but got seed"),
+        (
+            &["flood", "loss=1001"],
+            "Loss must be within 0..1000 per mille",
+        ),
+        (&["flood", "seed=x"], "For input string: \"x\""),
+        (
+            &["flood", "drift=3"],
+            "The flood demo has no clocks to drift; drift=PER_MILLE is for the Raft demos and lab",
+        ),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(Some(2), output.status.code(), "{args:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
+        assert!(stderr.contains("Usage: java -jar chronos.jar [flood]"));
+        assert!(output.stdout.is_empty());
+    }
+}
