@@ -1,10 +1,10 @@
 //! Raft invariants over a trace (ADR-0008, ADR-0009), as Java's `RaftInvariants` checks them: evidence about one
 //! observed run, not a proof for all runs. The port checks what the notes it has can show: election safety, term
 //! monotonicity, vote discipline, leader legitimacy, pre-vote keeps the term, one leadership per term,
-//! state-machine safety, apply order, each request run at most once per incarnation (ADR-0016), and every read's
+//! transfer discipline (ADR-0019), state-machine safety, apply order, each request run at most once per incarnation (ADR-0016), and every read's
 //! value and, for a linearizable read, its freshness (ADR-0018) over the trace; log matching and leader completeness
 //! over the final logs; and equal state machines at equal applied indexes. The checks of notes the port does not make
-//! yet (transfers, configuration entries, snapshots, registered sessions, what a client had seen, disks) come with the
+//! yet (configuration entries, snapshots, registered sessions, what a client had seen, disks) come with the
 //! milestones that add those notes.
 
 use super::reads::{ReadOutcome, Reads};
@@ -54,6 +54,15 @@ pub fn violations(
                 LogEntry::with_request(*term, command.as_str(), *request)?,
                 *duplicate,
             ),
+            TraceEvent::Observed(time, node, RaftNote::Appended { index, .. }) => {
+                checker.on_appended(*time, *node, *index)
+            }
+            TraceEvent::Observed(time, node, RaftNote::TransferStarted { term, target }) => {
+                checker.on_transfer_started(*time, *node, *term, *target)?
+            }
+            TraceEvent::Observed(_, node, RaftNote::TransferAborted { .. }) => {
+                checker.transferring.remove(node);
+            }
             TraceEvent::Recovered(_, node) => checker.on_recovered(*node),
             _ => {}
         }
@@ -312,6 +321,8 @@ struct TraceChecker {
     next_apply: BTreeMap<NodeId, i64>,
     /// Each node incarnation's executed client requests (ADR-0016).
     executed: BTreeMap<NodeId, BTreeSet<RequestId>>,
+    /// ADR-0019: each leader's transfer in progress, as (term, target).
+    transferring: BTreeMap<NodeId, (i64, NodeId)>,
 }
 
 impl TraceChecker {
@@ -326,6 +337,11 @@ impl TraceChecker {
         let at = at(time, node);
         let previous_term = self.last_term.insert(node, state.term);
         let previous_role = self.last_role.insert(node, state.role);
+        if let Some(&(term, _)) = self.transferring.get(&node) {
+            if state.role != Role::Leader || state.term != term {
+                self.transferring.remove(&node);
+            }
+        }
         let ended = self.leaderships_ended.entry(node).or_default();
         if previous_role == Some(Role::Leader) && state.role != Role::Leader {
             ended.insert(previous_term.expect("a node observed leading has a term"));
@@ -440,6 +456,46 @@ impl TraceChecker {
                 "{at}applied {entry} at index {index} where {first} was applied before"
             )),
             Some(_) => {}
+        }
+    }
+
+    /// Transfer discipline (ADR-0019): a node starts a transfer only while leading its term, to another member,
+    /// and appends nothing while it transfers.
+    fn on_transfer_started(
+        &mut self,
+        time: SimTime,
+        node: NodeId,
+        term: i64,
+        target: NodeId,
+    ) -> Result<()> {
+        if self.last_role.get(&node) != Some(&Role::Leader)
+            || self.last_term.get(&node) != Some(&term)
+        {
+            self.errors.push(format!(
+                "{}started a transfer to {target} in term {term} without leading it",
+                at(time, node)
+            ));
+        }
+        let own = self.membership_of(node)?.clone();
+        if target == node {
+            self.errors
+                .push(format!("{}started a transfer to itself", at(time, node)));
+        } else if !own.contains(target) {
+            self.errors.push(format!(
+                "{}started a transfer to {target}, outside its membership {own}",
+                at(time, node)
+            ));
+        }
+        self.transferring.insert(node, (term, target));
+        Ok(())
+    }
+
+    fn on_appended(&mut self, time: SimTime, node: NodeId, index: i64) {
+        if let Some((_, target)) = self.transferring.get(&node) {
+            self.errors.push(format!(
+                "{}appended entry {index} while transferring to {target}",
+                at(time, node)
+            ));
         }
     }
 

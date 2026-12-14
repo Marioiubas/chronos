@@ -67,10 +67,11 @@ tags: [chronos]
 - **A parallel Rust port** ([ADR-0041](../05-decisions/0041-rust-port.md), in
   `rust/`, chosen 2026-12-14): R1 (the engine), R2 (the network), R3 (the
   Raft core), R4 (replication, client commands, partitions), R5 (PreVote
-  and CheckQuorum), R6 (clients on the network), and R7 (reads at the leader)
-  done; `ordering`, both `flood` demos, `raft`, `replicate`, both `partition`
+  and CheckQuorum), R6 (clients on the network), R7 (reads at the leader),
+  and R8 (leadership transfer) done; `ordering`, both `flood` demos, `raft`, `replicate`, both `partition`
   placements (also with `prevote=on`), `stale-leader prevote=on
-  checkquorum=on`, the three `client` modes, and both `stale-read` modes match
+  checkquorum=on`, the three `client` modes, both `stale-read` modes, and the
+  `handover` variants `transfer` and `lost-target` match
   their Java fixtures byte for byte. The Java project is unchanged and authoritative.
 
 Application, tests, build/package utility, architecture check, and vault checker use

@@ -296,3 +296,50 @@ fn the_stale_read_demo_checks_its_options_as_in_java() {
         assert!(output.stdout.is_empty());
     }
 }
+
+#[test]
+fn handover_transfer() {
+    check(&["handover", "transfer"], "handover-transfer.trace");
+}
+
+#[test]
+fn handover_lost_target() {
+    check(&["handover", "lost-target"], "handover-lost-target.trace");
+}
+
+/// The handover demo refuses what Java refuses, with its messages, and names what the port lacks: the automatic
+/// targets (ADR-0033) and the options of later milestones.
+#[test]
+fn the_handover_demo_checks_its_options_as_in_java() {
+    for (args, message) in [
+        (
+            &["handover"][..],
+            "The handover demo needs transfer, crash, lost-target, auto, down-target, or down-auto",
+        ),
+        (
+            &["handover", "LOST_TARGET"],
+            "Expected transfer, crash, lost-target, auto, down-target, or down-auto but got LOST_TARGET",
+        ),
+        (
+            &["handover", "auto"],
+            "Not yet ported to Rust: handover auto (ADR-0041); the Java program runs it.",
+        ),
+        (
+            &["handover", "down-auto", "leasevote=on"],
+            "Not yet ported to Rust: handover down-auto leasevote=on (ADR-0041); the Java program runs it.",
+        ),
+        (
+            &["handover", "transfer", "leasevote=on"],
+            "Not yet ported to Rust: handover transfer leasevote=on (ADR-0041); the Java program runs it.",
+        ),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(Some(2), output.status.code(), "{args:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
+        assert!(output.stdout.is_empty());
+    }
+}

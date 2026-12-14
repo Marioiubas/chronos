@@ -327,9 +327,10 @@ plans record.
   `rust/`, std only, each command checked byte for byte against the Java
   fixtures. R1 (engine, `ordering`), R2 (network, `flood`), R3 (Raft core,
   `raft`), R4 (`replicate`, `partition`, `stale-leader`), R5 (PreVote,
-  CheckQuorum), R6 (clients on the network, `client`), and R7 (reads at the
-  leader, `stale-read`) done; next R8, leadership transfer (v1.8,
-  `handover`), then the later options in build order.
+  CheckQuorum), R6 (clients on the network, `client`), R7 (reads at the
+  leader, `stale-read`), and R8 (leadership transfer, `handover`) done; next
+  R9, snapshots and log compaction (v1.9, `catch-up`), then the later options
+  in build order.
 
 ## Open owner and course items
 

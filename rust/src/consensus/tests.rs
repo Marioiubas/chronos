@@ -3006,3 +3006,618 @@ fn reads_are_judged_against_acknowledged_writes() {
     assert_eq!(Reads::of(&twice)[0].acknowledged_index, 1);
     assert_eq!(violations(&twice, 3), Vec::<String>::new());
 }
+
+// Leadership transfer (ADR-0019), from Java's RaftNodeTest.
+
+fn transfer(target: NodeId) -> RaftBody {
+    RaftBody::TransferLeadership { target }
+}
+
+fn timeout_now(term: i64) -> RaftBody {
+    RaftBody::TimeoutNow { term }
+}
+
+fn started_notes(note: &RaftNote) -> bool {
+    matches!(note, RaftNote::TransferStarted { .. })
+}
+
+fn aborted_notes(note: &RaftNote) -> bool {
+    matches!(note, RaftNote::TransferAborted { .. })
+}
+
+fn transfer_rejected_notes(note: &RaftNote) -> bool {
+    matches!(note, RaftNote::TransferRejected { .. })
+}
+
+#[test]
+fn transfer_to_a_caught_up_follower_hands_over_once_and_refuses_clients() {
+    // n1 leads term 1 from t=7; n2's reply at t=9 shows it stores the no-op, so n2 is caught up.
+    let mut c = cluster_of(
+        4,
+        &SERVERS,
+        prompt(),
+        vec![],
+        vec![
+            (
+                N2,
+                vote_then_answer(vec![
+                    (8, N1, append_reply(1, true, 1)),
+                    (12, N1, append_reply(1, true, 1)),
+                ]),
+            ),
+            (
+                N4,
+                vec![
+                    (11, N1, client_request(1, "a")),
+                    (12, N1, query(1, ReadMode::ReadIndex)),
+                    (16, N1, client_request(2, "c")),
+                ],
+            ),
+        ],
+    );
+    c.network
+        .schedule_input(SimTime::at(10), N1, transfer(N2))
+        .unwrap();
+    c.network
+        .schedule_input(SimTime::at(13), N1, command("b"))
+        .unwrap();
+    c.network
+        .schedule_input(SimTime::at(18), N1, command("d"))
+        .unwrap();
+    c.run_until(20).unwrap();
+    // Step 3 at once, and only once: the later reply from n2 sends nothing more.
+    assert_eq!(
+        c.observed(started_notes),
+        strings(&["t=10 TransferStarted[term=1, target=n2]"])
+    );
+    assert_eq!(
+        c.received_of_kind(N2, "TimeoutNow"),
+        strings(&["t=11 TimeoutNow[term=1]"])
+    );
+    // Step 1: a request, a query, and a command are refused with the target as hint, and nothing is appended.
+    assert_eq!(
+        c.received_of_kind(N4, "ClientReply"),
+        strings(&["t=13 ClientReply[sequence=1, applied=false, leaderHint=n2]"])
+    );
+    assert_eq!(
+        c.received_of_kind(N4, "QueryReply"),
+        strings(&[
+            "t=14 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=n2]"
+        ])
+    );
+    assert_eq!(
+        c.observed(rejected_notes),
+        strings(&["t=13 CommandRejected[command=b, leaderHint=n2]"])
+    );
+    // n2 never starts an election here, so the transfer aborts after the minimum timeout, 6 ticks; n1 still leads
+    // term 1 and accepts operations again.
+    assert_eq!(
+        c.observed(aborted_notes),
+        strings(&["t=16 TransferAborted[term=1, target=n2]"])
+    );
+    assert_eq!(c.state(), state(1, Role::Leader, Some(N1), Some(N1)));
+    assert_eq!(c.log(), vec![e(1, NOOP), from_client(1, "c", 2), e(1, "d")]);
+    // A new transfer after an abort starts afresh: it sends its own TimeoutNow.
+    let mut again = cluster_of(
+        4,
+        &SERVERS,
+        prompt(),
+        vec![],
+        vec![(
+            N2,
+            vote_then_answer(vec![(8, N1, append_reply(1, true, 1))]),
+        )],
+    );
+    again
+        .network
+        .schedule_input(SimTime::at(10), N1, transfer(N2))
+        .unwrap();
+    again
+        .network
+        .schedule_input(SimTime::at(17), N1, transfer(N2))
+        .unwrap();
+    again.run_until(18).unwrap();
+    assert_eq!(
+        again.observed(started_notes),
+        strings(&[
+            "t=10 TransferStarted[term=1, target=n2]",
+            "t=17 TransferStarted[term=1, target=n2]"
+        ])
+    );
+    assert_eq!(
+        again.received_of_kind(N2, "TimeoutNow"),
+        strings(&["t=11 TimeoutNow[term=1]", "t=18 TimeoutNow[term=1]"])
+    );
+}
+
+#[test]
+fn lagging_target_is_caught_up_before_it_is_told_to_time_out() {
+    // n1 leads from t=7 and appends the client's "a" at t=9; n3 has answered nothing, so it is behind.
+    let mut c = cluster_of(
+        4,
+        &SERVERS,
+        prompt(),
+        vec![],
+        vec![
+            (N2, vote_then_answer(vec![])),
+            (
+                N3,
+                vec![
+                    (11, N1, append_reply(1, true, 1)),
+                    (13, N1, append_reply(1, true, 2)),
+                ],
+            ),
+            (N4, vec![(8, N1, client_request(1, "a"))]),
+        ],
+    );
+    c.network
+        .schedule_input(SimTime::at(10), N1, transfer(N3))
+        .unwrap();
+    c.run_until(14).unwrap();
+    // Step 2 starts at once: an AppendEntries sent at t=10, before the heartbeat at t=11, from n3's nextIndex.
+    let at11: Vec<String> = c
+        .received_of_kind(N3, "AppendEntries")
+        .into_iter()
+        .filter(|line| line.starts_with("t=11 "))
+        .collect();
+    assert_eq!(
+        at11,
+        vec![format!(
+            "t=11 AppendEntries[term=1, prevLogIndex=0, prevLogTerm=0, entries=[{}, {}], leaderCommit=0]",
+            e(1, NOOP),
+            from_client(1, "a", 1)
+        )]
+    );
+    // A reply that stores only the no-op is not caught up; the one that stores "a" is.
+    assert_eq!(c.received_of_kind(N3, "TimeoutNow"), Vec::<String>::new());
+    c.run_until(16).unwrap();
+    assert_eq!(
+        c.received_of_kind(N3, "TimeoutNow"),
+        strings(&["t=15 TimeoutNow[term=1]"])
+    );
+}
+
+#[test]
+fn timeout_now_starts_a_real_election_at_once() {
+    // n1 follows n2 in term 1 from t=2; n2's TimeoutNow arrives at t=4, long before n1's timeout.
+    for config in [patient(), pre_patient()] {
+        let mut c = cluster(
+            3,
+            config,
+            vec![],
+            vec![(
+                N2,
+                vec![
+                    (1, N1, append(1, 0, 0, vec![], 0)),
+                    (3, N1, timeout_now(1)),
+                    // A request from an earlier term is stale.
+                    (6, N1, timeout_now(1)),
+                ],
+            )],
+        );
+        c.run_until(8).unwrap();
+        // A candidate of term 2 at once, with a real vote request even under PreVote, flagged as a transfer's.
+        assert_eq!(c.state(), state(2, Role::Candidate, Some(N1), None));
+        assert_eq!(
+            c.received_of_kind(N3, "RequestVote"),
+            strings(&["t=5 RequestVote[term=2, lastLogIndex=0, lastLogTerm=0, transfer=true]"])
+        );
+        assert_eq!(c.received_of_kind(N3, "PreVote"), Vec::<String>::new());
+    }
+    // A pre-candidate of the term is told too: n1's timer fires at t=8 and the request arrives at t=9.
+    let mut pre_candidate = cluster(
+        3,
+        pre_prompt(),
+        vec![],
+        vec![(
+            N2,
+            vec![(1, N1, append(1, 0, 0, vec![], 0)), (8, N1, timeout_now(1))],
+        )],
+    );
+    pre_candidate.run_until(8).unwrap();
+    assert_eq!(pre_candidate.state().role, Role::PreCandidate);
+    pre_candidate.run_until(9).unwrap();
+    assert_eq!(
+        pre_candidate.state(),
+        state(2, Role::Candidate, Some(N1), None)
+    );
+    // Only a leader of its own term can send it, so a leader or a candidate of that term fails loudly.
+    let mut leader = cluster_of(
+        4,
+        &SERVERS,
+        prompt(),
+        vec![],
+        vec![
+            (N2, vote_then_answer(vec![])),
+            (N3, vec![(8, N1, timeout_now(1))]),
+        ],
+    );
+    assert!(matches!(leader.run_until(10), Err(Error::State(_))));
+    let mut candidate = cluster(
+        3,
+        prompt(),
+        vec![],
+        vec![(N2, vec![(6, N1, timeout_now(1))])],
+    );
+    assert!(matches!(candidate.run_until(8), Err(Error::State(_))));
+}
+
+#[test]
+fn transfer_requests_are_rejected_unless_a_leader_can_hand_over() {
+    let mut follower = cluster(3, patient(), vec![], vec![]);
+    follower
+        .network
+        .schedule_input(SimTime::at(1), N1, transfer(N2))
+        .unwrap();
+    follower.run_until(2).unwrap();
+    assert_eq!(
+        follower.observed(transfer_rejected_notes),
+        strings(&["t=1 TransferRejected[target=n2, reason=NOT_LEADER]"])
+    );
+    // n1 leads from t=7: to itself, then to n3 (started), then to n2 while still transferring.
+    let mut leader = cluster_of(
+        4,
+        &SERVERS,
+        prompt(),
+        vec![],
+        vec![(N2, vote_then_answer(vec![]))],
+    );
+    for (at, target) in [(8, N1), (9, N3), (10, N2)] {
+        leader
+            .network
+            .schedule_input(SimTime::at(at), N1, transfer(target))
+            .unwrap();
+    }
+    leader.run_until(10).unwrap();
+    assert_eq!(
+        leader.observed(transfer_rejected_notes),
+        strings(&[
+            "t=8 TransferRejected[target=n1, reason=SELF]",
+            "t=10 TransferRejected[target=n2, reason=BUSY]"
+        ])
+    );
+    assert_eq!(
+        leader.observed(started_notes),
+        strings(&["t=9 TransferStarted[term=1, target=n3]"])
+    );
+    // A target outside the cluster is invalid input, and so is any other body.
+    leader
+        .network
+        .schedule_input(SimTime::at(11), N1, transfer(N4))
+        .unwrap();
+    assert!(matches!(leader.run_until(11), Err(Error::Argument(_))));
+    let mut other = cluster(3, patient(), vec![], vec![]);
+    other
+        .network
+        .schedule_input(SimTime::at(1), N1, timeout_now(1))
+        .unwrap();
+    assert!(matches!(other.run_until(1), Err(Error::Argument(_))));
+    // A transfer is input, never a message between nodes.
+    let mut sent = cluster(
+        3,
+        patient(),
+        vec![],
+        vec![(N2, vec![(1, N1, transfer(N3))])],
+    );
+    assert!(matches!(sent.run_until(3), Err(Error::Argument(_))));
+}
+
+#[test]
+fn a_transfer_ends_with_its_leadership() {
+    // n2 is caught up and told to time out at t=11; its vote request reaches n1 at t=12. n1 steps down and votes
+    // for it; the transfer timer is cancelled, so it never fires on a follower (that would fail).
+    let mut handed_over = cluster_of(
+        4,
+        &SERVERS,
+        prompt(),
+        vec![],
+        vec![
+            (
+                N2,
+                vote_then_answer(vec![
+                    (8, N1, append_reply(1, true, 1)),
+                    (11, N1, request_vote(2, 1, 1)),
+                ]),
+            ),
+            (N4, vec![(13, N1, client_request(1, "a"))]),
+        ],
+    );
+    handed_over
+        .network
+        .schedule_input(SimTime::at(10), N1, transfer(N2))
+        .unwrap();
+    handed_over.run_until(17).unwrap();
+    assert_eq!(
+        handed_over.state(),
+        state(2, Role::Follower, Some(N2), None)
+    );
+    assert_eq!(
+        handed_over.received_of_kind(N2, "VoteReply"),
+        strings(&["t=13 VoteReply[term=2, granted=true]"])
+    );
+    assert_eq!(handed_over.observed(aborted_notes), Vec::<String>::new());
+    // The transfer is forgotten too: as a follower that knows no leader yet, n1 refuses with no hint.
+    assert_eq!(
+        handed_over.received_of_kind(N4, "ClientReply"),
+        strings(&["t=15 ClientReply[sequence=1, applied=false, leaderHint=null]"])
+    );
+    // A crash ends one too: recovered, n1 leads term 2 from t=19 and appends the client's request.
+    let mut crashed = cluster_of(
+        4,
+        &SERVERS,
+        prompt(),
+        vec![],
+        vec![
+            (N2, vote_then_answer(vec![(18, N1, vote_reply(2, true))])),
+            (N4, vec![(20, N1, client_request(1, "a"))]),
+        ],
+    );
+    crashed
+        .network
+        .schedule_input(SimTime::at(10), N1, transfer(N3))
+        .unwrap();
+    crashed.network.schedule_crash(SimTime::at(11), N1).unwrap();
+    crashed
+        .network
+        .schedule_recover(SimTime::at(12), N1)
+        .unwrap();
+    crashed.run_until(22).unwrap();
+    assert_eq!(crashed.state(), state(2, Role::Leader, Some(N1), Some(N1)));
+    assert_eq!(crashed.log().last(), Some(&from_client(2, "a", 1)));
+    assert_eq!(
+        crashed.received_of_kind(N4, "ClientReply"),
+        Vec::<String>::new()
+    );
+}
+
+fn appended(tick: u64, node: u32, index: i64, term: i64, command: &str) -> TraceEvent<Raft> {
+    observed(
+        tick,
+        node,
+        RaftNote::Appended {
+            index,
+            term,
+            command: command.to_string(),
+        },
+    )
+}
+
+fn started(tick: u64, node: u32, term: i64, target: u32) -> TraceEvent<Raft> {
+    observed(tick, node, transfer_started(term, target))
+}
+
+fn transfer_started(term: i64, target: u32) -> RaftNote {
+    RaftNote::TransferStarted {
+        term,
+        target: NodeId::of(target),
+    }
+}
+
+fn transfer_aborted(tick: u64, node: u32, term: i64, target: u32) -> TraceEvent<Raft> {
+    observed(
+        tick,
+        node,
+        RaftNote::TransferAborted {
+            term,
+            target: NodeId::of(target),
+        },
+    )
+}
+
+#[test]
+fn transfer_values_validate() {
+    assert_eq!(
+        RaftBody::TimeoutNow { term: 1 }.to_string(),
+        "TimeoutNow[term=1]"
+    );
+    assert_eq!(
+        transfer_started(1, 2).to_string(),
+        "TransferStarted[term=1, target=n2]"
+    );
+    assert_eq!(
+        RaftNote::TransferRejected {
+            target: N2,
+            reason: TransferRefusal::Busy
+        }
+        .to_string(),
+        "TransferRejected[target=n2, reason=BUSY]"
+    );
+    assert_eq!(transfer(N2).to_string(), "TransferLeadership[target=n2]");
+    assert!(matches!(
+        RaftBody::TimeoutNow { term: 0 }.checked(),
+        Err(Error::Argument(_))
+    ));
+    assert!(matches!(
+        values::transfer_note(0, N2, true),
+        Err(Error::Argument(_))
+    ));
+    assert!(matches!(
+        values::transfer_note(0, N2, false),
+        Err(Error::Argument(_))
+    ));
+    assert_eq!(
+        values::transfer_note(1, N2, false).unwrap().to_string(),
+        "TransferAborted[term=1, target=n2]"
+    );
+    assert_eq!(RaftBody::TimeoutNow { term: 3 }.term(), 3);
+    assert_eq!(transfer(N2).term(), 0);
+}
+
+#[test]
+fn monitor_checks_transfer_discipline() {
+    let transferring = with(legitimate(), started(5, 1, 1, 2));
+    assert_eq!(violations(&transferring, 5), Vec::<String>::new());
+    assert_single_violation(
+        "t=6 n1: appended entry 2 while transferring to n2",
+        with(transferring_again(), appended(6, 1, 2, 1, "x=1")),
+    );
+    // An abort ends the transfer, and so does any state not leading its term; then appending is fine.
+    let aborted = with(transferring_again(), transfer_aborted(9, 1, 1, 2));
+    assert_eq!(
+        violations(&with(aborted, appended(10, 1, 2, 1, "x=1")), 5),
+        Vec::<String>::new()
+    );
+    let mut leads_again = with(transferring_again(), noted(9, 1, 2, Role::Follower, 2, 0));
+    leads_again.extend([
+        noted(20, 1, 3, Role::Candidate, 1, 0),
+        noted(21, 3, 3, Role::Follower, 1, 0),
+        noted(21, 4, 3, Role::Follower, 1, 0),
+        noted(22, 1, 3, Role::Leader, 1, 1),
+        appended(22, 1, 2, 3, NOOP),
+    ]);
+    assert_eq!(violations(&leads_again, 5), Vec::<String>::new());
+    // A state of the same term that still leads keeps it going.
+    let same_term = with(transferring_again(), noted(7, 1, 1, Role::Leader, 1, 1));
+    assert_single_violation(
+        "appended entry 2 while transferring to n2",
+        with(same_term, appended(8, 1, 2, 1, "x=1")),
+    );
+    // Only a leader of the term may start one: a follower, and a leader of another term, may not.
+    assert_single_violation(
+        "t=5 n2: started a transfer to n3 in term 1 without leading it",
+        with(legitimate(), started(5, 2, 1, 3)),
+    );
+    assert_single_violation(
+        "t=5 n1: started a transfer to n2 in term 2 without leading it",
+        with(legitimate(), started(5, 1, 2, 2)),
+    );
+    assert_single_violation(
+        "t=1 n4: started a transfer to n2 in term 1 without leading it",
+        vec![started(1, 4, 1, 2)],
+    );
+}
+
+/// The legitimate election with n1 transferring to n2 from t=5.
+fn transferring_again() -> Vec<TraceEvent<Raft>> {
+    with(legitimate(), started(5, 1, 1, 2))
+}
+
+#[test]
+fn monitor_checks_transfer_targets() {
+    assert_single_violation(
+        "t=5 n1: started a transfer to itself",
+        with(legitimate(), started(5, 1, 1, 1)),
+    );
+    assert_eq!(
+        violations(&with(legitimate(), started(5, 1, 1, 4)), 5),
+        Vec::<String>::new()
+    );
+    // With memberships, to another member: n4 is a server outside the membership n1..n3.
+    let three = Membership::of([N1, N2, N3]);
+    let bootstraps: BTreeMap<NodeId, Membership> = [N1, N2, N3]
+        .into_iter()
+        .map(|id| (id, three.clone()))
+        .collect();
+    let check = |extra| invariants::violations(&with(elected_again(), extra), &bootstraps).unwrap();
+    assert_eq!(check(started(5, 1, 1, 3)), Vec::<String>::new());
+    assert_eq!(
+        check(started(5, 1, 1, 4)),
+        strings(&["t=5 n1: started a transfer to n4, outside its membership n1,n2,n3"])
+    );
+    assert_eq!(
+        check(started(5, 1, 1, 1)),
+        strings(&["t=5 n1: started a transfer to itself"])
+    );
+}
+
+/// n1 elected by n2 in a membership of three.
+fn elected_again() -> Vec<TraceEvent<Raft>> {
+    vec![
+        noted(1, 1, 1, Role::Candidate, 1, 0),
+        noted(2, 2, 1, Role::Follower, 1, 0),
+        noted(3, 1, 1, Role::Leader, 1, 1),
+    ]
+}
+
+#[test]
+fn transfers_are_decided_by_what_happens_first() {
+    let outcome =
+        |started: u64, leader: u32, term: i64, target: u32, result, ended: Option<u64>| {
+            TransferOutcome {
+                started_at: SimTime::at(started),
+                leader: NodeId::of(leader),
+                term,
+                target: NodeId::of(target),
+                result,
+                ended_at: ended.map(SimTime::at),
+            }
+        };
+    // Completed: n2 is the first leader of a later term, 4 ticks after the start.
+    let completed = transfers(&[
+        noted(3, 1, 1, Role::Leader, 1, 1),
+        started(5, 1, 1, 2),
+        noted(6, 1, 1, Role::Leader, 1, 1),
+        noted(7, 2, 2, Role::Candidate, 2, 0),
+        noted(9, 2, 2, Role::Leader, 2, 2),
+    ])
+    .unwrap();
+    assert_eq!(
+        completed,
+        vec![outcome(5, 1, 1, 2, TransferResult::Completed, Some(9))]
+    );
+    assert_eq!(completed[0].ticks().unwrap(), 4);
+    // Once decided, a transfer stays decided: a leader of a still later term changes nothing.
+    assert_eq!(
+        transfers(&[
+            noted(3, 1, 1, Role::Leader, 1, 1),
+            started(5, 1, 1, 2),
+            noted(9, 2, 2, Role::Leader, 2, 2),
+            noted(30, 3, 3, Role::Leader, 3, 3),
+        ])
+        .unwrap(),
+        completed
+    );
+    // Aborted before anyone else leads: a later win by the target does not change that.
+    let aborted = transfers(&[
+        started(5, 1, 1, 3),
+        transfer_aborted(11, 1, 1, 3),
+        noted(30, 3, 2, Role::Leader, 3, 3),
+    ])
+    .unwrap();
+    assert_eq!(aborted[0].result, TransferResult::Aborted);
+    assert_eq!(aborted[0].ticks().unwrap(), 6);
+    // Failed: another node led a later term first; or nothing decided it.
+    let failed = transfers(&[started(5, 1, 1, 2), noted(9, 3, 2, Role::Leader, 3, 3)]).unwrap();
+    assert_eq!(
+        failed,
+        vec![outcome(5, 1, 1, 2, TransferResult::Failed, Some(9))]
+    );
+    let undecided = transfers(&[started(5, 1, 1, 2)]).unwrap();
+    assert_eq!(undecided[0].result, TransferResult::Failed);
+    assert_eq!(undecided[0].ended_at, None);
+    assert!(matches!(undecided[0].ticks(), Err(Error::State(_))));
+    // Two at once stay in the order they started, whichever is decided first; each abort matches its own term.
+    let two = transfers(&[
+        started(5, 1, 1, 2),
+        started(6, 3, 2, 2),
+        transfer_aborted(12, 3, 2, 2),
+        noted(14, 2, 3, Role::Leader, 2, 2),
+    ])
+    .unwrap();
+    assert_eq!(
+        two.iter().map(|outcome| outcome.leader).collect::<Vec<_>>(),
+        vec![N1, N3]
+    );
+    assert_eq!(
+        two.iter().map(|outcome| outcome.result).collect::<Vec<_>>(),
+        vec![TransferResult::Completed, TransferResult::Aborted]
+    );
+    assert!(matches!(
+        transfers(&[started(5, 1, 1, 2), transfer_aborted(6, 1, 2, 2)]),
+        Err(Error::Argument(_))
+    ));
+    // A cut-off leader may abort after a later leader was observed: the earlier decision stands.
+    assert_eq!(
+        transfers(&[
+            started(5, 1, 1, 2),
+            noted(9, 3, 2, Role::Leader, 3, 3),
+            transfer_aborted(25, 1, 1, 2),
+        ])
+        .unwrap(),
+        failed
+    );
+    assert!(matches!(
+        transfers(&[transfer_aborted(6, 1, 1, 2)]),
+        Err(Error::Argument(_))
+    ));
+}

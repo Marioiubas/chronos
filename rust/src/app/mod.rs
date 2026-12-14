@@ -2,6 +2,9 @@
 
 pub mod client;
 pub mod flood;
+pub mod handover;
+#[cfg(test)]
+mod handover_tests;
 pub mod options;
 pub mod partition;
 pub mod raft;

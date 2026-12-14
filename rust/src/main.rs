@@ -175,6 +175,31 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 )?)
             })
         }
+        "handover" => {
+            let Some(label) = options.first() else {
+                return Err(Error::Argument(
+                    "The handover demo needs transfer, crash, lost-target, auto, down-target, or down-auto".into(),
+                ));
+            };
+            let variant = app::handover::Variant::parse(label)?;
+            let raft = app::raft::raft_options(&options[1..])?;
+            if !variant.is_ported() || !raft.unported.is_empty() {
+                let mut unported = vec![label.clone()];
+                unported.extend(raft.unported.iter().cloned());
+                return Ok(Selection::Unported(format!(
+                    "handover {}",
+                    unported.join(" ")
+                )));
+            }
+            Box::new(move || {
+                print(app::handover::render(
+                    variant,
+                    &raft.mesh,
+                    raft.config,
+                    raft.conditions,
+                )?)
+            })
+        }
         "stale-leader" => {
             let raft = app::raft::raft_options(options)?;
             if !raft.unported.is_empty() {

@@ -7,8 +7,8 @@
 
 use super::invariants::AppliedState;
 use super::values::{
-    apply_command, LogEntry, LogPosition, Membership, Raft, RaftBody, RaftConfig, RaftNote,
-    RaftState, ReadMode, RequestId, Role, NOOP,
+    apply_command, transfer_note, LogEntry, LogPosition, Membership, Raft, RaftBody, RaftConfig,
+    RaftNote, RaftState, ReadMode, RequestId, Role, TransferRefusal, NOOP,
 };
 use crate::core::{NodeId, SimTime};
 use crate::error::{argument, exact, state, Result};
@@ -21,6 +21,8 @@ pub const ELECTION_TIMER: &str = "election";
 pub const HEARTBEAT_TIMER: &str = "heartbeat";
 /// A leader's CheckQuorum period; started only with CheckQuorum (ADR-0013).
 pub const QUORUM_TIMER: &str = "quorum";
+/// A leader's bound on one leadership transfer (ADR-0019).
+pub const TRANSFER_TIMER: &str = "transfer";
 /// At most this many entries in one AppendEntries.
 pub const MAX_ENTRIES_PER_MESSAGE: usize = 16;
 
@@ -90,6 +92,10 @@ pub struct RaftNode {
     awaiting_confirmation: Vec<PendingRead>,
     /// The latest probe round this incarnation started; rounds only grow.
     probe_round: i64,
+    /// ADR-0019: the member this leader is handing its leadership to, while it does.
+    transfer_target: Option<NodeId>,
+    /// Whether the current transfer's `TimeoutNow` has gone out; it is sent once.
+    timeout_now_sent: bool,
     last_observed: Option<RaftState>,
 }
 
@@ -143,6 +149,8 @@ impl RaftNode {
             awaiting_commit: Vec::new(),
             awaiting_confirmation: Vec::new(),
             probe_round: 0,
+            transfer_target: None,
+            timeout_now_sent: false,
             last_observed: None,
         };
         node.load_membership();
@@ -241,6 +249,7 @@ impl RaftNode {
         self.awaiting_commit.clear();
         self.awaiting_confirmation.clear();
         self.probe_round = 0;
+        self.transfer_target = None;
         self.last_observed = None;
         self.on_start(context)
     }
@@ -278,6 +287,17 @@ impl RaftNode {
                 }
                 self.check_quorum(context)?;
             }
+            TRANSFER_TIMER => {
+                let Some(target) = self.transfer_target.filter(|_| self.role == Role::Leader)
+                else {
+                    return state(format!(
+                        "Transfer timer fired on a {} not transferring",
+                        self.role
+                    ));
+                };
+                context.observe(transfer_note(self.current_term, target, false)?);
+                self.transfer_target = None;
+            }
             _ => return argument(format!("Unknown timer {timer}")),
         }
         self.observe(context);
@@ -303,6 +323,7 @@ impl RaftNode {
                 return self.on_client_query(context, sender, *sequence, key, *mode);
             }
             RaftBody::ClientCommand { .. }
+            | RaftBody::TransferLeadership { .. }
             | RaftBody::ClientReply { .. }
             | RaftBody::QueryReply { .. } => {
                 return argument(format!("Not a Raft message: {body}"));
@@ -386,7 +407,9 @@ impl RaftNode {
                 match_index,
                 probe,
             } => self.on_append_reply(context, sender, *term, *success, *match_index, *probe)?,
+            RaftBody::TimeoutNow { term } => self.on_timeout_now(context, *term)?,
             RaftBody::ClientCommand { .. }
+            | RaftBody::TransferLeadership { .. }
             | RaftBody::ClientRequest { .. }
             | RaftBody::ClientReply { .. }
             | RaftBody::ClientQuery { .. }
@@ -396,23 +419,100 @@ impl RaftNode {
         Ok(())
     }
 
-    /// A client command handed to this server as input (ADR-0009): a leader appends and replicates it; anyone
-    /// else refuses it visibly, naming the leader it knows.
+    /// A client command handed to this server as input (ADR-0009): a leader that accepts clients appends and
+    /// replicates it; anyone else refuses it visibly, naming its hint. A transfer request (ADR-0019) starts a
+    /// transfer.
     pub fn on_input(&mut self, context: &mut Context<'_>, input: &RaftBody) -> Result<()> {
-        let RaftBody::ClientCommand { command } = input else {
-            return argument(format!(
+        match input {
+            RaftBody::ClientCommand { command } => {
+                if !self.accepts_clients() {
+                    context.observe(RaftNote::CommandRejected {
+                        command: command.clone(),
+                        leader_hint: self.hint(),
+                    });
+                    return Ok(());
+                }
+                self.append_as_leader(context, command, None)?;
+                self.replicate_to_all(context)
+            }
+            RaftBody::TransferLeadership { target } => self.start_transfer(context, *target),
+            _ => argument(format!(
                 "Not a client command, a transfer, a membership change, or a catch-up: {input}"
-            ));
+            )),
+        }
+    }
+
+    /// ADR-0019: a leader takes client operations only while it is not transferring.
+    fn accepts_clients(&self) -> bool {
+        self.role == Role::Leader && self.transfer_target.is_none()
+    }
+
+    /// Where a refused client should go: the transfer target while transferring, else the known leader.
+    fn hint(&self) -> Option<NodeId> {
+        self.transfer_target.or(self.leader)
+    }
+
+    /// ADR-0019: a leader not already transferring hands its leadership to another member. It stops accepting
+    /// client operations, and tells the target to time out once it is caught up; the transfer timer bounds the
+    /// wait. Membership changes (ADR-0021), which also make a leader busy, come later (ADR-0041).
+    fn start_transfer(&mut self, context: &mut Context<'_>, target: NodeId) -> Result<()> {
+        if !self.servers.contains(&target) {
+            return argument(format!("Transfer to {target}, which is not a server"));
+        }
+        let refusal = if self.role != Role::Leader {
+            Some(TransferRefusal::NotLeader)
+        } else if self.transfer_target.is_some() {
+            Some(TransferRefusal::Busy)
+        } else if target == context.self_id() {
+            Some(TransferRefusal::SelfTarget)
+        } else if !self.membership.contains(target) {
+            Some(TransferRefusal::NotMember)
+        } else {
+            None
         };
-        if self.role != Role::Leader {
-            context.observe(RaftNote::CommandRejected {
-                command: command.clone(),
-                leader_hint: self.leader,
-            });
+        if let Some(reason) = refusal {
+            context.observe(RaftNote::TransferRejected { target, reason });
             return Ok(());
         }
-        self.append_as_leader(context, command, None)?;
-        self.replicate_to_all(context)
+        self.transfer_target = Some(target);
+        self.timeout_now_sent = false;
+        context.observe(transfer_note(self.current_term, target, true)?);
+        context.start_timer(TRANSFER_TIMER, self.config.election_timeout_min)?;
+        if self.match_index[&target] < self.last_index() {
+            self.send_append_entries(context, target)?; // its reply hands over once it shows the target caught up
+        }
+        self.hand_over_if_caught_up(context)
+    }
+
+    /// Step 3 of §3.10: once the target stores this leader's whole log, tell it to time out, once.
+    fn hand_over_if_caught_up(&mut self, context: &mut Context<'_>) -> Result<()> {
+        let target = self
+            .transfer_target
+            .expect("only a transferring leader hands over");
+        if !self.timeout_now_sent && self.match_index[&target] == self.last_index() {
+            self.timeout_now_sent = true;
+            let body = RaftBody::TimeoutNow {
+                term: self.current_term,
+            };
+            self.send(context, target, body)?;
+        }
+        Ok(())
+    }
+
+    /// ADR-0019: the target of a transfer starts an election at once, exempt from the vote lease and PreVote. A
+    /// request from an earlier term is stale, and a node that may not stand ignores it. In its own term this node
+    /// can only be a follower or a pre-candidate, so anything else fails.
+    fn on_timeout_now(&mut self, context: &mut Context<'_>, term: i64) -> Result<()> {
+        if term < self.current_term || !self.stands(context) {
+            return Ok(());
+        }
+        if matches!(self.role, Role::Leader | Role::Candidate) {
+            return state(format!(
+                "A {} of term {} was told to time out",
+                self.role, self.current_term
+            ));
+        }
+        self.start_election(context, true)
     }
 
     /// ADR-0016: a leader appends the request; anyone else answers with its leader hint.
@@ -426,11 +526,11 @@ impl RaftNode {
         if self.servers.contains(&client) {
             return argument(format!("Client request from server {client}"));
         }
-        if self.role != Role::Leader {
+        if !self.accepts_clients() {
             let reply = RaftBody::ClientReply {
                 sequence,
                 applied: false,
-                leader_hint: self.leader,
+                leader_hint: self.hint(),
             };
             return self.send(context, client, reply);
         }
@@ -459,13 +559,13 @@ impl RaftNode {
                 mode.label()
             ));
         }
-        if self.role != Role::Leader {
+        if !self.accepts_clients() {
             let reply = RaftBody::QueryReply {
                 sequence,
                 answered: false,
                 value: None,
                 index: 0,
-                leader_hint: self.leader,
+                leader_hint: self.hint(),
             };
             return self.send(context, client, reply);
         }
@@ -787,6 +887,8 @@ impl RaftNode {
                 self.replicate_to_all(context)?;
             } else if self.next_index[&follower] <= self.last_index() {
                 self.send_append_entries(context, follower)?;
+            } else if self.transfer_target == Some(follower) {
+                self.hand_over_if_caught_up(context)?;
             }
         } else {
             // Back off one entry and retry, never below what the follower already matches.
@@ -896,6 +998,8 @@ impl RaftNode {
         if self.role == Role::Leader {
             context.cancel_timer(HEARTBEAT_TIMER)?;
             context.cancel_timer(QUORUM_TIMER)?;
+            context.cancel_timer(TRANSFER_TIMER)?;
+            self.transfer_target = None;
             self.reset_election_timer(context)?;
             self.next_index.clear();
             self.match_index.clear();

@@ -5,5 +5,6 @@ pub mod app;
 pub mod consensus;
 pub mod core;
 pub mod error;
+pub mod experiment;
 pub mod network;
 pub mod simulation;

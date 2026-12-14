@@ -575,6 +575,57 @@ pub enum RaftNote {
     },
     /// A client's read was answered (ADR-0018).
     QueryAnswered(QueryAnswered),
+    /// A leader of `term` began handing its leadership to `target` (ADR-0019).
+    TransferStarted {
+        term: i64,
+        target: NodeId,
+    },
+    /// A leader of `term` gave its transfer to `target` up when the transfer timer fired (ADR-0019).
+    TransferAborted {
+        term: i64,
+        target: NodeId,
+    },
+    /// A server refused a transfer to `target` (ADR-0019).
+    TransferRejected {
+        target: NodeId,
+        reason: TransferRefusal,
+    },
+}
+
+/// Why a server refused a transfer (ADR-0019), in the order it checks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TransferRefusal {
+    /// It does not lead.
+    NotLeader,
+    /// It is transferring already, or changing the membership (ADR-0021).
+    Busy,
+    /// The target is the leader itself.
+    SelfTarget,
+    /// The target is not a member.
+    NotMember,
+}
+
+impl fmt::Display for TransferRefusal {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            TransferRefusal::NotLeader => "NOT_LEADER",
+            TransferRefusal::Busy => "BUSY",
+            TransferRefusal::SelfTarget => "SELF",
+            TransferRefusal::NotMember => "NOT_MEMBER",
+        })
+    }
+}
+
+/// A transfer note's checks, as Java's records make them.
+pub fn transfer_note(term: i64, target: NodeId, started: bool) -> Result<RaftNote> {
+    if term < 1 {
+        return argument("Leaders exist only in terms >= 1");
+    }
+    Ok(if started {
+        RaftNote::TransferStarted { term, target }
+    } else {
+        RaftNote::TransferAborted { term, target }
+    })
 }
 
 impl fmt::Display for RaftNote {
@@ -625,6 +676,15 @@ impl fmt::Display for RaftNote {
                 write!(f, "CommandAbandoned[command={command}]")
             }
             RaftNote::QueryAnswered(answered) => write!(f, "{answered}"),
+            RaftNote::TransferStarted { term, target } => {
+                write!(f, "TransferStarted[term={term}, target={target}]")
+            }
+            RaftNote::TransferAborted { term, target } => {
+                write!(f, "TransferAborted[term={term}, target={target}]")
+            }
+            RaftNote::TransferRejected { target, reason } => {
+                write!(f, "TransferRejected[target={target}, reason={reason}]")
+            }
         }
     }
 }
@@ -699,6 +759,14 @@ pub enum RaftBody {
         index: i64,
         leader_hint: Option<NodeId>,
     },
+    /// A request, handed to a server as scenario input (ADR-0019), to transfer its leadership to `target`.
+    TransferLeadership {
+        target: NodeId,
+    },
+    /// A leader tells its caught-up transfer target to start an election at once (ADR-0019; Ongaro 2014, §3.10).
+    TimeoutNow {
+        term: i64,
+    },
 }
 
 impl RaftBody {
@@ -709,8 +777,10 @@ impl RaftBody {
             | RaftBody::PreVote { term, .. }
             | RaftBody::PreVoteReply { term, .. }
             | RaftBody::AppendEntries { term, .. }
-            | RaftBody::AppendReply { term, .. } => *term,
-            RaftBody::ClientCommand { .. }
+            | RaftBody::AppendReply { term, .. }
+            | RaftBody::TimeoutNow { term } => *term,
+            RaftBody::TransferLeadership { .. }
+            | RaftBody::ClientCommand { .. }
             | RaftBody::ClientRequest { .. }
             | RaftBody::ClientReply { .. }
             | RaftBody::ClientQuery { .. }
@@ -785,7 +855,12 @@ impl RaftBody {
                 }
                 require_probe(*probe)?;
             }
-            RaftBody::ClientCommand { .. } => {}
+            RaftBody::ClientCommand { .. } | RaftBody::TransferLeadership { .. } => {}
+            RaftBody::TimeoutNow { term } => {
+                if *term < 1 {
+                    return argument("Leaders exist only in terms >= 1");
+                }
+            }
             RaftBody::ClientRequest { sequence, command } => {
                 if *sequence < 1 {
                     return argument("Sequence numbers start at 1");
@@ -924,6 +999,8 @@ impl fmt::Display for RaftBody {
                 Text(value.as_deref()),
                 Named(*leader_hint)
             ),
+            RaftBody::TransferLeadership { target } => write!(f, "TransferLeadership[target={target}]"),
+            RaftBody::TimeoutNow { term } => write!(f, "TimeoutNow[term={term}]"),
         }
     }
 }
