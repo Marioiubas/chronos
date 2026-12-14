@@ -51,6 +51,7 @@ explain-back observations separately from generated code explanations.
 - [2026-11-04 — v1.27 disks and lost writes](2026-11-04-v1.27-disk-faults.md)
 - [2026-11-10 — v1.28 replayable runs from files](2026-11-10-v1.28-run-files.md)
 - [2026-11-17 — v1.29 ready to defend](2026-11-17-v1.29-ready-to-defend.md)
+- [2026-12-14 — R1: the engine in Rust](2026-12-14-r1-rust-engine.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

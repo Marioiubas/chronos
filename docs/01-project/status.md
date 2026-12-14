@@ -63,7 +63,10 @@ tags: [chronos]
   [verification](verification.md)): no new behaviour; a
   [core study path](../03-java-oop/core-study-path.md), a
   [code map](../02-architecture/code-map.md), the presentation refreshed, and
-  this note split. No milestone is chosen after it.
+  this note split.
+- **A parallel Rust port** ([ADR-0041](../05-decisions/0041-rust-port.md), in
+  `rust/`, chosen 2026-12-14): R1 (the engine) done; `ordering` matches its
+  Java fixture byte for byte. The Java project is unchanged and authoritative.
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.

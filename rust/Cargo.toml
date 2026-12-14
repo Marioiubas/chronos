@@ -1,0 +1,12 @@
+[package]
+name = "chronos"
+version = "0.1.0"
+edition = "2021"
+description = "A Rust port of the Chronos deterministic distributed-systems laboratory (ADR-0041)"
+publish = false
+
+# Standard library only (ADR-0041), as the Java project is JDK only (ADR-0005).
+[dependencies]
+
+[profile.release]
+debug = false

@@ -1,0 +1,34 @@
+//! Errors. The Java code throws `IllegalArgumentException` for invalid input and `IllegalStateException` for an
+//! invalid state; the port returns them as values. `Failed` is what an action reported (any exception in Java).
+
+use std::fmt;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Error {
+    /// Invalid input (Java's `IllegalArgumentException`).
+    Argument(String),
+    /// An operation not allowed in the current state (Java's `IllegalStateException`).
+    State(String),
+    /// A failure an action reported; it freezes the scheduler that ran it.
+    Failed(String),
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Error::Argument(m) | Error::State(m) | Error::Failed(m) => f.write_str(m),
+        }
+    }
+}
+
+impl std::error::Error for Error {}
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+pub(crate) fn argument<T>(message: impl Into<String>) -> Result<T> {
+    Err(Error::Argument(message.into()))
+}
+
+pub(crate) fn state<T>(message: impl Into<String>) -> Result<T> {
+    Err(Error::State(message.into()))
+}

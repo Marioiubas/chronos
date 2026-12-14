@@ -11,8 +11,13 @@ tags: [chronos]
 
 ## Current state (2026-11-17)
 
-**v0.1 through v1.29 are complete; no milestone is chosen after them.** The
-owner chose each milestone after the original roadmap ended at v1.0.
+**v0.1 through v1.29 are complete. In progress: a parallel Rust port**
+([ADR-0041](../05-decisions/0041-rust-port.md)) in `rust/`, std only, each
+command checked byte for byte against the Java fixtures (`cargo test --release`
+in `rust/`); R1, the engine, is done and R2, the network, is next. The Java
+project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a
+fresh container may need it installed again. The owner chose each milestone
+after the original roadmap ended at v1.0.
 - **v1.29 ready to defend:**
   [ADR-0040](../05-decisions/0040-ready-to-defend.md) and the
   [v1.29 journal](../07-journal/2026-11-17-v1.29-ready-to-defend.md). No new

@@ -321,6 +321,12 @@ plans record.
   presentation refreshed for v1.28, the status note's per-milestone history in
   its own note, and the duplicate checks explained (kept, not removed).
 
+## Chosen (2026-12-14: rewrite in Rust, "full rewrite, keep both")
+
+- [ ] **A parallel Rust port**, [ADR-0041](../05-decisions/0041-rust-port.md):
+  `rust/`, std only, each command checked byte for byte against the Java
+  fixtures. R1 (engine, `ordering`) done; next R2 (network, `flood`).
+
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
