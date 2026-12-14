@@ -1399,3 +1399,694 @@ fn replication_demos_keep_the_invariants_across_seeds_and_repeat() {
     // Heavy loss can leave a window without a leader, but rarely.
     assert!(leaderless < 20, "{leaderless} leaderless runs");
 }
+
+// ---- PreVote (ADR-0012) and CheckQuorum (ADR-0013), ported with R5 from RaftNodeTest ----
+
+fn with_pre_vote(config: RaftConfig) -> RaftConfig {
+    RaftConfig {
+        pre_vote: true,
+        ..config
+    }
+    .checked()
+    .unwrap()
+}
+
+fn pre_prompt() -> RaftConfig {
+    with_pre_vote(prompt())
+}
+
+fn pre_patient() -> RaftConfig {
+    with_pre_vote(patient())
+}
+
+/// Timeouts of exactly 5 ticks, heartbeats every tick, and CheckQuorum.
+fn checking() -> RaftConfig {
+    RaftConfig {
+        check_quorum: true,
+        ..config(5, 5, 1)
+    }
+    .checked()
+    .unwrap()
+}
+
+fn pre_vote(term: i64, last_log_index: i64, last_log_term: i64) -> RaftBody {
+    RaftBody::PreVote {
+        term,
+        last_log_index,
+        last_log_term,
+    }
+}
+
+fn pre_vote_reply(term: i64, granted: bool) -> RaftBody {
+    RaftBody::PreVoteReply { term, granted }
+}
+
+/// A vote for n1 in term 1 at t=6, then the answers.
+fn vote_then_answer(answers: Vec<Planned>) -> Vec<Planned> {
+    let mut plan = vec![(6, N1, vote_reply(1, true))];
+    plan.extend(answers);
+    plan
+}
+
+fn state_notes(note: &RaftNote) -> bool {
+    matches!(note, RaftNote::State(_))
+}
+
+impl Cluster {
+    /// What `peer` received of one message kind.
+    fn received_of_kind(&self, peer: NodeId, kind: &str) -> Vec<String> {
+        self.received(peer)
+            .into_iter()
+            .filter(|line| {
+                line.split_once(' ')
+                    .is_some_and(|(_, body)| body.starts_with(&format!("{kind}[")))
+            })
+            .collect()
+    }
+
+    /// The ticks n1's quorum timer fired.
+    fn quorum_checks(&self) -> Vec<u64> {
+        self.network
+            .trace()
+            .iter()
+            .filter_map(|event| match event {
+                TraceEvent::TimerFired(time, node, timer)
+                    if *node == N1 && timer == QUORUM_TIMER =>
+                {
+                    Some(time.ticks())
+                }
+                _ => None,
+            })
+            .collect()
+    }
+}
+
+#[test]
+fn majority_of_pre_votes_starts_the_real_election() {
+    // n1 times out at t=6 and asks for pre-votes for term 1; n2's grant arrives at t=8 (2 of 3).
+    let mut c = cluster(
+        3,
+        pre_prompt(),
+        vec![],
+        vec![(N2, vec![(7, N1, pre_vote_reply(1, true))])],
+    );
+    c.run_until(7).unwrap();
+    // The term and the vote are unchanged, and nobody has been asked for a real vote.
+    assert_eq!(c.state(), state(0, Role::PreCandidate, None, None));
+    c.run_until(9).unwrap();
+    assert_eq!(c.state(), state(1, Role::Candidate, Some(N1), None));
+    assert_eq!(
+        c.received(N3),
+        strings(&[
+            "t=7 PreVote[term=1, lastLogIndex=0, lastLogTerm=0]",
+            "t=9 RequestVote[term=1, lastLogIndex=0, lastLogTerm=0]",
+        ])
+    );
+    assert_eq!(
+        c.observed(state_notes),
+        strings(&[
+            "t=0 RaftState[term=0, role=FOLLOWER, votedFor=null, leader=null]",
+            "t=6 RaftState[term=0, role=PRE_CANDIDATE, votedFor=null, leader=null]",
+            "t=8 RaftState[term=1, role=CANDIDATE, votedFor=n1, leader=null]",
+        ])
+    );
+    assert!(violations(c.network.trace(), 3).is_empty());
+}
+
+#[test]
+fn granting_a_pre_vote_changes_nothing() {
+    // n2 asks at t=1 whether n1 would vote for it in term 1; n1 has heard from no leader.
+    let mut c = cluster(
+        3,
+        pre_prompt(),
+        vec![],
+        vec![(N2, vec![(1, N1, pre_vote(1, 0, 0))])],
+    );
+    c.run_until(5).unwrap();
+    assert_eq!(
+        c.received(N2),
+        strings(&["t=3 PreVoteReply[term=1, granted=true]"])
+    );
+    // Not the term, not the vote, and not the timer: a reset at t=2 would move the timeout to t=8.
+    assert_eq!(c.state(), state(0, Role::Follower, None, None));
+    c.run_until(6).unwrap();
+    assert_eq!(c.state(), state(0, Role::PreCandidate, None, None));
+}
+
+#[test]
+fn voter_refuses_each_pre_vote_condition_alone() {
+    // The proposed term is not above n1's: n2's real election already moved n1 to term 3.
+    let mut not_higher = cluster(
+        3,
+        pre_patient(),
+        vec![],
+        vec![
+            (N2, vec![(1, N1, request_vote(3, 0, 0))]),
+            (
+                N3,
+                vec![(2, N1, pre_vote(3, 0, 0)), (3, N1, pre_vote(4, 0, 0))],
+            ),
+        ],
+    );
+    not_higher.run_until(10).unwrap();
+    assert_eq!(
+        not_higher.received(N3),
+        strings(&[
+            "t=4 PreVoteReply[term=3, granted=false]",
+            "t=5 PreVoteReply[term=4, granted=true]",
+        ])
+    );
+    // The log is behind: n1's last entry has term 2; the same request with term 2 is granted.
+    let mut behind = cluster(
+        3,
+        pre_patient(),
+        vec![e(2, "x")],
+        vec![(
+            N3,
+            vec![(1, N1, pre_vote(5, 1, 1)), (2, N1, pre_vote(5, 1, 2))],
+        )],
+    );
+    behind.run_until(10).unwrap();
+    assert_eq!(
+        behind.received(N3),
+        strings(&[
+            "t=3 PreVoteReply[term=0, granted=false]",
+            "t=4 PreVoteReply[term=5, granted=true]",
+        ])
+    );
+    // A leader was heard: n2's heartbeat reaches n1 at t=2, and the minimum timeout is 50, so a pre-vote arriving
+    // at t=51 is refused and one arriving at t=52 is granted.
+    let mut lease = cluster(
+        3,
+        pre_patient(),
+        vec![],
+        vec![
+            (N2, vec![(1, N1, append(1, 0, 0, vec![], 0))]),
+            (
+                N3,
+                vec![(50, N1, pre_vote(2, 0, 0)), (51, N1, pre_vote(2, 0, 0))],
+            ),
+        ],
+    );
+    lease.run_until(53).unwrap();
+    assert_eq!(
+        lease.received_of_kind(N3, "PreVoteReply"),
+        strings(&[
+            "t=52 PreVoteReply[term=1, granted=false]",
+            "t=53 PreVoteReply[term=2, granted=true]",
+        ])
+    );
+    // A leader refuses: n1 leads term 1 from t=7 (it uses no PreVote itself).
+    let mut leading = cluster(
+        5,
+        config(5, 5, 1),
+        vec![],
+        vec![
+            (N2, vec![(6, N1, vote_reply(1, true))]),
+            (N3, vec![(6, N1, vote_reply(1, true))]),
+            (N4, vec![(8, N1, pre_vote(2, 1, 1))]),
+        ],
+    );
+    leading.run_until(10).unwrap();
+    assert_eq!(leading.state().role, Role::Leader);
+    assert_eq!(
+        leading.received_of_kind(N4, "PreVoteReply"),
+        strings(&["t=10 PreVoteReply[term=1, granted=false]"])
+    );
+}
+
+#[test]
+fn refusal_with_a_higher_term_is_adopted_but_grants_are_not() {
+    // n1 asks for term 1 at t=6. A grant for another proposal (term 5) is neither counted nor adopted; a refusal
+    // from a voter already in term 4 makes n1 a follower of term 4.
+    let mut c = cluster(
+        3,
+        pre_prompt(),
+        vec![],
+        vec![
+            (N2, vec![(7, N1, pre_vote_reply(5, true))]),
+            (N3, vec![(8, N1, pre_vote_reply(4, false))]),
+        ],
+    );
+    c.run_until(8).unwrap();
+    assert_eq!(c.state(), state(0, Role::PreCandidate, None, None));
+    c.run_until(9).unwrap();
+    assert_eq!(c.state(), state(4, Role::Follower, None, None));
+}
+
+#[test]
+fn stale_and_duplicate_pre_votes_do_not_count() {
+    // Five members: n1 needs 3 pre-votes for term 1. n2 grants twice and n3 grants another proposal (term 2); only
+    // n4's grant at t=10 makes the third.
+    let mut c = cluster(
+        5,
+        pre_prompt(),
+        vec![],
+        vec![
+            (
+                N2,
+                vec![
+                    (7, N1, pre_vote_reply(1, true)),
+                    (8, N1, pre_vote_reply(1, true)),
+                ],
+            ),
+            (N3, vec![(7, N1, pre_vote_reply(2, true))]),
+            (N4, vec![(9, N1, pre_vote_reply(1, true))]),
+        ],
+    );
+    c.run_until(9).unwrap();
+    assert_eq!(c.state(), state(0, Role::PreCandidate, None, None));
+    c.run_until(10).unwrap();
+    assert_eq!(c.state(), state(1, Role::Candidate, Some(N1), None));
+}
+
+#[test]
+fn pre_candidate_follows_its_terms_leader_and_ignores_late_grants() {
+    // n1 votes for n2 in term 1 at t=2, so its timer next fires at t=8: a pre-candidate in term 1, still backing
+    // n2. n2, now leader of term 1, reaches it at t=10. Two grants for n1's proposal arrive at t=11, when it is a
+    // follower again, and change nothing.
+    let mut c = cluster(
+        3,
+        pre_prompt(),
+        vec![],
+        vec![
+            (
+                N2,
+                vec![
+                    (1, N1, request_vote(1, 0, 0)),
+                    (9, N1, append(1, 0, 0, vec![], 0)),
+                    (10, N1, pre_vote_reply(2, true)),
+                ],
+            ),
+            (N3, vec![(10, N1, pre_vote_reply(2, true))]),
+        ],
+    );
+    c.run_until(9).unwrap();
+    assert_eq!(c.state(), state(1, Role::PreCandidate, Some(N2), None));
+    c.run_until(12).unwrap();
+    assert_eq!(c.state(), state(1, Role::Follower, Some(N2), Some(N2)));
+    assert!(violations(c.network.trace(), 3).is_empty());
+}
+
+#[test]
+fn pre_candidate_that_grants_a_real_vote_follows() {
+    // n2's refusal carries term 1, so n1 follows term 1 without a vote. Its timer still fires at t=6, making it a
+    // pre-candidate of term 1. n3, a candidate of term 1, asks for its vote at t=7: n1 grants it and backs n3.
+    let mut c = cluster(
+        3,
+        pre_prompt(),
+        vec![],
+        vec![
+            (N2, vec![(1, N1, vote_reply(1, false))]),
+            (N3, vec![(6, N1, request_vote(1, 0, 0))]),
+        ],
+    );
+    c.run_until(6).unwrap();
+    assert_eq!(c.state(), state(1, Role::PreCandidate, None, None));
+    c.run_until(8).unwrap();
+    assert_eq!(c.state(), state(1, Role::Follower, Some(N3), None));
+    assert_eq!(
+        c.received_of_kind(N3, "VoteReply"),
+        strings(&["t=8 VoteReply[term=1, granted=true]"])
+    );
+}
+
+#[test]
+fn split_election_restarts_with_a_pre_vote() {
+    // n1 passes its pre-vote at t=8 but wins no votes. At t=14 it times out as a candidate of term 1 and asks for
+    // pre-votes for term 2, keeping its term-1 vote for itself.
+    let mut c = cluster(
+        3,
+        pre_prompt(),
+        vec![],
+        vec![(N2, vec![(7, N1, pre_vote_reply(1, true))])],
+    );
+    c.run_until(14).unwrap();
+    assert_eq!(c.state(), state(1, Role::PreCandidate, Some(N1), None));
+    c.run_until(15).unwrap();
+    assert_eq!(
+        c.received_of_kind(N3, "PreVote"),
+        strings(&[
+            "t=7 PreVote[term=1, lastLogIndex=0, lastLogTerm=0]",
+            "t=15 PreVote[term=2, lastLogIndex=0, lastLogTerm=0]",
+        ])
+    );
+    assert!(violations(c.network.trace(), 3).is_empty());
+}
+
+#[test]
+fn recovery_forgets_leader_contact() {
+    // n2's heartbeat reaches n1 at t=2. n1 crashes at t=3 and recovers at t=4 without that memory, so n3's pre-vote
+    // arriving at t=6 (well within the 50-tick minimum) is granted.
+    let mut c = cluster(
+        3,
+        pre_patient(),
+        vec![],
+        vec![
+            (N2, vec![(1, N1, append(1, 0, 0, vec![], 0))]),
+            (N3, vec![(5, N1, pre_vote(2, 0, 0))]),
+        ],
+    );
+    c.network.schedule_crash(SimTime::at(3), N1).unwrap();
+    c.network.schedule_recover(SimTime::at(4), N1).unwrap();
+    c.run_until(10).unwrap();
+    assert_eq!(
+        c.received_of_kind(N3, "PreVoteReply"),
+        strings(&["t=7 PreVoteReply[term=2, granted=true]"])
+    );
+}
+
+#[test]
+fn pre_candidate_forgets_its_leader() {
+    // n2 leads term 1 and reaches n1 at t=2, then falls silent; n1 times out at t=8 and, as a pre-candidate, no
+    // longer names n2 (a refused command would point nowhere).
+    let mut c = cluster(
+        3,
+        pre_prompt(),
+        vec![],
+        vec![(N2, vec![(1, N1, append(1, 0, 0, vec![], 0))])],
+    );
+    c.run_until(7).unwrap();
+    assert_eq!(c.state(), state(1, Role::Follower, None, Some(N2)));
+    c.run_until(8).unwrap();
+    assert_eq!(c.state(), state(1, Role::PreCandidate, None, None));
+}
+
+#[test]
+fn pre_vote_rounds_start_from_self_only() {
+    // Five members. n1 passes its first pre-vote at t=8 (n2, n3) and gets one real vote (n2) as candidate of term
+    // 1. At t=14 it starts a new pre-vote round for term 2: that vote must not count as a pre-vote, so n4's grant
+    // makes only 2 of 5.
+    let mut c = cluster(
+        5,
+        pre_prompt(),
+        vec![],
+        vec![
+            (
+                N2,
+                vec![
+                    (7, N1, pre_vote_reply(1, true)),
+                    (9, N1, vote_reply(1, true)),
+                ],
+            ),
+            (N3, vec![(7, N1, pre_vote_reply(1, true))]),
+            (N4, vec![(15, N1, pre_vote_reply(2, true))]),
+        ],
+    );
+    c.run_until(10).unwrap();
+    assert_eq!(c.state(), state(1, Role::Candidate, Some(N1), None));
+    c.run_until(16).unwrap();
+    assert_eq!(c.state(), state(1, Role::PreCandidate, Some(N1), None));
+}
+
+#[test]
+fn single_node_passes_its_own_pre_vote() {
+    let mut alone = cluster(1, pre_prompt(), vec![], vec![]);
+    alone.run_until(6).unwrap();
+    assert_eq!(alone.state(), state(1, Role::Leader, Some(N1), Some(N1)));
+}
+
+#[test]
+fn leader_without_a_majority_of_replies_steps_down_in_its_term() {
+    // Five members. n1 leads term 1 from t=7; by its first quorum check (t=12) only n2 has answered, 2 of 5, so it
+    // steps down in term 1, keeping its vote.
+    let mut c = cluster(
+        5,
+        checking(),
+        vec![],
+        vec![
+            (
+                N2,
+                vote_then_answer(vec![(9, N1, append_reply(1, true, 1))]),
+            ),
+            (N3, vote_then_answer(vec![])),
+        ],
+    );
+    c.network
+        .schedule_input(SimTime::at(14), N1, command("refused"))
+        .unwrap();
+    c.run_until(11).unwrap();
+    assert_eq!(c.state(), state(1, Role::Leader, Some(N1), Some(N1)));
+    c.run_until(16).unwrap();
+    assert_eq!(c.state(), state(1, Role::Follower, Some(N1), None));
+    assert_eq!(c.quorum_checks(), vec![12]);
+    // A command after the step-down is refused visibly, with no leader to suggest.
+    assert_eq!(
+        c.observed(rejected_notes),
+        strings(&["t=14 CommandRejected[command=refused, leaderHint=null]"])
+    );
+    // Heartbeats stopped: the check fires before the t=12 heartbeat, so the last one left at t=11.
+    assert!(c
+        .received_of_kind(N4, "AppendEntries")
+        .last()
+        .unwrap()
+        .starts_with("t=12 "));
+    // Its election timer runs again, so it stands for term 2 at t=17.
+    c.run_until(17).unwrap();
+    assert_eq!(c.state(), state(2, Role::Candidate, Some(N1), None));
+}
+
+#[test]
+fn majority_keeps_the_leader_and_each_window_starts_empty() {
+    // n2 and n3 answer in the first window (t=7..12]: 3 of 5, so n1 checks again at t=17. In the second window
+    // only n2 answers; n3's earlier answer must not count again.
+    let mut c = cluster(
+        5,
+        checking(),
+        vec![],
+        vec![
+            (
+                N2,
+                vote_then_answer(vec![
+                    (9, N1, append_reply(1, true, 1)),
+                    (14, N1, append_reply(1, true, 1)),
+                ]),
+            ),
+            (
+                N3,
+                vote_then_answer(vec![(10, N1, append_reply(1, true, 1))]),
+            ),
+        ],
+    );
+    c.run_until(16).unwrap();
+    assert_eq!(c.state(), state(1, Role::Leader, Some(N1), Some(N1)));
+    c.run_until(17).unwrap();
+    assert_eq!(c.state(), state(1, Role::Follower, Some(N1), None));
+    assert_eq!(c.quorum_checks(), vec![12, 17]);
+}
+
+#[test]
+fn refusals_count_but_earlier_term_replies_and_repeats_do_not() {
+    // First window: n2 refuses (a log mismatch, but it follows n1) and n3 accepts: 3 of 5. Second window: n2
+    // answers twice and n4 answers for term 0: still 2 of 5.
+    let mut c = cluster(
+        5,
+        checking(),
+        vec![],
+        vec![
+            (
+                N2,
+                vote_then_answer(vec![
+                    (9, N1, append_reply(1, false, 0)),
+                    (13, N1, append_reply(1, true, 1)),
+                    (15, N1, append_reply(1, true, 1)),
+                ]),
+            ),
+            (
+                N3,
+                vote_then_answer(vec![(10, N1, append_reply(1, true, 1))]),
+            ),
+            (N4, vec![(14, N1, append_reply(0, false, 0))]),
+        ],
+    );
+    c.run_until(16).unwrap();
+    assert_eq!(c.state(), state(1, Role::Leader, Some(N1), Some(N1)));
+    c.run_until(17).unwrap();
+    assert_eq!(c.state(), state(1, Role::Follower, Some(N1), None));
+}
+
+#[test]
+fn half_of_an_even_cluster_is_no_quorum() {
+    // Four members: n1 leads with n2's, n3's, and n4's votes. Only n2 answers in the first window: 2 of 4, a tie,
+    // not a majority, so n1 steps down at t=12.
+    let mut c = cluster(
+        4,
+        checking(),
+        vec![],
+        vec![
+            (
+                N2,
+                vote_then_answer(vec![(9, N1, append_reply(1, true, 1))]),
+            ),
+            (N3, vote_then_answer(vec![])),
+            (N4, vote_then_answer(vec![])),
+        ],
+    );
+    c.run_until(11).unwrap();
+    assert_eq!(c.state(), state(1, Role::Leader, Some(N1), Some(N1)));
+    c.run_until(12).unwrap();
+    assert_eq!(c.state(), state(1, Role::Follower, Some(N1), None));
+}
+
+#[test]
+fn without_check_quorum_a_leader_needs_no_replies() {
+    let mut c = cluster(
+        5,
+        config(5, 5, 1),
+        vec![],
+        vec![
+            (N2, vote_then_answer(vec![])),
+            (N3, vote_then_answer(vec![])),
+        ],
+    );
+    c.network.run_until(SimTime::at(60), 10_000).unwrap();
+    assert_eq!(c.state(), state(1, Role::Leader, Some(N1), Some(N1)));
+    assert!(c.quorum_checks().is_empty());
+}
+
+#[test]
+fn single_node_never_steps_down() {
+    // Alone, n1 leads from t=5, and every check from t=10 to t=60 counts 1 of 1.
+    let mut alone = cluster(1, checking(), vec![], vec![]);
+    alone.run_until(60).unwrap();
+    assert_eq!(alone.state(), state(1, Role::Leader, Some(N1), Some(N1)));
+    assert_eq!(
+        alone.quorum_checks(),
+        (2..=12).map(|i| i * 5).collect::<Vec<u64>>()
+    );
+    // With timeouts drawn from [5, 9], the window is the minimum: a check every 5 ticks from the tick it became
+    // leader, never the maximum.
+    let spread_config = RaftConfig {
+        check_quorum: true,
+        ..config(5, 9, 1)
+    };
+    let mut spread = cluster(1, spread_config, vec![], vec![]);
+    spread.run_until(60).unwrap();
+    let elected: u64 = spread
+        .observed(state_notes)
+        .iter()
+        .find(|line| line.contains("role=LEADER"))
+        .map(|line| line[2..line.find(' ').unwrap()].parse().unwrap())
+        .unwrap();
+    let expected: Vec<u64> = (elected + 5..=60).step_by(5).collect();
+    assert_eq!(spread.quorum_checks(), expected);
+}
+
+#[test]
+fn new_leadership_starts_unchecked_and_a_higher_term_cancels_the_check() {
+    // n1 leads term 1 from t=7 and hears n2 and n3 at t=9. n4's term-2 RequestVote deposes it at t=10, before its
+    // first check: that check must go with the leadership. n1 wins term 3 at t=16 and hears nobody, so it steps
+    // down at its first check, t=21: answers from term 1 do not carry over.
+    let mut c = cluster(
+        5,
+        checking(),
+        vec![],
+        vec![
+            (
+                N2,
+                vote_then_answer(vec![
+                    (8, N1, append_reply(1, true, 1)),
+                    (15, N1, vote_reply(3, true)),
+                ]),
+            ),
+            (
+                N3,
+                vote_then_answer(vec![
+                    (8, N1, append_reply(1, true, 1)),
+                    (15, N1, vote_reply(3, true)),
+                ]),
+            ),
+            (N4, vec![(9, N1, request_vote(2, 1, 1))]),
+        ],
+    );
+    c.run_until(11).unwrap();
+    assert_eq!(c.state(), state(2, Role::Follower, Some(N4), None));
+    c.run_until(20).unwrap();
+    assert_eq!(c.state(), state(3, Role::Leader, Some(N1), Some(N1)));
+    c.run_until(21).unwrap();
+    assert_eq!(c.state(), state(3, Role::Follower, Some(N1), None));
+    assert_eq!(c.quorum_checks(), vec![21]);
+}
+
+#[test]
+fn stepped_down_leader_with_pre_vote_keeps_its_term() {
+    // n1 passes its pre-vote at t=7, wins term 1 at t=9, hears nobody, and steps down at t=14. When its timer
+    // fires at t=19 it becomes a pre-candidate, still in term 1.
+    let both = with_pre_vote(checking());
+    let mut c = cluster(
+        5,
+        both,
+        vec![],
+        vec![
+            (
+                N2,
+                vec![
+                    (6, N1, pre_vote_reply(1, true)),
+                    (8, N1, vote_reply(1, true)),
+                ],
+            ),
+            (
+                N3,
+                vec![
+                    (6, N1, pre_vote_reply(1, true)),
+                    (8, N1, vote_reply(1, true)),
+                ],
+            ),
+        ],
+    );
+    c.run_until(13).unwrap();
+    assert_eq!(c.state(), state(1, Role::Leader, Some(N1), Some(N1)));
+    c.run_until(18).unwrap();
+    assert_eq!(c.state(), state(1, Role::Follower, Some(N1), None));
+    c.run_until(19).unwrap();
+    assert_eq!(c.state(), state(1, Role::PreCandidate, Some(N1), None));
+}
+
+#[test]
+fn pre_vote_messages_check_their_fields() {
+    assert!(pre_vote(0, 0, 0).checked().is_err());
+    assert!(pre_vote(1, 1, 0).checked().is_err());
+    assert!(pre_vote_reply(-1, false).checked().is_err());
+    assert_eq!(
+        pre_vote(2, 1, 1).to_string(),
+        "PreVote[term=2, lastLogIndex=1, lastLogTerm=1]"
+    );
+    assert_eq!(
+        pre_vote_reply(2, true).to_string(),
+        "PreVoteReply[term=2, granted=true]"
+    );
+}
+
+/// The election and stale-leader demos with PreVote, CheckQuorum, or both, over seeds and faults: every run keeps
+/// the invariants and repeats exactly (a stale-leader run without a leader to cut off fails as Java's does).
+#[test]
+fn option_demos_keep_the_invariants_across_seeds_and_repeat() {
+    use crate::app::{raft, stale_leader};
+    let mesh = crate::network::Mesh::uniform(2).unwrap();
+    for (pre_vote, check_quorum) in [(true, false), (false, true), (true, true)] {
+        let config = RaftConfig {
+            pre_vote,
+            check_quorum,
+            ..raft::config()
+        };
+        for seed in 0..20 {
+            for (jitter, loss) in [(0, 0), (3, 150), (6, 400)] {
+                let conditions = NetworkConditions::seeded(seed, jitter, loss).unwrap();
+                let first = raft::render(&mesh, config, conditions).unwrap();
+                assert!(first.last().unwrap().ends_with("invariants=ok"));
+                assert_eq!(first, raft::render(&mesh, config, conditions).unwrap());
+                match stale_leader::render(&mesh, config, conditions) {
+                    Ok(lines) => {
+                        assert!(lines.last().unwrap().ends_with("invariants=ok"));
+                        assert_eq!(
+                            lines,
+                            stale_leader::render(&mesh, config, conditions).unwrap()
+                        );
+                    }
+                    Err(Error::State(message)) if message.starts_with("No leader from") => {}
+                    Err(other) => panic!("seed={seed}: {other}"),
+                }
+            }
+        }
+    }
+}

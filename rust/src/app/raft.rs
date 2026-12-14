@@ -123,10 +123,14 @@ pub fn raft_options(options: &[String]) -> Result<RaftOptions> {
     }
     let conditions = conditions(&network)?;
     let mesh = mesh(&placement, NODES)?;
-    let unported = if config.is_core() {
+    // Name the feature options the port does not run yet, as given; PreVote and CheckQuorum run (R5).
+    let unported = if config.is_ported() {
         Vec::new()
     } else {
         features
+            .into_iter()
+            .filter(|option| !option.starts_with("prevote=") && !option.starts_with("checkquorum="))
+            .collect()
     };
     Ok(RaftOptions {
         config,

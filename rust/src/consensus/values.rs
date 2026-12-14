@@ -337,6 +337,17 @@ impl RaftConfig {
         );
         timing.as_ref() == Ok(self)
     }
+
+    /// True when every option this configuration turns on is one the port runs (ADR-0041): PreVote (v1.1) and
+    /// CheckQuorum (v1.2) so far.
+    pub fn is_ported(&self) -> bool {
+        RaftConfig {
+            pre_vote: false,
+            check_quorum: false,
+            ..*self
+        }
+        .is_core()
+    }
 }
 
 /// What a server notes in the trace.
@@ -411,6 +422,17 @@ pub enum RaftBody {
         term: i64,
         granted: bool,
     },
+    /// PreVote (ADR-0012): would the receiver vote for this candidate in `term`, a term nobody holds yet?
+    PreVote {
+        term: i64,
+        last_log_index: i64,
+        last_log_term: i64,
+    },
+    /// A pre-vote answer: a grant echoes the proposed term; a refusal carries the voter's current term.
+    PreVoteReply {
+        term: i64,
+        granted: bool,
+    },
     AppendEntries {
         term: i64,
         prev_log_index: i64,
@@ -436,6 +458,8 @@ impl RaftBody {
         match self {
             RaftBody::RequestVote { term, .. }
             | RaftBody::VoteReply { term, .. }
+            | RaftBody::PreVote { term, .. }
+            | RaftBody::PreVoteReply { term, .. }
             | RaftBody::AppendEntries { term, .. }
             | RaftBody::AppendReply { term, .. } => *term,
             RaftBody::ClientCommand { .. } => 0,
@@ -469,6 +493,17 @@ impl RaftBody {
                 LogPosition::new(*last_log_index, *last_log_term)?;
             }
             RaftBody::VoteReply { term, .. } => require_term(*term)?,
+            RaftBody::PreVote {
+                term,
+                last_log_index,
+                last_log_term,
+            } => {
+                if *term < 1 {
+                    return argument("Elections happen in terms >= 1");
+                }
+                LogPosition::new(*last_log_index, *last_log_term)?;
+            }
+            RaftBody::PreVoteReply { term, .. } => require_term(*term)?,
             RaftBody::AppendEntries {
                 term,
                 prev_log_index,
@@ -526,6 +561,17 @@ impl fmt::Display for RaftBody {
                 if *transfer { ", transfer=true" } else { "" }
             ),
             RaftBody::VoteReply { term, granted } => write!(f, "VoteReply[term={term}, granted={granted}]"),
+            RaftBody::PreVote {
+                term,
+                last_log_index,
+                last_log_term,
+            } => write!(
+                f,
+                "PreVote[term={term}, lastLogIndex={last_log_index}, lastLogTerm={last_log_term}]"
+            ),
+            RaftBody::PreVoteReply { term, granted } => {
+                write!(f, "PreVoteReply[term={term}, granted={granted}]")
+            }
             RaftBody::AppendEntries {
                 term,
                 prev_log_index,

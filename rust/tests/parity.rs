@@ -105,8 +105,8 @@ fn raft_options_are_checked_as_in_java_and_unported_ones_refused() {
              (ADR-0035)",
         ),
         (
-            &["raft", "prevote=on", "seed=3"],
-            "Not yet ported to Rust: raft prevote=on (ADR-0041); the Java program runs it.",
+            &["raft", "prevote=on", "snapshot=8", "seed=3"],
+            "Not yet ported to Rust: raft snapshot=8 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -158,12 +158,12 @@ fn r4_demos_check_their_options_as_in_java() {
             "Expected prevote=on or prevote=off but got prevote=maybe",
         ),
         (
-            &["partition", "majority-leader", "prevote=on"],
-            "Not yet ported to Rust: partition majority-leader prevote=on (ADR-0041); the Java program runs it.",
+            &["partition", "majority-leader", "leasevote=on"],
+            "Not yet ported to Rust: partition majority-leader leasevote=on (ADR-0041); the Java program runs it.",
         ),
         (
-            &["stale-leader", "prevote=on", "checkquorum=on"],
-            "Not yet ported to Rust: stale-leader prevote=on checkquorum=on (ADR-0041); the Java program runs it.",
+            &["stale-leader", "prevote=on", "checkquorum=on", "disk=4"],
+            "Not yet ported to Rust: stale-leader disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -189,5 +189,21 @@ fn a_run_without_a_leader_fails_with_status_one() {
     assert_eq!(
         "No leader from t=80 to t=300 to place the partition around\n",
         String::from_utf8(output.stderr).unwrap()
+    );
+}
+
+#[test]
+fn partition_majority_leader_with_pre_vote() {
+    check(
+        &["partition", "majority-leader", "prevote=on"],
+        "partition-majority-leader-prevote.trace",
+    );
+}
+
+#[test]
+fn stale_leader_with_pre_vote_and_check_quorum() {
+    check(
+        &["stale-leader", "prevote=on", "checkquorum=on"],
+        "stale-leader-prevote-checkquorum.trace",
     );
 }

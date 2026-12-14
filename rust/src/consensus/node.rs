@@ -1,7 +1,7 @@
 //! One Raft server (ADR-0008, ADR-0009): leader election, log replication, commitment, and applying committed
-//! entries, as Java's `RaftNode` does them with every option off. The methods keep the Java names and order so the
-//! two can be read side by side; the options (PreVote, CheckQuorum, snapshots, memberships, sessions, reads, disks)
-//! come with the milestones that port them (ADR-0041).
+//! entries, as Java's `RaftNode` does them, with PreVote (ADR-0012) and CheckQuorum (ADR-0013). The methods keep the
+//! Java names and order so the two can be read side by side; the other options (snapshots, memberships, sessions,
+//! reads, disks) come with the milestones that port them (ADR-0041).
 
 use super::values::{
     apply_command, LogEntry, LogPosition, Membership, Raft, RaftBody, RaftConfig, RaftNote,
@@ -16,11 +16,21 @@ use std::rc::Rc;
 
 pub const ELECTION_TIMER: &str = "election";
 pub const HEARTBEAT_TIMER: &str = "heartbeat";
+/// A leader's CheckQuorum period; started only with CheckQuorum (ADR-0013).
+pub const QUORUM_TIMER: &str = "quorum";
 pub const NOOP: &str = "noop";
 /// At most this many entries in one AppendEntries.
 pub const MAX_ENTRIES_PER_MESSAGE: usize = 16;
 
 type Context<'a> = NodeContext<'a, Raft>;
+
+/// A pre-vote request, or a grant echoing it: the term is proposed, not held by anyone.
+fn is_proposal(body: &RaftBody) -> bool {
+    matches!(
+        body,
+        RaftBody::PreVote { .. } | RaftBody::PreVoteReply { granted: true, .. }
+    )
+}
 
 /// One server's state: persistent (term, vote, log) and volatile (everything else, reset by a recovery).
 #[derive(Debug)]
@@ -52,6 +62,8 @@ pub struct RaftNode {
     /// ADR-0034: the highest index this leader sent each peer.
     sent_index: BTreeMap<NodeId, i64>,
     leader_since: Option<SimTime>,
+    /// CheckQuorum (ADR-0013): the servers that answered this leader since its last check.
+    heard_since_check: BTreeSet<NodeId>,
     last_observed: Option<RaftState>,
 }
 
@@ -100,6 +112,7 @@ impl RaftNode {
             match_index: BTreeMap::new(),
             sent_index: BTreeMap::new(),
             leader_since: None,
+            heard_since_check: BTreeSet::new(),
             last_observed: None,
         };
         node.load_membership();
@@ -185,6 +198,7 @@ impl RaftNode {
         self.load_snapshot_state();
         self.next_index.clear();
         self.match_index.clear();
+        self.heard_since_check.clear();
         self.last_observed = None;
         self.on_start(context)
     }
@@ -203,7 +217,11 @@ impl RaftNode {
                         }
                     ));
                 }
-                self.start_election(context, false)?;
+                if self.config.pre_vote {
+                    self.start_pre_vote(context)?;
+                } else {
+                    self.start_election(context, false)?;
+                }
             }
             HEARTBEAT_TIMER => {
                 if self.role != Role::Leader {
@@ -211,6 +229,12 @@ impl RaftNode {
                 }
                 self.replicate_to_all(context)?;
                 context.start_timer(HEARTBEAT_TIMER, self.config.heartbeat_interval)?;
+            }
+            QUORUM_TIMER => {
+                if self.role != Role::Leader {
+                    return state(format!("Quorum timer fired on a {}", self.role));
+                }
+                self.check_quorum(context)?;
             }
             _ => return argument(format!("Unknown timer {timer}")),
         }
@@ -244,8 +268,9 @@ impl RaftNode {
                 }
             }
         }
-        // Any newer term: adopt it, forget the old vote, and follow.
-        if body.term() > self.current_term {
+        // Any newer term: adopt it, forget the old vote, and follow. A pre-vote request proposes a term nobody holds
+        // yet, and a grant echoes it, so neither counts.
+        if body.term() > self.current_term && !is_proposal(body) {
             self.current_term = body.term();
             self.voted_for = None;
             self.step_down(context, None)?;
@@ -264,6 +289,19 @@ impl RaftNode {
             )?,
             RaftBody::VoteReply { term, granted } => {
                 self.on_vote_reply(context, sender, *term, *granted)?
+            }
+            RaftBody::PreVote {
+                term,
+                last_log_index,
+                last_log_term,
+            } => self.on_pre_vote(
+                context,
+                sender,
+                *term,
+                LogPosition::new(*last_log_index, *last_log_term)?,
+            )?,
+            RaftBody::PreVoteReply { term, .. } => {
+                self.on_pre_vote_reply(context, sender, *term)?
             }
             RaftBody::AppendEntries {
                 term,
@@ -355,6 +393,45 @@ impl RaftNode {
         self.votes_received.insert(voter);
         if self.has_majority() {
             self.become_leader(context)?;
+        }
+        Ok(())
+    }
+
+    /// Answers a pre-vote without changing anything here: not the term, not the vote, not the election timer
+    /// (ADR-0012). A grant needs a higher proposed term, a log at least as up-to-date as ours, and no leader heard
+    /// from within the minimum timeout.
+    fn on_pre_vote(
+        &mut self,
+        context: &mut Context<'_>,
+        candidate: NodeId,
+        term: i64,
+        candidate_log: LogPosition,
+    ) -> Result<()> {
+        let grant = term > self.current_term
+            && candidate_log.is_at_least_as_up_to_date_as(&self.last()?)
+            && !self.hears_from_leader(context)?;
+        let reply = RaftBody::PreVoteReply {
+            term: if grant { term } else { self.current_term },
+            granted: grant,
+        };
+        self.send(context, candidate, reply)
+    }
+
+    /// Only grants for this pre-candidate's current proposal (current term + 1) count, once per voter. A refusal
+    /// cannot pass this check: it carries the voter's own term, which is either not above ours or was adopted above
+    /// (a newer term), which made this node a follower.
+    fn on_pre_vote_reply(
+        &mut self,
+        context: &mut Context<'_>,
+        voter: NodeId,
+        term: i64,
+    ) -> Result<()> {
+        if self.role != Role::PreCandidate || Some(term) != self.current_term.checked_add(1) {
+            return Ok(());
+        }
+        self.votes_received.insert(voter);
+        if self.has_majority() {
+            self.start_election(context, false)?;
         }
         Ok(())
     }
@@ -478,6 +555,7 @@ impl RaftNode {
         {
             return Ok(()); // stale: from an earlier term or role
         }
+        self.heard_since_check.insert(follower); // a refusal counts too: the follower accepted this leader
         if success {
             let before = self.match_index[&follower];
             let matched = before.max(reply_match);
@@ -501,6 +579,33 @@ impl RaftNode {
             self.next_index.insert(follower, next);
             self.sent_index.insert(follower, matched); // ADR-0034: it may lack what this leader sent it
             self.send_append_entries(context, follower)?;
+        }
+        Ok(())
+    }
+
+    /// PreVote (ADR-0012): ask whether a majority would vote for the next term, keeping the term and the vote; only
+    /// a majority of grants starts the election.
+    fn start_pre_vote(&mut self, context: &mut Context<'_>) -> Result<()> {
+        self.role = Role::PreCandidate;
+        self.leader = None;
+        self.votes_received.clear();
+        self.votes_received.insert(context.self_id());
+        self.reset_election_timer(context)?;
+        if self.has_majority() {
+            return self.start_election(context, false);
+        }
+        let last = self.last()?;
+        let proposed = exact(self.current_term.checked_add(1))?;
+        for peer in self.voters(context) {
+            self.send(
+                context,
+                peer,
+                RaftBody::PreVote {
+                    term: proposed,
+                    last_log_index: last.index,
+                    last_log_term: last.term,
+                },
+            )?;
         }
         Ok(())
     }
@@ -548,13 +653,33 @@ impl RaftNode {
         }
         self.append_as_leader(context, NOOP)?;
         self.replicate_to_all(context)?;
-        context.start_timer(HEARTBEAT_TIMER, self.config.heartbeat_interval)
+        context.start_timer(HEARTBEAT_TIMER, self.config.heartbeat_interval)?;
+        self.heard_since_check.clear();
+        if self.config.check_quorum {
+            context.start_timer(QUORUM_TIMER, self.config.election_timeout_min)?;
+        }
+        Ok(())
+    }
+
+    /// CheckQuorum (ADR-0013): with replies from a majority (counting this leader if a member) since the last
+    /// check, check again after another minimum timeout; otherwise step down in this term, keeping the vote, so
+    /// later commands are refused instead of silently lost.
+    fn check_quorum(&mut self, context: &mut Context<'_>) -> Result<()> {
+        let mut heard = self.heard_since_check.clone();
+        heard.insert(context.self_id());
+        if self.membership.is_majority(&heard) {
+            self.heard_since_check.clear();
+            context.start_timer(QUORUM_TIMER, self.config.election_timeout_min)
+        } else {
+            self.step_down(context, None)
+        }
     }
 
     /// Become a follower; a former leader stops heartbeats and needs an election timer again if it may stand.
     fn step_down(&mut self, context: &mut Context<'_>, new_leader: Option<NodeId>) -> Result<()> {
         if self.role == Role::Leader {
             context.cancel_timer(HEARTBEAT_TIMER)?;
+            context.cancel_timer(QUORUM_TIMER)?;
             self.reset_election_timer(context)?;
             self.next_index.clear();
             self.match_index.clear();

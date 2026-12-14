@@ -66,10 +66,11 @@ tags: [chronos]
   this note split.
 - **A parallel Rust port** ([ADR-0041](../05-decisions/0041-rust-port.md), in
   `rust/`, chosen 2026-12-14): R1 (the engine), R2 (the network), R3 (the
-  Raft core), and R4 (replication, client commands, partitions) done;
-  `ordering`, both `flood` demos, `raft`, `replicate`, and both `partition`
-  placements match their Java fixtures byte for byte, and `stale-leader` with
-  every option off matches the Java jar. The Java project is unchanged and authoritative.
+  Raft core), R4 (replication, client commands, partitions), and R5 (PreVote
+  and CheckQuorum) done; `ordering`, both `flood` demos, `raft`,
+  `replicate`, both `partition` placements (also with `prevote=on`), and
+  `stale-leader prevote=on checkquorum=on` match their Java fixtures byte for
+  byte. The Java project is unchanged and authoritative.
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.

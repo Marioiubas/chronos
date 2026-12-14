@@ -9,7 +9,9 @@ mod tests;
 mod values;
 
 pub use cluster::RaftCluster;
-pub use node::{RaftNode, ELECTION_TIMER, HEARTBEAT_TIMER, MAX_ENTRIES_PER_MESSAGE, NOOP};
+pub use node::{
+    RaftNode, ELECTION_TIMER, HEARTBEAT_TIMER, MAX_ENTRIES_PER_MESSAGE, NOOP, QUORUM_TIMER,
+};
 pub use values::{
     LogEntry, LogPosition, Membership, Raft, RaftBody, RaftConfig, RaftNote, RaftState, Role,
 };
