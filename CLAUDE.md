@@ -30,8 +30,9 @@ what a client has seen (ADR-0036, EXP-0040); v1.26 a time axis in the
 laboratory (ADR-0037, EXP-0041); v1.27 disk faults (ADR-0038, EXP-0042); v1.28
 replayable runs from files (ADR-0039, EXP-0043); v1.29 ready to defend (ADR-0040:
 a core study path, a code map, the presentation refreshed, no new behaviour).
-**No milestone is in progress.** The next needs the owner's choice (the backlog
-lists candidates).
+**In progress:** a parallel Rust port in `rust/` (ADR-0041, chosen 2026-12-14), std
+only, each command checked byte for byte against the Java fixtures (`cargo test
+--release` in `rust/`); the Java project stays authoritative and unchanged.
 Each needs an ADR first. The user has authorized
 autonomous progress through the roadmap and pushing the work branch; finish and
 verify each milestone before starting the next. Future package descriptions are
