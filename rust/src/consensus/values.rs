@@ -70,22 +70,65 @@ impl fmt::Display for RaftState {
     }
 }
 
-/// One log entry: the term its leader appended it in and its command. Client requests, memberships, and times
-/// come with the milestones that add them (ADR-0041).
+/// A client request's identity (ADR-0016): its client and number. Floors (ADR-0022), registered sessions (ADR-0023),
+/// predecessors (ADR-0028), and seen indexes (ADR-0036) come with the milestones that port them (ADR-0041); until then
+/// each is Java's 0 or empty, which its `toString` omits, and the order is Java's: client, then number.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct RequestId {
+    client: NodeId,
+    sequence: i64,
+}
+
+impl RequestId {
+    pub fn new(client: NodeId, sequence: i64) -> Result<RequestId> {
+        if sequence < 1 {
+            return argument("Sequence numbers start at 1");
+        }
+        Ok(RequestId { client, sequence })
+    }
+
+    pub fn client(&self) -> NodeId {
+        self.client
+    }
+
+    pub fn sequence(&self) -> i64 {
+        self.sequence
+    }
+}
+
+impl fmt::Display for RequestId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}#{}", self.client, self.sequence)
+    }
+}
+
+/// One log entry: the term its leader appended it in, its command, and the client request it came from, if any
+/// (ADR-0016). Memberships and times come with the milestones that add them (ADR-0041).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LogEntry {
     term: i64,
     command: String,
+    request: Option<RequestId>,
 }
 
 impl LogEntry {
     pub fn new(term: i64, command: impl Into<String>) -> Result<LogEntry> {
+        LogEntry::with_request(term, command, None)
+    }
+
+    /// An entry from a client request, or from none.
+    pub fn with_request(
+        term: i64,
+        command: impl Into<String>,
+        request: Option<RequestId>,
+    ) -> Result<LogEntry> {
         if term < 1 {
             return argument("Log entries are created in terms >= 1");
         }
         Ok(LogEntry {
             term,
             command: command.into(),
+            request,
         })
     }
 
@@ -96,11 +139,19 @@ impl LogEntry {
     pub fn command(&self) -> &str {
         &self.command
     }
+
+    pub fn request(&self) -> Option<RequestId> {
+        self.request
+    }
 }
 
 impl fmt::Display for LogEntry {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "LogEntry[term={}, command={}]", self.term, self.command)
+        write!(f, "LogEntry[term={}, command={}", self.term, self.command)?;
+        if let Some(request) = self.request {
+            write!(f, ", request={request}")?;
+        }
+        f.write_str("]")
     }
 }
 
@@ -360,16 +411,28 @@ pub enum RaftNote {
         term: i64,
         command: String,
     },
-    /// A server applied the entry at `index` to its state machine.
+    /// A server applied the entry at `index`: it ran the command unless the entry's request was a duplicate its
+    /// session had already executed (ADR-0016).
     Applied {
         index: i64,
         term: i64,
         command: String,
+        request: Option<RequestId>,
+        duplicate: bool,
     },
     /// A non-leader refused a client command; `leader_hint` is the leader it knows.
     CommandRejected {
         command: String,
         leader_hint: Option<NodeId>,
+    },
+    /// A client's write succeeded after `attempts` requests (ADR-0016).
+    CommandCompleted {
+        command: String,
+        attempts: i32,
+    },
+    /// A client gave a write up, at most once (ADR-0016).
+    CommandAbandoned {
+        command: String,
     },
 }
 
@@ -399,11 +462,26 @@ impl fmt::Display for RaftNote {
                 index,
                 term,
                 command,
+                request,
+                duplicate,
             } => {
                 write!(
                     f,
-                    "EntryApplied[index={index}, term={term}, command={command}]"
+                    "EntryApplied[index={index}, term={term}, command={command}"
+                )?;
+                if let Some(request) = request {
+                    write!(f, ", request={request}, duplicate={duplicate}")?;
+                }
+                f.write_str("]")
+            }
+            RaftNote::CommandCompleted { command, attempts } => {
+                write!(
+                    f,
+                    "CommandCompleted[command={command}, attempts={attempts}]"
                 )
+            }
+            RaftNote::CommandAbandoned { command } => {
+                write!(f, "CommandAbandoned[command={command}]")
             }
         }
     }
@@ -451,6 +529,19 @@ pub enum RaftBody {
     ClientCommand {
         command: String,
     },
+    /// A client on the network asks for a write (ADR-0016); floors, sessions, predecessors, and seen indexes come
+    /// later (ADR-0041).
+    ClientRequest {
+        sequence: i64,
+        command: String,
+    },
+    /// A server's answer to a client request: applied by the leader that names itself, or refused with the leader
+    /// the server knows.
+    ClientReply {
+        sequence: i64,
+        applied: bool,
+        leader_hint: Option<NodeId>,
+    },
 }
 
 impl RaftBody {
@@ -462,7 +553,9 @@ impl RaftBody {
             | RaftBody::PreVoteReply { term, .. }
             | RaftBody::AppendEntries { term, .. }
             | RaftBody::AppendReply { term, .. } => *term,
-            RaftBody::ClientCommand { .. } => 0,
+            RaftBody::ClientCommand { .. }
+            | RaftBody::ClientRequest { .. }
+            | RaftBody::ClientReply { .. } => 0,
         }
     }
 
@@ -534,6 +627,29 @@ impl RaftBody {
                 require_probe(*probe)?;
             }
             RaftBody::ClientCommand { .. } => {}
+            RaftBody::ClientRequest { sequence, command } => {
+                if *sequence < 1 {
+                    return argument("Sequence numbers start at 1");
+                }
+                if server_made(command) {
+                    return argument(format!("Only servers make {command} entries"));
+                }
+                if command == KEEPALIVE {
+                    return argument("Only a registered client keeps its session alive");
+                }
+            }
+            RaftBody::ClientReply {
+                sequence,
+                applied,
+                leader_hint,
+            } => {
+                if *sequence < 1 {
+                    return argument("Sequence numbers start at 1");
+                }
+                if *applied && leader_hint.is_none() {
+                    return argument("An applied or expired request is answered by its leader");
+                }
+            }
         }
         Ok(self)
     }
@@ -597,6 +713,18 @@ impl fmt::Display for RaftBody {
                 probe_text(*probe)
             ),
             RaftBody::ClientCommand { command } => write!(f, "ClientCommand[command={command}]"),
+            RaftBody::ClientRequest { sequence, command } => {
+                write!(f, "ClientRequest[sequence={sequence}, command={command}]")
+            }
+            RaftBody::ClientReply {
+                sequence,
+                applied,
+                leader_hint,
+            } => write!(
+                f,
+                "ClientReply[sequence={sequence}, applied={applied}, leaderHint={}]",
+                Named(*leader_hint)
+            ),
         }
     }
 }
@@ -609,6 +737,18 @@ impl MessageBody for RaftBody {
             _ => 0,
         }
     }
+}
+
+/// The commands of entries servers make themselves, which no client sends: the no-op, a configuration entry, and
+/// a registration (ADR-0023).
+pub const NOOP: &str = "noop";
+pub const CONFIG: &str = "config";
+pub const REGISTER: &str = "register";
+/// A registered client's keep-alive (ADR-0023).
+pub const KEEPALIVE: &str = "keepalive";
+
+pub fn server_made(command: &str) -> bool {
+    command == NOOP || command == CONFIG || command == REGISTER
 }
 
 /// The key-value view of applied commands (ADR-0018): `key=value` sets the key named before the first `=`; a

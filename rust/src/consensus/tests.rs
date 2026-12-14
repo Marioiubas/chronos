@@ -1,6 +1,7 @@
 //! Tests ported from the Java Raft tests: `RaftNodeTest` (one real server, n1, against scripted peers) for the core
-//! algorithm with client commands (R4), `RaftValuesTest` for the values and the invariant monitor, and sweeps of
-//! the election, replication, partition, and stale-leader demos. Cases for options and later features come with
+//! algorithm with client commands (R4), PreVote and CheckQuorum (R5), and client requests (R6), `RaftValuesTest` for
+//! the values and the invariant monitor, and sweeps of the election, replication, partition, and stale-leader demos.
+//! The client's own cases are in `client_tests.rs`. Cases for options and later features come with
 //! the milestones that port them; Java's case of a foreign message body has no Rust form, since a server's messages
 //! are one closed type.
 
@@ -82,12 +83,12 @@ fn append_reply(term: i64, success: bool, match_index: i64) -> RaftBody {
 }
 
 /// A message a scripted peer sends at tick `at` (at >= 1).
-type Planned = (i64, NodeId, RaftBody);
+pub(super) type Planned = (i64, NodeId, RaftBody);
 
 /// Sends its plan via timers and records what it receives.
-struct Peer {
-    plan: Vec<Planned>,
-    received: Rc<RefCell<Vec<String>>>,
+pub(super) struct Peer {
+    pub(super) plan: Vec<Planned>,
+    pub(super) received: Rc<RefCell<Vec<String>>>,
 }
 
 impl NodeBehavior<Raft> for Peer {
@@ -1031,6 +1032,8 @@ fn applied(tick: u64, node: u32, index: i64, term: i64, command: &str) -> TraceE
             index,
             term,
             command: command.to_string(),
+            request: None,
+            duplicate: false,
         },
     )
 }
@@ -1307,6 +1310,7 @@ fn state_monitor_compares_servers_at_the_same_index() {
             .iter()
             .map(|(k, v)| (k.to_string(), v.to_string()))
             .collect(),
+        sessions: BTreeMap::new(),
         executed,
     };
     let applied = BTreeMap::from([(N1, 2), (N2, 2), (N3, 1)]);
@@ -2089,4 +2093,300 @@ fn option_demos_keep_the_invariants_across_seeds_and_repeat() {
             }
         }
     }
+}
+
+// ADR-0016 (R6): clients on the network. Ported from RaftNodeTest's client cases; n4 is a scripted client, never a
+// server.
+
+const SERVERS: [NodeId; 3] = [N1, N2, N3];
+
+fn from_client(term: i64, command: &str, sequence: i64) -> LogEntry {
+    LogEntry::with_request(term, command, Some(RequestId::new(N4, sequence).unwrap())).unwrap()
+}
+
+fn client_request(sequence: i64, command: &str) -> RaftBody {
+    RaftBody::ClientRequest {
+        sequence,
+        command: command.to_string(),
+    }
+}
+
+#[test]
+fn non_leaders_answer_clients_with_their_hint() {
+    let mut c = cluster_of(
+        4,
+        &SERVERS,
+        patient(),
+        vec![],
+        vec![
+            (
+                N4,
+                vec![
+                    (1, N1, client_request(1, "a")),
+                    (4, N1, client_request(2, "b")),
+                ],
+            ),
+            (
+                N2,
+                vec![
+                    (2, N1, append(1, 0, 0, vec![], 0)),
+                    (7, N1, client_request(1, "c")),
+                ],
+            ),
+        ],
+    );
+    c.run_until(6).unwrap();
+    // No leader known yet, then n2: a refusal carries what n1 knows, and nothing is appended.
+    assert_eq!(
+        c.received_of_kind(N4, "ClientReply"),
+        strings(&[
+            "t=3 ClientReply[sequence=1, applied=false, leaderHint=null]",
+            "t=6 ClientReply[sequence=2, applied=false, leaderHint=n2]",
+        ])
+    );
+    assert_eq!(c.log(), vec![]);
+    assert_eq!(c.observed(rejected_notes), Vec::<String>::new());
+    // A member is never a client.
+    assert_eq!(
+        c.run_until(9),
+        Err(Error::Argument("Client request from server n2".into()))
+    );
+}
+
+#[test]
+fn leader_appends_requests_and_sessions_ignore_a_repeat() {
+    // n1 leads term 1 from t=7; the client sends request 1 twice, then request 2 with the same command.
+    let mut c = cluster_of(
+        4,
+        &SERVERS,
+        prompt(),
+        vec![],
+        vec![
+            (
+                N2,
+                vote_then_answer(vec![(12, N1, append_reply(1, true, 4))]),
+            ),
+            (
+                N4,
+                vec![
+                    (8, N1, client_request(1, "a")),
+                    (9, N1, client_request(1, "a")),
+                    (10, N1, client_request(2, "a")),
+                ],
+            ),
+        ],
+    );
+    c.run_until(12).unwrap();
+    assert_eq!(
+        c.log(),
+        vec![
+            e(1, NOOP),
+            from_client(1, "a", 1),
+            from_client(1, "a", 1),
+            from_client(1, "a", 2)
+        ]
+    );
+    assert_eq!(c.received_of_kind(N4, "ClientReply"), Vec::<String>::new());
+    c.run_until(14).unwrap();
+    // Committed at t=13: the repeat of request 1 is ignored; request 2 runs, although its command is the same.
+    assert_eq!(c.applied(), strings(&[NOOP, "a", "a"]));
+    assert_eq!(c.subject.borrow().applied_index(), 4);
+    assert_eq!(
+        c.observed(applied_notes),
+        strings(&[
+            "t=13 EntryApplied[index=1, term=1, command=noop]",
+            "t=13 EntryApplied[index=2, term=1, command=a, request=n4#1, duplicate=false]",
+            "t=13 EntryApplied[index=3, term=1, command=a, request=n4#1, duplicate=true]",
+            "t=13 EntryApplied[index=4, term=1, command=a, request=n4#2, duplicate=false]",
+        ])
+    );
+    // The leader that appended them answers each, the ignored repeat included.
+    assert_eq!(
+        c.received_of_kind(N4, "ClientReply"),
+        strings(&[
+            "t=14 ClientReply[sequence=1, applied=true, leaderHint=n1]",
+            "t=14 ClientReply[sequence=1, applied=true, leaderHint=n1]",
+            "t=14 ClientReply[sequence=2, applied=true, leaderHint=n1]",
+        ])
+    );
+    let state = c.subject.borrow().applied_state();
+    assert_eq!(
+        state.to_string(),
+        "AppliedState[values={}, sessions={n4=[1, 2]}, floors={}, registered={}, executed=3]"
+    );
+}
+
+#[test]
+fn later_leader_commits_a_request_without_answering() {
+    // As in leader_commits_earlier_terms_only_through_its_noop, but the term-1 entry came from client n4.
+    let mut c = cluster_of(
+        4,
+        &SERVERS,
+        prompt(),
+        vec![],
+        vec![
+            (
+                N2,
+                vec![(1, N1, append(1, 0, 0, vec![from_client(1, "old", 1)], 0))],
+            ),
+            (
+                N3,
+                vec![
+                    (9, N1, vote_reply(2, true)),
+                    (12, N1, append_reply(2, true, 2)),
+                ],
+            ),
+        ],
+    );
+    c.run_until(15).unwrap();
+    assert_eq!(c.state(), state(2, Role::Leader, Some(N1), Some(N1)));
+    assert_eq!(c.applied(), strings(&["old", NOOP]));
+    // n1 never received that request, so it has nobody to answer.
+    assert_eq!(c.received(N4), Vec::<String>::new());
+}
+
+#[test]
+fn followers_apply_silently_and_rebuild_sessions_after_recovery() {
+    let mut c = cluster_of(
+        4,
+        &SERVERS,
+        patient(),
+        vec![],
+        vec![(
+            N2,
+            vec![
+                (
+                    2,
+                    N1,
+                    append(
+                        1,
+                        0,
+                        0,
+                        vec![from_client(1, "a", 1), from_client(1, "a", 1)],
+                        2,
+                    ),
+                ),
+                (8, N1, append(1, 2, 1, vec![], 2)),
+            ],
+        )],
+    );
+    c.network.schedule_crash(SimTime::at(5), N1).unwrap();
+    c.network.schedule_recover(SimTime::at(7), N1).unwrap();
+    c.run_until(10).unwrap();
+    // After the recovery the session is empty again, so the log replays to the same decisions.
+    assert_eq!(
+        c.observed(applied_notes),
+        strings(&[
+            "t=3 EntryApplied[index=1, term=1, command=a, request=n4#1, duplicate=false]",
+            "t=3 EntryApplied[index=2, term=1, command=a, request=n4#1, duplicate=true]",
+            "t=9 EntryApplied[index=1, term=1, command=a, request=n4#1, duplicate=false]",
+            "t=9 EntryApplied[index=2, term=1, command=a, request=n4#1, duplicate=true]",
+        ])
+    );
+    assert_eq!(c.applied(), strings(&["a"]));
+    assert_eq!(c.subject.borrow().applied_index(), 2);
+    assert_eq!(c.received(N4), Vec::<String>::new());
+    assert_eq!(violations(c.network.trace(), 3), Vec::<String>::new());
+}
+
+#[test]
+fn client_values_check_and_print_as_java_does() {
+    assert_eq!(
+        RequestId::new(N4, 0),
+        Err(Error::Argument("Sequence numbers start at 1".into()))
+    );
+    assert_eq!(RequestId::new(N4, 2).unwrap().to_string(), "n4#2");
+    assert!(RequestId::new(N3, 9).unwrap() < RequestId::new(N4, 1).unwrap());
+    assert!(RequestId::new(N4, 2).unwrap() < RequestId::new(N4, 3).unwrap());
+    assert_eq!(
+        from_client(1, "a", 1).to_string(),
+        "LogEntry[term=1, command=a, request=n4#1]"
+    );
+    assert_ne!(from_client(1, "a", 1), e(1, "a"));
+    assert_eq!(
+        client_request(1, "x=1").checked().unwrap().to_string(),
+        "ClientRequest[sequence=1, command=x=1]"
+    );
+    for (body, message) in [
+        (client_request(0, "a"), "Sequence numbers start at 1"),
+        (client_request(1, NOOP), "Only servers make noop entries"),
+        (
+            client_request(1, "register"),
+            "Only servers make register entries",
+        ),
+        (
+            client_request(1, KEEPALIVE),
+            "Only a registered client keeps its session alive",
+        ),
+        (
+            RaftBody::ClientReply {
+                sequence: 1,
+                applied: true,
+                leader_hint: None,
+            },
+            "An applied or expired request is answered by its leader",
+        ),
+    ] {
+        assert_eq!(body.checked(), Err(Error::Argument(message.into())));
+    }
+    let refusal = RaftBody::ClientReply {
+        sequence: 2,
+        applied: false,
+        leader_hint: None,
+    };
+    assert_eq!(
+        refusal.to_string(),
+        "ClientReply[sequence=2, applied=false, leaderHint=null]"
+    );
+    assert_eq!(refusal.term(), 0);
+    assert_eq!(
+        RaftNote::CommandCompleted {
+            command: "a".into(),
+            attempts: 2
+        }
+        .to_string(),
+        "CommandCompleted[command=a, attempts=2]"
+    );
+    assert_eq!(
+        RaftNote::CommandAbandoned {
+            command: "a".into()
+        }
+        .to_string(),
+        "CommandAbandoned[command=a]"
+    );
+}
+
+#[test]
+fn the_monitor_catches_a_request_run_twice_or_ignored_unrun() {
+    let request = Some(RequestId::new(N4, 1).unwrap());
+    let applied = |tick, node, index, duplicate| {
+        observed(
+            tick,
+            node,
+            RaftNote::Applied {
+                index,
+                term: 1,
+                command: "a".into(),
+                request,
+                duplicate,
+            },
+        )
+    };
+    let twice = vec![applied(1, 1, 1, false), applied(2, 1, 2, false)];
+    assert_eq!(
+        violations(&twice, 3),
+        strings(&["t=2 n1: executed request n4#1 again at index 2"])
+    );
+    let unrun = vec![applied(1, 1, 1, true)];
+    assert_eq!(
+        violations(&unrun, 3),
+        strings(&["t=1 n1: ignored request n4#1 at index 1 without having executed it"])
+    );
+    // A recovered incarnation replays its log from an empty session.
+    let replayed = vec![
+        applied(1, 1, 1, false),
+        recovered(2, 1),
+        applied(3, 1, 1, false),
+    ];
+    assert_eq!(violations(&replayed, 3), Vec::<String>::new());
 }

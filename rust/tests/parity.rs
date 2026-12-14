@@ -207,3 +207,50 @@ fn stale_leader_with_pre_vote_and_check_quorum() {
         "stale-leader-prevote-checkquorum.trace",
     );
 }
+
+#[test]
+fn client_exactly_once() {
+    check(&["client", "exactly-once"], "client-exactly-once.trace");
+}
+
+#[test]
+fn client_at_least_once() {
+    check(&["client", "at-least-once"], "client-at-least-once.trace");
+}
+
+#[test]
+fn client_at_most_once() {
+    check(&["client", "at-most-once"], "client-at-most-once.trace");
+}
+
+/// The client demo refuses what Java refuses, with its messages, and names the options the port lacks.
+#[test]
+fn the_client_demo_checks_its_options_as_in_java() {
+    for (args, message) in [
+        (
+            &["client"][..],
+            "The client demo needs at-most-once, at-least-once, or exactly-once",
+        ),
+        (
+            &["client", "twice"],
+            "Expected at-most-once, at-least-once, or exactly-once but got twice",
+        ),
+        (
+            &["client", "exactly-once", "prevote=maybe"],
+            "Expected prevote=on or prevote=off but got prevote=maybe",
+        ),
+        (
+            &["client", "at-most-once", "expiry=60"],
+            "Not yet ported to Rust: client at-most-once expiry=60 (ADR-0041); the Java program runs it.",
+        ),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(Some(2), output.status.code(), "{args:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
+        assert!(output.stdout.is_empty());
+    }
+}

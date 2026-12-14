@@ -1,0 +1,750 @@
+//! Tests ported from Java's `RaftClientTest` (R6, ADR-0016): one real client (n4) against scripted servers n1 to n3
+//! that answer by plan, every link of latency 1. The cases for reads, windows, floors, FIFO order, and home servers
+//! come with the milestones that port those features (ADR-0041); `outcomes_follow_each_write` is Java's
+//! `outcomesFollowEachOperation` with its read left out.
+
+use super::client::Client;
+use super::tests::{Peer, Planned};
+use super::*;
+use crate::core::{NodeId, SimTime};
+use crate::error::{Error, Result};
+use crate::network::{NetworkConditions, NodeBehavior, SimulatedNetwork, Topology, TraceEvent};
+use std::cell::RefCell;
+use std::collections::BTreeMap;
+use std::rc::Rc;
+
+const N1: NodeId = NodeId::of(1);
+const N2: NodeId = NodeId::of(2);
+const N3: NodeId = NodeId::of(3);
+const N4: NodeId = NodeId::of(4);
+const N5: NodeId = NodeId::of(5);
+const SERVERS: [NodeId; 3] = [N1, N2, N3];
+
+struct Setup {
+    network: SimulatedNetwork<Raft>,
+    client: Rc<RefCell<RaftClient>>,
+    servers: BTreeMap<NodeId, Rc<RefCell<Vec<String>>>>,
+}
+
+impl Setup {
+    fn run_until(&mut self, ticks: u64) -> Result<u64> {
+        self.network.run_until(SimTime::at(ticks), 1000)
+    }
+
+    /// What every server received, as `nX t=T body`, in server order.
+    fn requests(&self) -> Vec<String> {
+        self.servers
+            .iter()
+            .flat_map(|(id, received)| {
+                received
+                    .borrow()
+                    .iter()
+                    .map(|line| format!("{id} {line}"))
+                    .collect::<Vec<_>>()
+            })
+            .collect()
+    }
+
+    /// The client's observations, with their tick.
+    fn notes(&self) -> Vec<String> {
+        self.network
+            .trace()
+            .iter()
+            .filter_map(|event| match event {
+                TraceEvent::Observed(time, node, note) if *node == N4 => {
+                    Some(format!("t={} {note}", time.ticks()))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The client's timer firings, as `t=T name`.
+    fn timers(&self) -> Vec<String> {
+        self.network
+            .trace()
+            .iter()
+            .filter_map(|event| match event {
+                TraceEvent::TimerFired(time, node, name) if *node == N4 => {
+                    Some(format!("t={} {name}", time.ticks()))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn outcomes(&self) -> Vec<Outcome> {
+        let client = self.client.borrow();
+        (0..client.operations().len())
+            .map(|position| client.outcome(position).unwrap())
+            .collect()
+    }
+}
+
+/// n4 is the client; every other node of `size` is scripted.
+fn setup(size: i32, client: RaftClient, plans: Vec<(NodeId, Vec<Planned>)>) -> Setup {
+    let client = Rc::new(RefCell::new(client));
+    let mut plans: BTreeMap<NodeId, Vec<Planned>> = plans.into_iter().collect();
+    let mut servers = BTreeMap::new();
+    let mut network = SimulatedNetwork::new(
+        Topology::full_mesh(size, 1).unwrap(),
+        |id| -> Box<dyn NodeBehavior<Raft>> {
+            if id == N4 {
+                return Box::new(Client(Rc::clone(&client)));
+            }
+            let received = Rc::new(RefCell::new(Vec::new()));
+            servers.insert(id, Rc::clone(&received));
+            Box::new(Peer {
+                plan: plans.remove(&id).unwrap_or_default(),
+                received,
+            })
+        },
+        NetworkConditions::FIXED,
+    );
+    network.start().unwrap();
+    Setup {
+        network,
+        client,
+        servers,
+    }
+}
+
+fn client(mode: Mode, timeout: i64, commands: &[&str]) -> RaftClient {
+    RaftClient::new(
+        &SERVERS,
+        commands,
+        ClientPolicy::of(mode, 1, timeout).unwrap(),
+    )
+    .unwrap()
+}
+
+fn refused(sequence: i64, hint: Option<NodeId>) -> RaftBody {
+    RaftBody::ClientReply {
+        sequence,
+        applied: false,
+        leader_hint: hint,
+    }
+}
+
+fn applied(sequence: i64, leader: NodeId) -> RaftBody {
+    RaftBody::ClientReply {
+        sequence,
+        applied: true,
+        leader_hint: Some(leader),
+    }
+}
+
+fn strings(lines: &[&str]) -> Vec<String> {
+    lines.iter().map(|line| line.to_string()).collect()
+}
+
+#[test]
+fn completes_in_order_and_follows_the_leader() {
+    // n2, not the server asked, answers that the leader (n2) applied it: the next command goes to n2.
+    let mut s = setup(
+        4,
+        client(Mode::ExactlyOnce, 10, &["a", "b"]),
+        vec![(N2, vec![(3, N4, applied(1, N2)), (6, N4, applied(2, N2))])],
+    );
+    s.run_until(40).unwrap();
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=2 ClientRequest[sequence=1, command=a]",
+            "n2 t=5 ClientRequest[sequence=2, command=b]",
+        ])
+    );
+    assert_eq!(
+        s.notes(),
+        strings(&[
+            "t=4 CommandCompleted[command=a, attempts=1]",
+            "t=7 CommandCompleted[command=b, attempts=1]",
+        ])
+    );
+}
+
+#[test]
+fn refusals_follow_the_hint_or_the_next_server() {
+    // n1 points to n3; n3 knows no leader, so the client goes on to the server after n3: n1.
+    let mut s = setup(
+        4,
+        client(Mode::ExactlyOnce, 10, &["a"]),
+        vec![
+            (
+                N1,
+                vec![(2, N4, refused(1, Some(N3))), (6, N4, applied(1, N1))],
+            ),
+            (N3, vec![(4, N4, refused(1, None))]),
+        ],
+    );
+    s.run_until(40).unwrap();
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=2 ClientRequest[sequence=1, command=a]",
+            "n1 t=6 ClientRequest[sequence=1, command=a]",
+            "n3 t=4 ClientRequest[sequence=1, command=a]",
+        ])
+    );
+    assert_eq!(
+        s.notes(),
+        strings(&["t=7 CommandCompleted[command=a, attempts=3]"])
+    );
+}
+
+#[test]
+fn timeouts_try_the_next_server_with_the_same_number() {
+    let mut s = setup(4, client(Mode::ExactlyOnce, 5, &["a"]), vec![]);
+    s.run_until(18).unwrap();
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=2 ClientRequest[sequence=1, command=a]",
+            "n1 t=17 ClientRequest[sequence=1, command=a]",
+            "n2 t=7 ClientRequest[sequence=1, command=a]",
+            "n3 t=12 ClientRequest[sequence=1, command=a]",
+        ])
+    );
+    assert_eq!(s.notes(), Vec::<String>::new());
+}
+
+#[test]
+fn at_least_once_retries_with_new_numbers_and_accepts_any_of_them() {
+    // Request 1 times out at t=6; request 2 goes to n2. The late success for request 1 completes the command, and
+    // n2's success for request 2 is then an answer about an earlier command.
+    let mut s = setup(
+        4,
+        client(Mode::AtLeastOnce, 5, &["a"]),
+        vec![
+            (N1, vec![(8, N4, applied(1, N1))]),
+            (N2, vec![(9, N4, applied(2, N2))]),
+        ],
+    );
+    s.run_until(40).unwrap();
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=2 ClientRequest[sequence=1, command=a]",
+            "n2 t=7 ClientRequest[sequence=2, command=a]",
+        ])
+    );
+    assert_eq!(
+        s.notes(),
+        strings(&["t=9 CommandCompleted[command=a, attempts=2]"])
+    );
+}
+
+#[test]
+fn at_most_once_gives_up_on_a_refusal_or_a_timeout() {
+    let mut s = setup(
+        4,
+        client(Mode::AtMostOnce, 5, &["a", "b", "c"]),
+        vec![
+            (N1, vec![(2, N4, refused(1, Some(N2)))]),
+            (N3, vec![(10, N4, applied(3, N3))]),
+        ],
+    );
+    s.run_until(40).unwrap();
+    // a is refused (go to the hint, n2), b times out (go to the next server, n3), c succeeds.
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=2 ClientRequest[sequence=1, command=a]",
+            "n2 t=4 ClientRequest[sequence=2, command=b]",
+            "n3 t=9 ClientRequest[sequence=3, command=c]",
+        ])
+    );
+    assert_eq!(
+        s.notes(),
+        strings(&[
+            "t=3 CommandAbandoned[command=a]",
+            "t=8 CommandAbandoned[command=b]",
+            "t=11 CommandCompleted[command=c, attempts=1]",
+        ])
+    );
+}
+
+#[test]
+fn stale_answers_are_ignored() {
+    // Request 1 to n1 times out at t=6 and goes to n2. n1's late refusal (pointing to n3) no longer matters, and a
+    // second success for request 1 arrives after the client has moved on to b.
+    let mut s = setup(
+        4,
+        client(Mode::ExactlyOnce, 5, &["a", "b"]),
+        vec![
+            (N1, vec![(7, N4, refused(1, Some(N3)))]),
+            (N2, vec![(8, N4, applied(1, N2)), (10, N4, applied(1, N2))]),
+        ],
+    );
+    s.run_until(12).unwrap();
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=2 ClientRequest[sequence=1, command=a]",
+            "n2 t=7 ClientRequest[sequence=1, command=a]",
+            "n2 t=10 ClientRequest[sequence=2, command=b]",
+        ])
+    );
+    assert_eq!(
+        s.notes(),
+        strings(&["t=9 CommandCompleted[command=a, attempts=2]"])
+    );
+}
+
+#[test]
+fn validates_its_setup_and_what_reaches_it() {
+    let policy = ClientPolicy::of(Mode::ExactlyOnce, 1, 5).unwrap();
+    let distinct = Err(Error::Argument(
+        "Servers must be a non-empty set of distinct nodes".into(),
+    ));
+    assert_eq!(RaftClient::new(&[], &["a"], policy).map(|_| ()), distinct);
+    assert_eq!(
+        RaftClient::new(&[N1, N1], &["a"], policy).map(|_| ()),
+        distinct
+    );
+    assert_eq!(
+        RaftClient::new(&SERVERS, &["a", "a"], policy).map(|_| ()),
+        Err(Error::Argument(
+            "A client's commands must be distinct: a".into()
+        ))
+    );
+    for reserved in [NOOP, "config", "register", KEEPALIVE] {
+        assert_eq!(
+            RaftClient::new(&SERVERS, &[reserved], policy).map(|_| ()),
+            Err(Error::Argument(format!(
+                "A client's commands exclude the reserved {reserved}"
+            )))
+        );
+    }
+    // Reads come with ADR-0018's milestone: refused, never imitated.
+    assert!(matches!(
+        RaftClient::new(&SERVERS, &["?x"], policy),
+        Err(Error::State(_))
+    ));
+    let ticks = Err(Error::Argument(
+        "Start and timeout are at least one tick".into(),
+    ));
+    assert_eq!(ClientPolicy::of(Mode::ExactlyOnce, 0, 5), ticks);
+    assert_eq!(ClientPolicy::of(Mode::ExactlyOnce, 1, 0), ticks);
+    let sorted = RaftClient::new(&[N3, N1, N2], &["a"], policy).unwrap();
+    assert_eq!(sorted.servers(), &SERVERS);
+    assert_eq!(sorted.operations(), &strings(&["a"]));
+    assert_eq!(sorted.mode(), Mode::ExactlyOnce);
+    // A client with nothing to send stays silent.
+    let mut idle = setup(4, client(Mode::ExactlyOnce, 5, &[]), vec![]);
+    idle.run_until(20).unwrap();
+    assert_eq!(idle.requests(), Vec::<String>::new());
+    // A client may not be one of its own servers.
+    let own = RaftClient::new(&[N1, N4], &["a"], policy).unwrap();
+    let mut own_server = setup(4, own, vec![]);
+    assert_eq!(
+        own_server.run_until(1),
+        Err(Error::State("n4 cannot be its own server".into()))
+    );
+    // It keeps nothing on disk, so it refuses to recover.
+    let mut crashed = setup(4, client(Mode::ExactlyOnce, 5, &["a"]), vec![]);
+    crashed.network.schedule_crash(SimTime::at(3), N4).unwrap();
+    crashed
+        .network
+        .schedule_recover(SimTime::at(4), N4)
+        .unwrap();
+    assert_eq!(
+        crashed.run_until(5),
+        Err(Error::State(
+            "A client does not recover from a crash (ADR-0016)".into()
+        ))
+    );
+    // Only replies from its servers reach it.
+    let mut foreign = setup(
+        4,
+        client(Mode::ExactlyOnce, 5, &["a"]),
+        vec![(
+            N1,
+            vec![(
+                1,
+                N4,
+                RaftBody::ClientRequest {
+                    sequence: 1,
+                    command: "x".into(),
+                },
+            )],
+        )],
+    );
+    assert_eq!(
+        foreign.run_until(3),
+        Err(Error::Argument(
+            "Not a client reply: ClientRequest[sequence=1, command=x]".into()
+        ))
+    );
+    let mut stranger = setup(
+        5,
+        client(Mode::ExactlyOnce, 5, &["a"]),
+        vec![(N5, vec![(1, N4, applied(1, N5))])],
+    );
+    assert_eq!(
+        stranger.run_until(3),
+        Err(Error::Argument("Reply from non-server n5".into()))
+    );
+    assert_eq!(
+        Mode::parse("twice"),
+        Err(Error::Argument(
+            "Expected at-most-once, at-least-once, or exactly-once but got twice".into()
+        ))
+    );
+    for mode in Mode::ALL {
+        assert_eq!(Mode::parse(mode.label()), Ok(mode));
+    }
+}
+
+#[test]
+fn inputs_queue_behind_the_current_write() {
+    // Java's inputsQueueBehindTheCurrentOperation with writes only: before the start tick an input only queues;
+    // after it, inputs wait for the operation in progress.
+    let policy = ClientPolicy::of(Mode::ExactlyOnce, 5, 10).unwrap();
+    let mut s = setup(
+        4,
+        RaftClient::new(&SERVERS, &["a"], policy).unwrap(),
+        vec![(
+            N1,
+            vec![
+                (6, N4, applied(1, N1)),
+                (8, N4, applied(2, N1)),
+                (10, N4, applied(3, N1)),
+            ],
+        )],
+    );
+    let input = |command: &str| RaftBody::ClientCommand {
+        command: command.into(),
+    };
+    s.network
+        .schedule_input(SimTime::at(2), N4, input("c"))
+        .unwrap();
+    s.network
+        .schedule_input(SimTime::at(6), N4, input("b"))
+        .unwrap();
+    s.run_until(40).unwrap();
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=6 ClientRequest[sequence=1, command=a]",
+            "n1 t=8 ClientRequest[sequence=2, command=c]",
+            "n1 t=10 ClientRequest[sequence=3, command=b]",
+        ])
+    );
+    // An idle client sends an input at once.
+    let mut idle = setup(4, RaftClient::new(&SERVERS, &[], policy).unwrap(), vec![]);
+    idle.network
+        .schedule_input(SimTime::at(3), N4, input("y"))
+        .unwrap();
+    idle.run_until(4).unwrap();
+    assert_eq!(
+        idle.requests(),
+        strings(&["n1 t=4 ClientRequest[sequence=1, command=y]"])
+    );
+    // A write may not come twice, as input either.
+    let mut twice = setup(
+        4,
+        RaftClient::new(&SERVERS, &["a"], policy).unwrap(),
+        vec![],
+    );
+    twice
+        .network
+        .schedule_input(SimTime::at(2), N4, input("a"))
+        .unwrap();
+    assert_eq!(
+        twice.run_until(3),
+        Err(Error::Argument(
+            "A client's commands must be distinct: a".into()
+        ))
+    );
+}
+
+#[test]
+fn outcomes_follow_each_write() {
+    // At most once, one at a time: n1 refuses a (t=3, abandoned), n2 applies b (t=5), and c goes unanswered until its
+    // timer, named request with a window of 1, fires at t=10 and abandons it.
+    let mut s = setup(
+        4,
+        client(Mode::AtMostOnce, 5, &["a", "b", "c"]),
+        vec![
+            (N1, vec![(2, N4, refused(1, Some(N2)))]),
+            (N2, vec![(4, N4, applied(2, N2))]),
+        ],
+    );
+    use Outcome::*;
+    assert_eq!(s.outcomes(), vec![Waiting, Waiting, Waiting]);
+    s.run_until(2).unwrap();
+    assert_eq!(s.outcomes(), vec![Outstanding, Waiting, Waiting]);
+    assert_eq!(s.client.borrow().outstanding(), vec![0]);
+    s.run_until(12).unwrap();
+    assert_eq!(s.outcomes(), vec![Abandoned, Completed, Abandoned]);
+    assert_eq!(s.client.borrow().started(), 3);
+    assert_eq!(s.timers(), strings(&["t=1 start", "t=10 request"]));
+    assert_eq!(
+        s.client.borrow().outcome(3),
+        Err(Error::Argument("No operation 3 among 3".into()))
+    );
+}
+
+// Ported from Java's ClientScenarioTest. Its snapshot case (ADR-0020), metrics case (ADR-0016's columns in
+// experiments), and the even-cluster case, which starts servers from given logs, come with the milestones that port
+// those features (ADR-0041).
+
+mod scenario {
+    use crate::app::client::{self, COMMANDS};
+    use crate::app::raft;
+    use crate::consensus::{Mode, RaftConfig, RaftNote};
+    use crate::core::NodeId;
+    use crate::error::Error;
+    use crate::network::{Mesh, NetworkConditions, TraceEvent};
+
+    fn all() -> [RaftConfig; 4] {
+        let core = raft::config();
+        [
+            core,
+            RaftConfig {
+                pre_vote: true,
+                ..core
+            },
+            RaftConfig {
+                check_quorum: true,
+                ..core
+            },
+            RaftConfig {
+                pre_vote: true,
+                check_quorum: true,
+                ..core
+            },
+        ]
+    }
+
+    fn mesh(latency: i64) -> Mesh {
+        Mesh::uniform(latency).unwrap()
+    }
+
+    fn seeded(seed: i64) -> NetworkConditions {
+        NetworkConditions::seeded(seed, 0, 0).unwrap()
+    }
+
+    fn run(mode: Mode, config: RaftConfig, seed: i64) -> client::Run {
+        client::run(
+            mode,
+            raft::NODES,
+            &mesh(raft::LATENCY),
+            config,
+            seeded(seed),
+        )
+        .unwrap()
+    }
+
+    fn executions(run: &client::Run) -> Vec<usize> {
+        COMMANDS
+            .iter()
+            .map(|command| client::executions(&run.cluster, command))
+            .collect()
+    }
+
+    fn outcomes(run: &client::Run) -> Vec<&'static str> {
+        COMMANDS
+            .iter()
+            .map(|command| client::outcome(&run.cluster, command))
+            .collect()
+    }
+
+    fn ignored_copy_of_the_third_command(run: &client::Run) -> bool {
+        run.cluster.network().trace().iter().any(|event| {
+            matches!(event, TraceEvent::Observed(_, _, RaftNote::Applied { command, duplicate: true, .. })
+                if command == COMMANDS[2])
+        })
+    }
+
+    #[test]
+    fn the_leader_crashes_before_it_learns_of_the_majority() {
+        for mode in Mode::ALL {
+            for seed in 0..=4 {
+                let run = run(mode, raft::config(), seed);
+                let crashed = run.crashed.unwrap();
+                assert!(run.cluster.network().is_crashed(crashed));
+                // It held x=3 and never committed it.
+                assert_eq!(run.client, NodeId::of(6));
+                let node = run.cluster.node(crashed).unwrap();
+                let index = 1 + node
+                    .log()
+                    .iter()
+                    .position(|entry| entry.command() == COMMANDS[2])
+                    .unwrap() as i64;
+                assert!(node.commit_index() < index);
+                drop(node);
+                assert_eq!(run.cluster.violations().unwrap(), Vec::<String>::new());
+            }
+        }
+        // The default seed, checked by hand: x=3 reaches n1 at t=58 and the followers at t=60.
+        let run = run(Mode::ExactlyOnce, raft::config(), 0);
+        assert_eq!(run.crashed, Some(NodeId::of(1)));
+        assert_eq!(run.crash_at.ticks(), 61);
+    }
+
+    #[test]
+    fn exactly_once_executes_every_command_once() {
+        for config in all() {
+            for seed in 0..=4 {
+                let run = run(Mode::ExactlyOnce, config, seed);
+                assert_eq!(executions(&run), vec![1; 6]);
+                assert_eq!(outcomes(&run), vec!["completed"; 6]);
+                // The retry reached the new leader and was ignored there.
+                assert!(ignored_copy_of_the_third_command(&run));
+                assert_eq!(run.cluster.violations().unwrap(), Vec::<String>::new());
+            }
+        }
+    }
+
+    #[test]
+    fn at_least_once_executes_the_unanswered_command_twice() {
+        for config in all() {
+            for seed in 0..=4 {
+                let run = run(Mode::AtLeastOnce, config, seed);
+                assert_eq!(executions(&run), vec![1, 1, 2, 1, 1, 1]);
+                assert_eq!(outcomes(&run), vec!["completed"; 6]);
+                assert!(!ignored_copy_of_the_third_command(&run));
+                assert_eq!(run.cluster.violations().unwrap(), Vec::<String>::new());
+            }
+        }
+    }
+
+    #[test]
+    fn at_most_once_abandons_what_it_cannot_confirm() {
+        for config in all() {
+            for seed in 0..=4 {
+                let run = run(Mode::AtMostOnce, config, seed);
+                // x=3 was executed, but the client gave up on it; nothing ran twice.
+                assert_eq!(outcomes(&run)[2], "abandoned");
+                assert_eq!(executions(&run)[2], 1);
+                assert!(executions(&run).iter().all(|&count| count <= 1));
+                assert_eq!(run.cluster.violations().unwrap(), Vec::<String>::new());
+            }
+        }
+        let run = run(Mode::AtMostOnce, raft::config(), 0);
+        assert_eq!(
+            outcomes(&run),
+            vec![
+                "completed",
+                "completed",
+                "abandoned",
+                "abandoned",
+                "abandoned",
+                "completed"
+            ]
+        );
+        assert_eq!(executions(&run), vec![1, 1, 1, 0, 0, 1]);
+    }
+
+    #[test]
+    fn runs_on_other_cluster_sizes() {
+        for nodes in [3, 7] {
+            let run = client::run(
+                Mode::AtLeastOnce,
+                nodes,
+                &mesh(raft::LATENCY),
+                raft::config(),
+                seeded(1),
+            )
+            .unwrap();
+            assert_eq!(run.cluster.members().len(), nodes as usize);
+            assert_eq!(run.client, NodeId::of(nodes as u32 + 1));
+            assert_eq!(executions(&run), vec![1, 1, 2, 1, 1, 1]);
+            assert_eq!(run.cluster.violations().unwrap(), Vec::<String>::new());
+        }
+        assert_eq!(
+            client::run(
+                Mode::ExactlyOnce,
+                2,
+                &mesh(raft::LATENCY),
+                raft::config(),
+                seeded(0)
+            )
+            .map(|_| ()),
+            Err(Error::Argument(
+                "raft-client needs at least 3 nodes, not 2".into()
+            ))
+        );
+    }
+
+    #[test]
+    fn rendering_repeats_and_summarizes() {
+        let render =
+            |mode, config| client::render(mode, &mesh(raft::LATENCY), config, seeded(0)).unwrap();
+        let first = render(Mode::AtLeastOnce, raft::config());
+        assert_eq!(first, render(Mode::AtLeastOnce, raft::config()));
+        assert!(first[0].starts_with("# chronos-trace/"));
+        assert!(first[0].contains(" scenario=raft-client-at-least-once nodes=6 "));
+        assert_eq!(
+            first.last().unwrap(),
+            "# client n6 mode=at-least-once crash=n1@61 commands=x=1:completed:executed=1,\
+             x=2:completed:executed=1,x=3:completed:executed=2,x=4:completed:executed=1,x=5:completed:executed=1,\
+             x=6:completed:executed=1 leaders=term1:n1,term2:n2 converged=no invariants=ok"
+        );
+        let options = render(Mode::ExactlyOnce, all()[3]);
+        assert!(options[0].contains(" scenario=raft-client-exactly-once-prevote-checkquorum "));
+        // Only members get a node line; the client has its own summary.
+        assert_eq!(
+            first
+                .iter()
+                .filter(|line| line.starts_with("# node "))
+                .count(),
+            5
+        );
+    }
+
+    /// ADR-0017: the crash comes one tick after a majority stores the third command. With one tick of latency the
+    /// followers' acknowledgements arrive at that tick and are delivered first, so the leader commits and answers
+    /// before it crashes and nothing is retried twice. From two ticks up the crash wins, as the demo intends.
+    #[test]
+    fn the_crash_rule_needs_two_ticks_of_latency() {
+        for seed in 1..=6 {
+            let fast = client::run(
+                Mode::AtLeastOnce,
+                raft::NODES,
+                &mesh(1),
+                raft::config(),
+                seeded(seed),
+            )
+            .unwrap();
+            assert_eq!(client::executions(&fast.cluster, "x=3"), 1);
+            assert_eq!(client::outcome(&fast.cluster, "x=3"), "completed");
+            assert!(fast.crashed.is_some());
+            for latency in [2, 3] {
+                let slow = client::run(
+                    Mode::AtLeastOnce,
+                    raft::NODES,
+                    &mesh(latency),
+                    raft::config(),
+                    seeded(seed),
+                )
+                .unwrap();
+                assert_eq!(client::executions(&slow.cluster, "x=3"), 2);
+                assert_eq!(slow.cluster.violations().unwrap(), Vec::<String>::new());
+            }
+        }
+    }
+
+    /// Beyond Java's cases: every mode over seeds and faults keeps the invariants and repeats exactly.
+    #[test]
+    fn the_client_demo_keeps_the_invariants_across_seeds_and_repeats() {
+        for mode in Mode::ALL {
+            for seed in 0..15 {
+                for (jitter, loss) in [(0, 0), (3, 150), (6, 400)] {
+                    let conditions = NetworkConditions::seeded(seed, jitter, loss).unwrap();
+                    let render =
+                        || client::render(mode, &mesh(raft::LATENCY), raft::config(), conditions);
+                    let first = render().unwrap();
+                    let verdict = first.last().unwrap();
+                    assert!(
+                        verdict.ends_with("invariants=ok"),
+                        "{mode} seed={seed} jitter={jitter} loss={loss}: {verdict}"
+                    );
+                    assert_eq!(first, render().unwrap());
+                }
+            }
+        }
+    }
+}

@@ -1,12 +1,13 @@
 //! A Raft cluster on the simulated network (ADR-0008): one [`RaftNode`] per server, every one an initial member,
-//! started at once.
+//! and the clients given to [`RaftCluster::with_clients`] on their own nodes (ADR-0016), started at once.
 
-use super::invariants::{self, AppliedState};
+use super::client::{Client, RaftClient};
+use super::invariants;
 use super::node::{RaftNode, Server};
-use super::values::{LogEntry, Membership, Raft, RaftConfig, Role};
+use super::values::{Listed, LogEntry, Membership, Raft, RaftConfig, Role};
 use crate::core::NodeId;
 use crate::error::{argument, Result};
-use crate::network::{NetworkConditions, SimulatedNetwork, Topology};
+use crate::network::{NetworkConditions, NodeBehavior, SimulatedNetwork, Topology};
 use std::cell::{Ref, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
@@ -14,6 +15,7 @@ use std::rc::Rc;
 pub struct RaftCluster {
     network: SimulatedNetwork<Raft>,
     nodes: BTreeMap<NodeId, Rc<RefCell<RaftNode>>>,
+    clients: BTreeMap<NodeId, Rc<RefCell<RaftClient>>>,
     bootstrap: Membership,
     config: RaftConfig,
 }
@@ -26,7 +28,33 @@ impl RaftCluster {
         config: RaftConfig,
         conditions: NetworkConditions,
     ) -> Result<RaftCluster> {
-        let servers: BTreeSet<NodeId> = topology.nodes().iter().copied().collect();
+        RaftCluster::with_clients(topology, config, conditions, BTreeMap::new())
+    }
+
+    /// Like [`new`](Self::new), with `clients` on their nodes (ADR-0016); every other node is a server. Each client
+    /// must know exactly the servers. Only the servers' clocks drift: a client's stays exact (ADR-0029).
+    pub fn with_clients(
+        topology: Topology,
+        config: RaftConfig,
+        conditions: NetworkConditions,
+        clients: BTreeMap<NodeId, RaftClient>,
+    ) -> Result<RaftCluster> {
+        let mut servers: BTreeSet<NodeId> = topology.nodes().iter().copied().collect();
+        for id in clients.keys() {
+            servers.remove(id);
+        }
+        let listed: Vec<NodeId> = servers.iter().copied().collect();
+        for (&id, client) in &clients {
+            if !topology.contains(id) {
+                return argument(format!("Client on unknown node {id}"));
+            }
+            if client.servers() != listed.as_slice() {
+                return argument(format!(
+                    "Client {id} must know exactly the servers {}",
+                    Listed(&listed)
+                ));
+            }
+        }
         if servers.is_empty() {
             return argument("At least one server must be an initial member");
         }
@@ -36,18 +64,28 @@ impl RaftCluster {
             let node = RaftNode::new(config, &servers, bootstrap.clone(), Vec::new())?;
             nodes.insert(id, Rc::new(RefCell::new(node)));
         }
-        let shared = nodes.clone();
+        let clients: BTreeMap<NodeId, Rc<RefCell<RaftClient>>> = clients
+            .into_iter()
+            .map(|(id, client)| (id, Rc::new(RefCell::new(client))))
+            .collect();
+        let shared_nodes = nodes.clone();
+        let shared_clients = clients.clone();
         let mut network = SimulatedNetwork::new(
             topology,
-            |id| Box::new(Server(Rc::clone(&shared[&id]))),
+            |id| -> Box<dyn NodeBehavior<Raft>> {
+                match shared_clients.get(&id) {
+                    Some(client) => Box::new(Client(Rc::clone(client))),
+                    None => Box::new(Server(Rc::clone(&shared_nodes[&id]))),
+                }
+            },
             conditions,
         );
-        let ids: Vec<NodeId> = servers.iter().copied().collect();
-        network.drift_clocks(&ids)?;
+        network.drift_clocks(&listed)?;
         network.start()?;
         Ok(RaftCluster {
             network,
             nodes,
+            clients,
             bootstrap,
             config,
         })
@@ -66,6 +104,14 @@ impl RaftCluster {
             Some(node) => Ok(node.borrow()),
             None => argument(format!("Unknown node {id}")),
         }
+    }
+
+    /// The clients, by node (ADR-0016).
+    pub fn clients(&self) -> BTreeMap<NodeId, Ref<'_, RaftClient>> {
+        self.clients
+            .iter()
+            .map(|(&id, client)| (id, client.borrow()))
+            .collect()
     }
 
     pub fn members(&self) -> Vec<NodeId> {
@@ -186,13 +232,7 @@ impl RaftCluster {
         for (&id, node) in &self.nodes {
             let node = node.borrow();
             applied.insert(id, node.applied_index());
-            states.insert(
-                id,
-                AppliedState {
-                    values: node.values().clone(),
-                    executed: node.executed_count(),
-                },
-            );
+            states.insert(id, node.applied_state());
         }
         all.extend(invariants::state_violations(&applied, &states)?);
         Ok(all)

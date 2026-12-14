@@ -1,11 +1,12 @@
 //! Raft invariants over a trace (ADR-0008, ADR-0009), as Java's `RaftInvariants` checks them: evidence about one
 //! observed run, not a proof for all runs. The port checks what the notes it has can show: election safety, term
 //! monotonicity, vote discipline, leader legitimacy, pre-vote keeps the term, one leadership per term,
-//! state-machine safety, and apply order over the trace; log matching and leader completeness over the final logs;
-//! and equal state machines at equal applied indexes. The checks of notes the port does not make yet (transfers,
-//! configuration entries, snapshots, sessions, reads, disks) come with the milestones that add those notes.
+//! state-machine safety, apply order, and each request run at most once per incarnation (ADR-0016) over the trace;
+//! log matching and leader completeness over the final logs; and equal state machines at equal applied indexes. The
+//! checks of notes the port does not make yet (transfers, configuration entries, snapshots, registered sessions,
+//! reads, disks) come with the milestones that add those notes.
 
-use super::values::{LogEntry, Membership, Raft, RaftNote, RaftState, Role};
+use super::values::{LogEntry, Membership, Raft, RaftNote, RaftState, RequestId, Role};
 use crate::core::{NodeId, SimTime};
 use crate::error::{argument, Result};
 use crate::network::TraceEvent;
@@ -37,12 +38,15 @@ pub fn violations(
                     index,
                     term,
                     command,
+                    request,
+                    duplicate,
                 },
             ) => checker.on_applied(
                 *time,
                 *node,
                 *index,
-                LogEntry::new(*term, command.as_str())?,
+                LogEntry::with_request(*term, command.as_str(), *request)?,
+                *duplicate,
             ),
             TraceEvent::Recovered(_, node) => checker.on_recovered(*node),
             _ => {}
@@ -122,11 +126,13 @@ pub fn log_violations(
     Ok(errors)
 }
 
-/// ADR-0034: a server's state machine as the final-state check compares it. Sessions come with ADR-0016's
-/// milestone; until then they print empty, as Java prints a server's that saw no client.
+/// ADR-0034: a server's state machine as the final-state check compares it: the key-value state, the numbers each
+/// client's implicit session executed (ADR-0016), and how many commands it executed. Floors (ADR-0022) and registered
+/// sessions (ADR-0023) print empty until their milestones, as Java prints them for a server that saw none.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppliedState {
     pub values: BTreeMap<String, String>,
+    pub sessions: BTreeMap<NodeId, BTreeSet<i64>>,
     pub executed: i64,
 }
 
@@ -137,10 +143,19 @@ impl fmt::Display for AppliedState {
             .iter()
             .map(|(k, v)| format!("{k}={v}"))
             .collect();
+        let sessions: Vec<String> = self
+            .sessions
+            .iter()
+            .map(|(client, numbers)| {
+                let numbers: Vec<String> = numbers.iter().map(i64::to_string).collect();
+                format!("{client}=[{}]", numbers.join(", "))
+            })
+            .collect();
         write!(
             f,
-            "AppliedState[values={{{}}}, sessions={{}}, floors={{}}, registered={{}}, executed={}]",
+            "AppliedState[values={{{}}}, sessions={{{}}}, floors={{}}, registered={{}}, executed={}]",
             values.join(", "),
+            sessions.join(", "),
             self.executed
         )
     }
@@ -207,11 +222,16 @@ fn applied_entries(trace: &[TraceEvent<Raft>]) -> Result<BTreeMap<i64, LogEntry>
                 index,
                 term,
                 command,
+                request,
+                ..
             },
         ) = event
         {
             if !applied.contains_key(index) {
-                applied.insert(*index, LogEntry::new(*term, command.as_str())?);
+                applied.insert(
+                    *index,
+                    LogEntry::with_request(*term, command.as_str(), *request)?,
+                );
             }
         }
     }
@@ -284,6 +304,8 @@ struct TraceChecker {
     votes: BTreeMap<i64, BTreeMap<NodeId, NodeId>>,
     applied: BTreeMap<i64, LogEntry>,
     next_apply: BTreeMap<NodeId, i64>,
+    /// Each node incarnation's executed client requests (ADR-0016).
+    executed: BTreeMap<NodeId, BTreeSet<RequestId>>,
 }
 
 impl TraceChecker {
@@ -374,7 +396,14 @@ impl TraceChecker {
         Ok(())
     }
 
-    fn on_applied(&mut self, time: SimTime, node: NodeId, index: i64, entry: LogEntry) {
+    fn on_applied(
+        &mut self,
+        time: SimTime,
+        node: NodeId,
+        index: i64,
+        entry: LogEntry,
+        duplicate: bool,
+    ) {
         let at = at(time, node);
         let expected = self.next_apply.get(&node).copied().unwrap_or(1);
         if index != expected {
@@ -383,6 +412,20 @@ impl TraceChecker {
             ));
         }
         self.next_apply.insert(node, index + 1);
+        // ADR-0016: each incarnation runs a request at most once, and ignores one only after running it.
+        if let Some(request) = entry.request() {
+            let requests = self.executed.entry(node).or_default();
+            if !duplicate && !requests.insert(request) {
+                self.errors.push(format!(
+                    "{at}executed request {request} again at index {index}"
+                ));
+            }
+            if duplicate && requests.insert(request) {
+                self.errors.push(format!(
+                    "{at}ignored request {request} at index {index} without having executed it"
+                ));
+            }
+        }
         match self.applied.get(&index) {
             None => {
                 self.applied.insert(index, entry);
@@ -396,6 +439,7 @@ impl TraceChecker {
 
     fn on_recovered(&mut self, node: NodeId) {
         self.next_apply.remove(&node);
+        self.executed.remove(&node);
     }
 }
 

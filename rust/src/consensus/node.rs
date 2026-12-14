@@ -1,11 +1,13 @@
 //! One Raft server (ADR-0008, ADR-0009): leader election, log replication, commitment, and applying committed
-//! entries, as Java's `RaftNode` does them, with PreVote (ADR-0012) and CheckQuorum (ADR-0013). The methods keep the
-//! Java names and order so the two can be read side by side; the other options (snapshots, memberships, sessions,
-//! reads, disks) come with the milestones that port them (ADR-0041).
+//! entries, as Java's `RaftNode` does them, with PreVote (ADR-0012), CheckQuorum (ADR-0013), and clients on the
+//! network with implicit sessions (ADR-0016). The methods keep the Java names and order so the two can be read side by
+//! side; the other options (snapshots, memberships, registered sessions, reads, disks) come with the milestones that
+//! port them (ADR-0041).
 
+use super::invariants::AppliedState;
 use super::values::{
     apply_command, LogEntry, LogPosition, Membership, Raft, RaftBody, RaftConfig, RaftNote,
-    RaftState, Role,
+    RaftState, RequestId, Role, NOOP,
 };
 use crate::core::{NodeId, SimTime};
 use crate::error::{argument, exact, state, Result};
@@ -18,7 +20,6 @@ pub const ELECTION_TIMER: &str = "election";
 pub const HEARTBEAT_TIMER: &str = "heartbeat";
 /// A leader's CheckQuorum period; started only with CheckQuorum (ADR-0013).
 pub const QUORUM_TIMER: &str = "quorum";
-pub const NOOP: &str = "noop";
 /// At most this many entries in one AppendEntries.
 pub const MAX_ENTRIES_PER_MESSAGE: usize = 16;
 
@@ -54,6 +55,9 @@ pub struct RaftNode {
     /// The commands this incarnation executed, in order, and the key-value state they built (ADR-0018).
     state_machine: Vec<String>,
     values: BTreeMap<String, String>,
+    /// ADR-0016: the numbers each client's implicit session has executed, part of the state machine, so that a
+    /// retry with the same number is ignored. Floors (ADR-0022) and registered sessions (ADR-0023) come later.
+    sessions: BTreeMap<NodeId, BTreeSet<i64>>,
     /// The last time this server heard from a leader, by its own clock.
     last_leader_contact: Option<SimTime>,
     // Leader state.
@@ -107,6 +111,7 @@ impl RaftNode {
             membership_index: 0,
             state_machine: Vec::new(),
             values: BTreeMap::new(),
+            sessions: BTreeMap::new(),
             last_leader_contact: None,
             next_index: BTreeMap::new(),
             match_index: BTreeMap::new(),
@@ -170,6 +175,15 @@ impl RaftNode {
 
     pub fn membership(&self) -> &Membership {
         &self.membership
+    }
+
+    /// ADR-0034: this server's state machine now, for the final-state check.
+    pub fn applied_state(&self) -> AppliedState {
+        AppliedState {
+            values: self.values.clone(),
+            sessions: self.sessions.clone(),
+            executed: self.executed_count(),
+        }
     }
 
     pub fn on_start(&mut self, context: &mut Context<'_>) -> Result<()> {
@@ -249,6 +263,15 @@ impl RaftNode {
     ) -> Result<()> {
         let body = message.body();
         let sender = message.source();
+        match body {
+            RaftBody::ClientRequest { sequence, command } => {
+                return self.on_client_request(context, sender, *sequence, command);
+            }
+            RaftBody::ClientCommand { .. } | RaftBody::ClientReply { .. } => {
+                return argument(format!("Not a Raft message: {body}"));
+            }
+            _ => {}
+        }
         if !self.servers.contains(&sender) {
             return argument(format!("Message from {sender}, which is not a server"));
         }
@@ -326,9 +349,9 @@ impl RaftNode {
                 match_index,
                 ..
             } => self.on_append_reply(context, sender, *term, *success, *match_index)?,
-            RaftBody::ClientCommand { .. } => {
-                return argument(format!("Not a server message: {body}"));
-            }
+            RaftBody::ClientCommand { .. }
+            | RaftBody::ClientRequest { .. }
+            | RaftBody::ClientReply { .. } => unreachable!("client messages are handled above"),
         }
         self.observe(context);
         Ok(())
@@ -349,7 +372,31 @@ impl RaftNode {
             });
             return Ok(());
         }
-        self.append_as_leader(context, command)?;
+        self.append_as_leader(context, command, None)?;
+        self.replicate_to_all(context)
+    }
+
+    /// ADR-0016: a leader appends the request; anyone else answers with its leader hint.
+    fn on_client_request(
+        &mut self,
+        context: &mut Context<'_>,
+        client: NodeId,
+        sequence: i64,
+        command: &str,
+    ) -> Result<()> {
+        if self.servers.contains(&client) {
+            return argument(format!("Client request from server {client}"));
+        }
+        if self.role != Role::Leader {
+            let reply = RaftBody::ClientReply {
+                sequence,
+                applied: false,
+                leader_hint: self.leader,
+            };
+            return self.send(context, client, reply);
+        }
+        let id = RequestId::new(client, sequence)?;
+        self.append_as_leader(context, command, Some(id))?;
         self.replicate_to_all(context)
     }
 
@@ -651,7 +698,7 @@ impl RaftNode {
             self.next_index.insert(peer, self.last_index() + 1);
             self.match_index.insert(peer, 0);
         }
-        self.append_as_leader(context, NOOP)?;
+        self.append_as_leader(context, NOOP, None)?;
         self.replicate_to_all(context)?;
         context.start_timer(HEARTBEAT_TIMER, self.config.heartbeat_interval)?;
         self.heard_since_check.clear();
@@ -691,8 +738,14 @@ impl RaftNode {
     }
 
     /// Appends an entry of this term, notes it, and commits it at once if this leader alone is a majority.
-    fn append_as_leader(&mut self, context: &mut Context<'_>, command: &str) -> Result<()> {
-        self.log.push(LogEntry::new(self.current_term, command)?);
+    fn append_as_leader(
+        &mut self,
+        context: &mut Context<'_>,
+        command: &str,
+        request: Option<RequestId>,
+    ) -> Result<()> {
+        self.log
+            .push(LogEntry::with_request(self.current_term, command, request)?);
         context.observe(RaftNote::Appended {
             index: self.last_index(),
             term: self.current_term,
@@ -755,19 +808,43 @@ impl RaftNode {
         Ok(())
     }
 
-    /// Apply committed entries in index order to the state machine, noting each.
+    /// Apply committed entries in index order to the state machine, noting each. A request its client's session has
+    /// already executed is ignored (ADR-0016). The leader that appended a request's entry, which is an entry of its
+    /// own term, answers the client.
     fn apply(&mut self, context: &mut Context<'_>) -> Result<()> {
         while self.last_applied < self.commit_index {
             self.last_applied += 1;
             let index = self.last_applied;
             let entry = self.entry_at(index)?.clone();
-            self.state_machine.push(entry.command().to_string());
-            apply_command(&mut self.values, entry.command());
+            let runs = match entry.request() {
+                Some(request) => self
+                    .sessions
+                    .entry(request.client())
+                    .or_default()
+                    .insert(request.sequence()),
+                None => true,
+            };
+            if runs {
+                self.state_machine.push(entry.command().to_string());
+                apply_command(&mut self.values, entry.command());
+            }
             context.observe(RaftNote::Applied {
                 index,
                 term: entry.term(),
                 command: entry.command().to_string(),
+                request: entry.request(),
+                duplicate: !runs,
             });
+            if let Some(request) = entry.request() {
+                if self.role == Role::Leader && entry.term() == self.current_term {
+                    let reply = RaftBody::ClientReply {
+                        sequence: request.sequence(),
+                        applied: true,
+                        leader_hint: Some(context.self_id()),
+                    };
+                    self.send(context, request.client(), reply)?;
+                }
+            }
         }
         Ok(())
     }
@@ -775,6 +852,7 @@ impl RaftNode {
     /// The state machine as a recovery starts it: empty, applied and committed through the snapshot (none yet).
     fn load_snapshot_state(&mut self) {
         self.values.clear();
+        self.sessions.clear();
         self.state_machine.clear();
         self.commit_index = self.snapshot_index();
         self.last_applied = self.snapshot_index();
