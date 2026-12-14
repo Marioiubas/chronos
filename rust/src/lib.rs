@@ -2,6 +2,7 @@
 //! against the Java golden fixtures (ADR-0041). The modules mirror the Java packages and their dependency rules.
 
 pub mod app;
+pub mod consensus;
 pub mod core;
 pub mod error;
 pub mod network;

@@ -325,8 +325,8 @@ plans record.
 
 - [ ] **A parallel Rust port**, [ADR-0041](../05-decisions/0041-rust-port.md):
   `rust/`, std only, each command checked byte for byte against the Java
-  fixtures. R1 (engine, `ordering`) and R2 (network, `flood`) done; next R3
-  (Raft elections, `raft`).
+  fixtures. R1 (engine, `ordering`), R2 (network, `flood`), and R3 (Raft core,
+  `raft`) done; next R4 (clients, `replicate`, partitions).
 
 ## Open owner and course items
 

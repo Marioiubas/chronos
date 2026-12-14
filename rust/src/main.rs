@@ -45,9 +45,9 @@ fn main() -> ExitCode {
     let options = args.get(1..).unwrap_or(&[]);
     // As in Java, the command line is checked before anything runs, so a usage error never masks a run failure.
     let selected = match select(demo, options) {
-        Ok(Some(selected)) => selected,
-        Ok(None) => {
-            eprintln!("Not yet ported to Rust: {demo} (ADR-0041); the Java program runs it.");
+        Ok(Selection::Run(selected)) => selected,
+        Ok(Selection::Unported(what)) => {
+            eprintln!("Not yet ported to Rust: {what} (ADR-0041); the Java program runs it.");
             return ExitCode::from(2);
         }
         Err(error) => {
@@ -68,15 +68,31 @@ fn main() -> ExitCode {
 type Command = Box<dyn FnOnce() -> Result<()>>;
 
 /// The command for a demo and its options, validated; `None` for a command not yet ported.
-fn select(demo: &str, options: &[String]) -> Result<Option<Command>> {
-    Ok(Some(match demo {
+/// What a command line selects: a command to run, or one the port does not run yet, named as given.
+enum Selection {
+    Run(Command),
+    Unported(String),
+}
+
+fn select(demo: &str, options: &[String]) -> Result<Selection> {
+    Ok(Selection::Run(match demo {
         "flood" => {
             let conditions = app::flood::conditions(options)?;
             Box::new(move || print(app::flood::render(conditions)?))
         }
+        "raft" => {
+            let raft = app::raft::raft_options(options)?;
+            if !raft.unported.is_empty() {
+                return Ok(Selection::Unported(format!(
+                    "raft {}",
+                    raft.unported.join(" ")
+                )));
+            }
+            Box::new(move || print(app::raft::render(&raft.mesh, raft.config, raft.conditions)?))
+        }
         "ordering" if options.is_empty() => Box::new(ordering_demo),
         "ordering" => return Err(Error::Argument("The ordering demo takes no options".into())),
-        _ => return Ok(None),
+        _ => return Ok(Selection::Unported(demo.to_string())),
     }))
 }
 

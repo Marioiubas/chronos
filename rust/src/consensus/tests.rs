@@ -1,0 +1,1206 @@
+//! Tests ported from the Java Raft tests: `RaftNodeTest` (one real server, n1, against scripted peers) for the core
+//! algorithm, `RaftValuesTest` for the values and the invariant monitor, and a sweep of the election demo. Cases
+//! for options, client commands, and other features come with the milestones that port them; Java's case of a
+//! foreign message body has no Rust form, since a server's messages are one closed type.
+
+use super::invariants::{self, AppliedState};
+use super::node::Server;
+use super::*;
+use crate::core::{NodeId, SimTime};
+use crate::error::Error;
+use crate::network::{
+    Message, NetworkConditions, NodeBehavior, NodeContext, SimulatedNetwork, Topology, TraceEvent,
+};
+use std::cell::RefCell;
+use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
+
+const N1: NodeId = NodeId::of(1);
+const N2: NodeId = NodeId::of(2);
+const N3: NodeId = NodeId::of(3);
+const N4: NodeId = NodeId::of(4);
+
+fn config(min: i64, max: i64, heartbeat: i64) -> RaftConfig {
+    RaftConfig::new(min, max, heartbeat).unwrap()
+}
+
+fn patient() -> RaftConfig {
+    config(50, 60, 10)
+}
+
+/// n1 times out at exactly t=6 after any reset and heartbeats every 4 ticks as leader.
+fn prompt() -> RaftConfig {
+    config(6, 6, 4)
+}
+
+fn e(term: i64, command: &str) -> LogEntry {
+    LogEntry::new(term, command).unwrap()
+}
+
+fn entries(commands: &[&str]) -> Vec<LogEntry> {
+    commands.iter().map(|command| e(1, command)).collect()
+}
+
+fn request_vote(term: i64, last_log_index: i64, last_log_term: i64) -> RaftBody {
+    RaftBody::RequestVote {
+        term,
+        last_log_index,
+        last_log_term,
+        transfer: false,
+    }
+}
+
+fn vote_reply(term: i64, granted: bool) -> RaftBody {
+    RaftBody::VoteReply { term, granted }
+}
+
+fn append(
+    term: i64,
+    prev_log_index: i64,
+    prev_log_term: i64,
+    entries: Vec<LogEntry>,
+    leader_commit: i64,
+) -> RaftBody {
+    RaftBody::AppendEntries {
+        term,
+        prev_log_index,
+        prev_log_term,
+        entries,
+        leader_commit,
+        probe: 0,
+    }
+}
+
+fn append_reply(term: i64, success: bool, match_index: i64) -> RaftBody {
+    RaftBody::AppendReply {
+        term,
+        success,
+        match_index,
+        probe: 0,
+    }
+}
+
+/// A message a scripted peer sends at tick `at` (at >= 1).
+type Planned = (i64, NodeId, RaftBody);
+
+/// Sends its plan via timers and records what it receives.
+struct Peer {
+    plan: Vec<Planned>,
+    received: Rc<RefCell<Vec<String>>>,
+}
+
+impl NodeBehavior<Raft> for Peer {
+    fn on_start(&mut self, context: &mut NodeContext<'_, Raft>) -> crate::error::Result<()> {
+        for (i, (at, _, _)) in self.plan.iter().enumerate() {
+            context.start_timer(&format!("send-{i}"), *at)?;
+        }
+        Ok(())
+    }
+
+    fn on_timer(
+        &mut self,
+        context: &mut NodeContext<'_, Raft>,
+        timer: &str,
+    ) -> crate::error::Result<()> {
+        let (_, to, body) = &self.plan[timer["send-".len()..].parse::<usize>().unwrap()];
+        context.send(*to, body.clone())
+    }
+
+    fn on_message(
+        &mut self,
+        context: &mut NodeContext<'_, Raft>,
+        message: &Message<RaftBody>,
+    ) -> crate::error::Result<()> {
+        let line = format!("t={} {}", context.now()?.ticks(), message.body());
+        self.received.borrow_mut().push(line);
+        Ok(())
+    }
+}
+
+struct Cluster {
+    network: SimulatedNetwork<Raft>,
+    subject: Rc<RefCell<RaftNode>>,
+    peers: BTreeMap<NodeId, Rc<RefCell<Vec<String>>>>,
+}
+
+impl Cluster {
+    fn run_until(&mut self, ticks: u64) -> crate::error::Result<u64> {
+        self.network.run_until(SimTime::at(ticks), 1000)
+    }
+
+    fn received(&self, peer: NodeId) -> Vec<String> {
+        self.peers[&peer].borrow().clone()
+    }
+
+    fn state(&self) -> RaftState {
+        self.subject.borrow().state()
+    }
+
+    fn log(&self) -> Vec<LogEntry> {
+        self.subject.borrow().log().to_vec()
+    }
+
+    fn applied(&self) -> Vec<String> {
+        self.subject.borrow().applied_commands().to_vec()
+    }
+
+    fn commit(&self) -> i64 {
+        self.subject.borrow().commit_index()
+    }
+
+    /// The notes of one kind, as the trace prints them.
+    fn observed(&self, kind: fn(&RaftNote) -> bool) -> Vec<String> {
+        self.network
+            .trace()
+            .iter()
+            .filter_map(|event| match event {
+                TraceEvent::Observed(time, _, note) if kind(note) => {
+                    Some(format!("t={} {note}", time.ticks()))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+}
+
+fn applied_notes(note: &RaftNote) -> bool {
+    matches!(note, RaftNote::Applied { .. })
+}
+
+fn appended_notes(note: &RaftNote) -> bool {
+    matches!(note, RaftNote::Appended { .. })
+}
+
+/// n1 is the RaftNode under test, a server among `members`; n2..nN are scripted peers. All links have latency 1.
+fn cluster_of(
+    size: i32,
+    members: &[NodeId],
+    config: RaftConfig,
+    log: Vec<LogEntry>,
+    plans: Vec<(NodeId, Vec<Planned>)>,
+) -> Cluster {
+    let servers: BTreeSet<NodeId> = members.iter().copied().collect();
+    let subject = Rc::new(RefCell::new(
+        RaftNode::new(
+            config,
+            &servers,
+            Membership::of(servers.iter().copied()),
+            log,
+        )
+        .unwrap(),
+    ));
+    let mut plans: BTreeMap<NodeId, Vec<Planned>> = plans.into_iter().collect();
+    let mut peers = BTreeMap::new();
+    let mut network = SimulatedNetwork::new(
+        Topology::full_mesh(size, 1).unwrap(),
+        |id| -> Box<dyn NodeBehavior<Raft>> {
+            if id == N1 {
+                return Box::new(Server(Rc::clone(&subject)));
+            }
+            let received = Rc::new(RefCell::new(Vec::new()));
+            peers.insert(id, Rc::clone(&received));
+            Box::new(Peer {
+                plan: plans.remove(&id).unwrap_or_default(),
+                received,
+            })
+        },
+        NetworkConditions::FIXED,
+    );
+    network.start().unwrap();
+    Cluster {
+        network,
+        subject,
+        peers,
+    }
+}
+
+fn cluster(
+    size: i32,
+    config: RaftConfig,
+    log: Vec<LogEntry>,
+    plans: Vec<(NodeId, Vec<Planned>)>,
+) -> Cluster {
+    let members: Vec<NodeId> = (1..=size as u32).map(NodeId::of).collect();
+    cluster_of(size, &members, config, log, plans)
+}
+
+fn state(term: i64, role: Role, voted_for: Option<NodeId>, leader: Option<NodeId>) -> RaftState {
+    RaftState {
+        term,
+        role,
+        voted_for,
+        leader,
+    }
+}
+
+fn strings(lines: &[&str]) -> Vec<String> {
+    lines.iter().map(|line| line.to_string()).collect()
+}
+
+/// The tick a received line starts with.
+fn tick(line: &str) -> u64 {
+    line[2..line.find(' ').unwrap()].parse().unwrap()
+}
+
+#[test]
+fn grants_at_most_one_vote_per_term() {
+    let mut c = cluster(
+        3,
+        patient(),
+        vec![],
+        vec![
+            (N2, vec![(1, N1, request_vote(1, 0, 0))]),
+            (N3, vec![(2, N1, request_vote(1, 0, 0))]),
+        ],
+    );
+    c.run_until(10).unwrap();
+    assert_eq!(
+        c.received(N2),
+        strings(&["t=3 VoteReply[term=1, granted=true]"])
+    );
+    assert_eq!(
+        c.received(N3),
+        strings(&["t=4 VoteReply[term=1, granted=false]"])
+    );
+    assert_eq!(c.state(), state(1, Role::Follower, Some(N2), None));
+}
+
+#[test]
+fn refuses_stale_terms_and_reports_its_own_term() {
+    let mut c = cluster(
+        3,
+        patient(),
+        vec![],
+        vec![
+            (N2, vec![(1, N1, request_vote(5, 0, 0))]),
+            (
+                N3,
+                vec![
+                    (2, N1, request_vote(3, 0, 0)),
+                    (3, N1, append(4, 0, 0, vec![], 0)),
+                ],
+            ),
+        ],
+    );
+    c.run_until(10).unwrap();
+    assert_eq!(
+        c.received(N2),
+        strings(&["t=3 VoteReply[term=5, granted=true]"])
+    );
+    assert_eq!(
+        c.received(N3),
+        strings(&[
+            "t=4 VoteReply[term=5, granted=false]",
+            "t=5 AppendReply[term=5, success=false, matchIndex=0]"
+        ])
+    );
+    assert_eq!(c.state(), state(5, Role::Follower, Some(N2), None));
+}
+
+#[test]
+fn refuses_candidates_with_less_up_to_date_logs() {
+    // n1's log ends at (index 1, term 2).
+    let mut c = cluster(
+        3,
+        patient(),
+        vec![e(2, "x")],
+        vec![
+            (N2, vec![(1, N1, request_vote(3, 5, 1))]),
+            (N3, vec![(2, N1, request_vote(3, 1, 2))]),
+        ],
+    );
+    c.run_until(10).unwrap();
+    assert_eq!(
+        c.received(N2),
+        strings(&["t=3 VoteReply[term=3, granted=false]"])
+    );
+    assert_eq!(
+        c.received(N3),
+        strings(&["t=4 VoteReply[term=3, granted=true]"])
+    );
+    assert_eq!(c.state(), state(3, Role::Follower, Some(N3), None));
+}
+
+#[test]
+fn candidate_steps_down_for_same_term_leader() {
+    // n1 times out at t=3 (term 1); n2 claims leadership of term 1 at t=4.
+    let mut c = cluster(
+        3,
+        config(3, 3, 1),
+        vec![],
+        vec![(N2, vec![(4, N1, append(1, 0, 0, vec![], 0))])],
+    );
+    c.run_until(5).unwrap();
+    // Still voted for itself in term 1 (a vote lasts the whole term), now following n2.
+    assert_eq!(c.state(), state(1, Role::Follower, Some(N1), Some(N2)));
+    c.run_until(6).unwrap();
+    assert_eq!(
+        c.received(N2),
+        strings(&[
+            "t=4 RequestVote[term=1, lastLogIndex=0, lastLogTerm=0]",
+            "t=6 AppendReply[term=1, success=true, matchIndex=0]"
+        ])
+    );
+}
+
+#[test]
+fn leader_steps_down_on_higher_term_and_stops_heartbeats() {
+    // n1 times out at t=3, n2's vote arrives at t=5 (2 of 3), n3 starts term 7 at t=9 with a log as up to date as
+    // n1's (which holds the term-1 no-op).
+    let mut c = cluster(
+        3,
+        config(3, 3, 1),
+        vec![],
+        vec![
+            (N2, vec![(4, N1, vote_reply(1, true))]),
+            (N3, vec![(8, N1, request_vote(7, 1, 1))]),
+        ],
+    );
+    c.run_until(5).unwrap();
+    assert_eq!(c.state().role, Role::Leader);
+    c.run_until(11).unwrap();
+    assert_eq!(c.state(), state(7, Role::Follower, Some(N3), None));
+    let mut last_heartbeat = 0;
+    for line in c.received(N2) {
+        if line.contains("AppendEntries") {
+            assert!(line.contains("AppendEntries[term=1"));
+            last_heartbeat = tick(&line);
+        }
+    }
+    // Heartbeats every tick from t=5 arrive one tick later; none are sent after stepping down at t=9.
+    assert!((9..=10).contains(&last_heartbeat));
+}
+
+#[test]
+fn stale_and_duplicate_votes_do_not_count() {
+    // Five members: n1 needs 3 distinct votes. It becomes a candidate at t=5.
+    let mut c = cluster(
+        5,
+        config(5, 5, 1),
+        vec![],
+        vec![
+            (
+                N2,
+                vec![(6, N1, vote_reply(1, true)), (7, N1, vote_reply(1, true))],
+            ),
+            (N3, vec![(6, N1, vote_reply(0, true))]),
+        ],
+    );
+    c.run_until(9).unwrap();
+    assert_eq!(c.state(), state(1, Role::Candidate, Some(N1), None));
+}
+
+#[test]
+fn majority_of_distinct_votes_elects_and_heartbeats_at_once() {
+    let mut c = cluster(
+        5,
+        config(5, 5, 1),
+        vec![],
+        vec![
+            (N2, vec![(6, N1, vote_reply(1, true))]),
+            (N3, vec![(6, N1, vote_reply(1, true))]),
+        ],
+    );
+    c.run_until(8).unwrap();
+    assert_eq!(c.state(), state(1, Role::Leader, Some(N1), Some(N1)));
+    // The new leader's first AppendEntries already carries its term-1 no-op.
+    assert_eq!(c.log(), vec![e(1, NOOP)]);
+    assert!(c.received(N4).contains(&format!(
+        "t=8 AppendEntries[term=1, prevLogIndex=0, prevLogTerm=0, entries=[{}], leaderCommit=0]",
+        e(1, NOOP)
+    )));
+}
+
+#[test]
+fn half_of_an_even_cluster_is_not_a_majority() {
+    // Four members: self + n2 is 2 of 4, a tie, not a majority; n3's vote at t=8 makes 3 of 4.
+    let mut c = cluster(
+        4,
+        config(5, 5, 1),
+        vec![],
+        vec![
+            (N2, vec![(6, N1, vote_reply(1, true))]),
+            (N3, vec![(8, N1, vote_reply(1, true))]),
+        ],
+    );
+    c.run_until(8).unwrap();
+    assert_eq!(c.state(), state(1, Role::Candidate, Some(N1), None));
+    c.run_until(9).unwrap();
+    assert_eq!(c.state(), state(1, Role::Leader, Some(N1), Some(N1)));
+}
+
+#[test]
+fn rejects_non_members_and_outsiders() {
+    let mut outsider = cluster_of(
+        3,
+        &[N1, N2],
+        patient(),
+        vec![],
+        vec![(N3, vec![(1, N1, request_vote(1, 0, 0))])],
+    );
+    assert_eq!(
+        outsider.run_until(5),
+        Err(Error::Argument(
+            "Message from n3, which is not a server".into()
+        ))
+    );
+    assert!(outsider.network.failed());
+    let only_n2: BTreeSet<NodeId> = [N2].into();
+    let mut not_a_member = SimulatedNetwork::new(
+        Topology::full_mesh(2, 1).unwrap(),
+        |_| -> Box<dyn NodeBehavior<Raft>> {
+            let node = RaftNode::new(patient(), &only_n2, Membership::of([N2]), vec![]).unwrap();
+            Box::new(Server(Rc::new(RefCell::new(node))))
+        },
+        NetworkConditions::FIXED,
+    );
+    not_a_member.start().unwrap();
+    assert_eq!(
+        not_a_member.run_until(SimTime::at(5), 100),
+        Err(Error::State("n1 is not one of the servers [n2]".into()))
+    );
+}
+
+#[test]
+fn follower_checks_consistency_before_appending() {
+    let mut c = cluster(
+        3,
+        patient(),
+        vec![],
+        vec![(
+            N2,
+            vec![
+                (1, N1, append(1, 0, 0, entries(&["a"]), 0)),
+                // A gap: n1 has no entry 2 yet.
+                (2, N1, append(1, 2, 1, entries(&["c"]), 0)),
+                // A term mismatch: n1's entry 1 has term 1, not 2.
+                (3, N1, append(1, 1, 2, entries(&["c"]), 0)),
+                (4, N1, append(1, 1, 1, entries(&["b"]), 0)),
+            ],
+        )],
+    );
+    c.run_until(10).unwrap();
+    assert_eq!(
+        c.received(N2),
+        strings(&[
+            "t=3 AppendReply[term=1, success=true, matchIndex=1]",
+            "t=4 AppendReply[term=1, success=false, matchIndex=0]",
+            "t=5 AppendReply[term=1, success=false, matchIndex=0]",
+            "t=6 AppendReply[term=1, success=true, matchIndex=2]"
+        ])
+    );
+    assert_eq!(c.log(), entries(&["a", "b"]));
+    assert_eq!(c.state(), state(1, Role::Follower, None, Some(N2)));
+}
+
+#[test]
+fn conflicts_are_replaced_but_reordered_messages_erase_nothing() {
+    // n1's durable log ends with an uncommitted term-2 entry that the term-3 leader lacks.
+    let initial = vec![e(1, "a"), e(1, "b"), e(2, "c")];
+    let mut c = cluster(
+        3,
+        patient(),
+        initial,
+        vec![(
+            N2,
+            vec![
+                (1, N1, append(3, 1, 1, vec![e(1, "b"), e(3, "x")], 0)),
+                // An older message delayed in the network: its entries are a prefix of the log.
+                (2, N1, append(3, 1, 1, vec![e(1, "b")], 0)),
+            ],
+        )],
+    );
+    c.run_until(10).unwrap();
+    assert_eq!(c.log(), vec![e(1, "a"), e(1, "b"), e(3, "x")]);
+    assert_eq!(
+        c.received(N2),
+        strings(&[
+            "t=3 AppendReply[term=3, success=true, matchIndex=3]",
+            "t=4 AppendReply[term=3, success=true, matchIndex=2]"
+        ])
+    );
+}
+
+#[test]
+fn follower_commit_is_bounded_by_the_last_new_entry() {
+    let mut c = cluster(
+        3,
+        patient(),
+        vec![],
+        vec![(
+            N2,
+            vec![
+                (1, N1, append(1, 0, 0, entries(&["a", "b", "c"]), 0)),
+                // leaderCommit 3, but this message only vouches for entries up to index 1.
+                (2, N1, append(1, 1, 1, vec![], 3)),
+                (3, N1, append(1, 3, 1, vec![], 3)),
+                // A late, lower leaderCommit never moves commitIndex back.
+                (4, N1, append(1, 0, 0, vec![], 1)),
+            ],
+        )],
+    );
+    c.run_until(3).unwrap();
+    assert_eq!(c.commit(), 1);
+    assert_eq!(c.applied(), strings(&["a"]));
+    c.run_until(10).unwrap();
+    assert_eq!(c.commit(), 3);
+    assert_eq!(c.applied(), strings(&["a", "b", "c"]));
+    assert_eq!(
+        c.observed(applied_notes),
+        strings(&[
+            "t=3 EntryApplied[index=1, term=1, command=a]",
+            "t=4 EntryApplied[index=2, term=1, command=b]",
+            "t=4 EntryApplied[index=3, term=1, command=c]"
+        ])
+    );
+}
+
+#[test]
+fn refuses_to_truncate_committed_entries() {
+    // A faulty term-2 "leader" contradicts an entry n1 already committed.
+    let mut c = cluster(
+        3,
+        patient(),
+        vec![],
+        vec![(
+            N2,
+            vec![
+                (1, N1, append(1, 0, 0, entries(&["a"]), 1)),
+                (2, N1, append(2, 0, 0, vec![e(2, "z")], 0)),
+            ],
+        )],
+    );
+    assert_eq!(
+        c.run_until(10),
+        Err(Error::State(
+            "Refusing to truncate committed entry 1".into()
+        ))
+    );
+    assert!(c.network.failed());
+    assert_eq!(c.log(), entries(&["a"]));
+}
+
+#[test]
+fn leader_commits_earlier_terms_only_through_its_noop() {
+    // n2 leads term 1 and gives n1 one entry, then falls silent. n1 times out at t=8, n3's vote makes it leader of
+    // term 2 at t=10, and n3 acknowledges in two steps.
+    let mut c = cluster(
+        3,
+        prompt(),
+        vec![],
+        vec![
+            (
+                N2,
+                vec![
+                    (1, N1, append(1, 0, 0, entries(&["old"]), 0)),
+                    // A stale term-1 acknowledgement that must not count in term 2.
+                    (11, N1, append_reply(1, true, 2)),
+                ],
+            ),
+            (
+                N3,
+                vec![
+                    (9, N1, vote_reply(2, true)),
+                    (11, N1, append_reply(2, true, 1)),
+                    (12, N1, append_reply(2, true, 2)),
+                ],
+            ),
+        ],
+    );
+    c.run_until(12).unwrap();
+    assert_eq!(c.state(), state(2, Role::Leader, Some(N1), Some(N1)));
+    assert_eq!(c.log(), vec![e(1, "old"), e(2, NOOP)]);
+    // Index 1 is on a majority (n1, n3) but from term 1, so it cannot commit by counting.
+    assert_eq!(c.commit(), 0);
+    c.run_until(13).unwrap();
+    assert_eq!(c.commit(), 2);
+    assert_eq!(c.applied(), strings(&["old", NOOP]));
+    c.run_until(15).unwrap();
+    let to_n2 = c.received(N2);
+    assert!(to_n2.contains(&"t=9 RequestVote[term=2, lastLogIndex=1, lastLogTerm=1]".to_string()));
+    // The heartbeat at t=14 carries the new commit index to n2, which never acknowledged.
+    assert!(to_n2.contains(&format!(
+        "t=15 AppendEntries[term=2, prevLogIndex=1, prevLogTerm=1, entries=[{}], leaderCommit=2]",
+        e(2, NOOP)
+    )));
+    assert_eq!(
+        c.observed(appended_notes),
+        strings(&["t=10 EntryAppended[index=2, term=2, command=noop]"])
+    );
+}
+
+#[test]
+fn leader_backs_off_one_entry_but_never_below_match() {
+    // n1 holds [a, b], leads term 1 from t=8, and appends its no-op at index 3.
+    let mut c = cluster(
+        3,
+        prompt(),
+        entries(&["a", "b"]),
+        vec![(
+            N2,
+            vec![
+                (7, N1, vote_reply(1, true)),
+                (9, N1, append_reply(1, false, 0)),
+                (10, N1, append_reply(1, false, 0)),
+                (11, N1, append_reply(1, false, 0)),
+                (12, N1, append_reply(1, true, 3)),
+                // An older success and a failure, both delayed past the success: neither may lower the match, so the
+                // failure cannot push nextIndex below 4.
+                (13, N1, append_reply(1, true, 1)),
+                (14, N1, append_reply(1, false, 0)),
+            ],
+        )],
+    );
+    c.run_until(18).unwrap();
+    let to_n2 = c.received(N2);
+    let listed = |commands: &[&str]| super::values::Listed(&entries(commands)).to_string();
+    assert!(to_n2.contains(&format!(
+        "t=11 AppendEntries[term=1, prevLogIndex=1, prevLogTerm=1, entries={}, leaderCommit=0]",
+        listed(&["b", NOOP])
+    )));
+    assert!(to_n2.contains(&format!(
+        "t=12 AppendEntries[term=1, prevLogIndex=0, prevLogTerm=0, entries={}, leaderCommit=0]",
+        listed(&["a", "b", NOOP])
+    )));
+    assert!(to_n2.contains(
+        &"t=16 AppendEntries[term=1, prevLogIndex=3, prevLogTerm=1, entries=[], leaderCommit=3]"
+            .to_string()
+    ));
+    for line in &to_n2 {
+        if line.contains("AppendEntries") && tick(line) >= 14 {
+            assert!(line.contains("prevLogIndex=3"), "{line}");
+        }
+    }
+    assert_eq!(c.commit(), 3);
+    assert_eq!(c.applied(), strings(&["a", "b", NOOP]));
+}
+
+#[test]
+fn recovery_keeps_durable_state_and_rebuilds_the_state_machine() {
+    // n1 votes for n3 in term 1, then n2 (term-1 leader) replicates and commits two entries.
+    let mut c = cluster(
+        3,
+        patient(),
+        vec![],
+        vec![
+            (N3, vec![(1, N1, request_vote(1, 0, 0))]),
+            (
+                N2,
+                vec![
+                    (2, N1, append(1, 0, 0, entries(&["a", "b"]), 2)),
+                    (8, N1, append(1, 2, 1, vec![], 2)),
+                ],
+            ),
+        ],
+    );
+    c.network.schedule_crash(SimTime::at(5), N1).unwrap();
+    c.network.schedule_recover(SimTime::at(7), N1).unwrap();
+    c.run_until(4).unwrap();
+    assert_eq!(c.applied(), strings(&["a", "b"]));
+    c.run_until(7).unwrap();
+    // Durable: term, vote, log. Volatile: role, leader, commit, and the state machine.
+    assert_eq!(c.state(), state(1, Role::Follower, Some(N3), None));
+    assert_eq!(c.log(), entries(&["a", "b"]));
+    assert_eq!(c.commit(), 0);
+    assert!(c.applied().is_empty());
+    c.run_until(10).unwrap();
+    assert_eq!(c.applied(), strings(&["a", "b"]));
+    assert_eq!(
+        c.observed(applied_notes),
+        strings(&[
+            "t=3 EntryApplied[index=1, term=1, command=a]",
+            "t=3 EntryApplied[index=2, term=1, command=b]",
+            "t=9 EntryApplied[index=1, term=1, command=a]",
+            "t=9 EntryApplied[index=2, term=1, command=b]"
+        ])
+    );
+    assert!(violations(c.network.trace(), 3).is_empty());
+}
+
+#[test]
+fn recovered_leader_returns_as_a_follower() {
+    // n1 leads term 1 from t=8, crashes at t=9, and recovers at t=10.
+    let mut c = cluster(
+        3,
+        prompt(),
+        vec![],
+        vec![(N2, vec![(7, N1, vote_reply(1, true))])],
+    );
+    c.network.schedule_crash(SimTime::at(9), N1).unwrap();
+    c.network.schedule_recover(SimTime::at(10), N1).unwrap();
+    c.run_until(8).unwrap();
+    assert_eq!(c.state().role, Role::Leader);
+    c.run_until(10).unwrap();
+    // The vote and log are durable; leadership is not.
+    assert_eq!(c.state(), state(1, Role::Follower, Some(N1), None));
+    assert_eq!(c.log(), vec![e(1, NOOP)]);
+    // With no heartbeats it times out at t=16 like any follower and runs for term 2.
+    c.run_until(17).unwrap();
+    assert!(!c.network.failed());
+    assert_eq!(c.state(), state(2, Role::Candidate, Some(N1), None));
+    for line in c.received(N2) {
+        assert!(
+            !(tick(&line) > 10 && line.contains("AppendEntries")),
+            "{line}"
+        );
+    }
+}
+
+#[test]
+fn half_of_an_even_cluster_cannot_commit() {
+    // Four members: n1 leads term 1 from t=8 with votes from n2 and n3 (3 of 4). n2's acknowledgement makes 2 of 4
+    // copies of the no-op, a tie; n3's makes 3 of 4.
+    let mut c = cluster(
+        4,
+        prompt(),
+        vec![],
+        vec![
+            (
+                N2,
+                vec![
+                    (7, N1, vote_reply(1, true)),
+                    (9, N1, append_reply(1, true, 1)),
+                ],
+            ),
+            (
+                N3,
+                vec![
+                    (7, N1, vote_reply(1, true)),
+                    (10, N1, append_reply(1, true, 1)),
+                ],
+            ),
+        ],
+    );
+    c.run_until(10).unwrap();
+    assert_eq!(c.state().role, Role::Leader);
+    assert_eq!(c.commit(), 0);
+    c.run_until(11).unwrap();
+    assert_eq!(c.commit(), 1);
+    assert_eq!(c.applied(), strings(&[NOOP]));
+}
+
+// RaftValuesTest
+
+#[test]
+fn log_position_implements_the_up_to_date_rule() {
+    let empty = LogPosition::EMPTY;
+    let short_old = LogPosition::new(1, 1).unwrap();
+    let long_old = LogPosition::new(5, 1).unwrap();
+    let short_new = LogPosition::new(1, 2).unwrap();
+    assert!(empty.is_at_least_as_up_to_date_as(&empty));
+    assert!(short_old.is_at_least_as_up_to_date_as(&empty));
+    assert!(!empty.is_at_least_as_up_to_date_as(&short_old));
+    assert!(short_new.is_at_least_as_up_to_date_as(&long_old));
+    assert!(!long_old.is_at_least_as_up_to_date_as(&short_new));
+    assert!(long_old.is_at_least_as_up_to_date_as(&short_old));
+    assert!(!short_old.is_at_least_as_up_to_date_as(&long_old));
+    assert!(long_old.is_at_least_as_up_to_date_as(&LogPosition::new(5, 1).unwrap()));
+}
+
+#[test]
+fn values_reject_invalid_fields() {
+    assert!(LogPosition::new(0, 1).is_err());
+    assert!(LogPosition::new(1, 0).is_err());
+    assert!(LogPosition::new(-1, -1).is_err());
+    assert!(LogEntry::new(0, "x").is_err());
+    assert!(RaftConfig::new(10, 20, 10).is_err());
+    assert!(RaftConfig::new(10, 9, 5).is_err());
+    assert!(RaftConfig::new(10, 20, 0).is_err());
+    assert!(request_vote(0, 0, 0).checked().is_err());
+    assert!(request_vote(1, 2, 0).checked().is_err());
+    assert!(vote_reply(-1, true).checked().is_err());
+    assert!(append(1, 0, 0, vec![], -1).checked().is_err());
+    assert!(append_reply(1, true, -1).checked().is_err());
+    let members: BTreeSet<NodeId> = [N1, N2].into();
+    let ok = config(10, 20, 5);
+    assert!(RaftNode::new(ok, &BTreeSet::new(), Membership::EMPTY, vec![]).is_err());
+    assert_eq!(
+        RaftNode::new(ok, &members, Membership::of([N3]), vec![]).unwrap_err(),
+        Error::Argument("Bootstrap members n3 must be among the servers [n1, n2]".into())
+    );
+    assert!(RaftNode::new(
+        ok,
+        &members,
+        Membership::of([N1, N2]),
+        vec![e(2, "a"), e(1, "b")]
+    )
+    .is_err());
+    // Options are checked as in Java, with its messages.
+    let lease_alone = RaftConfig {
+        lease_bound: 1500,
+        ..ok
+    };
+    assert_eq!(
+        lease_alone.checked().unwrap_err(),
+        Error::Argument("A lease needs the vote lease or PreVote (ADR-0024)".into())
+    );
+    assert!(ok.is_core());
+    assert!(!RaftConfig {
+        pre_vote: true,
+        ..ok
+    }
+    .is_core());
+}
+
+#[test]
+fn memberships_count_only_members() {
+    let three = Membership::of([N1, N2, N3]);
+    assert!(three.is_majority(&[N1, N2]));
+    assert!(!three.is_majority(&[N1, N4]));
+    assert!(!Membership::of([N1, N2, N3, N4]).is_majority(&[N1, N2]));
+    assert_eq!(three.to_string(), "n1,n2,n3");
+    assert_eq!(Membership::EMPTY.to_string(), "-");
+    assert!(Membership::EMPTY.is_empty());
+}
+
+fn observed(tick: u64, node: u32, note: RaftNote) -> TraceEvent<Raft> {
+    TraceEvent::Observed(SimTime::at(tick), NodeId::of(node), note)
+}
+
+/// A RaftState observation; 0 means "none" for the vote and leader.
+fn noted(
+    tick: u64,
+    node: u32,
+    term: i64,
+    role: Role,
+    voted_for: u32,
+    leader: u32,
+) -> TraceEvent<Raft> {
+    let some = |n: u32| if n == 0 { None } else { Some(NodeId::of(n)) };
+    observed(
+        tick,
+        node,
+        RaftNote::State(state(term, role, some(voted_for), some(leader))),
+    )
+}
+
+fn applied(tick: u64, node: u32, index: i64, term: i64, command: &str) -> TraceEvent<Raft> {
+    observed(
+        tick,
+        node,
+        RaftNote::Applied {
+            index,
+            term,
+            command: command.to_string(),
+        },
+    )
+}
+
+fn recovered(tick: u64, node: u32) -> TraceEvent<Raft> {
+    TraceEvent::Recovered(SimTime::at(tick), NodeId::of(node))
+}
+
+/// Java's `RaftInvariants.violations(trace, size)`: every node n1..n`size` a member from the start.
+fn violations(trace: &[TraceEvent<Raft>], size: u32) -> Vec<String> {
+    let members = Membership::of((1..=size).map(NodeId::of));
+    let bootstraps = (1..=size)
+        .map(|n| (NodeId::of(n), members.clone()))
+        .collect();
+    invariants::violations(trace, &bootstraps).unwrap()
+}
+
+fn assert_single_violation(fragment: &str, trace: Vec<TraceEvent<Raft>>) {
+    let found = violations(&trace, 5);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].contains(fragment), "{found:?}");
+}
+
+fn legitimate() -> Vec<TraceEvent<Raft>> {
+    vec![
+        noted(1, 1, 1, Role::Candidate, 1, 0),
+        noted(2, 2, 1, Role::Follower, 1, 0),
+        noted(2, 3, 1, Role::Follower, 1, 0),
+        noted(3, 1, 1, Role::Leader, 1, 1),
+    ]
+}
+
+fn with(mut trace: Vec<TraceEvent<Raft>>, extra: TraceEvent<Raft>) -> Vec<TraceEvent<Raft>> {
+    trace.push(extra);
+    trace
+}
+
+#[test]
+fn monitor_accepts_a_legitimate_election() {
+    let trace = with(legitimate(), noted(4, 2, 1, Role::Follower, 1, 1));
+    assert!(violations(&trace, 5).is_empty());
+    assert_eq!(invariants::leaders(&trace), BTreeMap::from([(1, N1)]));
+}
+
+#[test]
+fn monitor_reports_each_fabricated_violation() {
+    assert_single_violation(
+        "second leader in term 1",
+        with(legitimate(), noted(4, 4, 1, Role::Leader, 4, 4)),
+    );
+    assert_single_violation(
+        "term decreased from 1 to 0",
+        with(legitimate(), noted(4, 2, 0, Role::Follower, 0, 0)),
+    );
+    assert_single_violation(
+        "changed its term-1 vote from n1 to n4",
+        with(legitimate(), noted(4, 3, 1, Role::Follower, 4, 0)),
+    );
+    // PreVote (ADR-0012): a pre-candidate keeps the term of its previous state.
+    assert!(violations(
+        &with(legitimate(), noted(4, 2, 1, Role::PreCandidate, 1, 0)),
+        5
+    )
+    .is_empty());
+    assert_single_violation(
+        "became a pre-candidate in term 2 after term 1",
+        with(legitimate(), noted(4, 2, 2, Role::PreCandidate, 0, 0)),
+    );
+    assert_single_violation(
+        "became a pre-candidate in term 1 without an earlier state",
+        with(legitimate(), noted(4, 4, 1, Role::PreCandidate, 0, 0)),
+    );
+    // CheckQuorum (ADR-0013): a leader may step down in its own term, but never lead it again, not even after a
+    // crash and recovery.
+    let stepped_down = with(legitimate(), noted(4, 1, 1, Role::Follower, 1, 0));
+    assert!(violations(&stepped_down, 5).is_empty());
+    assert_single_violation(
+        "leads term 1 again after its leadership of that term ended",
+        with(stepped_down, noted(5, 1, 1, Role::Leader, 1, 1)),
+    );
+    let recovered_leader = with(
+        with(legitimate(), recovered(4, 1)),
+        noted(4, 1, 1, Role::Follower, 1, 0),
+    );
+    assert_single_violation(
+        "leads term 1 again after its leadership of that term ended",
+        with(recovered_leader, noted(5, 1, 1, Role::Leader, 1, 1)),
+    );
+    // Leading the next term after an election is fine.
+    let next_term = vec![
+        noted(1, 1, 1, Role::Candidate, 1, 0),
+        noted(2, 2, 1, Role::Follower, 1, 0),
+        noted(2, 3, 1, Role::Follower, 1, 0),
+        noted(3, 1, 1, Role::Leader, 1, 1),
+        noted(4, 1, 1, Role::Follower, 1, 0),
+        noted(5, 1, 2, Role::Candidate, 1, 0),
+        noted(6, 2, 2, Role::Follower, 1, 0),
+        noted(6, 3, 2, Role::Follower, 1, 0),
+        noted(7, 1, 2, Role::Leader, 1, 1),
+    ];
+    assert!(violations(&next_term, 5).is_empty());
+    let tie = || {
+        vec![
+            noted(1, 1, 1, Role::Candidate, 1, 0),
+            noted(2, 2, 1, Role::Follower, 1, 0),
+            noted(3, 1, 1, Role::Leader, 1, 1),
+        ]
+    };
+    assert_single_violation("with only 2 observed votes of 5", tie());
+    // Half of an even cluster is a tie, not a majority.
+    let found = violations(&tie(), 4);
+    assert_eq!(
+        found,
+        vec!["t=3 n1: leader in term 1 with only 2 observed votes of 4".to_string()]
+    );
+}
+
+#[test]
+fn monitor_accepts_ordered_apply_and_restart_after_recovery() {
+    let trace = vec![
+        applied(1, 1, 1, 1, "a"),
+        applied(2, 2, 1, 1, "a"),
+        applied(3, 1, 2, 1, "b"),
+        recovered(4, 1),
+        applied(5, 1, 1, 1, "a"),
+        applied(6, 1, 2, 1, "b"),
+    ];
+    assert!(violations(&trace, 3).is_empty());
+}
+
+#[test]
+fn monitor_reports_state_machine_and_apply_order_violations() {
+    assert_single_violation(
+        "applied LogEntry[term=1, command=z] at index 1 where LogEntry[term=1, command=a]",
+        vec![applied(1, 1, 1, 1, "a"), applied(2, 2, 1, 1, "z")],
+    );
+    assert_single_violation(
+        "applied LogEntry[term=2, command=a] at index 1 where LogEntry[term=1, command=a]",
+        vec![applied(1, 1, 1, 1, "a"), applied(2, 2, 1, 2, "a")],
+    );
+    assert_single_violation(
+        "applied index 2 but its next index was 1",
+        vec![applied(1, 1, 2, 1, "b")],
+    );
+    assert_single_violation(
+        "applied index 1 but its next index was 2",
+        vec![applied(1, 1, 1, 1, "a"), applied(2, 1, 1, 1, "a")],
+    );
+    // A recovery of another node does not restart this one.
+    assert_single_violation(
+        "applied index 1 but its next index was 2",
+        vec![
+            applied(1, 1, 1, 1, "a"),
+            recovered(2, 2),
+            applied(3, 1, 1, 1, "a"),
+        ],
+    );
+}
+
+/// Final logs of n1, n2, n3, ... in argument order, each starting at index 1.
+fn logs(
+    logs: Vec<Vec<LogEntry>>,
+) -> (
+    BTreeMap<NodeId, Vec<LogEntry>>,
+    BTreeMap<NodeId, i64>,
+    Membership,
+) {
+    let by_node: BTreeMap<NodeId, Vec<LogEntry>> = logs
+        .into_iter()
+        .enumerate()
+        .map(|(i, log)| (NodeId::of(i as u32 + 1), log))
+        .collect();
+    let offsets = by_node.keys().map(|&id| (id, 0)).collect();
+    let members = Membership::of(by_node.keys().copied());
+    (by_node, offsets, members)
+}
+
+fn log_violations(
+    final_logs: Vec<Vec<LogEntry>>,
+    trace: Vec<TraceEvent<Raft>>,
+) -> crate::error::Result<Vec<String>> {
+    let (by_node, offsets, members) = logs(final_logs);
+    invariants::log_violations(&by_node, &offsets, &members, &trace)
+}
+
+#[test]
+fn log_monitor_accepts_consistent_final_logs() {
+    let trace = vec![
+        noted(1, 1, 1, Role::Leader, 1, 1),
+        applied(2, 1, 1, 1, "a"),
+        applied(3, 2, 2, 1, "b"),
+    ];
+    // n3 holds an uncommitted entry x after the shared prefix [a]: allowed, since b is still on a majority (n1, n2)
+    // and in the last leader's log (n1).
+    let found = log_violations(
+        vec![
+            vec![e(1, "a"), e(1, "b")],
+            vec![e(1, "a"), e(1, "b")],
+            vec![e(1, "a"), e(2, "x")],
+        ],
+        trace,
+    );
+    assert_eq!(found, Ok(vec![]));
+}
+
+#[test]
+fn log_monitor_reports_each_fabricated_violation() {
+    let leader = || noted(1, 1, 1, Role::Leader, 1, 1);
+    assert_eq!(
+        log_violations(
+            vec![
+                vec![e(1, "a"), e(2, "b")],
+                vec![e(1, "x"), e(2, "b")],
+                vec![]
+            ],
+            vec![leader()]
+        )
+        .unwrap(),
+        strings(&[
+            "logs of n1 and n2 have the same term at index 2 but different entries up to it"
+        ])
+    );
+    assert_eq!(
+        log_violations(
+            vec![vec![e(1, "a")], vec![], vec![]],
+            vec![leader(), applied(2, 1, 1, 1, "a")]
+        )
+        .unwrap(),
+        strings(&["applied entry 1 LogEntry[term=1, command=a] is stored on only 1 of 3 logs"])
+    );
+    // Half of an even cluster is not a majority.
+    assert_eq!(
+        log_violations(
+            vec![vec![e(1, "a")], vec![e(1, "a")], vec![], vec![]],
+            vec![leader(), applied(2, 1, 1, 1, "a")]
+        )
+        .unwrap(),
+        strings(&["applied entry 1 LogEntry[term=1, command=a] is stored on only 2 of 4 logs"])
+    );
+    // A log holds an entry only if the entry itself matches, not just the log's length.
+    assert_eq!(
+        log_violations(
+            vec![vec![e(1, "a")], vec![e(1, "x")], vec![e(1, "x")]],
+            vec![noted(1, 2, 1, Role::Leader, 2, 2), applied(2, 1, 1, 1, "a")]
+        )
+        .unwrap(),
+        strings(&[
+            "logs of n1 and n2 have the same term at index 1 but different entries up to it",
+            "logs of n1 and n3 have the same term at index 1 but different entries up to it",
+            "applied entry 1 LogEntry[term=1, command=a] is stored on only 1 of 3 logs",
+            "applied entry 1 LogEntry[term=1, command=a] is missing from the log of n2, leader of term 1"
+        ])
+    );
+    assert_eq!(
+        log_violations(vec![vec![], vec![e(1, "a")], vec![e(1, "a")]], vec![leader(), applied(2, 2, 1, 1, "a")])
+            .unwrap(),
+        strings(&["applied entry 1 LogEntry[term=1, command=a] is missing from the log of n1, leader of term 1"])
+    );
+    let without_leader_log = BTreeMap::from([(N2, vec![])]);
+    let offsets = BTreeMap::from([(N2, 0)]);
+    assert!(invariants::log_violations(
+        &without_leader_log,
+        &offsets,
+        &Membership::of([N2]),
+        &[leader()]
+    )
+    .is_err());
+}
+
+#[test]
+fn state_monitor_compares_servers_at_the_same_index() {
+    let state = |values: &[(&str, &str)], executed| AppliedState {
+        values: values
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect(),
+        executed,
+    };
+    let applied = BTreeMap::from([(N1, 2), (N2, 2), (N3, 1)]);
+    let agreeing = BTreeMap::from([
+        (N1, state(&[("x", "1")], 2)),
+        (N2, state(&[("x", "1")], 2)),
+        (N3, state(&[], 1)),
+    ]);
+    assert_eq!(
+        invariants::state_violations(&applied, &agreeing),
+        Ok(vec![])
+    );
+    let differing = BTreeMap::from([
+        (N1, state(&[("x", "1")], 2)),
+        (N2, state(&[("x", "2")], 2)),
+        (N3, state(&[], 1)),
+    ]);
+    assert_eq!(
+        invariants::state_violations(&applied, &differing).unwrap(),
+        strings(&["n2 applied through index 2 like n1 but holds the state AppliedState[values={x=2}, sessions={}, \
+                   floors={}, registered={}, executed=2] where n1 holds AppliedState[values={x=1}, sessions={}, \
+                   floors={}, registered={}, executed=2]"])
+    );
+}
+
+// The election demo, across seeds and faults: every run keeps the invariants and repeats exactly.
+
+#[test]
+fn election_demo_keeps_the_invariants_across_seeds_and_repeats() {
+    let mesh = crate::network::Mesh::uniform(2).unwrap();
+    for seed in 0..40 {
+        for (jitter, loss) in [(0, 0), (3, 150), (6, 400)] {
+            let conditions = NetworkConditions::seeded(seed, jitter, loss).unwrap();
+            let first =
+                crate::app::raft::render(&mesh, crate::app::raft::config(), conditions).unwrap();
+            let verdict = first.last().unwrap();
+            assert!(
+                verdict.ends_with("invariants=ok"),
+                "seed={seed} jitter={jitter} loss={loss}: {verdict}"
+            );
+            let again =
+                crate::app::raft::render(&mesh, crate::app::raft::config(), conditions).unwrap();
+            assert_eq!(first, again);
+        }
+    }
+}

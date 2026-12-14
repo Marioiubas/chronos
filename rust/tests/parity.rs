@@ -87,3 +87,35 @@ fn invalid_flood_options_are_refused_with_the_java_message_and_status_two() {
         assert!(output.stdout.is_empty());
     }
 }
+
+#[test]
+fn raft_election() {
+    check(&["raft"], "raft.trace");
+}
+
+#[test]
+fn raft_options_are_checked_as_in_java_and_unported_ones_refused() {
+    for (args, message) in [
+        (&["raft", "prevote=maybe"][..], "Expected prevote=on or prevote=off but got prevote=maybe"),
+        (&["raft", "torn=on"], "persist= and torn= need a disk: disk=TICKS of at least 1 (ADR-0038)"),
+        (&["raft", "lease=1500"], "A lease needs the vote lease or PreVote (ADR-0024)"),
+        (
+            &["raft", "regions=abbaa"],
+            "Name the servers' regions and the latency between two together, for example regions=abbaa far=8 \
+             (ADR-0035)",
+        ),
+        (
+            &["raft", "prevote=on", "seed=3"],
+            "Not yet ported to Rust: raft prevote=on (ADR-0041); the Java program runs it.",
+        ),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(Some(2), output.status.code(), "{args:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
+        assert!(output.stdout.is_empty());
+    }
+}

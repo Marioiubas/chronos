@@ -1,0 +1,763 @@
+//! One Raft server (ADR-0008, ADR-0009): leader election, log replication, commitment, and applying committed
+//! entries, as Java's `RaftNode` does them with every option off. The methods keep the Java names and order so the
+//! two can be read side by side; the options (PreVote, CheckQuorum, snapshots, memberships, sessions, reads, disks)
+//! come with the milestones that port them (ADR-0041).
+
+use super::values::{
+    apply_command, LogEntry, LogPosition, Membership, Raft, RaftBody, RaftConfig, RaftNote,
+    RaftState, Role,
+};
+use crate::core::{NodeId, SimTime};
+use crate::error::{argument, exact, state, Result};
+use crate::network::{Message, NodeBehavior, NodeContext};
+use std::cell::RefCell;
+use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
+
+pub const ELECTION_TIMER: &str = "election";
+pub const HEARTBEAT_TIMER: &str = "heartbeat";
+pub const NOOP: &str = "noop";
+/// At most this many entries in one AppendEntries.
+pub const MAX_ENTRIES_PER_MESSAGE: usize = 16;
+
+type Context<'a> = NodeContext<'a, Raft>;
+
+/// One server's state: persistent (term, vote, log) and volatile (everything else, reset by a recovery).
+#[derive(Debug)]
+pub struct RaftNode {
+    config: RaftConfig,
+    servers: BTreeSet<NodeId>,
+    bootstrap: Membership,
+    // Persistent state.
+    current_term: i64,
+    voted_for: Option<NodeId>,
+    log: Vec<LogEntry>,
+    // Volatile state.
+    role: Role,
+    leader: Option<NodeId>,
+    votes_received: BTreeSet<NodeId>,
+    commit_index: i64,
+    last_applied: i64,
+    /// The membership this server follows and the index of its configuration entry (0 for the bootstrap one).
+    membership: Membership,
+    membership_index: i64,
+    /// The commands this incarnation executed, in order, and the key-value state they built (ADR-0018).
+    state_machine: Vec<String>,
+    values: BTreeMap<String, String>,
+    /// The last time this server heard from a leader, by its own clock.
+    last_leader_contact: Option<SimTime>,
+    // Leader state.
+    next_index: BTreeMap<NodeId, i64>,
+    match_index: BTreeMap<NodeId, i64>,
+    /// ADR-0034: the highest index this leader sent each peer.
+    sent_index: BTreeMap<NodeId, i64>,
+    leader_since: Option<SimTime>,
+    last_observed: Option<RaftState>,
+}
+
+impl RaftNode {
+    /// One of `servers`, starting from `bootstrap` (the initial members) with an existing durable log whose terms
+    /// never decrease.
+    pub fn new(
+        config: RaftConfig,
+        servers: &BTreeSet<NodeId>,
+        bootstrap: Membership,
+        initial_log: Vec<LogEntry>,
+    ) -> Result<RaftNode> {
+        if servers.is_empty() {
+            return argument("Servers must be a non-empty set of distinct nodes");
+        }
+        if !bootstrap.members().is_subset(servers) {
+            return argument(format!(
+                "Bootstrap members {bootstrap} must be among the servers {}",
+                super::values::Listed(&servers.iter().copied().collect::<Vec<_>>())
+            ));
+        }
+        if initial_log
+            .windows(2)
+            .any(|pair| pair[1].term() < pair[0].term())
+        {
+            return argument("Log terms must never decrease");
+        }
+        let mut node = RaftNode {
+            config,
+            servers: servers.clone(),
+            bootstrap: bootstrap.clone(),
+            current_term: 0,
+            voted_for: None,
+            log: initial_log,
+            role: Role::Follower,
+            leader: None,
+            votes_received: BTreeSet::new(),
+            commit_index: 0,
+            last_applied: 0,
+            membership: bootstrap,
+            membership_index: 0,
+            state_machine: Vec::new(),
+            values: BTreeMap::new(),
+            last_leader_contact: None,
+            next_index: BTreeMap::new(),
+            match_index: BTreeMap::new(),
+            sent_index: BTreeMap::new(),
+            leader_since: None,
+            last_observed: None,
+        };
+        node.load_membership();
+        Ok(node)
+    }
+
+    /// The current term, role, vote, and known leader.
+    pub fn state(&self) -> RaftState {
+        RaftState {
+            term: self.current_term,
+            role: self.role,
+            voted_for: self.voted_for,
+            leader: self.leader,
+        }
+    }
+
+    pub fn log(&self) -> &[LogEntry] {
+        &self.log
+    }
+
+    /// The log as the disk holds it: the log itself, without a disk (ADR-0038).
+    pub fn stored_log(&self) -> &[LogEntry] {
+        self.log()
+    }
+
+    /// Snapshots come with ADR-0020's milestone; until then every log starts at index 1.
+    pub fn snapshot_index(&self) -> i64 {
+        0
+    }
+
+    pub fn last_index(&self) -> i64 {
+        self.snapshot_index() + self.log.len() as i64
+    }
+
+    pub fn commit_index(&self) -> i64 {
+        self.commit_index
+    }
+
+    pub fn applied_index(&self) -> i64 {
+        self.last_applied
+    }
+
+    pub fn applied_commands(&self) -> &[String] {
+        &self.state_machine
+    }
+
+    /// The commands this incarnation executed.
+    pub fn executed_count(&self) -> i64 {
+        self.state_machine.len() as i64
+    }
+
+    pub fn values(&self) -> &BTreeMap<String, String> {
+        &self.values
+    }
+
+    pub fn membership(&self) -> &Membership {
+        &self.membership
+    }
+
+    pub fn on_start(&mut self, context: &mut Context<'_>) -> Result<()> {
+        if !self.servers.contains(&context.self_id()) {
+            return state(format!(
+                "{} is not one of the servers {}",
+                context.self_id(),
+                super::values::Listed(&self.servers.iter().copied().collect::<Vec<_>>())
+            ));
+        }
+        self.reset_election_timer(context)?;
+        self.observe(context);
+        Ok(())
+    }
+
+    /// Keeps term, vote, and log; resets every volatile field, then starts as a follower.
+    pub fn on_recover(&mut self, context: &mut Context<'_>) -> Result<()> {
+        self.role = Role::Follower;
+        self.votes_received.clear();
+        self.leader = None;
+        self.last_leader_contact = if self.config.lease_bound > 0 {
+            Some(context.now()?)
+        } else {
+            None
+        };
+        self.load_snapshot_state();
+        self.next_index.clear();
+        self.match_index.clear();
+        self.last_observed = None;
+        self.on_start(context)
+    }
+
+    pub fn on_timer(&mut self, context: &mut Context<'_>, timer: &str) -> Result<()> {
+        match timer {
+            ELECTION_TIMER => {
+                if self.role == Role::Leader || !self.stands(context) {
+                    return state(format!(
+                        "Election timer fired on a {} that {}",
+                        self.role,
+                        if self.stands(context) {
+                            "leads"
+                        } else {
+                            "may not stand"
+                        }
+                    ));
+                }
+                self.start_election(context, false)?;
+            }
+            HEARTBEAT_TIMER => {
+                if self.role != Role::Leader {
+                    return state(format!("Heartbeat timer fired on a {}", self.role));
+                }
+                self.replicate_to_all(context)?;
+                context.start_timer(HEARTBEAT_TIMER, self.config.heartbeat_interval)?;
+            }
+            _ => return argument(format!("Unknown timer {timer}")),
+        }
+        self.observe(context);
+        Ok(())
+    }
+
+    pub fn on_message(
+        &mut self,
+        context: &mut Context<'_>,
+        message: &Message<RaftBody>,
+    ) -> Result<()> {
+        let body = message.body();
+        let sender = message.source();
+        if !self.servers.contains(&sender) {
+            return argument(format!("Message from {sender}, which is not a server"));
+        }
+        // The vote lease (ADR-0021; Ongaro 2014, §4.2.3): while this server hears from a leader, it neither adopts
+        // a candidate's term nor grants its vote, unless a transfer started the election.
+        if self.config.vote_lease || self.config.lease_bound > 0 {
+            if let RaftBody::RequestVote {
+                transfer: false, ..
+            } = body
+            {
+                if self.hears_from_leader(context)? {
+                    let reply = RaftBody::VoteReply {
+                        term: self.current_term,
+                        granted: false,
+                    };
+                    return context.send(sender, reply);
+                }
+            }
+        }
+        // Any newer term: adopt it, forget the old vote, and follow.
+        if body.term() > self.current_term {
+            self.current_term = body.term();
+            self.voted_for = None;
+            self.step_down(context, None)?;
+        }
+        match body {
+            RaftBody::RequestVote {
+                term,
+                last_log_index,
+                last_log_term,
+                ..
+            } => self.on_request_vote(
+                context,
+                sender,
+                *term,
+                LogPosition::new(*last_log_index, *last_log_term)?,
+            )?,
+            RaftBody::VoteReply { term, granted } => {
+                self.on_vote_reply(context, sender, *term, *granted)?
+            }
+            RaftBody::AppendEntries {
+                term,
+                prev_log_index,
+                prev_log_term,
+                entries,
+                leader_commit,
+                probe,
+            } => self.on_append_entries(
+                context,
+                sender,
+                *term,
+                *prev_log_index,
+                *prev_log_term,
+                entries,
+                *leader_commit,
+                *probe,
+            )?,
+            RaftBody::AppendReply {
+                term,
+                success,
+                match_index,
+                ..
+            } => self.on_append_reply(context, sender, *term, *success, *match_index)?,
+        }
+        self.observe(context);
+        Ok(())
+    }
+
+    fn on_request_vote(
+        &mut self,
+        context: &mut Context<'_>,
+        candidate: NodeId,
+        term: i64,
+        candidate_log: LogPosition,
+    ) -> Result<()> {
+        let grant = term == self.current_term
+            && (self.voted_for.is_none() || self.voted_for == Some(candidate))
+            && candidate_log.is_at_least_as_up_to_date_as(&self.last()?);
+        if grant {
+            if self.voted_for.is_none() {
+                self.voted_for = Some(candidate);
+            }
+            if self.role == Role::PreCandidate {
+                self.step_down(context, None)?; // it now backs a candidate of its own term
+            }
+            self.reset_election_timer(context)?;
+        }
+        let reply = RaftBody::VoteReply {
+            term: self.current_term,
+            granted: grant,
+        };
+        context.send(candidate, reply)
+    }
+
+    fn on_vote_reply(
+        &mut self,
+        context: &mut Context<'_>,
+        voter: NodeId,
+        term: i64,
+        granted: bool,
+    ) -> Result<()> {
+        // Only grants for the election this candidate is running now; voters count once.
+        if self.role != Role::Candidate || term != self.current_term || !granted {
+            return Ok(());
+        }
+        self.votes_received.insert(voter);
+        if self.has_majority() {
+            self.become_leader(context)?;
+        }
+        Ok(())
+    }
+
+    fn hears_from_leader(&self, context: &Context<'_>) -> Result<bool> {
+        Ok(self.role == Role::Leader
+            || match self.last_leader_contact {
+                Some(contact) => {
+                    (context.now()?.ticks() - contact.ticks())
+                        < self.config.election_timeout_min as u64
+                }
+                None => false,
+            })
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn on_append_entries(
+        &mut self,
+        context: &mut Context<'_>,
+        sender: NodeId,
+        term: i64,
+        prev_log_index: i64,
+        prev_log_term: i64,
+        entries: &[LogEntry],
+        leader_commit: i64,
+        probe: i64,
+    ) -> Result<()> {
+        if term < self.current_term {
+            // No echo: this refuses the sender as leader.
+            return self.send(
+                context,
+                sender,
+                RaftBody::AppendReply {
+                    term: self.current_term,
+                    success: false,
+                    match_index: 0,
+                    probe: 0,
+                },
+            );
+        }
+        self.follow_leader(context, sender)?;
+        let stood = self.stands(context);
+        // Consistency check: our log must contain the entry the leader's new entries follow.
+        if !self.has_entry(prev_log_index, prev_log_term)? {
+            return self.send(
+                context,
+                sender,
+                RaftBody::AppendReply {
+                    term: self.current_term,
+                    success: false,
+                    match_index: 0,
+                    probe,
+                },
+            );
+        }
+        let mut index = prev_log_index;
+        for entry in entries {
+            index += 1;
+            if index <= self.snapshot_index() {
+                continue; // committed and compacted here, so the leader's entry is the same
+            }
+            if index <= self.last_index() {
+                if self.term_at(index)? == entry.term() {
+                    continue; // already present; never truncate a matching entry
+                }
+                self.truncate_from(index)?;
+            }
+            self.log.push(entry.clone());
+        }
+        let last_new_index = prev_log_index + entries.len() as i64;
+        if leader_commit > self.commit_index {
+            self.commit_index = self.commit_index.max(leader_commit.min(last_new_index));
+            self.apply(context)?;
+        }
+        self.restand(context, stood)?;
+        self.send(
+            context,
+            sender,
+            RaftBody::AppendReply {
+                term: self.current_term,
+                success: true,
+                match_index: last_new_index,
+                probe,
+            },
+        )
+    }
+
+    /// The sender leads this node's term: a candidate or pre-candidate steps down, and the election timer restarts.
+    fn follow_leader(&mut self, context: &mut Context<'_>, sender: NodeId) -> Result<()> {
+        if self.role == Role::Leader || self.leader.is_some_and(|known| known != sender) {
+            // ADR-0038: a state Raft rules out; without a disk it fails the run.
+            let first = if self.role == Role::Leader {
+                context.self_id()
+            } else {
+                self.leader.expect("checked above")
+            };
+            return state(format!(
+                "Two leaders in term {}: {first} and {sender}",
+                self.current_term
+            ));
+        }
+        if self.role == Role::Candidate || self.role == Role::PreCandidate {
+            self.step_down(context, Some(sender))?;
+        }
+        self.leader = Some(sender);
+        self.last_leader_contact = Some(context.now()?);
+        self.reset_election_timer(context)
+    }
+
+    fn on_append_reply(
+        &mut self,
+        context: &mut Context<'_>,
+        follower: NodeId,
+        term: i64,
+        success: bool,
+        reply_match: i64,
+    ) -> Result<()> {
+        if self.role != Role::Leader
+            || term != self.current_term
+            || !self.next_index.contains_key(&follower)
+        {
+            return Ok(()); // stale: from an earlier term or role
+        }
+        if success {
+            let before = self.match_index[&follower];
+            let matched = before.max(reply_match);
+            self.match_index.insert(follower, matched);
+            let next = self.next_index[&follower].max(matched + 1);
+            self.next_index.insert(follower, next);
+            let last = self.last_index();
+            self.advance_commit_index(context)?;
+            if self.role != Role::Leader {
+                return Ok(());
+            }
+            if self.last_index() > last {
+                self.replicate_to_all(context)?;
+            } else if self.next_index[&follower] <= self.last_index() {
+                self.send_append_entries(context, follower)?;
+            }
+        } else {
+            // Back off one entry and retry, never below what the follower already matches.
+            let matched = self.match_index[&follower];
+            let next = (matched + 1).max(self.next_index[&follower] - 1);
+            self.next_index.insert(follower, next);
+            self.sent_index.insert(follower, matched); // ADR-0034: it may lack what this leader sent it
+            self.send_append_entries(context, follower)?;
+        }
+        Ok(())
+    }
+
+    /// Raise the term, vote for this node, and ask the other members for votes; `transfer` marks an election a
+    /// leadership transfer started (ADR-0019).
+    fn start_election(&mut self, context: &mut Context<'_>, transfer: bool) -> Result<()> {
+        self.current_term = exact(self.current_term.checked_add(1))?;
+        self.role = Role::Candidate;
+        self.voted_for = Some(context.self_id());
+        self.votes_received.clear();
+        self.votes_received.insert(context.self_id());
+        self.leader = None;
+        self.reset_election_timer(context)?;
+        if self.has_majority() {
+            return self.become_leader(context);
+        }
+        let last = self.last()?;
+        for peer in self.voters(context) {
+            self.send(
+                context,
+                peer,
+                RaftBody::RequestVote {
+                    term: self.current_term,
+                    last_log_index: last.index,
+                    last_log_term: last.term,
+                    transfer,
+                },
+            )?;
+        }
+        Ok(())
+    }
+
+    fn become_leader(&mut self, context: &mut Context<'_>) -> Result<()> {
+        self.role = Role::Leader;
+        self.leader = Some(context.self_id());
+        self.leader_since = Some(context.now()?);
+        self.sent_index.clear(); // ADR-0034: a new leadership has sent nothing yet
+        context.cancel_timer(ELECTION_TIMER)?;
+        self.next_index.clear();
+        self.match_index.clear();
+        for peer in self.voters(context) {
+            self.next_index.insert(peer, self.last_index() + 1);
+            self.match_index.insert(peer, 0);
+        }
+        self.append_as_leader(context, NOOP)?;
+        self.replicate_to_all(context)?;
+        context.start_timer(HEARTBEAT_TIMER, self.config.heartbeat_interval)
+    }
+
+    /// Become a follower; a former leader stops heartbeats and needs an election timer again if it may stand.
+    fn step_down(&mut self, context: &mut Context<'_>, new_leader: Option<NodeId>) -> Result<()> {
+        if self.role == Role::Leader {
+            context.cancel_timer(HEARTBEAT_TIMER)?;
+            self.reset_election_timer(context)?;
+            self.next_index.clear();
+            self.match_index.clear();
+        }
+        self.role = Role::Follower;
+        self.votes_received.clear();
+        self.leader = new_leader;
+        Ok(())
+    }
+
+    /// Appends an entry of this term, notes it, and commits it at once if this leader alone is a majority.
+    fn append_as_leader(&mut self, context: &mut Context<'_>, command: &str) -> Result<()> {
+        self.log.push(LogEntry::new(self.current_term, command)?);
+        context.observe(RaftNote::Appended {
+            index: self.last_index(),
+            term: self.current_term,
+            command: command.to_string(),
+        });
+        self.advance_commit_index(context)
+    }
+
+    /// To every server this leader replicates to: the other members.
+    fn replicate_to_all(&mut self, context: &mut Context<'_>) -> Result<()> {
+        let peers: Vec<NodeId> = self.next_index.keys().copied().collect();
+        for peer in peers {
+            self.send_append_entries(context, peer)?;
+        }
+        Ok(())
+    }
+
+    /// Entries from the peer's next index (at most a batch), after the entry they must follow.
+    fn send_append_entries(&mut self, context: &mut Context<'_>, peer: NodeId) -> Result<()> {
+        let previous = (self.next_index[&peer] - 1).max(self.snapshot_index());
+        let from = (previous - self.snapshot_index()) as usize;
+        let to = self.log.len().min(from + MAX_ENTRIES_PER_MESSAGE);
+        let entries = self.log[from..to].to_vec();
+        let sent = previous + entries.len() as i64;
+        let highest = self
+            .sent_index
+            .get(&peer)
+            .map_or(sent, |&before| before.max(sent));
+        self.sent_index.insert(peer, highest);
+        let body = RaftBody::AppendEntries {
+            term: self.current_term,
+            prev_log_index: previous,
+            prev_log_term: self.term_at(previous)?,
+            entries,
+            leader_commit: self.commit_index,
+            probe: 0,
+        };
+        self.send(context, peer, body)
+    }
+
+    /// Commit the highest entry of the current term stored on a majority of the membership, counting this leader
+    /// if a member (Raft section 5.4.2). Earlier-term entries commit only underneath it.
+    fn advance_commit_index(&mut self, context: &mut Context<'_>) -> Result<()> {
+        let mut n = self.last_index();
+        while n > self.commit_index && self.term_at(n)? == self.current_term {
+            let mut stored = BTreeSet::new();
+            stored.insert(context.self_id()); // without a disk, every write is durable at once (ADR-0038)
+            for (&peer, &matched) in &self.match_index {
+                if matched >= n {
+                    stored.insert(peer);
+                }
+            }
+            if self.membership.is_majority(&stored) {
+                self.commit_index = n;
+                self.apply(context)?;
+                return Ok(());
+            }
+            n -= 1;
+        }
+        Ok(())
+    }
+
+    /// Apply committed entries in index order to the state machine, noting each.
+    fn apply(&mut self, context: &mut Context<'_>) -> Result<()> {
+        while self.last_applied < self.commit_index {
+            self.last_applied += 1;
+            let index = self.last_applied;
+            let entry = self.entry_at(index)?.clone();
+            self.state_machine.push(entry.command().to_string());
+            apply_command(&mut self.values, entry.command());
+            context.observe(RaftNote::Applied {
+                index,
+                term: entry.term(),
+                command: entry.command().to_string(),
+            });
+        }
+        Ok(())
+    }
+
+    /// The state machine as a recovery starts it: empty, applied and committed through the snapshot (none yet).
+    fn load_snapshot_state(&mut self) {
+        self.values.clear();
+        self.state_machine.clear();
+        self.commit_index = self.snapshot_index();
+        self.last_applied = self.snapshot_index();
+    }
+
+    /// The bootstrap membership; configuration entries come with ADR-0021's milestone.
+    fn load_membership(&mut self) {
+        self.membership = self.bootstrap.clone();
+        self.membership_index = 0;
+    }
+
+    /// Whether this server may start elections (ADR-0021): it knows a membership, and is a member or does not know
+    /// that membership to be committed.
+    fn stands(&self, context: &Context<'_>) -> bool {
+        !self.membership.is_empty()
+            && (self.membership.contains(context.self_id())
+                || self.membership_index > self.commit_index)
+    }
+
+    /// A follower whose standing changed while handling a message starts or cancels its election timer.
+    fn restand(&mut self, context: &mut Context<'_>, stood: bool) -> Result<()> {
+        if self.stands(context) != stood {
+            self.reset_election_timer(context)?;
+        }
+        Ok(())
+    }
+
+    /// Whether this log holds the entry at `index` with `term`.
+    fn has_entry(&self, index: i64, term: i64) -> Result<bool> {
+        Ok(index < self.snapshot_index()
+            || (index <= self.last_index() && self.term_at(index)? == term))
+    }
+
+    fn entry_at(&self, index: i64) -> Result<&LogEntry> {
+        if index <= self.snapshot_index() || index > self.last_index() {
+            return state(format!(
+                "No entry {index} in a log holding {}..{}",
+                self.snapshot_index() + 1,
+                self.last_index()
+            ));
+        }
+        Ok(&self.log[(index - self.snapshot_index() - 1) as usize])
+    }
+
+    /// The term at `index`: 0 at index 0, else the entry's.
+    fn term_at(&self, index: i64) -> Result<i64> {
+        if index == self.snapshot_index() {
+            return Ok(0);
+        }
+        Ok(self.entry_at(index)?.term())
+    }
+
+    /// The position of the last entry.
+    pub fn last(&self) -> Result<LogPosition> {
+        if self.last_index() == 0 {
+            return Ok(LogPosition::EMPTY);
+        }
+        LogPosition::new(self.last_index(), self.term_at(self.last_index())?)
+    }
+
+    /// Drop the entry at `index` and everything after it; committed entries are never dropped.
+    fn truncate_from(&mut self, index: i64) -> Result<()> {
+        if index <= self.commit_index {
+            return state(format!("Refusing to truncate committed entry {index}"));
+        }
+        self.log
+            .truncate((index - self.snapshot_index() - 1) as usize);
+        Ok(())
+    }
+
+    fn has_majority(&self) -> bool {
+        self.membership.is_majority(&self.votes_received)
+    }
+
+    /// A fresh timeout drawn uniformly from [min, max] on this node's own stream; none, and no draw, for a node
+    /// that may not stand (ADR-0021).
+    fn reset_election_timer(&mut self, context: &mut Context<'_>) -> Result<()> {
+        if !self.stands(context) {
+            return context.cancel_timer(ELECTION_TIMER);
+        }
+        let spread = self.config.election_timeout_max - self.config.election_timeout_min + 1;
+        let delay = self.config.election_timeout_min + context.draw(spread)?;
+        context.start_timer(ELECTION_TIMER, delay)
+    }
+
+    /// The members other than this node: whom it asks for votes.
+    fn voters(&self, context: &Context<'_>) -> Vec<NodeId> {
+        let me = context.self_id();
+        self.membership
+            .members()
+            .into_iter()
+            .filter(|&member| member != me)
+            .collect()
+    }
+
+    fn send(&self, context: &mut Context<'_>, destination: NodeId, body: RaftBody) -> Result<()> {
+        context.send(destination, body.checked()?)
+    }
+
+    /// Notes the state when it differs from the last one noted.
+    fn observe(&mut self, context: &mut Context<'_>) {
+        let current = self.state();
+        if self.last_observed != Some(current) {
+            context.observe(RaftNote::State(current));
+            self.last_observed = Some(current);
+        }
+    }
+}
+
+/// A server on the network, shared with its cluster, which reads its state between runs.
+pub(crate) struct Server(pub Rc<RefCell<RaftNode>>);
+
+impl NodeBehavior<Raft> for Server {
+    fn on_start(&mut self, context: &mut NodeContext<'_, Raft>) -> Result<()> {
+        self.0.borrow_mut().on_start(context)
+    }
+
+    fn on_message(
+        &mut self,
+        context: &mut NodeContext<'_, Raft>,
+        message: &Message<RaftBody>,
+    ) -> Result<()> {
+        self.0.borrow_mut().on_message(context, message)
+    }
+
+    fn on_timer(&mut self, context: &mut NodeContext<'_, Raft>, timer: &str) -> Result<()> {
+        self.0.borrow_mut().on_timer(context, timer)
+    }
+
+    fn on_recover(&mut self, context: &mut NodeContext<'_, Raft>) -> Result<()> {
+        self.0.borrow_mut().on_recover(context)
+    }
+}

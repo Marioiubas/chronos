@@ -1,0 +1,554 @@
+//! Raft's values: roles, states, log entries and positions, memberships, the configuration, what a server notes in
+//! the trace, and the messages servers exchange (ADR-0008, ADR-0009). Each `Display` is the Java record's
+//! `toString`, since the trace prints them.
+
+use crate::core::NodeId;
+use crate::error::{argument, Result};
+use crate::network::{MessageBody, Protocol};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
+
+/// The Raft protocol on the simulated network: its messages and its notes.
+#[derive(Debug)]
+pub struct Raft;
+
+impl Protocol for Raft {
+    type Body = RaftBody;
+    type Note = RaftNote;
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Role {
+    Follower,
+    PreCandidate,
+    Candidate,
+    Leader,
+}
+
+impl fmt::Display for Role {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Role::Follower => "FOLLOWER",
+            Role::PreCandidate => "PRE_CANDIDATE",
+            Role::Candidate => "CANDIDATE",
+            Role::Leader => "LEADER",
+        })
+    }
+}
+
+/// Java's `String.valueOf` for an optional node: its name, or `null`.
+pub(crate) struct Named(pub Option<NodeId>);
+
+impl fmt::Display for Named {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.0 {
+            Some(node) => write!(f, "{node}"),
+            None => f.write_str("null"),
+        }
+    }
+}
+
+/// A server's term, role, vote, and known leader, as it notes them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RaftState {
+    pub term: i64,
+    pub role: Role,
+    pub voted_for: Option<NodeId>,
+    pub leader: Option<NodeId>,
+}
+
+impl fmt::Display for RaftState {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "RaftState[term={}, role={}, votedFor={}, leader={}]",
+            self.term,
+            self.role,
+            Named(self.voted_for),
+            Named(self.leader)
+        )
+    }
+}
+
+/// One log entry: the term its leader appended it in and its command. Client requests, memberships, and times
+/// come with the milestones that add them (ADR-0041).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LogEntry {
+    term: i64,
+    command: String,
+}
+
+impl LogEntry {
+    pub fn new(term: i64, command: impl Into<String>) -> Result<LogEntry> {
+        if term < 1 {
+            return argument("Log entries are created in terms >= 1");
+        }
+        Ok(LogEntry {
+            term,
+            command: command.into(),
+        })
+    }
+
+    pub fn term(&self) -> i64 {
+        self.term
+    }
+
+    pub fn command(&self) -> &str {
+        &self.command
+    }
+}
+
+impl fmt::Display for LogEntry {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "LogEntry[term={}, command={}]", self.term, self.command)
+    }
+}
+
+/// Java's `List.toString`: `[a, b]`.
+pub(crate) struct Listed<'a, T>(pub &'a [T]);
+
+impl<T: fmt::Display> fmt::Display for Listed<'_, T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("[")?;
+        for (i, item) in self.0.iter().enumerate() {
+            if i > 0 {
+                f.write_str(", ")?;
+            }
+            write!(f, "{item}")?;
+        }
+        f.write_str("]")
+    }
+}
+
+/// The index and term of a log's last entry; (0, 0) for an empty log.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LogPosition {
+    pub index: i64,
+    pub term: i64,
+}
+
+impl LogPosition {
+    pub const EMPTY: LogPosition = LogPosition { index: 0, term: 0 };
+
+    pub fn new(index: i64, term: i64) -> Result<LogPosition> {
+        if index < 0 || term < 0 {
+            return argument("Log index and term must be non-negative");
+        }
+        if (index == 0) != (term == 0) {
+            return argument("Only an empty log has index 0 and term 0");
+        }
+        Ok(LogPosition { index, term })
+    }
+
+    /// Raft's election restriction (section 5.4.1): a later last term wins, then a longer log.
+    pub fn is_at_least_as_up_to_date_as(&self, other: &LogPosition) -> bool {
+        if self.term != other.term {
+            return self.term > other.term;
+        }
+        self.index >= other.index
+    }
+}
+
+/// The servers whose majority decides (ADR-0021): `incoming`, and during a joint change (ADR-0032) `outgoing` too.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Membership {
+    incoming: BTreeSet<NodeId>,
+    outgoing: BTreeSet<NodeId>,
+}
+
+impl Membership {
+    pub const EMPTY: Membership = Membership {
+        incoming: BTreeSet::new(),
+        outgoing: BTreeSet::new(),
+    };
+
+    pub fn of(members: impl IntoIterator<Item = NodeId>) -> Membership {
+        Membership {
+            incoming: members.into_iter().collect(),
+            outgoing: BTreeSet::new(),
+        }
+    }
+
+    /// Every member of either half, in node order.
+    pub fn members(&self) -> BTreeSet<NodeId> {
+        self.incoming.union(&self.outgoing).copied().collect()
+    }
+
+    pub fn is_joint(&self) -> bool {
+        !self.outgoing.is_empty()
+    }
+
+    pub fn contains(&self, server: NodeId) -> bool {
+        self.incoming.contains(&server) || self.outgoing.contains(&server)
+    }
+
+    pub fn size(&self) -> usize {
+        self.members().len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.incoming.is_empty()
+    }
+
+    /// Whether `servers` hold a majority of the incoming members, and of the outgoing ones if any.
+    pub fn is_majority<'a>(&self, servers: impl IntoIterator<Item = &'a NodeId> + Clone) -> bool {
+        Self::majority_of(&self.incoming, servers.clone())
+            && (self.outgoing.is_empty() || Self::majority_of(&self.outgoing, servers))
+    }
+
+    fn majority_of<'a>(
+        members: &BTreeSet<NodeId>,
+        servers: impl IntoIterator<Item = &'a NodeId>,
+    ) -> bool {
+        let counted: BTreeSet<&NodeId> = servers
+            .into_iter()
+            .filter(|s| members.contains(s))
+            .collect();
+        counted.len() * 2 > members.len()
+    }
+}
+
+impl fmt::Display for Membership {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fn names(f: &mut fmt::Formatter<'_>, members: &BTreeSet<NodeId>) -> fmt::Result {
+            if members.is_empty() {
+                return f.write_str("-");
+            }
+            let joined: Vec<String> = members.iter().map(NodeId::to_string).collect();
+            f.write_str(&joined.join(","))
+        }
+        if !self.outgoing.is_empty() {
+            names(f, &self.outgoing)?;
+            f.write_str("->")?;
+        }
+        names(f, &self.incoming)
+    }
+}
+
+/// Raft's timing and options (ADR-0008 onwards), with the Java checks and messages. Every option off is the core
+/// algorithm; options are parsed and checked here as in Java, and the port runs a configuration only once the
+/// milestone that ports its options is done ([`RaftConfig::unported`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RaftConfig {
+    pub election_timeout_min: i64,
+    pub election_timeout_max: i64,
+    pub heartbeat_interval: i64,
+    pub pre_vote: bool,
+    pub check_quorum: bool,
+    pub snapshot_threshold: i32,
+    pub vote_lease: bool,
+    pub session_timeout: i64,
+    pub lease_bound: i32,
+    pub batch_reads: bool,
+    pub max_sessions: i32,
+    pub snapshot_chunk: i32,
+    pub snapshot_anchor: bool,
+    pub disk_delay: i32,
+    pub persist_later: bool,
+    pub torn_writes: bool,
+}
+
+impl RaftConfig {
+    /// The timing alone, every option off.
+    pub fn new(
+        election_timeout_min: i64,
+        election_timeout_max: i64,
+        heartbeat_interval: i64,
+    ) -> Result<RaftConfig> {
+        RaftConfig {
+            election_timeout_min,
+            election_timeout_max,
+            heartbeat_interval,
+            pre_vote: false,
+            check_quorum: false,
+            snapshot_threshold: 0,
+            vote_lease: false,
+            session_timeout: 0,
+            lease_bound: 0,
+            batch_reads: false,
+            max_sessions: 0,
+            snapshot_chunk: 0,
+            snapshot_anchor: false,
+            disk_delay: 0,
+            persist_later: false,
+            torn_writes: false,
+        }
+        .checked()
+    }
+
+    /// Java's compact constructor: the same checks in the same order.
+    pub fn checked(self) -> Result<RaftConfig> {
+        if self.heartbeat_interval < 1
+            || self.heartbeat_interval >= self.election_timeout_min
+            || self.election_timeout_min > self.election_timeout_max
+        {
+            return argument(
+                "Require 1 <= heartbeatInterval < electionTimeoutMin <= electionTimeoutMax",
+            );
+        }
+        if self.snapshot_threshold < 0 {
+            return argument("The snapshot threshold is 0 (never) or a number of entries");
+        }
+        if self.session_timeout < 0 {
+            return argument("The session timeout is 0 (never) or a number of ticks");
+        }
+        if self.lease_bound != 0 && self.lease_bound < 1000 {
+            return argument(format!(
+                "The lease bound is 0 (no lease) or at least 1000 per thousand, not {}",
+                self.lease_bound
+            ));
+        }
+        if self.lease_bound != 0 && !self.vote_lease && !self.pre_vote {
+            return argument("A lease needs the vote lease or PreVote (ADR-0024)");
+        }
+        if self.max_sessions < 0 {
+            return argument(format!(
+                "The bound on open sessions is 0 (none) or a number of sessions, not {}",
+                self.max_sessions
+            ));
+        }
+        if self.snapshot_chunk < 0 {
+            return argument(format!(
+                "A snapshot chunk is 0 (whole snapshots) or a number of records, not {}",
+                self.snapshot_chunk
+            ));
+        }
+        if self.disk_delay < 0 {
+            return argument(format!(
+                "A disk delay is 0 (every write durable at once) or a number of ticks, not {}",
+                self.disk_delay
+            ));
+        }
+        if self.disk_delay == 0 && (self.persist_later || self.torn_writes) {
+            return argument(
+                "Answering before a write is synced, and torn writes, need a disk delay (ADR-0038)",
+            );
+        }
+        Ok(self)
+    }
+
+    /// Whether every option is off, the configuration the port runs so far; options come with later milestones
+    /// (ADR-0041).
+    pub fn is_core(&self) -> bool {
+        let timing = RaftConfig::new(
+            self.election_timeout_min,
+            self.election_timeout_max,
+            self.heartbeat_interval,
+        );
+        timing.as_ref() == Ok(self)
+    }
+}
+
+/// What a server notes in the trace.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RaftNote {
+    State(RaftState),
+    /// A leader appended an entry at `index`.
+    Appended {
+        index: i64,
+        term: i64,
+        command: String,
+    },
+    /// A server applied the entry at `index` to its state machine.
+    Applied {
+        index: i64,
+        term: i64,
+        command: String,
+    },
+}
+
+impl fmt::Display for RaftNote {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            RaftNote::State(state) => write!(f, "{state}"),
+            RaftNote::Appended {
+                index,
+                term,
+                command,
+            } => {
+                write!(
+                    f,
+                    "EntryAppended[index={index}, term={term}, command={command}]"
+                )
+            }
+            RaftNote::Applied {
+                index,
+                term,
+                command,
+            } => {
+                write!(
+                    f,
+                    "EntryApplied[index={index}, term={term}, command={command}]"
+                )
+            }
+        }
+    }
+}
+
+/// The messages servers exchange (Raft's Figure 2). The probe (ADR-0018) is 0 until reads come.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RaftBody {
+    RequestVote {
+        term: i64,
+        last_log_index: i64,
+        last_log_term: i64,
+        transfer: bool,
+    },
+    VoteReply {
+        term: i64,
+        granted: bool,
+    },
+    AppendEntries {
+        term: i64,
+        prev_log_index: i64,
+        prev_log_term: i64,
+        entries: Vec<LogEntry>,
+        leader_commit: i64,
+        probe: i64,
+    },
+    AppendReply {
+        term: i64,
+        success: bool,
+        match_index: i64,
+        probe: i64,
+    },
+}
+
+impl RaftBody {
+    pub fn term(&self) -> i64 {
+        match self {
+            RaftBody::RequestVote { term, .. }
+            | RaftBody::VoteReply { term, .. }
+            | RaftBody::AppendEntries { term, .. }
+            | RaftBody::AppendReply { term, .. } => *term,
+        }
+    }
+
+    /// Java's record checks, in its order: every message a server builds passes them.
+    pub fn checked(self) -> Result<RaftBody> {
+        fn require_term(term: i64) -> Result<()> {
+            if term < 0 {
+                return argument("Terms are non-negative");
+            }
+            Ok(())
+        }
+        fn require_probe(probe: i64) -> Result<()> {
+            if probe < 0 {
+                return argument("Probe rounds are non-negative");
+            }
+            Ok(())
+        }
+        match &self {
+            RaftBody::RequestVote {
+                term,
+                last_log_index,
+                last_log_term,
+                ..
+            } => {
+                if *term < 1 {
+                    return argument("Elections happen in terms >= 1");
+                }
+                LogPosition::new(*last_log_index, *last_log_term)?;
+            }
+            RaftBody::VoteReply { term, .. } => require_term(*term)?,
+            RaftBody::AppendEntries {
+                term,
+                prev_log_index,
+                prev_log_term,
+                leader_commit,
+                probe,
+                ..
+            } => {
+                if *term < 1 {
+                    return argument("Leaders exist only in terms >= 1");
+                }
+                LogPosition::new(*prev_log_index, *prev_log_term)?;
+                if *leader_commit < 0 {
+                    return argument("Commit index must be non-negative");
+                }
+                require_probe(*probe)?;
+            }
+            RaftBody::AppendReply {
+                term,
+                match_index,
+                probe,
+                ..
+            } => {
+                require_term(*term)?;
+                if *match_index < 0 {
+                    return argument("Match index must be non-negative");
+                }
+                require_probe(*probe)?;
+            }
+        }
+        Ok(self)
+    }
+}
+
+fn probe_text(probe: i64) -> String {
+    if probe == 0 {
+        String::new()
+    } else {
+        format!(", probe={probe}")
+    }
+}
+
+impl fmt::Display for RaftBody {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            RaftBody::RequestVote {
+                term,
+                last_log_index,
+                last_log_term,
+                transfer,
+            } => write!(
+                f,
+                "RequestVote[term={term}, lastLogIndex={last_log_index}, lastLogTerm={last_log_term}{}]",
+                if *transfer { ", transfer=true" } else { "" }
+            ),
+            RaftBody::VoteReply { term, granted } => write!(f, "VoteReply[term={term}, granted={granted}]"),
+            RaftBody::AppendEntries {
+                term,
+                prev_log_index,
+                prev_log_term,
+                entries,
+                leader_commit,
+                probe,
+            } => write!(
+                f,
+                "AppendEntries[term={term}, prevLogIndex={prev_log_index}, prevLogTerm={prev_log_term}, entries={}, \
+                 leaderCommit={leader_commit}{}]",
+                Listed(entries),
+                probe_text(*probe)
+            ),
+            RaftBody::AppendReply {
+                term,
+                success,
+                match_index,
+                probe,
+            } => write!(
+                f,
+                "AppendReply[term={term}, success={success}, matchIndex={match_index}{}]",
+                probe_text(*probe)
+            ),
+        }
+    }
+}
+
+impl MessageBody for RaftBody {
+    /// The records a message carries (ADR-0034): an AppendEntries carries its entries.
+    fn payload(&self) -> i64 {
+        match self {
+            RaftBody::AppendEntries { entries, .. } => entries.len() as i64,
+            _ => 0,
+        }
+    }
+}
+
+/// The key-value view of applied commands (ADR-0018): `key=value` sets the key named before the first `=`; a
+/// command without one, such as the no-op, sets nothing.
+pub(crate) fn apply_command(values: &mut BTreeMap<String, String>, command: &str) {
+    if let Some((key, value)) = command.split_once('=') {
+        values.insert(key.to_string(), value.to_string());
+    }
+}
