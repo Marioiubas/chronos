@@ -254,3 +254,45 @@ fn the_client_demo_checks_its_options_as_in_java() {
         assert!(output.stdout.is_empty());
     }
 }
+
+#[test]
+fn stale_read_local() {
+    check(&["stale-read", "local"], "stale-read-local.trace");
+}
+
+#[test]
+fn stale_read_read_index() {
+    check(&["stale-read", "read-index"], "stale-read-read-index.trace");
+}
+
+/// The stale-read demo refuses what Java refuses, with its messages, and names the options the port lacks.
+#[test]
+fn the_stale_read_demo_checks_its_options_as_in_java() {
+    for (args, message) in [
+        (
+            &["stale-read"][..],
+            "The stale-read demo needs local or read-index",
+        ),
+        (
+            &["stale-read", "linearizable"],
+            "Expected local, read-index, follower, lease, or serializable but got linearizable",
+        ),
+        (
+            &["stale-read", "follower"],
+            "The stale-read demo reads at the leader: local or read-index, not follower",
+        ),
+        (
+            &["stale-read", "read-index", "batchreads=on"],
+            "Not yet ported to Rust: stale-read read-index batchreads=on (ADR-0041); the Java program runs it.",
+        ),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(Some(2), output.status.code(), "{args:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
+        assert!(output.stdout.is_empty());
+    }
+}

@@ -1,7 +1,6 @@
-//! Tests ported from Java's `RaftClientTest` (R6, ADR-0016): one real client (n4) against scripted servers n1 to n3
-//! that answer by plan, every link of latency 1. The cases for reads, windows, floors, FIFO order, and home servers
-//! come with the milestones that port those features (ADR-0041); `outcomes_follow_each_write` is Java's
-//! `outcomesFollowEachOperation` with its read left out.
+//! Tests ported from Java's `RaftClientTest` (R6, ADR-0016; R7, reads at the leader, ADR-0018): one real client (n4)
+//! against scripted servers n1 to n3 that answer by plan, every link of latency 1. The cases for windows, floors,
+//! FIFO order, and home servers come with the milestones that port those features (ADR-0041).
 
 use super::client::Client;
 use super::tests::{Peer, Planned};
@@ -136,6 +135,40 @@ fn applied(sequence: i64, leader: NodeId) -> RaftBody {
 
 fn strings(lines: &[&str]) -> Vec<String> {
     lines.iter().map(|line| line.to_string()).collect()
+}
+
+fn reader(
+    mode: Mode,
+    read_mode: ReadMode,
+    start: i64,
+    timeout: i64,
+    operations: &[&str],
+) -> RaftClient {
+    let policy = ClientPolicy::of(mode, start, timeout)
+        .unwrap()
+        .with_reads(read_mode)
+        .unwrap();
+    RaftClient::new(&SERVERS, operations, policy).unwrap()
+}
+
+fn answer(sequence: i64, value: Option<&str>, index: i64, leader: NodeId) -> RaftBody {
+    RaftBody::QueryReply {
+        sequence,
+        answered: true,
+        value: value.map(str::to_string),
+        index,
+        leader_hint: Some(leader),
+    }
+}
+
+fn query_refused(sequence: i64, hint: Option<NodeId>) -> RaftBody {
+    RaftBody::QueryReply {
+        sequence,
+        answered: false,
+        value: None,
+        index: 0,
+        leader_hint: hint,
+    }
 }
 
 #[test]
@@ -316,11 +349,6 @@ fn validates_its_setup_and_what_reaches_it() {
             )))
         );
     }
-    // Reads come with ADR-0018's milestone: refused, never imitated.
-    assert!(matches!(
-        RaftClient::new(&SERVERS, &["?x"], policy),
-        Err(Error::State(_))
-    ));
     let ticks = Err(Error::Argument(
         "Start and timeout are at least one tick".into(),
     ));
@@ -397,10 +425,12 @@ fn validates_its_setup_and_what_reaches_it() {
 }
 
 #[test]
-fn inputs_queue_behind_the_current_write() {
-    // Java's inputsQueueBehindTheCurrentOperation with writes only: before the start tick an input only queues;
-    // after it, inputs wait for the operation in progress.
-    let policy = ClientPolicy::of(Mode::ExactlyOnce, 5, 10).unwrap();
+fn inputs_queue_behind_the_current_operation() {
+    // Before the start tick an input only queues; after it, inputs wait for the operation in progress.
+    let policy = ClientPolicy::of(Mode::ExactlyOnce, 5, 10)
+        .unwrap()
+        .with_reads(ReadMode::Local)
+        .unwrap();
     let mut s = setup(
         4,
         RaftClient::new(&SERVERS, &["a"], policy).unwrap(),
@@ -408,7 +438,7 @@ fn inputs_queue_behind_the_current_write() {
             N1,
             vec![
                 (6, N4, applied(1, N1)),
-                (8, N4, applied(2, N1)),
+                (8, N4, answer(2, Some("b"), 2, N1)),
                 (10, N4, applied(3, N1)),
             ],
         )],
@@ -417,7 +447,7 @@ fn inputs_queue_behind_the_current_write() {
         command: command.into(),
     };
     s.network
-        .schedule_input(SimTime::at(2), N4, input("c"))
+        .schedule_input(SimTime::at(2), N4, input("?x"))
         .unwrap();
     s.network
         .schedule_input(SimTime::at(6), N4, input("b"))
@@ -427,19 +457,19 @@ fn inputs_queue_behind_the_current_write() {
         s.requests(),
         strings(&[
             "n1 t=6 ClientRequest[sequence=1, command=a]",
-            "n1 t=8 ClientRequest[sequence=2, command=c]",
+            "n1 t=8 ClientQuery[sequence=2, key=x, mode=LOCAL]",
             "n1 t=10 ClientRequest[sequence=3, command=b]",
         ])
     );
     // An idle client sends an input at once.
     let mut idle = setup(4, RaftClient::new(&SERVERS, &[], policy).unwrap(), vec![]);
     idle.network
-        .schedule_input(SimTime::at(3), N4, input("y"))
+        .schedule_input(SimTime::at(3), N4, input("?y"))
         .unwrap();
     idle.run_until(4).unwrap();
     assert_eq!(
         idle.requests(),
-        strings(&["n1 t=4 ClientRequest[sequence=1, command=y]"])
+        strings(&["n1 t=4 ClientQuery[sequence=1, key=y, mode=LOCAL]"])
     );
     // A write may not come twice, as input either.
     let mut twice = setup(
@@ -460,15 +490,15 @@ fn inputs_queue_behind_the_current_write() {
 }
 
 #[test]
-fn outcomes_follow_each_write() {
-    // At most once, one at a time: n1 refuses a (t=3, abandoned), n2 applies b (t=5), and c goes unanswered until its
-    // timer, named request with a window of 1, fires at t=10 and abandons it.
+fn outcomes_follow_each_operation() {
+    // At most once, one at a time: n1 refuses a (t=3, abandoned), n2 answers the read (t=5), and b goes unanswered
+    // until its timer, still named request with a window of 1, fires at t=10 and abandons it.
     let mut s = setup(
         4,
-        client(Mode::AtMostOnce, 5, &["a", "b", "c"]),
+        client(Mode::AtMostOnce, 5, &["a", "?x", "b"]),
         vec![
             (N1, vec![(2, N4, refused(1, Some(N2)))]),
-            (N2, vec![(4, N4, applied(2, N2))]),
+            (N2, vec![(4, N4, answer(2, Some("7"), 4, N2))]),
         ],
     );
     use Outcome::*;
@@ -478,11 +508,136 @@ fn outcomes_follow_each_write() {
     assert_eq!(s.client.borrow().outstanding(), vec![0]);
     s.run_until(12).unwrap();
     assert_eq!(s.outcomes(), vec![Abandoned, Completed, Abandoned]);
+    assert_eq!(s.client.borrow().answer(0), None);
+    let read = s.client.borrow().answer(1).cloned().unwrap();
+    assert_eq!((read.value.as_deref(), read.index), (Some("7"), 4));
     assert_eq!(s.client.borrow().started(), 3);
     assert_eq!(s.timers(), strings(&["t=1 start", "t=10 request"]));
     assert_eq!(
         s.client.borrow().outcome(3),
         Err(Error::Argument("No operation 3 among 3".into()))
+    );
+}
+
+#[test]
+fn reads_are_queries_observed_with_their_answer() {
+    // A write, then a read of x: the read is a query in the client's mode, never a request.
+    let mut s = setup(
+        4,
+        reader(Mode::ExactlyOnce, ReadMode::Local, 1, 10, &["a", "?x"]),
+        vec![(
+            N1,
+            vec![
+                (2, N4, applied(1, N1)),
+                (5, N4, answer(2, Some("1"), 3, N1)),
+            ],
+        )],
+    );
+    s.run_until(40).unwrap();
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=2 ClientRequest[sequence=1, command=a]",
+            "n1 t=4 ClientQuery[sequence=2, key=x, mode=LOCAL]",
+        ])
+    );
+    assert_eq!(
+        s.notes(),
+        strings(&[
+            "t=3 CommandCompleted[command=a, attempts=1]",
+            "t=6 QueryAnswered[key=x, value=1, index=3, mode=LOCAL, invokedAt=3, attempts=1]",
+        ])
+    );
+}
+
+#[test]
+fn reads_are_retried_in_every_mode_with_new_numbers() {
+    // Even at most once: a timeout and a refusal each lead to a new query; the first query's tick is kept.
+    let mut s = setup(
+        4,
+        reader(Mode::AtMostOnce, ReadMode::ReadIndex, 1, 5, &["?x"]),
+        vec![
+            (N2, vec![(7, N4, query_refused(2, Some(N3)))]),
+            (N3, vec![(9, N4, answer(3, None, 0, N3))]),
+        ],
+    );
+    s.run_until(40).unwrap();
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=2 ClientQuery[sequence=1, key=x, mode=READ_INDEX]",
+            "n2 t=7 ClientQuery[sequence=2, key=x, mode=READ_INDEX]",
+            "n3 t=9 ClientQuery[sequence=3, key=x, mode=READ_INDEX]",
+        ])
+    );
+    assert_eq!(
+        s.notes(),
+        strings(&["t=10 QueryAnswered[key=x, value=null, index=0, mode=READ_INDEX, invokedAt=1, attempts=3]"])
+    );
+}
+
+#[test]
+fn validates_reads_and_which_reply_answers_them() {
+    let client = reader(
+        Mode::ExactlyOnce,
+        ReadMode::ReadIndex,
+        1,
+        5,
+        &["a", "?x", "?x", "b"],
+    );
+    assert_eq!(client.operations(), &strings(&["a", "?x", "?x", "b"]));
+    assert_eq!(client.commands(), vec!["a", "b"]);
+    assert_eq!(client.read_mode(), ReadMode::ReadIndex);
+    assert_eq!(
+        self::client(Mode::ExactlyOnce, 5, &["a"]).read_mode(),
+        ReadMode::ReadIndex
+    );
+    let policy = ClientPolicy::of(Mode::ExactlyOnce, 1, 5).unwrap();
+    for bad in ["?", "?x=1"] {
+        assert_eq!(
+            RaftClient::new(&SERVERS, &[bad], policy).map(|_| ()),
+            Err(Error::Argument(format!(
+                "A key is a non-empty name without '=': {}",
+                &bad[1..]
+            )))
+        );
+    }
+    // Reads at a home server need one; lease reads are not ported yet.
+    for mode in [ReadMode::Follower, ReadMode::Serializable] {
+        assert_eq!(
+            policy.with_reads(mode),
+            Err(Error::Argument(
+                "A client has a home server exactly when it reads at followers or serializably"
+                    .into()
+            ))
+        );
+    }
+    assert!(matches!(
+        policy.with_reads(ReadMode::Lease),
+        Err(Error::State(_))
+    ));
+    // A query's answer to a write, or a write's answer to a read, is a server bug.
+    let mut write = setup(
+        4,
+        self::client(Mode::ExactlyOnce, 10, &["a"]),
+        vec![(N1, vec![(2, N4, answer(1, None, 0, N1))])],
+    );
+    assert_eq!(
+        write.run_until(4),
+        Err(Error::Argument(
+            "A QueryReply[sequence=1, answered=true, value=null, index=0, leaderHint=n1] does not answer a".into()
+        ))
+    );
+    let mut read = setup(
+        4,
+        reader(Mode::ExactlyOnce, ReadMode::Local, 1, 10, &["?x"]),
+        vec![(N1, vec![(2, N4, applied(1, N1))])],
+    );
+    assert_eq!(
+        read.run_until(4),
+        Err(Error::Argument(
+            "A ClientReply[sequence=1, applied=true, leaderHint=n1] does not answer ?x".into()
+        ))
     );
 }
 

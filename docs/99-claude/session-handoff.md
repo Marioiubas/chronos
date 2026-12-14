@@ -16,12 +16,14 @@ tags: [chronos]
 command checked byte for byte against the Java fixtures (`cargo test --release`
 in `rust/`); R1, the engine, R2, the network and `flood`, R3, the Raft
 core and `raft`, R4, `replicate`, `partition`, and `stale-leader`, R5,
-PreVote and CheckQuorum, and R6, clients on the network and `client`, are done
+PreVote and CheckQuorum, R6, clients on the network and `client`, and R7, reads
+at the leader and `stale-read`, are done
 ([R3 journal](../07-journal/2026-12-14-r3-rust-raft.md),
 [R4 journal](../07-journal/2026-12-14-r4-rust-replication.md),
 [R5 journal](../07-journal/2026-12-14-r5-rust-prevote-checkquorum.md),
-[R6 journal](../07-journal/2026-12-14-r6-rust-clients.md)); R7, read-only
-queries (v1.7, `stale-read`), is next. CI has a second job, `rust-port`; the last two
+[R6 journal](../07-journal/2026-12-14-r6-rust-clients.md),
+[R7 journal](../07-journal/2026-12-14-r7-rust-reads.md)); R8, leadership
+transfer (v1.8, `handover`), is next. CI has a second job, `rust-port`; the last two
 GitHub runs never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a

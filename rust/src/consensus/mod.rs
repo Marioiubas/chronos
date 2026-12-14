@@ -1,6 +1,6 @@
 //! Raft (ADR-0008, ADR-0009): servers, clients (ADR-0016), the cluster that runs them on the simulated network, and
-//! the invariants checked over a run. R3 ported the core algorithm, R5 PreVote and CheckQuorum, and R6 the clients
-//! (ADR-0041).
+//! the invariants checked over a run. R3 ported the core algorithm, R5 PreVote and CheckQuorum, R6 the clients, and R7
+//! their reads at the leader (ADR-0041).
 
 mod client;
 #[cfg(test)]
@@ -8,6 +8,7 @@ mod client_tests;
 mod cluster;
 pub mod invariants;
 mod node;
+mod reads;
 #[cfg(test)]
 mod tests;
 mod values;
@@ -17,7 +18,8 @@ pub use client::{
 };
 pub use cluster::RaftCluster;
 pub use node::{RaftNode, ELECTION_TIMER, HEARTBEAT_TIMER, MAX_ENTRIES_PER_MESSAGE, QUORUM_TIMER};
+pub use reads::{ReadOutcome, Reads};
 pub use values::{
-    LogEntry, LogPosition, Membership, Raft, RaftBody, RaftConfig, RaftNote, RaftState, RequestId,
-    Role, KEEPALIVE, NOOP,
+    require_key, value_of, LogEntry, LogPosition, Membership, QueryAnswered, Raft, RaftBody,
+    RaftConfig, RaftNote, RaftState, ReadMode, RequestId, Role, KEEPALIVE, NOOP,
 };

@@ -1,13 +1,14 @@
 //! One Raft server (ADR-0008, ADR-0009): leader election, log replication, commitment, and applying committed
 //! entries, as Java's `RaftNode` does them, with PreVote (ADR-0012), CheckQuorum (ADR-0013), and clients on the
-//! network with implicit sessions (ADR-0016). The methods keep the Java names and order so the two can be read side by
-//! side; the other options (snapshots, memberships, registered sessions, reads, disks) come with the milestones that
-//! port them (ADR-0041).
+//! network with implicit sessions (ADR-0016), and their reads at the leader, `LOCAL` or `READ_INDEX` (ADR-0018). The
+//! methods keep the Java names and order so the two can be read side by side; the other options (snapshots,
+//! memberships, registered sessions, follower, lease, batched, and serializable reads, disks) come with the
+//! milestones that port them (ADR-0041).
 
 use super::invariants::AppliedState;
 use super::values::{
     apply_command, LogEntry, LogPosition, Membership, Raft, RaftBody, RaftConfig, RaftNote,
-    RaftState, RequestId, Role, NOOP,
+    RaftState, ReadMode, RequestId, Role, NOOP,
 };
 use crate::core::{NodeId, SimTime};
 use crate::error::{argument, exact, state, Result};
@@ -31,6 +32,21 @@ fn is_proposal(body: &RaftBody) -> bool {
         body,
         RaftBody::PreVote { .. } | RaftBody::PreVoteReply { granted: true, .. }
     )
+}
+
+/// A client's `READ_INDEX` query a leader holds (ADR-0018): until it commits an entry of its term, then until a
+/// majority echoes the probe round started for it. Follower reads (ADR-0022) come later.
+#[derive(Debug, Clone)]
+struct PendingRead {
+    client: NodeId,
+    sequence: i64,
+    key: String,
+    /// The probe round started for it; 0 until then.
+    round: i64,
+    /// The commit index when it was served (step 2 of Ongaro's §6.4).
+    read_index: i64,
+    /// The peers that echoed its round or a later one.
+    confirmed: BTreeSet<NodeId>,
 }
 
 /// One server's state: persistent (term, vote, log) and volatile (everything else, reset by a recovery).
@@ -68,6 +84,12 @@ pub struct RaftNode {
     leader_since: Option<SimTime>,
     /// CheckQuorum (ADR-0013): the servers that answered this leader since its last check.
     heard_since_check: BTreeSet<NodeId>,
+    /// ADR-0018: `READ_INDEX` queries waiting for this leader's first commit in its term.
+    awaiting_commit: Vec<PendingRead>,
+    /// ADR-0018: `READ_INDEX` queries waiting for a majority to confirm their probe round.
+    awaiting_confirmation: Vec<PendingRead>,
+    /// The latest probe round this incarnation started; rounds only grow.
+    probe_round: i64,
     last_observed: Option<RaftState>,
 }
 
@@ -118,6 +140,9 @@ impl RaftNode {
             sent_index: BTreeMap::new(),
             leader_since: None,
             heard_since_check: BTreeSet::new(),
+            awaiting_commit: Vec::new(),
+            awaiting_confirmation: Vec::new(),
+            probe_round: 0,
             last_observed: None,
         };
         node.load_membership();
@@ -213,6 +238,9 @@ impl RaftNode {
         self.next_index.clear();
         self.match_index.clear();
         self.heard_since_check.clear();
+        self.awaiting_commit.clear();
+        self.awaiting_confirmation.clear();
+        self.probe_round = 0;
         self.last_observed = None;
         self.on_start(context)
     }
@@ -267,7 +295,16 @@ impl RaftNode {
             RaftBody::ClientRequest { sequence, command } => {
                 return self.on_client_request(context, sender, *sequence, command);
             }
-            RaftBody::ClientCommand { .. } | RaftBody::ClientReply { .. } => {
+            RaftBody::ClientQuery {
+                sequence,
+                key,
+                mode,
+            } => {
+                return self.on_client_query(context, sender, *sequence, key, *mode);
+            }
+            RaftBody::ClientCommand { .. }
+            | RaftBody::ClientReply { .. }
+            | RaftBody::QueryReply { .. } => {
                 return argument(format!("Not a Raft message: {body}"));
             }
             _ => {}
@@ -347,11 +384,13 @@ impl RaftNode {
                 term,
                 success,
                 match_index,
-                ..
-            } => self.on_append_reply(context, sender, *term, *success, *match_index)?,
+                probe,
+            } => self.on_append_reply(context, sender, *term, *success, *match_index, *probe)?,
             RaftBody::ClientCommand { .. }
             | RaftBody::ClientRequest { .. }
-            | RaftBody::ClientReply { .. } => unreachable!("client messages are handled above"),
+            | RaftBody::ClientReply { .. }
+            | RaftBody::ClientQuery { .. }
+            | RaftBody::QueryReply { .. } => unreachable!("client messages are handled above"),
         }
         self.observe(context);
         Ok(())
@@ -398,6 +437,134 @@ impl RaftNode {
         let id = RequestId::new(client, sequence)?;
         self.append_as_leader(context, command, Some(id))?;
         self.replicate_to_all(context)
+    }
+
+    /// ADR-0018: a non-leader refuses with its hint. A leader answers a `LOCAL` query at once; it holds a `READ_INDEX`
+    /// one until it has committed an entry of its term (step 1 of Ongaro's §6.4) and a majority has confirmed a probe
+    /// round started for it (steps 2-3).
+    fn on_client_query(
+        &mut self,
+        context: &mut Context<'_>,
+        client: NodeId,
+        sequence: i64,
+        key: &str,
+        mode: ReadMode,
+    ) -> Result<()> {
+        if self.servers.contains(&client) {
+            return argument(format!("Client query from server {client}"));
+        }
+        if !matches!(mode, ReadMode::Local | ReadMode::ReadIndex) {
+            return state(format!(
+                "{} reads come with later milestones (ADR-0041); the Java program serves them",
+                mode.label()
+            ));
+        }
+        if self.role != Role::Leader {
+            let reply = RaftBody::QueryReply {
+                sequence,
+                answered: false,
+                value: None,
+                index: 0,
+                leader_hint: self.leader,
+            };
+            return self.send(context, client, reply);
+        }
+        let read = PendingRead {
+            client,
+            sequence,
+            key: key.to_string(),
+            round: 0,
+            read_index: 0,
+            confirmed: BTreeSet::new(),
+        };
+        if mode == ReadMode::Local {
+            return self.answer(context, &read);
+        }
+        if self.term_at(self.commit_index)? != self.current_term {
+            self.awaiting_commit.push(read);
+            Ok(())
+        } else {
+            self.serve(context, vec![read])
+        }
+    }
+
+    /// After a commit in this term: each read has its index fixed now (step 2) and waits for a round. Lease reads
+    /// (ADR-0024) and batched rounds (ADR-0027) come later.
+    fn serve(&mut self, context: &mut Context<'_>, mut reads: Vec<PendingRead>) -> Result<()> {
+        for read in &mut reads {
+            read.read_index = self.commit_index;
+        }
+        self.start_probe(context, reads)
+    }
+
+    /// Step 3: start a new round for these reads and send it to every peer.
+    fn start_probe(&mut self, context: &mut Context<'_>, reads: Vec<PendingRead>) -> Result<()> {
+        self.probe_round += 1;
+        for mut read in reads {
+            read.round = self.probe_round;
+            self.awaiting_confirmation.push(read);
+        }
+        let me = context.self_id();
+        self.confirm_reads(context, me, 0)?; // answers at once when this leader alone is a majority
+        if !self.awaiting_confirmation.is_empty() {
+            self.replicate_to_all(context)?;
+        }
+        Ok(())
+    }
+
+    /// A reply in this leader's term echoing round `probe` confirms every waiting query of that round or earlier; a
+    /// query confirmed by a majority, counting this leader if a member (ADR-0021), is answered.
+    fn confirm_reads(&mut self, context: &mut Context<'_>, peer: NodeId, probe: i64) -> Result<()> {
+        let me = context.self_id();
+        let mut answered = Vec::new();
+        let mut waiting = Vec::new();
+        for mut read in std::mem::take(&mut self.awaiting_confirmation) {
+            if read.round <= probe {
+                read.confirmed.insert(peer);
+            }
+            let mut confirmed = read.confirmed.clone();
+            confirmed.insert(me);
+            if self.membership.is_majority(&confirmed) {
+                answered.push(read);
+            } else {
+                waiting.push(read);
+            }
+        }
+        self.awaiting_confirmation = waiting;
+        for read in &answered {
+            self.answer(context, read)?;
+        }
+        Ok(())
+    }
+
+    /// Steps 4 and 5: this leader applies as it commits, so its state is already at the read index.
+    fn answer(&self, context: &mut Context<'_>, read: &PendingRead) -> Result<()> {
+        if self.last_applied < read.read_index {
+            return state(format!(
+                "Applied index {} is behind read index {}",
+                self.last_applied, read.read_index
+            ));
+        }
+        let reply = RaftBody::QueryReply {
+            sequence: read.sequence,
+            answered: true,
+            value: self.values.get(&read.key).cloned(),
+            index: self.last_applied,
+            leader_hint: Some(context.self_id()),
+        };
+        self.send(context, read.client, reply)
+    }
+
+    /// A read this leader can no longer serve is refused, with no hint: its successor is not known yet.
+    fn refuse(&self, context: &mut Context<'_>, read: &PendingRead) -> Result<()> {
+        let reply = RaftBody::QueryReply {
+            sequence: read.sequence,
+            answered: false,
+            value: None,
+            index: 0,
+            leader_hint: None,
+        };
+        self.send(context, read.client, reply)
     }
 
     fn on_request_vote(
@@ -595,6 +762,7 @@ impl RaftNode {
         term: i64,
         success: bool,
         reply_match: i64,
+        probe: i64,
     ) -> Result<()> {
         if self.role != Role::Leader
             || term != self.current_term
@@ -603,6 +771,7 @@ impl RaftNode {
             return Ok(()); // stale: from an earlier term or role
         }
         self.heard_since_check.insert(follower); // a refusal counts too: the follower accepted this leader
+        self.confirm_reads(context, follower, probe)?;
         if success {
             let before = self.match_index[&follower];
             let matched = before.max(reply_match);
@@ -730,6 +899,13 @@ impl RaftNode {
             self.reset_election_timer(context)?;
             self.next_index.clear();
             self.match_index.clear();
+            // A leader steps down on seeing a higher term, before its successor's first message: no hint yet.
+            for read in std::mem::take(&mut self.awaiting_commit) {
+                self.refuse(context, &read)?;
+            }
+            for read in std::mem::take(&mut self.awaiting_confirmation) {
+                self.refuse(context, &read)?;
+            }
         }
         self.role = Role::Follower;
         self.votes_received.clear();
@@ -769,6 +945,12 @@ impl RaftNode {
         let from = (previous - self.snapshot_index()) as usize;
         let to = self.log.len().min(from + MAX_ENTRIES_PER_MESSAGE);
         let entries = self.log[from..to].to_vec();
+        // ADR-0018: the round reads wait for; lease rounds (ADR-0024) come later.
+        let probe = if self.awaiting_confirmation.is_empty() {
+            0
+        } else {
+            self.probe_round
+        };
         let sent = previous + entries.len() as i64;
         let highest = self
             .sent_index
@@ -781,7 +963,7 @@ impl RaftNode {
             prev_log_term: self.term_at(previous)?,
             entries,
             leader_commit: self.commit_index,
-            probe: 0,
+            probe,
         };
         self.send(context, peer, body)
     }
@@ -801,6 +983,10 @@ impl RaftNode {
             if self.membership.is_majority(&stored) {
                 self.commit_index = n;
                 self.apply(context)?;
+                if !self.awaiting_commit.is_empty() {
+                    let reads = std::mem::take(&mut self.awaiting_commit);
+                    self.serve(context, reads)?;
+                }
                 return Ok(());
             }
             n -= 1;

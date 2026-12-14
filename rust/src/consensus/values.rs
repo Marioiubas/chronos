@@ -401,6 +401,145 @@ impl RaftConfig {
     }
 }
 
+/// How a client reads (ADR-0018): at the leader at once (`LOCAL`, possibly stale), or after the leader confirms it
+/// still leads (`READ_INDEX`, Ongaro 2014, §6.4). Follower reads (ADR-0022), lease reads (ADR-0024), and serializable
+/// reads (ADR-0035) parse here but come with the milestones that port them (ADR-0041).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum ReadMode {
+    Local,
+    ReadIndex,
+    Follower,
+    Lease,
+    Serializable,
+}
+
+impl ReadMode {
+    pub const ALL: [ReadMode; 5] = [
+        ReadMode::Local,
+        ReadMode::ReadIndex,
+        ReadMode::Follower,
+        ReadMode::Lease,
+        ReadMode::Serializable,
+    ];
+
+    /// Java's enum name, which records print: `LOCAL`, `READ_INDEX`, and so on.
+    pub fn name(self) -> &'static str {
+        match self {
+            ReadMode::Local => "LOCAL",
+            ReadMode::ReadIndex => "READ_INDEX",
+            ReadMode::Follower => "FOLLOWER",
+            ReadMode::Lease => "LEASE",
+            ReadMode::Serializable => "SERIALIZABLE",
+        }
+    }
+
+    /// The name in lower case with `-` for `_`: `local`, `read-index`, and so on.
+    pub fn label(self) -> &'static str {
+        match self {
+            ReadMode::Local => "local",
+            ReadMode::ReadIndex => "read-index",
+            ReadMode::Follower => "follower",
+            ReadMode::Lease => "lease",
+            ReadMode::Serializable => "serializable",
+        }
+    }
+
+    /// Whether a read in this mode must see every write acknowledged before it began.
+    pub fn linearizable(self) -> bool {
+        self != ReadMode::Local && self != ReadMode::Serializable
+    }
+
+    /// Whether a client sends a read in this mode first to its home server.
+    pub fn reads_at_home(self) -> bool {
+        self == ReadMode::Follower || self == ReadMode::Serializable
+    }
+
+    pub fn parse(label: &str) -> Result<ReadMode> {
+        match ReadMode::ALL.into_iter().find(|mode| mode.label() == label) {
+            Some(mode) => Ok(mode),
+            None => argument(format!(
+                "Expected local, read-index, follower, lease, or serializable but got {label}"
+            )),
+        }
+    }
+}
+
+impl fmt::Display for ReadMode {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.name())
+    }
+}
+
+/// Fails unless `key` is a non-empty name without `=` (ADR-0018).
+pub fn require_key(key: &str) -> Result<()> {
+    if key.is_empty() || key.contains('=') {
+        return argument(format!("A key is a non-empty name without '=': {key}"));
+    }
+    Ok(())
+}
+
+/// The value the commands give `key`: the part after `key=` of the last command setting it, if any.
+pub fn value_of<'a>(
+    commands: impl DoubleEndedIterator<Item = &'a str>,
+    key: &str,
+) -> Option<String> {
+    let prefix = format!("{key}=");
+    commands
+        .rev()
+        .find_map(|command| command.strip_prefix(prefix.as_str()))
+        .map(str::to_string)
+}
+
+/// A client's read answered (ADR-0018): the key, the value (none for an unset key), the leader's applied index, the
+/// mode, the tick of the first query, and how many queries it took. Lease answers (ADR-0024) come later.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QueryAnswered {
+    pub key: String,
+    pub value: Option<String>,
+    pub index: i64,
+    pub mode: ReadMode,
+    pub invoked_at: i64,
+    pub attempts: i32,
+}
+
+impl QueryAnswered {
+    /// Java's record checks, in its order.
+    pub fn checked(self) -> Result<QueryAnswered> {
+        require_key(&self.key)?;
+        if self.index < 0 || self.invoked_at < 0 {
+            return argument("Indexes and ticks are non-negative");
+        }
+        if self.attempts < 1 {
+            return argument("An answered read took at least one query");
+        }
+        Ok(self)
+    }
+}
+
+impl fmt::Display for QueryAnswered {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "QueryAnswered[key={}, value={}, index={}, mode={}, invokedAt={}, attempts={}]",
+            self.key,
+            Text(self.value.as_deref()),
+            self.index,
+            self.mode,
+            self.invoked_at,
+            self.attempts
+        )
+    }
+}
+
+/// Java's `String.valueOf` for an optional string: the text, or `null`.
+pub(crate) struct Text<'a>(pub Option<&'a str>);
+
+impl fmt::Display for Text<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.0.unwrap_or("null"))
+    }
+}
+
 /// What a server notes in the trace.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RaftNote {
@@ -434,6 +573,8 @@ pub enum RaftNote {
     CommandAbandoned {
         command: String,
     },
+    /// A client's read was answered (ADR-0018).
+    QueryAnswered(QueryAnswered),
 }
 
 impl fmt::Display for RaftNote {
@@ -483,6 +624,7 @@ impl fmt::Display for RaftNote {
             RaftNote::CommandAbandoned { command } => {
                 write!(f, "CommandAbandoned[command={command}]")
             }
+            RaftNote::QueryAnswered(answered) => write!(f, "{answered}"),
         }
     }
 }
@@ -542,6 +684,21 @@ pub enum RaftBody {
         applied: bool,
         leader_hint: Option<NodeId>,
     },
+    /// A client reads a key in a mode (ADR-0018); seen indexes (ADR-0036) come later.
+    ClientQuery {
+        sequence: i64,
+        key: String,
+        mode: ReadMode,
+    },
+    /// A server's answer to a query: the value (none for an unset key) at its applied index, from the leader that
+    /// names itself, or a refusal with the leader the server knows. Lease answers (ADR-0024) come later.
+    QueryReply {
+        sequence: i64,
+        answered: bool,
+        value: Option<String>,
+        index: i64,
+        leader_hint: Option<NodeId>,
+    },
 }
 
 impl RaftBody {
@@ -555,7 +712,9 @@ impl RaftBody {
             | RaftBody::AppendReply { term, .. } => *term,
             RaftBody::ClientCommand { .. }
             | RaftBody::ClientRequest { .. }
-            | RaftBody::ClientReply { .. } => 0,
+            | RaftBody::ClientReply { .. }
+            | RaftBody::ClientQuery { .. }
+            | RaftBody::QueryReply { .. } => 0,
         }
     }
 
@@ -650,6 +809,29 @@ impl RaftBody {
                     return argument("An applied or expired request is answered by its leader");
                 }
             }
+            RaftBody::ClientQuery { sequence, key, .. } => {
+                if *sequence < 1 {
+                    return argument("Sequence numbers start at 1");
+                }
+                require_key(key)?;
+            }
+            RaftBody::QueryReply {
+                sequence,
+                answered,
+                value,
+                index,
+                ..
+            } => {
+                if *sequence < 1 {
+                    return argument("Sequence numbers start at 1");
+                }
+                if *index < 0 {
+                    return argument("Applied indexes are non-negative");
+                }
+                if !*answered && (value.is_some() || *index != 0) {
+                    return argument("A refusal carries no value, index 0, and no lease");
+                }
+            }
         }
         Ok(self)
     }
@@ -723,6 +905,23 @@ impl fmt::Display for RaftBody {
             } => write!(
                 f,
                 "ClientReply[sequence={sequence}, applied={applied}, leaderHint={}]",
+                Named(*leader_hint)
+            ),
+            RaftBody::ClientQuery {
+                sequence,
+                key,
+                mode,
+            } => write!(f, "ClientQuery[sequence={sequence}, key={key}, mode={mode}]"),
+            RaftBody::QueryReply {
+                sequence,
+                answered,
+                value,
+                index,
+                leader_hint,
+            } => write!(
+                f,
+                "QueryReply[sequence={sequence}, answered={answered}, value={}, index={index}, leaderHint={}]",
+                Text(value.as_deref()),
                 Named(*leader_hint)
             ),
         }

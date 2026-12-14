@@ -7,3 +7,6 @@ pub mod partition;
 pub mod raft;
 pub mod replicate;
 pub mod stale_leader;
+pub mod stale_read;
+#[cfg(test)]
+mod stale_read_tests;

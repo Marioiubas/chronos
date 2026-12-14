@@ -1,12 +1,14 @@
 //! Raft invariants over a trace (ADR-0008, ADR-0009), as Java's `RaftInvariants` checks them: evidence about one
 //! observed run, not a proof for all runs. The port checks what the notes it has can show: election safety, term
 //! monotonicity, vote discipline, leader legitimacy, pre-vote keeps the term, one leadership per term,
-//! state-machine safety, apply order, and each request run at most once per incarnation (ADR-0016) over the trace;
-//! log matching and leader completeness over the final logs; and equal state machines at equal applied indexes. The
-//! checks of notes the port does not make yet (transfers, configuration entries, snapshots, registered sessions,
-//! reads, disks) come with the milestones that add those notes.
+//! state-machine safety, apply order, each request run at most once per incarnation (ADR-0016), and every read's
+//! value and, for a linearizable read, its freshness (ADR-0018) over the trace; log matching and leader completeness
+//! over the final logs; and equal state machines at equal applied indexes. The checks of notes the port does not make
+//! yet (transfers, configuration entries, snapshots, registered sessions, what a client had seen, disks) come with the
+//! milestones that add those notes.
 
-use super::values::{LogEntry, Membership, Raft, RaftNote, RaftState, RequestId, Role};
+use super::reads::{ReadOutcome, Reads};
+use super::values::{LogEntry, Membership, Raft, RaftNote, RaftState, RequestId, Role, Text};
 use crate::core::{NodeId, SimTime};
 use crate::error::{argument, Result};
 use crate::network::TraceEvent;
@@ -26,7 +28,11 @@ pub fn violations(
         memberships: bootstraps.clone(),
         ..TraceChecker::default()
     };
+    let mut reads = Reads::default();
     for event in trace {
+        if let Some(outcome) = reads.accept(event) {
+            checker.on_read(&outcome);
+        }
         match event {
             TraceEvent::Observed(time, node, RaftNote::State(state)) => {
                 checker.on_state(*time, *node, state)?
@@ -440,6 +446,28 @@ impl TraceChecker {
     fn on_recovered(&mut self, node: NodeId) {
         self.next_apply.remove(&node);
         self.executed.remove(&node);
+    }
+}
+
+impl TraceChecker {
+    fn on_read(&mut self, outcome: &ReadOutcome) {
+        let at = at(outcome.answered_at, outcome.client);
+        let read = &outcome.read;
+        if !outcome.value_matches() {
+            self.errors.push(format!(
+                "{at}read {}={} at index {} where the log gives {}",
+                read.key,
+                Text(read.value.as_deref()),
+                read.index,
+                Text(outcome.expected.as_deref())
+            ));
+        }
+        if read.mode.linearizable() && outcome.stale() {
+            self.errors.push(format!(
+                "{at}linearizable read of {} at index {} missed a write acknowledged at index {} before it began",
+                read.key, read.index, outcome.acknowledged_index
+            ));
+        }
     }
 }
 

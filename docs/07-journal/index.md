@@ -57,6 +57,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-14 — R4: replication and partitions in Rust](2026-12-14-r4-rust-replication.md)
 - [2026-12-14 — R5: PreVote and CheckQuorum in Rust](2026-12-14-r5-rust-prevote-checkquorum.md)
 - [2026-12-14 — R6: clients on the network in Rust](2026-12-14-r6-rust-clients.md)
+- [2026-12-14 — R7: reads at the leader in Rust](2026-12-14-r7-rust-reads.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

@@ -152,6 +152,29 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 )?)
             })
         }
+        "stale-read" => {
+            let Some(label) = options.first() else {
+                return Err(Error::Argument(
+                    "The stale-read demo needs local or read-index".into(),
+                ));
+            };
+            let mode = app::stale_read::mode(label)?;
+            let raft = app::raft::raft_options(&options[1..])?;
+            if !raft.unported.is_empty() {
+                return Ok(Selection::Unported(format!(
+                    "stale-read {label} {}",
+                    raft.unported.join(" ")
+                )));
+            }
+            Box::new(move || {
+                print(app::stale_read::render(
+                    mode,
+                    &raft.mesh,
+                    raft.config,
+                    raft.conditions,
+                )?)
+            })
+        }
         "stale-leader" => {
             let raft = app::raft::raft_options(options)?;
             if !raft.unported.is_empty() {

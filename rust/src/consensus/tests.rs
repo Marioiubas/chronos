@@ -1,5 +1,5 @@
 //! Tests ported from the Java Raft tests: `RaftNodeTest` (one real server, n1, against scripted peers) for the core
-//! algorithm with client commands (R4), PreVote and CheckQuorum (R5), and client requests (R6), `RaftValuesTest` for
+//! algorithm with client commands (R4), PreVote and CheckQuorum (R5), client requests (R6), and reads (R7), `RaftValuesTest` for
 //! the values and the invariant monitor, and sweeps of the election, replication, partition, and stale-leader demos.
 //! The client's own cases are in `client_tests.rs`. Cases for options and later features come with
 //! the milestones that port them; Java's case of a foreign message body has no Rust form, since a server's messages
@@ -2389,4 +2389,620 @@ fn the_monitor_catches_a_request_run_twice_or_ignored_unrun() {
         applied(3, 1, 1, false),
     ];
     assert_eq!(violations(&replayed, 3), Vec::<String>::new());
+}
+
+// ADR-0018 (R7): reads at the leader. Ported from RaftNodeTest's read cases and RaftValuesTest's read values and
+// monitor cases; n4 (or n5) is a scripted client.
+
+fn query(sequence: i64, mode: ReadMode) -> RaftBody {
+    RaftBody::ClientQuery {
+        sequence,
+        key: "x".to_string(),
+        mode,
+    }
+}
+
+fn append_probe(term: i64, prev: i64, prev_term: i64, commit: i64, probe: i64) -> RaftBody {
+    RaftBody::AppendEntries {
+        term,
+        prev_log_index: prev,
+        prev_log_term: prev_term,
+        entries: vec![],
+        leader_commit: commit,
+        probe,
+    }
+}
+
+fn echo(term: i64, success: bool, match_index: i64, probe: i64) -> RaftBody {
+    RaftBody::AppendReply {
+        term,
+        success,
+        match_index,
+        probe,
+    }
+}
+
+#[test]
+fn local_reads_are_answered_at_once_only_by_a_leader() {
+    // n1 leads term 1 from t=7 with its no-op uncommitted: a LOCAL read is answered at once from what it applied.
+    let mut c = cluster_of(
+        4,
+        &SERVERS,
+        prompt(),
+        vec![],
+        vec![
+            (N2, vote_then_answer(vec![])),
+            (
+                N4,
+                vec![
+                    (3, N1, query(1, ReadMode::Local)),
+                    (8, N1, query(2, ReadMode::Local)),
+                ],
+            ),
+        ],
+    );
+    c.run_until(10).unwrap();
+    assert_eq!(
+        c.received_of_kind(N4, "QueryReply"),
+        strings(&[
+            "t=5 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=null]",
+            "t=10 QueryReply[sequence=2, answered=true, value=null, index=0, leaderHint=n1]",
+        ])
+    );
+    // A read appends nothing.
+    assert_eq!(c.log(), vec![e(1, NOOP)]);
+    // A member is never a client.
+    let mut member = cluster_of(
+        4,
+        &SERVERS,
+        patient(),
+        vec![],
+        vec![(N2, vec![(1, N1, query(1, ReadMode::Local))])],
+    );
+    assert_eq!(
+        member.run_until(3),
+        Err(Error::Argument("Client query from server n2".into()))
+    );
+}
+
+#[test]
+fn read_index_waits_for_a_commit_then_a_confirmed_round() {
+    let mut c = cluster_of(
+        4,
+        &SERVERS,
+        prompt(),
+        vec![],
+        vec![
+            (N4, vec![(8, N1, query(1, ReadMode::ReadIndex))]),
+            (
+                N2,
+                vote_then_answer(vec![(12, N1, append_reply(1, true, 1))]),
+            ),
+            (N3, vec![(15, N1, echo(1, true, 1, 1))]),
+        ],
+    );
+    c.run_until(12).unwrap();
+    // Step 1: the query arrived at t=9, before n1 committed anything of its term, so no round has started.
+    assert_eq!(c.received_of_kind(N4, "QueryReply"), Vec::<String>::new());
+    assert!(!c.received(N2).iter().any(|line| line.contains("probe=")));
+    c.run_until(16).unwrap();
+    // Steps 2-3: n2's reply commits the no-op at t=13, which starts round 1 to every peer at once; the heartbeat
+    // at t=15 carries the same round while the query waits.
+    let probed: Vec<String> = c
+        .received(N2)
+        .into_iter()
+        .filter(|line| line.contains("probe="))
+        .collect();
+    assert_eq!(
+        probed,
+        strings(&[
+            "t=14 AppendEntries[term=1, prevLogIndex=1, prevLogTerm=1, entries=[], leaderCommit=1, probe=1]",
+            "t=16 AppendEntries[term=1, prevLogIndex=1, prevLogTerm=1, entries=[], leaderCommit=1, probe=1]",
+        ])
+    );
+    c.run_until(17).unwrap();
+    // Steps 4-5: n3's echo at t=16 makes a majority with n1, which answers from its state at index 1.
+    assert_eq!(
+        c.received_of_kind(N4, "QueryReply"),
+        strings(&[
+            "t=17 QueryReply[sequence=1, answered=true, value=null, index=1, leaderHint=n1]"
+        ])
+    );
+    c.run_until(30).unwrap();
+    // With no query waiting, the next heartbeat (sent at t=19) has probe 0 and prints as before.
+    let at20: Vec<String> = c
+        .received_of_kind(N2, "AppendEntries")
+        .into_iter()
+        .filter(|line| line.starts_with("t=20 "))
+        .collect();
+    assert_eq!(
+        at20,
+        strings(&[
+            "t=20 AppendEntries[term=1, prevLogIndex=1, prevLogTerm=1, entries=[], leaderCommit=1]"
+        ])
+    );
+}
+
+#[test]
+fn only_echoes_of_a_round_confirm_its_reads() {
+    // n1 leads from t=7 and commits its no-op at t=9; queries arrive at t=10 (round 1) and t=12 (round 2).
+    let mut c = cluster_of(
+        4,
+        &SERVERS,
+        prompt(),
+        vec![],
+        vec![
+            (
+                N4,
+                vec![
+                    (9, N1, query(1, ReadMode::ReadIndex)),
+                    (11, N1, query(2, ReadMode::ReadIndex)),
+                ],
+            ),
+            (
+                N2,
+                vote_then_answer(vec![
+                    (8, N1, append_reply(1, true, 1)),
+                    // An answer to a heartbeat without a round confirms nothing.
+                    (12, N1, echo(1, true, 1, 0)),
+                    // A refusal still accepts the leader: it confirms round 1, so query 1 only.
+                    (13, N1, echo(1, false, 0, 1)),
+                ]),
+            ),
+            (
+                N3,
+                vec![
+                    // A reply from an earlier term confirms nothing, whatever it echoes.
+                    (14, N1, echo(0, true, 1, 2)),
+                    (16, N1, echo(1, true, 1, 2)),
+                ],
+            ),
+        ],
+    );
+    c.run_until(16).unwrap();
+    assert_eq!(
+        c.received_of_kind(N4, "QueryReply"),
+        strings(&[
+            "t=15 QueryReply[sequence=1, answered=true, value=null, index=1, leaderHint=n1]"
+        ])
+    );
+    c.run_until(20).unwrap();
+    assert_eq!(
+        c.received_of_kind(N4, "QueryReply"),
+        strings(&[
+            "t=15 QueryReply[sequence=1, answered=true, value=null, index=1, leaderHint=n1]",
+            "t=18 QueryReply[sequence=2, answered=true, value=null, index=1, leaderHint=n1]",
+        ])
+    );
+    // Each query started its own round, sent to every peer at once.
+    let mut rounds: Vec<i64> = c
+        .received(N3)
+        .iter()
+        .filter_map(|line| {
+            line.find("probe=")
+                .map(|at| line[at + 6..line.len() - 1].parse().unwrap())
+        })
+        .collect();
+    rounds.dedup();
+    assert_eq!(rounds, vec![1, 2]);
+}
+
+#[test]
+fn followers_echo_the_probe_only_in_a_term_they_accept() {
+    let mut c = cluster(
+        3,
+        patient(),
+        vec![],
+        vec![
+            (
+                N2,
+                vec![
+                    (1, N1, append_probe(1, 0, 0, 0, 7)),
+                    (3, N1, append_probe(1, 5, 1, 0, 8)),
+                    (7, N1, append_probe(1, 0, 0, 0, 9)),
+                ],
+            ),
+            (N3, vec![(5, N1, request_vote(2, 0, 0))]),
+        ],
+    );
+    c.run_until(10).unwrap();
+    // Accepted and refused for a missing entry: each echoes its request's round, since the follower accepts the
+    // leader. Refused for an earlier term: no round.
+    assert_eq!(
+        c.received(N2),
+        strings(&[
+            "t=3 AppendReply[term=1, success=true, matchIndex=0, probe=7]",
+            "t=5 AppendReply[term=1, success=false, matchIndex=0, probe=8]",
+            "t=9 AppendReply[term=2, success=false, matchIndex=0]",
+        ])
+    );
+}
+
+#[test]
+fn leader_that_steps_down_refuses_waiting_reads() {
+    // A query waiting for the first commit, then a higher term: refused with no hint.
+    let mut early = cluster_of(
+        4,
+        &SERVERS,
+        prompt(),
+        vec![],
+        vec![
+            (N2, vote_then_answer(vec![])),
+            (N4, vec![(7, N1, query(1, ReadMode::ReadIndex))]),
+            (N3, vec![(8, N1, request_vote(2, 1, 1))]),
+        ],
+    );
+    early.run_until(12).unwrap();
+    assert_eq!(
+        early.received_of_kind(N4, "QueryReply"),
+        strings(&[
+            "t=10 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=null]"
+        ])
+    );
+    // A query waiting for its round, then a leader of a higher term: refused, and the next one too.
+    let mut late = cluster_of(
+        4,
+        &SERVERS,
+        prompt(),
+        vec![],
+        vec![
+            (
+                N2,
+                vote_then_answer(vec![(8, N1, append_reply(1, true, 1))]),
+            ),
+            (
+                N4,
+                vec![
+                    (9, N1, query(1, ReadMode::ReadIndex)),
+                    (13, N1, query(2, ReadMode::ReadIndex)),
+                ],
+            ),
+            (N3, vec![(11, N1, append(2, 1, 1, vec![], 1))]),
+        ],
+    );
+    late.run_until(16).unwrap();
+    assert_eq!(
+        late.received_of_kind(N4, "QueryReply"),
+        strings(&[
+            "t=13 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=null]",
+            "t=15 QueryReply[sequence=2, answered=false, value=null, index=0, leaderHint=n3]",
+        ])
+    );
+    assert_eq!(late.state(), state(2, Role::Follower, None, Some(N3)));
+}
+
+#[test]
+fn half_of_an_even_cluster_does_not_confirm_a_read() {
+    // Four members: n1 leads from t=7 and commits at t=9; the query from client n5 starts round 1 at t=10.
+    let n5 = NodeId::of(5);
+    let mut c = cluster_of(
+        5,
+        &[N1, N2, N3, N4],
+        prompt(),
+        vec![],
+        vec![
+            (
+                N2,
+                vec![
+                    (6, N1, vote_reply(1, true)),
+                    (8, N1, append_reply(1, true, 1)),
+                    (11, N1, echo(1, true, 1, 1)),
+                ],
+            ),
+            (
+                N3,
+                vec![
+                    (6, N1, vote_reply(1, true)),
+                    (8, N1, append_reply(1, true, 1)),
+                    (13, N1, echo(1, true, 1, 1)),
+                ],
+            ),
+            (n5, vec![(9, N1, query(1, ReadMode::ReadIndex))]),
+        ],
+    );
+    c.run_until(14).unwrap();
+    // n1 and n2 are two of four: not a majority, so nothing is answered yet.
+    assert_eq!(c.received_of_kind(n5, "QueryReply"), Vec::<String>::new());
+    c.run_until(15).unwrap();
+    assert_eq!(
+        c.received_of_kind(n5, "QueryReply"),
+        strings(&[
+            "t=15 QueryReply[sequence=1, answered=true, value=null, index=1, leaderHint=n1]"
+        ])
+    );
+}
+
+#[test]
+fn reads_do_not_outlive_the_leadership_that_took_them() {
+    // A read waiting for round 1 when a term-2 leader appears is refused; when n1 leads again in term 3, its
+    // heartbeats carry no probe, and a late echo of round 1 answers nothing.
+    let mut stepped_down = cluster_of(
+        4,
+        &SERVERS,
+        prompt(),
+        vec![],
+        vec![
+            (
+                N2,
+                vote_then_answer(vec![
+                    (8, N1, append_reply(1, true, 1)),
+                    (18, N1, vote_reply(3, true)),
+                    (20, N1, echo(3, true, 2, 1)),
+                ]),
+            ),
+            (N4, vec![(9, N1, query(1, ReadMode::ReadIndex))]),
+            (N3, vec![(11, N1, append(2, 1, 1, vec![], 1))]),
+        ],
+    );
+    stepped_down.run_until(25).unwrap();
+    assert_eq!(
+        stepped_down.state(),
+        state(3, Role::Leader, Some(N1), Some(N1))
+    );
+    assert_eq!(
+        stepped_down.received_of_kind(N4, "QueryReply"),
+        strings(&[
+            "t=13 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=null]"
+        ])
+    );
+    assert!(!stepped_down
+        .received_of_kind(N2, "AppendEntries")
+        .iter()
+        .any(|line| line.contains("term=3") && line.contains("probe=")));
+    // A crash loses a waiting read: after recovery n1 leads term 2 and answers only the new read.
+    let mut crashed = cluster_of(
+        4,
+        &SERVERS,
+        prompt(),
+        vec![],
+        vec![
+            (
+                N2,
+                vote_then_answer(vec![
+                    (8, N1, append_reply(1, true, 1)),
+                    (18, N1, vote_reply(2, true)),
+                    (20, N1, append_reply(2, true, 2)),
+                    (23, N1, echo(2, true, 2, 1)),
+                ]),
+            ),
+            (
+                N4,
+                vec![
+                    (9, N1, query(1, ReadMode::ReadIndex)),
+                    (21, N1, query(2, ReadMode::ReadIndex)),
+                ],
+            ),
+        ],
+    );
+    crashed.network.schedule_crash(SimTime::at(11), N1).unwrap();
+    crashed
+        .network
+        .schedule_recover(SimTime::at(12), N1)
+        .unwrap();
+    crashed.run_until(30).unwrap();
+    assert_eq!(crashed.state(), state(2, Role::Leader, Some(N1), Some(N1)));
+    assert_eq!(
+        crashed.received_of_kind(N4, "QueryReply"),
+        strings(&[
+            "t=25 QueryReply[sequence=2, answered=true, value=null, index=2, leaderHint=n1]"
+        ])
+    );
+}
+
+#[test]
+fn read_values_validate_and_probes_print_only_when_set() {
+    for mode in ReadMode::ALL {
+        assert_eq!(ReadMode::parse(mode.label()), Ok(mode));
+    }
+    assert_eq!(ReadMode::ReadIndex.label(), "read-index");
+    assert_eq!(ReadMode::ReadIndex.to_string(), "READ_INDEX");
+    assert!(ReadMode::parse("READ_INDEX").is_err());
+    assert!(query(0, ReadMode::Local).checked().is_err());
+    for bad in ["", "x=1"] {
+        let body = RaftBody::ClientQuery {
+            sequence: 1,
+            key: bad.to_string(),
+            mode: ReadMode::Local,
+        };
+        assert_eq!(
+            body.checked(),
+            Err(Error::Argument(format!(
+                "A key is a non-empty name without '=': {bad}"
+            )))
+        );
+    }
+    assert_eq!(
+        query(1, ReadMode::Local).to_string(),
+        "ClientQuery[sequence=1, key=x, mode=LOCAL]"
+    );
+    let reply = |answered, value: Option<&str>, index, hint| RaftBody::QueryReply {
+        sequence: 2,
+        answered,
+        value: value.map(str::to_string),
+        index,
+        leader_hint: hint,
+    };
+    assert_eq!(
+        reply(false, None, 0, Some(N1)).to_string(),
+        "QueryReply[sequence=2, answered=false, value=null, index=0, leaderHint=n1]"
+    );
+    assert!(reply(true, Some("1"), 3, Some(N1)).checked().is_ok());
+    // A follower that answers a follower read may know no leader by then (ADR-0022).
+    assert!(reply(true, Some("1"), 3, None).checked().is_ok());
+    assert!(reply(true, Some("1"), -1, Some(N1)).checked().is_err());
+    assert!(reply(false, Some("1"), 0, None).checked().is_err());
+    assert!(reply(false, None, 3, None).checked().is_err());
+    let answered = |key: &str, index, invoked_at, attempts| QueryAnswered {
+        key: key.to_string(),
+        value: None,
+        index,
+        mode: ReadMode::Local,
+        invoked_at,
+        attempts,
+    };
+    assert_eq!(
+        answered("x", 0, 4, 1).to_string(),
+        "QueryAnswered[key=x, value=null, index=0, mode=LOCAL, invokedAt=4, attempts=1]"
+    );
+    assert!(answered("x", 0, 4, 0).checked().is_err());
+    assert!(answered("x", -1, 4, 1).checked().is_err());
+    assert!(answered("x", 0, -1, 1).checked().is_err());
+    assert!(answered("", 0, 4, 1).checked().is_err());
+    // Probe 0 prints exactly as the records printed before ADR-0018.
+    assert_eq!(
+        append_probe(2, 1, 1, 1, 3).to_string(),
+        "AppendEntries[term=2, prevLogIndex=1, prevLogTerm=1, entries=[], leaderCommit=1, probe=3]"
+    );
+    assert_eq!(
+        echo(2, false, 0, 3).to_string(),
+        "AppendReply[term=2, success=false, matchIndex=0, probe=3]"
+    );
+    assert_eq!(
+        append_reply(2, true, 4).to_string(),
+        "AppendReply[term=2, success=true, matchIndex=4]"
+    );
+    assert!(append_probe(2, 1, 1, 1, -1).checked().is_err());
+    assert!(echo(2, true, 4, -1).checked().is_err());
+    assert_eq!(
+        value_of(["x=1", "y=2", "x=3"].into_iter(), "x"),
+        Some("3".to_string())
+    );
+    assert_eq!(value_of(["x=1"].into_iter(), "y"), None);
+}
+
+/// `client`'s command executed at `index` by n1 (request number 1), as a duplicate or not.
+fn write(tick: u64, index: i64, client: u32, command: &str, duplicate: bool) -> TraceEvent<Raft> {
+    observed(
+        tick,
+        1,
+        RaftNote::Applied {
+            index,
+            term: 1,
+            command: command.to_string(),
+            request: Some(RequestId::new(NodeId::of(client), 1).unwrap()),
+            duplicate,
+        },
+    )
+}
+
+fn completed(tick: u64, client: u32, command: &str) -> TraceEvent<Raft> {
+    observed(
+        tick,
+        client,
+        RaftNote::CommandCompleted {
+            command: command.to_string(),
+            attempts: 1,
+        },
+    )
+}
+
+/// Reader n7 hears `key=value` at `index`, read in `mode` from tick `invoked_at`.
+fn read(
+    tick: u64,
+    key: &str,
+    value: Option<&str>,
+    index: i64,
+    mode: ReadMode,
+    invoked_at: i64,
+) -> TraceEvent<Raft> {
+    observed(
+        tick,
+        7,
+        RaftNote::QueryAnswered(QueryAnswered {
+            key: key.to_string(),
+            value: value.map(str::to_string),
+            index,
+            mode,
+            invoked_at,
+            attempts: 1,
+        }),
+    )
+}
+
+#[test]
+fn reads_are_judged_against_acknowledged_writes() {
+    // x=1 by n9 at index 1, acknowledged at t=2; x=2 by n8 at index 2, acknowledged at t=4; a copy of x=3 ignored
+    // at 3.
+    let writes = || {
+        vec![
+            write(1, 1, 9, "x=1", false),
+            completed(2, 9, "x=1"),
+            write(3, 2, 8, "x=2", false),
+            completed(4, 8, "x=2"),
+            write(5, 3, 9, "x=3", true),
+        ]
+    };
+    let mut trace = writes();
+    trace.extend([
+        read(6, "x", Some("2"), 2, ReadMode::ReadIndex, 5),
+        read(7, "x", Some("1"), 1, ReadMode::Local, 5),
+        read(8, "x", Some("1"), 1, ReadMode::ReadIndex, 4),
+        read(9, "y", None, 3, ReadMode::ReadIndex, 5),
+        read(10, "x", Some("2"), 3, ReadMode::ReadIndex, 5),
+    ]);
+    let outcomes = Reads::of(&trace);
+    let map = |f: fn(&ReadOutcome) -> i64| outcomes.iter().map(f).collect::<Vec<_>>();
+    assert_eq!(map(|o| o.acknowledged_index), vec![2, 2, 1, 2, 2]);
+    // Only the LOCAL read missed a write acknowledged before it began; a write acknowledged at the read's own
+    // first tick does not count, and an ignored copy sets nothing.
+    assert_eq!(
+        outcomes.iter().map(ReadOutcome::stale).collect::<Vec<_>>(),
+        vec![false, true, false, false, false]
+    );
+    assert!(outcomes.iter().all(ReadOutcome::value_matches));
+    assert_eq!(map(ReadOutcome::ticks), vec![1, 2, 4, 4, 5]);
+    assert_eq!(outcomes[4].expected, Some("2".to_string()));
+    assert_eq!(outcomes[0].client, NodeId::of(7));
+    // A stale LOCAL read is measured, not a violation.
+    assert_eq!(violations(&trace, 3), Vec::<String>::new());
+    let stale = "t=11 n7: linearizable read of x at index 1 missed a write acknowledged at index 2 before it began";
+    assert_single_violation(
+        stale,
+        with(
+            writes(),
+            read(11, "x", Some("1"), 1, ReadMode::ReadIndex, 5),
+        ),
+    );
+    // A follower read is linearizable too (ADR-0022), and so is a lease read (ADR-0024).
+    for mode in [ReadMode::Follower, ReadMode::Lease] {
+        assert_single_violation(stale, with(writes(), read(11, "x", Some("1"), 1, mode, 5)));
+        assert_eq!(
+            violations(&with(writes(), read(11, "x", Some("2"), 2, mode, 5)), 3),
+            Vec::<String>::new()
+        );
+    }
+    assert_single_violation(
+        "t=11 n7: read x=9 at index 2 where the log gives 2",
+        with(writes(), read(11, "x", Some("9"), 2, ReadMode::Local, 5)),
+    );
+    // The highest acknowledged write counts, whichever was acknowledged last.
+    let reversed = vec![
+        write(1, 1, 9, "x=1", false),
+        write(2, 2, 8, "x=2", false),
+        completed(3, 8, "x=2"),
+        completed(4, 9, "x=1"),
+        read(6, "x", Some("1"), 1, ReadMode::Local, 5),
+    ];
+    assert_eq!(Reads::of(&reversed)[0].acknowledged_index, 2);
+    // A command run twice (at least once, under two request numbers) counts from its first execution: a read
+    // between the two executions already sees it.
+    let twice = vec![
+        write(1, 1, 9, "x=1", false),
+        write(2, 2, 8, "y=1", false),
+        observed(
+            3,
+            1,
+            RaftNote::Applied {
+                index: 3,
+                term: 1,
+                command: "x=1".to_string(),
+                request: Some(RequestId::new(NodeId::of(9), 2).unwrap()),
+                duplicate: false,
+            },
+        ),
+        completed(4, 9, "x=1"),
+        read(6, "x", Some("1"), 2, ReadMode::ReadIndex, 5),
+    ];
+    assert_eq!(Reads::of(&twice)[0].acknowledged_index, 1);
+    assert_eq!(violations(&twice, 3), Vec::<String>::new());
 }
