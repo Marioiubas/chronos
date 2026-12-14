@@ -1,5 +1,8 @@
 //! Scenarios and the command line's option parsing (Java package `chronos.app`), ported one command at a time.
 
+pub mod catch_up;
+#[cfg(test)]
+mod catch_up_tests;
 pub mod client;
 pub mod flood;
 pub mod handover;

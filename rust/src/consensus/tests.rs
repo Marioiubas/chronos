@@ -1,5 +1,5 @@
 //! Tests ported from the Java Raft tests: `RaftNodeTest` (one real server, n1, against scripted peers) for the core
-//! algorithm with client commands (R4), PreVote and CheckQuorum (R5), client requests (R6), and reads (R7), `RaftValuesTest` for
+//! algorithm with client commands (R4), PreVote and CheckQuorum (R5), client requests (R6), reads (R7), and snapshots (R9), `RaftValuesTest` for
 //! the values and the invariant monitor, and sweeps of the election, replication, partition, and stale-leader demos.
 //! The client's own cases are in `client_tests.rs`. Cases for options and later features come with
 //! the milestones that port them; Java's case of a foreign message body has no Rust form, since a server's messages
@@ -3620,4 +3620,663 @@ fn transfers_are_decided_by_what_happens_first() {
         transfers(&[transfer_aborted(6, 1, 1, 2)]),
         Err(Error::Argument(_))
     ));
+}
+
+// Snapshots and log compaction (ADR-0020), from Java's `RaftNodeTest` and `RaftValuesTest`.
+
+fn with_threshold(config: RaftConfig, threshold: i32) -> RaftConfig {
+    RaftConfig {
+        snapshot_threshold: threshold,
+        ..config
+    }
+    .checked()
+    .unwrap()
+}
+
+/// A snapshot with no sessions.
+fn snapshot(index: i64, term: i64, values: &[(&str, &str)], executed: i64) -> Snapshot {
+    let values = values
+        .iter()
+        .map(|(key, value)| (key.to_string(), value.to_string()))
+        .collect();
+    Snapshot::new(index, term, values, BTreeMap::new(), executed, None, 0).unwrap()
+}
+
+fn install(term: i64, snapshot: Snapshot) -> RaftBody {
+    RaftBody::InstallSnapshot {
+        term,
+        snapshot: Rc::new(snapshot),
+    }
+}
+
+fn taken_notes(note: &RaftNote) -> bool {
+    matches!(note, RaftNote::SnapshotTaken { .. })
+}
+
+fn installed_notes(note: &RaftNote) -> bool {
+    matches!(note, RaftNote::SnapshotInstalled { .. })
+}
+
+fn restored_notes(note: &RaftNote) -> bool {
+    matches!(note, RaftNote::SnapshotRestored { .. })
+}
+
+impl Cluster {
+    fn snapshot(&self) -> Option<Snapshot> {
+        self.subject.borrow().snapshot().cloned()
+    }
+
+    fn snapshot_index(&self) -> i64 {
+        self.subject.borrow().snapshot_index()
+    }
+
+    fn last_index(&self) -> i64 {
+        self.subject.borrow().last_index()
+    }
+}
+
+#[test]
+fn follower_compacts_only_applied_entries_at_the_threshold() {
+    // Threshold 2: three entries arrive at t=2, two commit at t=3, the third at t=4.
+    let mut c = cluster(
+        3,
+        with_threshold(patient(), 2),
+        vec![],
+        vec![(
+            N2,
+            vec![
+                (1, N1, append(1, 0, 0, entries(&["a=1", "b=2", "c=3"]), 0)),
+                (2, N1, append(1, 3, 1, vec![], 2)),
+                (3, N1, append(1, 3, 1, vec![], 3)),
+            ],
+        )],
+    );
+    c.run_until(2).unwrap();
+    assert!(c.snapshot().is_none());
+    c.run_until(3).unwrap();
+    // Two applied entries reach the threshold: the snapshot covers them, not the uncommitted third.
+    assert_eq!(
+        c.snapshot(),
+        Some(snapshot(2, 1, &[("a", "1"), ("b", "2")], 2))
+    );
+    assert_eq!(c.log(), entries(&["c=3"]));
+    assert_eq!(c.snapshot_index(), 2);
+    assert_eq!(c.last_index(), 3);
+    assert!(c.applied().is_empty());
+    c.run_until(10).unwrap();
+    // One more applied entry is below the threshold: no second snapshot.
+    assert_eq!(
+        c.observed(taken_notes),
+        strings(&["t=3 SnapshotTaken[index=2, term=1]"])
+    );
+    assert_eq!(c.applied(), strings(&["c=3"]));
+    assert_eq!(c.subject.borrow().executed_count(), 3);
+    assert_eq!(c.subject.borrow().applied_index(), 3);
+    assert!(violations(c.network.trace(), 3).is_empty());
+}
+
+#[test]
+fn consistency_check_works_across_the_snapshot() {
+    // As above, n1 holds a snapshot at 2 (term 1) and entry 3 by t=4.
+    let mut c = cluster(
+        3,
+        with_threshold(patient(), 2),
+        vec![],
+        vec![(
+            N2,
+            vec![
+                (1, N1, append(1, 0, 0, entries(&["a=1", "b=2", "c=3"]), 2)),
+                // Follows the snapshot's own index and term: accepted, entry 3 kept, entry 4 added.
+                (4, N1, append(1, 2, 1, entries(&["c=3", "d=4"]), 2)),
+                // Follows an entry the snapshot replaced: committed here, so the same; entries up to 2 are skipped.
+                (5, N1, append(1, 1, 1, entries(&["b=2", "c=3"]), 2)),
+                // Claims another term at the snapshot's index: refused like any mismatch.
+                (6, N1, append(1, 2, 2, entries(&["x"]), 2)),
+                // Starts from the beginning: the entries the snapshot replaced are skipped, the rest match.
+                (
+                    7,
+                    N1,
+                    append(1, 0, 0, entries(&["a=1", "b=2", "c=3", "d=4"]), 2),
+                ),
+            ],
+        )],
+    );
+    c.run_until(10).unwrap();
+    assert_eq!(
+        c.received(N2),
+        strings(&[
+            "t=3 AppendReply[term=1, success=true, matchIndex=3]",
+            "t=6 AppendReply[term=1, success=true, matchIndex=4]",
+            "t=7 AppendReply[term=1, success=true, matchIndex=3]",
+            "t=8 AppendReply[term=1, success=false, matchIndex=0]",
+            "t=9 AppendReply[term=1, success=true, matchIndex=4]"
+        ])
+    );
+    assert_eq!(c.log(), entries(&["c=3", "d=4"]));
+    assert_eq!(c.snapshot_index(), 2);
+    assert!(!c.network.failed());
+}
+
+#[test]
+fn leader_sends_its_snapshot_only_to_peers_that_need_compacted_entries() {
+    // n1 holds x=5 and leads term 1 from t=7 with its no-op at 2; threshold 1. n2 acknowledges both at t=9,
+    // which commits them, and n1 compacts at once. n3 never answered, so it still needs entry 2.
+    let mut c = cluster_of(
+        4,
+        &SERVERS,
+        with_threshold(prompt(), 1),
+        vec![e(1, "x=5")],
+        vec![
+            (
+                N2,
+                vote_then_answer(vec![(8, N1, append_reply(1, true, 2))]),
+            ),
+            (N3, vec![(12, N1, append_reply(1, true, 2))]),
+            (N4, vec![(10, N1, query(1, ReadMode::Local))]),
+        ],
+    );
+    c.run_until(12).unwrap();
+    assert_eq!(
+        c.observed(taken_notes),
+        strings(&["t=9 SnapshotTaken[index=2, term=1]"])
+    );
+    assert!(c.log().is_empty());
+    // The heartbeat at t=11: n3 gets the snapshot, n2 an AppendEntries anchored on the snapshot's term.
+    assert_eq!(
+        c.received_of_kind(N3, "InstallSnapshot"),
+        strings(&["t=12 InstallSnapshot[term=1, snapshot=Snapshot[index=2, term=1, values={x=5}, sessions={}, executed=2]]"])
+    );
+    assert!(c.received(N2).contains(
+        &"t=12 AppendEntries[term=1, prevLogIndex=2, prevLogTerm=1, entries=[], leaderCommit=2]"
+            .to_string()
+    ));
+    assert!(c.received_of_kind(N2, "InstallSnapshot").is_empty());
+    // A read is answered from the snapshot's state.
+    assert_eq!(
+        c.received_of_kind(N4, "QueryReply"),
+        strings(&["t=12 QueryReply[sequence=1, answered=true, value=5, index=2, leaderHint=n1]"])
+    );
+    // n3's reply, whose match is the snapshot's index, ends the snapshots: the next heartbeat is an AppendEntries.
+    c.run_until(16).unwrap();
+    assert_eq!(c.received_of_kind(N3, "InstallSnapshot").len(), 1);
+    assert!(c.received(N3).contains(
+        &"t=16 AppendEntries[term=1, prevLogIndex=2, prevLogTerm=1, entries=[], leaderCommit=2]"
+            .to_string()
+    ));
+}
+
+#[test]
+fn install_keeps_a_matching_suffix_and_otherwise_discards_the_log() {
+    let offered = snapshot(2, 1, &[("a", "1"), ("b", "2")], 2);
+    // n1 holds a, b, c uncommitted; the snapshot ends with its entry 2, so entry 3 stays.
+    let mut matching = cluster(
+        3,
+        patient(),
+        entries(&["a=1", "b=2", "c=3"]),
+        vec![(N2, vec![(1, N1, install(1, offered.clone()))])],
+    );
+    matching.run_until(5).unwrap();
+    assert_eq!(matching.log(), entries(&["c=3"]));
+    assert_eq!(matching.snapshot(), Some(offered.clone()));
+    assert_eq!(matching.commit(), 2);
+    assert_eq!(matching.subject.borrow().applied_index(), 2);
+    assert_eq!(matching.subject.borrow().executed_count(), 2);
+    assert_eq!(
+        matching.observed(installed_notes),
+        strings(&["t=2 SnapshotInstalled[index=2, term=1]"])
+    );
+    assert_eq!(
+        matching.received(N2),
+        strings(&["t=3 AppendReply[term=1, success=true, matchIndex=2]"])
+    );
+    assert_eq!(matching.state(), state(1, Role::Follower, None, Some(N2)));
+    // Here n1's entry 2 has term 1 but the term-2 leader's snapshot ends with a term-2 entry: the whole log goes.
+    let mut conflicting = cluster(
+        3,
+        patient(),
+        entries(&["a=1", "x=9", "c=3"]),
+        vec![(
+            N2,
+            vec![(
+                1,
+                N1,
+                install(2, snapshot(2, 2, &[("a", "1"), ("b", "2")], 2)),
+            )],
+        )],
+    );
+    conflicting.run_until(5).unwrap();
+    assert!(conflicting.log().is_empty());
+    assert_eq!(conflicting.last_index(), 2);
+    // So does a log that ends before the snapshot.
+    let mut behind = cluster(
+        3,
+        patient(),
+        entries(&["a=1"]),
+        vec![(N2, vec![(1, N1, install(1, offered))])],
+    );
+    behind.run_until(5).unwrap();
+    assert!(behind.log().is_empty());
+    assert_eq!(behind.commit(), 2);
+}
+
+#[test]
+fn covered_or_stale_snapshots_change_nothing() {
+    let mut c = cluster(
+        3,
+        patient(),
+        vec![],
+        vec![
+            (
+                N2,
+                vec![
+                    (1, N1, append(1, 0, 0, entries(&["a=1", "b=2"]), 2)),
+                    // n1 already committed index 1: it keeps its log and only acknowledges.
+                    (2, N1, install(1, snapshot(1, 1, &[("a", "1")], 1))),
+                    // After n3 leads term 2, a term-1 snapshot is refused with the current term.
+                    (
+                        4,
+                        N1,
+                        install(1, snapshot(2, 1, &[("a", "1"), ("b", "2")], 2)),
+                    ),
+                ],
+            ),
+            (N3, vec![(3, N1, append(2, 2, 1, vec![], 2))]),
+        ],
+    );
+    c.run_until(10).unwrap();
+    assert_eq!(
+        c.received(N2),
+        strings(&[
+            "t=3 AppendReply[term=1, success=true, matchIndex=2]",
+            "t=4 AppendReply[term=1, success=true, matchIndex=1]",
+            "t=6 AppendReply[term=2, success=false, matchIndex=0]"
+        ])
+    );
+    assert!(c.snapshot().is_none());
+    assert_eq!(c.log(), entries(&["a=1", "b=2"]));
+    assert!(c.observed(installed_notes).is_empty());
+    assert_eq!(c.state(), state(2, Role::Follower, None, Some(N3)));
+}
+
+#[test]
+fn recovery_starts_from_the_snapshot_with_its_sessions() {
+    // Threshold 2: client n4's requests 1-3; n1 snapshots at 2 (sessions n4:1-2), applies 3, then crashes.
+    let requests = vec![
+        from_client(1, "a=1", 1),
+        from_client(1, "b=2", 2),
+        from_client(1, "c=3", 3),
+    ];
+    let mut c = cluster_of(
+        4,
+        &SERVERS,
+        with_threshold(patient(), 2),
+        vec![],
+        vec![(
+            N2,
+            vec![
+                (1, N1, append(1, 0, 0, requests, 2)),
+                (2, N1, append(1, 3, 1, vec![], 3)),
+                // After the recovery: request 1 again, appended by a retry, commits with entry 3.
+                (8, N1, append(1, 3, 1, vec![from_client(1, "a=1", 1)], 4)),
+            ],
+        )],
+    );
+    c.network.schedule_crash(SimTime::at(5), N1).unwrap();
+    c.network.schedule_recover(SimTime::at(7), N1).unwrap();
+    c.run_until(7).unwrap();
+    // Restored: the snapshot's state, applied and committed through its index; the log after it kept.
+    assert_eq!(
+        c.observed(restored_notes),
+        strings(&["t=7 SnapshotRestored[index=2, term=1]"])
+    );
+    assert_eq!(c.commit(), 2);
+    assert_eq!(c.subject.borrow().applied_index(), 2);
+    assert!(c.applied().is_empty());
+    assert_eq!(c.subject.borrow().executed_count(), 2);
+    assert_eq!(c.log(), vec![from_client(1, "c=3", 3)]);
+    c.run_until(10).unwrap();
+    // It applies only the later entries, and its sessions remember request 1 from the snapshot.
+    assert_eq!(
+        c.observed(applied_notes),
+        strings(&[
+            "t=2 EntryApplied[index=1, term=1, command=a=1, request=n4#1, duplicate=false]",
+            "t=2 EntryApplied[index=2, term=1, command=b=2, request=n4#2, duplicate=false]",
+            "t=3 EntryApplied[index=3, term=1, command=c=3, request=n4#3, duplicate=false]",
+            "t=9 EntryApplied[index=3, term=1, command=c=3, request=n4#3, duplicate=false]",
+            "t=9 EntryApplied[index=4, term=1, command=a=1, request=n4#1, duplicate=true]"
+        ])
+    );
+    // Entries 3 and 4 reach the threshold again: the new snapshot counts the duplicate as applied, not executed.
+    assert_eq!(
+        c.observed(taken_notes),
+        strings(&[
+            "t=2 SnapshotTaken[index=2, term=1]",
+            "t=9 SnapshotTaken[index=4, term=1]"
+        ])
+    );
+    let values = [("a", "1"), ("b", "2"), ("c", "3")]
+        .iter()
+        .map(|(key, value)| (key.to_string(), value.to_string()))
+        .collect();
+    let mut sessions = BTreeMap::new();
+    sessions.insert(N4, BTreeSet::from([1, 2, 3]));
+    assert_eq!(
+        c.snapshot(),
+        Some(Snapshot::new(4, 1, values, sessions, 3, None, 0).unwrap())
+    );
+    assert!(violations(c.network.trace(), 3).is_empty());
+}
+
+#[test]
+fn votes_compare_the_last_entry_across_the_snapshot() {
+    // Threshold 2: n1 applies a, b, c at t=2 and compacts all three; its last entry is (3, term 1), in the snapshot.
+    let mut c = cluster(
+        3,
+        with_threshold(patient(), 2),
+        vec![],
+        vec![
+            (
+                N2,
+                vec![(1, N1, append(1, 0, 0, entries(&["a=1", "b=2", "c=3"]), 3))],
+            ),
+            (
+                N3,
+                vec![
+                    (3, N1, request_vote(2, 1, 1)),
+                    (4, N1, request_vote(3, 3, 1)),
+                ],
+            ),
+        ],
+    );
+    c.run_until(7).unwrap();
+    assert!(c.log().is_empty());
+    assert_eq!(c.snapshot_index(), 3);
+    // A candidate whose log ends at 1 is behind the snapshot; one that ends at 3 is not.
+    assert_eq!(
+        c.received_of_kind(N3, "VoteReply"),
+        strings(&[
+            "t=5 VoteReply[term=2, granted=false]",
+            "t=6 VoteReply[term=3, granted=true]"
+        ])
+    );
+    // n1's own candidacy names the snapshot's last entry.
+    c.run_until(70).unwrap();
+    assert!(c.received_of_kind(N2, "RequestVote")[0]
+        .ends_with(" RequestVote[term=4, lastLogIndex=3, lastLogTerm=1]"));
+}
+
+#[test]
+fn conflicts_after_the_snapshot_are_truncated_there() {
+    // Threshold 2: n1 holds a snapshot at 2 and two uncommitted entries after it; a term-2 leader replaces them.
+    let mut c = cluster(
+        3,
+        with_threshold(patient(), 2),
+        vec![],
+        vec![
+            (
+                N2,
+                vec![(
+                    1,
+                    N1,
+                    append(1, 0, 0, entries(&["a=1", "b=2", "c=3", "d=4"]), 2),
+                )],
+            ),
+            (N3, vec![(3, N1, append(2, 2, 1, vec![e(2, "x=9")], 2))]),
+        ],
+    );
+    c.run_until(3).unwrap();
+    assert_eq!(c.snapshot_index(), 2);
+    assert_eq!(c.log(), entries(&["c=3", "d=4"]));
+    c.run_until(6).unwrap();
+    assert_eq!(c.log(), vec![e(2, "x=9")]);
+    assert_eq!(c.last_index(), 3);
+    assert_eq!(
+        c.received(N3),
+        strings(&["t=5 AppendReply[term=2, success=true, matchIndex=3]"])
+    );
+}
+
+#[test]
+fn snapshot_values_validate_and_print_ranges() {
+    let n6 = NodeId::of(6);
+    let values: BTreeMap<String, String> = [("a".to_string(), "1".to_string())].into();
+    let mut sessions = BTreeMap::new();
+    sessions.insert(n6, BTreeSet::from([1, 2, 3, 5, 7, 8]));
+    let taken = Snapshot::new(9, 2, values.clone(), sessions.clone(), 7, None, 0).unwrap();
+    assert_eq!(
+        taken.to_string(),
+        "Snapshot[index=9, term=2, values={a=1}, sessions={n6:1-3,5,7-8}, executed=7]"
+    );
+    assert_eq!(taken.records(), 2);
+    let invalid = |index, term, executed| {
+        Snapshot::new(
+            index,
+            term,
+            values.clone(),
+            sessions.clone(),
+            executed,
+            None,
+            0,
+        )
+    };
+    for (index, term, executed, message) in [
+        (
+            0,
+            1,
+            0,
+            "A snapshot covers at least one entry, of a term >= 1",
+        ),
+        (
+            1,
+            0,
+            0,
+            "A snapshot covers at least one entry, of a term >= 1",
+        ),
+        (
+            3,
+            1,
+            4,
+            "A snapshot executed between 0 and 3 commands, not 4",
+        ),
+        (
+            3,
+            1,
+            -1,
+            "A snapshot executed between 0 and 3 commands, not -1",
+        ),
+    ] {
+        assert_eq!(
+            invalid(index, term, executed),
+            Err(Error::Argument(message.to_string()))
+        );
+    }
+    assert_eq!(invalid(3, 1, 3).unwrap().executed(), 3);
+    assert_eq!(
+        Snapshot::new(1, 1, BTreeMap::new(), BTreeMap::new(), 0, None, -1),
+        Err(Error::Argument(
+            "A snapshot's time is non-negative".to_string()
+        ))
+    );
+    // With a membership and a time, both print last, as Java's do.
+    let kept = Snapshot::new(
+        1,
+        1,
+        BTreeMap::new(),
+        BTreeMap::new(),
+        1,
+        Some(Membership::of([N1, N2])),
+        5,
+    )
+    .unwrap();
+    assert_eq!(
+        kept.to_string(),
+        format!(
+            "Snapshot[index=1, term=1, values={{}}, sessions={{}}, executed=1, membership={}, time=5]",
+            Membership::of([N1, N2])
+        )
+    );
+    assert_eq!(ranges(&BTreeSet::from([4])), "4");
+    assert_eq!(ranges(&BTreeSet::new()), "");
+    // A leader cannot hold a snapshot of a later term than its own.
+    assert_eq!(
+        install(1, taken.clone()).checked(),
+        Err(Error::Argument(
+            "A leader of term 1 cannot hold a snapshot of term 2".to_string()
+        ))
+    );
+    let message = install(2, taken);
+    assert_eq!(message.term(), 2);
+    assert!(message.clone().checked().is_ok());
+    for (index, term) in [(0, 1), (1, 0)] {
+        for event in [
+            SnapshotEvent::Taken,
+            SnapshotEvent::Installed,
+            SnapshotEvent::Restored,
+        ] {
+            assert_eq!(
+                snapshot_note(event, index, term),
+                Err(Error::Argument(
+                    "A snapshot covers at least one entry, of a term >= 1".to_string()
+                ))
+            );
+        }
+    }
+    assert_eq!(
+        snapshot_note(SnapshotEvent::Restored, 2, 1)
+            .unwrap()
+            .to_string(),
+        "SnapshotRestored[index=2, term=1]"
+    );
+    assert_eq!(
+        RaftConfig {
+            snapshot_threshold: -1,
+            ..config(20, 40, 8)
+        }
+        .checked(),
+        Err(Error::Argument(
+            "The snapshot threshold is 0 (never) or a number of entries".to_string()
+        ))
+    );
+    // The options keep the threshold, and a threshold alone is a configuration the port runs.
+    let threshold = with_threshold(config(20, 40, 8), 5);
+    assert!(threshold.is_ported() && !threshold.is_core());
+    assert!(!RaftConfig {
+        snapshot_chunk: 4,
+        ..threshold
+    }
+    .is_ported());
+}
+
+/// An applied entry of client n9's request `sequence`, as Java's `RaftValuesTest.request` builds it.
+fn request_applied(
+    tick: u64,
+    node: u32,
+    index: i64,
+    sequence: i64,
+    duplicate: bool,
+) -> TraceEvent<Raft> {
+    observed(
+        tick,
+        node,
+        RaftNote::Applied {
+            index,
+            term: 1,
+            command: "a".to_string(),
+            request: Some(RequestId::new(NodeId::of(9), sequence).unwrap()),
+            duplicate,
+        },
+    )
+}
+
+fn snapshot_event(
+    tick: u64,
+    node: u32,
+    event: SnapshotEvent,
+    index: i64,
+    term: i64,
+) -> TraceEvent<Raft> {
+    observed(tick, node, snapshot_note(event, index, term).unwrap())
+}
+
+#[test]
+fn monitor_checks_snapshots() {
+    use SnapshotEvent::{Installed, Restored, Taken};
+    // n1 applies 1 and 2 and snapshots at 2; n2 installs it and applies 3; n1 recovers from its snapshot and applies 3.
+    let good = vec![
+        applied(1, 1, 1, 1, "a"),
+        applied(2, 1, 2, 1, "b"),
+        snapshot_event(2, 1, Taken, 2, 1),
+        snapshot_event(3, 2, Installed, 2, 1),
+        applied(4, 1, 3, 1, "c"),
+        applied(4, 2, 3, 1, "c"),
+        recovered(5, 1),
+        snapshot_event(5, 1, Restored, 2, 1),
+        applied(6, 1, 3, 1, "c"),
+    ];
+    assert!(violations(&good, 3).is_empty());
+    // A snapshot is taken only at the last applied index.
+    assert_single_violation(
+        "t=2 n1: took a snapshot at index 1 after applying through 2",
+        vec![
+            applied(1, 1, 1, 1, "a"),
+            applied(2, 1, 2, 1, "b"),
+            snapshot_event(2, 1, Taken, 1, 1),
+        ],
+    );
+    // Its term is the applied entry's, and an index nobody applied cannot be covered.
+    assert_single_violation(
+        "t=2 n1: took a snapshot at index 1 of term 2 where an entry of term 1 was applied",
+        vec![applied(1, 1, 1, 1, "a"), snapshot_event(2, 1, Taken, 1, 2)],
+    );
+    assert_single_violation(
+        "t=3 n2: installed a snapshot at index 5 of term 1 where nothing was applied",
+        vec![
+            applied(1, 1, 1, 1, "a"),
+            snapshot_event(3, 2, Installed, 5, 1),
+            applied(4, 2, 6, 1, "x"),
+        ],
+    );
+    assert_single_violation(
+        "t=3 n1: restored a snapshot at index 1 of term 3 where an entry of term 1 was applied",
+        vec![
+            applied(1, 1, 1, 1, "a"),
+            recovered(2, 1),
+            snapshot_event(3, 1, Restored, 1, 3),
+        ],
+    );
+    // After a snapshot at k the next applied index is k + 1, not 1 and not beyond.
+    assert_single_violation(
+        "t=4 n2: applied index 1 but its next index was 3",
+        vec![
+            applied(1, 1, 1, 1, "a"),
+            applied(2, 1, 2, 1, "b"),
+            snapshot_event(3, 2, Installed, 2, 1),
+            applied(4, 2, 1, 1, "a"),
+        ],
+    );
+    // Exactly-once: an installed snapshot counts the requests it covers as executed, and only those.
+    let covered = || {
+        vec![
+            request_applied(1, 1, 1, 1, false),
+            request_applied(2, 1, 2, 2, false),
+            snapshot_event(3, 2, Installed, 1, 1),
+        ]
+    };
+    assert!(violations(&with(covered(), request_applied(4, 2, 2, 2, false)), 3).is_empty());
+    assert_single_violation(
+        "t=4 n2: ignored request n9#2 at index 2 without having executed it",
+        with(covered(), request_applied(4, 2, 2, 2, true)),
+    );
+    let repeated = || {
+        vec![
+            request_applied(1, 1, 1, 1, false),
+            request_applied(2, 1, 2, 1, true),
+            snapshot_event(3, 2, Installed, 1, 1),
+        ]
+    };
+    assert!(violations(&with(repeated(), request_applied(4, 2, 2, 1, true)), 3).is_empty());
+    assert_single_violation(
+        "t=4 n2: executed request n9#1 again at index 2",
+        with(repeated(), request_applied(4, 2, 2, 1, false)),
+    );
 }

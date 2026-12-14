@@ -902,4 +902,68 @@ mod scenario {
             }
         }
     }
+
+    /// ADR-0020: compaction removes applied commands from the logs, but the snapshots still store them.
+    #[test]
+    fn a_snapshot_covering_the_command_counts_as_storing_it() {
+        use crate::consensus::{RaftBody, RaftCluster};
+        use crate::core::SimTime;
+        use crate::network::Topology;
+        let threshold_one = RaftConfig {
+            snapshot_threshold: 1,
+            ..raft::config()
+        };
+        for mode in Mode::ALL {
+            let compacting = client::run(
+                mode,
+                raft::NODES,
+                &mesh(raft::LATENCY),
+                threshold_one,
+                NetworkConditions::FIXED,
+            )
+            .unwrap();
+            let cluster = &compacting.cluster;
+            assert!(cluster
+                .logs()
+                .values()
+                .all(|log| log.iter().all(|entry| entry.command() != "x=1")));
+            assert!(client::stored_on_majority(cluster, "x=1").unwrap());
+            assert!(!client::stored_on_majority(cluster, "x=9").unwrap());
+            // The rule keeps its meaning: the leader is crashed at the same tick as without snapshots.
+            assert_eq!(run(mode, raft::config(), 0).crash_at, compacting.crash_at);
+            assert_eq!(cluster.violations().unwrap(), Vec::<String>::new());
+        }
+        // A snapshot that ends exactly at the command's index stores it too.
+        let mut exact = RaftCluster::new(
+            Topology::full_mesh(3, 2).unwrap(),
+            threshold_one,
+            NetworkConditions::FIXED,
+        )
+        .unwrap();
+        exact
+            .network_mut()
+            .run_until(SimTime::at(60), 100_000)
+            .unwrap();
+        let leader = exact.current_leader().unwrap();
+        exact
+            .network_mut()
+            .schedule_input(
+                SimTime::at(61),
+                leader,
+                RaftBody::ClientCommand {
+                    command: "x=1".to_string(),
+                },
+            )
+            .unwrap();
+        exact
+            .network_mut()
+            .run_until(SimTime::at(120), 100_000)
+            .unwrap();
+        for member in exact.members() {
+            let node = exact.node(member).unwrap();
+            assert_eq!(node.snapshot_index(), 2);
+            assert!(node.log().is_empty());
+        }
+        assert!(client::stored_on_majority(&exact, "x=1").unwrap());
+    }
 }

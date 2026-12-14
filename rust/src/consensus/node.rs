@@ -1,14 +1,16 @@
 //! One Raft server (ADR-0008, ADR-0009): leader election, log replication, commitment, and applying committed
 //! entries, as Java's `RaftNode` does them, with PreVote (ADR-0012), CheckQuorum (ADR-0013), and clients on the
-//! network with implicit sessions (ADR-0016), and their reads at the leader, `LOCAL` or `READ_INDEX` (ADR-0018). The
-//! methods keep the Java names and order so the two can be read side by side; the other options (snapshots,
-//! memberships, registered sessions, follower, lease, batched, and serializable reads, disks) come with the
+//! network with implicit sessions (ADR-0016), their reads at the leader, `LOCAL` or `READ_INDEX` (ADR-0018),
+//! leadership transfer (ADR-0019), and whole snapshots (ADR-0020). The methods keep the Java names and order so the
+//! two can be read side by side; the other options (snapshots in chunks or anchored, memberships, registered sessions, follower, lease, batched, and serializable reads, disks) come with the
 //! milestones that port them (ADR-0041).
 
 use super::invariants::AppliedState;
+use super::snapshot::Snapshot;
 use super::values::{
-    apply_command, transfer_note, LogEntry, LogPosition, Membership, Raft, RaftBody, RaftConfig,
-    RaftNote, RaftState, ReadMode, RequestId, Role, TransferRefusal, NOOP,
+    apply_command, snapshot_note, transfer_note, LogEntry, LogPosition, Membership, Raft, RaftBody,
+    RaftConfig, RaftNote, RaftState, ReadMode, RequestId, Role, SnapshotEvent, TransferRefusal,
+    NOOP,
 };
 use crate::core::{NodeId, SimTime};
 use crate::error::{argument, exact, state, Result};
@@ -60,7 +62,10 @@ pub struct RaftNode {
     // Persistent state.
     current_term: i64,
     voted_for: Option<NodeId>,
+    /// The entries after the snapshot (all of them without one), at absolute indexes from the snapshot index + 1.
     log: Vec<LogEntry>,
+    /// The latest snapshot, which replaces every entry up to its index; none until the first (ADR-0020).
+    snapshot: Option<Rc<Snapshot>>,
     // Volatile state.
     role: Role,
     leader: Option<NodeId>,
@@ -70,8 +75,11 @@ pub struct RaftNode {
     /// The membership this server follows and the index of its configuration entry (0 for the bootstrap one).
     membership: Membership,
     membership_index: i64,
-    /// The commands this incarnation executed, in order, and the key-value state they built (ADR-0018).
+    /// The commands executed since the snapshot (all of them without one), in order, and the key-value state the
+    /// snapshot and they built (ADR-0018, ADR-0020).
     state_machine: Vec<String>,
+    /// How many commands the snapshot had executed; 0 without one.
+    snapshot_executed: i64,
     values: BTreeMap<String, String>,
     /// ADR-0016: the numbers each client's implicit session has executed, part of the state machine, so that a
     /// retry with the same number is ignored. Floors (ADR-0022) and registered sessions (ADR-0023) come later.
@@ -130,6 +138,7 @@ impl RaftNode {
             current_term: 0,
             voted_for: None,
             log: initial_log,
+            snapshot: None,
             role: Role::Follower,
             leader: None,
             votes_received: BTreeSet::new(),
@@ -138,6 +147,7 @@ impl RaftNode {
             membership: bootstrap,
             membership_index: 0,
             state_machine: Vec::new(),
+            snapshot_executed: 0,
             values: BTreeMap::new(),
             sessions: BTreeMap::new(),
             last_leader_contact: None,
@@ -176,9 +186,16 @@ impl RaftNode {
         self.log()
     }
 
-    /// Snapshots come with ADR-0020's milestone; until then every log starts at index 1.
+    /// The durable snapshot, if this server has taken or installed one (ADR-0020).
+    pub fn snapshot(&self) -> Option<&Snapshot> {
+        self.snapshot.as_deref()
+    }
+
+    /// The index of the last entry the snapshot replaces; 0 without one.
     pub fn snapshot_index(&self) -> i64 {
-        0
+        self.snapshot
+            .as_ref()
+            .map_or(0, |snapshot| snapshot.index())
     }
 
     pub fn last_index(&self) -> i64 {
@@ -197,9 +214,9 @@ impl RaftNode {
         &self.state_machine
     }
 
-    /// The commands this incarnation executed.
+    /// Commands executed in all, those the snapshot covers included.
     pub fn executed_count(&self) -> i64 {
-        self.state_machine.len() as i64
+        self.snapshot_executed + self.state_machine.len() as i64
     }
 
     pub fn values(&self) -> &BTreeMap<String, String> {
@@ -251,7 +268,15 @@ impl RaftNode {
         self.probe_round = 0;
         self.transfer_target = None;
         self.last_observed = None;
-        self.on_start(context)
+        self.on_start(context)?;
+        if let Some(snapshot) = &self.snapshot {
+            context.observe(snapshot_note(
+                SnapshotEvent::Restored,
+                snapshot.index(),
+                snapshot.term(),
+            )?);
+        }
+        Ok(())
     }
 
     pub fn on_timer(&mut self, context: &mut Context<'_>, timer: &str) -> Result<()> {
@@ -408,6 +433,9 @@ impl RaftNode {
                 probe,
             } => self.on_append_reply(context, sender, *term, *success, *match_index, *probe)?,
             RaftBody::TimeoutNow { term } => self.on_timeout_now(context, *term)?,
+            RaftBody::InstallSnapshot { term, snapshot } => {
+                self.on_install_snapshot(context, sender, *term, snapshot)?
+            }
             RaftBody::ClientCommand { .. }
             | RaftBody::TransferLeadership { .. }
             | RaftBody::ClientRequest { .. }
@@ -833,6 +861,53 @@ impl RaftNode {
         )
     }
 
+    /// ADR-0020 (Figure 5.3): a leader's snapshot is accepted like an AppendEntries of its term. If it covers more
+    /// than this node committed, the node keeps the entries after the snapshot when it holds the snapshot's last
+    /// entry, else discards its whole log, and loads the snapshot's state. The reply's match index is the snapshot's
+    /// index either way.
+    fn on_install_snapshot(
+        &mut self,
+        context: &mut Context<'_>,
+        sender: NodeId,
+        term: i64,
+        offered: &Rc<Snapshot>,
+    ) -> Result<()> {
+        if term < self.current_term {
+            return self.send(
+                context,
+                sender,
+                RaftBody::AppendReply {
+                    term: self.current_term,
+                    success: false,
+                    match_index: 0,
+                    probe: 0,
+                },
+            );
+        }
+        self.follow_leader(context, sender)?;
+        let stood = self.stands(context);
+        if offered.index() > self.commit_index {
+            self.store_snapshot(Rc::clone(offered))?;
+            self.load_snapshot_state();
+            context.observe(snapshot_note(
+                SnapshotEvent::Installed,
+                offered.index(),
+                offered.term(),
+            )?);
+        }
+        self.restand(context, stood)?;
+        self.send(
+            context,
+            sender,
+            RaftBody::AppendReply {
+                term: self.current_term,
+                success: true,
+                match_index: offered.index(),
+                probe: 0,
+            },
+        )
+    }
+
     /// The sender leads this node's term: a candidate or pre-candidate steps down, and the election timer restarts.
     fn follow_leader(&mut self, context: &mut Context<'_>, sender: NodeId) -> Result<()> {
         if self.role == Role::Leader || self.leader.is_some_and(|known| known != sender) {
@@ -1043,8 +1118,12 @@ impl RaftNode {
         Ok(())
     }
 
-    /// Entries from the peer's next index (at most a batch), after the entry they must follow.
+    /// Entries from the peer's next index (at most a batch), after the entry they must follow; the snapshot instead
+    /// when the peer needs entries it replaced (ADR-0020).
     fn send_append_entries(&mut self, context: &mut Context<'_>, peer: NodeId) -> Result<()> {
+        if self.next_index[&peer] <= self.snapshot_index() {
+            return self.send_snapshot(context, peer);
+        }
         let previous = (self.next_index[&peer] - 1).max(self.snapshot_index());
         let from = (previous - self.snapshot_index()) as usize;
         let to = self.log.len().min(from + MAX_ENTRIES_PER_MESSAGE);
@@ -1068,6 +1147,18 @@ impl RaftNode {
             entries,
             leader_commit: self.commit_index,
             probe,
+        };
+        self.send(context, peer, body)
+    }
+
+    /// The snapshot, whole in one message, to a peer that needs it (ADR-0020); chunks (ADR-0034) come later.
+    fn send_snapshot(&mut self, context: &mut Context<'_>, peer: NodeId) -> Result<()> {
+        let Some(snapshot) = &self.snapshot else {
+            return state(format!("No snapshot to send {peer}"));
+        };
+        let body = RaftBody::InstallSnapshot {
+            term: self.current_term,
+            snapshot: Rc::clone(snapshot),
         };
         self.send(context, peer, body)
     }
@@ -1100,7 +1191,7 @@ impl RaftNode {
 
     /// Apply committed entries in index order to the state machine, noting each. A request its client's session has
     /// already executed is ignored (ADR-0016). The leader that appended a request's entry, which is an entry of its
-    /// own term, answers the client.
+    /// own term, answers the client. Then compact, if the threshold is reached (ADR-0020).
     fn apply(&mut self, context: &mut Context<'_>) -> Result<()> {
         while self.last_applied < self.commit_index {
             self.last_applied += 1;
@@ -1136,16 +1227,70 @@ impl RaftNode {
                 }
             }
         }
+        self.compact_if_due(context)
+    }
+
+    /// ADR-0020: once the snapshot threshold of entries were applied since the last snapshot, take one at the
+    /// applied index and discard every entry up to it.
+    fn compact_if_due(&mut self, context: &mut Context<'_>) -> Result<()> {
+        let threshold = i64::from(self.config.snapshot_threshold);
+        if threshold == 0 || self.last_applied - self.snapshot_index() < threshold {
+            return Ok(());
+        }
+        let taken = Snapshot::new(
+            self.last_applied,
+            self.term_at(self.last_applied)?,
+            self.values.clone(),
+            self.sessions.clone(),
+            self.executed_count(),
+            self.configuration_at(self.last_applied),
+            0,
+        )?;
+        self.snapshot_executed = taken.executed();
+        let (index, term) = (taken.index(), taken.term());
+        self.store_snapshot(Rc::new(taken))?;
+        self.state_machine.clear();
+        context.observe(snapshot_note(SnapshotEvent::Taken, index, term)?);
         Ok(())
     }
 
-    /// The state machine as a recovery starts it: empty, applied and committed through the snapshot (none yet).
+    /// The state machine as the snapshot left it (empty without one), applied and committed through its index.
     fn load_snapshot_state(&mut self) {
         self.values.clear();
         self.sessions.clear();
         self.state_machine.clear();
+        if let Some(snapshot) = &self.snapshot {
+            self.values.clone_from(snapshot.values());
+            self.sessions.clone_from(snapshot.sessions());
+        }
+        self.snapshot_executed = self
+            .snapshot
+            .as_ref()
+            .map_or(0, |snapshot| snapshot.executed());
         self.commit_index = self.snapshot_index();
         self.last_applied = self.snapshot_index();
+    }
+
+    /// The membership of the latest configuration entry at or below `index`, kept or compacted; none until
+    /// configuration entries come (ADR-0021), and then the snapshot's.
+    fn configuration_at(&self, _index: i64) -> Option<Membership> {
+        self.snapshot
+            .as_ref()
+            .and_then(|snapshot| snapshot.membership().cloned())
+    }
+
+    /// Stores `stored` as this server's snapshot and drops the entries it covers: those after its last entry stay
+    /// when the log holds that entry (a compaction, or a leader's snapshot of a prefix of this log), and the whole log
+    /// goes otherwise (Figure 5.3).
+    fn store_snapshot(&mut self, stored: Rc<Snapshot>) -> Result<()> {
+        if stored.index() <= self.last_index() && self.term_at(stored.index())? == stored.term() {
+            let covered = (stored.index() - self.snapshot_index()) as usize;
+            self.log.drain(..covered);
+        } else {
+            self.log.clear();
+        }
+        self.snapshot = Some(stored);
+        Ok(())
     }
 
     /// The bootstrap membership; configuration entries come with ADR-0021's milestone.
@@ -1187,10 +1332,10 @@ impl RaftNode {
         Ok(&self.log[(index - self.snapshot_index() - 1) as usize])
     }
 
-    /// The term at `index`: 0 at index 0, else the entry's.
+    /// The term at `index`: the snapshot's at its own index (0 at 0 without one), else the entry's.
     fn term_at(&self, index: i64) -> Result<i64> {
         if index == self.snapshot_index() {
-            return Ok(0);
+            return Ok(self.snapshot.as_ref().map_or(0, |snapshot| snapshot.term()));
         }
         Ok(self.entry_at(index)?.term())
     }

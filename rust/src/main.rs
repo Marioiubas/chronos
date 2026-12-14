@@ -200,6 +200,44 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 )?)
             })
         }
+        "catch-up" => {
+            let mut wide = false;
+            let mut wide_options = Vec::new();
+            let mut others = Vec::new();
+            for option in options {
+                if option.starts_with("wide=") {
+                    wide = app::raft::is_on(option)?;
+                    wide_options.push(option.clone());
+                } else {
+                    others.push(option.clone());
+                }
+            }
+            let raft = app::raft::raft_options(&others)?;
+            // ADR-0034: a key per write and a bandwidth change the summary; they come with that milestone.
+            let mut unported = if wide { wide_options } else { Vec::new() };
+            if raft.conditions.bandwidth() > 0 {
+                unported.extend(
+                    others
+                        .iter()
+                        .filter(|option| option.starts_with("bandwidth="))
+                        .cloned(),
+                );
+            }
+            unported.extend(raft.unported.iter().cloned());
+            if !unported.is_empty() {
+                return Ok(Selection::Unported(format!(
+                    "catch-up {}",
+                    unported.join(" ")
+                )));
+            }
+            Box::new(move || {
+                print(app::catch_up::render(
+                    &raft.mesh,
+                    raft.config,
+                    raft.conditions,
+                )?)
+            })
+        }
         "stale-leader" => {
             let raft = app::raft::raft_options(options)?;
             if !raft.unported.is_empty() {

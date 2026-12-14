@@ -105,8 +105,8 @@ fn raft_options_are_checked_as_in_java_and_unported_ones_refused() {
              (ADR-0035)",
         ),
         (
-            &["raft", "prevote=on", "snapshot=8", "seed=3"],
-            "Not yet ported to Rust: raft snapshot=8 (ADR-0041); the Java program runs it.",
+            &["raft", "prevote=on", "snapshot=8", "chunk=4", "seed=3"],
+            "Not yet ported to Rust: raft chunk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -342,4 +342,54 @@ fn the_handover_demo_checks_its_options_as_in_java() {
         assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
         assert!(output.stdout.is_empty());
     }
+}
+
+#[test]
+fn catch_up() {
+    check(&["catch-up"], "catch-up.trace");
+}
+
+#[test]
+fn catch_up_with_snapshots() {
+    check(&["catch-up", "snapshot=8"], "catch-up-snapshot8.trace");
+}
+
+/// The catch-up demo refuses what Java refuses, with its messages, and names what the port lacks: a key per write,
+/// a bandwidth, chunks, and the anchor (ADR-0034).
+#[test]
+fn the_catch_up_demo_checks_its_options_as_in_java() {
+    for (args, message) in [
+        (&["catch-up", "wide=yes"][..], "Expected wide=on or wide=off but got wide=yes"),
+        (&["catch-up", "snapshot=-1"], "The snapshot threshold is 0 (never) or a number of entries"),
+        (
+            &["catch-up", "wide=on", "snapshot=8"],
+            "Not yet ported to Rust: catch-up wide=on (ADR-0041); the Java program runs it.",
+        ),
+        (
+            &["catch-up", "snapshot=8", "chunk=4", "bandwidth=2"],
+            "Not yet ported to Rust: catch-up bandwidth=2 chunk=4 (ADR-0041); the Java program runs it.",
+        ),
+        (
+            &["catch-up", "snapshot=4", "anchor=on"],
+            "Not yet ported to Rust: catch-up anchor=on (ADR-0041); the Java program runs it.",
+        ),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(Some(2), output.status.code(), "{args:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
+        assert!(output.stdout.is_empty());
+    }
+}
+
+/// `wide=off` is the default: the four keys' run.
+#[test]
+fn catch_up_with_wide_off_is_the_default() {
+    assert_eq!(
+        run(&["catch-up", "wide=off", "snapshot=8"]),
+        run(&["catch-up", "snapshot=8"])
+    );
 }

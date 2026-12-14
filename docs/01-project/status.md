@@ -68,10 +68,12 @@ tags: [chronos]
   `rust/`, chosen 2026-12-14): R1 (the engine), R2 (the network), R3 (the
   Raft core), R4 (replication, client commands, partitions), R5 (PreVote
   and CheckQuorum), R6 (clients on the network), R7 (reads at the leader),
-  and R8 (leadership transfer) done; `ordering`, both `flood` demos, `raft`, `replicate`, both `partition`
+  R8 (leadership transfer), and R9 (snapshots and log compaction) done;
+  `ordering`, both `flood` demos, `raft`, `replicate`, both `partition`
   placements (also with `prevote=on`), `stale-leader prevote=on
-  checkquorum=on`, the three `client` modes, both `stale-read` modes, and the
-  `handover` variants `transfer` and `lost-target` match
+  checkquorum=on`, the three `client` modes, both `stale-read` modes, the
+  `handover` variants `transfer` and `lost-target`, and `catch-up` with and
+  without `snapshot=8` match
   their Java fixtures byte for byte. The Java project is unchanged and authoritative.
 
 Application, tests, build/package utility, architecture check, and vault checker use

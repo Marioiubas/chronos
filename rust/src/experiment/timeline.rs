@@ -214,6 +214,12 @@ impl Timeline {
                             known.committed = now;
                         }
                     }
+                    TraceEvent::Observed(
+                        _,
+                        node,
+                        RaftNote::SnapshotInstalled { index, .. }
+                        | RaftNote::SnapshotRestored { index, .. },
+                    ) => known(&mut nodes, *node)?.applied = *index,
                     TraceEvent::Crashed(_, node) => {
                         let known = known(&mut nodes, *node)?;
                         known.up = false;

@@ -328,9 +328,9 @@ plans record.
   fixtures. R1 (engine, `ordering`), R2 (network, `flood`), R3 (Raft core,
   `raft`), R4 (`replicate`, `partition`, `stale-leader`), R5 (PreVote,
   CheckQuorum), R6 (clients on the network, `client`), R7 (reads at the
-  leader, `stale-read`), and R8 (leadership transfer, `handover`) done; next
-  R9, snapshots and log compaction (v1.9, `catch-up`), then the later options
-  in build order.
+  leader, `stale-read`), R8 (leadership transfer, `handover`), and R9
+  (snapshots and log compaction, `catch-up`) done; next R10, membership
+  changes (v1.10, `membership`), then the later options in build order.
 
 ## Open owner and course items
 

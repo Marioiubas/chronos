@@ -1,10 +1,11 @@
 //! Raft invariants over a trace (ADR-0008, ADR-0009), as Java's `RaftInvariants` checks them: evidence about one
 //! observed run, not a proof for all runs. The port checks what the notes it has can show: election safety, term
 //! monotonicity, vote discipline, leader legitimacy, pre-vote keeps the term, one leadership per term,
-//! transfer discipline (ADR-0019), state-machine safety, apply order, each request run at most once per incarnation (ADR-0016), and every read's
+//! transfer discipline (ADR-0019), state-machine safety, apply order, each request run at most once per incarnation (ADR-0016),
+//! snapshots taken at the last applied index with its term, and installed or restored with it (ADR-0020), and every read's
 //! value and, for a linearizable read, its freshness (ADR-0018) over the trace; log matching and leader completeness
 //! over the final logs; and equal state machines at equal applied indexes. The checks of notes the port does not make
-//! yet (configuration entries, snapshots, registered sessions, what a client had seen, disks) come with the
+//! yet (configuration entries, registered sessions, what a client had seen, disks) come with the
 //! milestones that add those notes.
 
 use super::reads::{ReadOutcome, Reads};
@@ -63,6 +64,15 @@ pub fn violations(
             TraceEvent::Observed(_, node, RaftNote::TransferAborted { .. }) => {
                 checker.transferring.remove(node);
             }
+            TraceEvent::Observed(time, node, RaftNote::SnapshotTaken { index, term }) => {
+                checker.on_snapshot_taken(*time, *node, *index, *term)
+            }
+            TraceEvent::Observed(time, node, RaftNote::SnapshotInstalled { index, term }) => {
+                checker.on_snapshot_loaded(*time, *node, "installed", *index, *term)
+            }
+            TraceEvent::Observed(time, node, RaftNote::SnapshotRestored { index, term }) => {
+                checker.on_snapshot_loaded(*time, *node, "restored", *index, *term)
+            }
             TraceEvent::Recovered(_, node) => checker.on_recovered(*node),
             _ => {}
         }
@@ -71,7 +81,7 @@ pub fn violations(
 }
 
 /// Log matching and leader completeness over the final durable logs, for a cluster that started with the members
-/// of `bootstrap`; `offsets` gives each node's snapshot index (0 for every node until snapshots come).
+/// of `bootstrap`; `offsets` gives each node's snapshot index (0 without a snapshot, ADR-0020).
 pub fn log_violations(
     final_logs: &BTreeMap<NodeId, Vec<LogEntry>>,
     offsets: &BTreeMap<NodeId, i64>,
@@ -502,6 +512,58 @@ impl TraceChecker {
     fn on_recovered(&mut self, node: NodeId) {
         self.next_apply.remove(&node);
         self.executed.remove(&node);
+    }
+
+    /// Taken only at the node's last applied index, with the term applied there (ADR-0020).
+    fn on_snapshot_taken(&mut self, time: SimTime, node: NodeId, index: i64, term: i64) {
+        let last_applied = self.next_apply.get(&node).copied().unwrap_or(1) - 1;
+        if index != last_applied {
+            self.errors.push(format!(
+                "{}took a snapshot at index {index} after applying through {last_applied}",
+                at(time, node)
+            ));
+        }
+        self.check_snapshot_term(time, node, "took", index, term);
+    }
+
+    /// Installed or restored: the node continues after the snapshot, having executed what it covers (ADR-0020).
+    fn on_snapshot_loaded(
+        &mut self,
+        time: SimTime,
+        node: NodeId,
+        verb: &str,
+        index: i64,
+        term: i64,
+    ) {
+        self.check_snapshot_term(time, node, verb, index, term);
+        self.next_apply.insert(node, index + 1);
+        let requests: BTreeSet<RequestId> = self
+            .applied
+            .range(..=index)
+            .filter_map(|(_, entry)| entry.request())
+            .collect();
+        self.executed.insert(node, requests);
+    }
+
+    fn check_snapshot_term(
+        &mut self,
+        time: SimTime,
+        node: NodeId,
+        verb: &str,
+        index: i64,
+        term: i64,
+    ) {
+        let applied = self.applied.get(&index);
+        if applied.is_none_or(|entry| entry.term() != term) {
+            self.errors.push(format!(
+                "{}{verb} a snapshot at index {index} of term {term} where {} was applied",
+                at(time, node),
+                match applied {
+                    None => "nothing".to_string(),
+                    Some(entry) => format!("an entry of term {}", entry.term()),
+                }
+            ));
+        }
     }
 }
 

@@ -161,7 +161,7 @@ pub fn executions(cluster: &RaftCluster, command: &str) -> usize {
 
 /// True when a majority of members (more than half) store an entry with this command. A member whose snapshot covers
 /// an index where the command was applied stores it too (ADR-0020): a snapshot covers only applied entries, so its log
-/// no longer holds them. Until snapshots are ported, every snapshot index is 0 (ADR-0041).
+/// no longer holds them.
 pub fn stored_on_majority(cluster: &RaftCluster, command: &str) -> Result<bool> {
     let applied_at: BTreeSet<i64> = cluster
         .network()

@@ -123,13 +123,18 @@ pub fn raft_options(options: &[String]) -> Result<RaftOptions> {
     }
     let conditions = conditions(&network)?;
     let mesh = mesh(&placement, NODES)?;
-    // Name the feature options the port does not run yet, as given; PreVote and CheckQuorum run (R5).
+    // Name the feature options the port does not run yet, as given; PreVote and CheckQuorum run (R5), and whole
+    // snapshots (R9).
     let unported = if config.is_ported() {
         Vec::new()
     } else {
         features
             .into_iter()
-            .filter(|option| !option.starts_with("prevote=") && !option.starts_with("checkquorum="))
+            .filter(|option| {
+                !option.starts_with("prevote=")
+                    && !option.starts_with("checkquorum=")
+                    && !option.starts_with("snapshot=")
+            })
             .collect()
     };
     Ok(RaftOptions {
@@ -141,7 +146,7 @@ pub fn raft_options(options: &[String]) -> Result<RaftOptions> {
 }
 
 /// `KEY=on` or `KEY=off`.
-fn is_on(option: &str) -> Result<bool> {
+pub fn is_on(option: &str) -> Result<bool> {
     let (key, value) = option.split_once('=').expect("options here have a key");
     match value {
         "on" => Ok(true),
@@ -304,8 +309,12 @@ pub fn body(scenario: &str, cluster: &RaftCluster, events: u64) -> Result<Vec<St
         } else {
             format!(" membership={}", node.membership())
         };
+        let snapshot = node
+            .snapshot()
+            .map(|snapshot| format!(" snapshot={snapshot}"))
+            .unwrap_or_default();
         lines.push(format!(
-            "# node {id}{} term={} role={} commit={} applied={}{membership} log={}",
+            "# node {id}{} term={} role={} commit={} applied={}{snapshot}{membership} log={}",
             if network.is_crashed(id) {
                 " down"
             } else {

@@ -2,11 +2,13 @@
 //! the trace, and the messages servers exchange (ADR-0008, ADR-0009). Each `Display` is the Java record's
 //! `toString`, since the trace prints them.
 
+use super::snapshot::Snapshot;
 use crate::core::NodeId;
 use crate::error::{argument, Result};
 use crate::network::{MessageBody, Protocol};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
+use std::rc::Rc;
 
 /// The Raft protocol on the simulated network: its messages and its notes.
 #[derive(Debug)]
@@ -389,12 +391,13 @@ impl RaftConfig {
         timing.as_ref() == Ok(self)
     }
 
-    /// True when every option this configuration turns on is one the port runs (ADR-0041): PreVote (v1.1) and
-    /// CheckQuorum (v1.2) so far.
+    /// True when every option this configuration turns on is one the port runs (ADR-0041): PreVote (v1.1),
+    /// CheckQuorum (v1.2), and whole snapshots (v1.9) so far.
     pub fn is_ported(&self) -> bool {
         RaftConfig {
             pre_vote: false,
             check_quorum: false,
+            snapshot_threshold: 0,
             ..*self
         }
         .is_core()
@@ -590,6 +593,41 @@ pub enum RaftNote {
         target: NodeId,
         reason: TransferRefusal,
     },
+    /// A server compacted its log through `index`, the last entry it applied, of `term` (ADR-0020).
+    SnapshotTaken {
+        index: i64,
+        term: i64,
+    },
+    /// A follower replaced its state with a leader's snapshot through `index` (ADR-0020).
+    SnapshotInstalled {
+        index: i64,
+        term: i64,
+    },
+    /// A recovered server started again from its snapshot through `index` (ADR-0020).
+    SnapshotRestored {
+        index: i64,
+        term: i64,
+    },
+}
+
+/// Which of the three snapshot notes (ADR-0020).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SnapshotEvent {
+    Taken,
+    Installed,
+    Restored,
+}
+
+/// A snapshot note, with the Java records' check.
+pub fn snapshot_note(event: SnapshotEvent, index: i64, term: i64) -> Result<RaftNote> {
+    if index < 1 || term < 1 {
+        return argument("A snapshot covers at least one entry, of a term >= 1");
+    }
+    Ok(match event {
+        SnapshotEvent::Taken => RaftNote::SnapshotTaken { index, term },
+        SnapshotEvent::Installed => RaftNote::SnapshotInstalled { index, term },
+        SnapshotEvent::Restored => RaftNote::SnapshotRestored { index, term },
+    })
 }
 
 /// Why a server refused a transfer (ADR-0019), in the order it checks.
@@ -685,6 +723,15 @@ impl fmt::Display for RaftNote {
             RaftNote::TransferRejected { target, reason } => {
                 write!(f, "TransferRejected[target={target}, reason={reason}]")
             }
+            RaftNote::SnapshotTaken { index, term } => {
+                write!(f, "SnapshotTaken[index={index}, term={term}]")
+            }
+            RaftNote::SnapshotInstalled { index, term } => {
+                write!(f, "SnapshotInstalled[index={index}, term={term}]")
+            }
+            RaftNote::SnapshotRestored { index, term } => {
+                write!(f, "SnapshotRestored[index={index}, term={term}]")
+            }
         }
     }
 }
@@ -767,6 +814,12 @@ pub enum RaftBody {
     TimeoutNow {
         term: i64,
     },
+    /// A leader's snapshot, whole, for a peer that needs entries it replaced (ADR-0020; Figure 5.3). Chunks
+    /// (ADR-0034) come with their milestone (ADR-0041).
+    InstallSnapshot {
+        term: i64,
+        snapshot: Rc<Snapshot>,
+    },
 }
 
 impl RaftBody {
@@ -778,7 +831,8 @@ impl RaftBody {
             | RaftBody::PreVoteReply { term, .. }
             | RaftBody::AppendEntries { term, .. }
             | RaftBody::AppendReply { term, .. }
-            | RaftBody::TimeoutNow { term } => *term,
+            | RaftBody::TimeoutNow { term }
+            | RaftBody::InstallSnapshot { term, .. } => *term,
             RaftBody::TransferLeadership { .. }
             | RaftBody::ClientCommand { .. }
             | RaftBody::ClientRequest { .. }
@@ -859,6 +913,14 @@ impl RaftBody {
             RaftBody::TimeoutNow { term } => {
                 if *term < 1 {
                     return argument("Leaders exist only in terms >= 1");
+                }
+            }
+            RaftBody::InstallSnapshot { term, snapshot } => {
+                if snapshot.term() > *term {
+                    return argument(format!(
+                        "A leader of term {term} cannot hold a snapshot of term {}",
+                        snapshot.term()
+                    ));
                 }
             }
             RaftBody::ClientRequest { sequence, command } => {
@@ -1001,6 +1063,9 @@ impl fmt::Display for RaftBody {
             ),
             RaftBody::TransferLeadership { target } => write!(f, "TransferLeadership[target={target}]"),
             RaftBody::TimeoutNow { term } => write!(f, "TimeoutNow[term={term}]"),
+            RaftBody::InstallSnapshot { term, snapshot } => {
+                write!(f, "InstallSnapshot[term={term}, snapshot={snapshot}]")
+            }
         }
     }
 }
@@ -1010,6 +1075,7 @@ impl MessageBody for RaftBody {
     fn payload(&self) -> i64 {
         match self {
             RaftBody::AppendEntries { entries, .. } => entries.len() as i64,
+            RaftBody::InstallSnapshot { snapshot, .. } => snapshot.records(),
             _ => 0,
         }
     }

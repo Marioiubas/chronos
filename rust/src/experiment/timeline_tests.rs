@@ -1,8 +1,10 @@
-//! Ported from Java's `TimelineTest` (R8, ADR-0014, ADR-0025, ADR-0031): the cases whose notes the port makes. The
-//! snapshot, membership-adoption, configuration, and registration cases come with those milestones (ADR-0041).
+//! Ported from Java's `TimelineTest` (R8, ADR-0014, ADR-0025, ADR-0031; R9, ADR-0020): the cases whose notes the
+//! port makes. The membership-adoption, configuration, and registration cases come with those milestones (ADR-0041).
 
 use super::{Series, TimeMetric, Timeline};
-use crate::consensus::{Raft, RaftBody, RaftNote, RaftState, Role, NOOP};
+use crate::consensus::{
+    snapshot_note, Raft, RaftBody, RaftNote, RaftState, Role, SnapshotEvent, NOOP,
+};
 use crate::core::{NodeId, SimTime};
 use crate::error::Error;
 use crate::network::{Message, TraceEvent};
@@ -482,4 +484,34 @@ fn stalls_count_from_the_first_committing_tick() {
     );
     assert_eq!(timeline.metric(TimeMetric::StalledTicks), Some(5));
     assert_eq!(timeline.metric(TimeMetric::LongestStall), Some(3));
+}
+
+#[test]
+fn loading_a_snapshot_moves_the_applied_index() {
+    // ADR-0020: n2 installs a snapshot at 5 while the others applied 5; n1 recovers and restores one at 4.
+    let note = |tick, node, event, index| {
+        TraceEvent::Observed(
+            SimTime::at(tick),
+            n(node),
+            snapshot_note(event, index, 1).unwrap(),
+        )
+    };
+    let timeline = timeline(
+        &[
+            applied(1, 1, 5, 1, "x=1"),
+            applied(1, 3, 5, 1, "x=1"),
+            note(2, 2, SnapshotEvent::Installed, 5),
+            crashed(3, 1),
+            recovered(4, 1),
+            note(4, 1, SnapshotEvent::Restored, 4),
+            note(5, 1, SnapshotEvent::Taken, 4),
+        ],
+        &three(),
+        5,
+    );
+    // Taking a snapshot moves nothing: only installing or restoring one does.
+    assert_eq!(
+        values(&timeline, Series::AppliedSpread),
+        vec![0, 5, 0, 0, 1, 1]
+    );
 }
