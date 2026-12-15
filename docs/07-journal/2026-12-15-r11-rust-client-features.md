@@ -94,8 +94,30 @@ Run on Rust 1.97.0 and Temurin 25.0.5.1, Linux:
     option errors and refusals, and `fifo=off` as the default.
 - **`cargo clippy --release --all-targets -- -D warnings`:** nothing reported.
 - **`cargo fmt --check`:** clean.
-- **Differential runs against the Java jar:** running when this was first
-  committed; the results follow in the next commit.
+- **Differential runs against the Java jar:**
+  - 1,262 command lines:
+    - `pipeline` with windows 1, 2, 3, 4, 8, and 16;
+    - `readers read-index` and `readers follower`;
+    - each with seven option sets (none, `prevote=on`, `checkquorum=on`,
+      both, `leasevote=on`, and two with `snapshot=`), each under 5 seeds
+      and four fault mixes up to `jitter=10 loss=500`, plus drift and region
+      layouts;
+    - invalid command lines.
+  - 1,258 matched in stdout, stderr, and exit status.
+  - The other 4 are the intended refusals, all of which Java runs:
+    `fifo=on`, `serializable`, `batchreads=on`, and `expiry=60`.
+  - The earlier sweeps ran again on the final binary, with the same counts as
+    after R10:
+    - R3: 137 lines, 0 mismatches;
+    - R4: 295 lines, 0 mismatches;
+    - R5: 350 lines, 0 mismatches;
+    - R6: 336 lines, its 3 `expiry=60` refusals;
+    - R7: 259 lines, its 2 `batchreads=on` refusals;
+    - R8: 462 lines, 8 mismatches. These are 3 `batchreads=on` refusals,
+      the 3 automatic variants, and the 2 runs that fail in both programs,
+      where only Java's exception class differs;
+    - R9: 875 lines, its 4 ADR-0034 refusals;
+    - R10: 1,009 lines, its 5 refusals.
 - **`java tools/Chronos.java verify`:** not re-run for this commit. Nothing
   under `src/` or `tools/` changed since it last passed.
 
