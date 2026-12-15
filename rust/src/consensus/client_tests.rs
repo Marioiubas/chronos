@@ -1,6 +1,7 @@
 //! Tests ported from Java's `RaftClientTest` (R6, ADR-0016; R7, reads at the leader, ADR-0018): one real client (n4)
-//! against scripted servers n1 to n3 that answer by plan, every link of latency 1. The cases for windows, floors,
-//! FIFO order, and home servers come with the milestones that port those features (ADR-0041).
+//! against scripted servers n1 to n3 that answer by plan, every link of latency 1; R11 adds the cases for windows,
+//! floors, and follower reads (ADR-0022). The cases for FIFO order, sessions, and serializable reads come with the
+//! milestones that port those features (ADR-0041).
 
 use super::client::Client;
 use super::tests::{Peer, Planned};
@@ -394,6 +395,7 @@ fn validates_its_setup_and_what_reaches_it() {
                 RaftBody::ClientRequest {
                     sequence: 1,
                     command: "x".into(),
+                    floor: 0,
                 },
             )],
         )],
@@ -638,6 +640,223 @@ fn validates_reads_and_which_reply_answers_them() {
         Err(Error::Argument(
             "A ClientReply[sequence=1, applied=true, leaderHint=n1] does not answer ?x".into()
         ))
+    );
+}
+
+// ADR-0022 (R11): windows, floors, and follower reads.
+
+fn policy(mode: Mode) -> ClientPolicy {
+    ClientPolicy::of(mode, 1, 5).unwrap()
+}
+
+fn unhinted_answer(sequence: i64, value: &str, index: i64) -> RaftBody {
+    RaftBody::QueryReply {
+        sequence,
+        answered: true,
+        value: Some(value.to_string()),
+        index,
+        leader_hint: None,
+    }
+}
+
+#[test]
+fn a_window_keeps_several_outstanding_each_retried_on_its_own() {
+    // A window of 3 sends a, b, and c at once. n1 applies b (t=3), which frees slot 2 for d, then a (t=5). c's timer
+    // in slot 3 fires at t=6 and d's in slot 2 at t=8: each is retried on its own, with its number.
+    let windowed = policy(Mode::ExactlyOnce).with_window(3).unwrap();
+    let mut s = setup(
+        4,
+        RaftClient::new(&SERVERS, &["a", "b", "c", "d"], windowed).unwrap(),
+        vec![(N1, vec![(2, N4, applied(2, N1)), (4, N4, applied(1, N1))])],
+    );
+    s.run_until(10).unwrap();
+    assert_eq!(
+        strings(&[
+            "n1 t=2 ClientRequest[sequence=1, command=a, floor=1]",
+            "n1 t=2 ClientRequest[sequence=2, command=b, floor=1]",
+            "n1 t=2 ClientRequest[sequence=3, command=c, floor=1]",
+            "n1 t=4 ClientRequest[sequence=4, command=d, floor=1]",
+            "n2 t=7 ClientRequest[sequence=3, command=c, floor=3]",
+            "n2 t=9 ClientRequest[sequence=4, command=d, floor=3]"
+        ]),
+        s.requests()
+    );
+    assert_eq!(
+        strings(&[
+            "t=3 CommandCompleted[command=b, attempts=1]",
+            "t=5 CommandCompleted[command=a, attempts=1]"
+        ]),
+        s.notes()
+    );
+    assert_eq!(
+        strings(&["t=1 start", "t=6 request-3", "t=8 request-2"]),
+        s.timers()
+    );
+}
+
+#[test]
+fn the_floor_is_the_lowest_write_without_a_success() {
+    // At least once: a times out at t=6 and goes out again as request 4 while request 1 has no success, so the floor
+    // stays 1. Reads take no part. The late success for request 1 (t=7) completes a; b, retried at t=8 as request 5,
+    // then sends the lowest number still without a success: its own first one, 3.
+    let windowed = policy(Mode::AtLeastOnce).with_window(2).unwrap();
+    let mut s = setup(
+        4,
+        RaftClient::new(&SERVERS, &["a", "?x", "b"], windowed).unwrap(),
+        vec![(
+            N1,
+            vec![(2, N4, answer(2, None, 0, N1)), (6, N4, applied(1, N1))],
+        )],
+    );
+    s.run_until(10).unwrap();
+    assert_eq!(
+        strings(&[
+            "n1 t=2 ClientRequest[sequence=1, command=a, floor=1]",
+            "n1 t=2 ClientQuery[sequence=2, key=x, mode=READ_INDEX]",
+            "n1 t=4 ClientRequest[sequence=3, command=b, floor=1]",
+            "n2 t=7 ClientRequest[sequence=4, command=a, floor=1]",
+            "n2 t=9 ClientRequest[sequence=5, command=b, floor=3]"
+        ]),
+        s.requests()
+    );
+    assert_eq!(
+        strings(&[
+            "t=3 QueryAnswered[key=x, value=null, index=0, mode=READ_INDEX, invokedAt=1, attempts=1]",
+            "t=7 CommandCompleted[command=a, attempts=2]"
+        ]),
+        s.notes()
+    );
+    // A client with a window and no writes has no floor to send, and needs none.
+    let windowed = policy(Mode::ExactlyOnce).with_window(2).unwrap();
+    let mut reads = setup(
+        4,
+        RaftClient::new(&SERVERS, &["?x", "?y"], windowed).unwrap(),
+        vec![],
+    );
+    reads.run_until(2).unwrap();
+    assert_eq!(
+        strings(&[
+            "n1 t=2 ClientQuery[sequence=1, key=x, mode=READ_INDEX]",
+            "n1 t=2 ClientQuery[sequence=2, key=y, mode=READ_INDEX]"
+        ]),
+        reads.requests()
+    );
+    // A window of 1 sends no floor, as before ADR-0022.
+    let mut one = setup(4, client(Mode::ExactlyOnce, 5, &["a"]), vec![]);
+    one.run_until(2).unwrap();
+    assert_eq!(
+        strings(&["n1 t=2 ClientRequest[sequence=1, command=a]"]),
+        one.requests()
+    );
+}
+
+#[test]
+fn follower_reads_start_at_home_and_retry_like_any_read() {
+    // Home is n3. It refuses the first read with n2 as hint, so the client goes to n2, which also becomes its leader
+    // guess for the write. The next read starts at home again; unanswered, it goes on to n1, and the leader guess
+    // stays n2.
+    let home = policy(Mode::ExactlyOnce).reading_at(N3).unwrap();
+    let mut s = setup(
+        4,
+        RaftClient::new(&SERVERS, &["?x", "w", "?x", "v"], home).unwrap(),
+        vec![
+            (N3, vec![(2, N4, query_refused(1, Some(N2)))]),
+            (
+                N2,
+                vec![
+                    (4, N4, answer(2, Some("1"), 5, N2)),
+                    (6, N4, applied(3, N2)),
+                ],
+            ),
+            (N1, vec![(13, N4, unhinted_answer(5, "1", 6))]),
+        ],
+    );
+    s.run_until(15).unwrap();
+    assert_eq!(
+        strings(&[
+            "n1 t=13 ClientQuery[sequence=5, key=x, mode=FOLLOWER]",
+            "n2 t=4 ClientQuery[sequence=2, key=x, mode=FOLLOWER]",
+            "n2 t=6 ClientRequest[sequence=3, command=w]",
+            "n2 t=15 ClientRequest[sequence=6, command=v]",
+            "n3 t=2 ClientQuery[sequence=1, key=x, mode=FOLLOWER]",
+            "n3 t=8 ClientQuery[sequence=4, key=x, mode=FOLLOWER]"
+        ]),
+        s.requests()
+    );
+    // An answer without a hint (its follower knew no leader) leaves the guess as it was.
+    assert_eq!(
+        strings(&[
+            "t=5 QueryAnswered[key=x, value=1, index=5, mode=FOLLOWER, invokedAt=1, attempts=2]",
+            "t=7 CommandCompleted[command=w, attempts=1]",
+            "t=14 QueryAnswered[key=x, value=1, index=6, mode=FOLLOWER, invokedAt=7, attempts=2]"
+        ]),
+        s.notes()
+    );
+    // A refusal without a hint sends the read on to the next server, n2, but says nothing about the leader: the write
+    // still goes to the guess, n1.
+    let home = policy(Mode::ExactlyOnce).reading_at(N1).unwrap();
+    let mut unhinted = setup(
+        4,
+        RaftClient::new(&SERVERS, &["?x", "w"], home).unwrap(),
+        vec![
+            (N1, vec![(2, N4, query_refused(1, None))]),
+            (N2, vec![(4, N4, unhinted_answer(2, "1", 5))]),
+        ],
+    );
+    unhinted.run_until(6).unwrap();
+    assert_eq!(
+        strings(&[
+            "n1 t=2 ClientQuery[sequence=1, key=x, mode=FOLLOWER]",
+            "n1 t=6 ClientRequest[sequence=3, command=w]",
+            "n2 t=4 ClientQuery[sequence=2, key=x, mode=FOLLOWER]"
+        ]),
+        unhinted.requests()
+    );
+    // A refusal's hint is a leader, so it moves the guess even when the answer that follows names none.
+    let home = policy(Mode::ExactlyOnce).reading_at(N3).unwrap();
+    let mut hinted = setup(
+        4,
+        RaftClient::new(&SERVERS, &["?x", "w"], home).unwrap(),
+        vec![
+            (N3, vec![(2, N4, query_refused(1, Some(N2)))]),
+            (N2, vec![(4, N4, unhinted_answer(2, "1", 5))]),
+        ],
+    );
+    hinted.run_until(6).unwrap();
+    assert_eq!(
+        strings(&[
+            "n2 t=4 ClientQuery[sequence=2, key=x, mode=FOLLOWER]",
+            "n2 t=6 ClientRequest[sequence=3, command=w]",
+            "n3 t=2 ClientQuery[sequence=1, key=x, mode=FOLLOWER]"
+        ]),
+        hinted.requests()
+    );
+}
+
+#[test]
+fn policies_check_windows_and_homes_as_in_java() {
+    let base = policy(Mode::ExactlyOnce);
+    assert_eq!(
+        Err(Error::Argument(
+            "A client keeps at least one operation outstanding, not 0".into()
+        )),
+        base.with_window(0)
+    );
+    assert_eq!(
+        Err(Error::Argument(
+            "A client has a home server exactly when it reads at followers or serializably".into()
+        )),
+        base.with_reads(ReadMode::Follower)
+    );
+    // Reading at the leader again drops the home.
+    let home = base.reading_at(N2).unwrap();
+    assert_eq!(Some(N2), home.home());
+    assert_eq!(None, home.with_reads(ReadMode::Local).unwrap().home());
+    assert_eq!(
+        Some(Error::Argument(
+            "Home n5 is not one of the servers [n1, n2, n3]".into()
+        )),
+        RaftClient::new(&SERVERS, &["?x"], base.reading_at(N5).unwrap()).err()
     );
 }
 

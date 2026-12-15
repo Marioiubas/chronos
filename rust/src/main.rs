@@ -264,6 +264,69 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 )?)
             })
         }
+        "pipeline" => {
+            let Some(label) = options.first() else {
+                return Err(Error::Argument(
+                    "The pipeline demo needs a window, for example 4".into(),
+                ));
+            };
+            let window = app::pipeline::window(label)?;
+            let mut fifo = Vec::new();
+            let mut others = Vec::new();
+            for option in &options[1..] {
+                if option.starts_with("fifo=") {
+                    // ADR-0028: the client's FIFO order comes with that milestone.
+                    if app::raft::is_on(option)? {
+                        fifo.push(option.clone());
+                    }
+                } else {
+                    others.push(option.clone());
+                }
+            }
+            let raft = app::raft::raft_options(&others)?;
+            if !fifo.is_empty() || !raft.unported.is_empty() {
+                let mut unported = vec![label.clone()];
+                unported.extend(fifo);
+                unported.extend(raft.unported.iter().cloned());
+                return Ok(Selection::Unported(format!(
+                    "pipeline {}",
+                    unported.join(" ")
+                )));
+            }
+            Box::new(move || {
+                print(app::pipeline::render(
+                    window,
+                    &raft.mesh,
+                    raft.config,
+                    raft.conditions,
+                )?)
+            })
+        }
+        "readers" => {
+            let Some(label) = options.first() else {
+                return Err(Error::Argument(
+                    "The readers demo needs read-index, follower, or serializable".into(),
+                ));
+            };
+            let mode = app::readers::mode(label)?;
+            let raft = app::raft::raft_options(&options[1..])?;
+            if !app::readers::is_ported(mode) || !raft.unported.is_empty() {
+                let mut unported = vec![label.clone()];
+                unported.extend(raft.unported.iter().cloned());
+                return Ok(Selection::Unported(format!(
+                    "readers {}",
+                    unported.join(" ")
+                )));
+            }
+            Box::new(move || {
+                print(app::readers::render(
+                    mode,
+                    &raft.mesh,
+                    raft.config,
+                    raft.conditions,
+                )?)
+            })
+        }
         "stale-leader" => {
             let raft = app::raft::raft_options(options)?;
             if !raft.unported.is_empty() {

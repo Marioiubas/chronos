@@ -457,3 +457,97 @@ fn the_membership_demo_checks_its_options_as_in_java() {
         assert!(output.stdout.is_empty());
     }
 }
+
+#[test]
+fn pipeline_window_one() {
+    check(&["pipeline", "1"], "pipeline-1.trace");
+}
+
+/// ADR-0022: four writes in flight, each carrying the client's acknowledged floor.
+#[test]
+fn pipeline_window_four() {
+    check(&["pipeline", "4"], "pipeline-4.trace");
+}
+
+#[test]
+fn readers_read_index() {
+    check(&["readers", "read-index"], "readers-read-index.trace");
+}
+
+/// ADR-0022: reads at followers, which ask the leader for a read index.
+#[test]
+fn readers_follower() {
+    check(&["readers", "follower"], "readers-follower.trace");
+}
+
+/// Follower reads with servers in regions (ADR-0035): each reader's home is in its own region.
+#[test]
+fn readers_follower_in_regions() {
+    check(
+        &["readers", "follower", "regions=abbaa", "far=8"],
+        "readers-follower-regions-abbaa-far8.trace",
+    );
+}
+
+/// The pipeline and readers demos refuse what Java refuses, with the same messages, and name FIFO order (ADR-0028)
+/// and serializable reads (ADR-0035) as not yet ported.
+#[test]
+fn the_pipeline_and_readers_demos_check_their_options_as_in_java() {
+    for (args, message) in [
+        (
+            &["pipeline"][..],
+            "The pipeline demo needs a window, for example 4",
+        ),
+        (
+            &["pipeline", "0"],
+            "The pipeline demo needs a window of at least 1, not 0",
+        ),
+        (
+            &["pipeline", "x"],
+            "The pipeline demo needs a window of at least 1, not x",
+        ),
+        (
+            &["pipeline", "4", "fifo=maybe"],
+            "Expected fifo=on or fifo=off but got fifo=maybe",
+        ),
+        (
+            &["pipeline", "4", "fifo=on"],
+            "Not yet ported to Rust: pipeline 4 fifo=on (ADR-0041); the Java program runs it.",
+        ),
+        (
+            &["readers"],
+            "The readers demo needs read-index, follower, or serializable",
+        ),
+        (
+            &["readers", "lease"],
+            "The readers demo compares read-index, follower, and serializable, not lease",
+        ),
+        (
+            &["readers", "bogus"],
+            "Expected local, read-index, follower, lease, or serializable but got bogus",
+        ),
+        (
+            &["readers", "serializable"],
+            "Not yet ported to Rust: readers serializable (ADR-0041); the Java program runs it.",
+        ),
+        (
+            &["readers", "follower", "batchreads=on"],
+            "Not yet ported to Rust: readers follower batchreads=on (ADR-0041); the Java program runs it.",
+        ),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(Some(2), output.status.code(), "{args:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
+        assert!(output.stdout.is_empty());
+    }
+}
+
+/// `fifo=off` is the default.
+#[test]
+fn pipeline_with_fifo_off_is_the_default() {
+    check(&["pipeline", "4", "fifo=off"], "pipeline-4.trace");
+}

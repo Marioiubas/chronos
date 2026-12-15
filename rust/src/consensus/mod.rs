@@ -22,7 +22,7 @@ pub use client::{
 pub use cluster::RaftCluster;
 pub use node::{
     RaftNode, CATCHUP_ROUNDS, CATCHUP_TIMER, ELECTION_TIMER, HEARTBEAT_TIMER,
-    MAX_ENTRIES_PER_MESSAGE, QUORUM_TIMER, TRANSFER_TIMER,
+    MAX_ENTRIES_PER_MESSAGE, QUORUM_TIMER, READ_INDEX_TIMER, TRANSFER_TIMER,
 };
 pub use reads::{ReadOutcome, Reads};
 pub use snapshot::{ranges, Snapshot};

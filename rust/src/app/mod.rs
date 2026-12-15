@@ -4,6 +4,7 @@ pub mod catch_up;
 #[cfg(test)]
 mod catch_up_tests;
 pub mod client;
+pub mod client_metrics;
 pub mod flood;
 pub mod handover;
 #[cfg(test)]
@@ -13,7 +14,9 @@ pub mod membership;
 mod membership_tests;
 pub mod options;
 pub mod partition;
+pub mod pipeline;
 pub mod raft;
+pub mod readers;
 pub mod replicate;
 pub mod stale_leader;
 pub mod stale_read;

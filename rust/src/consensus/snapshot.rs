@@ -2,8 +2,9 @@
 //! of each key, each client's executed sequence numbers (ADR-0016), how many commands it had executed, and the term
 //! of the entry at its index, which anchors the log after it. The membership (ADR-0021) and the time of the entry at
 //! the index (ADR-0024) are kept for the milestones that port them; without them a snapshot prints exactly as Java's.
-//! Floors (ADR-0022) and registered sessions (ADR-0023) come with their milestones (ADR-0041); a snapshot without
-//! them prints as Java's does.
+//! Since ADR-0022 it keeps each session's floor too: every number below it counts as executed, and the session keeps
+//! only numbers at or above it. Registered sessions (ADR-0023) come with their milestone (ADR-0041); a snapshot
+//! without them prints as Java's does.
 
 use super::values::Membership;
 use crate::core::NodeId;
@@ -17,6 +18,7 @@ pub struct Snapshot {
     term: i64,
     values: BTreeMap<String, String>,
     sessions: BTreeMap<NodeId, BTreeSet<i64>>,
+    floors: BTreeMap<NodeId, i64>,
     executed: i64,
     membership: Option<Membership>,
     time: i64,
@@ -49,10 +51,38 @@ impl Snapshot {
             term,
             values,
             sessions,
+            floors: BTreeMap::new(),
             executed,
             membership,
             time,
         })
+    }
+
+    /// This snapshot with the sessions' floors (ADR-0022), checked as Java's constructor checks them, after the
+    /// checks [`Snapshot::new`] makes.
+    pub fn with_floors(mut self, floors: BTreeMap<NodeId, i64>) -> Result<Snapshot> {
+        for (client, floor) in &floors {
+            let kept = self.sessions.get(client);
+            if *floor < 1
+                || kept
+                    .and_then(|kept| kept.first())
+                    .is_some_and(|first| first < floor)
+            {
+                let kept = match kept {
+                    None => "null".to_string(),
+                    Some(kept) => {
+                        let numbers: Vec<String> = kept.iter().map(i64::to_string).collect();
+                        format!("[{}]", numbers.join(", "))
+                    }
+                };
+                return argument(format!(
+                    "A floor is at least 1, and a session keeps no number below it: {client} has floor {floor} \
+                     and {kept}"
+                ));
+            }
+        }
+        self.floors = floors;
+        Ok(self)
     }
 
     pub fn index(&self) -> i64 {
@@ -71,6 +101,20 @@ impl Snapshot {
         &self.sessions
     }
 
+    /// Each session's floor, for the sessions that have one (ADR-0022).
+    pub fn floors(&self) -> &BTreeMap<NodeId, i64> {
+        &self.floors
+    }
+
+    /// The clients with a session or a floor.
+    pub fn clients(&self) -> BTreeSet<NodeId> {
+        self.sessions
+            .keys()
+            .chain(self.floors.keys())
+            .copied()
+            .collect()
+    }
+
     pub fn executed(&self) -> i64 {
         self.executed
     }
@@ -84,9 +128,9 @@ impl Snapshot {
     }
 
     /// ADR-0034: the records a snapshot carries, which a link's bandwidth limits: each key's value and each client's
-    /// session. The header (index, term, executed count, membership, time) is not a record.
+    /// session, a floor included. The header (index, term, executed count, membership, time) is not a record.
     pub fn records(&self) -> i64 {
-        (self.values.len() + self.sessions.len()) as i64
+        (self.values.len() + self.clients().len()) as i64
     }
 }
 
@@ -109,7 +153,7 @@ pub fn ranges(sequences: &BTreeSet<i64>) -> String {
     parts.join(",")
 }
 
-/// Java's `toString`: sessions as ranges, `{n6:1-12,14}`; the membership and time only when set.
+/// Java's `toString`: sessions as ranges after their floors, `{n6:<5,5-7}`; the membership and time only when set.
 impl fmt::Display for Snapshot {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let values: Vec<String> = self
@@ -118,9 +162,18 @@ impl fmt::Display for Snapshot {
             .map(|(key, value)| format!("{key}={value}"))
             .collect();
         let sessions: Vec<String> = self
-            .sessions
+            .clients()
             .iter()
-            .map(|(client, numbers)| format!("{client}:{}", ranges(numbers)))
+            .map(|client| {
+                let mut parts = Vec::new();
+                if let Some(floor) = self.floors.get(client) {
+                    parts.push(format!("<{floor}"));
+                }
+                if let Some(kept) = self.sessions.get(client).filter(|kept| !kept.is_empty()) {
+                    parts.push(ranges(kept));
+                }
+                format!("{client}:{}", parts.join(","))
+            })
             .collect();
         write!(
             f,

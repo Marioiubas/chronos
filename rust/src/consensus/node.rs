@@ -1,10 +1,11 @@
 //! One Raft server (ADR-0008, ADR-0009): leader election, log replication, commitment, and applying committed
 //! entries, as Java's `RaftNode` does them, with PreVote (ADR-0012), CheckQuorum (ADR-0013), and clients on the
 //! network with implicit sessions (ADR-0016), their reads at the leader, `LOCAL` or `READ_INDEX` (ADR-0018),
-//! leadership transfer (ADR-0019), whole snapshots (ADR-0020), and membership changes one server at a time with the
-//! vote lease (ADR-0021). The methods keep the Java names and order so the two can be read side by side; the other
-//! options (snapshots in chunks or anchored, joint consensus and catching up ahead, registered sessions, follower,
-//! lease, batched, and serializable reads, disks) come with the milestones that port them (ADR-0041).
+//! leadership transfer (ADR-0019), whole snapshots (ADR-0020), membership changes one server at a time with the
+//! vote lease (ADR-0021), and sessions with floors and reads at followers (ADR-0022). The methods keep the Java names
+//! and order so the two can be read side by side; the other options (snapshots in chunks or anchored, joint consensus
+//! and catching up ahead, registered sessions, lease, batched, and serializable reads, disks) come with the milestones
+//! that port them (ADR-0041).
 
 use super::invariants::AppliedState;
 use super::snapshot::Snapshot;
@@ -30,6 +31,8 @@ pub const TRANSFER_TIMER: &str = "transfer";
 pub const CATCHUP_TIMER: &str = "catchup";
 /// Catch-up rounds a new server gets before its addition is aborted (Ongaro 2014, §4.2.1).
 pub const CATCHUP_ROUNDS: i32 = 10;
+/// A follower's bound on one read-index request (ADR-0022).
+pub const READ_INDEX_TIMER: &str = "readindex";
 /// At most this many entries in one AppendEntries.
 pub const MAX_ENTRIES_PER_MESSAGE: usize = 16;
 
@@ -43,19 +46,33 @@ fn is_proposal(body: &RaftBody) -> bool {
     )
 }
 
-/// A client's `READ_INDEX` query a leader holds (ADR-0018): until it commits an entry of its term, then until a
-/// majority echoes the probe round started for it. Follower reads (ADR-0022) come later.
+/// A client's `READ_INDEX` query a leader holds (ADR-0018), or a follower's read-index request (ADR-0022): until it
+/// commits an entry of its term, then until a majority echoes the probe round started for it.
 #[derive(Debug, Clone)]
 struct PendingRead {
+    /// The client that asked, or for a follower's request the follower.
     client: NodeId,
+    /// The query's number and key; unused for a follower's request.
     sequence: i64,
     key: String,
+    /// A follower's request, which is answered with the read index; none for a client's query.
+    forwarded: Option<RequestId>,
     /// The probe round started for it; 0 until then.
     round: i64,
     /// The commit index when it was served (step 2 of Ongaro's §6.4).
     read_index: i64,
     /// The peers that echoed its round or a later one.
     confirmed: BTreeSet<NodeId>,
+}
+
+/// A query a follower serves (ADR-0022): waiting for a read-index request, in one, or granted and waiting until this
+/// server has applied its read index.
+#[derive(Debug, Clone)]
+struct FollowerRead {
+    client: NodeId,
+    sequence: i64,
+    key: String,
+    read_index: i64,
 }
 
 /// One server's state: persistent (term, vote, log) and volatile (everything else, reset by a recovery).
@@ -87,8 +104,11 @@ pub struct RaftNode {
     snapshot_executed: i64,
     values: BTreeMap<String, String>,
     /// ADR-0016: the numbers each client's implicit session has executed, part of the state machine, so that a
-    /// retry with the same number is ignored. Floors (ADR-0022) and registered sessions (ADR-0023) come later.
+    /// retry with the same number is ignored; since ADR-0022 only numbers at or above the session's floor, every one
+    /// below it counting as executed. Registered sessions (ADR-0023) come later.
     sessions: BTreeMap<NodeId, BTreeSet<i64>>,
+    /// The floor of each session that has one (ADR-0022).
+    floors: BTreeMap<NodeId, i64>,
     /// The last time this server heard from a leader, by its own clock.
     last_leader_contact: Option<SimTime>,
     // Leader state.
@@ -122,6 +142,13 @@ pub struct RaftNode {
     ready: bool,
     /// The index of the change's configuration entry once appended; 0 before.
     change_index: i64,
+    /// ADR-0022: follower reads waiting for the next read-index request.
+    read_queue: Vec<FollowerRead>,
+    /// The follower reads of the outstanding read-index request, and its name; none when none is outstanding.
+    read_batch: Vec<FollowerRead>,
+    read_request: Option<RequestId>,
+    /// Granted follower reads waiting until this server has applied their read index.
+    reads_to_apply: Vec<FollowerRead>,
     last_observed: Option<RaftState>,
 }
 
@@ -168,6 +195,7 @@ impl RaftNode {
             snapshot_executed: 0,
             values: BTreeMap::new(),
             sessions: BTreeMap::new(),
+            floors: BTreeMap::new(),
             last_leader_contact: None,
             next_index: BTreeMap::new(),
             match_index: BTreeMap::new(),
@@ -186,6 +214,10 @@ impl RaftNode {
             round_target: 0,
             ready: false,
             change_index: 0,
+            read_queue: Vec::new(),
+            read_batch: Vec::new(),
+            read_request: None,
+            reads_to_apply: Vec::new(),
             last_observed: None,
         };
         node.load_membership();
@@ -257,8 +289,14 @@ impl RaftNode {
         AppliedState {
             values: self.values.clone(),
             sessions: self.sessions.clone(),
+            floors: self.floors.clone(),
             executed: self.executed_count(),
         }
+    }
+
+    /// The most numbers any session keeps (ADR-0022): with floors, about the client's window.
+    pub fn largest_session(&self) -> usize {
+        self.sessions.values().map(BTreeSet::len).max().unwrap_or(0)
     }
 
     /// The index of the configuration entry the membership comes from, the snapshot's, or 0 (ADR-0021).
@@ -298,6 +336,10 @@ impl RaftNode {
         self.probe_round = 0;
         self.transfer_target = None;
         self.clear_change();
+        self.read_queue.clear();
+        self.read_batch.clear();
+        self.read_request = None;
+        self.reads_to_apply.clear();
         self.last_observed = None;
         self.on_start(context)?;
         if let Some(snapshot) = &self.snapshot {
@@ -363,6 +405,12 @@ impl RaftNode {
                 }
                 self.abort_change(context, AbortReason::Timeout)?;
             }
+            READ_INDEX_TIMER => {
+                if self.read_request.is_none() {
+                    return state("Read-index timer fired with no request outstanding");
+                }
+                self.give_up_read_index(context)?;
+            }
             _ => return argument(format!("Unknown timer {timer}")),
         }
         self.observe(context);
@@ -377,8 +425,12 @@ impl RaftNode {
         let body = message.body();
         let sender = message.source();
         match body {
-            RaftBody::ClientRequest { sequence, command } => {
-                return self.on_client_request(context, sender, *sequence, command);
+            RaftBody::ClientRequest {
+                sequence,
+                command,
+                floor,
+            } => {
+                return self.on_client_request(context, sender, *sequence, command, *floor);
             }
             RaftBody::ClientQuery {
                 sequence,
@@ -477,6 +529,15 @@ impl RaftNode {
             RaftBody::InstallSnapshot { term, snapshot } => {
                 self.on_install_snapshot(context, sender, *term, snapshot)?
             }
+            RaftBody::ReadIndex { term, read } => {
+                self.on_read_index(context, sender, *term, *read)?
+            }
+            RaftBody::ReadIndexReply {
+                read,
+                granted,
+                read_index,
+                ..
+            } => self.on_read_index_reply(context, *read, *granted, *read_index)?,
             RaftBody::ClientCommand { .. }
             | RaftBody::TransferLeadership { .. }
             | RaftBody::Change(_)
@@ -783,6 +844,7 @@ impl RaftNode {
         client: NodeId,
         sequence: i64,
         command: &str,
+        floor: i64,
     ) -> Result<()> {
         if self.servers.contains(&client) {
             return argument(format!("Client request from server {client}"));
@@ -795,14 +857,14 @@ impl RaftNode {
             };
             return self.send(context, client, reply);
         }
-        let id = RequestId::new(client, sequence)?;
+        let id = RequestId::with_floor(client, sequence, floor)?;
         self.append_command(context, command, Some(id))?;
         self.replicate_to_all(context)
     }
 
-    /// ADR-0018: a non-leader refuses with its hint. A leader answers a `LOCAL` query at once; it holds a `READ_INDEX`
-    /// one until it has committed an entry of its term (step 1 of Ongaro's §6.4) and a majority has confirmed a probe
-    /// round started for it (steps 2-3).
+    /// ADR-0018: a non-leader refuses with its hint, unless it serves a follower read (ADR-0022). A leader answers a
+    /// `LOCAL` query at once; it holds a `READ_INDEX` or `FOLLOWER` one until it has committed an entry of its term
+    /// (step 1 of Ongaro's §6.4) and a majority has confirmed a probe round started for it (steps 2-3).
     fn on_client_query(
         &mut self,
         context: &mut Context<'_>,
@@ -814,11 +876,17 @@ impl RaftNode {
         if self.servers.contains(&client) {
             return argument(format!("Client query from server {client}"));
         }
-        if !matches!(mode, ReadMode::Local | ReadMode::ReadIndex) {
+        if !matches!(
+            mode,
+            ReadMode::Local | ReadMode::ReadIndex | ReadMode::Follower
+        ) {
             return state(format!(
                 "{} reads come with later milestones (ADR-0041); the Java program serves them",
                 mode.label()
             ));
+        }
+        if mode == ReadMode::Follower && self.role != Role::Leader {
+            return self.serve_at_follower(context, client, sequence, key);
         }
         if !self.accepts_clients() {
             let reply = RaftBody::QueryReply {
@@ -834,6 +902,7 @@ impl RaftNode {
             client,
             sequence,
             key: key.to_string(),
+            forwarded: None,
             round: 0,
             read_index: 0,
             confirmed: BTreeSet::new(),
@@ -898,13 +967,23 @@ impl RaftNode {
         Ok(())
     }
 
-    /// Steps 4 and 5: this leader applies as it commits, so its state is already at the read index.
+    /// Steps 4 and 5: this leader applies as it commits, so its state is already at the read index. A follower's
+    /// request is answered with the read index instead, for the follower to apply.
     fn answer(&self, context: &mut Context<'_>, read: &PendingRead) -> Result<()> {
         if self.last_applied < read.read_index {
             return state(format!(
                 "Applied index {} is behind read index {}",
                 self.last_applied, read.read_index
             ));
+        }
+        if let Some(forwarded) = read.forwarded {
+            let reply = RaftBody::ReadIndexReply {
+                term: self.current_term,
+                read: forwarded,
+                granted: true,
+                read_index: read.read_index,
+            };
+            return self.send(context, read.client, reply);
         }
         let reply = RaftBody::QueryReply {
             sequence: read.sequence,
@@ -916,8 +995,18 @@ impl RaftNode {
         self.send(context, read.client, reply)
     }
 
-    /// A read this leader can no longer serve is refused, with no hint: its successor is not known yet.
+    /// A read this leader can no longer serve: a client's query is refused with no hint, its successor not known yet,
+    /// and a follower's request is refused.
     fn refuse(&self, context: &mut Context<'_>, read: &PendingRead) -> Result<()> {
+        if let Some(forwarded) = read.forwarded {
+            let reply = RaftBody::ReadIndexReply {
+                term: self.current_term,
+                read: forwarded,
+                granted: false,
+                read_index: 0,
+            };
+            return self.send(context, read.client, reply);
+        }
         let reply = RaftBody::QueryReply {
             sequence: read.sequence,
             answered: false,
@@ -926,6 +1015,171 @@ impl RaftNode {
             leader_hint: None,
         };
         self.send(context, read.client, reply)
+    }
+
+    /// ADR-0022 (Ongaro 2014, §6.4): a follower that knows its leader serves a follower read by asking for a read
+    /// index; anyone else refuses with its hint.
+    fn serve_at_follower(
+        &mut self,
+        context: &mut Context<'_>,
+        client: NodeId,
+        sequence: i64,
+        key: &str,
+    ) -> Result<()> {
+        if self.role != Role::Follower || self.leader.is_none() {
+            let reply = RaftBody::QueryReply {
+                sequence,
+                answered: false,
+                value: None,
+                index: 0,
+                leader_hint: self.hint(),
+            };
+            return self.send(context, client, reply);
+        }
+        self.read_queue.push(FollowerRead {
+            client,
+            sequence,
+            key: key.to_string(),
+            read_index: 0,
+        });
+        self.request_read_index(context)
+    }
+
+    /// Unless a request is outstanding, asks the leader for a read index for every waiting follower read, naming the
+    /// request after the first. An index chosen before a read arrived could miss writes acknowledged before it, so
+    /// reads that arrive meanwhile wait for the next request. A server that no longer follows a known leader refuses
+    /// the waiting reads instead.
+    fn request_read_index(&mut self, context: &mut Context<'_>) -> Result<()> {
+        if self.read_request.is_some() || self.read_queue.is_empty() {
+            return Ok(());
+        }
+        let leader = match self.leader {
+            Some(leader) if self.role == Role::Follower => leader,
+            _ => {
+                let reads = std::mem::take(&mut self.read_queue);
+                return self.refuse_follower_reads(context, reads);
+            }
+        };
+        self.read_batch.append(&mut self.read_queue);
+        let first = &self.read_batch[0];
+        let request = RequestId::new(first.client, first.sequence)?;
+        self.read_request = Some(request);
+        let body = RaftBody::ReadIndex {
+            term: self.current_term,
+            read: request,
+        };
+        self.send(context, leader, body)?;
+        context.start_timer(READ_INDEX_TIMER, self.config.election_timeout_min)
+    }
+
+    /// The leader's side: a follower's request from this leader's term is held like one of its own `READ_INDEX`
+    /// queries; from an earlier term, or while not accepting client operations, it is refused.
+    fn on_read_index(
+        &mut self,
+        context: &mut Context<'_>,
+        follower: NodeId,
+        term: i64,
+        request: RequestId,
+    ) -> Result<()> {
+        if term < self.current_term || !self.accepts_clients() {
+            let reply = RaftBody::ReadIndexReply {
+                term: self.current_term,
+                read: request,
+                granted: false,
+                read_index: 0,
+            };
+            return self.send(context, follower, reply);
+        }
+        let read = PendingRead {
+            client: follower,
+            sequence: 0,
+            key: String::new(),
+            forwarded: Some(request),
+            round: 0,
+            read_index: 0,
+            confirmed: BTreeSet::new(),
+        };
+        if self.term_at(self.commit_index)? != self.current_term {
+            self.awaiting_commit.push(read);
+            Ok(())
+        } else {
+            self.serve(context, vec![read])
+        }
+    }
+
+    /// The follower's side: a grant stays valid whatever happened since (ADR-0022, item 10), so its reads wait until
+    /// the index is applied (step 4); a refusal refuses them. Then the reads that waited go out in the next request.
+    fn on_read_index_reply(
+        &mut self,
+        context: &mut Context<'_>,
+        read: RequestId,
+        granted: bool,
+        read_index: i64,
+    ) -> Result<()> {
+        if self.read_request != Some(read) {
+            return Ok(()); // the answer to a request given up
+        }
+        context.cancel_timer(READ_INDEX_TIMER)?;
+        self.read_request = None;
+        let batch = std::mem::take(&mut self.read_batch);
+        if granted {
+            for mut read in batch {
+                read.read_index = read_index;
+                self.reads_to_apply.push(read);
+            }
+            self.answer_applied_reads(context)?;
+        } else {
+            self.refuse_follower_reads(context, batch)?;
+        }
+        self.request_read_index(context)
+    }
+
+    /// The read-index timer: the request went unanswered, so its reads are refused and the waiting ones sent.
+    fn give_up_read_index(&mut self, context: &mut Context<'_>) -> Result<()> {
+        self.read_request = None;
+        let batch = std::mem::take(&mut self.read_batch);
+        self.refuse_follower_reads(context, batch)?;
+        self.request_read_index(context)
+    }
+
+    /// Refuses these follower reads with this server's hint.
+    fn refuse_follower_reads(
+        &self,
+        context: &mut Context<'_>,
+        reads: Vec<FollowerRead>,
+    ) -> Result<()> {
+        for read in reads {
+            let reply = RaftBody::QueryReply {
+                sequence: read.sequence,
+                answered: false,
+                value: None,
+                index: 0,
+                leader_hint: self.hint(),
+            };
+            self.send(context, read.client, reply)?;
+        }
+        Ok(())
+    }
+
+    /// Steps 4 and 5 at a follower: a granted read whose index this server has applied is answered from its own
+    /// state, with its leader as hint.
+    fn answer_applied_reads(&mut self, context: &mut Context<'_>) -> Result<()> {
+        let (answered, waiting): (Vec<FollowerRead>, Vec<FollowerRead>) =
+            std::mem::take(&mut self.reads_to_apply)
+                .into_iter()
+                .partition(|read| read.read_index <= self.last_applied);
+        self.reads_to_apply = waiting;
+        for read in answered {
+            let reply = RaftBody::QueryReply {
+                sequence: read.sequence,
+                answered: true,
+                value: self.values.get(&read.key).cloned(),
+                index: self.last_applied,
+                leader_hint: self.leader,
+            };
+            self.send(context, read.client, reply)?;
+        }
+        Ok(())
     }
 
     fn on_request_vote(
@@ -1134,6 +1388,7 @@ impl RaftNode {
                 offered.term(),
             )?);
             self.reload_membership(context);
+            self.answer_applied_reads(context)?; // the snapshot may reach a granted follower read's index
         }
         self.restand(context, stood)?;
         self.send(
@@ -1487,7 +1742,7 @@ impl RaftNode {
     }
 
     /// Apply committed entries in index order to the state machine, noting each. A request its client's session has
-    /// already executed is ignored (ADR-0016). The leader that appended a request's entry, which is an entry of its
+    /// already executed, or that lies below the session's floor, is ignored (ADR-0016, ADR-0022). The leader that appended a request's entry, which is an entry of its
     /// own term, answers the client. Then compact, if the threshold is reached (ADR-0020).
     fn apply(&mut self, context: &mut Context<'_>) -> Result<()> {
         while self.last_applied < self.commit_index {
@@ -1495,11 +1750,7 @@ impl RaftNode {
             let index = self.last_applied;
             let entry = self.entry_at(index)?.clone();
             let runs = match entry.request() {
-                Some(request) => self
-                    .sessions
-                    .entry(request.client())
-                    .or_default()
-                    .insert(request.sequence()),
+                Some(request) => self.execute(request),
                 None => true,
             };
             if runs {
@@ -1525,7 +1776,21 @@ impl RaftNode {
                 }
             }
         }
+        self.answer_applied_reads(context)?;
         self.compact_if_due(context)
+    }
+
+    /// Whether the request runs in its client's session: not below the floor nor already executed. Then the floor
+    /// rises to the one the request carried, a duplicate's included, and smaller numbers are forgotten (ADR-0022).
+    pub(super) fn execute(&mut self, request: RequestId) -> bool {
+        let numbers = self.sessions.entry(request.client()).or_default();
+        let floor = self.floors.get(&request.client()).copied().unwrap_or(0);
+        let runs = request.sequence() >= floor && numbers.insert(request.sequence());
+        if request.floor() > floor {
+            numbers.retain(|number| *number >= request.floor());
+            self.floors.insert(request.client(), request.floor());
+        }
+        runs
     }
 
     /// ADR-0020: once the snapshot threshold of entries were applied since the last snapshot, take one at the
@@ -1543,7 +1808,8 @@ impl RaftNode {
             self.executed_count(),
             self.configuration_at(self.last_applied)?,
             0,
-        )?;
+        )?
+        .with_floors(self.floors.clone())?;
         self.snapshot_executed = taken.executed();
         let (index, term) = (taken.index(), taken.term());
         self.store_snapshot(Rc::new(taken))?;
@@ -1556,10 +1822,15 @@ impl RaftNode {
     fn load_snapshot_state(&mut self) {
         self.values.clear();
         self.sessions.clear();
+        self.floors.clear();
         self.state_machine.clear();
         if let Some(snapshot) = &self.snapshot {
             self.values.clone_from(snapshot.values());
             self.sessions.clone_from(snapshot.sessions());
+            for client in snapshot.floors().keys() {
+                self.sessions.entry(*client).or_default();
+            }
+            self.floors.clone_from(snapshot.floors());
         }
         self.snapshot_executed = self
             .snapshot

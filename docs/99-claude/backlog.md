@@ -329,8 +329,9 @@ plans record.
   `raft`), R4 (`replicate`, `partition`, `stale-leader`), R5 (PreVote,
   CheckQuorum), R6 (clients on the network, `client`), R7 (reads at the
   leader, `stale-read`), R8 (leadership transfer, `handover`), R9
-  (snapshots and log compaction, `catch-up`), and R10 (membership changes,
-  `membership`) done; next R11, client features (v1.11, `pipeline`), then the
+  (snapshots and log compaction, `catch-up`), R10 (membership changes,
+  `membership`), and R11 (client features, `pipeline`, `readers`) done; next
+  R12, session expiry (v1.12, `sessions`), then the
   later options in build order.
 
 ## Open owner and course items

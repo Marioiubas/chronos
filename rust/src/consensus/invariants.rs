@@ -165,12 +165,13 @@ pub fn log_violations(
 }
 
 /// ADR-0034: a server's state machine as the final-state check compares it: the key-value state, the numbers each
-/// client's implicit session executed (ADR-0016), and how many commands it executed. Floors (ADR-0022) and registered
-/// sessions (ADR-0023) print empty until their milestones, as Java prints them for a server that saw none.
+/// client's implicit session executed (ADR-0016), each session's floor (ADR-0022), and how many commands it executed.
+/// Registered sessions (ADR-0023) print empty until their milestone, as Java prints them for a server that saw none.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppliedState {
     pub values: BTreeMap<String, String>,
     pub sessions: BTreeMap<NodeId, BTreeSet<i64>>,
+    pub floors: BTreeMap<NodeId, i64>,
     pub executed: i64,
 }
 
@@ -189,11 +190,17 @@ impl fmt::Display for AppliedState {
                 format!("{client}=[{}]", numbers.join(", "))
             })
             .collect();
+        let floors: Vec<String> = self
+            .floors
+            .iter()
+            .map(|(client, floor)| format!("{client}={floor}"))
+            .collect();
         write!(
             f,
-            "AppliedState[values={{{}}}, sessions={{{}}}, floors={{}}, registered={{}}, executed={}]",
+            "AppliedState[values={{{}}}, sessions={{{}}}, floors={{{}}}, registered={{}}, executed={}]",
             values.join(", "),
             sessions.join(", "),
+            floors.join(", "),
             self.executed
         )
     }
@@ -480,8 +487,9 @@ impl TraceChecker {
         }
         self.next_apply.insert(node, index + 1);
         self.last_applied_term.insert(node, entry.term());
-        // ADR-0016: each incarnation runs a request at most once, and ignores one only after running it.
-        if let Some(request) = entry.request() {
+        // ADR-0016: each incarnation runs a request at most once, and ignores one only after running it. A request is
+        // its client and number; copies may carry different floors (ADR-0022).
+        if let Some(request) = entry.request().map(|request| request.identity()) {
             let requests = self.executed.entry(node).or_default();
             if !duplicate && !requests.insert(request) {
                 self.errors.push(format!(
@@ -621,7 +629,7 @@ impl TraceChecker {
         let requests: BTreeSet<RequestId> = self
             .applied
             .range(..=index)
-            .filter_map(|(_, entry)| entry.request())
+            .filter_map(|(_, entry)| entry.request().map(|request| request.identity()))
             .collect();
         self.executed.insert(node, requests);
     }

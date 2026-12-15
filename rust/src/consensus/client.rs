@@ -1,19 +1,21 @@
-//! A client of the cluster on its own node (ADR-0016), as Java's `RaftClient` is for a client with one operation at
-//! a time: it sends its writes in order from tick `start`, first to the first server, then wherever answers point
-//! it. A success completes a write; a refusal from the server it asked, or no answer within `timeout` ticks, leads to
+//! A client of the cluster on its own node (ADR-0016), as Java's `RaftClient`: it sends its writes in order from tick
+//! `start`, first to the first server, then wherever answers point it. A success completes a write; a refusal from the server it asked, or no answer within `timeout` ticks, leads to
 //! a retry, or, at most once, to giving up. Answers about writes no longer outstanding are ignored. It is never a
 //! member, keeps nothing on disk, and does not recover from a crash.
 //!
 //! A client also reads (ADR-0018): an operation `?key` is sent as a query in the policy's read mode, at the leader
 //! (`LOCAL` or `READ_INDEX`), and is always retried with a new number.
 //!
-//! The Java client's later features (windows and floors, ADR-0022; sessions, ADR-0023 and ADR-0030; lease reads,
-//! ADR-0024; FIFO order, ADR-0028; reads at a home server, ADR-0022 and ADR-0035; seen indexes, ADR-0036) come with
-//! the milestones that port them (ADR-0041). The methods keep the Java names and order, and the paths those features
-//! take are left out rather than imitated.
+//! Since ADR-0022 its policy says how it works. With a window above 1 it keeps that many operations outstanding, each
+//! in a slot with its own retry timer, and sends with each write its acknowledged floor. With `FOLLOWER` reads each
+//! read goes first to the policy's home server. A window of 1 behaves exactly as before.
+//!
+//! The Java client's later features (sessions, ADR-0023 and ADR-0030; lease reads, ADR-0024; FIFO order, ADR-0028;
+//! serializable reads, ADR-0035; seen indexes, ADR-0036) come with the milestones that port them (ADR-0041). The
+//! methods keep the Java names and order, and the paths those features take are left out rather than imitated.
 
 use super::values::{
-    require_key, server_made, QueryAnswered, Raft, RaftBody, RaftNote, ReadMode, KEEPALIVE,
+    require_key, server_made, Listed, QueryAnswered, Raft, RaftBody, RaftNote, ReadMode, KEEPALIVE,
 };
 use crate::core::NodeId;
 use crate::error::{argument, state, Result};
@@ -25,10 +27,9 @@ use std::rc::Rc;
 
 /// Fires once, at the start tick.
 pub const START_TIMER: &str = "start";
-/// The retry timeout of the outstanding request, for a client with a window of 1.
+/// The retry timeout of the outstanding request, for a client with a window of 1; with a window, slot `s` uses
+/// `request-s` (ADR-0022).
 pub const REQUEST_TIMER: &str = "request";
-/// How many operations a client keeps outstanding: one, until windows are ported (ADR-0022).
-const WINDOW: usize = 1;
 /// The prefix of an operation that reads a key (ADR-0018).
 pub const READ_PREFIX: &str = "?";
 
@@ -74,12 +75,15 @@ impl fmt::Display for Mode {
     }
 }
 
-/// How the client works (Java's `ClientPolicy` with reads at the leader, a window of 1, no session, no FIFO order,
-/// and nothing seen): its mode, its read mode, its start tick, and its retry timeout.
+/// How the client works (Java's `ClientPolicy` without a session, FIFO order, or anything seen): its mode, its read
+/// mode, the home server it sends each read to first, only for `FOLLOWER` reads (ADR-0022), how many operations it
+/// keeps outstanding, its start tick, and its retry timeout.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ClientPolicy {
     mode: Mode,
     read_mode: ReadMode,
+    home: Option<NodeId>,
+    window: i32,
     start: i64,
     timeout: i64,
 }
@@ -87,29 +91,65 @@ pub struct ClientPolicy {
 impl ClientPolicy {
     /// A policy with `READ_INDEX` reads, as Java's `ClientPolicy.of`.
     pub fn of(mode: Mode, start: i64, timeout: i64) -> Result<ClientPolicy> {
-        if start < 1 || timeout < 1 {
-            return argument("Start and timeout are at least one tick");
-        }
-        Ok(ClientPolicy {
+        ClientPolicy::checked(ClientPolicy {
             mode,
             read_mode: ReadMode::ReadIndex,
+            home: None,
+            window: 1,
             start,
             timeout,
         })
     }
 
-    /// The same policy reading at the leader in `read_mode`: `LOCAL` or `READ_INDEX`; `LEASE` (ADR-0024) is not
-    /// ported yet, and reads at a home server need one (ADR-0022, ADR-0035).
-    pub fn with_reads(self, read_mode: ReadMode) -> Result<ClientPolicy> {
-        if read_mode.reads_at_home() {
+    /// Java's compact constructor: the same checks in the same order.
+    fn checked(policy: ClientPolicy) -> Result<ClientPolicy> {
+        if policy.read_mode.reads_at_home() != policy.home.is_some() {
             return argument(
                 "A client has a home server exactly when it reads at followers or serializably",
             );
         }
+        if policy.window < 1 {
+            return argument(format!(
+                "A client keeps at least one operation outstanding, not {}",
+                policy.window
+            ));
+        }
+        if policy.start < 1 || policy.timeout < 1 {
+            return argument("Start and timeout are at least one tick");
+        }
+        Ok(policy)
+    }
+
+    /// The same policy reading at the leader in `read_mode`: `LOCAL` or `READ_INDEX`; `LEASE` (ADR-0024) is not
+    /// ported yet, and reads at a home server need one (ADR-0022, ADR-0035).
+    pub fn with_reads(self, read_mode: ReadMode) -> Result<ClientPolicy> {
+        let policy = ClientPolicy::checked(ClientPolicy {
+            read_mode,
+            home: None,
+            ..self
+        })?;
         if read_mode == ReadMode::Lease {
             return state("Lease reads come with ADR-0024's milestone (ADR-0041)");
         }
-        Ok(ClientPolicy { read_mode, ..self })
+        Ok(policy)
+    }
+
+    /// The same policy with follower reads, each sent first to `server` (ADR-0022). Serializable reads at a home
+    /// (ADR-0035) come with their milestone.
+    pub fn reading_at(self, server: NodeId) -> Result<ClientPolicy> {
+        ClientPolicy::checked(ClientPolicy {
+            read_mode: ReadMode::Follower,
+            home: Some(server),
+            ..self
+        })
+    }
+
+    /// The same policy with up to `operations` outstanding at once (ADR-0022).
+    pub fn with_window(self, operations: i32) -> Result<ClientPolicy> {
+        ClientPolicy::checked(ClientPolicy {
+            window: operations,
+            ..self
+        })
     }
 
     pub fn mode(&self) -> Mode {
@@ -118,6 +158,15 @@ impl ClientPolicy {
 
     pub fn read_mode(&self) -> ReadMode {
         self.read_mode
+    }
+
+    /// The server each read goes to first, for follower reads; none otherwise.
+    pub fn home(&self) -> Option<NodeId> {
+        self.home
+    }
+
+    pub fn window(&self) -> i32 {
+        self.window
     }
 
     pub fn start(&self) -> i64 {
@@ -151,6 +200,8 @@ struct Outstanding {
     attempts: i32,
     /// The server its latest request went to.
     target: NodeId,
+    /// Where a follower read goes next: its home first, then wherever answers point it (ADR-0022).
+    next: NodeId,
     /// The tick of its first request.
     invoked_at: i64,
 }
@@ -165,7 +216,7 @@ pub struct RaftClient {
     /// The first operation not started yet; `operations.len()` when all have started.
     next_operation: usize,
     next_sequence: i64,
-    /// The operations in progress, by slot from 1 to the window (here, 1).
+    /// The operations in progress, by slot from 1 to the window.
     slots: BTreeMap<usize, Outstanding>,
     /// Which operation each sequence number was for.
     operation_of: BTreeMap<i64, usize>,
@@ -181,7 +232,7 @@ pub struct RaftClient {
 }
 
 impl RaftClient {
-    /// A client with one write at a time, `operations` in order, among `servers`.
+    /// A client with `operations` in order, among `servers`, working as `policy` says.
     pub fn new(
         servers: &[NodeId],
         operations: &[&str],
@@ -209,6 +260,12 @@ impl RaftClient {
         };
         for operation in operations {
             client.add(operation)?;
+        }
+        if let Some(home) = policy.home.filter(|home| !client.servers.contains(home)) {
+            return argument(format!(
+                "Home {home} is not one of the servers {}",
+                Listed(&client.servers)
+            ));
         }
         Ok(client)
     }
@@ -333,7 +390,10 @@ impl RaftClient {
             ));
         };
         let next = self.after(self.slots[&slot].target);
-        self.guess = next;
+        if !self.follower_read(&self.slots[&slot]) {
+            self.guess = next;
+        }
+        self.slots.get_mut(&slot).expect("the slot is taken").next = next;
         self.retry_or_abandon(context, slot)
     }
 
@@ -385,7 +445,7 @@ impl RaftClient {
             return argument(format!("A {} does not answer {text}", message.body()));
         }
         if success {
-            context.cancel_timer(self.timer_of(&outstanding))?;
+            context.cancel_timer(&self.timer_of(&outstanding))?;
             if let Some((value, index)) = query {
                 let answered = QueryAnswered {
                     key: key_of(&text).to_string(),
@@ -415,12 +475,16 @@ impl RaftClient {
         {
             return Ok(()); // a refusal of a request the client no longer waits on
         }
-        context.cancel_timer(self.timer_of(&outstanding))?;
+        context.cancel_timer(&self.timer_of(&outstanding))?;
+        let useful = hint.is_some_and(|hint| self.servers.contains(&hint));
         let next = match hint {
-            Some(hint) if self.servers.contains(&hint) => hint,
+            Some(hint) if useful => hint,
             _ => self.after(source),
         };
-        self.guess = next;
+        if !self.follower_read(&outstanding) || useful {
+            self.guess = next;
+        }
+        self.slots.get_mut(&slot).expect("the slot is taken").next = next;
         self.retry_or_abandon(context, slot)
     }
 
@@ -447,24 +511,30 @@ impl RaftClient {
         self.fill(context)
     }
 
-    /// Starts operations in order while slots are free (one, here).
+    /// Starts operations in order while a slot is free, once the client works.
     fn fill(&mut self, context: &mut Context<'_>) -> Result<()> {
         if !self.working() {
             return Ok(());
         }
-        while self.next_operation < self.operations.len() && self.slots.len() < WINDOW {
+        while self.next_operation < self.operations.len()
+            && self.slots.len() < self.policy.window as usize
+        {
             let mut slot = 1;
             while self.slots.contains_key(&slot) {
                 slot += 1;
             }
-            let outstanding = Outstanding {
+            let mut outstanding = Outstanding {
                 operation: self.next_operation,
                 slot,
                 sequence: 0,
                 attempts: 0,
                 target: self.guess,
+                next: self.guess,
                 invoked_at: 0,
             };
+            if self.follower_read(&outstanding) {
+                outstanding.next = self.policy.home.expect("a follower read has a home");
+            }
             self.next_operation += 1;
             self.slots.insert(slot, outstanding);
             self.send(context, slot, true)?;
@@ -472,9 +542,14 @@ impl RaftClient {
         Ok(())
     }
 
-    /// Sends the operation in `slot` to the guess, with a new number or its current one, and starts its timer.
+    /// Sends the operation in `slot` with a new or the same number: a follower read to where it is due, anything else
+    /// to the guessed leader; a write from a client with a window carries the floor. Then starts its timer.
     fn send(&mut self, context: &mut Context<'_>, slot: usize, new_sequence: bool) -> Result<()> {
-        let guess = self.guess;
+        let target = if self.follower_read(&self.slots[&slot]) {
+            self.slots[&slot].next
+        } else {
+            self.guess
+        };
         let operation = self.slots[&slot].operation;
         let read = is_read(&self.operations[operation]);
         if new_sequence {
@@ -495,7 +570,7 @@ impl RaftClient {
         if outstanding.attempts == 0 {
             outstanding.invoked_at = now;
         }
-        outstanding.target = guess;
+        outstanding.target = target;
         outstanding.attempts += 1;
         let text = &self.operations[outstanding.operation];
         let request = if read {
@@ -508,11 +583,16 @@ impl RaftClient {
             RaftBody::ClientRequest {
                 sequence: outstanding.sequence,
                 command: text.clone(),
+                floor: if self.policy.window > 1 {
+                    *self.unanswered.first().expect("this write is unanswered")
+                } else {
+                    0
+                },
             }
         }
         .checked()?;
-        context.send(guess, request)?;
-        context.start_timer(timer, self.policy.timeout)
+        context.send(target, request)?;
+        context.start_timer(&timer, self.policy.timeout)
     }
 
     fn working(&self) -> bool {
@@ -526,9 +606,18 @@ impl RaftClient {
         });
     }
 
-    /// Each slot's retry timer; with a window of 1, the one request timer (windows come with ADR-0022).
-    fn timer_of(&self, _outstanding: &Outstanding) -> &'static str {
-        REQUEST_TIMER
+    /// `request` with a window of 1, as before ADR-0022; else one timer per slot.
+    fn timer_of(&self, outstanding: &Outstanding) -> String {
+        if self.policy.window == 1 {
+            REQUEST_TIMER.to_string()
+        } else {
+            format!("{REQUEST_TIMER}-{}", outstanding.slot)
+        }
+    }
+
+    /// A read sent first to the home server: a follower read (ADR-0022).
+    fn follower_read(&self, outstanding: &Outstanding) -> bool {
+        self.policy.read_mode.reads_at_home() && is_read(&self.operations[outstanding.operation])
     }
 
     fn add(&mut self, operation: &str) -> Result<()> {

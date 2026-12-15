@@ -1317,6 +1317,7 @@ fn state_monitor_compares_servers_at_the_same_index() {
             .map(|(k, v)| (k.to_string(), v.to_string()))
             .collect(),
         sessions: BTreeMap::new(),
+        floors: BTreeMap::new(),
         executed,
     };
     let applied = BTreeMap::from([(N1, 2), (N2, 2), (N3, 1)]);
@@ -2114,6 +2115,7 @@ fn client_request(sequence: i64, command: &str) -> RaftBody {
     RaftBody::ClientRequest {
         sequence,
         command: command.to_string(),
+        floor: 0,
     }
 }
 
@@ -5722,4 +5724,736 @@ fn log_monitor_counts_the_latest_committed_membership() {
         invariants::log_violations(&missing, &three_offsets, &three, &trace),
         Err(Error::Argument(_))
     ));
+}
+
+// ADR-0022 (R11): one real RaftNode (n1) serving follower reads, as a follower or as the leader, against scripted
+// peers. Ported from ClientFeaturesTest.
+
+const N5: NodeId = NodeId::of(5);
+
+/// n1 times out after 20 to 40 ticks; a follower's read-index request waits 20.
+fn following() -> RaftConfig {
+    config(20, 40, 10)
+}
+
+fn follower_query(at: i64, sequence: i64) -> Planned {
+    (at, N1, query(sequence, ReadMode::Follower))
+}
+
+fn read_index_reply(read: RequestId, granted: bool, read_index: i64, term: i64) -> RaftBody {
+    RaftBody::ReadIndexReply {
+        term,
+        read,
+        granted,
+        read_index,
+    }
+}
+
+fn grant(at: i64, client: NodeId, sequence: i64, read_index: i64) -> Planned {
+    (
+        at,
+        N1,
+        read_index_reply(
+            RequestId::new(client, sequence).unwrap(),
+            true,
+            read_index,
+            1,
+        ),
+    )
+}
+
+fn read_index(term: i64, client: NodeId, sequence: i64) -> RaftBody {
+    RaftBody::ReadIndex {
+        term,
+        read: RequestId::new(client, sequence).unwrap(),
+    }
+}
+
+/// n2 leads term 1 from t=2: its no-op at index 1, uncommitted, then heartbeats at t=11, 21, and 31.
+fn leading_n2(then: Vec<Planned>) -> Vec<Planned> {
+    let mut plan = vec![(1, N1, append(1, 0, 0, vec![noop_1()], 0))];
+    for at in [11, 21, 31] {
+        plan.push((at, N1, append(1, 1, 1, vec![], 0)));
+    }
+    plan.extend(then);
+    plan
+}
+
+fn reader(config: RaftConfig, plans: Vec<(NodeId, Vec<Planned>)>) -> Cluster {
+    cluster_of(5, &SERVERS, config, vec![], plans)
+}
+
+#[test]
+fn follower_asks_for_a_read_index_and_answers_once_it_has_applied() {
+    // n4's query reaches n1 at t=4, so n1 asks its leader n2 for a read index. n5's two queries arrive while that
+    // request is out (t=5, t=6): they wait, and go out together, named after the first, once n2 grants the first at
+    // t=7. That grant (index 2) is ahead of n1, which answers n4 only after applying index 2 at t=9 (step 4). The
+    // second grant arrives at t=10, already applied: both of n5's queries are answered.
+    let mut c = reader(
+        following(),
+        vec![
+            (
+                N2,
+                vec![
+                    (1, N1, append(1, 0, 0, vec![noop_1()], 0)),
+                    grant(6, N4, 1, 2),
+                    (8, N1, append(1, 1, 1, vec![e(1, "x=1")], 2)),
+                    grant(9, N5, 1, 2),
+                ],
+            ),
+            (N4, vec![follower_query(3, 1)]),
+            (N5, vec![follower_query(4, 1), follower_query(5, 2)]),
+        ],
+    );
+    c.run(9);
+    assert_eq!(
+        strings(&[
+            "t=5 ReadIndex[term=1, read=n4#1]",
+            "t=8 ReadIndex[term=1, read=n5#1]"
+        ]),
+        c.received_of_kind(N2, "ReadIndex")
+    );
+    assert!(c.received_of_kind(N4, "QueryReply").is_empty());
+    c.run(12);
+    assert_eq!(
+        strings(&["t=10 QueryReply[sequence=1, answered=true, value=1, index=2, leaderHint=n2]"]),
+        c.received_of_kind(N4, "QueryReply")
+    );
+    assert_eq!(
+        strings(&[
+            "t=11 QueryReply[sequence=1, answered=true, value=1, index=2, leaderHint=n2]",
+            "t=11 QueryReply[sequence=2, answered=true, value=1, index=2, leaderHint=n2]"
+        ]),
+        c.received_of_kind(N5, "QueryReply")
+    );
+    assert!(c.fired(READ_INDEX_TIMER).is_empty());
+    // A snapshot can reach the read index too: granted index 3 at t=7, installed at t=9, answered then.
+    let snapshot = Snapshot::new(
+        3,
+        1,
+        BTreeMap::from([("x".to_string(), "5".to_string())]),
+        BTreeMap::new(),
+        2,
+        None,
+        0,
+    )
+    .unwrap();
+    let mut installed = reader(
+        following(),
+        vec![
+            (
+                N2,
+                vec![
+                    (1, N1, append(1, 0, 0, vec![noop_1()], 0)),
+                    grant(6, N4, 1, 3),
+                    (8, N1, install(1, snapshot)),
+                ],
+            ),
+            (N4, vec![follower_query(3, 1)]),
+        ],
+    );
+    installed.run(12);
+    assert_eq!(
+        strings(&["t=10 QueryReply[sequence=1, answered=true, value=5, index=3, leaderHint=n2]"]),
+        installed.received_of_kind(N4, "QueryReply")
+    );
+    // A grant stays valid after a new leader: n3 leads term 2 from t=6, and n2's grant of term 1 arrives at t=8.
+    let mut moved = reader(
+        following(),
+        vec![
+            (
+                N2,
+                vec![
+                    (1, N1, append(1, 0, 0, vec![noop_1()], 0)),
+                    grant(7, N4, 1, 1),
+                ],
+            ),
+            (N3, vec![(5, N1, append(2, 1, 1, vec![e(2, NOOP)], 2))]),
+            (N4, vec![follower_query(3, 1), follower_query(12, 2)]),
+        ],
+    );
+    moved.run(10);
+    assert_eq!(
+        strings(&["t=9 QueryReply[sequence=1, answered=true, value=null, index=2, leaderHint=n3]"]),
+        moved.received_of_kind(N4, "QueryReply")
+    );
+    // The next query goes to the new leader, in the new term.
+    moved.run(15);
+    assert_eq!(
+        strings(&["t=14 ReadIndex[term=2, read=n4#2]"]),
+        moved.received_of_kind(N3, "ReadIndex")
+    );
+}
+
+#[test]
+fn follower_refuses_without_a_leader_a_grant_or_an_answer() {
+    // Without a leader, at once, and with no hint.
+    let mut alone = reader(following(), vec![(N4, vec![follower_query(1, 1)])]);
+    alone.run(4);
+    assert_eq!(
+        strings(&[
+            "t=3 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=null]"
+        ]),
+        alone.received_of_kind(N4, "QueryReply")
+    );
+    assert!(alone.received_of_kind(N2, "ReadIndex").is_empty());
+    // When the leader refuses the read index, with the leader as hint.
+    let refusal = read_index_reply(RequestId::new(N4, 1).unwrap(), false, 0, 1);
+    let mut refused = reader(
+        following(),
+        vec![
+            (N2, leading_n2(vec![(6, N1, refusal)])),
+            (N4, vec![follower_query(3, 1)]),
+        ],
+    );
+    refused.run(9);
+    assert_eq!(
+        strings(&[
+            "t=8 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=n2]"
+        ]),
+        refused.received_of_kind(N4, "QueryReply")
+    );
+    // Unanswered for 20 ticks (t=4 to t=24): refused, and the query that waited goes out in a new request. The late
+    // grant of the first request (t=27) changes nothing.
+    let mut silent = reader(
+        following(),
+        vec![
+            (N2, leading_n2(vec![grant(26, N4, 1, 0)])),
+            (N4, vec![follower_query(3, 1)]),
+            (N5, vec![follower_query(5, 1)]),
+        ],
+    );
+    silent.run(30);
+    assert_eq!(vec![24], silent.fired(READ_INDEX_TIMER));
+    assert_eq!(
+        strings(&[
+            "t=25 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=n2]"
+        ]),
+        silent.received_of_kind(N4, "QueryReply")
+    );
+    assert_eq!(
+        strings(&[
+            "t=5 ReadIndex[term=1, read=n4#1]",
+            "t=25 ReadIndex[term=1, read=n5#1]"
+        ]),
+        silent.received_of_kind(N2, "ReadIndex")
+    );
+    assert!(silent.received_of_kind(N5, "QueryReply").is_empty());
+    // A crash loses the request out and the reads waiting (t=6); after the recovery (t=7) and n2's next heartbeat
+    // (t=12), a new query gets a request of its own.
+    let mut crashed = reader(
+        following(),
+        vec![
+            (N2, leading_n2(vec![])),
+            (N4, vec![follower_query(3, 1), follower_query(14, 2)]),
+            (N5, vec![follower_query(5, 1)]),
+        ],
+    );
+    crashed.network.schedule_crash(SimTime::at(6), N1).unwrap();
+    crashed
+        .network
+        .schedule_recover(SimTime::at(7), N1)
+        .unwrap();
+    crashed.run(17);
+    assert_eq!(
+        strings(&[
+            "t=5 ReadIndex[term=1, read=n4#1]",
+            "t=16 ReadIndex[term=1, read=n4#2]"
+        ]),
+        crashed.received_of_kind(N2, "ReadIndex")
+    );
+    assert!(crashed.received_of_kind(N5, "QueryReply").is_empty());
+    // n3's vote request of term 2 (t=7) leaves n1 without a leader while its request is still out: a query arriving
+    // then (t=9) is refused at once, not queued behind that request.
+    let mut leaderless = reader(
+        following(),
+        vec![
+            (N2, leading_n2(vec![])),
+            (N3, vec![(6, N1, request_vote(2, 1, 1))]),
+            (N4, vec![follower_query(3, 1)]),
+            (N5, vec![follower_query(8, 1)]),
+        ],
+    );
+    leaderless.run(12);
+    assert_eq!(
+        strings(&[
+            "t=10 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=null]"
+        ]),
+        leaderless.received_of_kind(N5, "QueryReply")
+    );
+    // n1 asks n2 for n4's read at t=3, and n5's query waits (t=5). n1 times out at t=8 and n2's vote makes it leader
+    // at once. When its read-index timer gives the request up (t=9), the leader refuses both reads, with itself as
+    // the hint, instead of asking itself.
+    let mut elected = reader(
+        prompt(),
+        vec![
+            (
+                N2,
+                vec![
+                    (1, N1, append(1, 0, 0, vec![noop_1()], 0)),
+                    (7, N1, vote_reply(2, true)),
+                ],
+            ),
+            (N4, vec![follower_query(2, 1)]),
+            (N5, vec![follower_query(4, 1)]),
+        ],
+    );
+    elected.run(11);
+    assert_eq!(Role::Leader, elected.state().role);
+    assert_eq!(vec![9], elected.fired(READ_INDEX_TIMER));
+    for client in [N4, N5] {
+        assert_eq!(
+            strings(&[
+                "t=10 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=n1]"
+            ]),
+            elected.received_of_kind(client, "QueryReply")
+        );
+    }
+}
+
+#[test]
+fn leader_holds_a_read_index_request_like_its_own_query() {
+    // n1 leads term 1 from t=7. n3's read-index request and n4's follower-mode query reach it at t=9, before anything
+    // of its term has committed. n2's acknowledgement at t=10 commits the no-op and starts one probe round for both;
+    // n2's echo at t=12 makes a majority, so n3 gets the read index 1 and n4 its answer.
+    let mut c = reader(
+        prompt(),
+        vec![
+            (
+                N2,
+                vec![
+                    (6, N1, vote_reply(1, true)),
+                    (9, N1, append_reply(1, true, 1)),
+                    (11, N1, echo(1, true, 1, 1)),
+                ],
+            ),
+            (N3, vec![(8, N1, read_index(1, N5, 4))]),
+            (N4, vec![follower_query(8, 1)]),
+        ],
+    );
+    c.run(11);
+    assert!(c.received_of_kind(N3, "ReadIndexReply").is_empty());
+    c.run(14);
+    assert_eq!(
+        strings(&["t=13 ReadIndexReply[term=1, read=n5#4, granted=true, readIndex=1]"]),
+        c.received_of_kind(N3, "ReadIndexReply")
+    );
+    assert_eq!(
+        strings(&[
+            "t=13 QueryReply[sequence=1, answered=true, value=null, index=1, leaderHint=n1]"
+        ]),
+        c.received_of_kind(N4, "QueryReply")
+    );
+    assert!(!c
+        .received_of_kind(N2, "AppendEntries")
+        .iter()
+        .any(|line| line.contains("probe=2")));
+    // The read index is the commit index when the probe round started (1), even if a write appended meanwhile (n4's
+    // x=1 at index 2) commits before the round is confirmed: n2 acknowledges it at t=12, and echoes the round at t=13.
+    let mut moving = reader(
+        prompt(),
+        vec![
+            (
+                N2,
+                vec![
+                    (6, N1, vote_reply(1, true)),
+                    (9, N1, append_reply(1, true, 1)),
+                    (11, N1, append_reply(1, true, 2)),
+                    (12, N1, echo(1, true, 2, 1)),
+                ],
+            ),
+            (N3, vec![(8, N1, read_index(1, N5, 4))]),
+            (N4, vec![(9, N1, client_request(1, "x=1"))]),
+        ],
+    );
+    moving.run(15);
+    assert_eq!(2, moving.commit());
+    assert_eq!(
+        strings(&["t=14 ReadIndexReply[term=1, read=n5#4, granted=true, readIndex=1]"]),
+        moving.received_of_kind(N3, "ReadIndexReply")
+    );
+}
+
+#[test]
+fn leader_refuses_read_index_requests_it_can_no_longer_serve() {
+    // The request waits for a commit when n2's vote request of term 5 deposes n1 at t=11: refused in term 5. A later
+    // request from term 1 is refused too, with the newer term.
+    let mut c = reader(
+        prompt(),
+        vec![
+            (
+                N2,
+                vec![
+                    (6, N1, vote_reply(1, true)),
+                    (10, N1, request_vote(5, 0, 0)),
+                ],
+            ),
+            (
+                N3,
+                vec![
+                    (8, N1, read_index(1, N5, 4)),
+                    (13, N1, read_index(1, N5, 6)),
+                ],
+            ),
+        ],
+    );
+    c.run(16);
+    assert_eq!(
+        strings(&[
+            "t=12 ReadIndexReply[term=5, read=n5#4, granted=false, readIndex=0]",
+            "t=15 ReadIndexReply[term=5, read=n5#6, granted=false, readIndex=0]"
+        ]),
+        c.received_of_kind(N3, "ReadIndexReply")
+    );
+    // A leader refuses a request from an earlier term: n1's first election (t=6) gets no vote, its second (t=12)
+    // makes it leader of term 2 at t=13, and n3's request of term 1 reaches it at t=15.
+    let mut later = reader(
+        prompt(),
+        vec![
+            (N2, vec![(12, N1, vote_reply(2, true))]),
+            (N3, vec![(14, N1, read_index(1, N5, 4))]),
+        ],
+    );
+    later.run(17);
+    assert_eq!(Role::Leader, later.state().role);
+    assert_eq!(
+        strings(&["t=16 ReadIndexReply[term=2, read=n5#4, granted=false, readIndex=0]"]),
+        later.received_of_kind(N3, "ReadIndexReply")
+    );
+    // A transferring leader takes no client operations, and no read-index request either.
+    let mut transferring = reader(
+        prompt(),
+        vec![
+            (N2, vec![(6, N1, vote_reply(1, true))]),
+            (N3, vec![(8, N1, read_index(1, N5, 4))]),
+        ],
+    );
+    transferring.input(8, RaftBody::TransferLeadership { target: N2 });
+    transferring.run(10);
+    assert_eq!(
+        strings(&["t=10 ReadIndexReply[term=1, read=n5#4, granted=false, readIndex=0]"]),
+        transferring.received_of_kind(N3, "ReadIndexReply")
+    );
+    // Messages that cannot be.
+    let request = RequestId::new(N5, 1).unwrap();
+    for (body, message) in [
+        (
+            read_index(0, N5, 1),
+            "A follower knows a leader only in terms >= 1",
+        ),
+        (
+            read_index_reply(request, false, 3, 1),
+            "A read index is non-negative, and 0 in a refusal",
+        ),
+        (
+            read_index_reply(request, true, -1, 1),
+            "A read index is non-negative, and 0 in a refusal",
+        ),
+    ] {
+        assert_eq!(Err(Error::Argument(message.into())), body.checked());
+    }
+}
+
+// ADR-0022 (R11): sessions with floors and snapshots that keep them. Ported from RaftValuesTest.
+
+fn floored(client: NodeId, sequence: i64, floor: i64) -> RequestId {
+    RequestId::with_floor(client, sequence, floor).unwrap()
+}
+
+#[test]
+fn sessions_count_everything_below_their_floor_as_executed() {
+    let (n6, n7) = (NodeId::of(6), NodeId::of(7));
+    let servers = BTreeSet::from([N1]);
+    let fresh = || RaftNode::new(patient(), &servers, Membership::of([N1]), vec![]).unwrap();
+    let mut node = fresh();
+    assert!(node.execute(floored(n6, 1, 0)));
+    assert!(!node.execute(floored(n6, 1, 0)));
+    assert!(node.execute(floored(n6, 4, 2)));
+    // The floor rose to 2: 1 is forgotten, and still counts as executed; 2 and 3 may still run.
+    let state = node.applied_state();
+    assert_eq!(BTreeMap::from([(n6, BTreeSet::from([4]))]), state.sessions);
+    assert_eq!(BTreeMap::from([(n6, 2)]), state.floors);
+    assert!(!node.execute(floored(n6, 1, 1)));
+    assert!(node.execute(floored(n6, 3, 1)));
+    // A lower floor never lowers it; a copy of 4 with a higher floor is a duplicate that still raises it.
+    assert_eq!(BTreeMap::from([(n6, 2)]), node.applied_state().floors);
+    assert!(!node.execute(floored(n6, 4, 4)));
+    let state = node.applied_state();
+    assert_eq!(BTreeMap::from([(n6, BTreeSet::from([4]))]), state.sessions);
+    assert_eq!(BTreeMap::from([(n6, 4)]), state.floors);
+    assert!(!node.execute(floored(n6, 3, 0)));
+    // Each client has its own session; the largest is the most numbers one of them keeps.
+    assert!(node.execute(floored(n7, 1, 0)));
+    assert_eq!(1, node.largest_session());
+    assert_eq!(0, fresh().largest_session());
+    assert_eq!(
+        "AppliedState[values={}, sessions={n6=[4], n7=[1]}, floors={n6=4}, registered={}, executed=0]",
+        node.applied_state().to_string()
+    );
+}
+
+#[test]
+fn snapshots_keep_floors_and_print_them_first() {
+    let (n6, n7, n8) = (NodeId::of(6), NodeId::of(7), NodeId::of(8));
+    let values = BTreeMap::from([("x".to_string(), "1".to_string())]);
+    let sessions = BTreeMap::from([
+        (n6, BTreeSet::from([5, 6, 7, 9])),
+        (n7, BTreeSet::from([1])),
+    ]);
+    let snapshot = |floors: BTreeMap<NodeId, i64>| {
+        Snapshot::new(9, 2, values.clone(), sessions.clone(), 8, None, 0)
+            .unwrap()
+            .with_floors(floors)
+    };
+    let kept = snapshot(BTreeMap::from([(n6, 5), (n8, 3)])).unwrap();
+    assert_eq!(
+        "Snapshot[index=9, term=2, values={x=1}, sessions={n6:<5,5-7,9, n7:1, n8:<3}, executed=8]",
+        kept.to_string()
+    );
+    // ADR-0034: a client with only a floor is a record too.
+    assert_eq!(4, kept.records());
+    // Without floors a snapshot prints as before.
+    let plain = snapshot(BTreeMap::new()).unwrap();
+    assert_eq!(
+        "Snapshot[index=9, term=2, values={x=1}, sessions={n6:5-7,9, n7:1}, executed=8]",
+        plain.to_string()
+    );
+    assert!(plain.floors().is_empty());
+    // A floor is at least 1, and a session keeps nothing below its floor.
+    assert_eq!(
+        Err(Error::Argument(
+            "A floor is at least 1, and a session keeps no number below it: n7 has floor 0 and [1]"
+                .into()
+        )),
+        snapshot(BTreeMap::from([(n7, 0)]))
+    );
+    assert_eq!(
+        Err(Error::Argument(
+            "A floor is at least 1, and a session keeps no number below it: n6 has floor 6 and [5, 6, 7, 9]"
+                .into()
+        )),
+        snapshot(BTreeMap::from([(n6, 6)]))
+    );
+    // A server that loads it keeps the floor: a number below it is a duplicate.
+    let servers = BTreeSet::from([N1]);
+    let mut node = RaftNode::new(patient(), &servers, Membership::of([N1]), vec![]).unwrap();
+    let mut c = cluster_with(
+        2,
+        RaftNode::new(
+            patient(),
+            &BTreeSet::from([N1, N2]),
+            Membership::of([N1, N2]),
+            vec![],
+        )
+        .unwrap(),
+        vec![(N2, vec![(1, N1, install(2, kept.clone()))])],
+    );
+    c.run(3);
+    let state = c.subject.borrow().applied_state();
+    assert_eq!(BTreeMap::from([(n6, 5), (n8, 3)]), state.floors);
+    assert_eq!(Some(&BTreeSet::new()), state.sessions.get(&n8));
+    assert!(!c.subject.borrow_mut().execute(floored(n8, 2, 0)));
+    assert!(node.execute(floored(n8, 2, 0)));
+}
+
+#[test]
+fn requests_check_and_print_their_floor() {
+    let n6 = NodeId::of(6);
+    assert_eq!("n6#3, floor=2", floored(n6, 3, 2).to_string());
+    assert_eq!("n6#3", floored(n6, 3, 0).to_string());
+    assert_eq!(floored(n6, 3, 0), floored(n6, 3, 2).identity());
+    assert!(floored(n6, 3, 0) < floored(n6, 3, 1));
+    assert!(floored(n6, 3, 2) < floored(n6, 4, 1));
+    for (sequence, floor) in [(3, 4), (3, -1)] {
+        assert_eq!(
+            Err(Error::Argument(format!(
+                "A floor is 0 (none) or between 1 and the sequence number {sequence}, not {floor}"
+            ))),
+            RequestId::with_floor(n6, sequence, floor)
+        );
+        assert_eq!(
+            Err(Error::Argument(format!(
+                "A floor is 0 (none) or between 1 and the sequence number {sequence}, not {floor}"
+            ))),
+            RaftBody::ClientRequest {
+                sequence,
+                command: "x=1".into(),
+                floor
+            }
+            .checked()
+        );
+    }
+    assert_eq!(
+        "ClientRequest[sequence=3, command=x=1, floor=2]",
+        RaftBody::ClientRequest {
+            sequence: 3,
+            command: "x=1".into(),
+            floor: 2
+        }
+        .to_string()
+    );
+    // An entry prints its request's floor.
+    assert_eq!(
+        "LogEntry[term=1, command=x=1, request=n6#3, floor=2]",
+        LogEntry::with_request(1, "x=1", Some(floored(n6, 3, 2)))
+            .unwrap()
+            .to_string()
+    );
+}
+
+// ADR-0022 (R11): whole clusters with pipelined clients and follower reads. Ported from RaftClusterTest.
+
+fn demo_configs() -> [RaftConfig; 4] {
+    let core = crate::app::raft::config();
+    [
+        core,
+        RaftConfig {
+            pre_vote: true,
+            ..core
+        },
+        RaftConfig {
+            check_quorum: true,
+            ..core
+        },
+        RaftConfig {
+            pre_vote: true,
+            check_quorum: true,
+            ..core
+        },
+    ]
+}
+
+fn count_notes(cluster: &RaftCluster, kind: fn(&RaftNote) -> bool) -> usize {
+    cluster
+        .network()
+        .trace()
+        .iter()
+        .filter(|event| matches!(event, TraceEvent::Observed(_, _, note) if kind(note)))
+        .count()
+}
+
+#[test]
+fn pipelined_clients_keep_every_invariant_and_forget_below_their_floors() {
+    // Two exactly-once clients, each with four operations in flight: twenty writes and four reads apiece, under
+    // jitter, loss, and a follower's crash, with snapshots, in the four configurations. The monitors must find
+    // nothing, every operation must complete, and the snapshots must keep sessions below twenty numbers.
+    let servers: Vec<NodeId> = (1..=5).map(NodeId::of).collect();
+    for config in demo_configs() {
+        for seed in 1..=4 {
+            let mut clients = BTreeMap::new();
+            for number in [6u32, 7] {
+                let mut operations = Vec::new();
+                for write in 1..=20 {
+                    operations.push(format!("x{number}={write}"));
+                    if write % 5 == 0 {
+                        operations.push(format!("?x{number}"));
+                    }
+                }
+                let operations: Vec<&str> = operations.iter().map(String::as_str).collect();
+                let policy = ClientPolicy::of(Mode::ExactlyOnce, 40, 20)
+                    .unwrap()
+                    .with_window(4)
+                    .unwrap();
+                clients.insert(
+                    NodeId::of(number),
+                    RaftClient::new(&servers, &operations, policy).unwrap(),
+                );
+            }
+            let config = RaftConfig {
+                snapshot_threshold: 8,
+                ..config
+            };
+            let mut cluster = RaftCluster::with_clients(
+                Topology::full_mesh(7, 2).unwrap(),
+                config,
+                NetworkConditions::seeded(seed, 2, 50).unwrap(),
+                clients,
+            )
+            .unwrap();
+            let network = cluster.network_mut();
+            network.schedule_crash(SimTime::at(100), N3).unwrap();
+            network.schedule_recover(SimTime::at(200), N3).unwrap();
+            network.run_until(SimTime::at(800), 1_000_000).unwrap();
+            assert_eq!(
+                Vec::<String>::new(),
+                cluster.violations().unwrap(),
+                "seed {seed}"
+            );
+            let completed = |note: &RaftNote| matches!(note, RaftNote::CommandCompleted { .. });
+            let answered = |note: &RaftNote| matches!(note, RaftNote::QueryAnswered(_));
+            assert_eq!(40, count_notes(&cluster, completed));
+            assert_eq!(8, count_notes(&cluster, answered));
+            for id in &servers {
+                let node = cluster.node(*id).unwrap();
+                let snapshot = node.snapshot().unwrap();
+                assert!(!snapshot.floors().is_empty());
+                assert!(snapshot.sessions().values().all(|kept| kept.len() < 20));
+            }
+        }
+    }
+}
+
+#[test]
+fn follower_reads_are_never_stale_under_faults() {
+    // A writer and three readers at followers (homes n2 to n4), each reader with four reads in flight, under jitter,
+    // loss, and the crash of a home server, in the four configurations. The monitor checks every read against the
+    // writes acknowledged before it; reads must be answered, and followers must have served some.
+    let servers: Vec<NodeId> = (1..=5).map(NodeId::of).collect();
+    let writes: Vec<String> = (1..=12).map(|write| format!("x={write}")).collect();
+    let writes: Vec<&str> = writes.iter().map(String::as_str).collect();
+    let mut served_by_followers = 0;
+    for config in demo_configs() {
+        for seed in 1..=4 {
+            let mut clients = BTreeMap::new();
+            clients.insert(
+                NodeId::of(6),
+                RaftClient::new(
+                    &servers,
+                    &writes,
+                    ClientPolicy::of(Mode::ExactlyOnce, 40, 20).unwrap(),
+                )
+                .unwrap(),
+            );
+            for reader in 0..3 {
+                let policy = ClientPolicy::of(Mode::ExactlyOnce, 45, 20)
+                    .unwrap()
+                    .reading_at(servers[1 + reader])
+                    .unwrap()
+                    .with_window(4)
+                    .unwrap();
+                clients.insert(
+                    NodeId::of(7 + reader as u32),
+                    RaftClient::new(&servers, &["?x"; 12], policy).unwrap(),
+                );
+            }
+            let mut cluster = RaftCluster::with_clients(
+                Topology::full_mesh(9, 2).unwrap(),
+                config,
+                NetworkConditions::seeded(seed, 2, 50).unwrap(),
+                clients,
+            )
+            .unwrap();
+            let network = cluster.network_mut();
+            network.schedule_crash(SimTime::at(80), N3).unwrap();
+            network.schedule_recover(SimTime::at(160), N3).unwrap();
+            network.run_until(SimTime::at(700), 1_000_000).unwrap();
+            assert_eq!(
+                Vec::<String>::new(),
+                cluster.violations().unwrap(),
+                "seed {seed}"
+            );
+            let answered = |note: &RaftNote| matches!(note, RaftNote::QueryAnswered(_));
+            assert_eq!(36, count_notes(&cluster, answered));
+            served_by_followers += cluster
+                .network()
+                .trace()
+                .iter()
+                .filter(|event| {
+                    matches!(event, TraceEvent::Sent(_, message)
+                        if matches!(message.body(), RaftBody::ReadIndexReply { granted: true, .. }))
+                })
+                .count();
+        }
+    }
+    assert!(served_by_followers > 100, "{served_by_followers}");
 }

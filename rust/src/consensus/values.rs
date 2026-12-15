@@ -72,21 +72,35 @@ impl fmt::Display for RaftState {
     }
 }
 
-/// A client request's identity (ADR-0016): its client and number. Floors (ADR-0022), registered sessions (ADR-0023),
-/// predecessors (ADR-0028), and seen indexes (ADR-0036) come with the milestones that port them (ADR-0041); until then
-/// each is Java's 0 or empty, which its `toString` omits, and the order is Java's: client, then number.
+/// A client request's identity (ADR-0016): its client and number, and since ADR-0022 the client's acknowledged
+/// `floor` when it sent this copy: the lowest number among its writes still without a success reply, or 0 for none.
+/// It prints as `n6#3, floor=2`, and only when set; [`RequestId::identity`] names the request itself, whatever floor
+/// a copy carried. Registered sessions (ADR-0023), predecessors (ADR-0028), and seen indexes (ADR-0036) come with the
+/// milestones that port them (ADR-0041); until then each is Java's 0 or empty, which its `toString` omits, and the
+/// order is Java's: client, then number, then floor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct RequestId {
     client: NodeId,
     sequence: i64,
+    floor: i64,
 }
 
 impl RequestId {
     pub fn new(client: NodeId, sequence: i64) -> Result<RequestId> {
+        RequestId::with_floor(client, sequence, 0)
+    }
+
+    /// A request that carries its client's acknowledged floor (ADR-0022).
+    pub fn with_floor(client: NodeId, sequence: i64, floor: i64) -> Result<RequestId> {
         if sequence < 1 {
             return argument("Sequence numbers start at 1");
         }
-        Ok(RequestId { client, sequence })
+        require_floor(sequence, floor)?;
+        Ok(RequestId {
+            client,
+            sequence,
+            floor,
+        })
     }
 
     pub fn client(&self) -> NodeId {
@@ -96,11 +110,34 @@ impl RequestId {
     pub fn sequence(&self) -> i64 {
         self.sequence
     }
+
+    /// The client's acknowledged floor when it sent this copy, or 0 for none (ADR-0022).
+    pub fn floor(&self) -> i64 {
+        self.floor
+    }
+
+    /// The request itself, whatever floor this copy carried: client and number.
+    pub fn identity(&self) -> RequestId {
+        RequestId { floor: 0, ..*self }
+    }
+}
+
+fn require_floor(sequence: i64, floor: i64) -> Result<()> {
+    if floor < 0 || floor > sequence {
+        return argument(format!(
+            "A floor is 0 (none) or between 1 and the sequence number {sequence}, not {floor}"
+        ));
+    }
+    Ok(())
 }
 
 impl fmt::Display for RequestId {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}#{}", self.client, self.sequence)
+        write!(f, "{}#{}", self.client, self.sequence)?;
+        if self.floor != 0 {
+            write!(f, ", floor={}", self.floor)?;
+        }
+        Ok(())
     }
 }
 
@@ -1013,11 +1050,12 @@ pub enum RaftBody {
     ClientCommand {
         command: String,
     },
-    /// A client on the network asks for a write (ADR-0016); floors, sessions, predecessors, and seen indexes come
-    /// later (ADR-0041).
+    /// A client on the network asks for a write (ADR-0016), with its acknowledged floor, 0 for none (ADR-0022);
+    /// sessions, predecessors, and seen indexes come later (ADR-0041).
     ClientRequest {
         sequence: i64,
         command: String,
+        floor: i64,
     },
     /// A server's answer to a client request: applied by the leader that names itself, or refused with the leader
     /// the server knows.
@@ -1057,6 +1095,18 @@ pub enum RaftBody {
         term: i64,
         snapshot: Rc<Snapshot>,
     },
+    /// A follower asks its leader for a read index for the reads it holds (ADR-0022): `read` names the first.
+    ReadIndex {
+        term: i64,
+        read: RequestId,
+    },
+    /// A leader's answer: granted with the commit index it confirmed, or refused with index 0.
+    ReadIndexReply {
+        term: i64,
+        read: RequestId,
+        granted: bool,
+        read_index: i64,
+    },
 }
 
 impl RaftBody {
@@ -1069,7 +1119,9 @@ impl RaftBody {
             | RaftBody::AppendEntries { term, .. }
             | RaftBody::AppendReply { term, .. }
             | RaftBody::TimeoutNow { term }
-            | RaftBody::InstallSnapshot { term, .. } => *term,
+            | RaftBody::InstallSnapshot { term, .. }
+            | RaftBody::ReadIndex { term, .. }
+            | RaftBody::ReadIndexReply { term, .. } => *term,
             RaftBody::TransferLeadership { .. }
             | RaftBody::Change(_)
             | RaftBody::ClientCommand { .. }
@@ -1163,10 +1215,31 @@ impl RaftBody {
                     ));
                 }
             }
-            RaftBody::ClientRequest { sequence, command } => {
+            RaftBody::ReadIndex { term, .. } => {
+                if *term < 1 {
+                    return argument("A follower knows a leader only in terms >= 1");
+                }
+            }
+            RaftBody::ReadIndexReply {
+                term,
+                granted,
+                read_index,
+                ..
+            } => {
+                require_term(*term)?;
+                if *read_index < 0 || (!*granted && *read_index != 0) {
+                    return argument("A read index is non-negative, and 0 in a refusal");
+                }
+            }
+            RaftBody::ClientRequest {
+                sequence,
+                command,
+                floor,
+            } => {
                 if *sequence < 1 {
                     return argument("Sequence numbers start at 1");
                 }
+                require_floor(*sequence, *floor)?;
                 if server_made(command) {
                     return argument(format!("Only servers make {command} entries"));
                 }
@@ -1272,8 +1345,16 @@ impl fmt::Display for RaftBody {
                 probe_text(*probe)
             ),
             RaftBody::ClientCommand { command } => write!(f, "ClientCommand[command={command}]"),
-            RaftBody::ClientRequest { sequence, command } => {
-                write!(f, "ClientRequest[sequence={sequence}, command={command}]")
+            RaftBody::ClientRequest {
+                sequence,
+                command,
+                floor,
+            } => {
+                write!(f, "ClientRequest[sequence={sequence}, command={command}")?;
+                if *floor != 0 {
+                    write!(f, ", floor={floor}")?;
+                }
+                write!(f, "]")
             }
             RaftBody::ClientReply {
                 sequence,
@@ -1307,6 +1388,16 @@ impl fmt::Display for RaftBody {
             RaftBody::InstallSnapshot { term, snapshot } => {
                 write!(f, "InstallSnapshot[term={term}, snapshot={snapshot}]")
             }
+            RaftBody::ReadIndex { term, read } => write!(f, "ReadIndex[term={term}, read={read}]"),
+            RaftBody::ReadIndexReply {
+                term,
+                read,
+                granted,
+                read_index,
+            } => write!(
+                f,
+                "ReadIndexReply[term={term}, read={read}, granted={granted}, readIndex={read_index}]"
+            ),
         }
     }
 }
