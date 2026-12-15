@@ -95,8 +95,27 @@ Run on Rust 1.97.0 and Temurin 25.0.5.1, Linux:
     `batchreads=on`, which are still refused.
 - **`cargo clippy --release --all-targets -- -D warnings`:** nothing reported.
 - **`cargo fmt --check`:** clean.
-- **Differential runs against the Java jar:** still running when this was
-  committed; recorded in a follow-up.
+- **Differential runs against the Java jar:**
+  - 1,009 command lines: `membership add`, `remove`, and `remove-leader` with
+    thresholds 0 and 3 and seven option sets (none, `prevote=on`,
+    `checkquorum=on`, both, and `leasevote=on` alone and with each), each
+    under 5 seeds and four fault mixes up to `jitter=10 loss=500`, plus drift
+    and two region layouts; invalid options; and `leasevote=on` in every
+    earlier ported demo.
+  - 1,004 matched in stdout, stderr, and exit status.
+  - The other 5 are the intended refusals: `add-ahead`, `replace`,
+    `replace-joint`, `expiry=60`, and `batchreads=on`, which Java runs.
+  - The earlier sweeps ran again on the final binary:
+    - R3: 137 lines, 0 mismatches;
+    - R4: 295 lines, 0 mismatches;
+    - R5: 350 lines, 0 mismatches;
+    - R6: 336 lines, its 3 `expiry=60` refusals;
+    - R7: 259 lines, its 2 `batchreads=on` refusals;
+    - R8: 462 lines, 8 mismatches, down from 89. Its 81 `leasevote=on`
+      lines now match Java. The rest are 3 `batchreads=on` refusals, the 3
+      automatic variants, and the 2 runs that fail in both programs, where
+      only Java's exception class differs;
+    - R9: 875 lines, its 4 ADR-0034 refusals.
 - **`java tools/Chronos.java verify`:** not re-run for this commit. Nothing
   under `src/` or `tools/` changed since it last passed.
 
