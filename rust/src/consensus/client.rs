@@ -10,7 +10,14 @@
 //! in a slot with its own retry timer, and sends with each write its acknowledged floor. With `FOLLOWER` reads each
 //! read goes first to the policy's home server. A window of 1 behaves exactly as before.
 //!
-//! The Java client's later features (sessions, ADR-0023 and ADR-0030; lease reads, ADR-0024; FIFO order, ADR-0028;
+//! Since ADR-0023 a client whose policy has a [`SessionPolicy`] registers at its start tick, retrying like a write,
+//! and starts its operations once registered; its writes then name its session. Each keep-alive interval that passes
+//! with nothing outstanding, it sends a keep-alive, which is not retried: an unanswered one only moves its guess at
+//! the leader. Until it is answered, its number holds the floor that writes carry. Told its session expired, it
+//! stops, abandoning every operation it has not finished and any handed to it later, or registers again and resends
+//! its outstanding operations in the new session.
+//!
+//! The Java client's later features (retried session requests, ADR-0030; lease reads, ADR-0024; FIFO order, ADR-0028;
 //! serializable reads, ADR-0035; seen indexes, ADR-0036) come with the milestones that port them (ADR-0041). The
 //! methods keep the Java names and order, and the paths those features take are left out rather than imitated.
 
@@ -30,6 +37,10 @@ pub const START_TIMER: &str = "start";
 /// The retry timeout of the outstanding request, for a client with a window of 1; with a window, slot `s` uses
 /// `request-s` (ADR-0022).
 pub const REQUEST_TIMER: &str = "request";
+/// The retry timeout of an outstanding registration (ADR-0023).
+pub const REGISTER_TIMER: &str = "register";
+/// Fires every keep-alive interval while the client holds a session (ADR-0023).
+pub const KEEPALIVE_TIMER: &str = "keepalive";
 /// The prefix of an operation that reads a key (ADR-0018).
 pub const READ_PREFIX: &str = "?";
 
@@ -75,9 +86,73 @@ impl fmt::Display for Mode {
     }
 }
 
-/// How the client works (Java's `ClientPolicy` without a session, FIFO order, or anything seen): its mode, its read
-/// mode, the home server it sends each read to first, only for `FOLLOWER` reads (ADR-0022), how many operations it
-/// keeps outstanding, its start tick, and its retry timeout.
+/// What a client does once told its session expired (ADR-0023).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AfterExpiry {
+    /// Gives up every operation outstanding or waiting, and any handed to it later (LogCabin crashes the client).
+    Stop,
+    /// Registers again and resends its outstanding operations in the new session, with new numbers: a command that
+    /// ran before the expiry may run twice.
+    Reregister,
+}
+
+impl AfterExpiry {
+    pub const ALL: [AfterExpiry; 2] = [AfterExpiry::Stop, AfterExpiry::Reregister];
+
+    /// `stop` or `reregister`.
+    pub fn label(self) -> &'static str {
+        match self {
+            AfterExpiry::Stop => "stop",
+            AfterExpiry::Reregister => "reregister",
+        }
+    }
+
+    /// The choice with this label.
+    pub fn parse(label: &str) -> Result<AfterExpiry> {
+        match AfterExpiry::ALL
+            .into_iter()
+            .find(|choice| choice.label() == label)
+        {
+            Some(choice) => Ok(choice),
+            None => argument(format!("Expected stop or reregister but got {label}")),
+        }
+    }
+}
+
+/// How a client keeps a registered session (ADR-0023; Ongaro 2014, §6.3): it registers before its first operation,
+/// sends a keep-alive each `keep_alive` ticks that pass with nothing outstanding (0 for none), and after its session
+/// expires does what `after_expiry` says. Retried registrations and keep-alives (ADR-0030) come with their milestone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SessionPolicy {
+    keep_alive: i64,
+    after_expiry: AfterExpiry,
+}
+
+impl SessionPolicy {
+    pub fn new(keep_alive: i64, after_expiry: AfterExpiry) -> Result<SessionPolicy> {
+        if keep_alive < 0 {
+            return argument(format!(
+                "A keep-alive interval is 0 (none) or a number of ticks, not {keep_alive}"
+            ));
+        }
+        Ok(SessionPolicy {
+            keep_alive,
+            after_expiry,
+        })
+    }
+
+    pub fn keep_alive(&self) -> i64 {
+        self.keep_alive
+    }
+
+    pub fn after_expiry(&self) -> AfterExpiry {
+        self.after_expiry
+    }
+}
+
+/// How the client works (Java's `ClientPolicy` without FIFO order or anything seen): its mode, its read mode, the
+/// home server it sends each read to first, only for `FOLLOWER` reads (ADR-0022), how many operations it keeps
+/// outstanding, its start tick, its retry timeout, and its session policy, none for the implicit session (ADR-0023).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ClientPolicy {
     mode: Mode,
@@ -86,6 +161,7 @@ pub struct ClientPolicy {
     window: i32,
     start: i64,
     timeout: i64,
+    session: Option<SessionPolicy>,
 }
 
 impl ClientPolicy {
@@ -98,6 +174,7 @@ impl ClientPolicy {
             window: 1,
             start,
             timeout,
+            session: None,
         })
     }
 
@@ -152,12 +229,25 @@ impl ClientPolicy {
         })
     }
 
+    /// The same policy registering and keeping its session as `policy` says; none never registers (ADR-0023).
+    pub fn with_session(self, policy: Option<SessionPolicy>) -> Result<ClientPolicy> {
+        ClientPolicy::checked(ClientPolicy {
+            session: policy,
+            ..self
+        })
+    }
+
     pub fn mode(&self) -> Mode {
         self.mode
     }
 
     pub fn read_mode(&self) -> ReadMode {
         self.read_mode
+    }
+
+    /// How the client keeps a registered session; none for the implicit one (ADR-0023).
+    pub fn session(&self) -> Option<SessionPolicy> {
+        self.session
     }
 
     /// The server each read goes to first, for follower reads; none otherwise.
@@ -187,7 +277,7 @@ pub enum Outcome {
     Outstanding,
     /// A write acknowledged or a read answered.
     Completed,
-    /// A write given up at most once.
+    /// A write given up at most once, or any operation of a client that stopped after its session expired.
     Abandoned,
 }
 
@@ -229,6 +319,20 @@ pub struct RaftClient {
     finished: BTreeMap<usize, Outcome>,
     /// The answers to completed reads, by position.
     answers: BTreeMap<usize, QueryAnswered>,
+    /// The registered session the client works in (ADR-0023); 0 before it registers, after it lost one, or never.
+    session: i64,
+    /// The first sequence number of the current session: an answer to an earlier number is about an older one.
+    session_since: i64,
+    /// Whether a registration is outstanding; its latest attempt's number, where that went, and attempts so far.
+    registering: bool,
+    register_sequence: i64,
+    register_target: NodeId,
+    register_attempts: i32,
+    /// Whether the client stopped after its session expired: it starts nothing more.
+    stopped: bool,
+    /// The latest keep-alive without an answer, and where it went; 0 when none.
+    keep_alive_sequence: i64,
+    keep_alive_target: NodeId,
 }
 
 impl RaftClient {
@@ -257,6 +361,15 @@ impl RaftClient {
             guess,
             finished: BTreeMap::new(),
             answers: BTreeMap::new(),
+            session: 0,
+            session_since: 0,
+            registering: false,
+            register_sequence: 0,
+            register_target: guess,
+            register_attempts: 0,
+            stopped: false,
+            keep_alive_sequence: 0,
+            keep_alive_target: guess,
         };
         for operation in operations {
             client.add(operation)?;
@@ -298,6 +411,16 @@ impl RaftClient {
             .map(String::as_str)
             .filter(|operation| !is_read(operation))
             .collect()
+    }
+
+    /// The registered session the client works in now; 0 when it has none (ADR-0023).
+    pub fn session(&self) -> i64 {
+        self.session
+    }
+
+    /// True once the client stopped after its session expired (ADR-0023).
+    pub fn stopped(&self) -> bool {
+        self.stopped
     }
 
     /// The answer to the read at `position`, once it completed.
@@ -356,7 +479,7 @@ impl RaftClient {
         if self.servers.contains(&context.self_id()) {
             return state(format!("{} cannot be its own server", context.self_id()));
         }
-        if self.operations.is_empty() {
+        if self.operations.is_empty() && self.policy.session.is_none() {
             self.begun = true;
             Ok(())
         } else {
@@ -364,19 +487,37 @@ impl RaftClient {
         }
     }
 
-    /// A further operation from the scenario: started at once if a slot is free, else queued.
+    /// A further operation from the scenario: started at once if a slot is free, else queued. A client that stopped
+    /// abandons it (ADR-0023).
     pub fn on_input(&mut self, context: &mut Context<'_>, input: &RaftBody) -> Result<()> {
         let RaftBody::ClientCommand { command } = input else {
             return argument(format!("Not a client operation: {input}"));
         };
         self.add(command)?;
-        self.fill(context)
+        if self.stopped {
+            self.abandon_waiting(context);
+            Ok(())
+        } else {
+            self.fill(context)
+        }
     }
 
     pub fn on_timer(&mut self, context: &mut Context<'_>, timer: &str) -> Result<()> {
-        if timer == START_TIMER {
-            self.begun = true;
-            return self.fill(context);
+        match timer {
+            START_TIMER => {
+                self.begun = true;
+                return if self.policy.session.is_some() {
+                    self.register(context)
+                } else {
+                    self.fill(context)
+                };
+            }
+            REGISTER_TIMER => {
+                self.guess = self.after(self.register_target);
+                return self.send_registration(context);
+            }
+            KEEPALIVE_TIMER => return self.keep_alive(context),
+            _ => {}
         }
         let Some(slot) = self
             .slots
@@ -406,11 +547,36 @@ impl RaftClient {
         if !self.servers.contains(&source) {
             return argument(format!("Reply from non-server {source}"));
         }
+        match message.body() {
+            RaftBody::RegisterReply {
+                sequence,
+                session,
+                leader_hint,
+            } => {
+                return self.on_register_reply(context, source, *sequence, *session, *leader_hint);
+            }
+            RaftBody::ClientReply {
+                sequence,
+                expired: true,
+                ..
+            } => return self.on_session_expired(context, *sequence),
+            RaftBody::ClientReply {
+                sequence,
+                applied,
+                leader_hint,
+                ..
+            } if self.keep_alive_sequence != 0 && *sequence == self.keep_alive_sequence => {
+                self.on_keep_alive_reply(source, *sequence, *applied, *leader_hint);
+                return Ok(());
+            }
+            _ => {}
+        }
         let (reply_sequence, success, hint) = match message.body() {
             RaftBody::ClientReply {
                 sequence,
                 applied,
                 leader_hint,
+                ..
             } => {
                 if *applied {
                     self.unanswered.remove(sequence);
@@ -588,6 +754,7 @@ impl RaftClient {
                 } else {
                     0
                 },
+                session: self.session,
             }
         }
         .checked()?;
@@ -595,8 +762,166 @@ impl RaftClient {
         context.start_timer(&timer, self.policy.timeout)
     }
 
+    /// Whether the client performs operations now: from its start tick, unless it stopped; and, with a session
+    /// policy, only while it holds a session.
     fn working(&self) -> bool {
-        self.begun
+        self.begun && !self.stopped && (self.policy.session.is_none() || self.session != 0)
+    }
+
+    /// ADR-0023: starts a registration; operations wait until it succeeds.
+    fn register(&mut self, context: &mut Context<'_>) -> Result<()> {
+        self.registering = true;
+        self.register_attempts = 0;
+        self.register_sequence = 0;
+        self.send_registration(context)
+    }
+
+    /// Sends a registration attempt, with a new number, to the guessed leader.
+    fn send_registration(&mut self, context: &mut Context<'_>) -> Result<()> {
+        self.register_sequence = self.next_sequence;
+        self.next_sequence += 1;
+        self.register_target = self.guess;
+        self.register_attempts += 1;
+        let request = RaftBody::RegisterClient {
+            sequence: self.register_sequence,
+        }
+        .checked()?;
+        context.send(self.guess, request)?;
+        context.start_timer(REGISTER_TIMER, self.policy.timeout)
+    }
+
+    /// The first success of any attempt opens the session: the client resends what was outstanding, with new
+    /// numbers, and starts what waits. A refusal of the latest attempt sends another to the hint, or else to the next
+    /// server.
+    fn on_register_reply(
+        &mut self,
+        context: &mut Context<'_>,
+        source: NodeId,
+        sequence: i64,
+        session: i64,
+        hint: Option<NodeId>,
+    ) -> Result<()> {
+        if !self.registering {
+            return Ok(()); // an answer to a registration already settled
+        }
+        if session > 0 {
+            context.cancel_timer(REGISTER_TIMER)?;
+            self.registering = false;
+            self.session = session;
+            self.session_since = self.next_sequence;
+            self.guess = hint.expect("a registration is answered by its leader");
+            if self.register_attempts < 1 {
+                return argument("A registration took at least one request");
+            }
+            context.observe(RaftNote::SessionOpened {
+                session,
+                attempts: self.register_attempts,
+            });
+            let session_policy = self.policy.session.expect("a registering client has one");
+            if session_policy.keep_alive > 0 {
+                context.start_timer(KEEPALIVE_TIMER, session_policy.keep_alive)?;
+            }
+            let resend: Vec<usize> = self.slots.keys().copied().collect();
+            for slot in resend {
+                self.send(context, slot, true)?;
+            }
+            return self.fill(context);
+        }
+        if source != self.register_target || sequence != self.register_sequence {
+            return Ok(()); // a refusal of an attempt the client no longer waits on
+        }
+        context.cancel_timer(REGISTER_TIMER)?;
+        self.guess = match hint {
+            Some(hint) if self.servers.contains(&hint) => hint,
+            _ => self.after(source),
+        };
+        self.send_registration(context)
+    }
+
+    /// ADR-0023: the current session expired. The client forgets its keep-alive and its outstanding requests'
+    /// numbers, and stops or registers again. An answer about an older session changes nothing.
+    fn on_session_expired(&mut self, context: &mut Context<'_>, sequence: i64) -> Result<()> {
+        if self.session == 0 || sequence < self.session_since {
+            return Ok(());
+        }
+        context.observe(RaftNote::SessionLost {
+            session: self.session,
+        });
+        self.session = 0;
+        self.keep_alive_sequence = 0;
+        context.cancel_timer(KEEPALIVE_TIMER)?;
+        self.unanswered.clear();
+        let timers: Vec<String> = self
+            .slots
+            .values()
+            .map(|outstanding| self.timer_of(outstanding))
+            .collect();
+        for timer in timers {
+            context.cancel_timer(&timer)?;
+        }
+        let session_policy = self
+            .policy
+            .session
+            .expect("a client with a session has a policy");
+        if session_policy.after_expiry == AfterExpiry::Stop {
+            self.stopped = true;
+            let positions: Vec<usize> = self.slots.values().map(|o| o.operation).collect();
+            for position in positions {
+                self.abandon(context, position);
+            }
+            self.slots.clear();
+            self.abandon_waiting(context);
+            Ok(())
+        } else {
+            self.register(context)
+        }
+    }
+
+    /// Each interval: if the last keep-alive went unanswered and the guess has not moved since, the next server
+    /// becomes the guess; with nothing outstanding, a new keep-alive goes to the guess.
+    fn keep_alive(&mut self, context: &mut Context<'_>) -> Result<()> {
+        let session_policy = self.policy.session.expect("a keeping client has a policy");
+        context.start_timer(KEEPALIVE_TIMER, session_policy.keep_alive)?;
+        if self.keep_alive_sequence != 0 && self.guess == self.keep_alive_target {
+            self.guess = self.after(self.keep_alive_target);
+        }
+        self.keep_alive_sequence = 0;
+        if !self.slots.is_empty() {
+            return Ok(());
+        }
+        self.keep_alive_sequence = self.next_sequence;
+        self.next_sequence += 1;
+        self.unanswered.insert(self.keep_alive_sequence); // the floor waits for it (ADR-0022, corrected before v1.19)
+        self.keep_alive_target = self.guess;
+        let request = RaftBody::ClientRequest {
+            sequence: self.keep_alive_sequence,
+            command: KEEPALIVE.to_string(),
+            floor: 0,
+            session: self.session,
+        }
+        .checked()?;
+        context.send(self.guess, request)
+    }
+
+    /// A refusal of the latest keep-alive moves the guess to the hint, or else to the next server, unless it moved
+    /// already. A success, or a refusal from the server it went to, answers it: its number no longer holds the floor.
+    fn on_keep_alive_reply(
+        &mut self,
+        source: NodeId,
+        sequence: i64,
+        applied: bool,
+        hint: Option<NodeId>,
+    ) {
+        if applied || source == self.keep_alive_target {
+            self.unanswered.remove(&sequence); // answered: applied, or refused where it went and not sent again
+        }
+        self.keep_alive_sequence = 0;
+        if !applied && source == self.keep_alive_target && self.guess == self.keep_alive_target {
+            self.guess = match hint {
+                Some(hint) if self.servers.contains(&hint) => hint,
+                _ => self.after(source),
+            };
+        }
     }
 
     fn abandon(&mut self, context: &mut Context<'_>, position: usize) {
@@ -604,6 +929,15 @@ impl RaftClient {
         context.observe(RaftNote::CommandAbandoned {
             command: self.operations[position].clone(),
         });
+    }
+
+    /// Gives up every operation not started yet.
+    fn abandon_waiting(&mut self, context: &mut Context<'_>) {
+        while self.next_operation < self.operations.len() {
+            let position = self.next_operation;
+            self.next_operation += 1;
+            self.abandon(context, position);
+        }
     }
 
     /// `request` with a window of 1, as before ADR-0022; else one timer per slot.

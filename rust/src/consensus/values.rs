@@ -74,13 +74,15 @@ impl fmt::Display for RaftState {
 
 /// A client request's identity (ADR-0016): its client and number, and since ADR-0022 the client's acknowledged
 /// `floor` when it sent this copy: the lowest number among its writes still without a success reply, or 0 for none.
-/// It prints as `n6#3, floor=2`, and only when set; [`RequestId::identity`] names the request itself, whatever floor
-/// a copy carried. Registered sessions (ADR-0023), predecessors (ADR-0028), and seen indexes (ADR-0036) come with the
-/// milestones that port them (ADR-0041); until then each is Java's 0 or empty, which its `toString` omits, and the
-/// order is Java's: client, then number, then floor.
+/// Since ADR-0023 a request names its client's registered `session`, the index of its registration entry, or 0 for
+/// the implicit session every client has. It prints as `n7#3, session=2, floor=2`, each part only when set;
+/// [`RequestId::identity`] names the request itself, whatever floor a copy carried. Predecessors (ADR-0028) and seen
+/// indexes (ADR-0036) come with the milestones that port them (ADR-0041); until then each is Java's 0 or empty, which
+/// its `toString` omits. The order is Java's: client, session, number, then floor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct RequestId {
     client: NodeId,
+    session: i64,
     sequence: i64,
     floor: i64,
 }
@@ -92,15 +94,36 @@ impl RequestId {
 
     /// A request that carries its client's acknowledged floor (ADR-0022).
     pub fn with_floor(client: NodeId, sequence: i64, floor: i64) -> Result<RequestId> {
+        RequestId::in_session(client, sequence, floor, 0)
+    }
+
+    /// A request in a registered session (ADR-0023), 0 for the implicit one, with Java's checks in its order.
+    pub fn in_session(
+        client: NodeId,
+        sequence: i64,
+        floor: i64,
+        session: i64,
+    ) -> Result<RequestId> {
         if sequence < 1 {
             return argument("Sequence numbers start at 1");
         }
         require_floor(sequence, floor)?;
+        if session < 0 {
+            return argument(format!(
+                "A session is 0 (implicit) or the index that registered it, not {session}"
+            ));
+        }
         Ok(RequestId {
             client,
+            session,
             sequence,
             floor,
         })
+    }
+
+    /// The registered session the request is in, or 0 for its client's implicit one (ADR-0023).
+    pub fn session(&self) -> i64 {
+        self.session
     }
 
     pub fn client(&self) -> NodeId {
@@ -116,7 +139,7 @@ impl RequestId {
         self.floor
     }
 
-    /// The request itself, whatever floor this copy carried: client and number.
+    /// The request itself, whatever floor this copy carried: client, session, and number.
     pub fn identity(&self) -> RequestId {
         RequestId { floor: 0, ..*self }
     }
@@ -134,6 +157,9 @@ fn require_floor(sequence: i64, floor: i64) -> Result<()> {
 impl fmt::Display for RequestId {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}#{}", self.client, self.sequence)?;
+        if self.session != 0 {
+            write!(f, ", session={}", self.session)?;
+        }
         if self.floor != 0 {
             write!(f, ", floor={}", self.floor)?;
         }
@@ -142,14 +168,16 @@ impl fmt::Display for RequestId {
 }
 
 /// One log entry: the term its leader appended it in, its command, the client request it came from, if any
-/// (ADR-0016), and for a configuration entry its membership (ADR-0021). Times come with the milestone that adds them
-/// (ADR-0041).
+/// (ADR-0016), and for a configuration entry its membership (ADR-0021). With a session timeout (ADR-0023) the leader
+/// stamps each entry with the tick it appended it at: `time`, 0 for none, printed only when set. A registration entry
+/// carries its client's request in no session; a keep-alive entry a request in a session.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LogEntry {
     term: i64,
     command: String,
     request: Option<RequestId>,
     membership: Option<Membership>,
+    time: i64,
 }
 
 impl LogEntry {
@@ -187,12 +215,33 @@ impl LogEntry {
                 "A configuration entry has command {CONFIG} and no client request"
             ));
         }
+        if command == REGISTER && request.is_none_or(|request| request.session() != 0) {
+            return argument("A registration entry has the client's request, in no session");
+        }
+        if command == KEEPALIVE && request.is_none_or(|request| request.session() == 0) {
+            return argument("A keep-alive entry has a request in a session");
+        }
         Ok(LogEntry {
             term,
             command,
             request,
             membership,
+            time: 0,
         })
+    }
+
+    /// The same entry stamped with the tick its leader appended it at (ADR-0023).
+    pub fn at(mut self, tick: i64) -> Result<LogEntry> {
+        if tick < 0 {
+            return argument("An entry's time is 0 (none) or the tick its leader appended it at");
+        }
+        self.time = tick;
+        Ok(self)
+    }
+
+    /// The tick its leader appended it at, or 0 without a session timeout (ADR-0023).
+    pub fn time(&self) -> i64 {
+        self.time
     }
 
     pub fn term(&self) -> i64 {
@@ -221,6 +270,9 @@ impl fmt::Display for LogEntry {
         }
         if let Some(membership) = &self.membership {
             write!(f, ", membership={membership}")?;
+        }
+        if self.time != 0 {
+            write!(f, ", time={}", self.time)?;
         }
         f.write_str("]")
     }
@@ -593,13 +645,14 @@ impl RaftConfig {
     }
 
     /// True when every option this configuration turns on is one the port runs (ADR-0041): PreVote (v1.1),
-    /// CheckQuorum (v1.2), whole snapshots (v1.9), and the vote lease (v1.10) so far.
+    /// CheckQuorum (v1.2), whole snapshots (v1.9), the vote lease (v1.10), and session expiry (v1.12) so far.
     pub fn is_ported(&self) -> bool {
         RaftConfig {
             pre_vote: false,
             check_quorum: false,
             snapshot_threshold: 0,
             vote_lease: false,
+            session_timeout: 0,
             ..*self
         }
         .is_core()
@@ -757,7 +810,8 @@ pub enum RaftNote {
         membership: Option<Membership>,
     },
     /// A server applied the entry at `index`: it ran the command unless the entry's request was a duplicate its
-    /// session had already executed (ADR-0016); a configuration entry's with its membership (ADR-0021).
+    /// session had already executed (ADR-0016), or `expired`, in a session it had no record of (ADR-0023); a
+    /// configuration entry's with its membership (ADR-0021), and the entry's time, 0 for none (ADR-0023).
     Applied {
         index: i64,
         term: i64,
@@ -765,6 +819,25 @@ pub enum RaftNote {
         request: Option<RequestId>,
         duplicate: bool,
         membership: Option<Membership>,
+        expired: bool,
+        time: i64,
+    },
+    /// A server expired `client`'s registered `session` just before applying the entry at `index` (ADR-0023): its
+    /// last activity was earlier than that entry's time minus the session timeout. Evictions (ADR-0030) come with
+    /// their milestone.
+    SessionExpired {
+        index: i64,
+        client: NodeId,
+        session: i64,
+    },
+    /// A client's registration opened `session` after `attempts` requests (ADR-0023).
+    SessionOpened {
+        session: i64,
+        attempts: i32,
+    },
+    /// A client was told its `session` expired (ADR-0023).
+    SessionLost {
+        session: i64,
     },
     /// A server now follows `membership`, from the configuration entry at `index`, or the snapshot's or bootstrap's
     /// (ADR-0021).
@@ -932,6 +1005,8 @@ impl fmt::Display for RaftNote {
                 request,
                 duplicate,
                 membership,
+                expired,
+                time,
             } => {
                 write!(
                     f,
@@ -940,11 +1015,29 @@ impl fmt::Display for RaftNote {
                 if let Some(request) = request {
                     write!(f, ", request={request}, duplicate={duplicate}")?;
                 }
+                if *expired {
+                    f.write_str(", expired=true")?;
+                }
                 if let Some(membership) = membership {
                     write!(f, ", membership={membership}")?;
                 }
+                if *time != 0 {
+                    write!(f, ", time={time}")?;
+                }
                 f.write_str("]")
             }
+            RaftNote::SessionExpired {
+                index,
+                client,
+                session,
+            } => write!(
+                f,
+                "SessionExpired[index={index}, client={client}, session={session}]"
+            ),
+            RaftNote::SessionOpened { session, attempts } => {
+                write!(f, "SessionOpened[session={session}, attempts={attempts}]")
+            }
+            RaftNote::SessionLost { session } => write!(f, "SessionLost[session={session}]"),
             RaftNote::MembershipAdopted { index, membership } => {
                 write!(
                     f,
@@ -1050,18 +1143,33 @@ pub enum RaftBody {
     ClientCommand {
         command: String,
     },
-    /// A client on the network asks for a write (ADR-0016), with its acknowledged floor, 0 for none (ADR-0022);
-    /// sessions, predecessors, and seen indexes come later (ADR-0041).
+    /// A client on the network asks for a write (ADR-0016), with its acknowledged floor, 0 for none (ADR-0022), in
+    /// its registered session, 0 for none (ADR-0023); predecessors and seen indexes come later (ADR-0041).
     ClientRequest {
         sequence: i64,
         command: String,
         floor: i64,
+        session: i64,
     },
     /// A server's answer to a client request: applied by the leader that names itself, or refused with the leader
-    /// the server knows.
+    /// the server knows. `expired` (ADR-0023) is Figure 6.1's `SESSION_EXPIRED`: the leader that appended the
+    /// request found no record of its session, so it did not run.
     ClientReply {
         sequence: i64,
         applied: bool,
+        leader_hint: Option<NodeId>,
+        expired: bool,
+    },
+    /// A client asks to register (ADR-0023; Ongaro 2014, Figure 6.1); `sequence` tells this attempt's answer from
+    /// another's.
+    RegisterClient {
+        sequence: i64,
+    },
+    /// The answer: the session the leader that appended the registration opened, the entry's index, with itself as
+    /// hint; or a refusal, session 0, with the leader the server knows.
+    RegisterReply {
+        sequence: i64,
+        session: i64,
         leader_hint: Option<NodeId>,
     },
     /// A client reads a key in a mode (ADR-0018); seen indexes (ADR-0036) come later.
@@ -1127,6 +1235,8 @@ impl RaftBody {
             | RaftBody::ClientCommand { .. }
             | RaftBody::ClientRequest { .. }
             | RaftBody::ClientReply { .. }
+            | RaftBody::RegisterClient { .. }
+            | RaftBody::RegisterReply { .. }
             | RaftBody::ClientQuery { .. }
             | RaftBody::QueryReply { .. } => 0,
         }
@@ -1235,15 +1345,21 @@ impl RaftBody {
                 sequence,
                 command,
                 floor,
+                session,
             } => {
                 if *sequence < 1 {
                     return argument("Sequence numbers start at 1");
                 }
                 require_floor(*sequence, *floor)?;
+                if *session < 0 {
+                    return argument(format!(
+                        "A session is 0 (none) or the index that registered it, not {session}"
+                    ));
+                }
                 if server_made(command) {
                     return argument(format!("Only servers make {command} entries"));
                 }
-                if command == KEEPALIVE {
+                if command == KEEPALIVE && *session == 0 {
                     return argument("Only a registered client keeps its session alive");
                 }
             }
@@ -1251,12 +1367,38 @@ impl RaftBody {
                 sequence,
                 applied,
                 leader_hint,
+                expired,
             } => {
                 if *sequence < 1 {
                     return argument("Sequence numbers start at 1");
                 }
-                if *applied && leader_hint.is_none() {
+                if (*applied || *expired) && leader_hint.is_none() {
                     return argument("An applied or expired request is answered by its leader");
+                }
+                if *applied && *expired {
+                    return argument("A request in an expired session is not applied");
+                }
+            }
+            RaftBody::RegisterClient { sequence } => {
+                if *sequence < 1 {
+                    return argument("Sequence numbers start at 1");
+                }
+            }
+            RaftBody::RegisterReply {
+                sequence,
+                session,
+                leader_hint,
+            } => {
+                if *sequence < 1 {
+                    return argument("Sequence numbers start at 1");
+                }
+                if *session < 0 {
+                    return argument(
+                        "A session is the index that registered it, or 0 for a refusal",
+                    );
+                }
+                if *session > 0 && leader_hint.is_none() {
+                    return argument("A registration is answered by its leader");
                 }
             }
             RaftBody::ClientQuery { sequence, key, .. } => {
@@ -1349,8 +1491,12 @@ impl fmt::Display for RaftBody {
                 sequence,
                 command,
                 floor,
+                session,
             } => {
                 write!(f, "ClientRequest[sequence={sequence}, command={command}")?;
+                if *session != 0 {
+                    write!(f, ", session={session}")?;
+                }
                 if *floor != 0 {
                     write!(f, ", floor={floor}")?;
                 }
@@ -1360,9 +1506,21 @@ impl fmt::Display for RaftBody {
                 sequence,
                 applied,
                 leader_hint,
+                expired,
             } => write!(
                 f,
-                "ClientReply[sequence={sequence}, applied={applied}, leaderHint={}]",
+                "ClientReply[sequence={sequence}, applied={applied}, leaderHint={}{}]",
+                Named(*leader_hint),
+                if *expired { ", expired=true" } else { "" }
+            ),
+            RaftBody::RegisterClient { sequence } => write!(f, "RegisterClient[sequence={sequence}]"),
+            RaftBody::RegisterReply {
+                sequence,
+                session,
+                leader_hint,
+            } => write!(
+                f,
+                "RegisterReply[sequence={sequence}, session={session}, leaderHint={}]",
                 Named(*leader_hint)
             ),
             RaftBody::ClientQuery {

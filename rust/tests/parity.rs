@@ -158,8 +158,8 @@ fn r4_demos_check_their_options_as_in_java() {
             "Expected prevote=on or prevote=off but got prevote=maybe",
         ),
         (
-            &["partition", "majority-leader", "leasevote=on", "expiry=60"],
-            "Not yet ported to Rust: partition majority-leader expiry=60 (ADR-0041); the Java program runs it.",
+            &["partition", "majority-leader", "leasevote=on", "batchreads=on"],
+            "Not yet ported to Rust: partition majority-leader batchreads=on (ADR-0041); the Java program runs it.",
         ),
         (
             &["stale-leader", "prevote=on", "checkquorum=on", "disk=4"],
@@ -240,8 +240,8 @@ fn the_client_demo_checks_its_options_as_in_java() {
             "Expected prevote=on or prevote=off but got prevote=maybe",
         ),
         (
-            &["client", "at-most-once", "expiry=60"],
-            "Not yet ported to Rust: client at-most-once expiry=60 (ADR-0041); the Java program runs it.",
+            &["client", "at-most-once", "batchreads=on"],
+            "Not yet ported to Rust: client at-most-once batchreads=on (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -443,8 +443,8 @@ fn the_membership_demo_checks_its_options_as_in_java() {
             "Not yet ported to Rust: membership replace-joint (ADR-0041); the Java program runs it.",
         ),
         (
-            &["membership", "add", "expiry=60"],
-            "Not yet ported to Rust: membership add expiry=60 (ADR-0041); the Java program runs it.",
+            &["membership", "add", "batchreads=on"],
+            "Not yet ported to Rust: membership add batchreads=on (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -550,4 +550,81 @@ fn the_pipeline_and_readers_demos_check_their_options_as_in_java() {
 #[test]
 fn pipeline_with_fifo_off_is_the_default() {
     check(&["pipeline", "4", "fifo=off"], "pipeline-4.trace");
+}
+
+/// R12 (ADR-0023): registered clients, one cut off longer than the session timeout, that stops after the expiry.
+#[test]
+fn sessions_stop() {
+    check(&["sessions", "stop"], "sessions-stop.trace");
+}
+
+/// R12 (ADR-0023): the cut-off client registers again after the expiry and resends what it had outstanding.
+#[test]
+fn sessions_reregister() {
+    check(&["sessions", "reregister"], "sessions-reregister.trace");
+}
+
+/// The demo's default timeout is 60, so naming it changes nothing; `retried=off` and `maxsessions=0` are the
+/// defaults too.
+#[test]
+fn sessions_defaults_named() {
+    check(
+        &[
+            "sessions",
+            "stop",
+            "expiry=60",
+            "retried=off",
+            "maxsessions=0",
+        ],
+        "sessions-stop.trace",
+    );
+}
+
+/// The sessions demo refuses what Java refuses, with the same messages, and names retried session requests and a
+/// bound on open sessions (ADR-0030) as not yet ported.
+#[test]
+fn the_sessions_demo_checks_its_options_as_in_java() {
+    for (args, message) in [
+        (
+            &["sessions"][..],
+            "The sessions demo needs stop or reregister",
+        ),
+        (
+            &["sessions", "later"],
+            "Expected stop or reregister but got later",
+        ),
+        (
+            &["sessions", "stop", "retried=maybe"],
+            "Expected retried=on or retried=off but got retried=maybe",
+        ),
+        (
+            &["sessions", "stop", "maxsessions=-1"],
+            "The bound on open sessions is 0 (none) or a number of sessions, not -1",
+        ),
+        (
+            &["sessions", "stop", "expiry=-1"],
+            "The session timeout is 0 (never) or a number of ticks",
+        ),
+        (
+            &["sessions", "reregister", "retried=on"],
+            "Not yet ported to Rust: sessions reregister retried=on (ADR-0041); the Java program runs it.",
+        ),
+        (
+            &["sessions", "reregister", "maxsessions=4"],
+            "Not yet ported to Rust: sessions reregister maxsessions=4 (ADR-0041); the Java program runs it.",
+        ),
+        (
+            &["sessions", "stop", "batchreads=on"],
+            "Not yet ported to Rust: sessions stop batchreads=on (ADR-0041); the Java program runs it.",
+        ),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(Some(2), output.status.code(), "{args:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
+        assert!(output.stdout.is_empty());
+    }
 }

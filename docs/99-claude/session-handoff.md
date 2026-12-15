@@ -18,8 +18,9 @@ in `rust/`); R1, the engine, R2, the network and `flood`, R3, the Raft
 core and `raft`, R4, `replicate`, `partition`, and `stale-leader`, R5,
 PreVote and CheckQuorum, R6, clients on the network and `client`, R7, reads
 at the leader and `stale-read`, R8, leadership transfer and `handover`, R9,
-snapshots and `catch-up`, R10, membership changes and `membership`, and R11,
-client features, `pipeline`, and `readers`, are done
+snapshots and `catch-up`, R10, membership changes and `membership`, R11,
+client features, `pipeline`, and `readers`, and R12, session expiry and
+`sessions`, are done
 ([R3 journal](../07-journal/2026-12-14-r3-rust-raft.md),
 [R4 journal](../07-journal/2026-12-14-r4-rust-replication.md),
 [R5 journal](../07-journal/2026-12-14-r5-rust-prevote-checkquorum.md),
@@ -28,8 +29,9 @@ client features, `pipeline`, and `readers`, are done
 [R8 journal](../07-journal/2026-12-14-r8-rust-transfer.md),
 [R9 journal](../07-journal/2026-12-14-r9-rust-snapshots.md),
 [R10 journal](../07-journal/2026-12-15-r10-rust-membership.md),
-[R11 journal](../07-journal/2026-12-15-r11-rust-client-features.md)); R12,
-session expiry (v1.12, `sessions`), is next. CI has a second job, `rust-port`; the last two
+[R11 journal](../07-journal/2026-12-15-r11-rust-client-features.md),
+[R12 journal](../07-journal/2026-12-15-r12-rust-session-expiry.md)); R13,
+lease reads with clocks that drift (v1.13, `drift`), is next. CI has a second job, `rust-port`; the last two
 GitHub runs never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a

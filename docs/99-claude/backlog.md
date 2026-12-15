@@ -330,8 +330,9 @@ plans record.
   CheckQuorum), R6 (clients on the network, `client`), R7 (reads at the
   leader, `stale-read`), R8 (leadership transfer, `handover`), R9
   (snapshots and log compaction, `catch-up`), R10 (membership changes,
-  `membership`), and R11 (client features, `pipeline`, `readers`) done; next
-  R12, session expiry (v1.12, `sessions`), then the
+  `membership`), R11 (client features, `pipeline`, `readers`), and R12
+  (session expiry, `sessions`) done; next R13, lease reads with clocks that
+  drift (v1.13, `drift`), then the
   later options in build order.
 
 ## Open owner and course items

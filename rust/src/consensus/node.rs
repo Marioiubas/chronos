@@ -2,17 +2,18 @@
 //! entries, as Java's `RaftNode` does them, with PreVote (ADR-0012), CheckQuorum (ADR-0013), and clients on the
 //! network with implicit sessions (ADR-0016), their reads at the leader, `LOCAL` or `READ_INDEX` (ADR-0018),
 //! leadership transfer (ADR-0019), whole snapshots (ADR-0020), membership changes one server at a time with the
-//! vote lease (ADR-0021), and sessions with floors and reads at followers (ADR-0022). The methods keep the Java names
-//! and order so the two can be read side by side; the other options (snapshots in chunks or anchored, joint consensus
-//! and catching up ahead, registered sessions, lease, batched, and serializable reads, disks) come with the milestones
-//! that port them (ADR-0041).
+//! vote lease (ADR-0021), sessions with floors and reads at followers (ADR-0022), and registered sessions that expire
+//! by the log's time (ADR-0023). The methods keep the Java names and order so the two can be read side by side; the
+//! other options (snapshots in chunks or anchored, joint consensus and catching up ahead, a bound on sessions, lease,
+//! batched, and serializable reads, disks) come with the milestones that port them (ADR-0041).
 
 use super::invariants::AppliedState;
+use super::sessions::{Sessions, Verdict};
 use super::snapshot::Snapshot;
 use super::values::{
     apply_command, snapshot_note, transfer_note, AbortReason, ChangeRefusal, LogEntry, LogPosition,
     Membership, MembershipChange, Raft, RaftBody, RaftConfig, RaftNote, RaftState, ReadMode,
-    RequestId, Role, SnapshotEvent, TransferRefusal, NOOP,
+    RequestId, Role, SnapshotEvent, TransferRefusal, NOOP, REGISTER,
 };
 use crate::core::{NodeId, SimTime};
 use crate::error::{argument, exact, state, Result};
@@ -103,12 +104,10 @@ pub struct RaftNode {
     /// How many commands the snapshot had executed; 0 without one.
     snapshot_executed: i64,
     values: BTreeMap<String, String>,
-    /// ADR-0016: the numbers each client's implicit session has executed, part of the state machine, so that a
-    /// retry with the same number is ignored; since ADR-0022 only numbers at or above the session's floor, every one
-    /// below it counting as executed. Registered sessions (ADR-0023) come later.
-    sessions: BTreeMap<NodeId, BTreeSet<i64>>,
-    /// The floor of each session that has one (ADR-0022).
-    floors: BTreeMap<NodeId, i64>,
+    /// ADR-0016: the numbers each client's session has executed, part of the state machine, so that a retry with
+    /// the same number is ignored; since ADR-0022 only numbers at or above the session's floor, every one below it
+    /// counting as executed; since ADR-0023 registered sessions too, which can expire.
+    sessions: Sessions,
     /// The last time this server heard from a leader, by its own clock.
     last_leader_contact: Option<SimTime>,
     // Leader state.
@@ -194,8 +193,7 @@ impl RaftNode {
             state_machine: Vec::new(),
             snapshot_executed: 0,
             values: BTreeMap::new(),
-            sessions: BTreeMap::new(),
-            floors: BTreeMap::new(),
+            sessions: Sessions::default(),
             last_leader_contact: None,
             next_index: BTreeMap::new(),
             match_index: BTreeMap::new(),
@@ -288,15 +286,24 @@ impl RaftNode {
     pub fn applied_state(&self) -> AppliedState {
         AppliedState {
             values: self.values.clone(),
-            sessions: self.sessions.clone(),
-            floors: self.floors.clone(),
+            sessions: self.sessions.executed(),
+            floors: self.sessions.floors(),
+            registered: self
+                .sessions
+                .registered()
+                .expect("open sessions are valid snapshot records"),
             executed: self.executed_count(),
         }
     }
 
     /// The most numbers any session keeps (ADR-0022): with floors, about the client's window.
     pub fn largest_session(&self) -> usize {
-        self.sessions.values().map(BTreeSet::len).max().unwrap_or(0)
+        self.sessions.largest()
+    }
+
+    /// How many registered client sessions this server's state machine has open (ADR-0023).
+    pub fn live_sessions(&self) -> usize {
+        self.sessions.live()
     }
 
     /// The index of the configuration entry the membership comes from, the snapshot's, or 0 (ADR-0021).
@@ -429,8 +436,10 @@ impl RaftNode {
                 sequence,
                 command,
                 floor,
+                session,
             } => {
-                return self.on_client_request(context, sender, *sequence, command, *floor);
+                let request = RequestId::in_session(sender, *sequence, *floor, *session)?;
+                return self.on_client_request(context, request, command);
             }
             RaftBody::ClientQuery {
                 sequence,
@@ -439,10 +448,14 @@ impl RaftNode {
             } => {
                 return self.on_client_query(context, sender, *sequence, key, *mode);
             }
+            RaftBody::RegisterClient { sequence } => {
+                return self.on_register_client(context, sender, *sequence);
+            }
             RaftBody::ClientCommand { .. }
             | RaftBody::TransferLeadership { .. }
             | RaftBody::Change(_)
             | RaftBody::ClientReply { .. }
+            | RaftBody::RegisterReply { .. }
             | RaftBody::QueryReply { .. } => {
                 return argument(format!("Not a Raft message: {body}"));
             }
@@ -543,6 +556,8 @@ impl RaftNode {
             | RaftBody::Change(_)
             | RaftBody::ClientRequest { .. }
             | RaftBody::ClientReply { .. }
+            | RaftBody::RegisterClient { .. }
+            | RaftBody::RegisterReply { .. }
             | RaftBody::ClientQuery { .. }
             | RaftBody::QueryReply { .. } => unreachable!("client messages are handled above"),
         }
@@ -841,24 +856,46 @@ impl RaftNode {
     fn on_client_request(
         &mut self,
         context: &mut Context<'_>,
-        client: NodeId,
-        sequence: i64,
+        request: RequestId,
         command: &str,
-        floor: i64,
     ) -> Result<()> {
+        let client = request.client();
         if self.servers.contains(&client) {
             return argument(format!("Client request from server {client}"));
         }
         if !self.accepts_clients() {
             let reply = RaftBody::ClientReply {
-                sequence,
+                sequence: request.sequence(),
                 applied: false,
+                leader_hint: self.hint(),
+                expired: false,
+            };
+            return self.send(context, client, reply);
+        }
+        self.append_command(context, command, Some(request))?;
+        self.replicate_to_all(context)
+    }
+
+    /// ADR-0023 (Figure 6.1): a leader appends the registration; anyone else refuses with its hint.
+    fn on_register_client(
+        &mut self,
+        context: &mut Context<'_>,
+        client: NodeId,
+        sequence: i64,
+    ) -> Result<()> {
+        if self.servers.contains(&client) {
+            return argument(format!("Registration from server {client}"));
+        }
+        if !self.accepts_clients() {
+            let reply = RaftBody::RegisterReply {
+                sequence,
+                session: 0,
                 leader_hint: self.hint(),
             };
             return self.send(context, client, reply);
         }
-        let id = RequestId::with_floor(client, sequence, floor)?;
-        self.append_command(context, command, Some(id))?;
+        let request = RequestId::new(client, sequence)?;
+        self.append_command(context, REGISTER, Some(request))?;
         self.replicate_to_all(context)
     }
 
@@ -1611,8 +1648,18 @@ impl RaftNode {
     }
 
     /// Appends an entry of this term, notes it, and commits it at once if this leader alone is a majority; a
-    /// configuration entry's membership takes effect at once (ADR-0021).
+    /// configuration entry's membership takes effect at once (ADR-0021). With a session timeout, the entry carries
+    /// this leader's reading, or the time of the entry before it if that is later, so the log's time never runs
+    /// backwards (ADR-0023, ADR-0024).
     fn append_as_leader(&mut self, context: &mut Context<'_>, entry: LogEntry) -> Result<()> {
+        let entry = if self.config.session_timeout > 0 {
+            let now = i64::try_from(context.now()?.ticks())
+                .map_err(|_| crate::error::Error::State("A tick beyond i64".into()))?;
+            let tick = now.max(self.last_time());
+            entry.at(tick)?
+        } else {
+            entry
+        };
         let membership = entry.membership().cloned();
         context.observe(RaftNote::Appended {
             index: self.last_index() + 1,
@@ -1630,6 +1677,15 @@ impl RaftNode {
             });
         }
         self.advance_commit_index(context)
+    }
+
+    /// The time of the last entry, or of the snapshot's last entry once the log is empty; 0 without either.
+    fn last_time(&self) -> i64 {
+        match (self.log.last(), &self.snapshot) {
+            (Some(entry), _) => entry.time(),
+            (None, Some(snapshot)) => snapshot.time(),
+            (None, None) => 0,
+        }
     }
 
     /// To every server this leader replicates to: the other members, and its learner (ADR-0021).
@@ -1741,19 +1797,46 @@ impl RaftNode {
         Ok(())
     }
 
-    /// Apply committed entries in index order to the state machine, noting each. A request its client's session has
-    /// already executed, or that lies below the session's floor, is ignored (ADR-0016, ADR-0022). The leader that appended a request's entry, which is an entry of its
-    /// own term, answers the client. Then compact, if the threshold is reached (ADR-0020).
+    /// Apply committed entries in index order to the state machine, noting each. First the registered sessions the
+    /// entry's time leaves idle too long expire (ADR-0023). A registration opens its client's session, unless it is
+    /// a copy of the registration of a session still open, which it then names (ADR-0030). A request its session has
+    /// already executed, or that lies below the session's floor, is ignored (ADR-0016, ADR-0022); one in a session
+    /// without a record does not run. The leader that appended a request's entry, which is an entry of its own term,
+    /// answers the client. Then compact, if the threshold is reached (ADR-0020).
     fn apply(&mut self, context: &mut Context<'_>) -> Result<()> {
         while self.last_applied < self.commit_index {
             self.last_applied += 1;
             let index = self.last_applied;
             let entry = self.entry_at(index)?.clone();
-            let runs = match entry.request() {
-                Some(request) => self.execute(request),
-                None => true,
-            };
-            if runs {
+            let expired = self
+                .sessions
+                .expire(entry.time(), self.config.session_timeout);
+            for (session, client) in expired {
+                if session < 1 || session >= index {
+                    return argument(format!(
+                        "A session opened at an index below the one that expires it, not {session} at {index}"
+                    ));
+                }
+                context.observe(RaftNote::SessionExpired {
+                    index,
+                    client,
+                    session,
+                });
+            }
+            let mut verdict = Verdict::Runs;
+            let mut session = 0;
+            if entry.command() == REGISTER {
+                let Some(request) = entry.request() else {
+                    return state("A registration entry has the client's request, in no session");
+                };
+                session = self.sessions.register(index, request, entry.time())?;
+                if session != index {
+                    verdict = Verdict::Duplicate;
+                }
+            } else if let Some(request) = entry.request() {
+                verdict = self.sessions.execute(request, entry.time(), index);
+            }
+            if verdict == Verdict::Runs {
                 self.state_machine.push(entry.command().to_string());
                 apply_command(&mut self.values, entry.command());
             }
@@ -1762,15 +1845,27 @@ impl RaftNode {
                 term: entry.term(),
                 command: entry.command().to_string(),
                 request: entry.request(),
-                duplicate: !runs,
+                duplicate: verdict == Verdict::Duplicate,
                 membership: entry.membership().cloned(),
+                expired: verdict == Verdict::Expired,
+                time: entry.time(),
             });
             if let Some(request) = entry.request() {
                 if self.role == Role::Leader && entry.term() == self.current_term {
-                    let reply = RaftBody::ClientReply {
-                        sequence: request.sequence(),
-                        applied: true,
-                        leader_hint: Some(context.self_id()),
+                    let leader = Some(context.self_id());
+                    let reply = if entry.command() == REGISTER {
+                        RaftBody::RegisterReply {
+                            sequence: request.sequence(),
+                            session,
+                            leader_hint: leader,
+                        }
+                    } else {
+                        RaftBody::ClientReply {
+                            sequence: request.sequence(),
+                            applied: verdict != Verdict::Expired,
+                            leader_hint: leader,
+                            expired: verdict == Verdict::Expired,
+                        }
                     };
                     self.send(context, request.client(), reply)?;
                 }
@@ -1780,17 +1875,11 @@ impl RaftNode {
         self.compact_if_due(context)
     }
 
-    /// Whether the request runs in its client's session: not below the floor nor already executed. Then the floor
-    /// rises to the one the request carried, a duplicate's included, and smaller numbers are forgotten (ADR-0022).
+    /// Whether the request runs in its client's session, recorded as at time and index 0: the floor logic of
+    /// ADR-0022 alone, for tests.
+    #[cfg(test)]
     pub(super) fn execute(&mut self, request: RequestId) -> bool {
-        let numbers = self.sessions.entry(request.client()).or_default();
-        let floor = self.floors.get(&request.client()).copied().unwrap_or(0);
-        let runs = request.sequence() >= floor && numbers.insert(request.sequence());
-        if request.floor() > floor {
-            numbers.retain(|number| *number >= request.floor());
-            self.floors.insert(request.client(), request.floor());
-        }
-        runs
+        self.sessions.execute(request, 0, 0) == Verdict::Runs
     }
 
     /// ADR-0020: once the snapshot threshold of entries were applied since the last snapshot, take one at the
@@ -1804,12 +1893,13 @@ impl RaftNode {
             self.last_applied,
             self.term_at(self.last_applied)?,
             self.values.clone(),
-            self.sessions.clone(),
+            self.sessions.executed(),
             self.executed_count(),
             self.configuration_at(self.last_applied)?,
-            0,
+            self.entry_at(self.last_applied)?.time(),
         )?
-        .with_floors(self.floors.clone())?;
+        .with_floors(self.sessions.floors())?
+        .with_registered(self.sessions.registered()?)?;
         self.snapshot_executed = taken.executed();
         let (index, term) = (taken.index(), taken.term());
         self.store_snapshot(Rc::new(taken))?;
@@ -1822,15 +1912,10 @@ impl RaftNode {
     fn load_snapshot_state(&mut self) {
         self.values.clear();
         self.sessions.clear();
-        self.floors.clear();
         self.state_machine.clear();
         if let Some(snapshot) = &self.snapshot {
             self.values.clone_from(snapshot.values());
-            self.sessions.clone_from(snapshot.sessions());
-            for client in snapshot.floors().keys() {
-                self.sessions.entry(*client).or_default();
-            }
-            self.floors.clone_from(snapshot.floors());
+            self.sessions.load(snapshot);
         }
         self.snapshot_executed = self
             .snapshot

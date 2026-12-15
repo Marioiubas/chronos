@@ -4,12 +4,15 @@
 //! transfer discipline (ADR-0019), state-machine safety, apply order, each request run at most once per incarnation (ADR-0016),
 //! snapshots taken at the last applied index with its term, and installed or restored with it (ADR-0020), and every read's
 //! value and, for a linearizable read, its freshness (ADR-0018) over the trace; log matching and leader completeness
-//! over the final logs; configuration discipline (ADR-0021); and equal state machines at equal applied indexes. The
-//! checks of notes the port does not make yet (registered sessions, what a client had seen, disks) come with the
-//! milestones that add those notes.
+//! over the final logs; configuration discipline (ADR-0021); session records (ADR-0023); and equal state machines at
+//! equal applied indexes. The checks of notes the port does not make yet (evictions, what a client had seen, disks)
+//! come with the milestones that add those notes.
 
 use super::reads::{ReadOutcome, Reads};
-use super::values::{LogEntry, Membership, Raft, RaftNote, RaftState, RequestId, Role, Text};
+use super::snapshot::RegisteredSession;
+use super::values::{
+    LogEntry, Membership, Raft, RaftNote, RaftState, RequestId, Role, Text, REGISTER,
+};
 use crate::core::{NodeId, SimTime};
 use crate::error::{argument, Result};
 use crate::network::TraceEvent;
@@ -49,14 +52,21 @@ pub fn violations(
                     request,
                     duplicate,
                     membership,
+                    expired,
+                    time: entry_time,
                 },
             ) => checker.on_applied(
                 *time,
                 *node,
                 *index,
-                LogEntry::of(*term, command.as_str(), *request, membership.clone())?,
+                LogEntry::of(*term, command.as_str(), *request, membership.clone())?
+                    .at(*entry_time)?,
                 *duplicate,
+                *expired,
             ),
+            TraceEvent::Observed(time, node, RaftNote::SessionExpired { index, session, .. }) => {
+                checker.on_session_expired(*time, *node, *index, *session)
+            }
             TraceEvent::Observed(
                 time,
                 node,
@@ -165,13 +175,14 @@ pub fn log_violations(
 }
 
 /// ADR-0034: a server's state machine as the final-state check compares it: the key-value state, the numbers each
-/// client's implicit session executed (ADR-0016), each session's floor (ADR-0022), and how many commands it executed.
-/// Registered sessions (ADR-0023) print empty until their milestone, as Java prints them for a server that saw none.
+/// client's implicit session executed (ADR-0016), each session's floor (ADR-0022), the registered sessions open
+/// (ADR-0023), and how many commands it executed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppliedState {
     pub values: BTreeMap<String, String>,
     pub sessions: BTreeMap<NodeId, BTreeSet<i64>>,
     pub floors: BTreeMap<NodeId, i64>,
+    pub registered: BTreeMap<i64, RegisteredSession>,
     pub executed: i64,
 }
 
@@ -195,12 +206,18 @@ impl fmt::Display for AppliedState {
             .iter()
             .map(|(client, floor)| format!("{client}={floor}"))
             .collect();
+        let registered: Vec<String> = self
+            .registered
+            .iter()
+            .map(|(id, session)| format!("{id}={session}"))
+            .collect();
         write!(
             f,
-            "AppliedState[values={{{}}}, sessions={{{}}}, floors={{{}}}, registered={{}}, executed={}]",
+            "AppliedState[values={{{}}}, sessions={{{}}}, floors={{{}}}, registered={{{}}}, executed={}]",
             values.join(", "),
             sessions.join(", "),
             floors.join(", "),
+            registered.join(", "),
             self.executed
         )
     }
@@ -287,6 +304,7 @@ fn applied_entries(trace: &[TraceEvent<Raft>]) -> Result<BTreeMap<i64, LogEntry>
                 command,
                 request,
                 membership,
+                time,
                 ..
             },
         ) = event
@@ -294,7 +312,8 @@ fn applied_entries(trace: &[TraceEvent<Raft>]) -> Result<BTreeMap<i64, LogEntry>
             if !applied.contains_key(index) {
                 applied.insert(
                     *index,
-                    LogEntry::of(*term, command.as_str(), *request, membership.clone())?,
+                    LogEntry::of(*term, command.as_str(), *request, membership.clone())?
+                        .at(*time)?,
                 );
             }
         }
@@ -375,6 +394,22 @@ struct TraceChecker {
     executed: BTreeMap<NodeId, BTreeSet<RequestId>>,
     /// ADR-0019: each leader's transfer in progress, as (term, target).
     transferring: BTreeMap<NodeId, (i64, NodeId)>,
+    /// Each node incarnation's open registered sessions (ADR-0023): the registration that opened each, as its
+    /// identity, and the index of the latest entry applied in it (ADR-0030).
+    open_sessions: BTreeMap<NodeId, BTreeMap<i64, Open>>,
+    /// ADR-0030: whether the registration at each index opened a session, as the first node to apply it decided.
+    registration_opened: BTreeMap<i64, bool>,
+    /// The sessions each node expired since it last applied an entry, before the next one.
+    expiring: BTreeMap<NodeId, BTreeSet<i64>>,
+    /// The sessions expired just before each index, as the first node to apply it expired them.
+    expired_at: BTreeMap<i64, BTreeSet<i64>>,
+}
+
+/// ADR-0030: an open registered session, by the registration that opened it, and its latest entry's index.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Open {
+    registration: RequestId,
+    last_index: i64,
 }
 
 impl TraceChecker {
@@ -477,6 +512,7 @@ impl TraceChecker {
         index: i64,
         entry: LogEntry,
         duplicate: bool,
+        expired: bool,
     ) {
         let at = at(time, node);
         let expected = self.next_apply.get(&node).copied().unwrap_or(1);
@@ -487,20 +523,26 @@ impl TraceChecker {
         }
         self.next_apply.insert(node, index + 1);
         self.last_applied_term.insert(node, entry.term());
+        self.check_expiries(&at, node, index);
         // ADR-0016: each incarnation runs a request at most once, and ignores one only after running it. A request is
-        // its client and number; copies may carry different floors (ADR-0022).
+        // its client, session, and number; copies may carry different floors (ADR-0022). A registration may open a
+        // session again once its first is gone (ADR-0030; check_registration).
         if let Some(request) = entry.request().map(|request| request.identity()) {
+            let executed = !duplicate && !expired;
+            let registration = entry.command() == REGISTER;
             let requests = self.executed.entry(node).or_default();
-            if !duplicate && !requests.insert(request) {
+            if executed && !requests.insert(request) && !registration {
                 self.errors.push(format!(
                     "{at}executed request {request} again at index {index}"
                 ));
             }
-            if duplicate && requests.insert(request) {
+            if duplicate && requests.insert(request) && !registration {
                 self.errors.push(format!(
                     "{at}ignored request {request} at index {index} without having executed it"
                 ));
             }
+            let full = entry.request().expect("a request was matched above");
+            self.check_session(&at, node, index, &entry, full, duplicate, expired);
         }
         match self.applied.get(&index) {
             None => {
@@ -596,10 +638,158 @@ impl TraceChecker {
         Ok(())
     }
 
+    /// ADR-0023: the sessions this node expired just before `index` are those the first node to apply it expired
+    /// there.
+    fn check_expiries(&mut self, at: &str, node: NodeId, index: i64) {
+        let expired = std::mem::take(self.expiring.entry(node).or_default());
+        match self.expired_at.get(&index) {
+            None => {
+                self.expired_at.insert(index, expired);
+            }
+            Some(first) if *first != expired => self.errors.push(format!(
+                "{at}expired sessions {} before index {index} where {} were expired before",
+                removals(&expired),
+                removals(first)
+            )),
+            Some(_) => {}
+        }
+    }
+
+    /// ADR-0023: a registration opens its session for its client; a request in a registered session runs or is
+    /// ignored only while the session is open for the request's client, and is answered as expired only when it is
+    /// not.
+    #[allow(clippy::too_many_arguments)]
+    fn check_session(
+        &mut self,
+        at: &str,
+        node: NodeId,
+        index: i64,
+        entry: &LogEntry,
+        request: RequestId,
+        duplicate: bool,
+        expired: bool,
+    ) {
+        if entry.command() == REGISTER {
+            self.check_registration(at, node, index, request.identity(), duplicate, expired);
+            return;
+        }
+        let session = request.session();
+        if session == 0 {
+            if expired {
+                self.errors.push(format!(
+                    "{at}answered request {request} at index {index} as expired in its implicit session"
+                ));
+            }
+            return;
+        }
+        let sessions = self.open_sessions.entry(node).or_default();
+        let record = sessions.get(&session).copied();
+        let open = record.is_some_and(|record| record.registration.client() == request.client());
+        if !expired && !open {
+            self.errors.push(format!(
+                "{at}{} request {request} at index {index} in session {session}, which was not open",
+                if duplicate { "ignored" } else { "executed" }
+            ));
+        }
+        if expired && open {
+            self.errors.push(format!(
+                "{at}answered request {request} at index {index} as expired in open session {session}"
+            ));
+        }
+        if let (true, false, Some(record)) = (open, expired, record) {
+            sessions.insert(
+                session,
+                Open {
+                    registration: record.registration,
+                    last_index: index,
+                },
+            );
+        }
+    }
+
+    /// ADR-0030: a registration opens a session only while none it opened is open here, and is a duplicate only
+    /// while one is, which it then uses; every node decides alike at an index.
+    fn check_registration(
+        &mut self,
+        at: &str,
+        node: NodeId,
+        index: i64,
+        registration: RequestId,
+        duplicate: bool,
+        expired: bool,
+    ) {
+        let executed = !duplicate && !expired;
+        let sessions = self.open_sessions.entry(node).or_default();
+        let earlier = sessions
+            .iter()
+            .filter(|(_, open)| open.registration == registration)
+            .map(|(id, _)| *id)
+            .next_back();
+        if expired {
+            self.errors.push(format!(
+                "{at}answered registration {registration} at index {index} as expired"
+            ));
+        } else if executed && earlier.is_some() {
+            self.errors.push(format!(
+                "{at}opened session {index} for registration {registration} while session {}, which it opened, \
+                 was open",
+                earlier.expect("checked above")
+            ));
+        } else if duplicate && earlier.is_none() {
+            self.errors.push(format!(
+                "{at}ignored registration {registration} at index {index} with no session it opened open"
+            ));
+        }
+        let opened = Open {
+            registration,
+            last_index: index,
+        };
+        if executed {
+            sessions.insert(index, opened);
+        } else if let Some(earlier) = earlier {
+            sessions.insert(earlier, opened);
+        }
+        match self.registration_opened.get(&index) {
+            None => {
+                self.registration_opened.insert(index, executed);
+            }
+            Some(&first) if first != executed => self.errors.push(format!(
+                "{at}{} registration {registration} at index {index} where the first node to apply it {}",
+                if executed { "opened a session for" } else { "ignored" },
+                if first { "opened one" } else { "ignored it" }
+            )),
+            Some(_) => {}
+        }
+    }
+
+    /// ADR-0023: only an open session expires, just before the node's next index.
+    fn on_session_expired(&mut self, time: SimTime, node: NodeId, index: i64, session: i64) {
+        let at = at(time, node);
+        let next = self.next_apply.get(&node).copied().unwrap_or(1);
+        if index != next {
+            self.errors.push(format!(
+                "{at}expired session {session} before index {index} but its next index was {next}"
+            ));
+        }
+        if self
+            .open_sessions
+            .entry(node)
+            .or_default()
+            .remove(&session)
+            .is_none()
+        {
+            self.errors
+                .push(format!("{at}expired session {session}, which was not open"));
+        }
+        self.expiring.entry(node).or_default().insert(session);
+    }
+
     fn on_recovered(&mut self, node: NodeId) {
         self.next_apply.remove(&node);
         self.executed.remove(&node);
         self.last_applied_term.remove(&node);
+        self.open_sessions.remove(&node);
+        self.expiring.remove(&node);
     }
 
     /// Taken only at the node's last applied index, with the term applied there (ADR-0020).
@@ -632,6 +822,48 @@ impl TraceChecker {
             .filter_map(|(_, entry)| entry.request().map(|request| request.identity()))
             .collect();
         self.executed.insert(node, requests);
+        let open = self.sessions_through(index);
+        self.open_sessions.insert(node, open);
+        self.expiring.remove(&node);
+    }
+
+    /// The registered sessions open after applying every index up to `index`, with their latest entries, replayed
+    /// from the entries the first node applied there: the sessions expired before each index go, a registration opens
+    /// one or uses the one it opened (ADR-0030), and a request in an open session uses it.
+    fn sessions_through(&self, index: i64) -> BTreeMap<i64, Open> {
+        let mut open: BTreeMap<i64, Open> = BTreeMap::new();
+        for (&at, entry) in self.applied.range(..=index) {
+            if let Some(expired) = self.expired_at.get(&at) {
+                open.retain(|session, _| !expired.contains(session));
+            }
+            let Some(request) = entry.request() else {
+                continue;
+            };
+            if entry.command() == REGISTER {
+                if self.registration_opened.get(&at).copied().unwrap_or(true) {
+                    open.insert(
+                        at,
+                        Open {
+                            registration: request.identity(),
+                            last_index: at,
+                        },
+                    );
+                } else {
+                    for kept in open.values_mut() {
+                        if kept.registration == request.identity() {
+                            kept.last_index = at;
+                        }
+                    }
+                }
+            } else if request.session() != 0 {
+                if let Some(kept) = open.get_mut(&request.session()) {
+                    if kept.registration.client() == request.client() {
+                        kept.last_index = at;
+                    }
+                }
+            }
+        }
+        open
     }
 
     fn check_snapshot_term(
@@ -676,6 +908,12 @@ impl TraceChecker {
             ));
         }
     }
+}
+
+/// The sessions in order, as Java prints a list: `[2, 3]`.
+fn removals(removed: &BTreeSet<i64>) -> String {
+    let names: Vec<String> = removed.iter().map(i64::to_string).collect();
+    format!("[{}]", names.join(", "))
 }
 
 fn at(time: SimTime, node: NodeId) -> String {

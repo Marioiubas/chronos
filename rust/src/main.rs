@@ -2,6 +2,7 @@
 //! A command not yet ported is refused with exit status 2, as the Java program refuses an unknown one.
 
 use chronos::app;
+use chronos::consensus::AfterExpiry;
 use chronos::core::SimTime;
 use chronos::error::{Error, Result};
 use chronos::simulation::DeterministicScheduler;
@@ -296,6 +297,67 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
             Box::new(move || {
                 print(app::pipeline::render(
                     window,
+                    &raft.mesh,
+                    raft.config,
+                    raft.conditions,
+                )?)
+            })
+        }
+        "sessions" => {
+            let Some(label) = options.first() else {
+                return Err(Error::Argument(
+                    "The sessions demo needs stop or reregister".into(),
+                ));
+            };
+            let after_expiry = AfterExpiry::parse(label)?;
+            // ADR-0030: retried=on|off, every client's registrations and keep-alives retried with their numbers.
+            let mut retried = false;
+            let mut retried_options = Vec::new();
+            let mut others = Vec::new();
+            for option in &options[1..] {
+                if option.starts_with("retried=") {
+                    retried = app::raft::is_on(option)?;
+                    retried_options.push(option.clone());
+                } else {
+                    others.push(option.clone());
+                }
+            }
+            // As Java's sessionsOptions: the Raft options without the bound, then the bound, then the default
+            // timeout unless expiry= is named.
+            const MAX_SESSIONS: &str = "maxsessions=";
+            let mut raft = app::raft::raft_options(
+                &others
+                    .iter()
+                    .filter(|option| !option.starts_with(MAX_SESSIONS))
+                    .cloned()
+                    .collect::<Vec<_>>(),
+            )?;
+            let mut bounds = Vec::new();
+            for option in others.iter().filter(|o| o.starts_with(MAX_SESSIONS)) {
+                raft.config.max_sessions = app::options::number(&option[MAX_SESSIONS.len()..])?;
+                raft.config = raft.config.checked()?;
+                bounds.push(option.clone());
+            }
+            if !others.iter().any(|option| option.starts_with("expiry=")) {
+                raft.config.session_timeout = app::sessions::EXPIRY;
+            }
+            // ADR-0030 (retried requests, a bound on open sessions) comes with that milestone.
+            let mut unported: Vec<String> = Vec::new();
+            if retried {
+                unported.extend(retried_options);
+            }
+            if raft.config.max_sessions > 0 {
+                unported.extend(bounds);
+            }
+            unported.extend(raft.unported.iter().cloned());
+            if !unported.is_empty() {
+                let mut named = vec![label.clone()];
+                named.extend(unported);
+                return Ok(Selection::Unported(format!("sessions {}", named.join(" "))));
+            }
+            Box::new(move || {
+                print(app::sessions::render(
+                    after_expiry,
                     &raft.mesh,
                     raft.config,
                     raft.conditions,

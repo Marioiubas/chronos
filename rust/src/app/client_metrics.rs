@@ -1,8 +1,8 @@
-//! The client measures the `pipeline` and `readers` demos print (ADR-0022), as Java's `RunMetrics` computes them:
+//! The client measures the `pipeline`, `readers`, and `sessions` demos print (ADR-0022, ADR-0023), as Java's `RunMetrics` computes them:
 //! when the clients finished, how many writes completed, extra executions, writes executed out of order, the largest
 //! session, and the busiest server's messages. The rest of `RunMetrics` comes with the experiment runner (ADR-0041).
 
-use crate::consensus::{RaftCluster, RaftNote, RequestId, KEEPALIVE};
+use crate::consensus::{RaftBody, RaftCluster, RaftNote, RequestId, KEEPALIVE, REGISTER};
 use crate::error::Result;
 use crate::network::TraceEvent;
 use std::collections::BTreeMap;
@@ -16,7 +16,7 @@ struct ClientEntry {
 
 /// Neither a registration nor a keep-alive (ADR-0023): what a client asks to run.
 fn is_client_command(command: &str) -> bool {
-    command != "register" && command != KEEPALIVE
+    command != REGISTER && command != KEEPALIVE
 }
 
 fn client_entries(cluster: &RaftCluster) -> BTreeMap<i64, ClientEntry> {
@@ -30,6 +30,7 @@ fn client_entries(cluster: &RaftCluster) -> BTreeMap<i64, ClientEntry> {
                 command,
                 request: Some(request),
                 duplicate,
+                expired,
                 ..
             },
         ) = event
@@ -38,7 +39,7 @@ fn client_entries(cluster: &RaftCluster) -> BTreeMap<i64, ClientEntry> {
                 entries.entry(*index).or_insert_with(|| ClientEntry {
                     request: *request,
                     command: command.clone(),
-                    executed: !*duplicate,
+                    executed: !*duplicate && !*expired,
                 });
             }
         }
@@ -160,4 +161,61 @@ pub fn busiest(cluster: &RaftCluster) -> (crate::core::NodeId, i64) {
         }
     }
     (busiest, count(busiest))
+}
+
+/// Registrations applied as new sessions (ADR-0023): the distinct indexes of applied `register` entries that are not
+/// copies of an earlier one.
+pub fn registrations(cluster: &RaftCluster) -> usize {
+    let mut indexes = std::collections::BTreeSet::new();
+    for event in cluster.network().trace() {
+        if let TraceEvent::Observed(
+            _,
+            _,
+            RaftNote::Applied {
+                index,
+                command,
+                duplicate: false,
+                ..
+            },
+        ) = event
+        {
+            if command == REGISTER {
+                indexes.insert(*index);
+            }
+        }
+    }
+    indexes.len()
+}
+
+/// The distinct sessions servers expired (ADR-0023).
+pub fn sessions_expired(cluster: &RaftCluster) -> usize {
+    let mut sessions = std::collections::BTreeSet::new();
+    for event in cluster.network().trace() {
+        if let TraceEvent::Observed(_, _, RaftNote::SessionExpired { session, .. }) = event {
+            sessions.insert(*session);
+        }
+    }
+    sessions.len()
+}
+
+/// Replies sent for requests in an expired session (ADR-0023).
+pub fn expired_replies(cluster: &RaftCluster) -> usize {
+    cluster
+        .network()
+        .trace()
+        .iter()
+        .filter(|event| {
+            matches!(event, TraceEvent::Sent(_, message)
+                if matches!(message.body(), RaftBody::ClientReply { expired: true, .. }))
+        })
+        .count()
+}
+
+/// The most sessions any member keeps open at the end (ADR-0023).
+pub fn sessions_live(cluster: &RaftCluster) -> Result<usize> {
+    let mut live = 0;
+    for member in cluster.members() {
+        live = live.max(cluster.node(member)?.live_sessions());
+    }
+    Ok(live)
 }

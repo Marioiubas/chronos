@@ -1034,6 +1034,8 @@ fn applied(tick: u64, node: u32, index: i64, term: i64, command: &str) -> TraceE
         tick,
         node,
         RaftNote::Applied {
+            expired: false,
+            time: 0,
             index,
             term,
             command: command.to_string(),
@@ -1312,6 +1314,7 @@ fn log_monitor_reports_each_fabricated_violation() {
 #[test]
 fn state_monitor_compares_servers_at_the_same_index() {
     let state = |values: &[(&str, &str)], executed| AppliedState {
+        registered: std::collections::BTreeMap::new(),
         values: values
             .iter()
             .map(|(k, v)| (k.to_string(), v.to_string()))
@@ -2113,6 +2116,7 @@ fn from_client(term: i64, command: &str, sequence: i64) -> LogEntry {
 
 fn client_request(sequence: i64, command: &str) -> RaftBody {
     RaftBody::ClientRequest {
+        session: 0,
         sequence,
         command: command.to_string(),
         floor: 0,
@@ -2328,6 +2332,7 @@ fn client_values_check_and_print_as_java_does() {
         ),
         (
             RaftBody::ClientReply {
+                expired: false,
                 sequence: 1,
                 applied: true,
                 leader_hint: None,
@@ -2338,6 +2343,7 @@ fn client_values_check_and_print_as_java_does() {
         assert_eq!(body.checked(), Err(Error::Argument(message.into())));
     }
     let refusal = RaftBody::ClientReply {
+        expired: false,
         sequence: 2,
         applied: false,
         leader_hint: None,
@@ -2372,6 +2378,8 @@ fn the_monitor_catches_a_request_run_twice_or_ignored_unrun() {
             tick,
             node,
             RaftNote::Applied {
+                expired: false,
+                time: 0,
                 index,
                 term: 1,
                 command: "a".into(),
@@ -2885,6 +2893,8 @@ fn write(tick: u64, index: i64, client: u32, command: &str, duplicate: bool) -> 
         tick,
         1,
         RaftNote::Applied {
+            expired: false,
+            time: 0,
             index,
             term: 1,
             command: command.to_string(),
@@ -3003,6 +3013,8 @@ fn reads_are_judged_against_acknowledged_writes() {
             3,
             1,
             RaftNote::Applied {
+                expired: false,
+                time: 0,
                 index: 3,
                 term: 1,
                 command: "x=1".to_string(),
@@ -4191,6 +4203,8 @@ fn request_applied(
         tick,
         node,
         RaftNote::Applied {
+            expired: false,
+            time: 0,
             index,
             term: 1,
             command: "a".to_string(),
@@ -5361,6 +5375,8 @@ fn membership_values_validate_and_print_only_when_set() {
         "EntryAppended[index=3, term=2, command=a]"
     );
     let applied = RaftNote::Applied {
+        expired: false,
+        time: 0,
         index: 3,
         term: 2,
         command: CONFIG.to_string(),
@@ -5565,6 +5581,8 @@ fn config_applied(tick: u64, node: u32, index: i64, membership: Membership) -> T
         tick,
         node,
         RaftNote::Applied {
+            expired: false,
+            time: 0,
             index,
             term: 1,
             command: CONFIG.to_string(),
@@ -6276,6 +6294,7 @@ fn requests_check_and_print_their_floor() {
                 "A floor is 0 (none) or between 1 and the sequence number {sequence}, not {floor}"
             ))),
             RaftBody::ClientRequest {
+                session: 0,
                 sequence,
                 command: "x=1".into(),
                 floor
@@ -6286,6 +6305,7 @@ fn requests_check_and_print_their_floor() {
     assert_eq!(
         "ClientRequest[sequence=3, command=x=1, floor=2]",
         RaftBody::ClientRequest {
+            session: 0,
             sequence: 3,
             command: "x=1".into(),
             floor: 2
@@ -6456,4 +6476,139 @@ fn follower_reads_are_never_stale_under_faults() {
         }
     }
     assert!(served_by_followers > 100, "{served_by_followers}");
+}
+
+// R12 (ADR-0023): the session values print as Java's records do and check what Java's constructors check.
+
+#[test]
+fn session_values_print_as_in_java() {
+    let request = RequestId::in_session(NodeId::of(7), 8, 2, 3).unwrap();
+    assert_eq!("n7#8, session=3, floor=2", request.to_string());
+    let entry = LogEntry::of(1, "noop", None, None).unwrap().at(27).unwrap();
+    assert_eq!("LogEntry[term=1, command=noop, time=27]", entry.to_string());
+    assert_eq!(
+        "SessionExpired[index=30, client=n8, session=4]",
+        RaftNote::SessionExpired {
+            index: 30,
+            client: NodeId::of(8),
+            session: 4
+        }
+        .to_string()
+    );
+    assert_eq!(
+        "SessionOpened[session=2, attempts=1]",
+        RaftNote::SessionOpened {
+            session: 2,
+            attempts: 1
+        }
+        .to_string()
+    );
+    assert_eq!(
+        "SessionLost[session=3]",
+        RaftNote::SessionLost { session: 3 }.to_string()
+    );
+    assert_eq!(
+        "RegisterClient[sequence=1]",
+        RaftBody::RegisterClient { sequence: 1 }.to_string()
+    );
+    assert_eq!(
+        "RegisterReply[sequence=1, session=2, leaderHint=n1]",
+        RaftBody::RegisterReply {
+            sequence: 1,
+            session: 2,
+            leader_hint: Some(NodeId::of(1))
+        }
+        .to_string()
+    );
+    assert_eq!(
+        "ClientReply[sequence=8, applied=false, leaderHint=n1, expired=true]",
+        RaftBody::ClientReply {
+            sequence: 8,
+            applied: false,
+            leader_hint: Some(NodeId::of(1)),
+            expired: true
+        }
+        .to_string()
+    );
+}
+
+#[test]
+fn session_values_check_as_in_java() {
+    let message = |result: crate::error::Result<_>| match result {
+        Err(error) => error.to_string(),
+        Ok(_) => "ok".to_string(),
+    };
+    assert_eq!(
+        "A session is 0 (implicit) or the index that registered it, not -1",
+        message(RequestId::in_session(NodeId::of(7), 1, 0, -1).map(|_| ()))
+    );
+    assert_eq!(
+        "A registration entry has the client's request, in no session",
+        message(LogEntry::of(1, REGISTER, None, None).map(|_| ()))
+    );
+    let in_session = RequestId::in_session(NodeId::of(7), 1, 0, 3).unwrap();
+    assert_eq!(
+        "A registration entry has the client's request, in no session",
+        message(LogEntry::of(1, REGISTER, Some(in_session), None).map(|_| ()))
+    );
+    assert_eq!(
+        "A keep-alive entry has a request in a session",
+        message(
+            LogEntry::of(
+                1,
+                KEEPALIVE,
+                Some(RequestId::new(NodeId::of(7), 1).unwrap()),
+                None
+            )
+            .map(|_| ())
+        )
+    );
+    assert_eq!(
+        "An entry's time is 0 (none) or the tick its leader appended it at",
+        message(
+            LogEntry::of(1, "x=1", None, None)
+                .unwrap()
+                .at(-1)
+                .map(|_| ())
+        )
+    );
+    assert_eq!(
+        "A request in an expired session is not applied",
+        message(
+            RaftBody::ClientReply {
+                sequence: 1,
+                applied: true,
+                leader_hint: Some(NodeId::of(1)),
+                expired: true
+            }
+            .checked()
+            .map(|_| ())
+        )
+    );
+    assert_eq!(
+        "An applied or expired request is answered by its leader",
+        message(
+            RaftBody::ClientReply {
+                sequence: 1,
+                applied: false,
+                leader_hint: None,
+                expired: true
+            }
+            .checked()
+            .map(|_| ())
+        )
+    );
+    assert_eq!(
+        "Only a registered client keeps its session alive",
+        message(
+            RaftBody::ClientRequest {
+                sequence: 1,
+                command: KEEPALIVE.into(),
+                floor: 0,
+                session: 0
+            }
+            .checked()
+            .map(|_| ())
+        )
+    );
 }

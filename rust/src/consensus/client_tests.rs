@@ -120,6 +120,7 @@ fn client(mode: Mode, timeout: i64, commands: &[&str]) -> RaftClient {
 
 fn refused(sequence: i64, hint: Option<NodeId>) -> RaftBody {
     RaftBody::ClientReply {
+        expired: false,
         sequence,
         applied: false,
         leader_hint: hint,
@@ -128,6 +129,7 @@ fn refused(sequence: i64, hint: Option<NodeId>) -> RaftBody {
 
 fn applied(sequence: i64, leader: NodeId) -> RaftBody {
     RaftBody::ClientReply {
+        expired: false,
         sequence,
         applied: true,
         leader_hint: Some(leader),
@@ -393,6 +395,7 @@ fn validates_its_setup_and_what_reaches_it() {
                 1,
                 N4,
                 RaftBody::ClientRequest {
+                    session: 0,
                     sequence: 1,
                     command: "x".into(),
                     floor: 0,

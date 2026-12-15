@@ -18,6 +18,7 @@ pub mod pipeline;
 pub mod raft;
 pub mod readers;
 pub mod replicate;
+pub mod sessions;
 pub mod stale_leader;
 pub mod stale_read;
 #[cfg(test)]

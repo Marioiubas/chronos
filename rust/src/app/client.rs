@@ -135,7 +135,7 @@ pub fn outcome(cluster: &RaftCluster, command: &str) -> &'static str {
     "pending"
 }
 
-/// How many distinct log indexes executed the command (ignored duplicates excluded).
+/// How many distinct log indexes executed the command (ignored duplicates, and requests in expired sessions, excluded).
 pub fn executions(cluster: &RaftCluster, command: &str) -> usize {
     let mut executed: BTreeMap<i64, bool> = BTreeMap::new();
     for event in cluster.network().trace() {
@@ -147,12 +147,13 @@ pub fn executions(cluster: &RaftCluster, command: &str) -> usize {
                 command: applied,
                 request: Some(_),
                 duplicate,
+                expired,
                 ..
             },
         ) = event
         {
             if applied == command {
-                executed.entry(*index).or_insert(!duplicate);
+                executed.entry(*index).or_insert(!duplicate && !expired);
             }
         }
     }

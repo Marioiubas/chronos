@@ -45,6 +45,8 @@ fn applied(tick: u64, node: u32, index: i64, term: i64, command: &str) -> TraceE
         SimTime::at(tick),
         n(node),
         RaftNote::Applied {
+            expired: false,
+            time: 0,
             index,
             term,
             command: command.to_string(),
