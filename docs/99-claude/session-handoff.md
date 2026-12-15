@@ -17,16 +17,17 @@ command checked byte for byte against the Java fixtures (`cargo test --release`
 in `rust/`); R1, the engine, R2, the network and `flood`, R3, the Raft
 core and `raft`, R4, `replicate`, `partition`, and `stale-leader`, R5,
 PreVote and CheckQuorum, R6, clients on the network and `client`, R7, reads
-at the leader and `stale-read`, R8, leadership transfer and `handover`, and R9,
-snapshots and `catch-up`, are done
+at the leader and `stale-read`, R8, leadership transfer and `handover`, R9,
+snapshots and `catch-up`, and R10, membership changes and `membership`, are done
 ([R3 journal](../07-journal/2026-12-14-r3-rust-raft.md),
 [R4 journal](../07-journal/2026-12-14-r4-rust-replication.md),
 [R5 journal](../07-journal/2026-12-14-r5-rust-prevote-checkquorum.md),
 [R6 journal](../07-journal/2026-12-14-r6-rust-clients.md),
 [R7 journal](../07-journal/2026-12-14-r7-rust-reads.md),
 [R8 journal](../07-journal/2026-12-14-r8-rust-transfer.md),
-[R9 journal](../07-journal/2026-12-14-r9-rust-snapshots.md)); R10, membership
-changes (v1.10, `membership`), is next. CI has a second job, `rust-port`; the last two
+[R9 journal](../07-journal/2026-12-14-r9-rust-snapshots.md),
+[R10 journal](../07-journal/2026-12-15-r10-rust-membership.md)); R11, client
+features (v1.11, `pipeline`), is next. CI has a second job, `rust-port`; the last two
 GitHub runs never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a

@@ -238,6 +238,32 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 )?)
             })
         }
+        "membership" => {
+            let Some(label) = options.first() else {
+                return Err(Error::Argument(
+                    "The membership demo needs add, remove, remove-leader, add-ahead, replace, or replace-joint"
+                        .into(),
+                ));
+            };
+            let variant = app::membership::Variant::parse(label)?;
+            let raft = app::raft::raft_options(&options[1..])?;
+            if !variant.is_ported() || !raft.unported.is_empty() {
+                let mut unported = vec![label.clone()];
+                unported.extend(raft.unported.iter().cloned());
+                return Ok(Selection::Unported(format!(
+                    "membership {}",
+                    unported.join(" ")
+                )));
+            }
+            Box::new(move || {
+                print(app::membership::render(
+                    variant,
+                    &raft.mesh,
+                    raft.config,
+                    raft.conditions,
+                )?)
+            })
+        }
         "stale-leader" => {
             let raft = app::raft::raft_options(options)?;
             if !raft.unported.is_empty() {

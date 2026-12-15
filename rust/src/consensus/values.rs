@@ -4,7 +4,7 @@
 
 use super::snapshot::Snapshot;
 use crate::core::NodeId;
-use crate::error::{argument, Result};
+use crate::error::{argument, state, Result};
 use crate::network::{MessageBody, Protocol};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -104,13 +104,15 @@ impl fmt::Display for RequestId {
     }
 }
 
-/// One log entry: the term its leader appended it in, its command, and the client request it came from, if any
-/// (ADR-0016). Memberships and times come with the milestones that add them (ADR-0041).
+/// One log entry: the term its leader appended it in, its command, the client request it came from, if any
+/// (ADR-0016), and for a configuration entry its membership (ADR-0021). Times come with the milestone that adds them
+/// (ADR-0041).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LogEntry {
     term: i64,
     command: String,
     request: Option<RequestId>,
+    membership: Option<Membership>,
 }
 
 impl LogEntry {
@@ -124,13 +126,35 @@ impl LogEntry {
         command: impl Into<String>,
         request: Option<RequestId>,
     ) -> Result<LogEntry> {
+        LogEntry::of(term, command, request, None)
+    }
+
+    /// A configuration entry (ADR-0021): command `config`, no client request, and the membership it makes.
+    pub fn configuration(term: i64, membership: Membership) -> Result<LogEntry> {
+        LogEntry::of(term, CONFIG, None, Some(membership))
+    }
+
+    /// Any entry, with Java's checks in its order.
+    pub fn of(
+        term: i64,
+        command: impl Into<String>,
+        request: Option<RequestId>,
+        membership: Option<Membership>,
+    ) -> Result<LogEntry> {
+        let command = command.into();
         if term < 1 {
             return argument("Log entries are created in terms >= 1");
         }
+        if membership.is_some() && (command != CONFIG || request.is_some()) {
+            return argument(format!(
+                "A configuration entry has command {CONFIG} and no client request"
+            ));
+        }
         Ok(LogEntry {
             term,
-            command: command.into(),
+            command,
             request,
+            membership,
         })
     }
 
@@ -145,6 +169,11 @@ impl LogEntry {
     pub fn request(&self) -> Option<RequestId> {
         self.request
     }
+
+    /// The membership a configuration entry makes (ADR-0021); none for any other entry.
+    pub fn membership(&self) -> Option<&Membership> {
+        self.membership.as_ref()
+    }
 }
 
 impl fmt::Display for LogEntry {
@@ -152,6 +181,9 @@ impl fmt::Display for LogEntry {
         write!(f, "LogEntry[term={}, command={}", self.term, self.command)?;
         if let Some(request) = self.request {
             write!(f, ", request={request}")?;
+        }
+        if let Some(membership) = &self.membership {
+            write!(f, ", membership={membership}")?;
         }
         f.write_str("]")
     }
@@ -258,6 +290,138 @@ impl Membership {
             .filter(|s| members.contains(s))
             .collect();
         counted.len() * 2 > members.len()
+    }
+
+    /// This simple membership with `server` added; it must not be a member yet.
+    pub fn with(&self, server: NodeId) -> Result<Membership> {
+        self.require_simple()?;
+        if self.contains(server) {
+            return argument(format!("{server} is already a member of {self}"));
+        }
+        let mut added = self.incoming.clone();
+        added.insert(server);
+        Ok(Membership::of(added))
+    }
+
+    /// This simple membership without `server`; it must be a member.
+    pub fn without(&self, server: NodeId) -> Result<Membership> {
+        self.require_simple()?;
+        if !self.contains(server) {
+            return argument(format!("{server} is not a member of {self}"));
+        }
+        let mut removed = self.incoming.clone();
+        removed.remove(&server);
+        Ok(Membership::of(removed))
+    }
+
+    /// True when exactly one server is in one membership and not the other.
+    pub fn differs_by_one(&self, other: &Membership) -> bool {
+        let mine = self.members();
+        let theirs = other.members();
+        mine.symmetric_difference(&theirs).count() == 1
+    }
+
+    /// Whether a leader may append `next` as the configuration after this one: two simple configurations one server
+    /// apart (ADR-0021); a simple one to a joint one that leaves it; or a joint one to its incoming members
+    /// (ADR-0032).
+    pub fn may_change_to(&self, next: &Membership) -> bool {
+        if self.is_joint() {
+            return !next.is_joint() && next.incoming == self.incoming;
+        }
+        if next.is_joint() {
+            next.outgoing == self.incoming
+        } else {
+            self.differs_by_one(next)
+        }
+    }
+
+    fn require_simple(&self) -> Result<()> {
+        if self.is_joint() {
+            return state(format!("{self} is a joint configuration"));
+        }
+        Ok(())
+    }
+}
+
+/// A request, handed to a leader as scenario input, to change the membership one server at a time (ADR-0021; Ongaro
+/// 2014, chapter 4). Joint changes (ADR-0032) come with their milestone (ADR-0041).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MembershipChange {
+    /// Add the server, after catching it up as a non-voting learner (§4.2.1).
+    AddServer(NodeId),
+    /// Remove the server, which may be the leader itself (§4.2.2).
+    RemoveServer(NodeId),
+}
+
+impl MembershipChange {
+    /// The server the change names.
+    pub fn server(self) -> NodeId {
+        match self {
+            MembershipChange::AddServer(server) | MembershipChange::RemoveServer(server) => server,
+        }
+    }
+
+    /// Whether this change changes `membership`: adding a non-member, or removing a member.
+    pub fn changes(self, membership: &Membership) -> bool {
+        match self {
+            MembershipChange::AddServer(server) => !membership.contains(server),
+            MembershipChange::RemoveServer(server) => membership.contains(server),
+        }
+    }
+
+    /// The configuration a leader appends for this change from `membership`, which it must change.
+    pub fn apply_to(self, membership: &Membership) -> Result<Membership> {
+        match self {
+            MembershipChange::AddServer(server) => membership.with(server),
+            MembershipChange::RemoveServer(server) => membership.without(server),
+        }
+    }
+}
+
+impl fmt::Display for MembershipChange {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            MembershipChange::AddServer(server) => write!(f, "AddServer[server={server}]"),
+            MembershipChange::RemoveServer(server) => write!(f, "RemoveServer[server={server}]"),
+        }
+    }
+}
+
+/// Why a leader gave a membership change up (ADR-0021).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AbortReason {
+    /// The new server did not catch up in time.
+    Timeout,
+    /// The leader stopped leading.
+    LeadershipLost,
+}
+
+impl fmt::Display for AbortReason {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            AbortReason::Timeout => "TIMEOUT",
+            AbortReason::LeadershipLost => "LEADERSHIP_LOST",
+        })
+    }
+}
+
+/// Why a server refused a membership change (ADR-0021), in the order it checks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChangeRefusal {
+    NotLeader,
+    Busy,
+    NoChange,
+    LastMember,
+}
+
+impl fmt::Display for ChangeRefusal {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            ChangeRefusal::NotLeader => "NOT_LEADER",
+            ChangeRefusal::Busy => "BUSY",
+            ChangeRefusal::NoChange => "NO_CHANGE",
+            ChangeRefusal::LastMember => "LAST_MEMBER",
+        })
     }
 }
 
@@ -392,12 +556,13 @@ impl RaftConfig {
     }
 
     /// True when every option this configuration turns on is one the port runs (ADR-0041): PreVote (v1.1),
-    /// CheckQuorum (v1.2), and whole snapshots (v1.9) so far.
+    /// CheckQuorum (v1.2), whole snapshots (v1.9), and the vote lease (v1.10) so far.
     pub fn is_ported(&self) -> bool {
         RaftConfig {
             pre_vote: false,
             check_quorum: false,
             snapshot_threshold: 0,
+            vote_lease: false,
             ..*self
         }
         .is_core()
@@ -547,20 +712,50 @@ impl fmt::Display for Text<'_> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RaftNote {
     State(RaftState),
-    /// A leader appended an entry at `index`.
+    /// A leader appended an entry at `index`; a configuration entry's with its membership (ADR-0021).
     Appended {
         index: i64,
         term: i64,
         command: String,
+        membership: Option<Membership>,
     },
     /// A server applied the entry at `index`: it ran the command unless the entry's request was a duplicate its
-    /// session had already executed (ADR-0016).
+    /// session had already executed (ADR-0016); a configuration entry's with its membership (ADR-0021).
     Applied {
         index: i64,
         term: i64,
         command: String,
         request: Option<RequestId>,
         duplicate: bool,
+        membership: Option<Membership>,
+    },
+    /// A server now follows `membership`, from the configuration entry at `index`, or the snapshot's or bootstrap's
+    /// (ADR-0021).
+    MembershipAdopted {
+        index: i64,
+        membership: Membership,
+    },
+    /// A leader of `term` started a membership change (ADR-0021).
+    MembershipChangeStarted {
+        term: i64,
+        change: MembershipChange,
+    },
+    /// The change a leader of `term` started committed its configuration entry at `index`.
+    MembershipChangeCommitted {
+        term: i64,
+        change: MembershipChange,
+        index: i64,
+    },
+    /// The change a leader of `term` started ended without committing.
+    MembershipChangeAborted {
+        term: i64,
+        change: MembershipChange,
+        reason: AbortReason,
+    },
+    /// A server refused a membership change.
+    MembershipChangeRejected {
+        change: MembershipChange,
+        reason: ChangeRefusal,
     },
     /// A non-leader refused a client command; `leader_hint` is the leader it knows.
     CommandRejected {
@@ -682,11 +877,16 @@ impl fmt::Display for RaftNote {
                 index,
                 term,
                 command,
+                membership,
             } => {
                 write!(
                     f,
-                    "EntryAppended[index={index}, term={term}, command={command}]"
-                )
+                    "EntryAppended[index={index}, term={term}, command={command}"
+                )?;
+                if let Some(membership) = membership {
+                    write!(f, ", membership={membership}")?;
+                }
+                f.write_str("]")
             }
             RaftNote::Applied {
                 index,
@@ -694,6 +894,7 @@ impl fmt::Display for RaftNote {
                 command,
                 request,
                 duplicate,
+                membership,
             } => {
                 write!(
                     f,
@@ -702,7 +903,41 @@ impl fmt::Display for RaftNote {
                 if let Some(request) = request {
                     write!(f, ", request={request}, duplicate={duplicate}")?;
                 }
+                if let Some(membership) = membership {
+                    write!(f, ", membership={membership}")?;
+                }
                 f.write_str("]")
+            }
+            RaftNote::MembershipAdopted { index, membership } => {
+                write!(
+                    f,
+                    "MembershipAdopted[index={index}, membership={membership}]"
+                )
+            }
+            RaftNote::MembershipChangeStarted { term, change } => {
+                write!(f, "MembershipChangeStarted[term={term}, change={change}]")
+            }
+            RaftNote::MembershipChangeCommitted {
+                term,
+                change,
+                index,
+            } => write!(
+                f,
+                "MembershipChangeCommitted[term={term}, change={change}, index={index}]"
+            ),
+            RaftNote::MembershipChangeAborted {
+                term,
+                change,
+                reason,
+            } => write!(
+                f,
+                "MembershipChangeAborted[term={term}, change={change}, reason={reason}]"
+            ),
+            RaftNote::MembershipChangeRejected { change, reason } => {
+                write!(
+                    f,
+                    "MembershipChangeRejected[change={change}, reason={reason}]"
+                )
             }
             RaftNote::CommandCompleted { command, attempts } => {
                 write!(
@@ -810,6 +1045,8 @@ pub enum RaftBody {
     TransferLeadership {
         target: NodeId,
     },
+    /// A membership change, handed to a server as scenario input (ADR-0021).
+    Change(MembershipChange),
     /// A leader tells its caught-up transfer target to start an election at once (ADR-0019; Ongaro 2014, §3.10).
     TimeoutNow {
         term: i64,
@@ -834,6 +1071,7 @@ impl RaftBody {
             | RaftBody::TimeoutNow { term }
             | RaftBody::InstallSnapshot { term, .. } => *term,
             RaftBody::TransferLeadership { .. }
+            | RaftBody::Change(_)
             | RaftBody::ClientCommand { .. }
             | RaftBody::ClientRequest { .. }
             | RaftBody::ClientReply { .. }
@@ -909,7 +1147,9 @@ impl RaftBody {
                 }
                 require_probe(*probe)?;
             }
-            RaftBody::ClientCommand { .. } | RaftBody::TransferLeadership { .. } => {}
+            RaftBody::ClientCommand { .. }
+            | RaftBody::TransferLeadership { .. }
+            | RaftBody::Change(_) => {}
             RaftBody::TimeoutNow { term } => {
                 if *term < 1 {
                     return argument("Leaders exist only in terms >= 1");
@@ -1062,6 +1302,7 @@ impl fmt::Display for RaftBody {
                 Named(*leader_hint)
             ),
             RaftBody::TransferLeadership { target } => write!(f, "TransferLeadership[target={target}]"),
+            RaftBody::Change(change) => write!(f, "{change}"),
             RaftBody::TimeoutNow { term } => write!(f, "TimeoutNow[term={term}]"),
             RaftBody::InstallSnapshot { term, snapshot } => {
                 write!(f, "InstallSnapshot[term={term}, snapshot={snapshot}]")

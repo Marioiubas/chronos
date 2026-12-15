@@ -1,5 +1,6 @@
 //! Tests ported from the Java Raft tests: `RaftNodeTest` (one real server, n1, against scripted peers) for the core
-//! algorithm with client commands (R4), PreVote and CheckQuorum (R5), client requests (R6), reads (R7), and snapshots (R9), `RaftValuesTest` for
+//! algorithm with client commands (R4), PreVote and CheckQuorum (R5), client requests (R6), reads (R7), snapshots (R9), and
+//! membership changes (R10, from `MembershipTest`), `RaftValuesTest` for
 //! the values and the invariant monitor, and sweeps of the election, replication, partition, and stale-leader demos.
 //! The client's own cases are in `client_tests.rs`. Cases for options and later features come with
 //! the milestones that port them; Java's case of a foreign message body has no Rust form, since a server's messages
@@ -182,15 +183,19 @@ fn cluster_of(
     plans: Vec<(NodeId, Vec<Planned>)>,
 ) -> Cluster {
     let servers: BTreeSet<NodeId> = members.iter().copied().collect();
-    let subject = Rc::new(RefCell::new(
-        RaftNode::new(
-            config,
-            &servers,
-            Membership::of(servers.iter().copied()),
-            log,
-        )
-        .unwrap(),
-    ));
+    let node = RaftNode::new(
+        config,
+        &servers,
+        Membership::of(servers.iter().copied()),
+        log,
+    )
+    .unwrap();
+    cluster_with(size, node, plans)
+}
+
+/// n1 is the prepared `node`; n2..nN are scripted peers. All links have latency 1.
+fn cluster_with(size: i32, node: RaftNode, plans: Vec<(NodeId, Vec<Planned>)>) -> Cluster {
+    let subject = Rc::new(RefCell::new(node));
     let mut plans: BTreeMap<NodeId, Vec<Planned>> = plans.into_iter().collect();
     let mut peers = BTreeMap::new();
     let mut network = SimulatedNetwork::new(
@@ -1034,6 +1039,7 @@ fn applied(tick: u64, node: u32, index: i64, term: i64, command: &str) -> TraceE
             command: command.to_string(),
             request: None,
             duplicate: false,
+            membership: None,
         },
     )
 }
@@ -2369,6 +2375,7 @@ fn the_monitor_catches_a_request_run_twice_or_ignored_unrun() {
                 command: "a".into(),
                 request,
                 duplicate,
+                membership: None,
             },
         )
     };
@@ -2881,6 +2888,7 @@ fn write(tick: u64, index: i64, client: u32, command: &str, duplicate: bool) -> 
             command: command.to_string(),
             request: Some(RequestId::new(NodeId::of(client), 1).unwrap()),
             duplicate,
+            membership: None,
         },
     )
 }
@@ -2998,6 +3006,7 @@ fn reads_are_judged_against_acknowledged_writes() {
                 command: "x=1".to_string(),
                 request: Some(RequestId::new(NodeId::of(9), 2).unwrap()),
                 duplicate: false,
+                membership: None,
             },
         ),
         completed(4, 9, "x=1"),
@@ -3378,6 +3387,7 @@ fn appended(tick: u64, node: u32, index: i64, term: i64, command: &str) -> Trace
             index,
             term,
             command: command.to_string(),
+            membership: None,
         },
     )
 }
@@ -4184,6 +4194,7 @@ fn request_applied(
             command: "a".to_string(),
             request: Some(RequestId::new(NodeId::of(9), sequence).unwrap()),
             duplicate,
+            membership: None,
         },
     )
 }
@@ -4279,4 +4290,1436 @@ fn monitor_checks_snapshots() {
         "t=4 n2: executed request n9#1 again at index 2",
         with(repeated(), request_applied(4, 2, 2, 1, false)),
     );
+}
+
+// Membership changes (ADR-0021, R10), from Java's MembershipTest: one real RaftNode (n1) changing or following
+// membership, against scripted peers.
+
+fn first_three() -> Membership {
+    Membership::of([N1, N2, N3])
+}
+
+fn all_four() -> Membership {
+    Membership::of([N1, N2, N3, N4])
+}
+
+fn servers(nodes: &[NodeId]) -> BTreeSet<NodeId> {
+    nodes.iter().copied().collect()
+}
+
+/// n1 as one of `nodes`, starting from `bootstrap`, with an empty log.
+fn server(config: RaftConfig, nodes: &[NodeId], bootstrap: Membership) -> RaftNode {
+    RaftNode::new(config, &servers(nodes), bootstrap, Vec::new()).unwrap()
+}
+
+fn noop_1() -> LogEntry {
+    e(1, NOOP)
+}
+
+fn configuration(term: i64, membership: Membership) -> LogEntry {
+    LogEntry::configuration(term, membership).unwrap()
+}
+
+/// A plan whose first message n2 sends at t=6: its vote, which reaches n1 as it stands for term 1.
+fn vote(then: Vec<Planned>) -> Vec<Planned> {
+    let mut plan = vec![(6, N1, vote_reply(1, true))];
+    plan.extend(then);
+    plan
+}
+
+fn ack(at: i64, match_index: i64) -> Planned {
+    (at, N1, append_reply(1, true, match_index))
+}
+
+fn add(server: NodeId) -> RaftBody {
+    RaftBody::Change(MembershipChange::AddServer(server))
+}
+
+fn remove(server: NodeId) -> RaftBody {
+    RaftBody::Change(MembershipChange::RemoveServer(server))
+}
+
+fn adopted_notes(note: &RaftNote) -> bool {
+    matches!(note, RaftNote::MembershipAdopted { .. })
+}
+
+fn change_started_notes(note: &RaftNote) -> bool {
+    matches!(note, RaftNote::MembershipChangeStarted { .. })
+}
+
+fn change_committed_notes(note: &RaftNote) -> bool {
+    matches!(note, RaftNote::MembershipChangeCommitted { .. })
+}
+
+fn change_aborted_notes(note: &RaftNote) -> bool {
+    matches!(note, RaftNote::MembershipChangeAborted { .. })
+}
+
+fn change_rejected_notes(note: &RaftNote) -> bool {
+    matches!(note, RaftNote::MembershipChangeRejected { .. })
+}
+
+impl Cluster {
+    /// The ticks at which n1's `timer` fired.
+    fn fired(&self, timer: &str) -> Vec<u64> {
+        self.network
+            .trace()
+            .iter()
+            .filter_map(|event| match event {
+                TraceEvent::TimerFired(time, node, name) if *node == N1 && name == timer => {
+                    Some(time.ticks())
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The ticks at which `peer` received an AppendEntries.
+    fn append_ticks(&self, peer: NodeId) -> Vec<u64> {
+        self.received_of_kind(peer, "AppendEntries")
+            .iter()
+            .map(|line| tick(line))
+            .collect()
+    }
+
+    fn run(&mut self, ticks: u64) {
+        self.network.run_until(SimTime::at(ticks), 10_000).unwrap();
+    }
+
+    fn input(&mut self, at: u64, body: RaftBody) {
+        self.network
+            .schedule_input(SimTime::at(at), N1, body)
+            .unwrap();
+    }
+
+    fn membership(&self) -> Membership {
+        self.subject.borrow().membership().clone()
+    }
+}
+
+#[test]
+fn spare_stands_only_once_it_is_a_member() {
+    // A spare follows n2 from t=2, and is told to time out at t=16, but stands only after the configuration
+    // entry that adds it arrives at t=21: its timer fires at t=27.
+    let mut c = cluster_with(
+        3,
+        server(prompt(), &[N1, N2, N3], Membership::EMPTY),
+        vec![(
+            N2,
+            vec![
+                (1, N1, append(1, 0, 0, vec![noop_1()], 0)),
+                (15, N1, timeout_now(1)),
+                (
+                    20,
+                    N1,
+                    append(1, 1, 1, vec![configuration(1, first_three())], 0),
+                ),
+            ],
+        )],
+    );
+    c.run(26);
+    assert_eq!(c.fired(ELECTION_TIMER), Vec::<u64>::new());
+    assert_eq!(c.received_of_kind(N2, "RequestVote"), Vec::<String>::new());
+    assert_eq!(c.state(), state(1, Role::Follower, None, Some(N2)));
+    assert_eq!(
+        c.observed(adopted_notes),
+        strings(&["t=21 MembershipAdopted[index=2, membership=n1,n2,n3]"])
+    );
+    c.run(28);
+    assert_eq!(c.fired(ELECTION_TIMER), vec![27]);
+    assert_eq!(
+        c.received_of_kind(N2, "RequestVote"),
+        strings(&["t=28 RequestVote[term=2, lastLogIndex=2, lastLogTerm=1]"])
+    );
+    assert_eq!(c.membership(), first_three());
+}
+
+#[test]
+fn an_empty_membership_never_stands() {
+    // No leader can make an empty configuration (the last member cannot be removed), but an initial log can hold
+    // one. Uncommitted, it would let an outsider stand; empty, it never does (ADR-0021, decision 5).
+    let node = RaftNode::new(
+        prompt(),
+        &servers(&[N1, N2, N3]),
+        first_three(),
+        vec![noop_1(), configuration(1, Membership::EMPTY)],
+    )
+    .unwrap();
+    let mut c = cluster_with(3, node, Vec::new());
+    c.run(40);
+    assert_eq!(c.membership(), Membership::EMPTY);
+    assert_eq!(c.fired(ELECTION_TIMER), Vec::<u64>::new());
+    assert_eq!(c.received_of_kind(N2, "RequestVote"), Vec::<String>::new());
+}
+
+#[test]
+fn outsider_stands_uncounted_until_it_knows_its_removal_committed() {
+    // n2 tells n1 at t=2 that it is no longer a member, uncommitted: n1 still stands at t=8, asking only n2 and
+    // n3. One vote of two members is not enough, and n1's own does not count; the second elects it. Its no-op
+    // commits only with both (t=15), and then n1 steps down for good.
+    let mut c = cluster_with(
+        3,
+        server(prompt(), &[N1, N2, N3], first_three()),
+        vec![
+            (
+                N2,
+                vec![
+                    (
+                        1,
+                        N1,
+                        append(
+                            1,
+                            0,
+                            0,
+                            vec![noop_1(), configuration(1, Membership::of([N2, N3]))],
+                            0,
+                        ),
+                    ),
+                    (9, N1, vote_reply(2, true)),
+                    (13, N1, append_reply(2, true, 3)),
+                ],
+            ),
+            (
+                N3,
+                vec![
+                    (11, N1, vote_reply(2, true)),
+                    (14, N1, append_reply(2, true, 3)),
+                ],
+            ),
+        ],
+    );
+    c.input(13, add(N1));
+    c.run(11);
+    assert_eq!(c.state(), state(2, Role::Candidate, Some(N1), None));
+    assert_eq!(
+        c.received_of_kind(N2, "RequestVote"),
+        strings(&["t=9 RequestVote[term=2, lastLogIndex=2, lastLogTerm=1]"])
+    );
+    c.run(12);
+    assert_eq!(c.state(), state(2, Role::Leader, Some(N1), Some(N1)));
+    // A leader outside its own membership makes no change.
+    c.run(14);
+    assert_eq!(
+        c.observed(change_rejected_notes),
+        strings(&["t=13 MembershipChangeRejected[change=AddServer[server=n1], reason=BUSY]"])
+    );
+    // n2's acknowledgement at t=14 is one of the two members: nothing commits yet.
+    assert_eq!(c.commit(), 0);
+    assert_eq!(c.state().role, Role::Leader);
+    c.run(60);
+    assert_eq!(c.commit(), 3);
+    assert_eq!(c.state(), state(2, Role::Follower, Some(N1), None));
+    assert_eq!(c.fired(ELECTION_TIMER), vec![8]);
+}
+
+#[test]
+fn known_removal_never_stands_until_a_recovery_forgets_it() {
+    // The removal arrives committed at t=2, so n1 cancels its timer and ignores a TimeoutNow.
+    let mut c = cluster_with(
+        3,
+        server(prompt(), &[N1, N2, N3], first_three()),
+        vec![(
+            N2,
+            vec![
+                (
+                    1,
+                    N1,
+                    append(
+                        1,
+                        0,
+                        0,
+                        vec![noop_1(), configuration(1, Membership::of([N2, N3]))],
+                        2,
+                    ),
+                ),
+                (20, N1, timeout_now(1)),
+            ],
+        )],
+    );
+    c.run(59);
+    assert_eq!(c.fired(ELECTION_TIMER), Vec::<u64>::new());
+    assert_eq!(c.received_of_kind(N3, "RequestVote"), Vec::<String>::new());
+    assert_eq!(c.state(), state(1, Role::Follower, None, Some(N2)));
+    // A recovered n1 has forgotten the commit (it has no snapshot), so it stands again: at t=66.
+    c.network.schedule_crash(SimTime::at(59), N1).unwrap();
+    c.network.schedule_recover(SimTime::at(60), N1).unwrap();
+    c.run(67);
+    assert_eq!(c.fired(ELECTION_TIMER), vec![66]);
+    assert_eq!(
+        c.received_of_kind(N3, "RequestVote"),
+        strings(&["t=67 RequestVote[term=2, lastLogIndex=2, lastLogTerm=1]"])
+    );
+}
+
+#[test]
+fn votes_and_acknowledgements_count_only_members() {
+    // n4 is a server outside the membership: n1 asks it nothing and sends it nothing, and its vote (t=7) and
+    // acknowledgement (t=10) do not count; n2's do (t=8, t=11).
+    let mut c = cluster_with(
+        4,
+        server(prompt(), &[N1, N2, N3, N4], first_three()),
+        vec![
+            (N2, vec![(7, N1, vote_reply(1, true)), ack(10, 1)]),
+            (N4, vec![(6, N1, vote_reply(1, true)), ack(9, 1)]),
+        ],
+    );
+    c.run(7);
+    assert_eq!(c.state().role, Role::Candidate);
+    c.run(8);
+    assert_eq!(c.state().role, Role::Leader);
+    c.run(10);
+    assert_eq!(c.commit(), 0);
+    c.run(11);
+    assert_eq!(c.commit(), 1);
+    c.run(30);
+    assert_eq!(c.received_of_kind(N4, "RequestVote"), Vec::<String>::new());
+    assert_eq!(
+        c.received_of_kind(N4, "AppendEntries"),
+        Vec::<String>::new()
+    );
+    assert_eq!(
+        c.received_of_kind(N3, "RequestVote"),
+        strings(&["t=7 RequestVote[term=1, lastLogIndex=0, lastLogTerm=0]"])
+    );
+}
+
+/// n1 leads term 1 of n1 to n3 from t=7, n2's acknowledgement commits its no-op at t=9; n4 is a spare.
+fn leading(from_n2: Vec<Planned>, from_n4: Vec<Planned>) -> Cluster {
+    let mut n2 = vote(vec![ack(8, 1)]);
+    n2.extend(from_n2);
+    cluster_with(
+        4,
+        server(prompt(), &[N1, N2, N3, N4], first_three()),
+        vec![(N2, n2), (N4, from_n4)],
+    )
+}
+
+#[test]
+fn addition_catches_up_then_appends_and_commits_its_configuration() {
+    // Round 1 starts at t=10 with target 1; n4 holds it at t=12, within 6 ticks, so the configuration entry is
+    // appended at once (index 2). It commits with three of the four members, at t=15 and not t=14.
+    let mut c = leading(vec![ack(13, 2)], vec![ack(11, 1), ack(14, 2)]);
+    c.input(10, add(N4));
+    c.run(14);
+    assert_eq!(
+        c.observed(change_started_notes),
+        strings(&["t=10 MembershipChangeStarted[term=1, change=AddServer[server=n4]]"])
+    );
+    assert_eq!(
+        c.received_of_kind(N4, "AppendEntries")[0],
+        format!(
+            "t=11 AppendEntries[term=1, prevLogIndex=0, prevLogTerm=0, entries=[{}], leaderCommit=1]",
+            noop_1()
+        )
+    );
+    assert!(c.observed(appended_notes).contains(
+        &"t=12 EntryAppended[index=2, term=1, command=config, membership=n1,n2,n3,n4]".to_string()
+    ));
+    assert_eq!(
+        c.observed(adopted_notes),
+        strings(&["t=12 MembershipAdopted[index=2, membership=n1,n2,n3,n4]"])
+    );
+    assert!(c.received_of_kind(N2, "AppendEntries").contains(&format!(
+        "t=13 AppendEntries[term=1, prevLogIndex=1, prevLogTerm=1, entries=[{}], leaderCommit=1]",
+        configuration(1, all_four())
+    )));
+    assert_eq!(c.commit(), 1);
+    c.run(40);
+    assert_eq!(c.commit(), 2);
+    assert_eq!(
+        c.observed(change_committed_notes),
+        strings(&["t=15 MembershipChangeCommitted[term=1, change=AddServer[server=n4], index=2]"])
+    );
+    assert_eq!(c.membership(), all_four());
+    assert_eq!(c.fired(CATCHUP_TIMER), Vec::<u64>::new());
+    // The next change starts at once.
+    c.input(41, remove(N4));
+    c.run(41);
+    assert_eq!(c.observed(change_started_notes).len(), 2);
+}
+
+#[test]
+fn ready_addition_waits_for_a_commit_in_its_term() {
+    // n4 is caught up at t=10, but no entry of term 1 has committed until n2's acknowledgement at t=13.
+    let mut c = cluster_with(
+        4,
+        server(prompt(), &[N1, N2, N3, N4], first_three()),
+        vec![(N2, vote(vec![ack(12, 1)])), (N4, vec![ack(9, 1)])],
+    );
+    c.input(8, add(N4));
+    c.run(12);
+    assert_eq!(c.commit(), 0);
+    assert_eq!(
+        c.observed(appended_notes),
+        strings(&["t=7 EntryAppended[index=1, term=1, command=noop]"])
+    );
+    c.run(30);
+    assert_eq!(
+        c.observed(appended_notes),
+        strings(&[
+            "t=7 EntryAppended[index=1, term=1, command=noop]",
+            "t=13 EntryAppended[index=2, term=1, command=config, membership=n1,n2,n3,n4]"
+        ])
+    );
+    // Ready since t=10, so its catch-up timer was cancelled then (firing on a ready change would fail).
+    assert_eq!(c.fired(CATCHUP_TIMER), Vec::<u64>::new());
+    assert!(c.received_of_kind(N3, "AppendEntries").contains(&format!(
+        "t=14 AppendEntries[term=1, prevLogIndex=0, prevLogTerm=0, entries=[{}, {}], leaderCommit=1]",
+        noop_1(),
+        configuration(1, all_four())
+    )));
+    // A command at t=10 reaches n4 while it waits; its progress at t=12 does not restart the cancelled timer.
+    let mut progressing = cluster_with(
+        4,
+        server(prompt(), &[N1, N2, N3, N4], first_three()),
+        vec![
+            (N2, vote(vec![ack(12, 1)])),
+            (N4, vec![ack(9, 1), ack(11, 2)]),
+        ],
+    );
+    progressing.input(8, add(N4));
+    progressing.input(10, command("a"));
+    progressing.run(30);
+    assert_eq!(
+        progressing.observed(adopted_notes),
+        strings(&["t=13 MembershipAdopted[index=3, membership=n1,n2,n3,n4]"])
+    );
+    assert_eq!(progressing.fired(CATCHUP_TIMER), Vec::<u64>::new());
+}
+
+#[test]
+fn a_round_of_a_full_timeout_is_not_fast_enough() {
+    // Commands at t=8 and t=9 make round 1's target 3. n4 progresses at t=13 and holds 3 at t=16: exactly 6
+    // ticks, not within the timeout, so round 2 starts with the command of t=13 (target 4), done at t=18.
+    let mut c = leading(Vec::new(), vec![ack(12, 1), ack(15, 3), ack(17, 4)]);
+    for at in [8, 9, 13] {
+        c.input(at, command(&format!("c{at}")));
+    }
+    c.input(10, add(N4));
+    c.run(30);
+    assert_eq!(
+        c.observed(adopted_notes),
+        strings(&["t=18 MembershipAdopted[index=5, membership=n1,n2,n3,n4]"])
+    );
+    assert_eq!(c.fired(CATCHUP_TIMER), Vec::<u64>::new());
+}
+
+#[test]
+fn slow_rounds_abort_after_the_tenth() {
+    // A command at every odd tick from t=9, so at an even tick t the leader's last index is (t - 6) / 2. Round
+    // k starts at 10 + 8(k - 1) with that target; n4 progresses 4 ticks in and reaches the target 8 ticks in:
+    // never within the timeout, but never 6 ticks without progress. The tenth round ends at t=90.
+    let mut from_n4 = Vec::new();
+    for round in 1..=10 {
+        let start = 10 + 8 * (round - 1);
+        let target = (start - 6) / 2;
+        from_n4.push(ack(start + 3, target - 1));
+        from_n4.push(ack(start + 7, target));
+    }
+    let mut c = leading(Vec::new(), from_n4);
+    for at in (9..=99).step_by(2) {
+        c.input(at, command(&format!("c{at}")));
+    }
+    c.input(10, add(N4));
+    c.run(89);
+    assert_eq!(c.observed(change_aborted_notes), Vec::<String>::new());
+    c.run(120);
+    assert_eq!(
+        c.observed(change_aborted_notes),
+        strings(&[
+            "t=90 MembershipChangeAborted[term=1, change=AddServer[server=n4], reason=TIMEOUT]"
+        ])
+    );
+    assert_eq!(c.observed(adopted_notes), Vec::<String>::new());
+    assert_eq!(c.fired(CATCHUP_TIMER), Vec::<u64>::new());
+    // n4 gets nothing sent after the abort.
+    assert!(*c.append_ticks(N4).last().unwrap() <= 91);
+    assert_eq!(c.membership(), first_three());
+}
+
+#[test]
+fn learner_without_progress_is_abandoned() {
+    // A silent n4: the catch-up timer started at t=10 fires at t=16 and aborts; heartbeats then skip n4.
+    let mut silent = leading(Vec::new(), Vec::new());
+    silent.input(10, add(N4));
+    silent.input(20, add(N4));
+    silent.run(19);
+    assert_eq!(
+        silent.observed(change_aborted_notes),
+        strings(&[
+            "t=16 MembershipChangeAborted[term=1, change=AddServer[server=n4], reason=TIMEOUT]"
+        ])
+    );
+    assert_eq!(silent.append_ticks(N4), vec![11, 12, 16]);
+    assert_eq!(silent.fired(CATCHUP_TIMER), vec![16]);
+    // It may be asked again.
+    silent.run(20);
+    assert_eq!(silent.observed(change_started_notes).len(), 2);
+    // Progress at t=14 restarts the timer, which then fires at t=20.
+    let mut once = leading(Vec::new(), vec![ack(13, 0), ack(13, 0)]);
+    once.input(9, command("a"));
+    once.input(10, add(N4));
+    let mut progressing = leading(Vec::new(), vec![ack(13, 1)]);
+    progressing.input(9, command("a"));
+    progressing.input(10, add(N4));
+    once.run(30);
+    progressing.run(30);
+    // A reply without progress does not restart it.
+    assert_eq!(once.fired(CATCHUP_TIMER), vec![16]);
+    assert_eq!(progressing.fired(CATCHUP_TIMER), vec![20]);
+}
+
+#[test]
+fn removal_is_ready_at_once_and_stops_heartbeats_to_the_removed() {
+    // Four members: n2 and n3 elect n1 and commit its no-op. Removing n4 at t=10 appends the new configuration
+    // at once; n2's acknowledgement then commits it, two of three. n4's late reply is ignored.
+    let mut c = cluster_with(
+        4,
+        server(prompt(), &[N1, N2, N3, N4], all_four()),
+        vec![
+            (N2, vote(vec![ack(8, 1), ack(11, 2)])),
+            (N3, vec![(6, N1, vote_reply(1, true)), ack(8, 1)]),
+            (N4, vec![ack(12, 1)]),
+        ],
+    );
+    c.input(10, remove(N4));
+    c.run(40);
+    assert!(c.observed(appended_notes).contains(
+        &"t=10 EntryAppended[index=2, term=1, command=config, membership=n1,n2,n3]".to_string()
+    ));
+    assert_eq!(
+        c.observed(change_committed_notes),
+        strings(&[
+            "t=12 MembershipChangeCommitted[term=1, change=RemoveServer[server=n4], index=2]"
+        ])
+    );
+    assert_eq!(c.append_ticks(N4), vec![8]);
+    let at_11: Vec<String> = c
+        .received_of_kind(N2, "AppendEntries")
+        .into_iter()
+        .filter(|line| line.starts_with("t=11 "))
+        .collect();
+    assert_eq!(
+        at_11,
+        vec![format!(
+            "t=11 AppendEntries[term=1, prevLogIndex=1, prevLogTerm=1, entries=[{}], leaderCommit=1]",
+            configuration(1, first_three())
+        )]
+    );
+    assert_eq!(c.state().role, Role::Leader);
+}
+
+#[test]
+fn leader_removing_itself_steps_down_once_its_removal_commits() {
+    // n1 removes itself at t=10. It no longer counts itself: n2 alone (t=12) does not commit the new
+    // configuration, n2 and n3 (t=13) do. Then n1 steps down, and never stands again.
+    let mut c = cluster_with(
+        3,
+        server(prompt(), &[N1, N2, N3], first_three()),
+        vec![
+            (N2, vote(vec![ack(8, 1), ack(11, 2)])),
+            (N3, vec![ack(12, 2)]),
+        ],
+    );
+    c.input(10, remove(N1));
+    c.input(11, remove(N2));
+    c.run(12);
+    assert_eq!(c.state(), state(1, Role::Leader, Some(N1), Some(N1)));
+    assert_eq!(c.commit(), 1);
+    assert_eq!(
+        c.observed(change_rejected_notes),
+        strings(&["t=11 MembershipChangeRejected[change=RemoveServer[server=n2], reason=BUSY]"])
+    );
+    c.run(60);
+    assert_eq!(c.commit(), 2);
+    assert_eq!(
+        c.observed(change_committed_notes),
+        strings(&[
+            "t=13 MembershipChangeCommitted[term=1, change=RemoveServer[server=n1], index=2]"
+        ])
+    );
+    assert_eq!(c.state(), state(1, Role::Follower, Some(N1), None));
+    assert_eq!(c.fired(ELECTION_TIMER), vec![6]);
+    assert_eq!(c.observed(change_aborted_notes), Vec::<String>::new());
+    assert_eq!(c.membership(), Membership::of([N2, N3]));
+}
+
+#[test]
+fn leader_removing_itself_checks_quorum_and_reads_without_itself() {
+    // With CheckQuorum, n1 removes itself at t=10, and n4, a client, asks a READ_INDEX query that arrives then.
+    // n2 confirms the read's round at t=12, but n1 no longer counts itself: one of two members is not a
+    // majority, so the query waits. At the quorum check of t=13, n2 alone is not a majority either: n1 steps
+    // down, aborting the removal and refusing the query.
+    let checking = RaftConfig {
+        check_quorum: true,
+        ..prompt()
+    }
+    .checked()
+    .unwrap();
+    let mut c = cluster_with(
+        4,
+        server(checking, &[N1, N2, N3], first_three()),
+        vec![
+            (
+                N2,
+                vote(vec![
+                    ack(8, 1),
+                    (
+                        11,
+                        N1,
+                        RaftBody::AppendReply {
+                            term: 1,
+                            success: true,
+                            match_index: 2,
+                            probe: 1,
+                        },
+                    ),
+                ]),
+            ),
+            (N4, vec![(9, N1, query(1, ReadMode::ReadIndex))]),
+        ],
+    );
+    c.input(10, remove(N1));
+    c.run(12);
+    assert_eq!(c.membership(), Membership::of([N2, N3]));
+    assert_eq!(c.state().role, Role::Leader);
+    c.run(14);
+    assert_eq!(c.state(), state(1, Role::Follower, Some(N1), None));
+    assert_eq!(
+        c.observed(change_aborted_notes),
+        strings(&[
+            "t=13 MembershipChangeAborted[term=1, change=RemoveServer[server=n1], reason=LEADERSHIP_LOST]"
+        ])
+    );
+    assert_eq!(
+        c.received_of_kind(N4, "QueryReply"),
+        strings(&[
+            "t=14 QueryReply[sequence=1, answered=false, value=null, index=0, leaderHint=null]"
+        ])
+    );
+}
+
+#[test]
+fn changes_and_transfers_are_refused_unless_a_leader_can_make_them() {
+    let mut follower = cluster_with(
+        4,
+        server(prompt(), &[N1, N2, N3, N4], first_three()),
+        Vec::new(),
+    );
+    follower.input(1, add(N4));
+    follower.run(1);
+    assert_eq!(
+        follower.observed(change_rejected_notes),
+        strings(&["t=1 MembershipChangeRejected[change=AddServer[server=n4], reason=NOT_LEADER]"])
+    );
+    // A leader refuses what changes nothing, a second change, and a change during a transfer, and the reverse.
+    let mut leader = leading(Vec::new(), Vec::new());
+    leader.input(10, add(N2));
+    leader.input(10, remove(N4));
+    leader.input(10, transfer(N4));
+    leader.input(11, add(N4));
+    leader.input(12, remove(N3));
+    leader.input(12, transfer(N3));
+    leader.run(12);
+    assert_eq!(
+        leader.observed(change_rejected_notes),
+        strings(&[
+            "t=10 MembershipChangeRejected[change=AddServer[server=n2], reason=NO_CHANGE]",
+            "t=10 MembershipChangeRejected[change=RemoveServer[server=n4], reason=NO_CHANGE]",
+            "t=12 MembershipChangeRejected[change=RemoveServer[server=n3], reason=BUSY]"
+        ])
+    );
+    assert_eq!(
+        leader.observed(transfer_rejected_notes),
+        strings(&[
+            "t=10 TransferRejected[target=n4, reason=NOT_MEMBER]",
+            "t=12 TransferRejected[target=n3, reason=BUSY]"
+        ])
+    );
+    let mut transferring = leading(Vec::new(), Vec::new());
+    transferring.input(10, transfer(N3));
+    transferring.input(11, add(N4));
+    transferring.run(11);
+    assert_eq!(
+        transferring.observed(change_rejected_notes),
+        strings(&["t=11 MembershipChangeRejected[change=AddServer[server=n4], reason=BUSY]"])
+    );
+    // The only member cannot be removed; a change for a node that is not a server is invalid input.
+    let mut alone = cluster_with(
+        2,
+        server(prompt(), &[N1, N2], Membership::of([N1])),
+        Vec::new(),
+    );
+    alone.input(7, remove(N1));
+    alone.run(7);
+    assert_eq!(alone.state().role, Role::Leader);
+    assert_eq!(
+        alone.observed(change_rejected_notes),
+        strings(&[
+            "t=7 MembershipChangeRejected[change=RemoveServer[server=n1], reason=LAST_MEMBER]"
+        ])
+    );
+    // One of two can be: the leader alone is then a majority, so the removal commits as it is appended.
+    let mut pair = cluster_with(
+        2,
+        server(prompt(), &[N1, N2], Membership::of([N1, N2])),
+        vec![(N2, vote(vec![ack(8, 1)]))],
+    );
+    pair.input(10, remove(N2));
+    pair.run(10);
+    assert_eq!(
+        pair.observed(change_committed_notes),
+        strings(&[
+            "t=10 MembershipChangeCommitted[term=1, change=RemoveServer[server=n2], index=2]"
+        ])
+    );
+    let mut outsider = cluster_with(
+        4,
+        server(prompt(), &[N1, N2, N3], first_three()),
+        Vec::new(),
+    );
+    outsider.input(1, add(N4));
+    let refused = outsider
+        .network
+        .run_until(SimTime::at(1), 10_000)
+        .unwrap_err();
+    assert!(matches!(refused, Error::Argument(_)), "{refused}");
+    assert!(
+        refused.to_string().contains("which is not a server"),
+        "{refused}"
+    );
+    // A bootstrap member must be a server.
+    assert!(matches!(
+        RaftNode::new(prompt(), &servers(&[N1, N2, N3]), all_four(), Vec::new()),
+        Err(Error::Argument(_))
+    ));
+}
+
+#[test]
+fn leadership_loss_aborts_the_change_in_its_own_term() {
+    // n3's vote request of term 5 reaches the leader at t=13, while n4 is still being caught up.
+    let mut n3 = cluster_with(
+        4,
+        server(prompt(), &[N1, N2, N3, N4], first_three()),
+        vec![
+            (N2, vote(vec![ack(8, 1)])),
+            (N3, vec![(12, N1, request_vote(5, 0, 0))]),
+        ],
+    );
+    n3.input(10, add(N4));
+    n3.run(13);
+    assert_eq!(
+        n3.observed(change_aborted_notes),
+        strings(&[
+            "t=13 MembershipChangeAborted[term=1, change=AddServer[server=n4], reason=LEADERSHIP_LOST]"
+        ])
+    );
+    assert_eq!(n3.state(), state(5, Role::Follower, None, None));
+    // Its catch-up timer was cancelled (firing on a follower would fail), though n1 keeps standing.
+    n3.run(40);
+    assert_eq!(n3.fired(CATCHUP_TIMER), Vec::<u64>::new());
+    assert_eq!(n3.observed(change_aborted_notes).len(), 1);
+    // A crash forgets the change without an observation: the only member, leading again from t=15 after its
+    // recovery, may start another at t=16.
+    let mut crashed = cluster_with(
+        2,
+        server(prompt(), &[N1, N2], Membership::of([N1])),
+        Vec::new(),
+    );
+    crashed.input(7, add(N2));
+    crashed.network.schedule_crash(SimTime::at(8), N1).unwrap();
+    crashed
+        .network
+        .schedule_recover(SimTime::at(9), N1)
+        .unwrap();
+    crashed.input(16, add(N2));
+    crashed.run(16);
+    assert_eq!(
+        crashed.observed(change_started_notes),
+        strings(&[
+            "t=7 MembershipChangeStarted[term=1, change=AddServer[server=n2]]",
+            "t=16 MembershipChangeStarted[term=2, change=AddServer[server=n2]]"
+        ])
+    );
+    assert_eq!(
+        crashed.observed(change_rejected_notes),
+        Vec::<String>::new()
+    );
+}
+
+#[test]
+fn truncated_configuration_falls_back() {
+    // n2 (term 1) adds n4 in n1's log at t=2; n3, leader of term 2, replaces that entry at t=4.
+    let mut c = cluster_with(
+        4,
+        server(patient(), &[N1, N2, N3, N4], first_three()),
+        vec![
+            (
+                N2,
+                vec![(
+                    1,
+                    N1,
+                    append(1, 0, 0, vec![noop_1(), configuration(1, all_four())], 0),
+                )],
+            ),
+            (
+                N3,
+                vec![
+                    (3, N1, append(2, 1, 1, vec![e(2, NOOP)], 0)),
+                    // A later conflict after the configuration changes nothing about it.
+                    (5, N1, append(2, 2, 2, vec![e(2, "a")], 0)),
+                ],
+            ),
+        ],
+    );
+    c.run(30);
+    assert_eq!(
+        c.observed(adopted_notes),
+        strings(&[
+            "t=2 MembershipAdopted[index=2, membership=n1,n2,n3,n4]",
+            "t=4 MembershipAdopted[index=0, membership=n1,n2,n3]"
+        ])
+    );
+    assert_eq!(c.membership(), first_three());
+    assert_eq!(c.log(), vec![noop_1(), e(2, NOOP), e(2, "a")]);
+}
+
+#[test]
+fn vote_lease_refuses_unless_a_transfer_started_the_election() {
+    // n1 hears n2 lead at t=2. n3's request of term 5 arrives at t=7, within 6 ticks: refused in term 1. n1's
+    // timer fires at t=8 (a pre-vote, which keeps its term); term 6 then arrives at t=8, when the lease has run
+    // out: adopted and granted.
+    let leased = RaftConfig {
+        pre_vote: true,
+        vote_lease: true,
+        ..prompt()
+    }
+    .checked()
+    .unwrap();
+    let mut follower = cluster_with(
+        3,
+        server(leased, &[N1, N2, N3], first_three()),
+        vec![
+            (N2, vec![(1, N1, append(1, 0, 0, Vec::new(), 0))]),
+            (
+                N3,
+                vec![
+                    (6, N1, request_vote(5, 0, 0)),
+                    (7, N1, request_vote(6, 0, 0)),
+                ],
+            ),
+        ],
+    );
+    follower.run(9);
+    assert_eq!(
+        follower.received_of_kind(N3, "VoteReply"),
+        strings(&[
+            "t=8 VoteReply[term=1, granted=false]",
+            "t=9 VoteReply[term=6, granted=true]"
+        ])
+    );
+    assert_eq!(follower.state(), state(6, Role::Follower, Some(N3), None));
+    // A leader with the lease keeps leading through a higher term, unless a transfer started the election.
+    let lease_only = RaftConfig {
+        vote_lease: true,
+        ..prompt()
+    }
+    .checked()
+    .unwrap();
+    let mut leader = cluster_with(
+        3,
+        server(lease_only, &[N1, N2, N3], first_three()),
+        vec![
+            (N2, vote(Vec::new())),
+            (
+                N3,
+                vec![
+                    (9, N1, request_vote(9, 0, 0)),
+                    (
+                        11,
+                        N1,
+                        RaftBody::RequestVote {
+                            term: 9,
+                            last_log_index: 0,
+                            last_log_term: 0,
+                            transfer: true,
+                        },
+                    ),
+                ],
+            ),
+        ],
+    );
+    leader.run(11);
+    assert_eq!(
+        leader.received_of_kind(N3, "VoteReply"),
+        strings(&["t=11 VoteReply[term=1, granted=false]"])
+    );
+    assert_eq!(leader.state(), state(1, Role::Leader, Some(N1), Some(N1)));
+    leader.run(13);
+    assert_eq!(leader.state(), state(9, Role::Follower, None, None));
+    // Without the lease the first request already deposes it.
+    let mut plain = cluster_with(
+        3,
+        server(prompt(), &[N1, N2, N3], first_three()),
+        vec![
+            (N2, vote(Vec::new())),
+            (N3, vec![(9, N1, request_vote(9, 0, 0))]),
+        ],
+    );
+    plain.run(10);
+    assert_eq!(plain.state(), state(9, Role::Follower, None, None));
+}
+
+#[test]
+fn snapshots_carry_the_latest_compacted_membership() {
+    // n1 applies the no-op, n4's addition, and "a" at t=2 and compacts them at threshold 2; then "b" and "c" at
+    // t=4, compacting again: both snapshots keep the membership of the entry at index 2.
+    let compacting = RaftConfig {
+        snapshot_threshold: 2,
+        ..patient()
+    }
+    .checked()
+    .unwrap();
+    let mut c = cluster_with(
+        4,
+        server(compacting, &[N1, N2, N3, N4], first_three()),
+        vec![(
+            N2,
+            vec![
+                (
+                    1,
+                    N1,
+                    append(
+                        1,
+                        0,
+                        0,
+                        vec![noop_1(), configuration(1, all_four()), e(1, "a")],
+                        3,
+                    ),
+                ),
+                (3, N1, append(1, 3, 1, vec![e(1, "b"), e(1, "c")], 5)),
+            ],
+        )],
+    );
+    c.run(2);
+    assert_eq!(c.subject.borrow().snapshot_index(), 3);
+    assert_eq!(
+        c.subject.borrow().snapshot().unwrap().membership(),
+        Some(&all_four())
+    );
+    c.run(4);
+    assert_eq!(c.subject.borrow().snapshot_index(), 5);
+    assert_eq!(
+        c.subject.borrow().snapshot().unwrap().membership(),
+        Some(&all_four())
+    );
+    assert_eq!(c.membership(), all_four());
+    // A spare installing a snapshot with a membership that includes it adopts it and stands; one without a
+    // membership leaves it without one.
+    let empty = |index: i64, membership: Option<Membership>| {
+        Snapshot::new(
+            index,
+            1,
+            BTreeMap::new(),
+            BTreeMap::new(),
+            index,
+            membership,
+            0,
+        )
+        .unwrap()
+    };
+    let mut spare = cluster_with(
+        3,
+        server(prompt(), &[N1, N2, N3], Membership::EMPTY),
+        vec![(
+            N2,
+            vec![
+                (1, N1, install(1, empty(2, None))),
+                (3, N1, install(1, empty(4, Some(first_three())))),
+                // As leader of term 2, n2 sends one further on with the same membership.
+                (12, N1, install(2, empty(6, Some(first_three())))),
+            ],
+        )],
+    );
+    spare.run(3);
+    assert_eq!(spare.membership(), Membership::EMPTY);
+    assert_eq!(spare.observed(adopted_notes), Vec::<String>::new());
+    spare.run(11);
+    assert_eq!(
+        spare.observed(adopted_notes),
+        strings(&["t=4 MembershipAdopted[index=4, membership=n1,n2,n3]"])
+    );
+    assert_eq!(spare.fired(ELECTION_TIMER), vec![10]);
+    // The same membership, now from index 6, is observed again: the monitor checks a configuration entry against
+    // where its node's membership comes from.
+    spare.run(13);
+    assert_eq!(
+        spare.observed(adopted_notes),
+        strings(&[
+            "t=4 MembershipAdopted[index=4, membership=n1,n2,n3]",
+            "t=13 MembershipAdopted[index=6, membership=n1,n2,n3]"
+        ])
+    );
+}
+
+// Membership values and the monitor's membership checks (ADR-0021), from Java's RaftValuesTest. Java's checks of
+// null fields and of observations' fields have no Rust form: the notes are plain enum variants. Joint
+// configurations come with v1.21.
+
+#[test]
+fn memberships_count_only_members_and_change_by_one_server() {
+    let three = Membership::of([N3, N1, N2]);
+    assert_eq!(three.to_string(), "n1,n2,n3");
+    assert_eq!(three.size(), 3);
+    assert!(three.contains(N2));
+    assert!(!three.contains(N4));
+    assert!(!three.is_empty());
+    let n5 = NodeId::of(5);
+    // A majority counts members only: other servers never help, and half of an even membership is a tie.
+    assert!(three.is_majority(&[N1, N2]));
+    assert!(!three.is_majority(&[N1]));
+    assert!(!three.is_majority(&[N1, N4, n5]));
+    assert!(three.is_majority(&[N1, N2, N4, n5]));
+    let four = three.with(N4).unwrap();
+    assert_eq!(four.to_string(), "n1,n2,n3,n4");
+    assert!(!four.is_majority(&[N1, N2]));
+    assert!(four.is_majority(&[N1, N2, N3]));
+    assert!(!Membership::EMPTY.is_majority(&[N1]));
+    assert!(Membership::of([N1]).is_majority(&[N1]));
+    // Changes: one server, which must change the membership.
+    assert_eq!(three.without(N2).unwrap(), Membership::of([N1, N3]));
+    assert!(matches!(three.with(N1), Err(Error::Argument(_))));
+    assert!(matches!(three.without(N4), Err(Error::Argument(_))));
+    assert!(three.differs_by_one(&four));
+    assert!(four.differs_by_one(&three));
+    assert!(three.differs_by_one(&Membership::of([N1, N2])));
+    assert!(!three.differs_by_one(&three));
+    assert!(!three.differs_by_one(&Membership::of([N1, N2, N4])));
+    assert!(!three.differs_by_one(&four.with(n5).unwrap()));
+    assert!(!three.differs_by_one(&Membership::of([N1])));
+    // A copy of the given servers.
+    let mut source = BTreeSet::from([N1, N2]);
+    let copied = Membership::of(source.iter().copied());
+    source.insert(N3);
+    assert_eq!(copied.to_string(), "n1,n2");
+    // The two changes.
+    let add = MembershipChange::AddServer(N4);
+    assert!(add.changes(&three));
+    assert!(!add.changes(&four));
+    assert_eq!(add.apply_to(&three).unwrap(), four);
+    assert_eq!(add.server(), N4);
+    assert_eq!(add.to_string(), "AddServer[server=n4]");
+    let remove = MembershipChange::RemoveServer(N3);
+    assert!(remove.changes(&three));
+    assert!(!remove.changes(&Membership::of([N1, N2])));
+    assert_eq!(remove.apply_to(&three).unwrap(), Membership::of([N1, N2]));
+    assert_eq!(remove.to_string(), "RemoveServer[server=n3]");
+}
+
+#[test]
+fn membership_values_validate_and_print_only_when_set() {
+    let two = Membership::of([N1, N2]);
+    // Configuration entries carry a membership, and only they print one.
+    let config = configuration(2, two.clone());
+    assert_eq!(
+        config.to_string(),
+        "LogEntry[term=2, command=config, membership=n1,n2]"
+    );
+    assert_eq!(
+        LogEntry::of(2, CONFIG, None, Some(two.clone())).unwrap(),
+        config
+    );
+    assert_eq!(e(1, "a").to_string(), "LogEntry[term=1, command=a]");
+    assert_eq!(e(1, "a").membership(), None);
+    assert!(matches!(
+        LogEntry::of(1, "a", None, Some(two.clone())),
+        Err(Error::Argument(_))
+    ));
+    assert!(matches!(
+        LogEntry::of(
+            1,
+            CONFIG,
+            Some(RequestId::new(NodeId::of(9), 1).unwrap()),
+            Some(two.clone())
+        ),
+        Err(Error::Argument(_))
+    ));
+    let appended = |command: &str, membership: Option<Membership>| RaftNote::Appended {
+        index: 3,
+        term: 2,
+        command: command.to_string(),
+        membership,
+    };
+    assert_eq!(
+        appended(CONFIG, Some(two.clone())).to_string(),
+        "EntryAppended[index=3, term=2, command=config, membership=n1,n2]"
+    );
+    assert_eq!(
+        appended("a", None).to_string(),
+        "EntryAppended[index=3, term=2, command=a]"
+    );
+    let applied = RaftNote::Applied {
+        index: 3,
+        term: 2,
+        command: CONFIG.to_string(),
+        request: None,
+        duplicate: false,
+        membership: Some(two.clone()),
+    };
+    assert_eq!(
+        applied.to_string(),
+        "EntryApplied[index=3, term=2, command=config, membership=n1,n2]"
+    );
+    // The transfer flag prints only when set.
+    assert_eq!(
+        request_vote(2, 1, 1).to_string(),
+        "RequestVote[term=2, lastLogIndex=1, lastLogTerm=1]"
+    );
+    assert_eq!(
+        RaftBody::RequestVote {
+            term: 2,
+            last_log_index: 1,
+            last_log_term: 1,
+            transfer: true
+        }
+        .to_string(),
+        "RequestVote[term=2, lastLogIndex=1, lastLogTerm=1, transfer=true]"
+    );
+    // A snapshot keeps the membership of a compacted configuration entry, and prints it only then.
+    let values: BTreeMap<String, String> = BTreeMap::from([("x".to_string(), "1".to_string())]);
+    let plain = Snapshot::new(2, 1, values.clone(), BTreeMap::new(), 2, None, 0).unwrap();
+    assert_eq!(
+        plain.to_string(),
+        "Snapshot[index=2, term=1, values={x=1}, sessions={}, executed=2]"
+    );
+    assert_eq!(plain.membership(), None);
+    let with_members =
+        Snapshot::new(2, 1, values, BTreeMap::new(), 2, Some(two.clone()), 0).unwrap();
+    assert_eq!(
+        with_members.to_string(),
+        "Snapshot[index=2, term=1, values={x=1}, sessions={}, executed=2, membership=n1,n2]"
+    );
+    assert_eq!(with_members.membership(), Some(&two));
+    // The vote lease is off by default.
+    assert!(!config_of_defaults().vote_lease);
+    // The notes print as Java's records do.
+    let change = MembershipChange::AddServer(N3);
+    assert_eq!(
+        RaftNote::MembershipAdopted {
+            index: 0,
+            membership: Membership::EMPTY
+        }
+        .to_string(),
+        "MembershipAdopted[index=0, membership=-]"
+    );
+    assert_eq!(
+        RaftNote::MembershipChangeAborted {
+            term: 1,
+            change,
+            reason: AbortReason::Timeout
+        }
+        .to_string(),
+        "MembershipChangeAborted[term=1, change=AddServer[server=n3], reason=TIMEOUT]"
+    );
+    assert_eq!(
+        RaftNote::MembershipChangeRejected {
+            change,
+            reason: ChangeRefusal::LastMember
+        }
+        .to_string(),
+        "MembershipChangeRejected[change=AddServer[server=n3], reason=LAST_MEMBER]"
+    );
+}
+
+fn config_of_defaults() -> RaftConfig {
+    config(20, 40, 8)
+}
+
+/// Bootstrap memberships: n1 to n3 are members, n4 and n5 spares.
+fn membership_violations(trace: &[TraceEvent<Raft>]) -> Vec<String> {
+    let three = first_three();
+    let bootstraps = BTreeMap::from([
+        (N1, three.clone()),
+        (N2, three.clone()),
+        (N3, three),
+        (N4, Membership::EMPTY),
+        (NodeId::of(5), Membership::EMPTY),
+    ]);
+    invariants::violations(trace, &bootstraps).unwrap()
+}
+
+fn adopted(tick: u64, node: u32, index: i64, membership: Membership) -> TraceEvent<Raft> {
+    observed(
+        tick,
+        node,
+        RaftNote::MembershipAdopted { index, membership },
+    )
+}
+
+#[test]
+fn monitor_counts_votes_over_the_leaders_own_membership() {
+    // n1 leads with its own vote and n2's: two of its three members.
+    let elected = vec![
+        noted(1, 1, 1, Role::Candidate, 1, 0),
+        noted(2, 2, 1, Role::Follower, 1, 0),
+        noted(3, 1, 1, Role::Leader, 1, 1),
+    ];
+    assert_eq!(membership_violations(&elected), Vec::<String>::new());
+    // A spare's vote does not count.
+    let spare_vote = vec![
+        noted(1, 1, 1, Role::Candidate, 1, 0),
+        noted(2, 4, 1, Role::Follower, 1, 0),
+        noted(3, 1, 1, Role::Leader, 1, 1),
+    ];
+    assert_eq!(
+        membership_violations(&spare_vote),
+        strings(&["t=3 n1: leader in term 1 with only 1 observed votes of 3"])
+    );
+    // Once n4's membership has four members, n4 needs three of their votes; its own counts.
+    let two_of_four = vec![
+        adopted(1, 4, 2, all_four()),
+        noted(2, 4, 2, Role::Candidate, 4, 0),
+        noted(3, 1, 2, Role::Follower, 4, 0),
+        noted(4, 4, 2, Role::Leader, 4, 4),
+    ];
+    assert_eq!(
+        membership_violations(&two_of_four),
+        strings(&["t=4 n4: leader in term 2 with only 2 observed votes of 4"])
+    );
+    let three_of_four = vec![
+        adopted(1, 4, 2, all_four()),
+        noted(2, 4, 2, Role::Candidate, 4, 0),
+        noted(3, 1, 2, Role::Follower, 4, 0),
+        noted(3, 2, 2, Role::Follower, 4, 0),
+        noted(4, 4, 2, Role::Leader, 4, 4),
+    ];
+    assert_eq!(membership_violations(&three_of_four), Vec::<String>::new());
+    // A leader outside its own membership: its own vote does not count.
+    let outside = vec![
+        adopted(1, 1, 2, Membership::of([N2, N3])),
+        noted(2, 1, 2, Role::Candidate, 1, 0),
+        noted(3, 2, 2, Role::Follower, 1, 0),
+        noted(4, 1, 2, Role::Leader, 1, 1),
+    ];
+    assert_eq!(
+        membership_violations(&outside),
+        strings(&["t=4 n1: leader in term 2 with only 1 observed votes of 2"])
+    );
+    // Without a bootstrap for a server, or without any, the monitor refuses to guess.
+    assert!(matches!(
+        invariants::violations(
+            &[noted(1, 6, 1, Role::Leader, 6, 6)],
+            &BTreeMap::from([(N1, first_three())])
+        ),
+        Err(Error::Argument(_))
+    ));
+    assert!(matches!(
+        invariants::violations(&elected, &BTreeMap::new()),
+        Err(Error::Argument(_))
+    ));
+}
+
+/// n1 leads term 1 of n1 to n3 and has applied its no-op at index 1.
+fn leading_and_applied() -> Vec<TraceEvent<Raft>> {
+    vec![
+        noted(1, 1, 1, Role::Candidate, 1, 0),
+        noted(2, 2, 1, Role::Follower, 1, 0),
+        noted(3, 1, 1, Role::Leader, 1, 1),
+        observed(
+            3,
+            1,
+            RaftNote::Appended {
+                index: 1,
+                term: 1,
+                command: NOOP.to_string(),
+                membership: None,
+            },
+        ),
+        applied(4, 1, 1, 1, NOOP),
+    ]
+}
+
+fn config_appended(
+    tick: u64,
+    node: u32,
+    index: i64,
+    term: i64,
+    membership: Membership,
+) -> TraceEvent<Raft> {
+    observed(
+        tick,
+        node,
+        RaftNote::Appended {
+            index,
+            term,
+            command: CONFIG.to_string(),
+            membership: Some(membership),
+        },
+    )
+}
+
+fn config_applied(tick: u64, node: u32, index: i64, membership: Membership) -> TraceEvent<Raft> {
+    observed(
+        tick,
+        node,
+        RaftNote::Applied {
+            index,
+            term: 1,
+            command: CONFIG.to_string(),
+            request: None,
+            duplicate: false,
+            membership: Some(membership),
+        },
+    )
+}
+
+#[test]
+fn monitor_checks_configuration_discipline() {
+    let four = all_four();
+    let five = four.with(NodeId::of(5)).unwrap();
+    let adding = || {
+        with(
+            with(
+                leading_and_applied(),
+                config_appended(5, 1, 2, 1, all_four()),
+            ),
+            adopted(5, 1, 2, all_four()),
+        )
+    };
+    assert_eq!(membership_violations(&adding()), Vec::<String>::new());
+    // Two servers at once.
+    assert_eq!(
+        membership_violations(&with(leading_and_applied(), config_appended(5, 1, 2, 1, five.clone()))),
+        strings(&["t=5 n1: appended configuration n1,n2,n3,n4,n5 at index 2, which may not follow n1,n2,n3"])
+    );
+    // Before an entry of its term was applied (the 2015 fix): here nothing was applied yet.
+    let mut not_applied = leading_and_applied();
+    not_applied.truncate(4);
+    assert_eq!(
+        membership_violations(&with(not_applied, config_appended(5, 1, 2, 1, four.clone()))),
+        strings(&["t=5 n1: appended configuration entry 2 in term 1 before applying an entry of that term"])
+    );
+    // An entry of an earlier term does not count.
+    let earlier = vec![
+        applied(1, 1, 1, 1, "a"),
+        noted(2, 1, 2, Role::Candidate, 1, 0),
+        noted(3, 2, 2, Role::Follower, 1, 0),
+        noted(4, 1, 2, Role::Leader, 1, 1),
+    ];
+    assert_eq!(
+        membership_violations(&with(earlier, config_appended(5, 1, 2, 2, four.clone()))),
+        strings(&["t=5 n1: appended configuration entry 2 in term 2 before applying an entry of that term"])
+    );
+    // Before applying the entry its membership comes from: a second change while the first is uncommitted.
+    assert_eq!(
+        membership_violations(&with(adding(), config_appended(6, 1, 3, 1, five.clone()))),
+        strings(&[
+            "t=6 n1: appended configuration entry 3 having applied through 1, before its configuration entry 2"
+        ])
+    );
+    assert_eq!(
+        membership_violations(&with(
+            with(adding(), config_applied(6, 1, 2, all_four())),
+            config_appended(7, 1, 3, 1, five.clone())
+        )),
+        Vec::<String>::new()
+    );
+    // A recovery forgets what the incarnation applied; a snapshot counts as applied, with its term.
+    let after_recovery = || with(leading_and_applied(), recovered(5, 1));
+    assert_eq!(
+        membership_violations(&with(after_recovery(), config_appended(6, 1, 2, 1, four.clone()))),
+        strings(&["t=6 n1: appended configuration entry 2 in term 1 before applying an entry of that term"])
+    );
+    let restored = with(
+        after_recovery(),
+        observed(5, 1, RaftNote::SnapshotRestored { index: 1, term: 1 }),
+    );
+    assert_eq!(
+        membership_violations(&with(restored, config_appended(6, 1, 2, 1, four.clone()))),
+        Vec::<String>::new()
+    );
+    // Memberships are durable: after a crash n1's is still n1 to n4, so adding n5 is one server apart.
+    let adopted_then_crashed = with(
+        with(adding(), config_applied(6, 1, 2, all_four())),
+        recovered(8, 1),
+    );
+    let reapplied = with(
+        with(adopted_then_crashed, applied(9, 1, 1, 1, NOOP)),
+        config_applied(9, 1, 2, four),
+    );
+    assert_eq!(
+        membership_violations(&with(reapplied, config_appended(10, 1, 3, 1, five))),
+        Vec::<String>::new()
+    );
+}
+
+#[test]
+fn log_monitor_counts_the_latest_committed_membership() {
+    let three = first_three();
+    let four = all_four();
+    let leader = || noted(1, 1, 1, Role::Leader, 1, 1);
+    let traced = || {
+        vec![
+            leader(),
+            applied(2, 1, 1, 1, "a"),
+            config_applied(3, 1, 2, all_four()),
+            applied(4, 1, 3, 1, "b"),
+        ]
+    };
+    let trace = traced();
+    assert_eq!(
+        invariants::committed_membership(&[leader(), applied(2, 1, 1, 1, "a")], &three),
+        three
+    );
+    assert_eq!(invariants::committed_membership(&trace, &three), four);
+    // A later configuration at a lower index does not replace the highest one.
+    let lower = config_applied(5, 2, 1, three.clone());
+    assert_eq!(
+        invariants::committed_membership(&with(traced(), lower), &Membership::EMPTY),
+        four
+    );
+    let full = vec![e(1, "a"), configuration(1, four), e(1, "b")];
+    let stale = vec![e(1, "a")];
+    let five_logs = |logs: [&Vec<LogEntry>; 5]| -> BTreeMap<NodeId, Vec<LogEntry>> {
+        logs.iter()
+            .enumerate()
+            .map(|(i, log)| (NodeId::of(i as u32 + 1), (*log).clone()))
+            .collect()
+    };
+    let offsets: BTreeMap<NodeId, i64> = (1..=5).map(|n| (NodeId::of(n), 0)).collect();
+    // Three of the four members store entry 3: a majority of the committed membership.
+    assert_eq!(
+        invariants::log_violations(
+            &five_logs([&full, &full, &stale, &full, &stale]),
+            &offsets,
+            &three,
+            &trace
+        )
+        .unwrap(),
+        Vec::<String>::new()
+    );
+    // Two of four is not, and a spare's log (n5) does not count however complete.
+    assert_eq!(
+        invariants::log_violations(
+            &five_logs([&full, &stale, &stale, &full, &full]),
+            &offsets,
+            &three,
+            &trace
+        )
+        .unwrap(),
+        strings(&[
+            "applied entry 2 LogEntry[term=1, command=config, membership=n1,n2,n3,n4] is stored on only 2 of 4 logs",
+            "applied entry 3 LogEntry[term=1, command=b] is stored on only 2 of 4 logs"
+        ])
+    );
+    // Every member of the committed membership needs a final log.
+    let missing: BTreeMap<NodeId, Vec<LogEntry>> = [N1, N2, N3]
+        .into_iter()
+        .map(|n| (n, full.clone()))
+        .collect();
+    let three_offsets: BTreeMap<NodeId, i64> = [N1, N2, N3].into_iter().map(|n| (n, 0)).collect();
+    assert!(matches!(
+        invariants::log_violations(&missing, &three_offsets, &three, &trace),
+        Err(Error::Argument(_))
+    ));
 }

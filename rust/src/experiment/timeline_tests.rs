@@ -50,6 +50,7 @@ fn applied(tick: u64, node: u32, index: i64, term: i64, command: &str) -> TraceE
             command: command.to_string(),
             request: None,
             duplicate: false,
+            membership: None,
         },
     )
 }

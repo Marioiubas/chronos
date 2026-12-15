@@ -4,8 +4,8 @@
 //! transfer discipline (ADR-0019), state-machine safety, apply order, each request run at most once per incarnation (ADR-0016),
 //! snapshots taken at the last applied index with its term, and installed or restored with it (ADR-0020), and every read's
 //! value and, for a linearizable read, its freshness (ADR-0018) over the trace; log matching and leader completeness
-//! over the final logs; and equal state machines at equal applied indexes. The checks of notes the port does not make
-//! yet (configuration entries, registered sessions, what a client had seen, disks) come with the
+//! over the final logs; configuration discipline (ADR-0021); and equal state machines at equal applied indexes. The
+//! checks of notes the port does not make yet (registered sessions, what a client had seen, disks) come with the
 //! milestones that add those notes.
 
 use super::reads::{ReadOutcome, Reads};
@@ -27,6 +27,7 @@ pub fn violations(
     }
     let mut checker = TraceChecker {
         memberships: bootstraps.clone(),
+        membership_indexes: bootstraps.keys().map(|&node| (node, 0)).collect(),
         ..TraceChecker::default()
     };
     let mut reads = Reads::default();
@@ -47,16 +48,28 @@ pub fn violations(
                     command,
                     request,
                     duplicate,
+                    membership,
                 },
             ) => checker.on_applied(
                 *time,
                 *node,
                 *index,
-                LogEntry::with_request(*term, command.as_str(), *request)?,
+                LogEntry::of(*term, command.as_str(), *request, membership.clone())?,
                 *duplicate,
             ),
-            TraceEvent::Observed(time, node, RaftNote::Appended { index, .. }) => {
-                checker.on_appended(*time, *node, *index)
+            TraceEvent::Observed(
+                time,
+                node,
+                RaftNote::Appended {
+                    index,
+                    term,
+                    membership,
+                    ..
+                },
+            ) => checker.on_appended(*time, *node, *index, *term, membership.as_ref())?,
+            TraceEvent::Observed(_, node, RaftNote::MembershipAdopted { index, membership }) => {
+                checker.memberships.insert(*node, membership.clone());
+                checker.membership_indexes.insert(*node, *index);
             }
             TraceEvent::Observed(time, node, RaftNote::TransferStarted { term, target }) => {
                 checker.on_transfer_started(*time, *node, *term, *target)?
@@ -231,9 +244,27 @@ pub fn leaders(trace: &[TraceEvent<Raft>]) -> BTreeMap<i64, NodeId> {
 }
 
 /// The membership of the configuration entry at the highest index applied anywhere, else `bootstrap` (ADR-0021).
-/// No entry carries a membership until membership changes are ported, so it is `bootstrap`.
-pub fn committed_membership(_trace: &[TraceEvent<Raft>], bootstrap: &Membership) -> Membership {
-    bootstrap.clone()
+pub fn committed_membership(trace: &[TraceEvent<Raft>], bootstrap: &Membership) -> Membership {
+    let mut committed = bootstrap.clone();
+    let mut highest = 0;
+    for event in trace {
+        if let TraceEvent::Observed(
+            _,
+            _,
+            RaftNote::Applied {
+                index,
+                membership: Some(membership),
+                ..
+            },
+        ) = event
+        {
+            if *index > highest {
+                committed = membership.clone();
+                highest = *index;
+            }
+        }
+    }
+    committed
 }
 
 /// The first entry applied at each index anywhere in the trace.
@@ -248,6 +279,7 @@ fn applied_entries(trace: &[TraceEvent<Raft>]) -> Result<BTreeMap<i64, LogEntry>
                 term,
                 command,
                 request,
+                membership,
                 ..
             },
         ) = event
@@ -255,7 +287,7 @@ fn applied_entries(trace: &[TraceEvent<Raft>]) -> Result<BTreeMap<i64, LogEntry>
             if !applied.contains_key(index) {
                 applied.insert(
                     *index,
-                    LogEntry::with_request(*term, command.as_str(), *request)?,
+                    LogEntry::of(*term, command.as_str(), *request, membership.clone())?,
                 );
             }
         }
@@ -317,8 +349,11 @@ fn nodes<'a>(ids: impl Iterator<Item = &'a NodeId>) -> String {
 /// What the trace has shown so far, and the violations found in it.
 #[derive(Default)]
 struct TraceChecker {
-    /// Each server's latest membership (ADR-0021).
+    /// Each server's latest membership and the index it comes from (ADR-0021).
     memberships: BTreeMap<NodeId, Membership>,
+    membership_indexes: BTreeMap<NodeId, i64>,
+    /// The term of the last entry each node incarnation applied, or of its snapshot.
+    last_applied_term: BTreeMap<NodeId, i64>,
     errors: Vec<String>,
     leaders: BTreeMap<i64, NodeId>,
     last_term: BTreeMap<NodeId, i64>,
@@ -444,6 +479,7 @@ impl TraceChecker {
             ));
         }
         self.next_apply.insert(node, index + 1);
+        self.last_applied_term.insert(node, entry.term());
         // ADR-0016: each incarnation runs a request at most once, and ignores one only after running it.
         if let Some(request) = entry.request() {
             let requests = self.executed.entry(node).or_default();
@@ -500,18 +536,62 @@ impl TraceChecker {
         Ok(())
     }
 
-    fn on_appended(&mut self, time: SimTime, node: NodeId, index: i64) {
+    fn on_appended(
+        &mut self,
+        time: SimTime,
+        node: NodeId,
+        index: i64,
+        term: i64,
+        membership: Option<&Membership>,
+    ) -> Result<()> {
         if let Some((_, target)) = self.transferring.get(&node) {
             self.errors.push(format!(
                 "{}appended entry {index} while transferring to {target}",
                 at(time, node)
             ));
         }
+        if let Some(membership) = membership {
+            self.check_configuration(&at(time, node), node, index, term, membership)?;
+        }
+        Ok(())
+    }
+
+    /// ADR-0021: one server apart from the node's membership, or into or out of a joint configuration (ADR-0032),
+    /// after applying the entry that membership comes from and an entry of this term (Ongaro, raft-dev, 10 July 2015).
+    fn check_configuration(
+        &mut self,
+        at: &str,
+        node: NodeId,
+        index: i64,
+        term: i64,
+        next: &Membership,
+    ) -> Result<()> {
+        let previous = self.membership_of(node)?.clone();
+        if !previous.may_change_to(next) {
+            self.errors.push(format!(
+                "{at}appended configuration {next} at index {index}, which may not follow {previous}"
+            ));
+        }
+        let applied = self.next_apply.get(&node).copied().unwrap_or(1) - 1;
+        let from = self.membership_indexes.get(&node).copied().unwrap_or(0);
+        if applied < from {
+            self.errors.push(format!(
+                "{at}appended configuration entry {index} having applied through {applied}, before its \
+                 configuration entry {from}"
+            ));
+        }
+        if self.last_applied_term.get(&node) != Some(&term) {
+            self.errors.push(format!(
+                "{at}appended configuration entry {index} in term {term} before applying an entry of that term"
+            ));
+        }
+        Ok(())
     }
 
     fn on_recovered(&mut self, node: NodeId) {
         self.next_apply.remove(&node);
         self.executed.remove(&node);
+        self.last_applied_term.remove(&node);
     }
 
     /// Taken only at the node's last applied index, with the term applied there (ADR-0020).
@@ -537,6 +617,7 @@ impl TraceChecker {
     ) {
         self.check_snapshot_term(time, node, verb, index, term);
         self.next_apply.insert(node, index + 1);
+        self.last_applied_term.insert(node, term);
         let requests: BTreeSet<RequestId> = self
             .applied
             .range(..=index)

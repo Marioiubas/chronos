@@ -123,8 +123,8 @@ pub fn raft_options(options: &[String]) -> Result<RaftOptions> {
     }
     let conditions = conditions(&network)?;
     let mesh = mesh(&placement, NODES)?;
-    // Name the feature options the port does not run yet, as given; PreVote and CheckQuorum run (R5), and whole
-    // snapshots (R9).
+    // Name the feature options the port does not run yet, as given; PreVote and CheckQuorum run (R5), whole
+    // snapshots (R9), and the vote lease (R10).
     let unported = if config.is_ported() {
         Vec::new()
     } else {
@@ -134,6 +134,7 @@ pub fn raft_options(options: &[String]) -> Result<RaftOptions> {
                 !option.starts_with("prevote=")
                     && !option.starts_with("checkquorum=")
                     && !option.starts_with("snapshot=")
+                    && !option.starts_with("leasevote=")
             })
             .collect()
     };
@@ -336,14 +337,18 @@ pub fn body(scenario: &str, cluster: &RaftCluster, events: u64) -> Result<Vec<St
     Ok(lines)
 }
 
-/// A log as `term:command,...`, or `-` when empty.
+/// A log as `term:command,...`, a configuration entry with its membership (`2:config[n1,n2,n3,n4]`); `-` when
+/// empty.
 pub fn entries(log: &[LogEntry]) -> String {
     if log.is_empty() {
         return "-".to_string();
     }
     let shown: Vec<String> = log
         .iter()
-        .map(|entry| format!("{}:{}", entry.term(), entry.command()))
+        .map(|entry| match entry.membership() {
+            Some(membership) => format!("{}:{}[{membership}]", entry.term(), entry.command()),
+            None => format!("{}:{}", entry.term(), entry.command()),
+        })
         .collect();
     shown.join(",")
 }

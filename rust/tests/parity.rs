@@ -158,8 +158,8 @@ fn r4_demos_check_their_options_as_in_java() {
             "Expected prevote=on or prevote=off but got prevote=maybe",
         ),
         (
-            &["partition", "majority-leader", "leasevote=on"],
-            "Not yet ported to Rust: partition majority-leader leasevote=on (ADR-0041); the Java program runs it.",
+            &["partition", "majority-leader", "leasevote=on", "expiry=60"],
+            "Not yet ported to Rust: partition majority-leader expiry=60 (ADR-0041); the Java program runs it.",
         ),
         (
             &["stale-leader", "prevote=on", "checkquorum=on", "disk=4"],
@@ -325,12 +325,12 @@ fn the_handover_demo_checks_its_options_as_in_java() {
             "Not yet ported to Rust: handover auto (ADR-0041); the Java program runs it.",
         ),
         (
-            &["handover", "down-auto", "leasevote=on"],
-            "Not yet ported to Rust: handover down-auto leasevote=on (ADR-0041); the Java program runs it.",
+            &["handover", "down-auto", "leasevote=on", "batchreads=on"],
+            "Not yet ported to Rust: handover down-auto batchreads=on (ADR-0041); the Java program runs it.",
         ),
         (
-            &["handover", "transfer", "leasevote=on"],
-            "Not yet ported to Rust: handover transfer leasevote=on (ADR-0041); the Java program runs it.",
+            &["handover", "transfer", "leasevote=on", "batchreads=on"],
+            "Not yet ported to Rust: handover transfer batchreads=on (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -392,4 +392,68 @@ fn catch_up_with_wide_off_is_the_default() {
         run(&["catch-up", "wide=off", "snapshot=8"]),
         run(&["catch-up", "snapshot=8"])
     );
+}
+
+#[test]
+fn membership_add() {
+    check(&["membership", "add"], "membership-add.trace");
+}
+
+#[test]
+fn membership_remove() {
+    check(&["membership", "remove"], "membership-remove.trace");
+}
+
+#[test]
+fn membership_remove_leader() {
+    check(
+        &["membership", "remove-leader"],
+        "membership-remove-leader.trace",
+    );
+}
+
+/// ADR-0021's vote lease: the removed server's elections no longer disturb the others.
+#[test]
+fn membership_remove_with_the_vote_lease() {
+    check(
+        &["membership", "remove", "leasevote=on"],
+        "membership-remove-leasevote.trace",
+    );
+}
+
+/// The membership demo refuses what Java refuses, with the same messages, and names the variants v1.21 added
+/// (ADR-0032) as not yet ported.
+#[test]
+fn the_membership_demo_checks_its_options_as_in_java() {
+    for (args, message) in [
+        (
+            &["membership"][..],
+            "The membership demo needs add, remove, remove-leader, add-ahead, replace, or replace-joint",
+        ),
+        (
+            &["membership", "sideways"],
+            "Expected add, remove, remove-leader, add-ahead, replace, or replace-joint but got sideways",
+        ),
+        (
+            &["membership", "add", "leasevote=maybe"],
+            "Expected leasevote=on or leasevote=off but got leasevote=maybe",
+        ),
+        (
+            &["membership", "replace-joint"],
+            "Not yet ported to Rust: membership replace-joint (ADR-0041); the Java program runs it.",
+        ),
+        (
+            &["membership", "add", "expiry=60"],
+            "Not yet ported to Rust: membership add expiry=60 (ADR-0041); the Java program runs it.",
+        ),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(Some(2), output.status.code(), "{args:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
+        assert!(output.stdout.is_empty());
+    }
 }

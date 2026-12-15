@@ -1,6 +1,7 @@
 //! Time-series metrics (ADR-0014, ADR-0025, ADR-0031), ported from Java's `Timeline`: a run's trace replayed tick
-//! by tick into per-tick series and whole-run metrics. The notes the port does not make yet (snapshots, membership
-//! adoptions, disks) come with their milestones; until then those cases cannot arise.
+//! by tick into per-tick series and whole-run metrics. A node's membership starts as its bootstrap membership and
+//! follows its membership adoptions (ADR-0021). The notes the port does not make yet (disks) come with their
+//! milestones; until then those cases cannot arise.
 
 use crate::consensus::{server_made, Membership, Raft, RaftBody, RaftNote, Role, KEEPALIVE};
 use crate::core::NodeId;
@@ -220,6 +221,13 @@ impl Timeline {
                         RaftNote::SnapshotInstalled { index, .. }
                         | RaftNote::SnapshotRestored { index, .. },
                     ) => known(&mut nodes, *node)?.applied = *index,
+                    TraceEvent::Observed(
+                        _,
+                        node,
+                        RaftNote::MembershipAdopted { membership, .. },
+                    ) => {
+                        known(&mut nodes, *node)?.membership = membership.clone();
+                    }
                     TraceEvent::Crashed(_, node) => {
                         let known = known(&mut nodes, *node)?;
                         known.up = false;

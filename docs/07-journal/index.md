@@ -60,6 +60,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-14 — R7: reads at the leader in Rust](2026-12-14-r7-rust-reads.md)
 - [2026-12-14 — R8: leadership transfer in Rust](2026-12-14-r8-rust-transfer.md)
 - [2026-12-14 — R9: snapshots and log compaction in Rust](2026-12-14-r9-rust-snapshots.md)
+- [2026-12-15 — R10: membership changes in Rust](2026-12-15-r10-rust-membership.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

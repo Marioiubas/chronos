@@ -8,6 +8,9 @@ pub mod flood;
 pub mod handover;
 #[cfg(test)]
 mod handover_tests;
+pub mod membership;
+#[cfg(test)]
+mod membership_tests;
 pub mod options;
 pub mod partition;
 pub mod raft;

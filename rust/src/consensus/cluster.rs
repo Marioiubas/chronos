@@ -1,5 +1,6 @@
-//! A Raft cluster on the simulated network (ADR-0008): one [`RaftNode`] per server, every one an initial member,
-//! and the clients given to [`RaftCluster::with_clients`] on their own nodes (ADR-0016), started at once.
+//! A Raft cluster on the simulated network (ADR-0008): one [`RaftNode`] per server, every one an initial member but
+//! the spares given to [`RaftCluster::with_spares`] (ADR-0021), and the clients on their own nodes (ADR-0016), started
+//! at once.
 
 use super::client::{Client, RaftClient};
 use super::invariants;
@@ -39,6 +40,19 @@ impl RaftCluster {
         conditions: NetworkConditions,
         clients: BTreeMap<NodeId, RaftClient>,
     ) -> Result<RaftCluster> {
+        RaftCluster::with_spares(topology, config, conditions, clients, &[])
+    }
+
+    /// Like [`with_clients`](Self::with_clients), with `spares`: servers outside the initial membership, with an
+    /// empty membership and log (ADR-0021). At least one server must be a member. Each client's servers must be every
+    /// server, spares included.
+    pub fn with_spares(
+        topology: Topology,
+        config: RaftConfig,
+        conditions: NetworkConditions,
+        clients: BTreeMap<NodeId, RaftClient>,
+        spares: &[NodeId],
+    ) -> Result<RaftCluster> {
         let mut servers: BTreeSet<NodeId> = topology.nodes().iter().copied().collect();
         for id in clients.keys() {
             servers.remove(id);
@@ -55,13 +69,24 @@ impl RaftCluster {
                 ));
             }
         }
-        if servers.is_empty() {
+        let mut initial = servers.clone();
+        for id in spares {
+            if !initial.remove(id) {
+                return argument(format!("Spare {id} is not a server"));
+            }
+        }
+        if initial.is_empty() {
             return argument("At least one server must be an initial member");
         }
-        let bootstrap = Membership::of(servers.iter().copied());
+        let bootstrap = Membership::of(initial);
         let mut nodes = BTreeMap::new();
         for &id in &servers {
-            let node = RaftNode::new(config, &servers, bootstrap.clone(), Vec::new())?;
+            let own = if bootstrap.contains(id) {
+                bootstrap.clone()
+            } else {
+                Membership::EMPTY
+            };
+            let node = RaftNode::new(config, &servers, own, Vec::new())?;
             nodes.insert(id, Rc::new(RefCell::new(node)));
         }
         let clients: BTreeMap<NodeId, Rc<RefCell<RaftClient>>> = clients
