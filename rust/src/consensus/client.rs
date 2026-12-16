@@ -197,18 +197,14 @@ impl ClientPolicy {
         Ok(policy)
     }
 
-    /// The same policy reading at the leader in `read_mode`: `LOCAL` or `READ_INDEX`; `LEASE` (ADR-0024) is not
-    /// ported yet, and reads at a home server need one (ADR-0022, ADR-0035).
+    /// The same policy reading at the leader in `read_mode`: `LOCAL`, `READ_INDEX`, or `LEASE` (ADR-0024); reads at
+    /// a home server need one (ADR-0022, ADR-0035).
     pub fn with_reads(self, read_mode: ReadMode) -> Result<ClientPolicy> {
-        let policy = ClientPolicy::checked(ClientPolicy {
+        ClientPolicy::checked(ClientPolicy {
             read_mode,
             home: None,
             ..self
-        })?;
-        if read_mode == ReadMode::Lease {
-            return state("Lease reads come with ADR-0024's milestone (ADR-0041)");
-        }
-        Ok(policy)
+        })
     }
 
     /// The same policy with follower reads, each sent first to `server` (ADR-0022). Serializable reads at a home
@@ -604,7 +600,12 @@ impl RaftClient {
         let outstanding = self.slots[&slot].clone();
         let text = self.operations[outstanding.operation].clone();
         let query = match message.body() {
-            RaftBody::QueryReply { value, index, .. } => Some((value.clone(), *index)),
+            RaftBody::QueryReply {
+                value,
+                index,
+                lease,
+                ..
+            } => Some((value.clone(), *index, *lease)),
             _ => None,
         };
         if is_read(&text) != query.is_some() {
@@ -612,7 +613,7 @@ impl RaftClient {
         }
         if success {
             context.cancel_timer(&self.timer_of(&outstanding))?;
-            if let Some((value, index)) = query {
+            if let Some((value, index, lease)) = query {
                 let answered = QueryAnswered {
                     key: key_of(&text).to_string(),
                     value,
@@ -620,6 +621,7 @@ impl RaftClient {
                     mode: self.policy.read_mode,
                     invoked_at: outstanding.invoked_at,
                     attempts: outstanding.attempts,
+                    lease,
                 }
                 .checked()?;
                 self.answers.insert(outstanding.operation, answered.clone());

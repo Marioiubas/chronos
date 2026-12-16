@@ -68,6 +68,7 @@ impl Reads {
                 command,
                 request,
                 duplicate: false,
+                expired: false,
                 ..
             } => {
                 self.executed

@@ -1,7 +1,7 @@
 //! Raft (ADR-0008, ADR-0009): servers, clients (ADR-0016), the cluster that runs them on the simulated network, and
 //! the invariants checked over a run. R3 ported the core algorithm, R5 PreVote and CheckQuorum, R6 the clients, R7
 //! their reads at the leader, R8 leadership transfer, R9 snapshots and log compaction, R10 membership changes, R11 client
-//! features, and R12 session expiry (ADR-0041).
+//! features, R12 session expiry, and R13 lease reads (ADR-0041).
 
 mod client;
 #[cfg(test)]

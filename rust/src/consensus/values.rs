@@ -645,7 +645,17 @@ impl RaftConfig {
     }
 
     /// True when every option this configuration turns on is one the port runs (ADR-0041): PreVote (v1.1),
-    /// CheckQuorum (v1.2), whole snapshots (v1.9), the vote lease (v1.10), and session expiry (v1.12) so far.
+    /// The lease's length in the leader's own ticks (Figure 6.3: election timeout / clock drift bound); 0 without one.
+    pub fn lease_ticks(&self) -> i64 {
+        if self.lease_bound == 0 {
+            0
+        } else {
+            self.election_timeout_min * 1000 / i64::from(self.lease_bound)
+        }
+    }
+
+    /// CheckQuorum (v1.2), whole snapshots (v1.9), the vote lease (v1.10), session expiry (v1.12), and
+    /// the lease bound (v1.13) so far.
     pub fn is_ported(&self) -> bool {
         RaftConfig {
             pre_vote: false,
@@ -653,6 +663,7 @@ impl RaftConfig {
             snapshot_threshold: 0,
             vote_lease: false,
             session_timeout: 0,
+            lease_bound: 0,
             ..*self
         }
         .is_core()
@@ -660,8 +671,9 @@ impl RaftConfig {
 }
 
 /// How a client reads (ADR-0018): at the leader at once (`LOCAL`, possibly stale), or after the leader confirms it
-/// still leads (`READ_INDEX`, Ongaro 2014, §6.4). Follower reads (ADR-0022), lease reads (ADR-0024), and serializable
-/// reads (ADR-0035) parse here but come with the milestones that port them (ADR-0041).
+/// still leads (`READ_INDEX`, Ongaro 2014, §6.4), at a follower that asks the leader (`FOLLOWER`, ADR-0022), or under
+/// the leader's lease (`LEASE`, ADR-0024). Serializable reads (ADR-0035) parse here but come with their milestone
+/// (ADR-0041).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ReadMode {
     Local,
@@ -749,7 +761,8 @@ pub fn value_of<'a>(
 }
 
 /// A client's read answered (ADR-0018): the key, the value (none for an unset key), the leader's applied index, the
-/// mode, the tick of the first query, and how many queries it took. Lease answers (ADR-0024) come later.
+/// mode, the tick of the first query, and how many queries it took; `lease` marks an answer the leader gave under its
+/// lease (ADR-0024).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QueryAnswered {
     pub key: String,
@@ -758,6 +771,7 @@ pub struct QueryAnswered {
     pub mode: ReadMode,
     pub invoked_at: i64,
     pub attempts: i32,
+    pub lease: bool,
 }
 
 impl QueryAnswered {
@@ -770,6 +784,9 @@ impl QueryAnswered {
         if self.attempts < 1 {
             return argument("An answered read took at least one query");
         }
+        if self.lease && self.mode != ReadMode::Lease {
+            return argument("Only a lease read is answered under a lease");
+        }
         Ok(self)
     }
 }
@@ -778,13 +795,14 @@ impl fmt::Display for QueryAnswered {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "QueryAnswered[key={}, value={}, index={}, mode={}, invokedAt={}, attempts={}]",
+            "QueryAnswered[key={}, value={}, index={}, mode={}, invokedAt={}, attempts={}{}]",
             self.key,
             Text(self.value.as_deref()),
             self.index,
             self.mode,
             self.invoked_at,
-            self.attempts
+            self.attempts,
+            if self.lease { ", lease=true" } else { "" }
         )
     }
 }
@@ -1179,13 +1197,15 @@ pub enum RaftBody {
         mode: ReadMode,
     },
     /// A server's answer to a query: the value (none for an unset key) at its applied index, from the leader that
-    /// names itself, or a refusal with the leader the server knows. Lease answers (ADR-0024) come later.
+    /// names itself, or a refusal with the leader the server knows; `lease` marks an answer a leader gave under its
+    /// lease, without a round (ADR-0024).
     QueryReply {
         sequence: i64,
         answered: bool,
         value: Option<String>,
         index: i64,
         leader_hint: Option<NodeId>,
+        lease: bool,
     },
     /// A request, handed to a server as scenario input (ADR-0019), to transfer its leadership to `target`.
     TransferLeadership {
@@ -1412,6 +1432,7 @@ impl RaftBody {
                 answered,
                 value,
                 index,
+                lease,
                 ..
             } => {
                 if *sequence < 1 {
@@ -1420,7 +1441,7 @@ impl RaftBody {
                 if *index < 0 {
                     return argument("Applied indexes are non-negative");
                 }
-                if !*answered && (value.is_some() || *index != 0) {
+                if !*answered && (value.is_some() || *index != 0 || *lease) {
                     return argument("A refusal carries no value, index 0, and no lease");
                 }
             }
@@ -1534,11 +1555,13 @@ impl fmt::Display for RaftBody {
                 value,
                 index,
                 leader_hint,
+                lease,
             } => write!(
                 f,
-                "QueryReply[sequence={sequence}, answered={answered}, value={}, index={index}, leaderHint={}]",
+                "QueryReply[sequence={sequence}, answered={answered}, value={}, index={index}, leaderHint={}{}]",
                 Text(value.as_deref()),
-                Named(*leader_hint)
+                Named(*leader_hint),
+                if *lease { ", lease=true" } else { "" }
             ),
             RaftBody::TransferLeadership { target } => write!(f, "TransferLeadership[target={target}]"),
             RaftBody::Change(change) => write!(f, "{change}"),

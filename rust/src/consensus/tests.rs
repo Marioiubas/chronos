@@ -2833,6 +2833,7 @@ fn read_values_validate_and_probes_print_only_when_set() {
         "ClientQuery[sequence=1, key=x, mode=LOCAL]"
     );
     let reply = |answered, value: Option<&str>, index, hint| RaftBody::QueryReply {
+        lease: false,
         sequence: 2,
         answered,
         value: value.map(str::to_string),
@@ -2850,6 +2851,7 @@ fn read_values_validate_and_probes_print_only_when_set() {
     assert!(reply(false, Some("1"), 0, None).checked().is_err());
     assert!(reply(false, None, 3, None).checked().is_err());
     let answered = |key: &str, index, invoked_at, attempts| QueryAnswered {
+        lease: false,
         key: key.to_string(),
         value: None,
         index,
@@ -2929,6 +2931,7 @@ fn read(
         tick,
         7,
         RaftNote::QueryAnswered(QueryAnswered {
+            lease: false,
             key: key.to_string(),
             value: value.map(str::to_string),
             index,
@@ -6610,5 +6613,58 @@ fn session_values_check_as_in_java() {
             .checked()
             .map(|_| ())
         )
+    );
+}
+
+// R13 (ADR-0024): an answer under a lease prints and checks as in Java.
+
+#[test]
+fn lease_answers_print_and_check_as_in_java() {
+    let reply = RaftBody::QueryReply {
+        sequence: 3,
+        answered: true,
+        value: Some("2".into()),
+        index: 9,
+        leader_hint: Some(NodeId::of(1)),
+        lease: true,
+    };
+    assert_eq!(
+        "QueryReply[sequence=3, answered=true, value=2, index=9, leaderHint=n1, lease=true]",
+        reply.to_string()
+    );
+    let refusal = RaftBody::QueryReply {
+        sequence: 3,
+        answered: false,
+        value: None,
+        index: 0,
+        leader_hint: None,
+        lease: true,
+    };
+    assert_eq!(
+        "A refusal carries no value, index 0, and no lease",
+        refusal.checked().unwrap_err().to_string()
+    );
+    let answered = QueryAnswered {
+        key: "x".into(),
+        value: None,
+        index: 4,
+        mode: ReadMode::ReadIndex,
+        invoked_at: 55,
+        attempts: 1,
+        lease: true,
+    };
+    assert_eq!(
+        "Only a lease read is answered under a lease",
+        answered.clone().checked().unwrap_err().to_string()
+    );
+    let leased = QueryAnswered {
+        mode: ReadMode::Lease,
+        ..answered
+    }
+    .checked()
+    .unwrap();
+    assert_eq!(
+        "QueryAnswered[key=x, value=null, index=4, mode=LEASE, invokedAt=55, attempts=1, lease=true]",
+        leased.to_string()
     );
 }

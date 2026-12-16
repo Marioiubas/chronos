@@ -628,3 +628,92 @@ fn the_sessions_demo_checks_its_options_as_in_java() {
         assert!(output.stdout.is_empty());
     }
 }
+
+/// R13 (ADR-0024): lease reads, the cut-off leader's clock at a tenth of true time; its stale lease reads are the
+/// monitor's violations, as in Java.
+#[test]
+fn drift_lease_100() {
+    check(&["drift", "lease", "100"], "drift-lease-100.trace");
+}
+
+/// R13 (ADR-0024): lease reads with exact clocks.
+#[test]
+fn drift_lease_1000() {
+    check(&["drift", "lease", "1000"], "drift-lease-1000.trace");
+}
+
+/// R13 (ADR-0029): every server's clock drawn from 1000 ± 300 before the start.
+#[test]
+fn drift_lease_1000_under_drift() {
+    check(
+        &["drift", "lease", "1000", "drift=300"],
+        "drift-lease-1000-drift300.trace",
+    );
+}
+
+/// R13 (ADR-0029): every other server's clock at four times true time.
+#[test]
+fn drift_lease_followers_4000() {
+    check(
+        &["drift", "lease", "4000", "clock=followers"],
+        "drift-lease-followers-4000.trace",
+    );
+}
+
+/// The drift demo refuses what Java refuses, with the same messages, and names batched rounds (ADR-0027) as not yet
+/// ported.
+#[test]
+fn the_drift_demo_checks_its_options_as_in_java() {
+    for (args, message) in [
+        (
+            &["drift"][..],
+            "The drift demo needs lease or read-index and a clock rate, for example lease 100",
+        ),
+        (
+            &["drift", "lease"],
+            "The drift demo needs lease or read-index and a clock rate, for example lease 100",
+        ),
+        (
+            &["drift", "bogus", "100"],
+            "Expected local, read-index, follower, lease, or serializable but got bogus",
+        ),
+        (&["drift", "lease", "x"], "For input string: \"x\""),
+        (
+            &["drift", "local", "100"],
+            "The drift demo reads by lease or read-index, not local",
+        ),
+        (
+            &["drift", "lease", "0"],
+            "A clock rate is 1 to 4000 per thousand, not 0",
+        ),
+        (
+            &["drift", "lease", "4001"],
+            "A clock rate is 1 to 4000 per thousand, not 4001",
+        ),
+        (
+            &["drift", "lease", "4000", "drift=300"],
+            "A rate of 4000 under drift 300 could run a clock at 5200 per thousand, beyond 1 to 4000",
+        ),
+        (
+            &["drift", "lease", "100", "clock=all"],
+            "Expected clock=leader or clock=followers, not all",
+        ),
+        (
+            &["drift", "lease", "100", "lease=900"],
+            "The lease bound is 0 (no lease) or at least 1000 per thousand, not 900",
+        ),
+        (
+            &["drift", "lease", "100", "batchreads=on"],
+            "Not yet ported to Rust: drift lease 100 batchreads=on (ADR-0041); the Java program runs it.",
+        ),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(Some(2), output.status.code(), "{args:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
+        assert!(output.stdout.is_empty());
+    }
+}

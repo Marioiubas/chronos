@@ -5,6 +5,7 @@ pub mod catch_up;
 mod catch_up_tests;
 pub mod client;
 pub mod client_metrics;
+pub mod drift;
 pub mod flood;
 pub mod handover;
 #[cfg(test)]

@@ -330,9 +330,11 @@ plans record.
   CheckQuorum), R6 (clients on the network, `client`), R7 (reads at the
   leader, `stale-read`), R8 (leadership transfer, `handover`), R9
   (snapshots and log compaction, `catch-up`), R10 (membership changes,
-  `membership`), R11 (client features, `pipeline`, `readers`), and R12
-  (session expiry, `sessions`) done; next R13, lease reads with clocks that
-  drift (v1.13, `drift`), then the
+  `membership`), R11 (client features, `pipeline`, `readers`), R12
+  (session expiry, `sessions`), and R13 (lease reads, `drift`) done; next
+  R14, one probe round for many reads (v1.16, `batchreads=on`); v1.14's
+  `series confirmed` and v1.15's laboratory controls change no demo and come
+  with the experiment runner and the laboratory; then the
   later options in build order.
 
 ## Open owner and course items

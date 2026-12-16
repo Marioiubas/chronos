@@ -3,9 +3,10 @@
 //! network with implicit sessions (ADR-0016), their reads at the leader, `LOCAL` or `READ_INDEX` (ADR-0018),
 //! leadership transfer (ADR-0019), whole snapshots (ADR-0020), membership changes one server at a time with the
 //! vote lease (ADR-0021), sessions with floors and reads at followers (ADR-0022), and registered sessions that expire
-//! by the log's time (ADR-0023). The methods keep the Java names and order so the two can be read side by side; the
-//! other options (snapshots in chunks or anchored, joint consensus and catching up ahead, a bound on sessions, lease,
-//! batched, and serializable reads, disks) come with the milestones that port them (ADR-0041).
+//! by the log's time (ADR-0023), and a leader's lease for reads, timed by its own clock (ADR-0024). The methods keep
+//! the Java names and order so the two can be read side by side; the other options (snapshots in chunks or anchored,
+//! joint consensus and catching up ahead, a bound on sessions, batched and serializable reads, what a client has seen,
+//! disks) come with the milestones that port them (ADR-0041).
 
 use super::invariants::AppliedState;
 use super::sessions::{Sessions, Verdict};
@@ -58,6 +59,8 @@ struct PendingRead {
     key: String,
     /// A follower's request, which is answered with the read index; none for a client's query.
     forwarded: Option<RequestId>,
+    /// The query's mode: a `LEASE` one is answered at once while the leader holds its lease (ADR-0024).
+    mode: ReadMode,
     /// The probe round started for it; 0 until then.
     round: i64,
     /// The commit index when it was served (step 2 of Ongaro's §6.4).
@@ -124,6 +127,17 @@ pub struct RaftNode {
     awaiting_confirmation: Vec<PendingRead>,
     /// The latest probe round this incarnation started; rounds only grow.
     probe_round: i64,
+    /// ADR-0024: this leader's own reading when each round it may still need for its lease started. The lease fields
+    /// describe the latest leadership only: becoming leader clears them, and once this server stops leading,
+    /// [`Server::lease_end`] ignores them.
+    round_starts: BTreeMap<i64, i64>,
+    /// ADR-0024: the latest round each peer echoed in this leader's term.
+    echoed_rounds: BTreeMap<NodeId, i64>,
+    /// ADR-0024: the reading before which the latest majority's echo lets this leader read under its lease; 0 before
+    /// any.
+    lease_end: i64,
+    /// ADR-0024: a leader that started a transfer holds no lease for the rest of its term.
+    lease_given_up: bool,
     /// ADR-0019: the member this leader is handing its leadership to, while it does.
     transfer_target: Option<NodeId>,
     /// Whether the current transfer's `TimeoutNow` has gone out; it is sent once.
@@ -203,6 +217,10 @@ impl RaftNode {
             awaiting_commit: Vec::new(),
             awaiting_confirmation: Vec::new(),
             probe_round: 0,
+            round_starts: BTreeMap::new(),
+            echoed_rounds: BTreeMap::new(),
+            lease_end: 0,
+            lease_given_up: false,
             transfer_target: None,
             timeout_now_sent: false,
             pending_change: None,
@@ -302,6 +320,17 @@ impl RaftNode {
     }
 
     /// How many registered client sessions this server's state machine has open (ADR-0023).
+    /// ADR-0024: the reading of this server's own clock before which it holds its lease as a leader; 0 when it leads
+    /// without a lease bound, gave its lease up, or does not lead. A lease is volatile: a server that steps down,
+    /// crashes, or recovers holds none until it leads again.
+    pub fn lease_end(&self) -> i64 {
+        if self.role == Role::Leader && !self.lease_given_up {
+            self.lease_end
+        } else {
+            0
+        }
+    }
+
     pub fn live_sessions(&self) -> usize {
         self.sessions.live()
     }
@@ -623,6 +652,7 @@ impl RaftNode {
         }
         self.transfer_target = Some(target);
         self.timeout_now_sent = false;
+        self.lease_given_up = true; // §6.4.1: the target's election is exempt from the vote lease (ADR-0024)
         context.observe(transfer_note(self.current_term, target, true)?);
         context.start_timer(TRANSFER_TIMER, self.config.election_timeout_min)?;
         if self.match_index[&target] < self.last_index() {
@@ -915,7 +945,7 @@ impl RaftNode {
         }
         if !matches!(
             mode,
-            ReadMode::Local | ReadMode::ReadIndex | ReadMode::Follower
+            ReadMode::Local | ReadMode::ReadIndex | ReadMode::Follower | ReadMode::Lease
         ) {
             return state(format!(
                 "{} reads come with later milestones (ADR-0041); the Java program serves them",
@@ -932,6 +962,7 @@ impl RaftNode {
                 value: None,
                 index: 0,
                 leader_hint: self.hint(),
+                lease: false,
             };
             return self.send(context, client, reply);
         }
@@ -940,6 +971,7 @@ impl RaftNode {
             sequence,
             key: key.to_string(),
             forwarded: None,
+            mode,
             round: 0,
             read_index: 0,
             confirmed: BTreeSet::new(),
@@ -955,13 +987,72 @@ impl RaftNode {
         }
     }
 
-    /// After a commit in this term: each read has its index fixed now (step 2) and waits for a round. Lease reads
-    /// (ADR-0024) and batched rounds (ADR-0027) come later.
-    fn serve(&mut self, context: &mut Context<'_>, mut reads: Vec<PendingRead>) -> Result<()> {
-        for read in &mut reads {
+    /// After a commit in this term: a `LEASE` query is answered at once while this leader holds its lease
+    /// (ADR-0024); every other read has its index fixed now (step 2) and waits for a round. Batched rounds (ADR-0027)
+    /// and what a client has seen (ADR-0036) come later.
+    fn serve(&mut self, context: &mut Context<'_>, reads: Vec<PendingRead>) -> Result<()> {
+        let mut probed = Vec::new();
+        for mut read in reads {
+            if read.forwarded.is_none()
+                && read.mode == ReadMode::Lease
+                && self.holds_lease(context)?
+            {
+                self.answer_with(context, &read, true)?;
+                continue;
+            }
             read.read_index = self.commit_index;
+            probed.push(read);
         }
-        self.start_probe(context, reads)
+        if probed.is_empty() {
+            Ok(())
+        } else {
+            self.start_probe(context, probed)
+        }
+    }
+
+    /// Whether this leader may answer a lease read now: its lease, which it has not given up, still runs.
+    fn holds_lease(&self, context: &Context<'_>) -> Result<bool> {
+        Ok(ticks(context.now()?)? < self.lease_end())
+    }
+
+    /// ADR-0024: each broadcast starts a round at this leader's own reading.
+    fn start_lease_round(&mut self, context: &Context<'_>) -> Result<()> {
+        self.probe_round += 1;
+        self.round_starts
+            .insert(self.probe_round, ticks(context.now()?)?);
+        self.extend_lease(context);
+        Ok(())
+    }
+
+    /// Figure 6.3: the lease runs for [`RaftConfig::lease_ticks`] from the start of the latest round a majority
+    /// echoed, this leader counting with its newest round; starts before it are no longer needed. An echoed round
+    /// whose start is gone extends nothing, so the lease never shrinks.
+    fn extend_lease(&mut self, context: &Context<'_>) {
+        let mut rounds: BTreeSet<i64> = self.echoed_rounds.values().copied().collect();
+        rounds.insert(self.probe_round);
+        for round in rounds.into_iter().rev() {
+            let mut echoed = BTreeSet::from([context.self_id()]);
+            for (peer, latest) in &self.echoed_rounds {
+                if *latest >= round {
+                    echoed.insert(*peer);
+                }
+            }
+            if self.membership.is_majority(&echoed) {
+                if let Some(start) = self.round_starts.get(&round).copied() {
+                    self.lease_end = start + self.config.lease_ticks();
+                    self.round_starts = self.round_starts.split_off(&round);
+                }
+                return;
+            }
+        }
+    }
+
+    /// A new leader starts without a lease: nothing echoed, nothing given up.
+    fn clear_lease(&mut self) {
+        self.round_starts.clear();
+        self.echoed_rounds.clear();
+        self.lease_end = 0;
+        self.lease_given_up = false;
     }
 
     /// Step 3: start a new round for these reads and send it to every peer.
@@ -1007,6 +1098,16 @@ impl RaftNode {
     /// Steps 4 and 5: this leader applies as it commits, so its state is already at the read index. A follower's
     /// request is answered with the read index instead, for the follower to apply.
     fn answer(&self, context: &mut Context<'_>, read: &PendingRead) -> Result<()> {
+        self.answer_with(context, read, false)
+    }
+
+    /// `under_lease`: answered at once under this leader's lease (ADR-0024).
+    fn answer_with(
+        &self,
+        context: &mut Context<'_>,
+        read: &PendingRead,
+        under_lease: bool,
+    ) -> Result<()> {
         if self.last_applied < read.read_index {
             return state(format!(
                 "Applied index {} is behind read index {}",
@@ -1028,6 +1129,7 @@ impl RaftNode {
             value: self.values.get(&read.key).cloned(),
             index: self.last_applied,
             leader_hint: Some(context.self_id()),
+            lease: under_lease,
         };
         self.send(context, read.client, reply)
     }
@@ -1050,6 +1152,7 @@ impl RaftNode {
             value: None,
             index: 0,
             leader_hint: None,
+            lease: false,
         };
         self.send(context, read.client, reply)
     }
@@ -1070,6 +1173,7 @@ impl RaftNode {
                 value: None,
                 index: 0,
                 leader_hint: self.hint(),
+                lease: false,
             };
             return self.send(context, client, reply);
         }
@@ -1132,6 +1236,7 @@ impl RaftNode {
             sequence: 0,
             key: String::new(),
             forwarded: Some(request),
+            mode: ReadMode::ReadIndex,
             round: 0,
             read_index: 0,
             confirmed: BTreeSet::new(),
@@ -1192,6 +1297,7 @@ impl RaftNode {
                 value: None,
                 index: 0,
                 leader_hint: self.hint(),
+                lease: false,
             };
             self.send(context, read.client, reply)?;
         }
@@ -1213,6 +1319,7 @@ impl RaftNode {
                 value: self.values.get(&read.key).cloned(),
                 index: self.last_applied,
                 leader_hint: self.leader,
+                lease: false,
             };
             self.send(context, read.client, reply)?;
         }
@@ -1479,6 +1586,14 @@ impl RaftNode {
         }
         self.heard_since_check.insert(follower); // a refusal counts too: the follower accepted this leader
         self.confirm_reads(context, follower, probe)?;
+        if self.config.lease_bound > 0 {
+            let latest = self
+                .echoed_rounds
+                .get(&follower)
+                .map_or(probe, |&before| before.max(probe));
+            self.echoed_rounds.insert(follower, latest);
+            self.extend_lease(context);
+        }
         if success {
             let before = self.match_index[&follower];
             let learning = self.learners.contains(&follower);
@@ -1585,6 +1700,7 @@ impl RaftNode {
             self.next_index.insert(peer, self.last_index() + 1);
             self.match_index.insert(peer, 0);
         }
+        self.clear_lease();
         self.append_command(context, NOOP, None)?;
         self.replicate_to_all(context)?;
         context.start_timer(HEARTBEAT_TIMER, self.config.heartbeat_interval)?;
@@ -1690,6 +1806,9 @@ impl RaftNode {
 
     /// To every server this leader replicates to: the other members, and its learner (ADR-0021).
     fn replicate_to_all(&mut self, context: &mut Context<'_>) -> Result<()> {
+        if self.config.lease_bound > 0 {
+            self.start_lease_round(context)?;
+        }
         let peers: Vec<NodeId> = self.next_index.keys().copied().collect();
         for peer in peers {
             self.send_append_entries(context, peer)?;
@@ -1707,11 +1826,11 @@ impl RaftNode {
         let from = (previous - self.snapshot_index()) as usize;
         let to = self.log.len().min(from + MAX_ENTRIES_PER_MESSAGE);
         let entries = self.log[from..to].to_vec();
-        // ADR-0018: the round reads wait for; lease rounds (ADR-0024) come later.
-        let probe = if self.awaiting_confirmation.is_empty() {
-            0
-        } else {
+        // ADR-0018: the round reads wait for; with a lease bound every broadcast is a round (ADR-0024).
+        let probe = if self.config.lease_bound > 0 || !self.awaiting_confirmation.is_empty() {
             self.probe_round
+        } else {
+            0
         };
         let sent = previous + entries.len() as i64;
         let highest = self
@@ -2118,4 +2237,9 @@ impl NodeBehavior<Raft> for Server {
     fn on_input(&mut self, context: &mut NodeContext<'_, Raft>, input: &RaftBody) -> Result<()> {
         self.0.borrow_mut().on_input(context, input)
     }
+}
+
+/// A reading as Java's `long` ticks.
+fn ticks(time: SimTime) -> Result<i64> {
+    i64::try_from(time.ticks()).map_err(|_| crate::error::Error::State("A tick beyond i64".into()))
 }

@@ -2,7 +2,7 @@
 //! A command not yet ported is refused with exit status 2, as the Java program refuses an unknown one.
 
 use chronos::app;
-use chronos::consensus::AfterExpiry;
+use chronos::consensus::{AfterExpiry, ReadMode};
 use chronos::core::SimTime;
 use chronos::error::{Error, Result};
 use chronos::simulation::DeterministicScheduler;
@@ -297,6 +297,67 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
             Box::new(move || {
                 print(app::pipeline::render(
                     window,
+                    &raft.mesh,
+                    raft.config,
+                    raft.conditions,
+                )?)
+            })
+        }
+        "drift" => {
+            if options.len() < 2 {
+                return Err(Error::Argument(
+                    "The drift demo needs lease or read-index and a clock rate, for example lease 100".into(),
+                ));
+            }
+            let mode = ReadMode::parse(&options[0])?;
+            let rate: i32 = app::options::number(&options[1])?;
+            // ADR-0029: clock=leader|followers names the clocks the fault changes; given twice, the last wins.
+            let mut clock = app::drift::Clock::Leader;
+            let mut rest = Vec::new();
+            for option in &options[2..] {
+                if let Some(label) = option.strip_prefix("clock=") {
+                    clock = app::drift::Clock::parse(label)?;
+                } else {
+                    rest.push(option.clone());
+                }
+            }
+            // As Java's driftOptions: the Raft options without the bound, the demo's lease, then each bound named.
+            let mut raft = app::raft::raft_options(
+                &rest
+                    .iter()
+                    .filter(|option| !option.starts_with("lease="))
+                    .cloned()
+                    .collect::<Vec<_>>(),
+            )?;
+            raft.config = app::drift::leasing(raft.config)?;
+            for option in rest.iter().filter(|o| o.starts_with("lease=")) {
+                raft.config.lease_bound = app::options::number(&option["lease=".len()..])?;
+                raft.config = raft.config.checked()?;
+            }
+            // Fail on a bad mode or rate before anything runs.
+            if mode != ReadMode::Lease && mode != ReadMode::ReadIndex {
+                return Err(Error::Argument(format!(
+                    "The drift demo reads by lease or read-index, not {}",
+                    mode.label()
+                )));
+            }
+            if !(1..=4000).contains(&rate) {
+                return Err(Error::Argument(format!(
+                    "A clock rate is 1 to 4000 per thousand, not {rate}"
+                )));
+            }
+            // ADR-0029: the fault scales a drawn rate, so the drift can push a rate beyond 4000.
+            app::drift::require_rate(rate, raft.conditions.max_drift_per_mille())?;
+            if !raft.unported.is_empty() {
+                let mut named = vec![options[0].clone(), options[1].clone()];
+                named.extend(raft.unported.iter().cloned());
+                return Ok(Selection::Unported(format!("drift {}", named.join(" "))));
+            }
+            Box::new(move || {
+                print(app::drift::render(
+                    mode,
+                    clock,
+                    rate,
                     &raft.mesh,
                     raft.config,
                     raft.conditions,

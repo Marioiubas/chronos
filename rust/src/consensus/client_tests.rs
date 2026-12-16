@@ -156,6 +156,7 @@ fn reader(
 
 fn answer(sequence: i64, value: Option<&str>, index: i64, leader: NodeId) -> RaftBody {
     RaftBody::QueryReply {
+        lease: false,
         sequence,
         answered: true,
         value: value.map(str::to_string),
@@ -166,6 +167,7 @@ fn answer(sequence: i64, value: Option<&str>, index: i64, leader: NodeId) -> Raf
 
 fn query_refused(sequence: i64, hint: Option<NodeId>) -> RaftBody {
     RaftBody::QueryReply {
+        lease: false,
         sequence,
         answered: false,
         value: None,
@@ -607,7 +609,7 @@ fn validates_reads_and_which_reply_answers_them() {
             )))
         );
     }
-    // Reads at a home server need one; lease reads are not ported yet.
+    // Reads at a home server need one; lease reads (ADR-0024) read at the leader.
     for mode in [ReadMode::Follower, ReadMode::Serializable] {
         assert_eq!(
             policy.with_reads(mode),
@@ -617,10 +619,10 @@ fn validates_reads_and_which_reply_answers_them() {
             ))
         );
     }
-    assert!(matches!(
-        policy.with_reads(ReadMode::Lease),
-        Err(Error::State(_))
-    ));
+    assert_eq!(
+        ReadMode::Lease,
+        policy.with_reads(ReadMode::Lease).unwrap().read_mode()
+    );
     // A query's answer to a write, or a write's answer to a read, is a server bug.
     let mut write = setup(
         4,
@@ -654,6 +656,7 @@ fn policy(mode: Mode) -> ClientPolicy {
 
 fn unhinted_answer(sequence: i64, value: &str, index: i64) -> RaftBody {
     RaftBody::QueryReply {
+        lease: false,
         sequence,
         answered: true,
         value: Some(value.to_string()),
