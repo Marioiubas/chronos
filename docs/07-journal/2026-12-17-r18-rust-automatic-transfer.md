@@ -106,7 +106,26 @@ Run on Rust 1.97.0 and Temurin 25.0.5.1, Linux:
 
 ### Sweep results
 
-Running when this was committed; the results follow in a journal commit.
+`diff18.sh`, on a binary pinned after a clean `cargo build --release`,
+against `build/chronos.jar` (Temurin 25.0.5.1): **745 lines compared, 2
+mismatches**. Each line compares stdout, stderr, and the exit code. The lines
+cover:
+
+- the handover variants `auto`, `down-target`, `down-auto`, `transfer`, and
+  `lost-target`, under no options, `prevote=on`, `checkquorum=on`, both,
+  `leasevote=on`, `leasevote=on prevote=on`, and `snapshot=4`;
+- seeds 0, 7, 42, and -5 with no faults, jitter 1 and loss 50, jitter 3 and
+  loss 150, and jitter 10 and loss 500; `drift=` with faults; and
+  `regions=abbaa far=8`;
+- per variant, the seeds Java's tests single out (17, 38, 76, 116) at 200 and
+  400 per mille, `lease=1100` with PreVote and `batchreads=on`, and
+  `expiry=60`;
+- `auto` on seeds 1 to 12 and `down-auto` with jitter 1 on the same seeds;
+- the demo's refusals, and options of later milestones.
+
+The two mismatches are intended: `handover auto anchor=on` and
+`handover down-target disk=4`. Java runs them, and Rust refuses `anchor=on`
+and `disk=4` (exit 2) until v1.23's and v1.27's milestones.
 
 ## Findings and limitations
 
