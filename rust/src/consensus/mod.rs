@@ -33,7 +33,8 @@ pub use snapshot::{ranges, RegisteredSession, Snapshot};
 pub use transfers::{transfers, TransferOutcome, TransferResult};
 pub use values::{request_held, snapshot_note};
 pub use values::{
-    require_key, server_made, value_of, AbortReason, ChangeRefusal, LogEntry, LogPosition,
-    Membership, MembershipChange, QueryAnswered, Raft, RaftBody, RaftConfig, RaftNote, RaftState,
-    ReadMode, RequestId, Role, SnapshotEvent, TransferRefusal, CONFIG, KEEPALIVE, NOOP, REGISTER,
+    require_key, server_made, value_of, AbortReason, CatchUpRefusal, ChangeRefusal, LogEntry,
+    LogPosition, Membership, MembershipChange, QueryAnswered, Raft, RaftBody, RaftConfig, RaftNote,
+    RaftState, ReadMode, RequestId, Role, SnapshotEvent, TransferRefusal, CONFIG, KEEPALIVE, NOOP,
+    REGISTER,
 };

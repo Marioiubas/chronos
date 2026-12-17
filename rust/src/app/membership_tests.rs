@@ -178,10 +178,7 @@ fn every_ported_variant_over_seeds_and_configurations() {
             });
         }
     }
-    for variant in Variant::ALL
-        .into_iter()
-        .filter(|variant| variant.is_ported())
-    {
+    for variant in Variant::ALL {
         for &config in &configs {
             for seed in 1..=3 {
                 let conditions = NetworkConditions::seeded(seed, 2, 100).unwrap();
@@ -202,22 +199,14 @@ fn runs_on_other_cluster_sizes_and_parses_its_variants() {
     let timing = RaftConfig::new(30, 50, 12).unwrap();
     let three = Mesh::uniform(3).unwrap();
     for variant in Variant::ALL {
-        if variant.is_ported() {
-            for nodes in [3, 7] {
-                let run = membership::run(variant, nodes, &three, timing, NetworkConditions::FIXED)
-                    .unwrap();
-                assert_eq!(run.cluster.members().len(), nodes as usize);
-                assert_eq!(run.cluster.violations().unwrap(), Vec::<String>::new());
-                assert!(membership::changes(&run.cluster)
-                    .unwrap()
-                    .contains(":committed@"));
-            }
-        } else {
-            // Joint consensus and catching up ahead come with ADR-0032's milestone.
-            assert!(matches!(
-                membership::run(variant, 5, &three, timing, NetworkConditions::FIXED),
-                Err(Error::State(_))
-            ));
+        for nodes in [3, 7] {
+            let run =
+                membership::run(variant, nodes, &three, timing, NetworkConditions::FIXED).unwrap();
+            assert_eq!(run.cluster.members().len(), nodes as usize);
+            assert_eq!(run.cluster.violations().unwrap(), Vec::<String>::new());
+            assert!(membership::changes(&run.cluster)
+                .unwrap()
+                .contains(":committed@"));
         }
         assert!(matches!(
             membership::run(variant, 2, &three, timing, NetworkConditions::FIXED),
@@ -227,9 +216,12 @@ fn runs_on_other_cluster_sizes_and_parses_its_variants() {
     }
     assert_eq!(Variant::RemoveLeader.label(), "remove-leader");
     assert!(matches!(Variant::parse("swap"), Err(Error::Argument(_))));
-    assert_eq!(membership::label(MembershipChange::AddServer(N4)), "add-n4");
     assert_eq!(
-        membership::label(MembershipChange::RemoveServer(N2)),
+        membership::label(&MembershipChange::AddServer(N4)),
+        "add-n4"
+    );
+    assert_eq!(
+        membership::label(&MembershipChange::RemoveServer(N2)),
         "remove-n2"
     );
 }

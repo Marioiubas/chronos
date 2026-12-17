@@ -5327,7 +5327,7 @@ fn memberships_count_only_members_and_change_by_one_server() {
     assert!(add.changes(&three));
     assert!(!add.changes(&four));
     assert_eq!(add.apply_to(&three).unwrap(), four);
-    assert_eq!(add.server(), N4);
+    assert_eq!(add.named(), vec![N4]);
     assert_eq!(add.to_string(), "AddServer[server=n4]");
     let remove = MembershipChange::RemoveServer(N3);
     assert!(remove.changes(&three));
@@ -5437,7 +5437,7 @@ fn membership_values_validate_and_print_only_when_set() {
     assert_eq!(
         RaftNote::MembershipChangeAborted {
             term: 1,
-            change,
+            change: change.clone(),
             reason: AbortReason::Timeout
         }
         .to_string(),
@@ -7195,3 +7195,5 @@ fn the_monitor_checks_registrations_and_evictions_as_in_java() {
         ])
     );
 }
+
+mod joint;

@@ -421,8 +421,8 @@ fn membership_remove_with_the_vote_lease() {
     );
 }
 
-/// The membership demo refuses what Java refuses, with the same messages, and names the variants v1.21 added
-/// (ADR-0032) as not yet ported.
+/// The membership demo refuses what Java refuses, with the same messages, and names options of later
+/// milestones as not yet ported.
 #[test]
 fn the_membership_demo_checks_its_options_as_in_java() {
     for (args, message) in [
@@ -439,10 +439,6 @@ fn the_membership_demo_checks_its_options_as_in_java() {
             "Expected leasevote=on or leasevote=off but got leasevote=maybe",
         ),
         (
-            &["membership", "replace-joint"],
-            "Not yet ported to Rust: membership replace-joint (ADR-0041); the Java program runs it.",
-        ),
-        (
             &["membership", "add", "anchor=on"],
             "Not yet ported to Rust: membership add anchor=on (ADR-0041); the Java program runs it.",
         ),
@@ -456,6 +452,27 @@ fn the_membership_demo_checks_its_options_as_in_java() {
         assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
         assert!(output.stdout.is_empty());
     }
+}
+
+/// ADR-0032: a spare caught up ahead of its addition.
+#[test]
+fn membership_add_ahead() {
+    check(&["membership", "add-ahead"], "membership-add-ahead.trace");
+}
+
+/// ADR-0032: two members replaced one server at a time.
+#[test]
+fn membership_replace() {
+    check(&["membership", "replace"], "membership-replace.trace");
+}
+
+/// ADR-0032: two members replaced in one joint change, through C_old,new.
+#[test]
+fn membership_replace_joint() {
+    check(
+        &["membership", "replace-joint"],
+        "membership-replace-joint.trace",
+    );
 }
 
 #[test]

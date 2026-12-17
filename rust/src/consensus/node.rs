@@ -12,9 +12,9 @@ use super::invariants::AppliedState;
 use super::sessions::{Sessions, Verdict};
 use super::snapshot::Snapshot;
 use super::values::{
-    apply_command, request_held, snapshot_note, transfer_note, AbortReason, ChangeRefusal,
-    LogEntry, LogPosition, Membership, MembershipChange, Raft, RaftBody, RaftConfig, RaftNote,
-    RaftState, ReadMode, RequestId, Role, SnapshotEvent, TransferRefusal, NOOP, REGISTER,
+    apply_command, request_held, snapshot_note, transfer_note, AbortReason, CatchUpRefusal,
+    ChangeRefusal, LogEntry, LogPosition, Membership, MembershipChange, Raft, RaftBody, RaftConfig,
+    RaftNote, RaftState, ReadMode, RequestId, Role, SnapshotEvent, TransferRefusal, NOOP, REGISTER,
 };
 use crate::core::{NodeId, SimTime};
 use crate::error::{argument, exact, state, Result};
@@ -152,9 +152,11 @@ pub struct RaftNode {
     timeout_now_sent: bool,
     /// ADR-0021: the membership change this leader is making, as started (its term and the change); none when none.
     pending_change: Option<(i64, MembershipChange)>,
-    /// The server an addition is catching up, until its configuration entry is appended; empty otherwise. A set, as
-    /// in Java, where a joint change (ADR-0032, a later milestone) catches several up together.
+    /// The servers a change is catching up, until its first configuration entry is appended: an addition's new
+    /// server, or a joint change's new servers (ADR-0032); empty otherwise.
     learners: BTreeSet<NodeId>,
+    /// ADR-0032: servers this leader catches up ahead of any change, with no rounds and no deadline.
+    catching_up: BTreeSet<NodeId>,
     /// The learners' catch-up round, from 1, when it started, and the leader's last index then.
     round: i32,
     round_start: SimTime,
@@ -236,6 +238,7 @@ impl RaftNode {
             timeout_now_sent: false,
             pending_change: None,
             learners: BTreeSet::new(),
+            catching_up: BTreeSet::new(),
             round: 0,
             round_start: SimTime::ZERO,
             round_target: 0,
@@ -391,6 +394,7 @@ impl RaftNode {
         self.probe_round = 0;
         self.transfer_target = None;
         self.clear_change();
+        self.catching_up.clear();
         self.read_queue.clear();
         self.read_batch.clear();
         self.read_request = None;
@@ -503,6 +507,7 @@ impl RaftNode {
             RaftBody::ClientCommand { .. }
             | RaftBody::TransferLeadership { .. }
             | RaftBody::Change(_)
+            | RaftBody::CatchUp { .. }
             | RaftBody::ClientReply { .. }
             | RaftBody::RegisterReply { .. }
             | RaftBody::QueryReply { .. } => {
@@ -603,6 +608,7 @@ impl RaftNode {
             RaftBody::ClientCommand { .. }
             | RaftBody::TransferLeadership { .. }
             | RaftBody::Change(_)
+            | RaftBody::CatchUp { .. }
             | RaftBody::ClientRequest { .. }
             | RaftBody::ClientReply { .. }
             | RaftBody::RegisterClient { .. }
@@ -631,7 +637,8 @@ impl RaftNode {
                 self.replicate_to_all(context)
             }
             RaftBody::TransferLeadership { target } => self.start_transfer(context, *target),
-            RaftBody::Change(change) => self.start_change(context, *change),
+            RaftBody::Change(change) => self.start_change(context, change.clone()),
+            RaftBody::CatchUp { server } => self.start_catch_up(context, *server),
             _ => argument(format!(
                 "Not a client command, a transfer, a membership change, or a catch-up: {input}"
             )),
@@ -691,20 +698,22 @@ impl RaftNode {
             || self.own_configuration_uncommitted()
     }
 
-    /// ADR-0021: a leader with no change or transfer in progress, and in its own simple membership, with no
-    /// configuration entry of its own uncommitted, starts a change that changes the membership, unless it would remove
-    /// the last member. An addition first catches the new server up from the first entry (or the snapshot), in
-    /// rounds; a removal is ready at once.
+    /// ADR-0021: a leader with no change or transfer in progress, and in its own simple membership (ADR-0032), with
+    /// no configuration entry of its own uncommitted, starts a change that changes the membership, unless it would
+    /// remove the last member. An addition first catches the new server up from the first entry (or the snapshot),
+    /// in rounds, and a joint change all its new servers together (ADR-0032); a server caught up ahead keeps its
+    /// progress. A removal, or a joint change that adds no server, is ready at once.
     fn start_change(
         &mut self,
         context: &mut Context<'_>,
         requested: MembershipChange,
     ) -> Result<()> {
-        let server = requested.server();
-        if !self.servers.contains(&server) {
-            return argument(format!(
-                "Membership change for {server}, which is not a server"
-            ));
+        for server in requested.named() {
+            if !self.servers.contains(&server) {
+                return argument(format!(
+                    "Membership change for {server}, which is not a server"
+                ));
+            }
         }
         let refusal = if self.role != Role::Leader {
             Some(ChangeRefusal::NotLeader)
@@ -731,33 +740,79 @@ impl RaftNode {
             });
             return Ok(());
         }
-        self.pending_change = Some((self.current_term, requested));
+        let added: Vec<NodeId> = match &requested {
+            MembershipChange::AddServer(server) => vec![*server],
+            MembershipChange::RemoveServer(_) => Vec::new(),
+            MembershipChange::JointChange(target) => target
+                .incoming()
+                .iter()
+                .copied()
+                .filter(|server| !self.membership.contains(*server))
+                .collect(),
+        };
         context.observe(RaftNote::MembershipChangeStarted {
             term: self.current_term,
-            change: requested,
+            change: requested.clone(),
         });
-        let MembershipChange::AddServer(added) = requested else {
-            // A removal: ready at once.
+        self.pending_change = Some((self.current_term, requested));
+        if added.is_empty() {
+            // A removal, or a joint change that adds no server: ready at once.
             self.ready = true;
             if self.append_configuration_if_ready(context)? {
                 self.replicate_to_all(context)?;
             }
             return Ok(());
-        };
-        self.learners.insert(added);
-        self.next_index.insert(added, 1); // the leader cannot know its log, so it starts from the beginning
-        self.match_index.insert(added, 0);
+        }
+        for &server in &added {
+            self.learners.insert(server);
+            if !self.catching_up.contains(&server) {
+                self.next_index.insert(server, 1); // the leader cannot know its log, so it starts from the beginning
+                self.match_index.insert(server, 0);
+            }
+        }
         self.round = 1;
         self.round_start = context.now()?;
         self.round_target = self.last_index();
         context.start_timer(CATCHUP_TIMER, self.config.election_timeout_min)?;
-        self.send_append_entries(context, added)?;
+        for &server in &added {
+            self.send_append_entries(context, server)?;
+        }
         let last = self.last_index();
-        self.catch_up(context, false)?;
+        self.catch_up(context, false)?; // a server caught up ahead may hold the round's target already
         if self.last_index() > last {
             self.replicate_to_all(context)?;
         }
         Ok(())
+    }
+
+    /// ADR-0032: a leader catches a server that is neither a member nor replicated to up ahead of any change, as a
+    /// learner that counts in no majority; it stops when it stops leading.
+    fn start_catch_up(&mut self, context: &mut Context<'_>, server: NodeId) -> Result<()> {
+        if !self.servers.contains(&server) {
+            return argument(format!("Catch-up of {server}, which is not a server"));
+        }
+        let refusal = if self.role != Role::Leader {
+            Some(CatchUpRefusal::NotLeader)
+        } else if server == context.self_id()
+            || self.membership.contains(server)
+            || self.next_index.contains_key(&server)
+        {
+            Some(CatchUpRefusal::NoChange)
+        } else {
+            None
+        };
+        if let Some(reason) = refusal {
+            context.observe(RaftNote::CatchUpRejected { server, reason });
+            return Ok(());
+        }
+        self.catching_up.insert(server);
+        self.next_index.insert(server, 1);
+        self.match_index.insert(server, 0);
+        context.observe(RaftNote::CatchUpStarted {
+            term: self.current_term,
+            server,
+        });
+        self.send_append_entries(context, server)
     }
 
     /// ADR-0032 (§4.3, p. 45): this leader's own configuration entry is not committed yet, so its change is in
@@ -778,9 +833,10 @@ impl RaftNode {
             .expect("only while the change has learners")
     }
 
-    /// §4.2.1: the learner's progress restarts the catch-up timer. A round ends once the learner holds the leader's
-    /// last index from the round's start: within the minimum election timeout, the change is ready; otherwise the
-    /// next round starts, unless this was the last, which aborts the change.
+    /// §4.2.1: the learners' progress restarts the catch-up timer: the slowest one's, when a joint change has several
+    /// (ADR-0032). A round ends once every learner holds the leader's last index from the round's start: within the
+    /// minimum election timeout, the change is ready; otherwise the next round starts, unless this was the last,
+    /// which aborts the change.
     fn catch_up(&mut self, context: &mut Context<'_>, progressed: bool) -> Result<()> {
         if self.ready {
             return Ok(()); // caught up; the configuration entry waits for a commit in this term
@@ -812,7 +868,7 @@ impl RaftNode {
     /// (Ongaro, raft-dev, 10 July 2015). The previous configuration entry is then committed too. A removed server gets
     /// no more entries. Returns whether it appended.
     fn append_configuration_if_ready(&mut self, context: &mut Context<'_>) -> Result<bool> {
-        let Some((_, change)) = self.pending_change else {
+        let Some((_, change)) = self.pending_change.clone() else {
             return Ok(false);
         };
         if !self.ready
@@ -834,16 +890,21 @@ impl RaftNode {
             }
         }
         self.learners.clear(); // an added server is a member from now on
+        for member in next.members() {
+            self.catching_up.remove(&member);
+        }
         self.change_index = self.last_index() + 1;
         let entry = LogEntry::configuration(self.current_term, next)?;
         self.append_as_leader(context, entry)?;
         Ok(true)
     }
 
-    /// Ends the change in progress without committing it; its learner is no longer replicated to.
+    /// Ends the change in progress without committing it; its learners are no longer replicated to, except those
+    /// caught up ahead (ADR-0032).
     fn abort_change(&mut self, context: &mut Context<'_>, reason: AbortReason) -> Result<()> {
         let (term, change) = self
             .pending_change
+            .clone()
             .expect("only a change in progress is aborted");
         context.observe(RaftNote::MembershipChangeAborted {
             term,
@@ -852,7 +913,9 @@ impl RaftNode {
         });
         context.cancel_timer(CATCHUP_TIMER)?;
         for learner in std::mem::take(&mut self.learners) {
-            self.forget(learner);
+            if !self.catching_up.contains(&learner) {
+                self.forget(learner); // one caught up ahead stays a learner (ADR-0032)
+            }
         }
         self.clear_change();
         Ok(())
@@ -863,6 +926,24 @@ impl RaftNode {
         self.next_index.remove(&server);
         self.match_index.remove(&server);
         self.sent_index.remove(&server);
+    }
+
+    /// ADR-0032 (§4.3): once C_old,new has committed, together with an entry of this leader's term, the leader
+    /// appends C_new, whether it started the change or inherited it; the change it is making then ends with C_new.
+    /// Servers only in C_old get no more entries.
+    fn leave_joint_configuration(&mut self, context: &mut Context<'_>) -> Result<()> {
+        let next = self.membership.leaving()?;
+        let outgoing: Vec<NodeId> = self.membership.outgoing().iter().copied().collect();
+        for server in outgoing {
+            if !next.contains(server) && server != context.self_id() {
+                self.forget(server);
+            }
+        }
+        if self.pending_change.is_some() {
+            self.change_index = self.last_index() + 1;
+        }
+        let entry = LogEntry::configuration(self.current_term, next)?;
+        self.append_as_leader(context, entry)
     }
 
     fn clear_change(&mut self) {
@@ -1815,6 +1896,7 @@ impl RaftNode {
             context.cancel_timer(QUORUM_TIMER)?;
             context.cancel_timer(TRANSFER_TIMER)?;
             self.transfer_target = None;
+            self.catching_up.clear();
             self.refuse_held_writes(context, None)?;
             if self.pending_change.is_some() {
                 self.abort_change(context, AbortReason::LeadershipLost)?;
@@ -1891,7 +1973,7 @@ impl RaftNode {
         }
     }
 
-    /// To every server this leader replicates to: the other members, and its learner (ADR-0021).
+    /// To every server this leader replicates to: the other members, and its learners (ADR-0021, ADR-0032).
     fn replicate_to_all(&mut self, context: &mut Context<'_>) -> Result<()> {
         if self.config.lease_bound > 0 {
             self.start_lease_round(context)?;
@@ -1974,17 +2056,14 @@ impl RaftNode {
         Ok(())
     }
 
-    /// ADR-0021: the change whose configuration entry committed ends; a leader outside its committed membership
-    /// steps down (§4.2.2); and a change waiting for a commit in this term appends its entry. Leaving a committed
-    /// joint configuration (ADR-0032) comes with its milestone.
+    /// ADR-0021: a committed joint configuration is left (ADR-0032); the change whose configuration entry committed
+    /// ends; a leader outside its committed membership steps down (§4.2.2); and a change waiting for a commit in this
+    /// term appends its entry.
     fn after_commit(&mut self, context: &mut Context<'_>) -> Result<()> {
         if self.membership.is_joint() && self.membership_index <= self.commit_index {
-            return state(format!(
-                "Joint configuration {} committed; joint consensus comes with a later milestone (ADR-0041)",
-                self.membership
-            ));
+            self.leave_joint_configuration(context)?;
         }
-        if let Some((term, change)) = self.pending_change {
+        if let Some((term, change)) = self.pending_change.clone() {
             if self.change_index != 0 && self.change_index <= self.commit_index {
                 context.observe(RaftNote::MembershipChangeCommitted {
                     term,

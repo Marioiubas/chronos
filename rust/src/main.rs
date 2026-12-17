@@ -248,7 +248,7 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
             };
             let variant = app::membership::Variant::parse(label)?;
             let raft = app::raft::raft_options(&options[1..])?;
-            if !variant.is_ported() || !raft.unported.is_empty() {
+            if !raft.unported.is_empty() {
                 let mut unported = vec![label.clone()];
                 unported.extend(raft.unported.iter().cloned());
                 return Ok(Selection::Unported(format!(

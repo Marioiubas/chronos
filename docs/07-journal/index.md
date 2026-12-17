@@ -67,6 +67,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-17 — R14: one probe round for many reads in Rust](2026-12-17-r14-rust-batched-reads.md)
 - [2026-12-17 — R15: FIFO client order in Rust](2026-12-17-r15-rust-fifo-order.md)
 - [2026-12-17 — R16: sessions, continued, in Rust](2026-12-17-r16-rust-sessions-continued.md)
+- [2026-12-17 — R17: catching up ahead and joint consensus in Rust](2026-12-17-r17-rust-joint-consensus.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

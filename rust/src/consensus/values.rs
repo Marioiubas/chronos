@@ -480,6 +480,50 @@ impl Membership {
         }
     }
 
+    /// The members of C_new, or of a simple configuration.
+    pub fn incoming(&self) -> &BTreeSet<NodeId> {
+        &self.incoming
+    }
+
+    /// The members of C_old during a joint change; empty for a simple configuration.
+    pub fn outgoing(&self) -> &BTreeSet<NodeId> {
+        &self.outgoing
+    }
+
+    /// C_old,new (ADR-0032): the joint configuration from this simple one to `target`, which differs.
+    pub fn joint_with(&self, target: &Membership) -> Result<Membership> {
+        self.require_simple()?;
+        target.require_simple()?;
+        Membership::joint(target.incoming.clone(), self.incoming.clone())
+    }
+
+    /// A configuration moving from `outgoing` to `incoming`; refused, as in Java, unless `incoming` is another
+    /// non-empty set.
+    pub fn joint(incoming: BTreeSet<NodeId>, outgoing: BTreeSet<NodeId>) -> Result<Membership> {
+        if !outgoing.is_empty() && (incoming.is_empty() || incoming == outgoing) {
+            let names = |set: &BTreeSet<NodeId>| {
+                set.iter()
+                    .map(NodeId::to_string)
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            };
+            return argument(format!(
+                "A joint configuration moves from [{}] to another non-empty set, not [{}]",
+                names(&outgoing),
+                names(&incoming)
+            ));
+        }
+        Ok(Membership { incoming, outgoing })
+    }
+
+    /// C_new (ADR-0032): the simple configuration this joint one moves to.
+    pub fn leaving(&self) -> Result<Membership> {
+        if !self.is_joint() {
+            return state(format!("{self} is not a joint configuration"));
+        }
+        Ok(Membership::of(self.incoming.iter().copied()))
+    }
+
     fn require_simple(&self) -> Result<()> {
         if self.is_joint() {
             return state(format!("{self} is a joint configuration"));
@@ -488,37 +532,55 @@ impl Membership {
     }
 }
 
-/// A request, handed to a leader as scenario input, to change the membership one server at a time (ADR-0021; Ongaro
-/// 2014, chapter 4). Joint changes (ADR-0032) come with their milestone (ADR-0041).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// A request, handed to a leader as scenario input, to change the membership: one server at a time (ADR-0021; Ongaro
+/// 2014, chapter 4) or, through joint consensus, to any new membership (ADR-0032, §4.3).
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MembershipChange {
     /// Add the server, after catching it up as a non-voting learner (§4.2.1).
     AddServer(NodeId),
     /// Remove the server, which may be the leader itself (§4.2.2).
     RemoveServer(NodeId),
+    /// Move to the target, a non-empty simple membership, in one step: the leader catches every new server up,
+    /// appends C_old,new, and once that commits, C_new (ADR-0032). Build it with [`MembershipChange::joint`].
+    JointChange(Membership),
 }
 
 impl MembershipChange {
-    /// The server the change names.
-    pub fn server(self) -> NodeId {
+    /// A joint change to `target`, refused unless it is a non-empty simple membership, as Java's record refuses it.
+    pub fn joint(target: Membership) -> Result<MembershipChange> {
+        if target.is_joint() || target.is_empty() {
+            return argument(format!(
+                "A joint change moves to a non-empty simple membership, not {target}"
+            ));
+        }
+        Ok(MembershipChange::JointChange(target))
+    }
+
+    /// Every server the change names: the one it adds or removes, or every member of a joint change's target.
+    pub fn named(&self) -> Vec<NodeId> {
         match self {
-            MembershipChange::AddServer(server) | MembershipChange::RemoveServer(server) => server,
+            MembershipChange::AddServer(server) | MembershipChange::RemoveServer(server) => {
+                vec![*server]
+            }
+            MembershipChange::JointChange(target) => target.members().into_iter().collect(),
         }
     }
 
-    /// Whether this change changes `membership`: adding a non-member, or removing a member.
-    pub fn changes(self, membership: &Membership) -> bool {
+    /// Whether this change changes `membership`, a simple one: adding a non-member, removing a member, or another set.
+    pub fn changes(&self, membership: &Membership) -> bool {
         match self {
-            MembershipChange::AddServer(server) => !membership.contains(server),
-            MembershipChange::RemoveServer(server) => membership.contains(server),
+            MembershipChange::AddServer(server) => !membership.contains(*server),
+            MembershipChange::RemoveServer(server) => membership.contains(*server),
+            MembershipChange::JointChange(target) => membership.incoming() != target.incoming(),
         }
     }
 
-    /// The configuration a leader appends for this change from `membership`, which it must change.
-    pub fn apply_to(self, membership: &Membership) -> Result<Membership> {
+    /// The configuration a leader appends first for this change from `membership`, which it must change.
+    pub fn apply_to(&self, membership: &Membership) -> Result<Membership> {
         match self {
-            MembershipChange::AddServer(server) => membership.with(server),
-            MembershipChange::RemoveServer(server) => membership.without(server),
+            MembershipChange::AddServer(server) => membership.with(*server),
+            MembershipChange::RemoveServer(server) => membership.without(*server),
+            MembershipChange::JointChange(target) => membership.joint_with(target),
         }
     }
 }
@@ -528,7 +590,26 @@ impl fmt::Display for MembershipChange {
         match self {
             MembershipChange::AddServer(server) => write!(f, "AddServer[server={server}]"),
             MembershipChange::RemoveServer(server) => write!(f, "RemoveServer[server={server}]"),
+            MembershipChange::JointChange(target) => write!(f, "JointChange[target={target}]"),
         }
+    }
+}
+
+/// Why a leader refused to catch a server up ahead (ADR-0032).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CatchUpRefusal {
+    /// The server does not lead.
+    NotLeader,
+    /// The server is itself, a member, or already replicated to.
+    NoChange,
+}
+
+impl fmt::Display for CatchUpRefusal {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            CatchUpRefusal::NotLeader => "NOT_LEADER",
+            CatchUpRefusal::NoChange => "NO_CHANGE",
+        })
     }
 }
 
@@ -944,6 +1025,16 @@ pub enum RaftNote {
         change: MembershipChange,
         reason: ChangeRefusal,
     },
+    /// The leader of `term` began replicating to `server` as a learner, ahead of any change (ADR-0032).
+    CatchUpStarted {
+        term: i64,
+        server: NodeId,
+    },
+    /// A server refused to catch `server` up (ADR-0032).
+    CatchUpRejected {
+        server: NodeId,
+        reason: CatchUpRefusal,
+    },
     /// A non-leader refused a client command; `leader_hint` is the leader it knows.
     CommandRejected {
         command: String,
@@ -1161,6 +1252,12 @@ impl fmt::Display for RaftNote {
                     "MembershipChangeRejected[change={change}, reason={reason}]"
                 )
             }
+            RaftNote::CatchUpStarted { term, server } => {
+                write!(f, "CatchUpStarted[term={term}, server={server}]")
+            }
+            RaftNote::CatchUpRejected { server, reason } => {
+                write!(f, "CatchUpRejected[server={server}, reason={reason}]")
+            }
             RaftNote::CommandCompleted { command, attempts } => {
                 write!(
                     f,
@@ -1290,6 +1387,10 @@ pub enum RaftBody {
     },
     /// A membership change, handed to a server as scenario input (ADR-0021).
     Change(MembershipChange),
+    /// Catch the server up ahead of any membership change, handed to a server as scenario input (ADR-0032).
+    CatchUp {
+        server: NodeId,
+    },
     /// A leader tells its caught-up transfer target to start an election at once (ADR-0019; Ongaro 2014, §3.10).
     TimeoutNow {
         term: i64,
@@ -1329,6 +1430,7 @@ impl RaftBody {
             | RaftBody::ReadIndexReply { term, .. } => *term,
             RaftBody::TransferLeadership { .. }
             | RaftBody::Change(_)
+            | RaftBody::CatchUp { .. }
             | RaftBody::ClientCommand { .. }
             | RaftBody::ClientRequest { .. }
             | RaftBody::ClientReply { .. }
@@ -1408,7 +1510,8 @@ impl RaftBody {
             }
             RaftBody::ClientCommand { .. }
             | RaftBody::TransferLeadership { .. }
-            | RaftBody::Change(_) => {}
+            | RaftBody::Change(_)
+            | RaftBody::CatchUp { .. } => {}
             RaftBody::TimeoutNow { term } => {
                 if *term < 1 {
                     return argument("Leaders exist only in terms >= 1");
@@ -1651,6 +1754,7 @@ impl fmt::Display for RaftBody {
             ),
             RaftBody::TransferLeadership { target } => write!(f, "TransferLeadership[target={target}]"),
             RaftBody::Change(change) => write!(f, "{change}"),
+            RaftBody::CatchUp { server } => write!(f, "CatchUp[server={server}]"),
             RaftBody::TimeoutNow { term } => write!(f, "TimeoutNow[term={term}]"),
             RaftBody::InstallSnapshot { term, snapshot } => {
                 write!(f, "InstallSnapshot[term={term}, snapshot={snapshot}]")
