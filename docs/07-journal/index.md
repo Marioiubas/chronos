@@ -75,6 +75,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-17 — R22: disk faults in Rust](2026-12-17-r22-rust-disk-faults.md)
 - [2026-12-17 — R23: the experiment runner in Rust](2026-12-17-r23-rust-experiment-runner.md)
 - [2026-12-17 — R24: lab scripts in Rust](2026-12-17-r24-rust-lab-scripts.md)
+- [2026-12-17 — R25: the time axis in Rust](2026-12-17-r25-rust-time-axis.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

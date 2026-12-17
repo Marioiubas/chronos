@@ -1014,6 +1014,26 @@ fn lab_scripts_replay_as_their_traces() {
     }
 }
 
+/// The time axis of the four lab scripts, and the axis check of a plan of them (ADR-0037).
+#[test]
+fn time_axes_and_the_axis_check() {
+    for name in [
+        "lab-session",
+        "lab-clients",
+        "lab-membership",
+        "lab-auto-transfer",
+    ] {
+        check(
+            &["axis", &format!("src/test/fixtures/{name}.script")],
+            &format!("{name}.axis"),
+        );
+    }
+    check(
+        &["axis-check", "src/test/fixtures/axis-check.plan"],
+        "axis-check.csv",
+    );
+}
+
 /// The experiment fixtures whose plans name lab scripts, read relative to the plan (ADR-0011, ADR-0015, ADR-0017).
 #[test]
 fn plans_with_lab_scripts() {
@@ -1047,6 +1067,19 @@ fn report_is_not_ported_yet() {
             "src/test/fixtures/experiment-clients.plan",
             "build/r",
         ])
+        .current_dir(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".."))
+        .output()
+        .unwrap();
+    assert_eq!(Some(2), output.status.code());
+    assert!(String::from_utf8_lossy(&output.stderr).starts_with("Not yet ported to Rust"));
+}
+
+/// `axis-check PLAN DIR` writes Java's JAR provenance, which Rust has no counterpart for yet: refused as unported after
+/// the plan is checked, so a plan Java refuses is refused the same way.
+#[test]
+fn axis_check_with_a_directory_is_not_ported_yet() {
+    let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+        .args(["axis-check", "src/test/fixtures/axis-check.plan", "build/a"])
         .current_dir(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".."))
         .output()
         .unwrap();

@@ -51,12 +51,14 @@ disk faults with `power-loss`, `disk=`, `persist=`, and `torn=`, are done
 [R21 journal](../07-journal/2026-12-17-r21-rust-reads-that-follow-what-a-client-has-seen.md),
 [R22 journal](../07-journal/2026-12-17-r22-rust-disk-faults.md),
 [R23 journal](../07-journal/2026-12-17-r23-rust-experiment-runner.md),
-[R24 journal](../07-journal/2026-12-17-r24-rust-lab-scripts.md)); every
+[R24 journal](../07-journal/2026-12-17-r24-rust-lab-scripts.md),
+[R25 journal](../07-journal/2026-12-17-r25-rust-time-axis.md)); every
 demo and demo option runs in Rust, and so do `experiment` and `timeline`
-(plans with lab scripts included) and `script`. R25 is next: the laboratory's
-read model and time axis (`axis`, `axis-check`); `report` waits on a decision
-about its PNG charts, which Java draws with AWT; then `render`, `lab`,
-`record`, `replay`, and `replay-check`. CI has a second job, `rust-port`; the last two
+(plans with lab scripts included), `script`, `axis`, and `axis-check PLAN`.
+R26 is next: `record`, `replay`, and `replay-check` (ADR-0039); `report` and
+`axis-check PLAN DIR` wait on a decision about PNG charts, which Java draws
+with AWT, and about provenance for Rust's output; `render` and `lab` draw
+with Swing. CI has a second job, `rust-port`; the last two
 GitHub runs never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a

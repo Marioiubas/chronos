@@ -549,6 +549,39 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
             let script = app::files::read_script(&options[0])?;
             Box::new(move || print(app::lab::render(&script)?))
         }
+        "axis" => {
+            if options.len() != 1 {
+                return Err(Error::Argument(
+                    "The axis command needs one script file".into(),
+                ));
+            }
+            let script = app::files::read_script(&options[0])?;
+            Box::new(move || {
+                print!("{}", app::lab::axis(&script)?);
+                Ok(())
+            })
+        }
+        "axis-check" => {
+            if options.is_empty() || options.len() > 2 {
+                return Err(Error::Argument(
+                    "The axis-check command needs a plan file and, to write a table with provenance, an output \
+                     directory"
+                        .into(),
+                ));
+            }
+            let plan = app::experiments::read_plan(&options[0])?;
+            let loaded = app::experiments::load(plan, &options[0])?;
+            app::axis_check::require_scripts(&loaded.plan)?;
+            if options.len() == 2 {
+                // The table with provenance names the Java JAR's revision and digest; Rust has none yet (ADR-0041).
+                return Ok(Selection::Unported("axis-check PLAN DIR".to_string()));
+            }
+            let file = options[0].clone();
+            Box::new(move || {
+                print!("{}", app::axis_check::table(&loaded.plan, &file)?.to_csv());
+                Ok(())
+            })
+        }
         "ordering" if options.is_empty() => Box::new(ordering_demo),
         "ordering" => return Err(Error::Argument("The ordering demo takes no options".into())),
         _ => return Ok(Selection::Unported(demo.to_string())),

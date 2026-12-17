@@ -25,3 +25,8 @@ pub fn render(script: &LabScript) -> Result<Vec<String>> {
     ));
     Ok(lines)
 }
+
+/// The `axis` command's output: the script's run on its time axis (ADR-0037).
+pub fn axis(script: &LabScript) -> Result<String> {
+    Ok(crate::lab::TimeAxis::of_session(&LabSession::replay(script)?)?.format())
+}

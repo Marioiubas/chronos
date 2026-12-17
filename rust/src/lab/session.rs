@@ -7,6 +7,7 @@
 
 use super::script::{LabAction, LabScript};
 use super::setup::LabSetup;
+use super::view::ClusterView;
 use crate::consensus::{is_read, MembershipChange, RaftBody, RaftCluster};
 use crate::core::{NodeId, SimTime};
 use crate::error::{argument, state, Result};
@@ -33,15 +34,75 @@ impl LabSession {
         })
     }
 
-    /// Runs a script headlessly: advance to each action's tick, apply it, then advance to the end.
+    /// Runs a script headlessly from tick 0: [`follow`](Self::follow) it to its end.
     pub fn replay(script: &LabScript) -> Result<LabSession> {
         let mut session = LabSession::new(script.setup.clone())?;
-        for action in &script.actions {
-            session.advance_to(action.at())?;
-            session.apply(action.clone())?;
-        }
-        session.advance_to(script.end)?;
+        session.follow(script, script.end)?;
         Ok(session)
+    }
+
+    /// Continues this session along `run`, a recorded run it is the beginning of (ADR-0037): advances to each of the
+    /// run's later actions at or before `tick`, applies it, and then advances to `tick`. Fails, changing nothing,
+    /// unless the run has this session's setup, this session's actions are the run's first actions, the run's other
+    /// actions come no earlier than now, and `tick` lies from now to the run's end.
+    pub fn follow(&mut self, run: &LabScript, tick: SimTime) -> Result<()> {
+        if run.setup != self.setup {
+            return argument("The run has another setup than this session");
+        }
+        if tick < self.now() || tick > run.end {
+            return argument(format!(
+                "Cannot follow the run to t={} from t={}; it ends at t={}",
+                tick.ticks(),
+                self.now().ticks(),
+                run.end.ticks()
+            ));
+        }
+        let recorded = &run.actions;
+        let done = self.actions.len();
+        if recorded.len() < done
+            || recorded[..done] != self.actions[..]
+            || (recorded.len() > done && recorded[done].at() < self.now())
+        {
+            return argument("This session is not the beginning of the run");
+        }
+        for action in &recorded[done..] {
+            if action.at() > tick {
+                break;
+            }
+            self.advance_to(action.at())?;
+            self.apply(action.clone())?;
+        }
+        self.advance_to(tick)
+    }
+
+    /// A fresh session re-executed up to `tick` with the actions recorded so far at or before it. Later actions are
+    /// dropped: what follows is a new branch.
+    pub fn rewound_to(&self, tick: SimTime) -> Result<LabSession> {
+        if tick > self.now() {
+            return argument(format!("Cannot rewind forward to t={}", tick.ticks()));
+        }
+        let kept: Vec<LabAction> = self
+            .actions
+            .iter()
+            .filter(|action| action.at() <= tick)
+            .cloned()
+            .collect();
+        LabSession::replay(&LabScript::new(self.setup.clone(), kept, tick)?)
+    }
+
+    /// Everything needed to reproduce this run, ending at the current tick.
+    pub fn script(&self) -> Result<LabScript> {
+        LabScript::new(self.setup.clone(), self.actions.clone(), self.now())
+    }
+
+    /// True after a node callback failed; the run cannot continue, but can be rewound.
+    pub fn failed(&self) -> bool {
+        self.cluster.network().failed()
+    }
+
+    /// A snapshot of the cluster now.
+    pub fn view(&self) -> Result<ClusterView> {
+        ClusterView::of(&self.cluster)
     }
 
     pub fn setup(&self) -> &LabSetup {

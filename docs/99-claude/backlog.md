@@ -344,10 +344,12 @@ plans record.
   option runs in Rust; R23 (the experiment runner, `experiment` and
   `timeline`, with v1.14's `series confirmed` and v1.20's `series
   committing`) and R24 (lab scripts, the headless session, `script`, and
-  plans that name lab scripts) done; next R25, the laboratory's read model
-  and time axis (`axis`, `axis-check`); `report` needs a decision on its PNG
-  charts first (byte-identical PNGs need Java's AWT encoder); then `render`,
-  `lab`, `record`, `replay`, and `replay-check`.
+  plans that name lab scripts) and R25 (the read model and time axis,
+  `axis` and `axis-check PLAN`) done; next R26: `report` and `axis-check
+  PLAN DIR` need a decision on PNG charts (byte-identical PNGs need Java's
+  AWT encoder) and on provenance for Rust's output; `record`, `replay`, and
+  `replay-check` (ADR-0039) can come first; `render` and `lab` draw with
+  Swing.
 
 ## Open owner and course items
 
