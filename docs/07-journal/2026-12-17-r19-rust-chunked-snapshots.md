@@ -112,14 +112,39 @@ Run on Rust 1.97.0 and Temurin 25.0.5.1, Linux:
   With the code restored, they pass, and the sweep's binary was built after.
 - **`cargo clippy --release --all-targets -- -D warnings`:** nothing reported.
 - **`cargo fmt --check`:** clean.
-- **Differential runs against the Java jar:** running when this was
-  committed; the results follow in a journal commit.
+- **Differential runs against the Java jar:** see
+  [Sweep results](#sweep-results).
 - **`java tools/Chronos.java verify`:** not re-run for this commit. Nothing
   under `src/` or `tools/` changed since it last passed.
 
 ### Sweep results
 
-Running when this was committed; the results follow in a journal commit.
+`diff19.sh`, on a binary pinned after a clean `cargo build --release`,
+against `build/chronos.jar` (Temurin 25.0.5.1): **587 lines compared, 2
+mismatches**. Each line compares stdout, stderr, and the exit code. The lines
+cover:
+
+- `catch-up` with and without `wide=on`, under `snapshot=8`, `chunk=4`,
+  `chunk=4 bandwidth=2`, `snapshot=4 anchor=on`, `chunk=2 anchor=on`,
+  `chunk=1 bandwidth=1`, `bandwidth=3` alone, chunks with PreVote and
+  CheckQuorum, and `chunk=3 anchor=on leasevote=on`;
+- seeds 0, 7, 42, and -5 with no faults, jitter 1 and loss 50, jitter 3 and
+  loss 150, and jitter 10 and loss 500; `drift=` with faults; and
+  `regions=abbaa far=8`;
+- sixteen other demos and variants (`raft`, `replicate`, both `partition`
+  placements, `stale-leader`, `client`, `stale-read`, `handover transfer` and
+  `down-auto`, `membership add`, `replace-joint`, and `add-ahead`,
+  `pipeline 4`, `readers follower`, `sessions stop`, and `drift lease 100`)
+  under `snapshot=4 chunk=2`, `snapshot=4 anchor=on`,
+  `snapshot=3 chunk=1 anchor=on bandwidth=2`, and `bandwidth=1`, on three
+  lossy seeds and without faults;
+- the options' refusals (`wide=yes`, `chunk=-1`, `anchor=maybe`,
+  `bandwidth=-2`, `chunk=x`).
+
+The two mismatches are intended: `catch-up wide=on snapshot=8 chunk=4 disk=4`
+and `readers serializable chunk=2 snapshot=4`. Java runs them, and Rust
+refuses `disk=4` and `serializable` (exit 2) until v1.27's and v1.24's
+milestones.
 
 ## Findings and limitations
 
