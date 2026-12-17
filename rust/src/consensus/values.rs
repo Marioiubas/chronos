@@ -841,7 +841,6 @@ impl RaftConfig {
         timing.as_ref() == Ok(self)
     }
 
-    /// True when every option this configuration turns on is one the port runs (ADR-0041): PreVote (v1.1),
     /// The lease's length in the leader's own ticks (Figure 6.3: election timeout / clock drift bound); 0 without one.
     pub fn lease_ticks(&self) -> i64 {
         if self.lease_bound == 0 {
@@ -851,8 +850,9 @@ impl RaftConfig {
         }
     }
 
-    /// CheckQuorum (v1.2), whole snapshots (v1.9), the vote lease (v1.10), session expiry (v1.12),
-    /// the lease bound (v1.13), batched reads (v1.16), and chunks and the anchor (v1.23) so far.
+    /// True when every option this configuration turns on is one the port runs (ADR-0041): PreVote (v1.1),
+    /// CheckQuorum (v1.2), whole snapshots (v1.9), the vote lease (v1.10), session expiry (v1.12), the lease bound
+    /// (v1.13), batched reads (v1.16), chunks and the anchor (v1.23), and the disk (v1.27) so far.
     pub fn is_ported(&self) -> bool {
         RaftConfig {
             pre_vote: false,
@@ -864,6 +864,9 @@ impl RaftConfig {
             batch_reads: false,
             snapshot_chunk: 0,
             snapshot_anchor: false,
+            disk_delay: 0,
+            persist_later: false,
+            torn_writes: false,
             ..*self
         }
         .is_core()
@@ -1159,6 +1162,44 @@ pub enum RaftNote {
         index: i64,
         term: i64,
     },
+    /// A recovered server started from what its disk held (ADR-0038): `kept` of its unsynced writes survived the
+    /// crash and `lost` did not, leaving it at `term` with `vote` and its last entry at `last_index`; build it with
+    /// [`disk_restored`].
+    DiskRestored {
+        kept: i64,
+        lost: i64,
+        term: i64,
+        vote: Option<NodeId>,
+        last_index: i64,
+    },
+    /// A server answering before its writes were synced met a state Raft rules out and stopped for the rest of the
+    /// run (ADR-0038).
+    Halted(String),
+}
+
+/// A disk-restored note, with the Java record's checks in their order (ADR-0038).
+pub fn disk_restored(
+    kept: i64,
+    lost: i64,
+    term: i64,
+    vote: Option<NodeId>,
+    last_index: i64,
+) -> Result<RaftNote> {
+    if kept < 0 || lost < 0 || kept + lost == 0 {
+        return argument(format!(
+            "A restore follows at least one unsynced write: kept={kept}, lost={lost}"
+        ));
+    }
+    if term < 0 || last_index < 0 {
+        return argument("A term and an index are non-negative");
+    }
+    Ok(RaftNote::DiskRestored {
+        kept,
+        lost,
+        term,
+        vote,
+        last_index,
+    })
 }
 
 /// A held-write note, with the Java record's check: only a write that names the one before it is held (ADR-0028).
@@ -1409,6 +1450,18 @@ impl fmt::Display for RaftNote {
             RaftNote::SnapshotRestored { index, term } => {
                 write!(f, "SnapshotRestored[index={index}, term={term}]")
             }
+            RaftNote::DiskRestored {
+                kept,
+                lost,
+                term,
+                vote,
+                last_index,
+            } => write!(
+                f,
+                "DiskRestored[kept={kept}, lost={lost}, term={term}, vote={}, lastIndex={last_index}]",
+                Named(*vote)
+            ),
+            RaftNote::Halted(reason) => write!(f, "Halted[reason={reason}]"),
         }
     }
 }

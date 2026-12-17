@@ -18,6 +18,9 @@ pub mod partition;
 pub mod pipeline;
 #[cfg(test)]
 mod pipeline_tests;
+pub mod power_loss;
+#[cfg(test)]
+mod power_loss_tests;
 pub mod raft;
 pub mod read_back;
 #[cfg(test)]

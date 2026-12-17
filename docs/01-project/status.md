@@ -69,7 +69,7 @@ tags: [chronos]
   Raft core), R4 (replication, client commands, partitions), R5 (PreVote
   and CheckQuorum), R6 (clients on the network), R7 (reads at the leader),
   R8 (leadership transfer), R9 (snapshots and log compaction), R10
-  (membership changes), R11 (client features), R12 (session expiry), R13 (lease reads), R14 (one probe round for many reads), R15 (FIFO client order), R16 (sessions continued), R17 (catching up ahead and joint consensus), R18 (transfers to an automatic target), R19 (message sizes and chunked snapshots), R20 (serializable reads), and R21 (reads that follow what a client has seen) done;
+  (membership changes), R11 (client features), R12 (session expiry), R13 (lease reads), R14 (one probe round for many reads), R15 (FIFO client order), R16 (sessions continued), R17 (catching up ahead and joint consensus), R18 (transfers to an automatic target), R19 (message sizes and chunked snapshots), R20 (serializable reads), R21 (reads that follow what a client has seen), and R22 (disk faults) done;
   `ordering`, both `flood` demos, `raft`, `replicate`, both `partition`
   placements (also with `prevote=on`), `stale-leader prevote=on
   checkquorum=on`, the three `client` modes, both `stale-read` modes, the

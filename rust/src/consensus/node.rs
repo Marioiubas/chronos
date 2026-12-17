@@ -4,29 +4,33 @@
 //! leadership transfer (ADR-0019), whole snapshots (ADR-0020), membership changes one server at a time with the
 //! vote lease (ADR-0021), sessions with floors and reads at followers (ADR-0022), and registered sessions that expire
 //! by the log's time (ADR-0023), a leader's lease for reads, timed by its own clock (ADR-0024), and one probe round
-//! for many reads (ADR-0027). The methods keep the Java names and order so the two can be read side by side; the
-//! other option (disks) comes with the milestone that ports it (ADR-0041); since then the port also has joint
-//! consensus and catching up ahead, a bound on sessions, snapshots in chunks or anchored (ADR-0034), serializable
-//! reads answered by any server from its own state (ADR-0035), and reads held, or served by ReadIndex, until a
-//! server has applied the index their client has seen (ADR-0036).
+//! for many reads (ADR-0027). The methods keep the Java names and order so the two can be read side by side. Since
+//! then the port also has joint consensus and catching up ahead, a bound on sessions, snapshots in chunks or anchored
+//! (ADR-0034), serializable reads answered by any server from its own state (ADR-0035), reads held, or served by
+//! ReadIndex, until a server has applied the index their client has seen (ADR-0036), and a disk (ADR-0038): every
+//! durable change is also a write, durable at the sync it starts; persisting first, a server holds what it sends until
+//! then, and answering early it halts at the two checks lost writes can reach.
 
+use super::disk::{Disk, Image, Write};
 use super::invariants::AppliedState;
 use super::sessions::{Sessions, Verdict};
 use super::snapshot::Snapshot;
 use super::values::{
-    apply_command, query_held, request_held, snapshot_note, transfer_note, AbortReason,
-    AutoTransferRefusal, CatchUpRefusal, ChangeRefusal, LogEntry, LogPosition, Membership,
-    MembershipChange, Raft, RaftBody, RaftConfig, RaftNote, RaftState, ReadMode, RequestId, Role,
-    SnapshotEvent, TransferRefusal, NOOP, REGISTER,
+    apply_command, disk_restored, query_held, request_held, snapshot_note, transfer_note,
+    AbortReason, AutoTransferRefusal, CatchUpRefusal, ChangeRefusal, LogEntry, LogPosition,
+    Membership, MembershipChange, Raft, RaftBody, RaftConfig, RaftNote, RaftState, ReadMode,
+    RequestId, Role, SnapshotEvent, TransferRefusal, NOOP, REGISTER,
 };
 use crate::core::{NodeId, SimTime};
-use crate::error::{argument, exact, state, Result};
+use crate::error::{argument, exact, state, Error, Result};
 use crate::network::{Message, NodeBehavior, NodeContext};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 pub const ELECTION_TIMER: &str = "election";
+/// When the writes a server made since its last sync become durable (ADR-0038); started only with a disk.
+pub const SYNC_TIMER: &str = "sync";
 pub const HEARTBEAT_TIMER: &str = "heartbeat";
 /// A leader's CheckQuorum period; started only with CheckQuorum (ADR-0013).
 pub const QUORUM_TIMER: &str = "quorum";
@@ -100,6 +104,9 @@ pub struct RaftNode {
     log: Vec<LogEntry>,
     /// The latest snapshot, which replaces every entry up to its index; none until the first (ADR-0020).
     snapshot: Option<Rc<Snapshot>>,
+    /// ADR-0038: the stable storage that holds the four fields above as a crash leaves them; none without a disk,
+    /// when the fields themselves are what a crash keeps.
+    disk: Option<Disk>,
     // Volatile state.
     role: Role,
     leader: Option<NodeId>,
@@ -188,6 +195,11 @@ pub struct RaftNode {
     read_request: Option<RequestId>,
     /// Granted follower reads waiting until this server has applied their read index.
     reads_to_apply: Vec<FollowerRead>,
+    /// ADR-0038 (Figure 3.1): what this server sent while it had unsynced writes, in order, until the sync. A cell, as
+    /// Java's gated context, so that every send, even one from a method that only reads the server, can be held.
+    outbox: RefCell<Vec<(NodeId, RaftBody)>>,
+    /// ADR-0038: true once this server, answering before its writes were synced, met a state Raft rules out.
+    halted: bool,
     last_observed: Option<RaftState>,
 }
 
@@ -268,9 +280,15 @@ impl RaftNode {
             read_batch: Vec::new(),
             read_request: None,
             reads_to_apply: Vec::new(),
+            outbox: RefCell::new(Vec::new()),
+            halted: false,
             last_observed: None,
+            disk: None,
         };
         node.load_membership();
+        if node.config.disk_delay > 0 {
+            node.disk = Some(Disk::new(node.image()));
+        }
         Ok(node)
     }
 
@@ -288,9 +306,37 @@ impl RaftNode {
         &self.log
     }
 
-    /// The log as the disk holds it: the log itself, without a disk (ADR-0038).
+    /// ADR-0038: the entries after the snapshot that this server's disk holds, as a crash now would leave them with no
+    /// unsynced write kept; [`RaftNode::log`] without a disk.
     pub fn stored_log(&self) -> &[LogEntry] {
-        self.log()
+        match &self.disk {
+            Some(disk) => &disk.synced().log,
+            None => self.log(),
+        }
+    }
+
+    /// ADR-0038: the snapshot index this server's disk holds, as [`RaftNode::stored_log`]; the snapshot index without
+    /// a disk.
+    pub fn stored_snapshot_index(&self) -> i64 {
+        match &self.disk {
+            Some(disk) => disk.synced().snapshot_index(),
+            None => self.snapshot_index(),
+        }
+    }
+
+    /// ADR-0038: how many of this server's writes are not durable yet; 0 without a disk.
+    pub fn unsynced_writes(&self) -> usize {
+        self.disk.as_ref().map_or(0, Disk::pending)
+    }
+
+    /// ADR-0038: how many messages wait for this server's next sync; 0 without a disk, or when it answers early.
+    pub fn held_messages(&self) -> usize {
+        self.outbox.borrow().len()
+    }
+
+    /// ADR-0038: whether this server halted on a state Raft rules out; only ever when it answers before it persists.
+    pub fn halted(&self) -> bool {
+        self.halted
     }
 
     /// The durable snapshot, if this server has taken or installed one (ADR-0020).
@@ -393,8 +439,21 @@ impl RaftNode {
         Ok(())
     }
 
-    /// Keeps term, vote, and log; resets every volatile field, then starts as a follower.
+    /// Keeps term, vote, log, and snapshot (with a disk, those its disk holds: ADR-0038); resets every volatile field,
+    /// then starts as a follower. A halted server stays stopped for the rest of the run.
     pub fn on_recover(&mut self, context: &mut Context<'_>) -> Result<()> {
+        if self.halted {
+            return Ok(());
+        }
+        let outcome = self.recover(context);
+        self.guarded(context, outcome)
+    }
+
+    fn recover(&mut self, context: &mut Context<'_>) -> Result<()> {
+        self.outbox.borrow_mut().clear(); // ADR-0038: what waited for a sync was never sent
+        if self.disk.is_some() {
+            self.restore(context)?;
+        }
         self.role = Role::Follower;
         self.votes_received.clear();
         self.leader = None;
@@ -433,6 +492,14 @@ impl RaftNode {
     }
 
     pub fn on_timer(&mut self, context: &mut Context<'_>, timer: &str) -> Result<()> {
+        if self.halted {
+            return Ok(());
+        }
+        let outcome = self.timer(context, timer);
+        self.guarded(context, outcome)
+    }
+
+    fn timer(&mut self, context: &mut Context<'_>, timer: &str) -> Result<()> {
         match timer {
             ELECTION_TIMER => {
                 if self.role == Role::Leader || !self.stands(context) {
@@ -491,6 +558,12 @@ impl RaftNode {
                 }
                 self.give_up_read_index(context)?;
             }
+            SYNC_TIMER => {
+                if !self.disk.as_ref().is_some_and(Disk::dirty) {
+                    return state("Sync timer fired with nothing to sync");
+                }
+                self.sync(context)?;
+            }
             _ => return argument(format!("Unknown timer {timer}")),
         }
         self.observe(context);
@@ -502,6 +575,14 @@ impl RaftNode {
         context: &mut Context<'_>,
         message: &Message<RaftBody>,
     ) -> Result<()> {
+        if self.halted {
+            return Ok(());
+        }
+        let outcome = self.receive(context, message);
+        self.guarded(context, outcome)
+    }
+
+    fn receive(&mut self, context: &mut Context<'_>, message: &Message<RaftBody>) -> Result<()> {
         let body = message.body();
         let sender = message.source();
         match body {
@@ -555,7 +636,7 @@ impl RaftNode {
                         term: self.current_term,
                         granted: false,
                     };
-                    return context.send(sender, reply);
+                    return self.send(context, sender, reply);
                 }
             }
         }
@@ -564,6 +645,8 @@ impl RaftNode {
         if body.term() > self.current_term && !is_proposal(body) {
             self.current_term = body.term();
             self.voted_for = None;
+            let term = self.current_term;
+            self.write(context, || Write::TermAndVote { term, vote: None })?;
             self.step_down(context, None)?;
         }
         match body {
@@ -658,6 +741,14 @@ impl RaftNode {
     /// replicates it; anyone else refuses it visibly, naming its hint. A transfer request (ADR-0019) starts a
     /// transfer.
     pub fn on_input(&mut self, context: &mut Context<'_>, input: &RaftBody) -> Result<()> {
+        if self.halted {
+            return Ok(());
+        }
+        let outcome = self.input(context, input);
+        self.guarded(context, outcome)
+    }
+
+    fn input(&mut self, context: &mut Context<'_>, input: &RaftBody) -> Result<()> {
         match input {
             RaftBody::ClientCommand { command } => {
                 if !self.accepts_clients() {
@@ -1637,6 +1728,11 @@ impl RaftNode {
         if grant {
             if self.voted_for.is_none() {
                 self.voted_for = Some(candidate);
+                let term = self.current_term;
+                self.write(context, || Write::TermAndVote {
+                    term,
+                    vote: Some(candidate),
+                })?;
             }
             if self.role == Role::PreCandidate {
                 self.step_down(context, None)?; // it now backs a candidate of its own term
@@ -1647,7 +1743,7 @@ impl RaftNode {
             term: self.current_term,
             granted: grant,
         };
-        context.send(candidate, reply)
+        self.send(context, candidate, reply)
     }
 
     fn on_vote_reply(
@@ -1770,9 +1866,10 @@ impl RaftNode {
                     continue; // already present; never truncate a matching entry
                 }
                 reconfigured |= self.membership_index >= index; // falls back to an earlier membership
-                self.truncate_from(index)?;
+                self.truncate_from(context, index)?;
             }
             self.log.push(entry.clone());
+            self.write(context, || Write::Append(entry.clone()))?;
             reconfigured |= entry.membership().is_some();
         }
         if reconfigured {
@@ -1839,7 +1936,7 @@ impl RaftNode {
                 );
             };
             let offered = Rc::new(offered);
-            self.store_snapshot(Rc::clone(&offered))?;
+            self.store_snapshot(context, Rc::clone(&offered))?;
             self.load_snapshot_state();
             context.observe(snapshot_note(
                 SnapshotEvent::Installed,
@@ -1970,13 +2067,13 @@ impl RaftNode {
     /// The sender leads this node's term: a candidate or pre-candidate steps down, and the election timer restarts.
     fn follow_leader(&mut self, context: &mut Context<'_>, sender: NodeId) -> Result<()> {
         if self.role == Role::Leader || self.leader.is_some_and(|known| known != sender) {
-            // ADR-0038: a state Raft rules out; without a disk it fails the run.
+            // ADR-0038: a state Raft rules out; a server answering early halts on it, any other fails the run.
             let first = if self.role == Role::Leader {
                 context.self_id()
             } else {
                 self.leader.expect("checked above")
             };
-            return state(format!(
+            return impossible(format!(
                 "Two leaders in term {}: {first} and {sender}",
                 self.current_term
             ));
@@ -2096,12 +2193,18 @@ impl RaftNode {
         self.current_term = exact(self.current_term.checked_add(1))?;
         self.role = Role::Candidate;
         self.voted_for = Some(context.self_id());
+        let (term, vote) = (self.current_term, self.voted_for);
+        self.write(context, || Write::TermAndVote { term, vote })?;
         self.votes_received.clear();
         self.votes_received.insert(context.self_id());
         self.leader = None;
         self.reset_election_timer(context)?;
         if self.has_majority() {
-            return self.become_leader(context);
+            // ADR-0038: its own vote counts once its disk holds it; otherwise it leads at the sync.
+            if self.persists_at_once() {
+                self.become_leader(context)?;
+            }
+            return Ok(());
         }
         let last = self.last()?;
         for peer in self.voters(context) {
@@ -2223,6 +2326,8 @@ impl RaftNode {
             membership: membership.clone(),
         });
         self.log.push(entry);
+        let appended = self.log.last().expect("just appended").clone();
+        self.write(context, || Write::Append(appended))?;
         if let Some(membership) = membership {
             self.membership = membership;
             self.membership_index = self.last_index();
@@ -2348,7 +2453,9 @@ impl RaftNode {
         let mut n = self.last_index();
         while n > self.commit_index && self.term_at(n)? == self.current_term {
             let mut stored = BTreeSet::new();
-            stored.insert(context.self_id()); // without a disk, every write is durable at once (ADR-0038)
+            if self.stores_durably(n)? {
+                stored.insert(context.self_id());
+            }
             for (&peer, &matched) in &self.match_index {
                 if matched >= n {
                     stored.insert(peer);
@@ -2523,7 +2630,7 @@ impl RaftNode {
         .with_registered(self.sessions.registered()?)?;
         self.snapshot_executed = taken.executed();
         let (index, term) = (taken.index(), taken.term());
-        self.store_snapshot(Rc::new(taken))?;
+        self.store_snapshot(context, Rc::new(taken))?;
         self.state_machine.clear();
         context.observe(snapshot_note(SnapshotEvent::Taken, index, term)?);
         Ok(())
@@ -2565,15 +2672,15 @@ impl RaftNode {
     /// Stores `stored` as this server's snapshot and drops the entries it covers: those after its last entry stay
     /// when the log holds that entry (a compaction, or a leader's snapshot of a prefix of this log), and the whole log
     /// goes otherwise (Figure 5.3).
-    fn store_snapshot(&mut self, stored: Rc<Snapshot>) -> Result<()> {
+    fn store_snapshot(&mut self, context: &mut Context<'_>, stored: Rc<Snapshot>) -> Result<()> {
         if stored.index() <= self.last_index() && self.term_at(stored.index())? == stored.term() {
             let covered = (stored.index() - self.snapshot_index()) as usize;
             self.log.drain(..covered);
         } else {
             self.log.clear();
         }
-        self.snapshot = Some(stored);
-        Ok(())
+        self.snapshot = Some(Rc::clone(&stored));
+        self.write(context, || Write::Install(stored))
     }
 
     /// The latest membership in the log, else the snapshot's, else the bootstrap's, and where it comes from.
@@ -2665,13 +2772,13 @@ impl RaftNode {
     }
 
     /// Drop the entry at `index` and everything after it; committed entries are never dropped.
-    fn truncate_from(&mut self, index: i64) -> Result<()> {
+    fn truncate_from(&mut self, context: &mut Context<'_>, index: i64) -> Result<()> {
         if index <= self.commit_index {
-            return state(format!("Refusing to truncate committed entry {index}"));
+            return impossible(format!("Refusing to truncate committed entry {index}"));
         }
         self.log
             .truncate((index - self.snapshot_index() - 1) as usize);
-        Ok(())
+        self.write(context, || Write::Truncate(index))
     }
 
     fn has_majority(&self) -> bool {
@@ -2699,8 +2806,143 @@ impl RaftNode {
             .collect()
     }
 
+    /// Sends `body`, or, with a disk and the rule that a server persists before it answers, holds it while this server
+    /// has unsynced writes, in order, until they are synced (ADR-0038; Figure 3.1: persistent state is "Updated on
+    /// stable storage before responding to RPCs"). Java wraps the context in a `Gate`; the port holds here, where
+    /// every send goes through.
     fn send(&self, context: &mut Context<'_>, destination: NodeId, body: RaftBody) -> Result<()> {
-        context.send(destination, body.checked()?)
+        let body = body.checked()?;
+        if !self.config.persist_later && self.disk.as_ref().is_some_and(Disk::dirty) {
+            self.outbox.borrow_mut().push((destination, body));
+            return Ok(());
+        }
+        context.send(destination, body)
+    }
+
+    /// ADR-0038: the durable state in memory, as the disk should hold it once synced.
+    fn image(&self) -> Image {
+        Image {
+            term: self.current_term,
+            vote: self.voted_for,
+            snapshot: self.snapshot.clone(),
+            log: self.log.clone(),
+        }
+    }
+
+    /// ADR-0038: records a change to the durable state on the disk, if any; the first write since a sync starts one.
+    /// The write is built only with a disk.
+    fn write(&mut self, context: &mut Context<'_>, write: impl FnOnce() -> Write) -> Result<()> {
+        if let Some(disk) = &mut self.disk {
+            if disk.write(write()) {
+                context.start_timer(SYNC_TIMER, i64::from(self.config.disk_delay))?;
+            }
+        }
+        Ok(())
+    }
+
+    /// ADR-0038: whether this server's writes count as durable as soon as made: without a disk, when it answers before
+    /// it persists, or when it has nothing unsynced.
+    fn persists_at_once(&self) -> bool {
+        self.config.persist_later || self.disk.as_ref().is_none_or(|disk| !disk.dirty())
+    }
+
+    /// ADR-0038: the sync completes. Every write so far is durable; the messages held for it leave, in order; a leader
+    /// that counts itself only for synced entries (§10.2.1) may now commit more; and a candidate whose own vote, now
+    /// synced, is a majority of its membership leads.
+    fn sync(&mut self, context: &mut Context<'_>) -> Result<()> {
+        let image = self.image();
+        self.disk
+            .as_mut()
+            .expect("a sync needs a disk")
+            .sync(&image)?;
+        let held = std::mem::take(&mut *self.outbox.borrow_mut());
+        for (destination, body) in held {
+            self.send(context, destination, body)?;
+        }
+        if self.role == Role::Leader && !self.config.persist_later {
+            self.advance_commit_index(context)?;
+        }
+        if self.role == Role::Candidate && self.has_majority() {
+            self.become_leader(context)?;
+        }
+        Ok(())
+    }
+
+    /// §10.2.1 (ADR-0038): whether this leader counts itself as storing the entry at `index` of its term: once its disk
+    /// holds the entry; at once without a disk, or when it answers before it persists.
+    fn stores_durably(&self, index: i64) -> Result<bool> {
+        Ok(match &self.disk {
+            Some(disk) if !self.config.persist_later => {
+                disk.synced().holds(index, self.term_at(index)?)
+            }
+            _ => true,
+        })
+    }
+
+    /// ADR-0038: after a crash, the durable state is what the disk holds, with none of the unsynced writes or, with torn
+    /// writes, a prefix of them of a length drawn uniformly from none to all; observed when there were any.
+    fn restore(&mut self, context: &mut Context<'_>) -> Result<()> {
+        let unsynced = self.unsynced_writes();
+        if unsynced == 0 {
+            return Ok(());
+        }
+        let kept = if self.config.torn_writes {
+            context.draw_disk(unsynced as i64 + 1)? as usize
+        } else {
+            0
+        };
+        let restored = self
+            .disk
+            .as_mut()
+            .expect("unsynced writes need a disk")
+            .restore(kept)?
+            .clone();
+        self.current_term = restored.term;
+        self.voted_for = restored.vote;
+        self.snapshot = restored.snapshot;
+        self.log = restored.log;
+        context.observe(disk_restored(
+            kept as i64,
+            (unsynced - kept) as i64,
+            self.current_term,
+            self.voted_for,
+            self.last_index(),
+        )?);
+        self.reload_membership(context);
+        Ok(())
+    }
+
+    /// ADR-0038 (item 6): the end of a callback. A server that answers before it persists halts when the callback met
+    /// one of the two states Raft rules out that lost writes can lead it into ([`Error::Impossible`]); every other
+    /// failure, and under the rule or without a disk every failure, fails the run.
+    fn guarded(&mut self, context: &mut Context<'_>, outcome: Result<()>) -> Result<()> {
+        match outcome {
+            Err(Error::Impossible(reason)) if self.config.persist_later => {
+                self.halt(context, reason)
+            }
+            other => other,
+        }
+    }
+
+    /// ADR-0038: stops for the rest of the run, noting the check's message: no timers, no role, nothing more done.
+    fn halt(&mut self, context: &mut Context<'_>, reason: String) -> Result<()> {
+        self.halted = true;
+        for timer in [
+            ELECTION_TIMER,
+            HEARTBEAT_TIMER,
+            QUORUM_TIMER,
+            TRANSFER_TIMER,
+            CATCHUP_TIMER,
+            READ_INDEX_TIMER,
+            SYNC_TIMER,
+        ] {
+            context.cancel_timer(timer)?;
+        }
+        self.role = Role::Follower;
+        self.leader = None;
+        context.observe(RaftNote::Halted(reason));
+        self.observe(context);
+        Ok(())
     }
 
     /// Notes the state when it differs from the last one noted.
@@ -2740,6 +2982,11 @@ impl NodeBehavior<Raft> for Server {
     fn on_input(&mut self, context: &mut NodeContext<'_, Raft>, input: &RaftBody) -> Result<()> {
         self.0.borrow_mut().on_input(context, input)
     }
+}
+
+/// A state Raft rules out, met at one of the two checks lost writes can reach (ADR-0038).
+fn impossible<T>(message: String) -> Result<T> {
+    Err(Error::Impossible(message))
 }
 
 /// A reading as Java's `long` ticks.

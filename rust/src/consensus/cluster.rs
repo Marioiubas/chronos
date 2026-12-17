@@ -226,7 +226,15 @@ impl RaftCluster {
     pub fn snapshot_indexes(&self) -> BTreeMap<NodeId, i64> {
         self.nodes
             .iter()
-            .map(|(&id, node)| (id, node.borrow().snapshot_index()))
+            .map(|(&id, node)| {
+                let node = node.borrow();
+                let index = if self.network.is_crashed(id) {
+                    node.stored_snapshot_index()
+                } else {
+                    node.snapshot_index()
+                };
+                (id, index)
+            })
             .collect()
     }
 

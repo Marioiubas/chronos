@@ -104,10 +104,6 @@ fn raft_options_are_checked_as_in_java_and_unported_ones_refused() {
             "Name the servers' regions and the latency between two together, for example regions=abbaa far=8 \
              (ADR-0035)",
         ),
-        (
-            &["raft", "prevote=on", "snapshot=8", "chunk=4", "disk=4", "seed=3"],
-            "Not yet ported to Rust: raft disk=4 (ADR-0041); the Java program runs it.",
-        ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
             .args(args)
@@ -156,14 +152,6 @@ fn r4_demos_check_their_options_as_in_java() {
         (
             &["replicate", "prevote=maybe"],
             "Expected prevote=on or prevote=off but got prevote=maybe",
-        ),
-        (
-            &["partition", "majority-leader", "leasevote=on", "disk=4"],
-            "Not yet ported to Rust: partition majority-leader disk=4 (ADR-0041); the Java program runs it.",
-        ),
-        (
-            &["stale-leader", "prevote=on", "checkquorum=on", "disk=4"],
-            "Not yet ported to Rust: stale-leader disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -239,10 +227,6 @@ fn the_client_demo_checks_its_options_as_in_java() {
             &["client", "exactly-once", "prevote=maybe"],
             "Expected prevote=on or prevote=off but got prevote=maybe",
         ),
-        (
-            &["client", "at-most-once", "disk=4"],
-            "Not yet ported to Rust: client at-most-once disk=4 (ADR-0041); the Java program runs it.",
-        ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
             .args(args)
@@ -280,10 +264,6 @@ fn the_stale_read_demo_checks_its_options_as_in_java() {
         (
             &["stale-read", "follower"],
             "The stale-read demo reads at the leader: local or read-index, not follower",
-        ),
-        (
-            &["stale-read", "read-index", "disk=4"],
-            "Not yet ported to Rust: stale-read read-index disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -331,14 +311,6 @@ fn the_handover_demo_checks_its_options_as_in_java() {
         (
             &["handover", "LOST_TARGET"],
             "Expected transfer, crash, lost-target, auto, down-target, or down-auto but got LOST_TARGET",
-        ),
-        (
-            &["handover", "down-auto", "leasevote=on", "disk=4"],
-            "Not yet ported to Rust: handover down-auto disk=4 (ADR-0041); the Java program runs it.",
-        ),
-        (
-            &["handover", "transfer", "leasevote=on", "disk=4"],
-            "Not yet ported to Rust: handover transfer disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -396,10 +368,6 @@ fn the_catch_up_demo_checks_its_options_as_in_java() {
         (
             &["catch-up", "snapshot=-1"],
             "The snapshot threshold is 0 (never) or a number of entries",
-        ),
-        (
-            &["catch-up", "wide=on", "snapshot=8", "chunk=4", "disk=4"],
-            "Not yet ported to Rust: catch-up disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -465,10 +433,6 @@ fn the_membership_demo_checks_its_options_as_in_java() {
         (
             &["membership", "add", "leasevote=maybe"],
             "Expected leasevote=on or leasevote=off but got leasevote=maybe",
-        ),
-        (
-            &["membership", "add", "disk=4"],
-            "Not yet ported to Rust: membership add disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -595,10 +559,6 @@ fn the_pipeline_and_readers_demos_check_their_options_as_in_java() {
             "Expected fifo=on or fifo=off but got fifo=maybe",
         ),
         (
-            &["pipeline", "4", "fifo=on", "disk=4"],
-            "Not yet ported to Rust: pipeline 4 fifo=on disk=4 (ADR-0041); the Java program runs it.",
-        ),
-        (
             &["readers"],
             "The readers demo needs read-index, follower, or serializable",
         ),
@@ -609,14 +569,6 @@ fn the_pipeline_and_readers_demos_check_their_options_as_in_java() {
         (
             &["readers", "bogus"],
             "Expected local, read-index, follower, lease, or serializable but got bogus",
-        ),
-        (
-            &["readers", "serializable", "disk=4"],
-            "Not yet ported to Rust: readers serializable disk=4 (ADR-0041); the Java program runs it.",
-        ),
-        (
-            &["readers", "follower", "disk=4"],
-            "Not yet ported to Rust: readers follower disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -694,17 +646,6 @@ fn read_back_options_refusals() {
         assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
         assert!(output.stdout.is_empty());
     }
-    let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
-        .args(["read-back", "serializable", "seen=on", "disk=4"])
-        .output()
-        .unwrap();
-    assert_eq!(Some(2), output.status.code());
-    assert_eq!(
-        Some(
-            "Not yet ported to Rust: read-back serializable seen=on disk=4 (ADR-0041); the Java program runs it."
-        ),
-        String::from_utf8(output.stderr).unwrap().lines().next()
-    );
 }
 
 /// `fifo=off` is the default.
@@ -779,14 +720,6 @@ fn the_sessions_demo_checks_its_options_as_in_java() {
         (
             &["sessions", "stop", "expiry=-1"],
             "The session timeout is 0 (never) or a number of ticks",
-        ),
-        (
-            &["sessions", "reregister", "retried=on", "maxsessions=4", "disk=4"],
-            "Not yet ported to Rust: sessions reregister retried=on maxsessions=4 disk=4 (ADR-0041); the Java program runs it.",
-        ),
-        (
-            &["sessions", "stop", "disk=4"],
-            "Not yet ported to Rust: sessions stop disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -873,9 +806,78 @@ fn the_drift_demo_checks_its_options_as_in_java() {
             &["drift", "lease", "100", "lease=900"],
             "The lease bound is 0 (no lease) or at least 1000 per thousand, not 900",
         ),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(Some(2), output.status.code(), "{args:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
+        assert!(output.stdout.is_empty());
+    }
+}
+
+/// v1.27 (ADR-0038, R22): the power-loss demo persisting first, answering early, and answering early on seed 1 in the
+/// election variant.
+#[test]
+fn power_loss_writes() {
+    check(&["power-loss", "writes"], "power-loss-writes.trace");
+}
+
+#[test]
+fn power_loss_writes_answering_early() {
+    check(
+        &["power-loss", "writes", "persist=later"],
+        "power-loss-writes-later.trace",
+    );
+}
+
+#[test]
+fn power_loss_election_answering_early_on_seed_1() {
+    check(
+        &["power-loss", "election", "persist=later", "seed=1"],
+        "power-loss-election-later-seed1.trace",
+    );
+}
+
+/// The demo's disk is 4 unless `disk=` names one; a named disk of 0 is refused, and the disk options are checked as
+/// in Java, in its order.
+#[test]
+fn the_power_loss_demo_checks_its_options_as_in_java() {
+    for (args, message) in [
         (
-            &["drift", "lease", "100", "disk=4"],
-            "Not yet ported to Rust: drift lease 100 disk=4 (ADR-0041); the Java program runs it.",
+            &["power-loss"][..],
+            "The power-loss demo needs writes or election",
+        ),
+        (
+            &["power-loss", "off"],
+            "Expected writes or election but got off",
+        ),
+        (
+            &["power-loss", "writes", "disk=0"],
+            "The power-loss demo needs a disk: disk=TICKS of at least 1",
+        ),
+        (
+            &["power-loss", "writes", "disk=0", "torn=on"],
+            "persist= and torn= need a disk: disk=TICKS of at least 1 (ADR-0038)",
+        ),
+        (
+            &["power-loss", "writes", "disk=-1"],
+            "A disk delay is 0 (every write durable at once) or a number of ticks, not -1",
+        ),
+        (
+            &["power-loss", "writes", "persist=maybe"],
+            "Expected persist=first or persist=later but got persist=maybe",
+        ),
+        (
+            &["power-loss", "writes", "torn=maybe"],
+            "Expected torn=on or torn=off but got torn=maybe",
+        ),
+        (&["power-loss", "writes", "bogus=1"], "Unknown option bogus"),
+        (
+            &["raft", "disk=0", "persist=first"],
+            "persist= and torn= need a disk: disk=TICKS of at least 1 (ADR-0038)",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -886,5 +888,47 @@ fn the_drift_demo_checks_its_options_as_in_java() {
         let stderr = String::from_utf8(output.stderr).unwrap();
         assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
         assert!(output.stdout.is_empty());
+    }
+    // A named disk replaces the demo's, and its name shows in the header.
+    let named = run(&["power-loss", "writes", "disk=6"]);
+    assert!(named.starts_with("# chronos-trace/4 scenario=raft-power-loss-writes-disk6 "));
+    assert!(named.contains("# power-loss variant=writes disk=6 persist=first "));
+}
+
+/// The command lines R4 to R21 refused as not yet ported now run (ADR-0038): every Raft demo takes a disk.
+#[test]
+fn every_raft_demo_takes_a_disk() {
+    for args in [
+        &[
+            "raft",
+            "prevote=on",
+            "snapshot=8",
+            "chunk=4",
+            "disk=4",
+            "seed=3",
+        ][..],
+        &["partition", "majority-leader", "leasevote=on", "disk=4"],
+        &["stale-leader", "prevote=on", "checkquorum=on", "disk=4"],
+        &["client", "at-most-once", "disk=4"],
+        &["stale-read", "read-index", "disk=4"],
+        &["handover", "down-auto", "leasevote=on", "disk=4"],
+        &["catch-up", "wide=on", "snapshot=8", "chunk=4", "disk=4"],
+        &["membership", "add", "disk=4", "persist=later"],
+        &["pipeline", "4", "fifo=on", "disk=4"],
+        &["readers", "follower", "disk=4", "torn=on"],
+        &["read-back", "serializable", "seen=on", "disk=4"],
+        &["sessions", "stop", "disk=4"],
+        &["drift", "lease", "100", "disk=4"],
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(Some(0), output.status.code(), "{args:?}");
+        let stdout = String::from_utf8(output.stdout).unwrap();
+        assert!(
+            stdout.lines().next().unwrap().contains("-disk4"),
+            "{args:?}"
+        );
     }
 }

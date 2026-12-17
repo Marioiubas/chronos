@@ -20,7 +20,7 @@ pub const COMMANDS: [&str; 6] = ["x=1", "x=2", "x=3", "x=4", "x=5", "x=6"];
 /// The command whose leader is crashed: the third.
 const CRASH_COMMAND: usize = 2;
 pub const START_AT: SimTime = SimTime::at(40);
-const TIMEOUT: i64 = 20;
+pub const TIMEOUT: i64 = 20;
 const CRASH_DEADLINE: SimTime = SimTime::at(150);
 pub const HORIZON: SimTime = SimTime::at(300);
 

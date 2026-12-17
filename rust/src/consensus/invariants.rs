@@ -6,8 +6,8 @@
 //! value and, for a linearizable read, its freshness (ADR-0018) over the trace, and for a read whose query carried
 //! what its client had seen, that it reflects the client's acknowledged own writes and earlier answers (ADR-0036);
 //! log matching and leader completeness over the final logs; configuration discipline (ADR-0021); session records
-//! (ADR-0023); and equal state machines at equal applied indexes. The checks of notes the port does not make yet
-//! (disks) come with the milestone that adds those notes.
+//! (ADR-0023); and equal state machines at equal applied indexes. A server that recovered from what its disk held is
+//! checked from that state on, and a server that halted met a state Raft rules out: a violation (ADR-0038).
 
 use super::reads::{ReadOutcome, Reads};
 use super::snapshot::RegisteredSession;
@@ -104,6 +104,12 @@ pub fn violations(
             TraceEvent::Observed(time, node, RaftNote::SnapshotRestored { index, term }) => {
                 checker.on_snapshot_loaded(*time, *node, "restored", *index, *term)
             }
+            TraceEvent::Observed(_, node, RaftNote::DiskRestored { term, vote, .. }) => {
+                checker.on_disk_restored(*node, *term, *vote)
+            }
+            TraceEvent::Observed(time, node, RaftNote::Halted(reason)) => checker
+                .errors
+                .push(format!("{}halted: {reason}", at(*time, *node))),
             TraceEvent::Recovered(_, node) => checker.on_recovered(*node),
             _ => {}
         }
@@ -855,6 +861,31 @@ impl TraceChecker {
             .entry(node)
             .or_default()
             .insert(session, evicted);
+    }
+
+    /// ADR-0038: the server restarts from what its disk kept, so its term and vote are checked from there: votes it
+    /// cast in later terms, or a vote its disk lost in that term, no longer count as its.
+    fn on_disk_restored(&mut self, node: NodeId, term: i64, vote: Option<NodeId>) {
+        let before = self.last_term.insert(node, term);
+        if self.last_role.insert(node, Role::Follower) == Some(Role::Leader) {
+            // Its leadership of the term it held before the crash ended there, whatever its disk kept.
+            self.leaderships_ended
+                .entry(node)
+                .or_default()
+                .insert(before.expect("a leader had a term"));
+        }
+        for (_, cast) in self.votes.range_mut(term + 1..) {
+            cast.remove(&node);
+        }
+        let votes_in_term = self.votes.entry(term).or_default();
+        match vote {
+            None => {
+                votes_in_term.remove(&node);
+            }
+            Some(vote) => {
+                votes_in_term.insert(node, vote);
+            }
+        }
     }
 
     fn on_recovered(&mut self, node: NodeId) {

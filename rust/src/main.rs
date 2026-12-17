@@ -484,6 +484,43 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 )?)
             })
         }
+        "power-loss" => {
+            let Some(label) = options.first() else {
+                return Err(Error::Argument(
+                    "The power-loss demo needs writes or election".into(),
+                ));
+            };
+            let variant = app::power_loss::Variant::parse(label)?;
+            // ADR-0038: the demo's disk unless disk= names one; a named disk of 0 is refused.
+            let rest = &options[1..];
+            let raft = if rest.iter().any(|option| option.starts_with("disk=")) {
+                let raft = app::raft::raft_options(rest)?;
+                if raft.config.disk_delay == 0 {
+                    return Err(Error::Argument(
+                        "The power-loss demo needs a disk: disk=TICKS of at least 1".into(),
+                    ));
+                }
+                raft
+            } else {
+                let mut with_disk = vec![format!("disk={}", app::power_loss::DISK)];
+                with_disk.extend(rest.iter().cloned());
+                app::raft::raft_options(&with_disk)?
+            };
+            if !raft.unported.is_empty() {
+                return Ok(Selection::Unported(format!(
+                    "power-loss {label} {}",
+                    raft.unported.join(" ")
+                )));
+            }
+            Box::new(move || {
+                print(app::power_loss::render(
+                    variant,
+                    &raft.mesh,
+                    raft.config,
+                    raft.conditions,
+                )?)
+            })
+        }
         "ordering" if options.is_empty() => Box::new(ordering_demo),
         "ordering" => return Err(Error::Argument("The ordering demo takes no options".into())),
         _ => return Ok(Selection::Unported(demo.to_string())),

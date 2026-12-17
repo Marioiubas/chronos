@@ -577,9 +577,10 @@ fn refuses_to_truncate_committed_entries() {
             ],
         )],
     );
+    // A state Raft rules out (ADR-0038): without a disk it fails the run all the same.
     assert_eq!(
         c.run_until(10),
-        Err(Error::State(
+        Err(Error::Impossible(
             "Refusing to truncate committed entry 1".into()
         ))
     );
@@ -4201,8 +4202,11 @@ fn snapshot_values_validate_and_print_ranges() {
         ..threshold
     }
     .is_ported());
-    assert!(!RaftConfig {
+    // Since R22 a disk, answering early, and torn writes are options the port runs too (ADR-0038).
+    assert!(RaftConfig {
         disk_delay: 4,
+        persist_later: true,
+        torn_writes: true,
         ..threshold
     }
     .is_ported());
@@ -7220,6 +7224,7 @@ fn the_monitor_checks_registrations_and_evictions_as_in_java() {
 
 mod auto;
 mod chunks;
+mod disk;
 mod joint;
 mod seen;
 mod serializable;

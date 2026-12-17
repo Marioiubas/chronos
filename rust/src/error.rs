@@ -11,12 +11,18 @@ pub enum Error {
     State(String),
     /// A failure an action reported; it freezes the scheduler that ran it.
     Failed(String),
+    /// A state Raft rules out, met at one of a server's two checks that lost writes can reach (Java's
+    /// `RaftNode.ImpossibleState`, an `IllegalStateException`; ADR-0038): a server answering before it persists halts
+    /// on it, and anywhere else it fails the run like [`Error::State`].
+    Impossible(String),
 }
 
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Error::Argument(m) | Error::State(m) | Error::Failed(m) => f.write_str(m),
+            Error::Argument(m) | Error::State(m) | Error::Failed(m) | Error::Impossible(m) => {
+                f.write_str(m)
+            }
         }
     }
 }
