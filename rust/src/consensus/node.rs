@@ -3,10 +3,10 @@
 //! network with implicit sessions (ADR-0016), their reads at the leader, `LOCAL` or `READ_INDEX` (ADR-0018),
 //! leadership transfer (ADR-0019), whole snapshots (ADR-0020), membership changes one server at a time with the
 //! vote lease (ADR-0021), sessions with floors and reads at followers (ADR-0022), and registered sessions that expire
-//! by the log's time (ADR-0023), and a leader's lease for reads, timed by its own clock (ADR-0024). The methods keep
-//! the Java names and order so the two can be read side by side; the other options (snapshots in chunks or anchored,
-//! joint consensus and catching up ahead, a bound on sessions, batched and serializable reads, what a client has seen,
-//! disks) come with the milestones that port them (ADR-0041).
+//! by the log's time (ADR-0023), a leader's lease for reads, timed by its own clock (ADR-0024), and one probe round
+//! for many reads (ADR-0027). The methods keep the Java names and order so the two can be read side by side; the
+//! other options (snapshots in chunks or anchored, joint consensus and catching up ahead, a bound on sessions,
+//! serializable reads, what a client has seen, disks) come with the milestones that port them (ADR-0041).
 
 use super::invariants::AppliedState;
 use super::sessions::{Sessions, Verdict};
@@ -125,6 +125,9 @@ pub struct RaftNode {
     awaiting_commit: Vec<PendingRead>,
     /// ADR-0018: `READ_INDEX` queries waiting for a majority to confirm their probe round.
     awaiting_confirmation: Vec<PendingRead>,
+    /// ADR-0027: with batched reads, reads served while a round is outstanding, waiting for the next round; non-empty
+    /// only while `awaiting_confirmation` is.
+    awaiting_round: Vec<PendingRead>,
     /// The latest probe round this incarnation started; rounds only grow.
     probe_round: i64,
     /// ADR-0024: this leader's own reading when each round it may still need for its lease started. The lease fields
@@ -216,6 +219,7 @@ impl RaftNode {
             heard_since_check: BTreeSet::new(),
             awaiting_commit: Vec::new(),
             awaiting_confirmation: Vec::new(),
+            awaiting_round: Vec::new(),
             probe_round: 0,
             round_starts: BTreeMap::new(),
             echoed_rounds: BTreeMap::new(),
@@ -369,6 +373,7 @@ impl RaftNode {
         self.heard_since_check.clear();
         self.awaiting_commit.clear();
         self.awaiting_confirmation.clear();
+        self.awaiting_round.clear();
         self.probe_round = 0;
         self.transfer_target = None;
         self.clear_change();
@@ -988,8 +993,8 @@ impl RaftNode {
     }
 
     /// After a commit in this term: a `LEASE` query is answered at once while this leader holds its lease
-    /// (ADR-0024); every other read has its index fixed now (step 2) and waits for a round. Batched rounds (ADR-0027)
-    /// and what a client has seen (ADR-0036) come later.
+    /// (ADR-0024); every other read has its index fixed now (step 2) and waits for a round, the next one when batched
+    /// (ADR-0027). What a client has seen (ADR-0036) comes later.
     fn serve(&mut self, context: &mut Context<'_>, reads: Vec<PendingRead>) -> Result<()> {
         let mut probed = Vec::new();
         for mut read in reads {
@@ -1006,8 +1011,24 @@ impl RaftNode {
         if probed.is_empty() {
             Ok(())
         } else {
-            self.start_probe(context, probed)
+            self.probe_or_queue(context, probed)
         }
+    }
+
+    /// ADR-0027: with read batching, reads served while a round is outstanding wait for the next one. The outstanding
+    /// round is first judged again against the current membership, which may have shrunk since its last echo, to this
+    /// leader alone at the extreme; the reads wait only if it is still outstanding. Without batching every read starts
+    /// a round of its own, as before.
+    fn probe_or_queue(&mut self, context: &mut Context<'_>, reads: Vec<PendingRead>) -> Result<()> {
+        if self.config.batch_reads && !self.awaiting_confirmation.is_empty() {
+            let me = context.self_id();
+            self.confirm_reads(context, me, 0)?;
+            if !self.awaiting_confirmation.is_empty() {
+                self.awaiting_round.extend(reads);
+                return Ok(());
+            }
+        }
+        self.start_probe(context, reads)
     }
 
     /// Whether this leader may answer a lease read now: its lease, which it has not given up, still runs.
@@ -1091,6 +1112,11 @@ impl RaftNode {
         self.awaiting_confirmation = waiting;
         for read in &answered {
             self.answer(context, read)?;
+        }
+        if self.awaiting_confirmation.is_empty() && !self.awaiting_round.is_empty() {
+            // Taken before start_probe, whose own confirm_reads may answer at once (ADR-0027).
+            let next = std::mem::take(&mut self.awaiting_round);
+            self.start_probe(context, next)?;
         }
         Ok(())
     }
@@ -1743,6 +1769,9 @@ impl RaftNode {
                 self.refuse(context, &read)?;
             }
             for read in std::mem::take(&mut self.awaiting_confirmation) {
+                self.refuse(context, &read)?;
+            }
+            for read in std::mem::take(&mut self.awaiting_round) {
                 self.refuse(context, &read)?;
             }
         }

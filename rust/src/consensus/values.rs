@@ -654,8 +654,8 @@ impl RaftConfig {
         }
     }
 
-    /// CheckQuorum (v1.2), whole snapshots (v1.9), the vote lease (v1.10), session expiry (v1.12), and
-    /// the lease bound (v1.13) so far.
+    /// CheckQuorum (v1.2), whole snapshots (v1.9), the vote lease (v1.10), session expiry (v1.12),
+    /// the lease bound (v1.13), and batched reads (v1.16) so far.
     pub fn is_ported(&self) -> bool {
         RaftConfig {
             pre_vote: false,
@@ -664,6 +664,7 @@ impl RaftConfig {
             vote_lease: false,
             session_timeout: 0,
             lease_bound: 0,
+            batch_reads: false,
             ..*self
         }
         .is_core()

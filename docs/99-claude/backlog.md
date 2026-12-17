@@ -331,8 +331,9 @@ plans record.
   leader, `stale-read`), R8 (leadership transfer, `handover`), R9
   (snapshots and log compaction, `catch-up`), R10 (membership changes,
   `membership`), R11 (client features, `pipeline`, `readers`), R12
-  (session expiry, `sessions`), and R13 (lease reads, `drift`) done; next
-  R14, one probe round for many reads (v1.16, `batchreads=on`); v1.14's
+  (session expiry, `sessions`), R13 (lease reads, `drift`), and R14 (one
+  probe round for many reads, `batchreads=on`) done; next R15, FIFO client
+  order (v1.17, `fifo=on`); v1.14's
   `series confirmed` and v1.15's laboratory controls change no demo and come
   with the experiment runner and the laboratory; then the
   later options in build order.

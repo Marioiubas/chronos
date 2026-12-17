@@ -158,8 +158,8 @@ fn r4_demos_check_their_options_as_in_java() {
             "Expected prevote=on or prevote=off but got prevote=maybe",
         ),
         (
-            &["partition", "majority-leader", "leasevote=on", "batchreads=on"],
-            "Not yet ported to Rust: partition majority-leader batchreads=on (ADR-0041); the Java program runs it.",
+            &["partition", "majority-leader", "leasevote=on", "anchor=on"],
+            "Not yet ported to Rust: partition majority-leader anchor=on (ADR-0041); the Java program runs it.",
         ),
         (
             &["stale-leader", "prevote=on", "checkquorum=on", "disk=4"],
@@ -240,8 +240,8 @@ fn the_client_demo_checks_its_options_as_in_java() {
             "Expected prevote=on or prevote=off but got prevote=maybe",
         ),
         (
-            &["client", "at-most-once", "batchreads=on"],
-            "Not yet ported to Rust: client at-most-once batchreads=on (ADR-0041); the Java program runs it.",
+            &["client", "at-most-once", "anchor=on"],
+            "Not yet ported to Rust: client at-most-once anchor=on (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -282,8 +282,8 @@ fn the_stale_read_demo_checks_its_options_as_in_java() {
             "The stale-read demo reads at the leader: local or read-index, not follower",
         ),
         (
-            &["stale-read", "read-index", "batchreads=on"],
-            "Not yet ported to Rust: stale-read read-index batchreads=on (ADR-0041); the Java program runs it.",
+            &["stale-read", "read-index", "anchor=on"],
+            "Not yet ported to Rust: stale-read read-index anchor=on (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -325,12 +325,12 @@ fn the_handover_demo_checks_its_options_as_in_java() {
             "Not yet ported to Rust: handover auto (ADR-0041); the Java program runs it.",
         ),
         (
-            &["handover", "down-auto", "leasevote=on", "batchreads=on"],
-            "Not yet ported to Rust: handover down-auto batchreads=on (ADR-0041); the Java program runs it.",
+            &["handover", "down-auto", "leasevote=on", "anchor=on"],
+            "Not yet ported to Rust: handover down-auto anchor=on (ADR-0041); the Java program runs it.",
         ),
         (
-            &["handover", "transfer", "leasevote=on", "batchreads=on"],
-            "Not yet ported to Rust: handover transfer batchreads=on (ADR-0041); the Java program runs it.",
+            &["handover", "transfer", "leasevote=on", "anchor=on"],
+            "Not yet ported to Rust: handover transfer anchor=on (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -443,8 +443,8 @@ fn the_membership_demo_checks_its_options_as_in_java() {
             "Not yet ported to Rust: membership replace-joint (ADR-0041); the Java program runs it.",
         ),
         (
-            &["membership", "add", "batchreads=on"],
-            "Not yet ported to Rust: membership add batchreads=on (ADR-0041); the Java program runs it.",
+            &["membership", "add", "anchor=on"],
+            "Not yet ported to Rust: membership add anchor=on (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -478,6 +478,24 @@ fn readers_read_index() {
 #[test]
 fn readers_follower() {
     check(&["readers", "follower"], "readers-follower.trace");
+}
+
+/// ADR-0027: leader reads that share probe rounds while one is outstanding.
+#[test]
+fn readers_read_index_batched() {
+    check(
+        &["readers", "read-index", "batchreads=on"],
+        "readers-read-index-batchreads.trace",
+    );
+}
+
+/// ADR-0027: follower reads whose read-index requests share the leader's probe rounds.
+#[test]
+fn readers_follower_batched() {
+    check(
+        &["readers", "follower", "batchreads=on"],
+        "readers-follower-batchreads.trace",
+    );
 }
 
 /// Follower reads with servers in regions (ADR-0035): each reader's home is in its own region.
@@ -531,8 +549,8 @@ fn the_pipeline_and_readers_demos_check_their_options_as_in_java() {
             "Not yet ported to Rust: readers serializable (ADR-0041); the Java program runs it.",
         ),
         (
-            &["readers", "follower", "batchreads=on"],
-            "Not yet ported to Rust: readers follower batchreads=on (ADR-0041); the Java program runs it.",
+            &["readers", "follower", "anchor=on"],
+            "Not yet ported to Rust: readers follower anchor=on (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -614,8 +632,8 @@ fn the_sessions_demo_checks_its_options_as_in_java() {
             "Not yet ported to Rust: sessions reregister maxsessions=4 (ADR-0041); the Java program runs it.",
         ),
         (
-            &["sessions", "stop", "batchreads=on"],
-            "Not yet ported to Rust: sessions stop batchreads=on (ADR-0041); the Java program runs it.",
+            &["sessions", "stop", "anchor=on"],
+            "Not yet ported to Rust: sessions stop anchor=on (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -703,8 +721,8 @@ fn the_drift_demo_checks_its_options_as_in_java() {
             "The lease bound is 0 (no lease) or at least 1000 per thousand, not 900",
         ),
         (
-            &["drift", "lease", "100", "batchreads=on"],
-            "Not yet ported to Rust: drift lease 100 batchreads=on (ADR-0041); the Java program runs it.",
+            &["drift", "lease", "100", "anchor=on"],
+            "Not yet ported to Rust: drift lease 100 anchor=on (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))

@@ -18,6 +18,8 @@ pub mod partition;
 pub mod pipeline;
 pub mod raft;
 pub mod readers;
+#[cfg(test)]
+mod readers_tests;
 pub mod replicate;
 pub mod sessions;
 pub mod stale_leader;

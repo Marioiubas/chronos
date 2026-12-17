@@ -64,6 +64,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-15 — R11: client features in Rust](2026-12-15-r11-rust-client-features.md)
 - [2026-12-15 — R12: session expiry in Rust](2026-12-15-r12-rust-session-expiry.md)
 - [2026-12-16 — R13: lease reads in Rust](2026-12-16-r13-rust-lease-reads.md)
+- [2026-12-17 — R14: one probe round for many reads in Rust](2026-12-17-r14-rust-batched-reads.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)
