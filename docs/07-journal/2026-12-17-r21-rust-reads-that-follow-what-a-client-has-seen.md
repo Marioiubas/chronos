@@ -126,14 +126,40 @@ Run on Rust 1.97.0 and Temurin 25.0.5.1, Linux:
     after, before an edit to doc comments only.
 - **`cargo clippy --release --all-targets -- -D warnings`:** nothing reported.
 - **`cargo fmt --check`:** clean.
-- **Differential runs against the Java jar:** running when this was
-  committed; the results follow in a journal commit.
+- **Differential runs against the Java jar:** 1333 lines, 2 intended
+  mismatches; see [Sweep results](#sweep-results).
 - **`java tools/Chronos.java verify`:** not re-run for this commit. Nothing
   under `src/` or `tools/` changed since it last passed.
 
 ### Sweep results
 
-Running when this was committed; the results follow in a journal commit.
+`diff21.sh`, on a binary pinned after a clean `cargo build --release`,
+against `build/chronos.jar` (Temurin 25.0.5.1): **1333 lines compared, 2
+mismatches**. Each line compares stdout, stderr, and the exit code. The lines
+cover:
+
+- `read-back serializable`, `read-back follower`, and `read-back read-index`,
+  each with `seen=on`, `seen=off`, and neither, and each of those with no
+  option, `prevote=on`, `checkquorum=on`, both, `leasevote=on`, `snapshot=4`,
+  `snapshot=4 chunk=2 anchor=on`, `batchreads=on`, `expiry=60`, and
+  `lease=1100 prevote=on`;
+- for each of those, seeds 0, 7, and -5 with no faults, jitter 1 and loss 50,
+  and jitter 3 and loss 150; `drift=300` with faults; and `regions=abbaa` at
+  `far=2` and 8, with and without faults;
+- `read-back serializable seen=on` on seeds 1 to 12 at loss 300, and again
+  with `regions=aabbb far=6` at loss 200;
+- `seen=` given twice, the last one winning;
+- thirteen other demos as a regression check (`replicate`, `readers` in two
+  modes, `pipeline 4` with and without `fifo=on`, `sessions` in two variants,
+  `drift lease 100`, `client exactly-once`, `handover transfer`, `stale-read
+  local`, `membership add`, and `catch-up wide=on snapshot=8 chunk=4
+  bandwidth=2`), each on seeds 0 and 9 with faults and once without;
+- the refusals of `read-back` with no mode, `local` and `lease` as modes,
+  `seen=yes`, an unknown option, and `seen=on` given to `readers`.
+
+The two mismatches are intended: `read-back serializable seen=on disk=4` and
+`power-loss writes`. Java runs them, and Rust refuses them (exit 2) until
+v1.27's milestone.
 
 ## Findings and limitations
 
