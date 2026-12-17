@@ -69,16 +69,16 @@ tags: [chronos]
   Raft core), R4 (replication, client commands, partitions), R5 (PreVote
   and CheckQuorum), R6 (clients on the network), R7 (reads at the leader),
   R8 (leadership transfer), R9 (snapshots and log compaction), R10
-  (membership changes), R11 (client features), R12 (session expiry), R13 (lease reads), and R14 (one probe round for many reads) done;
+  (membership changes), R11 (client features), R12 (session expiry), R13 (lease reads), R14 (one probe round for many reads), R15 (FIFO client order), and R16 (sessions continued) done;
   `ordering`, both `flood` demos, `raft`, `replicate`, both `partition`
   placements (also with `prevote=on`), `stale-leader prevote=on
   checkquorum=on`, the three `client` modes, both `stale-read` modes, the
   `handover` variants `transfer` and `lost-target`, `catch-up` with and
   without `snapshot=8`, and the `membership` variants `add`, `remove` (also
-  with `leasevote=on`), and `remove-leader`, `pipeline 1` and `pipeline 4`,
+  with `leasevote=on`), and `remove-leader`, `pipeline 1` and `pipeline 4` (also with `fifo=on`, without and with jitter),
   the `readers` modes `read-index` and `follower` (also in regions and with
   `batchreads=on`), and
-  `sessions stop` and `sessions reregister`, and the four `drift lease` runs
+  `sessions stop` and `sessions reregister` (also `reregister retried=on maxsessions=4 expiry=0`), and the four `drift lease` runs
   (rates 100 and 1000, under `drift=300`, and `clock=followers 4000`) match
   their Java fixtures byte for byte. The Java project is unchanged and authoritative.
 

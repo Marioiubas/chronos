@@ -480,6 +480,21 @@ fn readers_follower() {
     check(&["readers", "follower"], "readers-follower.trace");
 }
 
+/// ADR-0028: a client with four writes in flight and FIFO order, without jitter.
+#[test]
+fn pipeline_4_fifo() {
+    check(&["pipeline", "4", "fifo=on"], "pipeline-4-fifo.trace");
+}
+
+/// ADR-0028: FIFO order under jitter, where leaders hold writes that arrive before the one they name.
+#[test]
+fn pipeline_4_fifo_with_jitter() {
+    check(
+        &["pipeline", "4", "fifo=on", "seed=1", "jitter=2"],
+        "pipeline-4-fifo-jitter2.trace",
+    );
+}
+
 /// ADR-0027: leader reads that share probe rounds while one is outstanding.
 #[test]
 fn readers_read_index_batched() {
@@ -529,8 +544,8 @@ fn the_pipeline_and_readers_demos_check_their_options_as_in_java() {
             "Expected fifo=on or fifo=off but got fifo=maybe",
         ),
         (
-            &["pipeline", "4", "fifo=on"],
-            "Not yet ported to Rust: pipeline 4 fifo=on (ADR-0041); the Java program runs it.",
+            &["pipeline", "4", "fifo=on", "anchor=on"],
+            "Not yet ported to Rust: pipeline 4 fifo=on anchor=on (ADR-0041); the Java program runs it.",
         ),
         (
             &["readers"],
@@ -598,8 +613,22 @@ fn sessions_defaults_named() {
     );
 }
 
-/// The sessions demo refuses what Java refuses, with the same messages, and names retried session requests and a
-/// bound on open sessions (ADR-0030) as not yet ported.
+/// R16 (ADR-0030): retried session requests under a bound of four open sessions, Java's golden check.
+#[test]
+fn sessions_reregister_retried_maxsessions4() {
+    check(
+        &[
+            "sessions",
+            "reregister",
+            "retried=on",
+            "maxsessions=4",
+            "expiry=0",
+        ],
+        "sessions-reregister-retried-maxsessions4.trace",
+    );
+}
+
+/// The sessions demo refuses what Java refuses, with the same messages, and names what is not yet ported.
 #[test]
 fn the_sessions_demo_checks_its_options_as_in_java() {
     for (args, message) in [
@@ -624,12 +653,8 @@ fn the_sessions_demo_checks_its_options_as_in_java() {
             "The session timeout is 0 (never) or a number of ticks",
         ),
         (
-            &["sessions", "reregister", "retried=on"],
-            "Not yet ported to Rust: sessions reregister retried=on (ADR-0041); the Java program runs it.",
-        ),
-        (
-            &["sessions", "reregister", "maxsessions=4"],
-            "Not yet ported to Rust: sessions reregister maxsessions=4 (ADR-0041); the Java program runs it.",
+            &["sessions", "reregister", "retried=on", "maxsessions=4", "anchor=on"],
+            "Not yet ported to Rust: sessions reregister retried=on maxsessions=4 anchor=on (ADR-0041); the Java program runs it.",
         ),
         (
             &["sessions", "stop", "anchor=on"],

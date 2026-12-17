@@ -2,14 +2,15 @@
 //! sixth node that writes `x=1`..`x=16` from [`WRITES_FROM`], with up to `window` writes outstanding, each carrying
 //! the client's acknowledged floor when the window is above 1. The summary gives when the client finished, how many
 //! writes completed, extra executions, writes executed out of order, and the largest session a server keeps. Ported
-//! from `PipelineScenario`; FIFO order (`fifo=on`, ADR-0028) comes with that milestone (ADR-0041).
+//! from `PipelineScenario`. With FIFO order (`fifo=on`, ADR-0028) each write names the one before it while that one
+//! has no success, the name ends in `-fifo`, and the summary adds `fifo=on` and the write copies leaders held back.
 
 use super::client_metrics;
 use super::raft::{self, EVENT_BUDGET, NODES};
-use crate::consensus::{ClientPolicy, Mode, RaftClient, RaftCluster, RaftConfig};
+use crate::consensus::{ClientPolicy, Mode, RaftClient, RaftCluster, RaftConfig, RaftNote};
 use crate::core::{NodeId, SimTime};
 use crate::error::{argument, Result};
-use crate::network::{Mesh, NetworkConditions};
+use crate::network::{Mesh, NetworkConditions, TraceEvent};
 use std::collections::BTreeMap;
 
 pub const NAME: &str = "raft-pipeline";
@@ -45,6 +46,7 @@ pub fn window(label: &str) -> Result<i32> {
 
 pub fn run(
     window: i32,
+    fifo: bool,
     nodes: i32,
     mesh: &Mesh,
     config: RaftConfig,
@@ -58,7 +60,8 @@ pub fn run(
     let servers: Vec<NodeId> = (1..=nodes as u32).map(NodeId::of).collect();
     let client = NodeId::of(nodes as u32 + 1);
     let policy = ClientPolicy::of(Mode::ExactlyOnce, WRITES_FROM.ticks() as i64, TIMEOUT)?
-        .with_window(window)?;
+        .with_window(window)?
+        .with_fifo(fifo)?;
     let writes = writes();
     let operations: Vec<&str> = writes.iter().map(String::as_str).collect();
     let mut clients = BTreeMap::new();
@@ -76,13 +79,15 @@ pub fn run(
 /// The trace, per-node states, and the summary.
 pub fn render(
     window: i32,
+    fifo: bool,
     mesh: &Mesh,
     config: RaftConfig,
     conditions: NetworkConditions,
 ) -> Result<Vec<String>> {
-    let run = run(window, NODES, mesh, config, conditions)?;
+    let run = run(window, fifo, NODES, mesh, config, conditions)?;
     let cluster = &run.cluster;
-    let scenario = raft::name(&format!("{NAME}-{window}"), &config, mesh);
+    let suffix = if fifo { "-fifo" } else { "" };
+    let scenario = raft::name(&format!("{NAME}-{window}{suffix}"), &config, mesh);
     let mut lines = raft::body(&scenario, cluster, run.events)?;
     let reporter = cluster
         .current_leader()
@@ -94,17 +99,33 @@ pub fn render(
         .cloned()
         .unwrap_or_else(|| "null".to_string());
     lines.push(format!(
-        "# pipeline client={} window={window} finish={} completed={}/{WRITES} duplicates={} reordered={} \
+        "# pipeline client={} window={window}{} finish={} completed={}/{WRITES} duplicates={} reordered={}{} \
          x@{reporter}={x} session-size={} leaders={} converged={} {}",
         run.client,
+        if fifo { " fifo=on" } else { "" },
         client_metrics::finish(cluster).map_or("none".to_string(), |tick| tick.to_string()),
         client_metrics::completed(cluster),
         client_metrics::duplicates(cluster),
         client_metrics::reordered(cluster),
+        if fifo {
+            format!(" held={}", held(cluster))
+        } else {
+            String::new()
+        },
         client_metrics::session_size(cluster)?,
         raft::leaders(cluster),
         if cluster.converged()? { "yes" } else { "no" },
         raft::invariants_text(cluster)?
     ));
     Ok(lines)
+}
+
+/// ADR-0028: how many write copies leaders held back until the write they name reached their log.
+pub fn held(cluster: &RaftCluster) -> usize {
+    cluster
+        .network()
+        .trace()
+        .iter()
+        .filter(|event| matches!(event, TraceEvent::Observed(_, _, RaftNote::RequestHeld(_))))
+        .count()
 }

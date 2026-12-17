@@ -17,9 +17,11 @@
 //! stops, abandoning every operation it has not finished and any handed to it later, or registers again and resends
 //! its outstanding operations in the new session.
 //!
-//! The Java client's later features (retried session requests, ADR-0030; lease reads, ADR-0024; FIFO order, ADR-0028;
-//! serializable reads, ADR-0035; seen indexes, ADR-0036) come with the milestones that port them (ADR-0041). The
-//! methods keep the Java names and order, and the paths those features take are left out rather than imitated.
+//! Since ADR-0024 it may read under the leader's lease; since ADR-0028 an exactly-once client may keep FIFO order,
+//! each write naming its outstanding predecessor; since ADR-0030 a session policy may retry its registrations and
+//! keep-alives with their numbers. Serializable reads (ADR-0035) and seen indexes (ADR-0036) come with the milestones
+//! that port them (ADR-0041). The methods keep the Java names and order, and the paths those features take are left
+//! out rather than imitated.
 
 use super::values::{
     require_key, server_made, Listed, QueryAnswered, Raft, RaftBody, RaftNote, ReadMode, KEEPALIVE,
@@ -41,6 +43,8 @@ pub const REQUEST_TIMER: &str = "request";
 pub const REGISTER_TIMER: &str = "register";
 /// Fires every keep-alive interval while the client holds a session (ADR-0023).
 pub const KEEPALIVE_TIMER: &str = "keepalive";
+/// The retry timeout of an outstanding keep-alive, with retried session requests (ADR-0030).
+pub const KEEPALIVE_RETRY_TIMER: &str = "keepalive-retry";
 /// The prefix of an operation that reads a key (ADR-0018).
 pub const READ_PREFIX: &str = "?";
 
@@ -126,9 +130,11 @@ impl AfterExpiry {
 pub struct SessionPolicy {
     keep_alive: i64,
     after_expiry: AfterExpiry,
+    retried: bool,
 }
 
 impl SessionPolicy {
+    /// A policy whose registrations and keep-alives are retried as before ADR-0030.
     pub fn new(keep_alive: i64, after_expiry: AfterExpiry) -> Result<SessionPolicy> {
         if keep_alive < 0 {
             return argument(format!(
@@ -138,7 +144,23 @@ impl SessionPolicy {
         Ok(SessionPolicy {
             keep_alive,
             after_expiry,
+            retried: false,
         })
+    }
+
+    /// The same policy with its session requests retried like an exactly-once write (ADR-0030), or as before: every
+    /// attempt of one registration carries the same number, and a keep-alive is sent again with its number until it
+    /// is answered.
+    pub fn with_retries(self, enabled: bool) -> SessionPolicy {
+        SessionPolicy {
+            retried: enabled,
+            ..self
+        }
+    }
+
+    /// Whether its session requests are retried with their numbers (ADR-0030).
+    pub fn retried(&self) -> bool {
+        self.retried
     }
 
     pub fn keep_alive(&self) -> i64 {
@@ -162,6 +184,7 @@ pub struct ClientPolicy {
     start: i64,
     timeout: i64,
     session: Option<SessionPolicy>,
+    fifo: bool,
 }
 
 impl ClientPolicy {
@@ -175,6 +198,7 @@ impl ClientPolicy {
             start,
             timeout,
             session: None,
+            fifo: false,
         })
     }
 
@@ -193,6 +217,12 @@ impl ClientPolicy {
         }
         if policy.start < 1 || policy.timeout < 1 {
             return argument("Start and timeout are at least one tick");
+        }
+        if policy.fifo && policy.mode != Mode::ExactlyOnce {
+            return argument(format!(
+                "FIFO order needs retries that keep their numbers (ADR-0028), not {}",
+                policy.mode.label()
+            ));
         }
         Ok(policy)
     }
@@ -231,6 +261,19 @@ impl ClientPolicy {
             session: policy,
             ..self
         })
+    }
+
+    /// The same policy with FIFO order for its writes (ADR-0028), or without it.
+    pub fn with_fifo(self, ordered: bool) -> Result<ClientPolicy> {
+        ClientPolicy::checked(ClientPolicy {
+            fifo: ordered,
+            ..self
+        })
+    }
+
+    /// Whether its writes keep the order it issued them (ADR-0028).
+    pub fn fifo(&self) -> bool {
+        self.fifo
     }
 
     pub fn mode(&self) -> Mode {
@@ -513,6 +556,10 @@ impl RaftClient {
                 return self.send_registration(context);
             }
             KEEPALIVE_TIMER => return self.keep_alive(context),
+            KEEPALIVE_RETRY_TIMER => {
+                self.guess = self.after(self.keep_alive_target);
+                return self.send_keep_alive(context);
+            }
             _ => {}
         }
         let Some(slot) = self
@@ -562,8 +609,13 @@ impl RaftClient {
                 leader_hint,
                 ..
             } if self.keep_alive_sequence != 0 && *sequence == self.keep_alive_sequence => {
-                self.on_keep_alive_reply(source, *sequence, *applied, *leader_hint);
-                return Ok(());
+                return self.on_keep_alive_reply(
+                    context,
+                    source,
+                    *sequence,
+                    *applied,
+                    *leader_hint,
+                );
             }
             _ => {}
         }
@@ -587,6 +639,13 @@ impl RaftClient {
             } => (*sequence, *answered, *leader_hint),
             body => return argument(format!("Not a client reply: {body}")),
         };
+        if success
+            && self.policy.fifo
+            && matches!(message.body(), RaftBody::ClientReply { .. })
+            && reply_sequence < self.session_since
+        {
+            return Ok(()); // ADR-0028: a success from before this session; the write was resent in it, completes there
+        }
         let operation = self.operation_of.get(&reply_sequence).copied();
         let Some(slot) = self
             .slots
@@ -734,6 +793,7 @@ impl RaftClient {
         }
         let now = context.now()?.ticks() as i64;
         let timer = self.timer_of(&self.slots[&slot]);
+        let after = self.predecessor_of(self.slots[&slot].operation);
         let outstanding = self.slots.get_mut(&slot).expect("the slot is taken");
         if outstanding.attempts == 0 {
             outstanding.invoked_at = now;
@@ -757,11 +817,30 @@ impl RaftClient {
                     0
                 },
                 session: self.session,
+                after,
             }
         }
         .checked()?;
         context.send(target, request)?;
         context.start_timer(&timer, self.policy.timeout)
+    }
+
+    /// ADR-0028: the current number of the write issued just before this one while it is outstanding; 0 when it
+    /// succeeded, for the first write, or without FIFO order. Reads in between are skipped.
+    fn predecessor_of(&self, operation: usize) -> i64 {
+        if !self.policy.fifo {
+            return 0;
+        }
+        let mut previous = operation as i64 - 1;
+        while previous >= 0 && is_read(&self.operations[previous as usize]) {
+            previous -= 1;
+        }
+        self.slots
+            .values()
+            .filter(|candidate| candidate.operation as i64 == previous)
+            .map(|candidate| candidate.sequence)
+            .next()
+            .unwrap_or(0)
     }
 
     /// Whether the client performs operations now: from its start tick, unless it stopped; and, with a session
@@ -778,10 +857,14 @@ impl RaftClient {
         self.send_registration(context)
     }
 
-    /// Sends a registration attempt, with a new number, to the guessed leader.
+    /// Sends a registration attempt to the guessed leader: with a new number, or, with retries (ADR-0030), with the
+    /// number of this registration's first attempt.
     fn send_registration(&mut self, context: &mut Context<'_>) -> Result<()> {
-        self.register_sequence = self.next_sequence;
-        self.next_sequence += 1;
+        let retried = self.policy.session.is_some_and(|policy| policy.retried);
+        if self.register_sequence == 0 || !retried {
+            self.register_sequence = self.next_sequence;
+            self.next_sequence += 1;
+        }
         self.register_target = self.guess;
         self.register_attempts += 1;
         let request = RaftBody::RegisterClient {
@@ -823,7 +906,10 @@ impl RaftClient {
             if session_policy.keep_alive > 0 {
                 context.start_timer(KEEPALIVE_TIMER, session_policy.keep_alive)?;
             }
-            let resend: Vec<usize> = self.slots.keys().copied().collect();
+            let mut resend: Vec<usize> = self.slots.keys().copied().collect();
+            if self.policy.fifo {
+                resend.sort_by_key(|slot| self.slots[slot].operation); // ADR-0028: issue order, stable as Java's
+            }
             for slot in resend {
                 self.send(context, slot, true)?;
             }
@@ -852,6 +938,7 @@ impl RaftClient {
         self.session = 0;
         self.keep_alive_sequence = 0;
         context.cancel_timer(KEEPALIVE_TIMER)?;
+        context.cancel_timer(KEEPALIVE_RETRY_TIMER)?;
         self.unanswered.clear();
         let timers: Vec<String> = self
             .slots
@@ -880,10 +967,20 @@ impl RaftClient {
     }
 
     /// Each interval: if the last keep-alive went unanswered and the guess has not moved since, the next server
-    /// becomes the guess; with nothing outstanding, a new keep-alive goes to the guess.
+    /// becomes the guess; with nothing outstanding, a new keep-alive goes to the guess. With retries (ADR-0030) an
+    /// outstanding keep-alive is still being retried, and a new one waits for it.
     fn keep_alive(&mut self, context: &mut Context<'_>) -> Result<()> {
         let session_policy = self.policy.session.expect("a keeping client has a policy");
         context.start_timer(KEEPALIVE_TIMER, session_policy.keep_alive)?;
+        if session_policy.retried {
+            if self.keep_alive_sequence == 0 && self.slots.is_empty() {
+                self.keep_alive_sequence = self.next_sequence;
+                self.next_sequence += 1;
+                self.unanswered.insert(self.keep_alive_sequence); // the floor waits for it until a success (ADR-0030)
+                self.send_keep_alive(context)?;
+            }
+            return Ok(());
+        }
         if self.keep_alive_sequence != 0 && self.guess == self.keep_alive_target {
             self.guess = self.after(self.keep_alive_target);
         }
@@ -900,22 +997,59 @@ impl RaftClient {
             command: KEEPALIVE.to_string(),
             floor: 0,
             session: self.session,
+            after: 0,
         }
         .checked()?;
         context.send(self.guess, request)
     }
 
+    /// ADR-0030: sends the outstanding keep-alive, with its number, to the guessed leader, and waits for its answer.
+    fn send_keep_alive(&mut self, context: &mut Context<'_>) -> Result<()> {
+        self.keep_alive_target = self.guess;
+        let request = RaftBody::ClientRequest {
+            sequence: self.keep_alive_sequence,
+            command: KEEPALIVE.to_string(),
+            floor: 0,
+            session: self.session,
+            after: 0,
+        }
+        .checked()?;
+        context.send(self.guess, request)?;
+        context.start_timer(KEEPALIVE_RETRY_TIMER, self.policy.timeout)
+    }
+
     /// A refusal of the latest keep-alive moves the guess to the hint, or else to the next server, unless it moved
-    /// already. A success, or a refusal from the server it went to, answers it: its number no longer holds the floor.
+    /// already. A success, or without retries a refusal from the server it went to, answers it: its number no longer
+    /// holds the floor. With retries (ADR-0030) a success ends the keep-alive and makes the leader that applied it
+    /// the guess, and a refusal from where it went sends it again, with its number, to the hint or else to the next
+    /// server; its number holds the floor until a success or the session's loss.
     fn on_keep_alive_reply(
         &mut self,
+        context: &mut Context<'_>,
         source: NodeId,
         sequence: i64,
         applied: bool,
         hint: Option<NodeId>,
-    ) {
-        if applied || source == self.keep_alive_target {
+    ) -> Result<()> {
+        let retried = self.policy.session.is_some_and(|policy| policy.retried);
+        if applied || (!retried && source == self.keep_alive_target) {
             self.unanswered.remove(&sequence); // answered: applied, or refused where it went and not sent again
+        }
+        if retried {
+            if applied {
+                self.keep_alive_sequence = 0;
+                context.cancel_timer(KEEPALIVE_RETRY_TIMER)?;
+                if let Some(leader) = hint.filter(|leader| self.servers.contains(leader)) {
+                    self.guess = leader; // the leader that applied it, as a write's success does
+                }
+            } else if source == self.keep_alive_target {
+                self.guess = match hint {
+                    Some(hint) if self.servers.contains(&hint) => hint,
+                    _ => self.after(source),
+                };
+                self.send_keep_alive(context)?;
+            }
+            return Ok(());
         }
         self.keep_alive_sequence = 0;
         if !applied && source == self.keep_alive_target && self.guess == self.keep_alive_target {
@@ -924,6 +1058,7 @@ impl RaftClient {
                 _ => self.after(source),
             };
         }
+        Ok(())
     }
 
     fn abandon(&mut self, context: &mut Context<'_>, position: usize) {

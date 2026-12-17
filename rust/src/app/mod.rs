@@ -16,6 +16,8 @@ mod membership_tests;
 pub mod options;
 pub mod partition;
 pub mod pipeline;
+#[cfg(test)]
+mod pipeline_tests;
 pub mod raft;
 pub mod readers;
 #[cfg(test)]

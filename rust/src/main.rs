@@ -272,22 +272,21 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 ));
             };
             let window = app::pipeline::window(label)?;
-            let mut fifo = Vec::new();
+            let mut fifo = false;
             let mut others = Vec::new();
             for option in &options[1..] {
                 if option.starts_with("fifo=") {
-                    // ADR-0028: the client's FIFO order comes with that milestone.
-                    if app::raft::is_on(option)? {
-                        fifo.push(option.clone());
-                    }
+                    fifo = app::raft::is_on(option)?; // ADR-0028: the client's FIFO order
                 } else {
                     others.push(option.clone());
                 }
             }
             let raft = app::raft::raft_options(&others)?;
-            if !fifo.is_empty() || !raft.unported.is_empty() {
+            if !raft.unported.is_empty() {
                 let mut unported = vec![label.clone()];
-                unported.extend(fifo);
+                if fifo {
+                    unported.push("fifo=on".to_string());
+                }
                 unported.extend(raft.unported.iter().cloned());
                 return Ok(Selection::Unported(format!(
                     "pipeline {}",
@@ -297,6 +296,7 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
             Box::new(move || {
                 print(app::pipeline::render(
                     window,
+                    fifo,
                     &raft.mesh,
                     raft.config,
                     raft.conditions,
@@ -402,23 +402,17 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
             if !others.iter().any(|option| option.starts_with("expiry=")) {
                 raft.config.session_timeout = app::sessions::EXPIRY;
             }
-            // ADR-0030 (retried requests, a bound on open sessions) comes with that milestone.
-            let mut unported: Vec<String> = Vec::new();
-            if retried {
-                unported.extend(retried_options);
-            }
-            if raft.config.max_sessions > 0 {
-                unported.extend(bounds);
-            }
-            unported.extend(raft.unported.iter().cloned());
-            if !unported.is_empty() {
+            if !raft.unported.is_empty() {
                 let mut named = vec![label.clone()];
-                named.extend(unported);
+                named.extend(retried_options);
+                named.extend(bounds);
+                named.extend(raft.unported.iter().cloned());
                 return Ok(Selection::Unported(format!("sessions {}", named.join(" "))));
             }
             Box::new(move || {
                 print(app::sessions::render(
                     after_expiry,
+                    retried,
                     &raft.mesh,
                     raft.config,
                     raft.conditions,

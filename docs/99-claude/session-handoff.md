@@ -20,8 +20,9 @@ PreVote and CheckQuorum, R6, clients on the network and `client`, R7, reads
 at the leader and `stale-read`, R8, leadership transfer and `handover`, R9,
 snapshots and `catch-up`, R10, membership changes and `membership`, R11,
 client features, `pipeline`, and `readers`, R12, session expiry and
-`sessions`, R13, lease reads and `drift`, and R14, one probe round for many
-reads and `batchreads=on`, are done
+`sessions`, R13, lease reads and `drift`, R14, one probe round for many
+reads and `batchreads=on`, R15, FIFO client order and `fifo=on`, and R16,
+sessions continued with `retried=on` and `maxsessions=N`, are done
 ([R3 journal](../07-journal/2026-12-14-r3-rust-raft.md),
 [R4 journal](../07-journal/2026-12-14-r4-rust-replication.md),
 [R5 journal](../07-journal/2026-12-14-r5-rust-prevote-checkquorum.md),
@@ -33,8 +34,11 @@ reads and `batchreads=on`, are done
 [R11 journal](../07-journal/2026-12-15-r11-rust-client-features.md),
 [R12 journal](../07-journal/2026-12-15-r12-rust-session-expiry.md),
 [R13 journal](../07-journal/2026-12-16-r13-rust-lease-reads.md),
-[R14 journal](../07-journal/2026-12-17-r14-rust-batched-reads.md)); R15, FIFO
-client order (v1.17, `fifo=on`), is next. CI has a second job, `rust-port`; the last two
+[R14 journal](../07-journal/2026-12-17-r14-rust-batched-reads.md),
+[R15 journal](../07-journal/2026-12-17-r15-rust-fifo-order.md),
+[R16 journal](../07-journal/2026-12-17-r16-rust-sessions-continued.md)); R17,
+catching up ahead and joint consensus (v1.21, `add-ahead`, `replace`,
+`replace-joint`), is next. CI has a second job, `rust-port`; the last two
 GitHub runs never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a

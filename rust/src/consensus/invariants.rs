@@ -5,7 +5,7 @@
 //! snapshots taken at the last applied index with its term, and installed or restored with it (ADR-0020), and every read's
 //! value and, for a linearizable read, its freshness (ADR-0018) over the trace; log matching and leader completeness
 //! over the final logs; configuration discipline (ADR-0021); session records (ADR-0023); and equal state machines at
-//! equal applied indexes. The checks of notes the port does not make yet (evictions, what a client had seen, disks)
+//! equal applied indexes. The checks of notes the port does not make yet (what a client had seen, disks)
 //! come with the milestones that add those notes.
 
 use super::reads::{ReadOutcome, Reads};
@@ -64,9 +64,16 @@ pub fn violations(
                 *duplicate,
                 *expired,
             ),
-            TraceEvent::Observed(time, node, RaftNote::SessionExpired { index, session, .. }) => {
-                checker.on_session_expired(*time, *node, *index, *session)
-            }
+            TraceEvent::Observed(
+                time,
+                node,
+                RaftNote::SessionExpired {
+                    index,
+                    session,
+                    evicted,
+                    ..
+                },
+            ) => checker.on_session_expired(*time, *node, *index, *session, *evicted),
             TraceEvent::Observed(
                 time,
                 node,
@@ -399,10 +406,12 @@ struct TraceChecker {
     open_sessions: BTreeMap<NodeId, BTreeMap<i64, Open>>,
     /// ADR-0030: whether the registration at each index opened a session, as the first node to apply it decided.
     registration_opened: BTreeMap<i64, bool>,
-    /// The sessions each node expired since it last applied an entry, before the next one.
-    expiring: BTreeMap<NodeId, BTreeSet<i64>>,
+    /// The sessions each node expired since it last applied an entry, before the next one, each marked when evicted.
+    expiring: BTreeMap<NodeId, BTreeMap<i64, bool>>,
     /// The sessions expired just before each index, as the first node to apply it expired them.
-    expired_at: BTreeMap<i64, BTreeSet<i64>>,
+    expired_at: BTreeMap<i64, BTreeMap<i64, bool>>,
+    /// ADR-0030: the sessions each node evicted since it last applied an entry, before the next one.
+    evicting: BTreeMap<NodeId, BTreeSet<i64>>,
 }
 
 /// ADR-0030: an open registered session, by the registration that opened it, and its latest entry's index.
@@ -524,8 +533,10 @@ impl TraceChecker {
         self.next_apply.insert(node, index + 1);
         self.last_applied_term.insert(node, entry.term());
         self.check_expiries(&at, node, index);
+        self.check_evictions(&at, node, index, &entry, duplicate, expired);
         // ADR-0016: each incarnation runs a request at most once, and ignores one only after running it. A request is
-        // its client, session, and number; copies may carry different floors (ADR-0022). A registration may open a
+        // its client, session, and number; copies may carry different floors (ADR-0022) and name different predecessors
+        // (ADR-0028). A registration may open a
         // session again once its first is gone (ADR-0030; check_registration).
         if let Some(request) = entry.request().map(|request| request.identity()) {
             let executed = !duplicate && !expired;
@@ -542,6 +553,17 @@ impl TraceChecker {
                 ));
             }
             let full = entry.request().expect("a request was matched above");
+            // ADR-0028: a request that names the write before it runs only after this incarnation ran that write.
+            if executed {
+                if let Some(previous) = full
+                    .predecessor()
+                    .filter(|previous| !requests.contains(previous))
+                {
+                    self.errors.push(format!(
+                        "{at}executed request {request} at index {index} before the request it follows, {previous}"
+                    ));
+                }
+            }
             self.check_session(&at, node, index, &entry, full, duplicate, expired);
         }
         match self.applied.get(&index) {
@@ -655,6 +677,28 @@ impl TraceChecker {
         }
     }
 
+    /// ADR-0030: the sessions a node evicted just before an index are evicted for a registration that opens one.
+    fn check_evictions(
+        &mut self,
+        at: &str,
+        node: NodeId,
+        index: i64,
+        entry: &LogEntry,
+        duplicate: bool,
+        expired: bool,
+    ) {
+        let executed = !duplicate && !expired;
+        if let Some(evicted) = self.evicting.remove(&node) {
+            if !evicted.is_empty() && (entry.command() != REGISTER || !executed) {
+                let names: Vec<String> = evicted.iter().map(i64::to_string).collect();
+                self.errors.push(format!(
+                    "{at}evicted sessions [{}] before index {index}, which opens no session",
+                    names.join(", ")
+                ));
+            }
+        }
+    }
+
     /// ADR-0023: a registration opens its session for its client; a request in a registered session runs or is
     /// ignored only while the session is open for the request's client, and is answered as expired only when it is
     /// not.
@@ -763,13 +807,38 @@ impl TraceChecker {
     }
 
     /// ADR-0023: only an open session expires, just before the node's next index.
-    fn on_session_expired(&mut self, time: SimTime, node: NodeId, index: i64, session: i64) {
+    fn on_session_expired(
+        &mut self,
+        time: SimTime,
+        node: NodeId,
+        index: i64,
+        session: i64,
+        evicted: bool,
+    ) {
         let at = at(time, node);
         let next = self.next_apply.get(&node).copied().unwrap_or(1);
         if index != next {
             self.errors.push(format!(
                 "{at}expired session {session} before index {index} but its next index was {next}"
             ));
+        }
+        let sessions = self.open_sessions.entry(node).or_default();
+        if evicted && sessions.contains_key(&session) {
+            // ADR-0030: only the least recently used open session is evicted; the first of equals, as Java's min.
+            let mut least_recent: Option<(i64, i64)> = None;
+            for (id, open) in sessions.iter() {
+                if least_recent.is_none_or(|(_, last)| open.last_index < last) {
+                    least_recent = Some((*id, open.last_index));
+                }
+            }
+            let (least_recent, _) = least_recent.expect("the session is open");
+            if least_recent != session {
+                self.errors.push(format!(
+                    "{at}evicted session {session} before index {index} while session {least_recent} was less \
+                     recently used"
+                ));
+            }
+            self.evicting.entry(node).or_default().insert(session);
         }
         if self
             .open_sessions
@@ -781,7 +850,10 @@ impl TraceChecker {
             self.errors
                 .push(format!("{at}expired session {session}, which was not open"));
         }
-        self.expiring.entry(node).or_default().insert(session);
+        self.expiring
+            .entry(node)
+            .or_default()
+            .insert(session, evicted);
     }
 
     fn on_recovered(&mut self, node: NodeId) {
@@ -790,6 +862,7 @@ impl TraceChecker {
         self.last_applied_term.remove(&node);
         self.open_sessions.remove(&node);
         self.expiring.remove(&node);
+        self.evicting.remove(&node);
     }
 
     /// Taken only at the node's last applied index, with the term applied there (ADR-0020).
@@ -825,6 +898,7 @@ impl TraceChecker {
         let open = self.sessions_through(index);
         self.open_sessions.insert(node, open);
         self.expiring.remove(&node);
+        self.evicting.remove(&node);
     }
 
     /// The registered sessions open after applying every index up to `index`, with their latest entries, replayed
@@ -834,7 +908,7 @@ impl TraceChecker {
         let mut open: BTreeMap<i64, Open> = BTreeMap::new();
         for (&at, entry) in self.applied.range(..=index) {
             if let Some(expired) = self.expired_at.get(&at) {
-                open.retain(|session, _| !expired.contains(session));
+                open.retain(|session, _| !expired.contains_key(session));
             }
             let Some(request) = entry.request() else {
                 continue;
@@ -910,9 +984,18 @@ impl TraceChecker {
     }
 }
 
-/// The sessions in order, as Java prints a list: `[2, 3]`.
-fn removals(removed: &BTreeSet<i64>) -> String {
-    let names: Vec<String> = removed.iter().map(i64::to_string).collect();
+/// The sessions in order, an evicted one marked as such, as Java prints a list: `[2, 3 (evicted)]`.
+fn removals(removed: &BTreeMap<i64, bool>) -> String {
+    let names: Vec<String> = removed
+        .iter()
+        .map(|(session, evicted)| {
+            if *evicted {
+                format!("{session} (evicted)")
+            } else {
+                session.to_string()
+            }
+        })
+        .collect();
     format!("[{}]", names.join(", "))
 }
 

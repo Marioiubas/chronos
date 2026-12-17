@@ -18,8 +18,9 @@ mod transfers;
 mod values;
 
 pub use client::{
-    is_read, AfterExpiry, ClientPolicy, Mode, Outcome, RaftClient, SessionPolicy, KEEPALIVE_TIMER,
-    READ_PREFIX, REGISTER_TIMER, REQUEST_TIMER, START_TIMER,
+    is_read, AfterExpiry, ClientPolicy, Mode, Outcome, RaftClient, SessionPolicy,
+    KEEPALIVE_RETRY_TIMER, KEEPALIVE_TIMER, READ_PREFIX, REGISTER_TIMER, REQUEST_TIMER,
+    START_TIMER,
 };
 pub use cluster::RaftCluster;
 pub use node::{
@@ -30,7 +31,7 @@ pub use reads::{ReadOutcome, Reads};
 pub use sessions::{Sessions, Verdict};
 pub use snapshot::{ranges, RegisteredSession, Snapshot};
 pub use transfers::{transfers, TransferOutcome, TransferResult};
-pub use values::snapshot_note;
+pub use values::{request_held, snapshot_note};
 pub use values::{
     require_key, server_made, value_of, AbortReason, ChangeRefusal, LogEntry, LogPosition,
     Membership, MembershipChange, QueryAnswered, Raft, RaftBody, RaftConfig, RaftNote, RaftState,

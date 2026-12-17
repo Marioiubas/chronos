@@ -166,6 +166,16 @@ pub fn busiest(cluster: &RaftCluster) -> (crate::core::NodeId, i64) {
 /// Registrations applied as new sessions (ADR-0023): the distinct indexes of applied `register` entries that are not
 /// copies of an earlier one.
 pub fn registrations(cluster: &RaftCluster) -> usize {
+    applied_registrations(cluster, false)
+}
+
+/// Registrations applied as copies of an earlier one (ADR-0030): the distinct indexes of applied `register` entries
+/// a retried registration's number named again.
+pub fn duplicate_registrations(cluster: &RaftCluster) -> usize {
+    applied_registrations(cluster, true)
+}
+
+fn applied_registrations(cluster: &RaftCluster, copies: bool) -> usize {
     let mut indexes = std::collections::BTreeSet::new();
     for event in cluster.network().trace() {
         if let TraceEvent::Observed(
@@ -174,17 +184,61 @@ pub fn registrations(cluster: &RaftCluster) -> usize {
             RaftNote::Applied {
                 index,
                 command,
-                duplicate: false,
+                duplicate,
                 ..
             },
         ) = event
         {
-            if command == REGISTER {
+            if command == REGISTER && *duplicate == copies {
                 indexes.insert(*index);
             }
         }
     }
     indexes.len()
+}
+
+/// The distinct sessions servers evicted to stay within the bound (ADR-0030).
+pub fn sessions_evicted(cluster: &RaftCluster) -> usize {
+    let mut sessions = std::collections::BTreeSet::new();
+    for event in cluster.network().trace() {
+        if let TraceEvent::Observed(
+            _,
+            _,
+            RaftNote::SessionExpired {
+                session,
+                evicted: true,
+                ..
+            },
+        ) = event
+        {
+            sessions.insert(*session);
+        }
+    }
+    sessions.len()
+}
+
+/// The most sessions any member, spares and removed servers included, ever held open at once (ADR-0030).
+pub fn sessions_peak(cluster: &RaftCluster) -> Result<usize> {
+    let mut peak = 0;
+    for member in cluster.members() {
+        peak = peak.max(cluster.node(member)?.peak_sessions());
+    }
+    Ok(peak)
+}
+
+/// The times a client heard that its session had expired (ADR-0023, counted for ADR-0030).
+pub fn sessions_lost(cluster: &RaftCluster) -> usize {
+    cluster
+        .network()
+        .trace()
+        .iter()
+        .filter(|event| {
+            matches!(
+                event,
+                TraceEvent::Observed(_, _, RaftNote::SessionLost { .. })
+            )
+        })
+        .count()
 }
 
 /// The distinct sessions servers expired (ADR-0023).

@@ -12,9 +12,9 @@ use super::invariants::AppliedState;
 use super::sessions::{Sessions, Verdict};
 use super::snapshot::Snapshot;
 use super::values::{
-    apply_command, snapshot_note, transfer_note, AbortReason, ChangeRefusal, LogEntry, LogPosition,
-    Membership, MembershipChange, Raft, RaftBody, RaftConfig, RaftNote, RaftState, ReadMode,
-    RequestId, Role, SnapshotEvent, TransferRefusal, NOOP, REGISTER,
+    apply_command, request_held, snapshot_note, transfer_note, AbortReason, ChangeRefusal,
+    LogEntry, LogPosition, Membership, MembershipChange, Raft, RaftBody, RaftConfig, RaftNote,
+    RaftState, ReadMode, RequestId, Role, SnapshotEvent, TransferRefusal, NOOP, REGISTER,
 };
 use crate::core::{NodeId, SimTime};
 use crate::error::{argument, exact, state, Result};
@@ -128,6 +128,11 @@ pub struct RaftNode {
     /// ADR-0027: with batched reads, reads served while a round is outstanding, waiting for the next round; non-empty
     /// only while `awaiting_confirmation` is.
     awaiting_round: Vec<PendingRead>,
+    /// ADR-0030: the most registered sessions open at once, over every incarnation; a measurement.
+    peak_sessions: usize,
+    /// ADR-0028: client writes held back until the write they name reaches this leader's log, keyed by that write's
+    /// identity, each with its command.
+    held_writes: BTreeMap<RequestId, (RequestId, String)>,
     /// The latest probe round this incarnation started; rounds only grow.
     probe_round: i64,
     /// ADR-0024: this leader's own reading when each round it may still need for its lease started. The lease fields
@@ -220,6 +225,8 @@ impl RaftNode {
             awaiting_commit: Vec::new(),
             awaiting_confirmation: Vec::new(),
             awaiting_round: Vec::new(),
+            held_writes: BTreeMap::new(),
+            peak_sessions: 0,
             probe_round: 0,
             round_starts: BTreeMap::new(),
             echoed_rounds: BTreeMap::new(),
@@ -339,6 +346,12 @@ impl RaftNode {
         self.sessions.live()
     }
 
+    /// The most registered client sessions this server's state machine had open at once, in any of its incarnations
+    /// (ADR-0030): a measurement, not state that a crash resets.
+    pub fn peak_sessions(&self) -> usize {
+        self.peak_sessions
+    }
+
     /// The index of the configuration entry the membership comes from, the snapshot's, or 0 (ADR-0021).
     pub fn membership_index(&self) -> i64 {
         self.membership_index
@@ -374,6 +387,7 @@ impl RaftNode {
         self.awaiting_commit.clear();
         self.awaiting_confirmation.clear();
         self.awaiting_round.clear();
+        self.held_writes.clear();
         self.probe_round = 0;
         self.transfer_target = None;
         self.clear_change();
@@ -471,8 +485,9 @@ impl RaftNode {
                 command,
                 floor,
                 session,
+                after,
             } => {
-                let request = RequestId::in_session(sender, *sequence, *floor, *session)?;
+                let request = RequestId::naming(sender, *sequence, *floor, *session, *after)?;
                 return self.on_client_request(context, request, command);
             }
             RaftBody::ClientQuery {
@@ -656,6 +671,7 @@ impl RaftNode {
             return Ok(());
         }
         self.transfer_target = Some(target);
+        self.refuse_held_writes(context, Some(target))?;
         self.timeout_now_sent = false;
         self.lease_given_up = true; // §6.4.1: the target's election is exempt from the vote lease (ADR-0024)
         context.observe(transfer_note(self.current_term, target, true)?);
@@ -907,8 +923,49 @@ impl RaftNode {
             };
             return self.send(context, client, reply);
         }
+        if let Some(predecessor) = request.predecessor() {
+            if !self.holds(predecessor) {
+                // A newer copy replaces an older one.
+                self.held_writes
+                    .insert(predecessor, (request, command.to_string()));
+                context.observe(request_held(request)?);
+                return Ok(());
+            }
+        }
         self.append_command(context, command, Some(request))?;
+        let mut released = request.identity();
+        while let Some((next, next_command)) = self.held_writes.remove(&released) {
+            self.append_command(context, &next_command, Some(next))?;
+            released = next.identity();
+        }
         self.replicate_to_all(context)
+    }
+
+    /// ADR-0028: whether this server has the request: an entry for it in its log after the snapshot, in any term,
+    /// committed or not; or a record in its state machine, which covers the snapshot.
+    fn holds(&self, request: RequestId) -> bool {
+        self.log
+            .iter()
+            .any(|entry| entry.request().is_some_and(|own| own.identity() == request))
+            || self.sessions.done(request)
+    }
+
+    /// ADR-0028: refuses every write this leader holds, with `hint`, in key order.
+    fn refuse_held_writes(
+        &mut self,
+        context: &mut Context<'_>,
+        hint: Option<NodeId>,
+    ) -> Result<()> {
+        for (_, (held, _)) in std::mem::take(&mut self.held_writes) {
+            let reply = RaftBody::ClientReply {
+                sequence: held.sequence(),
+                applied: false,
+                leader_hint: hint,
+                expired: false,
+            };
+            self.send(context, held.client(), reply)?;
+        }
+        Ok(())
     }
 
     /// ADR-0023 (Figure 6.1): a leader appends the registration; anyone else refuses with its hint.
@@ -1758,6 +1815,7 @@ impl RaftNode {
             context.cancel_timer(QUORUM_TIMER)?;
             context.cancel_timer(TRANSFER_TIMER)?;
             self.transfer_target = None;
+            self.refuse_held_writes(context, None)?;
             if self.pending_change.is_some() {
                 self.abort_change(context, AbortReason::LeadershipLost)?;
             }
@@ -1969,6 +2027,7 @@ impl RaftNode {
                     index,
                     client,
                     session,
+                    evicted: false,
                 });
             }
             let mut verdict = Verdict::Runs;
@@ -1977,10 +2036,25 @@ impl RaftNode {
                 let Some(request) = entry.request() else {
                     return state("A registration entry has the client's request, in no session");
                 };
-                session = self.sessions.register(index, request, entry.time())?;
+                let evicted;
+                (session, evicted) = self.sessions.register(
+                    index,
+                    request,
+                    entry.time(),
+                    self.config.max_sessions,
+                )?;
+                for (gone, client) in evicted {
+                    context.observe(RaftNote::SessionExpired {
+                        index,
+                        client,
+                        session: gone,
+                        evicted: true,
+                    });
+                }
                 if session != index {
                     verdict = Verdict::Duplicate;
                 }
+                self.peak_sessions = self.peak_sessions.max(self.sessions.live());
             } else if let Some(request) = entry.request() {
                 verdict = self.sessions.execute(request, entry.time(), index);
             }
@@ -2064,6 +2138,7 @@ impl RaftNode {
         if let Some(snapshot) = &self.snapshot {
             self.values.clone_from(snapshot.values());
             self.sessions.load(snapshot);
+            self.peak_sessions = self.peak_sessions.max(self.sessions.live());
         }
         self.snapshot_executed = self
             .snapshot

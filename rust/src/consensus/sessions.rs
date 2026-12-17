@@ -7,8 +7,8 @@
 //! and floor, and its last activity, the time of the latest entry applied in it. A registered session can expire;
 //! an implicit one, keyed by the client's node, never does. A request in a registered session this server has no
 //! record of does not run. Each registered session also keeps the number its registration carried and the index of
-//! its latest entry (ADR-0030), so that a copy of its registration opens nothing. The bound on open sessions
-//! (ADR-0030) comes with its milestone (ADR-0041).
+//! its latest entry (ADR-0030), so that a copy of its registration opens nothing, and a registration that would open
+//! one beyond a bound first evicts the least recently used.
 
 use super::snapshot::{RegisteredSession, Snapshot};
 use super::values::RequestId;
@@ -98,20 +98,42 @@ impl Sessions {
         }
     }
 
-    /// Applies the registration entry at `index`, of time `time`, and names the session it uses (ADR-0030): if an
-    /// open session of the same client was opened by a registration with the same number, this is a copy of it,
-    /// which opens nothing and is activity in that session; otherwise it opens session `index`.
-    pub fn register(&mut self, index: i64, registration: RequestId, time: i64) -> Result<i64> {
+    /// Applies the registration entry at `index`, of time `time`, and names the session it uses with the sessions it
+    /// evicted, by client (ADR-0030). If an open session of the same client was opened by a registration with the
+    /// same number, this is a copy of it: it opens nothing and is activity in that session. Otherwise, while `bound`
+    /// sessions or more are open (0 sets no bound), the least recently used is evicted, the open session whose latest
+    /// entry has the lowest index, and then the registration opens session `index`.
+    pub fn register(
+        &mut self,
+        index: i64,
+        registration: RequestId,
+        time: i64,
+        bound: i32,
+    ) -> Result<(i64, BTreeMap<i64, NodeId>)> {
+        let mut evicted = BTreeMap::new();
         for (id, session) in self.registered.iter_mut() {
             if session.client == registration.client()
                 && session.registration == registration.sequence()
             {
                 session.touch(time, index);
-                return Ok(*id);
+                return Ok((*id, evicted));
             }
         }
+        while bound > 0 && self.registered.len() >= bound as usize {
+            let mut least_recent = *self.registered.keys().next().expect("a bound above 0");
+            for (id, session) in &self.registered {
+                if session.last_index < self.registered[&least_recent].last_index {
+                    least_recent = *id;
+                }
+            }
+            let gone = self
+                .registered
+                .remove(&least_recent)
+                .expect("an open session");
+            evicted.insert(least_recent, gone.client);
+        }
         self.open(index, registration, time)?;
-        Ok(index)
+        Ok((index, evicted))
     }
 
     /// Opens session `session`, the index of `registration`'s entry, of time `time`; that entry is its latest.
@@ -150,6 +172,22 @@ impl Sessions {
         expired
     }
 
+    /// ADR-0028: whether this state machine has a record of `request`: it ran, or its number lies below its
+    /// session's floor. A request in a registered session this server has no record of, or one of another client,
+    /// has none.
+    pub fn done(&self, request: RequestId) -> bool {
+        let numbers = if request.session() == 0 {
+            self.implicit.get(&request.client())
+        } else {
+            self.registered
+                .get(&request.session())
+                .filter(|session| session.client == request.client())
+                .map(|session| &session.numbers)
+        };
+        numbers.is_some_and(|numbers| {
+            request.sequence() < numbers.floor || numbers.executed.contains(&request.sequence())
+        })
+    }
     /// Each client's executed numbers at or above its floor in its implicit session, as a snapshot keeps them.
     pub fn executed(&self) -> BTreeMap<NodeId, BTreeSet<i64>> {
         self.implicit
@@ -271,7 +309,10 @@ mod tests {
     #[test]
     fn a_registration_opens_the_session_its_index_names() {
         let mut sessions = Sessions::default();
-        assert_eq!(4, sessions.register(4, registration(7, 1), 30).unwrap());
+        assert_eq!(
+            4,
+            sessions.register(4, registration(7, 1), 30, 0).unwrap().0
+        );
         assert_eq!(1, sessions.live());
         assert_eq!(Verdict::Runs, sessions.execute(request(7, 2, 4), 35, 5));
         assert_eq!(
@@ -286,25 +327,31 @@ mod tests {
     fn a_request_in_an_unknown_or_foreign_session_does_not_run() {
         let mut sessions = Sessions::default();
         assert_eq!(Verdict::Expired, sessions.execute(request(7, 1, 4), 10, 5));
-        sessions.register(4, registration(8, 1), 10).unwrap();
+        sessions.register(4, registration(8, 1), 10, 0).unwrap();
         assert_eq!(Verdict::Expired, sessions.execute(request(7, 1, 4), 10, 5));
     }
 
     #[test]
     fn a_copy_of_a_registration_opens_nothing() {
         let mut sessions = Sessions::default();
-        sessions.register(4, registration(7, 1), 30).unwrap();
-        assert_eq!(4, sessions.register(9, registration(7, 1), 50).unwrap());
+        sessions.register(4, registration(7, 1), 30, 0).unwrap();
+        assert_eq!(
+            4,
+            sessions.register(9, registration(7, 1), 50, 0).unwrap().0
+        );
         assert_eq!(1, sessions.live());
-        assert_eq!(9, sessions.register(9, registration(7, 2), 50).unwrap());
-        assert!(sessions.register(9, registration(8, 1), 50).is_err());
+        assert_eq!(
+            9,
+            sessions.register(9, registration(7, 2), 50, 0).unwrap().0
+        );
+        assert!(sessions.register(9, registration(8, 1), 50, 0).is_err());
     }
 
     #[test]
     fn sessions_last_active_before_time_minus_timeout_expire() {
         let mut sessions = Sessions::default();
-        sessions.register(2, registration(6, 1), 40).unwrap();
-        sessions.register(3, registration(7, 1), 40).unwrap();
+        sessions.register(2, registration(6, 1), 40, 0).unwrap();
+        sessions.register(3, registration(7, 1), 40, 0).unwrap();
         sessions.execute(request(6, 2, 2), 61, 4);
         // At 100 with a timeout of 60 nothing is older than 40.
         assert!(sessions.expire(100, 60).is_empty());
@@ -318,7 +365,7 @@ mod tests {
     #[test]
     fn a_snapshot_keeps_registered_sessions() {
         let mut sessions = Sessions::default();
-        sessions.register(2, registration(6, 1), 40).unwrap();
+        sessions.register(2, registration(6, 1), 40, 0).unwrap();
         sessions.execute(request(6, 3, 2), 45, 3);
         sessions.execute(request(9, 1, 0), 46, 4);
         let snapshot = Snapshot::new(4, 1, BTreeMap::new(), sessions.executed(), 4, None, 46)

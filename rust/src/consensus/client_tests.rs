@@ -1,7 +1,7 @@
 //! Tests ported from Java's `RaftClientTest` (R6, ADR-0016; R7, reads at the leader, ADR-0018): one real client (n4)
 //! against scripted servers n1 to n3 that answer by plan, every link of latency 1; R11 adds the cases for windows,
-//! floors, and follower reads (ADR-0022). The cases for FIFO order, sessions, and serializable reads come with the
-//! milestones that port those features (ADR-0041).
+//! floors, and follower reads (ADR-0022); R15 FIFO order (ADR-0028). The cases for sessions and serializable reads
+//! come with the milestones that port those features (ADR-0041).
 
 use super::client::Client;
 use super::tests::{Peer, Planned};
@@ -397,6 +397,7 @@ fn validates_its_setup_and_what_reaches_it() {
                 1,
                 N4,
                 RaftBody::ClientRequest {
+                    after: 0,
                     session: 0,
                     sequence: 1,
                     command: "x".into(),
@@ -1191,4 +1192,395 @@ mod scenario {
         }
         assert!(client::stored_on_majority(&exact, "x=1").unwrap());
     }
+}
+
+#[test]
+fn a_fifo_write_names_its_outstanding_predecessor_and_skips_reads() {
+    // ADR-0028: a window of 3 sends a, the read, and b at t=1; b names a, the write before it, skipping the read. a's
+    // success (t=3) frees a slot for c, which names b. b's timer fires at t=6: its retry, at n2 by t=7, names none,
+    // a having succeeded.
+    let ordered = policy(Mode::ExactlyOnce)
+        .with_window(3)
+        .unwrap()
+        .with_fifo(true)
+        .unwrap();
+    let mut s = setup(
+        4,
+        RaftClient::new(&SERVERS, &["a", "?x", "b", "c"], ordered).unwrap(),
+        vec![(N1, vec![(2, N4, applied(1, N1))])],
+    );
+    s.run_until(8).unwrap();
+    assert_eq!(
+        strings(&[
+            "n1 t=2 ClientRequest[sequence=1, command=a, floor=1]",
+            "n1 t=2 ClientQuery[sequence=2, key=x, mode=READ_INDEX]",
+            "n1 t=2 ClientRequest[sequence=3, command=b, floor=1, after=1]",
+            "n1 t=4 ClientRequest[sequence=4, command=c, floor=3, after=3]",
+            "n2 t=7 ClientQuery[sequence=5, key=x, mode=READ_INDEX]",
+            "n2 t=7 ClientRequest[sequence=3, command=b, floor=3]"
+        ]),
+        s.requests()
+    );
+    // A window of 1 never names one.
+    let one = policy(Mode::ExactlyOnce).with_fifo(true).unwrap();
+    let mut single = setup(
+        4,
+        RaftClient::new(&SERVERS, &["a", "b"], one).unwrap(),
+        vec![(N1, vec![(2, N4, applied(1, N1))])],
+    );
+    single.run_until(4).unwrap();
+    assert_eq!(
+        strings(&[
+            "n1 t=2 ClientRequest[sequence=1, command=a]",
+            "n1 t=4 ClientRequest[sequence=2, command=b]"
+        ]),
+        single.requests()
+    );
+}
+
+// R16 (ADR-0030): retried registrations and keep-alives, as Java's `SessionClientTest`.
+
+fn to4(at: i64, body: RaftBody) -> Planned {
+    (at, N4, body)
+}
+
+fn registered(sequence: i64, session: i64, leader: NodeId) -> RaftBody {
+    RaftBody::RegisterReply {
+        sequence,
+        session,
+        leader_hint: Some(leader),
+    }
+}
+
+fn session_expired(sequence: i64, leader: NodeId) -> RaftBody {
+    RaftBody::ClientReply {
+        expired: true,
+        sequence,
+        applied: false,
+        leader_hint: Some(leader),
+    }
+}
+
+fn command(command: &str) -> RaftBody {
+    RaftBody::ClientCommand {
+        command: command.into(),
+    }
+}
+
+/// An exactly-once client from t=1 with a retry timeout of 10, a keep-alive every 5 ticks, and retried session
+/// requests, stopping after an expiry; `window` writes at once.
+fn retried_client(window: i32, after_expiry: AfterExpiry, commands: &[&str]) -> RaftClient {
+    let policy = ClientPolicy::of(Mode::ExactlyOnce, 1, 10)
+        .unwrap()
+        .with_window(window)
+        .unwrap()
+        .with_session(Some(
+            SessionPolicy::new(5, after_expiry)
+                .unwrap()
+                .with_retries(true),
+        ))
+        .unwrap();
+    RaftClient::new(&SERVERS, commands, policy).unwrap()
+}
+
+#[test]
+fn a_retried_registration_keeps_its_number() {
+    let client = RaftClient::new(
+        &SERVERS,
+        &["x=1", "x=2"],
+        ClientPolicy::of(Mode::ExactlyOnce, 1, 10)
+            .unwrap()
+            .with_session(Some(
+                SessionPolicy::new(0, AfterExpiry::Stop)
+                    .unwrap()
+                    .with_retries(true),
+            ))
+            .unwrap(),
+    )
+    .unwrap();
+    let mut s = setup(
+        4,
+        client,
+        vec![
+            (
+                N1,
+                vec![
+                    to4(
+                        2,
+                        RaftBody::RegisterReply {
+                            sequence: 1,
+                            session: 0,
+                            leader_hint: Some(N2),
+                        },
+                    ),
+                    to4(
+                        5,
+                        RaftBody::RegisterReply {
+                            sequence: 1,
+                            session: 0,
+                            leader_hint: Some(N1),
+                        },
+                    ),
+                ],
+            ),
+            (N2, vec![to4(16, registered(1, 5, N2))]),
+            (
+                N3,
+                vec![to4(14, registered(1, 7, N3)), to4(16, applied(2, N3))],
+            ),
+        ],
+    );
+    s.run_until(19).unwrap();
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=2 RegisterClient[sequence=1]",
+            "n2 t=4 RegisterClient[sequence=1]",
+            "n3 t=14 RegisterClient[sequence=1]",
+            "n3 t=16 ClientRequest[sequence=2, command=x=1, session=7]",
+            "n3 t=18 ClientRequest[sequence=3, command=x=2, session=7]",
+        ])
+    );
+    assert_eq!(
+        s.notes(),
+        strings(&[
+            "t=15 SessionOpened[session=7, attempts=3]",
+            "t=17 CommandCompleted[command=x=1, attempts=1]",
+        ])
+    );
+    assert_eq!(7, s.client.borrow().session());
+}
+
+#[test]
+fn a_retried_client_registering_again_takes_a_new_number() {
+    let mut s = setup(
+        4,
+        retried_client(1, AfterExpiry::Reregister, &["x=1"]),
+        vec![(
+            N1,
+            vec![
+                to4(2, registered(1, 3, N1)),
+                to4(4, session_expired(2, N1)),
+                to4(6, registered(3, 9, N1)),
+            ],
+        )],
+    );
+    s.run_until(7).unwrap();
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=2 RegisterClient[sequence=1]",
+            "n1 t=4 ClientRequest[sequence=2, command=x=1, session=3]",
+            "n1 t=6 RegisterClient[sequence=3]",
+        ])
+    );
+    s.run_until(9).unwrap();
+    assert_eq!(
+        s.requests()[3],
+        "n1 t=8 ClientRequest[sequence=4, command=x=1, session=9]"
+    );
+    assert_eq!(
+        s.notes()[..3],
+        strings(&[
+            "t=3 SessionOpened[session=3, attempts=1]",
+            "t=5 SessionLost[session=3]",
+            "t=7 SessionOpened[session=9, attempts=1]",
+        ])
+    );
+}
+
+#[test]
+fn a_retried_keep_alive_is_sent_again_until_answered() {
+    let mut s = setup(
+        4,
+        retried_client(1, AfterExpiry::Stop, &[]),
+        vec![
+            (
+                N1,
+                vec![to4(2, registered(1, 2, N1)), to4(18, refused(2, Some(N3)))],
+            ),
+            (N2, vec![to4(19, refused(2, Some(N3)))]),
+            (N3, vec![to4(21, applied(2, N3))]),
+        ],
+    );
+    s.run_until(25).unwrap();
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=2 RegisterClient[sequence=1]",
+            "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
+            "n2 t=19 ClientRequest[sequence=2, command=keepalive, session=2]",
+            "n3 t=21 ClientRequest[sequence=2, command=keepalive, session=2]",
+            "n3 t=24 ClientRequest[sequence=3, command=keepalive, session=2]",
+        ])
+    );
+    assert_eq!(
+        s.timers(),
+        strings(&[
+            "t=1 start",
+            "t=8 keepalive",
+            "t=13 keepalive",
+            "t=18 keepalive-retry",
+            "t=18 keepalive",
+            "t=23 keepalive",
+        ])
+    );
+}
+
+/// ADR-0030 item 5: a late success makes the leader that applied the keep-alive the guess.
+#[test]
+fn a_retried_keep_alives_success_makes_its_leader_the_guess() {
+    let mut s = setup(
+        4,
+        retried_client(1, AfterExpiry::Stop, &[]),
+        vec![(
+            N1,
+            vec![to4(2, registered(1, 2, N1)), to4(19, applied(2, N1))],
+        )],
+    );
+    s.run_until(25).unwrap();
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=2 RegisterClient[sequence=1]",
+            "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
+            "n1 t=24 ClientRequest[sequence=3, command=keepalive, session=2]",
+            "n2 t=19 ClientRequest[sequence=2, command=keepalive, session=2]",
+        ])
+    );
+}
+
+#[test]
+fn a_retried_keep_alive_holds_the_floor_until_a_success() {
+    let mut s = setup(
+        4,
+        retried_client(2, AfterExpiry::Stop, &[]),
+        vec![(
+            N1,
+            vec![to4(2, registered(1, 2, N1)), to4(9, applied(2, N1))],
+        )],
+    );
+    s.network
+        .schedule_input(SimTime::at(9), N4, command("x=1"))
+        .unwrap();
+    s.network
+        .schedule_input(SimTime::at(11), N4, command("x=2"))
+        .unwrap();
+    s.run_until(13).unwrap();
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=2 RegisterClient[sequence=1]",
+            "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
+            "n1 t=10 ClientRequest[sequence=3, command=x=1, session=2, floor=2]",
+            "n1 t=12 ClientRequest[sequence=4, command=x=2, session=2, floor=3]",
+        ])
+    );
+}
+
+/// Retried, a refused keep-alive goes at once to the hint and may still be appended, so it still holds the floor.
+#[test]
+fn a_refused_retried_keep_alive_still_holds_the_floor() {
+    let mut s = setup(
+        4,
+        retried_client(2, AfterExpiry::Stop, &[]),
+        vec![(
+            N1,
+            vec![to4(2, registered(1, 2, N1)), to4(9, refused(2, Some(N2)))],
+        )],
+    );
+    s.network
+        .schedule_input(SimTime::at(11), N4, command("x=1"))
+        .unwrap();
+    s.run_until(13).unwrap();
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=2 RegisterClient[sequence=1]",
+            "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
+            "n2 t=11 ClientRequest[sequence=2, command=keepalive, session=2]",
+            "n2 t=12 ClientRequest[sequence=3, command=x=1, session=2, floor=2]",
+        ])
+    );
+}
+
+#[test]
+fn a_refused_retried_keep_alive_goes_to_the_hint() {
+    let mut s = setup(
+        4,
+        retried_client(1, AfterExpiry::Stop, &[]),
+        vec![
+            (
+                N1,
+                vec![to4(2, registered(1, 2, N1)), to4(9, refused(2, Some(N3)))],
+            ),
+            (N3, vec![to4(11, applied(2, N3))]),
+        ],
+    );
+    s.run_until(15).unwrap();
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=2 RegisterClient[sequence=1]",
+            "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
+            "n3 t=11 ClientRequest[sequence=2, command=keepalive, session=2]",
+            "n3 t=14 ClientRequest[sequence=3, command=keepalive, session=2]",
+        ])
+    );
+    assert_eq!(
+        s.timers(),
+        strings(&["t=1 start", "t=8 keepalive", "t=13 keepalive"])
+    );
+}
+
+/// ADR-0030 item 5: the retry timer sends the keep-alive to the server after the one it went to.
+#[test]
+fn the_keep_alive_retry_timer_moves_on_from_where_it_went() {
+    let mut s = setup(
+        4,
+        retried_client(2, AfterExpiry::Stop, &[]),
+        vec![
+            (
+                N1,
+                vec![to4(2, registered(1, 2, N1)), to4(10, refused(3, Some(N3)))],
+            ),
+            (N3, vec![to4(12, applied(3, N3))]),
+        ],
+    );
+    s.network
+        .schedule_input(SimTime::at(9), N4, command("x=1"))
+        .unwrap();
+    s.run_until(20).unwrap();
+    assert_eq!(
+        s.requests(),
+        strings(&[
+            "n1 t=2 RegisterClient[sequence=1]",
+            "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2]",
+            "n1 t=10 ClientRequest[sequence=3, command=x=1, session=2, floor=2]",
+            "n2 t=19 ClientRequest[sequence=2, command=keepalive, session=2]",
+            "n3 t=12 ClientRequest[sequence=3, command=x=1, session=2, floor=2]",
+        ])
+    );
+}
+
+#[test]
+fn an_expired_keep_alive_is_not_retried() {
+    let mut s = setup(
+        4,
+        retried_client(1, AfterExpiry::Stop, &[]),
+        vec![(
+            N1,
+            vec![to4(2, registered(1, 2, N1)), to4(9, session_expired(2, N1))],
+        )],
+    );
+    s.run_until(30).unwrap();
+    assert_eq!(
+        s.notes(),
+        strings(&[
+            "t=3 SessionOpened[session=2, attempts=1]",
+            "t=10 SessionLost[session=2]",
+        ])
+    );
+    assert_eq!(s.timers(), strings(&["t=1 start", "t=8 keepalive"]));
+    assert!(s.client.borrow().stopped());
 }

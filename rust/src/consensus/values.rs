@@ -75,16 +75,19 @@ impl fmt::Display for RaftState {
 /// A client request's identity (ADR-0016): its client and number, and since ADR-0022 the client's acknowledged
 /// `floor` when it sent this copy: the lowest number among its writes still without a success reply, or 0 for none.
 /// Since ADR-0023 a request names its client's registered `session`, the index of its registration entry, or 0 for
-/// the implicit session every client has. It prints as `n7#3, session=2, floor=2`, each part only when set;
-/// [`RequestId::identity`] names the request itself, whatever floor a copy carried. Predecessors (ADR-0028) and seen
-/// indexes (ADR-0036) come with the milestones that port them (ADR-0041); until then each is Java's 0 or empty, which
-/// its `toString` omits. The order is Java's: client, session, number, then floor.
+/// the implicit session every client has. Since ADR-0028 a request from a client with FIFO order may name, in
+/// `after`, the number of the client's write just before it, in the same session: its [`RequestId::predecessor`]. It
+/// prints as `n7#3, session=2, floor=2, after=2`, each part only when set; [`RequestId::identity`] names the request
+/// itself, whatever floor and predecessor a copy carried. Seen indexes (ADR-0036) come with the milestone that ports
+/// them (ADR-0041); until then each is Java's empty, which its `toString` omits. The order is Java's: client,
+/// session, number, floor, then predecessor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct RequestId {
     client: NodeId,
     session: i64,
     sequence: i64,
     floor: i64,
+    after: i64,
 }
 
 impl RequestId {
@@ -104,6 +107,18 @@ impl RequestId {
         floor: i64,
         session: i64,
     ) -> Result<RequestId> {
+        RequestId::naming(client, sequence, floor, session, 0)
+    }
+
+    /// A request that names the client's write before it, `after`, or 0 for none (ADR-0028), with Java's checks in
+    /// its order.
+    pub fn naming(
+        client: NodeId,
+        sequence: i64,
+        floor: i64,
+        session: i64,
+        after: i64,
+    ) -> Result<RequestId> {
         if sequence < 1 {
             return argument("Sequence numbers start at 1");
         }
@@ -113,11 +128,29 @@ impl RequestId {
                 "A session is 0 (implicit) or the index that registered it, not {session}"
             ));
         }
+        require_after(sequence, floor, after)?;
         Ok(RequestId {
             client,
             session,
             sequence,
             floor,
+            after,
+        })
+    }
+
+    /// The number of the write this copy names as the one before it, or 0 for none (ADR-0028).
+    pub fn after(&self) -> i64 {
+        self.after
+    }
+
+    /// ADR-0028: the write this copy names as the one before it, as its identity; `None` when it names none.
+    pub fn predecessor(&self) -> Option<RequestId> {
+        (self.after != 0).then_some(RequestId {
+            client: self.client,
+            session: self.session,
+            sequence: self.after,
+            floor: 0,
+            after: 0,
         })
     }
 
@@ -139,10 +172,30 @@ impl RequestId {
         self.floor
     }
 
-    /// The request itself, whatever floor this copy carried: client, session, and number.
+    /// The request itself, whatever floor and predecessor this copy carried: client, session, and number.
     pub fn identity(&self) -> RequestId {
-        RequestId { floor: 0, ..*self }
+        RequestId {
+            floor: 0,
+            after: 0,
+            ..*self
+        }
     }
+}
+
+/// ADR-0028's checks on a predecessor, shared by requests and their identities.
+fn require_after(sequence: i64, floor: i64, after: i64) -> Result<()> {
+    if after < 0 {
+        return argument(format!(
+            "A request names no earlier write (0) or its number, not {after} (ADR-0028)"
+        ));
+    }
+    if after > 0 && (after >= sequence || floor < 1 || floor > after) {
+        return argument(format!(
+            "A request that names write {after} needs a lower number than its {sequence} and a floor from 1 to \
+             {after}, not {floor} (ADR-0028)"
+        ));
+    }
+    Ok(())
 }
 
 fn require_floor(sequence: i64, floor: i64) -> Result<()> {
@@ -162,6 +215,9 @@ impl fmt::Display for RequestId {
         }
         if self.floor != 0 {
             write!(f, ", floor={}", self.floor)?;
+        }
+        if self.after != 0 {
+            write!(f, ", after={}", self.after)?;
         }
         Ok(())
     }
@@ -842,12 +898,14 @@ pub enum RaftNote {
         time: i64,
     },
     /// A server expired `client`'s registered `session` just before applying the entry at `index` (ADR-0023): its
-    /// last activity was earlier than that entry's time minus the session timeout. Evictions (ADR-0030) come with
-    /// their milestone.
+    /// last activity was earlier than that entry's time minus the session timeout. Since ADR-0030 a session can also
+    /// be `evicted`: the entry at `index` is a registration that found `max_sessions` registered sessions open, and
+    /// this one was the least recently used. Printed only when set.
     SessionExpired {
         index: i64,
         client: NodeId,
         session: i64,
+        evicted: bool,
     },
     /// A client's registration opened `session` after `attempts` requests (ADR-0023).
     SessionOpened {
@@ -902,6 +960,9 @@ pub enum RaftNote {
     },
     /// A client's read was answered (ADR-0018).
     QueryAnswered(QueryAnswered),
+    /// A leader held a client's write back until the write it names reaches its log (ADR-0028); build it with
+    /// [`request_held`].
+    RequestHeld(RequestId),
     /// A leader of `term` began handing its leadership to `target` (ADR-0019).
     TransferStarted {
         term: i64,
@@ -932,6 +993,16 @@ pub enum RaftNote {
         index: i64,
         term: i64,
     },
+}
+
+/// A held-write note, with the Java record's check: only a write that names the one before it is held (ADR-0028).
+pub fn request_held(request: RequestId) -> Result<RaftNote> {
+    if request.after() == 0 {
+        return argument(format!(
+            "Only a write that names the one before it is held: {request}"
+        ));
+    }
+    Ok(RaftNote::RequestHeld(request))
 }
 
 /// Which of the three snapshot notes (ADR-0020).
@@ -1049,9 +1120,11 @@ impl fmt::Display for RaftNote {
                 index,
                 client,
                 session,
+                evicted,
             } => write!(
                 f,
-                "SessionExpired[index={index}, client={client}, session={session}]"
+                "SessionExpired[index={index}, client={client}, session={session}{}]",
+                if *evicted { ", evicted=true" } else { "" }
             ),
             RaftNote::SessionOpened { session, attempts } => {
                 write!(f, "SessionOpened[session={session}, attempts={attempts}]")
@@ -1098,6 +1171,7 @@ impl fmt::Display for RaftNote {
                 write!(f, "CommandAbandoned[command={command}]")
             }
             RaftNote::QueryAnswered(answered) => write!(f, "{answered}"),
+            RaftNote::RequestHeld(request) => write!(f, "RequestHeld[request={request}]"),
             RaftNote::TransferStarted { term, target } => {
                 write!(f, "TransferStarted[term={term}, target={target}]")
             }
@@ -1163,12 +1237,14 @@ pub enum RaftBody {
         command: String,
     },
     /// A client on the network asks for a write (ADR-0016), with its acknowledged floor, 0 for none (ADR-0022), in
-    /// its registered session, 0 for none (ADR-0023); predecessors and seen indexes come later (ADR-0041).
+    /// its registered session, 0 for none (ADR-0023), naming with FIFO order the client's previous write while that
+    /// has no success, 0 for none (ADR-0028); seen indexes come later (ADR-0041).
     ClientRequest {
         sequence: i64,
         command: String,
         floor: i64,
         session: i64,
+        after: i64,
     },
     /// A server's answer to a client request: applied by the leader that names itself, or refused with the leader
     /// the server knows. `expired` (ADR-0023) is Figure 6.1's `SESSION_EXPIRED`: the leader that appended the
@@ -1367,6 +1443,7 @@ impl RaftBody {
                 command,
                 floor,
                 session,
+                after,
             } => {
                 if *sequence < 1 {
                     return argument("Sequence numbers start at 1");
@@ -1382,6 +1459,10 @@ impl RaftBody {
                 }
                 if command == KEEPALIVE && *session == 0 {
                     return argument("Only a registered client keeps its session alive");
+                }
+                require_after(*sequence, *floor, *after)?;
+                if *after > 0 && command == KEEPALIVE {
+                    return argument("A keep-alive names no earlier write (ADR-0028)");
                 }
             }
             RaftBody::ClientReply {
@@ -1514,6 +1595,7 @@ impl fmt::Display for RaftBody {
                 command,
                 floor,
                 session,
+                after,
             } => {
                 write!(f, "ClientRequest[sequence={sequence}, command={command}")?;
                 if *session != 0 {
@@ -1521,6 +1603,9 @@ impl fmt::Display for RaftBody {
                 }
                 if *floor != 0 {
                     write!(f, ", floor={floor}")?;
+                }
+                if *after != 0 {
+                    write!(f, ", after={after}")?;
                 }
                 write!(f, "]")
             }

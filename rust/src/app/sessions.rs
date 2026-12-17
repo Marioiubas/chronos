@@ -10,8 +10,9 @@
 //! - four visitors register at t=40, 60, 80, and 100, write three commands each, and go quiet.
 //!
 //! The run ends at [`HORIZON`]. Unless a configuration names one, the session timeout is [`EXPIRY`]. The steady
-//! client and the visitors register again after an expiry. Ported from `SessionsScenario`; retried registrations and
-//! keep-alives and a bound on open sessions (ADR-0030) come with that milestone (ADR-0041).
+//! client and the visitors register again after an expiry. With `retried`, every client retries its registration and
+//! keep-alives like an exactly-once write, and a configuration's `max_sessions` bounds the sessions a server keeps
+//! open, evicting the least recently used (ADR-0030). Ported from `SessionsScenario` (ADR-0041).
 
 use super::client;
 use super::client_metrics;
@@ -58,9 +59,11 @@ fn client(servers: &[NodeId], operations: &[String], policy: ClientPolicy) -> Re
     RaftClient::new(servers, &operations, policy)
 }
 
-/// Runs with `config`'s session timeout as it is: 0 never expires a session.
+/// Runs with `config`'s session timeout and bound as they are: 0 never expires a session. With `retried`, every
+/// client retries its registration and keep-alives like an exactly-once write (ADR-0030).
 pub fn run(
     after_expiry: AfterExpiry,
+    retried: bool,
     nodes: i32,
     mesh: &Mesh,
     config: RaftConfig,
@@ -72,8 +75,9 @@ pub fn run(
         ));
     }
     let servers: Vec<NodeId> = (1..=nodes as u32).map(NodeId::of).collect();
-    let keeping_alive = SessionPolicy::new(KEEP_ALIVE, AfterExpiry::Reregister)?;
-    let quiet = SessionPolicy::new(0, AfterExpiry::Reregister)?;
+    let keeping_alive =
+        SessionPolicy::new(KEEP_ALIVE, AfterExpiry::Reregister)?.with_retries(retried);
+    let quiet = SessionPolicy::new(0, AfterExpiry::Reregister)?.with_retries(retried);
     let start = REGISTER_AT.ticks() as i64;
     let mut clients = BTreeMap::new();
     let steady = NodeId::of(nodes as u32 + 1);
@@ -88,7 +92,10 @@ pub fn run(
         client(
             &servers,
             &writes,
-            policy(start, SessionPolicy::new(KEEP_ALIVE, after_expiry)?)?,
+            policy(
+                start,
+                SessionPolicy::new(KEEP_ALIVE, after_expiry)?.with_retries(retried),
+            )?,
         )?,
     );
     for (visitor, at) in VISITORS_AT.iter().enumerate() {
@@ -132,16 +139,26 @@ pub fn run(
 }
 
 /// The trace, per-node states, and a summary: the cut-off client's commands and session, and the sessions opened,
-/// expired, and still open.
+/// expired, and still open; with retried requests or a bound (ADR-0030), the registrations applied as copies and the
+/// sessions evicted, at their peak, and lost too.
 pub fn render(
     after_expiry: AfterExpiry,
+    retried: bool,
     mesh: &Mesh,
     config: RaftConfig,
     conditions: NetworkConditions,
 ) -> Result<Vec<String>> {
-    let run = run(after_expiry, NODES, mesh, config, conditions)?;
+    let run = run(after_expiry, retried, NODES, mesh, config, conditions)?;
     let cluster = &run.cluster;
-    let scenario = raft::name(&format!("{NAME}-{}", after_expiry.label()), &config, mesh);
+    let scenario = raft::name(
+        &format!(
+            "{NAME}-{}{}",
+            after_expiry.label(),
+            if retried { "-retried" } else { "" }
+        ),
+        &config,
+        mesh,
+    );
     let mut lines = raft::body(&scenario, cluster, run.events)?;
     let fates: Vec<String> = ["x=5", "y=1", "z=1"]
         .iter()
@@ -158,12 +175,29 @@ pub fn render(
         let cut_off = &clients[&run.cut_off];
         (cut_off.session(), cut_off.stopped())
     };
+    let retention = if retried || config.max_sessions > 0 {
+        format!(
+            " copies={} evicted={} peak={} lost={}",
+            client_metrics::duplicate_registrations(cluster),
+            client_metrics::sessions_evicted(cluster),
+            client_metrics::sessions_peak(cluster)?,
+            client_metrics::sessions_lost(cluster)
+        )
+    } else {
+        String::new()
+    };
     lines.push(format!(
-        "# sessions client={} policy={} expiry={} commands={} session={} registrations={} expired={} \
-         expired-replies={} live={} duplicates={} leaders={} converged={} {}",
+        "# sessions client={} policy={}{} expiry={}{} commands={} session={} registrations={} expired={} \
+         expired-replies={} live={}{retention} duplicates={} leaders={} converged={} {}",
         run.cut_off,
         after_expiry.label(),
+        if retried { " retried=on" } else { "" },
         config.session_timeout,
+        if config.max_sessions > 0 {
+            format!(" maxsessions={}", config.max_sessions)
+        } else {
+            String::new()
+        },
         fates.join(","),
         if stopped {
             "stopped".to_string()
@@ -194,6 +228,7 @@ mod tests {
     fn the_demo_needs_three_servers() {
         let error = run(
             AfterExpiry::Stop,
+            false,
             2,
             &Mesh::uniform(raft::LATENCY).unwrap(),
             raft::config(),
@@ -211,6 +246,7 @@ mod tests {
     fn without_a_timeout_no_session_expires_and_every_command_runs_once() {
         let run = run(
             AfterExpiry::Stop,
+            false,
             NODES,
             &Mesh::uniform(raft::LATENCY).unwrap(),
             raft::config(),

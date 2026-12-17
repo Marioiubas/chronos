@@ -2116,6 +2116,7 @@ fn from_client(term: i64, command: &str, sequence: i64) -> LogEntry {
 
 fn client_request(sequence: i64, command: &str) -> RaftBody {
     RaftBody::ClientRequest {
+        after: 0,
         session: 0,
         sequence,
         command: command.to_string(),
@@ -6297,6 +6298,7 @@ fn requests_check_and_print_their_floor() {
                 "A floor is 0 (none) or between 1 and the sequence number {sequence}, not {floor}"
             ))),
             RaftBody::ClientRequest {
+                after: 0,
                 session: 0,
                 sequence,
                 command: "x=1".into(),
@@ -6308,6 +6310,7 @@ fn requests_check_and_print_their_floor() {
     assert_eq!(
         "ClientRequest[sequence=3, command=x=1, floor=2]",
         RaftBody::ClientRequest {
+            after: 0,
             session: 0,
             sequence: 3,
             command: "x=1".into(),
@@ -6494,7 +6497,8 @@ fn session_values_print_as_in_java() {
         RaftNote::SessionExpired {
             index: 30,
             client: NodeId::of(8),
-            session: 4
+            session: 4,
+            evicted: false
         }
         .to_string()
     );
@@ -6608,6 +6612,7 @@ fn session_values_check_as_in_java() {
                 sequence: 1,
                 command: KEEPALIVE.into(),
                 floor: 0,
+                after: 0,
                 session: 0
             }
             .checked()
@@ -6666,5 +6671,527 @@ fn lease_answers_print_and_check_as_in_java() {
     assert_eq!(
         "QueryAnswered[key=x, value=null, index=4, mode=LEASE, invokedAt=55, attempts=1, lease=true]",
         leased.to_string()
+    );
+}
+
+/// ADR-0028's values: `after` is printed only when set and checked as Java checks it; identities drop it.
+#[test]
+fn fifo_values_print_and_check_as_in_java() {
+    let request = RequestId::naming(N4, 5, 3, 0, 4).unwrap();
+    assert_eq!(request.to_string(), "n4#5, floor=3, after=4");
+    assert_eq!(request.identity().to_string(), "n4#5");
+    assert_eq!(request.predecessor(), Some(RequestId::new(N4, 4).unwrap()));
+    assert_eq!(RequestId::with_floor(N4, 5, 3).unwrap().predecessor(), None);
+    let in_session = RequestId::naming(N4, 7, 6, 2, 6).unwrap();
+    assert_eq!(in_session.to_string(), "n4#7, session=2, floor=6, after=6");
+    assert_eq!(in_session.predecessor().unwrap().session(), 2);
+    for (sequence, floor, after) in [(5, 3, 5), (5, 0, 4), (5, 4, 3), (5, 3, -1)] {
+        assert!(
+            RequestId::naming(N4, sequence, floor, 0, after).is_err(),
+            "{sequence} {floor} {after}"
+        );
+    }
+    let body = |after| RaftBody::ClientRequest {
+        sequence: 5,
+        command: "x=1".into(),
+        floor: 3,
+        session: 0,
+        after,
+    };
+    assert_eq!(
+        body(4).to_string(),
+        "ClientRequest[sequence=5, command=x=1, floor=3, after=4]"
+    );
+    assert_eq!(
+        body(0).to_string(),
+        "ClientRequest[sequence=5, command=x=1, floor=3]"
+    );
+    assert!(body(5).checked().is_err());
+    let keep_alive = RaftBody::ClientRequest {
+        sequence: 5,
+        command: KEEPALIVE.into(),
+        floor: 3,
+        session: 2,
+        after: 4,
+    };
+    assert_eq!(
+        keep_alive.checked().map(|_| ()),
+        Err(Error::Argument(
+            "A keep-alive names no earlier write (ADR-0028)".into()
+        ))
+    );
+    assert_eq!(
+        request_held(request).unwrap().to_string(),
+        "RequestHeld[request=n4#5, floor=3, after=4]"
+    );
+    assert!(request_held(request.identity()).is_err());
+}
+
+/// ADR-0028's monitor check: an incarnation runs a write that names another only after running that one.
+#[test]
+fn the_monitor_catches_a_write_run_before_the_one_it_follows() {
+    let applied = |tick, index, request: RequestId| {
+        observed(
+            tick,
+            1,
+            RaftNote::Applied {
+                expired: false,
+                time: 0,
+                index,
+                term: 1,
+                command: "a".into(),
+                request: Some(request),
+                duplicate: false,
+                membership: None,
+            },
+        )
+    };
+    let first = RequestId::with_floor(N4, 1, 1).unwrap();
+    let second = RequestId::naming(N4, 2, 1, 0, 1).unwrap();
+    assert_eq!(
+        violations(&[applied(1, 1, second)], 3),
+        strings(&["t=1 n1: executed request n4#2 at index 1 before the request it follows, n4#1"])
+    );
+    assert!(violations(&[applied(1, 1, first), applied(2, 2, second)], 3).is_empty());
+}
+
+// R16 (ADR-0030): registrations that are not run twice while their session is open, and a bound on open sessions that
+// evicts the least recently used, on n1 leading alone with scripted clients, as Java's `SessionRetentionTest`.
+
+fn register_at(at: i64, sequence: i64) -> Planned {
+    (at, N1, RaftBody::RegisterClient { sequence })
+}
+
+fn request_in(at: i64, sequence: i64, command: &str, session: i64) -> Planned {
+    (
+        at,
+        N1,
+        RaftBody::ClientRequest {
+            sequence,
+            command: command.into(),
+            floor: 0,
+            session,
+            after: 0,
+        },
+    )
+}
+
+/// n1 alone in its membership, so it leads from t=6; n2..n`size` are scripted clients.
+fn alone(size: i32, config: RaftConfig, plans: Vec<(NodeId, Vec<Planned>)>) -> Cluster {
+    cluster_of(size, &[N1], config, vec![], plans)
+}
+
+fn bounded(sessions: i32, timeout: i64) -> RaftConfig {
+    let mut config = prompt();
+    config.max_sessions = sessions;
+    config.session_timeout = timeout;
+    config.checked().unwrap()
+}
+
+/// n1's applied entries, without their times.
+fn applied_entries(c: &Cluster) -> Vec<String> {
+    c.observed(applied_notes)
+        .into_iter()
+        .map(|line| line[line.find(' ').unwrap() + 1..].to_string())
+        .collect()
+}
+
+fn expiries(c: &Cluster) -> Vec<String> {
+    c.observed(|note| matches!(note, RaftNote::SessionExpired { .. }))
+}
+
+fn received_kind(c: &Cluster, peer: NodeId, kind: &str) -> Vec<String> {
+    c.received(peer)
+        .into_iter()
+        .filter(|line| line.contains(&format!(" {kind}[")))
+        .collect()
+}
+
+#[test]
+fn a_copy_of_a_registration_opens_nothing_while_its_session_is_open() {
+    let mut c = alone(
+        4,
+        prompt(),
+        vec![
+            (
+                N2,
+                vec![
+                    register_at(7, 1),
+                    register_at(9, 1),
+                    register_at(11, 2),
+                    request_in(13, 3, "x=1", 2),
+                ],
+            ),
+            (N3, vec![register_at(11, 1)]),
+        ],
+    );
+    c.run_until(20).unwrap();
+    assert_eq!(
+        applied_entries(&c),
+        strings(&[
+            "EntryApplied[index=1, term=1, command=noop]",
+            "EntryApplied[index=2, term=1, command=register, request=n2#1, duplicate=false]",
+            "EntryApplied[index=3, term=1, command=register, request=n2#1, duplicate=true]",
+            "EntryApplied[index=4, term=1, command=register, request=n2#2, duplicate=false]",
+            "EntryApplied[index=5, term=1, command=register, request=n3#1, duplicate=false]",
+            "EntryApplied[index=6, term=1, command=x=1, request=n2#3, session=2, duplicate=false]",
+        ])
+    );
+    assert_eq!(
+        received_kind(&c, N2, "RegisterReply"),
+        strings(&[
+            "t=9 RegisterReply[sequence=1, session=2, leaderHint=n1]",
+            "t=11 RegisterReply[sequence=1, session=2, leaderHint=n1]",
+            "t=13 RegisterReply[sequence=2, session=4, leaderHint=n1]",
+        ])
+    );
+    assert_eq!(
+        received_kind(&c, N3, "RegisterReply"),
+        strings(&["t=13 RegisterReply[sequence=1, session=5, leaderHint=n1]"])
+    );
+    assert_eq!(3, c.subject.borrow().live_sessions());
+    assert_eq!(3, c.subject.borrow().peak_sessions());
+    assert!(violations(c.network.trace(), 1).is_empty());
+}
+
+#[test]
+fn a_copy_after_its_session_expired_opens_another() {
+    let mut c = alone(
+        3,
+        bounded(0, 20),
+        vec![(N2, vec![register_at(7, 1), register_at(40, 1)])],
+    );
+    c.run_until(45).unwrap();
+    assert_eq!(
+        applied_entries(&c)[2],
+        "EntryApplied[index=3, term=1, command=register, request=n2#1, duplicate=false, time=41]"
+    );
+    assert_eq!(
+        expiries(&c),
+        strings(&["t=41 SessionExpired[index=3, client=n2, session=2]"])
+    );
+    assert_eq!(
+        received_kind(&c, N2, "RegisterReply"),
+        strings(&[
+            "t=9 RegisterReply[sequence=1, session=2, leaderHint=n1]",
+            "t=42 RegisterReply[sequence=1, session=3, leaderHint=n1]",
+        ])
+    );
+    assert_eq!(1, c.subject.borrow().live_sessions());
+    assert_eq!(1, c.subject.borrow().peak_sessions());
+    assert!(violations(c.network.trace(), 1).is_empty());
+}
+
+#[test]
+fn the_bound_evicts_the_least_recently_used_session() {
+    let mut c = alone(
+        5,
+        bounded(2, 0),
+        vec![
+            (
+                N2,
+                vec![
+                    register_at(7, 1),
+                    request_in(9, 2, "x=1", 2),
+                    register_at(15, 1),
+                ],
+            ),
+            (
+                N3,
+                vec![
+                    register_at(8, 1),
+                    request_in(13, 2, "y=1", 3),
+                    register_at(17, 3),
+                ],
+            ),
+            (N4, vec![register_at(11, 1)]),
+        ],
+    );
+    c.run_until(25).unwrap();
+    assert_eq!(
+        expiries(&c),
+        strings(&[
+            "t=12 SessionExpired[index=5, client=n3, session=3, evicted=true]",
+            "t=18 SessionExpired[index=8, client=n4, session=5, evicted=true]",
+        ])
+    );
+    assert_eq!(
+        applied_entries(&c)[5],
+        "EntryApplied[index=6, term=1, command=y=1, request=n3#2, session=3, duplicate=false, expired=true]"
+    );
+    assert_eq!(
+        received_kind(&c, N3, "ClientReply"),
+        strings(&["t=15 ClientReply[sequence=2, applied=false, leaderHint=n1, expired=true]"])
+    );
+    assert_eq!(
+        received_kind(&c, N2, "RegisterReply"),
+        strings(&[
+            "t=9 RegisterReply[sequence=1, session=2, leaderHint=n1]",
+            "t=17 RegisterReply[sequence=1, session=2, leaderHint=n1]",
+        ])
+    );
+    assert_eq!(
+        received_kind(&c, N3, "RegisterReply"),
+        strings(&[
+            "t=10 RegisterReply[sequence=1, session=3, leaderHint=n1]",
+            "t=19 RegisterReply[sequence=3, session=8, leaderHint=n1]",
+        ])
+    );
+    assert_eq!(2, c.subject.borrow().live_sessions());
+    assert_eq!(2, c.subject.borrow().peak_sessions());
+    assert!(violations(c.network.trace(), 1).is_empty());
+}
+
+/// ADR-0030 item 8: time expiry first, then the eviction, so a timeout that makes room evicts nothing.
+#[test]
+fn a_timeout_that_makes_room_evicts_nothing() {
+    let mut c = alone(
+        5,
+        bounded(2, 20),
+        vec![
+            (N2, vec![register_at(7, 1)]),
+            (N3, vec![register_at(20, 1)]),
+            (N4, vec![register_at(30, 1)]),
+        ],
+    );
+    c.run_until(35).unwrap();
+    assert_eq!(
+        expiries(&c),
+        strings(&["t=31 SessionExpired[index=4, client=n2, session=2]"])
+    );
+    assert_eq!(
+        applied_entries(&c)[3],
+        "EntryApplied[index=4, term=1, command=register, request=n4#1, duplicate=false, time=31]"
+    );
+    assert_eq!(2, c.subject.borrow().live_sessions());
+    assert_eq!(2, c.subject.borrow().peak_sessions());
+    assert!(violations(c.network.trace(), 1).is_empty());
+}
+
+/// ADR-0030 item 2: a copy of a registration whose session is open is activity there.
+#[test]
+fn a_copy_is_activity_in_its_session() {
+    let mut c = alone(
+        4,
+        bounded(0, 20),
+        vec![
+            (N2, vec![register_at(7, 1), register_at(20, 1)]),
+            (N3, vec![register_at(35, 1)]),
+        ],
+    );
+    c.run_until(40).unwrap();
+    assert_eq!(
+        applied_entries(&c)[2],
+        "EntryApplied[index=3, term=1, command=register, request=n2#1, duplicate=true, time=21]"
+    );
+    assert_eq!(
+        applied_entries(&c)[3],
+        "EntryApplied[index=4, term=1, command=register, request=n3#1, duplicate=false, time=36]"
+    );
+    assert!(expiries(&c).is_empty());
+    assert_eq!(2, c.subject.borrow().live_sessions());
+    assert!(violations(c.network.trace(), 1).is_empty());
+}
+
+fn entry(index: i64, command: &str, request: Option<RequestId>, duplicate: bool) -> RaftNote {
+    RaftNote::Applied {
+        index,
+        term: 1,
+        command: command.into(),
+        request,
+        duplicate,
+        membership: None,
+        expired: false,
+        time: 0,
+    }
+}
+
+fn eviction(index: i64, client: u32, session: i64, evicted: bool) -> RaftNote {
+    RaftNote::SessionExpired {
+        index,
+        client: NodeId::of(client),
+        session,
+        evicted,
+    }
+}
+
+#[test]
+fn the_monitor_checks_registrations_and_evictions_as_in_java() {
+    let n6 = NodeId::of(6);
+    let n7 = NodeId::of(7);
+    let noop = entry(1, NOOP, None, false);
+    let register6 = entry(2, "register", Some(RequestId::new(n6, 1).unwrap()), false);
+    let register7 = entry(3, "register", Some(RequestId::new(n7, 1).unwrap()), false);
+    let write6 = entry(
+        4,
+        "x=1",
+        Some(RequestId::in_session(n6, 2, 0, 2).unwrap()),
+        false,
+    );
+    let copy = entry(5, "register", Some(RequestId::new(n6, 1).unwrap()), true);
+    let register8 = entry(
+        6,
+        "register",
+        Some(RequestId::new(NodeId::of(8), 1).unwrap()),
+        false,
+    );
+    let start = || {
+        vec![
+            observed(1, 1, noop.clone()),
+            observed(2, 1, register6.clone()),
+            observed(3, 1, register7.clone()),
+            observed(4, 1, write6.clone()),
+        ]
+    };
+    // Fine: the copy is a duplicate while session 2 is open; session 3, the least recently used, is evicted just
+    // before a registration that opens a session.
+    let fine_events = || {
+        let mut events = start();
+        events.extend([
+            observed(5, 1, copy.clone()),
+            observed(6, 1, eviction(6, 7, 3, true)),
+            observed(6, 1, register8.clone()),
+        ]);
+        events
+    };
+    let fine = fine_events();
+    assert!(
+        violations(&fine, 3).is_empty(),
+        "{:?}",
+        violations(&fine, 3)
+    );
+    // Evicting session 2 (latest 5) while session 3 (latest 3) is open.
+    let mut wrong = start();
+    wrong.extend([
+        observed(5, 1, copy.clone()),
+        observed(6, 1, eviction(6, 6, 2, true)),
+        observed(6, 1, register8.clone()),
+    ]);
+    assert_eq!(
+        violations(&wrong, 3),
+        strings(&[
+            "t=6 n1: evicted session 2 before index 6 while session 3 was less recently used"
+        ])
+    );
+    // Evicting before an entry that opens no session.
+    let mut no_session = start();
+    no_session.extend([
+        observed(5, 1, copy.clone()),
+        observed(6, 1, eviction(6, 7, 3, true)),
+        observed(6, 1, entry(6, "y=1", None, false)),
+    ]);
+    assert_eq!(
+        violations(&no_session, 3),
+        strings(&["t=6 n1: evicted sessions [3] before index 6, which opens no session"])
+    );
+    // Evicting before a copy of a registration, which opens no session either.
+    let mut before_copy = start();
+    before_copy.extend([
+        observed(5, 1, eviction(5, 7, 3, true)),
+        observed(5, 1, copy.clone()),
+    ]);
+    assert_eq!(
+        violations(&before_copy, 3),
+        strings(&["t=5 n1: evicted sessions [3] before index 5, which opens no session"])
+    );
+    // A second session for one registration while the first is open.
+    let reopened = entry(5, "register", Some(RequestId::new(n6, 1).unwrap()), false);
+    let mut again = start();
+    again.push(observed(5, 1, reopened.clone()));
+    assert_eq!(
+        violations(&again, 3),
+        strings(&["t=5 n1: opened session 5 for registration n6#1 while session 2, which it opened, was open"])
+    );
+    // A registration ignored as a copy with no session of it open.
+    let ignored = vec![
+        observed(1, 1, noop.clone()),
+        observed(2, 1, register6.clone()),
+        observed(
+            3,
+            1,
+            entry(3, "register", Some(RequestId::new(n7, 1).unwrap()), true),
+        ),
+    ];
+    assert_eq!(
+        violations(&ignored, 3),
+        strings(&["t=3 n1: ignored registration n7#1 at index 3 with no session it opened open"])
+    );
+    // A registration answered as expired: a registration names no session, so it is never expired.
+    let mut answered = entry(3, "register", Some(RequestId::new(n7, 1).unwrap()), false);
+    if let RaftNote::Applied { expired, .. } = &mut answered {
+        *expired = true;
+    }
+    let expired_registration = vec![
+        observed(1, 1, noop.clone()),
+        observed(2, 1, register6.clone()),
+        observed(3, 1, answered),
+    ];
+    assert_eq!(
+        violations(&expired_registration, 3),
+        strings(&["t=3 n1: answered registration n7#1 at index 3 as expired"])
+    );
+    // A server restored past a copy: the copy's index names no session.
+    let restored = vec![
+        observed(1, 1, noop.clone()),
+        observed(2, 1, register6.clone()),
+        observed(
+            3,
+            1,
+            entry(3, "register", Some(RequestId::new(n6, 1).unwrap()), true),
+        ),
+        observed(4, 1, entry(4, "y=1", None, false)),
+        observed(5, 2, RaftNote::SnapshotRestored { index: 4, term: 1 }),
+        observed(
+            6,
+            2,
+            entry(
+                5,
+                "x=1",
+                Some(RequestId::in_session(n6, 2, 0, 3).unwrap()),
+                false,
+            ),
+        ),
+    ];
+    assert_eq!(
+        violations(&restored, 3),
+        strings(&[
+            "t=6 n2: executed request n6#2, session=3 at index 5 in session 3, which was not open"
+        ])
+    );
+    // Two servers deciding differently on one registration.
+    let mut differ = start();
+    differ.extend([
+        observed(5, 1, eviction(5, 6, 2, false)),
+        observed(5, 1, reopened.clone()),
+        observed(8, 2, noop.clone()),
+        observed(9, 2, register6.clone()),
+        observed(10, 2, register7.clone()),
+        observed(11, 2, write6.clone()),
+        observed(12, 2, eviction(5, 6, 2, false)),
+        observed(12, 2, copy.clone()),
+    ]);
+    assert_eq!(
+        violations(&differ, 3),
+        strings(&[
+            "t=12 n2: ignored registration n6#1 at index 5 with no session it opened open",
+            "t=12 n2: ignored registration n6#1 at index 5 where the first node to apply it opened one",
+        ])
+    );
+    // Two servers removing one session before one index, n1 evicting it and n2 expiring it by time.
+    let mut two = fine_events();
+    two.extend([
+        observed(7, 2, noop.clone()),
+        observed(8, 2, register6.clone()),
+        observed(9, 2, register7.clone()),
+        observed(10, 2, write6.clone()),
+        observed(11, 2, copy.clone()),
+        observed(12, 2, eviction(6, 7, 3, false)),
+        observed(12, 2, register8.clone()),
+    ]);
+    assert_eq!(
+        violations(&two, 3),
+        strings(&[
+            "t=12 n2: expired sessions [3] before index 6 where [3 (evicted)] were expired before"
+        ])
     );
 }
