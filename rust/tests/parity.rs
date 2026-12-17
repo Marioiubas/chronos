@@ -998,24 +998,58 @@ fn experiment_and_timeline_fixtures() {
     }
 }
 
-/// A plan with a lab script is refused, status 2, until the laboratory is ported (ADR-0041); so is `report`.
+/// The lab scripts Java's `verify` replays as traces (ADR-0010, ADR-0022, ADR-0026, ADR-0033).
 #[test]
-fn plans_with_scripts_and_reports_are_not_ported_yet() {
-    for args in [
-        &["experiment", "src/test/fixtures/experiment-smoke.plan"][..],
-        &["timeline", "src/test/fixtures/experiment-smoke.plan"],
-        &[
+fn lab_scripts_replay_as_their_traces() {
+    for name in [
+        "lab-session",
+        "lab-clients",
+        "lab-membership",
+        "lab-auto-transfer",
+    ] {
+        check(
+            &["script", &format!("src/test/fixtures/{name}.script")],
+            &format!("{name}.trace"),
+        );
+    }
+}
+
+/// The experiment fixtures whose plans name lab scripts, read relative to the plan (ADR-0011, ADR-0015, ADR-0017).
+#[test]
+fn plans_with_lab_scripts() {
+    for (command, plan, fixture) in [
+        ("experiment", "experiment-smoke", "experiment-smoke.csv"),
+        (
+            "timeline",
+            "experiment-smoke",
+            "experiment-smoke-timeline.csv",
+        ),
+        (
+            "experiment",
+            "experiment-clusters",
+            "experiment-clusters.csv",
+        ),
+        ("experiment", "experiment-latency", "experiment-latency.csv"),
+    ] {
+        check(
+            &[command, &format!("src/test/fixtures/{plan}.plan")],
+            fixture,
+        );
+    }
+}
+
+/// `report` is refused, status 2, until its charts are decided (ADR-0041).
+#[test]
+fn report_is_not_ported_yet() {
+    let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+        .args([
             "report",
             "src/test/fixtures/experiment-clients.plan",
             "build/r",
-        ],
-    ] {
-        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
-            .args(args)
-            .current_dir(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".."))
-            .output()
-            .unwrap();
-        assert_eq!(Some(2), output.status.code(), "{args:?}");
-        assert!(String::from_utf8_lossy(&output.stderr).starts_with("Not yet ported to Rust"));
-    }
+        ])
+        .current_dir(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".."))
+        .output()
+        .unwrap();
+    assert_eq!(Some(2), output.status.code());
+    assert!(String::from_utf8_lossy(&output.stderr).starts_with("Not yet ported to Rust"));
 }

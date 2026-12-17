@@ -3,7 +3,8 @@
 //! drift demos in each configuration with a vote rule, the readers demos with read batching, the catch-up demos with
 //! AppendEntries anchored at the snapshot, and the power-loss demos, all in Java's order. Each runs on the demos' own
 //! cluster unless a plan names one, whose timing, latency, regions, threshold, timeout, bound, chunk, and disk then
-//! apply. Lab scripts (`script:PATH`) come with the laboratory (ADR-0041); a plan that names one is not run here.
+//! apply. A plan may also name lab scripts (`script:PATH`, read relative to the plan's directory), each replayed with
+//! every run's seed and conditions.
 
 use super::{
     catch_up, client, drift, handover, membership, partition, pipeline, power_loss, raft,
@@ -12,7 +13,9 @@ use super::{
 use crate::consensus::{AfterExpiry, Mode, RaftConfig};
 use crate::error::{argument, Result};
 use crate::experiment::{ClusterShape, ExperimentPlan, ExperimentRunner, Scenario, ScenarioRun};
+use crate::lab::{LabScript, LabSession};
 use crate::network::{Mesh, NetworkConditions};
+use std::collections::BTreeMap;
 
 /// The prefix of a lab script's scenario name.
 pub const SCRIPT_PREFIX: &str = "script:";
@@ -292,31 +295,125 @@ fn catch_up_demo(wide: bool, config: RaftConfig) -> Result<Scenario> {
     )
 }
 
-/// True when the plan names a lab script, which the port does not run yet (ADR-0041).
-pub fn names_script(plan: &ExperimentPlan) -> bool {
-    plan.scenarios
-        .iter()
-        .any(|name| name.starts_with(SCRIPT_PREFIX))
+/// A lab script replayed with each run's seed and conditions instead of its own. Its own cluster is its header's
+/// nodes and timing; on a plan's cluster it takes that cluster's nodes and timing, its latency and regions if it names
+/// them (ADR-0017, ADR-0035), and its threshold, timeout, bound, chunk, and disk if it names them, and keeps its
+/// options, actions, and end. A script whose header places its servers in regions keeps its own links.
+pub fn script(name: &str, script: LabScript) -> Result<Scenario> {
+    let shape = ClusterShape::of(script.setup.nodes, &script.setup.config)?;
+    let minimum_nodes = script.minimum_nodes();
+    let scenario = name.to_string();
+    Ok(Scenario {
+        name: name.to_string(),
+        shape,
+        minimum_nodes,
+        body: Box::new(move |conditions, shape| {
+            let session = LabSession::replay(&on_run(&scenario, &script, conditions, shape)?)?;
+            let events = session.events();
+            Ok(ScenarioRun {
+                cluster: session.into_cluster(),
+                events,
+            })
+        }),
+    })
 }
 
-/// A runner for a plan without lab scripts. Unknown names, clusters too small for a scenario, and a bound on open
-/// sessions with no client to register (ADR-0030) fail here, before anything runs.
-pub fn runner_for(plan: &ExperimentPlan) -> Result<ExperimentRunner> {
-    let runner = ExperimentRunner::new(demos()?)?;
+/// The script a run of the scenario `name` replays: its actions and end on its setup moved to `shape` and
+/// `conditions`, as [`script`] describes, with Java's refusals.
+pub fn on_run(
+    name: &str,
+    script: &LabScript,
+    conditions: NetworkConditions,
+    shape: &ClusterShape,
+) -> Result<LabScript> {
+    let setup = &script.setup;
+    if (setup.clients > 0 || setup.spares > 0) && shape.nodes != setup.nodes {
+        // Spares and clients are numbered after the members, so another size would rename them (ADR-0022, ADR-0026).
+        return argument(format!(
+            "{name} has {} and runs only on its own {} members, not {}",
+            if setup.spares > 0 {
+                "spares"
+            } else {
+                "clients"
+            },
+            setup.nodes,
+            shape.nodes
+        ));
+    }
+    let placed = setup.mesh()?;
+    if placed.is_placed() && shape.latency.is_some() {
+        // ADR-0035: a script whose servers sit in regions keeps its own links.
+        return argument(format!(
+            "{name} places its servers in regions and runs only on its own links, not on a cluster line that names \
+             a latency"
+        ));
+    }
+    let links = if placed.is_placed() {
+        placed
+    } else {
+        shape.mesh_or(setup.latency)?
+    };
+    let on_shape = setup.on(
+        shape.nodes,
+        &links,
+        shape.apply_to(&setup.config)?,
+        conditions,
+    )?;
+    LabScript::new(on_shape, script.actions.clone(), script.end)
+}
+
+/// A runner for the plan: the demos, plus every `script:PATH` it names, read relative to the directory of
+/// `plan_file`. Unknown names, clusters too small for a scenario, and a bound on open sessions with no client to
+/// register (ADR-0030) fail here, before anything runs.
+pub fn runner_for(plan: &ExperimentPlan, plan_file: &str) -> Result<ExperimentRunner> {
+    let mut scenarios = demos()?;
+    let mut scripts = BTreeMap::new();
+    for name in &plan.scenarios {
+        if let Some(path) = name.strip_prefix(SCRIPT_PREFIX) {
+            let file = super::files::resolve_sibling(plan_file, path)?;
+            let read = super::files::read_script(&file)?;
+            scenarios.push(script(name, read.clone())?);
+            scripts.insert(name.clone(), read);
+        }
+    }
+    let runner = ExperimentRunner::new(scenarios)?;
     runner.require_runnable(plan)?;
-    require_registering(plan)?;
+    require_registering(plan, &scripts)?;
     Ok(runner)
 }
 
-/// ADR-0030: a cluster line that bounds open sessions needs a scenario whose clients register under it. The sessions
-/// demos' clients always register; the other demos' clients do not (lab scripts come with the laboratory).
-fn require_registering(plan: &ExperimentPlan) -> Result<()> {
+/// ADR-0030: a cluster line that bounds open sessions needs a scenario whose clients register under it, and every
+/// script it runs must have such clients. The sessions demos' clients always register; lab clients register only with
+/// a session timeout; the other demos' clients do not. A script that bounds open sessions itself keeps its bound on a
+/// cluster line without `maxsessions=`, so such a line must leave it a timeout.
+fn require_registering(plan: &ExperimentPlan, scripts: &BTreeMap<String, LabScript>) -> Result<()> {
     for cluster in &plan.clusters {
         let bounds = cluster.max_sessions.unwrap_or(0) > 0;
-        let registers = plan
-            .scenarios
-            .iter()
-            .any(|name| name.starts_with(SESSIONS_PREFIX));
+        let mut registers = false;
+        for name in &plan.scenarios {
+            let Some(script) = scripts.get(name) else {
+                registers |= name.starts_with(SESSIONS_PREFIX);
+                continue;
+            };
+            let applied = cluster.apply_to(&script.setup.config)?;
+            let script_registers = script.setup.clients > 0 && applied.session_timeout > 0;
+            if bounds && !script_registers {
+                return argument(format!(
+                    "Cluster {} bounds open sessions (ADR-0030), but {name} has no clients that register under it: \
+                     lab clients register only with expiry=T",
+                    cluster.format()
+                ));
+            }
+            if applied.max_sessions > 0 && !script_registers {
+                return argument(format!(
+                    "Cluster {} sets expiry=0, but {name} bounds open sessions with maxsessions={}, which needs \
+                     expiry=T in the lab (ADR-0030)",
+                    cluster.format(),
+                    applied.max_sessions
+                ));
+            }
+            registers |= script_registers;
+        }
         if bounds && !registers {
             return argument(format!(
                 "Cluster {} bounds open sessions (ADR-0030), but no scenario in the plan has clients that register: \

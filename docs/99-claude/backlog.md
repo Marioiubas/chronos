@@ -342,12 +342,12 @@ plans record.
   what a client has seen, `read-back`, `seen=on`), and R22 (disk faults,
   `power-loss`, `disk=`, `persist=`, `torn=`) done, so every demo and demo
   option runs in Rust; R23 (the experiment runner, `experiment` and
-  `timeline` for plans without lab scripts, with v1.14's `series confirmed`
-  and v1.20's `series committing`) done; next R24, the laboratory's
-  headless session and scripts (`script`, `axis`, and lab scripts in
-  plans), which v1.15's controls come with; `report` needs a decision on
-  its PNG charts first (byte-identical PNGs need Java's AWT encoder); then
-  `record` and `replay`.
+  `timeline`, with v1.14's `series confirmed` and v1.20's `series
+  committing`) and R24 (lab scripts, the headless session, `script`, and
+  plans that name lab scripts) done; next R25, the laboratory's read model
+  and time axis (`axis`, `axis-check`); `report` needs a decision on its PNG
+  charts first (byte-identical PNGs need Java's AWT encoder); then `render`,
+  `lab`, `record`, `replay`, and `replay-check`.
 
 ## Open owner and course items
 

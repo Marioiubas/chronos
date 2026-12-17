@@ -528,13 +528,7 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 )));
             }
             let plan = app::experiments::read_plan(&options[0])?;
-            if app::catalog::names_script(&plan) {
-                return Ok(Selection::Unported(format!(
-                    "{demo} {} (a plan with lab scripts)",
-                    options[0]
-                )));
-            }
-            let loaded = app::experiments::load(plan)?;
+            let loaded = app::experiments::load(plan, &options[0])?;
             let timeline = demo == "timeline";
             Box::new(move || {
                 let text = if timeline {
@@ -545,6 +539,15 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 print!("{text}");
                 Ok(())
             })
+        }
+        "script" => {
+            if options.len() != 1 {
+                return Err(Error::Argument(
+                    "The script command needs one script file".into(),
+                ));
+            }
+            let script = app::files::read_script(&options[0])?;
+            Box::new(move || print(app::lab::render(&script)?))
         }
         "ordering" if options.is_empty() => Box::new(ordering_demo),
         "ordering" => return Err(Error::Argument("The ordering demo takes no options".into())),

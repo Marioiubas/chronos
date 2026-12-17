@@ -8,10 +8,12 @@ pub mod client;
 pub mod client_metrics;
 pub mod drift;
 pub mod experiments;
+pub mod files;
 pub mod flood;
 pub mod handover;
 #[cfg(test)]
 mod handover_tests;
+pub mod lab;
 pub mod membership;
 #[cfg(test)]
 mod membership_tests;
