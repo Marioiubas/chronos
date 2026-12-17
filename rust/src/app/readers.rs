@@ -26,6 +26,9 @@ pub const READS_FROM: SimTime = SimTime::at(45);
 pub const HORIZON: SimTime = SimTime::at(300);
 const TIMEOUT: i64 = 40;
 const MINIMUM_NODES: i32 = 3;
+/// The modes that batch reads (ADR-0027).
+pub const MODES: [ReadMode; 2] = [ReadMode::ReadIndex, ReadMode::Follower];
+
 /// The modes the demo compares.
 pub const ALL_MODES: [ReadMode; 3] = [
     ReadMode::ReadIndex,

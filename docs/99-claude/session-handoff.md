@@ -49,10 +49,13 @@ disk faults with `power-loss`, `disk=`, `persist=`, and `torn=`, are done
 [R19 journal](../07-journal/2026-12-17-r19-rust-chunked-snapshots.md),
 [R20 journal](../07-journal/2026-12-17-r20-rust-serializable-reads.md),
 [R21 journal](../07-journal/2026-12-17-r21-rust-reads-that-follow-what-a-client-has-seen.md),
-[R22 journal](../07-journal/2026-12-17-r22-rust-disk-faults.md)); every
-demo and demo option now runs in Rust. R23 is next: the experiment runner
-(`experiment`, `timeline`, `report`), which also brings v1.14's and v1.20's
-series; then the script, render, axis, lab, record, and replay commands. CI has a second job, `rust-port`; the last two
+[R22 journal](../07-journal/2026-12-17-r22-rust-disk-faults.md),
+[R23 journal](../07-journal/2026-12-17-r23-rust-experiment-runner.md)); every
+demo and demo option runs in Rust, and so do `experiment` and `timeline` for
+plans without lab scripts, with v1.14's and v1.20's series. R24 is next: the
+laboratory's headless session and lab scripts (`script`, `axis`, and script
+scenarios in plans); `report` waits on a decision about its PNG charts, which
+Java draws with AWT; then `record` and `replay`. CI has a second job, `rust-port`; the last two
 GitHub runs never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a

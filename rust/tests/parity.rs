@@ -932,3 +932,90 @@ fn every_raft_demo_takes_a_disk() {
         );
     }
 }
+
+/// The experiment and timeline fixtures Java's `verify` checks, every one whose plan names no lab script (ADR-0011,
+/// ADR-0014); the plans with scripts come with the laboratory (ADR-0041).
+#[test]
+fn experiment_and_timeline_fixtures() {
+    for (command, plan, fixture) in [
+        ("experiment", "experiment-clients", "experiment-clients.csv"),
+        ("experiment", "experiment-reads", "experiment-reads.csv"),
+        (
+            "experiment",
+            "experiment-transfers",
+            "experiment-transfers.csv",
+        ),
+        (
+            "experiment",
+            "experiment-auto-transfers",
+            "experiment-auto-transfers.csv",
+        ),
+        (
+            "experiment",
+            "experiment-snapshots",
+            "experiment-snapshots.csv",
+        ),
+        ("experiment", "experiment-sizes", "experiment-sizes.csv"),
+        ("experiment", "experiment-joint", "experiment-joint.csv"),
+        (
+            "experiment",
+            "experiment-membership",
+            "experiment-membership.csv",
+        ),
+        (
+            "experiment",
+            "experiment-clients-v111",
+            "experiment-clients-v111.csv",
+        ),
+        ("experiment", "experiment-expiry", "experiment-expiry.csv"),
+        ("experiment", "experiment-lease", "experiment-lease.csv"),
+        (
+            "timeline",
+            "experiment-confirmed",
+            "experiment-confirmed-timeline.csv",
+        ),
+        ("experiment", "experiment-rounds", "experiment-rounds.csv"),
+        ("experiment", "experiment-fifo", "experiment-fifo.csv"),
+        ("experiment", "experiment-clocks", "experiment-clocks.csv"),
+        (
+            "experiment",
+            "experiment-retention",
+            "experiment-retention.csv",
+        ),
+        (
+            "timeline",
+            "experiment-committing",
+            "experiment-committing-timeline.csv",
+        ),
+        ("experiment", "experiment-regions", "experiment-regions.csv"),
+        ("experiment", "experiment-seen", "experiment-seen.csv"),
+        ("experiment", "experiment-disk", "experiment-disk.csv"),
+    ] {
+        check(
+            &[command, &format!("src/test/fixtures/{plan}.plan")],
+            fixture,
+        );
+    }
+}
+
+/// A plan with a lab script is refused, status 2, until the laboratory is ported (ADR-0041); so is `report`.
+#[test]
+fn plans_with_scripts_and_reports_are_not_ported_yet() {
+    for args in [
+        &["experiment", "src/test/fixtures/experiment-smoke.plan"][..],
+        &["timeline", "src/test/fixtures/experiment-smoke.plan"],
+        &[
+            "report",
+            "src/test/fixtures/experiment-clients.plan",
+            "build/r",
+        ],
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .args(args)
+            .current_dir(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".."))
+            .output()
+            .unwrap();
+        assert_eq!(Some(2), output.status.code(), "{args:?}");
+        assert!(String::from_utf8_lossy(&output.stderr).starts_with("Not yet ported to Rust"));
+    }
+}

@@ -341,10 +341,13 @@ plans record.
   (serializable reads, `readers serializable`), R21 (reads that follow
   what a client has seen, `read-back`, `seen=on`), and R22 (disk faults,
   `power-loss`, `disk=`, `persist=`, `torn=`) done, so every demo and demo
-  option runs in Rust; next R23; v1.14's and v1.20's
-  `series confirmed` and v1.15's laboratory controls change no demo and come
-  with the experiment runner and the laboratory; then the
-  later options in build order.
+  option runs in Rust; R23 (the experiment runner, `experiment` and
+  `timeline` for plans without lab scripts, with v1.14's `series confirmed`
+  and v1.20's `series committing`) done; next R24, the laboratory's
+  headless session and scripts (`script`, `axis`, and lab scripts in
+  plans), which v1.15's controls come with; `report` needs a decision on
+  its PNG charts first (byte-identical PNGs need Java's AWT encoder); then
+  `record` and `replay`.
 
 ## Open owner and course items
 

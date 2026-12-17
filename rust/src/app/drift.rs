@@ -25,6 +25,12 @@ use std::collections::BTreeMap;
 pub const NAME: &str = "raft-drift";
 /// The assumed drift bound unless a configuration names one: no clock 1.1 times as fast as another.
 pub const BOUND: i32 = 1100;
+/// The leader's clock rates experiments run, per thousand (ADR-0024).
+pub const RATES: [i32; 5] = [1000, 950, 500, 250, 100];
+/// The read modes experiments run.
+pub const MODES: [ReadMode; 2] = [ReadMode::ReadIndex, ReadMode::Lease];
+/// The followers' clock rates experiments run, per thousand (ADR-0029).
+pub const FOLLOWER_RATES: [i32; 3] = [1100, 2000, 4000];
 pub const CUT_AT: SimTime = SimTime::at(80);
 pub const HEAL_AT: SimTime = SimTime::at(200);
 pub const HORIZON: SimTime = SimTime::at(300);

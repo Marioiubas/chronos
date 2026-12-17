@@ -1,7 +1,7 @@
 //! Time-series metrics (ADR-0014, ADR-0025, ADR-0031), ported from Java's `Timeline`: a run's trace replayed tick
 //! by tick into per-tick series and whole-run metrics. A node's membership starts as its bootstrap membership and
-//! follows its membership adoptions (ADR-0021). The notes the port does not make yet (disks) come with their
-//! milestones; until then those cases cannot arise.
+//! follows its membership adoptions (ADR-0021). Two available leaders at once fail loudly, unless a server had lost
+//! writes in a crash before that tick (ADR-0038): then neither is available, and election safety is the monitor's.
 
 use crate::consensus::{server_made, Membership, Raft, RaftBody, RaftNote, Role, KEEPALIVE};
 use crate::core::NodeId;
@@ -35,6 +35,29 @@ impl Series {
         Series::Confirmed,
         Series::Committing,
     ];
+
+    /// The CSV column and plan name, for example `applied_spread`.
+    pub fn column(self) -> &'static str {
+        match self {
+            Series::Available => "available",
+            Series::Leaders => "leaders",
+            Series::Term => "term",
+            Series::AppliedSpread => "applied_spread",
+            Series::Confirmed => "confirmed",
+            Series::Committing => "committing",
+        }
+    }
+
+    /// The series with this column name.
+    pub fn parse(column: &str) -> Result<Series> {
+        match Series::ALL
+            .into_iter()
+            .find(|series| series.column() == column)
+        {
+            Some(series) => Ok(series),
+            None => argument(format!("Unknown series {column}")),
+        }
+    }
 }
 
 /// A whole-run metric; empty where the run never reached what it counts from.
@@ -52,6 +75,29 @@ pub enum TimeMetric {
     StalledTicks,
     /// The longest run of such ticks.
     LongestStall,
+}
+
+impl TimeMetric {
+    pub const ALL: [TimeMetric; 6] = [
+        TimeMetric::UnavailableTicks,
+        TimeMetric::StaleTicks,
+        TimeMetric::SettledTick,
+        TimeMetric::UnconfirmedTicks,
+        TimeMetric::StalledTicks,
+        TimeMetric::LongestStall,
+    ];
+
+    /// The CSV column, for example `settled_tick`.
+    pub fn column(self) -> &'static str {
+        match self {
+            TimeMetric::UnavailableTicks => "unavailable_ticks",
+            TimeMetric::StaleTicks => "stale_ticks",
+            TimeMetric::SettledTick => "settled_tick",
+            TimeMetric::UnconfirmedTicks => "unconfirmed_ticks",
+            TimeMetric::StalledTicks => "stalled_ticks",
+            TimeMetric::LongestStall => "longest_stall",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -175,6 +221,8 @@ impl Timeline {
         let mut stall = 0;
         let mut longest_stall = 0;
         let mut stale = 0;
+        // ADR-0038: whether a server has lost writes in a crash so far.
+        let mut lost_writes = false;
         let mut next = 0;
         for tick in 0..=self.end {
             let now = tick as i64;
@@ -228,6 +276,9 @@ impl Timeline {
                     ) => {
                         known(&mut nodes, *node)?.membership = membership.clone();
                     }
+                    TraceEvent::Observed(_, _, RaftNote::DiskRestored { lost, .. }) => {
+                        lost_writes |= *lost > 0;
+                    }
                     TraceEvent::Crashed(_, node) => {
                         let known = known(&mut nodes, *node)?;
                         known.up = false;
@@ -261,7 +312,7 @@ impl Timeline {
                     _ => {}
                 }
             }
-            let available = available(&nodes, side.as_ref(), tick)?;
+            let available = available(&nodes, side.as_ref(), tick, lost_writes)?;
             let leaders = nodes
                 .values()
                 .filter(|known| known.up && known.role == Role::Leader)
@@ -371,6 +422,7 @@ fn available(
     nodes: &BTreeMap<NodeId, NodeState>,
     side: Option<&BTreeSet<NodeId>>,
     tick: u64,
+    lost_writes: bool,
 ) -> Result<Option<Leadership>> {
     let mut found = Vec::new();
     for (&id, leader) in nodes {
@@ -393,6 +445,10 @@ fn available(
                 term: leader.term,
             });
         }
+    }
+    if found.len() > 1 && lost_writes {
+        // ADR-0038: a split after lost writes; neither leader serves the whole cluster.
+        return Ok(None);
     }
     if found.len() > 1 {
         let listed: Vec<String> = found

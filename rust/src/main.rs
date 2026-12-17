@@ -521,6 +521,31 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 )?)
             })
         }
+        "experiment" | "timeline" => {
+            if options.len() != 1 {
+                return Err(Error::Argument(format!(
+                    "The {demo} command needs one plan file"
+                )));
+            }
+            let plan = app::experiments::read_plan(&options[0])?;
+            if app::catalog::names_script(&plan) {
+                return Ok(Selection::Unported(format!(
+                    "{demo} {} (a plan with lab scripts)",
+                    options[0]
+                )));
+            }
+            let loaded = app::experiments::load(plan)?;
+            let timeline = demo == "timeline";
+            Box::new(move || {
+                let text = if timeline {
+                    app::experiments::timeline_csv(&loaded)?
+                } else {
+                    app::experiments::csv(&loaded)?
+                };
+                print!("{text}");
+                Ok(())
+            })
+        }
         "ordering" if options.is_empty() => Box::new(ordering_demo),
         "ordering" => return Err(Error::Argument("The ordering demo takes no options".into())),
         _ => return Ok(Selection::Unported(demo.to_string())),

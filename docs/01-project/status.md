@@ -69,7 +69,7 @@ tags: [chronos]
   Raft core), R4 (replication, client commands, partitions), R5 (PreVote
   and CheckQuorum), R6 (clients on the network), R7 (reads at the leader),
   R8 (leadership transfer), R9 (snapshots and log compaction), R10
-  (membership changes), R11 (client features), R12 (session expiry), R13 (lease reads), R14 (one probe round for many reads), R15 (FIFO client order), R16 (sessions continued), R17 (catching up ahead and joint consensus), R18 (transfers to an automatic target), R19 (message sizes and chunked snapshots), R20 (serializable reads), R21 (reads that follow what a client has seen), and R22 (disk faults) done;
+  (membership changes), R11 (client features), R12 (session expiry), R13 (lease reads), R14 (one probe round for many reads), R15 (FIFO client order), R16 (sessions continued), R17 (catching up ahead and joint consensus), R18 (transfers to an automatic target), R19 (message sizes and chunked snapshots), R20 (serializable reads), R21 (reads that follow what a client has seen), R22 (disk faults), and R23 (the experiment runner: `experiment` and `timeline`, for plans without lab scripts) done;
   `ordering`, both `flood` demos, `raft`, `replicate`, both `partition`
   placements (also with `prevote=on`), `stale-leader prevote=on
   checkquorum=on`, the three `client` modes, both `stale-read` modes, the
@@ -83,7 +83,9 @@ tags: [chronos]
   regions, and
   `sessions stop` and `sessions reregister` (also `reregister retried=on maxsessions=4 expiry=0`), and the four `drift lease` runs
   (rates 100 and 1000, under `drift=300`, and `clock=followers 4000`) match
-  their Java fixtures byte for byte. The Java project is unchanged and authoritative.
+  their Java fixtures byte for byte, as do the twenty `experiment` and `timeline`
+  fixtures whose plans name no lab script, and every committed dataset plan
+  without one. `report` and plans with lab scripts are not ported yet. The Java project is unchanged and authoritative.
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.
