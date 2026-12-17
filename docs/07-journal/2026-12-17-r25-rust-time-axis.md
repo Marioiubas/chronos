@@ -109,13 +109,32 @@ Run on Rust 1.97.0 and Temurin 25.0.5.1, Linux:
 
 - **`cargo clippy --release --all-targets -- -D warnings`:** nothing reported.
 - **`cargo fmt --check`:** clean.
-- **Differential runs against the Java jar:** see [Sweep results](#sweep-results).
+- **Differential runs against the Java jar:** 282 lines, no mismatches; see
+  [Sweep results](#sweep-results).
 - **`java tools/Chronos.java verify`:** not re-run for this commit. Nothing
   under `src/` or `tools/` changed since it last passed.
 
 ### Sweep results
 
-Running when this was committed; the results follow in a journal commit.
+`diff25.sh` ran the committed binary against `build/chronos.jar` (Temurin
+25.0.5.1). Result: **282 lines compared, 0 mismatches**. Each line compares
+stdout, stderr, and the exit code. The first run stopped at the session's
+30-minute limit for background commands, while Java was on the larger dataset
+plans, so the sweep ran again in two parts.
+
+- **Part one, 270 lines:**
+  - `axis` on R24's 194 generated scripts, the four fixtures, and the 22
+    committed scripts. These cover every header field, malformed scripts,
+    runtime refusals, clients, spares, and regions: 220 lines.
+  - `axis` with no file, two files, a missing file, and a directory: 4 lines.
+  - `axis-check` on R24's 38 generated plans and the fixture plan: 39 lines.
+    The plans that also name a demo are refused before anything runs.
+  - `axis-check PLAN DIR` on five plans that Java refuses: 5 lines. Each is
+    refused with Java's message, before Rust reaches its unported refusal.
+  - `axis-check` with no plan and with three arguments: 2 lines.
+- **Part two, 12 lines:** `axis-check` on the twelve committed dataset plans
+  that name lab scripts, three at a time. All are identical, 15,000 CSV rows
+  in all. The largest is `exp-0035-load`, with 4,000 runs.
 
 ## Limitations
 
