@@ -1,9 +1,10 @@
 //! v1.11 demonstration (ADR-0022) of reads at followers. Five servers, a writer on the sixth node that writes `x=1`..
 //! `x=4` from [`WRITES_FROM`], and three readers on the next nodes that each read `x` twelve times from
 //! [`READS_FROM`], four reads at a time. In `read-index` the readers read at the leader; in `follower` reader `r`
-//! reads first at server `r + 1` (n2, n3, n4), which asks the leader for a read index. The summary counts the reads,
-//! the stale ones (none may be), their ticks, the read-index requests, and the busiest server's messages. Ported
-//! from `ReadersScenario`; `serializable` (ADR-0035) comes with that milestone (ADR-0041).
+//! reads first at server `r + 1` (n2, n3, n4), which asks the leader for a read index; in `serializable` (ADR-0035)
+//! that server answers at once from its own state, possibly stale. The summary counts the reads, the stale ones
+//! (none may be, except serializable ones), their ticks, the read-index requests, and the busiest server's messages.
+//! Ported from `ReadersScenario`.
 
 use super::client_metrics;
 use super::raft::{self, EVENT_BUDGET, NODES};
@@ -11,7 +12,7 @@ use crate::consensus::{
     ClientPolicy, Mode, RaftBody, RaftClient, RaftCluster, RaftConfig, ReadMode, Reads,
 };
 use crate::core::{NodeId, SimTime};
-use crate::error::{argument, state, Result};
+use crate::error::{argument, Result};
 use crate::network::{Mesh, NetworkConditions, TraceEvent};
 use std::collections::BTreeMap;
 
@@ -43,11 +44,6 @@ pub fn mode(label: &str) -> Result<ReadMode> {
     Ok(mode)
 }
 
-/// The modes this port runs: serializable reads (ADR-0035) come with their milestone (ADR-0041).
-pub fn is_ported(mode: ReadMode) -> bool {
-    mode != ReadMode::Serializable
-}
-
 /// A finished run: the cluster, its event count, the writer, and the readers.
 pub struct Run {
     pub cluster: RaftCluster,
@@ -74,12 +70,6 @@ pub fn run(
             mode.label()
         ));
     }
-    if !is_ported(mode) {
-        return state(format!(
-            "{NAME}-{} reads serializably (ADR-0035), which comes later (ADR-0041)",
-            mode.label()
-        ));
-    }
     let servers: Vec<NodeId> = (1..=nodes as u32).map(NodeId::of).collect();
     let writer = NodeId::of(nodes as u32 + 1);
     let mut clients = BTreeMap::new();
@@ -96,7 +86,7 @@ pub fn run(
         let mut policy = ClientPolicy::of(Mode::ExactlyOnce, READS_FROM.ticks() as i64, TIMEOUT)?
             .with_window(WINDOW)?;
         if mode.reads_at_home() {
-            policy = policy.reading_at(servers[(reader % nodes) as usize])?;
+            policy = policy.reading_at_in(servers[(reader % nodes) as usize], mode)?;
         }
         let id = NodeId::of((nodes + 1 + reader) as u32);
         readers.push(id);

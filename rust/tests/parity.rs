@@ -558,6 +558,12 @@ fn readers_follower_batched() {
     );
 }
 
+/// Serializable reads (ADR-0035): each reader's home answers at once from its own state.
+#[test]
+fn readers_serializable() {
+    check(&["readers", "serializable"], "readers-serializable.trace");
+}
+
 /// Follower reads with servers in regions (ADR-0035): each reader's home is in its own region.
 #[test]
 fn readers_follower_in_regions() {
@@ -567,8 +573,8 @@ fn readers_follower_in_regions() {
     );
 }
 
-/// The pipeline and readers demos refuse what Java refuses, with the same messages, and name FIFO order (ADR-0028)
-/// and serializable reads (ADR-0035) as not yet ported.
+/// The pipeline and readers demos refuse what Java refuses, with the same messages, and name the options of later
+/// milestones as not yet ported.
 #[test]
 fn the_pipeline_and_readers_demos_check_their_options_as_in_java() {
     for (args, message) in [
@@ -605,8 +611,8 @@ fn the_pipeline_and_readers_demos_check_their_options_as_in_java() {
             "Expected local, read-index, follower, lease, or serializable but got bogus",
         ),
         (
-            &["readers", "serializable"],
-            "Not yet ported to Rust: readers serializable (ADR-0041); the Java program runs it.",
+            &["readers", "serializable", "disk=4"],
+            "Not yet ported to Rust: readers serializable disk=4 (ADR-0041); the Java program runs it.",
         ),
         (
             &["readers", "follower", "disk=4"],

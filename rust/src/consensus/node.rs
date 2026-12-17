@@ -5,8 +5,9 @@
 //! vote lease (ADR-0021), sessions with floors and reads at followers (ADR-0022), and registered sessions that expire
 //! by the log's time (ADR-0023), a leader's lease for reads, timed by its own clock (ADR-0024), and one probe round
 //! for many reads (ADR-0027). The methods keep the Java names and order so the two can be read side by side; the
-//! other options (snapshots in chunks or anchored, joint consensus and catching up ahead, a bound on sessions,
-//! serializable reads, what a client has seen, disks) come with the milestones that port them (ADR-0041).
+//! other options (what a client has seen, disks) come with the milestones that port them (ADR-0041); since then
+//! the port also has joint consensus and catching up ahead, a bound on sessions, snapshots in chunks or anchored
+//! (ADR-0034), and serializable reads answered by any server from its own state (ADR-0035).
 
 use super::invariants::AppliedState;
 use super::sessions::{Sessions, Verdict};
@@ -1171,14 +1172,17 @@ impl RaftNode {
         if self.servers.contains(&client) {
             return argument(format!("Client query from server {client}"));
         }
-        if !matches!(
-            mode,
-            ReadMode::Local | ReadMode::ReadIndex | ReadMode::Follower | ReadMode::Lease
-        ) {
-            return state(format!(
-                "{} reads come with later milestones (ADR-0041); the Java program serves them",
-                mode.label()
-            ));
+        if mode == ReadMode::Serializable {
+            // ADR-0035: any server answers at once from its own state, whatever its role, with its hint.
+            let reply = RaftBody::QueryReply {
+                sequence,
+                answered: true,
+                value: self.values.get(key).cloned(),
+                index: self.last_applied,
+                leader_hint: self.hint(),
+                lease: false,
+            };
+            return self.send(context, client, reply);
         }
         if mode == ReadMode::Follower && self.role != Role::Leader {
             return self.serve_at_follower(context, client, sequence, key);

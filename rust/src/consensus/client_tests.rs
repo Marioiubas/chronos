@@ -1584,3 +1584,42 @@ fn an_expired_keep_alive_is_not_retried() {
     assert_eq!(s.timers(), strings(&["t=1 start", "t=8 keepalive"]));
     assert!(s.client.borrow().stopped());
 }
+
+// ADR-0035 (R20): serializable reads, from Java's `SerializableReadTest`.
+
+#[test]
+fn a_serializable_client_reads_at_its_home_and_retries_at_the_next_server() {
+    // Home is n3, which answers at once with n2 as hint: the client's guess for writes. The write goes to n2. The
+    // second read goes home again and is not answered; at t=10 it goes, with a new number, to the server after n3,
+    // n1. A client that sent its reads to its guess would ask n2 first.
+    let home = policy(Mode::ExactlyOnce)
+        .reading_at_in(N3, ReadMode::Serializable)
+        .unwrap();
+    let mut s = setup(
+        4,
+        RaftClient::new(&SERVERS, &["?x", "w", "?x"], home).unwrap(),
+        vec![
+            (N3, vec![(2, N4, answer(1, Some("1"), 4, N2))]),
+            (N2, vec![(4, N4, applied(2, N2))]),
+            (N1, vec![(11, N4, unhinted_answer(4, "2", 6))]),
+        ],
+    );
+    s.run_until(13).unwrap();
+    assert_eq!(
+        strings(&[
+            "n1 t=11 ClientQuery[sequence=4, key=x, mode=SERIALIZABLE]",
+            "n2 t=4 ClientRequest[sequence=2, command=w]",
+            "n3 t=2 ClientQuery[sequence=1, key=x, mode=SERIALIZABLE]",
+            "n3 t=6 ClientQuery[sequence=3, key=x, mode=SERIALIZABLE]"
+        ]),
+        s.requests()
+    );
+    assert_eq!(
+        strings(&[
+            "t=3 QueryAnswered[key=x, value=1, index=4, mode=SERIALIZABLE, invokedAt=1, attempts=1]",
+            "t=5 CommandCompleted[command=w, attempts=1]",
+            "t=12 QueryAnswered[key=x, value=2, index=6, mode=SERIALIZABLE, invokedAt=5, attempts=2]"
+        ]),
+        s.notes()
+    );
+}

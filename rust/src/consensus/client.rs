@@ -19,8 +19,8 @@
 //!
 //! Since ADR-0024 it may read under the leader's lease; since ADR-0028 an exactly-once client may keep FIFO order,
 //! each write naming its outstanding predecessor; since ADR-0030 a session policy may retry its registrations and
-//! keep-alives with their numbers. Serializable reads (ADR-0035) and seen indexes (ADR-0036) come with the milestones
-//! that port them (ADR-0041). The methods keep the Java names and order, and the paths those features take are left
+//! keep-alives with their numbers; since ADR-0035 it may read serializably at a home server. Seen indexes (ADR-0036)
+//! come with their milestone (ADR-0041). The methods keep the Java names and order, and the paths those features take are left
 //! out rather than imitated.
 
 use super::values::{
@@ -237,11 +237,16 @@ impl ClientPolicy {
         })
     }
 
-    /// The same policy with follower reads, each sent first to `server` (ADR-0022). Serializable reads at a home
-    /// (ADR-0035) come with their milestone.
+    /// The same policy with follower reads, each sent first to `server` (ADR-0022).
     pub fn reading_at(self, server: NodeId) -> Result<ClientPolicy> {
+        self.reading_at_in(server, ReadMode::Follower)
+    }
+
+    /// The same policy reading in `reads`, a mode that reads at a home (`FOLLOWER` or `SERIALIZABLE`), with each read
+    /// sent first to `server` (ADR-0035).
+    pub fn reading_at_in(self, server: NodeId, reads: ReadMode) -> Result<ClientPolicy> {
         ClientPolicy::checked(ClientPolicy {
-            read_mode: ReadMode::Follower,
+            read_mode: reads,
             home: Some(server),
             ..self
         })

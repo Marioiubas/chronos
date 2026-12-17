@@ -833,8 +833,8 @@ impl RaftConfig {
 
 /// How a client reads (ADR-0018): at the leader at once (`LOCAL`, possibly stale), or after the leader confirms it
 /// still leads (`READ_INDEX`, Ongaro 2014, §6.4), at a follower that asks the leader (`FOLLOWER`, ADR-0022), or under
-/// the leader's lease (`LEASE`, ADR-0024). Serializable reads (ADR-0035) parse here but come with their milestone
-/// (ADR-0041).
+/// the leader's lease (`LEASE`, ADR-0024), or at once by a home server from its own state, possibly stale
+/// (`SERIALIZABLE`, ADR-0035).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ReadMode {
     Local,

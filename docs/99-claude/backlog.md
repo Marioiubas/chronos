@@ -337,8 +337,9 @@ plans record.
   R17 (catching up ahead and joint consensus, `add-ahead`, `replace`,
   `replace-joint`), R18 (transfers to an automatic target, `handover
   auto`, `down-target`, `down-auto`), and R19 (message sizes and chunked
-  snapshots, `wide=on`, `bandwidth=B`, `chunk=C`, `anchor=on`) done; next
-  R20, serializable reads (v1.24, `readers serializable`); v1.14's and v1.20's
+  snapshots, `wide=on`, `bandwidth=B`, `chunk=C`, `anchor=on`), and R20
+  (serializable reads, `readers serializable`) done; next R21, reads that
+  follow what a client has seen (v1.25, `read-back`, `seen=on`); v1.14's and v1.20's
   `series confirmed` and v1.15's laboratory controls change no demo and come
   with the experiment runner and the laboratory; then the
   later options in build order.

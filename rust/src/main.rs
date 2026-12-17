@@ -415,12 +415,10 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
             };
             let mode = app::readers::mode(label)?;
             let raft = app::raft::raft_options(&options[1..])?;
-            if !app::readers::is_ported(mode) || !raft.unported.is_empty() {
-                let mut unported = vec![label.clone()];
-                unported.extend(raft.unported.iter().cloned());
+            if !raft.unported.is_empty() {
                 return Ok(Selection::Unported(format!(
-                    "readers {}",
-                    unported.join(" ")
+                    "readers {label} {}",
+                    raft.unported.join(" ")
                 )));
             }
             Box::new(move || {
