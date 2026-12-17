@@ -162,14 +162,56 @@ Run on Rust 1.97.0 and Temurin 25.0.5.1, Linux:
     a run.
 - **`cargo clippy --release --all-targets -- -D warnings`:** nothing reported.
 - **`cargo fmt --check`:** clean.
-- **Differential runs against the Java jar:** Running when this was committed;
-  the results follow in a journal commit.
+- **Differential runs against the Java jar:** 241 lines, no mismatches; see
+  [Sweep results](#sweep-results).
 - **`java tools/Chronos.java verify`:** not re-run for this commit. Nothing
   under `src/` or `tools/` changed since it last passed.
 
 ### Sweep results
 
-Running when this was committed; the results follow in a journal commit.
+`diff23.sh` ran the binary built from the committed source, after the seed fix,
+against `build/chronos.jar` (Temurin 25.0.5.1). Result: **241 lines compared,
+0 mismatches**. Each line compares stdout, stderr, and the exit code.
+
+The lines cover:
+
+- **Every scenario in the catalog.** All 504 scenarios, in fourteen plans of
+  one family each. Each plan has seed 1, two conditions (none, and jitter 2
+  with loss 100), every `metrics` group, and four series. Each plan runs under
+  `experiment` and under `timeline`: 28 lines.
+- **Cluster variants.** Thirteen representative scenarios on seeds 1 and 2,
+  with every metrics group: 16 lines. The variants are:
+  - three sizes and timings;
+  - two latencies;
+  - regions (`abbaa` and `aaaaa`);
+  - bandwidth with snapshot and chunk;
+  - disk with `persist=later torn=on`;
+  - two expiries;
+  - a three-server cluster;
+  - drift in the conditions.
+- **Session bounds and cluster size:** a session bound with registering
+  scenarios, the same bound refused for `raft`, and a too-small cluster for a
+  partition scenario: 6 lines.
+- **Malformed plans:** 41, each under both commands: 82 lines. They cover:
+  - missing lines, a bad header, and bad names;
+  - repeated scenarios, seeds, conditions, charts, series, metrics lines, and
+    clusters;
+  - bad seed ranges and numbers;
+  - out-of-range jitter and loss;
+  - unknown metrics, series, directives, and scenarios;
+  - a chart without its metrics line;
+  - each cluster "all or none" and ordering rule;
+  - invalid UTF-8.
+- **Unreadable plans:** a missing plan file and a directory: 4 lines.
+- **Seed edge cases:** 7 lines, including ranges at `Long.MAX_VALUE` and the
+  1000-seed limit.
+- **The committed datasets:** every plan in `docs/06-experiments/data/` without
+  a lab script, under both commands: 70 lines.
+- **The fixtures:** the twenty `verify` fixtures without lab scripts: 20
+  lines.
+- **Argument errors:** no plan and two plans, for each command: 4 lines.
+- **Unported refusals:** two script plans, each refused with status 2 and the
+  unported message, under both commands: 4 lines.
 
 ## Limitations
 
