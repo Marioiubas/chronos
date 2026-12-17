@@ -71,14 +71,33 @@ Run on Rust 1.97.0 and Temurin 25.0.5.1, Linux:
   restored, it passes, and the sweep's binary was built after.
 - **`cargo clippy --release --all-targets -- -D warnings`:** nothing reported.
 - **`cargo fmt --check`:** clean.
-- **Differential runs against the Java jar:** running when this was
-  committed; the results follow in a journal commit.
+- **Differential runs against the Java jar:** 810 lines, 2 intended
+  mismatches; see [Sweep results](#sweep-results).
 - **`java tools/Chronos.java verify`:** not re-run for this commit. Nothing
   under `src/` or `tools/` changed since it last passed.
 
 ### Sweep results
 
-Running when this was committed; the results follow in a journal commit.
+`diff20.sh`, on a binary pinned after a clean `cargo build --release`,
+against `build/chronos.jar` (Temurin 25.0.5.1): **810 lines compared, 2
+mismatches**. Each line compares stdout, stderr, and the exit code. The lines
+cover:
+
+- `readers serializable`, `readers follower`, and `readers read-index`, each
+  with no option, `prevote=on`, `checkquorum=on`, both, `leasevote=on`,
+  `snapshot=4`, `snapshot=4 chunk=2 anchor=on`, `batchreads=on`,
+  `expiry=60`, `lease=1100 prevote=on`, and `bandwidth=2`;
+- for each of those, seeds 0, 7, 42, and -5 with no faults, jitter 1 and
+  loss 50, jitter 3 and loss 150, and jitter 10 and loss 500; `drift=300`
+  with faults; `regions=abbaa` at `far=2`, 4, and 8, with and without
+  faults; and `regions=aabbb far=6`;
+- `readers serializable` on seeds 1 to 12 at loss 300;
+- the refusals of `readers` with no mode, an unknown option, `lease` as a
+  mode, and a seed that is not a number.
+
+The two mismatches are intended: `readers serializable disk=4` and
+`read-back serializable seen=on`. Java runs them, and Rust refuses them
+(exit 2) until v1.27's and v1.25's milestones.
 
 ## Findings and limitations
 
