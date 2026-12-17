@@ -19,6 +19,9 @@ pub mod pipeline;
 #[cfg(test)]
 mod pipeline_tests;
 pub mod raft;
+pub mod read_back;
+#[cfg(test)]
+mod read_back_tests;
 pub mod readers;
 #[cfg(test)]
 mod readers_tests;

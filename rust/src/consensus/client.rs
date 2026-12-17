@@ -19,8 +19,8 @@
 //!
 //! Since ADR-0024 it may read under the leader's lease; since ADR-0028 an exactly-once client may keep FIFO order,
 //! each write naming its outstanding predecessor; since ADR-0030 a session policy may retry its registrations and
-//! keep-alives with their numbers; since ADR-0035 it may read serializably at a home server. Seen indexes (ADR-0036)
-//! come with their milestone (ADR-0041). The methods keep the Java names and order, and the paths those features take are left
+//! keep-alives with their numbers; since ADR-0035 it may read serializably at a home server; since ADR-0036 it may
+//! track the highest index any answer has given it and send it with every query, write, and keep-alive. The methods keep the Java names and order, and the paths those features take are left
 //! out rather than imitated.
 
 use super::values::{
@@ -172,9 +172,10 @@ impl SessionPolicy {
     }
 }
 
-/// How the client works (Java's `ClientPolicy` without FIFO order or anything seen): its mode, its read mode, the
-/// home server it sends each read to first, only for `FOLLOWER` reads (ADR-0022), how many operations it keeps
-/// outstanding, its start tick, its retry timeout, and its session policy, none for the implicit session (ADR-0023).
+/// How the client works (Java's `ClientPolicy`): its mode, its read mode, the home server it sends each read to
+/// first, only for reads at a home (ADR-0022, ADR-0035), how many operations it keeps outstanding, its start tick, its
+/// retry timeout, its session policy, none for the implicit session (ADR-0023), FIFO order (ADR-0028), and whether it
+/// tracks the highest index it has seen and sends it with every query, write, and keep-alive (ADR-0036).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ClientPolicy {
     mode: Mode,
@@ -185,6 +186,7 @@ pub struct ClientPolicy {
     timeout: i64,
     session: Option<SessionPolicy>,
     fifo: bool,
+    seen: bool,
 }
 
 impl ClientPolicy {
@@ -199,6 +201,7 @@ impl ClientPolicy {
             timeout,
             session: None,
             fifo: false,
+            seen: false,
         })
     }
 
@@ -279,6 +282,19 @@ impl ClientPolicy {
     /// Whether its writes keep the order it issued them (ADR-0028).
     pub fn fifo(&self) -> bool {
         self.fifo
+    }
+
+    /// The same policy keeping the highest index it has seen and sending it with every request (ADR-0036), or not.
+    pub fn with_seen(self, tracking: bool) -> Result<ClientPolicy> {
+        ClientPolicy::checked(ClientPolicy {
+            seen: tracking,
+            ..self
+        })
+    }
+
+    /// Whether it tracks the highest index it has seen (ADR-0036).
+    pub fn seen(&self) -> bool {
+        self.seen
     }
 
     pub fn mode(&self) -> Mode {
@@ -377,6 +393,8 @@ pub struct RaftClient {
     /// The latest keep-alive without an answer, and where it went; 0 when none.
     keep_alive_sequence: i64,
     keep_alive_target: NodeId,
+    /// ADR-0036: the highest log index an answer has given this client; 0 before any. Sent only when it tracks.
+    seen: i64,
 }
 
 impl RaftClient {
@@ -414,6 +432,7 @@ impl RaftClient {
             stopped: false,
             keep_alive_sequence: 0,
             keep_alive_target: guess,
+            seen: 0,
         };
         for operation in operations {
             client.add(operation)?;
@@ -465,6 +484,11 @@ impl RaftClient {
     /// True once the client stopped after its session expired (ADR-0023).
     pub fn stopped(&self) -> bool {
         self.stopped
+    }
+
+    /// ADR-0036: the highest log index an answer has given this client so far; 0 before any.
+    pub fn seen(&self) -> i64 {
+        self.seen
     }
 
     /// The answer to the read at `position`, once it completed.
@@ -594,6 +618,14 @@ impl RaftClient {
         let source = message.source();
         if !self.servers.contains(&source) {
             return argument(format!("Reply from non-server {source}"));
+        }
+        if self.policy.seen {
+            // ADR-0036: every index an answer names has been seen, whatever becomes of the answer below.
+            if let RaftBody::ClientReply { index, .. } | RaftBody::QueryReply { index, .. } =
+                message.body()
+            {
+                self.seen = self.seen.max(*index);
+            }
         }
         match message.body() {
             RaftBody::RegisterReply {
@@ -811,6 +843,7 @@ impl RaftClient {
                 sequence: outstanding.sequence,
                 key: key_of(text).to_string(),
                 mode: self.policy.read_mode,
+                seen: self.seen_to_send(),
             }
         } else {
             RaftBody::ClientRequest {
@@ -823,6 +856,7 @@ impl RaftClient {
                 },
                 session: self.session,
                 after,
+                seen: self.seen_to_send(),
             }
         }
         .checked()?;
@@ -1003,9 +1037,15 @@ impl RaftClient {
             floor: 0,
             session: self.session,
             after: 0,
+            seen: self.seen_to_send(),
         }
         .checked()?;
         context.send(self.guess, request)
+    }
+
+    /// ADR-0036: the index this client has seen, for a client that tracks it; nothing otherwise.
+    fn seen_to_send(&self) -> Option<i64> {
+        self.policy.seen.then_some(self.seen)
     }
 
     /// ADR-0030: sends the outstanding keep-alive, with its number, to the guessed leader, and waits for its answer.
@@ -1017,6 +1057,7 @@ impl RaftClient {
             floor: 0,
             session: self.session,
             after: 0,
+            seen: self.seen_to_send(),
         }
         .checked()?;
         context.send(self.guess, request)?;

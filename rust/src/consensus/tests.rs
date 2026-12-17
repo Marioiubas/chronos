@@ -2116,6 +2116,7 @@ fn from_client(term: i64, command: &str, sequence: i64) -> LogEntry {
 
 fn client_request(sequence: i64, command: &str) -> RaftBody {
     RaftBody::ClientRequest {
+        seen: None,
         after: 0,
         session: 0,
         sequence,
@@ -2333,6 +2334,7 @@ fn client_values_check_and_print_as_java_does() {
         ),
         (
             RaftBody::ClientReply {
+                index: 0,
                 expired: false,
                 sequence: 1,
                 applied: true,
@@ -2344,6 +2346,7 @@ fn client_values_check_and_print_as_java_does() {
         assert_eq!(body.checked(), Err(Error::Argument(message.into())));
     }
     let refusal = RaftBody::ClientReply {
+        index: 0,
         expired: false,
         sequence: 2,
         applied: false,
@@ -2414,6 +2417,7 @@ fn the_monitor_catches_a_request_run_twice_or_ignored_unrun() {
 
 fn query(sequence: i64, mode: ReadMode) -> RaftBody {
     RaftBody::ClientQuery {
+        seen: None,
         sequence,
         key: "x".to_string(),
         mode,
@@ -2818,6 +2822,7 @@ fn read_values_validate_and_probes_print_only_when_set() {
     assert!(query(0, ReadMode::Local).checked().is_err());
     for bad in ["", "x=1"] {
         let body = RaftBody::ClientQuery {
+            seen: None,
             sequence: 1,
             key: bad.to_string(),
             mode: ReadMode::Local,
@@ -6306,6 +6311,7 @@ fn requests_check_and_print_their_floor() {
                 "A floor is 0 (none) or between 1 and the sequence number {sequence}, not {floor}"
             ))),
             RaftBody::ClientRequest {
+                seen: None,
                 after: 0,
                 session: 0,
                 sequence,
@@ -6318,6 +6324,7 @@ fn requests_check_and_print_their_floor() {
     assert_eq!(
         "ClientRequest[sequence=3, command=x=1, floor=2]",
         RaftBody::ClientRequest {
+            seen: None,
             after: 0,
             session: 0,
             sequence: 3,
@@ -6538,6 +6545,7 @@ fn session_values_print_as_in_java() {
     assert_eq!(
         "ClientReply[sequence=8, applied=false, leaderHint=n1, expired=true]",
         RaftBody::ClientReply {
+            index: 0,
             sequence: 8,
             applied: false,
             leader_hint: Some(NodeId::of(1)),
@@ -6591,6 +6599,7 @@ fn session_values_check_as_in_java() {
         "A request in an expired session is not applied",
         message(
             RaftBody::ClientReply {
+                index: 0,
                 sequence: 1,
                 applied: true,
                 leader_hint: Some(NodeId::of(1)),
@@ -6604,6 +6613,7 @@ fn session_values_check_as_in_java() {
         "An applied or expired request is answered by its leader",
         message(
             RaftBody::ClientReply {
+                index: 0,
                 sequence: 1,
                 applied: false,
                 leader_hint: None,
@@ -6617,6 +6627,7 @@ fn session_values_check_as_in_java() {
         "Only a registered client keeps its session alive",
         message(
             RaftBody::ClientRequest {
+                seen: None,
                 sequence: 1,
                 command: KEEPALIVE.into(),
                 floor: 0,
@@ -6700,6 +6711,7 @@ fn fifo_values_print_and_check_as_in_java() {
         );
     }
     let body = |after| RaftBody::ClientRequest {
+        seen: None,
         sequence: 5,
         command: "x=1".into(),
         floor: 3,
@@ -6716,6 +6728,7 @@ fn fifo_values_print_and_check_as_in_java() {
     );
     assert!(body(5).checked().is_err());
     let keep_alive = RaftBody::ClientRequest {
+        seen: None,
         sequence: 5,
         command: KEEPALIVE.into(),
         floor: 3,
@@ -6775,6 +6788,7 @@ fn request_in(at: i64, sequence: i64, command: &str, session: i64) -> Planned {
         at,
         N1,
         RaftBody::ClientRequest {
+            seen: None,
             sequence,
             command: command.into(),
             floor: 0,
@@ -7207,4 +7221,5 @@ fn the_monitor_checks_registrations_and_evictions_as_in_java() {
 mod auto;
 mod chunks;
 mod joint;
+mod seen;
 mod serializable;

@@ -352,6 +352,44 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 )?)
             })
         }
+        "read-back" => {
+            let Some(label) = options.first() else {
+                return Err(Error::Argument(
+                    "The read-back demo needs read-index, follower, or serializable".into(),
+                ));
+            };
+            let mode = app::read_back::mode(label)?;
+            let mut seen = false;
+            let mut others = Vec::new();
+            for option in &options[1..] {
+                if option.starts_with("seen=") {
+                    seen = app::raft::is_on(option)?; // ADR-0036: the clients track the highest index they have seen
+                } else {
+                    others.push(option.clone());
+                }
+            }
+            let raft = app::raft::raft_options(&others)?;
+            if !raft.unported.is_empty() {
+                let mut unported = vec![label.clone()];
+                if seen {
+                    unported.push("seen=on".to_string());
+                }
+                unported.extend(raft.unported.iter().cloned());
+                return Ok(Selection::Unported(format!(
+                    "read-back {}",
+                    unported.join(" ")
+                )));
+            }
+            Box::new(move || {
+                print(app::read_back::render(
+                    mode,
+                    seen,
+                    &raft.mesh,
+                    raft.config,
+                    raft.conditions,
+                )?)
+            })
+        }
         "sessions" => {
             let Some(label) = options.first() else {
                 return Err(Error::Argument(

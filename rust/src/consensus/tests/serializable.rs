@@ -12,6 +12,7 @@ fn ask(at: i64, sequence: i64, key: &str, mode: ReadMode) -> Planned {
         at,
         N1,
         RaftBody::ClientQuery {
+            seen: None,
             sequence,
             key: key.to_string(),
             mode,

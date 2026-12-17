@@ -120,6 +120,7 @@ fn client(mode: Mode, timeout: i64, commands: &[&str]) -> RaftClient {
 
 fn refused(sequence: i64, hint: Option<NodeId>) -> RaftBody {
     RaftBody::ClientReply {
+        index: 0,
         expired: false,
         sequence,
         applied: false,
@@ -129,6 +130,7 @@ fn refused(sequence: i64, hint: Option<NodeId>) -> RaftBody {
 
 fn applied(sequence: i64, leader: NodeId) -> RaftBody {
     RaftBody::ClientReply {
+        index: 0,
         expired: false,
         sequence,
         applied: true,
@@ -397,6 +399,7 @@ fn validates_its_setup_and_what_reaches_it() {
                 1,
                 N4,
                 RaftBody::ClientRequest {
+                    seen: None,
                     after: 0,
                     session: 0,
                     sequence: 1,
@@ -1254,6 +1257,7 @@ fn registered(sequence: i64, session: i64, leader: NodeId) -> RaftBody {
 
 fn session_expired(sequence: i64, leader: NodeId) -> RaftBody {
     RaftBody::ClientReply {
+        index: 0,
         expired: true,
         sequence,
         applied: false,
@@ -1622,4 +1626,125 @@ fn a_serializable_client_reads_at_its_home_and_retries_at_the_next_server() {
         ]),
         s.notes()
     );
+}
+
+/// A success naming the index its request ran at (ADR-0036).
+fn applied_at(sequence: i64, leader: NodeId, index: i64) -> RaftBody {
+    RaftBody::ClientReply {
+        index,
+        expired: false,
+        sequence,
+        applied: true,
+        leader_hint: Some(leader),
+    }
+}
+
+/// An idle registered client tracking what it has seen, its keep-alives retried with their numbers or not; n1
+/// registers it in session 2 (at t=3) and answers its first keep-alive with index 5 (at t=10).
+fn idle_tracking_client(retried: bool) -> (Setup, Rc<RefCell<RaftClient>>) {
+    let idle = RaftClient::new(
+        &SERVERS,
+        &[],
+        ClientPolicy::of(Mode::ExactlyOnce, 1, 10)
+            .unwrap()
+            .with_session(Some(
+                SessionPolicy::new(5, AfterExpiry::Stop)
+                    .unwrap()
+                    .with_retries(retried),
+            ))
+            .unwrap()
+            .with_seen(true)
+            .unwrap(),
+    )
+    .unwrap();
+    let s = setup(
+        4,
+        idle,
+        vec![(
+            N1,
+            vec![
+                (
+                    2,
+                    N4,
+                    RaftBody::RegisterReply {
+                        sequence: 1,
+                        session: 2,
+                        leader_hint: Some(N1),
+                    },
+                ),
+                (9, N4, applied_at(2, N1, 5)),
+            ],
+        )],
+    );
+    let client = Rc::clone(&s.client);
+    (s, client)
+}
+
+#[test]
+fn a_tracking_client_sends_the_highest_index_any_answer_gave_it() {
+    // From Java's SeenTest: a client n4 with home n3, timeout 5, tracking what it has seen; operations a=1, ?a, ?a.
+    // Its write goes to its guess n1 with seen=0 (t=2); n1's success names index 7 (at t=3), so the read goes home
+    // with seen=7 (t=4); its answer from index 9 (at t=5) makes it 9 for the next read (t=6). A late second answer to
+    // the first read, from index 12 (at t=8), completes nothing but is seen too; a third, from index 10 (at t=9),
+    // lowers nothing: the next read, retried at t=10 at the server after n3, n1, carries seen=12.
+    let tracking = ClientPolicy::of(Mode::ExactlyOnce, 1, 5)
+        .unwrap()
+        .reading_at_in(N3, ReadMode::Serializable)
+        .unwrap()
+        .with_seen(true)
+        .unwrap();
+    let mut s = setup(
+        4,
+        RaftClient::new(&SERVERS, &["a=1", "?a", "?a"], tracking).unwrap(),
+        vec![
+            (
+                N1,
+                vec![
+                    (2, N4, applied_at(1, N1, 7)),
+                    (11, N4, answer(4, Some("1"), 12, N1)),
+                ],
+            ),
+            (
+                N3,
+                vec![
+                    (4, N4, answer(2, Some("1"), 9, N1)),
+                    (7, N4, answer(2, Some("1"), 12, N1)),
+                    (8, N4, answer(2, Some("1"), 10, N1)),
+                ],
+            ),
+        ],
+    );
+    s.run_until(13).unwrap();
+    assert_eq!(
+        strings(&[
+            "n1 t=2 ClientRequest[sequence=1, command=a=1, seen=0]",
+            "n1 t=11 ClientQuery[sequence=4, key=a, mode=SERIALIZABLE, seen=12]",
+            "n3 t=4 ClientQuery[sequence=2, key=a, mode=SERIALIZABLE, seen=7]",
+            "n3 t=6 ClientQuery[sequence=3, key=a, mode=SERIALIZABLE, seen=9]"
+        ]),
+        s.requests()
+    );
+    assert_eq!(
+        strings(&[
+            "t=3 CommandCompleted[command=a=1, attempts=1]",
+            "t=5 QueryAnswered[key=a, value=1, index=9, mode=SERIALIZABLE, invokedAt=3, attempts=1]",
+            "t=12 QueryAnswered[key=a, value=1, index=12, mode=SERIALIZABLE, invokedAt=5, attempts=2]"
+        ]),
+        s.notes()
+    );
+    assert_eq!(12, s.client.borrow().seen());
+    // Keep-alives carry it too, with or without retries (ADR-0030); the registration carries nothing.
+    for retried in [false, true] {
+        let (mut kept, idle) = idle_tracking_client(retried);
+        kept.run_until(15).unwrap();
+        assert_eq!(
+            strings(&[
+                "n1 t=2 RegisterClient[sequence=1]",
+                "n1 t=9 ClientRequest[sequence=2, command=keepalive, session=2, seen=0]",
+                "n1 t=14 ClientRequest[sequence=3, command=keepalive, session=2, seen=5]"
+            ]),
+            kept.requests()
+        );
+        assert_eq!(5, idle.borrow().seen());
+    }
 }

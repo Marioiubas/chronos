@@ -3,10 +3,11 @@
 //! monotonicity, vote discipline, leader legitimacy, pre-vote keeps the term, one leadership per term,
 //! transfer discipline (ADR-0019), state-machine safety, apply order, each request run at most once per incarnation (ADR-0016),
 //! snapshots taken at the last applied index with its term, and installed or restored with it (ADR-0020), and every read's
-//! value and, for a linearizable read, its freshness (ADR-0018) over the trace; log matching and leader completeness
-//! over the final logs; configuration discipline (ADR-0021); session records (ADR-0023); and equal state machines at
-//! equal applied indexes. The checks of notes the port does not make yet (what a client had seen, disks)
-//! come with the milestones that add those notes.
+//! value and, for a linearizable read, its freshness (ADR-0018) over the trace, and for a read whose query carried
+//! what its client had seen, that it reflects the client's acknowledged own writes and earlier answers (ADR-0036);
+//! log matching and leader completeness over the final logs; configuration discipline (ADR-0021); session records
+//! (ADR-0023); and equal state machines at equal applied indexes. The checks of notes the port does not make yet
+//! (disks) come with the milestone that adds those notes.
 
 use super::reads::{ReadOutcome, Reads};
 use super::snapshot::RegisteredSession;
@@ -979,6 +980,18 @@ impl TraceChecker {
             self.errors.push(format!(
                 "{at}linearizable read of {} at index {} missed a write acknowledged at index {} before it began",
                 read.key, read.index, outcome.acknowledged_index
+            ));
+        }
+        if outcome.before.tracked && outcome.missed_own_write() {
+            self.errors.push(format!(
+                "{at}read of {} at index {} missed its own write at index {}, acknowledged before it sent the query",
+                read.key, read.index, outcome.before.own_write
+            ));
+        }
+        if outcome.before.tracked && outcome.went_backward() {
+            self.errors.push(format!(
+                "{at}read of {} at index {} went back from index {}, read before it sent the query",
+                read.key, read.index, outcome.before.answered
             ));
         }
     }

@@ -26,8 +26,9 @@ sessions continued with `retried=on` and `maxsessions=N`, R17, catching
 up ahead and joint consensus with `add-ahead`, `replace`, and
 `replace-joint`, R18, transfers to an automatic target with `handover
 auto`, `down-target`, and `down-auto`, and R19, message sizes and chunked
-snapshots with `wide=on`, `bandwidth=B`, `chunk=C`, and `anchor=on`, and
-R20, serializable reads with `readers serializable`, are done
+snapshots with `wide=on`, `bandwidth=B`, `chunk=C`, and `anchor=on`,
+R20, serializable reads with `readers serializable`, and R21, reads that
+follow what a client has seen with `read-back` and `seen=on`, are done
 ([R3 journal](../07-journal/2026-12-14-r3-rust-raft.md),
 [R4 journal](../07-journal/2026-12-14-r4-rust-replication.md),
 [R5 journal](../07-journal/2026-12-14-r5-rust-prevote-checkquorum.md),
@@ -45,8 +46,9 @@ R20, serializable reads with `readers serializable`, are done
 [R17 journal](../07-journal/2026-12-17-r17-rust-joint-consensus.md),
 [R18 journal](../07-journal/2026-12-17-r18-rust-automatic-transfer.md),
 [R19 journal](../07-journal/2026-12-17-r19-rust-chunked-snapshots.md),
-[R20 journal](../07-journal/2026-12-17-r20-rust-serializable-reads.md)); R21,
-reads that follow what a client has seen (v1.25, `read-back`, `seen=on`), is
+[R20 journal](../07-journal/2026-12-17-r20-rust-serializable-reads.md),
+[R21 journal](../07-journal/2026-12-17-r21-rust-reads-that-follow-what-a-client-has-seen.md));
+R22, disk faults (v1.27, `power-loss`, `disk=`, `persist=`, `torn=`), is
 next. CI has a second job, `rust-port`; the last two
 GitHub runs never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java

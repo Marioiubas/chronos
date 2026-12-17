@@ -78,9 +78,10 @@ impl fmt::Display for RaftState {
 /// the implicit session every client has. Since ADR-0028 a request from a client with FIFO order may name, in
 /// `after`, the number of the client's write just before it, in the same session: its [`RequestId::predecessor`]. It
 /// prints as `n7#3, session=2, floor=2, after=2`, each part only when set; [`RequestId::identity`] names the request
-/// itself, whatever floor and predecessor a copy carried. Seen indexes (ADR-0036) come with the milestone that ports
-/// them (ADR-0041); until then each is Java's empty, which its `toString` omits. The order is Java's: client,
-/// session, number, floor, then predecessor.
+/// itself, whatever floor, predecessor, and seen index a copy carried. Since ADR-0036 a request from a client that
+/// tracks what it has seen carries `seen`, the highest log index the client had seen when it sent this copy, printed
+/// as `, seen=12`, last and only when present: the leader that applies the entry then answers with the entry's index.
+/// The order is Java's: client, session, number, floor, predecessor, then seen index, absent first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct RequestId {
     client: NodeId,
@@ -88,6 +89,7 @@ pub struct RequestId {
     sequence: i64,
     floor: i64,
     after: i64,
+    seen: Option<i64>,
 }
 
 impl RequestId {
@@ -135,7 +137,19 @@ impl RequestId {
             sequence,
             floor,
             after,
+            seen: None,
         })
+    }
+
+    /// The same request carrying the index its client had seen, or none for a client that does not track (ADR-0036).
+    pub fn seeing(self, seen: Option<i64>) -> Result<RequestId> {
+        require_seen(seen)?;
+        Ok(RequestId { seen, ..self })
+    }
+
+    /// The index the client had seen when it sent this copy, for a client that tracks it (ADR-0036).
+    pub fn seen(&self) -> Option<i64> {
+        self.seen
     }
 
     /// The number of the write this copy names as the one before it, or 0 for none (ADR-0028).
@@ -151,6 +165,7 @@ impl RequestId {
             sequence: self.after,
             floor: 0,
             after: 0,
+            seen: None,
         })
     }
 
@@ -172,12 +187,36 @@ impl RequestId {
         self.floor
     }
 
-    /// The request itself, whatever floor and predecessor this copy carried: client, session, and number.
+    /// The request itself, whatever floor, predecessor, and seen index this copy carried: client, session, and
+    /// number.
     pub fn identity(&self) -> RequestId {
         RequestId {
             floor: 0,
             after: 0,
+            seen: None,
             ..*self
+        }
+    }
+}
+
+/// ADR-0036: an index a client has seen is absent, or 0 and above.
+pub fn require_seen(seen: Option<i64>) -> Result<()> {
+    match seen {
+        Some(index) if index < 0 => {
+            argument(format!("A client has seen index 0 or above, not {index}"))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// `, seen=X` for a present index, nothing otherwise: Java's `toString`s print it last and only when present.
+struct Seen(Option<i64>);
+
+impl fmt::Display for Seen {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.0 {
+            Some(index) => write!(f, ", seen={index}"),
+            None => Ok(()),
         }
     }
 }
@@ -219,7 +258,7 @@ impl fmt::Display for RequestId {
         if self.after != 0 {
             write!(f, ", after={}", self.after)?;
         }
-        Ok(())
+        write!(f, "{}", Seen(self.seen))
     }
 }
 
@@ -1081,6 +1120,15 @@ pub enum RaftNote {
     /// A leader held a client's write back until the write it names reaches its log (ADR-0028); build it with
     /// [`request_held`].
     RequestHeld(RequestId),
+    /// A server did not answer a client's query at once: it had applied only through `applied`, below the index
+    /// `seen` the client had seen (ADR-0036); build it with [`query_held`].
+    QueryHeld {
+        client: NodeId,
+        sequence: i64,
+        mode: ReadMode,
+        seen: i64,
+        applied: i64,
+    },
     /// A leader of `term` began handing its leadership to `target` (ADR-0019).
     TransferStarted {
         term: i64,
@@ -1121,6 +1169,40 @@ pub fn request_held(request: RequestId) -> Result<RaftNote> {
         ));
     }
     Ok(RaftNote::RequestHeld(request))
+}
+
+/// A held-query note, with the Java record's checks in their order (ADR-0036).
+pub fn query_held(
+    client: NodeId,
+    sequence: i64,
+    mode: ReadMode,
+    seen: i64,
+    applied: i64,
+) -> Result<RaftNote> {
+    if sequence < 1 {
+        return argument("Sequence numbers start at 1");
+    }
+    if applied < 0 || seen <= applied {
+        return argument(format!(
+            "A query is held only below the index its client has seen: seen={seen}, applied={applied}"
+        ));
+    }
+    if !matches!(
+        mode,
+        ReadMode::Serializable | ReadMode::Local | ReadMode::Lease
+    ) {
+        return argument(format!(
+            "Only a query answered from a server's own state at once is held, not {}",
+            mode.label()
+        ));
+    }
+    Ok(RaftNote::QueryHeld {
+        client,
+        sequence,
+        mode,
+        seen,
+        applied,
+    })
 }
 
 /// Which of the three snapshot notes (ADR-0020).
@@ -1299,6 +1381,16 @@ impl fmt::Display for RaftNote {
             }
             RaftNote::QueryAnswered(answered) => write!(f, "{answered}"),
             RaftNote::RequestHeld(request) => write!(f, "RequestHeld[request={request}]"),
+            RaftNote::QueryHeld {
+                client,
+                sequence,
+                mode,
+                seen,
+                applied,
+            } => write!(
+                f,
+                "QueryHeld[client={client}, sequence={sequence}, mode={mode}, seen={seen}, applied={applied}]"
+            ),
             RaftNote::TransferStarted { term, target } => {
                 write!(f, "TransferStarted[term={term}, target={target}]")
             }
@@ -1365,22 +1457,25 @@ pub enum RaftBody {
     },
     /// A client on the network asks for a write (ADR-0016), with its acknowledged floor, 0 for none (ADR-0022), in
     /// its registered session, 0 for none (ADR-0023), naming with FIFO order the client's previous write while that
-    /// has no success, 0 for none (ADR-0028); seen indexes come later (ADR-0041).
+    /// has no success, 0 for none (ADR-0028), with the highest index a tracking client has seen (ADR-0036).
     ClientRequest {
         sequence: i64,
         command: String,
         floor: i64,
         session: i64,
         after: i64,
+        seen: Option<i64>,
     },
     /// A server's answer to a client request: applied by the leader that names itself, or refused with the leader
     /// the server knows. `expired` (ADR-0023) is Figure 6.1's `SESSION_EXPIRED`: the leader that appended the
-    /// request found no record of its session, so it did not run.
+    /// request found no record of its session, so it did not run. `index` (ADR-0036) is the index a success ran at,
+    /// for a request that carried what its client had seen; 0 names none.
     ClientReply {
         sequence: i64,
         applied: bool,
         leader_hint: Option<NodeId>,
         expired: bool,
+        index: i64,
     },
     /// A client asks to register (ADR-0023; Ongaro 2014, Figure 6.1); `sequence` tells this attempt's answer from
     /// another's.
@@ -1394,11 +1489,13 @@ pub enum RaftBody {
         session: i64,
         leader_hint: Option<NodeId>,
     },
-    /// A client reads a key in a mode (ADR-0018); seen indexes (ADR-0036) come later.
+    /// A client reads a key in a mode (ADR-0018), with the highest index a tracking client has seen (ADR-0036): a
+    /// server answers it only from a state at least that far.
     ClientQuery {
         sequence: i64,
         key: String,
         mode: ReadMode,
+        seen: Option<i64>,
     },
     /// A server's answer to a query: the value (none for an unset key) at its applied index, from the leader that
     /// names itself, or a refusal with the leader the server knows; `lease` marks an answer a leader gave under its
@@ -1615,6 +1712,7 @@ impl RaftBody {
                 floor,
                 session,
                 after,
+                seen,
             } => {
                 if *sequence < 1 {
                     return argument("Sequence numbers start at 1");
@@ -1635,12 +1733,14 @@ impl RaftBody {
                 if *after > 0 && command == KEEPALIVE {
                     return argument("A keep-alive names no earlier write (ADR-0028)");
                 }
+                require_seen(*seen)?;
             }
             RaftBody::ClientReply {
                 sequence,
                 applied,
                 leader_hint,
                 expired,
+                index,
             } => {
                 if *sequence < 1 {
                     return argument("Sequence numbers start at 1");
@@ -1650,6 +1750,11 @@ impl RaftBody {
                 }
                 if *applied && *expired {
                     return argument("A request in an expired session is not applied");
+                }
+                if *index < 0 || (*index > 0 && !*applied) {
+                    return argument(format!(
+                        "Only a success names the index it ran at (ADR-0036), not {index}"
+                    ));
                 }
             }
             RaftBody::RegisterClient { sequence } => {
@@ -1674,11 +1779,17 @@ impl RaftBody {
                     return argument("A registration is answered by its leader");
                 }
             }
-            RaftBody::ClientQuery { sequence, key, .. } => {
+            RaftBody::ClientQuery {
+                sequence,
+                key,
+                seen,
+                ..
+            } => {
                 if *sequence < 1 {
                     return argument("Sequence numbers start at 1");
                 }
                 require_key(key)?;
+                require_seen(*seen)?;
             }
             RaftBody::QueryReply {
                 sequence,
@@ -1767,6 +1878,7 @@ impl fmt::Display for RaftBody {
                 floor,
                 session,
                 after,
+                seen,
             } => {
                 write!(f, "ClientRequest[sequence={sequence}, command={command}")?;
                 if *session != 0 {
@@ -1778,19 +1890,25 @@ impl fmt::Display for RaftBody {
                 if *after != 0 {
                     write!(f, ", after={after}")?;
                 }
-                write!(f, "]")
+                write!(f, "{}]", Seen(*seen))
             }
             RaftBody::ClientReply {
                 sequence,
                 applied,
                 leader_hint,
                 expired,
-            } => write!(
-                f,
-                "ClientReply[sequence={sequence}, applied={applied}, leaderHint={}{}]",
-                Named(*leader_hint),
-                if *expired { ", expired=true" } else { "" }
-            ),
+                index,
+            } => {
+                write!(
+                    f,
+                    "ClientReply[sequence={sequence}, applied={applied}, leaderHint={}",
+                    Named(*leader_hint)
+                )?;
+                if *index > 0 {
+                    write!(f, ", index={index}")?;
+                }
+                write!(f, "{}]", if *expired { ", expired=true" } else { "" })
+            }
             RaftBody::RegisterClient { sequence } => write!(f, "RegisterClient[sequence={sequence}]"),
             RaftBody::RegisterReply {
                 sequence,
@@ -1805,7 +1923,12 @@ impl fmt::Display for RaftBody {
                 sequence,
                 key,
                 mode,
-            } => write!(f, "ClientQuery[sequence={sequence}, key={key}, mode={mode}]"),
+                seen,
+            } => write!(
+                f,
+                "ClientQuery[sequence={sequence}, key={key}, mode={mode}{}]",
+                Seen(*seen)
+            ),
             RaftBody::QueryReply {
                 sequence,
                 answered,

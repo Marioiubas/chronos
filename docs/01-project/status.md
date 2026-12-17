@@ -69,15 +69,18 @@ tags: [chronos]
   Raft core), R4 (replication, client commands, partitions), R5 (PreVote
   and CheckQuorum), R6 (clients on the network), R7 (reads at the leader),
   R8 (leadership transfer), R9 (snapshots and log compaction), R10
-  (membership changes), R11 (client features), R12 (session expiry), R13 (lease reads), R14 (one probe round for many reads), R15 (FIFO client order), R16 (sessions continued), R17 (catching up ahead and joint consensus), R18 (transfers to an automatic target), R19 (message sizes and chunked snapshots), and R20 (serializable reads) done;
+  (membership changes), R11 (client features), R12 (session expiry), R13 (lease reads), R14 (one probe round for many reads), R15 (FIFO client order), R16 (sessions continued), R17 (catching up ahead and joint consensus), R18 (transfers to an automatic target), R19 (message sizes and chunked snapshots), R20 (serializable reads), and R21 (reads that follow what a client has seen) done;
   `ordering`, both `flood` demos, `raft`, `replicate`, both `partition`
   placements (also with `prevote=on`), `stale-leader prevote=on
   checkquorum=on`, the three `client` modes, both `stale-read` modes, the
-  `handover` variants `transfer` and `lost-target`, `catch-up` with and
-  without `snapshot=8`, and the `membership` variants `add`, `remove` (also
-  with `leasevote=on`), and `remove-leader`, `pipeline 1` and `pipeline 4` (also with `fifo=on`, without and with jitter),
-  the `readers` modes `read-index` and `follower` (also in regions and with
-  `batchreads=on`), and
+  `handover` variants `transfer`, `lost-target`, `auto`, and `down-auto`,
+  `catch-up` with and without `snapshot=8` (also `wide=on snapshot=8 chunk=4
+  bandwidth=2` and `snapshot=4 anchor=on`), and the `membership` variants
+  `add`, `remove` (also with `leasevote=on`), `remove-leader`, `add-ahead`,
+  `replace`, and `replace-joint`, `pipeline 1` and `pipeline 4` (also with `fifo=on`, without and with jitter),
+  the `readers` modes `read-index`, `follower`, and `serializable` (also in
+  regions and with `batchreads=on`), `read-back serializable seen=on` in
+  regions, and
   `sessions stop` and `sessions reregister` (also `reregister retried=on maxsessions=4 expiry=0`), and the four `drift lease` runs
   (rates 100 and 1000, under `drift=300`, and `clock=followers 4000`) match
   their Java fixtures byte for byte. The Java project is unchanged and authoritative.

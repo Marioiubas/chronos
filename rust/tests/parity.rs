@@ -630,6 +630,83 @@ fn the_pipeline_and_readers_demos_check_their_options_as_in_java() {
     }
 }
 
+/// R21 (ADR-0036): four clients that write a key and read it back at their home, tracking what they have seen.
+#[test]
+fn read_back_serializable_seen_in_regions() {
+    check(
+        &[
+            "read-back",
+            "serializable",
+            "seen=on",
+            "regions=abbaa",
+            "far=8",
+        ],
+        "read-back-serializable-seen-regions-abbaa-far8.trace",
+    );
+}
+
+/// The last `seen=` wins: `seen=off` after `seen=on` is the twin that tracks nothing and misses five own writes.
+#[test]
+fn read_back_seen_off_is_the_twin() {
+    let output = run(&[
+        "read-back",
+        "serializable",
+        "seen=on",
+        "seen=off",
+        "regions=abbaa",
+        "far=8",
+    ]);
+    assert!(output.lines().last().unwrap().starts_with(
+        "# read-back mode=serializable clients=[n6, n7, n8, n9] writes=24/24 reads=24/24 missed-own=5"
+    ));
+    let header = run(&["read-back", "read-index"]);
+    assert!(header
+        .lines()
+        .next()
+        .unwrap()
+        .contains(" scenario=raft-read-back-read-index nodes=9 "));
+}
+
+/// The read-back demo's refusals, as Java's, and `seen=` only where clients track.
+#[test]
+fn read_back_options_refusals() {
+    for (args, message) in [
+        (
+            &["read-back"][..],
+            "The read-back demo needs read-index, follower, or serializable",
+        ),
+        (
+            &["read-back", "local"],
+            "The read-back demo compares read-index, follower, and serializable, not local",
+        ),
+        (
+            &["read-back", "serializable", "seen=yes"],
+            "Expected seen=on or seen=off but got seen=yes",
+        ),
+        (&["readers", "follower", "seen=on"], "Unknown option seen"),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(Some(2), output.status.code(), "{args:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(Some(message), stderr.lines().next(), "{args:?}");
+        assert!(output.stdout.is_empty());
+    }
+    let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+        .args(["read-back", "serializable", "seen=on", "disk=4"])
+        .output()
+        .unwrap();
+    assert_eq!(Some(2), output.status.code());
+    assert_eq!(
+        Some(
+            "Not yet ported to Rust: read-back serializable seen=on disk=4 (ADR-0041); the Java program runs it."
+        ),
+        String::from_utf8(output.stderr).unwrap().lines().next()
+    );
+}
+
 /// `fifo=off` is the default.
 #[test]
 fn pipeline_with_fifo_off_is_the_default() {

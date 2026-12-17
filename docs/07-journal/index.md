@@ -71,6 +71,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-17 — R18: transfers to an automatic target in Rust](2026-12-17-r18-rust-automatic-transfer.md)
 - [2026-12-17 — R19: message sizes and chunked snapshots in Rust](2026-12-17-r19-rust-chunked-snapshots.md)
 - [2026-12-17 — R20: serializable reads in Rust](2026-12-17-r20-rust-serializable-reads.md)
+- [2026-12-17 — R21: reads that follow what a client has seen, in Rust](2026-12-17-r21-rust-reads-that-follow-what-a-client-has-seen.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

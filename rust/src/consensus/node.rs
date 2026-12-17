@@ -5,18 +5,19 @@
 //! vote lease (ADR-0021), sessions with floors and reads at followers (ADR-0022), and registered sessions that expire
 //! by the log's time (ADR-0023), a leader's lease for reads, timed by its own clock (ADR-0024), and one probe round
 //! for many reads (ADR-0027). The methods keep the Java names and order so the two can be read side by side; the
-//! other options (what a client has seen, disks) come with the milestones that port them (ADR-0041); since then
-//! the port also has joint consensus and catching up ahead, a bound on sessions, snapshots in chunks or anchored
-//! (ADR-0034), and serializable reads answered by any server from its own state (ADR-0035).
+//! other option (disks) comes with the milestone that ports it (ADR-0041); since then the port also has joint
+//! consensus and catching up ahead, a bound on sessions, snapshots in chunks or anchored (ADR-0034), serializable
+//! reads answered by any server from its own state (ADR-0035), and reads held, or served by ReadIndex, until a
+//! server has applied the index their client has seen (ADR-0036).
 
 use super::invariants::AppliedState;
 use super::sessions::{Sessions, Verdict};
 use super::snapshot::Snapshot;
 use super::values::{
-    apply_command, request_held, snapshot_note, transfer_note, AbortReason, AutoTransferRefusal,
-    CatchUpRefusal, ChangeRefusal, LogEntry, LogPosition, Membership, MembershipChange, Raft,
-    RaftBody, RaftConfig, RaftNote, RaftState, ReadMode, RequestId, Role, SnapshotEvent,
-    TransferRefusal, NOOP, REGISTER,
+    apply_command, query_held, request_held, snapshot_note, transfer_note, AbortReason,
+    AutoTransferRefusal, CatchUpRefusal, ChangeRefusal, LogEntry, LogPosition, Membership,
+    MembershipChange, Raft, RaftBody, RaftConfig, RaftNote, RaftState, ReadMode, RequestId, Role,
+    SnapshotEvent, TransferRefusal, NOOP, REGISTER,
 };
 use crate::core::{NodeId, SimTime};
 use crate::error::{argument, exact, state, Result};
@@ -63,6 +64,8 @@ struct PendingRead {
     forwarded: Option<RequestId>,
     /// The query's mode: a `LEASE` one is answered at once while the leader holds its lease (ADR-0024).
     mode: ReadMode,
+    /// The index the query's client has seen, 0 when it does not track (ADR-0036).
+    seen: i64,
     /// The probe round started for it; 0 until then.
     round: i64,
     /// The commit index when it was served (step 2 of Ongaro's §6.4).
@@ -79,6 +82,9 @@ struct FollowerRead {
     sequence: i64,
     key: String,
     read_index: i64,
+    /// ADR-0036: a `SERIALIZABLE` query held until this server has applied what its client has seen, answered with
+    /// this server's hint rather than its leader.
+    serializable: bool,
 }
 
 /// One server's state: persistent (term, vote, log) and volatile (everything else, reset by a recovery).
@@ -505,16 +511,19 @@ impl RaftNode {
                 floor,
                 session,
                 after,
+                seen,
             } => {
-                let request = RequestId::naming(sender, *sequence, *floor, *session, *after)?;
+                let request = RequestId::naming(sender, *sequence, *floor, *session, *after)?
+                    .seeing(*seen)?;
                 return self.on_client_request(context, request, command);
             }
             RaftBody::ClientQuery {
                 sequence,
                 key,
                 mode,
+                seen,
             } => {
-                return self.on_client_query(context, sender, *sequence, key, *mode);
+                return self.on_client_query(context, sender, *sequence, key, *mode, *seen);
             }
             RaftBody::RegisterClient { sequence } => {
                 return self.on_register_client(context, sender, *sequence);
@@ -1087,6 +1096,7 @@ impl RaftNode {
                 applied: false,
                 leader_hint: self.hint(),
                 expired: false,
+                index: 0,
             };
             return self.send(context, client, reply);
         }
@@ -1129,6 +1139,7 @@ impl RaftNode {
                 applied: false,
                 leader_hint: hint,
                 expired: false,
+                index: 0,
             };
             self.send(context, held.client(), reply)?;
         }
@@ -1168,21 +1179,35 @@ impl RaftNode {
         sequence: i64,
         key: &str,
         mode: ReadMode,
+        seen: Option<i64>,
     ) -> Result<()> {
         if self.servers.contains(&client) {
             return argument(format!("Client query from server {client}"));
         }
+        let seen = seen.unwrap_or(0);
         if mode == ReadMode::Serializable {
-            // ADR-0035: any server answers at once from its own state, whatever its role, with its hint.
-            let reply = RaftBody::QueryReply {
+            if self.last_applied >= seen {
+                // ADR-0035: any server answers at once from its own state, whatever its role, with its hint.
+                let reply = RaftBody::QueryReply {
+                    sequence,
+                    answered: true,
+                    value: self.values.get(key).cloned(),
+                    index: self.last_applied,
+                    leader_hint: self.hint(),
+                    lease: false,
+                };
+                return self.send(context, client, reply);
+            }
+            // ADR-0036: a follower read whose index the client named; answer_applied_reads answers it.
+            self.reads_to_apply.push(FollowerRead {
+                client,
                 sequence,
-                answered: true,
-                value: self.values.get(key).cloned(),
-                index: self.last_applied,
-                leader_hint: self.hint(),
-                lease: false,
-            };
-            return self.send(context, client, reply);
+                key: key.to_string(),
+                read_index: seen,
+                serializable: true,
+            });
+            context.observe(query_held(client, sequence, mode, seen, self.last_applied)?);
+            return Ok(());
         }
         if mode == ReadMode::Follower && self.role != Role::Leader {
             return self.serve_at_follower(context, client, sequence, key);
@@ -1204,12 +1229,17 @@ impl RaftNode {
             key: key.to_string(),
             forwarded: None,
             mode,
+            seen,
             round: 0,
             read_index: 0,
             confirmed: BTreeSet::new(),
         };
-        if mode == ReadMode::Local {
+        if mode == ReadMode::Local && self.last_applied >= seen {
             return self.answer(context, &read);
+        }
+        if mode == ReadMode::Local {
+            // ADR-0036: this leader has applied less than its client has seen, so it confirms its leadership first.
+            context.observe(query_held(client, sequence, mode, seen, self.last_applied)?);
         }
         if self.term_at(self.commit_index)? != self.current_term {
             self.awaiting_commit.push(read);
@@ -1220,8 +1250,8 @@ impl RaftNode {
     }
 
     /// After a commit in this term: a `LEASE` query is answered at once while this leader holds its lease
-    /// (ADR-0024); every other read has its index fixed now (step 2) and waits for a round, the next one when batched
-    /// (ADR-0027). What a client has seen (ADR-0036) comes later.
+    /// (ADR-0024) and has applied the index its client has seen (ADR-0036); every other read has its index fixed now
+    /// (step 2) and waits for a round, the next one when batched (ADR-0027).
     fn serve(&mut self, context: &mut Context<'_>, reads: Vec<PendingRead>) -> Result<()> {
         let mut probed = Vec::new();
         for mut read in reads {
@@ -1229,8 +1259,17 @@ impl RaftNode {
                 && read.mode == ReadMode::Lease
                 && self.holds_lease(context)?
             {
-                self.answer_with(context, &read, true)?;
-                continue;
+                if self.last_applied >= read.seen {
+                    self.answer_with(context, &read, true)?;
+                    continue;
+                }
+                context.observe(query_held(
+                    read.client,
+                    read.sequence,
+                    read.mode,
+                    read.seen,
+                    self.last_applied,
+                )?);
             }
             read.read_index = self.commit_index;
             probed.push(read);
@@ -1435,6 +1474,7 @@ impl RaftNode {
             sequence,
             key: key.to_string(),
             read_index: 0,
+            serializable: false,
         });
         self.request_read_index(context)
     }
@@ -1490,6 +1530,7 @@ impl RaftNode {
             key: String::new(),
             forwarded: Some(request),
             mode: ReadMode::ReadIndex,
+            seen: 0,
             round: 0,
             read_index: 0,
             confirmed: BTreeSet::new(),
@@ -1571,7 +1612,11 @@ impl RaftNode {
                 answered: true,
                 value: self.values.get(&read.key).cloned(),
                 index: self.last_applied,
-                leader_hint: self.leader,
+                leader_hint: if read.serializable {
+                    self.hint()
+                } else {
+                    self.leader
+                },
                 lease: false,
             };
             self.send(context, read.client, reply)?;
@@ -2428,11 +2473,19 @@ impl RaftNode {
                             leader_hint: leader,
                         }
                     } else {
+                        let applied = verdict != Verdict::Expired;
                         RaftBody::ClientReply {
                             sequence: request.sequence(),
-                            applied: verdict != Verdict::Expired,
+                            applied,
                             leader_hint: leader,
-                            expired: verdict == Verdict::Expired,
+                            expired: !applied,
+                            // ADR-0036: a success names the index its entry ran at, for a request that carried
+                            // what its client had seen; a duplicate copy's is that copy's.
+                            index: if applied && request.seen().is_some() {
+                                index
+                            } else {
+                                0
+                            },
                         }
                     };
                     self.send(context, request.client(), reply)?;

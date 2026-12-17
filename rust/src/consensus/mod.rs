@@ -27,11 +27,11 @@ pub use node::{
     RaftNode, CATCHUP_ROUNDS, CATCHUP_TIMER, ELECTION_TIMER, HEARTBEAT_TIMER,
     MAX_ENTRIES_PER_MESSAGE, QUORUM_TIMER, READ_INDEX_TIMER, TRANSFER_TIMER,
 };
-pub use reads::{ReadOutcome, Reads};
+pub use reads::{Before, ReadOutcome, Reads};
 pub use sessions::{Sessions, Verdict};
 pub use snapshot::{ranges, RegisteredSession, Snapshot};
 pub use transfers::{transfers, TransferOutcome, TransferResult};
-pub use values::{request_held, snapshot_note};
+pub use values::{query_held, request_held, snapshot_note};
 pub use values::{
     require_key, server_made, value_of, AbortReason, AutoTransferRefusal, CatchUpRefusal,
     ChangeRefusal, LogEntry, LogPosition, Membership, MembershipChange, QueryAnswered, Raft,
