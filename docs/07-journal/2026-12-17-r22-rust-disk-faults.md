@@ -123,14 +123,42 @@ Run on Rust 1.97.0 and Temurin 25.0.5.1, Linux:
   before two edits to module doc comments only.
 - **`cargo clippy --release --all-targets -- -D warnings`:** nothing reported.
 - **`cargo fmt --check`:** clean.
-- **Differential runs against the Java jar:** Running when this was
-  committed; the results follow in a journal commit.
+- **Differential runs against the Java jar:** 2702 lines, no mismatches; see
+  [Sweep results](#sweep-results).
 - **`java tools/Chronos.java verify`:** not re-run for this commit. Nothing
   under `src/` or `tools/` changed since it last passed.
 
 ### Sweep results
 
-Running when this was committed; the results follow in a journal commit.
+`diff22.sh`, on a binary pinned after a clean `cargo build --release`,
+against `build/chronos.jar` (Temurin 25.0.5.1): **2702 lines compared, 0
+mismatches**. Each line compares stdout, stderr, and the exit code. The lines
+cover:
+
+- `power-loss writes` and `power-loss election`, each with nine disk settings
+  (none, `persist=first`, `persist=later`, `torn=on`, `persist=later torn=on`,
+  `disk=1`, `disk=8 persist=later`, `disk=12 persist=later torn=on`, and
+  `disk=2 torn=on`);
+- each of those with nine option sets (none, `prevote=on`, `checkquorum=on`,
+  `leasevote=on`, `snapshot=4`, `snapshot=2 chunk=2 anchor=on`, `expiry=60`,
+  `lease=1100 prevote=on`, and `batchreads=on`);
+- each of those on seeds 0, 1, 7, and -5 with no faults, jitter 1 and loss 50,
+  and jitter 3 and loss 150, and once each with `drift=300` and with
+  `regions=abbaa far=8`, both with faults;
+- both variants with `persist=later`, with and without `torn=on`, on seeds 1
+  to 40 at jitter 3 and loss 150;
+- twenty other demos (`raft`, `replicate`, `stale-leader`, both `partition`
+  placements, two `client` modes, `stale-read read-index`, two `handover`
+  variants, `catch-up` with chunks, two `membership` changes, `pipeline 4
+  fifo=on`, two `readers` modes, `read-back serializable seen=on`, two
+  `sessions` variants, and `drift lease 100`), each with `disk=3`, `disk=3
+  persist=later`, `disk=3 persist=later torn=on`, and `disk=6 torn=on`, on
+  seeds 0 and 9 with faults and once without;
+- the refusals: `power-loss` with no variant or an unknown one, `disk=0`,
+  `disk=-1`, bad `persist=` and `torn=` values, a bad seed, an unknown option,
+  `persist=` or `torn=` without a disk, and repeated options.
+
+No mismatch was expected: nothing these demos take is unported any more.
 
 ## Findings and limitations
 
