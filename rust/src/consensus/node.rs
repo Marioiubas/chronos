@@ -12,9 +12,10 @@ use super::invariants::AppliedState;
 use super::sessions::{Sessions, Verdict};
 use super::snapshot::Snapshot;
 use super::values::{
-    apply_command, request_held, snapshot_note, transfer_note, AbortReason, CatchUpRefusal,
-    ChangeRefusal, LogEntry, LogPosition, Membership, MembershipChange, Raft, RaftBody, RaftConfig,
-    RaftNote, RaftState, ReadMode, RequestId, Role, SnapshotEvent, TransferRefusal, NOOP, REGISTER,
+    apply_command, request_held, snapshot_note, transfer_note, AbortReason, AutoTransferRefusal,
+    CatchUpRefusal, ChangeRefusal, LogEntry, LogPosition, Membership, MembershipChange, Raft,
+    RaftBody, RaftConfig, RaftNote, RaftState, ReadMode, RequestId, Role, SnapshotEvent,
+    TransferRefusal, NOOP, REGISTER,
 };
 use crate::core::{NodeId, SimTime};
 use crate::error::{argument, exact, state, Result};
@@ -119,6 +120,8 @@ pub struct RaftNode {
     /// ADR-0034: the highest index this leader sent each peer.
     sent_index: BTreeMap<NodeId, i64>,
     leader_since: Option<SimTime>,
+    /// ADR-0033: when this leader last heard an AppendReply of its term from each server; cleared on election.
+    last_reply: BTreeMap<NodeId, SimTime>,
     /// CheckQuorum (ADR-0013): the servers that answered this leader since its last check.
     heard_since_check: BTreeSet<NodeId>,
     /// ADR-0018: `READ_INDEX` queries waiting for this leader's first commit in its term.
@@ -223,6 +226,7 @@ impl RaftNode {
             match_index: BTreeMap::new(),
             sent_index: BTreeMap::new(),
             leader_since: None,
+            last_reply: BTreeMap::new(),
             heard_since_check: BTreeSet::new(),
             awaiting_commit: Vec::new(),
             awaiting_confirmation: Vec::new(),
@@ -508,6 +512,7 @@ impl RaftNode {
             | RaftBody::TransferLeadership { .. }
             | RaftBody::Change(_)
             | RaftBody::CatchUp { .. }
+            | RaftBody::AutoTransfer
             | RaftBody::ClientReply { .. }
             | RaftBody::RegisterReply { .. }
             | RaftBody::QueryReply { .. } => {
@@ -609,6 +614,7 @@ impl RaftNode {
             | RaftBody::TransferLeadership { .. }
             | RaftBody::Change(_)
             | RaftBody::CatchUp { .. }
+            | RaftBody::AutoTransfer
             | RaftBody::ClientRequest { .. }
             | RaftBody::ClientReply { .. }
             | RaftBody::RegisterClient { .. }
@@ -639,6 +645,7 @@ impl RaftNode {
             RaftBody::TransferLeadership { target } => self.start_transfer(context, *target),
             RaftBody::Change(change) => self.start_change(context, change.clone()),
             RaftBody::CatchUp { server } => self.start_catch_up(context, *server),
+            RaftBody::AutoTransfer => self.start_auto_transfer(context),
             _ => argument(format!(
                 "Not a client command, a transfer, a membership change, or a catch-up: {input}"
             )),
@@ -687,6 +694,64 @@ impl RaftNode {
             self.send_append_entries(context, target)?; // its reply hands over once it shows the target caught up
         }
         self.hand_over_if_caught_up(context)
+    }
+
+    /// ADR-0033: a leader that may transfer chooses its target once, now (`most_caught_up_member`), and transfers
+    /// to it as to a named target; with no member to choose it refuses.
+    fn start_auto_transfer(&mut self, context: &mut Context<'_>) -> Result<()> {
+        if self.role != Role::Leader || self.transfer_busy() {
+            let reason = if self.role != Role::Leader {
+                AutoTransferRefusal::NotLeader
+            } else {
+                AutoTransferRefusal::Busy
+            };
+            context.observe(RaftNote::AutoTransferRejected { reason });
+            return Ok(());
+        }
+        match self.most_caught_up_member(context)? {
+            Some(target) => self.start_transfer(context, target),
+            None => {
+                context.observe(RaftNote::AutoTransferRejected {
+                    reason: AutoTransferRefusal::NoTarget,
+                });
+                Ok(())
+            }
+        }
+    }
+
+    /// ADR-0033 (Ongaro 2014, §3.10: "one of its available followers"): among the members of this leader's
+    /// membership other than itself that it heard from within the minimum election timeout, the one with the
+    /// highest match index; ties go to the first after this leader in server order, wrapping around. Learners
+    /// are not members, so none is chosen. `None` when no member qualifies.
+    fn most_caught_up_member(&self, context: &Context<'_>) -> Result<Option<NodeId>> {
+        let me = context.self_id();
+        let members = self.membership.members();
+        let order = members
+            .range(me..)
+            .chain(members.range(..me))
+            .copied()
+            .collect::<Vec<_>>();
+        let mut best: Option<NodeId> = None;
+        for member in order {
+            if member == me || !self.heard_from_lately(context, member)? {
+                continue;
+            }
+            if best.is_none_or(|b| self.match_index[&member] > self.match_index[&b]) {
+                best = Some(member);
+            }
+        }
+        Ok(best)
+    }
+
+    /// ADR-0033: this leader received an AppendReply of its term from `member` within the minimum election timeout,
+    /// or has led for less than that and heard nothing from it yet.
+    fn heard_from_lately(&self, context: &Context<'_>, member: NodeId) -> Result<bool> {
+        let since = self
+            .leader_since
+            .map_or_else(|| state("A leader without its start"), Ok)?;
+        let heard = self.last_reply.get(&member).copied().unwrap_or(since);
+        Ok(context.now()?.ticks() as i64 - (heard.ticks() as i64)
+            < self.config.election_timeout_min)
     }
 
     /// A leader already transferring or changing the membership (ADR-0021) accepts no transfer; a joint
@@ -1749,6 +1814,7 @@ impl RaftNode {
             return Ok(()); // stale: from an earlier term or role
         }
         self.heard_since_check.insert(follower); // a refusal counts too: the follower accepted this leader
+        self.last_reply.insert(follower, context.now()?); // ADR-0033: so does it for an automatic transfer's choice
         self.confirm_reads(context, follower, probe)?;
         if self.config.lease_bound > 0 {
             let latest = self
@@ -1856,6 +1922,7 @@ impl RaftNode {
         self.role = Role::Leader;
         self.leader = Some(context.self_id());
         self.leader_since = Some(context.now()?);
+        self.last_reply.clear();
         self.sent_index.clear(); // ADR-0034: a new leadership has sent nothing yet
         context.cancel_timer(ELECTION_TIMER)?;
         self.next_index.clear();

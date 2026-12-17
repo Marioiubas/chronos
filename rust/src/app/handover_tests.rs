@@ -1,6 +1,6 @@
 //! Ported from Java's `HandoverScenarioTest` (R8, ADR-0019): a leader going down for maintenance, with or without a
-//! transfer first. The automatic-target cases (ADR-0033) come with that milestone, and the transfer metrics in
-//! experiments with the experiment runner's (ADR-0041).
+//! transfer first, and (R18, ADR-0033) with a target the leader chooses. The transfer metrics in experiments come
+//! with the experiment runner (ADR-0041).
 
 use super::handover::{self, Run, Variant, MAINTENANCE_AT, RUN_AFTER};
 use super::raft;
@@ -308,21 +308,172 @@ fn rendering_repeats_and_summarizes() {
         "# handover variant=crash maintenance=n1@120 crash=n1@120 transfers=none unavailable=21 writes=20/20 \
          leaders=term1:n1,term2:n2 converged=yes invariants=ok"
     );
+    assert_eq!(
+        render(Variant::DownAuto).last().unwrap(),
+        "# handover variant=down-auto down=n2@120 maintenance=n1@160 crash=n1@165 \
+         transfers=n1->n3@160:completed@166 unavailable=4 writes=20/20 leaders=term1:n1,term2:n3 converged=yes \
+         invariants=ok"
+    );
+}
+
+/// The trace without its input events, as text: two runs that differ only in what they were asked compare equal.
+fn without_inputs(run: &Run) -> Vec<String> {
+    run.cluster
+        .network()
+        .trace()
+        .iter()
+        .filter(|event| !matches!(event, TraceEvent::Input(..)))
+        .map(|event| format!("{event:?}"))
+        .collect()
 }
 
 #[test]
-fn automatic_targets_are_refused_until_their_milestone() {
-    for variant in [Variant::Auto, Variant::DownTarget, Variant::DownAuto] {
-        assert!(!variant.is_ported());
-        assert!(matches!(
-            handover::run(
-                variant,
-                raft::NODES,
-                &mesh(),
-                raft::config(),
-                NetworkConditions::FIXED
-            ),
-            Err(Error::State(_))
-        ));
+fn an_automatic_transfer_takes_the_named_target_when_all_are_equal() {
+    // ADR-0033: at seed 0 every follower holds the whole log at t=120 and was heard from at t=119; the tie goes to
+    // the first after n1, n2, the server the transfer variant names.
+    let auto = run(Variant::Auto, raft::config(), NetworkConditions::FIXED);
+    let named = run(Variant::Transfer, raft::config(), NetworkConditions::FIXED);
+    assert_eq!(
+        outcomes(&auto),
+        vec![TransferOutcome {
+            started_at: SimTime::at(120),
+            leader: N1,
+            term: 1,
+            target: N2,
+            result: TransferResult::Completed,
+            ended_at: Some(SimTime::at(126)),
+        }]
+    );
+    assert_eq!(without_inputs(&named), without_inputs(&auto));
+    assert_eq!(named.events, auto.events);
+    // Without jitter or loss the same holds on every seed and configuration: the leader of the maintenance
+    // chooses the server after it, wrapping around, also when that is not n2.
+    let mut other_leaders = 0;
+    for config in all() {
+        for seed in 1..=12 {
+            let conditions = conditions(seed, 0, 0);
+            let chosen = run(Variant::Auto, config, conditions);
+            let asked = run(Variant::Transfer, config, conditions);
+            assert_eq!(outcomes(&chosen)[0].target, asked.target);
+            assert_eq!(without_inputs(&asked), without_inputs(&chosen));
+            no_violations(&chosen);
+            if chosen.leader != N1 && chosen.leader != NodeId::of(5) {
+                other_leaders += 1;
+            }
+        }
     }
+    assert!(other_leaders > 0);
+}
+
+#[test]
+fn a_server_down_for_two_timeouts_is_not_chosen() {
+    // ADR-0033: n2, the server after n1, crashes at t=120; at t=160 n1 last heard from it at t=119. Named, the
+    // transfer goes to it and aborts at t=180; chosen, it goes to n3, which leads at t=166.
+    let named = run(
+        Variant::DownTarget,
+        raft::config(),
+        NetworkConditions::FIXED,
+    );
+    assert_eq!(
+        outcomes(&named),
+        vec![TransferOutcome {
+            started_at: SimTime::at(160),
+            leader: N1,
+            term: 1,
+            target: N2,
+            result: TransferResult::Aborted,
+            ended_at: Some(SimTime::at(180)),
+        }]
+    );
+    assert_eq!(named.crash_at, SimTime::at(181));
+    let chosen = run(Variant::DownAuto, raft::config(), NetworkConditions::FIXED);
+    assert_eq!(
+        outcomes(&chosen),
+        vec![TransferOutcome {
+            started_at: SimTime::at(160),
+            leader: N1,
+            term: 1,
+            target: NodeId::of(3),
+            result: TransferResult::Completed,
+            ended_at: Some(SimTime::at(166)),
+        }]
+    );
+    assert_eq!(chosen.asked_at, SimTime::at(160));
+    assert_eq!(chosen.crash_at, SimTime::at(165));
+    assert_eq!(unavailable(&chosen), 4);
+    assert_eq!(unavailable(&named), 24);
+    // With jitter, in every configuration: the named transfer aborts, the chosen one completes, never to the
+    // server that is down, and costs fewer unavailable ticks.
+    for config in all() {
+        for seed in 1..=8 {
+            let conditions = conditions(seed, 1, 0);
+            let target = run(Variant::DownTarget, config, conditions);
+            let auto = run(Variant::DownAuto, config, conditions);
+            assert_eq!(outcomes(&target)[0].result, TransferResult::Aborted);
+            assert_eq!(outcomes(&auto)[0].result, TransferResult::Completed);
+            assert_ne!(outcomes(&auto)[0].target, auto.target);
+            assert!(unavailable(&auto) < unavailable(&target));
+            for run in [&target, &auto] {
+                no_violations(run);
+                assert_eq!(handover::completed(&run.cluster), 20);
+            }
+        }
+    }
+    // The leader asked is the leader of the asking tick, not necessarily L: at seed 38, jitter 1, 100 per mille, n4
+    // leads term 2 from t=159, is asked at t=160, has heard from nobody yet, and chooses n5 by position alone.
+    let lossy = run(Variant::DownAuto, raft::config(), conditions(38, 1, 100));
+    assert_eq!(lossy.target, N1);
+    assert_eq!(lossy.leader, NodeId::of(4));
+    assert_eq!(lossy.asked_at, SimTime::at(160));
+    assert_eq!(
+        outcomes(&lossy),
+        vec![TransferOutcome {
+            started_at: SimTime::at(160),
+            leader: NodeId::of(4),
+            term: 2,
+            target: NodeId::of(5),
+            result: TransferResult::Completed,
+            ended_at: Some(SimTime::at(174)),
+        }]
+    );
+    no_violations(&lossy);
+    // The two timeouts count from the first tick at or after t=120 with a leader: at seed 17, jitter 1, 200 per
+    // mille, n4 leads first at t=159, n5 goes down then, and n4 is asked at t=199 and chooses n2.
+    let late = run(Variant::DownAuto, raft::config(), conditions(17, 1, 200));
+    assert_eq!(late.delay, 39);
+    assert_eq!(late.target, NodeId::of(5));
+    assert_eq!(late.asked_at, SimTime::at(199));
+    assert_eq!(outcomes(&late)[0].target, N2);
+    no_violations(&late);
+}
+
+#[test]
+fn a_refused_automatic_transfer_ends_the_wait() {
+    // ADR-0033: with PreVote, seed 76, jitter 1, 400 per mille, n4 leads term 2 and, asked at t=120, has no member
+    // to choose. It is crashed one tick later instead of being waited for as long as it leads.
+    let refused = run(
+        Variant::Auto,
+        RaftConfig {
+            pre_vote: true,
+            ..raft::config()
+        },
+        conditions(76, 1, 400),
+    );
+    assert_eq!(refused.leader, NodeId::of(4));
+    assert_eq!(refused.asked_at, SimTime::at(120));
+    assert_eq!(refused.crash_at, SimTime::at(121));
+    assert!(refused
+        .cluster
+        .network()
+        .trace()
+        .iter()
+        .any(|event| matches!(
+            event,
+            TraceEvent::Observed(time, node, RaftNote::AutoTransferRejected { reason })
+                if *time == SimTime::at(120)
+                    && *node == NodeId::of(4)
+                    && reason.to_string() == "NO_TARGET"
+        )));
+    assert!(outcomes(&refused).is_empty());
+    no_violations(&refused);
 }

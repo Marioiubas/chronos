@@ -22,9 +22,10 @@ snapshots and `catch-up`, R10, membership changes and `membership`, R11,
 client features, `pipeline`, and `readers`, R12, session expiry and
 `sessions`, R13, lease reads and `drift`, R14, one probe round for many
 reads and `batchreads=on`, R15, FIFO client order and `fifo=on`, R16,
-sessions continued with `retried=on` and `maxsessions=N`, and R17, catching
+sessions continued with `retried=on` and `maxsessions=N`, R17, catching
 up ahead and joint consensus with `add-ahead`, `replace`, and
-`replace-joint`, are done
+`replace-joint`, and R18, transfers to an automatic target with `handover
+auto`, `down-target`, and `down-auto`, are done
 ([R3 journal](../07-journal/2026-12-14-r3-rust-raft.md),
 [R4 journal](../07-journal/2026-12-14-r4-rust-replication.md),
 [R5 journal](../07-journal/2026-12-14-r5-rust-prevote-checkquorum.md),
@@ -39,9 +40,10 @@ up ahead and joint consensus with `add-ahead`, `replace`, and
 [R14 journal](../07-journal/2026-12-17-r14-rust-batched-reads.md),
 [R15 journal](../07-journal/2026-12-17-r15-rust-fifo-order.md),
 [R16 journal](../07-journal/2026-12-17-r16-rust-sessions-continued.md),
-[R17 journal](../07-journal/2026-12-17-r17-rust-joint-consensus.md)); R18,
-transfers to an automatic target (v1.22, `handover auto`, `down-target`,
-`down-auto`), is next. CI has a second job, `rust-port`; the last two
+[R17 journal](../07-journal/2026-12-17-r17-rust-joint-consensus.md),
+[R18 journal](../07-journal/2026-12-17-r18-rust-automatic-transfer.md)); R19,
+message sizes and chunked snapshots (v1.23, `wide=on`, `bandwidth=B`,
+`chunk=C`, `anchor=on`), is next. CI has a second job, `rust-port`; the last two
 GitHub runs never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a

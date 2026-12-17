@@ -334,9 +334,11 @@ plans record.
   (session expiry, `sessions`), R13 (lease reads, `drift`), and R14 (one
   probe round for many reads, `batchreads=on`), R15 (FIFO client order,
   `fifo=on`), R16 (sessions continued, `retried=on`, `maxsessions=N`),
-  and R17 (catching up ahead and joint consensus, `add-ahead`, `replace`,
-  `replace-joint`) done; next R18, transfers to an automatic target (v1.22,
-  `handover auto`, `down-target`, `down-auto`); v1.14's and v1.20's
+  R17 (catching up ahead and joint consensus, `add-ahead`, `replace`,
+  `replace-joint`), and R18 (transfers to an automatic target, `handover
+  auto`, `down-target`, `down-auto`) done; next R19, message sizes and
+  chunked snapshots (v1.23, `wide=on`, `bandwidth=B`, `chunk=C`,
+  `anchor=on`); v1.14's and v1.20's
   `series confirmed` and v1.15's laboratory controls change no demo and come
   with the experiment runner and the laboratory; then the
   later options in build order.

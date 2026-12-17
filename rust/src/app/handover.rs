@@ -4,8 +4,9 @@
 //! the next server and goes down the tick after it stops leading (or after the transfer aborts); in `crash` it just
 //! goes down; in `lost-target` the target crashes at the same moment, so the transfer aborts. L (and a lost target)
 //! recovers [`RECOVER_AFTER`] ticks later. The summary counts the ticks without an available leader and the writes
-//! that completed. Ported from `HandoverScenario`; `auto`, `down-target`, and `down-auto` choose their target
-//! automatically (ADR-0033) and come with that milestone (ADR-0041).
+//! that completed. Ported from `HandoverScenario`. v1.22 (ADR-0033) adds `auto`, where L chooses its target, and
+//! `down-target` and `down-auto`, where the server after L goes down at the maintenance tick and, [`DOWN_TIMEOUTS`]
+//! minimum election timeouts later, the leader of that tick is asked to transfer to it or to a target it chooses.
 
 use super::partition;
 use super::raft::{self, EVENT_BUDGET, NODES};
@@ -27,6 +28,9 @@ pub const MAINTENANCE_AT: SimTime = SimTime::at(120);
 pub const RECOVER_AFTER: i64 = 80;
 pub const RUN_AFTER: i64 = 280;
 const TIMEOUT: i64 = 20;
+/// ADR-0033: how many minimum election timeouts the server after L has been down when a `down-` variant's leader
+/// is asked: past one, the leader no longer counts it as heard from lately.
+pub const DOWN_TIMEOUTS: i64 = 2;
 
 /// How the leader goes down.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -87,12 +91,14 @@ impl Variant {
         )
     }
 
-    /// The variants a named transfer (ADR-0019) runs; the automatic target (ADR-0033) comes later (ADR-0041).
-    pub fn is_ported(self) -> bool {
-        matches!(
-            self,
-            Variant::Transfer | Variant::Crash | Variant::LostTarget
-        )
+    /// True when the leader chooses the target (ADR-0033).
+    fn automatic(self) -> bool {
+        matches!(self, Variant::Auto | Variant::DownAuto)
+    }
+
+    /// True when the leader is asked [`DOWN_TIMEOUTS`] minimum election timeouts after the maintenance tick.
+    fn asked_later(self) -> bool {
+        matches!(self, Variant::DownTarget | Variant::DownAuto)
     }
 }
 
@@ -124,12 +130,6 @@ pub fn run(
             variant.minimum_nodes()
         ));
     }
-    if !variant.is_ported() {
-        return state(format!(
-            "{NAME}-{} chooses its target automatically (ADR-0033), which comes later (ADR-0041)",
-            variant.label()
-        ));
-    }
     let servers: Vec<NodeId> = (1..=nodes as u32).map(NodeId::of).collect();
     let client = NodeId::of(nodes as u32 + 1);
     let policy = ClientPolicy::of(Mode::ExactlyOnce, WRITES_FROM.ticks() as i64, TIMEOUT)?;
@@ -152,8 +152,8 @@ pub fn run(
         MAINTENANCE_AT.plus(RUN_AFTER)?,
     )?;
     let mut events = start.events;
-    let at = start.at;
-    let Some(leader) = cluster.current_leader() else {
+    let mut at = start.at;
+    let Some(mut leader) = cluster.current_leader() else {
         return state("No leader at the maintenance");
     };
     let position = servers
@@ -164,13 +164,30 @@ pub fn run(
     if variant.target_down() {
         cluster.network_mut().schedule_crash(at, target)?;
     }
+    if variant.asked_later() {
+        // ADR-0033: the leader of the asking tick is asked once the down server's last reply has aged past its
+        // window; under loss it may no longer be L.
+        let asked = at.plus(DOWN_TIMEOUTS * config.election_timeout_min)?;
+        let later = partition::run_to_first_leader(&mut cluster, asked, asked.plus(RUN_AFTER)?)?;
+        events += later.events;
+        at = later.at;
+        let Some(now) = cluster.current_leader() else {
+            return state("No leader when the leader is asked");
+        };
+        leader = now;
+    }
     let asked_at = at;
     let mut crash_at = at;
     if variant != Variant::Crash {
         let network = cluster.network_mut();
-        network.schedule_input(at, leader, RaftBody::TransferLeadership { target })?;
+        let request = if variant.automatic() {
+            RaftBody::AutoTransfer
+        } else {
+            RaftBody::TransferLeadership { target }
+        };
+        network.schedule_input(at, leader, request)?;
         events += network.run_until(at, EVENT_BUDGET)?;
-        while leads(&cluster, leader)? && !aborted(&cluster) {
+        while leads(&cluster, leader)? && !aborted(&cluster) && !refused(&cluster) {
             crash_at = crash_at.plus(1)?;
             events += cluster.network_mut().run_until(crash_at, EVENT_BUDGET)?;
         }
@@ -219,10 +236,19 @@ pub fn render(
         return state("No value present");
     };
     lines.push(format!(
-        "# handover variant={}{} maintenance={}@{} crash={}@{} transfers={} unavailable={unavailable} writes={}/{WRITES} leaders={} converged={} {}",
+        "# handover variant={}{}{} maintenance={}@{} crash={}@{} transfers={} unavailable={unavailable} writes={}/{WRITES} leaders={} converged={} {}",
         variant.label(),
         if run.delay > 0 {
             format!(" delay={}", run.delay)
+        } else {
+            String::new()
+        },
+        if variant.asked_later() {
+            format!(
+                " down={}@{}",
+                run.target,
+                MAINTENANCE_AT.plus(run.delay)?.ticks()
+            )
         } else {
             String::new()
         },
@@ -281,6 +307,16 @@ pub fn completed(cluster: &RaftCluster) -> usize {
 
 fn leads(cluster: &RaftCluster, node: NodeId) -> Result<bool> {
     Ok(cluster.node(node)?.state().role == Role::Leader)
+}
+
+/// True once an automatic request was refused (ADR-0033): no transfer started, so there is no abort to wait for.
+fn refused(cluster: &RaftCluster) -> bool {
+    cluster.network().trace().iter().any(|event| {
+        matches!(
+            event,
+            TraceEvent::Observed(_, _, RaftNote::AutoTransferRejected { .. })
+        )
+    })
 }
 
 fn aborted(cluster: &RaftCluster) -> bool {

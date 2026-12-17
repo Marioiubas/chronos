@@ -7196,4 +7196,5 @@ fn the_monitor_checks_registrations_and_evictions_as_in_java() {
     );
 }
 
+mod auto;
 mod joint;

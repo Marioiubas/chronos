@@ -307,8 +307,20 @@ fn handover_lost_target() {
     check(&["handover", "lost-target"], "handover-lost-target.trace");
 }
 
-/// The handover demo refuses what Java refuses, with its messages, and names what the port lacks: the automatic
-/// targets (ADR-0033) and the options of later milestones.
+/// ADR-0033: the leader chooses its target, the most caught-up member it heard from lately.
+#[test]
+fn handover_auto() {
+    check(&["handover", "auto"], "handover-auto.trace");
+}
+
+/// ADR-0033: the server after the leader is down; two timeouts later the leader chooses another.
+#[test]
+fn handover_down_auto() {
+    check(&["handover", "down-auto"], "handover-down-auto.trace");
+}
+
+/// The handover demo refuses what Java refuses, with its messages, and names options of later milestones as not
+/// yet ported.
 #[test]
 fn the_handover_demo_checks_its_options_as_in_java() {
     for (args, message) in [
@@ -319,10 +331,6 @@ fn the_handover_demo_checks_its_options_as_in_java() {
         (
             &["handover", "LOST_TARGET"],
             "Expected transfer, crash, lost-target, auto, down-target, or down-auto but got LOST_TARGET",
-        ),
-        (
-            &["handover", "auto"],
-            "Not yet ported to Rust: handover auto (ADR-0041); the Java program runs it.",
         ),
         (
             &["handover", "down-auto", "leasevote=on", "anchor=on"],

@@ -613,6 +613,27 @@ impl fmt::Display for CatchUpRefusal {
     }
 }
 
+/// Why a server refused an automatic transfer (ADR-0033); no target was chosen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AutoTransferRefusal {
+    /// The server does not lead.
+    NotLeader,
+    /// The leader is transferring already, or changing the membership (as for a named transfer).
+    Busy,
+    /// No other member was heard from within the minimum election timeout.
+    NoTarget,
+}
+
+impl fmt::Display for AutoTransferRefusal {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            AutoTransferRefusal::NotLeader => "NOT_LEADER",
+            AutoTransferRefusal::Busy => "BUSY",
+            AutoTransferRefusal::NoTarget => "NO_TARGET",
+        })
+    }
+}
+
 /// Why a leader gave a membership change up (ADR-0021).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AbortReason {
@@ -1035,6 +1056,10 @@ pub enum RaftNote {
         server: NodeId,
         reason: CatchUpRefusal,
     },
+    /// A server refused an automatic transfer (ADR-0033).
+    AutoTransferRejected {
+        reason: AutoTransferRefusal,
+    },
     /// A non-leader refused a client command; `leader_hint` is the leader it knows.
     CommandRejected {
         command: String,
@@ -1258,6 +1283,9 @@ impl fmt::Display for RaftNote {
             RaftNote::CatchUpRejected { server, reason } => {
                 write!(f, "CatchUpRejected[server={server}, reason={reason}]")
             }
+            RaftNote::AutoTransferRejected { reason } => {
+                write!(f, "AutoTransferRejected[reason={reason}]")
+            }
             RaftNote::CommandCompleted { command, attempts } => {
                 write!(
                     f,
@@ -1391,6 +1419,8 @@ pub enum RaftBody {
     CatchUp {
         server: NodeId,
     },
+    /// A transfer whose target the leader chooses, handed to a server as scenario input (ADR-0033).
+    AutoTransfer,
     /// A leader tells its caught-up transfer target to start an election at once (ADR-0019; Ongaro 2014, §3.10).
     TimeoutNow {
         term: i64,
@@ -1431,6 +1461,7 @@ impl RaftBody {
             RaftBody::TransferLeadership { .. }
             | RaftBody::Change(_)
             | RaftBody::CatchUp { .. }
+            | RaftBody::AutoTransfer
             | RaftBody::ClientCommand { .. }
             | RaftBody::ClientRequest { .. }
             | RaftBody::ClientReply { .. }
@@ -1511,7 +1542,8 @@ impl RaftBody {
             RaftBody::ClientCommand { .. }
             | RaftBody::TransferLeadership { .. }
             | RaftBody::Change(_)
-            | RaftBody::CatchUp { .. } => {}
+            | RaftBody::CatchUp { .. }
+            | RaftBody::AutoTransfer => {}
             RaftBody::TimeoutNow { term } => {
                 if *term < 1 {
                     return argument("Leaders exist only in terms >= 1");
@@ -1755,6 +1787,7 @@ impl fmt::Display for RaftBody {
             RaftBody::TransferLeadership { target } => write!(f, "TransferLeadership[target={target}]"),
             RaftBody::Change(change) => write!(f, "{change}"),
             RaftBody::CatchUp { server } => write!(f, "CatchUp[server={server}]"),
+            RaftBody::AutoTransfer => f.write_str("AutoTransfer[]"),
             RaftBody::TimeoutNow { term } => write!(f, "TimeoutNow[term={term}]"),
             RaftBody::InstallSnapshot { term, snapshot } => {
                 write!(f, "InstallSnapshot[term={term}, snapshot={snapshot}]")
