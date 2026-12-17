@@ -108,7 +108,22 @@ Run on Rust 1.97.0 and Temurin 25.0.5.1, Linux:
 
 ### Sweep results
 
-Running when this was committed; the results follow in a journal commit.
+`diff16.sh`, on a binary pinned after a clean `cargo build --release`,
+against `build/chronos.jar` (Temurin 25.0.5.1): **1,484 lines compared, 1
+mismatch**. Each line compares stdout, stderr, and the exit code. The lines
+cover:
+
+- `sessions stop` and `reregister`, with `retried` off and on, `maxsessions`
+  0, 1, 2, 3, 4, and 6, and `expiry` at the default, 0, 20, and 150;
+- seeds, jitter and loss, `drift=`, and `regions=`;
+- the option sets `prevote=on`, `checkquorum=on`, both, `leasevote=on`,
+  `snapshot=4`, `snapshot=6` with PreVote and CheckQuorum, and
+  `expiry=40 snapshot=5`;
+- refusals.
+
+The one mismatch is intended:
+`sessions reregister retried=on maxsessions=4 anchor=on`. Java runs it, and
+Rust refuses `anchor=on` (exit 2) until v1.23's milestone.
 
 ## Findings and limitations
 
