@@ -116,7 +116,25 @@ Run on Rust 1.97.0 and Temurin 25.0.5.1, Linux:
 
 ### Sweep results
 
-Running when this was committed; the results follow in a journal commit.
+`diff17.sh`, on a binary pinned after a clean `cargo build --release`,
+against `build/chronos.jar` (Temurin 25.0.5.1): **1,071 lines compared, 2
+mismatches**. Each line compares stdout, stderr, and the exit code. The lines
+cover:
+
+- all six membership variants, under no options, `prevote=on`,
+  `checkquorum=on`, both, `leasevote=on`, and `leasevote=on` with each of the
+  others, with `snapshot=0` and `snapshot=3`;
+- seeds 0, 7, and 42 with no faults, jitter 3 and loss 150, and jitter 10 and
+  loss 500; `drift=300`; `regions=abbaa far=8` and `regions=aabbb far=30`
+  with faults;
+- per variant, seeds 1, -5, and 99 with light faults, `lease=1100` with
+  `batchreads=on`, `leasevote=on lease=1100 snapshot=4`, `batchreads=on`, and
+  `drift=900`;
+- the demo's refusals, and options of later milestones.
+
+The two mismatches are intended: `membership replace-joint anchor=on` and
+`membership replace disk=4`. Java runs them, and Rust refuses `anchor=on`
+and `disk=4` (exit 2) until v1.23's and v1.27's milestones.
 
 ## Findings and limitations
 
