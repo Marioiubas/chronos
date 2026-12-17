@@ -164,6 +164,84 @@ impl Snapshot {
     pub fn records(&self) -> i64 {
         (self.values.len() + self.clients().len() + self.registered.len()) as i64
     }
+
+    /// ADR-0034 (Ongaro 2014, Figure 5.3, chunks): this snapshot with only its records from `from` (inclusive) to
+    /// `to` (exclusive), counted in the order of [`Snapshot::records`]: the keys in order, then the clients'
+    /// sessions by client (a client's numbers and floor together), then the registered sessions by identifier. The
+    /// header stays.
+    pub fn slice(&self, from: i64, to: i64) -> Result<Snapshot> {
+        if from < 0 || to < from || to > self.records() {
+            return argument(format!(
+                "A slice of records {from}..{to} of a snapshot of {}",
+                self.records()
+            ));
+        }
+        let kept = |position: i64| position >= from && position < to;
+        let mut part = Snapshot {
+            values: BTreeMap::new(),
+            sessions: BTreeMap::new(),
+            floors: BTreeMap::new(),
+            registered: BTreeMap::new(),
+            ..self.clone()
+        };
+        let mut position = 0;
+        for (key, value) in &self.values {
+            if kept(position) {
+                part.values.insert(key.clone(), value.clone());
+            }
+            position += 1;
+        }
+        for client in self.clients() {
+            if kept(position) {
+                if let Some(sequences) = self.sessions.get(&client) {
+                    part.sessions.insert(client, sequences.clone());
+                }
+                if let Some(&floor) = self.floors.get(&client) {
+                    part.floors.insert(client, floor);
+                }
+            }
+            position += 1;
+        }
+        for (&id, session) in &self.registered {
+            if kept(position) {
+                part.registered.insert(id, session.clone());
+            }
+            position += 1;
+        }
+        Ok(part)
+    }
+
+    /// ADR-0034: this part of a snapshot followed by `next`, a part of the same snapshot (the same header) whose
+    /// records are all new to this one; the follower assembles a chunked snapshot this way. Another header, or a
+    /// record already held, is refused.
+    pub fn append(&self, next: &Snapshot) -> Result<Snapshot> {
+        if next.index != self.index
+            || next.term != self.term
+            || next.executed != self.executed
+            || next.membership != self.membership
+            || next.time != self.time
+        {
+            return argument(format!("A part of another snapshot: {next} after {self}"));
+        }
+        let mine = self.clients();
+        let overlaps = next.values.keys().any(|key| self.values.contains_key(key))
+            || next.clients().iter().any(|client| mine.contains(client))
+            || next
+                .registered
+                .keys()
+                .any(|id| self.registered.contains_key(id));
+        if overlaps {
+            return argument(format!(
+                "Parts of a snapshot share no record: {next} after {self}"
+            ));
+        }
+        let mut joined = self.clone();
+        joined.values.extend(next.values.clone());
+        joined.sessions.extend(next.sessions.clone());
+        joined.floors.extend(next.floors.clone());
+        joined.registered.extend(next.registered.clone());
+        Ok(joined)
+    }
 }
 
 /// Sequence numbers as ranges, for example `1-12,14`.

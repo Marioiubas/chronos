@@ -4,8 +4,9 @@
 //! At [`CRASH_AT`] (or the first tick after with a leader) the server after the leader is crashed; it recovers
 //! [`RECOVER_AFTER`] ticks later, and the run ends [`RUN_AFTER`] ticks after its recovery. Without snapshots the
 //! leader sends it the missed entries in batches; with a snapshot threshold, the leader has discarded them and
-//! installs its snapshot instead. Ported from `CatchUpScenario`; a key per write (`wide`), a bandwidth, chunks, and
-//! the anchor (ADR-0034), whose summary also reports records and the catch-up, come with that milestone (ADR-0041).
+//! installs its snapshot instead. Since v1.23 (ADR-0034) the writer may instead give each write a key of its own
+//! (`k01=1`, `k02=2`, ...: `wide`), so the state grows with the log and a snapshot carries as many records as the
+//! entries it replaces. Ported from `CatchUpScenario`.
 
 use super::handover;
 use super::partition;
@@ -15,7 +16,7 @@ use crate::consensus::{
 };
 use crate::core::{NodeId, SimTime};
 use crate::error::{argument, state, Result};
-use crate::network::{Mesh, NetworkConditions, TraceEvent};
+use crate::network::{Mesh, MessageBody, NetworkConditions, TraceEvent};
 use std::collections::BTreeMap;
 
 pub const NAME: &str = "raft-catch-up";
@@ -57,8 +58,30 @@ pub fn command(write: i64) -> String {
     )
 }
 
-/// Runs the phases in time order; each decision uses only the state reached so far.
+/// ADR-0034: the command of write `write` with a key per write: `k01=1`, `k02=2`, ...; two digits, so that a
+/// snapshot's keys, in order, are the writes in order.
+pub fn command_of(wide: bool, write: i64) -> String {
+    if wide {
+        format!("k{:02}={}", write + 1, write + 1)
+    } else {
+        command(write)
+    }
+}
+
+/// The four keys' run; see [`run_wide`].
 pub fn run(
+    nodes: i32,
+    mesh: &Mesh,
+    config: RaftConfig,
+    conditions: NetworkConditions,
+) -> Result<Run> {
+    run_wide(false, nodes, mesh, config, conditions)
+}
+
+/// Runs the phases in time order; each decision uses only the state reached so far. With `wide`, a key per write
+/// (ADR-0034).
+pub fn run_wide(
+    wide: bool,
     nodes: i32,
     mesh: &Mesh,
     config: RaftConfig,
@@ -81,7 +104,7 @@ pub fn run(
             WRITES_FROM.plus(write * WRITE_EVERY)?,
             client,
             RaftBody::ClientCommand {
-                command: command(write),
+                command: command_of(wide, write),
             },
         )?;
     }
@@ -113,17 +136,36 @@ pub fn run(
 }
 
 /// The trace, per-node states, and a summary: the crash, how the server caught up, and the monitor result.
+/// With `wide`, a key per write; a run using any of v1.23's options (`wide`, a bandwidth, chunks, or the anchor)
+/// also reports the records sent and the catch-up (ADR-0034).
 pub fn render(
+    wide: bool,
     mesh: &Mesh,
     config: RaftConfig,
     conditions: NetworkConditions,
 ) -> Result<Vec<String>> {
-    let run = run(NODES, mesh, config, conditions)?;
+    let sized =
+        wide || conditions.bandwidth() > 0 || config.snapshot_chunk > 0 || config.snapshot_anchor;
+    let run = run_wide(wide, NODES, mesh, config, conditions)?;
     let cluster = &run.cluster;
-    let mut lines = raft::body(&raft::name(NAME, &config, mesh), cluster, run.events)?;
+    let base = if wide {
+        format!("{NAME}-wide")
+    } else {
+        NAME.to_string()
+    };
+    let mut lines = raft::body(&raft::name(&base, &config, mesh), cluster, run.events)?;
+    let sizes = if sized {
+        let (records, snapshot_records) = records_sent(cluster);
+        format!(
+            " records-sent={records} snapshot-records={snapshot_records} catch-up-ticks={}",
+            catch_up_ticks(cluster).map_or_else(|| "none".to_string(), |ticks| ticks.to_string())
+        )
+    } else {
+        String::new()
+    };
     lines.push(format!(
         "# catch-up{} leader={} crash={}@{} recover={}@{} snapshots-taken={} installed={} entries-sent={} \
-         max-log={} writes={}/{WRITES} leaders={} converged={} {}",
+         max-log={}{sizes} writes={}/{WRITES} leaders={} converged={} {}",
         if run.delay > 0 {
             format!(" delay={}", run.delay)
         } else {
@@ -175,6 +217,65 @@ pub fn entries_sent(cluster: &RaftCluster) -> usize {
             _ => 0,
         })
         .sum()
+}
+
+/// ADR-0034: the records the messages handed to the network carried (Java's `RECORDS_SENT`), and those of
+/// InstallSnapshot messages among them (`SNAPSHOT_RECORDS`).
+pub fn records_sent(cluster: &RaftCluster) -> (i64, i64) {
+    let mut records = 0;
+    let mut snapshot_records = 0;
+    for event in cluster.network().trace() {
+        if let TraceEvent::Sent(_, message) = event {
+            let payload = message.body().payload();
+            records += payload;
+            if matches!(message.body(), RaftBody::InstallSnapshot { .. }) {
+                snapshot_records += payload;
+            }
+        }
+    }
+    (records, snapshot_records)
+}
+
+/// ADR-0034 (Java's `CATCH_UP_TICKS`): for each recovery of a member, the ticks until it applied the highest index
+/// any server had applied when it recovered (its own snapshot restored counts), summed; `None` when one never got
+/// there before its next crash or the end.
+pub fn catch_up_ticks(cluster: &RaftCluster) -> Option<i64> {
+    let members = cluster.members();
+    let mut applied: BTreeMap<NodeId, i64> = BTreeMap::new();
+    let mut recovering: BTreeMap<NodeId, (i64, i64)> = BTreeMap::new();
+    let mut total = 0;
+    let mut missing = false;
+    for event in cluster.network().trace() {
+        let (time, node, index) = match event {
+            TraceEvent::Recovered(time, node) if members.contains(node) => {
+                let highest = applied.values().copied().max().unwrap_or(0);
+                recovering.insert(*node, (time.ticks() as i64, highest));
+                continue;
+            }
+            TraceEvent::Crashed(_, node) => {
+                missing |= recovering.remove(node).is_some();
+                continue;
+            }
+            TraceEvent::Observed(time, node, RaftNote::Applied { index, .. })
+            | TraceEvent::Observed(time, node, RaftNote::SnapshotInstalled { index, .. })
+            | TraceEvent::Observed(time, node, RaftNote::SnapshotRestored { index, .. }) => {
+                (*time, *node, *index)
+            }
+            _ => continue,
+        };
+        applied.insert(node, index);
+        if let Some(&(from, target)) = recovering.get(&node) {
+            if index >= target {
+                recovering.remove(&node);
+                total += time.ticks() as i64 - from;
+            }
+        }
+    }
+    if missing || !recovering.is_empty() {
+        None
+    } else {
+        Some(total)
+    }
 }
 
 /// The longest log a server keeps at the end, a crashed one's as its disk holds it (Java's `MAX_LOG`).

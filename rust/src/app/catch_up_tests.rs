@@ -236,8 +236,15 @@ fn rendering_repeats_and_summarizes() {
         (0..5).map(command).collect::<Vec<_>>(),
         vec!["a=1", "b=2", "c=3", "d=4", "a=5"]
     );
-    let render =
-        |config| catch_up::render(&mesh(raft::LATENCY), config, NetworkConditions::FIXED).unwrap();
+    let render = |config| {
+        catch_up::render(
+            false,
+            &mesh(raft::LATENCY),
+            config,
+            NetworkConditions::FIXED,
+        )
+        .unwrap()
+    };
     let first = render(compacting());
     assert_eq!(first, render(compacting()));
     assert!(first[0].contains(" scenario=raft-catch-up-snapshot8 nodes=6 "));
@@ -263,4 +270,155 @@ fn rendering_repeats_and_summarizes() {
     assert!(!plain
         .iter()
         .any(|line| line.starts_with("# node") && line.contains("snapshot=")));
+}
+
+// v1.23 (ADR-0034, R19): a key per write, records, the catch-up, chunks, and the anchor, from Java's
+// `CatchUpSizesTest`.
+
+fn wide_run(config: RaftConfig, conditions: NetworkConditions) -> Run {
+    catch_up::run_wide(true, raft::NODES, &mesh(raft::LATENCY), config, conditions).unwrap()
+}
+
+fn installs(run: &Run) -> String {
+    catch_up::installs(&run.cluster)
+}
+
+#[test]
+fn a_key_per_write_names_its_keys_in_order() {
+    assert_eq!("k01=1", catch_up::command_of(true, 0));
+    assert_eq!("k10=10", catch_up::command_of(true, 9));
+    assert_eq!("k36=36", catch_up::command_of(true, 35));
+    assert_eq!("a=5", catch_up::command_of(false, 4));
+}
+
+#[test]
+fn records_and_catch_up_of_the_hand_checked_runs() {
+    // n2 recovers at t=300, when 27 is the highest index applied; it gets there 5 ticks later, with entries or with
+    // the snapshot at 24. Every snapshot of the four keys carries 5 records (four values and n6's session).
+    let entries = run(raft::config(), NetworkConditions::FIXED);
+    assert_eq!((881, 0), catch_up::records_sent(&entries.cluster));
+    assert_eq!(Some(5), catch_up::catch_up_ticks(&entries.cluster));
+    let snapshots = run(compacting(), NetworkConditions::FIXED);
+    assert_eq!(282, entries_sent(&snapshots.cluster));
+    assert_eq!((507, 225), catch_up::records_sent(&snapshots.cluster));
+    assert_eq!(Some(5), catch_up::catch_up_ticks(&snapshots.cluster));
+}
+
+#[test]
+fn the_anchor_spares_only_the_snapshots_a_follower_did_not_need() {
+    let anchored = |config: RaftConfig| RaftConfig {
+        snapshot_anchor: true,
+        ..config
+    };
+    // T = 8 at jitter 0: no follower is ever one reply behind, so the anchor changes nothing.
+    let plain8 = run(compacting(), NetworkConditions::FIXED);
+    let anchored8 = run(anchored(compacting()), NetworkConditions::FIXED);
+    let lines = |run: &Run| -> Vec<String> {
+        run.cluster
+            .network()
+            .trace()
+            .iter()
+            .map(|event| format!("{event:?}"))
+            .collect()
+    };
+    assert_eq!(lines(&plain8), lines(&anchored8));
+    // T = 4: the heartbeat of t=307 is anchored at 28 instead of a second install.
+    let four = with_threshold(raft::config(), 4);
+    let plain4 = run(four, NetworkConditions::FIXED);
+    let anchored4 = run(anchored(four), NetworkConditions::FIXED);
+    assert_eq!("n2@301:24,n2@309:28", installs(&plain4));
+    assert_eq!("n2@301:24", installs(&anchored4));
+    let anchored_sends: Vec<String> = anchored4
+        .cluster
+        .network()
+        .trace()
+        .iter()
+        .filter_map(|event| match event {
+            TraceEvent::Sent(time, message)
+                if message.destination() == N2
+                    && time.ticks() <= 307
+                    && matches!(message.body(), RaftBody::AppendEntries { prev_log_index, .. }
+                        if *prev_log_index == 4 || *prev_log_index == 28) =>
+            {
+                Some(format!("t={} {}", time.ticks(), message.body()))
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        vec![
+            "t=67 AppendEntries[term=1, prevLogIndex=4, prevLogTerm=1, entries=[], leaderCommit=4]",
+            "t=72 AppendEntries[term=1, prevLogIndex=4, prevLogTerm=1, entries=[LogEntry[term=1, command=d=4, \
+             request=n6#4]], leaderCommit=4]",
+            "t=75 AppendEntries[term=1, prevLogIndex=4, prevLogTerm=1, entries=[LogEntry[term=1, command=d=4, \
+             request=n6#4]], leaderCommit=4]",
+            "t=307 AppendEntries[term=1, prevLogIndex=28, prevLogTerm=1, entries=[], leaderCommit=28]",
+        ],
+        anchored_sends
+    );
+    assert!(anchored4.cluster.violations().unwrap().is_empty());
+    assert!(anchored4.cluster.converged().unwrap());
+}
+
+#[test]
+fn chunks_of_the_wide_state_arrive_one_round_trip_apart() {
+    let conditions = NetworkConditions::FIXED.with_bandwidth(2).unwrap();
+    let chunked = wide_run(
+        RaftConfig {
+            snapshot_chunk: 4,
+            ..compacting()
+        },
+        conditions,
+    );
+    assert_eq!("n2@333:24", installs(&chunked));
+    assert_eq!(Some(40), catch_up::catch_up_ticks(&chunked.cluster));
+    let mut delivered: Vec<String> = Vec::new();
+    for event in chunked.cluster.network().trace() {
+        if let TraceEvent::Delivered(time, message) = event {
+            if let RaftBody::InstallSnapshot {
+                snapshot,
+                offset,
+                done,
+                ..
+            } = message.body()
+            {
+                let key = format!("offset={offset}");
+                if message.destination() == N2 && time.ticks() >= 300 && !delivered.contains(&key) {
+                    delivered.push(key);
+                    delivered.push(format!(
+                        "t={} records={} done={done}",
+                        time.ticks(),
+                        snapshot.records()
+                    ));
+                }
+            }
+        }
+    }
+    assert_eq!(
+        vec![
+            "offset=0",
+            "t=303 records=4 done=false",
+            "offset=4",
+            "t=309 records=4 done=false",
+            "offset=8",
+            "t=315 records=4 done=false",
+            "offset=12",
+            "t=321 records=4 done=false",
+            "offset=16",
+            "t=327 records=4 done=false",
+            "offset=20",
+            "t=333 records=4 done=true",
+        ],
+        delivered
+    );
+    // Whole, the snapshot at 24 takes 12 + 2 ticks: the copy sent at t=291 arrives at t=305.
+    let whole = wide_run(compacting(), conditions);
+    assert_eq!("n2@305:24", installs(&whole));
+    assert_eq!(Some(11), catch_up::catch_up_ticks(&whole.cluster));
+    assert_eq!(530, catch_up::records_sent(&chunked.cluster).0);
+    assert_eq!(958, catch_up::records_sent(&whole.cluster).0);
+    for run in [&chunked, &whole] {
+        assert!(run.cluster.violations().unwrap().is_empty());
+        assert!(run.cluster.converged().unwrap());
+    }
 }

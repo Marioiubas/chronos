@@ -122,6 +122,12 @@ pub struct RaftNode {
     leader_since: Option<SimTime>,
     /// ADR-0033: when this leader last heard an AppendReply of its term from each server; cleared on election.
     last_reply: BTreeMap<NodeId, SimTime>,
+    /// ADR-0034: the snapshot this leader sends each peer in chunks, and the records the peer holds of it.
+    chunked_transfers: BTreeMap<NodeId, (Rc<Snapshot>, i64)>,
+    /// ADR-0034: the most records of a chunked snapshot each peer has held since its match index last grew.
+    held_records: BTreeMap<NodeId, i64>,
+    /// ADR-0034: the first records of a snapshot this node receives in chunks; volatile, lost on a crash.
+    partial_snapshot: Option<Snapshot>,
     /// CheckQuorum (ADR-0013): the servers that answered this leader since its last check.
     heard_since_check: BTreeSet<NodeId>,
     /// ADR-0018: `READ_INDEX` queries waiting for this leader's first commit in its term.
@@ -227,6 +233,9 @@ impl RaftNode {
             sent_index: BTreeMap::new(),
             leader_since: None,
             last_reply: BTreeMap::new(),
+            chunked_transfers: BTreeMap::new(),
+            held_records: BTreeMap::new(),
+            partial_snapshot: None,
             heard_since_check: BTreeSet::new(),
             awaiting_commit: Vec::new(),
             awaiting_confirmation: Vec::new(),
@@ -403,6 +412,7 @@ impl RaftNode {
         self.read_batch.clear();
         self.read_request = None;
         self.reads_to_apply.clear();
+        self.partial_snapshot = None; // ADR-0034: no server loads a partly received snapshot
         self.last_observed = None;
         self.on_start(context)?;
         if let Some(snapshot) = &self.snapshot {
@@ -598,9 +608,17 @@ impl RaftNode {
                 probe,
             } => self.on_append_reply(context, sender, *term, *success, *match_index, *probe)?,
             RaftBody::TimeoutNow { term } => self.on_timeout_now(context, *term)?,
-            RaftBody::InstallSnapshot { term, snapshot } => {
-                self.on_install_snapshot(context, sender, *term, snapshot)?
-            }
+            RaftBody::InstallSnapshot {
+                term,
+                snapshot,
+                offset,
+                done,
+            } => self.on_install_snapshot(context, sender, *term, snapshot, *offset, *done)?,
+            RaftBody::SnapshotReply {
+                term,
+                index,
+                received,
+            } => self.on_snapshot_reply(context, sender, *term, *index, *received)?,
             RaftBody::ReadIndex { term, read } => {
                 self.on_read_index(context, sender, *term, *read)?
             }
@@ -991,6 +1009,8 @@ impl RaftNode {
         self.next_index.remove(&server);
         self.match_index.remove(&server);
         self.sent_index.remove(&server);
+        self.chunked_transfers.remove(&server);
+        self.held_records.remove(&server);
     }
 
     /// ADR-0032 (§4.3): once C_old,new has committed, together with an entry of this leader's term, the leader
@@ -1730,13 +1750,16 @@ impl RaftNode {
     /// ADR-0020 (Figure 5.3): a leader's snapshot is accepted like an AppendEntries of its term. If it covers more
     /// than this node committed, the node keeps the entries after the snapshot when it holds the snapshot's last
     /// entry, else discards its whole log, and loads the snapshot's state. The reply's match index is the snapshot's
-    /// index either way.
+    /// index either way. A chunk (ADR-0034) is leader contact too; until the last chunk completes the snapshot, the
+    /// node answers how many of its records it holds.
     fn on_install_snapshot(
         &mut self,
         context: &mut Context<'_>,
         sender: NodeId,
         term: i64,
-        offered: &Rc<Snapshot>,
+        part: &Rc<Snapshot>,
+        offset: i64,
+        done: bool,
     ) -> Result<()> {
         if term < self.current_term {
             return self.send(
@@ -1752,8 +1775,22 @@ impl RaftNode {
         }
         self.follow_leader(context, sender)?;
         let stood = self.stands(context);
-        if offered.index() > self.commit_index {
-            self.store_snapshot(Rc::clone(offered))?;
+        if part.index() > self.commit_index {
+            let Some(offered) = self.receive_snapshot(part, offset, done)? else {
+                // An incomplete chunk changes neither the membership nor the commit index, so standing is unchanged.
+                let received = self.received(part);
+                return self.send(
+                    context,
+                    sender,
+                    RaftBody::SnapshotReply {
+                        term: self.current_term,
+                        index: part.index(),
+                        received,
+                    },
+                );
+            };
+            let offered = Rc::new(offered);
+            self.store_snapshot(Rc::clone(&offered))?;
             self.load_snapshot_state();
             context.observe(snapshot_note(
                 SnapshotEvent::Installed,
@@ -1770,10 +1807,115 @@ impl RaftNode {
             RaftBody::AppendReply {
                 term: self.current_term,
                 success: true,
-                match_index: offered.index(),
+                match_index: part.index(),
                 probe: 0,
             },
         )
+    }
+
+    /// ADR-0034 (Figure 5.3, steps 2-4): takes a whole snapshot, or a chunk, into the partial snapshot: a chunk of the
+    /// snapshot it holds records of (the same index and term) only right after them, and a first chunk (offset 0) of
+    /// another snapshot instead of them; any other chunk changes nothing. Returns the complete snapshot once the last
+    /// chunk is in.
+    fn receive_snapshot(
+        &mut self,
+        part: &Snapshot,
+        offset: i64,
+        done: bool,
+    ) -> Result<Option<Snapshot>> {
+        let same = self.partial_snapshot.as_ref().is_some_and(|partial| {
+            partial.index() == part.index() && partial.term() == part.term()
+        });
+        if same {
+            let partial = self.partial_snapshot.as_ref().expect("checked above");
+            if offset != partial.records() {
+                return Ok(None); // a chunk already held, or one beyond a gap
+            }
+            self.partial_snapshot = Some(partial.append(part)?);
+        } else if offset == 0 {
+            self.partial_snapshot = Some(part.clone());
+        } else {
+            return Ok(None); // a later chunk of another snapshot
+        }
+        if !done {
+            return Ok(None);
+        }
+        Ok(self.partial_snapshot.take())
+    }
+
+    /// ADR-0034: how many records of `part`'s snapshot this node holds: its partial snapshot's, or 0.
+    fn received(&self, part: &Snapshot) -> i64 {
+        self.partial_snapshot
+            .as_ref()
+            .filter(|partial| partial.index() == part.index() && partial.term() == part.term())
+            .map_or(0, Snapshot::records)
+    }
+
+    /// ADR-0034: a follower holds the first records of the snapshot this leader sends it in chunks. A reply of this
+    /// term is hearing from it, like an AppendReply. One that moves the transfer's offset sends the chunk at the new
+    /// offset at once, and is progress for a change's slowest learner once that learner holds more records than it
+    /// ever held since its match index last grew (ADR-0021's catch-up timer, ADR-0032's slowest learner).
+    fn on_snapshot_reply(
+        &mut self,
+        context: &mut Context<'_>,
+        follower: NodeId,
+        term: i64,
+        index: i64,
+        received: i64,
+    ) -> Result<()> {
+        if self.role != Role::Leader
+            || term != self.current_term
+            || !self.next_index.contains_key(&follower)
+        {
+            return Ok(()); // stale, as for an AppendReply
+        }
+        self.heard_since_check.insert(follower); // the follower accepted this leader
+        self.last_reply.insert(follower, context.now()?); // ADR-0033's "heard from lately" too
+        let Some((snapshot, offset)) = self.chunked_transfers.get(&follower).cloned() else {
+            return Ok(()); // an answer to a transfer that ended
+        };
+        if snapshot.index() != index || offset == received {
+            return Ok(()); // about another snapshot, or no news
+        }
+        if received >= snapshot.records() {
+            return state(format!(
+                "{follower} holds {received} records of a snapshot of {} without having installed it",
+                snapshot.records()
+            ));
+        }
+        let learning = self.learners.contains(&follower);
+        let slowest = if learning {
+            self.slowest_learner_records()
+        } else {
+            0
+        };
+        self.chunked_transfers
+            .insert(follower, (snapshot, received));
+        let held = self
+            .held_records
+            .get(&follower)
+            .map_or(received, |&before| before.max(received));
+        self.held_records.insert(follower, held);
+        if learning && self.slowest_learner_records() > slowest {
+            self.catch_up(context, true)?;
+            if !self.next_index.contains_key(&follower) {
+                return Ok(()); // its change was aborted
+            }
+        }
+        self.send_append_entries(context, follower)
+    }
+
+    /// ADR-0034: among the learners with the lowest match index, the fewest records any has held of a snapshot this
+    /// leader sends it in chunks since its match index last grew (0 for one that has held none). Only while the
+    /// change has learners.
+    fn slowest_learner_records(&self) -> i64 {
+        let slowest = self.slowest_learner();
+        self.learners
+            .iter()
+            .filter(|learner| self.match_index[*learner] == slowest)
+            .map(|learner| self.held_records.get(learner).copied().unwrap_or(0))
+            .min()
+            .expect("only while the change has learners")
     }
 
     /// The sender leads this node's term: a candidate or pre-candidate steps down, and the election timer restarts.
@@ -1830,6 +1972,16 @@ impl RaftNode {
             let slowest = if learning { self.slowest_learner() } else { 0 };
             let matched = before.max(reply_match);
             self.match_index.insert(follower, matched);
+            if self
+                .chunked_transfers
+                .get(&follower)
+                .is_some_and(|(snapshot, _)| snapshot.index() <= matched)
+            {
+                self.chunked_transfers.remove(&follower); // ADR-0034: it holds what the transfer was sending
+            }
+            if matched > before {
+                self.held_records.remove(&follower); // ADR-0034: its progress is its match index again
+            }
             let next = self.next_index[&follower].max(matched + 1);
             self.next_index.insert(follower, next);
             let last = self.last_index();
@@ -1924,6 +2076,8 @@ impl RaftNode {
         self.leader_since = Some(context.now()?);
         self.last_reply.clear();
         self.sent_index.clear(); // ADR-0034: a new leadership has sent nothing yet
+        self.chunked_transfers.clear();
+        self.held_records.clear();
         context.cancel_timer(ELECTION_TIMER)?;
         self.next_index.clear();
         self.match_index.clear();
@@ -2053,9 +2207,13 @@ impl RaftNode {
     }
 
     /// Entries from the peer's next index (at most a batch), after the entry they must follow; the snapshot instead
-    /// when the peer needs entries it replaced (ADR-0020).
+    /// when the peer needs entries it replaced (ADR-0020), whole or a chunk of it (ADR-0034). With the anchor
+    /// (ADR-0034), entries anchored at the snapshot instead for a peer `anchors_at_snapshot` trusts to hold its last
+    /// entry.
     fn send_append_entries(&mut self, context: &mut Context<'_>, peer: NodeId) -> Result<()> {
-        if self.next_index[&peer] <= self.snapshot_index() {
+        if self.next_index[&peer] <= self.snapshot_index()
+            && !self.anchors_at_snapshot(context, peer)?
+        {
             return self.send_snapshot(context, peer);
         }
         let previous = (self.next_index[&peer] - 1).max(self.snapshot_index());
@@ -2085,14 +2243,52 @@ impl RaftNode {
         self.send(context, peer, body)
     }
 
-    /// The snapshot, whole in one message, to a peer that needs it (ADR-0020); chunks (ADR-0034) come later.
+    /// ADR-0034: whether a peer whose next entry the snapshot replaced is one reply behind rather than far behind:
+    /// this leader already sent it the snapshot's last entry in this term, has had no refusal from it since (a refusal
+    /// sets `sent_index` back to its match index, below the snapshot), and heard from it within the minimum election
+    /// timeout. An AppendEntries anchored at the snapshot's index and term then passes its consistency check if it
+    /// holds that entry; if not, it refuses, and the snapshot follows.
+    fn anchors_at_snapshot(&self, context: &Context<'_>, peer: NodeId) -> Result<bool> {
+        Ok(self.config.snapshot_anchor
+            && self.sent_index.get(&peer).copied().unwrap_or(0) >= self.snapshot_index()
+            && self.heard_from_lately(context, peer)?)
+    }
+
+    /// The snapshot to a peer that needs it: whole in one message (ADR-0020), or with a chunk size the next chunk of
+    /// the snapshot this leader is sending it (ADR-0034). Once the peer holds part of a snapshot, the transfer keeps
+    /// it until the peer has it all or no longer needs it; a transfer the peer holds nothing of yet takes this
+    /// leader's latest snapshot.
     fn send_snapshot(&mut self, context: &mut Context<'_>, peer: NodeId) -> Result<()> {
-        let Some(snapshot) = &self.snapshot else {
+        let Some(snapshot) = self.snapshot.clone() else {
             return state(format!("No snapshot to send {peer}"));
         };
+        if self.config.snapshot_chunk == 0 {
+            let body = RaftBody::InstallSnapshot {
+                term: self.current_term,
+                snapshot,
+                offset: 0,
+                done: true,
+            };
+            return self.send(context, peer, body);
+        }
+        let renew = match self.chunked_transfers.get(&peer) {
+            None => true,
+            Some((sending, offset)) => {
+                sending.index() < self.next_index[&peer]
+                    || (*offset == 0 && sending.index() != snapshot.index())
+            }
+        };
+        if renew {
+            self.chunked_transfers.insert(peer, (snapshot, 0));
+        }
+        let (sending, from) = self.chunked_transfers[&peer].clone();
+        let records = sending.records();
+        let to = records.min(from + i64::from(self.config.snapshot_chunk));
         let body = RaftBody::InstallSnapshot {
             term: self.current_term,
-            snapshot: Rc::clone(snapshot),
+            snapshot: Rc::new(sending.slice(from, to)?),
+            offset: from,
+            done: to == records,
         };
         self.send(context, peer, body)
     }

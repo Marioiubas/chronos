@@ -105,8 +105,8 @@ fn raft_options_are_checked_as_in_java_and_unported_ones_refused() {
              (ADR-0035)",
         ),
         (
-            &["raft", "prevote=on", "snapshot=8", "chunk=4", "seed=3"],
-            "Not yet ported to Rust: raft chunk=4 (ADR-0041); the Java program runs it.",
+            &["raft", "prevote=on", "snapshot=8", "chunk=4", "disk=4", "seed=3"],
+            "Not yet ported to Rust: raft disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -158,8 +158,8 @@ fn r4_demos_check_their_options_as_in_java() {
             "Expected prevote=on or prevote=off but got prevote=maybe",
         ),
         (
-            &["partition", "majority-leader", "leasevote=on", "anchor=on"],
-            "Not yet ported to Rust: partition majority-leader anchor=on (ADR-0041); the Java program runs it.",
+            &["partition", "majority-leader", "leasevote=on", "disk=4"],
+            "Not yet ported to Rust: partition majority-leader disk=4 (ADR-0041); the Java program runs it.",
         ),
         (
             &["stale-leader", "prevote=on", "checkquorum=on", "disk=4"],
@@ -240,8 +240,8 @@ fn the_client_demo_checks_its_options_as_in_java() {
             "Expected prevote=on or prevote=off but got prevote=maybe",
         ),
         (
-            &["client", "at-most-once", "anchor=on"],
-            "Not yet ported to Rust: client at-most-once anchor=on (ADR-0041); the Java program runs it.",
+            &["client", "at-most-once", "disk=4"],
+            "Not yet ported to Rust: client at-most-once disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -282,8 +282,8 @@ fn the_stale_read_demo_checks_its_options_as_in_java() {
             "The stale-read demo reads at the leader: local or read-index, not follower",
         ),
         (
-            &["stale-read", "read-index", "anchor=on"],
-            "Not yet ported to Rust: stale-read read-index anchor=on (ADR-0041); the Java program runs it.",
+            &["stale-read", "read-index", "disk=4"],
+            "Not yet ported to Rust: stale-read read-index disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -333,12 +333,12 @@ fn the_handover_demo_checks_its_options_as_in_java() {
             "Expected transfer, crash, lost-target, auto, down-target, or down-auto but got LOST_TARGET",
         ),
         (
-            &["handover", "down-auto", "leasevote=on", "anchor=on"],
-            "Not yet ported to Rust: handover down-auto anchor=on (ADR-0041); the Java program runs it.",
+            &["handover", "down-auto", "leasevote=on", "disk=4"],
+            "Not yet ported to Rust: handover down-auto disk=4 (ADR-0041); the Java program runs it.",
         ),
         (
-            &["handover", "transfer", "leasevote=on", "anchor=on"],
-            "Not yet ported to Rust: handover transfer anchor=on (ADR-0041); the Java program runs it.",
+            &["handover", "transfer", "leasevote=on", "disk=4"],
+            "Not yet ported to Rust: handover transfer disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -362,24 +362,44 @@ fn catch_up_with_snapshots() {
     check(&["catch-up", "snapshot=8"], "catch-up-snapshot8.trace");
 }
 
+#[test]
+fn catch_up_wide_in_chunks_over_a_bandwidth() {
+    check(
+        &[
+            "catch-up",
+            "wide=on",
+            "snapshot=8",
+            "chunk=4",
+            "bandwidth=2",
+        ],
+        "catch-up-wide-snapshot8-chunk4-bandwidth2.trace",
+    );
+}
+
+#[test]
+fn catch_up_anchored_at_the_snapshot() {
+    check(
+        &["catch-up", "snapshot=4", "anchor=on"],
+        "catch-up-snapshot4-anchor.trace",
+    );
+}
+
 /// The catch-up demo refuses what Java refuses, with its messages, and names what the port lacks: a key per write,
 /// a bandwidth, chunks, and the anchor (ADR-0034).
 #[test]
 fn the_catch_up_demo_checks_its_options_as_in_java() {
     for (args, message) in [
-        (&["catch-up", "wide=yes"][..], "Expected wide=on or wide=off but got wide=yes"),
-        (&["catch-up", "snapshot=-1"], "The snapshot threshold is 0 (never) or a number of entries"),
         (
-            &["catch-up", "wide=on", "snapshot=8"],
-            "Not yet ported to Rust: catch-up wide=on (ADR-0041); the Java program runs it.",
+            &["catch-up", "wide=yes"][..],
+            "Expected wide=on or wide=off but got wide=yes",
         ),
         (
-            &["catch-up", "snapshot=8", "chunk=4", "bandwidth=2"],
-            "Not yet ported to Rust: catch-up bandwidth=2 chunk=4 (ADR-0041); the Java program runs it.",
+            &["catch-up", "snapshot=-1"],
+            "The snapshot threshold is 0 (never) or a number of entries",
         ),
         (
-            &["catch-up", "snapshot=4", "anchor=on"],
-            "Not yet ported to Rust: catch-up anchor=on (ADR-0041); the Java program runs it.",
+            &["catch-up", "wide=on", "snapshot=8", "chunk=4", "disk=4"],
+            "Not yet ported to Rust: catch-up disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -447,8 +467,8 @@ fn the_membership_demo_checks_its_options_as_in_java() {
             "Expected leasevote=on or leasevote=off but got leasevote=maybe",
         ),
         (
-            &["membership", "add", "anchor=on"],
-            "Not yet ported to Rust: membership add anchor=on (ADR-0041); the Java program runs it.",
+            &["membership", "add", "disk=4"],
+            "Not yet ported to Rust: membership add disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -569,8 +589,8 @@ fn the_pipeline_and_readers_demos_check_their_options_as_in_java() {
             "Expected fifo=on or fifo=off but got fifo=maybe",
         ),
         (
-            &["pipeline", "4", "fifo=on", "anchor=on"],
-            "Not yet ported to Rust: pipeline 4 fifo=on anchor=on (ADR-0041); the Java program runs it.",
+            &["pipeline", "4", "fifo=on", "disk=4"],
+            "Not yet ported to Rust: pipeline 4 fifo=on disk=4 (ADR-0041); the Java program runs it.",
         ),
         (
             &["readers"],
@@ -589,8 +609,8 @@ fn the_pipeline_and_readers_demos_check_their_options_as_in_java() {
             "Not yet ported to Rust: readers serializable (ADR-0041); the Java program runs it.",
         ),
         (
-            &["readers", "follower", "anchor=on"],
-            "Not yet ported to Rust: readers follower anchor=on (ADR-0041); the Java program runs it.",
+            &["readers", "follower", "disk=4"],
+            "Not yet ported to Rust: readers follower disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -678,12 +698,12 @@ fn the_sessions_demo_checks_its_options_as_in_java() {
             "The session timeout is 0 (never) or a number of ticks",
         ),
         (
-            &["sessions", "reregister", "retried=on", "maxsessions=4", "anchor=on"],
-            "Not yet ported to Rust: sessions reregister retried=on maxsessions=4 anchor=on (ADR-0041); the Java program runs it.",
+            &["sessions", "reregister", "retried=on", "maxsessions=4", "disk=4"],
+            "Not yet ported to Rust: sessions reregister retried=on maxsessions=4 disk=4 (ADR-0041); the Java program runs it.",
         ),
         (
-            &["sessions", "stop", "anchor=on"],
-            "Not yet ported to Rust: sessions stop anchor=on (ADR-0041); the Java program runs it.",
+            &["sessions", "stop", "disk=4"],
+            "Not yet ported to Rust: sessions stop disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -771,8 +791,8 @@ fn the_drift_demo_checks_its_options_as_in_java() {
             "The lease bound is 0 (no lease) or at least 1000 per thousand, not 900",
         ),
         (
-            &["drift", "lease", "100", "anchor=on"],
-            "Not yet ported to Rust: drift lease 100 anchor=on (ADR-0041); the Java program runs it.",
+            &["drift", "lease", "100", "disk=4"],
+            "Not yet ported to Rust: drift lease 100 disk=4 (ADR-0041); the Java program runs it.",
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_chronos"))

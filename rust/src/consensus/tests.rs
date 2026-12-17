@@ -3674,6 +3674,8 @@ fn install(term: i64, snapshot: Snapshot) -> RaftBody {
     RaftBody::InstallSnapshot {
         term,
         snapshot: Rc::new(snapshot),
+        offset: 0,
+        done: true,
     }
 }
 
@@ -4188,8 +4190,14 @@ fn snapshot_values_validate_and_print_ranges() {
     // The options keep the threshold, and a threshold alone is a configuration the port runs.
     let threshold = with_threshold(config(20, 40, 8), 5);
     assert!(threshold.is_ported() && !threshold.is_core());
-    assert!(!RaftConfig {
+    assert!(RaftConfig {
         snapshot_chunk: 4,
+        snapshot_anchor: true,
+        ..threshold
+    }
+    .is_ported());
+    assert!(!RaftConfig {
+        disk_delay: 4,
         ..threshold
     }
     .is_ported());
@@ -7197,4 +7205,5 @@ fn the_monitor_checks_registrations_and_evictions_as_in_java() {
 }
 
 mod auto;
+mod chunks;
 mod joint;

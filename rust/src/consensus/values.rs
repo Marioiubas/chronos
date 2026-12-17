@@ -813,7 +813,7 @@ impl RaftConfig {
     }
 
     /// CheckQuorum (v1.2), whole snapshots (v1.9), the vote lease (v1.10), session expiry (v1.12),
-    /// the lease bound (v1.13), and batched reads (v1.16) so far.
+    /// the lease bound (v1.13), batched reads (v1.16), and chunks and the anchor (v1.23) so far.
     pub fn is_ported(&self) -> bool {
         RaftConfig {
             pre_vote: false,
@@ -823,6 +823,8 @@ impl RaftConfig {
             session_timeout: 0,
             lease_bound: 0,
             batch_reads: false,
+            snapshot_chunk: 0,
+            snapshot_anchor: false,
             ..*self
         }
         .is_core()
@@ -1425,11 +1427,22 @@ pub enum RaftBody {
     TimeoutNow {
         term: i64,
     },
-    /// A leader's snapshot, whole, for a peer that needs entries it replaced (ADR-0020; Figure 5.3). Chunks
-    /// (ADR-0034) come with their milestone (ADR-0041).
+    /// A leader's snapshot for a peer that needs entries it replaced (ADR-0020; Figure 5.3): whole, with offset 0
+    /// and `done`, or a chunk (ADR-0034), whose `snapshot` holds only the chunk's records under the whole
+    /// snapshot's header, `offset` the position of its first record, and `done` marking the last chunk.
     InstallSnapshot {
         term: i64,
         snapshot: Rc<Snapshot>,
+        offset: i64,
+        done: bool,
+    },
+    /// ADR-0034: a follower's answer to a chunk of the snapshot at `index` that did not complete it: it holds that
+    /// snapshot's first `received` records, and the leader resumes from there (0: start again). The last chunk is
+    /// answered like a whole snapshot, with an AppendReply.
+    SnapshotReply {
+        term: i64,
+        index: i64,
+        received: i64,
     },
     /// A follower asks its leader for a read index for the reads it holds (ADR-0022): `read` names the first.
     ReadIndex {
@@ -1456,6 +1469,7 @@ impl RaftBody {
             | RaftBody::AppendReply { term, .. }
             | RaftBody::TimeoutNow { term }
             | RaftBody::InstallSnapshot { term, .. }
+            | RaftBody::SnapshotReply { term, .. }
             | RaftBody::ReadIndex { term, .. }
             | RaftBody::ReadIndexReply { term, .. } => *term,
             RaftBody::TransferLeadership { .. }
@@ -1549,12 +1563,34 @@ impl RaftBody {
                     return argument("Leaders exist only in terms >= 1");
                 }
             }
-            RaftBody::InstallSnapshot { term, snapshot } => {
+            RaftBody::InstallSnapshot {
+                term,
+                snapshot,
+                offset,
+                ..
+            } => {
                 if snapshot.term() > *term {
                     return argument(format!(
                         "A leader of term {term} cannot hold a snapshot of term {}",
                         snapshot.term()
                     ));
+                }
+                if *offset < 0 {
+                    return argument(format!(
+                        "A chunk's offset is a number of records, not {offset}"
+                    ));
+                }
+            }
+            RaftBody::SnapshotReply {
+                term,
+                index,
+                received,
+            } => {
+                require_term(*term)?;
+                if *index < 1 || *received < 0 {
+                    return argument(
+                        "A snapshot's index is at least 1 and its records received at least 0",
+                    );
                 }
             }
             RaftBody::ReadIndex { term, .. } => {
@@ -1789,9 +1825,26 @@ impl fmt::Display for RaftBody {
             RaftBody::CatchUp { server } => write!(f, "CatchUp[server={server}]"),
             RaftBody::AutoTransfer => f.write_str("AutoTransfer[]"),
             RaftBody::TimeoutNow { term } => write!(f, "TimeoutNow[term={term}]"),
-            RaftBody::InstallSnapshot { term, snapshot } => {
-                write!(f, "InstallSnapshot[term={term}, snapshot={snapshot}]")
+            RaftBody::InstallSnapshot {
+                term,
+                snapshot,
+                offset,
+                done,
+            } => {
+                write!(f, "InstallSnapshot[term={term}, snapshot={snapshot}")?;
+                if *offset != 0 || !*done {
+                    write!(f, ", offset={offset}, done={done}")?;
+                }
+                f.write_str("]")
             }
+            RaftBody::SnapshotReply {
+                term,
+                index,
+                received,
+            } => write!(
+                f,
+                "SnapshotReply[term={term}, index={index}, received={received}]"
+            ),
             RaftBody::ReadIndex { term, read } => write!(f, "ReadIndex[term={term}, read={read}]"),
             RaftBody::ReadIndexReply {
                 term,

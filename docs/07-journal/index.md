@@ -69,6 +69,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-17 — R16: sessions, continued, in Rust](2026-12-17-r16-rust-sessions-continued.md)
 - [2026-12-17 — R17: catching up ahead and joint consensus in Rust](2026-12-17-r17-rust-joint-consensus.md)
 - [2026-12-17 — R18: transfers to an automatic target in Rust](2026-12-17-r18-rust-automatic-transfer.md)
+- [2026-12-17 — R19: message sizes and chunked snapshots in Rust](2026-12-17-r19-rust-chunked-snapshots.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

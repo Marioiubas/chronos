@@ -125,7 +125,7 @@ pub fn raft_options(options: &[String]) -> Result<RaftOptions> {
     let mesh = mesh(&placement, NODES)?;
     // Name the feature options the port does not run yet, as given; PreVote and CheckQuorum run (R5), whole
     // snapshots (R9), the vote lease (R10), session expiry (R12), the lease bound
-    // (R13), and batched reads (R14).
+    // (R13), batched reads (R14), and chunks and the anchor (R19).
     let unported = if config.is_ported() {
         Vec::new()
     } else {
@@ -139,6 +139,8 @@ pub fn raft_options(options: &[String]) -> Result<RaftOptions> {
                     && !option.starts_with("expiry=")
                     && !option.starts_with("lease=")
                     && !option.starts_with("batchreads=")
+                    && !option.starts_with("chunk=")
+                    && !option.starts_with("anchor=")
             })
             .collect()
     };
