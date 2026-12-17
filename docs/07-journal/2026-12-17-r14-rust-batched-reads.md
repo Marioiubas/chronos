@@ -66,7 +66,39 @@ Run on Rust 1.97.0 and Temurin 25.0.5.1, Linux:
 
 ### Sweep results
 
-The differential sweep (`batchreads=on` across every ported demo and option set, about 2,900 command lines) and the reruns of the R3–R13 sweeps were still running at this commit; their counts follow in the next commit.
+- **R14 sweep, 2,902 command lines:**
+  - 23 demo variants: both `readers` modes, both `stale-read` modes, `raft`,
+    `replicate`, `stale-leader`, both `partition` placements, two `client`
+    modes, three `handover` variants, `catch-up`, two `membership` variants,
+    `pipeline 4`, both `sessions` variants, and three `drift` runs;
+  - each with nine option sets: `batchreads=on` alone, `batchreads=off`, and
+    `batchreads=on` with `prevote=on`, `checkquorum=on`, both, `snapshot=4`,
+    `leasevote=on lease=1100`, `expiry=40`, and `drift=200`;
+  - each under 4 seeds and three fault mixes up to `jitter=10 loss=500`,
+    without faults, and in regions;
+  - plus invalid values and options combined with ones still to come.
+- 2,895 matched in stdout, stderr, and exit status. The other 7 are:
+  - 6 runs of `handover crash seed=0 jitter=10 loss=500`, with and without
+    batching, that fail in both programs. Stdout and the message are the
+    same; only Java's exception class differs;
+  - the intended refusal of `anchor=on` (ADR-0034), which Java runs.
+- **Earlier sweeps, run again on the final binary.** The `batchreads=on`
+  refusals are gone:
+  - R3: 137 lines, 0 mismatches;
+  - R4: 295 lines, 0 mismatches;
+  - R5: 350 lines, 0 mismatches;
+  - R6: 336 lines, 0 mismatches;
+  - R7: 259 lines, 0 mismatches (2 before);
+  - R8: 462 lines, 5 mismatches (8 before). These are the 3 automatic
+    transfer variants (v1.22) and the 2 runs that fail in both programs;
+  - R9: 875 lines, its 4 ADR-0034 refusals;
+  - R10: 1,009 lines, 3 mismatches (4 before): `add-ahead`, `replace`, and
+    `replace-joint` (v1.21);
+  - R11: 1,262 lines, 2 mismatches (3 before): `fifo=on` (v1.17) and
+    `readers serializable` (v1.24);
+  - R12: 689 lines, 3 mismatches (4 before): `retried=on` and
+    `maxsessions=N` (v1.19);
+  - R13: 1,935 lines, 1 mismatch (2 before): `anchor=on`.
 
 ## Findings and limitations
 
