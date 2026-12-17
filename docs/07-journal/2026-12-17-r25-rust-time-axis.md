@@ -133,7 +133,7 @@ plans, so the sweep ran again in two parts.
     refused with Java's message, before Rust reaches its unported refusal.
   - `axis-check` with no plan and with three arguments: 2 lines.
 - **Part two, 12 lines:** `axis-check` on the twelve committed dataset plans
-  that name lab scripts, three at a time. All are identical, 15,000 CSV rows
+  that name lab scripts, three at a time. All are identical, 16,950 CSV rows
   in all. The largest is `exp-0035-load`, with 4,000 runs.
 
 ## Limitations
