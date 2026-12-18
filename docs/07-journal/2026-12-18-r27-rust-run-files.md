@@ -138,6 +138,19 @@ needs checking.
 - `git status` shows no change under `src/` or `tools/`. The Java project,
   its fixtures, and the committed datasets are unchanged.
 
+### At the clean commit
+
+The binary was built from the committed tree, `e9c2d20`, with `tree=clean`
+and sources `5657f2ba…`. It then ran `replay-check exp-0011.plan DIR`:
+
+- the summary equals EXP-0043's below the first line;
+- `verify-evidence DIR release` accepted the manifest as release evidence
+  (3 files, exit 0).
+
+This shows only that the program accepts its own clean build. Real release
+evidence also needs the executable's digest recorded outside the program
+([ADR-0042](../05-decisions/0042-rust-charts-and-provenance.md), item 10).
+
 ## Limitations
 
 - **Not ported:** `lab FILE.run` and `lab ... out=FILE`, which open and save
