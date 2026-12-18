@@ -34,6 +34,9 @@ pub mod readers;
 #[cfg(test)]
 mod readers_tests;
 pub mod replicate;
+pub mod report;
+#[cfg(test)]
+mod report_tests;
 pub mod sessions;
 pub mod stale_leader;
 pub mod stale_read;

@@ -527,8 +527,7 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                     "The {demo} command needs one plan file"
                 )));
             }
-            let plan = app::experiments::read_plan(&options[0])?;
-            let loaded = app::experiments::load(plan, &options[0])?;
+            let loaded = app::experiments::open(&options[0])?;
             let timeline = demo == "timeline";
             Box::new(move || {
                 let text = if timeline {
@@ -569,12 +568,15 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                         .into(),
                 ));
             }
-            let plan = app::experiments::read_plan(&options[0])?;
-            let loaded = app::experiments::load(plan, &options[0])?;
+            let loaded = app::experiments::open(&options[0])?;
             app::axis_check::require_scripts(&loaded.plan)?;
             if options.len() == 2 {
-                // The table with provenance names the Java JAR's revision and digest; Rust has none yet (ADR-0041).
-                return Ok(Selection::Unported("axis-check PLAN DIR".to_string()));
+                // ADR-0042: the table with the provenance of the Rust build, and an evidence manifest.
+                let directory = options[1].clone();
+                return Ok(Selection::Run(Box::new(move || {
+                    let build = chronos::provenance::current();
+                    print(app::report::axis_check(&loaded, &directory, &build)?)
+                })));
             }
             let file = options[0].clone();
             Box::new(move || {
@@ -582,10 +584,135 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 Ok(())
             })
         }
+        "report" => {
+            if options.len() != 2 {
+                return Err(Error::Argument(
+                    "The report command needs a plan file and an output directory".into(),
+                ));
+            }
+            let loaded = app::experiments::open(&options[0])?;
+            let directory = options[1].clone();
+            Box::new(move || {
+                let build = chronos::provenance::current();
+                print(app::report::report(&loaded, &directory, &build)?)
+            })
+        }
+        // ADR-0042, Rust only: charts drawn from a report's tables, without running the plan.
+        "charts" => {
+            if options.len() != 3 {
+                return Err(Error::Argument(
+                    "The charts command needs a plan file, a directory of tables, and an output directory".into(),
+                ));
+            }
+            let loaded = app::experiments::open(&options[0])?;
+            let (tables, directory) = (options[1].clone(), options[2].clone());
+            Box::new(move || {
+                let build = chronos::provenance::current();
+                print(app::report::charts(&loaded, &tables, &directory, &build)?)
+            })
+        }
+        // ADR-0042, Rust only: check an evidence bundle; exit 0 when it verifies, 1 when not, 2 for a refused manifest.
+        "verify-evidence" => {
+            let release = match options {
+                [_] => false,
+                [_, flag] if flag == "release" => true,
+                _ => {
+                    return Err(Error::Argument(
+                        "The verify-evidence command needs a manifest or a directory, and optionally release".into(),
+                    ))
+                }
+            };
+            let path = options[0].clone();
+            Box::new(move || verify_evidence(&path, release))
+        }
+        // ADR-0042, Rust only: the build provenance compiled into this executable.
+        "provenance" => match options {
+            [] => Box::new(|| {
+                let build = chronos::provenance::current();
+                build
+                    .fields()
+                    .iter()
+                    .for_each(|(name, value)| println!("{name}={value}"));
+                Ok(())
+            }),
+            [what] if what == "sources" => Box::new(|| {
+                print!("{}", chronos::provenance::current().source_manifest);
+                Ok(())
+            }),
+            [what, directory] if what == "check" => {
+                let directory = directory.clone();
+                Box::new(move || check_sources(&directory))
+            }
+            _ => {
+                return Err(Error::Argument(
+                    "The provenance command takes nothing, sources, or check DIR".into(),
+                ))
+            }
+        },
         "ordering" if options.is_empty() => Box::new(ordering_demo),
         "ordering" => return Err(Error::Argument("The ordering demo takes no options".into())),
         _ => return Ok(Selection::Unported(demo.to_string())),
     }))
+}
+
+/// Prints a verdict per manifest and exits 0 when every one verifies, 1 when any has a problem, 2 when a manifest is
+/// refused (unreadable or not an evidence manifest).
+fn verify_evidence(path: &str, release: bool) -> Result<()> {
+    use chronos::evidence::verify;
+    let (manifests, mut problems) = verify::manifests(std::path::Path::new(path))?;
+    for problem in &problems {
+        println!("FAILED {path}: {problem}");
+    }
+    let mut refused = false;
+    for manifest in manifests {
+        match verify::verify(&manifest, release) {
+            Err(error) => {
+                println!("REFUSED {}: {error}", manifest.display());
+                refused = true;
+            }
+            Ok(verdict) if verdict.problems.is_empty() => println!(
+                "verified {}: {} files, identity {}, results {}{}",
+                manifest.display(),
+                verdict.files,
+                &verdict.identity[..16.min(verdict.identity.len())],
+                &verdict.results[..16.min(verdict.results.len())],
+                if release { ", release evidence" } else { "" }
+            ),
+            Ok(verdict) => {
+                println!("FAILED {}", manifest.display());
+                for problem in &verdict.problems {
+                    println!("  - {problem}");
+                }
+                problems.extend(verdict.problems);
+            }
+        }
+    }
+    use std::io::Write;
+    std::io::stdout().flush().ok();
+    if refused {
+        std::process::exit(2);
+    }
+    if !problems.is_empty() {
+        std::process::exit(1);
+    }
+    Ok(())
+}
+
+/// Compares the package at `directory` with the source manifest compiled in; exits 1 when they differ.
+fn check_sources(directory: &str) -> Result<()> {
+    let build = chronos::provenance::current();
+    let differences = chronos::provenance::compare_sources(&build, std::path::Path::new(directory))
+        .map_err(Error::Argument)?;
+    if differences.is_empty() {
+        println!("same sources as this build: {}", build.sources);
+        return Ok(());
+    }
+    differences.iter().for_each(|line| println!("{line}"));
+    Err(Error::Failed(format!(
+        "{} differs from the sources this executable was built from ({} files)",
+        directory,
+        differences.len()
+    )))
 }
 
 fn print(lines: Vec<String>) -> Result<()> {

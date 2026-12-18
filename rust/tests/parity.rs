@@ -1058,31 +1058,94 @@ fn plans_with_lab_scripts() {
     }
 }
 
-/// `report` is refused, status 2, until its charts are decided (ADR-0041).
-#[test]
-fn report_is_not_ported_yet() {
-    let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
-        .args([
-            "report",
-            "src/test/fixtures/experiment-clients.plan",
-            "build/r",
-        ])
-        .current_dir(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".."))
-        .output()
-        .unwrap();
-    assert_eq!(Some(2), output.status.code());
-    assert!(String::from_utf8_lossy(&output.stderr).starts_with("Not yet ported to Rust"));
+/// A fresh output directory under the system's temporary directory.
+fn output(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("chronos-parity-{}-{name}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    dir
 }
 
-/// `axis-check PLAN DIR` writes Java's JAR provenance, which Rust has no counterpart for yet: refused as unported after
-/// the plan is checked, so a plan Java refuses is refused the same way.
+/// A written table below its provenance line, which names the Rust build where Java's names the JAR (ADR-0042).
+fn body(file: &std::path::Path) -> String {
+    let text = std::fs::read_to_string(file)
+        .expect("table")
+        .replace("\r\n", "\n");
+    assert!(
+        text.starts_with("# chronos-results/1 "),
+        "{file:?} has no provenance line"
+    );
+    text.split_once('\n')
+        .expect("a provenance line")
+        .1
+        .to_string()
+}
+
+fn data() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../docs/06-experiments/data")
+}
+
+/// `report PLAN DIR` writes, below the provenance line, exactly the tables Java committed for the same plan, and an
+/// evidence manifest that verifies (ADR-0042).
 #[test]
-fn axis_check_with_a_directory_is_not_ported_yet() {
+fn report_tables_match_the_committed_datasets() {
+    for (plan, tables) in [
+        ("exp-0002", &["runs", "summary"][..]),
+        ("exp-0017", &["runs", "summary", "timeline", "series"][..]),
+    ] {
+        let dir = output(plan);
+        let printed = run(&[
+            "report",
+            &format!("docs/06-experiments/data/{plan}.plan"),
+            dir.to_str().unwrap(),
+        ]);
+        assert!(
+            printed.ends_with("-report-evidence.json (evidence manifest)\n"),
+            "{printed}"
+        );
+        for table in tables {
+            let name = format!("{plan}-{table}.csv");
+            let committed = std::fs::read_to_string(data().join(&name))
+                .unwrap()
+                .replace("\r\n", "\n");
+            let committed = committed.split_once('\n').unwrap().1;
+            assert_eq!(committed, body(&dir.join(&name)), "{name}");
+        }
+        let manifest = dir.join(format!("{plan}-report-evidence.json"));
+        let verified = run(&["verify-evidence", manifest.to_str().unwrap()]);
+        assert!(verified.starts_with("verified "), "{verified}");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}
+
+/// `report` refuses Java's way: no directory, status 2 with Java's message.
+#[test]
+fn report_needs_a_plan_and_a_directory() {
     let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
-        .args(["axis-check", "src/test/fixtures/axis-check.plan", "build/a"])
+        .args(["report", "src/test/fixtures/experiment-smoke.plan"])
         .current_dir(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".."))
         .output()
         .unwrap();
     assert_eq!(Some(2), output.status.code());
-    assert!(String::from_utf8_lossy(&output.stderr).starts_with("Not yet ported to Rust"));
+    assert!(String::from_utf8_lossy(&output.stderr)
+        .starts_with("The report command needs a plan file and an output directory"));
+}
+
+/// `axis-check PLAN DIR` writes the table `axis-check PLAN` prints, as `NAME-axis.csv` below its provenance line.
+#[test]
+fn axis_check_with_a_directory_writes_the_printed_table() {
+    let dir = output("axis");
+    let printed = run(&[
+        "axis-check",
+        "src/test/fixtures/axis-check.plan",
+        dir.to_str().unwrap(),
+    ]);
+    assert!(
+        printed.starts_with(&format!("# wrote {}/axis-check-axis.csv (", dir.display())),
+        "{printed}"
+    );
+    let expected = std::fs::read_to_string(fixtures().join("axis-check.csv"))
+        .unwrap()
+        .replace("\r\n", "\n");
+    assert_eq!(expected, body(&dir.join("axis-check-axis.csv")));
+    std::fs::remove_dir_all(&dir).unwrap();
 }

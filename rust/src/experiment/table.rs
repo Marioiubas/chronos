@@ -68,6 +68,59 @@ impl ResultTable {
         text
     }
 
+    /// Reads what [`ResultTable::to_csv`] writes: a header row, then rows of the same width, each line ending in `\n`,
+    /// cells quoted when they hold a comma, a quote, or a line break. Anything else is refused, so a table read back
+    /// is the table written (ADR-0042: charts drawn from committed tables without running the plan again).
+    pub fn from_csv(text: &str) -> Result<ResultTable> {
+        let mut records: Vec<Vec<String>> = Vec::new();
+        let mut record: Vec<String> = Vec::new();
+        let mut cell = String::new();
+        let mut chars = text.chars().peekable();
+        let mut quoted_cell = false;
+        while let Some(c) = chars.next() {
+            match c {
+                '"' if cell.is_empty() && !quoted_cell => {
+                    quoted_cell = true;
+                    loop {
+                        match chars.next() {
+                            Some('"') if chars.peek() == Some(&'"') => {
+                                chars.next();
+                                cell.push('"');
+                            }
+                            Some('"') => break,
+                            Some(other) => cell.push(other),
+                            None => return argument("A quoted CSV cell is not closed"),
+                        }
+                    }
+                    if !matches!(chars.peek(), Some(',' | '\n')) {
+                        return argument("A quoted CSV cell must end at a comma or a line end");
+                    }
+                }
+                ',' => {
+                    record.push(std::mem::take(&mut cell));
+                    quoted_cell = false;
+                }
+                '\n' => {
+                    record.push(std::mem::take(&mut cell));
+                    quoted_cell = false;
+                    records.push(std::mem::take(&mut record));
+                }
+                '"' | '\r' => {
+                    return argument("A quote or a carriage return outside a quoted CSV cell")
+                }
+                other => cell.push(other),
+            }
+        }
+        if !cell.is_empty() || !record.is_empty() || quoted_cell {
+            return argument("A CSV table must end with a line break");
+        }
+        let mut records = records.into_iter();
+        let Some(columns) = records.next() else {
+            return argument("A CSV table needs a header row");
+        };
+        ResultTable::new(columns, records.collect())
+    }
+
     /// One row per distinct combination of `keys`, in order of first appearance, with the group's row count and, for
     /// each metric column, the number of non-empty values and their mean (two decimals), minimum, and maximum.
     pub fn summary(&self, keys: &[String], metrics: &[String]) -> Result<ResultTable> {
@@ -156,45 +209,7 @@ pub fn describe(cells: &[&str]) -> Result<Vec<String>> {
     ])
 }
 
-/// `String.format(Locale.ROOT, "%.2f", value)` as Java computes it: the shortest decimal digits that read back as the
-/// double, rounded half up to two decimals. Rust's `{:.2}` rounds the exact binary value instead, which differs at
-/// ties such as 0.125 (Java 0.13) and at values just below one such as 1.005 (Java 1.01).
-pub fn two_decimals(value: f64) -> String {
-    let negative = value.is_sign_negative() && value != 0.0;
-    // Rust's `{:e}` prints the shortest digits that read back as the double, as Java's do.
-    let scientific = format!("{:e}", value.abs());
-    let (mantissa, exponent) = scientific.split_once('e').expect("scientific notation");
-    let exponent: i32 = exponent.parse().expect("an exponent");
-    let digits: Vec<u8> = mantissa
-        .bytes()
-        .filter(|b| *b != b'.')
-        .map(|b| b - b'0')
-        .collect();
-    // The value is 0.d1d2d3... times 10^(exponent + 1); as an integer count of hundredths, with the rest for rounding.
-    let point = exponent + 1; // digits before the decimal point
-    let mut hundredths: Vec<u8> = Vec::new();
-    let keep = point + 2; // digits through the hundredths
-    let mut round_up = false;
-    if keep <= 0 {
-        // Below 0.005 in magnitude unless exactly at the first dropped digit.
-        round_up = keep == 0 && digits[0] >= 5;
-    } else {
-        for i in 0..keep as usize {
-            hundredths.push(*digits.get(i).unwrap_or(&0));
-        }
-        if let Some(&next) = digits.get(keep as usize) {
-            round_up = next >= 5;
-        }
-    }
-    let mut number: u128 = hundredths.iter().fold(0u128, |n, d| n * 10 + *d as u128);
-    if round_up {
-        number += 1;
-    }
-    let whole = number / 100;
-    let fraction = number % 100;
-    // Java keeps the sign of a negative value that rounds to zero ("-0.00").
-    format!("{}{whole}.{fraction:02}", if negative { "-" } else { "" })
-}
+pub use crate::core::two_decimals;
 
 fn csv_line(cells: &[String]) -> String {
     let mut line = String::new();
@@ -341,6 +356,38 @@ mod tests {
 
     /// Java's `%.2f` rounds half up on the shortest decimal digits of a double, so 0.125 and 1.005 round up where a
     /// binary rounding would not.
+    #[test]
+    fn tables_read_back_from_their_csv() {
+        let table = ResultTable::new(
+            vec!["scenario".into(), "value".into()],
+            vec![
+                vec!["a,b".into(), "1".into()],
+                vec!["say \"x\"".into(), "".into()],
+                vec!["two\nlines".into(), "-2.50".into()],
+            ],
+        )
+        .unwrap();
+        assert_eq!(
+            ResultTable::from_csv(&table.to_csv()).unwrap().to_csv(),
+            table.to_csv()
+        );
+        assert_eq!(
+            ResultTable::from_csv(&table.to_csv()).unwrap().rows(),
+            table.rows()
+        );
+        for bad in [
+            "",
+            "a,b",
+            "a,b\n1\n",
+            "a\n\"x\"y\n",
+            "a\n\"open\n",
+            "a\r\n1\r\n",
+            "a\nx\"y\n",
+        ] {
+            assert!(ResultTable::from_csv(bad).is_err(), "{bad:?}");
+        }
+    }
+
     #[test]
     fn two_decimals_rounds_as_java_does() {
         for (value, text) in [

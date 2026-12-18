@@ -68,6 +68,16 @@ pub fn table(plan: &ExperimentPlan, plan_file: &str) -> Result<ResultTable> {
         let file = files::resolve_sibling(plan_file, &name[SCRIPT_PREFIX.len()..])?;
         scripts.insert(name.clone(), files::read_script(&file)?);
     }
+    table_of(plan, &scripts)
+}
+
+/// [`table`] for scripts already read, by scenario name: the evidence of `axis-check PLAN DIR` records the digests of
+/// the very texts the table came from (ADR-0042).
+pub fn table_of(
+    plan: &ExperimentPlan,
+    scripts: &BTreeMap<String, LabScript>,
+) -> Result<ResultTable> {
+    require_scripts(plan)?;
     let mut columns = run_columns(plan);
     columns.extend(MEASURES.iter().map(|measure| measure.to_string()));
     let mut rows = Vec::new();

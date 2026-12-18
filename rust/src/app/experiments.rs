@@ -1,27 +1,35 @@
 //! The experiment commands (ADR-0011), ported from Java's `ExperimentCommands`: `experiment PLAN` prints one CSV row
-//! per run, and `timeline PLAN` one row per run with its time metrics (ADR-0014). `report PLAN DIR`, which also draws
-//! charts, is not ported yet (ADR-0041). File I/O stays here.
+//! per run, and `timeline PLAN` one row per run with its time metrics (ADR-0014). `report PLAN DIR`, which also writes
+//! charts and an evidence manifest, is in [`super::report`] (ADR-0042). File I/O stays in `app`.
 
-use super::{catalog, files};
+use super::catalog::{self, Input};
+use super::files;
 use crate::error::Result;
 use crate::experiment::{ExperimentPlan, ExperimentRunner};
 
-/// A parsed plan with a runner that knows every scenario it names.
+/// A parsed plan with a runner that knows every scenario it names, and what was read to build it: the plan's file name
+/// and text, and each script it names (ADR-0042 records their digests).
 pub struct Loaded {
     pub plan: ExperimentPlan,
     pub runner: ExperimentRunner,
+    pub file: String,
+    pub text: String,
+    pub inputs: Vec<Input>,
 }
 
-/// A plan as Java reads it: UTF-8, with Java's message when the file cannot be read.
-pub fn read_plan(file: &str) -> Result<ExperimentPlan> {
-    ExperimentPlan::parse(&files::read_text("plan", file)?)
-}
-
-/// Resolves a parsed plan against the demos and the lab scripts it names, read relative to `file`'s directory; any
-/// problem is invalid input, reported before anything runs.
-pub fn load(plan: ExperimentPlan, file: &str) -> Result<Loaded> {
-    let runner = catalog::runner_for(&plan, file)?;
-    Ok(Loaded { plan, runner })
+/// Reads, parses, and resolves a plan as Java's `ExperimentCommands.load` does, with Java's messages; scripts are read
+/// relative to the plan's directory. Any problem is invalid input, reported before anything runs.
+pub fn open(file: &str) -> Result<Loaded> {
+    let text = files::read_text("plan", file)?;
+    let plan = ExperimentPlan::parse(&text)?;
+    let (runner, inputs) = catalog::runner_and_inputs(&plan, file)?;
+    Ok(Loaded {
+        plan,
+        runner,
+        file: file.to_string(),
+        text,
+        inputs,
+    })
 }
 
 /// The run table as CSV: deterministic, with no provenance, so it can be compared as a fixture.

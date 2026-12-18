@@ -52,12 +52,17 @@ disk faults with `power-loss`, `disk=`, `persist=`, and `torn=`, are done
 [R22 journal](../07-journal/2026-12-17-r22-rust-disk-faults.md),
 [R23 journal](../07-journal/2026-12-17-r23-rust-experiment-runner.md),
 [R24 journal](../07-journal/2026-12-17-r24-rust-lab-scripts.md),
-[R25 journal](../07-journal/2026-12-17-r25-rust-time-axis.md)); every
+[R25 journal](../07-journal/2026-12-17-r25-rust-time-axis.md),
+[R26 journal](../07-journal/2026-12-18-r26-rust-charts-and-provenance.md)); every
 demo and demo option runs in Rust, and so do `experiment` and `timeline`
-(plans with lab scripts included), `script`, `axis`, and `axis-check PLAN`.
-R26 is next: `record`, `replay`, and `replay-check` (ADR-0039); `report` and
-`axis-check PLAN DIR` wait on a decision about PNG charts, which Java draws
-with AWT, and about provenance for Rust's output; `render` and `lab` draw
+(plans with lab scripts included), `script`, `axis`, `axis-check`, and
+`report`. R26 ([ADR-0042](../05-decisions/0042-rust-charts-and-provenance.md))
+draws charts with the standard library (not Java's PNG bytes), embeds build
+provenance from `build.rs`, and writes a verifiable evidence manifest beside
+each report (`verify-evidence`, `charts`, `provenance`); all 47 committed
+datasets are reproduced below their first line
+([parity report](../06-experiments/rust-parity-report.md)). R27 is next:
+`record`, `replay`, and `replay-check` (ADR-0039); `render` and `lab` draw
 with Swing. CI has a second job, `rust-port`; the last two
 GitHub runs never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java

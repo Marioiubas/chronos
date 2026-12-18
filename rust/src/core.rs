@@ -71,6 +71,46 @@ impl fmt::Display for NodeId {
     }
 }
 
+/// `String.format(Locale.ROOT, "%.2f", value)` as Java computes it: the shortest decimal digits that read back as the
+/// double, rounded half up to two decimals. Rust's `{:.2}` rounds the exact binary value instead, which differs at
+/// ties such as 0.125 (Java 0.13) and at values just below one such as 1.005 (Java 1.01).
+pub fn two_decimals(value: f64) -> String {
+    let negative = value.is_sign_negative() && value != 0.0;
+    // Rust's `{:e}` prints the shortest digits that read back as the double, as Java's do.
+    let scientific = format!("{:e}", value.abs());
+    let (mantissa, exponent) = scientific.split_once('e').expect("scientific notation");
+    let exponent: i32 = exponent.parse().expect("an exponent");
+    let digits: Vec<u8> = mantissa
+        .bytes()
+        .filter(|b| *b != b'.')
+        .map(|b| b - b'0')
+        .collect();
+    // The value is 0.d1d2d3... times 10^(exponent + 1); as an integer count of hundredths, with the rest for rounding.
+    let point = exponent + 1; // digits before the decimal point
+    let mut hundredths: Vec<u8> = Vec::new();
+    let keep = point + 2; // digits through the hundredths
+    let mut round_up = false;
+    if keep <= 0 {
+        // Below 0.005 in magnitude unless exactly at the first dropped digit.
+        round_up = keep == 0 && digits[0] >= 5;
+    } else {
+        for i in 0..keep as usize {
+            hundredths.push(*digits.get(i).unwrap_or(&0));
+        }
+        if let Some(&next) = digits.get(keep as usize) {
+            round_up = next >= 5;
+        }
+    }
+    let mut number: u128 = hundredths.iter().fold(0u128, |n, d| n * 10 + *d as u128);
+    if round_up {
+        number += 1;
+    }
+    let whole = number / 100;
+    let fraction = number % 100;
+    // Java keeps the sign of a negative value that rounds to zero ("-0.00").
+    format!("{}{whole}.{fraction:02}", if negative { "-" } else { "" })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -345,11 +345,11 @@ plans record.
   `timeline`, with v1.14's `series confirmed` and v1.20's `series
   committing`) and R24 (lab scripts, the headless session, `script`, and
   plans that name lab scripts) and R25 (the read model and time axis,
-  `axis` and `axis-check PLAN`) done; next R26: `report` and `axis-check
-  PLAN DIR` need a decision on PNG charts (byte-identical PNGs need Java's
-  AWT encoder) and on provenance for Rust's output; `record`, `replay`, and
-  `replay-check` (ADR-0039) can come first; `render` and `lab` draw with
-  Swing.
+  `axis` and `axis-check PLAN`) and R26 (charts drawn with the standard
+  library, build provenance, evidence manifests, and `report`, `charts`,
+  `axis-check PLAN DIR`, `verify-evidence`, `provenance`; ADR-0042) done;
+  next R27: `record`, `replay`, and `replay-check` (ADR-0039); `render` and
+  `lab` draw with Swing.
 
 ## Open owner and course items
 

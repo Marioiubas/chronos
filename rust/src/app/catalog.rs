@@ -366,20 +366,44 @@ pub fn on_run(
 /// `plan_file`. Unknown names, clusters too small for a scenario, and a bound on open sessions with no client to
 /// register (ADR-0030) fail here, before anything runs.
 pub fn runner_for(plan: &ExperimentPlan, plan_file: &str) -> Result<ExperimentRunner> {
+    Ok(runner_and_inputs(plan, plan_file)?.0)
+}
+
+/// A file a plan reads besides itself: a lab script, with the scenario that names it, its resolved path, and the text
+/// the runner was built from (ADR-0042 records its digest as an input of the experiment).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Input {
+    pub scenario: String,
+    pub file: String,
+    pub text: String,
+}
+
+/// [`runner_for`], with the scripts it read, each read once so its digest is of the text that ran.
+pub fn runner_and_inputs(
+    plan: &ExperimentPlan,
+    plan_file: &str,
+) -> Result<(ExperimentRunner, Vec<Input>)> {
     let mut scenarios = demos()?;
     let mut scripts = BTreeMap::new();
+    let mut inputs = Vec::new();
     for name in &plan.scenarios {
         if let Some(path) = name.strip_prefix(SCRIPT_PREFIX) {
             let file = super::files::resolve_sibling(plan_file, path)?;
-            let read = super::files::read_script(&file)?;
+            let text = super::files::read_text("script", &file)?;
+            let read = LabScript::parse(&text)?;
             scenarios.push(script(name, read.clone())?);
             scripts.insert(name.clone(), read);
+            inputs.push(Input {
+                scenario: name.clone(),
+                file,
+                text,
+            });
         }
     }
     let runner = ExperimentRunner::new(scenarios)?;
     runner.require_runnable(plan)?;
     require_registering(plan, &scripts)?;
-    Ok(runner)
+    Ok((runner, inputs))
 }
 
 /// ADR-0030: a cluster line that bounds open sessions needs a scenario whose clients register under it, and every

@@ -40,4 +40,24 @@ cargo run --release -- raft seed=7 jitter=3 loss=150
 | R23 | The experiment runner (v1.0, with v1.3's time series, v1.4's and v1.6's cluster lines, and every later plan feature, ADR-0011, ADR-0014, ADR-0015, ADR-0017): plans parsed and checked with Java's messages, the scenario catalog of every demo and configuration (504 names), the 69 run metrics in 18 groups, cluster shapes, the timeline with v1.14's `series confirmed`, v1.20's `series committing`, and ADR-0038's rule for two leaders after lost writes, summaries with Java's `%.2f` rounding, and the `experiment` and `timeline` commands; a plan naming a lab script is refused as unported; 15 more unit tests, 2 more parity tests | the twenty non-script `experiment`/`timeline` fixtures |
 | R24 | The laboratory's lab scripts and headless session (v0.5, ADR-0010, with v1.15's membership controls and every later header field): `chronos-lab/1` scripts parsed and formatted with Java's line numbers, order of checks, and messages, including Java's `split`, `lines`, and `strip` semantics; the headless session that replays a script with Java's runtime refusals; the `script` command; and plans that name lab scripts (`scenario script:FILE`, resolved beside the plan, with Java's refusals on other cluster shapes) under `experiment` and `timeline`; 16 more unit tests, 2 more parity tests | the four `script` fixtures and the four fixtures of plans with lab scripts |
 | R25 | The laboratory's read model (cluster, node, client, entry, and message views, ADR-0010), the time axis (ADR-0037) with its spans, cuts, and marks, the session's `follow` and rewind, the window controller's time-axis controls without Swing (go to a tick, step along the run kept ahead, rewind, reset, open a recorded run), and the `axis` and `axis-check PLAN` commands; `axis-check PLAN DIR`, which writes Java's JAR provenance, is refused as unported; 16 more unit tests, 2 more parity tests | the four `axis` fixtures and the `axis-check` fixture |
-| R26 onward | `report` and `axis-check PLAN DIR`, after a decision on charts and on provenance for Rust's output; then `record`, `replay`, and `replay-check` (ADR-0039), and `render` and `lab`, which draw with Swing | next |
+| R26 | Deterministic charts and scientific provenance (ADR-0042): SHA-256 (`digest`), a versioned source manifest and build provenance embedded by `build.rs` (`provenance`), a standard-library chart engine with Java's bar and line semantics, a 5×9 bitmap font drawn for Chronos, and a stored-DEFLATE PNG writer (`chart`), and `chronos-evidence/1` manifests written transactionally and checked by `verify-evidence` (`evidence`); `report PLAN DIR` and `axis-check PLAN DIR` write Java's tables below a first line naming the Rust build; new commands `charts PLAN TABLES DIR`, `verify-evidence PATH [release]`, `provenance [sources \| check DIR]`; 50 more unit tests, 1 more parity test | the committed `exp-0002` and `exp-0017` tables, the `axis-check` fixture table; all 47 committed datasets in the [parity report](../docs/06-experiments/rust-parity-report.md) |
+| R27 onward | `record`, `replay`, and `replay-check` (ADR-0039), then `render` and `lab`, which draw with Swing | next |
+
+## Reports, charts, and evidence (R26)
+
+From the repository root, with the binary built:
+
+```sh
+rust/target/release/chronos report docs/06-experiments/data/exp-0017.plan build/r   # tables, charts, manifest
+rust/target/release/chronos verify-evidence build/r                                 # 0 verified, 1 failed, 2 refused
+rust/target/release/chronos verify-evidence build/r release                         # also: a clean, known build
+rust/target/release/chronos charts docs/06-experiments/data/exp-0017.plan build/r build/c   # charts from tables, no runs
+rust/target/release/chronos provenance                                              # what this binary was built from
+rust/target/release/chronos provenance check rust                                   # does this tree match it?
+java rust/tests/jdk/PngCheck.java build/r/*.png                                     # the JDK decodes the PNGs
+```
+
+The tables equal Java's below their first line; the charts show Java's data but are drawn by Rust's own engine and
+font, so their bytes are Rust's ([ADR-0042](../docs/05-decisions/0042-rust-charts-and-provenance.md)). A manifest's
+`execution` section is self-reported; release evidence binds the executable's digest outside the program, and
+nothing here signs anything.
