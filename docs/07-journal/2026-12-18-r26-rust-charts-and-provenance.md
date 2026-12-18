@@ -158,6 +158,19 @@ Run on Rust 1.97.0 and Temurin 25.0.5.1, Linux x86_64, 4 CPUs:
 - **`java tools/Chronos.java verify`:** passed: 788 Java tests, the architecture rules, 204 Markdown files with 2,225 links, and the packaged demos. Nothing under `src/` or
   `tools/` changed.
 
+### After the commit
+
+The binary was rebuilt at the clean commit `5833529`.
+
+- `provenance` reported `revision=58335293…`, `tree=clean`, and
+  `sources=1ba82709…`.
+- Its `report` of `exp-0011.plan` was checked with `verify-evidence …
+  release` and verified as release evidence (5 files, exit 0).
+
+This shows only that the program accepts its own clean build. Real release
+evidence also needs the executable's digest recorded outside the program
+(ADR-0042, item 10).
+
 ## Limitations
 
 - **Chart bytes are Rust's, not Java's.** Charts are deterministic for the
