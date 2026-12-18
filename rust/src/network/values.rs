@@ -336,6 +336,38 @@ pub enum Control<P: Protocol> {
     Input(SimTime, NodeId, Rc<P::Body>),
 }
 
+impl<P: Protocol> Clone for Control<P> {
+    /// The same call; an input's body is shared, as Java's records share theirs.
+    fn clone(&self) -> Self {
+        match self {
+            Control::Run(t) => Control::Run(*t),
+            Control::Crash(t, node) => Control::Crash(*t, *node),
+            Control::Recover(t, node) => Control::Recover(*t, *node),
+            Control::Partition(t, side) => Control::Partition(*t, side.clone()),
+            Control::Heal(t) => Control::Heal(*t),
+            Control::Clock(t, node, rate) => Control::Clock(*t, *node, *rate),
+            Control::Input(t, node, body) => Control::Input(*t, *node, Rc::clone(body)),
+        }
+    }
+}
+
+impl<P: Protocol> PartialEq for Control<P>
+where
+    P::Body: PartialEq,
+{
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Control::Run(a), Control::Run(b)) | (Control::Heal(a), Control::Heal(b)) => a == b,
+            (Control::Crash(a, x), Control::Crash(b, y))
+            | (Control::Recover(a, x), Control::Recover(b, y)) => a == b && x == y,
+            (Control::Partition(a, x), Control::Partition(b, y)) => a == b && x == y,
+            (Control::Clock(a, x, r), Control::Clock(b, y, s)) => a == b && x == y && r == s,
+            (Control::Input(a, x, m), Control::Input(b, y, n)) => a == b && x == y && m == n,
+            _ => false,
+        }
+    }
+}
+
 impl<P: Protocol> Control<P> {
     /// The tick the control takes effect, or, for a run, the tick the network ran to.
     pub fn at(&self) -> SimTime {

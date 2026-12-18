@@ -5,6 +5,7 @@
 use super::client::{Client, RaftClient};
 use super::invariants;
 use super::node::{RaftNode, Server};
+use super::setup::{ClusterSetup, SetupClient};
 use super::values::{Listed, LogEntry, Membership, Raft, RaftConfig, Role};
 use crate::core::NodeId;
 use crate::error::{argument, Result};
@@ -19,6 +20,7 @@ pub struct RaftCluster {
     clients: BTreeMap<NodeId, Rc<RefCell<RaftClient>>>,
     bootstrap: Membership,
     config: RaftConfig,
+    setup: ClusterSetup,
 }
 
 impl RaftCluster {
@@ -89,6 +91,25 @@ impl RaftCluster {
             let node = RaftNode::new(config, &servers, own, Vec::new())?;
             nodes.insert(id, Rc::new(RefCell::new(node)));
         }
+        // ADR-0039: the clients' operations before the start, so that the same cluster can be built again.
+        let client_setups = clients
+            .iter()
+            .map(|(&id, client)| {
+                let setup = SetupClient {
+                    operations: client.operations().to_vec(),
+                    policy: client.policy(),
+                };
+                (id, setup)
+            })
+            .collect();
+        let setup = ClusterSetup::new(
+            topology.nodes().to_vec(),
+            topology.links().to_vec(),
+            config,
+            conditions,
+            client_setups,
+            spares,
+        )?;
         let clients: BTreeMap<NodeId, Rc<RefCell<RaftClient>>> = clients
             .into_iter()
             .map(|(id, client)| (id, Rc::new(RefCell::new(client))))
@@ -113,7 +134,32 @@ impl RaftCluster {
             clients,
             bootstrap,
             config,
+            setup,
         })
+    }
+
+    /// The cluster `setup` describes, built as it was (ADR-0039): its clients with their operations and policies,
+    /// every one knowing the setup's servers, and its spares.
+    pub fn of(setup: &ClusterSetup) -> Result<RaftCluster> {
+        let servers = setup.servers();
+        let mut clients = BTreeMap::new();
+        for (&node, client) in setup.clients() {
+            let operations: Vec<&str> = client.operations.iter().map(String::as_str).collect();
+            clients.insert(node, RaftClient::new(&servers, &operations, client.policy)?);
+        }
+        RaftCluster::with_spares(
+            setup.topology()?,
+            *setup.config(),
+            *setup.conditions(),
+            clients,
+            setup.spares(),
+        )
+    }
+
+    /// How this cluster was built (ADR-0039), from which [`of`](Self::of) builds it again; with the network's
+    /// controls it is everything a run file needs to replay the run.
+    pub fn setup(&self) -> &ClusterSetup {
+        &self.setup
     }
 
     pub fn network(&self) -> &SimulatedNetwork<Raft> {

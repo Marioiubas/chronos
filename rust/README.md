@@ -41,7 +41,8 @@ cargo run --release -- raft seed=7 jitter=3 loss=150
 | R24 | The laboratory's lab scripts and headless session (v0.5, ADR-0010, with v1.15's membership controls and every later header field): `chronos-lab/1` scripts parsed and formatted with Java's line numbers, order of checks, and messages, including Java's `split`, `lines`, and `strip` semantics; the headless session that replays a script with Java's runtime refusals; the `script` command; and plans that name lab scripts (`scenario script:FILE`, resolved beside the plan, with Java's refusals on other cluster shapes) under `experiment` and `timeline`; 16 more unit tests, 2 more parity tests | the four `script` fixtures and the four fixtures of plans with lab scripts |
 | R25 | The laboratory's read model (cluster, node, client, entry, and message views, ADR-0010), the time axis (ADR-0037) with its spans, cuts, and marks, the session's `follow` and rewind, the window controller's time-axis controls without Swing (go to a tick, step along the run kept ahead, rewind, reset, open a recorded run), and the `axis` and `axis-check PLAN` commands; `axis-check PLAN DIR`, which writes Java's JAR provenance, is refused as unported; 16 more unit tests, 2 more parity tests | the four `axis` fixtures and the `axis-check` fixture |
 | R26 | Deterministic charts and scientific provenance (ADR-0042): SHA-256 (`digest`), a versioned source manifest and build provenance embedded by `build.rs` (`provenance`), a standard-library chart engine with Java's bar and line semantics, a 5×9 bitmap font drawn for Chronos, and a stored-DEFLATE PNG writer (`chart`), and `chronos-evidence/1` manifests written transactionally and checked by `verify-evidence` (`evidence`); `report PLAN DIR` and `axis-check PLAN DIR` write Java's tables below a first line naming the Rust build; new commands `charts PLAN TABLES DIR`, `verify-evidence PATH [release]`, `provenance [sources \| check DIR]`; 50 more unit tests, 1 more parity test | the committed `exp-0002` and `exp-0017` tables, the `axis-check` fixture table; all 47 committed datasets in the [parity report](../docs/06-experiments/rust-parity-report.md) |
-| R27 onward | `record`, `replay`, and `replay-check` (ADR-0039), then `render` and `lab`, which draw with Swing | next |
+| R27 | Run files (ADR-0039, ADR-0043): `chronos-run/1` read and written line for line as Java's `RunFile`, with its refusals, line numbers, re-formatting check, and replay budget; `ClusterSetup` and `RaftCluster::of`; `record SCRIPT FILE.run` and `record PLAN DIR [scenario=NAME] [seed=N] [trace=full\|digest]`, `replay FILE.run\|DIR` (exit 0, 1 for a mismatch, 2 for a refused file), `replay-check PLAN [DIR]` (EXP-0043's measures, with a manifest when written); Rust writes `java=rust-RELEASE` in the provenance line, and each build replays the other's files; 21 more unit tests, 2 more parity tests | the four `replay` fixtures Java's `verify` checks; every committed plan's `replay-check` summary |
+| R28 onward | `render` and `lab`, which draw with Swing | next |
 
 ## Reports, charts, and evidence (R26)
 
@@ -61,3 +62,17 @@ The tables equal Java's below their first line; the charts show Java's data but 
 font, so their bytes are Rust's ([ADR-0042](../docs/05-decisions/0042-rust-charts-and-provenance.md)). A manifest's
 `execution` section is self-reported; release evidence binds the executable's digest outside the program, and
 nothing here signs anything.
+
+## Run files (R27)
+
+```sh
+rust/target/release/chronos record src/test/fixtures/lab-session.script build/a.run      # a script's run, with its trace
+rust/target/release/chronos record docs/06-experiments/data/exp-0011.plan build/runs      # a plan's runs, digests alone
+rust/target/release/chronos replay build/runs                                           # 0 all match, 1 a mismatch, 2 refused
+java -jar build/chronos.jar replay build/runs                                           # Java replays Rust's files too
+rust/target/release/chronos replay-check docs/06-experiments/data/exp-0011.plan build/rc # EXP-0043's tables and a manifest
+```
+
+A file Rust writes differs from Java's for the same run only in its provenance line, which names the Rust build
+(`java=rust-RELEASE`), and its final SHA-256 ([ADR-0043](../docs/05-decisions/0043-rust-run-files.md)). The SHA-256
+detects a changed file; it signs nothing.

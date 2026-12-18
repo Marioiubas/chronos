@@ -1,5 +1,5 @@
 ---
-title: "Java/Rust parity report: datasets, charts, and provenance (R26)"
+title: "Java/Rust parity report: datasets, charts, provenance, and run files (R26, R27)"
 type: reference
 status: verified
 created: 2026-12-18
@@ -7,7 +7,7 @@ updated: 2026-12-18
 tags: [chronos]
 ---
 
-# Java/Rust parity report: datasets, charts, and provenance (R26)
+# Java/Rust parity report: datasets, charts, provenance, and run files (R26, R27)
 
 What R26 checked about the Rust port's `report`, `axis-check PLAN DIR`, charts,
 and evidence manifests ([ADR-0042](../05-decisions/0042-rust-charts-and-provenance.md)),
@@ -182,6 +182,24 @@ Tampering is covered by unit tests too. Each case below fails verification:
 - a leftover staging directory.
 
 A write that fails part way publishes no manifest.
+
+## Run files (R27)
+
+R27 ports `record`, `replay`, and `replay-check`
+([ADR-0043](../05-decisions/0043-rust-run-files.md)). Details are in the
+[R27 journal](../07-journal/2026-12-18-r27-rust-run-files.md).
+
+| Check | Result |
+|---|---|
+| The four run files Java's `verify` replays | `lab-session.run` and `replicate-seed2.run` print their fixtures byte for byte (exit 0); `replicate-seed2-edited.run` exits 1 and `replicate-seed2-changed.run` exits 2, with Java's stdout and stderr |
+| `replay-check PLAN DIR` on all 47 committed plans | every `NAME-replay-summary.csv` equals EXP-0043's in `data/exp-0043/` below the first line; every `NAME-replayed-runs.csv` equals the committed `NAME-runs.csv` below the first line |
+| `replay-check PLAN` stdout, Java against Rust | byte-identical on the 24 fixture plans and on `exp-0011`, `exp-0013`, `exp-0024`, `exp-0038-*` |
+| `record PLAN DIR trace=full` and `trace=digest`, Java against Rust, the same plans | every file pair equal except line 3 (provenance) and the last line (the SHA-256 over it) |
+| Cross-replay of those directories | Java replays every Rust file and Rust every Java file, all matching, each reported as written by another build |
+| `replay-check DIR`'s manifest | `verify-evidence` accepts it (3 files) |
+
+A file's last line is a SHA-256 of its text. It detects a change; it does
+not say who wrote the file, and nothing here signs one.
 
 ## Limits
 

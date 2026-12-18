@@ -7,6 +7,15 @@ use std::io::ErrorKind;
 
 /// A file's text, UTF-8; a failure is `Cannot read KIND FILE: REASON` with Java's reason.
 pub fn read_text(kind: &str, file: &str) -> Result<String> {
+    read_as(&format!("{kind} {file}"), file)
+}
+
+/// A file's text, UTF-8; a failure is `Cannot read FILE: REASON` with Java's reason, as Java's `RunCommands` reads.
+pub fn read_file(file: &str) -> Result<String> {
+    read_as(file, file)
+}
+
+fn read_as(what: &str, file: &str) -> Result<String> {
     let bytes = match std::fs::read(file) {
         Ok(bytes) => bytes,
         Err(error) => {
@@ -16,13 +25,29 @@ pub fn read_text(kind: &str, file: &str) -> Result<String> {
                 _ if std::path::Path::new(file).is_dir() => "Is a directory".to_string(),
                 _ => error.to_string(),
             };
-            return argument(format!("Cannot read {kind} {file}: {message}"));
+            return argument(format!("Cannot read {what}: {message}"));
         }
     };
     match String::from_utf8(bytes) {
         Ok(text) => Ok(text),
-        Err(_) => argument(format!("Cannot read {kind} {file}: Input length = 1")),
+        Err(_) => argument(format!("Cannot read {what}: Input length = 1")),
     }
+}
+
+/// Writes `text` to `file`, creating its directory first, as Java's `RunCommands.write` does; a failure is a run
+/// failure naming the file.
+pub fn write_text(file: &str, text: &str) -> crate::error::Result<()> {
+    let path = std::path::Path::new(file);
+    let failed = |error: std::io::Error| {
+        crate::error::Error::Failed(format!("Cannot write {file}: {error}"))
+    };
+    if let Some(parent) = path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+    {
+        std::fs::create_dir_all(parent).map_err(failed)?;
+    }
+    std::fs::write(path, text).map_err(failed)
 }
 
 /// A lab script file, read and parsed; any problem is invalid input.
@@ -67,7 +92,7 @@ pub fn resolve_sibling(plan_file: &str, name: &str) -> Result<String> {
 }
 
 /// Java's `UnixPath` normalization: repeated slashes collapsed and a trailing slash removed, `/` kept.
-fn normalize(path: &str) -> String {
+pub fn normalize(path: &str) -> String {
     let mut normalized = String::with_capacity(path.len());
     let mut previous_slash = false;
     for c in path.chars() {

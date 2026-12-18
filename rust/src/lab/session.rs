@@ -127,6 +127,13 @@ impl LabSession {
         &self.cluster
     }
 
+    /// The cluster to change directly, as Java's tests do through `cluster().network()`: a control given otherwise
+    /// than through an action, so that a run file shows what the laboratory would not have done.
+    #[cfg(test)]
+    pub(crate) fn cluster_mut(&mut self) -> &mut RaftCluster {
+        &mut self.cluster
+    }
+
     /// Consumes the session for its cluster, as a scenario run does.
     pub fn into_cluster(self) -> RaftCluster {
         self.cluster

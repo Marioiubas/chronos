@@ -609,6 +609,62 @@ pub fn axis_check(
     )
 }
 
+/// `replay-check PLAN DIR` (ADR-0039, EXP-0043): the measures, their summary per group, and the replayed runs' run
+/// table, each with the provenance of the Rust build, and an evidence manifest.
+pub fn replay_check(
+    loaded: &Loaded,
+    directory: &str,
+    build: &BuildProvenance,
+) -> Result<Vec<String>> {
+    let plan = &loaded.plan;
+    let checked = super::run_commands::checked(loaded)?;
+    let summary = super::run_commands::summary(plan, &checked.measures)?;
+    let rows = checked.measures.rows().len();
+    let header = build.line(&plan.name, rows);
+    let name = &plan.name;
+    let files = vec![
+        (
+            table_artifact(
+                format!("{name}-replay.csv"),
+                "replay-table",
+                &header,
+                &checked.measures,
+            ),
+            format!("{rows} runs"),
+        ),
+        (
+            table_artifact(
+                format!("{name}-replay-summary.csv"),
+                "replay-summary-table",
+                &header,
+                &summary,
+            ),
+            format!("{} groups", summary.rows().len()),
+        ),
+        (
+            table_artifact(
+                format!("{name}-replayed-runs.csv"),
+                "replayed-runs-table",
+                &header,
+                &checked.replayed_runs,
+            ),
+            format!("{} runs", checked.replayed_runs.rows().len()),
+        ),
+    ];
+    let invariants = Json::object([("measured", Json::Bool(false))]);
+    commit(
+        loaded,
+        "replay-check",
+        directory,
+        build,
+        files,
+        &[],
+        rows,
+        plan.runs().len(),
+        invariants,
+    )
+}
+
 fn artifact_fact(artifact: &Artifact, key: &str) -> String {
     artifact
         .facts

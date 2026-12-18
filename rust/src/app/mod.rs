@@ -37,6 +37,8 @@ pub mod replicate;
 pub mod report;
 #[cfg(test)]
 mod report_tests;
+pub mod run_commands;
+pub mod run_file;
 pub mod sessions;
 pub mod stale_leader;
 pub mod stale_read;

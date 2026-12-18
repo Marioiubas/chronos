@@ -4,7 +4,8 @@
 //! ADR-0035 the servers in `regions` with `far` ticks between two; since ADR-0036 clients that track what they have seen.
 
 use crate::consensus::{
-    AfterExpiry, ClientPolicy, Mode, RaftClient, RaftCluster, RaftConfig, ReadMode, SessionPolicy,
+    AfterExpiry, ClientPolicy, ClusterSetup, Mode, RaftCluster, RaftConfig, ReadMode,
+    SessionPolicy, SetupClient,
 };
 use crate::core::NodeId;
 use crate::error::{argument, Result};
@@ -111,14 +112,23 @@ impl LabSetup {
     /// The cluster this setup builds (ADR-0039's `ClusterSetup`, built at once): client `i` with no operations and
     /// [`policy`](Self::policy)`(i)`, and the spares.
     pub fn cluster(&self) -> Result<RaftCluster> {
-        let servers = self.servers();
+        RaftCluster::of(&self.cluster_setup()?)
+    }
+
+    /// The setup of the cluster this lab header builds, as data (ADR-0039).
+    pub fn cluster_setup(&self) -> Result<ClusterSetup> {
         let mut clients = BTreeMap::new();
         for (i, node) in self.client_nodes().into_iter().enumerate() {
-            let policy = self.policy(i as i32 + 1)?;
-            clients.insert(node, RaftClient::new(&servers, &[], policy)?);
+            let setup = SetupClient {
+                operations: Vec::new(),
+                policy: self.policy(i as i32 + 1)?,
+            };
+            clients.insert(node, setup);
         }
-        RaftCluster::with_spares(
-            self.topology()?,
+        let links = self.topology()?;
+        ClusterSetup::new(
+            links.nodes().to_vec(),
+            links.links().to_vec(),
             self.config,
             self.conditions,
             clients,

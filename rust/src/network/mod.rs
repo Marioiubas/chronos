@@ -6,6 +6,7 @@
 //! names one body type and one note type, so a node matches on an enum instead of testing classes.
 
 mod clock;
+pub(crate) use clock::require_rate;
 mod simulated;
 mod topology;
 pub mod trace_format;

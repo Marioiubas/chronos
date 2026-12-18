@@ -205,6 +205,32 @@ impl ClientPolicy {
         })
     }
 
+    /// Every field given, with Java's checks (ADR-0039 reads a policy back from a run file this way).
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        mode: Mode,
+        read_mode: ReadMode,
+        home: Option<NodeId>,
+        window: i32,
+        start: i64,
+        timeout: i64,
+        session: Option<SessionPolicy>,
+        fifo: bool,
+        seen: bool,
+    ) -> Result<ClientPolicy> {
+        ClientPolicy::checked(ClientPolicy {
+            mode,
+            read_mode,
+            home,
+            window,
+            start,
+            timeout,
+            session,
+            fifo,
+            seen,
+        })
+    }
+
     /// Java's compact constructor: the same checks in the same order.
     fn checked(policy: ClientPolicy) -> Result<ClientPolicy> {
         if policy.read_mode.reads_at_home() != policy.home.is_some() {

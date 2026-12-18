@@ -31,13 +31,16 @@ pub const SCHEMA: &str = "chronos-evidence/1";
 pub const SUFFIX: &str = "-evidence.json";
 
 /// A table file: the provenance line, then CSV. Its content digest covers the CSV alone.
-pub const CSV_KINDS: [&str; 6] = [
+pub const CSV_KINDS: [&str; 9] = [
     "runs-table",
     "summary-table",
     "timeline-table",
     "timeline-summary-table",
     "series-table",
     "axis-table",
+    "replay-table",
+    "replay-summary-table",
+    "replayed-runs-table",
 ];
 /// A chart file. Its content digest is the whole file's.
 pub const PNG_KINDS: [&str; 2] = ["bar-chart", "line-chart"];

@@ -347,9 +347,10 @@ plans record.
   plans that name lab scripts) and R25 (the read model and time axis,
   `axis` and `axis-check PLAN`) and R26 (charts drawn with the standard
   library, build provenance, evidence manifests, and `report`, `charts`,
-  `axis-check PLAN DIR`, `verify-evidence`, `provenance`; ADR-0042) done;
-  next R27: `record`, `replay`, and `replay-check` (ADR-0039); `render` and
-  `lab` draw with Swing.
+  `axis-check PLAN DIR`, `verify-evidence`, `provenance`; ADR-0042) and R27
+  (run files: `record`, `replay`, and `replay-check`, each build replaying
+  the other's files; ADR-0043) done; what remains is `render` and `lab`,
+  which draw with Swing, then the IntelligenceOS deliverables.
 
 ## Open owner and course items
 

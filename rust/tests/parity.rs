@@ -1149,3 +1149,133 @@ fn axis_check_with_a_directory_writes_the_printed_table() {
     assert_eq!(expected, body(&dir.join("axis-check-axis.csv")));
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// The binary's exit status, standard output, and standard error, run from the repository's root.
+fn outcome(args: &[&str]) -> (i32, String, String) {
+    let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+        .args(args)
+        .current_dir(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".."))
+        .output()
+        .expect("the binary runs");
+    (
+        output.status.code().unwrap_or(-1),
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .replace("\r\n", "\n"),
+        String::from_utf8(output.stderr)
+            .unwrap()
+            .replace("\r\n", "\n"),
+    )
+}
+
+/// An empty directory under `target/`, relative to the repository's root as the binary runs there.
+fn scratch(name: &str) -> String {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("target/parity-runs")
+        .join(name);
+    if dir.exists() {
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+    std::fs::create_dir_all(&dir).unwrap();
+    format!("rust/target/parity-runs/{name}")
+}
+
+/// ADR-0039: the four run files Java's `verify` replays, two that match their printed fixtures, one whose recorded
+/// trace another run gave (status 1), and one changed after it was written (status 2, refused before anything runs).
+#[test]
+fn replayed_run_files_match_java_verify() {
+    check(
+        &["replay", "src/test/fixtures/lab-session.run"],
+        "lab-session-replay.txt",
+    );
+    check(
+        &["replay", "src/test/fixtures/replicate-seed2.run"],
+        "replicate-seed2-replay.txt",
+    );
+    let (status, out, err) = outcome(&["replay", "src/test/fixtures/replicate-seed2-edited.run"]);
+    assert_eq!(1, status, "{err}");
+    assert!(out
+        .lines()
+        .last()
+        .unwrap()
+        .starts_with("# replay mismatch: recorded 482 trace lines with sha256 cc09cd0c"));
+    let (status, out, err) = outcome(&["replay", "src/test/fixtures/replicate-seed2-changed.run"]);
+    assert_eq!(2, status);
+    assert_eq!("", out);
+    assert!(err.starts_with(
+        "Refused src/test/fixtures/replicate-seed2-changed.run: Line 25: the file changed after it was written"
+    ));
+}
+
+/// Java's `RunCommandsTest.commandLinesAreCheckedBeforeAnythingRuns`: what record, replay, and replay-check can check
+/// is refused with status 2 before anything runs or is written.
+#[test]
+fn run_file_command_lines_are_checked_before_anything_runs() {
+    let script = "src/test/fixtures/lab-session.script";
+    let smoke = "src/test/fixtures/experiment-smoke.plan";
+    let none = scratch("refused") + "/none";
+    for args in [
+        vec!["record"],
+        vec!["record", script],
+        vec!["record", script, "a.run", "b.run"],
+        vec!["record", script, "a.run", "trace=lines"],
+        vec!["record", script, "a.run", "seed=x"],
+        vec!["record", script, "a.run", "scenario=raft"],
+        vec!["record", script, "a.run", "seed=1"],
+        vec!["record", "rust/target/parity-runs/missing.plan", &none],
+        vec!["record", smoke, &none, "scenario=nothing"],
+        vec!["record", smoke, &none, "seed=99"],
+        vec!["replay"],
+        vec!["replay", "a", "b"],
+        vec!["replay-check"],
+        vec!["replay-check", smoke, "a", "b"],
+    ] {
+        let (status, out, err) = outcome(&args);
+        assert_eq!(2, status, "{args:?}: {out}{err}");
+        assert!(!err.is_empty(), "{args:?}");
+    }
+    assert!(!std::path::Path::new(&format!("../{none}")).exists());
+    let (status, _, err) = outcome(&["replay", "rust/target/parity-runs/missing.run"]);
+    assert_eq!(2, status);
+    assert!(err.starts_with("Cannot read "), "{err}");
+    // Run: trace=digest leaves a script's trace out, trace=full keeps it, and the file replays.
+    let out = scratch("select") + "/a.run";
+    let (status, printed, _) = outcome(&["record", script, &out, "trace=digest"]);
+    assert_eq!(0, status);
+    assert_eq!(
+        format!("# wrote {out} (15 calls, 606 trace lines)\n"),
+        printed
+    );
+    let text = std::fs::read_to_string(format!("../{out}")).unwrap();
+    assert!(text.contains("\ndigest lines=606 sha256="));
+    let (status, _, _) = outcome(&["record", script, &out, "trace=full"]);
+    assert_eq!(0, status);
+    let (status, replayed, _) = outcome(&["replay", &out]);
+    assert_eq!(0, status);
+    let last = replayed.lines().last().unwrap();
+    assert!(
+        last.starts_with("# replay match: 606 trace lines, sha256 "),
+        "{last}"
+    );
+    assert!(last.ends_with("; written by this build"), "{last}");
+    // A plan's runs keep their SHA-256 alone by default, and their trace with trace=full.
+    let plan = scratch("select-plan");
+    let (status, _, _) = outcome(&["record", smoke, &plan, "scenario=raft", "seed=1"]);
+    assert_eq!(0, status);
+    let first = std::fs::read_to_string(format!("../{plan}/smoke-00001.run")).unwrap();
+    assert!(first.contains("\ndigest lines="));
+    let (status, _, _) = outcome(&[
+        "record",
+        smoke,
+        &plan,
+        "scenario=raft",
+        "seed=1",
+        "trace=full",
+    ]);
+    assert_eq!(0, status);
+    let first = std::fs::read_to_string(format!("../{plan}/smoke-00001.run")).unwrap();
+    assert!(first.contains("\ntrace lines="));
+    let (status, printed, _) = outcome(&["replay", &plan]);
+    assert_eq!(0, status);
+    assert!(printed.ends_with("# replay 2 of 2 files matched\n"));
+}

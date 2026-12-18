@@ -53,7 +53,8 @@ disk faults with `power-loss`, `disk=`, `persist=`, and `torn=`, are done
 [R23 journal](../07-journal/2026-12-17-r23-rust-experiment-runner.md),
 [R24 journal](../07-journal/2026-12-17-r24-rust-lab-scripts.md),
 [R25 journal](../07-journal/2026-12-17-r25-rust-time-axis.md),
-[R26 journal](../07-journal/2026-12-18-r26-rust-charts-and-provenance.md)); every
+[R26 journal](../07-journal/2026-12-18-r26-rust-charts-and-provenance.md),
+[R27 journal](../07-journal/2026-12-18-r27-rust-run-files.md)); every
 demo and demo option runs in Rust, and so do `experiment` and `timeline`
 (plans with lab scripts included), `script`, `axis`, `axis-check`, and
 `report`. R26 ([ADR-0042](../05-decisions/0042-rust-charts-and-provenance.md))
@@ -61,9 +62,12 @@ draws charts with the standard library (not Java's PNG bytes), embeds build
 provenance from `build.rs`, and writes a verifiable evidence manifest beside
 each report (`verify-evidence`, `charts`, `provenance`); all 47 committed
 datasets are reproduced below their first line
-([parity report](../06-experiments/rust-parity-report.md)). R27 is next:
-`record`, `replay`, and `replay-check` (ADR-0039); `render` and `lab` draw
-with Swing. CI has a second job, `rust-port`; the last two
+([parity report](../06-experiments/rust-parity-report.md)). R27
+([ADR-0043](../05-decisions/0043-rust-run-files.md)) ports `record`, `replay`,
+and `replay-check`: Java's `chronos-run/1` format unchanged, a Rust file
+differing from Java's only in its provenance line and seal, and each build
+replaying the other's files. What remains unported is `render` and `lab`,
+which draw with Swing; the IntelligenceOS deliverables follow the port. CI has a second job, `rust-port`; the last two
 GitHub runs never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a

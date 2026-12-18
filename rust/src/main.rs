@@ -584,6 +584,95 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 Ok(())
             })
         }
+        // ADR-0039: record SCRIPT FILE.run, or record PLAN DIR [scenario=NAME] [seed=N]; trace=full|digest chooses
+        // the form. Rust's files name the Rust build in their provenance line (ADR-0043).
+        "record" => {
+            let mut trace = None;
+            let mut scenario = None;
+            let mut seed = None;
+            let mut paths = Vec::new();
+            for option in options {
+                if option == "trace=full" {
+                    trace = Some(app::run_commands::Trace::Full);
+                } else if option == "trace=digest" {
+                    trace = Some(app::run_commands::Trace::Digest);
+                } else if let Some(name) = option.strip_prefix("scenario=") {
+                    scenario = Some(name.to_string());
+                } else if let Some(value) = option.strip_prefix("seed=") {
+                    seed = Some(java_long(value)?);
+                } else {
+                    paths.push(option.clone());
+                }
+            }
+            if paths.len() != 2 {
+                return Err(Error::Argument(
+                    "The record command needs a script and a run file, or a plan and a directory"
+                        .into(),
+                ));
+            }
+            let input = app::run_commands::check_record(&paths[0], scenario.as_deref(), seed)?;
+            let out = paths[1].clone();
+            Box::new(move || {
+                let build = chronos::provenance::current();
+                print(app::run_commands::record(
+                    &input,
+                    &out,
+                    trace,
+                    scenario.as_deref(),
+                    seed,
+                    &app::run_file::Provenance::of_build(&build),
+                )?)
+            })
+        }
+        "replay" => {
+            if options.len() != 1 {
+                return Err(Error::Argument(
+                    "The replay command needs a run file or a directory of them".into(),
+                ));
+            }
+            let path = options[0].clone();
+            // ADR-0039: a file that cannot be read or is refused, alone or in a directory, is refused here, before
+            // anything runs (exit 2).
+            if std::path::Path::new(&path).is_dir() {
+                app::run_commands::parse_all(&path)?;
+            } else {
+                app::run_commands::parse(&path)?;
+            }
+            Box::new(move || {
+                let build = chronos::provenance::current();
+                let current = app::run_file::Provenance::of_build(&build);
+                let outcome = app::run_commands::replay(&path, &current)?;
+                print(outcome.lines)?;
+                if outcome.status != 0 {
+                    use std::io::Write;
+                    std::io::stdout().flush().ok();
+                    std::process::exit(outcome.status);
+                }
+                Ok(())
+            })
+        }
+        "replay-check" => {
+            if options.is_empty() || options.len() > 2 {
+                return Err(Error::Argument(
+                    "The replay-check command needs a plan file and, to write tables with provenance, an output \
+                     directory"
+                        .into(),
+                ));
+            }
+            let loaded = app::experiments::open(&options[0])?;
+            if options.len() == 2 {
+                // ADR-0042: the tables with the provenance of the Rust build, and an evidence manifest.
+                let directory = options[1].clone();
+                return Ok(Selection::Run(Box::new(move || {
+                    let build = chronos::provenance::current();
+                    print(app::report::replay_check(&loaded, &directory, &build)?)
+                })));
+            }
+            Box::new(move || {
+                print!("{}", app::run_commands::checked(&loaded)?.measures.to_csv());
+                Ok(())
+            })
+        }
         "report" => {
             if options.len() != 2 {
                 return Err(Error::Argument(
@@ -713,6 +802,20 @@ fn check_sources(directory: &str) -> Result<()> {
         directory,
         differences.len()
     )))
+}
+
+/// Java's `Long.parseLong`, with its message for a string that is not a number.
+fn java_long(text: &str) -> Result<i64> {
+    let digits = text
+        .strip_prefix('-')
+        .or_else(|| text.strip_prefix('+'))
+        .unwrap_or(text);
+    if !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()) {
+        if let Ok(value) = text.parse::<i64>() {
+            return Ok(value);
+        }
+    }
+    Err(Error::Argument(format!("For input string: \"{text}\"")))
 }
 
 fn print(lines: Vec<String>) -> Result<()> {

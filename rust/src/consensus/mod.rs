@@ -12,6 +12,7 @@ pub mod invariants;
 mod node;
 mod reads;
 mod sessions;
+mod setup;
 mod snapshot;
 #[cfg(test)]
 mod tests;
@@ -30,6 +31,7 @@ pub use node::{
 };
 pub use reads::{Before, ReadOutcome, Reads};
 pub use sessions::{Sessions, Verdict};
+pub use setup::{ClusterSetup, SetupClient};
 pub use snapshot::{ranges, RegisteredSession, Snapshot};
 pub use transfers::{transfers, TransferOutcome, TransferResult};
 pub use values::{disk_restored, query_held, request_held, snapshot_note};
