@@ -6,8 +6,9 @@
 //! (`docs/02-architecture/chart-font.md` records this). Each glyph is a grid of `#` (ink) and `.` (paper), five columns
 //! wide except `‰`, and nine rows tall: rows 0 to 6 stand on the baseline, rows 7 and 8 hang below it for descenders.
 //!
-//! The font covers printable ASCII, `…` (an ellipsis for shortened labels), and `‰` (per mille, in the charts'
-//! subtitles and labels). Any other character draws as [`MISSING`], a hollow box, rather than vanishing.
+//! The font covers printable ASCII, `·` (a middle dot, in the laboratory picture's node labels, ADR-0044), `…` (an
+//! ellipsis for shortened labels), and `‰` (per mille, in the charts' subtitles and labels). Any other character draws
+//! as [`MISSING`], a hollow box, rather than vanishing.
 
 /// The font's name and version, as manifests record it.
 pub const NAME: &str = "chronos-bitmap-5x9/1, drawn for Chronos";
@@ -121,6 +122,7 @@ const GLYPHS: &[(char, &str)] = &[
     ('|', "..#.. ..#.. ..#.. ..#.. ..#.. ..#.. ..#.. ..#.. ....."),
     ('}', ".#... ..#.. ..#.. ...#. ..#.. ..#.. .#... ..... ....."),
     ('~', "..... ..... .#... #.#.# ...#. ..... ..... ..... ....."),
+    ('·', "..... ..... ..... ..#.. ..... ..... ..... ..... ....."),
     ('…', "..... ..... ..... ..... ..... ..... #.#.# ..... ....."),
     ('‰', ".#....#.. #.#..#... .#..#.... ...#..... ..#.#..#. .#.#.##.# #...#..#. ......... ........."),
 ];

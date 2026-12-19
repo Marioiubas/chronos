@@ -42,7 +42,7 @@ cargo run --release -- raft seed=7 jitter=3 loss=150
 | R25 | The laboratory's read model (cluster, node, client, entry, and message views, ADR-0010), the time axis (ADR-0037) with its spans, cuts, and marks, the session's `follow` and rewind, the window controller's time-axis controls without Swing (go to a tick, step along the run kept ahead, rewind, reset, open a recorded run), and the `axis` and `axis-check PLAN` commands; `axis-check PLAN DIR`, which writes Java's JAR provenance, is refused as unported; 16 more unit tests, 2 more parity tests | the four `axis` fixtures and the `axis-check` fixture |
 | R26 | Deterministic charts and scientific provenance (ADR-0042): SHA-256 (`digest`), a versioned source manifest and build provenance embedded by `build.rs` (`provenance`), a standard-library chart engine with Java's bar and line semantics, a 5×9 bitmap font drawn for Chronos, and a stored-DEFLATE PNG writer (`chart`), and `chronos-evidence/1` manifests written transactionally and checked by `verify-evidence` (`evidence`); `report PLAN DIR` and `axis-check PLAN DIR` write Java's tables below a first line naming the Rust build; new commands `charts PLAN TABLES DIR`, `verify-evidence PATH [release]`, `provenance [sources \| check DIR]`; 50 more unit tests, 1 more parity test | the committed `exp-0002` and `exp-0017` tables, the `axis-check` fixture table; all 47 committed datasets in the [parity report](../docs/06-experiments/rust-parity-report.md) |
 | R27 | Run files (ADR-0039, ADR-0043): `chronos-run/1` read and written line for line as Java's `RunFile`, with its refusals, line numbers, re-formatting check, and replay budget; `ClusterSetup` and `RaftCluster::of`; `record SCRIPT FILE.run` and `record PLAN DIR [scenario=NAME] [seed=N] [trace=full\|digest]`, `replay FILE.run\|DIR` (exit 0, 1 for a mismatch, 2 for a refused file), `replay-check PLAN [DIR]` (EXP-0043's measures, with a manifest when written); Rust writes `java=rust-RELEASE` in the provenance line, and each build replays the other's files; 21 more unit tests, 2 more parity tests | the four `replay` fixtures Java's `verify` checks; every committed plan's `replay-check` summary |
-| R28 onward | `render` and `lab`, which draw with Swing | next |
+| R28 | The laboratory without Swing (ADR-0044): Java's `LabController` whole (selection, every check and control, Save run); `render FILE PNG`, the window painted by the port's own `picture` module at Java's sizes, colors, and texts, with a golden SHA-256; `lab`, a terminal laboratory of typed commands with Java's options, refusals, `FILE.run`, and `out=FILE`, which needs no display (Java's refuses headless); the font's `·` glyph; 23 more unit tests, 3 more parity tests | `render` lines for the 29 committed scripts; 400 seeded controller sequences against Java's `LabController` |
 
 ## Reports, charts, and evidence (R26)
 
@@ -76,3 +76,17 @@ rust/target/release/chronos replay-check docs/06-experiments/data/exp-0011.plan 
 A file Rust writes differs from Java's for the same run only in its provenance line, which names the Rust build
 (`java=rust-RELEASE`), and its final SHA-256 ([ADR-0043](../docs/05-decisions/0043-rust-run-files.md)). The SHA-256
 detects a changed file; it signs nothing.
+
+## Render and the terminal laboratory (R28)
+
+```sh
+rust/target/release/chronos render src/test/fixtures/lab-session.script build/lab.png   # the window as a PNG
+rust/target/release/chronos lab clients=2 out=build/mine.run                            # type help for the commands
+printf 'step 40\nselect n2\ncrash\nstate\n' | rust/target/release/chronos lab     # or through a pipe
+rust/target/release/chronos lab build/mine.run                                           # a saved run, at tick 0
+```
+
+The picture has Java's layout and data in Rust's own pixels
+([ADR-0044](../docs/05-decisions/0044-rust-render-and-terminal-lab.md)). The terminal laboratory takes Java's options
+and gives Java's messages; each command is one of the window's buttons or clicks (`select n2`, `crash`, `goto 45`,
+`transfer auto`, `save`, `png FILE.png`). Unlike Java's window it needs no display, and it has no Play timer.

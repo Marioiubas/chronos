@@ -3,7 +3,7 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-12-14
+updated: 2026-12-19
 tags: [chronos]
 ---
 
@@ -54,7 +54,8 @@ disk faults with `power-loss`, `disk=`, `persist=`, and `torn=`, are done
 [R24 journal](../07-journal/2026-12-17-r24-rust-lab-scripts.md),
 [R25 journal](../07-journal/2026-12-17-r25-rust-time-axis.md),
 [R26 journal](../07-journal/2026-12-18-r26-rust-charts-and-provenance.md),
-[R27 journal](../07-journal/2026-12-18-r27-rust-run-files.md)); every
+[R27 journal](../07-journal/2026-12-18-r27-rust-run-files.md),
+[R28 journal](../07-journal/2026-12-19-r28-rust-render-and-lab.md)); every
 demo and demo option runs in Rust, and so do `experiment` and `timeline`
 (plans with lab scripts included), `script`, `axis`, `axis-check`, and
 `report`. R26 ([ADR-0042](../05-decisions/0042-rust-charts-and-provenance.md))
@@ -66,8 +67,11 @@ datasets are reproduced below their first line
 ([ADR-0043](../05-decisions/0043-rust-run-files.md)) ports `record`, `replay`,
 and `replay-check`: Java's `chronos-run/1` format unchanged, a Rust file
 differing from Java's only in its provenance line and seal, and each build
-replaying the other's files. What remains unported is `render` and `lab`,
-which draw with Swing; the IntelligenceOS deliverables follow the port. CI has a second job, `rust-port`; the last two
+replaying the other's files. R28
+([ADR-0044](../05-decisions/0044-rust-render-and-terminal-lab.md)) ports the
+window's controller whole, `render` with the port's own pixels, and `lab` as
+a terminal laboratory of typed commands that needs no display; no Java
+command is left unported. Next are the IntelligenceOS deliverables. CI has a second job, `rust-port`; the last two
 GitHub runs never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a

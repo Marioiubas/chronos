@@ -605,7 +605,7 @@ fn parse_action(at: SimTime, rest: &str) -> Result<LabAction> {
 }
 
 /// A node like `n3`: `n`, then a digit 1 to 9, then digits.
-fn parse_node(token: &str) -> Result<NodeId> {
+pub(crate) fn parse_node(token: &str) -> Result<NodeId> {
     let digits = token.strip_prefix('n').unwrap_or("");
     let valid = token.starts_with('n')
         && digits.starts_with(|c: char| ('1'..='9').contains(&c))

@@ -1,7 +1,9 @@
-//! The time-axis part of the laboratory's controller (ADR-0037), the port of what Java's `ui.LabController` does
-//! without Swing and without its selection buttons: Step, Rewind, Reset, a click on the time axis ([`go_to`]), the
-//! recording a click back keeps ahead, and opening a recorded run ([`following`]). `axis-check` drives it as a student
-//! clicking the axis would.
+//! The laboratory's controller, the port of Java's `ui.LabController` without Swing (ADR-0010, ADR-0037, ADR-0039,
+//! ADR-0044): the time axis's Step, Rewind, Reset, a click on the axis ([`go_to`]), the recording a click back keeps
+//! ahead, and opening a recorded run ([`following`]), which `axis-check` drives as a student clicking the axis would;
+//! and, since R28, the node selection and the controls on it (crash, recover, partition, heal, commands, clocks,
+//! transfers, membership changes), with the checks that enable each, and Save run through a saver the laboratory was
+//! given. The terminal laboratory (`app::lab_terminal`) and `render` drive it.
 //!
 //! A rejected control does not fail the caller, as in Java: its reason becomes the message and nothing changes.
 //!
@@ -13,11 +15,13 @@
 //! [`following`]: LabController::following
 
 use super::axis::TimeAxis;
+use super::script::LabAction;
 use super::script::LabScript;
 use super::session::LabSession;
-use super::view::ClusterView;
-use crate::core::SimTime;
+use super::view::{ClusterView, Status};
+use crate::core::{NodeId, SimTime};
 use crate::error::{argument, Error, Result};
+use std::collections::BTreeSet;
 
 /// The end of a message whose control dropped the recording ahead (ADR-0037).
 pub const DROPPED: &str = "; the run ahead was dropped";
@@ -36,12 +40,17 @@ impl Held<'_> {
     }
 }
 
+/// Writes a run where the laboratory was told to save it and says where (ADR-0039); file I/O stays in the caller.
+pub type Saver<'a> = Box<dyn FnMut(&LabSession) -> Result<String> + 'a>;
+
 pub struct LabController<'a> {
     session: Held<'a>,
     /// The run left by the latest click back on the axis, or none.
     ahead: Option<Held<'a>>,
     view: ClusterView,
     message: String,
+    selection: BTreeSet<NodeId>,
+    saver: Option<Saver<'a>>,
 }
 
 impl<'a> LabController<'a> {
@@ -52,6 +61,8 @@ impl<'a> LabController<'a> {
             ahead: None,
             view,
             message: String::new(),
+            selection: BTreeSet::new(),
+            saver: None,
         })
     }
 
@@ -62,6 +73,8 @@ impl<'a> LabController<'a> {
             ahead: None,
             view: session.view()?,
             message: String::new(),
+            selection: BTreeSet::new(),
+            saver: None,
         })
     }
 
@@ -193,6 +206,292 @@ impl<'a> LabController<'a> {
         self.changed(&format!("New run{dropped}"))
     }
 
+    // ---- Save run (ADR-0039) ----
+
+    /// Lets Save run write the run the laboratory holds through `saver`, which returns the message to show.
+    pub fn save_with(&mut self, saver: Saver<'a>) -> Result<()> {
+        self.saver = Some(saver);
+        let message = self.message.clone();
+        self.changed(&message)
+    }
+
+    /// True when the laboratory was told where to save runs.
+    pub fn can_save(&self) -> bool {
+        self.saver.is_some()
+    }
+
+    /// Saves the run the laboratory holds: the recording ahead if any, else the session's run so far. A saver that
+    /// cannot write says why, and the reason becomes the message.
+    pub fn save(&mut self) -> Result<()> {
+        let Some(saver) = self.saver.as_mut() else {
+            return self.changed("Start the laboratory with out=FILE to save its runs");
+        };
+        let run = self.ahead.as_ref().unwrap_or(&self.session).get();
+        let outcome = match saver(run) {
+            Ok(said) => said,
+            Err(Error::Argument(reason)) | Err(Error::State(reason)) => reason,
+            Err(other) => return Err(other),
+        };
+        self.changed(&outcome)
+    }
+
+    // ---- The selection and its controls (ADR-0010) ----
+
+    /// The selected nodes, in order.
+    pub fn selection(&self) -> &BTreeSet<NodeId> {
+        &self.selection
+    }
+
+    /// Selects one node, or with `extend` toggles it in a multi-node selection.
+    pub fn select(&mut self, node: NodeId, extend: bool) -> Result<()> {
+        if !extend {
+            self.selection.clear();
+            self.selection.insert(node);
+        } else if !self.selection.remove(&node) {
+            self.selection.insert(node);
+        }
+        self.changed("")
+    }
+
+    pub fn clear_selection(&mut self) -> Result<()> {
+        self.selection.clear();
+        self.changed("")
+    }
+
+    pub fn can_crash(&self) -> bool {
+        self.single().is_some_and(|node| {
+            self.view.is_server(node) && self.status(node) != Some(Status::Down)
+        }) && !self.view.failed
+    }
+
+    pub fn crash_selected(&mut self) -> Result<()> {
+        let text = self.selection_text();
+        let action = self.only().map(|node| LabAction::Crash(self.now(), node));
+        self.act(action, &format!("Crashed {text}"))
+    }
+
+    pub fn can_recover(&self) -> bool {
+        self.single().is_some_and(|node| {
+            self.view.is_server(node) && self.status(node) == Some(Status::Down)
+        }) && !self.view.failed
+    }
+
+    pub fn recover_selected(&mut self) -> Result<()> {
+        let text = self.selection_text();
+        let action = self.only().map(|node| LabAction::Recover(self.now(), node));
+        self.act(action, &format!("Recovered {text}"))
+    }
+
+    /// True when the selection is a non-empty proper subset of the nodes, clients included.
+    pub fn can_partition(&self) -> bool {
+        !self.selection.is_empty()
+            && self.selection.len() < self.view.nodes.len() + self.view.clients.len()
+            && !self.view.failed
+    }
+
+    pub fn partition_selected(&mut self) -> Result<()> {
+        let text = self.selection_text();
+        let side: Vec<NodeId> = self.selection.iter().copied().collect();
+        let action = LabAction::partition(self.now(), &side);
+        self.act(action, &format!("Partitioned {text} from the rest"))
+    }
+
+    pub fn can_heal(&self) -> bool {
+        !self.view.partition_side.is_empty() && !self.view.failed
+    }
+
+    pub fn heal(&mut self) -> Result<()> {
+        let action = Ok(LabAction::Heal(self.now()));
+        self.act(action, "Healed")
+    }
+
+    /// Sends to whichever node leads now and records that node; refuses if nobody leads.
+    pub fn send_to_leader(&mut self, command: &str) -> Result<()> {
+        match self.view.leader {
+            None => self.changed("No leader now: select a node to send the command anyway"),
+            Some(leader) => self.send(leader, command),
+        }
+    }
+
+    pub fn can_send_to_selected(&self) -> bool {
+        self.single().is_some() && !self.view.failed
+    }
+
+    pub fn send_to_selected(&mut self, command: &str) -> Result<()> {
+        match self.single() {
+            None => self.changed("Select exactly one node first"),
+            Some(node) => self.send(node, command),
+        }
+    }
+
+    /// True when one server is selected (ADR-0024): its clock can be set, down or up.
+    pub fn can_set_clock(&self) -> bool {
+        self.single().is_some_and(|node| self.view.is_server(node)) && !self.view.failed
+    }
+
+    /// Sets the selected server's clock rate from the text typed, in parts per thousand (ADR-0024).
+    pub fn set_clock_of_selected(&mut self, rate_text: &str) -> Result<()> {
+        let Some(node) = self.single().filter(|node| self.view.is_server(*node)) else {
+            return self.changed("Select exactly one server first");
+        };
+        let Ok(rate) = java_parse_int(super::text::strip(rate_text)) else {
+            return self.changed("Type a rate from 1 to 4000 per thousand, for example 500");
+        };
+        let action = LabAction::clock(self.now(), node, rate);
+        self.act(action, &format!("{node}'s clock runs at {rate}/1000"))
+    }
+
+    pub fn can_transfer_to_selected(&self) -> bool {
+        self.single().is_some_and(|node| self.view.is_server(node))
+            && self.view.leader.is_some()
+            && !self.view.failed
+    }
+
+    /// ADR-0033: an automatic transfer needs no selection, only a leader.
+    pub fn can_transfer_auto(&self) -> bool {
+        self.view.leader.is_some() && !self.view.failed
+    }
+
+    /// Whether the selected node is a server outside the leader's membership, which it could add (ADR-0026).
+    pub fn can_add_selected(&self) -> bool {
+        self.single().is_some_and(|node| {
+            self.view.is_server(node) && self.view.outside_membership(node).unwrap_or(false)
+        }) && self.view.leader.is_some()
+            && !self.view.failed
+    }
+
+    /// Whether the selected node is a member of the leader's membership, which it could remove (ADR-0026).
+    pub fn can_remove_selected(&self) -> bool {
+        self.single().is_some_and(|node| {
+            self.view.is_server(node) && !self.view.outside_membership(node).unwrap_or(true)
+        }) && self.view.leader.is_some()
+            && !self.view.failed
+    }
+
+    /// Asks whichever node leads now to add the selected server (ADR-0026).
+    pub fn add_selected(&mut self) -> Result<()> {
+        self.change_membership(true)
+    }
+
+    /// Asks whichever node leads now to remove the selected server (ADR-0026).
+    pub fn remove_selected(&mut self) -> Result<()> {
+        self.change_membership(false)
+    }
+
+    fn change_membership(&mut self, add: bool) -> Result<()> {
+        let Some(leader) = self.view.leader else {
+            return self.changed("No leader now to change the membership");
+        };
+        let Some(server) = self.single() else {
+            return self.changed("Select exactly one node first");
+        };
+        let now = self.now();
+        if add {
+            self.act(
+                Ok(LabAction::AddServer(now, leader, server)),
+                &format!("Asked {leader} to add {server}"),
+            )
+        } else {
+            self.act(
+                Ok(LabAction::RemoveServer(now, leader, server)),
+                &format!("Asked {leader} to remove {server}"),
+            )
+        }
+    }
+
+    /// Asks whichever node leads now to hand its leadership to the selected node (ADR-0019).
+    pub fn transfer_to_selected(&mut self) -> Result<()> {
+        let Some(leader) = self.view.leader else {
+            return self.changed("No leader now to transfer from");
+        };
+        let Some(target) = self.single() else {
+            return self.changed("Select exactly one node first");
+        };
+        let action = Ok(LabAction::Transfer(self.now(), leader, target));
+        self.act(action, &format!("Asked {leader} to transfer to {target}"))
+    }
+
+    /// Asks whichever node leads now to hand its leadership to a target it chooses (ADR-0033).
+    pub fn transfer_auto(&mut self) -> Result<()> {
+        let Some(leader) = self.view.leader else {
+            return self.changed("No leader now to transfer from");
+        };
+        let action = Ok(LabAction::AutoTransfer(self.now(), leader));
+        self.act(
+            action,
+            &format!("Asked {leader} to transfer to a target it chooses"),
+        )
+    }
+
+    fn send(&mut self, node: NodeId, command: &str) -> Result<()> {
+        let text = super::text::strip(command).to_string();
+        if text.is_empty() {
+            return self.changed("Type a command first, for example x=1");
+        }
+        let success = if self.view.is_server(node) {
+            format!("Sent {text} to {node}")
+        } else {
+            format!("Handed {text} to client {node}")
+        };
+        let action = LabAction::command(self.now(), node, &text);
+        self.act(action, &success)
+    }
+
+    fn now(&self) -> SimTime {
+        self.session.get().now()
+    }
+
+    fn status(&self, node: NodeId) -> Option<Status> {
+        self.view.node(node).ok().map(|view| view.status)
+    }
+
+    fn single(&self) -> Option<NodeId> {
+        if self.selection.len() == 1 {
+            self.selection.first().copied()
+        } else {
+            None
+        }
+    }
+
+    fn only(&self) -> Result<NodeId> {
+        self.single()
+            .ok_or_else(|| Error::State("Select exactly one node first".into()))
+    }
+
+    /// The selection as Java's `TreeSet.toString()` without its brackets, for example `n1, n3`.
+    fn selection_text(&self) -> String {
+        self.selection
+            .iter()
+            .map(NodeId::to_string)
+            .collect::<Vec<_>>()
+            .join(", ")
+    }
+
+    /// A control: like [`attempt`](Self::attempt); a control the session recorded starts a new branch and drops any
+    /// recording ahead, even if the run then failed in it (ADR-0037). A control refused before it was recorded, or
+    /// one that could not be built, keeps the recording.
+    fn act(&mut self, action: Result<LabAction>, success: &str) -> Result<()> {
+        let dropped = if self.ahead.is_some() { DROPPED } else { "" };
+        let outcome = match action {
+            Err(refused) => Err(refused),
+            Ok(action) => match self.owned() {
+                Err(failed) => Err(failed),
+                Ok(()) => {
+                    let Held::Owned(session) = &mut self.session else {
+                        unreachable!("owned() replaced a lent session")
+                    };
+                    let applied = session.actions().len();
+                    let outcome = session.apply(action);
+                    if session.actions().len() != applied {
+                        self.ahead = None;
+                    }
+                    outcome
+                }
+            },
+        };
+        self.attempt(outcome, &format!("{success}{dropped}"))
+    }
+
     /// Along the recording ahead up to its end, then without actions; drops the recording once it is reached.
     fn forward_to(&mut self, tick: i64) -> Result<()> {
         self.owned()?;
@@ -233,6 +532,15 @@ impl<'a> LabController<'a> {
         self.view = self.session.get().view()?;
         Ok(())
     }
+}
+
+/// Java's `Integer.parseInt`: an optional sign and decimal digits within `i32`.
+fn java_parse_int(text: &str) -> std::result::Result<i32, ()> {
+    let digits = text.strip_prefix(['+', '-']).unwrap_or(text);
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(());
+    }
+    text.parse::<i32>().map_err(|_| ())
 }
 
 #[cfg(test)]
@@ -301,3 +609,7 @@ mod tests {
         assert!(controller.session().actions().is_empty());
     }
 }
+
+#[cfg(test)]
+#[path = "controller_tests.rs"]
+mod controls_tests;

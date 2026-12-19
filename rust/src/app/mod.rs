@@ -15,6 +15,7 @@ pub mod handover;
 #[cfg(test)]
 mod handover_tests;
 pub mod lab;
+pub mod lab_terminal;
 pub mod membership;
 #[cfg(test)]
 mod membership_tests;

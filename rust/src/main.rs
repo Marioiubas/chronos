@@ -548,6 +548,37 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
             let script = app::files::read_script(&options[0])?;
             Box::new(move || print(app::lab::render(&script)?))
         }
+        // ADR-0044: a laboratory of typed commands, since the standard library has no window; Java's options, FILE.run,
+        // and out=FILE (ADR-0039), and no display needed.
+        "lab" => {
+            let start = app::lab_terminal::start(options)?;
+            Box::new(move || {
+                use std::io::IsTerminal;
+                let mut controller = app::lab_terminal::controller(&start)?;
+                let stdin = std::io::stdin();
+                let prompt = stdin.is_terminal();
+                app::lab_terminal::run(
+                    &mut controller,
+                    stdin.lock(),
+                    &mut std::io::stdout().lock(),
+                    prompt,
+                )
+            })
+        }
+        // ADR-0044: the picture is Rust's own; the command line and the line printed are Java's.
+        "render" => {
+            if options.len() != 2 || !options[1].ends_with(".png") {
+                return Err(Error::Argument(
+                    "The render command needs a script file and a .png file".into(),
+                ));
+            }
+            let script = app::files::read_script(&options[0])?;
+            let png = options[1].clone();
+            Box::new(move || {
+                println!("{}", app::lab::render_png(&script, &png)?);
+                Ok(())
+            })
+        }
         "axis" => {
             if options.len() != 1 {
                 return Err(Error::Argument(

@@ -3,7 +3,7 @@ title: "Development journal"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-10
+updated: 2026-12-19
 tags: [chronos]
 ---
 
@@ -78,6 +78,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-17 — R25: the time axis in Rust](2026-12-17-r25-rust-time-axis.md)
 - [2026-12-18 — R26: deterministic charts and scientific provenance in Rust](2026-12-18-r26-rust-charts-and-provenance.md)
 - [2026-12-18 — R27: run files in Rust](2026-12-18-r27-rust-run-files.md)
+- [2026-12-19 — R28: render and a terminal laboratory in Rust](2026-12-19-r28-rust-render-and-lab.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

@@ -11,5 +11,6 @@ pub mod evidence;
 pub mod experiment;
 pub mod lab;
 pub mod network;
+pub mod picture;
 pub mod provenance;
 pub mod simulation;

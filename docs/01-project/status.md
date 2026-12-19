@@ -3,7 +3,7 @@ title: "Current implementation and verification status"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-11-17
+updated: 2026-12-19
 tags: [chronos]
 ---
 
@@ -69,7 +69,7 @@ tags: [chronos]
   Raft core), R4 (replication, client commands, partitions), R5 (PreVote
   and CheckQuorum), R6 (clients on the network), R7 (reads at the leader),
   R8 (leadership transfer), R9 (snapshots and log compaction), R10
-  (membership changes), R11 (client features), R12 (session expiry), R13 (lease reads), R14 (one probe round for many reads), R15 (FIFO client order), R16 (sessions continued), R17 (catching up ahead and joint consensus), R18 (transfers to an automatic target), R19 (message sizes and chunked snapshots), R20 (serializable reads), R21 (reads that follow what a client has seen), R22 (disk faults), R23 (the experiment runner: `experiment` and `timeline`), R24 (lab scripts, the headless session, `script`, and plans with lab scripts), and R25 (the laboratory's read model and time axis: `axis` and `axis-check PLAN`), and R26 (charts, build provenance, and evidence manifests: `report` and `axis-check PLAN DIR`, ADR-0042), and R27 (run files: `record`, `replay`, and `replay-check`, ADR-0043) done;
+  (membership changes), R11 (client features), R12 (session expiry), R13 (lease reads), R14 (one probe round for many reads), R15 (FIFO client order), R16 (sessions continued), R17 (catching up ahead and joint consensus), R18 (transfers to an automatic target), R19 (message sizes and chunked snapshots), R20 (serializable reads), R21 (reads that follow what a client has seen), R22 (disk faults), R23 (the experiment runner: `experiment` and `timeline`), R24 (lab scripts, the headless session, `script`, and plans with lab scripts), and R25 (the laboratory's read model and time axis: `axis` and `axis-check PLAN`), and R26 (charts, build provenance, and evidence manifests: `report` and `axis-check PLAN DIR`, ADR-0042), and R27 (run files: `record`, `replay`, and `replay-check`, ADR-0043), and R28 (`render` and a terminal `lab` without Swing, ADR-0044) done, so every Java command has a Rust counterpart;
   `ordering`, both `flood` demos, `raft`, `replicate`, both `partition`
   placements (also with `prevote=on`), `stale-leader prevote=on
   checkquorum=on`, the three `client` modes, both `stale-read` modes, the

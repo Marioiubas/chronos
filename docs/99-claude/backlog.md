@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-17
+updated: 2026-12-19
 tags: [chronos]
 ---
 
@@ -349,8 +349,10 @@ plans record.
   library, build provenance, evidence manifests, and `report`, `charts`,
   `axis-check PLAN DIR`, `verify-evidence`, `provenance`; ADR-0042) and R27
   (run files: `record`, `replay`, and `replay-check`, each build replaying
-  the other's files; ADR-0043) done; what remains is `render` and `lab`,
-  which draw with Swing, then the IntelligenceOS deliverables.
+  the other's files; ADR-0043) and R28 (`render` drawn by the port's own
+  `picture` module, and `lab` as a terminal laboratory over Java's ported
+  controller; ADR-0044) done, so every Java command has a Rust counterpart;
+  next are the IntelligenceOS deliverables.
 
 ## Open owner and course items
 

@@ -35,7 +35,7 @@ JDK's logical fonts through AWT.
 |---|---|
 | Cell | 5 columns × 9 rows (`‰` is 9 columns); 7 rows above the baseline, 2 below for descenders |
 | Spacing | 1 blank column after each glyph |
-| Coverage | printable ASCII (U+0020–U+007E), `…` (U+2026), `‰` (U+2030) |
+| Coverage | printable ASCII (U+0020–U+007E), `·` (U+00B7, added for the laboratory picture, ADR-0044), `…` (U+2026), `‰` (U+2030) |
 | Missing characters | a hollow box, never nothing |
 | Styles | plain; bold (a second strike one pixel to the right); title (twice the size, bold) |
 | Fitting | `fit` shortens a text to a width, ending it with `…` |

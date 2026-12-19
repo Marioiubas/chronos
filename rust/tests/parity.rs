@@ -1279,3 +1279,84 @@ fn run_file_command_lines_are_checked_before_anything_runs() {
     assert_eq!(0, status);
     assert!(printed.ends_with("# replay 2 of 2 files matched\n"));
 }
+
+/// R28 (ADR-0044): `render` and `lab` take Java's command lines and refuse bad ones with Java's message, its usage
+/// text, and status 2.
+#[test]
+fn render_and_lab_refuse_bad_command_lines_as_java_does() {
+    for (args, message) in [
+        (&["render"][..], "The render command needs a script file and a .png file"),
+        (
+            &["render", "src/test/fixtures/lab-session.script", "out.gif"],
+            "The render command needs a script file and a .png file",
+        ),
+        (&["lab", "fifo=on"], "FIFO order needs clients (ADR-0028)"),
+        (&["lab", "reads=follower"], "A read mode or a window needs clients"),
+        (&["lab", "clients=-1"], "A lab has no clients or more, each with a window of at least 1"),
+        (&["lab", "spares=-2"], "A lab has no spares or more, not -2"),
+        (
+            &["lab", "maxsessions=3"],
+            "maxsessions=3 needs clients and expiry=T in the lab: only lab clients register, and only with a \
+             session timeout (ADR-0023, ADR-0030)",
+        ),
+        (
+            &["lab", "a.run", "b.run"],
+            "A recorded run brings its own setup: lab FILE.run takes only out=FILE",
+        ),
+        (&["lab", "missing.run"], "Cannot read missing.run: missing.run"),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .args(args)
+            .current_dir(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".."))
+            .output()
+            .unwrap();
+        assert_eq!(Some(2), output.status.code(), "{args:?}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert!(stderr.starts_with(&format!("{message}\nUsage: ")), "{args:?}: {stderr}");
+    }
+}
+
+/// `render FILE PNG` prints Java's line and writes a 1280x800 PNG; the pixels are Rust's own (ADR-0044).
+#[test]
+fn render_prints_java_s_line_and_writes_the_picture() {
+    let png = std::env::temp_dir().join(format!("chronos-render-{}.png", std::process::id()));
+    let png = png.to_string_lossy().into_owned();
+    let printed = run(&["render", "src/test/fixtures/lab-session.script", &png]);
+    assert_eq!(
+        format!("# wrote {png} (1280x800) at t=200 after 7 actions\n"),
+        printed
+    );
+    let bytes = std::fs::read(&png).unwrap();
+    let decoded = chronos::chart::png::decode(&bytes).unwrap();
+    assert_eq!((1280, 800), (decoded.width, decoded.height));
+    // The same script draws the same bytes again.
+    run(&["render", "src/test/fixtures/lab-session.script", &png]);
+    assert_eq!(bytes, std::fs::read(&png).unwrap());
+    let _ = std::fs::remove_file(png);
+}
+
+/// `lab` reads its commands from standard input and needs no display, where Java's refuses without one.
+#[test]
+fn lab_reads_commands_without_a_display() {
+    use std::io::Write;
+    let mut child = Command::new(env!("CARGO_BIN_EXE_chronos"))
+        .args(["lab", "clients=1"])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(b"step 40\nselect n6\nsend-selected x=1\nstep 20\nstate\n")
+        .unwrap();
+    let output = child.wait_with_output().unwrap();
+    assert!(output.status.success());
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert!(text.contains("> Handed x=1 to client n6\n"), "{text}");
+    assert!(
+        text.contains("t=60 leader=n1 failed=false ahead=- sel=n6 "),
+        "{text}"
+    );
+}

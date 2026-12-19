@@ -1,13 +1,13 @@
 ---
-title: "Java/Rust parity report: datasets, charts, provenance, and run files (R26, R27)"
+title: "Java/Rust parity report: datasets, charts, provenance, run files, and the laboratory (R26–R28)"
 type: reference
 status: verified
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-19
 tags: [chronos]
 ---
 
-# Java/Rust parity report: datasets, charts, provenance, and run files (R26, R27)
+# Java/Rust parity report: datasets, charts, provenance, run files, and the laboratory (R26–R28)
 
 What R26 checked about the Rust port's `report`, `axis-check PLAN DIR`, charts,
 and evidence manifests ([ADR-0042](../05-decisions/0042-rust-charts-and-provenance.md)),
@@ -200,6 +200,23 @@ R27 ports `record`, `replay`, and `replay-check`
 
 A file's last line is a SHA-256 of its text. It detects a change; it does
 not say who wrote the file, and nothing here signs one.
+
+## The laboratory without Swing (R28)
+
+R28 ports `render` and `lab`
+([ADR-0044](../05-decisions/0044-rust-render-and-terminal-lab.md)). Details are in the
+[R28 journal](../07-journal/2026-12-19-r28-rust-render-and-lab.md).
+
+| Check | Result |
+|---|---|
+| Bad `lab` and `render` command lines, 23 cases | Java's first line and exit status, except headless `lab`, which Java refuses and Rust runs (deliberate) |
+| Ten valid `lab` option sets | the same `# chronos-lab/1` header from Java's controller and Rust's `lab` |
+| 400 seeded command sequences over 8 setups, Java's `LabController` against Rust's `lab` | 11,176 `state` lines and every final script identical, 0 differences |
+| `render` on the 29 committed `.script` files | the same printed line; the JDK's `ImageIO` decodes every Rust PNG |
+| A run saved by Rust's `lab ... out=FILE` | Java and Rust both replay it as a match; Rust's `lab FILE.run` reopens it |
+
+The pictures show Java's layout and data in Rust's own pixels. They are not
+compared byte for byte with Java's.
 
 ## Limits
 
