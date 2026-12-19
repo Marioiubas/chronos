@@ -132,6 +132,12 @@ built from the same tree.
 - **The Java project is unchanged.** `git status` shows no change under `src/`
   or `tools/`. Fixtures and committed datasets are untouched.
 
+### At the clean commit
+
+The binary was built from the committed tree, `ba1f60c`, with `tree=clean`
+and sources `e23a9f88…`. Its `render` of `lab-session.script` wrote a PNG
+whose SHA-256 is the test's golden digest, `35dc4ee2…`.
+
 ## Limitations
 
 - **Not a window.** The terminal laboratory has no Play timer, hover readout,
