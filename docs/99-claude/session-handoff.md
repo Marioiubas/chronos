@@ -71,8 +71,18 @@ replaying the other's files. R28
 ([ADR-0044](../05-decisions/0044-rust-render-and-terminal-lab.md)) ports the
 window's controller whole, `render` with the port's own pixels, and `lab` as
 a terminal laboratory of typed commands that needs no display; no Java
-command is left unported. Next are the IntelligenceOS deliverables. CI has a second job, `rust-port`; the last two
-GitHub runs never started because of an account billing block, which the owner
+command is left unported. The IntelligenceOS work began with I1
+([ADR-0045](../05-decisions/0045-intelligenceos-reliability-engine.md),
+[I1 journal](../07-journal/2026-12-19-i1-intelligenceos-integration-plan.md)).
+It added the root `CHRONOS_STARTUP_INTEGRATION.md`, the
+[parity verification report](../06-experiments/rust-parity-verification.md)
+(87 of Java's packaged-demo checks and 47 datasets on the Rust build, through
+the new `rust/tests/jdk/ParitySweep.java`), and a source reading of
+[ComputeMesh 1.2.1](../02-architecture/computemesh-1.2.1-protocol.md).
+ComputeMesh and CodeProof are cloned read-only under `/home/user/marioiubas/`;
+a fresh container needs them cloned again. **Next is I2**: a versioned
+scenario interface and JSON trace and invariant reports, with its own ADR.
+CI has a second job, `rust-port`; every recent GitHub run never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a
 fresh container may need it installed again. The owner chose each milestone

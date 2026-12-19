@@ -351,8 +351,18 @@ plans record.
   (run files: `record`, `replay`, and `replay-check`, each build replaying
   the other's files; ADR-0043) and R28 (`render` drawn by the port's own
   `picture` module, and `lab` as a terminal laboratory over Java's ported
-  controller; ADR-0044) done, so every Java command has a Rust counterpart;
-  next are the IntelligenceOS deliverables.
+  controller; ADR-0044) done, so every Java command has a Rust counterpart.
+- **IntelligenceOS** ([ADR-0045](../05-decisions/0045-intelligenceos-reliability-engine.md)):
+  - [x] I1: integration document, parity verification report, ComputeMesh and
+    CodeProof read from source.
+  - [ ] I2: `chronos-scenario/1` and JSON trace and invariant reports (an ADR
+    first).
+  - [ ] I3: ComputeMesh 1.2.1 model with its eleven invariants and faults.
+  - [ ] I4: CodeProof acceptance reports (schema 1.0.0, `observed`, unsealed)
+    and regression contracts from saved counterexamples.
+  - [ ] I5: bounded fault exploration, minimization, and a seeded fault
+    benchmark suite.
+  - [ ] I6: Reliability Studio specification.
 
 ## Open owner and course items
 

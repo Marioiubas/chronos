@@ -86,6 +86,18 @@ tags: [chronos]
   their Java fixtures byte for byte, as do the twenty `experiment` and `timeline`
   fixtures whose plans name no lab script, and every committed dataset plan
   without one. `report` and plans with lab scripts are not ported yet. The Java project is unchanged and authoritative.
+- **IntelligenceOS reliability engine**
+  ([ADR-0045](../05-decisions/0045-intelligenceos-reliability-engine.md),
+  [integration document](../../CHRONOS_STARTUP_INTEGRATION.md)): I1 done
+  (2026-12-19).
+  - The whole port was re-verified at `f3f89e2`
+    ([parity verification report](../06-experiments/rust-parity-verification.md)).
+  - ComputeMesh 1.2.1 and CodeProof 0.34.0 were read from source
+    ([ComputeMesh protocol](../02-architecture/computemesh-1.2.1-protocol.md)).
+  - Every result is to name its evidence class.
+  - Next is I2: a versioned scenario interface and JSON trace and invariant
+    reports. Then I3 (ComputeMesh model), I4 (CodeProof reports), I5 (fault
+    exploration and benchmarks), and I6 (Reliability Studio spec).
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.
