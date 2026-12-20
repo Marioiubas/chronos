@@ -430,7 +430,7 @@ plans record.
     - [x] F5/F6 on macOS: 26 runs over 11 scenarios. CM13-04 reproduced 3/3
       (kind 4). Two discrepancies, both kind 2, harness errors (ADR-0054 §6a).
     - [x] F4: E3, `exit-code`, `wait_exit_code` and `not_modelled` (ADR-0054 §6b).
-    - [ ] Harness to report `exit-code` and `wait_exit_code` in `runs`, so that E3 is compared.
+    - [x] E3 compared on rc.4: all 14 batch runs agree on `exit-code` and `wait_exit_code` (harness 15f72af).
     - [ ] Harness follow-up: stall a worker's link, so that
       `cancel-then-worker-kill` can reach the window with an Abort in flight.
     - [ ] Linux runs; rc.5 pin with `s3b-restart-bound` once rc.5 is frozen.

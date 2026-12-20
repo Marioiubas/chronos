@@ -408,6 +408,25 @@ records `cmesh wait`'s code only under `volatile.wait`, which Chronos never
 compares. Reporting it in `runs` (`exit-code` and `wait_exit_code`) is asked
 of the harness (PR #19).
 
+**Compared (done).**
+
+- Harness `15f72af` now reports `exit-code` and `wait_exit_code` in every
+  batch run. It rebuilt the files from the codes it had recorded, without
+  rerunning ComputeMesh, and kept the previous files as `observation.v1.json`.
+- The comparison was run with Chronos `2b9afec`. All 14 batch runs agree on
+  both:
+  - exit 2 for the cancelled jobs (`cancel-running`,
+    `cancel-then-worker-kill`) and for the failed job (`worker-loss-bound`);
+  - exit 0 for `publish-restart`, `stale-partition`, `worker-kill` and
+    `worker-stop`.
+- The service runs report no exit code. For them `exit-code` is predicted not
+  exercised, and its verdict is `not_observable`.
+- No `harness_only` property was declared, so no `not_modelled` verdict
+  occurs.
+- Every other verdict is as §6a records.
+- The reports are kept outside the repository, in
+  `~/intelligenceos/differential-observations/1.3.0-rc.4/_chronos-compare-2b9afec/`.
+
 ### 7. Milestones
 
 | | What | Where | Needs |
