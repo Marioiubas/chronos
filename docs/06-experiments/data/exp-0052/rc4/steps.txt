@@ -1,0 +1,14 @@
+cmesh 1.3.0-rc.4
+[11:52:18] ready: restarts=0 endpoints=['127.0.0.1:46119']
+[11:52:18] STEP worker SIGKILL
+[11:52:19] after kill: ready=0 state=blocked
+[11:52:19] old replica port 46119 still accepts connections (orphan)
+[11:52:20] D-1a worker restarted: restarts=1
+[11:52:20] STEP kill -9 replica pid 19135 on port 33367 (control)
+[11:52:22] control endpoints now ['127.0.0.1:39007']
+[11:52:22] control replica killed: restarts=2
+[11:52:22] STEP coordinator SIGKILL and restart
+[11:52:27] D-1b coordinator restarted: restarts=3
+[11:52:41] D-2 clean-exit replica: attempts=3 exit_code=0 status=pending restarts=3
+stop web exit 0
+stop quick exit 0

@@ -18,7 +18,12 @@ they exist, otherwise a recorded locked build of the exact revision; documentati
 divergences are reported at once as preliminary findings; Linux CI and isolated
 cloud sessions are allowed; CI artifacts are kept 30 days by default and 90 days
 for milestone and release runs. The proposal branch was merged into the
-development branch unchanged; E1 is next.
+development branch unchanged.
+
+[EXP-0052](../06-experiments/EXP-0052-computemesh-1.3-preliminary-findings.md)
+reports D-1 and D-2 as preliminary findings: on rc.3 both are documentation
+divergences (one spot-check run, Linux, locked build); on rc.4 every restart is
+counted. E1 is next.
 
 - The pin stays 1.3.0-rc.3 (`101532e`). rc.4 (`98e8036`) exists, unreviewed: it
   adds `97c4198`, which counts every replica restart (D-1, D-2). Pinning it is the

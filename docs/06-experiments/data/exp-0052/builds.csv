@@ -1,0 +1,3 @@
+revision,version,binary_sha256,build
+101532e42e9cbb011858aa4f836abb805122bd1b,1.3.0-rc.3,862a20117f1295e37ff89f767c3339c57f5721cc95f0df695a142b340f8d80ec,cargo build --release --locked --bin cmesh
+98e8036a338930f37613fd2da42937bf98bb38b5,1.3.0-rc.4,0fa6527ba695a417afe2f610aa3566cc0c30c18303c26e21b108b3607932ab8e,cargo build --release --locked --bin cmesh

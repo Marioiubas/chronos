@@ -1,0 +1,1 @@
+started service 1 (1 replicas); see `cmesh service list`

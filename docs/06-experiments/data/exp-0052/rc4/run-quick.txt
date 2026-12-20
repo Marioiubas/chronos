@@ -1,0 +1,2 @@
+warning: the command runs as one shell string, `sh -c sleep 1; exit 0`; quotes around arguments are not kept. To keep them, pass the whole command as one quoted argument, e.g. cmesh submit -- 'sh -c "sleep 1; echo {i}"'
+started service 2 (1 replicas); see `cmesh service list`

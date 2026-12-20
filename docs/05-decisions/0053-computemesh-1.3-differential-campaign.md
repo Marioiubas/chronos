@@ -418,6 +418,10 @@ new rc gets its own pin by the same procedure, and that an rc.3 prediction is
 never compared with an rc.4 run. Pinning rc.4 as well, so that the D-1 and D-2
 fix can be checked differentially, is a question for the owner.
 
+D-1 and D-2 were then checked on locked builds of rc.3 and rc.4, one run each:
+[EXP-0052](../06-experiments/EXP-0052-computemesh-1.3-preliminary-findings.md).
+Both are seen on rc.3; rc.4 counts every restart and corrects the wording.
+
 ## Alternatives
 
 - **Compare rc.3 runs with the `computemesh-1.2.1` prediction.**

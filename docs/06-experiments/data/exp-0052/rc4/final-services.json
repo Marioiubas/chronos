@@ -1,0 +1,1 @@
+{"schema":"computemesh.cli/v1","kind":"services","services":[{"id":1,"name":"web","state":"running","replicas":1,"ready":1,"restarts":3,"endpoints":["127.0.0.1:39823"],"blocked_reasons":[]},{"id":2,"name":"quick","state":"pending","replicas":1,"ready":0,"restarts":3,"endpoints":[],"blocked_reasons":[]}]}
