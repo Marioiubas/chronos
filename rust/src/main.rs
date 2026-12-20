@@ -767,6 +767,71 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 Ok(())
             })
         }
+        // ADR-0048, Rust only (IntelligenceOS I4): CodeProof acceptance reports from verified scenario bundles, and
+        // regression contracts. Refused inputs exit 2; contract-check exits 1 when a contracted check is not met.
+        "accept" => {
+            let (positional, keyed) = split_keyed(options, &["at"])?;
+            let [path, out] = positional.as_slice() else {
+                return Err(Error::Argument(
+                    "The accept command needs a scenario manifest or directory, an output directory, and optionally at=TIME".into(),
+                ));
+            };
+            let at = keyed_at(&keyed)?;
+            let lines = app::accept_run::accept(path, out, &at)?;
+            Box::new(move || print(lines))
+        }
+        "contract" => {
+            let (positional, keyed) = split_keyed(options, &["expect", "checks"])?;
+            let [manifest, dir] = positional.as_slice() else {
+                return Err(Error::Argument(
+                    "The contract command needs a scenario manifest, a new directory, expect=fixed|detected, and optionally checks=ID,...".into(),
+                ));
+            };
+            let Some(expect) = keyed
+                .iter()
+                .find(|(k, _)| k == "expect")
+                .map(|(_, v)| v.clone())
+            else {
+                return Err(Error::Argument(
+                    "The contract command needs expect=fixed or expect=detected".into(),
+                ));
+            };
+            let expect = chronos::acceptance::Expect::parse(&expect)?;
+            let checks = keyed
+                .iter()
+                .find(|(k, _)| k == "checks")
+                .map(|(_, v)| v.split(',').map(str::to_string).collect::<Vec<_>>());
+            let (manifest, dir) = (manifest.clone(), dir.clone());
+            Box::new(move || print(app::accept_run::contract(&manifest, &dir, expect, checks)?))
+        }
+        "contract-check" => {
+            let (positional, keyed) = split_keyed(options, &["at"])?;
+            let [dir, out] = positional.as_slice() else {
+                return Err(Error::Argument(
+                    "The contract-check command needs a contract directory, an output directory, and optionally at=TIME".into(),
+                ));
+            };
+            let at = keyed_at(&keyed)?;
+            let (dir, out) = (dir.clone(), out.clone());
+            Box::new(move || {
+                let build = chronos::provenance::current();
+                // ADR-0048: a contract that cannot be checked (changed files, a refused bundle) exits 2.
+                let checked = match app::accept_run::contract_check(&dir, &out, &at, &build) {
+                    Ok(checked) => checked,
+                    Err(e) => {
+                        eprintln!("{e}");
+                        std::process::exit(2);
+                    }
+                };
+                print(checked.lines)?;
+                if checked.status != 0 {
+                    use std::io::Write;
+                    std::io::stdout().flush().ok();
+                    std::process::exit(checked.status);
+                }
+                Ok(())
+            })
+        }
         // ADR-0042, Rust only: the build provenance compiled into this executable.
         "provenance" => match options {
             [] => Box::new(|| {
@@ -893,4 +958,45 @@ fn ordering_demo() -> Result<()> {
     })?;
     scheduler.run_until_idle(100, &mut ())?;
     Ok(())
+}
+
+/// Positional arguments and `key=value` options with the given keys; any other `key=value` is refused.
+/// Positional arguments, then `key=value` options.
+type Split = (Vec<String>, Vec<(String, String)>);
+
+fn split_keyed(options: &[String], keys: &[&str]) -> Result<Split> {
+    let mut positional = Vec::new();
+    let mut keyed: Vec<(String, String)> = Vec::new();
+    for option in options {
+        match option.split_once('=') {
+            Some((key, value)) if keys.contains(&key) => {
+                if keyed.iter().any(|(k, _)| k == key) {
+                    return Err(Error::Argument(format!("{key}= is given twice")));
+                }
+                keyed.push((key.to_string(), value.to_string()));
+            }
+            Some((key, _)) => {
+                return Err(Error::Argument(format!(
+                    "Unknown option {key}=; this command takes {}",
+                    keys.iter()
+                        .map(|k| format!("{k}="))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )))
+            }
+            None => positional.push(option.clone()),
+        }
+    }
+    Ok((positional, keyed))
+}
+
+/// The `at=` time, checked, or the time of writing.
+fn keyed_at(keyed: &[(String, String)]) -> Result<String> {
+    match keyed.iter().find(|(k, _)| k == "at") {
+        Some((_, at)) if chronos::acceptance::valid_rfc3339(at) => Ok(at.clone()),
+        Some((_, at)) => Err(Error::Argument(format!(
+            "at= must be a UTC time as YYYY-MM-DDTHH:MM:SSZ, not {at}"
+        ))),
+        None => Ok(app::accept_run::now()),
+    }
 }
