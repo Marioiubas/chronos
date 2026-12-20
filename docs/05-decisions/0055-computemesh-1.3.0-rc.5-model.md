@@ -108,10 +108,15 @@ submit failed, it is therefore `not_exercised` rather than missing.
 - **The 11 rc.4 files with the model name changed.** That is 7 batch scenarios and
   4 service scenarios. A test keeps each batch file equal to its 1.2.1 file except
   for the model.
-- **Three new scenarios:**
+- **Four new scenarios:**
   - `service-worker-kill-before-start`: the start record commits, the `Assign` is
     sent, and the worker is killed before the replica starts. This is the upper
     side of the bound, k = 1.
+  - `service-coordinator-kill-before-start`: the coordinator-side twin, asked for
+    by the rc.5 harness. The start record commits and the `Assign` is sent, but
+    it is held on the way (a partition in the model, a relay in the harness).
+    The coordinator is killed and restarted, and the restored running row counts
+    a restart for a replica that never ran (k = 1).
   - `service-worker-kill-while-committing`: the worker is killed while the start
     record is still in a 5 s commit window.
   - `service-commit-fails`: 3 in 10 commit batches fail, so start records are
@@ -126,6 +131,7 @@ submit failed, it is therefore `not_exercised` rather than missing.
 | replica exit ×2 | 4 | 2 | 0 | holds |
 | worker kill | 2 | 1 | 0 | holds (h4 still fails: orphans) |
 | worker kill after commit, before start | 1 | 1 | 1 | holds: the allowed overcount |
+| coordinator kill after commit, before start | 1 | 1 | 1 | holds: the allowed overcount |
 | **worker kill while committing** | 1 | 1 | 0 | **fails** |
 | failed start-record commits | 0–4 | 0–2 | 0 | holds (16 runs; 4 lost the submit) |
 

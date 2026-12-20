@@ -24,8 +24,8 @@ judged by `s3-restart-accounting`, the restart contract read from rc.4's docs.
 `service-coordinator-kill-before-commit` is CM13-04.
 
 `rc5/` (ADR-0055) holds the same 11 files with `"model": "computemesh-1.3.0-rc.5"`
-(revision `7dfe920`) and three more service scenarios:
-`service-worker-kill-before-start`, `service-worker-kill-while-committing` and
+(revision `7dfe920`) and four more service scenarios:
+`service-worker-kill-before-start`, `service-coordinator-kill-before-start`, `service-worker-kill-while-committing` and
 `service-commit-fails`. Under rc.5 a replica's `Assign` is held until its start
 record commits. The services are judged by `s3b-restart-bound`
 (`starts − 1 ≤ restarts ≤ starts − 1 + k`, where k is the number of committed

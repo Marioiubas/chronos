@@ -540,7 +540,7 @@ fn rc5_service_scenarios_predict_the_owners_restart_bound() {
     // In `service-commit-fails` a failed batch can take the service's own submit (no service in that run: s3b not
     // exercised, measurements 0); in the others a failed start record is retried and counts nothing.
     type Range = (i64, i64);
-    let cases: [(&str, &str, &str, Range, Range, Range); 7] = [
+    let cases: [(&str, &str, &str, Range, Range, Range); 8] = [
         (
             "service-coordinator-kill-before-commit",
             "1:R",
@@ -575,6 +575,14 @@ fn rc5_service_scenarios_predict_the_owners_restart_bound() {
         ),
         (
             "service-worker-kill-before-start",
+            "1:R",
+            "holds",
+            (1, 1),
+            (1, 1),
+            (1, 1),
+        ),
+        (
+            "service-coordinator-kill-before-start",
             "1:R",
             "holds",
             (1, 1),
