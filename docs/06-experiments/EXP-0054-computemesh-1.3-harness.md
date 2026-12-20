@@ -117,10 +117,20 @@ logs are not committed, because they print tokens.
   - **Not this PR's.** It looks intermittent on macOS. One comment was posted on
     the PR and the job was re-run once.
   - The branch cannot carry a fix, because `src/` must stay at the pin.
+- **The re-run passed;** all 9 checks on `5e241f1` are green.
+- **The CI bundle was checked here (2026-12-20).** It is artifact
+  `differential-50625521381-1`, 33 930 bytes, and expires 2027-01-19 (30 days).
+  - Every line of its `SHA256SUMS` verified.
+  - `environment.json` names system `101532e` and harness `5e241f1`, on
+    `Linux 7.0.0-1024-azure x86_64`.
+  - Its 7 observations were compared here with the rc.3 predictions. The verdict
+    counts are the same as the local run's, scenario by scenario, including the
+    2 discrepancies on cancel-then-worker-kill.
+  - The bundle is not committed; it stays on GitHub until it expires.
 
 ## Limitations
 
-- One run per scenario, on one Linux host. macOS was not run: no macOS host is
+- One run per scenario on the local Linux host, and one in Linux CI. macOS was not run: no macOS host is
   available to this session.
 - i4 is now not observable; i3 and i6 stay proxies or partial.
 - The harness was written and run by the agent. Its review is the ComputeMesh
