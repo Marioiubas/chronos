@@ -1,0 +1,4 @@
+# chronos-results/1 experiment=computemesh-power-sync runs=40 revision=5ed71c4b6b35b24a90136c257d0701867a4f905c tree=clean sources=d27251b05a4499c07512975cb505bbafd7a00f0489360720ac32ad04a8e23230 rust=1.97.0
+sync,runs,found,found_share,first_found_seed,runs_to_first_found,failing_checks
+normal,20,15,0.75,1,1,h2-published-matches-record:15;h3-acknowledged-survives-restart:7
+full,20,0,0.00,,,

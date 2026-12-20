@@ -1,0 +1,14 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "raft-power-loss-r101",
+  "model": "raft",
+  "scenario": "power-loss-election",
+  "seed": 1,
+  "conditions": {
+    "jitter": 1,
+    "loss": 0
+  },
+  "cluster": "nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=later",
+  "description": "Run 101 of the space raft-power-loss (ADR-0049): seed 1, persist=later."
+}
+

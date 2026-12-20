@@ -1,0 +1,104 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "raft-power-loss",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "raft-power-loss.json",
+      "bytes": 885,
+      "sha256": "c37809523d3eb7f69664a68c2cfb8c386de79741633db2c4398b006525926d56",
+      "text": "{\n  \"schema\": \"chronos-space/1\",\n  \"name\": \"raft-power-loss\",\n  \"base\": {\n    \"model\": \"raft\",\n    \"scenario\": \"power-loss-election\",\n    \"conditions\": {\"jitter\": 1, \"loss\": 0},\n    \"cluster\": \"nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=first\"\n  },\n  \"seeds\": {\"from\": 1, \"to\": 100},\n  \"axes\": [\n    {\n      \"name\": \"persist\",\n      \"path\": \"cluster\",\n      \"values\": [\n        \"nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=first\",\n        \"nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=later\",\n        \"nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=later torn=on\"\n      ],\n      \"labels\": [\"first\", \"later\", \"later-torn\"]\n    }\n  ],\n  \"target\": \"invariants\",\n  \"description\": \"EXP-0042's power loss after the first leader: servers that sync before answering (first) should never break an invariant; servers that answer first (later, torn) can vote twice in a term.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, the seeds innermost (ADR-0049)"
+  },
+  "identity_sha256": "dde316560af4e432c41ad2bb59de793238dfb951af35c4cce162bf6c1847f340",
+  "results": {
+    "runs": {
+      "expected": 300,
+      "completed": 300,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 116,
+      "invariant_violation_runs": 116
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "raft-power-loss-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "ba9621915872e5f51fa5dec3a345d3d74698e47d7290b758e684adabd9cd3fc6",
+        "rows": 300
+      },
+      {
+        "path": "raft-power-loss-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "d0dd6617ce4da0e8ddf208989e29488a7c534b98b6aeb51e1fdb304d612dadca",
+        "rows": 3
+      },
+      {
+        "path": "raft-power-loss-r101.json",
+        "kind": "scenario-file",
+        "sha256": "b8761d2ebfb363470e5d31afaf4cf6782242050346a5acf5bab6b28ee5567399",
+        "seed": 1,
+        "failing_checks": "election-safety"
+      },
+      {
+        "path": "raft-power-loss-r201.json",
+        "kind": "scenario-file",
+        "sha256": "cff032fde6676818c1e4654a03e9059f5549219609926a37c5fa3b1e6bc4b288",
+        "seed": 1,
+        "failing_checks": "election-safety"
+      }
+    ]
+  },
+  "results_sha256": "cd19e6ad8cc35b99ceecfcdeb3c5293c1f8412dc75ccfaf16a8a6e8beacf4f23",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5ed71c4b6b35b24a90136c257d0701867a4f905c",
+    "tree": "clean",
+    "sources": "d27251b05a4499c07512975cb505bbafd7a00f0489360720ac32ad04a8e23230",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "raft-power-loss-runs.csv",
+      "bytes": 34812,
+      "sha256": "2cc72199374993e388e84de3a21c0fa054338fcf69a43a316f725ad17d8fe964"
+    },
+    {
+      "path": "raft-power-loss-cells.csv",
+      "bytes": 445,
+      "sha256": "c87eb725abe47ed3b1307bbf9b274d80698fda45f251d5b36f20293eec8d9d1c"
+    },
+    {
+      "path": "raft-power-loss-r101.json",
+      "bytes": 358,
+      "sha256": "b8761d2ebfb363470e5d31afaf4cf6782242050346a5acf5bab6b28ee5567399"
+    },
+    {
+      "path": "raft-power-loss-r201.json",
+      "bytes": 371,
+      "sha256": "cff032fde6676818c1e4654a03e9059f5549219609926a37c5fa3b1e6bc4b288"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "dd8498c27608639e19a055b15a89be51144eefb5cd366088e7283a27cc8b4d26",
+    "execution_sha256": "11854eececd3f947a687d8ac8f1ef0be6d9cb9ab4e7581544a4e175c2cbf9dba",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

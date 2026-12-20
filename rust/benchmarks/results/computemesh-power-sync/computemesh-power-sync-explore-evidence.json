@@ -1,0 +1,92 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "computemesh-power-sync",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "computemesh-power-sync.json",
+      "bytes": 834,
+      "sha256": "3142df026955087db4d7493b590dfdbceab5f2ab15d977f2dd59007581dc53de",
+      "text": "{\n  \"schema\": \"chronos-space/1\",\n  \"name\": \"computemesh-power-sync\",\n  \"base\": {\n    \"model\": \"computemesh-1.2.1\",\n    \"scenario\": \"coordinator-power-loss\",\n    \"conditions\": {\"jitter\": 0, \"loss\": 0},\n    \"cluster\": {\"sync\": \"normal\"},\n    \"horizon\": 1200,\n    \"workload\": [{\"at\": 5, \"submit\": {\"tasks\": 12}}, {\"at\": 30, \"submit\": {\"tasks\": 4}}, {\"at\": 200, \"submit\": {\"tasks\": 2}}],\n    \"faults\": [{\"at\": 110, \"kind\": \"power-loss\", \"node\": \"n1\"}, {\"at\": 140, \"kind\": \"recover\", \"node\": \"n1\"}]\n  },\n  \"seeds\": {\"from\": 1, \"to\": 20},\n  \"axes\": [\n    {\"name\": \"sync\", \"path\": \"cluster.sync\", \"values\": [\"normal\", \"full\"]}\n  ],\n  \"target\": \"hypotheses\",\n  \"description\": \"EXP-0044's power loss of the modeled coordinator: with synchronous=NORMAL acknowledged results can be lost (H2, H3); with FULL no hypothesis is expected to fail.\"\n}\n"
+    },
+    "target": "hypotheses",
+    "order": "the first axis outermost, then each later axis, the seeds innermost (ADR-0049)"
+  },
+  "identity_sha256": "67935816868178ef6a3a3b77cc89db3e0bccacee6b9a1ec8e0907f84bd9dcbc3",
+  "results": {
+    "runs": {
+      "expected": 40,
+      "completed": 40,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "hypotheses",
+      "found": 15,
+      "invariant_violation_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "computemesh-power-sync-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "ee7f1f4ad503130a142d01a8b5a42777d68f42612d54b225c757f67d73f8c718",
+        "rows": 40
+      },
+      {
+        "path": "computemesh-power-sync-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "fff09c3fedaf5efa741a60c43faf5d2cf196e9d88339be0c8ca142ca6c751182",
+        "rows": 2
+      },
+      {
+        "path": "computemesh-power-sync-r01.json",
+        "kind": "scenario-file",
+        "sha256": "1a2d8b4db0f89af6231744634dd077c6ecbb3cc43fdce2242ff130d75932a8cc",
+        "seed": 1,
+        "failing_checks": "h2-published-matches-record"
+      }
+    ]
+  },
+  "results_sha256": "f42d1d5416788c53d800620b1978b0ebea225fb692f049e3656d88894d0921ab",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5ed71c4b6b35b24a90136c257d0701867a4f905c",
+    "tree": "clean",
+    "sources": "d27251b05a4499c07512975cb505bbafd7a00f0489360720ac32ad04a8e23230",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "computemesh-power-sync-runs.csv",
+      "bytes": 5449,
+      "sha256": "7eb83be7cdbfc094ac465b1506f6344e5a70a9eefe9796a18887fc87285a2c8c"
+    },
+    {
+      "path": "computemesh-power-sync-cells.csv",
+      "bytes": 394,
+      "sha256": "6cbc481973d88e42ba4ec544707163851612ff4a257f4292217b2d7aee2a98fd"
+    },
+    {
+      "path": "computemesh-power-sync-r01.json",
+      "bytes": 784,
+      "sha256": "1a2d8b4db0f89af6231744634dd077c6ecbb3cc43fdce2242ff130d75932a8cc"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "dd8498c27608639e19a055b15a89be51144eefb5cd366088e7283a27cc8b4d26",
+    "execution_sha256": "e9d6f8d7dfeabf2dbc14ec6f6026c005aae4bd8c01cd15458f8a656333ada6d3",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "raft-prevote-loss",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "raft-prevote-loss.json",
+      "bytes": 526,
+      "sha256": "65879707e66ce07e8425790124ce951fda4abd2ea5280437f03634f17a353e45",
+      "text": "{\n  \"schema\": \"chronos-space/1\",\n  \"name\": \"raft-prevote-loss\",\n  \"base\": {\n    \"model\": \"raft\",\n    \"scenario\": \"raft-prevote\",\n    \"conditions\": {\"jitter\": 2, \"loss\": 0},\n    \"cluster\": \"nodes=5 timeout=20-40 heartbeat=12\"\n  },\n  \"seeds\": {\"from\": 1, \"to\": 50},\n  \"axes\": [\n    {\"name\": \"loss\", \"path\": \"conditions.loss\", \"values\": [0, 50, 150]}\n  ],\n  \"target\": \"invariants\",\n  \"description\": \"A control: PreVote elections and a leader crash under message loss of 0, 5, and 15 percent; no invariant is expected to fail.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, the seeds innermost (ADR-0049)"
+  },
+  "identity_sha256": "88580e9ec71f4e2bdb6968001a70fc483818ed110f32f513e691d532867e0683",
+  "results": {
+    "runs": {
+      "expected": 150,
+      "completed": 150,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "raft-prevote-loss-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "87e7cf03c827e0267f30b9aea9a534f7a4decfa02480d22cd7a0bf0b18d8c380",
+        "rows": 150
+      },
+      {
+        "path": "raft-prevote-loss-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "12050dbc6874f101d4a4b1e1ccecc0656b9e2e16520ca777edaf4118e39898df",
+        "rows": 3
+      }
+    ]
+  },
+  "results_sha256": "4afde9267ce4357605e25ce60ba89af4837b284330f563737e0c8c673c2c39dc",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5ed71c4b6b35b24a90136c257d0701867a4f905c",
+    "tree": "clean",
+    "sources": "d27251b05a4499c07512975cb505bbafd7a00f0489360720ac32ad04a8e23230",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "raft-prevote-loss-runs.csv",
+      "bytes": 16176,
+      "sha256": "958441f945846e5578fcfbfeaf54718cddbab6de50bf65866f9a0177114d0c38"
+    },
+    {
+      "path": "raft-prevote-loss-cells.csv",
+      "bytes": 332,
+      "sha256": "207c5c66fa17c51c9a7db0173d1ef0173fc7b96040c2d16aa9349308c1cc860e"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "dd8498c27608639e19a055b15a89be51144eefb5cd366088e7283a27cc8b4d26",
+    "execution_sha256": "060677fdeeaa641abd51de2df855c70a61315402618c5654aa0170898ec3bd2a",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

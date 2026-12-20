@@ -1,0 +1,34 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "computemesh-worker-crash-r11",
+  "model": "computemesh-1.2.1",
+  "scenario": "worker-process-crash",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "horizon": 1200,
+  "workload": [
+    {
+      "at": 5,
+      "submit": {
+        "tasks": 12
+      }
+    }
+  ],
+  "faults": [
+    {
+      "at": 30,
+      "kind": "crash",
+      "node": "n3"
+    },
+    {
+      "at": 50,
+      "kind": "recover",
+      "node": "n3"
+    }
+  ],
+  "description": "Run 11 of the space computemesh-worker-crash (ADR-0049): seed 1, schedule=crash-busy."
+}
+

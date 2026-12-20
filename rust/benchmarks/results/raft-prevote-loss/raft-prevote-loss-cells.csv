@@ -1,0 +1,5 @@
+# chronos-results/1 experiment=raft-prevote-loss runs=150 revision=5ed71c4b6b35b24a90136c257d0701867a4f905c tree=clean sources=d27251b05a4499c07512975cb505bbafd7a00f0489360720ac32ad04a8e23230 rust=1.97.0
+loss,runs,found,found_share,first_found_seed,runs_to_first_found,failing_checks
+0,50,0,0.00,,,
+50,50,0,0.00,,,
+150,50,0,0.00,,,

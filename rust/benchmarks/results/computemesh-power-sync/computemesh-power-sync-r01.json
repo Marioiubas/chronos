@@ -1,0 +1,49 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "computemesh-power-sync-r01",
+  "model": "computemesh-1.2.1",
+  "scenario": "coordinator-power-loss",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "sync": "normal"
+  },
+  "horizon": 1200,
+  "workload": [
+    {
+      "at": 5,
+      "submit": {
+        "tasks": 12
+      }
+    },
+    {
+      "at": 30,
+      "submit": {
+        "tasks": 4
+      }
+    },
+    {
+      "at": 200,
+      "submit": {
+        "tasks": 2
+      }
+    }
+  ],
+  "faults": [
+    {
+      "at": 110,
+      "kind": "power-loss",
+      "node": "n1"
+    },
+    {
+      "at": 140,
+      "kind": "recover",
+      "node": "n1"
+    }
+  ],
+  "description": "Run 1 of the space computemesh-power-sync (ADR-0049): seed 1, sync=normal."
+}
+

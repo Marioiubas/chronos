@@ -206,3 +206,55 @@ fn every_benchmark_space_is_read() {
         crate::exploration::Space::parse(&fs::read_to_string(&path).unwrap()).unwrap();
     }
 }
+
+/// The committed benchmark results (EXP-0046) are what the code gives now: every space is explored again, and the
+/// file set, each table's body, and each kept scenario are compared. The provenance lines and manifests name the
+/// revision the results were made at, so they are not compared.
+#[test]
+fn the_committed_benchmark_results_are_reproduced() {
+    let dir = scratch("benchmarks");
+    let build = provenance::current();
+    let mut spaces: Vec<PathBuf> = fs::read_dir(BENCHMARKS)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|e| e == "json"))
+        .collect();
+    spaces.sort();
+    for space in spaces {
+        let name = space.file_stem().unwrap().to_string_lossy().to_string();
+        let committed = Path::new(BENCHMARKS).join("results").join(&name);
+        let fresh = dir.join(&name);
+        explore(&s(&space), &s(&fresh), &build).unwrap();
+        let list = |d: &Path| {
+            let mut names: Vec<String> = fs::read_dir(d)
+                .unwrap()
+                .map(|e| e.unwrap().file_name().to_string_lossy().to_string())
+                .collect();
+            names.sort();
+            names
+        };
+        assert_eq!(list(&committed), list(&fresh), "{name}: the file set");
+        for file in list(&committed) {
+            let (a, b) = (committed.join(&file), fresh.join(&file));
+            if file.ends_with(".csv") {
+                assert_eq!(body(&a), body(&b), "{name}/{file}");
+            } else if !file.ends_with("-evidence.json") {
+                assert_eq!(
+                    fs::read_to_string(&a).unwrap(),
+                    fs::read_to_string(&b).unwrap(),
+                    "{name}/{file}"
+                );
+            }
+        }
+        let verdict = verify(
+            &committed.join(format!("{name}-explore-evidence.json")),
+            false,
+        )
+        .unwrap();
+        assert!(
+            verdict.problems.is_empty(),
+            "{name}: {:?}",
+            verdict.problems
+        );
+    }
+}
