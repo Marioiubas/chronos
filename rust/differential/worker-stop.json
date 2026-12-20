@@ -1,0 +1,16 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "worker-stop",
+  "model": "computemesh-1.2.1",
+  "scenario": "worker-process-stop",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 3, "slots": 2, "task_ticks": "80-120"},
+  "horizon": 1200,
+  "workload": [{"at": 5, "submit": {"tasks": 6}}],
+  "faults": [
+    {"at": 30, "kind": "partition", "side": ["n3"]},
+    {"at": 130, "kind": "heal"}
+  ],
+  "description": "ADR-0052 D3, worker loss: a worker's process is frozen past the coordinator's eviction and then resumed. The model has no pause, so the freeze is its nearest fault, a partition of the worker with every socket open; unlike a partition, a frozen worker runs no timer of its own until it resumes. Real counterpart: SIGSTOP and SIGCONT of a separate cmesh worker process."
+}

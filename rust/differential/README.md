@@ -9,6 +9,7 @@ The four scenario files are the first scenario families of
 | `worker-kill.json` | worker loss |
 | `stale-partition.json` | stale leases |
 | `publish-restart.json` | artifact publication |
+| `worker-stop.json` | worker loss (D3): a frozen worker, `SIGSTOP` then `SIGCONT` in the real run. The model has no pause and models it as a partition of the worker. Unlike a partitioned worker, a frozen one runs no timer of its own. |
 
 `chronos predict FILE DIR` turns one into a `chronos-prediction/1` file.
 
