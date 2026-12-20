@@ -89,6 +89,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-20 — A proposal for real-system differential verification against ComputeMesh](2026-12-20-computemesh-differential-proposal.md)
 - [2026-12-20 — D1: predictions, observations, and verdicts](2026-12-20-d1-predict-and-compare.md)
 - [2026-12-20 — D2: a harness in ComputeMesh and its first real runs](2026-12-20-d2-real-harness.md)
+- [2026-12-20 — D3: cancellation and worker loss, ten runs each](2026-12-20-d3-cancel-and-worker-loss.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

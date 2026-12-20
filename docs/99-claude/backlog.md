@@ -399,10 +399,12 @@ plans record.
     pull request Marioiubas/computemesh#16, never merged by an agent), one
     smoke run per area
     ([EXP-0048](../06-experiments/EXP-0048-computemesh-differential-smoke.md)).
-  - [ ] D3–D5: the cancellation and worker-loss campaign, with SIGSTOP/SIGCONT;
-    the stale-lease and publication campaign; then triage, including
-    stale-partition's placement discrepancy, and regression contracts. Owner
-    questions 4–5 are still open.
+  - [x] D3: the cancellation and worker-loss campaign, with SIGSTOP/SIGCONT,
+    ten runs each and no discrepancy
+    ([EXP-0049](../06-experiments/EXP-0049-computemesh-cancel-and-worker-loss.md)).
+  - [ ] D4–D5: the stale-lease and publication campaign; then triage,
+    including stale-partition's placement discrepancy, and regression
+    contracts. Owner questions 4–5 are still open.
 
 ## Open owner and course items
 

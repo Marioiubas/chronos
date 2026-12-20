@@ -9,7 +9,7 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-20, D2)
+## Latest (2026-12-20, D3)
 
 [ADR-0052](../05-decisions/0052-computemesh-real-system-differential.md), real-system
 differential verification against ComputeMesh `v1.2.1`, is accepted.
@@ -30,7 +30,13 @@ run per area, as implementation tests on one host:
 - stale-partition has 3 count discrepancies, placement nondeterminism on a
   preliminary reading.
 
-Next: D3, a repeated cancellation and worker-loss campaign with SIGSTOP/SIGCONT. The
+**D3 is done.** [EXP-0049](../06-experiments/EXP-0049-computemesh-cancel-and-worker-loss.md)
+has ten runs each of `cancel-running`, `worker-kill` and the new `worker-stop`
+(SIGSTOP and SIGCONT, which the model treats as a partition). It found no
+discrepancy in the 30 runs, and H4 was reproduced 10/10. The harness is at
+`d32a620` in the draft pull request.
+
+Next: D4, the stale-lease and publication campaign. The
 IntelligenceOS draft pull request Marioiubas/intelligenceos#12 stays a draft at
 `b910b30`.
 

@@ -12,7 +12,8 @@ tags: [chronos]
 **Status: accepted** by the owner on 2026-12-20 ("Accept and start D1"). D1 is
 built; see [D1 as built](#d1-as-built-2026-12-20). The owner answered Q1 on
 2026-12-20 ("Draft PR in ComputeMesh"), and D2 is built; see
-[D2 as built](#d2-as-built-2026-12-20). Q4 and Q5 stay open. Accepting this ADR
+[D2 as built](#d2-as-built-2026-12-20). D3 is done; see
+[D3 as run](#d3-as-run-2026-12-20). Q4 and Q5 stay open. Accepting this ADR
 does not authorize any merge, any push to ComputeMesh beyond the draft pull
 request's branch, or any change to CodeProof acceptance pins.
 
@@ -228,7 +229,7 @@ Each milestone is finished and verified before the next starts:
 |---|---|---|---|
 | **D1** | `chronos-prediction/1`, `chronos-observation/1` and `chronos-differential/1`; `predict` and `compare`; tests with hand-written observation fixtures. No real run. | Chronos | this ADR accepted |
 | **D2** | The harness: separate `cmesh` processes, SIGKILL, SIGSTOP and SIGCONT, the relay, the observer, observation files; one smoke scenario per area on `v1.2.1` | per Q1 (ComputeMesh draft PR) | Q1–Q3; **done**, without SIGSTOP/SIGCONT |
-| **D3** | Cancellation and worker-loss campaign; EXP note with every verdict | both | D2 |
+| **D3** | Cancellation and worker-loss campaign; EXP note with every verdict | both | D2; **done** (EXP-0049) |
 | **D4** | Stale-lease and artifact-publication campaign, including coordinator restart; EXP note | both | D3 |
 | **D5** | Triage of every discrepancy into §7's kinds; drafts of regression contracts for real defects; a summary report | both | D4 and the owner's review |
 
@@ -372,6 +373,39 @@ moves to D3–D4, with repeated runs.
   - `cargo test --release --test differential` reports four tests ignored;
   - the `--ignored` run passed in 137.65 s.
 
+## D3 as run (2026-12-20)
+
+**Scope.** Ten real runs each of `cancel-running`, `worker-kill` and a new
+`worker-stop` (`SIGSTOP` past the eviction, then `SIGCONT`). This adds the
+`SIGSTOP`/`SIGCONT` mapping that D2 left out.
+
+**One choice.** The model has no pause fault, so `worker-stop.json` models the
+freeze as a partition of the worker, its nearest fault. The file and the
+harness README both say how a freeze differs from a partition:
+
+- a frozen worker runs no timer of its own;
+- its task processes keep running.
+
+A pause fault in the model would be a new model version and ADR. The campaign
+gave no reason for one.
+
+**Results.** [EXP-0049](../06-experiments/EXP-0049-computemesh-cancel-and-worker-loss.md)
+has 30 runs, harness `d32a620`, Chronos `f4793d9`:
+
+- 0 discrepancies in all 30 runs;
+- cancel finality (i7) held 10 of 10;
+- H4 was reproduced 10 of 10, with 2 task processes outliving every killed
+  worker;
+- every freeze reran exactly the frozen worker's 2 tasks, as predicted.
+
+The differences from the partition stand-in were only in timing, which is not
+compared:
+
+- the frozen worker gave up at once on resume;
+- its tasks finished unaware while it was frozen.
+
+These are implementation tests on one host.
+
 ## Alternatives
 
 - **Chronos runs ComputeMesh itself.** That needs sockets, processes and
@@ -460,7 +494,9 @@ output, so it can be removed. The harness lives outside Chronos.
   [ADR-0049](0049-fault-exploration-and-minimization.md).
 - Evidence: [EXP-0044](../06-experiments/EXP-0044-computemesh-model.md)
   (model only) and [EXP-0048](../06-experiments/EXP-0048-computemesh-differential-smoke.md)
-  (D2: one real run per area, implementation tests on one host).
+  (D2: one real run per area) and
+  [EXP-0049](../06-experiments/EXP-0049-computemesh-cancel-and-worker-loss.md)
+  (D3: ten runs each of three scenarios); implementation tests on one host.
 - Supersedes nothing. `CHRONOS_STARTUP_INTEGRATION.md` §8's row "Differential
   testing against real ComputeMesh — in ComputeMesh, with its review" stays
   true. This ADR adds the Chronos half and proposes the harness half.
