@@ -3,8 +3,12 @@
 
 use super::check::{self, Down};
 use super::coordinator::CoordinatorNode;
-use super::worker::WorkerNode;
-use super::{Body, ComputeMesh, Config, Version, COORDINATOR};
+use super::service_check;
+use super::worker::{Probe, WorkerNode};
+use super::{
+    Body, ComputeMesh, Config, Health, Service, Version, COORDINATOR, MAX_REPLICAS,
+    TICKS_PER_SECOND,
+};
 use crate::core::{NodeId, SimTime};
 use crate::digest::sha256;
 use crate::error::{argument, Result};
@@ -52,6 +56,9 @@ pub const LIMITATIONS: [&str; 6] = [
     "Times are ticks of 250 ms of simulated time; nothing here was measured on hardware.",
 ];
 
+/// Added to a run's limitations when it has a service (ADR-0053 E4).
+pub const SERVICE_LIMITATION: &str = "Services as read from 1.3.0-rc.3 (ADR-0053 E4): a probe's outcome at each check is a scheduled fault, not an HTTP or TCP probe, and it answers at once; an endpoint is a lease, not an address and port; a replica's command is not run.";
+
 /// One client request.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Work {
@@ -64,16 +71,48 @@ pub enum Work {
         at: i64,
         job: u64,
     },
+    /// `cmesh service run` (E4; `computemesh-1.3.0-rc.3` only).
+    Service {
+        at: i64,
+        service: Service,
+    },
 }
 
 /// One scheduled fault.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Fault {
-    Crash { at: i64, node: NodeId },
-    PowerLoss { at: i64, node: NodeId },
-    Recover { at: i64, node: NodeId },
-    Partition { at: i64, side: Vec<NodeId> },
-    Heal { at: i64 },
+    Crash {
+        at: i64,
+        node: NodeId,
+    },
+    PowerLoss {
+        at: i64,
+        node: NodeId,
+    },
+    Recover {
+        at: i64,
+        node: NodeId,
+    },
+    Partition {
+        at: i64,
+        side: Vec<NodeId>,
+    },
+    Heal {
+        at: i64,
+    },
+    /// The process of replica `(job, slot)` dies (E4).
+    ReplicaExit {
+        at: i64,
+        job: u64,
+        slot: usize,
+    },
+    /// From `at`, probes of replica `(job, slot)` fail (`pass` false) or pass (E4).
+    Health {
+        at: i64,
+        job: u64,
+        slot: usize,
+        pass: bool,
+    },
 }
 
 impl Fault {
@@ -83,8 +122,15 @@ impl Fault {
             | Fault::PowerLoss { at, .. }
             | Fault::Recover { at, .. }
             | Fault::Partition { at, .. }
-            | Fault::Heal { at } => *at,
+            | Fault::Heal { at }
+            | Fault::ReplicaExit { at, .. }
+            | Fault::Health { at, .. } => *at,
         }
+    }
+
+    /// Whether the fault is one of the service kinds (E4).
+    pub fn is_service(&self) -> bool {
+        matches!(self, Fault::ReplicaExit { .. } | Fault::Health { .. })
     }
 
     pub fn to_json(&self) -> Json {
@@ -93,6 +139,20 @@ impl Fault {
             Fault::PowerLoss { at, node } => fault_json(*at, "power-loss", Some(*node)),
             Fault::Recover { at, node } => fault_json(*at, "recover", Some(*node)),
             Fault::Heal { at } => fault_json(*at, "heal", None),
+            Fault::ReplicaExit { at, job, slot } => {
+                replica_fault_json(*at, "replica-exit", *job, *slot)
+            }
+            Fault::Health {
+                at,
+                job,
+                slot,
+                pass,
+            } => replica_fault_json(
+                *at,
+                if *pass { "health-pass" } else { "health-fail" },
+                *job,
+                *slot,
+            ),
             Fault::Partition { at, side } => Json::object([
                 ("at", Json::int(*at)),
                 ("kind", Json::str("partition")),
@@ -103,6 +163,15 @@ impl Fault {
             ]),
         }
     }
+}
+
+fn replica_fault_json(at: i64, kind: &str, job: u64, slot: usize) -> Json {
+    Json::object([
+        ("at", Json::int(at)),
+        ("kind", Json::str(kind)),
+        ("job", Json::int(job)),
+        ("slot", Json::int(slot as u64)),
+    ])
 }
 
 fn fault_json(at: i64, kind: &str, node: Option<NodeId>) -> Json {
@@ -216,6 +285,14 @@ impl CmScenario {
                 .collect::<Result<_>>()?,
             Some(_) => return argument("faults must be an array"),
         };
+        let services = workload.iter().any(|w| matches!(w, Work::Service { .. }))
+            || faults.iter().any(Fault::is_service);
+        if services && version != Version::V1_3_0Rc3 {
+            return argument(format!(
+                "Services, replica-exit and health faults need the model {}, not {model}",
+                Version::V1_3_0Rc3.name()
+            ));
+        }
         let description = match json.get("description") {
             None | Some(Json::Null) => None,
             Some(Json::Str(text)) => Some(text.clone()),
@@ -260,6 +337,9 @@ impl CmScenario {
                 Work::Cancel { at, job } => {
                     Json::object([("at", Json::int(*at)), ("cancel", Json::int(*job))])
                 }
+                Work::Service { at, service } => {
+                    Json::object([("at", Json::int(*at)), ("service", service_json(service))])
+                }
             })
             .collect();
         Json::object([
@@ -301,6 +381,34 @@ impl CmScenario {
                 Json::Array(self.faults.iter().map(Fault::to_json).collect()),
             ),
         ])
+    }
+
+    /// Whether the scenario has a service (E4): only then are service checks, notes, and measurements added.
+    pub fn has_service(&self) -> bool {
+        self.workload
+            .iter()
+            .any(|w| matches!(w, Work::Service { .. }))
+    }
+
+    /// The probe outcomes the fault schedule sets.
+    pub fn probes(&self) -> Vec<Probe> {
+        self.faults
+            .iter()
+            .filter_map(|f| match f {
+                Fault::Health {
+                    at,
+                    job,
+                    slot,
+                    pass,
+                } => Some(Probe {
+                    at: *at,
+                    job: *job,
+                    slot: *slot,
+                    pass: *pass,
+                }),
+                _ => None,
+            })
+            .collect()
     }
 
     /// How each crash happened, keyed by its tick and node, for the checker.
@@ -467,8 +575,17 @@ fn only_keys(entry: &Json, keys: &[&str], what: &str) -> Result<()> {
 }
 
 fn work(entry: &Json, horizon: i64) -> Result<Work> {
-    only_keys(entry, &["at", "submit", "cancel"], "workload")?;
+    only_keys(entry, &["at", "submit", "cancel", "service"], "workload")?;
     let at = at_of(entry, horizon)?;
+    if let Some(service) = entry.get("service") {
+        if entry.get("submit").is_some() || entry.get("cancel").is_some() {
+            return argument("A workload entry has one of submit, cancel, or service");
+        }
+        return Ok(Work::Service {
+            at,
+            service: service_of(service, horizon)?,
+        });
+    }
     match (entry.get("submit"), entry.get("cancel")) {
         (Some(submit), None) => {
             only_keys(submit, &["tasks", "max_attempts"], "submit")?;
@@ -491,6 +608,77 @@ fn work(entry: &Json, horizon: i64) -> Result<Work> {
     }
 }
 
+/// A service as a scenario file gives it: seconds for `max_backoff` and the health check's times, ticks for
+/// `run_ticks`.
+fn service_json(service: &Service) -> Json {
+    let mut fields = vec![
+        ("replicas".to_string(), Json::int(service.replicas)),
+        (
+            "max_backoff".to_string(),
+            Json::int(service.max_backoff_secs),
+        ),
+    ];
+    if let Some(h) = service.health {
+        fields.push((
+            "health".to_string(),
+            Json::object([
+                ("interval", Json::int(h.interval / TICKS_PER_SECOND)),
+                ("threshold", Json::int(h.threshold)),
+                ("start_period", Json::int(h.start_period / TICKS_PER_SECOND)),
+            ]),
+        ));
+    }
+    if let Some(run) = service.run {
+        fields.push(("run_ticks".to_string(), Json::int(run)));
+    }
+    Json::Object(fields)
+}
+
+fn service_of(json: &Json, horizon: i64) -> Result<Service> {
+    only_keys(
+        json,
+        &["replicas", "max_backoff", "health", "run_ticks"],
+        "service",
+    )?;
+    let replicas = ranged(json, "replicas", 1, MAX_REPLICAS as i64)? as u32;
+    // `protocol::ServiceSpec` defaults: a 60 s cap on the restart backoff.
+    let max_backoff_secs = match json.get("max_backoff") {
+        None => 60,
+        Some(_) => ranged(json, "max_backoff", 1, 86_400)? as u64,
+    };
+    let health = match json.get("health") {
+        None | Some(Json::Null) => None,
+        Some(h) => {
+            only_keys(h, &["interval", "threshold", "start_period"], "health")?;
+            let secs = |key: &str, default: i64| -> Result<i64> {
+                match h.get(key) {
+                    None => Ok(default),
+                    Some(_) => ranged(h, key, if key == "start_period" { 0 } else { 1 }, 3600),
+                }
+            };
+            let threshold = match h.get("threshold") {
+                None => 3,
+                Some(_) => ranged(h, "threshold", 1, 100)? as u32,
+            };
+            Some(Health {
+                interval: secs("interval", 5)? * TICKS_PER_SECOND,
+                threshold,
+                start_period: secs("start_period", 60)? * TICKS_PER_SECOND,
+            })
+        }
+    };
+    let run = match json.get("run_ticks") {
+        None | Some(Json::Null) => None,
+        Some(_) => Some(ranged(json, "run_ticks", 1, horizon)?),
+    };
+    Ok(Service {
+        replicas,
+        max_backoff_secs,
+        health,
+        run,
+    })
+}
+
 fn node_of(value: &Json, nodes: u32) -> Result<NodeId> {
     let Some(text) = value.as_str() else {
         return argument("A node is text such as \"n2\"");
@@ -502,9 +690,39 @@ fn node_of(value: &Json, nodes: u32) -> Result<NodeId> {
 }
 
 fn fault(entry: &Json, horizon: i64, nodes: u32) -> Result<Fault> {
-    only_keys(entry, &["at", "kind", "node", "side"], "fault")?;
+    only_keys(
+        entry,
+        &["at", "kind", "node", "side", "job", "slot"],
+        "fault",
+    )?;
     let at = at_of(entry, horizon)?;
     let kind = text(entry, "kind")?;
+    if matches!(
+        kind.as_str(),
+        "replica-exit" | "health-fail" | "health-pass"
+    ) {
+        for key in ["node", "side"] {
+            if entry.get(key).is_some() {
+                return argument(format!("A {kind} fault has no {key}"));
+            }
+        }
+        let job = ranged(entry, "job", 1, i64::MAX)? as u64;
+        let slot = ranged(entry, "slot", 0, MAX_REPLICAS as i64 - 1)? as usize;
+        return Ok(match kind.as_str() {
+            "replica-exit" => Fault::ReplicaExit { at, job, slot },
+            other => Fault::Health {
+                at,
+                job,
+                slot,
+                pass: other == "health-pass",
+            },
+        });
+    }
+    for key in ["job", "slot"] {
+        if entry.get(key).is_some() {
+            return argument(format!("A {kind} fault has no {key}"));
+        }
+    }
     let node = || match entry.get("node") {
         Some(value) => node_of(value, nodes),
         None => argument(format!("A {kind} fault names its node")),
@@ -550,7 +768,7 @@ fn fault(entry: &Json, horizon: i64, nodes: u32) -> Result<Fault> {
             Ok(Fault::Partition { at, side: nodes_of })
         }
         other => argument(format!(
-            "Unknown fault kind {other}; the kinds are crash, power-loss, recover, partition, heal"
+            "Unknown fault kind {other}; the kinds are crash, power-loss, recover, partition, heal, replica-exit, health-fail, health-pass"
         )),
     }
 }
@@ -582,6 +800,7 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
             .collect(),
     );
     let refusals = Rc::new(scenario.refusals());
+    let probes = Rc::new(scenario.probes());
     let mut network = SimulatedNetwork::new(
         topology.clone(),
         |id| -> Box<dyn NodeBehavior<ComputeMesh>> {
@@ -591,7 +810,11 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
                     Rc::clone(&power_losses),
                 ))
             } else {
-                Box::new(WorkerNode::new(Rc::clone(&config), Rc::clone(&refusals)))
+                Box::new(WorkerNode::new(
+                    Rc::clone(&config),
+                    Rc::clone(&refusals),
+                    Rc::clone(&probes),
+                ))
             }
         },
         conditions,
@@ -621,6 +844,20 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
             Fault::Recover { node, .. } => network.schedule_recover(at, *node)?,
             Fault::Partition { side, .. } => network.schedule_partition(at, side)?,
             Fault::Heal { .. } => network.schedule_heal(at)?,
+            Fault::ReplicaExit { job, slot, .. } => {
+                for worker in 2..=nodes {
+                    network.schedule_input(
+                        at,
+                        NodeId::of(worker),
+                        Body::ReplicaExit {
+                            job: *job,
+                            slot: *slot,
+                        },
+                    )?;
+                }
+            }
+            // Probe outcomes reach the workers through their schedule.
+            Fault::Health { .. } => {}
         }
     }
     for item in &scenario.workload {
@@ -642,6 +879,11 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
                 COORDINATOR,
                 Body::Cancel { job: *job },
             )?,
+            Work::Service { at, service } => network.schedule_input(
+                SimTime::new(*at)?,
+                COORDINATOR,
+                Body::SubmitService { service: *service },
+            )?,
         }
     }
     let events = network.run_until(SimTime::new(scenario.horizon)?, EVENT_BUDGET)?;
@@ -655,7 +897,16 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
     let mut trace_text = lines.join("\n");
     trace_text.push('\n');
     let trace_sha256 = sha256::hex_digest(trace_text.as_bytes());
-    let checked = check::check(network.trace(), &scenario.downs(), scenario.horizon);
+    let mut checked = check::check(network.trace(), &scenario.downs(), scenario.horizon);
+    let mut limitations = LIMITATIONS.to_vec();
+    if scenario.has_service() {
+        let services = service_check::check(network.trace(), &scenario.probes(), scenario.horizon);
+        checked.checks.extend(services.checks);
+        if let Json::Object(fields) = &mut checked.measurements {
+            fields.extend(services.measurements);
+        }
+        limitations.push(SERVICE_LIMITATION);
+    }
     let report = InvariantReport::from_checks(
         &scenario.name,
         scenario.version.name(),
@@ -665,7 +916,7 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
         checked.checks,
         ModelExtra {
             model_source: scenario.version.source().to_string(),
-            limitations: LIMITATIONS.to_vec(),
+            limitations,
             measurements: checked.measurements,
         },
     );

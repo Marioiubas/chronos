@@ -5,10 +5,10 @@
 
 use super::connection::Link;
 use super::disk::{Disk, Op};
-use super::scheduler::Scheduler;
+use super::scheduler::{Scheduler, View};
 use super::{
-    Body, Completion, ComputeMesh, Config, Msg, Note, Status, COORDINATOR_PING, EVICTION,
-    HOUSEKEEPING, LEASE_EPOCH_SHIFT, MAX_GROUP,
+    Body, Completion, ComputeMesh, Config, Msg, Note, ReplicaState, Service, Status,
+    COORDINATOR_PING, EVICTION, HOUSEKEEPING, LEASE_EPOCH_SHIFT, MAX_GROUP,
 };
 use crate::core::NodeId;
 use crate::error::Result;
@@ -30,6 +30,7 @@ enum Ack {
         job: u64,
         tasks: u32,
         max_attempts: u32,
+        service: Option<Service>,
     },
     Cancel {
         job: u64,
@@ -66,6 +67,8 @@ struct Up {
     next_worker: u64,
     queue: Vec<Batch>,
     commit_armed: bool,
+    /// The last `ServiceView` noted for each service job (E4).
+    views: BTreeMap<u64, View>,
 }
 
 pub struct CoordinatorNode {
@@ -162,6 +165,7 @@ impl CoordinatorNode {
                     row.max_attempts,
                     row.cancelled,
                     &row.restored(),
+                    row.service,
                 )
                 .is_err()
             {
@@ -236,7 +240,9 @@ impl CoordinatorNode {
             next_worker: 1,
             queue: Vec::new(),
             commit_armed: false,
+            views: BTreeMap::new(),
         });
+        self.emit_views(ctx);
         ctx.start_timer(HOUSEKEEP, HOUSEKEEPING)?;
         ctx.start_timer(PING, COORDINATOR_PING)
     }
@@ -328,6 +334,7 @@ impl CoordinatorNode {
                 job,
                 tasks,
                 max_attempts,
+                service,
             } => {
                 if !ok {
                     ctx.observe(Note::SubmitFailed { job });
@@ -336,17 +343,20 @@ impl CoordinatorNode {
                 if self
                     .up()
                     .sched
-                    .restore_job(job, tasks as usize, max_attempts, false, &[])
+                    .restore_job(job, tasks as usize, max_attempts, false, &[], service)
                     .is_err()
                 {
                     ctx.observe(Note::SubmitFailed { job });
                     return Ok(());
                 }
-                ctx.observe(Note::Submitted {
-                    job,
-                    tasks,
-                    max_attempts,
-                });
+                match service {
+                    None => ctx.observe(Note::Submitted {
+                        job,
+                        tasks,
+                        max_attempts,
+                    }),
+                    Some(service) => ctx.observe(Note::ServiceSubmitted { job, service }),
+                }
                 self.dispatch(ctx)
             }
             Ack::Cancel { job, finished } => {
@@ -457,8 +467,34 @@ impl CoordinatorNode {
         Ok(())
     }
 
+    /// A `ServiceView` note for each service job whose view changed since the last one (E4). Jobs without a
+    /// service note nothing.
+    fn emit_views(&mut self, ctx: Ctx) {
+        let up = self.up();
+        let current: Vec<(u64, View)> = up
+            .sched
+            .jobs
+            .values()
+            .filter_map(|j| j.view().map(|v| (j.id, v)))
+            .collect();
+        for (job, view) in current {
+            if up.views.get(&job) == Some(&view) {
+                continue;
+            }
+            ctx.observe(Note::ServiceView {
+                job,
+                replicas: view.replicas,
+                ready: view.ready,
+                restarts: view.restarts,
+                endpoints: view.endpoints.clone(),
+            });
+            up.views.insert(job, view);
+        }
+    }
+
     fn dispatch(&mut self, ctx: Ctx) -> Result<()> {
-        let assignments = self.up().sched.schedule();
+        let now = ctx.now()?.ticks() as i64;
+        let assignments = self.up().sched.schedule(now);
         for a in assignments {
             ctx.observe(Note::Assigned {
                 job: a.job,
@@ -470,17 +506,24 @@ impl CoordinatorNode {
             let Some(&key) = self.up().workers.get(&a.worker) else {
                 continue;
             };
-            self.transmit(
-                ctx,
-                key,
-                Msg::Assign {
+            let msg = match a.service {
+                None => Msg::Assign {
                     job: a.job,
                     slot: a.slot,
                     attempt: a.attempt,
                     lease: a.lease,
                 },
-            )?;
+                Some(service) => Msg::AssignReplica {
+                    job: a.job,
+                    slot: a.slot,
+                    attempt: a.attempt,
+                    lease: a.lease,
+                    service,
+                },
+            };
+            self.transmit(ctx, key, msg)?;
         }
+        self.emit_views(ctx);
         Ok(())
     }
 
@@ -561,6 +604,7 @@ impl CoordinatorNode {
         self.dispatch(ctx)
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn task_done(
         &mut self,
         ctx: Ctx,
@@ -569,13 +613,23 @@ impl CoordinatorNode {
         slot: usize,
         lease: u64,
         success: bool,
+        ran: i64,
     ) -> Result<()> {
+        let now = ctx.now()?.ticks() as i64;
+        let service = self
+            .up()
+            .sched
+            .job(job)
+            .is_some_and(|j| j.service.is_some());
         // `check_outputs` pins the uploaded outputs `candidate:<lease>`; the data plane takes them only for a lease
-        // still in flight on that worker.
-        if success && self.up().sched.running(worker, lease) {
+        // still in flight on that worker. A replica has no outputs.
+        if success && !service && self.up().sched.running(worker, lease) {
             self.pin(ctx, candidate(lease), lease, "upload");
         }
-        let outcome = self.up().sched.complete(worker, job, slot, lease, success);
+        let outcome = self
+            .up()
+            .sched
+            .complete(worker, job, slot, lease, success, now, ran);
         let (status, attempts, losses) =
             match self.up().sched.job(job).and_then(|j| j.tasks.get(slot)) {
                 Some(t) => (t.status, t.attempts, t.losses),
@@ -593,10 +647,14 @@ impl CoordinatorNode {
             losses,
         });
         let mut pubs = Vec::new();
-        if outcome == Completion::Accepted && success {
-            pubs.push((job, lease));
-        } else if outcome != Completion::Stale || self.up().sched.lease_holder(lease).is_none() {
-            self.unpin_owner(ctx, &candidate(lease));
+        // A replica publishes nothing and was never pinned.
+        if !service {
+            if outcome == Completion::Accepted && success {
+                pubs.push((job, lease));
+            } else if outcome != Completion::Stale || self.up().sched.lease_holder(lease).is_none()
+            {
+                self.unpin_owner(ctx, &candidate(lease));
+            }
         }
         if outcome != Completion::Stale {
             let mut ops = Vec::new();
@@ -610,7 +668,13 @@ impl CoordinatorNode {
         self.dispatch(ctx)
     }
 
-    fn submit(&mut self, ctx: Ctx, tasks: u32, max_attempts: u32) -> Result<()> {
+    fn submit(
+        &mut self,
+        ctx: Ctx,
+        tasks: u32,
+        max_attempts: u32,
+        service: Option<Service>,
+    ) -> Result<()> {
         let up = self.up();
         let job = up.sched.reserve_job();
         let next = up.sched.next_job_id();
@@ -619,6 +683,7 @@ impl CoordinatorNode {
                 id: job,
                 tasks: tasks as usize,
                 max_attempts,
+                service,
             },
             Op::NextJob(next),
         ];
@@ -629,8 +694,35 @@ impl CoordinatorNode {
                 job,
                 tasks,
                 max_attempts,
+                service,
             },
         )
+    }
+
+    /// `Msg::ReplicaStatus`: applied only through the scheduler's lease fence.
+    fn replica_status(
+        &mut self,
+        ctx: Ctx,
+        worker: u64,
+        job: u64,
+        slot: usize,
+        lease: u64,
+        state: ReplicaState,
+    ) -> Result<()> {
+        let (accepted, _) = self
+            .up()
+            .sched
+            .set_replica_status(worker, job, slot, lease, state);
+        ctx.observe(Note::ReplicaReported {
+            job,
+            slot,
+            lease,
+            worker,
+            state,
+            accepted,
+        });
+        self.emit_views(ctx);
+        Ok(())
     }
 
     fn cancel(&mut self, ctx: Ctx, job: u64) -> Result<()> {
@@ -655,6 +747,7 @@ impl CoordinatorNode {
                 )?;
             }
         }
+        self.emit_views(ctx);
         let mut ops = vec![Op::MarkCancelled(job)];
         let mut done = Vec::new();
         self.finish_check(job, &mut ops, &mut done);
@@ -679,6 +772,15 @@ impl CoordinatorNode {
         for key in silent {
             ctx.send(key.0, Body::Reset { conn: key.1 })?;
             self.remove_conn(ctx, key, "evicted")?;
+        }
+        // Services: replicas whose restart backoff has passed are placed at housekeeping.
+        if self
+            .up()
+            .sched
+            .next_restart_due()
+            .is_some_and(|due| due <= now)
+        {
+            self.dispatch(ctx)?;
         }
         ctx.start_timer(HOUSEKEEP, HOUSEKEEPING)
     }
@@ -789,7 +891,20 @@ impl NodeBehavior<ComputeMesh> for CoordinatorNode {
                         lease,
                         success,
                         ..
-                    }) => self.task_done(ctx, worker, job, slot, lease, success),
+                    }) => self.task_done(ctx, worker, job, slot, lease, success, 0),
+                    Some(Msg::ReplicaDone {
+                        job,
+                        slot,
+                        lease,
+                        success,
+                        ran,
+                    }) => self.task_done(ctx, worker, job, slot, lease, success, ran),
+                    Some(Msg::ReplicaStatus {
+                        job,
+                        slot,
+                        lease,
+                        state,
+                    }) => self.replica_status(ctx, worker, job, slot, lease, state),
                     _ => Ok(()),
                 }
             }
@@ -818,7 +933,10 @@ impl NodeBehavior<ComputeMesh> for CoordinatorNode {
             Body::Submit {
                 tasks,
                 max_attempts,
-            } => self.submit(ctx, *tasks, *max_attempts),
+            } => self.submit(ctx, *tasks, *max_attempts, None),
+            Body::SubmitService { service } => {
+                self.submit(ctx, service.replicas, 1, Some(*service))
+            }
             Body::Cancel { job } => self.cancel(ctx, *job),
             Body::Eof { peer } => {
                 let keys: Vec<ConnKey> = self

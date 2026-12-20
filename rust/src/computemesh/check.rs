@@ -123,6 +123,8 @@ pub fn check(
     let mut runs: Vec<Run> = Vec::new();
     let mut open: BTreeMap<NodeId, Vec<usize>> = BTreeMap::new();
     let mut accepted_in: BTreeMap<(u64, usize), usize> = BTreeMap::new();
+    // Service jobs (ADR-0053 E4): no attempt or loss bound applies to their replicas.
+    let mut services: BTreeSet<u64> = BTreeSet::new();
     let (mut restarts, mut lost_results, mut orphans) = (0u64, 0u64, 0u64);
     // Committed transactions the current start's power loss took from the disk.
     let mut disk_lost = 0usize;
@@ -367,16 +369,18 @@ pub fn check(
                         status,
                     } => {
                         tally.saw("i6-bounded-counters");
-                        bounded(
-                            &mut tally,
-                            t,
-                            node,
-                            *job,
-                            *slot,
-                            *attempts,
-                            *losses,
-                            &max_attempts,
-                        );
+                        if !services.contains(job) {
+                            bounded(
+                                &mut tally,
+                                t,
+                                node,
+                                *job,
+                                *slot,
+                                *attempts,
+                                *losses,
+                                &max_attempts,
+                            );
+                        }
                         if *outcome == Completion::Stale {
                             continue;
                         }
@@ -416,7 +420,7 @@ pub fn check(
                     } => {
                         tally.saw("i5-one-outcome");
                         tally.saw("i6-bounded-counters");
-                        if *losses > MAX_LOSSES {
+                        if *losses > MAX_LOSSES && !services.contains(job) {
                             tally.fail(
                                 "i6-bounded-counters",
                                 t,
@@ -449,13 +453,18 @@ pub fn check(
                         inc.committed_jobs.extend(jobs.iter().copied());
                         inc.committed_cancels.extend(cancels.iter().copied());
                     }
-                    Note::Submitted {
-                        job,
-                        max_attempts: m,
-                        ..
-                    } => {
+                    Note::Submitted { job, .. } | Note::ServiceSubmitted { job, .. } => {
                         tally.saw("i8-acks-follow-commits");
-                        max_attempts.insert(*job, *m);
+                        match note {
+                            Note::Submitted {
+                                max_attempts: m, ..
+                            } => {
+                                max_attempts.insert(*job, *m);
+                            }
+                            _ => {
+                                services.insert(*job);
+                            }
+                        }
                         if !inc.committed_jobs.contains(job) {
                             tally.fail(
                                 "i8-acks-follow-commits",
@@ -539,6 +548,22 @@ pub fn check(
                             lease: *lease,
                             start: t,
                             end: Some(*until),
+                        });
+                    }
+                    // A replica's run is a run like any other; one without its own end runs until stopped.
+                    Note::ReplicaStarted {
+                        job,
+                        slot,
+                        lease,
+                        until,
+                        ..
+                    } => {
+                        open.entry(node).or_default().push(runs.len());
+                        runs.push(Run {
+                            task: (*job, *slot),
+                            lease: *lease,
+                            start: t,
+                            end: Some(until.unwrap_or(end)),
                         });
                     }
                     Note::TaskEnded { lease, .. } => {

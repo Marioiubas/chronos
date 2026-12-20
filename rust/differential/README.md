@@ -20,6 +20,22 @@ The scenario files are the first scenario families of
 
 `chronos predict FILE DIR` turns one into a `chronos-prediction/1` file.
 
+`1.3.0-rc.3/` also holds the seven service scenarios of ADR-0053 §4.4 (E4). Only the `computemesh-1.3.0-rc.3` model
+takes a `service` workload entry or the `replica-exit`, `health-fail` and `health-pass` faults:
+
+| File | Fault |
+|---|---|
+| `replica-crash.json` | a replica's process dies (`replica-exit`) |
+| `replica-crash-loop.json` | a replica that exits at once (`run_ticks` 2) |
+| `replica-unhealthy.json` | probes fail past the threshold, then pass again |
+| `replica-worker-kill.json` | a worker crash, then a recovery |
+| `replica-coordinator-restart.json` | a coordinator crash, then a recovery |
+| `replica-stale-report.json` | a worker partition past the eviction, with failing probes, then a heal |
+| `service-stop.json` | `cancel` of the service job (`cmesh service stop`) |
+
+A probe's outcome is a scheduled fault: from its tick on, the probes of that replica fail or pass. The real probe is
+worker-local, and the model does not run it.
+
 `worker-kill-fixture-v2.json` is a `chronos-observation/2` fixture (ADR-0053 E3). It adds each run's `exit_codes`
 (the exit status of `cmesh wait`, by job) and `harness_only` properties, which `compare` answers with `not_modelled`.
 

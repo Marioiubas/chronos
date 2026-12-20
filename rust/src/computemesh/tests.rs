@@ -12,7 +12,8 @@ use crate::scenario::report::{HYPOTHESIS, INVARIANT};
 
 fn submit(s: &mut Scheduler, tasks: usize, max_attempts: u32) -> u64 {
     let id = s.reserve_job();
-    s.restore_job(id, tasks, max_attempts, false, &[]).unwrap();
+    s.restore_job(id, tasks, max_attempts, false, &[], None)
+        .unwrap();
     id
 }
 
@@ -24,16 +25,16 @@ fn respects_slot_capacity_and_balances_load() {
     s.add_worker(1, 2);
     s.add_worker(2, 4);
     let job = submit(&mut s, 10, 3);
-    let a = s.schedule();
+    let a = s.schedule(0);
     assert_eq!(a.len(), 6, "only 6 slots exist");
     assert_eq!(a.iter().filter(|x| x.worker == 1).count(), 2);
     assert_eq!(a.iter().filter(|x| x.worker == 2).count(), 4);
-    assert!(s.schedule().is_empty(), "no capacity left");
+    assert!(s.schedule(0).is_empty(), "no capacity left");
     assert_eq!(
-        s.complete(a[0].worker, job, a[0].slot, a[0].lease, true),
+        s.complete(a[0].worker, job, a[0].slot, a[0].lease, true, 0, 0),
         Completion::Accepted
     );
-    assert_eq!(s.schedule().len(), 1, "a freed slot is reused");
+    assert_eq!(s.schedule(0).len(), 1, "a freed slot is reused");
 }
 
 #[test]
@@ -41,13 +42,13 @@ fn failed_tasks_retry_until_max_attempts() {
     let mut s = Scheduler::with_seeds(1, 1);
     s.add_worker(1, 1);
     let job = submit(&mut s, 1, 2);
-    let a1 = s.schedule().remove(0);
-    s.complete(1, job, 0, a1.lease, false);
-    let a2 = s.schedule().remove(0);
+    let a1 = s.schedule(0).remove(0);
+    s.complete(1, job, 0, a1.lease, false, 0, 0);
+    let a2 = s.schedule(0).remove(0);
     assert_eq!(a2.attempt, a1.attempt + 1);
     assert_ne!(a2.lease, a1.lease);
-    s.complete(1, job, 0, a2.lease, false);
-    assert!(s.schedule().is_empty());
+    s.complete(1, job, 0, a2.lease, false, 0, 0);
+    assert!(s.schedule(0).is_empty());
     let j = s.job(job).unwrap();
     assert_eq!(j.statuses(), vec![Status::Failed]);
     assert!(j.is_finished());
@@ -58,7 +59,7 @@ fn worker_loss_requeues_at_the_front_without_burning_attempts() {
     let mut s = Scheduler::with_seeds(1, 1);
     s.add_worker(1, 2);
     let job = submit(&mut s, 2, 3);
-    let a = s.schedule();
+    let a = s.schedule(0);
     assert_eq!(a.len(), 2);
     let (losses, _) = s.remove_worker(1);
     assert_eq!(losses.len(), 2);
@@ -66,7 +67,7 @@ fn worker_loss_requeues_at_the_front_without_burning_attempts() {
         .iter()
         .all(|l| l.status == Status::Pending && l.losses == 1));
     s.add_worker(2, 2);
-    let b = s.schedule();
+    let b = s.schedule(0);
     assert!(b.iter().all(|x| x.worker == 2));
     assert_eq!(
         (b[0].slot, b[1].slot),
@@ -74,13 +75,13 @@ fn worker_loss_requeues_at_the_front_without_burning_attempts() {
         "lost work keeps its order at the front"
     );
     assert_eq!(
-        s.complete(1, job, a[0].slot, a[0].lease, true),
+        s.complete(1, job, a[0].slot, a[0].lease, true, 0, 0),
         Completion::Stale,
         "a late result of the dead worker"
     );
     for x in &b {
         assert_eq!(
-            s.complete(2, job, x.slot, x.lease, true),
+            s.complete(2, job, x.slot, x.lease, true, 0, 0),
             Completion::Accepted
         );
     }
@@ -94,7 +95,7 @@ fn repeated_loss_eventually_fails_a_task() {
     let job = submit(&mut s, 1, 3);
     for worker in 0..u64::from(MAX_LOSSES) {
         s.add_worker(worker, 1);
-        assert_eq!(s.schedule().len(), 1);
+        assert_eq!(s.schedule(0).len(), 1);
         s.remove_worker(worker);
     }
     assert_eq!(s.job(job).unwrap().statuses(), vec![Status::Failed]);
@@ -105,24 +106,24 @@ fn a_lease_mismatch_is_stale_even_from_the_same_worker() {
     let mut s = Scheduler::with_seeds(1, 1);
     s.add_worker(1, 1);
     let job = submit(&mut s, 1, 3);
-    let first = s.schedule().remove(0);
-    s.complete(1, job, 0, first.lease, false);
-    let second = s.schedule().remove(0);
+    let first = s.schedule(0).remove(0);
+    s.complete(1, job, 0, first.lease, false, 0, 0);
+    let second = s.schedule(0).remove(0);
     assert_eq!((second.worker, second.slot), (1, 0));
     assert!(second.lease > first.lease);
     assert_eq!(
-        s.complete(1, job, 0, first.lease, true),
+        s.complete(1, job, 0, first.lease, true, 0, 0),
         Completion::Stale,
         "a duplicate of the first run"
     );
     assert_eq!(
-        s.complete(1, job, 0, second.lease + 1000, true),
+        s.complete(1, job, 0, second.lease + 1000, true, 0, 0),
         Completion::Stale,
         "a lease never issued"
     );
     s.add_worker(2, 1);
     assert_eq!(
-        s.complete(2, job, 0, second.lease, true),
+        s.complete(2, job, 0, second.lease, true, 0, 0),
         Completion::Stale,
         "the right lease from the wrong worker"
     );
@@ -130,11 +131,11 @@ fn a_lease_mismatch_is_stale_even_from_the_same_worker() {
     assert_eq!((t.status, t.attempts), (Status::Running, 1));
     assert!(s.running(1, second.lease));
     assert_eq!(
-        s.complete(1, job, 0, second.lease, true),
+        s.complete(1, job, 0, second.lease, true, 0, 0),
         Completion::Accepted
     );
     assert_eq!(
-        s.complete(1, job, 0, second.lease, true),
+        s.complete(1, job, 0, second.lease, true, 0, 0),
         Completion::Stale,
         "a replayed accepted result"
     );
@@ -146,7 +147,7 @@ fn leases_are_unique_and_seedable() {
     assert_eq!((s.next_job_id(), s.next_lease()), (10, 500));
     s.add_worker(1, 4);
     assert_eq!(submit(&mut s, 4, 3), 10);
-    let leases: Vec<u64> = s.schedule().iter().map(|a| a.lease).collect();
+    let leases: Vec<u64> = s.schedule(0).iter().map(|a| a.lease).collect();
     assert_eq!(leases, vec![500, 501, 502, 503]);
     assert_eq!((s.next_job_id(), s.next_lease()), (11, 504));
     let z = Scheduler::with_seeds(0, 0);
@@ -158,14 +159,14 @@ fn cancel_returns_aborts_and_never_requeues() {
     let mut s = Scheduler::with_seeds(1, 1);
     s.add_worker(1, 2);
     let job = submit(&mut s, 5, 3);
-    let a = s.schedule();
+    let a = s.schedule(0);
     let (aborts, finished) = s.cancel(job).unwrap();
     assert!(finished);
     assert_eq!(aborts.len(), 2);
     for (x, ab) in a.iter().zip(&aborts) {
         assert_eq!((ab.worker, ab.slot, ab.lease), (x.worker, x.slot, x.lease));
     }
-    assert!(s.schedule().is_empty());
+    assert!(s.schedule(0).is_empty());
     assert!(s
         .job(job)
         .unwrap()
@@ -183,7 +184,7 @@ fn cancel_returns_aborts_and_never_requeues() {
         "cancelling again re-reports what is outstanding"
     );
     assert_eq!(
-        s.complete(1, job, a[0].slot, a[0].lease, false),
+        s.complete(1, job, a[0].slot, a[0].lease, false, 0, 0),
         Completion::Released,
         "a failure is not retried"
     );
@@ -191,7 +192,7 @@ fn cancel_returns_aborts_and_never_requeues() {
     s.remove_worker(1);
     s.add_worker(2, 2);
     assert!(
-        s.schedule().is_empty(),
+        s.schedule(0).is_empty(),
         "losing the worker requeues nothing"
     );
     assert!(s.cancel(99).is_none());
@@ -230,7 +231,7 @@ fn restore_rebuilds_state_and_bumps_counters() {
         },
     ];
     let mut s = Scheduler::with_seeds(1, 1);
-    s.restore_job(7, 6, 3, false, &stored).unwrap();
+    s.restore_job(7, 6, 3, false, &stored, None).unwrap();
     let j = s.job(7).unwrap();
     use Status::*;
     assert_eq!(
@@ -241,31 +242,31 @@ fn restore_rebuilds_state_and_bumps_counters() {
     assert!(!j.is_finished());
     assert_eq!((s.next_job_id(), s.next_lease()), (8, 42));
     s.add_worker(1, 8);
-    let a = s.schedule();
+    let a = s.schedule(0);
     assert_eq!(a.len(), 4);
     assert!(a.iter().all(|x| x.lease >= 42));
     // A cancelled job's unfinished tasks come back cancelled.
-    s.restore_job(9, 6, 3, true, &stored).unwrap();
+    s.restore_job(9, 6, 3, true, &stored, None).unwrap();
     assert_eq!(
         s.job(9).unwrap().statuses(),
         vec![Succeeded, Failed, Cancelled, Cancelled, Cancelled, Cancelled]
     );
     assert!(s.job(9).unwrap().is_finished());
     assert!(s
-        .restore_job(9, 1, 3, false, &[])
+        .restore_job(9, 1, 3, false, &[], None)
         .unwrap_err()
         .contains("already exists"));
     assert!(s
-        .restore_job(10, 0, 3, false, &[])
+        .restore_job(10, 0, 3, false, &[], None)
         .unwrap_err()
         .contains("no tasks"));
     assert!(s
-        .restore_job(11, 2, 3, false, &stored)
+        .restore_job(11, 2, 3, false, &stored, None)
         .unwrap_err()
         .contains("out of range"));
     let twice = [stored[0].clone(), stored[0].clone()];
     assert!(s
-        .restore_job(12, 2, 3, false, &twice)
+        .restore_job(12, 2, 3, false, &twice, None)
         .unwrap_err()
         .contains("twice"));
 }
@@ -356,6 +357,7 @@ fn the_disk_image_gives_back_what_a_restore_reads() {
             id: 1,
             tasks: 3,
             max_attempts: 2,
+            service: None,
         },
         Op::Task {
             job: 1,

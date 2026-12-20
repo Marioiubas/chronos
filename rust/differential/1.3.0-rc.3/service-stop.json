@@ -1,0 +1,13 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "service-stop",
+  "model": "computemesh-1.3.0-rc.3",
+  "scenario": "stop",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 2, "slots": 2},
+  "horizon": 400,
+  "workload": [{"at": 5, "service": {"replicas": 2, "health": {"interval": 1, "threshold": 3, "start_period": 2}}}, {"at": 100, "cancel": 1}],
+  "faults": [],
+  "description": "ADR-0053 \u00a74.4, s6: two replicas with health checks, ready by t=100; the service is cancelled at t=100 (cmesh service stop), every replica is aborted, nothing restarts, and the endpoints empty. Real counterpart (E5): cmesh service stop ID --json, then wait."
+}

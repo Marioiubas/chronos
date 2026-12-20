@@ -3,6 +3,10 @@
 //! `github.com/Marioiubas/computemesh` at `4108eea` and run on the Chronos network. It is modeled behavior: a reading of
 //! the source, not the ComputeMesh code, and a run of it is a simulated result, never a measurement of a real system.
 //!
+//! Under `computemesh-1.3.0-rc.3` a scenario may also run services (ADR-0053 E4), read from `101532e`: replicas that
+//! restart after a backoff, health reports, endpoints, and a lease-fenced `replica_status`. Their checks are in
+//! `service_check`, and they appear only in a run that has a service, so a batch run's outputs are unchanged.
+//!
 //! One tick is 250 ms, so every 1.2.1 constant is a whole number of ticks. `n1` is the coordinator; `n2`, `n3`, … are
 //! workers. Client submissions and cancels are inputs at `n1`.
 
@@ -12,8 +16,11 @@ pub mod coordinator;
 pub mod disk;
 pub mod scenario;
 pub mod scheduler;
+pub mod service_check;
 pub mod worker;
 
+#[cfg(test)]
+mod service_tests;
 #[cfg(test)]
 mod tests;
 
@@ -97,6 +104,79 @@ pub const RTO_MAX: i64 = 480;
 /// The coordinator.
 pub const COORDINATOR: NodeId = NodeId::of(1);
 
+// ---- Services (ADR-0053 E4), read from `101532e`: `src/scheduler.rs`, `src/service.rs`, `src/protocol.rs`,
+// `docs/services.md`. Only `computemesh-1.3.0-rc.3` scenarios may submit one.
+
+/// Ticks in one second.
+pub const TICKS_PER_SECOND: i64 = 4;
+/// `protocol::MAX_REPLICAS`.
+pub const MAX_REPLICAS: u32 = 64;
+/// `scheduler::STABLE_RUN`: a replica that ran 60 s or more restarts after the shortest wait.
+pub const STABLE_RUN: i64 = 60 * TICKS_PER_SECOND;
+/// `service::check_health`: a starting replica is checked every second (or at its interval, if shorter).
+pub const STARTING_CHECK: i64 = TICKS_PER_SECOND;
+
+/// `scheduler::restart_backoff`, in ticks: 1 s, 2 s, 4 s, … up to `max_secs` (at least 1 s).
+pub fn restart_backoff(streak: u32, max_secs: u64) -> i64 {
+    let secs = 1u64.checked_shl(streak.min(20)).unwrap_or(u64::MAX);
+    let secs = secs.min(max_secs.max(1)).min(1 << 40);
+    secs as i64 * TICKS_PER_SECOND
+}
+
+/// `protocol::HealthCheck`, in ticks, without the probe itself: the probe's outcome at each check is a fault the
+/// scenario schedules (`health-fail`, `health-pass`), because the probe is worker-local OS behaviour. The probe's
+/// own timeout is not modelled: a probe answers at once.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Health {
+    pub interval: i64,
+    pub threshold: u32,
+    pub start_period: i64,
+}
+
+/// `protocol::ServiceSpec` as the model needs it, plus how each run of a replica behaves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Service {
+    pub replicas: u32,
+    pub max_backoff_secs: u64,
+    pub health: Option<Health>,
+    /// Ticks after which each run exits by itself with a failure (a replica command that exits 1); `None` runs
+    /// until it is killed, stopped, or its worker goes.
+    pub run: Option<i64>,
+}
+
+impl Service {
+    fn fields(&self) -> String {
+        let health = match self.health {
+            None => "-".to_string(),
+            Some(h) => format!("{}/{}/{}", h.interval, h.threshold, h.start_period),
+        };
+        format!(
+            "replicas={}, max_backoff={}, health={health}, run={}",
+            self.replicas,
+            self.max_backoff_secs,
+            self.run.map_or("-".to_string(), |r| r.to_string())
+        )
+    }
+}
+
+/// `protocol::ReplicaState`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum ReplicaState {
+    Starting,
+    Ready,
+    Unhealthy,
+}
+
+impl ReplicaState {
+    pub fn word(self) -> &'static str {
+        match self {
+            ReplicaState::Starting => "starting",
+            ReplicaState::Ready => "ready",
+            ReplicaState::Unhealthy => "unhealthy",
+        }
+    }
+}
+
 /// The protocol: one body type for frames and inputs, one note type.
 #[derive(Debug)]
 pub struct ComputeMesh;
@@ -137,6 +217,29 @@ pub enum Msg {
         lease: u64,
         success: bool,
     },
+    /// An `Assign` whose task spec carries a service (E4).
+    AssignReplica {
+        job: u64,
+        slot: usize,
+        attempt: u32,
+        lease: u64,
+        service: Service,
+    },
+    /// `Msg::ReplicaStatus`: the port is not modelled; a replica's endpoint is its lease.
+    ReplicaStatus {
+        job: u64,
+        slot: usize,
+        lease: u64,
+        state: ReplicaState,
+    },
+    /// A replica's `TaskDone`, with the run's duration in ticks (`TaskResult::duration_ms`).
+    ReplicaDone {
+        job: u64,
+        slot: usize,
+        lease: u64,
+        success: bool,
+        ran: i64,
+    },
 }
 
 impl Msg {
@@ -148,6 +251,9 @@ impl Msg {
             Msg::Abort { .. } => "Abort",
             Msg::Heartbeat { .. } => "Heartbeat",
             Msg::TaskDone { .. } => "TaskDone",
+            Msg::AssignReplica { .. } => "AssignReplica",
+            Msg::ReplicaStatus { .. } => "ReplicaStatus",
+            Msg::ReplicaDone { .. } => "ReplicaDone",
         }
     }
 
@@ -176,6 +282,32 @@ impl Msg {
                     "job={job}, slot={slot}, attempt={attempt}, lease={lease}, success={success}"
                 )
             }
+            Msg::AssignReplica {
+                job,
+                slot,
+                attempt,
+                lease,
+                service,
+            } => format!(
+                "job={job}, slot={slot}, attempt={attempt}, lease={lease}, {}",
+                service.fields()
+            ),
+            Msg::ReplicaStatus {
+                job,
+                slot,
+                lease,
+                state,
+            } => format!(
+                "job={job}, slot={slot}, lease={lease}, state={}",
+                state.word()
+            ),
+            Msg::ReplicaDone {
+                job,
+                slot,
+                lease,
+                success,
+                ran,
+            } => format!("job={job}, slot={slot}, lease={lease}, success={success}, ran={ran}"),
         }
     }
 }
@@ -201,6 +333,10 @@ pub enum Body {
     Cancel { job: u64 },
     /// The operating system closed every connection to `peer`, whose process died (modeled from the fault schedule).
     Eof { peer: NodeId },
+    /// A client's `cmesh service run`, at the coordinator (E4).
+    SubmitService { service: Service },
+    /// The process of replica `(job, slot)` dies (`kill -9`), at every worker; the one running it notices.
+    ReplicaExit { job: u64, slot: usize },
 }
 
 impl fmt::Display for Body {
@@ -227,6 +363,8 @@ impl fmt::Display for Body {
             }
             Body::Cancel { job } => write!(f, "Cancel[job={job}]"),
             Body::Eof { peer } => write!(f, "Eof[peer={peer}]"),
+            Body::SubmitService { service } => write!(f, "SubmitService[{}]", service.fields()),
+            Body::ReplicaExit { job, slot } => write!(f, "ReplicaExit[job={job}, slot={slot}]"),
         }
     }
 }
@@ -406,6 +544,29 @@ pub enum Note {
         owner: String,
         lease: u64,
     },
+    /// `cmesh service run`'s submission, acknowledged after its commit (E4).
+    ServiceSubmitted {
+        job: u64,
+        service: Service,
+    },
+    /// A `ReplicaStatus` received, and whether its lease fence let it through.
+    ReplicaReported {
+        job: u64,
+        slot: usize,
+        lease: u64,
+        worker: u64,
+        state: ReplicaState,
+        accepted: bool,
+    },
+    /// What `cmesh service list --json` would show, recorded whenever it changes: the replicas, the ready count,
+    /// `restarts` (the sum of the replicas' attempts, as `Job::view` computes it), and the endpoints, as leases.
+    ServiceView {
+        job: u64,
+        replicas: u32,
+        ready: u32,
+        restarts: u32,
+        endpoints: Vec<u64>,
+    },
     // A worker.
     Connected {
         conn: u32,
@@ -427,6 +588,21 @@ pub enum Note {
         slot: usize,
         lease: u64,
         how: &'static str,
+    },
+    /// A replica's run started; `until` is when it exits by itself, if it does.
+    ReplicaStarted {
+        job: u64,
+        slot: usize,
+        lease: u64,
+        attempt: u32,
+        until: Option<i64>,
+    },
+    /// A `ReplicaStatus` sent.
+    ReplicaHealth {
+        job: u64,
+        slot: usize,
+        lease: u64,
+        state: ReplicaState,
     },
 }
 
@@ -512,6 +688,29 @@ impl fmt::Display for Note {
             Note::TaskEnded { job, slot, lease, how } => {
                 write!(f, "TaskEnded[job={job}, slot={slot}, lease={lease}, how={how}]")
             }
+            Note::ServiceSubmitted { job, service } => {
+                write!(f, "ServiceSubmitted[job={job}, {}]", service.fields())
+            }
+            Note::ReplicaReported { job, slot, lease, worker, state, accepted } => write!(
+                f,
+                "ReplicaReported[job={job}, slot={slot}, lease={lease}, worker={worker}, state={}, accepted={accepted}]",
+                state.word()
+            ),
+            Note::ServiceView { job, replicas, ready, restarts, endpoints } => write!(
+                f,
+                "ServiceView[job={job}, ready={ready}/{replicas}, restarts={restarts}, endpoints=[{}]]",
+                list(endpoints)
+            ),
+            Note::ReplicaStarted { job, slot, lease, attempt, until } => write!(
+                f,
+                "ReplicaStarted[job={job}, slot={slot}, lease={lease}, attempt={attempt}, until={}]",
+                until.map_or("-".to_string(), |u| u.to_string())
+            ),
+            Note::ReplicaHealth { job, slot, lease, state } => write!(
+                f,
+                "ReplicaHealth[job={job}, slot={slot}, lease={lease}, state={}]",
+                state.word()
+            ),
         }
     }
 }

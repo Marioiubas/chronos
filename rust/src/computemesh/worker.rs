@@ -2,11 +2,16 @@
 //! every 3 s, give up on a coordinator silent for 20 s, run each assigned task for a drawn time, abort on
 //! `(job, slot, lease)`, kill every task when the session ends, and reconnect after a backoff of 0.5 s doubling to
 //! 10 s (reset to 0.5 s after a session that was established).
+//!
+//! Service replicas (ADR-0053 E4, `src/service.rs` at `101532e`): a replica runs until it is killed, aborted, its
+//! session ends, or its own run time (if any) is up; `check_health` reports Starting, then Ready after a passing
+//! probe, Unhealthy after a failing one while Ready, and kills the replica after `threshold` failures in a row.
+//! Failures while starting inside the start period are ignored. Probe outcomes come from the fault schedule.
 
 use super::connection::Link;
 use super::{
-    Body, ComputeMesh, Config, Msg, Note, BACKOFF_FIRST, BACKOFF_MAX, COORDINATOR, WELCOME_WAIT,
-    WORKER_HEARTBEAT, WORKER_IDLE,
+    Body, ComputeMesh, Config, Msg, Note, ReplicaState, Service, BACKOFF_FIRST, BACKOFF_MAX,
+    COORDINATOR, STARTING_CHECK, WELCOME_WAIT, WORKER_HEARTBEAT, WORKER_IDLE,
 };
 use crate::error::Result;
 use crate::network::{Message, NodeBehavior, NodeContext};
@@ -24,6 +29,33 @@ type Ctx<'a, 'b> = &'a mut NodeContext<'b, ComputeMesh>;
 /// `(job, slot, lease)`, as the worker keys its running tasks.
 type TaskKey = (u64, usize, u64);
 
+/// A probe outcome from the fault schedule: from tick `at`, probes of replica `(job, slot)` pass or fail.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Probe {
+    pub at: i64,
+    pub job: u64,
+    pub slot: usize,
+    pub pass: bool,
+}
+
+/// Whether a probe of `(job, slot)` at `now` passes: the latest scheduled outcome at or before `now`, else a pass.
+pub fn probe_passes(probes: &[Probe], now: i64, job: u64, slot: usize) -> bool {
+    probes
+        .iter()
+        .filter(|p| p.job == job && p.slot == slot && p.at <= now)
+        .max_by_key(|p| p.at)
+        .is_none_or(|p| p.pass)
+}
+
+/// A running replica, as `service.rs` tracks it.
+#[derive(Debug, Clone)]
+struct Replica {
+    started: i64,
+    state: ReplicaState,
+    fails: u32,
+    service: Service,
+}
+
 enum State {
     /// Waiting for the reconnect timer.
     Idle,
@@ -34,6 +66,7 @@ enum State {
         link: Link,
         last_inbound: i64,
         tasks: BTreeMap<TaskKey, bool>,
+        replicas: BTreeMap<TaskKey, Replica>,
     },
 }
 
@@ -41,6 +74,7 @@ pub struct WorkerNode {
     config: Rc<Config>,
     /// Ticks `[start, end)` when the coordinator's process is down on a machine that is up: a connection is refused.
     refusals: Rc<Vec<(i64, i64)>>,
+    probes: Rc<Vec<Probe>>,
     next_conn: u32,
     backoff: i64,
     rto_armed: bool,
@@ -48,10 +82,15 @@ pub struct WorkerNode {
 }
 
 impl WorkerNode {
-    pub fn new(config: Rc<Config>, refusals: Rc<Vec<(i64, i64)>>) -> WorkerNode {
+    pub fn new(
+        config: Rc<Config>,
+        refusals: Rc<Vec<(i64, i64)>>,
+        probes: Rc<Vec<Probe>>,
+    ) -> WorkerNode {
         WorkerNode {
             config,
             refusals,
+            probes,
             next_conn: 0,
             backoff: BACKOFF_FIRST,
             rto_armed: false,
@@ -124,12 +163,28 @@ impl WorkerNode {
     /// An established session ended: every task is killed, and the backoff starts over.
     fn session_lost(&mut self, ctx: Ctx, reason: &'static str) -> Result<()> {
         let state = std::mem::replace(&mut self.state, State::Idle);
-        let State::Session { link, tasks, .. } = state else {
+        let State::Session {
+            link,
+            tasks,
+            replicas,
+            ..
+        } = state
+        else {
             self.state = state;
             return self.attempt_failed(ctx);
         };
         for (job, slot, lease) in tasks.into_keys() {
             ctx.cancel_timer(&task_timer(job, slot, lease))?;
+            ctx.observe(Note::TaskEnded {
+                job,
+                slot,
+                lease,
+                how: "killed",
+            });
+        }
+        for (job, slot, lease) in replicas.into_keys() {
+            ctx.cancel_timer(&task_timer(job, slot, lease))?;
+            ctx.cancel_timer(&probe_timer(job, slot, lease))?;
             ctx.observe(Note::TaskEnded {
                 job,
                 slot,
@@ -153,6 +208,7 @@ impl WorkerNode {
         let State::Session {
             last_inbound,
             tasks,
+            replicas,
             ..
         } = &self.state
         else {
@@ -161,7 +217,7 @@ impl WorkerNode {
         if now - *last_inbound > WORKER_IDLE {
             return self.session_lost(ctx, "idle");
         }
-        let running = tasks.len() as u32;
+        let running = (tasks.len() + replicas.len()) as u32;
         self.transmit(ctx, Msg::Heartbeat { running })?;
         ctx.start_timer(HEARTBEAT, WORKER_HEARTBEAT)
     }
@@ -185,6 +241,7 @@ impl WorkerNode {
                     link,
                     last_inbound: now,
                     tasks: BTreeMap::new(),
+                    replicas: BTreeMap::new(),
                 };
                 // A tokio interval's first tick is immediate.
                 self.heartbeat(ctx)
@@ -192,10 +249,59 @@ impl WorkerNode {
             State::Session {
                 last_inbound,
                 tasks,
+                replicas,
                 ..
             } => {
                 *last_inbound = now;
                 match msg {
+                    Msg::AssignReplica {
+                        job,
+                        slot,
+                        attempt,
+                        lease,
+                        service,
+                    } => {
+                        let until = service.run.map(|r| now + r);
+                        replicas.insert(
+                            (job, slot, lease),
+                            Replica {
+                                started: now,
+                                state: ReplicaState::Starting,
+                                fails: 0,
+                                service,
+                            },
+                        );
+                        if let Some(run) = service.run {
+                            ctx.start_timer(&task_timer(job, slot, lease), run)?;
+                        }
+                        ctx.observe(Note::ReplicaStarted {
+                            job,
+                            slot,
+                            lease,
+                            attempt,
+                            until,
+                        });
+                        match service.health {
+                            None => {
+                                if let Some(r) = replicas.get_mut(&(job, slot, lease)) {
+                                    r.state = ReplicaState::Ready;
+                                }
+                                self.report(ctx, job, slot, lease, ReplicaState::Ready)
+                            }
+                            Some(h) => {
+                                ctx.start_timer(
+                                    &probe_timer(job, slot, lease),
+                                    h.interval.min(STARTING_CHECK),
+                                )?;
+                                self.report(ctx, job, slot, lease, ReplicaState::Starting)
+                            }
+                        }
+                    }
+                    Msg::Abort { job, slot, lease }
+                        if replicas.contains_key(&(job, slot, lease)) =>
+                    {
+                        self.end_replica(ctx, (job, slot, lease), "aborted")
+                    }
                     Msg::Assign {
                         job,
                         slot,
@@ -245,7 +351,115 @@ impl WorkerNode {
         }
     }
 
+    /// A `ReplicaStatus` sent, and noted.
+    fn report(
+        &mut self,
+        ctx: Ctx,
+        job: u64,
+        slot: usize,
+        lease: u64,
+        state: ReplicaState,
+    ) -> Result<()> {
+        ctx.observe(Note::ReplicaHealth {
+            job,
+            slot,
+            lease,
+            state,
+        });
+        self.transmit(
+            ctx,
+            Msg::ReplicaStatus {
+                job,
+                slot,
+                lease,
+                state,
+            },
+        )
+    }
+
+    /// A replica's process is gone (`how`): its timers stop and its result goes to the coordinator, with how
+    /// long it ran.
+    fn end_replica(&mut self, ctx: Ctx, key: TaskKey, how: &'static str) -> Result<()> {
+        let now = Self::now(ctx)?;
+        let State::Session { replicas, .. } = &mut self.state else {
+            return Ok(());
+        };
+        let Some(replica) = replicas.remove(&key) else {
+            return Ok(());
+        };
+        let (job, slot, lease) = key;
+        ctx.cancel_timer(&task_timer(job, slot, lease))?;
+        ctx.cancel_timer(&probe_timer(job, slot, lease))?;
+        ctx.observe(Note::TaskEnded {
+            job,
+            slot,
+            lease,
+            how,
+        });
+        self.transmit(
+            ctx,
+            Msg::ReplicaDone {
+                job,
+                slot,
+                lease,
+                success: false,
+                ran: now - replica.started,
+            },
+        )
+    }
+
+    /// `check_health`: one probe of a replica, and the next one armed unless the replica is killed.
+    fn probe(&mut self, ctx: Ctx, key: TaskKey) -> Result<()> {
+        let now = Self::now(ctx)?;
+        let (job, slot, lease) = key;
+        let pass = probe_passes(&self.probes, now, job, slot);
+        let State::Session { replicas, .. } = &mut self.state else {
+            return Ok(());
+        };
+        let Some(r) = replicas.get_mut(&key) else {
+            return Ok(());
+        };
+        let Some(health) = r.service.health else {
+            return Ok(());
+        };
+        let mut report = None;
+        let mut kill = false;
+        if pass {
+            r.fails = 0;
+            if r.state != ReplicaState::Ready {
+                r.state = ReplicaState::Ready;
+                report = Some(ReplicaState::Ready);
+            }
+        } else if r.state == ReplicaState::Starting && now - r.started < health.start_period {
+            // A failure inside the start period does not count.
+        } else {
+            r.fails += 1;
+            if r.state == ReplicaState::Ready {
+                r.state = ReplicaState::Unhealthy;
+                report = Some(ReplicaState::Unhealthy);
+            }
+            kill = r.fails >= health.threshold.max(1);
+        }
+        let next = if r.state == ReplicaState::Starting {
+            health.interval.min(STARTING_CHECK)
+        } else {
+            health.interval
+        };
+        if let Some(state) = report {
+            self.report(ctx, job, slot, lease, state)?;
+        }
+        if kill {
+            return self.end_replica(ctx, key, "unhealthy");
+        }
+        ctx.start_timer(&probe_timer(job, slot, lease), next.max(1))
+    }
+
     fn task_done(&mut self, ctx: Ctx, job: u64, slot: usize, lease: u64) -> Result<()> {
+        if let State::Session { replicas, .. } = &self.state {
+            if replicas.contains_key(&(job, slot, lease)) {
+                return self.end_replica(ctx, (job, slot, lease), "failed");
+            }
+        }
         let State::Session { tasks, .. } = &mut self.state else {
             return Ok(());
         };
@@ -283,8 +497,12 @@ fn task_timer(job: u64, slot: usize, lease: u64) -> String {
     format!("task:{job}:{slot}:{lease}")
 }
 
-fn parse_task_timer(name: &str) -> Option<TaskKey> {
-    let mut parts = name.strip_prefix("task:")?.split(':');
+fn probe_timer(job: u64, slot: usize, lease: u64) -> String {
+    format!("probe:{job}:{slot}:{lease}")
+}
+
+fn parse_key(name: &str, prefix: &str) -> Option<TaskKey> {
+    let mut parts = name.strip_prefix(prefix)?.split(':');
     let job = parts.next()?.parse().ok()?;
     let slot = parts.next()?.parse().ok()?;
     let lease = parts.next()?.parse().ok()?;
@@ -376,10 +594,15 @@ impl NodeBehavior<ComputeMesh> for WorkerNode {
                 self.rto_armed = true;
                 ctx.start_timer(RTO, rto)
             }
-            other => match parse_task_timer(other) {
-                Some((job, slot, lease)) => self.task_done(ctx, job, slot, lease),
-                None => Ok(()),
-            },
+            other => {
+                if let Some((job, slot, lease)) = parse_key(other, "task:") {
+                    return self.task_done(ctx, job, slot, lease);
+                }
+                match parse_key(other, "probe:") {
+                    Some(key) => self.probe(ctx, key),
+                    None => Ok(()),
+                }
+            }
         }
     }
 
@@ -387,6 +610,19 @@ impl NodeBehavior<ComputeMesh> for WorkerNode {
         match input {
             Body::Eof { peer } if *peer == COORDINATOR && self.current_conn().is_some() => {
                 self.session_lost(ctx, "eof")
+            }
+            Body::ReplicaExit { job, slot } => {
+                let key = match &self.state {
+                    State::Session { replicas, .. } => replicas
+                        .keys()
+                        .find(|k| k.0 == *job && k.1 == *slot)
+                        .copied(),
+                    _ => None,
+                };
+                match key {
+                    Some(key) => self.end_replica(ctx, key, "exited"),
+                    None => Ok(()),
+                }
             }
             _ => Ok(()),
         }

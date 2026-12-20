@@ -128,6 +128,9 @@ pub fn outcome(trace: &[TraceEvent<ComputeMesh>]) -> String {
             Note::Submitted { job, tasks, .. } => {
                 sizes.insert(*job, *tasks as usize);
             }
+            Note::ServiceSubmitted { job, service } => {
+                sizes.insert(*job, service.replicas as usize);
+            }
             Note::Cancelled { job } => {
                 let n = sizes.get(job).copied().unwrap_or(0);
                 for slot in 0..n {

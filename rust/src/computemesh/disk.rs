@@ -3,7 +3,7 @@
 //! length, of the rest, as SQLite's WAL with `synchronous=NORMAL` may. With `synchronous=FULL` every commit is synced.
 
 use super::scheduler::RestoredTask;
-use super::{LastResult, Status};
+use super::{LastResult, Service, Status};
 use std::collections::BTreeMap;
 
 /// One storage operation (`src/storage.rs`'s `Op`), reduced to what the model stores.
@@ -15,6 +15,8 @@ pub enum Op {
         id: u64,
         tasks: usize,
         max_attempts: u32,
+        /// The service spec of a service job (ADR-0053 E4), none for a batch job.
+        service: Option<Service>,
     },
     /// A task row; a running task is stored as pending.
     Task {
@@ -34,6 +36,7 @@ pub enum Op {
 pub struct JobRow {
     pub tasks: usize,
     pub max_attempts: u32,
+    pub service: Option<Service>,
     pub cancelled: bool,
     pub finished: bool,
     pub rows: BTreeMap<usize, RestoredTask>,
@@ -124,12 +127,14 @@ impl Disk {
                     id,
                     tasks,
                     max_attempts,
+                    service,
                 } => {
                     image.jobs.insert(
                         *id,
                         JobRow {
                             tasks: *tasks,
                             max_attempts: *max_attempts,
+                            service: *service,
                             cancelled: false,
                             finished: false,
                             rows: BTreeMap::new(),
