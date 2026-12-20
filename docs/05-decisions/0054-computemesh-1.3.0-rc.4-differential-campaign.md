@@ -155,6 +155,32 @@ Against s3:
   prediction. If a successor candidate carries the fix, it gets its own pin
   (F1's procedure), and s3 is tested as the documentation of that candidate
   states it.
+- **The owner's decision (2026-12-20): "Keep the bound."** From 1.3.0-rc.5
+  onward (`rc/1.3` at `7dfe920`, not frozen yet), ComputeMesh documents
+  `restarts` as committed starts of a replica after its first. Its docs are
+  `failure-semantics.md` ("Service replica starts and restarts"),
+  `json-output.md`, `services.md` and the CM13-04 design note. Per replica the
+  documented contract is:
+  - `restarts ≥ starts − 1` always;
+  - `restarts ≤ starts − 1 + k`, where `k` counts the coordinator crashes and
+    worker losses that fell between a start record committing and the worker
+    spawning the process.
+
+  What follows for Chronos:
+  - **rc.4 keeps the equality.** Its oracle is unchanged, because the
+    equality is what rc.4's documentation says. CM13-04 remains a real rc.4
+    defect, triage kind 4.
+  - **rc.5 gets the bound.** A model of rc.5, once it is frozen and pinned by
+    F1's procedure, checks the bound as `s3b-restart-bound` and never uses the
+    equality. `k` is counted from the trace (start-record commits and
+    crashes or losses before the worker's `TaskStarted`), never from the
+    coordinator's counters.
+  - **Nothing earlier changes.** No earlier pin, prediction or observation is
+    altered.
+  - **The kind-5 gap is closed.** For rc.5 the documentation now states the
+    overcount, so it is no longer a divergence there. For rc.4 the
+    overcount question never arises, because rc.4 has no commit-before-spawn
+    ordering.
 
 ### 4. The areas, in the review's order
 
@@ -276,11 +302,8 @@ runs agree:
 
 ## Questions for the owner
 
-1. **Which count is intended?**
-   - For #18: is `restarts` meant to count replica starts after the first, as
-     rc.4's docs say (an equality)?
-   - Or committed dispatches after the first, as #18's note says (`≥`, overcount
-     allowed)?
+1. ~~**Which count is intended?**~~ Answered 2026-12-20: "Keep the bound", from
+   rc.5 on; rc.4 keeps the equality it documents (§3).
 2. **Where should Linux runs come from** for F5: a cloud session, CI, or a host
    you name?
 3. **ADR-0053's Q2 to Q5 carry over.** Q1 is answered by the review: a
