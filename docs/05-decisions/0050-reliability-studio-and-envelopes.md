@@ -173,3 +173,10 @@ refusals.
   simulations; a source filter in posture is a question for IntelligenceOS.
 - IntelligenceOS's well-known source list has no `chronos`; the envelope
   accepts any valid name, so nothing there needs to change for ingest.
+- **Followed by [ADR-0051](0051-shared-simulation-evidence-contract.md)
+  (2026-12-20):** the owner answered the open questions. The envelope's
+  canonical definition is the shared contract
+  `chronos.simulation-evidence/1` in IntelligenceOS's `contracts/`, pinned by
+  digest, with Chronos as semantic owner. A posture correction that puts
+  contract-valid simulation records in their own group is proposed there as a
+  draft pull request, not merged.

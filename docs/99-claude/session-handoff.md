@@ -3,7 +3,7 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-12-19
+updated: 2026-12-20
 tags: [chronos]
 ---
 
@@ -124,8 +124,16 @@ in the session) and added `rust/src/envelope/` and `envelope MANIFEST|DIR OUT
 `scenario`, `explore`, and `minimize` bundles, plus the root
 `RELIABILITY_STUDIO_SPEC.md`. `intelos` was built in the scratchpad only, like
 CodeProof; it is not a dependency. **ADR-0045's milestones I1–I6 are done.**
-Nothing further is planned without the owner: the open questions are in the
-integration document §9 and the specification §6.
+The owner answered those questions on 2026-12-20
+([ADR-0051](../05-decisions/0051-shared-simulation-evidence-contract.md),
+[journal](../07-journal/2026-12-20-intelligenceos-posture-groups.md)). The
+envelope's canonical schema is now IntelligenceOS's shared contract
+`chronos.simulation-evidence/1` (schema SHA-256 `e207f64b…8cfe`), and Chronos
+keeps no copy. The posture-group correction is the **draft** pull request
+Marioiubas/intelligenceos#12 (branch `claude/posture-evidence-groups`). Do not
+merge, deploy, or mark it ready. Chronos code is unchanged. The licence stays
+rights-reserved, Rust stays std only, and no CI acceptance is claimed until both
+jobs run and pass.
 CI has a second job, `rust-port`; every recent GitHub run never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a

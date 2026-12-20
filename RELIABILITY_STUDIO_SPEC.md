@@ -231,3 +231,24 @@ An implementation in the Studio meets this specification when, at least:
      aside or group it, or the practice that designed counterexamples are
      ingested as contracts (`expect=detected`) or into a workspace kept for
      simulations. Until then, operators should follow that practice.
+
+  **Answered 2026-12-20 by the owner
+  ([ADR-0051](docs/05-decisions/0051-shared-simulation-evidence-contract.md)):**
+  1. Yes. `chronos` is added as a well-known source and to the Studio
+     capability register. It keeps its research maturity: ledger access is
+     marked live, the run, timeline, topology, exploration, and minimization
+     views are marked bridge (blocked on their own milestone), and replay and
+     editor are marked design-only.
+  2. In `intelligenceos/contracts/`. The envelope's canonical schema,
+     semantics, and fixtures are `contracts/chronos/simulation-evidence/1/`,
+     pinned by digest. This file describes the fields in prose and keeps no
+     schema copy. The other formats move only when something consumes them.
+  3. Deferred: the views and an artifact store are their own reviewed
+     milestone.
+  4. Proposed in a draft IntelligenceOS pull request, not merged. Records that
+     satisfy the contract get their own `simulation` group and verdict. The
+     workspace verdict covers operational evidence only, and an empty
+     operational group is inconclusive. `gate -r chronos` still requires
+     simulations explicitly. A record that claims the contract and breaks it
+     stays operational and never passes. Until it is merged, the practice
+     above still applies.

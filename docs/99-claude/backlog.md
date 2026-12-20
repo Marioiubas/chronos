@@ -382,6 +382,15 @@ plans record.
     IntelligenceOS's maintainers, not Chronos work: the Rehearsal views, a
     `chronos` engine in the capability register, and a way for posture to set
     simulation records aside.
+  - [x] Owner's answers recorded and the shared contract
+    `chronos.simulation-evidence/1` proposed
+    ([ADR-0051](../05-decisions/0051-shared-simulation-evidence-contract.md)).
+  - [ ] Review of the draft IntelligenceOS pull request
+    Marioiubas/intelligenceos#12 (posture groups, contracts, `chronos`
+    registration). This is owner and maintainer work; an agent does not merge
+    it.
+  - [ ] Later, as its own reviewed milestone: the Reliability Studio views and
+    an artifact store.
 
 ## Open owner and course items
 
@@ -391,6 +400,6 @@ plans record.
   including the AI-assistance slide, using the [rehearsal checklist](../10-presentation/rehearsal-checklist.md).
 - [ ] Confirm the course's Java/dependency/AI rules before formal submission.
 - [ ] Run the laboratory on a real desktop display (only Xvfb has been used so far).
-- [ ] Choose an original-code license before public licensing/reuse.
+- [ ] Choose an original-code license before public licensing/reuse (2026-12-20: the owner keeps Chronos private and proprietary for now; no licence without further approval).
 - [ ] Verify requested Claude model availability in the user's own environment
   (reported in session chat 2026-10-20; model identifiers are not recorded here).

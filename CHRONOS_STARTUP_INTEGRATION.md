@@ -357,3 +357,21 @@ I6 is done: [ADR-0050](docs/05-decisions/0050-reliability-studio-and-envelopes.m
    snapshots read. The Chronos model is written from reading their source,
    with no code copied. Chronos's `LICENSE` says "project licensing pending"
    (all rights reserved), so the choice is yours. Nothing here changes it.
+
+**Answered 2026-12-20 by the owner
+([ADR-0051](docs/05-decisions/0051-shared-simulation-evidence-contract.md)):**
+
+1. **CI.** The owner will address the billing block. Independent CI
+   acceptance is not claimed until both the Java and the Rust job actually
+   run and pass.
+2. **Dependencies.** The standard-library-only rule stays. An exception needs
+   an ADR with measured benefits, a dependency review, and its
+   reproducibility implications.
+3. **Shared contracts.** `intelligenceos/contracts/` is approved. The
+   envelope is its first contract, `chronos.simulation-evidence/1`. Chronos
+   is producer and semantic owner, and no duplicate canonical schema is kept
+   here. Acceptance contracts and authoritative release pins stay with
+   Noetform Assurance.
+4. **Licensing.** Chronos stays private and proprietary, and the
+   rights-reserved notice is unchanged. No open-source licence is applied
+   without further approval.

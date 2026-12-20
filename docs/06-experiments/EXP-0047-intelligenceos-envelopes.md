@@ -146,3 +146,12 @@ explorations.
   `intelos init ws`.
 - **2026-12-20, this record.** `5469d43`, clean tree, Rust 1.97.0, Linux, and
   `intelos` at `cc06e28`. Results as tabled.
+- **2026-12-20, follow-up (not a re-run of this record).** The posture finding
+  led to [ADR-0051](../05-decisions/0051-shared-simulation-evidence-contract.md).
+  IntelligenceOS's draft pull request reproduces this experiment's ledger in
+  its own tests, through the library and through the `intelos` binary. With
+  that change, the workspace verdict is operational-only: it is inconclusive
+  when there is no operational evidence. The `power-later-torn` failure stays
+  a FAIL in the simulation group, and `gate -r chronos` still exits 1. The
+  results tabled above describe IntelligenceOS at `cc06e28` and remain its
+  released behaviour until that pull request is reviewed and merged.

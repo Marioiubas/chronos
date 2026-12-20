@@ -85,6 +85,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-20 — I4: CodeProof acceptance reports and regression contracts](2026-12-20-i4-codeproof-acceptance.md)
 - [2026-12-20 — I5: bounded fault exploration, minimization, and a fault benchmark suite](2026-12-20-i5-fault-exploration.md)
 - [2026-12-20 — I6: the Reliability Studio specification and IntelligenceOS envelopes](2026-12-20-i6-reliability-studio.md)
+- [2026-12-20 — Owner's answers: a shared simulation-evidence contract and posture groups](2026-12-20-intelligenceos-posture-groups.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

@@ -134,8 +134,13 @@ tags: [chronos]
     views over those records and the bundles' files; no Studio code was
     written. A simulation that fails by design makes a workspace's posture
     FAIL, an open question for IntelligenceOS.
-  - The milestones of ADR-0045 are done. What comes next is the owner's
-    choice (see the integration document's questions).
+  - The milestones of ADR-0045 are done. The owner answered the open
+    questions ([ADR-0051](../05-decisions/0051-shared-simulation-evidence-contract.md)).
+    The envelope's canonical definition is IntelligenceOS's shared contract
+    `chronos.simulation-evidence/1`, pinned by digest. A posture correction,
+    which puts simulations in their own group and makes the workspace verdict
+    operational-only, is a draft IntelligenceOS pull request, not merged.
+    Chronos's code is unchanged.
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.
