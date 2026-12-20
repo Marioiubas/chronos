@@ -44,6 +44,12 @@ pub const CSV_KINDS: [&str; 9] = [
 ];
 /// A chart file. Its content digest is the whole file's.
 pub const PNG_KINDS: [&str; 2] = ["bar-chart", "line-chart"];
+/// A `chronos-run/1` file with its trace (ADR-0046). Its content digest leaves out the provenance line and the seal,
+/// the two lines that name the build, so that it is a result independent of the build as a table's rows are.
+pub const RUN_FILE_KIND: &str = "run-file";
+/// JSON files of a scenario bundle (ADR-0046): the trace as JSON lines, and the invariant report. Their content
+/// digest is the whole file's.
+pub const JSON_KINDS: [&str; 2] = ["trace-json-lines", "invariant-report"];
 
 /// One file of a bundle.
 #[derive(Debug, Clone)]
@@ -59,8 +65,27 @@ pub struct Artifact {
 impl Artifact {
     /// The digest of its content independent of the build: below the provenance line for a table, the file for a chart.
     pub fn result_digest(&self) -> String {
-        sha256::hex_digest(body(self.kind, &self.content))
+        sha256::hex_digest(&result_bytes(self.kind, &self.content))
     }
+}
+
+/// The bytes an artifact's result digest covers: [`body`], or for a run file every line but its provenance line and
+/// its seal.
+pub fn result_bytes<'a>(kind: &str, content: &'a [u8]) -> std::borrow::Cow<'a, [u8]> {
+    if kind != RUN_FILE_KIND {
+        return std::borrow::Cow::Borrowed(body(kind, content));
+    }
+    let lines: Vec<&[u8]> = content.split_inclusive(|b| *b == b'\n').collect();
+    let last = lines.len().saturating_sub(1);
+    let mut kept = Vec::with_capacity(content.len());
+    for (i, line) in lines.iter().enumerate() {
+        let provenance = i == 2 && line.starts_with(b"provenance ");
+        let seal = i == last && line.starts_with(b"sha256 ");
+        if !provenance && !seal {
+            kept.extend_from_slice(line);
+        }
+    }
+    std::borrow::Cow::Owned(kept)
 }
 
 /// The part of a file that is the result: a table without its first (provenance) line, or a chart as a whole.

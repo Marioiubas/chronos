@@ -77,6 +77,23 @@ A file Rust writes differs from Java's for the same run only in its provenance l
 (`java=rust-RELEASE`), and its final SHA-256 ([ADR-0043](../docs/05-decisions/0043-rust-run-files.md)). The SHA-256
 detects a changed file; it signs nothing.
 
+## Scenario files and JSON reports (IntelligenceOS I2)
+
+```sh
+rust/target/release/chronos scenario rust/scenarios/prevote-lossy.json build/s     # 0: every invariant held
+rust/target/release/chronos scenario rust/scenarios/power-later-torn.json build/s  # 1: one was violated, by design
+rust/target/release/chronos verify-evidence build/s                                  # checks all three files per run
+rust/target/release/chronos replay build/s/prevote-lossy.run                         # the run file replays
+```
+
+A `chronos-scenario/1` file names one run in JSON: a catalog scenario or `script:FILE`, a seed, conditions, and
+optionally a plan's cluster line ([ADR-0046](../docs/05-decisions/0046-scenario-interface-and-reports.md)). Each run
+writes its `chronos-run/1` file, its trace as `chronos-trace-json/1` lines (each with its exact `chronos-trace/4`
+line), a `chronos-invariants/1` report with 19 invariant families (`pass`, `fail`, or `not_exercised`, Java's
+messages classified, never reworded), and a `chronos-evidence/1` manifest. Every output is a simulated result about
+one seeded run of the educational Raft: evidence, not proof, and not a measurement. This command is Rust's own; Java
+has none.
+
 ## Render and the terminal laboratory (R28)
 
 ```sh

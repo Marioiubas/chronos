@@ -296,7 +296,7 @@ private and not changed from here.
 | P0 | Complete Rust parity with Java | R1–R28; I1 | **done** (implementation test, `f3f89e2`) |
 | P0 | Preserve reproducible traces and fixtures | all | **holding**: no Java fixture or dataset changed |
 | P0 | Fix Rust-port CI failures | I1 | **blocked on the owner**: billing; no test failure exists |
-| P1 | Versioned scenario and trace interfaces | I2 | planned |
+| P1 | Versioned scenario and trace interfaces | I2 | **done** (implementation test; [ADR-0046](docs/05-decisions/0046-scenario-interface-and-reports.md)) |
 | P1 | ComputeMesh lease and coordinator model | I3 | planned |
 | P1 | CodeProof invariant and evidence integration | I4 | planned |
 | P1 | Automated fault-schedule generation | I5 | planned |

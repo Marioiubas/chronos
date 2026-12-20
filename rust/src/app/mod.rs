@@ -40,6 +40,9 @@ pub mod report;
 mod report_tests;
 pub mod run_commands;
 pub mod run_file;
+pub mod scenario_run;
+#[cfg(test)]
+mod scenario_run_tests;
 pub mod sessions;
 pub mod stale_leader;
 pub mod stale_read;

@@ -89,14 +89,19 @@ tags: [chronos]
 - **IntelligenceOS reliability engine**
   ([ADR-0045](../05-decisions/0045-intelligenceos-reliability-engine.md),
   [integration document](../../CHRONOS_STARTUP_INTEGRATION.md)): I1 done
-  (2026-12-19).
+  (2026-12-19), I2 done (2026-12-20).
   - The whole port was re-verified at `f3f89e2`
     ([parity verification report](../06-experiments/rust-parity-verification.md)).
   - ComputeMesh 1.2.1 and CodeProof 0.34.0 were read from source
     ([ComputeMesh protocol](../02-architecture/computemesh-1.2.1-protocol.md)).
   - Every result is to name its evidence class.
-  - Next is I2: a versioned scenario interface and JSON trace and invariant
-    reports. Then I3 (ComputeMesh model), I4 (CodeProof reports), I5 (fault
+  - I2 ([ADR-0046](../05-decisions/0046-scenario-interface-and-reports.md),
+    [journal](../07-journal/2026-12-20-i2-scenario-interface-and-reports.md)):
+    `scenario FILE DIR` runs one `chronos-scenario/1` file and writes its run
+    file, its trace as JSON lines, a `chronos-invariants/1` report of 19
+    invariant families, and an evidence manifest. On 1,244 runs of the
+    committed datasets the reports' violation counts equal the datasets'.
+  - Next is I3 (ComputeMesh model). Then I4 (CodeProof reports), I5 (fault
     exploration and benchmarks), and I6 (Reliability Studio spec).
 
 Application, tests, build/package utility, architecture check, and vault checker use

@@ -80,8 +80,14 @@ It added the root `CHRONOS_STARTUP_INTEGRATION.md`, the
 the new `rust/tests/jdk/ParitySweep.java`), and a source reading of
 [ComputeMesh 1.2.1](../02-architecture/computemesh-1.2.1-protocol.md).
 ComputeMesh and CodeProof are cloned read-only under `/home/user/marioiubas/`;
-a fresh container needs them cloned again. **Next is I2**: a versioned
-scenario interface and JSON trace and invariant reports, with its own ADR.
+a fresh container needs them cloned again. I2
+([ADR-0046](../05-decisions/0046-scenario-interface-and-reports.md),
+[I2 journal](../07-journal/2026-12-20-i2-scenario-interface-and-reports.md))
+added the `scenario` module and `scenario FILE DIR`: a `chronos-scenario/1`
+JSON file runs one Raft run and writes its run file, `chronos-trace-json/1`
+lines, a `chronos-invariants/1` report, and a manifest `verify-evidence`
+checks; examples are in `rust/scenarios/`. **Next is I3**: the ComputeMesh
+1.2.1 model as the scenario file's second `model`, with its own ADR.
 CI has a second job, `rust-port`; every recent GitHub run never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a

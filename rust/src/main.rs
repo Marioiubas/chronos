@@ -745,6 +745,28 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
             let path = options[0].clone();
             Box::new(move || verify_evidence(&path, release))
         }
+        // ADR-0046, Rust only (IntelligenceOS I2): one run named by a chronos-scenario/1 file, written into DIR as an
+        // evidence bundle; exit 0 when every invariant held, 1 when one was violated, 2 for a refused input.
+        "scenario" => {
+            if options.len() != 2 {
+                return Err(Error::Argument(
+                    "The scenario command needs a scenario file and an output directory".into(),
+                ));
+            }
+            let opened = app::scenario_run::open(&options[0])?;
+            let directory = options[1].clone();
+            Box::new(move || {
+                let build = chronos::provenance::current();
+                let written = app::scenario_run::run(&opened, &directory, &build)?;
+                print(written.lines)?;
+                if written.status != 0 {
+                    use std::io::Write;
+                    std::io::stdout().flush().ok();
+                    std::process::exit(written.status);
+                }
+                Ok(())
+            })
+        }
         // ADR-0042, Rust only: the build provenance compiled into this executable.
         "provenance" => match options {
             [] => Box::new(|| {

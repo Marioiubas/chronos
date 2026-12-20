@@ -355,8 +355,8 @@ plans record.
 - **IntelligenceOS** ([ADR-0045](../05-decisions/0045-intelligenceos-reliability-engine.md)):
   - [x] I1: integration document, parity verification report, ComputeMesh and
     CodeProof read from source.
-  - [ ] I2: `chronos-scenario/1` and JSON trace and invariant reports (an ADR
-    first).
+  - [x] I2: `chronos-scenario/1` and JSON trace and invariant reports
+    ([ADR-0046](../05-decisions/0046-scenario-interface-and-reports.md)).
   - [ ] I3: ComputeMesh 1.2.1 model with its eleven invariants and faults.
   - [ ] I4: CodeProof acceptance reports (schema 1.0.0, `observed`, unsealed)
     and regression contracts from saved counterexamples.

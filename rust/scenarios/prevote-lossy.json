@@ -1,0 +1,10 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "prevote-lossy",
+  "model": "raft",
+  "scenario": "raft-prevote",
+  "seed": 7,
+  "conditions": {"jitter": 2, "loss": 50},
+  "cluster": "nodes=5 timeout=20-40 heartbeat=12",
+  "description": "PreVote elections and a leader crash with 5% message loss; every invariant is expected to hold."
+}

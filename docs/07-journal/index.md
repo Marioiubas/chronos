@@ -80,6 +80,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-18 — R27: run files in Rust](2026-12-18-r27-rust-run-files.md)
 - [2026-12-19 — R28: render and a terminal laboratory in Rust](2026-12-19-r28-rust-render-and-lab.md)
 - [2026-12-19 — I1: the IntelligenceOS integration plan](2026-12-19-i1-intelligenceos-integration-plan.md)
+- [2026-12-20 — I2: a scenario file and JSON trace and invariant reports](2026-12-20-i2-scenario-interface-and-reports.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

@@ -6,7 +6,9 @@
 //! What this establishes is narrow: the files are the ones the manifest describes, and the manifest is consistent.
 //! It does not establish that the program that wrote them is correct, or who ran it: nothing here is a signature.
 
-use super::bundle::{body, CSV_KINDS, PNG_KINDS, SCHEMA, SUFFIX};
+use super::bundle::{
+    result_bytes, CSV_KINDS, JSON_KINDS, PNG_KINDS, RUN_FILE_KIND, SCHEMA, SUFFIX,
+};
 use super::json::Json;
 use crate::chart::png;
 use crate::digest::sha256;
@@ -124,6 +126,13 @@ pub fn verify(manifest: &Path, release: bool) -> Result<Verdict> {
             problems.push("the plan's text does not match its digest".into());
         }
     }
+    // ADR-0046: a scenario bundle records the scenario file it ran.
+    if let Some(scenario) = identity.get("scenario_file") {
+        let scenario_text = text_of(scenario, "text")?;
+        if sha256::hex_digest(scenario_text.as_bytes()) != text_of(scenario, "sha256")? {
+            problems.push("the scenario file's text does not match its digest".into());
+        }
+    }
     // Every run that was expected completed.
     let runs = field(&results, "runs")?;
     let count = |key: &str| field(&runs, key).map(|v| v.as_int());
@@ -208,7 +217,7 @@ pub fn verify(manifest: &Path, release: bool) -> Result<Verdict> {
             }
             continue;
         };
-        if sha256::hex_digest(body(&kind, content)) != text_of(artifact, "sha256")? {
+        if sha256::hex_digest(&result_bytes(&kind, content)) != text_of(artifact, "sha256")? {
             problems.push(format!("{path}'s content differs from its recorded result"));
         }
         if CSV_KINDS.contains(&kind.as_str()) {
@@ -237,6 +246,10 @@ pub fn verify(manifest: &Path, release: bool) -> Result<Verdict> {
                     }
                 }
             }
+        } else if kind == RUN_FILE_KIND {
+            problems.extend(run_file_problems(&path, content, &build));
+        } else if JSON_KINDS.contains(&kind.as_str()) {
+            problems.extend(json_problems(&path, &kind, content, artifact, &results));
         } else {
             problems.push(format!("{path} is of an unknown kind {kind}"));
         }
@@ -311,4 +324,115 @@ pub fn provenance_suffix(build: &Json) -> Option<String> {
         get("sources")?,
         get("rustc_release")?
     ))
+}
+
+/// ADR-0046: a run file's seal holds and its provenance line names the manifest's build.
+fn run_file_problems(path: &str, content: &[u8], build: &Json) -> Vec<String> {
+    let mut problems = Vec::new();
+    let text = String::from_utf8_lossy(content);
+    let lines: Vec<&str> = text.lines().collect();
+    if lines.first() != Some(&"# chronos-run/1") {
+        problems.push(format!("{path} is not a chronos-run/1 file"));
+        return problems;
+    }
+    let sealed = text
+        .rfind("sha256 ")
+        .filter(|&at| at == 0 || text.as_bytes()[at - 1] == b'\n')
+        .map(|at| (&text[..at], text[at + "sha256 ".len()..].trim_end()));
+    match sealed {
+        Some((body, seal))
+            if sha256::hex_digest(body.as_bytes()) == seal && text.ends_with('\n') => {}
+        _ => problems.push(format!("{path}'s seal does not match its lines")),
+    }
+    let get = |key: &str| build.get(key).and_then(Json::as_str).unwrap_or("unknown");
+    let expected = format!(
+        "provenance revision={} source={} java=rust-{}",
+        get("revision"),
+        get("sources"),
+        get("rustc_release")
+    );
+    if lines.get(2) != Some(&expected.as_str()) {
+        problems.push(format!(
+            "{path}'s provenance line does not name the manifest's build"
+        ));
+    }
+    problems
+}
+
+/// ADR-0046: the trace as JSON lines parses line by line with a header that counts its events, and the invariant
+/// report parses with a verdict that agrees with its violations, its artifact entry, and the manifest's results.
+fn json_problems(
+    path: &str,
+    kind: &str,
+    content: &[u8],
+    artifact: &Json,
+    results: &Json,
+) -> Vec<String> {
+    let mut problems = Vec::new();
+    let Ok(text) = std::str::from_utf8(content) else {
+        return vec![format!("{path} is not UTF-8")];
+    };
+    if kind == "trace-json-lines" {
+        let mut events = 0i128;
+        for (i, line) in text.lines().enumerate() {
+            let Ok(value) = Json::parse(line) else {
+                problems.push(format!("{path} line {} is not JSON", i + 1));
+                return problems;
+            };
+            if i == 0 {
+                if value.get("schema").and_then(Json::as_str) != Some("chronos-trace-json/1") {
+                    problems.push(format!(
+                        "{path} does not start with a chronos-trace-json/1 header"
+                    ));
+                    return problems;
+                }
+                events = value.get("events").and_then(Json::as_int).unwrap_or(-1);
+            } else if value.get("seq").and_then(Json::as_int) != Some(i as i128 - 1) {
+                problems.push(format!("{path} line {} is out of sequence", i + 1));
+                return problems;
+            }
+        }
+        let lines = text.lines().count() as i128 - 1;
+        if events != lines || artifact.get("events").and_then(Json::as_int) != Some(lines) {
+            problems.push(format!(
+                "{path} holds {lines} events, not the number recorded"
+            ));
+        }
+        return problems;
+    }
+    let Ok(report) = Json::parse(text) else {
+        return vec![format!("{path} is not JSON")];
+    };
+    if report.get("schema").and_then(Json::as_str) != Some("chronos-invariants/1") {
+        return vec![format!("{path} is not a chronos-invariants/1 report")];
+    }
+    let violations: usize = report
+        .get("checks")
+        .and_then(Json::as_array)
+        .unwrap_or(&[])
+        .iter()
+        .map(|check| {
+            check
+                .get("violations")
+                .and_then(Json::as_array)
+                .map_or(0, <[Json]>::len)
+        })
+        .sum();
+    let verdict = report.get("verdict").and_then(Json::as_str).unwrap_or("");
+    let expected = if violations == 0 { "pass" } else { "fail" };
+    if verdict != expected {
+        problems.push(format!(
+            "{path} says {verdict:?} with {violations} violations"
+        ));
+    }
+    if artifact.get("verdict").and_then(Json::as_str) != Some(verdict)
+        || results
+            .get("invariants")
+            .and_then(|i| i.get("verdict"))
+            .and_then(Json::as_str)
+            != Some(verdict)
+    {
+        problems.push(format!("{path}'s verdict differs from the manifest's"));
+    }
+    problems
 }

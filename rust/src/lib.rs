@@ -13,4 +13,5 @@ pub mod lab;
 pub mod network;
 pub mod picture;
 pub mod provenance;
+pub mod scenario;
 pub mod simulation;

@@ -1,0 +1,10 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "power-later-torn",
+  "model": "raft",
+  "scenario": "power-loss-election",
+  "seed": 188,
+  "conditions": {"jitter": 1, "loss": 0},
+  "cluster": "nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=later torn=on",
+  "description": "EXP-0042: servers answer before syncing, and a crash tears the unsynced writes; this run is expected to violate one leadership per term (exit 1)."
+}

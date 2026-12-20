@@ -377,7 +377,7 @@ fn identity(command: &str, loaded: &Loaded, tables: &[(String, Vec<u8>)]) -> Jso
     ])
 }
 
-fn input_json(input: &Input) -> Json {
+pub(crate) fn input_json(input: &Input) -> Json {
     let file = input
         .scenario
         .strip_prefix(super::catalog::SCRIPT_PREFIX)
@@ -421,7 +421,11 @@ fn invariants(runs: &ResultTable) -> Result<Json> {
 }
 
 /// The lines a command prints: Java's `# wrote` line per file, then the manifest's.
-fn written(directory: &str, artifacts: &[(Artifact, String)], manifest: &Path) -> Vec<String> {
+pub(crate) fn written(
+    directory: &str,
+    artifacts: &[(Artifact, String)],
+    manifest: &Path,
+) -> Vec<String> {
     let mut lines: Vec<String> = artifacts
         .iter()
         .map(|(artifact, what)| {
