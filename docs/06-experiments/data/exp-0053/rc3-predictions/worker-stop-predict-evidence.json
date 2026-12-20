@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "worker-stop",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "worker-stop-rc3.json",
+      "bytes": 818,
+      "sha256": "bbf17eb05c62a0defcf230dac723e09c25867a55895bc2548ad5a2722f6f8897",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"worker-stop\",\n  \"model\": \"computemesh-1.3.0-rc.3\",\n  \"scenario\": \"worker-process-stop\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 3, \"slots\": 2, \"task_ticks\": \"80-120\"},\n  \"horizon\": 1200,\n  \"workload\": [{\"at\": 5, \"submit\": {\"tasks\": 6}}],\n  \"faults\": [\n    {\"at\": 30, \"kind\": \"partition\", \"side\": [\"n3\"]},\n    {\"at\": 130, \"kind\": \"heal\"}\n  ],\n  \"description\": \"ADR-0052 D3, worker loss: a worker's process is frozen past the coordinator's eviction and then resumed. The model has no pause, so the freeze is its nearest fault, a partition of the worker with every socket open; unlike a partition, a frozen worker runs no timer of its own until it resumes. Real counterpart: SIGSTOP and SIGCONT of a separate cmesh worker process.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "57feb7cd69949f03b6bb1b01725f3e3c16ac5579d1fa286e75afa5137a2c18c5",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "worker-stop-prediction.json",
+        "kind": "prediction",
+        "sha256": "47cdade3352c7c51d2ed9db3f9bbbf8f55379539f222d90a9326aa989cbd6424",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "6d0bb22761a96d00399040b0ef0a3a82cad6b920903fda85f502a56de9c2f404",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "83974979e9bf80d6d7c86817912200e3af7c1d64",
+    "tree": "dirty",
+    "sources": "bd92b53cb0068ab41426c557d2eae6b6c653de57288bf1ec4c6ed97c79712c7f",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "worker-stop-prediction.json",
+      "bytes": 4292,
+      "sha256": "47cdade3352c7c51d2ed9db3f9bbbf8f55379539f222d90a9326aa989cbd6424"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "68e0733f8c8f9bd74a150a81ac8573d208e50a20a8b54efea02f77e035c39adb",
+    "execution_sha256": "ee42e1715f4707b13bef88fa9123a4206284be5a3da0c4130a6e2d3ffb007993",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

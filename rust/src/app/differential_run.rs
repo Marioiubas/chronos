@@ -4,7 +4,7 @@
 
 use super::files;
 use super::scenario_run::{self, Model};
-use crate::computemesh::{self, scenario as mesh};
+use crate::computemesh::scenario as mesh;
 use crate::differential::{self, ModelRun, Observation, Prediction};
 use crate::digest::sha256;
 use crate::error::{Error, Result};
@@ -73,15 +73,15 @@ pub fn predict(
     let opened = scenario_run::open(file)?;
     let Model::ComputeMesh(scenario) = &opened.model else {
         return Err(Error::Argument(
-            "predict compares a model with a real system; only a modeled system's scenario (computemesh-1.2.1) has one"
+            "predict compares a model with a real system; only a modeled system's scenario (computemesh-1.2.1 or computemesh-1.3.0-rc.3) has one"
                 .into(),
         ));
     };
     let model_runs = sweep(scenario, runs)?;
     let prediction = Prediction::of(
         &scenario.name,
-        computemesh::MODEL,
-        computemesh::MODEL_SOURCE,
+        scenario.version.name(),
+        scenario.version.source(),
         &base_name(file),
         &sha256::hex_digest(opened.text.as_bytes()),
         &model_runs,

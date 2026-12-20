@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "worker-loss-bound",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "worker-loss-bound-rc3.json",
+      "bytes": 1257,
+      "sha256": "dbc88753780e354d124396f2e7b5500331e73a8768293d110063f3d5b63fdd08",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"worker-loss-bound\",\n  \"model\": \"computemesh-1.3.0-rc.3\",\n  \"scenario\": \"worker-killed-until-the-loss-bound\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 1, \"slots\": 1, \"task_ticks\": \"400-400\"},\n  \"horizon\": 900,\n  \"workload\": [{\"at\": 5, \"submit\": {\"tasks\": 1}}],\n  \"faults\": [\n    {\"at\": 40, \"kind\": \"crash\", \"node\": \"n2\"},\n    {\"at\": 45, \"kind\": \"recover\", \"node\": \"n2\"},\n    {\"at\": 120, \"kind\": \"crash\", \"node\": \"n2\"},\n    {\"at\": 125, \"kind\": \"recover\", \"node\": \"n2\"},\n    {\"at\": 200, \"kind\": \"crash\", \"node\": \"n2\"},\n    {\"at\": 205, \"kind\": \"recover\", \"node\": \"n2\"},\n    {\"at\": 280, \"kind\": \"crash\", \"node\": \"n2\"},\n    {\"at\": 285, \"kind\": \"recover\", \"node\": \"n2\"},\n    {\"at\": 360, \"kind\": \"crash\", \"node\": \"n2\"},\n    {\"at\": 365, \"kind\": \"recover\", \"node\": \"n2\"}\n  ],\n  \"description\": \"Proposal 2026-12-20 (computemesh-1.3 differential), worker loss: the only worker's process is killed five times while it runs the one task, and restarted each time. ComputeMesh documents that a task is marked Failed after 5 losses (MAX_LOSSES), with no attempt used. Real counterpart: SIGKILL of a separate cmesh worker process, five times, restarted on its name and state directory.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "32deecb6fc02af637adf5866d62bfdf1500f3c21074c22dc949e7f6b46b5042d",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "worker-loss-bound-prediction.json",
+        "kind": "prediction",
+        "sha256": "988242e2d2cb4773bf5cfdb0c8b5c5e08da0b3ad6f3961884dcea7390047a476",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "efc40563539b6dc0d630fa6faf017ecf2f8dcef134d0254228ce9ccc6d1bb167",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "83974979e9bf80d6d7c86817912200e3af7c1d64",
+    "tree": "dirty",
+    "sources": "bd92b53cb0068ab41426c557d2eae6b6c653de57288bf1ec4c6ed97c79712c7f",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "worker-loss-bound-prediction.json",
+      "bytes": 4329,
+      "sha256": "988242e2d2cb4773bf5cfdb0c8b5c5e08da0b3ad6f3961884dcea7390047a476"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "68e0733f8c8f9bd74a150a81ac8573d208e50a20a8b54efea02f77e035c39adb",
+    "execution_sha256": "920af2f571c954a754532eeba79541b5b83d740a015f84ed6f44dbc8fea88c40",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

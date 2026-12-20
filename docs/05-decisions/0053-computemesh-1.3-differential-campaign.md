@@ -422,6 +422,18 @@ D-1 and D-2 were then checked on locked builds of rc.3 and rc.4, one run each:
 [EXP-0052](../06-experiments/EXP-0052-computemesh-1.3-preliminary-findings.md).
 Both are seen on rc.3; rc.4 counts every restart and corrects the wording.
 
+## E1 as built (2026-12-20)
+
+The batch rules were re-read file by file from `v1.2.1` to `101532e`, and no
+change to a native batch job was found: every scheduling, loss, lease and cancel
+change is gated on a service spec or a non-native isolation tier. The model name
+`computemesh-1.3.0-rc.3` therefore shares the `computemesh-1.2.1` rules, with its
+own source revision, so its predictions name `101532e` and `compare` accepts
+only rc.3 observations. All seven batch scenarios predict the same outcomes and
+properties under both names, and the committed 1.2.1 predictions are unchanged
+byte for byte: [EXP-0053](../06-experiments/EXP-0053-computemesh-1.3-rc3-pin.md).
+The re-read is the agent's and has not been reviewed independently.
+
 ## Alternatives
 
 - **Compare rc.3 runs with the `computemesh-1.2.1` prediction.**

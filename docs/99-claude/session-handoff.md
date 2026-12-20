@@ -23,7 +23,12 @@ development branch unchanged.
 [EXP-0052](../06-experiments/EXP-0052-computemesh-1.3-preliminary-findings.md)
 reports D-1 and D-2 as preliminary findings: on rc.3 both are documentation
 divergences (one spot-check run, Linux, locked build); on rc.4 every restart is
-counted. E1 is next.
+counted.
+
+**E1 is done** ([EXP-0053](../06-experiments/EXP-0053-computemesh-1.3-rc3-pin.md)):
+`computemesh-1.3.0-rc.3` shares the batch rules after a recorded re-read, and its
+predictions name `101532e`. E2, the harness on rc.3 in a new draft ComputeMesh
+pull request, is next.
 
 - The pin stays 1.3.0-rc.3 (`101532e`). rc.4 (`98e8036`) exists, unreviewed: it
   adds `97c4198`, which counts every replica restart (D-1, D-2). Pinning it is the

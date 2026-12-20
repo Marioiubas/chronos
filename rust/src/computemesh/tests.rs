@@ -667,3 +667,68 @@ fn exp_0044_sweep() {
         );
     }
 }
+
+// ---- versions (ADR-0053 E1) ----
+
+#[test]
+fn every_version_has_one_name_and_one_source_revision() {
+    use super::Version;
+    for v in Version::ALL {
+        assert_eq!(Version::named(v.name()), Some(v));
+        assert!(v.source().starts_with("computemesh@"));
+    }
+    assert_eq!(Version::named("computemesh-1.3.0-rc.4"), None);
+    assert_eq!(Version::named("raft"), None);
+    assert!(Version::V1_3_0Rc3
+        .source()
+        .contains("101532e42e9cbb011858aa4f836abb805122bd1b"));
+}
+
+#[test]
+fn the_rc3_model_runs_the_batch_rules_of_1_2_1_under_its_own_name_and_source() {
+    let old = with_seed(2, WORKER_CRASH);
+    let new = scenario(
+        &(HEAD
+            .replace("SEED", "2")
+            .replace("computemesh-1.2.1", "computemesh-1.3.0-rc.3")
+            + WORKER_CRASH),
+    );
+    assert_eq!(old.version, super::Version::V1_2_1);
+    assert_eq!(new.version, super::Version::V1_3_0Rc3);
+    let (a, b) = (run(&old).unwrap(), run(&new).unwrap());
+    // The same rules: the same trace, byte for byte, and the same checks.
+    assert_eq!(a.trace_text, b.trace_text);
+    assert_eq!(a.trace_sha256, b.trace_sha256);
+    let mut ja = a.report.to_json();
+    let mut jb = b.report.to_json();
+    assert_eq!(
+        jb.get("model").and_then(Json::as_str),
+        Some(super::MODEL_RC3)
+    );
+    assert_eq!(
+        jb.get("model_source").and_then(Json::as_str),
+        Some(super::MODEL_RC3_SOURCE)
+    );
+    assert_eq!(
+        new.resolved().get("model").and_then(Json::as_str),
+        Some("computemesh-1.3.0-rc.3")
+    );
+    for j in [&mut ja, &mut jb] {
+        if let Json::Object(fields) = j {
+            fields.retain(|(k, _)| k != "model" && k != "model_source");
+        }
+    }
+    assert_eq!(ja, jb);
+}
+
+#[test]
+fn a_model_name_that_is_no_computemesh_version_is_refused() {
+    let text = HEAD
+        .replace("SEED", "1")
+        .replace("computemesh-1.2.1", "computemesh-1.3.0-rc.4")
+        + WORKER_CRASH;
+    let error = CmScenario::from_json(&Json::parse(&text).unwrap())
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("not a ComputeMesh model"), "{error}");
+}

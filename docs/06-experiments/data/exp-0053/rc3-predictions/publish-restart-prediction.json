@@ -1,0 +1,200 @@
+{
+  "schema": "chronos-prediction/1",
+  "evidence_class": "simulated result",
+  "name": "publish-restart",
+  "model": "computemesh-1.3.0-rc.3",
+  "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+  "system_revision": "101532e42e9cbb011858aa4f836abb805122bd1b",
+  "scenario": {
+    "file": "publish-restart-rc3.json",
+    "sha256": "134cb8d032ab4cc0ecbffef0126163e4bb6718b9295afd0660d273518fdde562"
+  },
+  "sweep": {
+    "seed_from": 1,
+    "seed_to": 20,
+    "runs": 20,
+    "varied": "seed"
+  },
+  "outcomes": [
+    {
+      "outcome": "1:SSSSSS",
+      "runs": 20
+    }
+  ],
+  "properties": [
+    {
+      "id": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    }
+  ],
+  "measurements": [
+    {
+      "name": "runs_started",
+      "min": 7,
+      "max": 12
+    },
+    {
+      "name": "tasks_run",
+      "min": 6,
+      "max": 6
+    },
+    {
+      "name": "reruns",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "overlap_ticks",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "longest_overlap_ticks",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "overlapping_tasks",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "orphaned_runs",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "results_lost_to_restarts",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "restarts",
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "limitations": [
+    "A prediction is the set of what finite seeded runs of a model produced: simulated results, not a proof and not a measurement.",
+    "The sweep varies the seed only; the scenario's own jitter and loss apply to every run.",
+    "The outcome is the final status of each task as a client would list it, rebuilt from the trace's notes.",
+    "The model is a reading of ComputeMesh's source at the named revision, not its code (ADR-0047)."
+  ]
+}
+

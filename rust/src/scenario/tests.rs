@@ -210,7 +210,7 @@ fn a_scenario_file_refuses_anything_else() {
         ),
         (
             with(r#""model":"raft""#, r#""model":"paxos""#),
-            "Unknown model paxos; this build knows raft, computemesh-1.2.1",
+            "Unknown model paxos; this build knows raft, computemesh-1.2.1, computemesh-1.3.0-rc.3",
         ),
         (with(r#""seed":7"#, r#""seed":-7"#), "must not be negative"),
         (

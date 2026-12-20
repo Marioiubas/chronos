@@ -1,4 +1,5 @@
-//! A model of ComputeMesh 1.2.1's coordination protocol (IntelligenceOS milestone I3, ADR-0047), read from
+//! A model of ComputeMesh 1.2.1's coordination protocol (IntelligenceOS milestone I3, ADR-0047), also used under the
+//! name `computemesh-1.3.0-rc.3`, whose batch rules a recorded re-read found unchanged (ADR-0053 E1, EXP-0053). Read from
 //! `github.com/Marioiubas/computemesh` at `4108eea` and run on the Chronos network. It is modeled behavior: a reading of
 //! the source, not the ComputeMesh code, and a run of it is a simulated result, never a measurement of a real system.
 //!
@@ -20,10 +21,53 @@ use crate::core::NodeId;
 use crate::network::{MessageBody, Protocol};
 use std::fmt;
 
-/// The model's name in a `chronos-scenario/1` file.
+/// The model's name in a `chronos-scenario/1` file, for ComputeMesh 1.2.1.
 pub const MODEL: &str = "computemesh-1.2.1";
 /// The source the model was read from.
 pub const MODEL_SOURCE: &str = "computemesh@4108eea9b005a4f7e371ad1a6b31079a436375e6 (v1.2.1)";
+/// The model's name for ComputeMesh 1.3.0-rc.3 (ADR-0053 E1), a campaign research pin, never an acceptance pin.
+pub const MODEL_RC3: &str = "computemesh-1.3.0-rc.3";
+/// The source the 1.3.0-rc.3 reading was made from.
+pub const MODEL_RC3_SOURCE: &str =
+    "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)";
+
+/// Which ComputeMesh revision a scenario is read against (ADR-0053 E1).
+///
+/// Both versions run the same batch rules: every change from 1.2.1 to 1.3.0-rc.3 that touches scheduling, leases,
+/// losses or cancellation is gated on a service spec or a non-native isolation tier, and the model has neither
+/// (EXP-0053). The version names the revision a prediction claims to describe, so that `compare` accepts only
+/// observations of that revision.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Version {
+    V1_2_1,
+    V1_3_0Rc3,
+}
+
+impl Version {
+    /// Every version, oldest first.
+    pub const ALL: [Version; 2] = [Version::V1_2_1, Version::V1_3_0Rc3];
+
+    /// The name a scenario file gives as its `model`.
+    pub fn name(self) -> &'static str {
+        match self {
+            Version::V1_2_1 => MODEL,
+            Version::V1_3_0Rc3 => MODEL_RC3,
+        }
+    }
+
+    /// The source revision the model was read from.
+    pub fn source(self) -> &'static str {
+        match self {
+            Version::V1_2_1 => MODEL_SOURCE,
+            Version::V1_3_0Rc3 => MODEL_RC3_SOURCE,
+        }
+    }
+
+    /// The version a model name stands for, if any.
+    pub fn named(name: &str) -> Option<Version> {
+        Version::ALL.into_iter().find(|v| v.name() == name)
+    }
+}
 
 /// `src/scheduler.rs`: a task lost this many times fails.
 pub const MAX_LOSSES: u32 = 5;

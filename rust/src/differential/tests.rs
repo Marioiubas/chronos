@@ -276,3 +276,40 @@ fn the_report_counts_its_discrepancies_and_names_fixtures() {
         .sum();
     assert_eq!(total as usize, d.verdicts.len());
 }
+
+#[test]
+fn an_rc3_prediction_compares_only_with_observations_of_rc3() {
+    // ADR-0053 E1: the same batch rules, read against 101532e, give a prediction whose system revision is rc.3's.
+    let mut s = scenario("worker-kill");
+    s.version = crate::computemesh::Version::V1_3_0Rc3;
+    let run = mesh::run(&s).unwrap();
+    let p = Prediction::of(
+        "worker-kill",
+        s.version.name(),
+        s.version.source(),
+        "worker-kill.json",
+        &"a".repeat(64),
+        &[ModelRun::of(&run.report, outcome(run.network.trace()))],
+    )
+    .unwrap();
+    assert_eq!(
+        p.system_revision,
+        "101532e42e9cbb011858aa4f836abb805122bd1b"
+    );
+    let sha = "a".repeat(64);
+    let v121 = with_sha(&agree(), &sha);
+    let rc3 = v121.replacen(
+        "4108eea9b005a4f7e371ad1a6b31079a436375e6",
+        "101532e42e9cbb011858aa4f836abb805122bd1b",
+        1,
+    );
+    assert_ne!(rc3, v121);
+    let refused = compare(&p, &[Observation::parse(&v121).unwrap()])
+        .unwrap_err()
+        .to_string();
+    assert!(
+        refused.contains("different revision needs its own model"),
+        "{refused}"
+    );
+    assert!(compare(&p, &[Observation::parse(&rc3).unwrap()]).is_ok());
+}
