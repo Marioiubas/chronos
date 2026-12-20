@@ -1,0 +1,25 @@
+{
+  "schema": "chronos-space/1",
+  "name": "raft-power-loss",
+  "base": {
+    "model": "raft",
+    "scenario": "power-loss-election",
+    "conditions": {"jitter": 1, "loss": 0},
+    "cluster": "nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=first"
+  },
+  "seeds": {"from": 1, "to": 100},
+  "axes": [
+    {
+      "name": "persist",
+      "path": "cluster",
+      "values": [
+        "nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=first",
+        "nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=later",
+        "nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=later torn=on"
+      ],
+      "labels": ["first", "later", "later-torn"]
+    }
+  ],
+  "target": "invariants",
+  "description": "EXP-0042's power loss after the first leader: servers that sync before answering (first) should never break an invariant; servers that answer first (later, torn) can vote twice in a term."
+}

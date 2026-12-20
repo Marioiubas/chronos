@@ -1,0 +1,29 @@
+{
+  "schema": "chronos-space/1",
+  "name": "computemesh-invariants",
+  "base": {
+    "model": "computemesh-1.2.1",
+    "scenario": "faults",
+    "conditions": {"jitter": 2, "loss": 50},
+    "cluster": {"sync": "full"},
+    "horizon": 1200,
+    "workload": [{"at": 5, "submit": {"tasks": 12}}, {"at": 30, "submit": {"tasks": 4}}],
+    "faults": []
+  },
+  "seeds": {"from": 1, "to": 10},
+  "axes": [
+    {
+      "name": "schedule",
+      "path": "faults",
+      "values": [
+        [{"at": 40, "kind": "partition", "side": ["n2"]}, {"at": 240, "kind": "heal"}],
+        [{"at": 70, "kind": "crash", "node": "n1"}, {"at": 100, "kind": "recover", "node": "n1"}],
+        [{"at": 110, "kind": "power-loss", "node": "n1"}, {"at": 140, "kind": "recover", "node": "n1"}],
+        [{"at": 30, "kind": "crash", "node": "n3"}, {"at": 50, "kind": "recover", "node": "n3"}, {"at": 70, "kind": "crash", "node": "n1"}, {"at": 100, "kind": "recover", "node": "n1"}]
+      ],
+      "labels": ["partition", "coordinator-crash", "coordinator-power-loss", "worker-then-coordinator"]
+    }
+  ],
+  "target": "invariants",
+  "description": "A control: the model's eleven invariants under partitions, crashes, and power losses with full sync and 5 percent loss; no invariant is expected to fail."
+}

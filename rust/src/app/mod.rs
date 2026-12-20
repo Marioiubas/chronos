@@ -12,6 +12,9 @@ pub mod client;
 pub mod client_metrics;
 pub mod drift;
 pub mod experiments;
+pub mod explore_run;
+#[cfg(test)]
+mod explore_run_tests;
 pub mod files;
 pub mod flood;
 pub mod handover;

@@ -1,0 +1,16 @@
+{
+  "schema": "chronos-space/1",
+  "name": "raft-prevote-loss",
+  "base": {
+    "model": "raft",
+    "scenario": "raft-prevote",
+    "conditions": {"jitter": 2, "loss": 0},
+    "cluster": "nodes=5 timeout=20-40 heartbeat=12"
+  },
+  "seeds": {"from": 1, "to": 50},
+  "axes": [
+    {"name": "loss", "path": "conditions.loss", "values": [0, 50, 150]}
+  ],
+  "target": "invariants",
+  "description": "A control: PreVote elections and a leader crash under message loss of 0, 5, and 15 percent; no invariant is expected to fail."
+}

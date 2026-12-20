@@ -1,0 +1,28 @@
+{
+  "schema": "chronos-space/1",
+  "name": "computemesh-worker-crash",
+  "base": {
+    "model": "computemesh-1.2.1",
+    "scenario": "worker-process-crash",
+    "conditions": {"jitter": 0, "loss": 0},
+    "horizon": 1200,
+    "workload": [{"at": 5, "submit": {"tasks": 12}}],
+    "faults": []
+  },
+  "seeds": {"from": 1, "to": 10},
+  "axes": [
+    {
+      "name": "schedule",
+      "path": "faults",
+      "values": [
+        [],
+        [{"at": 30, "kind": "crash", "node": "n3"}, {"at": 50, "kind": "recover", "node": "n3"}],
+        [{"at": 30, "kind": "power-loss", "node": "n3"}, {"at": 50, "kind": "recover", "node": "n3"}],
+        [{"at": 400, "kind": "crash", "node": "n3"}, {"at": 420, "kind": "recover", "node": "n3"}]
+      ],
+      "labels": ["none", "crash-busy", "power-loss-busy", "crash-idle"]
+    }
+  ],
+  "target": "check:h4-no-orphans",
+  "description": "Hypothesis H4 in the model: a worker's process killed while tasks run leaves orphans; no fault (a control), a whole-machine power loss, and a crash after the work is done should leave none."
+}

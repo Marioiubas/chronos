@@ -37,6 +37,12 @@ pub enum Model {
 /// runs. Scripts are read relative to the scenario file's directory.
 pub fn open(file: &str) -> Result<Opened> {
     let text = files::read_text("scenario", file)?;
+    open_text(file, text)
+}
+
+/// Checks a scenario's text as [`open`] does a file's; `file` names it and places the scripts it reads (ADR-0049:
+/// explored and minimized scenarios are never read from disk).
+pub fn open_text(file: &str, text: String) -> Result<Opened> {
     let model = match Scenario::parse(&text)? {
         Scenario::Raft(scenario) => {
             let (runner, inputs) = catalog::runner_and_inputs(&scenario.plan, file)?;

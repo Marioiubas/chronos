@@ -1,0 +1,19 @@
+{
+  "schema": "chronos-space/1",
+  "name": "computemesh-power-sync",
+  "base": {
+    "model": "computemesh-1.2.1",
+    "scenario": "coordinator-power-loss",
+    "conditions": {"jitter": 0, "loss": 0},
+    "cluster": {"sync": "normal"},
+    "horizon": 1200,
+    "workload": [{"at": 5, "submit": {"tasks": 12}}, {"at": 30, "submit": {"tasks": 4}}, {"at": 200, "submit": {"tasks": 2}}],
+    "faults": [{"at": 110, "kind": "power-loss", "node": "n1"}, {"at": 140, "kind": "recover", "node": "n1"}]
+  },
+  "seeds": {"from": 1, "to": 20},
+  "axes": [
+    {"name": "sync", "path": "cluster.sync", "values": ["normal", "full"]}
+  ],
+  "target": "hypotheses",
+  "description": "EXP-0044's power loss of the modeled coordinator: with synchronous=NORMAL acknowledged results can be lost (H2, H3); with FULL no hypothesis is expected to fail."
+}

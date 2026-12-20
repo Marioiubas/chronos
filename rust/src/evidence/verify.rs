@@ -7,7 +7,8 @@
 //! It does not establish that the program that wrote them is correct, or who ran it: nothing here is a signature.
 
 use super::bundle::{
-    result_bytes, CSV_KINDS, JSON_KINDS, PNG_KINDS, RUN_FILE_KIND, SCHEMA, SUFFIX,
+    result_bytes, CSV_KINDS, JSON_KINDS, PNG_KINDS, RUN_FILE_KIND, SCENARIO_FILE_KIND, SCHEMA,
+    SUFFIX,
 };
 use super::json::Json;
 use crate::chart::png;
@@ -250,6 +251,12 @@ pub fn verify(manifest: &Path, release: bool) -> Result<Verdict> {
             problems.extend(run_file_problems(&path, content, &build));
         } else if JSON_KINDS.contains(&kind.as_str()) {
             problems.extend(json_problems(&path, &kind, content, artifact, &results));
+        } else if kind == SCENARIO_FILE_KIND {
+            // ADR-0049: a saved scenario must still read as one.
+            let text = String::from_utf8_lossy(content);
+            if let Err(error) = crate::scenario::Scenario::parse(&text) {
+                problems.push(format!("{path} is not a scenario file: {error}"));
+            }
         } else {
             problems.push(format!("{path} is of an unknown kind {kind}"));
         }

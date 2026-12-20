@@ -769,6 +769,42 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
         }
         // ADR-0048, Rust only (IntelligenceOS I4): CodeProof acceptance reports from verified scenario bundles, and
         // regression contracts. Refused inputs exit 2; contract-check exits 1 when a contracted check is not met.
+        // ADR-0049, Rust only: bounded fault exploration over a chronos-space/1 file.
+        "explore" => {
+            let [space, out] = options else {
+                return Err(Error::Argument(
+                    "The explore command needs a space file and an output directory".into(),
+                ));
+            };
+            let (space, out) = (space.clone(), out.clone());
+            Box::new(move || {
+                let build = chronos::provenance::current();
+                print(app::explore_run::explore(&space, &out, &build)?)
+            })
+        }
+        // ADR-0049, Rust only: a smaller scenario in which the same check still fails.
+        "minimize" => {
+            let (positional, keyed) = split_keyed(options, &["check"])?;
+            let [scenario, out] = positional.as_slice() else {
+                return Err(Error::Argument(
+                    "The minimize command needs a scenario file, an output directory, and optionally check=ID".into(),
+                ));
+            };
+            let check = keyed
+                .iter()
+                .find(|(k, _)| k == "check")
+                .map(|(_, v)| v.clone());
+            let (scenario, out) = (scenario.clone(), out.clone());
+            Box::new(move || {
+                let build = chronos::provenance::current();
+                print(app::explore_run::minimize(
+                    &scenario,
+                    &out,
+                    check.as_deref(),
+                    &build,
+                )?)
+            })
+        }
         "accept" => {
             let (positional, keyed) = split_keyed(options, &["at"])?;
             let [path, out] = positional.as_slice() else {

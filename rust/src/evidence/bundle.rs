@@ -31,7 +31,7 @@ pub const SCHEMA: &str = "chronos-evidence/1";
 pub const SUFFIX: &str = "-evidence.json";
 
 /// A table file: the provenance line, then CSV. Its content digest covers the CSV alone.
-pub const CSV_KINDS: [&str; 9] = [
+pub const CSV_KINDS: [&str; 12] = [
     "runs-table",
     "summary-table",
     "timeline-table",
@@ -41,6 +41,10 @@ pub const CSV_KINDS: [&str; 9] = [
     "replay-table",
     "replay-summary-table",
     "replayed-runs-table",
+    // ADR-0049.
+    "exploration-runs-table",
+    "exploration-cells-table",
+    "minimize-steps-table",
 ];
 /// A chart file. Its content digest is the whole file's.
 pub const PNG_KINDS: [&str; 2] = ["bar-chart", "line-chart"];
@@ -50,6 +54,10 @@ pub const RUN_FILE_KIND: &str = "run-file";
 /// JSON files of a scenario bundle (ADR-0046): the trace as JSON lines, and the invariant report. Their content
 /// digest is the whole file's.
 pub const JSON_KINDS: [&str; 2] = ["trace-json-lines", "invariant-report"];
+
+/// A `chronos-scenario/1` file (ADR-0049): a run `explore` found, or a scenario `minimize` wrote. Its content digest
+/// is the whole file's.
+pub const SCENARIO_FILE_KIND: &str = "scenario-file";
 
 /// One file of a bundle.
 #[derive(Debug, Clone)]
