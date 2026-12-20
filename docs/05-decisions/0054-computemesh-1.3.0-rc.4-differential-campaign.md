@@ -277,6 +277,89 @@ runs agree:
   where the fault missed its window. An inconclusive run is labelled, never
   dropped. A proposal card for this work was raised with the user.
 
+### 6a. F5 and F6: the comparison and its triage (done)
+
+The harness is ComputeMesh draft PR #19, revisions `eb3e33c`, `9a67030` and
+`e4a47e7`. It ran the checksummed rc.4 binary for macOS arm64 (binary SHA-256
+`f904abb1…14b9c9`, revision `0ed3df1`). All 11 scenario SHA-256s match
+`rust/differential/rc4/` at `5e05a11`. Each scenario was predicted over 20
+seeds and compared with `chronos compare`.
+
+The compare reports are not in the repository. They are kept with the
+observation bundles, in
+`~/intelligenceos/differential-observations/1.3.0-rc.4/_chronos-compare-f5eb426/`.
+
+| Scenario | Observed runs | agree | reproduced | discrepancy |
+|---|---|---|---|---|
+| `cancel-running` | 2 | 20 | 0 | 0 |
+| `cancel-then-worker-kill` | 2 | 18 | 0 | **4** |
+| `publish-restart` | 3 | 36 | 0 | 0 |
+| `service-coordinator-kill-after-commit` | 3 | 21 | 0 | 0 |
+| `service-coordinator-kill-before-commit` | 3 | 18 | **3 (s3)** | 0 |
+| `service-replica-exit` | 3 | 18 | 0 | 0 |
+| `service-worker-kill` | 3 | 18 | 3 (h4) | 0 |
+| `stale-partition` | 1 | 11 | 0 | 0 |
+| `worker-kill` | 2 | 22 | 2 (h4) | 0 |
+| `worker-loss-bound` | 2 | 16 | 2 (h4) | **1** |
+| `worker-stop` | 2 | 22 | 0 | 0 |
+
+**Triage, by ADR-0052 §7's four kinds.**
+
+1. **CM13-04 is reproduced.** `s3-restart-accounting` fails in 3 of 3 real
+   runs, as predicted: 2 replica starts and `restarts` 0, where rc.4's
+   documentation requires 1.
+   - Kind 4: a defect of rc.4 against its own documented contract.
+   - ADR-0052 §7 asks for a failing ComputeMesh regression test that
+     reproduces it without Chronos. `scripts/repro-cm13-04.sh` on
+     `fix/cm13-04` reproduces it, and the owner's fix is #18. Whether that
+     script stands as the regression contract, or a test is added in #18, is
+     for the ComputeMesh session to settle. Chronos proposes nothing to
+     ComputeMesh here.
+   - The after-commit control agrees: 1 restart.
+   - The oracle is the equality rc.4 documents. It was not changed.
+2. **Orphans are reproduced.** `h4-no-orphans` fails as predicted in
+   `worker-kill`, `worker-loss-bound` and `service-worker-kill`. This
+   behaviour is documented in 1.2.1 and in rc.4, so it is no new finding.
+3. **`cancel-then-worker-kill` is a discrepancy of the scenario's timing, not
+   of ComputeMesh.**
+   - The four discrepancies are h4 and `orphaned_runs`, two in each run.
+   - **In the model,** the Abort messages are in flight when n3 crashes at
+     tick 61: 1 tick of latency means they arrive after the crash, so n3's
+     two tasks are orphaned.
+   - **In the real runs,** every task process had already ended before the
+     kill (`task_processes_alive: 0` at the kill). The harness's kill follows
+     `cmesh cancel`'s return, and the Aborts went out before that return over
+     localhost.
+   - So the window the scenario aims at, a worker lost with an Abort
+     undelivered, was not hit in the real runs. Nothing in the real runs
+     contradicts the documented contract, and i7 agrees.
+   - Kind 2, harness error: the harness cannot place the kill while an Abort
+     is undelivered, so it did not realize the scenario's fault. Nothing about
+     ComputeMesh is claimed.
+   - The prediction and the model are kept. Realizing that window needs the
+     harness to stall n3's link before the cancel and to kill n3 while it is
+     stalled. That is a harness feature, recorded as a follow-up; until it
+     exists these runs say nothing about the window.
+4. **`worker-loss-bound` run 1's i3 failure is a harness defect.**
+   - The run was made by harness `eb3e33c`. Its i3 proxy judged a task that
+     the 5th lost worker failed, a task with no stored result.
+   - `9a67030` fixed the proxy: such a task does not exercise i3. Run 2, made
+     by `9a67030`, reports i3 as not exercised, as predicted.
+   - Kind 2, harness error, already fixed. Nothing about ComputeMesh is
+     claimed, and run 1 is kept as it was.
+
+**Status.**
+
+- **Kind-4 findings: one.** CM13-04. It is fixed by ComputeMesh #18 for
+  rc.5 onward.
+- **Owner questions raised by the comparison: none.**
+- **Not covered here:**
+  - E3, the exit-code property (F4). The harness checked by its own means that
+    `cmesh wait --json` exits as `json-output.md` says, but that is not a
+    Chronos verdict.
+  - Linux runs.
+  - rc.5, which is not frozen.
+
 ### 7. Milestones
 
 | | What | Where | Needs |

@@ -426,6 +426,13 @@ plans record.
     - [x] F1: the rc.4 pin, its batch reading, `rust/differential/rc4/`, pin tests.
     - [x] F2: services in the rc.4 model; `s3-restart-accounting`; CM13-04 predicted
       to fail it (2 starts, 0 restarts), the after-commit control to keep it.
+    - [x] F3: harness, ComputeMesh draft PR #19 (another session).
+    - [x] F5/F6 on macOS: 26 runs over 11 scenarios. CM13-04 reproduced 3/3
+      (kind 4). Two discrepancies, both kind 2, harness errors (ADR-0054 §6a).
+    - [ ] F4: E3, the exit-code property.
+    - [ ] Harness follow-up: stall a worker's link, so that
+      `cancel-then-worker-kill` can reach the window with an Abort in flight.
+    - [ ] Linux runs; rc.5 pin with `s3b-restart-bound` once rc.5 is frozen.
     - [ ] F3: the rc.4 harness, a separate ComputeMesh draft pull request.
     - [ ] F4: E3 (`exit-code`, `not_modelled`).
     - [ ] F5: the campaign, macOS and Linux. F6: triage.
