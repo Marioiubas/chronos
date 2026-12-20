@@ -112,6 +112,23 @@ such as reruns and overlapping runs. It writes no run file. A ComputeMesh run is
 it is not ComputeMesh's code, and nothing in it was measured on hardware
 ([EXP-0044](../docs/06-experiments/EXP-0044-computemesh-model.md)).
 
+## CodeProof acceptance reports and regression contracts (IntelligenceOS I4)
+
+```sh
+rust/target/release/chronos accept build/m build/acc                       # one CodeProof report per bundle, unsealed
+rust/target/release/chronos contract build/m/computemesh-worker-crash-scenario-evidence.json build/k expect=detected
+rust/target/release/chronos contract-check build/k build/k-run             # 0 met, 1 not met, 2 refused
+```
+
+`accept` reads verified `scenario` bundles and writes CodeProof acceptance reports, schema `1.0.0`
+([ADR-0048](../docs/05-decisions/0048-codeproof-acceptance-reports.md), `src/acceptance/`). Every check is
+`observed`; nothing is sealed, signed, or `formal`, so CodeProof grades the reports `unverified`. `at=TIME` fixes
+`generated_at` and makes the bytes reproducible. `contract` saves a counterexample as a scenario, a
+`chronos-contract/1` record, and a CodeProof policy; `contract-check` reruns it and writes a contract report that the
+policy gates on, with `codeproof gate --policy DIR/codeproof.policy.toml --report OUT/NAME-contract-acceptance.json`.
+CodeProof is not a dependency: [EXP-0045](../docs/06-experiments/EXP-0045-codeproof-acceptance.md) ran it from a
+separate local build.
+
 ## Render and the terminal laboratory (R28)
 
 ```sh

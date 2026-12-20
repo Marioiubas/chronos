@@ -82,6 +82,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-19 — I1: the IntelligenceOS integration plan](2026-12-19-i1-intelligenceos-integration-plan.md)
 - [2026-12-20 — I2: a scenario file and JSON trace and invariant reports](2026-12-20-i2-scenario-interface-and-reports.md)
 - [2026-12-20 — I3: a ComputeMesh 1.2.1 model with its invariants and hypotheses](2026-12-20-i3-computemesh-model.md)
+- [2026-12-20 — I4: CodeProof acceptance reports and regression contracts](2026-12-20-i4-codeproof-acceptance.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

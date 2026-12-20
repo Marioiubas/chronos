@@ -69,7 +69,7 @@ Rust modules:
 | Fault models | `network` (crashes, partitions, loss, drift), `consensus::disk` (power loss, torn writes) | seeded |
 | Invariant monitors | `consensus::invariants` | checked over the whole trace |
 | Experiment execution | `experiment`, `app::run_file` (record, replay) | plans, seeds, replay from data alone |
-| Reporting and evidence | `experiment::table`, `chart`, `evidence`, `provenance`, `digest` | tables, charts, manifests, SHA-256 |
+| Reporting and evidence | `experiment::table`, `chart`, `evidence`, `provenance`, `digest`, `acceptance` | tables, charts, manifests, SHA-256, CodeProof reports (unsealed) |
 
 ## 3. ComputeMesh: the highest-priority integration
 
@@ -209,28 +209,45 @@ This is modeled behavior, read from source. The source is CodeProof 0.34.0 at
 - **Missing evidence never passes.** A report with no passing check is
   inconclusive.
 
-What Chronos will write (I4, planned):
+What Chronos writes (I4, done: [ADR-0048](docs/05-decisions/0048-codeproof-acceptance-reports.md)):
 
-- One acceptance report per plan or scenario run.
-- `subject`: `{kind: "software", name, version: <commit>, digest: "sha256:…"}`.
-- One check per invariant per run:
-  - `kind: "observed"`;
-  - id `chronos.<scenario>.<invariant>`;
-  - attributes `tool`, `tool_version`, `seed`, `scenario`, `schedule_sha256`,
-    `trace_sha256`, `source_revision`, `replay_command`;
-  - a failure's `reasons` begin with `counterexample:`, CodeProof's own
-    convention for formal tools;
-  - `evidence` names the run file that replays it.
-- `limitations` says "finite seeded runs; not a proof".
-- **Chronos never seals, signs, or claims `formal`.** CodeProof grades its
-  reports `unverified` until a holder of an evidence key seals them in the
-  user's pipeline.
+- **`accept MANIFEST|DIR OUT [at=TIME]`**: one acceptance report per verified
+  `scenario` bundle, `OUT/NAME-acceptance.json`. Plans are not converted yet.
+- `subject`: `{kind: "software", name: "chronos/raft" or
+  "chronos/computemesh-1.2.1-model", version: <commit>, digest: "sha256:<sources>"}`.
+  The subject is Chronos's code, never ComputeMesh.
+- One check per invariant or hypothesis of the run:
+  - `kind: "observed"`; id `chronos.<scenario>.<check>`;
+  - verdict `pass` or `fail` for an exercised invariant; `info` for an
+    unexercised invariant, a hypothesis, and ComputeMesh's measurements;
+  - measurements `violations` and `observations`;
+  - attributes `tool`, `tool_version`, `source_revision`, `evidence_class`
+    (`simulated result`), `seed`, `scenario`, `scenario_sha256` (the scenario
+    file holds the whole schedule, so it stands in for `schedule_sha256`),
+    `trace_sha256`, `trace_lines`, and `replay_command`;
+  - a failure's `reasons` begin with `counterexample:`;
+  - `evidence` names the invariant report, the trace, and the run file when
+    there is one.
+- `limitations` says the results are simulated, from finite seeded runs, not a
+  proof, and unsealed.
+- **Chronos never seals, signs, or claims `formal`.** CodeProof 0.34.0 grades
+  its reports `unverified`
+  ([EXP-0045](docs/06-experiments/EXP-0045-codeproof-acceptance.md)).
 
-A **regression contract** is a saved counterexample (a `chronos-run/1` file
-with its seed, schedule, configuration, and source revision) together with a
-CodeProof policy rule over its check ids. The rule lives in CodeProof's
-pipeline, not with the change it judges. Typed schedule fields would be a
-CodeProof schema change, proposed there.
+A **regression contract** is a saved counterexample:
+
+- `contract MANIFEST DIR expect=fixed|detected` writes `scenario.json` (the
+  scenario file, byte for byte), `contract.json` (`chronos-contract/1`), and
+  `codeproof.policy.toml`.
+- `contract-check DIR OUT` reruns the scenario and writes a contract report
+  whose checks, `chronos.contract.<scenario>.<check>.<mode>`, pass when the
+  expectation held.
+- The policy requires those checks to pass. CodeProof never lets a failed
+  check satisfy a rule, so Chronos judges the expectation and the policy gates
+  on the judgement.
+- The rule belongs in CodeProof's pipeline, pinned by its digest, not with the
+  change it judges. Typed schedule fields would be a CodeProof schema change,
+  proposed there.
 
 ## 5. Fault exploration and benchmarks (I5, planned)
 
@@ -298,7 +315,7 @@ private and not changed from here.
 | P0 | Fix Rust-port CI failures | I1 | **blocked on the owner**: billing; no test failure exists |
 | P1 | Versioned scenario and trace interfaces | I2 | **done** (implementation test; [ADR-0046](docs/05-decisions/0046-scenario-interface-and-reports.md)) |
 | P1 | ComputeMesh lease and coordinator model | I3 | **done** (simulated result about a model; [ADR-0047](docs/05-decisions/0047-computemesh-model.md), [EXP-0044](docs/06-experiments/EXP-0044-computemesh-model.md)) |
-| P1 | CodeProof invariant and evidence integration | I4 | planned |
+| P1 | CodeProof invariant and evidence integration | I4 | **done** (implementation tests and a local CodeProof 0.34.0 gate; [ADR-0048](docs/05-decisions/0048-codeproof-acceptance-reports.md), [EXP-0045](docs/06-experiments/EXP-0045-codeproof-acceptance.md)) |
 | P1 | Automated fault-schedule generation | I5 | planned |
 | P2 | Counterexample minimization; bounded exploration | I5 | planned |
 | P2 | Differential testing against real ComputeMesh | — | in ComputeMesh, with its review |

@@ -89,7 +89,7 @@ tags: [chronos]
 - **IntelligenceOS reliability engine**
   ([ADR-0045](../05-decisions/0045-intelligenceos-reliability-engine.md),
   [integration document](../../CHRONOS_STARTUP_INTEGRATION.md)): I1 done
-  (2026-12-19), I2 and I3 done (2026-12-20).
+  (2026-12-19), I2, I3, and I4 done (2026-12-20).
   - The whole port was re-verified at `f3f89e2`
     ([parity verification report](../06-experiments/rust-parity-verification.md)).
   - ComputeMesh 1.2.1 and CodeProof 0.34.0 were read from source
@@ -108,8 +108,15 @@ tags: [chronos]
     a power loss with `synchronous=NORMAL` loses acknowledged results (H2, H3)
     and a worker process crash leaves orphaned tasks (H4): simulated results
     about a model, not findings about ComputeMesh's code.
-  - Next is I4 (CodeProof reports). Then I5 (fault exploration and
-    benchmarks) and I6 (Reliability Studio spec).
+  - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
+    [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
+    turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,
+    unsealed and `observed`. `contract` saves a counterexample with a CodeProof
+    policy, and `contract-check` reruns it. CodeProof 0.34.0, built locally,
+    loaded the reports as `unverified`, and its gate agreed with
+    `contract-check` on six contracts.
+  - Next is I5 (fault exploration, minimization, and benchmarks). Then I6
+    (Reliability Studio spec).
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.

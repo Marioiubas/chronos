@@ -92,8 +92,19 @@ checks; examples are in `rust/scenarios/`. I3
 [I3 journal](../07-journal/2026-12-20-i3-computemesh-model.md)) added
 `rust/src/computemesh/`: a scenario file with `"model": "computemesh-1.2.1"`
 runs a model of ComputeMesh 1.2.1 under faults, with 11 invariants that decide
-the exit status and hypotheses H1–H4 that are only reported. **Next is I4**:
-CodeProof acceptance reports, with its own ADR first.
+the exit status and hypotheses H1–H4 that are only reported. I4
+([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
+[EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md),
+[I4 journal](../07-journal/2026-12-20-i4-codeproof-acceptance.md)) added
+`rust/src/acceptance/` and three commands: `accept MANIFEST|DIR OUT [at=TIME]`
+writes CodeProof acceptance reports `1.0.0` (unsealed, `observed`, never
+`formal`); `contract MANIFEST DIR expect=fixed|detected [checks=ID,...]` saves a
+counterexample as `scenario.json`, `contract.json`, and a CodeProof policy; and
+`contract-check DIR OUT [at=TIME]` reruns it and writes a contract report the
+policy gates on (exit 0 met, 1 not met, 2 refused). CodeProof is built in the
+scratchpad only (`cargo build --release --locked` into a scratch target); it is
+not a dependency. **Next is I5**: bounded fault exploration, minimization, and
+a seeded fault benchmark suite, with its own ADR first.
 CI has a second job, `rust-port`; every recent GitHub run never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a

@@ -362,8 +362,13 @@ plans record.
     [EXP-0044](../06-experiments/EXP-0044-computemesh-model.md)). Worth testing
     on the real code later (not Chronos work): a power cut with
     `synchronous=NORMAL`, and a SIGKILL of a worker process with running tasks.
-  - [ ] I4: CodeProof acceptance reports (schema 1.0.0, `observed`, unsealed)
-    and regression contracts from saved counterexamples.
+  - [x] I4: CodeProof acceptance reports (schema 1.0.0, `observed`, unsealed)
+    and regression contracts from saved counterexamples
+    ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
+    [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)). For the
+    owner, not Chronos work: a holder of an evidence key may seal the reports
+    in CodeProof's pipeline; until then a policy should not treat them as
+    signed.
   - [ ] I5: bounded fault exploration, minimization, and a seeded fault
     benchmark suite.
   - [ ] I6: Reliability Studio specification.
