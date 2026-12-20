@@ -1,0 +1,5 @@
+# wrote docs/06-experiments/data/exp-0056/runs/replica-coordinator-restart-trace.jsonl (1652 trace events as JSON lines)
+# wrote docs/06-experiments/data/exp-0056/runs/replica-coordinator-restart-invariants.json (invariant report, pass)
+# wrote docs/06-experiments/data/exp-0056/runs/replica-coordinator-restart-scenario-evidence.json (evidence manifest)
+# invariants: pass (17 checks: 8 passed, 0 failed, 9 not exercised; 0 violations)
+# hypotheses: 1 of 5 failed (3 violations); they test claims about the modeled code and do not change the exit status

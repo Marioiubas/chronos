@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-12-19
+updated: 2026-12-20
 tags: [chronos]
 ---
 
@@ -425,7 +425,9 @@ plans record.
     request Marioiubas/computemesh#17
     ([EXP-0054](../06-experiments/EXP-0054-computemesh-1.3-harness.md)); macOS needs the owner's
     host. E3 done: `chronos-observation/2` and `not_modelled`
-    ([EXP-0055](../06-experiments/EXP-0055-computemesh-exit-code-not-modelled.md)). E4 next.
+    ([EXP-0055](../06-experiments/EXP-0055-computemesh-exit-code-not-modelled.md)). E4 done: services
+    in the rc.3 model, s1–s6 and s8, seven §4.4 scenarios
+    ([EXP-0056](../06-experiments/EXP-0056-computemesh-1.3-services-model.md)). E5 next.
 
 ## Open owner and course items
 

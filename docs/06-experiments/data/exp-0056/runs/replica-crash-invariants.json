@@ -1,0 +1,302 @@
+{
+  "schema": "chronos-invariants/1",
+  "evidence_class": "simulated result",
+  "name": "replica-crash",
+  "model": "computemesh-1.3.0-rc.3",
+  "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+  "scenario": "replica-process-exits",
+  "seed": 1,
+  "trace_sha256": "b5409c5e3d5c00f2a2a4fda228fa13b503adb83f37dbcb1ee4aecec07b7020d6",
+  "verdict": "pass",
+  "summary": {
+    "checks": 22,
+    "passed": 13,
+    "failed": 0,
+    "not_exercised": 9,
+    "violations": 0,
+    "hypothesis_violations": 0
+  },
+  "checks": [
+    {
+      "id": "i1-one-holder",
+      "kind": "invariant",
+      "title": "One holder per running task",
+      "status": "pass",
+      "observations": 3,
+      "observed_from": [
+        "Assigned"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i2-capacity",
+      "kind": "invariant",
+      "title": "In-flight leases per worker never exceed its slots",
+      "status": "pass",
+      "observations": 3,
+      "observed_from": [
+        "Assigned"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i3-fenced-results",
+      "kind": "invariant",
+      "title": "A result changes state only under the sender's live session and its exact lease",
+      "status": "pass",
+      "observations": 1,
+      "observed_from": [
+        "Completed"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i4-unique-leases",
+      "kind": "invariant",
+      "title": "No lease value is issued twice, across restarts",
+      "status": "pass",
+      "observations": 3,
+      "observed_from": [
+        "Assigned"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i5-one-outcome",
+      "kind": "invariant",
+      "title": "At most one accepted terminal outcome per assignment",
+      "status": "pass",
+      "observations": 1,
+      "observed_from": [
+        "Completed",
+        "Lost"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i6-bounded-counters",
+      "kind": "invariant",
+      "title": "attempts <= max(max_attempts, 1) and losses <= 5",
+      "status": "pass",
+      "observations": 1,
+      "observed_from": [
+        "Completed",
+        "Lost"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "title": "A cancelled job is never assigned again",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Cancelled"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "title": "Submitted and the cancel Ok imply their commits",
+      "status": "pass",
+      "observations": 1,
+      "observed_from": [
+        "Submitted",
+        "CancelOk"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "title": "After a restart, with no committed transaction lost and no batch failed, a job that was durable keeps its outcomes",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Durable",
+        "Committed",
+        "Epoch",
+        "RestoredJob"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i10-fenced-publication",
+      "kind": "invariant",
+      "title": "job: pins name only accepted successful leases; no candidate: pin survives reconciliation",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Pinned",
+        "Reconciled"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i11-no-late-candidates",
+      "kind": "invariant",
+      "title": "An ended lease adds no new candidate pins",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Pinned"
+      ],
+      "violations": []
+    },
+    {
+      "id": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "title": "A job flagged durable has its statuses on disk",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Durable"
+      ],
+      "violations": []
+    },
+    {
+      "id": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "title": "Each published output is its task's recorded result, one per task",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Pinned"
+      ],
+      "violations": []
+    },
+    {
+      "id": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "title": "What was acknowledged or flagged durable survives every restart, power losses included; epochs and job ids are not reused",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Epoch",
+        "RestoredJob"
+      ],
+      "violations": []
+    },
+    {
+      "id": "h4-no-orphans",
+      "kind": "hypothesis",
+      "title": "No task process outlives its worker",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Crashed"
+      ],
+      "violations": []
+    },
+    {
+      "id": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "title": "A service replica never ends Succeeded or Failed, is Cancelled only with its service, and a lost replica is placed again while a worker has room",
+      "status": "pass",
+      "observations": 1,
+      "observed_from": [
+        "Completed",
+        "Lost"
+      ],
+      "violations": []
+    },
+    {
+      "id": "s2-restart-backoff",
+      "kind": "invariant",
+      "title": "A replica that exits is placed again no sooner than its restart backoff and, while a worker has room, within one housekeeping period after it",
+      "status": "pass",
+      "observations": 1,
+      "observed_from": [
+        "Completed",
+        "Assigned"
+      ],
+      "violations": []
+    },
+    {
+      "id": "s3-endpoints-ready",
+      "kind": "invariant",
+      "title": "A service's endpoints are exactly its held, running replicas whose last accepted report is Ready",
+      "status": "pass",
+      "observations": 5,
+      "observed_from": [
+        "ServiceView"
+      ],
+      "violations": []
+    },
+    {
+      "id": "s4-fenced-reports",
+      "kind": "invariant",
+      "title": "A replica's health report changes state only from the worker holding its exact lease",
+      "status": "pass",
+      "observations": 3,
+      "observed_from": [
+        "ReplicaReported"
+      ],
+      "violations": []
+    },
+    {
+      "id": "s5-health-kills",
+      "kind": "invariant",
+      "title": "A replica's health reports and its kill follow its probes: Starting, Ready after a pass, Unhealthy after a failure while Ready, killed after threshold failures in a row",
+      "status": "pass",
+      "observations": 3,
+      "observed_from": [
+        "ReplicaStarted"
+      ],
+      "violations": []
+    },
+    {
+      "id": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "title": "A cancelled service is never placed again, every replica it held ends, and its endpoints are empty",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Cancelled"
+      ],
+      "violations": []
+    },
+    {
+      "id": "s8-restarts-counted",
+      "kind": "hypothesis",
+      "title": "A service's restarts count every time one of its replicas stopped and had to run again (exits, lost workers, coordinator restarts)",
+      "status": "pass",
+      "observations": 5,
+      "observed_from": [
+        "ServiceView"
+      ],
+      "violations": []
+    }
+  ],
+  "measurements": {
+    "unit": "ticks of 250 ms of simulated time",
+    "runs_started": 3,
+    "tasks_run": 2,
+    "reruns": 1,
+    "overlap_ticks": 0,
+    "longest_overlap_ticks": 0,
+    "overlapping_tasks": 0,
+    "orphaned_runs": 0,
+    "results_lost_to_restarts": 0,
+    "restarts": 0,
+    "services": 1,
+    "replica_runs": 3,
+    "replica_exits": 1,
+    "replica_losses": 0,
+    "replicas_stopped_by_restarts": 0,
+    "replica_restarts": 1,
+    "reported_restarts": 1,
+    "health_kills": 0
+  },
+  "limitations": [
+    "One finite seeded run of a simulation: evidence about this run, not a proof for all runs.",
+    "The model is a reading of ComputeMesh 1.2.1's source, not its code; a failure here is a reason to read and test the real code, not a finding about it.",
+    "Simplified: every task takes one slot; memory, GPUs, tags, dependencies, client retries, tokens, TLS, and job garbage collection are not modeled.",
+    "Sessions are a TCP-like abstraction (ordered, retransmitted, reset); process deaths reach peers as modeled EOFs and refusals.",
+    "A not_exercised check had nothing to examine in this run; it is not a pass. A hypothesis is reported but does not decide the verdict.",
+    "Times are ticks of 250 ms of simulated time; nothing here was measured on hardware.",
+    "Services as read from 1.3.0-rc.3 (ADR-0053 E4): a probe's outcome at each check is a scheduled fault, not an HTTP or TCP probe, and it answers at once; an endpoint is a lease, not an address and port; a replica's command is not run."
+  ]
+}

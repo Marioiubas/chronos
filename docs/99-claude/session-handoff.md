@@ -37,7 +37,14 @@ the harness reads `computemesh.cli/v1` on draft pull request Marioiubas/computem
 **E3 is done** ([EXP-0055](../06-experiments/EXP-0055-computemesh-exit-code-not-modelled.md)):
 `chronos-observation/2` adds `exit_codes` and `harness_only`, and `compare` answers them
 with an `exit-code` property and `not_modelled` in `chronos-differential/2`. `/1`
-outputs are unchanged byte for byte. E4, services in the model, is next.
+outputs are unchanged byte for byte.
+
+**E4 is done** ([EXP-0056](../06-experiments/EXP-0056-computemesh-1.3-services-model.md)):
+the rc.3 model runs services, and `service_check.rs` tests s1–s6 and s8 in runs that have
+one. The seven §4.4 scenarios are in `rust/differential/1.3.0-rc.3/`. Batch outputs are
+byte-identical. E5, the campaign, is next. The harness on draft pull request Marioiubas/computemesh#17 must write
+`/2` with `exit_codes`, s7 and the service scenarios, and that is the ComputeMesh
+maintainer's to review.
 
 - The pin stays 1.3.0-rc.3 (`101532e`). rc.4 (`98e8036`) exists, unreviewed: it
   adds `97c4198`, which counts every replica restart (D-1, D-2). Pinning it is the

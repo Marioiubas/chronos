@@ -459,6 +459,31 @@ Hand-written fixtures give every verdict.
 [EXP-0055](../06-experiments/EXP-0055-computemesh-exit-code-not-modelled.md). No real
 observation is `/2` yet: the harness writes it from E4 on.
 
+## E4 as built (2026-12-20)
+
+`computemesh-1.3.0-rc.3` runs services as read from `101532e`. What was built:
+
+- **Restarts.** A replica that exits is pending again after `restart_backoff`. The wait is
+  1 s after a run of 60 s or more and doubles for quick exits up to `max_backoff`. No
+  attempt limit and no loss bound apply.
+- **Placement.** Housekeeping places replicas whose wait is over.
+- **Health.** Workers report Starting, Ready and Unhealthy, and kill a replica after
+  `threshold` failures past `start_period`. A probe's outcome is a scheduled fault
+  (`health-fail`, `health-pass`).
+- **Fencing.** `replica_status` takes a report only from the holder of the exact lease.
+- **The view.** Endpoints are leases. `restarts` is the sum of attempts.
+
+`service_check.rs` checks s1–s6 as invariants and s8 as a hypothesis, with its own copies of
+the backoff and the health machine. It does so only in runs that have a service, so every
+batch output is unchanged byte for byte: 78 of 78.
+
+The seven §4.4 scenarios are in `rust/differential/1.3.0-rc.3/`. They hold every invariant.
+s8 is predicted to fail on worker loss, on a coordinator restart and on the partition's lost
+replica, as D-1 reads rc.3. s4's refusal path is not reached by any scenario, because a
+report can arrive only over the session that holds the lease.
+[EXP-0056](../06-experiments/EXP-0056-computemesh-1.3-services-model.md). No ComputeMesh
+process ran for E4. The reading has not been reviewed independently.
+
 ## Alternatives
 
 - **Compare rc.3 runs with the `computemesh-1.2.1` prediction.**

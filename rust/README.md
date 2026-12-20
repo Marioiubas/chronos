@@ -112,6 +112,18 @@ such as reruns and overlapping runs. It writes no run file. A ComputeMesh run is
 it is not ComputeMesh's code, and nothing in it was measured on hardware
 ([EXP-0044](../docs/06-experiments/EXP-0044-computemesh-model.md)).
 
+Under `"model": "computemesh-1.3.0-rc.3"` a scenario may also run services (ADR-0053 E4,
+[EXP-0056](../docs/06-experiments/EXP-0056-computemesh-1.3-services-model.md)). The workload entry is
+`{"at":T,"service":{"replicas":R,"max_backoff":S,"health":{"interval":S,"threshold":N,"start_period":S},"run_ticks":N}}`,
+with the times in seconds and `run_ticks` in ticks. The faults are `replica-exit`, `health-fail` and `health-pass`, each
+with a `job` and a `slot`. A run with a service adds six invariants and one hypothesis to its report:
+
+- s1–s6: replicas stay up, restart backoff, endpoints, fenced reports, health kills, a stopped service;
+- s8: the restart count, a hypothesis.
+
+It also adds the measurements `replica_restarts`, `reported_restarts` and `health_kills`, among others. A run without
+a service reports exactly what it did before E4.
+
 ## CodeProof acceptance reports and regression contracts (IntelligenceOS I4)
 
 ```sh

@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "replica-coordinator-restart",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "replica-coordinator-restart.json",
+      "bytes": 734,
+      "sha256": "74f2206b7d6ca1d4278e9a68170ef131d7d45053491b6181fa14a7dd8051f6c4",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"replica-coordinator-restart\",\n  \"model\": \"computemesh-1.3.0-rc.3\",\n  \"scenario\": \"coordinator-crash-recover\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 2},\n  \"horizon\": 600,\n  \"workload\": [{\"at\": 5, \"service\": {\"replicas\": 2}}],\n  \"faults\": [{\"at\": 100, \"kind\": \"crash\", \"node\": \"n1\"}, {\"at\": 140, \"kind\": \"recover\", \"node\": \"n1\"}],\n  \"description\": \"ADR-0053 \\u00a74.4, s1 and s8: two replicas; the coordinator's process is killed at t=100 and restarted at t=140 on its state; the replicas are restored pending and placed again, which restarts does not count (D-1). Real counterpart (E5): SIGKILL of the coordinator, then a restart.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "5b9b7592c50706f0f57b1d65ee38fda1a5a7706c59ee20c1ecb79cf2f2f6df9b",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "replica-coordinator-restart-prediction.json",
+        "kind": "prediction",
+        "sha256": "eee3dc6249c39db2dfd7fe7ea9acc53f539b26cadeeefa23d62e99ae11235267",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "48b675dd92f95eb1859be37efade1bf50113033b8e7ccd6e050292b91a996706",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "f0f132091e3ef62492ba68663f327e2240a0f53f",
+    "tree": "clean",
+    "sources": "c1fbce411a77f5d7d05bde60984f091fdab00b3e34c4a5a0bbf3b35ddd2c5453",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "replica-coordinator-restart-prediction.json",
+      "bytes": 6132,
+      "sha256": "eee3dc6249c39db2dfd7fe7ea9acc53f539b26cadeeefa23d62e99ae11235267"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "6185201d9d77fb7b73f8488ccac75f91d3bc444c005937e89d94a442f245ba72",
+    "execution_sha256": "92649f15f9ed731c0980aa7fd2866649d144870383ee9db68cbefb6241033df5",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

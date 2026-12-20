@@ -3,7 +3,7 @@ title: "Experiment register"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-11-10
+updated: 2026-12-20
 tags: [chronos]
 ---
 
@@ -70,6 +70,7 @@ and [template](../90-templates/experiment-template.md).
 | [EXP-0053](EXP-0053-computemesh-1.3-rc3-pin.md) | Does any change from ComputeMesh 1.2.1 to 1.3.0-rc.3 alter a native batch job the model covers, and do the batch scenarios predict the same under both model names (ADR-0053 E1)? | Verified (a source reading by the agent, not reviewed; simulated predictions): no batch rule changed, every change is gated on services or non-native isolation; all seven scenarios give the same outcomes and properties under `computemesh-1.2.1` and `computemesh-1.3.0-rc.3` (20 seeds each), and the committed 1.2.1 predictions are unchanged byte for byte |
 | [EXP-0054](EXP-0054-computemesh-1.3-harness.md) | Does the differential harness, ported to ComputeMesh 1.3.0-rc.3 and reading only `computemesh.cli/v1`, earn the revision `101532e` and agree with `computemesh-1.3.0-rc.3`'s predictions (ADR-0053 E2)? | Verified (harness `5e241f1`, draft PR Marioiubas/computemesh#17; one Linux run per scenario, implementation tests): all seven observations name `101532e`; five scenarios agree with no discrepancy, two reproduce h4; `cancel-then-worker-kill` gives 2 discrepancies because the abort reached the worker before the kill (candidate kind 3, as ADR-0053 expected); two harness errors fixed on the way; macOS not run |
 | [EXP-0055](EXP-0055-computemesh-exit-code-not-modelled.md) | Can `compare` give the exit status of `cmesh wait` its own property, and record harness-only properties as `not_modelled`, without changing any earlier output (ADR-0053 E3)? | Verified (code and hand-written fixtures, no real run): `chronos-observation/2` and `chronos-differential/2`; every new verdict on a labelled fixture; 21 of 21 committed `/1` reports rebuilt byte for byte; 641 Rust tests |
+| [EXP-0056](EXP-0056-computemesh-1.3-services-model.md) | Can the `computemesh-1.3.0-rc.3` model run services (restarts after a backoff, health, fenced reports, endpoints) and check s1–s6 and s8 without changing any batch output (ADR-0053 E4)? | Verified (modelled behaviour and simulated results, no real run): seven §4.4 scenarios hold every invariant; s8 predicted to fail where D-1 says; 78 of 78 batch outputs byte-identical; each new check fails on a broken trace; 659 Rust tests |
 
 The Rust port's checks against these datasets are in the [Java/Rust parity report](rust-parity-report.md) (R26, and R27 for run files); it is an implementation check, not an experiment. The whole port was re-checked at one revision in the [Rust parity verification report](rust-parity-verification.md) (I1, ADR-0045).
 

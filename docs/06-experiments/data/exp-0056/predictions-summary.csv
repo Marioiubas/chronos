@@ -1,0 +1,8 @@
+scenario,seeds,outcomes,s1-replicas-stay-up,s2-restart-backoff,s3-endpoints-ready,s4-fenced-reports,s5-health-kills,s6-cancel-stops-service,s8-restarts-counted,other_predicted_to_fail
+replica-crash,1-20,1:RR in 20,holds,holds,holds,holds,holds,not_exercised,holds,-
+replica-crash-loop,1-20,1:P in 20,holds,holds,holds,holds,holds,not_exercised,holds,-
+replica-unhealthy,1-20,1:R in 20,holds,holds,holds,holds,holds,not_exercised,holds,-
+replica-worker-kill,1-20,1:RR in 20,holds,not_exercised,holds,holds,holds,not_exercised,fails,h4-no-orphans
+replica-coordinator-restart,1-20,1:RR in 20,not_exercised,not_exercised,holds,holds,holds,not_exercised,fails,-
+replica-stale-report,1-20,1:RR in 20,holds,holds,holds,holds,holds,not_exercised,fails,-
+service-stop,1-20,1:CC in 20,holds,not_exercised,holds,holds,holds,holds,holds,-

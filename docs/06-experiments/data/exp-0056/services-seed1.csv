@@ -1,0 +1,8 @@
+scenario,seed,trace_sha256,s1-replicas-stay-up,s2-restart-backoff,s3-endpoints-ready,s4-fenced-reports,s5-health-kills,s6-cancel-stops-service,s8-restarts-counted,other_failing,replica_runs,replica_exits,replica_losses,replicas_stopped_by_restarts,replica_restarts,reported_restarts,health_kills,orphaned_runs
+replica-crash,1,b5409c5e3d5c00f2a2a4fda228fa13b503adb83f37dbcb1ee4aecec07b7020d6,pass,pass,pass,pass,pass,not_exercised,pass,-,3,1,0,0,1,1,0,0
+replica-crash-loop,1,c062be27a13ae2f8d7fb44d73742205e5724b86d4e579c51255c893663c07806,pass,pass,pass,pass,pass,not_exercised,pass,-,9,9,0,0,9,9,0,0
+replica-unhealthy,1,e1e0b70e92fea7d6a19762fe0f2c7d7c3814df7690c378bb81bd1c997299ad5d,pass,pass,pass,pass,pass,not_exercised,pass,-,4,3,0,0,3,3,3,0
+replica-worker-kill,1,15f4d558a24633f9a5da551ac8b8350c76c7163f9ea0b9b27aa145906fdc0e4d,pass,not_exercised,pass,pass,pass,not_exercised,fail,h4-no-orphans,3,0,1,0,1,0,0,1
+replica-coordinator-restart,1,036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48,not_exercised,not_exercised,pass,pass,pass,not_exercised,fail,-,4,0,0,2,2,0,0,0
+replica-stale-report,1,db5ce1d77506a1260195c0a671e2faa38c66409a8783dec75cc64d92145b283c,pass,pass,pass,pass,pass,not_exercised,fail,-,11,8,1,0,9,8,9,0
+service-stop,1,27417c936b6df67f8dfd88963f09e02fc10e35c7a42adc0e2e9f24d8692b1f8e,pass,not_exercised,pass,pass,pass,pass,pass,-,2,0,0,0,0,0,0,0

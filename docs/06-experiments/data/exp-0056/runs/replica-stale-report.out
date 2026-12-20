@@ -1,0 +1,5 @@
+# wrote docs/06-experiments/data/exp-0056/runs/replica-stale-report-trace.jsonl (2638 trace events as JSON lines)
+# wrote docs/06-experiments/data/exp-0056/runs/replica-stale-report-invariants.json (invariant report, pass)
+# wrote docs/06-experiments/data/exp-0056/runs/replica-stale-report-scenario-evidence.json (evidence manifest)
+# invariants: pass (17 checks: 12 passed, 0 failed, 5 not exercised; 0 violations)
+# hypotheses: 1 of 5 failed (10 violations); they test claims about the modeled code and do not change the exit status

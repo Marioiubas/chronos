@@ -1,0 +1,5 @@
+# wrote docs/06-experiments/data/exp-0056/runs/replica-worker-kill-trace.jsonl (1611 trace events as JSON lines)
+# wrote docs/06-experiments/data/exp-0056/runs/replica-worker-kill-invariants.json (invariant report, pass)
+# wrote docs/06-experiments/data/exp-0056/runs/replica-worker-kill-scenario-evidence.json (evidence manifest)
+# invariants: pass (17 checks: 10 passed, 0 failed, 7 not exercised; 0 violations)
+# hypotheses: 2 of 5 failed (3 violations); they test claims about the modeled code and do not change the exit status
