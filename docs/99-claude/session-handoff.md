@@ -9,7 +9,24 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-20, ComputeMesh 1.3.0-rc.4: ADR-0054, F1 and F2 done)
+## Latest (2026-12-20, ComputeMesh 1.3.0-rc.5 model: ADR-0055)
+
+[ADR-0055](../05-decisions/0055-computemesh-1.3.0-rc.5-model.md), on branch
+`proposed/computemesh-1.3.0-rc.5-differential` (stacked on the rc.4 branch),
+covers the rc.5 model:
+
+- **The pin.** `computemesh-1.3.0-rc.5` models rc.5's held dispatch: the
+  `Assign` is sent only after the start record commits, and an unsent dispatch
+  is undone.
+- **The oracle.** The owner's bound is the check `s3b-restart-bound`. rc.4
+  keeps `s3`.
+- **The predictions.** CM13-04 now holds. A worker killed after the commit and
+  before the start is the allowed overcount (k = 1). A worker killed while the
+  start record commits fails the bound: rc.5's `remove_worker` counts a loss
+  for a replica that never ran.
+- **Next.** Real runs need an rc.5 harness, which the owner must approve.
+
+## Earlier (2026-12-20, ComputeMesh 1.3.0-rc.4: ADR-0054, F1 and F2 done)
 
 The owner's review held rc.4 (`0ed3df1`) and asked for an rc.4 campaign.
 [ADR-0054](../05-decisions/0054-computemesh-1.3.0-rc.4-differential-campaign.md)

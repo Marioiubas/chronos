@@ -159,6 +159,17 @@ impl Worker {
     }
 }
 
+/// rc.5's `Unstarted`: what [`Scheduler::unstarted`] did with a held dispatch whose `Assign` was never sent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Unstarted {
+    /// The job was cancelled meanwhile: the slot is released.
+    Released { finished: bool },
+    /// The start record did not commit: the replica is pending again, dispatched after `UNSTARTED_RETRY`.
+    Retry,
+    /// The lease is no longer current: nothing changed.
+    Stale,
+}
+
 /// One placement.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Assignment {
@@ -525,6 +536,56 @@ impl Scheduler {
     /// `cancel`: pending tasks become Cancelled; running ones become Cancelled, keep their reservation, and get an
     /// abort. Returns the aborts (every task still held, as a repeated cancel re-reports them) and whether the job
     /// just finished; `None` for an unknown job.
+    /// rc.5's `Scheduler::unstarted` (CM13-04): undoes a held service replica's dispatch under `lease` on `worker`,
+    /// whose `Assign` was never sent. The worker never started it, so no counter changes.
+    pub fn unstarted(
+        &mut self,
+        worker: u64,
+        job_id: u64,
+        slot: usize,
+        lease: u64,
+        retry: bool,
+        now: i64,
+    ) -> Unstarted {
+        let key = (job_id, slot);
+        let Some(w) = self.workers.get_mut(&worker) else {
+            return Unstarted::Stale;
+        };
+        if w.inflight.get(&key) != Some(&lease) {
+            return Unstarted::Stale;
+        }
+        let Some(job) = self.jobs.get_mut(&job_id) else {
+            return Unstarted::Stale;
+        };
+        if !job.service {
+            return Unstarted::Stale;
+        }
+        let Some(t) = job.tasks.get(slot) else {
+            return Unstarted::Stale;
+        };
+        if t.worker != Some(worker) || t.lease != lease {
+            return Unstarted::Stale;
+        }
+        match t.status {
+            Status::Cancelled => {
+                w.inflight.remove(&key);
+                job.unhold(slot);
+                Unstarted::Released {
+                    finished: job.mark_finished_if_done(),
+                }
+            }
+            Status::Running if retry => {
+                w.inflight.remove(&key);
+                job.unhold(slot);
+                job.tasks[slot].status = Status::Pending;
+                self.delayed
+                    .insert((now + super::UNSTARTED_RETRY, job_id, slot));
+                Unstarted::Retry
+            }
+            _ => Unstarted::Stale,
+        }
+    }
+
     pub fn cancel(&mut self, id: u64) -> Option<(Vec<Abort>, bool)> {
         let job = self.jobs.get_mut(&id)?;
         job.cancelled = true;

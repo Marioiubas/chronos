@@ -363,6 +363,13 @@ fn the_rc4_pin_predicts_every_batch_scenario_as_1_2_1_does() {
     assert_pin_predicts_as_1_2_1(crate::computemesh::V1_3_0_RC4, Some("rc4"), "rc4-pin");
 }
 
+/// ADR-0055: likewise under `computemesh-1.3.0-rc.5`, from the committed files in `differential/rc5/`. The CM13-04
+/// fix touches service dispatch only, so every batch prediction is still 1.2.1's.
+#[test]
+fn the_rc5_pin_predicts_every_batch_scenario_as_1_2_1_does() {
+    assert_pin_predicts_as_1_2_1(crate::computemesh::V1_3_0_RC5, Some("rc5"), "rc5-pin");
+}
+
 /// Every pin stays: names and sources are distinct, and none is ever edited (ADR-0054, "preserve all previous
 /// candidate models").
 #[test]
@@ -383,6 +390,10 @@ fn every_computemesh_pin_is_kept_and_distinct() {
             (
                 "computemesh-1.3.0-rc.4",
                 "computemesh@0ed3df1a42be0f71a21c2c16446e9127dac5c575 (1.3.0-rc.4)"
+            ),
+            (
+                "computemesh-1.3.0-rc.5",
+                "computemesh@7dfe920a9c07eb8a6747f9e0a356aeb78317a27b (1.3.0-rc.5)",
             ),
         ]
     );
@@ -507,6 +518,125 @@ fn rc4_service_scenarios_predict_the_documented_restart_contract() {
                     "{{\"name\":\"{measure}\",\"min\":{value},\"max\":{value}}}"
                 )),
                 "{name}: {measure} should be {value}: {prediction}"
+            );
+        }
+        let manifest = dir
+            .join(format!("{name}-a"))
+            .join(format!("{name}-predict-evidence.json"));
+        let problems = verify(&manifest, false).unwrap().problems;
+        assert!(problems.is_empty(), "{name}: {problems:?}");
+    }
+}
+
+/// ADR-0055: the rc.5 model's service scenarios, judged by `s3b-restart-bound`, the owner's bound read from rc.5's
+/// documentation (`starts - 1 <= restarts <= starts - 1 + k`, k from the trace). CM13-04's scenario now holds; a
+/// worker lost after the commit and before the spawn is the documented overcount (k = 1); a worker lost while the
+/// start record is still committing counts a restart outside the bound.
+#[test]
+fn rc5_service_scenarios_predict_the_owners_restart_bound() {
+    let dir = scratch("rc5-services");
+    let build = provenance::current();
+    // (scenario, outcome, s3b, replica_starts, service_restarts, unstarted_dispatches), measurements as (min, max).
+    // In `service-commit-fails` a failed batch can take the service's own submit (no service in that run: s3b not
+    // exercised, measurements 0); in the others a failed start record is retried and counts nothing.
+    type Range = (i64, i64);
+    let cases: [(&str, &str, &str, Range, Range, Range); 7] = [
+        (
+            "service-coordinator-kill-before-commit",
+            "1:R",
+            "holds",
+            (1, 1),
+            (0, 0),
+            (0, 0),
+        ),
+        (
+            "service-coordinator-kill-after-commit",
+            "1:R",
+            "holds",
+            (2, 2),
+            (1, 1),
+            (0, 0),
+        ),
+        (
+            "service-replica-exit",
+            "1:RR",
+            "holds",
+            (4, 4),
+            (2, 2),
+            (0, 0),
+        ),
+        (
+            "service-worker-kill",
+            "1:R",
+            "holds",
+            (2, 2),
+            (1, 1),
+            (0, 0),
+        ),
+        (
+            "service-worker-kill-before-start",
+            "1:R",
+            "holds",
+            (1, 1),
+            (1, 1),
+            (1, 1),
+        ),
+        (
+            "service-worker-kill-while-committing",
+            "1:R",
+            "fails",
+            (1, 1),
+            (1, 1),
+            (0, 0),
+        ),
+        (
+            "service-commit-fails",
+            "1:RR",
+            "holds",
+            (0, 4),
+            (0, 2),
+            (0, 0),
+        ),
+    ];
+    for (name, outcome, s3b, replica_starts, service_restarts, unstarted) in cases {
+        let file = format!("{DIR}/rc5/{name}.json");
+        predict(&file, &s(&dir.join(format!("{name}-a"))), 20, &build).unwrap();
+        predict(&file, &s(&dir.join(format!("{name}-b"))), 20, &build).unwrap();
+        let read = |side: &str| {
+            fs::read_to_string(
+                dir.join(format!("{name}-{side}"))
+                    .join(format!("{name}-prediction.json")),
+            )
+            .unwrap()
+        };
+        let prediction = read("a");
+        assert_eq!(prediction, read("b"), "{name}: not deterministic");
+        let compact: String = prediction.split_whitespace().collect();
+        assert!(
+            compact.contains(&format!("{{\"outcome\":\"{outcome}\",")),
+            "{name}: {prediction}"
+        );
+        assert!(
+            compact.contains(&format!(
+                "\"id\":\"s3b-restart-bound\",\"kind\":\"invariant\",\"predicted\":\"{s3b}\""
+            )),
+            "{name}: s3b should be {s3b}: {prediction}"
+        );
+        assert!(
+            !compact.contains("s3-restart-accounting"),
+            "{name}: rc.5 is not judged by rc.4's equality"
+        );
+        for (measure, value) in [
+            ("replica_starts", replica_starts),
+            ("service_restarts", service_restarts),
+            ("unstarted_dispatches", unstarted),
+        ] {
+            let (min, max) = value;
+            assert!(
+                compact.contains(&format!(
+                    "{{\"name\":\"{measure}\",\"min\":{min},\"max\":{max}}}"
+                )),
+                "{name}: {measure} should be {min}..={max}: {prediction}"
             );
         }
         let manifest = dir

@@ -56,8 +56,19 @@ pub const V1_3_0_RC4: Pin = Pin {
     source: "computemesh@0ed3df1a42be0f71a21c2c16446e9127dac5c575 (1.3.0-rc.4)",
 };
 
+/// ComputeMesh 1.3.0-rc.5 (ADR-0055): rc.4 with the CM13-04 fix, a service replica's `Assign` held until its start
+/// record commits.
+pub const V1_3_0_RC5: Pin = Pin {
+    name: "computemesh-1.3.0-rc.5",
+    source: "computemesh@7dfe920a9c07eb8a6747f9e0a356aeb78317a27b (1.3.0-rc.5)",
+};
+
 /// Every pin this build knows, oldest first. A pin is never edited or removed once a prediction names it.
-pub const PINS: [Pin; 3] = [V1_2_1, V1_3_0_RC3, V1_3_0_RC4];
+pub const PINS: [Pin; 4] = [V1_2_1, V1_3_0_RC3, V1_3_0_RC4, V1_3_0_RC5];
+
+/// rc.5's `UNSTARTED_RETRY` (1 s): the wait before a replica whose start record could not be committed is dispatched
+/// again.
+pub const UNSTARTED_RETRY: i64 = 4;
 
 /// The pin a scenario file's `model` names, if this build knows it.
 pub fn pin(name: &str) -> Option<Pin> {
@@ -369,6 +380,23 @@ pub enum Note {
         running: usize,
         replicas: usize,
     },
+    /// rc.5: a held service replica's `Assign` sent, its start record having committed (`send_assign` after
+    /// `held_dispatches`).
+    AssignSent {
+        job: u64,
+        slot: usize,
+        lease: u64,
+        worker: u64,
+    },
+    /// rc.5: a held dispatch undone without sending its `Assign` (`Scheduler::unstarted`): `released` when its job
+    /// was cancelled meanwhile, `retry` when its start record did not commit. Its slot is freed and nothing counts.
+    Unstarted {
+        job: u64,
+        slot: usize,
+        lease: u64,
+        worker: u64,
+        how: &'static str,
+    },
     SubmitFailed {
         job: u64,
     },
@@ -504,6 +532,14 @@ impl fmt::Display for Note {
             Note::Restarts { job, restarts, running, replicas } => write!(
                 f,
                 "Restarts[job={job}, restarts={restarts}, running={running}, replicas={replicas}]"
+            ),
+            Note::AssignSent { job, slot, lease, worker } => write!(
+                f,
+                "AssignSent[job={job}, slot={slot}, lease={lease}, worker={worker}]"
+            ),
+            Note::Unstarted { job, slot, lease, worker, how } => write!(
+                f,
+                "Unstarted[job={job}, slot={slot}, lease={lease}, worker={worker}, how={how}]"
             ),
             Note::SubmitFailed { job } => write!(f, "SubmitFailed[job={job}]"),
             Note::Cancelled { job } => write!(f, "Cancelled[job={job}]"),

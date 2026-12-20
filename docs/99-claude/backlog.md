@@ -433,7 +433,14 @@ plans record.
     - [x] E3 compared on rc.4: all 14 batch runs agree on `exit-code` and `wait_exit_code` (harness 15f72af).
     - [ ] Harness follow-up: stall a worker's link, so that
       `cancel-then-worker-kill` can reach the window with an Abort in flight.
-    - [ ] Linux runs; rc.5 pin with `s3b-restart-bound` once rc.5 is frozen.
+    - [ ] Linux runs.
+  - [ ] ComputeMesh 1.3.0-rc.5 ([ADR-0055](../05-decisions/0055-computemesh-1.3.0-rc.5-model.md),
+    proposed, on branch `proposed/computemesh-1.3.0-rc.5-differential`).
+    - [x] The rc.5 pin (`7dfe920`), held-dispatch rule, `s3b-restart-bound` with k
+      from the trace, `rust/differential/rc5/` (14 scenarios), mutation tests.
+    - [x] Predicted: CM13-04 holds under rc.5; a worker lost while a start record
+      commits counts a restart outside the bound (candidate kind 4, owner's call).
+    - [ ] Real rc.5 runs: an rc.5 harness change, once the owner says where.
     - [ ] F3: the rc.4 harness, a separate ComputeMesh draft pull request.
     - [ ] F4: E3 (`exit-code`, `not_modelled`).
     - [ ] F5: the campaign, macOS and Linux. F6: triage.

@@ -496,11 +496,12 @@ fn only_keys(entry: &Json, keys: &[&str], what: &str) -> Result<()> {
 
 fn work(entry: &Json, horizon: i64, pin: Pin) -> Result<Work> {
     if entry.get("service").is_some() || entry.get("exit").is_some() {
-        if pin != super::V1_3_0_RC4 {
+        if pin != super::V1_3_0_RC4 && pin != super::V1_3_0_RC5 {
             return argument(format!(
-                "The {} model has no services; they are modeled for {} only (ADR-0054)",
+                "The {} model has no services; they are modeled for {} and {} only (ADR-0054, ADR-0055)",
                 pin.name,
-                super::V1_3_0_RC4.name
+                super::V1_3_0_RC4.name,
+                super::V1_3_0_RC5.name
             ));
         }
         only_keys(entry, &["at", "service", "exit"], "workload")?;
@@ -623,6 +624,24 @@ pub struct CmRun {
 
 /// Builds the scenario's network, runs it to the horizon, and checks its trace.
 pub fn run(scenario: &CmScenario) -> Result<CmRun> {
+    // ADR-0055: rc.5 holds a service replica's `Assign` until its start record commits, and documents `restarts`
+    // as a bound; rc.4 sent it first and documented the exact count.
+    let rc5 = scenario.pin == super::V1_3_0_RC5;
+    let contract = if rc5 {
+        check::RestartContract::Bound
+    } else {
+        check::RestartContract::Exact
+    };
+    run_as(scenario, rc5, contract)
+}
+
+/// [`run`] with the dispatch rule and the `restarts` contract chosen apart from the pin: only the mutation tests
+/// mix them.
+pub(crate) fn run_as(
+    scenario: &CmScenario,
+    held_starts: bool,
+    contract: check::RestartContract,
+) -> Result<CmRun> {
     let config = Rc::new(scenario.config.clone());
     let nodes = config.workers + 1;
     let topology = Topology::full_mesh(nodes as i32, config.latency)?;
@@ -646,6 +665,7 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
                 Box::new(CoordinatorNode::new(
                     Rc::clone(&config),
                     Rc::clone(&power_losses),
+                    held_starts,
                 ))
             } else {
                 Box::new(WorkerNode::new(Rc::clone(&config), Rc::clone(&refusals)))
@@ -734,7 +754,16 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
     let mut trace_text = lines.join("\n");
     trace_text.push('\n');
     let trace_sha256 = sha256::hex_digest(trace_text.as_bytes());
-    let checked = check::check(network.trace(), &scenario.downs(), scenario.horizon);
+    let services = scenario
+        .workload
+        .iter()
+        .any(|w| matches!(w, Work::Service { .. }));
+    let checked = check::check(
+        network.trace(),
+        &scenario.downs(),
+        scenario.horizon,
+        services.then_some(contract),
+    );
     let report = InvariantReport::from_checks(
         &scenario.name,
         scenario.pin.name,

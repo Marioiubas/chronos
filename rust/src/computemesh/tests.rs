@@ -4,7 +4,7 @@
 
 use super::connection::Link;
 use super::disk::{Disk, Op};
-use super::scenario::{run, CmScenario};
+use super::scenario::{run, run_as, CmScenario};
 use super::scheduler::{RestoredTask, Scheduler};
 use super::{Body, Completion, Msg, Status, MAX_LOSSES, RTO_FIRST, RTO_MAX};
 use crate::evidence::Json;
@@ -718,5 +718,107 @@ fn rc4_service_replicas_restart_and_count_every_restart() {
         r.job(6).unwrap().tasks[0].losses,
         1,
         "a batch task counts nothing"
+    );
+}
+
+fn rc5_file(name: &str) -> CmScenario {
+    let text = std::fs::read_to_string(format!(
+        "{}/differential/rc5/{name}.json",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    scenario(&text)
+}
+
+fn verdict(report: &crate::scenario::InvariantReport, id: &str) -> (u64, usize) {
+    let check = report
+        .checks
+        .iter()
+        .find(|c| c.id == id)
+        .unwrap_or_else(|| panic!("no {id}"));
+    (check.observations, check.violations.len())
+}
+
+/// ADR-0055: a held dispatch whose start record failed to commit goes back to pending after `UNSTARTED_RETRY` and
+/// counts nothing; one whose job was cancelled meanwhile is released; one whose lease moved on is stale.
+#[test]
+fn rc5_unstarted_dispatches_count_nothing() {
+    use super::scheduler::Unstarted;
+    let mut s = Scheduler::with_seeds(1, 1);
+    s.restore_job(1, 2, 0, true, false, &[]).unwrap();
+    s.add_worker(10, 2);
+    let a = s.schedule(0);
+    assert_eq!(a.len(), 2);
+    assert_eq!(
+        s.unstarted(10, 1, a[0].slot, a[0].lease, true, 5),
+        Unstarted::Retry
+    );
+    assert_eq!(s.job(1).unwrap().tasks[a[0].slot].status, Status::Pending);
+    assert_eq!(
+        s.job(1).unwrap().restarts(),
+        0,
+        "nothing ran, nothing counts"
+    );
+    assert_eq!(s.next_restart_due(), Some(5 + super::UNSTARTED_RETRY));
+    assert_eq!(
+        s.unstarted(10, 1, a[0].slot, a[0].lease, true, 5),
+        Unstarted::Stale,
+        "the lease is no longer held"
+    );
+    assert_eq!(
+        s.unstarted(10, 1, a[1].slot, a[1].lease, false, 5),
+        Unstarted::Stale,
+        "a committed start that is still current is not undone"
+    );
+    assert!(
+        s.cancel(1).unwrap().1,
+        "cancelling finishes the job at once"
+    );
+    assert_eq!(
+        s.unstarted(10, 1, a[1].slot, a[1].lease, false, 6),
+        Unstarted::Released { finished: false },
+        "the held slot is released; the job had already finished"
+    );
+    assert_eq!(s.job(1).unwrap().held, 0);
+    assert_eq!(s.job(1).unwrap().restarts(), 0);
+}
+
+/// ADR-0055, the mutations: `s3b-restart-bound` is not vacuous. rc.4's dispatch (Assign first) under rc.5's
+/// contract breaks the lower side on CM13-04's scenario; rc.4's exact contract under rc.5's dispatch breaks on the
+/// overcount the rc.5 docs allow. The pins themselves hold.
+#[test]
+fn rc5_restart_bound_catches_cm13_04_and_allows_only_the_documented_overcount() {
+    use super::check::RestartContract::{Bound, Exact};
+    let before = rc5_file("service-coordinator-kill-before-commit");
+    assert_eq!(
+        verdict(&run(&before).unwrap().report, "s3b-restart-bound"),
+        (1, 0)
+    );
+    assert_eq!(
+        verdict(
+            &run_as(&before, false, Bound).unwrap().report,
+            "s3b-restart-bound"
+        ),
+        (1, 1),
+        "rc.4's dispatch undercounts: 2 starts, restarts 0"
+    );
+    let window = rc5_file("service-worker-kill-before-start");
+    assert_eq!(
+        verdict(&run(&window).unwrap().report, "s3b-restart-bound"),
+        (1, 0)
+    );
+    assert_eq!(
+        verdict(
+            &run_as(&window, true, Exact).unwrap().report,
+            "s3-restart-accounting"
+        ),
+        (1, 1),
+        "1 start, restarts 1: inside the bound, not the equality"
+    );
+    let committing = rc5_file("service-worker-kill-while-committing");
+    assert_eq!(
+        verdict(&run(&committing).unwrap().report, "s3b-restart-bound"),
+        (1, 1),
+        "a worker lost before the commit counts a restart rc.5's docs do not allow"
     );
 }

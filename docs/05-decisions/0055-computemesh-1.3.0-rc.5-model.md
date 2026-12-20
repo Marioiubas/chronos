@@ -1,0 +1,197 @@
+---
+title: "ADR-0055 — A model of ComputeMesh 1.3.0-rc.5 and the owner's restart bound"
+type: adr
+status: open
+created: 2026-12-20
+updated: 2026-12-20
+tags: [chronos]
+---
+
+# ADR-0055 — A model of ComputeMesh 1.3.0-rc.5 and the owner's restart bound
+
+**Status: proposed.** The work is on the branch
+`proposed/computemesh-1.3.0-rc.5-differential`, stacked on ADR-0054's branch, and
+on its draft pull request.
+
+This ADR authorizes none of the following:
+- a merge;
+- a push to any ComputeMesh branch, tag or `candidate/*` ref;
+- a change to IntelligenceOS, CodeProof acceptance pins, Alpha 001, Noetform
+  Assurance, or the pinned Sandbox integration;
+- a change to the rc.4 harness (ComputeMesh #19) or a new harness session.
+
+## Context
+
+ComputeMesh 1.3.0-rc.5 is frozen as `candidate/1.3.0-rc.5` at
+`7dfe920a9c07eb8a6747f9e0a356aeb78317a27b`. It differs from rc.4 (`0ed3df1`) in three
+commits:
+
+- `7e1d1b7`: the CM13-04 fix (#18);
+- `e7f6d2e`: the version bump;
+- `7dfe920`: documentation of the `restarts` bound.
+
+The owner decided "Keep the bound" (ADR-0054 §3):
+
+- **From rc.5 onward** a service's `restarts` satisfies
+  `starts − 1 ≤ restarts ≤ starts − 1 + k` for each replica. Here k counts the
+  coordinator crashes and worker losses that fall between a start record
+  committing and the worker spawning the process.
+- **rc.4** keeps the equality `restarts = starts − 1`. It stays the rc.4 oracle, so
+  CM13-04 stays a real rc.4 defect.
+
+As with rc.4, Chronos predicts the intended contract on its own. Its sources are:
+- the owner's decision;
+- rc.5's own documentation: `failure-semantics.md` ("Service replica starts and
+  restarts"), `json-output.md` (`restarts`) and `services.md`.
+
+The design note `docs/design/cm13-04-service-start-durability.md` is the
+implementer's claim. It is not the oracle.
+
+## Decision
+
+### 1. The rc.5 pin
+
+`V1_3_0_RC5` is a new pin:
+
+- **Name:** `computemesh-1.3.0-rc.5`.
+- **Source:** `computemesh@7dfe920a9c07eb8a6747f9e0a356aeb78317a27b (1.3.0-rc.5)`.
+
+It is the fourth entry of `PINS` and of the scenario file's `MODELS`. The earlier pins
+are not edited. Services are accepted under rc.4 and rc.5 only.
+
+### 2. The rc.5 dispatch rule, read from the source
+
+These rules come from `git diff 0ed3df1 7dfe920 -- src/coordinator.rs
+src/scheduler.rs`. They do not come from the design note.
+
+- **The start record is persisted first.** A service replica's `running` row is
+  persisted, and its `Assign` is held until that batch commits (`HeldDispatch`,
+  `held_dispatches`). Batch tasks are sent at once, as before.
+- **After a successful commit,** the `Assign` is sent only if the lease is still
+  the one running on that worker (`running_lease`). The model records this as the
+  note `AssignSent`.
+- **Otherwise the dispatch is undone** (`Scheduler::unstarted`). The model records
+  this as the note `Unstarted`, which frees the slot like an outcome. There are
+  three cases:
+  - The service was stopped meanwhile: the slot is released, persisted, and
+    dispatch runs again.
+  - The commit failed and the replica is still running: it returns to pending and
+    is retried after `UNSTARTED_RETRY` (1 s = 4 ticks). No counter changes.
+  - Anything else is stale and changes nothing.
+
+The rc.4 pin keeps its dispatch exactly: `Assign` first, then the row.
+`CoordinatorNode::new` takes a `held_starts` flag, which only the rc.5 pin sets.
+
+### 3. `s3b-restart-bound`, the rc.5 oracle
+
+The check `s3b-restart-bound` (kind invariant) replaces `s3-restart-accounting`
+for the rc.5 pin only. For each service it checks, at a quiescent end:
+
+`starts − replicas ≤ restarts ≤ starts − replicas + k`
+
+The parts of the check come from these sources:
+
+| Part | Source |
+|---|---|
+| `starts` | the workers' `TaskStarted` notes |
+| `restarts` | the coordinator's last `Restarts` view, as the CLI would show it |
+| `k` | the leases with an `AssignSent` note but no `TaskStarted`: committed dispatches that never started |
+
+Every term comes from the trace, and none from the coordinator's counters. The
+measurement `unstarted_dispatches` reports k.
+
+The check is attached whenever the scenario starts a service. In a run whose service
+submit failed, it is therefore `not_exercised` rather than missing.
+
+### 4. Scenarios, in `rust/differential/rc5/`
+
+- **The 11 rc.4 files with the model name changed.** That is 7 batch scenarios and
+  4 service scenarios. A test keeps each batch file equal to its 1.2.1 file except
+  for the model.
+- **Three new scenarios:**
+  - `service-worker-kill-before-start`: the start record commits, the `Assign` is
+    sent, and the worker is killed before the replica starts. This is the upper
+    side of the bound, k = 1.
+  - `service-worker-kill-while-committing`: the worker is killed while the start
+    record is still in a 5 s commit window.
+  - `service-commit-fails`: 3 in 10 commit batches fail, so start records are
+    retried.
+
+### 5. Predictions (20 seeds each)
+
+| Scenario | Starts | `restarts` | k | `s3b` |
+|---|---|---|---|---|
+| coordinator kill before commit (CM13-04) | 1 | 0 | 0 | holds: the fix works |
+| coordinator kill after commit | 2 | 1 | 0 | holds |
+| replica exit ×2 | 4 | 2 | 0 | holds |
+| worker kill | 2 | 1 | 0 | holds (h4 still fails: orphans) |
+| worker kill after commit, before start | 1 | 1 | 1 | holds: the allowed overcount |
+| **worker kill while committing** | 1 | 1 | 0 | **fails** |
+| failed start-record commits | 0–4 | 0–2 | 0 | holds (16 runs; 4 lost the submit) |
+
+All 7 batch scenarios predict exactly as under 1.2.1. The E3 additions are the
+exception: the `exit-code` property and the `wait_exit_code` measurement.
+
+**Candidate finding, from the model and not yet observed: a restart counted for a
+worker lost before the commit.**
+
+- In rc.5, `Scheduler::remove_worker` counts a loss for every `Running` task the
+  lost worker holds. That includes a replica whose start record is still being
+  committed and whose `Assign` was never sent.
+- So when the worker is lost before the commit, `restarts` counts a start that
+  never happened. That loss is outside k, which covers only the interval from the
+  commit to the spawn.
+- The contract the owner and rc.5's documentation state therefore predicts a
+  violation. This is ADR-0052 kind 4, a real defect or documentation gap, pending
+  a real run.
+- The ComputeMesh session will check it in the source and take it to the owner.
+  Chronos does not widen k to fit it.
+
+### 6. Tests
+
+- The rc.5 batch scenarios predict as 1.2.1 does.
+- The rc.5 service table in §5 holds, including determinism and verified evidence.
+- `rc5_unstarted_dispatches_count_nothing` tests the scheduler.
+- **Mutation tests** show that `s3b` catches real errors in both directions:
+  - rc.4's dispatch judged under rc.5's contract breaks the lower side on CM13-04.
+  - rc.4's equality judged against rc.5's dispatch rejects the documented
+    overcount.
+- **Unchanged:** the rc.4 service test still predicts `s3` failing on CM13-04, and
+  the earlier pins are unchanged.
+
+Results: 645 unit tests and 82 parity tests pass; `cargo fmt --check` and clippy
+`-D warnings` are clean.
+
+### 7. Real runs
+
+Comparing against real rc.5 runs needs a harness change from rc.4:
+- the rc.5 binaries;
+- the new scenarios, especially stalling a start record's commit while a worker
+  is killed;
+- `s3b` and `unstarted_dispatches` in `runs[]`.
+
+That waits for the owner. This ADR starts no harness session and does not change #19.
+
+## Consequences
+
+- **No earlier output changes.** The rc.4 model, its predictions and every
+  observation bundle stay as they are.
+- **The two pins keep their own oracles.** CM13-04 fails the rc.4 oracle and holds
+  under the rc.5 oracle, because each pin is judged by its own documentation and
+  the owner's decision.
+
+## Questions for the owner
+
+1. **A worker lost while a start record commits.** Is that loss meant to count?
+   - If yes, the bound's k should also count worker losses before the commit, and
+     the documentation should say so.
+   - If no, `remove_worker` should not count a loss for a held, unsent replica.
+2. **Go-ahead for an rc.5 harness.** Should it be a new draft PR, or a change to
+   #19?
+
+## Relationships
+
+- **Follows** [ADR-0054](0054-computemesh-1.3.0-rc.4-differential-campaign.md)
+  §3, the owner's decision. Its rc.4 pin and evidence stay.
+- **Extends** [ADR-0052](0052-computemesh-real-system-differential.md): §2 pins
+  and §7 triage.
