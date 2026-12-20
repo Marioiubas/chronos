@@ -30,3 +30,9 @@ The two `worker-kill-fixture-*.json` files are **hand-written fixtures**, and no
 without a real run. They say nothing about ComputeMesh. Real observations come from the harness in ComputeMesh's tree
 (`tests/differential/`, a draft pull request). Its first run is EXP-0048, with the data in
 `docs/06-experiments/data/exp-0048/`.
+
+ADR-0053 E3 (ADR-0054 F4): under the 1.3 pins a prediction also carries the
+invariant `exit-code` and the measurement `wait_exit_code`, derived from the
+outcome (0 for `succeeded`, 2 for `failed` or `cancelled`). An observation may
+list `harness_only` property ids, which `compare` reports as `not_modelled`,
+never `agree`.

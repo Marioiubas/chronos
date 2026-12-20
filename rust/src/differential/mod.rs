@@ -29,6 +29,35 @@ pub const DEFAULT_RUNS: u64 = 20;
 pub const MAX_RUNS: u64 = 1000;
 /// The pseudo-property that compares a run's final job statuses.
 pub const OUTCOME: &str = "outcome";
+/// ADR-0053 E3: the verdict of a property only the harness checks, against ComputeMesh's documentation. It is never
+/// `agree`: no model predicted it. It is reported only when it occurs, so earlier reports keep their bytes.
+pub const NOT_MODELLED: &str = "not_modelled";
+/// ADR-0053 E3, for the 1.3 pins: `cmesh wait --json` exits 0 for `succeeded`, 2 for `failed` or `cancelled`
+/// (`json-output.md`). The model derives the code from the predicted outcome.
+pub const EXIT_CODE: &str = "exit-code";
+pub const WAIT_EXIT_CODE: &str = "wait_exit_code";
+
+/// ADR-0053 E3: the `exit-code` check and the `wait_exit_code` measurement of one model run, from its outcome. They
+/// are exercised only when the run has exactly one job, a batch job (`batch`), and every task of it ended: a job that
+/// is still running has no exit code yet, and `cmesh wait` waits on one job.
+pub fn exit_code(outcome: &str, batch: bool) -> (&'static str, Option<i128>) {
+    let mut jobs = outcome.split(' ');
+    let (Some(job), None) = (jobs.next(), jobs.next()) else {
+        return ("not_exercised", None);
+    };
+    let Some((_, letters)) = job.split_once(':') else {
+        return ("not_exercised", None);
+    };
+    if !batch || letters.is_empty() || !letters.chars().all(|c| "SFC".contains(c)) {
+        return ("not_exercised", None);
+    }
+    let code = if letters.chars().all(|c| c == 'S') {
+        0
+    } else {
+        2
+    };
+    ("pass", Some(code))
+}
 
 pub const VERDICTS: [&str; 5] = [
     "agree",
@@ -282,16 +311,17 @@ impl Prediction {
                 }
             }
         }
-        let mut measurements: Vec<(String, i128, i128)> = first
-            .measurements
-            .iter()
-            .map(|(name, v)| (name.clone(), *v, *v))
-            .collect();
+        // Every measurement any run took, in the order first seen: one only some runs take (`wait_exit_code`) is
+        // the range of those runs.
+        let mut measurements: Vec<(String, i128, i128)> = Vec::new();
         for run in runs {
             for (name, v) in &run.measurements {
-                if let Some(m) = measurements.iter_mut().find(|m| &m.0 == name) {
-                    m.1 = m.1.min(*v);
-                    m.2 = m.2.max(*v);
+                match measurements.iter_mut().find(|m| &m.0 == name) {
+                    Some(m) => {
+                        m.1 = m.1.min(*v);
+                        m.2 = m.2.max(*v);
+                    }
+                    None => measurements.push((name.clone(), *v, *v)),
                 }
             }
         }
@@ -585,6 +615,8 @@ pub struct Observation {
     pub scenario_sha256: String,
     pub time_mapping: String,
     pub injected: Vec<String>,
+    /// ADR-0053 E3: properties the harness checks against ComputeMesh's documentation that no model predicts.
+    pub harness_only: Vec<String>,
     pub runs: Vec<ObservedRun>,
 }
 
@@ -605,6 +637,7 @@ impl Observation {
                 "injected",
                 "runs",
                 "volatile",
+                "harness_only",
             ],
         )?;
         top.konst("schema", OBSERVATION)?;
@@ -640,6 +673,17 @@ impl Observation {
             match item {
                 Json::Str(s) if !s.is_empty() => injected.push(s.clone()),
                 _ => return argument("injected holds only non-empty strings"),
+            }
+        }
+        let mut harness_only: Vec<String> = Vec::new();
+        if top.opt("harness_only").is_some() {
+            for item in top.array("harness_only")? {
+                match item {
+                    Json::Str(s) if ident(s) && !harness_only.contains(s) => {
+                        harness_only.push(s.clone())
+                    }
+                    _ => return argument("harness_only holds distinct plain property ids"),
+                }
             }
         }
         if let Some(v) = top.opt("volatile") {
@@ -716,6 +760,7 @@ impl Observation {
             scenario_sha256,
             time_mapping: top.string("time_mapping")?,
             injected,
+            harness_only,
             runs,
         })
     }
@@ -811,12 +856,29 @@ pub fn compare(prediction: &Prediction, observations: &[Observation]) -> Result<
                     verdict(OUTCOME, OUTCOME, outcomes, o.clone(), v)
                 }
             }
-            for (id, _) in &run.properties {
-                if prediction.property(id).is_none() {
-                    return argument(format!(
-                        "The observation {} reports a property {id} the prediction does not know",
-                        observation.name
-                    ));
+            for (id, status) in &run.properties {
+                let harness_only = observation.harness_only.contains(id);
+                match (prediction.property(id).is_some(), harness_only) {
+                    (true, true) => {
+                        return argument(format!(
+                            "The observation {} declares {id} harness-only, but the prediction predicts it",
+                            observation.name
+                        ))
+                    }
+                    (false, false) => {
+                        return argument(format!(
+                            "The observation {} reports a property {id} the prediction does not know",
+                            observation.name
+                        ))
+                    }
+                    (false, true) => verdict(
+                        id,
+                        "harness-only",
+                        "not modelled".into(),
+                        status.clone(),
+                        NOT_MODELLED,
+                    ),
+                    (true, false) => {}
                 }
             }
             for p in &prediction.properties {
@@ -900,9 +962,18 @@ impl Differential {
         )
     }
 
+    /// The verdicts a report counts: [`VERDICTS`], and [`NOT_MODELLED`] when it occurs.
+    pub fn reported(&self) -> Vec<&'static str> {
+        let mut out = VERDICTS.to_vec();
+        if self.count(NOT_MODELLED) > 0 {
+            out.push(NOT_MODELLED);
+        }
+        out
+    }
+
     pub fn summary(&self) -> Json {
         Json::Object(
-            VERDICTS
+            self.reported()
                 .iter()
                 .map(|v| (v.to_string(), Json::int(self.count(v) as u64)))
                 .collect(),

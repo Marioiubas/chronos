@@ -243,6 +243,20 @@ const BATCH_SCENARIOS: [&str; 7] = [
 /// in the pin (model name, source, revision) and in the scenario file's hash, which covers the `model` line. When
 /// `committed` names a directory, the pin's scenario files are read from there and must be the 1.2.1 files with only
 /// the model changed; otherwise they are written to scratch.
+/// ADR-0053 E3: what the 1.3 pins predict of `cmesh wait`'s exit code for each batch scenario (0 `succeeded`,
+/// 2 `failed` or `cancelled`), from the outcome 1.2.1 already predicts.
+/// A scenario, its predicted `exit-code`, and the `wait_exit_code` range.
+type ExitCode = (&'static str, &'static str, Option<(i128, i128)>);
+const EXIT_CODES: [ExitCode; 7] = [
+    ("cancel-running", "holds", Some((2, 2))),
+    ("cancel-then-worker-kill", "holds", Some((2, 2))),
+    ("publish-restart", "holds", Some((0, 0))),
+    ("stale-partition", "holds", Some((0, 0))),
+    ("worker-kill", "holds", Some((0, 0))),
+    ("worker-loss-bound", "holds", Some((2, 2))),
+    ("worker-stop", "holds", Some((0, 0))),
+];
+
 fn assert_pin_predicts_as_1_2_1(
     pin: crate::computemesh::Pin,
     committed: Option<&str>,
@@ -296,6 +310,31 @@ fn assert_pin_predicts_as_1_2_1(
             fs::read_to_string(dir.join(side).join(format!("{name}-prediction.json"))).unwrap()
         };
         let (old, new) = (read("old"), read("pin"));
+        // ADR-0053 E3: the 1.3 pins add the `exit-code` property and the `wait_exit_code` measurement, derived from
+        // the outcome. They are checked here, then set aside: everything else must be as 1.2.1 predicts.
+        let mut parsed = crate::differential::Prediction::parse(&new).unwrap();
+        let exit = parsed
+            .property(crate::differential::EXIT_CODE)
+            .unwrap_or_else(|| panic!("{name}: no exit-code property"))
+            .clone();
+        let code = parsed
+            .measurements
+            .iter()
+            .find(|m| m.0 == crate::differential::WAIT_EXIT_CODE)
+            .map(|m| (m.1, m.2));
+        let expected = EXIT_CODES
+            .iter()
+            .find(|(n, ..)| *n == name)
+            .map(|(_, p, c)| (*p, *c))
+            .unwrap();
+        assert_eq!((exit.predicted(), code), expected, "{name}: exit-code");
+        parsed
+            .properties
+            .retain(|p| p.id != crate::differential::EXIT_CODE);
+        parsed
+            .measurements
+            .retain(|m| m.0 != crate::differential::WAIT_EXIT_CODE);
+        let new = parsed.to_json().pretty() + "\n";
         assert!(new.contains(&format!("\"model\": \"{}\"", pin.name)));
         assert!(new.contains(&format!("\"model_source\": \"{}\"", pin.source)));
         assert!(new.contains(&format!("\"system_revision\": \"{}\"", revision(pin))));
@@ -498,4 +537,123 @@ fn services_are_refused_under_earlier_pins() {
             .to_string();
         assert!(error.contains("has no services"), "{error}");
     }
+}
+
+/// ADR-0053 E3 on hand-written fixtures, labelled as such: the rc.4 pin predicts `exit-code` and `wait_exit_code`; an
+/// observation that agrees, one that contradicts them (the mutation), and a harness-only property, which is
+/// `not_modelled` and never `agree`.
+#[test]
+fn e3_exit_code_and_not_modelled_on_fixtures() {
+    let dir = scratch("e3");
+    let build = provenance::current();
+    let file = format!("{DIR}/rc4/cancel-running.json");
+    predict(&file, &s(&dir.join("p")), 5, &build).unwrap();
+    let prediction = s(&dir.join("p").join("cancel-running-prediction.json"));
+    let sha = crate::digest::sha256::hex_digest(fs::read_to_string(&file).unwrap().as_bytes());
+    let fixture = |name: &str, exit: &str, code: i64, harness_only: &str, extra: &str| {
+        let text = format!(
+            r#"{{
+  "schema": "chronos-observation/1",
+  "evidence_class": "fixture (hand-written, no real run)",
+  "name": "{name}",
+  "system": {{"name": "computemesh", "revision": "0ed3df1a42be0f71a21c2c16446e9127dac5c575"}},
+  "harness": {{"name": "hand-written-fixture", "revision": "none"}},
+  "scenario": {{"file": "cancel-running.json", "sha256": "{sha}"}},
+  "time_mapping": "none: a hand-written fixture for ADR-0053 E3's tests; no process ran",
+  "injected": ["none: the cancel is only described, never performed"],
+  "harness_only": [{harness_only}],
+  "runs": [
+    {{
+      "run": 1,
+      "outcome": "1:CCCCCC",
+      "properties": {{"exit-code": "{exit}"{extra}}},
+      "measurements": {{"wait_exit_code": {code}}}
+    }}
+  ]
+}}
+"#
+        );
+        let path = dir.join(format!("{name}.json"));
+        fs::write(&path, text).unwrap();
+        s(&path)
+    };
+    let run = |obs: String, out: &str| compare(&prediction, &[obs], &s(&dir.join(out)), &build);
+
+    let good = run(
+        fixture(
+            "e3-agree",
+            "pass",
+            2,
+            "\"s7-no-check-descendants\"",
+            ", \"s7-no-check-descendants\": \"pass\"",
+        ),
+        "c-agree",
+    )
+    .unwrap();
+    assert_eq!(good.status, 0);
+    let summary = good
+        .lines
+        .iter()
+        .find(|l| l.contains(" verdicts over "))
+        .unwrap();
+    assert!(summary.contains("1 not_modelled"), "{summary}");
+    let report =
+        fs::read_to_string(dir.join("c-agree").join("cancel-running-differential.json")).unwrap();
+    let compact: String = report.split_whitespace().collect();
+    let json = crate::evidence::Json::parse(&report).unwrap();
+    let verdicts = json.get("verdicts").and_then(|v| v.as_array()).unwrap();
+    let verdict_of = |property: &str| {
+        verdicts
+            .iter()
+            .find(|v| v.get("property").and_then(|p| p.as_str()) == Some(property))
+            .and_then(|v| v.get("verdict"))
+            .and_then(|v| v.as_str())
+            .unwrap()
+            .to_string()
+    };
+    assert_eq!(verdict_of("exit-code"), "agree");
+    assert_eq!(verdict_of("wait_exit_code"), "agree");
+    assert_eq!(verdict_of("s7-no-check-descendants"), "not_modelled");
+    assert!(compact.contains("\"not_modelled\":1"), "{report}");
+
+    // The mutation: the code a cancelled job's wait would not give, and the property failing.
+    let bad = run(fixture("e3-mutated", "fail", 0, "", ""), "c-bad").unwrap();
+    assert_eq!(bad.status, 1);
+    for property in ["exit-code discrepancy", "wait_exit_code discrepancy"] {
+        assert!(
+            bad.lines.iter().any(|l| l.contains(property)),
+            "{:?}",
+            bad.lines
+        );
+    }
+    // Without a harness-only property, the summary keeps its earlier shape.
+    assert!(
+        !bad.lines.iter().any(|l| l.contains("not_modelled")),
+        "{:?}",
+        bad.lines
+    );
+
+    // A property the model predicts cannot be declared harness-only; an undeclared unknown one is refused.
+    let error = run(
+        fixture("e3-clash", "pass", 2, "\"exit-code\"", ""),
+        "c-clash",
+    )
+    .err()
+    .unwrap()
+    .to_string();
+    assert!(error.contains("declares exit-code harness-only"), "{error}");
+    let error = run(
+        fixture(
+            "e3-unknown",
+            "pass",
+            2,
+            "",
+            ", \"s7-no-check-descendants\": \"pass\"",
+        ),
+        "c-unknown",
+    )
+    .err()
+    .unwrap()
+    .to_string();
+    assert!(error.contains("does not know"), "{error}");
 }

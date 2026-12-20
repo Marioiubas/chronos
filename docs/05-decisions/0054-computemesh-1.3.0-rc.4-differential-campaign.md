@@ -354,11 +354,59 @@ observation bundles, in
   rc.5 onward.
 - **Owner questions raised by the comparison: none.**
 - **Not covered here:**
-  - E3, the exit-code property (F4). The harness checked by its own means that
+  - E3, the exit-code property (F4, since done in §6b). The harness checked by its own means that
     `cmesh wait --json` exits as `json-output.md` says, but that is not a
     Chronos verdict.
   - Linux runs.
   - rc.5, which is not frozen.
+
+### 6b. F4: ADR-0053's E3, the exit code and `not_modelled` (done)
+
+**`exit-code` and `wait_exit_code`.**
+
+- For the 1.3 pins only (rc.3 and rc.4), every model run adds:
+  - the invariant `exit-code`;
+  - the measurement `wait_exit_code`.
+- Both are derived from the predicted outcome, as `json-output.md` assigns
+  `cmesh wait --json`'s exit code: 0 for `succeeded`, 2 for `failed` or
+  `cancelled`.
+- They are exercised only when the run has exactly one job, a batch job, and
+  every task of it ended. A service has no `wait` code, and an unfinished job
+  has none yet.
+- 1.2.1 had no documented exit code, so its pin is unchanged. Every committed
+  1.2.1 output stays byte for byte.
+- The equivalence tests (E1 and F1) set the two additions aside and check them
+  separately:
+  - `cancel-running`, `cancel-then-worker-kill` and `worker-loss-bound`
+    predict 2;
+  - the other four batch scenarios predict 0;
+  - every rc.4 service scenario leaves `exit-code` not exercised.
+
+**`not_modelled`.**
+
+- An observation may list `harness_only` property ids. These are properties
+  the harness checks against ComputeMesh's documentation and no model predicts,
+  such as s7.
+- Each such property gets the verdict `not_modelled`, never `agree`.
+- `compare` refuses:
+  - a property declared harness-only that the prediction does predict;
+  - an undeclared property the prediction does not know (as before).
+- `not_modelled` is counted in a report only when it occurs, so every earlier
+  report keeps its bytes.
+
+**Tests.** Hand-written fixtures, labelled as such:
+
+- `e3_exit_code_and_not_modelled_on_fixtures` produces `agree`,
+  `discrepancy` (a mutated observation: exit code 0 and `exit-code` failing
+  for a cancelled job) and `not_modelled`, and both refusals;
+- `the_exit_code_is_derived_from_one_finished_batch_job`;
+- `harness_only_is_read_strictly`.
+
+**On the rc.4 observations.** Re-run with F4, the comparison is unchanged
+except that `exit-code` is `not_observable` in every batch run. The harness
+records `cmesh wait`'s code only under `volatile.wait`, which Chronos never
+compares. Reporting it in `runs` (`exit-code` and `wait_exit_code`) is asked
+of the harness (PR #19).
 
 ### 7. Milestones
 
@@ -367,7 +415,7 @@ observation bundles, in
 | **F1** | The rc.4 pin, the batch reading, the rc.4 batch scenarios, the pin tests | Chronos (done) | — |
 | **F2** | Services in the rc.4 model, as in §5 | Chronos (done) | F1 |
 | **F3** | The rc.4 harness, as in §6 | ComputeMesh, a new draft pull request | the user starting it |
-| **F4** | ADR-0053's E3: `exit-code` and `not_modelled` | Chronos | F1 |
+| **F4** | ADR-0053's E3: `exit-code` and `not_modelled` | Chronos (done) | F1 |
 | **F5** | The campaign: 10 runs a scenario on macOS; Linux when a Linux host is available (Docker is unusable here) | both | F2, F3, F4 |
 | **F6** | Triage by ADR-0052 §7 and ADR-0053 kind 5. CM13-04 is expected `reproduced`, kind 4. #18's overcount is recorded as kind 5, pending the owner's decision. | Chronos | F5 |
 

@@ -276,3 +276,50 @@ fn the_report_counts_its_discrepancies_and_names_fixtures() {
         .sum();
     assert_eq!(total as usize, d.verdicts.len());
 }
+
+/// ADR-0053 E3: the exit code `cmesh wait --json` documents is derived from the outcome, only for one finished batch
+/// job.
+#[test]
+fn the_exit_code_is_derived_from_one_finished_batch_job() {
+    assert_eq!(exit_code("1:SSSS", true), ("pass", Some(0)));
+    assert_eq!(exit_code("1:SSFS", true), ("pass", Some(2)));
+    assert_eq!(exit_code("1:CCCCCC", true), ("pass", Some(2)));
+    assert_eq!(exit_code("1:F", true), ("pass", Some(2)));
+    // Unfinished, several jobs, a service, nothing: no exit code to predict.
+    assert_eq!(exit_code("1:SSRS", true), ("not_exercised", None));
+    assert_eq!(exit_code("1:SS 2:SS", true), ("not_exercised", None));
+    assert_eq!(exit_code("1:C", false), ("not_exercised", None));
+    assert_eq!(exit_code("none", true), ("not_exercised", None));
+    assert_eq!(exit_code("1:", true), ("not_exercised", None));
+}
+
+/// ADR-0053 E3: `harness_only` is read strictly.
+#[test]
+fn harness_only_is_read_strictly() {
+    let with = |list: &str| {
+        agree().replacen(
+            "\"runs\": [",
+            &format!("\"harness_only\": {list},\n  \"runs\": ["),
+            1,
+        )
+    };
+    assert_eq!(
+        Observation::parse(&with("[\"s7-no-check-descendants\"]"))
+            .unwrap()
+            .harness_only,
+        ["s7-no-check-descendants"]
+    );
+    assert!(Observation::parse(&agree())
+        .unwrap()
+        .harness_only
+        .is_empty());
+    for bad in [
+        "[\"a\", \"a\"]",
+        "[1]",
+        "[\"\"]",
+        "\"s7\"",
+        "[\"has space\"]",
+    ] {
+        assert!(Observation::parse(&with(bad)).is_err(), "{bad}");
+    }
+}

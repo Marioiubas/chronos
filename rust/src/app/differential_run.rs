@@ -58,7 +58,27 @@ pub fn sweep(scenario: &mesh::CmScenario, runs: u64) -> Result<Vec<ModelRun>> {
             .ok_or_else(|| Error::Argument("The seeds of the sweep overflow".into()))?;
         let run = mesh::run(&s)?;
         let outcome = differential::outcome(run.network.trace());
-        out.push(ModelRun::of(&run.report, outcome));
+        let mut model_run = ModelRun::of(&run.report, outcome);
+        // ADR-0053 E3: the 1.3 pins document `cmesh wait`'s exit code (`computemesh.cli/v1`); 1.2.1 had none.
+        if scenario.pin != crate::computemesh::V1_2_1 {
+            let batch = !scenario
+                .workload
+                .iter()
+                .any(|w| matches!(w, mesh::Work::Service { .. }));
+            let (status, code) = differential::exit_code(&model_run.outcome, batch);
+            model_run.checks.push((
+                differential::EXIT_CODE.into(),
+                // An invariant of the documented CLI contract, derived by the model from the outcome.
+                "invariant".into(),
+                status.into(),
+            ));
+            if let Some(code) = code {
+                model_run
+                    .measurements
+                    .push((differential::WAIT_EXIT_CODE.into(), code));
+            }
+        }
+        out.push(model_run);
     }
     Ok(out)
 }
@@ -279,7 +299,8 @@ pub fn compare(
     lines.push(format!(
         "# {} verdicts over {observed_runs} observed runs: {}",
         differential.verdicts.len(),
-        differential::VERDICTS
+        differential
+            .reported()
             .iter()
             .map(|v| format!("{} {v}", differential.count(v)))
             .collect::<Vec<_>>()
