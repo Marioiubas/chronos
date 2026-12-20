@@ -427,7 +427,10 @@ plans record.
     host. E3 done: `chronos-observation/2` and `not_modelled`
     ([EXP-0055](../06-experiments/EXP-0055-computemesh-exit-code-not-modelled.md)). E4 done: services
     in the rc.3 model, s1–s6 and s8, seven §4.4 scenarios
-    ([EXP-0056](../06-experiments/EXP-0056-computemesh-1.3-services-model.md)). E5 next.
+    ([EXP-0056](../06-experiments/EXP-0056-computemesh-1.3-services-model.md)). E5 done on
+    Linux: ten runs per scenario, here and in CI, harness `9b1ad88`
+    ([EXP-0057](../06-experiments/EXP-0057-computemesh-1.3-campaign.md)); macOS needs the
+    owner's host. E6 next.
 
 ## Open owner and course items
 

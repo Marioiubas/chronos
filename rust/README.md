@@ -193,7 +193,7 @@ ComputeMesh revision or another scenario, and it gives each property of each run
 `discrepancy`, `not_observable`, or `not_exercised`. It exits 1 when there is a discrepancy and 2 for a refused file.
 `chronos-observation/2` (ADR-0053 E3) adds each run's `exit_codes`, compared as an `exit-code` property derived from
 the predicted outcomes, and `harness_only` properties, which get `not_modelled`; a comparison with a `/2` file writes
-`chronos-differential/2`, and one of `/1` files alone stays `/1`.
+`chronos-differential/2`, and one of `/1` files alone stays `/1`. `verify-evidence` checks the bundles of either version (E5).
 
 Chronos starts no process and opens no socket.
 

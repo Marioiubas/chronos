@@ -111,6 +111,24 @@ fn compare_writes_a_bundle_that_verifies_and_exits_1_on_a_discrepancy() {
     .unwrap()
     .problems;
     assert!(problems.is_empty(), "{problems:?}");
+
+    // E5: a `chronos-observation/2` file gives a `chronos-differential/2` report, and its bundle verifies too.
+    compare(
+        &prediction,
+        &[format!("{DIR}/worker-kill-fixture-v2.json")],
+        &s(&dir.join("v2")),
+        &build,
+    )
+    .unwrap();
+    let report = fs::read_to_string(dir.join("v2").join("worker-kill-differential.json")).unwrap();
+    assert!(report.contains("\"chronos-differential/2\""), "{report}");
+    let problems = verify(
+        &dir.join("v2").join("worker-kill-compare-evidence.json"),
+        false,
+    )
+    .unwrap()
+    .problems;
+    assert!(problems.is_empty(), "{problems:?}");
 }
 
 #[test]

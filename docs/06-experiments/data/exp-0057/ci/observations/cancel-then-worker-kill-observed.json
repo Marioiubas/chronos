@@ -1,0 +1,1520 @@
+{
+  "evidence_class": "implementation test (ComputeMesh, local host)",
+  "harness": {
+    "name": "computemesh tests/differential",
+    "revision": "9b1ad8899ca5f14691a01a8154f72342097ff391"
+  },
+  "injected": [
+    "workload: 6 tasks of 80-120 ticks submitted at tick 5 to 2 worker processes of 2 slots",
+    "cancel of the job from an admin client at tick 60",
+    "SIGKILL of the cmesh worker process n3 at tick 61",
+    "cmesh worker n3 started again with its name and state directory at tick 80"
+  ],
+  "name": "cancel-then-worker-kill-observed",
+  "runs": [
+    {
+      "exit_codes": {
+        "1": 2
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 0,
+        "reruns": 0,
+        "restarts": 0,
+        "runs_started": 4,
+        "tasks_run": 4
+      },
+      "outcome": "1:CCCCCC",
+      "properties": {
+        "h2-published-matches-record": "not_exercised",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "pass"
+      },
+      "run": 1
+    },
+    {
+      "exit_codes": {
+        "1": 2
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 0,
+        "reruns": 0,
+        "restarts": 0,
+        "runs_started": 4,
+        "tasks_run": 4
+      },
+      "outcome": "1:CCCCCC",
+      "properties": {
+        "h2-published-matches-record": "not_exercised",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "pass"
+      },
+      "run": 2
+    },
+    {
+      "exit_codes": {
+        "1": 2
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 0,
+        "reruns": 0,
+        "restarts": 0,
+        "runs_started": 4,
+        "tasks_run": 4
+      },
+      "outcome": "1:CCCCCC",
+      "properties": {
+        "h2-published-matches-record": "not_exercised",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "pass"
+      },
+      "run": 3
+    },
+    {
+      "exit_codes": {
+        "1": 2
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 0,
+        "reruns": 0,
+        "restarts": 0,
+        "runs_started": 4,
+        "tasks_run": 4
+      },
+      "outcome": "1:CCCCCC",
+      "properties": {
+        "h2-published-matches-record": "not_exercised",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "pass"
+      },
+      "run": 4
+    },
+    {
+      "exit_codes": {
+        "1": 2
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 0,
+        "reruns": 0,
+        "restarts": 0,
+        "runs_started": 4,
+        "tasks_run": 4
+      },
+      "outcome": "1:CCCCCC",
+      "properties": {
+        "h2-published-matches-record": "not_exercised",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "pass"
+      },
+      "run": 5
+    },
+    {
+      "exit_codes": {
+        "1": 2
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 0,
+        "reruns": 0,
+        "restarts": 0,
+        "runs_started": 4,
+        "tasks_run": 4
+      },
+      "outcome": "1:CCCCCC",
+      "properties": {
+        "h2-published-matches-record": "not_exercised",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "pass"
+      },
+      "run": 6
+    },
+    {
+      "exit_codes": {
+        "1": 2
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 0,
+        "reruns": 0,
+        "restarts": 0,
+        "runs_started": 4,
+        "tasks_run": 4
+      },
+      "outcome": "1:CCCCCC",
+      "properties": {
+        "h2-published-matches-record": "not_exercised",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "pass"
+      },
+      "run": 7
+    },
+    {
+      "exit_codes": {
+        "1": 2
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 0,
+        "reruns": 0,
+        "restarts": 0,
+        "runs_started": 4,
+        "tasks_run": 4
+      },
+      "outcome": "1:CCCCCC",
+      "properties": {
+        "h2-published-matches-record": "not_exercised",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "pass"
+      },
+      "run": 8
+    },
+    {
+      "exit_codes": {
+        "1": 2
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 0,
+        "reruns": 0,
+        "restarts": 0,
+        "runs_started": 4,
+        "tasks_run": 4
+      },
+      "outcome": "1:CCCCCC",
+      "properties": {
+        "h2-published-matches-record": "not_exercised",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "pass"
+      },
+      "run": 9
+    },
+    {
+      "exit_codes": {
+        "1": 2
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 0,
+        "reruns": 0,
+        "restarts": 0,
+        "runs_started": 4,
+        "tasks_run": 4
+      },
+      "outcome": "1:CCCCCC",
+      "properties": {
+        "h2-published-matches-record": "not_exercised",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "pass"
+      },
+      "run": 10
+    }
+  ],
+  "scenario": {
+    "file": "cancel-then-worker-kill.json",
+    "sha256": "d5e4b9073f842a6de28670b983fe947429eda33d60d957a889f77407fcc849a1"
+  },
+  "schema": "chronos-observation/2",
+  "system": {
+    "name": "computemesh",
+    "revision": "101532e42e9cbb011858aa4f836abb805122bd1b"
+  },
+  "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction), the ones the model reads in ticks",
+  "volatile": {
+    "runs": [
+      {
+        "cancel_exit_code": 0,
+        "durable": true,
+        "ended_ms_after_tick0": 25131,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "cancel",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 60
+          },
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 61
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 80
+          }
+        ],
+        "fetch": "",
+        "finished": true,
+        "host": "Linux 7.0.0-1024-azure x86_64",
+        "job": 1,
+        "job_state": "cancelled",
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 1,
+        "submitted_ms_after_tick0": 1259,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1302,
+              14934
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1302,
+              14934
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1302,
+              14934
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1302,
+              14934
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 1,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 2,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 3,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 4,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 5,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 6,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          }
+        ],
+        "wait": {
+          "exit_code": 2,
+          "state": "cancelled"
+        }
+      },
+      {
+        "cancel_exit_code": 0,
+        "durable": true,
+        "ended_ms_after_tick0": 25133,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "cancel",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 60
+          },
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 61
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 80
+          }
+        ],
+        "fetch": "",
+        "finished": true,
+        "host": "Linux 7.0.0-1024-azure x86_64",
+        "job": 1,
+        "job_state": "cancelled",
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 2,
+        "submitted_ms_after_tick0": 1260,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1301,
+              14932
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1301,
+              14932
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1301,
+              14932
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1301,
+              14932
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 1,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 2,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 3,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 4,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 5,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 6,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          }
+        ],
+        "wait": {
+          "exit_code": 2,
+          "state": "cancelled"
+        }
+      },
+      {
+        "cancel_exit_code": 0,
+        "durable": true,
+        "ended_ms_after_tick0": 25131,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "cancel",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 60
+          },
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 0,
+            "live_task_processes_before": 0,
+            "tick": 61
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 80
+          }
+        ],
+        "fetch": "",
+        "finished": true,
+        "host": "Linux 7.0.0-1024-azure x86_64",
+        "job": 1,
+        "job_state": "cancelled",
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 3,
+        "submitted_ms_after_tick0": 1259,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1301,
+              14934
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1301,
+              14934
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1301,
+              14934
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1301,
+              14934
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 1,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 2,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 3,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 4,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 5,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 6,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          }
+        ],
+        "wait": {
+          "exit_code": 2,
+          "state": "cancelled"
+        }
+      },
+      {
+        "cancel_exit_code": 0,
+        "durable": true,
+        "ended_ms_after_tick0": 25131,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "cancel",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 60
+          },
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 61
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 80
+          }
+        ],
+        "fetch": "",
+        "finished": true,
+        "host": "Linux 7.0.0-1024-azure x86_64",
+        "job": 1,
+        "job_state": "cancelled",
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 4,
+        "submitted_ms_after_tick0": 1259,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1302,
+              14933
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1302,
+              14933
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1302,
+              14933
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1302,
+              14933
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 1,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 2,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 3,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 4,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 5,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 6,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          }
+        ],
+        "wait": {
+          "exit_code": 2,
+          "state": "cancelled"
+        }
+      },
+      {
+        "cancel_exit_code": 0,
+        "durable": true,
+        "ended_ms_after_tick0": 25128,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "cancel",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 60
+          },
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 61
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 80
+          }
+        ],
+        "fetch": "",
+        "finished": true,
+        "host": "Linux 7.0.0-1024-azure x86_64",
+        "job": 1,
+        "job_state": "cancelled",
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 5,
+        "submitted_ms_after_tick0": 1259,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1301,
+              14933
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1301,
+              14933
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1301,
+              14933
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1301,
+              14933
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 1,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 2,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 3,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 4,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 5,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 6,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          }
+        ],
+        "wait": {
+          "exit_code": 2,
+          "state": "cancelled"
+        }
+      },
+      {
+        "cancel_exit_code": 0,
+        "durable": true,
+        "ended_ms_after_tick0": 25126,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "cancel",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 60
+          },
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 61
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 80
+          }
+        ],
+        "fetch": "",
+        "finished": true,
+        "host": "Linux 7.0.0-1024-azure x86_64",
+        "job": 1,
+        "job_state": "cancelled",
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 6,
+        "submitted_ms_after_tick0": 1258,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1302,
+              14929
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1302,
+              14929
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1302,
+              14929
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1302,
+              14929
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 1,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 2,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 3,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 4,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 5,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 6,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          }
+        ],
+        "wait": {
+          "exit_code": 2,
+          "state": "cancelled"
+        }
+      },
+      {
+        "cancel_exit_code": 0,
+        "durable": true,
+        "ended_ms_after_tick0": 25133,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "cancel",
+            "late_ms": 0,
+            "live_task_processes_before": 4,
+            "tick": 60
+          },
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 61
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 80
+          }
+        ],
+        "fetch": "",
+        "finished": true,
+        "host": "Linux 7.0.0-1024-azure x86_64",
+        "job": 1,
+        "job_state": "cancelled",
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 7,
+        "submitted_ms_after_tick0": 1258,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1301,
+              14926
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1301,
+              14926
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1301,
+              14926
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1301,
+              14926
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 1,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 2,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 3,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 4,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 5,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 6,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          }
+        ],
+        "wait": {
+          "exit_code": 2,
+          "state": "cancelled"
+        }
+      },
+      {
+        "cancel_exit_code": 0,
+        "durable": true,
+        "ended_ms_after_tick0": 25138,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "cancel",
+            "late_ms": 2,
+            "live_task_processes_before": 4,
+            "tick": 60
+          },
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 0,
+            "live_task_processes_before": 0,
+            "tick": 61
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 80
+          }
+        ],
+        "fetch": "",
+        "finished": true,
+        "host": "Linux 7.0.0-1024-azure x86_64",
+        "job": 1,
+        "job_state": "cancelled",
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 8,
+        "submitted_ms_after_tick0": 1258,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1301,
+              14925
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1301,
+              14925
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1301,
+              14925
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1301,
+              14925
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 1,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 2,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 3,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 4,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 5,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 6,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          }
+        ],
+        "wait": {
+          "exit_code": 2,
+          "state": "cancelled"
+        }
+      },
+      {
+        "cancel_exit_code": 0,
+        "durable": true,
+        "ended_ms_after_tick0": 25123,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "cancel",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 60
+          },
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 61
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 80
+          }
+        ],
+        "fetch": "",
+        "finished": true,
+        "host": "Linux 7.0.0-1024-azure x86_64",
+        "job": 1,
+        "job_state": "cancelled",
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 9,
+        "submitted_ms_after_tick0": 1258,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1301,
+              14921
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1301,
+              14921
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1301,
+              14921
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1301,
+              14921
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 1,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 2,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 3,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 4,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 5,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 6,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          }
+        ],
+        "wait": {
+          "exit_code": 2,
+          "state": "cancelled"
+        }
+      },
+      {
+        "cancel_exit_code": 0,
+        "durable": true,
+        "ended_ms_after_tick0": 25127,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "cancel",
+            "late_ms": 0,
+            "live_task_processes_before": 4,
+            "tick": 60
+          },
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 0,
+            "tick": 61
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 0,
+            "live_task_processes_before": 0,
+            "tick": 80
+          }
+        ],
+        "fetch": "",
+        "finished": true,
+        "host": "Linux 7.0.0-1024-azure x86_64",
+        "job": 1,
+        "job_state": "cancelled",
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 10,
+        "submitted_ms_after_tick0": 1258,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1302,
+              14926
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1302,
+              14926
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1302,
+              14926
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1302,
+              14926
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 1,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 2,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 3,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 4,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 5,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          },
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 6,
+            "recorded_attempt": null,
+            "status": "cancelled"
+          }
+        ],
+        "wait": {
+          "exit_code": 2,
+          "state": "cancelled"
+        }
+      }
+    ]
+  }
+}

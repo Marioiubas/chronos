@@ -484,6 +484,33 @@ report can arrive only over the session that holds the lease.
 [EXP-0056](../06-experiments/EXP-0056-computemesh-1.3-services-model.md). No ComputeMesh
 process ran for E4. The reading has not been reviewed independently.
 
+## E5 as built (2026-12-20)
+
+The campaign ran on Linux only: ten runs of each of the 14 scenarios of §4.1–§4.5,
+in this cloud container and in GitHub CI (workflow run 50634140837, 90-day artifacts).
+Harness `9b1ad88` on draft pull request Marioiubas/computemesh#17 adds the service
+scenarios and writes `chronos-observation/2`. One EXP note records all five areas.
+
+**Results:**
+
+- The two hosts gave identical verdicts.
+- Every predicted outcome was observed in all 280 runs.
+- Every predicted failure reproduced: h4 on worker loss, and s8 (D-1) on worker loss, a
+  coordinator restart and the partition.
+- The harness-only `s7-exec-check-tree` passed wherever it was exercised.
+
+**Discrepancies, left for E6:**
+
+- **cancel-then-worker-kill:** the abort beat the kill in every run, the race §4.1
+  expected. Candidate kind 3.
+- **replica-coordinator-restart:** the model leaves s1 `not_exercised` where the harness
+  judges it, and it passed. This is an exercise-condition mismatch, candidate kind 1 or 2.
+
+Building E5 also fixed `verify-evidence`, which refused the `chronos-differential/2`
+reports `compare` has written since E3.
+[EXP-0057](../06-experiments/EXP-0057-computemesh-1.3-campaign.md). macOS is not run; it
+needs the owner's host.
+
 ## Alternatives
 
 - **Compare rc.3 runs with the `computemesh-1.2.1` prediction.**

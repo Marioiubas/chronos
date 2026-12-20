@@ -1,0 +1,31 @@
+source,scenario,run,property,kind,predicted,observed,verdict
+local,cancel-then-worker-kill,1,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",pass,discrepancy
+local,cancel-then-worker-kill,1,orphaned_runs,measurement,2..2,0,discrepancy
+local,cancel-then-worker-kill,2,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",pass,discrepancy
+local,cancel-then-worker-kill,2,orphaned_runs,measurement,2..2,0,discrepancy
+local,cancel-then-worker-kill,3,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",pass,discrepancy
+local,cancel-then-worker-kill,3,orphaned_runs,measurement,2..2,0,discrepancy
+local,cancel-then-worker-kill,4,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",pass,discrepancy
+local,cancel-then-worker-kill,4,orphaned_runs,measurement,2..2,0,discrepancy
+local,cancel-then-worker-kill,5,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",pass,discrepancy
+local,cancel-then-worker-kill,5,orphaned_runs,measurement,2..2,0,discrepancy
+local,cancel-then-worker-kill,6,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",pass,discrepancy
+local,cancel-then-worker-kill,6,orphaned_runs,measurement,2..2,0,discrepancy
+local,cancel-then-worker-kill,7,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",pass,discrepancy
+local,cancel-then-worker-kill,7,orphaned_runs,measurement,2..2,0,discrepancy
+local,cancel-then-worker-kill,8,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",pass,discrepancy
+local,cancel-then-worker-kill,8,orphaned_runs,measurement,2..2,0,discrepancy
+local,cancel-then-worker-kill,9,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",pass,discrepancy
+local,cancel-then-worker-kill,9,orphaned_runs,measurement,2..2,0,discrepancy
+local,cancel-then-worker-kill,10,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",pass,discrepancy
+local,cancel-then-worker-kill,10,orphaned_runs,measurement,2..2,0,discrepancy
+local,replica-coordinator-restart,1,s1-replicas-stay-up,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",pass,discrepancy
+local,replica-coordinator-restart,2,s1-replicas-stay-up,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",pass,discrepancy
+local,replica-coordinator-restart,3,s1-replicas-stay-up,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",pass,discrepancy
+local,replica-coordinator-restart,4,s1-replicas-stay-up,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",pass,discrepancy
+local,replica-coordinator-restart,5,s1-replicas-stay-up,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",pass,discrepancy
+local,replica-coordinator-restart,6,s1-replicas-stay-up,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",pass,discrepancy
+local,replica-coordinator-restart,7,s1-replicas-stay-up,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",pass,discrepancy
+local,replica-coordinator-restart,8,s1-replicas-stay-up,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",pass,discrepancy
+local,replica-coordinator-restart,9,s1-replicas-stay-up,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",pass,discrepancy
+local,replica-coordinator-restart,10,s1-replicas-stay-up,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",pass,discrepancy

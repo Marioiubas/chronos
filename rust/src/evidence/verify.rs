@@ -464,7 +464,13 @@ fn differential_problems(path: &str, schema: &str, content: &[u8], results: &Jso
         return vec![format!("{path} is not JSON")];
     };
     let mut problems = Vec::new();
-    if report.get("schema").and_then(Json::as_str) != Some(schema) {
+    // E3 added `chronos-differential/2`, which `compare` writes for `chronos-observation/2` files; the kind
+    // `differential-report` names either version.
+    let found = report.get("schema").and_then(Json::as_str);
+    let accepted = found == Some(schema)
+        || (schema == crate::differential::DIFFERENTIAL
+            && found == Some(crate::differential::DIFFERENTIAL_2));
+    if !accepted {
         problems.push(format!("{path} is not a {schema} report"));
     }
     let discrepancies = report

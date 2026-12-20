@@ -42,9 +42,14 @@ outputs are unchanged byte for byte.
 **E4 is done** ([EXP-0056](../06-experiments/EXP-0056-computemesh-1.3-services-model.md)):
 the rc.3 model runs services, and `service_check.rs` tests s1–s6 and s8 in runs that have
 one. The seven §4.4 scenarios are in `rust/differential/1.3.0-rc.3/`. Batch outputs are
-byte-identical. E5, the campaign, is next. The harness on draft pull request Marioiubas/computemesh#17 must write
-`/2` with `exit_codes`, s7 and the service scenarios, and that is the ComputeMesh
-maintainer's to review.
+byte-identical.
+
+**E5 is done on Linux** ([EXP-0057](../06-experiments/EXP-0057-computemesh-1.3-campaign.md)):
+harness `9b1ad88` on draft pull request Marioiubas/computemesh#17 (services, `/2`, a 14-job
+CI matrix with 90-day milestone artifacts). Ten runs per scenario in this container and in
+CI gave identical verdicts. Two discrepancy sets wait for E6: the cancel/kill race and an
+s1 exercise-condition mismatch on the coordinator restart. `verify-evidence` now accepts
+`chronos-differential/2`. E6, the triage, is next; macOS needs the owner's host.
 
 - The pin stays 1.3.0-rc.3 (`101532e`). rc.4 (`98e8036`) exists, unreviewed: it
   adds `97c4198`, which counts every replica restart (D-1, D-2). Pinning it is the

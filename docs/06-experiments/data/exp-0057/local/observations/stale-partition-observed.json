@@ -1,0 +1,1509 @@
+{
+  "evidence_class": "implementation test (ComputeMesh, local host)",
+  "harness": {
+    "name": "computemesh tests/differential",
+    "revision": "9b1ad8899ca5f14691a01a8154f72342097ff391"
+  },
+  "injected": [
+    "workload: 4 tasks of 100-140 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+    "a TCP relay in front of n2 stops forwarding at tick 20, closing no socket",
+    "the relay forwards again at tick 200"
+  ],
+  "name": "stale-partition-observed",
+  "runs": [
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 1
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 2
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 3
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 4
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 5
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 6
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 7
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 8
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 9
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 10
+    }
+  ],
+  "scenario": {
+    "file": "stale-partition.json",
+    "sha256": "7b342d2a671aea54529e0448df43060cdbae0a37d003d856a08c37b75afc4926"
+  },
+  "schema": "chronos-observation/2",
+  "system": {
+    "name": "computemesh",
+    "revision": "101532e42e9cbb011858aa4f836abb805122bd1b"
+  },
+  "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction), the ones the model reads in ticks",
+  "volatile": {
+    "runs": [
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 55173,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 0,
+            "live_task_processes_before": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 1,
+        "submitted_ms_after_tick0": 1261,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1305,
+              26858
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18641,
+              45295
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1305,
+              29764
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1305,
+              31467
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1305,
+              26858
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18641,
+              50505
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 55177,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 0,
+            "live_task_processes_before": 4,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 1,
+            "live_task_processes_before": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 2,
+        "submitted_ms_after_tick0": 1262,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1302,
+              26862
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18643,
+              45302
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1302,
+              29669
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1302,
+              31472
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1302,
+              26862
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18643,
+              50513
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 55166,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 1,
+            "live_task_processes_before": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 3,
+        "submitted_ms_after_tick0": 1261,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1303,
+              26860
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18641,
+              45299
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1303,
+              29666
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1303,
+              31470
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1303,
+              26860
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18641,
+              50510
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 55155,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 0,
+            "live_task_processes_before": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 4,
+        "submitted_ms_after_tick0": 1260,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1302,
+              26860
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18640,
+              45302
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1302,
+              29666
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1302,
+              31470
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1302,
+              26860
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18640,
+              50513
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 55154,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 0,
+            "live_task_processes_before": 4,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 1,
+            "live_task_processes_before": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 5,
+        "submitted_ms_after_tick0": 1261,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1302,
+              26857
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18640,
+              45294
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1302,
+              29763
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1302,
+              31467
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1302,
+              26857
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18640,
+              50603
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 55161,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 2,
+            "live_task_processes_before": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 6,
+        "submitted_ms_after_tick0": 1260,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1301,
+              26849
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18633,
+              45283
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1301,
+              29754
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1301,
+              31457
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1301,
+              26849
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18633,
+              50594
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 55156,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 1,
+            "live_task_processes_before": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 7,
+        "submitted_ms_after_tick0": 1259,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1301,
+              26851
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18633,
+              45284
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1301,
+              29757
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1301,
+              31461
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1301,
+              26851
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18633,
+              50593
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 55150,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 1,
+            "live_task_processes_before": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 8,
+        "submitted_ms_after_tick0": 1261,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1301,
+              26945
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18631,
+              45275
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1301,
+              29750
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1301,
+              31453
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1301,
+              26945
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18631,
+              50583
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 55148,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 1,
+            "live_task_processes_before": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 9,
+        "submitted_ms_after_tick0": 1260,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1301,
+              26945
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18631,
+              45279
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1301,
+              29751
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1301,
+              31454
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1301,
+              26945
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18631,
+              50588
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 55150,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 1,
+            "live_task_processes_before": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 10,
+        "submitted_ms_after_tick0": 1259,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1301,
+              26848
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18632,
+              45281
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1301,
+              29753
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1301,
+              31457
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1301,
+              26848
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18632,
+              50589
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      }
+    ]
+  }
+}

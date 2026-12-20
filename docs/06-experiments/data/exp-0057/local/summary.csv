@@ -1,0 +1,15 @@
+source,scenario,runs,observed_outcomes,compare_exit,agree,reproduced,discrepancy,not_observable,not_exercised,not_modelled,harness_only_failures
+local,cancel-running,10,1:CCCCCCx10,0,100,0,0,100,30,0,0
+local,cancel-then-worker-kill,10,1:CCCCCCx10,1,90,0,20,100,20,0,0
+local,publish-restart,10,1:SSSSSSx10,0,120,0,0,90,20,0,0
+local,replica-coordinator-restart,10,1:RRx10,1,130,10,10,150,40,0,0
+local,replica-crash-loop,10,1:Px10,0,150,0,0,150,40,0,0
+local,replica-crash,10,1:RRx10,0,150,0,0,150,40,0,0
+local,replica-stale-report,10,1:RRx10,0,140,10,0,140,50,10,0
+local,replica-unhealthy,10,1:Rx10,0,170,0,0,140,40,10,0
+local,replica-worker-kill,10,1:RRx10,0,130,20,0,150,40,0,0
+local,service-stop,10,1:CCx10,0,190,0,0,130,30,10,0
+local,stale-partition,10,1:SSSSx10,0,110,0,0,90,30,0,0
+local,worker-kill,10,1:SSSSSSSSSSSSx10,0,110,10,0,90,20,0,0
+local,worker-loss-bound,10,1:Fx10,0,90,10,0,100,30,0,0
+local,worker-stop,10,1:SSSSSSx10,0,110,0,0,90,30,0,0
