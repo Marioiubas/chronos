@@ -93,6 +93,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-20 — D4: stale leases, publication, and a join-order control](2026-12-20-d4-stale-leases-and-publication.md)
 - [2026-12-20 — D5: triage and a confirmation run](2026-12-20-d5-triage-and-confirmation.md)
 - [2026-12-20 — The owner's answers to Q4 and Q5, and the harness's CI artifacts](2026-12-20-q4-q5-ci-artifacts.md)
+- [2026-12-20 — A proposal for a differential campaign against ComputeMesh 1.3.0-rc.3](2026-12-20-computemesh-1.3-differential-proposal.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

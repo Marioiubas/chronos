@@ -150,3 +150,80 @@ fn predict_and_compare_refuse_what_they_cannot_use() {
         .join("cancel-running-compare-evidence.json")
         .exists());
 }
+
+/// The two first scenarios of the proposed ComputeMesh 1.3 campaign
+/// (ADR-0053, proposed). They
+/// run on the `computemesh-1.2.1` model, whose batch rules the proposal reads
+/// as unchanged in 1.3.0-rc.3; these are predictions of the model, not
+/// observations of ComputeMesh.
+#[test]
+fn proposed_rc3_campaign_scenarios_predict_what_computemesh_documents() {
+    let dir = scratch("rc3-proposal");
+    let build = provenance::current();
+    type Case = (
+        &'static str,
+        &'static str,
+        &'static [(&'static str, &'static str)],
+    );
+    let cases: [Case; 2] = [
+        (
+            // failure-semantics.md: "after 5 losses the task is marked Failed".
+            "worker-loss-bound",
+            "1:F",
+            &[
+                ("i6-bounded-counters", "holds"),
+                ("i4-unique-leases", "holds"),
+                ("h4-no-orphans", "fails"),
+            ],
+        ),
+        (
+            // failure-semantics.md: "Nothing in a cancelled job is ever
+            // retried or requeued, including when a worker running one of its
+            // tasks is lost."
+            "cancel-then-worker-kill",
+            "1:CCCCCC",
+            &[
+                ("i7-no-requeue-after-cancel", "holds"),
+                ("i3-fenced-results", "holds"),
+                ("i5-one-outcome", "holds"),
+            ],
+        ),
+    ];
+    for (name, outcome, properties) in cases {
+        let file = format!("{DIR}/{name}.json");
+        predict(&file, &s(&dir.join(format!("{name}-a"))), 20, &build).unwrap();
+        predict(&file, &s(&dir.join(format!("{name}-b"))), 20, &build).unwrap();
+        let read = |side: &str| {
+            fs::read_to_string(
+                dir.join(format!("{name}-{side}"))
+                    .join(format!("{name}-prediction.json")),
+            )
+            .unwrap()
+        };
+        let prediction = read("a");
+        assert_eq!(prediction, read("b"), "{name}: not deterministic");
+        let compact: String = prediction.split_whitespace().collect();
+        assert!(
+            compact.contains(&format!("{{\"outcome\":\"{outcome}\",\"runs\":20}}")),
+            "{name}: expected {outcome} in all 20 runs: {prediction}"
+        );
+        for (id, predicted) in properties {
+            assert!(
+                compact.contains(&format!(
+                    "\"id\":\"{id}\",\"kind\":\"{}\",\"predicted\":\"{predicted}\"",
+                    if id.starts_with('h') {
+                        "hypothesis"
+                    } else {
+                        "invariant"
+                    }
+                )),
+                "{name}: {id} should be {predicted}: {prediction}"
+            );
+        }
+        let manifest = dir
+            .join(format!("{name}-a"))
+            .join(format!("{name}-predict-evidence.json"));
+        let problems = verify(&manifest, false).unwrap().problems;
+        assert!(problems.is_empty(), "{name}: {problems:?}");
+    }
+}

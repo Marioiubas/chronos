@@ -1,6 +1,6 @@
 # Differential scenarios and fixtures (ADR-0052, D1)
 
-The four scenario files are the first scenario families of
+The scenario files are the first scenario families of
 [ADR-0052](../../docs/05-decisions/0052-computemesh-real-system-differential.md) §4. There is one for each area:
 
 | File | Area |
@@ -10,6 +10,8 @@ The four scenario files are the first scenario families of
 | `stale-partition.json` | stale leases |
 | `publish-restart.json` | artifact publication |
 | `worker-stop.json` | worker loss (D3): a frozen worker, `SIGSTOP` then `SIGCONT` in the real run. The model has no pause and models it as a partition of the worker. Unlike a partitioned worker, a frozen one runs no timer of its own. |
+| `worker-loss-bound.json` | worker loss, proposed ([ADR-0053](../../docs/05-decisions/0053-computemesh-1.3-differential-campaign.md)): the only worker is killed five times while it runs the one task; the task fails at the 5-loss bound. |
+| `cancel-then-worker-kill.json` | cancellation crossed with worker loss, proposed (ADR-0053): a worker is killed one tick after the cancel; nothing is requeued. |
 
 `chronos predict FILE DIR` turns one into a `chronos-prediction/1` file.
 

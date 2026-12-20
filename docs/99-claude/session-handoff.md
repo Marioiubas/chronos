@@ -9,7 +9,36 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-20, D5)
+## Latest (2026-12-20, ADR-0053 accepted)
+
+The owner accepted [ADR-0053](../05-decisions/0053-computemesh-1.3-differential-campaign.md)
+and its answers to Q1–Q5 (the section "The owner's decision"): the 1.3 harness goes
+in a separate draft ComputeMesh pull request; checksummed release binaries when
+they exist, otherwise a recorded locked build of the exact revision; documentation
+divergences are reported at once as preliminary findings; Linux CI and isolated
+cloud sessions are allowed; CI artifacts are kept 30 days by default and 90 days
+for milestone and release runs. The proposal branch was merged into the
+development branch unchanged; E1 is next.
+
+- The pin stays 1.3.0-rc.3 (`101532e`). rc.4 (`98e8036`) exists, unreviewed: it
+  adds `97c4198`, which counts every replica restart (D-1, D-2). Pinning it is the
+  owner's call.
+- Campaign pins are research pins, separate from Alpha 001 and from every
+  acceptance or release pin.
+
+## Earlier (2026-12-20, the proposal for ComputeMesh 1.3.0-rc.3)
+
+ADR-0053 was proposed on branch `proposed/computemesh-1.3-differential` as a
+draft pull request, waiting on the owner's five questions.
+
+- Two batch scenarios (`worker-loss-bound`, `cancel-then-worker-kill`) and a test
+  are on the branch, on the existing `computemesh-1.2.1` model.
+- A one-off spot-check of the rc.2 binary suggests a documentation divergence
+  (D-1): service `restarts` does not count restarts after a worker loss or a
+  coordinator restart. Reported, not fixed.
+- No ComputeMesh branch, tag or `candidate/*` ref was changed.
+
+## Previous (2026-12-20, D5)
 
 [ADR-0052](../05-decisions/0052-computemesh-real-system-differential.md), real-system
 differential verification against ComputeMesh `v1.2.1`, is accepted.

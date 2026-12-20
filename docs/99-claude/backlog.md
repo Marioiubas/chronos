@@ -413,6 +413,12 @@ plans record.
   - [x] Owner questions 4–5 answered (ADR-0052). For Q5, the harness's CI keeps
     an artifact bundle on success and failure: draft pull request
     Marioiubas/computemesh#16, `cfa120d`.
+  - [ ] A differential campaign against ComputeMesh 1.3.0-rc.3
+    ([ADR-0053](../05-decisions/0053-computemesh-1.3-differential-campaign.md),
+    accepted 2026-12-20): E1 the rc.3 pin, E2 the harness on rc.3 (a new
+    ComputeMesh draft pull request), E3 an exit-code property and
+    `not_modelled`, E4 services in the model, E5 the campaign on macOS and
+    Linux, E6 triage.
 
 ## Open owner and course items
 
