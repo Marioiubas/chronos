@@ -30,6 +30,7 @@ enum Ack {
         job: u64,
         tasks: u32,
         max_attempts: u32,
+        service: bool,
     },
     Cancel {
         job: u64,
@@ -66,6 +67,8 @@ struct Up {
     next_worker: u64,
     queue: Vec<Batch>,
     commit_armed: bool,
+    /// 1.3: each service's last noted `(restarts, running)`.
+    noted: BTreeMap<u64, (u32, usize)>,
 }
 
 pub struct CoordinatorNode {
@@ -160,6 +163,7 @@ impl CoordinatorNode {
                     id,
                     row.tasks,
                     row.max_attempts,
+                    row.service,
                     row.cancelled,
                     &row.restored(),
                 )
@@ -174,6 +178,7 @@ impl CoordinatorNode {
             restored.push(Note::RestoredJob {
                 job: id,
                 max_attempts: row.max_attempts,
+                service: row.service,
                 cancelled: row.cancelled,
                 finished: row.finished,
                 statuses: job.statuses(),
@@ -236,7 +241,9 @@ impl CoordinatorNode {
             next_worker: 1,
             queue: Vec::new(),
             commit_armed: false,
+            noted: BTreeMap::new(),
         });
+        self.note_services(ctx);
         ctx.start_timer(HOUSEKEEP, HOUSEKEEPING)?;
         ctx.start_timer(PING, COORDINATOR_PING)
     }
@@ -328,6 +335,7 @@ impl CoordinatorNode {
                 job,
                 tasks,
                 max_attempts,
+                service,
             } => {
                 if !ok {
                     ctx.observe(Note::SubmitFailed { job });
@@ -336,7 +344,7 @@ impl CoordinatorNode {
                 if self
                     .up()
                     .sched
-                    .restore_job(job, tasks as usize, max_attempts, false, &[])
+                    .restore_job(job, tasks as usize, max_attempts, service, false, &[])
                     .is_err()
                 {
                     ctx.observe(Note::SubmitFailed { job });
@@ -346,6 +354,7 @@ impl CoordinatorNode {
                     job,
                     tasks,
                     max_attempts,
+                    service,
                 });
                 self.dispatch(ctx)
             }
@@ -396,10 +405,13 @@ impl CoordinatorNode {
         }
     }
 
-    /// `persist::task_op`: the task's durable row; a running task is stored as pending.
+    /// `persist::task_op`: the task's durable row; a running batch task is stored as pending, a running service
+    /// replica as running (rc.4).
     fn task_op(&mut self, job: u64, slot: usize) -> Option<Op> {
-        let t = self.up().sched.job(job)?.tasks.get(slot)?.clone();
-        let status = if t.status == Status::Running {
+        let j = self.up().sched.job(job)?;
+        let service = j.service;
+        let t = j.tasks.get(slot)?.clone();
+        let status = if t.status == Status::Running && !service {
             Status::Pending
         } else {
             t.status
@@ -458,8 +470,17 @@ impl CoordinatorNode {
     }
 
     fn dispatch(&mut self, ctx: Ctx) -> Result<()> {
-        let assignments = self.up().sched.schedule();
+        let now = ctx.now()?.ticks() as i64;
+        let assignments = self.up().sched.schedule(now);
+        // rc.4: a service replica's start is persisted as `running`, after every assignment has been shipped.
+        let mut ops = Vec::new();
         for a in assignments {
+            let service = self.up().sched.job(a.job).is_some_and(|j| j.service);
+            if service {
+                if let Some(op) = self.task_op(a.job, a.slot) {
+                    ops.push(op);
+                }
+            }
             ctx.observe(Note::Assigned {
                 job: a.job,
                 slot: a.slot,
@@ -478,10 +499,41 @@ impl CoordinatorNode {
                     slot: a.slot,
                     attempt: a.attempt,
                     lease: a.lease,
+                    service,
                 },
             )?;
         }
+        if !ops.is_empty() {
+            self.enqueue(ctx, ops, Ack::None)?;
+        }
+        self.note_services(ctx);
         Ok(())
+    }
+
+    /// 1.3: notes each service whose `restarts` or running replicas changed since it was last noted.
+    fn note_services(&mut self, ctx: Ctx) {
+        let up = self.up();
+        let mut changed = Vec::new();
+        for job in up.sched.jobs.values().filter(|j| j.service) {
+            let running = job
+                .tasks
+                .iter()
+                .filter(|t| t.status == Status::Running)
+                .count();
+            let now = (job.restarts(), running);
+            if up.noted.get(&job.id) != Some(&now) {
+                up.noted.insert(job.id, now);
+                changed.push(Note::Restarts {
+                    job: job.id,
+                    restarts: now.0,
+                    running,
+                    replicas: job.tasks.len(),
+                });
+            }
+        }
+        for note in changed {
+            ctx.observe(note);
+        }
     }
 
     /// The end of a worker's session (`serve_worker`'s cleanup): its leases are dead, its tasks lost.
@@ -575,7 +627,11 @@ impl CoordinatorNode {
         if success && self.up().sched.running(worker, lease) {
             self.pin(ctx, candidate(lease), lease, "upload");
         }
-        let outcome = self.up().sched.complete(worker, job, slot, lease, success);
+        let now = ctx.now()?.ticks() as i64;
+        let outcome = self
+            .up()
+            .sched
+            .complete(worker, job, slot, lease, success, now);
         let (status, attempts, losses) =
             match self.up().sched.job(job).and_then(|j| j.tasks.get(slot)) {
                 Some(t) => (t.status, t.attempts, t.losses),
@@ -610,7 +666,7 @@ impl CoordinatorNode {
         self.dispatch(ctx)
     }
 
-    fn submit(&mut self, ctx: Ctx, tasks: u32, max_attempts: u32) -> Result<()> {
+    fn submit(&mut self, ctx: Ctx, tasks: u32, max_attempts: u32, service: bool) -> Result<()> {
         let up = self.up();
         let job = up.sched.reserve_job();
         let next = up.sched.next_job_id();
@@ -619,6 +675,7 @@ impl CoordinatorNode {
                 id: job,
                 tasks: tasks as usize,
                 max_attempts,
+                service,
             },
             Op::NextJob(next),
         ];
@@ -629,6 +686,7 @@ impl CoordinatorNode {
                 job,
                 tasks,
                 max_attempts,
+                service,
             },
         )
     }
@@ -679,6 +737,10 @@ impl CoordinatorNode {
         for key in silent {
             ctx.send(key.0, Body::Reset { conn: key.1 })?;
             self.remove_conn(ctx, key, "evicted")?;
+        }
+        // 1.3: service replicas whose restart backoff has passed.
+        if self.up().sched.next_restart_due().is_some_and(|t| t <= now) {
+            self.dispatch(ctx)?;
         }
         ctx.start_timer(HOUSEKEEP, HOUSEKEEPING)
     }
@@ -818,7 +880,8 @@ impl NodeBehavior<ComputeMesh> for CoordinatorNode {
             Body::Submit {
                 tasks,
                 max_attempts,
-            } => self.submit(ctx, *tasks, *max_attempts),
+                service,
+            } => self.submit(ctx, *tasks, *max_attempts, *service),
             Body::Cancel { job } => self.cancel(ctx, *job),
             Body::Eof { peer } => {
                 let keys: Vec<ConnKey> = self

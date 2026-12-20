@@ -130,9 +130,19 @@ pub fn check(
     // which ComputeMesh documents ("unless its own batch failed, which is logged").
     let mut failed_batches = 0usize;
     let coordinator = super::COORDINATOR;
+    // 1.3 services (ADR-0054 F2): which jobs are services, each replica's starts as the workers recorded them, and
+    // the coordinator's last view of each service's `restarts` while it is up.
+    let mut services: BTreeSet<u64> = BTreeSet::new();
+    let mut starts: BTreeMap<u64, BTreeMap<usize, u64>> = BTreeMap::new();
+    let mut views: BTreeMap<u64, (i64, u32, usize, usize)> = BTreeMap::new();
+    let mut coordinator_up = true;
 
     for event in trace {
         match event {
+            TraceEvent::Crashed(_, node) if *node == coordinator => {
+                coordinator_up = false;
+                views.clear();
+            }
             TraceEvent::Crashed(time, node) if *node != coordinator => {
                 let t = time.ticks() as i64;
                 let down = downs.get(&(t, *node)).copied().unwrap_or(Down::Crash);
@@ -167,7 +177,16 @@ pub fn check(
                 let t = time.ticks() as i64;
                 let node = *node;
                 match note {
+                    Note::Restarts {
+                        job,
+                        restarts,
+                        running,
+                        replicas,
+                    } => {
+                        views.insert(*job, (t, *restarts, *running, *replicas));
+                    }
                     Note::Epoch { epoch, lost, .. } => {
+                        coordinator_up = true;
                         disk_lost = *lost;
                         if incarnation > 0 {
                             tally.saw("h3-acknowledged-survives-restart");
@@ -191,11 +210,15 @@ pub fn check(
                     Note::RestoredJob {
                         job,
                         max_attempts: m,
+                        service,
                         cancelled,
                         statuses,
                         lasts,
                         ..
                     } => {
+                        if *service {
+                            services.insert(*job);
+                        }
                         max_attempts.insert(*job, *m);
                         inc.restored.insert(*job, (*cancelled, statuses.clone()));
                         for (slot, last) in lasts.iter().enumerate() {
@@ -367,16 +390,19 @@ pub fn check(
                         status,
                     } => {
                         tally.saw("i6-bounded-counters");
-                        bounded(
-                            &mut tally,
-                            t,
-                            node,
-                            *job,
-                            *slot,
-                            *attempts,
-                            *losses,
-                            &max_attempts,
-                        );
+                        // A service's counters are unbounded by design (1.3): its replicas are never given up.
+                        if !services.contains(job) {
+                            bounded(
+                                &mut tally,
+                                t,
+                                node,
+                                *job,
+                                *slot,
+                                *attempts,
+                                *losses,
+                                &max_attempts,
+                            );
+                        }
                         if *outcome == Completion::Stale {
                             continue;
                         }
@@ -416,7 +442,7 @@ pub fn check(
                     } => {
                         tally.saw("i5-one-outcome");
                         tally.saw("i6-bounded-counters");
-                        if *losses > MAX_LOSSES {
+                        if *losses > MAX_LOSSES && !services.contains(job) {
                             tally.fail(
                                 "i6-bounded-counters",
                                 t,
@@ -452,8 +478,12 @@ pub fn check(
                     Note::Submitted {
                         job,
                         max_attempts: m,
+                        service,
                         ..
                     } => {
+                        if *service {
+                            services.insert(*job);
+                        }
                         tally.saw("i8-acks-follow-commits");
                         max_attempts.insert(*job, *m);
                         if !inc.committed_jobs.contains(job) {
@@ -533,6 +563,9 @@ pub fn check(
                         until,
                         ..
                     } => {
+                        if services.contains(job) {
+                            *starts.entry(*job).or_default().entry(*slot).or_default() += 1;
+                        }
                         open.entry(node).or_default().push(runs.len());
                         runs.push(Run {
                             task: (*job, *slot),
@@ -608,8 +641,8 @@ pub fn check(
         }
     }
 
-    let measurements = measure(&runs, end, restarts, lost_results, orphans);
-    let checks = SPECS
+    let mut measurements = measure(&runs, end, restarts, lost_results, orphans);
+    let mut checks: Vec<Check> = SPECS
         .iter()
         .enumerate()
         .map(|(i, spec)| Check {
@@ -621,10 +654,76 @@ pub fn check(
             violations: std::mem::take(&mut tally.violations[i]),
         })
         .collect();
+    if !services.is_empty() {
+        let (check, replica_starts, service_restarts) =
+            restart_accounting(&services, &starts, &views, coordinator_up, end);
+        checks.push(check);
+        if let Json::Object(fields) = &mut measurements {
+            fields.push(("replica_starts".into(), Json::int(replica_starts)));
+            fields.push(("service_restarts".into(), Json::int(service_restarts)));
+        }
+    }
     Checked {
         checks,
         measurements,
     }
+}
+
+/// `s3-restart-accounting` (ADR-0054 §2), the service contract read from rc.4's own documentation: a service's
+/// `restarts` counts "every exit, every lost worker and every coordinator restart while a replica ran", so once every
+/// replica runs again it equals the replica starts the workers recorded, less one for each replica that started. It
+/// is judged only at a quiescent end: the coordinator up and every replica running. The starts come from the workers'
+/// notes, never from the coordinator's counters, so the check does not read what it checks. Returns the check and,
+/// over every service, the starts and the last `restarts` seen.
+fn restart_accounting(
+    services: &BTreeSet<u64>,
+    starts: &BTreeMap<u64, BTreeMap<usize, u64>>,
+    views: &BTreeMap<u64, (i64, u32, usize, usize)>,
+    coordinator_up: bool,
+    end: i64,
+) -> (Check, u64, u64) {
+    let id = "s3-restart-accounting";
+    let (mut observations, mut violations) = (0u64, Vec::new());
+    let (mut total_starts, mut total_restarts) = (0u64, 0u64);
+    for job in services {
+        let by_slot = starts.get(job);
+        let started: u64 = by_slot.map_or(0, |m| m.values().sum());
+        let slots = by_slot.map_or(0, |m| m.len()) as u64;
+        total_starts += started;
+        let Some(&(_, restarts, running, replicas)) = views.get(job) else {
+            continue;
+        };
+        total_restarts += restarts as u64;
+        if !coordinator_up || running != replicas {
+            continue;
+        }
+        observations += 1;
+        let expected = started - slots;
+        if restarts as u64 != expected {
+            let node = super::COORDINATOR;
+            violations.push(Classified {
+                tick: Some(end),
+                node: Some(node.to_string()),
+                rule: id,
+                family: id,
+                message: format!(
+                    "t={end} {node}: service {job} reports restarts={restarts}, but its replicas started {started} times over {slots} replicas, so {expected} restarts"
+                ),
+            });
+        }
+    }
+    (
+        Check {
+            id,
+            kind: "invariant",
+            title: "A service's restarts equal its replica starts less one per replica (rc.4 docs: every exit, lost worker and coordinator restart while a replica ran)",
+            observed_from: vec!["Restarts", "TaskStarted"],
+            observations,
+            violations,
+        },
+        total_starts,
+        total_restarts,
+    )
 }
 
 #[allow(clippy::too_many_arguments)]

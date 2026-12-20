@@ -9,7 +9,7 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-20, ComputeMesh 1.3.0-rc.4: ADR-0054, F1 done)
+## Latest (2026-12-20, ComputeMesh 1.3.0-rc.4: ADR-0054, F1 and F2 done)
 
 The owner's review held rc.4 (`0ed3df1`) and asked for an rc.4 campaign.
 [ADR-0054](../05-decisions/0054-computemesh-1.3.0-rc.4-differential-campaign.md)
@@ -22,8 +22,12 @@ stacked on ADR-0053's branch.
 - **The contract.** `s3-restart-accounting` is read from rc.4's docs: an
   equality. CM13-04 is predicted to break it. #18's allowed overcount also
   breaks it, which needs the owner's decision.
-- **Next.** F2 is services in the model. F3 is the harness, a separate
-  ComputeMesh draft pull request, raised as a proposal card.
+- **F2 is done.** The rc.4 model has services: the scenarios
+  `rust/differential/rc4/service-*.json` and the check `s3-restart-accounting`.
+  CM13-04 is predicted to fail it in 20 of 20 runs (2 starts, 0 restarts); the
+  after-commit control holds.
+- **Next.** F3 is the harness, a separate ComputeMesh draft pull request,
+  raised as a proposal card. F4 is E3.
 
 ## Previous (2026-12-20, ComputeMesh 1.3.0-rc.3: ADR-0053 accepted, E1 done)
 

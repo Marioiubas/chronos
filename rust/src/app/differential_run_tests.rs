@@ -408,3 +408,94 @@ fn an_rc4_prediction_refuses_an_observation_of_another_revision() {
         "{error}"
     );
 }
+
+/// ADR-0054 F2: the rc.4 model's service scenarios, judged by `s3-restart-accounting`, the contract read from rc.4's
+/// documentation. CM13-04 (a coordinator killed before the replica's running row commits) is predicted to break it
+/// in every run; the control (killed after the commit) and the other recoveries keep it.
+#[test]
+fn rc4_service_scenarios_predict_the_documented_restart_contract() {
+    let dir = scratch("rc4-services");
+    let build = provenance::current();
+    // (scenario, outcome, s3, replica_starts, service_restarts)
+    let cases: [(&str, &str, &str, i64, i64); 4] = [
+        (
+            "service-coordinator-kill-before-commit",
+            "1:R",
+            "fails",
+            2,
+            0,
+        ),
+        (
+            "service-coordinator-kill-after-commit",
+            "1:R",
+            "holds",
+            2,
+            1,
+        ),
+        ("service-replica-exit", "1:RR", "holds", 4, 2),
+        ("service-worker-kill", "1:R", "holds", 2, 1),
+    ];
+    for (name, outcome, s3, replica_starts, service_restarts) in cases {
+        let file = format!("{DIR}/rc4/{name}.json");
+        predict(&file, &s(&dir.join(format!("{name}-a"))), 20, &build).unwrap();
+        predict(&file, &s(&dir.join(format!("{name}-b"))), 20, &build).unwrap();
+        let read = |side: &str| {
+            fs::read_to_string(
+                dir.join(format!("{name}-{side}"))
+                    .join(format!("{name}-prediction.json")),
+            )
+            .unwrap()
+        };
+        let prediction = read("a");
+        assert_eq!(prediction, read("b"), "{name}: not deterministic");
+        let compact: String = prediction.split_whitespace().collect();
+        assert!(
+            compact.contains(&format!("{{\"outcome\":\"{outcome}\",\"runs\":20}}")),
+            "{name}: {prediction}"
+        );
+        assert!(
+            compact.contains(&format!(
+                "\"id\":\"s3-restart-accounting\",\"kind\":\"invariant\",\"predicted\":\"{s3}\""
+            )),
+            "{name}: s3 should be {s3}: {prediction}"
+        );
+        for (measure, value) in [
+            ("replica_starts", replica_starts),
+            ("service_restarts", service_restarts),
+        ] {
+            assert!(
+                compact.contains(&format!(
+                    "{{\"name\":\"{measure}\",\"min\":{value},\"max\":{value}}}"
+                )),
+                "{name}: {measure} should be {value}: {prediction}"
+            );
+        }
+        let manifest = dir
+            .join(format!("{name}-a"))
+            .join(format!("{name}-predict-evidence.json"));
+        let problems = verify(&manifest, false).unwrap().problems;
+        assert!(problems.is_empty(), "{name}: {problems:?}");
+    }
+}
+
+/// ADR-0054 F2: services are modeled for the rc.4 pin only.
+#[test]
+fn services_are_refused_under_earlier_pins() {
+    let dir = scratch("services-refused");
+    let build = provenance::current();
+    let text = fs::read_to_string(format!("{DIR}/rc4/service-replica-exit.json")).unwrap();
+    for pin in [crate::computemesh::V1_2_1, crate::computemesh::V1_3_0_RC3] {
+        fs::create_dir_all(dir.join("s")).unwrap();
+        let file = dir.join("s").join(format!("{}.json", pin.name));
+        fs::write(
+            &file,
+            text.replace(crate::computemesh::V1_3_0_RC4.name, pin.name),
+        )
+        .unwrap();
+        let error = predict(&s(&file), &s(&dir.join("p")), 2, &build)
+            .err()
+            .unwrap()
+            .to_string();
+        assert!(error.contains("has no services"), "{error}");
+    }
+}

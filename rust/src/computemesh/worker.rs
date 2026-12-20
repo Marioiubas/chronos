@@ -201,6 +201,25 @@ impl WorkerNode {
                         slot,
                         attempt,
                         lease,
+                        service: true,
+                    } => {
+                        // 1.3: a replica runs until it exits or is killed; it draws nothing.
+                        tasks.insert((job, slot, lease), false);
+                        ctx.observe(Note::TaskStarted {
+                            job,
+                            slot,
+                            lease,
+                            attempt,
+                            until: i64::MAX,
+                        });
+                        Ok(())
+                    }
+                    Msg::Assign {
+                        job,
+                        slot,
+                        attempt,
+                        lease,
+                        service: false,
                     } => {
                         let config = Rc::clone(&self.config);
                         let duration =
@@ -385,6 +404,17 @@ impl NodeBehavior<ComputeMesh> for WorkerNode {
 
     fn on_input(&mut self, ctx: Ctx, input: &Body) -> Result<()> {
         match input {
+            Body::Exit { job, slot } => {
+                // 1.3: the replica's process exits (killed with -9): a failed run, reported like any other.
+                let State::Session { tasks, .. } = &self.state else {
+                    return Ok(());
+                };
+                let Some(&(j, s, lease)) = tasks.keys().find(|(j, s, _)| j == job && s == slot)
+                else {
+                    return Ok(());
+                };
+                self.task_done(ctx, j, s, lease)
+            }
             Body::Eof { peer } if *peer == COORDINATOR && self.current_conn().is_some() => {
                 self.session_lost(ctx, "eof")
             }

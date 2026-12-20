@@ -11,7 +11,7 @@ tags: [chronos]
 
 **Status: proposed.** The work is on the branch
 `proposed/computemesh-1.3.0-rc.4-differential`, stacked on ADR-0053's branch, and
-on its draft pull request. F1 is done on that branch. Nothing here authorizes a
+on its draft pull request. F1 and F2 are done on that branch. Nothing here authorizes a
 merge, a push to any ComputeMesh branch, tag or `candidate/*` ref, or a change
 to IntelligenceOS, CodeProof acceptance pins, Alpha 001, Noetform Assurance, or
 the pinned Sandbox integration.
@@ -203,6 +203,38 @@ states, endpoints, s1, s2 and s4 to s8) follows later.
   - A mutated checker that reads the coordinator's counter for starts is shown
     to miss CM13-04.
 
+**F2 results (done).** Each scenario was predicted over 20 seeds, and all 20
+runs agree:
+
+| Scenario (`rust/differential/rc4/`) | Outcome | Replica starts | `restarts` | s3 | Also |
+|---|---|---|---|---|---|
+| `service-coordinator-kill-before-commit` (CM13-04) | `1:R` | 2 | 0 | **fails** | — |
+| `service-coordinator-kill-after-commit` (control) | `1:R` | 2 | 1 | holds | — |
+| `service-replica-exit` (2 replicas, slot 0 exits twice) | `1:RR` | 4 | 2 | holds | i3, i6 hold |
+| `service-worker-kill` | `1:R` | 2 | 1 | holds | h4 fails: the killed worker's replica keeps running (338 ticks of overlap), which rc.4's `services.md` now documents |
+
+- **The commit window.** The model holds the coordinator's commit for 5 s
+  (`"commit": 20`) in the two coordinator-kill scenarios. This stands in for
+  the real harness holding SQLite's write lock. The crash at tick 35 lands
+  after the replica starts and before its row commits; the crash at tick 80
+  lands after the commit.
+- **Mutation check.** With the rc.4 rule that counts a restored running
+  replica removed (rc.3's behaviour), the after-commit control fails s3 in
+  every run. The check sees the difference.
+- **Tests:**
+  - `rc4_service_scenarios_predict_the_documented_restart_contract` fixes the
+    table above;
+  - `services_are_refused_under_earlier_pins`;
+  - `rc4_service_replicas_restart_and_count_every_restart` covers the
+    scheduler rules.
+- **Batch outputs are unchanged.** A batch trace prints nothing new, the 82
+  parity tests pass, and every committed prediction stays byte for byte.
+- **Simplifications:**
+  - The replica's run time for `crash_streak` is measured at the coordinator,
+    from assignment to result.
+  - Health states, endpoints and `--max-backoff` are not modelled; the default
+    of 300 s is used.
+
 ### 6. F3: the harness, a separate draft pull request
 
 - **Where it lives.** A new ComputeMesh branch,
@@ -224,7 +256,7 @@ states, endpoints, s1, s2 and s4 to s8) follows later.
 | | What | Where | Needs |
 |---|---|---|---|
 | **F1** | The rc.4 pin, the batch reading, the rc.4 batch scenarios, the pin tests | Chronos (done) | — |
-| **F2** | Services in the rc.4 model, as in §5 | Chronos | F1 |
+| **F2** | Services in the rc.4 model, as in §5 | Chronos (done) | F1 |
 | **F3** | The rc.4 harness, as in §6 | ComputeMesh, a new draft pull request | the user starting it |
 | **F4** | ADR-0053's E3: `exit-code` and `not_modelled` | Chronos | F1 |
 | **F5** | The campaign: 10 runs a scenario on macOS; Linux when a Linux host is available (Docker is unusable here) | both | F2, F3, F4 |

@@ -2,7 +2,7 @@
 //! cancel, and restore. Every task takes one slot; memory, GPUs, tags, dependencies, and garbage collection are
 //! left out (ADR-0047). The scheduler is a pure state machine: the coordinator persists and notes what it does.
 
-use super::{Completion, LastResult, Status, MAX_LOSSES};
+use super::{Completion, LastResult, Status, MAX_BACKOFF, MAX_LOSSES, RESTART_FIRST, STABLE_RUN};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -17,6 +17,10 @@ pub struct Task {
     /// Lease of the most recent assignment (0 = never assigned).
     pub lease: u64,
     pub last: LastResult,
+    /// 1.3, services: quick exits in a row, which double the restart wait.
+    pub crash_streak: u32,
+    /// 1.3, services: the tick of the current assignment, for the replica's run time.
+    pub assigned_at: i64,
 }
 
 impl Task {
@@ -28,6 +32,8 @@ impl Task {
             worker: None,
             lease: 0,
             last: None,
+            crash_streak: 0,
+            assigned_at: 0,
         }
     }
 
@@ -54,6 +60,8 @@ pub struct RestoredTask {
 pub struct Job {
     pub id: u64,
     pub max_attempts: u32,
+    /// 1.3: a service, whose replicas are restarted whatever happens to them.
+    pub service: bool,
     pub tasks: Vec<Task>,
     pub pending: VecDeque<usize>,
     pub cancelled: bool,
@@ -63,7 +71,7 @@ pub struct Job {
 }
 
 impl Job {
-    fn new(id: u64, max_attempts: u32, tasks: Vec<Task>) -> Job {
+    fn new(id: u64, max_attempts: u32, service: bool, tasks: Vec<Task>) -> Job {
         let pending = tasks
             .iter()
             .enumerate()
@@ -73,6 +81,7 @@ impl Job {
         Job {
             id,
             max_attempts,
+            service,
             tasks,
             pending,
             cancelled: false,
@@ -83,6 +92,17 @@ impl Job {
 
     fn count(&self, status: Status) -> usize {
         self.tasks.iter().filter(|t| t.status == status).count()
+    }
+
+    /// 1.3: a service's `restarts`, `Σ (attempts + losses)` (rc.4); 0 for a batch job.
+    pub fn restarts(&self) -> u32 {
+        if !self.service {
+            return 0;
+        }
+        self.tasks
+            .iter()
+            .map(|t| t.attempts.saturating_add(t.losses))
+            .fold(0, u32::saturating_add)
     }
 
     pub fn is_finished(&self) -> bool {
@@ -176,6 +196,15 @@ pub struct Scheduler {
     ready: BTreeSet<u64>,
     next_job: u64,
     next_lease: u64,
+    /// 1.3: replicas waiting out a restart backoff, `(due tick, job, slot)`; pending but not queued.
+    delayed: BTreeSet<(i64, u64, usize)>,
+}
+
+/// 1.3 `restart_backoff`: 1 s doubling `n` times, at most `MAX_BACKOFF`.
+fn restart_backoff(n: u32) -> i64 {
+    RESTART_FIRST
+        .saturating_mul(1i64.checked_shl(n.min(30)).unwrap_or(i64::MAX))
+        .min(MAX_BACKOFF)
 }
 
 impl Scheduler {
@@ -187,11 +216,17 @@ impl Scheduler {
             ready: BTreeSet::new(),
             next_job: next_job.max(1),
             next_lease: next_lease.max(1),
+            delayed: BTreeSet::new(),
         }
     }
 
     pub fn next_job_id(&self) -> u64 {
         self.next_job
+    }
+
+    /// 1.3 `next_restart_due`.
+    pub fn next_restart_due(&self) -> Option<i64> {
+        self.delayed.first().map(|&(at, _, _)| at)
     }
 
     pub fn next_lease(&self) -> u64 {
@@ -241,6 +276,7 @@ impl Scheduler {
         id: u64,
         tasks: usize,
         max_attempts: u32,
+        service: bool,
         cancelled: bool,
         stored: &[RestoredTask],
     ) -> Result<(), String> {
@@ -267,6 +303,10 @@ impl Scheduler {
             };
             t.attempts = rt.attempts;
             t.losses = rt.losses;
+            if rt.status == Status::Running && !cancelled && service {
+                // rc.4: the replica is started again, a restart like a lost worker.
+                t.losses = t.losses.saturating_add(1);
+            }
             if let Some((lease, _)) = rt.last {
                 max_lease = max_lease.max(lease);
             }
@@ -277,7 +317,7 @@ impl Scheduler {
                 t.status = Status::Cancelled;
             }
         }
-        let mut job = Job::new(id, max_attempts, all);
+        let mut job = Job::new(id, max_attempts, service, all);
         job.cancelled = cancelled;
         // A restored job that is already done is finished; its finish time is not modeled.
         job.finished = job.is_finished();
@@ -292,7 +332,21 @@ impl Scheduler {
 
     /// `schedule`: as many queued tasks as capacity allows, jobs oldest first, tasks in queue order, each to the
     /// worker with the most free slots (ties to the lowest id).
-    pub fn schedule(&mut self) -> Vec<Assignment> {
+    pub fn schedule(&mut self, now: i64) -> Vec<Assignment> {
+        // 1.3: replicas whose restart backoff has passed join their queue first.
+        while let Some(&first) = self.delayed.first() {
+            if first.0 > now {
+                break;
+            }
+            self.delayed.pop_first();
+            let (_, job_id, slot) = first;
+            if let Some(job) = self.jobs.get_mut(&job_id) {
+                if !job.cancelled && job.tasks[slot].status == Status::Pending {
+                    job.pending.push_back(slot);
+                    self.ready.insert(job_id);
+                }
+            }
+        }
         let mut out = Vec::new();
         let mut free: u64 = self.workers.values().map(|w| w.free_slots() as u64).sum();
         let mut cursor: Option<u64> = None;
@@ -333,6 +387,7 @@ impl Scheduler {
                 let task = &mut job.tasks[slot];
                 task.worker = Some(wid);
                 task.lease = lease;
+                task.assigned_at = now;
                 out.push(Assignment {
                     worker: wid,
                     job: job_id,
@@ -357,6 +412,7 @@ impl Scheduler {
         slot: usize,
         lease: u64,
         success: bool,
+        now: i64,
     ) -> Completion {
         let key = (job_id, slot);
         let Some(w) = self.workers.get_mut(&from) else {
@@ -383,6 +439,22 @@ impl Scheduler {
         if job.tasks[slot].status == Status::Cancelled {
             job.tasks[slot].last = Some((lease, success));
             return Completion::Released;
+        }
+        if job.service {
+            // 1.3: a replica that exits, however it exits, is started again after a backoff (rc.4 counts the exit
+            // as an attempt).
+            let t = &mut job.tasks[slot];
+            t.attempts = t.attempts.saturating_add(1);
+            if now - t.assigned_at >= STABLE_RUN {
+                t.crash_streak = 0;
+            } else {
+                t.crash_streak = t.crash_streak.saturating_add(1);
+            }
+            let wait = restart_backoff(t.crash_streak.saturating_sub(1));
+            t.last = Some((lease, success));
+            t.status = Status::Pending;
+            self.delayed.insert((now + wait, job_id, slot));
+            return Completion::Accepted;
         }
         if success {
             job.tasks[slot].status = Status::Succeeded;
@@ -425,7 +497,8 @@ impl Scheduler {
             job.unhold(slot);
             if job.tasks[slot].status == Status::Running {
                 job.tasks[slot].losses += 1;
-                if job.tasks[slot].losses >= MAX_LOSSES {
+                // 1.3: a service keeps its replicas whatever happens to workers.
+                if job.tasks[slot].losses >= MAX_LOSSES && !job.service {
                     job.tasks[slot].status = Status::Failed;
                 } else if job.cancelled {
                     job.tasks[slot].status = Status::Cancelled;
@@ -457,6 +530,12 @@ impl Scheduler {
         job.cancelled = true;
         while let Some(slot) = job.pending.pop_front() {
             job.tasks[slot].status = Status::Cancelled;
+        }
+        if job.service {
+            // 1.3: replicas waiting out a backoff are pending but not queued.
+            for t in job.tasks.iter_mut().filter(|t| t.status == Status::Pending) {
+                t.status = Status::Cancelled;
+            }
         }
         self.ready.remove(&id);
         let mut aborts = Vec::new();

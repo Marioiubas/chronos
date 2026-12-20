@@ -64,6 +64,17 @@ pub enum Work {
         at: i64,
         job: u64,
     },
+    /// 1.3: `cmesh service run --replicas N` (ADR-0054 F2; the rc.4 pin only).
+    Service {
+        at: i64,
+        replicas: u32,
+    },
+    /// 1.3: the process of replica `job`/`slot` exits (`kill -9`), at whichever worker runs it.
+    Exit {
+        at: i64,
+        job: u64,
+        slot: usize,
+    },
 }
 
 /// One scheduled fault.
@@ -204,7 +215,7 @@ impl CmScenario {
             None => Vec::new(),
             Some(Json::Array(entries)) => entries
                 .iter()
-                .map(|e| work(e, horizon))
+                .map(|e| work(e, horizon, pin))
                 .collect::<Result<_>>()?,
             Some(_) => return argument("workload must be an array"),
         };
@@ -260,6 +271,23 @@ impl CmScenario {
                 Work::Cancel { at, job } => {
                     Json::object([("at", Json::int(*at)), ("cancel", Json::int(*job))])
                 }
+                Work::Service { at, replicas } => Json::object([
+                    ("at", Json::int(*at)),
+                    (
+                        "service",
+                        Json::object([("replicas", Json::int(*replicas as i64))]),
+                    ),
+                ]),
+                Work::Exit { at, job, slot } => Json::object([
+                    ("at", Json::int(*at)),
+                    (
+                        "exit",
+                        Json::object([
+                            ("job", Json::int(*job as i64)),
+                            ("slot", Json::int(*slot as i64)),
+                        ]),
+                    ),
+                ]),
             })
             .collect();
         Json::object([
@@ -466,7 +494,36 @@ fn only_keys(entry: &Json, keys: &[&str], what: &str) -> Result<()> {
     Ok(())
 }
 
-fn work(entry: &Json, horizon: i64) -> Result<Work> {
+fn work(entry: &Json, horizon: i64, pin: Pin) -> Result<Work> {
+    if entry.get("service").is_some() || entry.get("exit").is_some() {
+        if pin != super::V1_3_0_RC4 {
+            return argument(format!(
+                "The {} model has no services; they are modeled for {} only (ADR-0054)",
+                pin.name,
+                super::V1_3_0_RC4.name
+            ));
+        }
+        only_keys(entry, &["at", "service", "exit"], "workload")?;
+        let at = at_of(entry, horizon)?;
+        return match (entry.get("service"), entry.get("exit")) {
+            (Some(service), None) => {
+                only_keys(service, &["replicas"], "service")?;
+                Ok(Work::Service {
+                    at,
+                    replicas: ranged(service, "replicas", 1, 64)? as u32,
+                })
+            }
+            (None, Some(exit)) => {
+                only_keys(exit, &["job", "slot"], "exit")?;
+                Ok(Work::Exit {
+                    at,
+                    job: ranged(exit, "job", 1, i64::MAX)? as u64,
+                    slot: ranged(exit, "slot", 0, 63)? as usize,
+                })
+            }
+            _ => argument("A workload entry has one of submit, cancel, service or exit"),
+        };
+    }
     only_keys(entry, &["at", "submit", "cancel"], "workload")?;
     let at = at_of(entry, horizon)?;
     match (entry.get("submit"), entry.get("cancel")) {
@@ -635,8 +692,30 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
                 Body::Submit {
                     tasks: *tasks,
                     max_attempts: *max_attempts,
+                    service: false,
                 },
             )?,
+            Work::Service { at, replicas } => network.schedule_input(
+                SimTime::new(*at)?,
+                COORDINATOR,
+                Body::Submit {
+                    tasks: *replicas,
+                    max_attempts: 0,
+                    service: true,
+                },
+            )?,
+            Work::Exit { at, job, slot } => {
+                for worker in 2..=scenario.config.workers + 1 {
+                    network.schedule_input(
+                        SimTime::new(*at)?,
+                        NodeId::of(worker),
+                        Body::Exit {
+                            job: *job,
+                            slot: *slot,
+                        },
+                    )?;
+                }
+            }
             Work::Cancel { at, job } => network.schedule_input(
                 SimTime::new(*at)?,
                 COORDINATOR,

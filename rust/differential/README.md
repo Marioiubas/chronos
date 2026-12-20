@@ -18,7 +18,10 @@ Every file names the model `computemesh-1.2.1`. For a prediction of ComputeMesh 
 rc.3's revision, so `compare` accepts only observations of `101532e`.
 
 `rc4/` holds the same batch scenarios with `"model": "computemesh-1.3.0-rc.4"` (ADR-0054). A test keeps each one equal
-to its 1.2.1 file with only the model changed. Their predictions carry rc.4's revision `0ed3df1`.
+to its 1.2.1 file with only the model changed. Their predictions carry rc.4's revision `0ed3df1`. `rc4/service-*.json` are
+the service scenarios of ADR-0054 F2, which only the rc.4 pin models. They are
+judged by `s3-restart-accounting`, the restart contract read from rc.4's docs.
+`service-coordinator-kill-before-commit` is CM13-04.
 
 `chronos predict FILE DIR` turns one into a `chronos-prediction/1` file.
 

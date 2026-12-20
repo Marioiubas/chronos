@@ -33,3 +33,13 @@ rather than choosing.
 **Next.** F2, services in the model, so that CM13-04 is a prediction and not
 only a reading. F3 is the harness, which waits on the user starting it as its
 own session.
+
+**Later: F2.** Services went into the rc.4 model as a reading of rc.4's
+source. The model ships `Assign` first and enqueues the replica's `running` row
+afterwards; restarts back off and are never given up; a restored running row
+counts a loss. The checker counts replica starts from the workers' notes and
+compares them with the coordinator's `restarts`. With a 5 s commit window, a
+coordinator crash between the start and the commit gives 2 starts and 0
+restarts in all 20 seeds, which is CM13-04 predicted rather than only read. A
+crash after the commit gives 1 restart. Removing the restore rule turns the
+control red, so the check is not vacuous.

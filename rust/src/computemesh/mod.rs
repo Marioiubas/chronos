@@ -64,6 +64,13 @@ pub fn pin(name: &str) -> Option<Pin> {
     PINS.into_iter().find(|p| p.name == name)
 }
 
+/// `src/scheduler.rs` (1.3): a replica that ran this long resets its crash streak, 60 s.
+pub const STABLE_RUN: i64 = 240;
+/// `src/scheduler.rs` (1.3): the first restart wait, 1 s, doubling with each quick exit.
+pub const RESTART_FIRST: i64 = 4;
+/// `cmesh service run --max-backoff`'s default, 300 s.
+pub const MAX_BACKOFF: i64 = 1200;
+
 /// `src/scheduler.rs`: a task lost this many times fails.
 pub const MAX_LOSSES: u32 = 5;
 /// `src/persist.rs`: leases are `epoch << 40 | counter`.
@@ -115,6 +122,8 @@ pub enum Msg {
         slot: usize,
         attempt: u32,
         lease: u64,
+        /// 1.3: the task is a service replica, which runs until it exits or is killed.
+        service: bool,
     },
     Abort {
         job: u64,
@@ -155,8 +164,12 @@ impl Msg {
                 slot,
                 attempt,
                 lease,
+                service,
             } => {
-                format!("job={job}, slot={slot}, attempt={attempt}, lease={lease}")
+                format!(
+                    "job={job}, slot={slot}, attempt={attempt}, lease={lease}{}",
+                    service_text(*service)
+                )
             }
             Msg::Abort { job, slot, lease } => format!("job={job}, slot={slot}, lease={lease}"),
             Msg::Heartbeat { running } => format!("running={running}"),
@@ -191,7 +204,14 @@ pub enum Body {
     /// No such connection here, as an RST is.
     Reset { conn: u32 },
     /// A client's submission, at the coordinator.
-    Submit { tasks: u32, max_attempts: u32 },
+    Submit {
+        tasks: u32,
+        max_attempts: u32,
+        /// 1.3: a service of `tasks` replicas (`cmesh service run`).
+        service: bool,
+    },
+    /// 1.3: the process of replica `job`/`slot` exits (`kill -9` of it), at whichever worker runs it.
+    Exit { job: u64, slot: usize },
     /// A client's cancel, at the coordinator.
     Cancel { job: u64 },
     /// The operating system closed every connection to `peer`, whose process died (modeled from the fault schedule).
@@ -217,9 +237,15 @@ impl fmt::Display for Body {
             Body::Submit {
                 tasks,
                 max_attempts,
+                service,
             } => {
-                write!(f, "Submit[tasks={tasks}, max_attempts={max_attempts}]")
+                write!(
+                    f,
+                    "Submit[tasks={tasks}, max_attempts={max_attempts}{}]",
+                    service_text(*service)
+                )
             }
+            Body::Exit { job, slot } => write!(f, "Exit[job={job}, slot={slot}]"),
             Body::Cancel { job } => write!(f, "Cancel[job={job}]"),
             Body::Eof { peer } => write!(f, "Eof[peer={peer}]"),
         }
@@ -257,6 +283,15 @@ impl Status {
             Status::Failed => "failed",
             Status::Cancelled => "cancelled",
         }
+    }
+}
+
+/// `, service` for a service, and nothing for a batch job, so a batch trace reads as it did before 1.3.
+fn service_text(service: bool) -> &'static str {
+    if service {
+        ", service"
+    } else {
+        ""
     }
 }
 
@@ -309,6 +344,7 @@ pub enum Note {
     RestoredJob {
         job: u64,
         max_attempts: u32,
+        service: bool,
         cancelled: bool,
         finished: bool,
         statuses: Vec<Status>,
@@ -323,6 +359,15 @@ pub enum Note {
         job: u64,
         tasks: u32,
         max_attempts: u32,
+        service: bool,
+    },
+    /// 1.3: a service's `restarts` as `cmesh service list` would show it (`Σ attempts + losses` in rc.4), with its
+    /// replicas and how many of them run, noted whenever one of them changes.
+    Restarts {
+        job: u64,
+        restarts: u32,
+        running: usize,
+        replicas: usize,
     },
     SubmitFailed {
         job: u64,
@@ -440,9 +485,10 @@ impl fmt::Display for Note {
                 f,
                 "Epoch[epoch={epoch}, next_lease={next_lease}, kept={kept}, lost={lost}]"
             ),
-            Note::RestoredJob { job, max_attempts, cancelled, finished, statuses, lasts } => write!(
+            Note::RestoredJob { job, max_attempts, service, cancelled, finished, statuses, lasts } => write!(
                 f,
-                "RestoredJob[job={job}, max_attempts={max_attempts}, cancelled={cancelled}, finished={finished}, statuses={}, lasts={}]",
+                "RestoredJob[job={job}, max_attempts={max_attempts}{}, cancelled={cancelled}, finished={finished}, statuses={}, lasts={}]",
+                service_text(*service),
                 letters(statuses),
                 lasts.iter().map(last_text).collect::<Vec<_>>().join(" ")
             ),
@@ -450,9 +496,15 @@ impl fmt::Display for Note {
                 f,
                 "Reconciled[republished={republished}, released={released}, dropped={dropped}]"
             ),
-            Note::Submitted { job, tasks, max_attempts } => {
-                write!(f, "Submitted[job={job}, tasks={tasks}, max_attempts={max_attempts}]")
-            }
+            Note::Submitted { job, tasks, max_attempts, service } => write!(
+                f,
+                "Submitted[job={job}, tasks={tasks}, max_attempts={max_attempts}{}]",
+                service_text(*service)
+            ),
+            Note::Restarts { job, restarts, running, replicas } => write!(
+                f,
+                "Restarts[job={job}, restarts={restarts}, running={running}, replicas={replicas}]"
+            ),
             Note::SubmitFailed { job } => write!(f, "SubmitFailed[job={job}]"),
             Note::Cancelled { job } => write!(f, "Cancelled[job={job}]"),
             Note::CancelOk { job } => write!(f, "CancelOk[job={job}]"),

@@ -15,8 +15,10 @@ pub enum Op {
         id: u64,
         tasks: usize,
         max_attempts: u32,
+        /// 1.3: a service.
+        service: bool,
     },
-    /// A task row; a running task is stored as pending.
+    /// A task row; a running batch task is stored as pending, a running service replica as running (rc.4).
     Task {
         job: u64,
         slot: usize,
@@ -34,6 +36,7 @@ pub enum Op {
 pub struct JobRow {
     pub tasks: usize,
     pub max_attempts: u32,
+    pub service: bool,
     pub cancelled: bool,
     pub finished: bool,
     pub rows: BTreeMap<usize, RestoredTask>,
@@ -124,12 +127,14 @@ impl Disk {
                     id,
                     tasks,
                     max_attempts,
+                    service,
                 } => {
                     image.jobs.insert(
                         *id,
                         JobRow {
                             tasks: *tasks,
                             max_attempts: *max_attempts,
+                            service: *service,
                             cancelled: false,
                             finished: false,
                             rows: BTreeMap::new(),

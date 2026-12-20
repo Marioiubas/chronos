@@ -424,7 +424,8 @@ plans record.
     review ([ADR-0054](../05-decisions/0054-computemesh-1.3.0-rc.4-differential-campaign.md),
     proposed, on branch `proposed/computemesh-1.3.0-rc.4-differential`).
     - [x] F1: the rc.4 pin, its batch reading, `rust/differential/rc4/`, pin tests.
-    - [ ] F2: services in the rc.4 model; `s3-restart-accounting`; CM13-04 predicted.
+    - [x] F2: services in the rc.4 model; `s3-restart-accounting`; CM13-04 predicted
+      to fail it (2 starts, 0 restarts), the after-commit control to keep it.
     - [ ] F3: the rc.4 harness, a separate ComputeMesh draft pull request.
     - [ ] F4: E3 (`exit-code`, `not_modelled`).
     - [ ] F5: the campaign, macOS and Linux. F6: triage.
