@@ -70,6 +70,7 @@ Rust modules:
 | Invariant monitors | `consensus::invariants` | checked over the whole trace |
 | Experiment execution | `experiment`, `app::run_file` (record, replay) | plans, seeds, replay from data alone |
 | Reporting and evidence | `experiment::table`, `chart`, `evidence`, `provenance`, `digest`, `acceptance` | tables, charts, manifests, SHA-256, CodeProof reports (unsealed) |
+| Exploration | `exploration`, `exploration::minimize` | space files, explore and minimize, the fault benchmark suite |
 
 ## 3. ComputeMesh: the highest-priority integration
 
@@ -249,22 +250,32 @@ A **regression contract** is a saved counterexample:
   change it judges. Typed schedule fields would be a CodeProof schema change,
   proposed there.
 
-## 5. Fault exploration and benchmarks (I5, planned)
+## 5. Fault exploration and benchmarks (I5, done)
 
-- **Bounded exploration.** Seeds × fault schedules × topologies × policies,
-  each run independent and replayable from its file.
+I5 is done: [ADR-0049](docs/05-decisions/0049-fault-exploration-and-minimization.md),
+[EXP-0046](docs/06-experiments/EXP-0046-fault-benchmarks.md).
+
+- **Bounded exploration.** `explore SPACE DIR` runs every point of a
+  `chronos-space/1` file: a base scenario, up to 8 axes of explicit values
+  (fault schedules, cluster options, sync modes, network conditions), and a
+  seed range, at most 10,000 runs. Every run is a scenario file, so it is
+  independent and replayable. It writes a runs table, a cells table (found
+  share, first found seed, failing checks), the first found runs of each cell
+  as scenario files, and an evidence bundle.
   - The brief's illustrative matrix (100 seeds × 5 faults × 4 topologies × 3
-    policies, 6,000 runs) is the shape. ComputeMesh could distribute such runs
-    as ordinary jobs.
-- **When an invariant fails,** Chronos saves the seed, the event schedule, the
-  configuration, and the source revision as a run file that `replay` rebuilds
-  (ADR-0039, ADR-0043).
-- **Minimization** shrinks a failing schedule while the failure persists:
-  fewer faults, then earlier ticks, then fewer nodes.
-- **The benchmark suite** is a committed set of plans with committed results,
-  regenerated at a clean revision. A benchmark here measures how often the
-  model finds a violation, and how many runs it takes. It never measures
-  hardware speed.
+    policies, 6,000 runs) fits this shape. ComputeMesh could distribute such
+    runs as ordinary jobs later; Chronos opens no sockets.
+- **Minimization.** `minimize SCENARIO DIR [check=ID]` shrinks a failing
+  scenario while its target check still fails: fewer faults and work, earlier
+  faults, fewer tasks, a shorter horizon, fewer workers, a calmer network, and
+  for Raft fewer and smaller cluster options. The seed never changes; the
+  result is 1-minimal for these passes, not the smallest possible. Its
+  `scenario` bundle goes straight to `contract` (I4).
+- **The benchmark suite** is `rust/benchmarks/`: five spaces, positive and
+  control, with results committed in `rust/benchmarks/results/` and a test
+  that reproduces them. A benchmark here measures how often the model finds
+  its target, and after how many seeds. It never measures hardware speed, and
+  wall time is never recorded.
 
 ## 6. Other partners: specifications only
 
@@ -316,8 +327,8 @@ private and not changed from here.
 | P1 | Versioned scenario and trace interfaces | I2 | **done** (implementation test; [ADR-0046](docs/05-decisions/0046-scenario-interface-and-reports.md)) |
 | P1 | ComputeMesh lease and coordinator model | I3 | **done** (simulated result about a model; [ADR-0047](docs/05-decisions/0047-computemesh-model.md), [EXP-0044](docs/06-experiments/EXP-0044-computemesh-model.md)) |
 | P1 | CodeProof invariant and evidence integration | I4 | **done** (implementation tests and a local CodeProof 0.34.0 gate; [ADR-0048](docs/05-decisions/0048-codeproof-acceptance-reports.md), [EXP-0045](docs/06-experiments/EXP-0045-codeproof-acceptance.md)) |
-| P1 | Automated fault-schedule generation | I5 | planned |
-| P2 | Counterexample minimization; bounded exploration | I5 | planned |
+| P1 | Automated fault-schedule generation | I5 | **done** as explicit schedules in space files (simulated results; [ADR-0049](docs/05-decisions/0049-fault-exploration-and-minimization.md)); drawn schedules deferred |
+| P2 | Counterexample minimization; bounded exploration | I5 | **done** (implementation tests and a committed benchmark suite; [EXP-0046](docs/06-experiments/EXP-0046-fault-benchmarks.md)) |
 | P2 | Differential testing against real ComputeMesh | — | in ComputeMesh, with its review |
 | P2 | Constellation and security simulations | — | specifications (section 6) |
 | P3 | Calibrated digital twins; policy discovery; Studio | I6 and later | specification first |

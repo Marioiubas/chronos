@@ -129,6 +129,23 @@ policy gates on, with `codeproof gate --policy DIR/codeproof.policy.toml --repor
 CodeProof is not a dependency: [EXP-0045](../docs/06-experiments/EXP-0045-codeproof-acceptance.md) ran it from a
 separate local build.
 
+## Fault exploration and minimization (IntelligenceOS I5)
+
+```sh
+rust/target/release/chronos explore rust/benchmarks/computemesh-worker-crash.json build/x   # every point of a space
+rust/target/release/chronos minimize build/x/computemesh-worker-crash-r11.json build/m      # a smaller failure, same seed
+rust/target/release/chronos contract build/m/computemesh-worker-crash-r11-min-scenario-evidence.json build/k expect=detected
+```
+
+A `chronos-space/1` file names a base scenario, axes of explicit values at dotted paths, a seed range, and a target
+(`invariants`, `hypotheses`, or `check:ID`) ([ADR-0049](../docs/05-decisions/0049-fault-exploration-and-minimization.md),
+`src/exploration/`). `explore` checks every run before it runs any, then writes `NAME-runs.csv`, `NAME-cells.csv`, the
+first `keep` found runs of each cell as scenario files, and a bundle that `verify-evidence` checks; it exits 0 whatever it
+finds. `minimize` shrinks a scenario with fixed passes and a budget of 2,000 runs while its target check still fails,
+and never changes the seed. The fault benchmark suite is `benchmarks/`, with results in `benchmarks/results/` that a test
+reproduces ([EXP-0046](../docs/06-experiments/EXP-0046-fault-benchmarks.md)). Its shares are simulated results about
+the models over finite seeds, not measurements and not proofs.
+
 ## Render and the terminal laboratory (R28)
 
 ```sh

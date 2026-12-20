@@ -103,8 +103,19 @@ counterexample as `scenario.json`, `contract.json`, and a CodeProof policy; and
 `contract-check DIR OUT [at=TIME]` reruns it and writes a contract report the
 policy gates on (exit 0 met, 1 not met, 2 refused). CodeProof is built in the
 scratchpad only (`cargo build --release --locked` into a scratch target); it is
-not a dependency. **Next is I5**: bounded fault exploration, minimization, and
-a seeded fault benchmark suite, with its own ADR first.
+not a dependency. I5
+([ADR-0049](../05-decisions/0049-fault-exploration-and-minimization.md),
+[EXP-0046](../06-experiments/EXP-0046-fault-benchmarks.md),
+[I5 journal](../07-journal/2026-12-20-i5-fault-exploration.md)) added
+`rust/src/exploration/` and two commands: `explore SPACE DIR` runs every point
+of a `chronos-space/1` file and writes runs and cells tables, the kept found
+runs as scenario files, and a bundle; `minimize SCENARIO DIR [check=ID]`
+shrinks a failing scenario (same seed, budget 2,000 runs) and writes the
+minimized scenario, its steps, and its `scenario` bundle, ready for `contract`.
+The fault benchmark suite is `rust/benchmarks/` with committed results; the
+test `the_committed_benchmark_results_are_reproduced` explores it again, so a
+model change shows as a diff there. **Next is I6**: the Reliability Studio
+specification, with its own ADR first.
 CI has a second job, `rust-port`; every recent GitHub run never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a

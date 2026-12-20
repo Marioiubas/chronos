@@ -369,8 +369,13 @@ plans record.
     owner, not Chronos work: a holder of an evidence key may seal the reports
     in CodeProof's pipeline; until then a policy should not treat them as
     signed.
-  - [ ] I5: bounded fault exploration, minimization, and a seeded fault
-    benchmark suite.
+  - [x] I5: bounded fault exploration, minimization, and a seeded fault
+    benchmark suite
+    ([ADR-0049](../05-decisions/0049-fault-exploration-and-minimization.md),
+    [EXP-0046](../06-experiments/EXP-0046-fault-benchmarks.md)). Later, if
+    wanted: a generator that writes space files with drawn schedules, ddmin
+    for long fault lists, and more minimization passes (moving a fault later,
+    merging submissions).
   - [ ] I6: Reliability Studio specification.
 
 ## Open owner and course items

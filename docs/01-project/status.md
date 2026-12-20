@@ -89,7 +89,7 @@ tags: [chronos]
 - **IntelligenceOS reliability engine**
   ([ADR-0045](../05-decisions/0045-intelligenceos-reliability-engine.md),
   [integration document](../../CHRONOS_STARTUP_INTEGRATION.md)): I1 done
-  (2026-12-19), I2, I3, and I4 done (2026-12-20).
+  (2026-12-19), I2, I3, I4, and I5 done (2026-12-20).
   - The whole port was re-verified at `f3f89e2`
     ([parity verification report](../06-experiments/rust-parity-verification.md)).
   - ComputeMesh 1.2.1 and CodeProof 0.34.0 were read from source
@@ -115,8 +115,15 @@ tags: [chronos]
     policy, and `contract-check` reruns it. CodeProof 0.34.0, built locally,
     loaded the reports as `unverified`, and its gate agreed with
     `contract-check` on six contracts.
-  - Next is I5 (fault exploration, minimization, and benchmarks). Then I6
-    (Reliability Studio spec).
+  - I5 ([ADR-0049](../05-decisions/0049-fault-exploration-and-minimization.md),
+    [EXP-0046](../06-experiments/EXP-0046-fault-benchmarks.md)): `explore`
+    runs every point of a `chronos-space/1` file (axes over a base scenario,
+    a seed range, a target) and `minimize` shrinks a failing scenario with
+    fixed passes, keeping its seed. A suite of five spaces (570 runs) is
+    committed with its results in `rust/benchmarks/`, and a test reproduces
+    them. Every positive cell found its target and no control cell did:
+    simulated results over finite seeds, not proofs or measurements.
+  - Next is I6 (Reliability Studio specification), with its own ADR first.
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.
