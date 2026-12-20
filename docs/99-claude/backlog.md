@@ -451,7 +451,10 @@ plans record.
       predictions: only worker-kill-while-committing changes (restarts 0, s3b
       holds); prediction and mutation tests.
     - [x] Re-pinned to the frozen `f5f01e2` (test-only change since `42901c7`; ADR-0056 §1a).
-    - [ ] Real rc.6 runs with the rc.5 harness.
+    - [x] Real rc.6 runs (39 macOS runs, harness tests/differential-rc6 @ a104ecb):
+      362 agree, 6 reproduced (h4 orphans), 4 discrepancies (the known kind 2
+      `cancel-then-worker-kill` harness error). CM13-05 fixed 3/3. ADR-0056 §9.
+    - [ ] Linux runs.
     - [ ] F3: the rc.4 harness, a separate ComputeMesh draft pull request.
     - [ ] F4: E3 (`exit-code`, `not_modelled`).
     - [ ] F5: the campaign, macOS and Linux. F6: triage.

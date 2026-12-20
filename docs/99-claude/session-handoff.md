@@ -19,7 +19,9 @@ was sent counts no restart. `rust/differential/rc6/` is `rc5/` with the model
 renamed. Predicted: only `service-worker-kill-while-committing` changes
 (restarts 0, `s3b` holds); rc.4 and rc.5 outputs are byte-identical. The pin
 first named the unfrozen `42901c7`; it was updated in place to the frozen
-commit (ADR-0056 §1a). Next: compare the real rc.6 runs.
+commit (ADR-0056 §1a). Compared with 39 real macOS rc.6 runs (ADR-0056 §9):
+the CM13-05 scenario now agrees 3/3 (restarts 0, `s3b` holds), and every other
+verdict is as on rc.5. Next: Linux runs.
 
 ## Earlier (2026-12-20, ComputeMesh 1.3.0-rc.5 model: ADR-0055)
 

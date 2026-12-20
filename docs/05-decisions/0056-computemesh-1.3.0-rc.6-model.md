@@ -154,16 +154,61 @@ Results: 650 unit tests and 82 parity tests pass; `cargo fmt --check` and clippy
 ### 8. Real runs
 
 Not done in the first commit. They need the frozen, checksummed rc.6 binary and
-the rc.5 harness (ComputeMesh #21) pointed at it; §9 records the comparison. The prediction to test is the one
-row that changed: worker kill while committing, `restarts` 0, `s3b` holds; and
-every other row agreeing as on rc.5.
+the rc.5 harness (ComputeMesh #21) pointed at it; §9 records the comparison. The
+prediction to test is the one row that changed: worker kill while committing,
+`restarts` 0, `s3b` holds; and every other row agreeing as on rc.5.
+
+### 9. Compared against real rc.6 runs (done, macOS)
+
+**The runs.** An rc.6 harness session made the campaign with
+`computemesh tests/differential-rc6 @ a104ecb`.
+- It made 39 runs over 15 scenarios on macOS arm64. All succeeded, none was
+  inconclusive.
+- Every run used the release archive `cmesh-v1.3.0-rc.6-aarch64-apple-darwin.tar.gz`
+  (sha256 `5fe91109…e919`; binary `c271b60c…06b4`), checked before each run.
+- Each bundle's `system.revision` is `f5f01e2`. Its `scenario.sha256` matches
+  `rust/differential/rc6/` at `b056b64`.
+- The bundles are in `~/intelligenceos/differential-observations/1.3.0-rc.6/`.
+  `_smoke/`, a local non-candidate build, and `_bin/` are not compared.
+
+**The comparison.** Chronos (clean build of `b056b64`) predicted every scenario
+(20 seeds) and compared each run's `observation.json`. The reports are in
+`_chronos-compare-b056b64/`, beside the bundles; `totals.txt` there has the
+per-scenario counts.
+
+**Totals:** 910 verdicts over 39 runs: 362 agree, 6 reproduced, 4 discrepancies,
+473 not observable, 65 not exercised.
+
+| Area | Result |
+|---|---|
+| **`service-worker-kill-while-committing`** (CM13-05) | **3/3 agree:** 1 start, `service_restarts` 0, k 0, `s3b` holds. On rc.5 the same scenario reproduced the violation 3/3 (restarts 1). The fix works on the real binary. |
+| CM13-04 (`service-coordinator-kill-before-commit`) | 3/3 agree: 1 start, 0 restarts. |
+| The allowed overcount (`service-worker-kill-before-start`, `service-coordinator-kill-before-start`) | 3/3 and 5/5 agree, with k = 1. |
+| Other service scenarios | All agree, measurement for measurement as on rc.5. |
+| `h4-no-orphans` | Reproduced, as on rc.4 and rc.5: `service-worker-kill` 3/3, `worker-kill` 2/2, `worker-loss-bound` 1/1. |
+| Batch scenarios, `exit-code`, `wait_exit_code` | All agree except `cancel-then-worker-kill`. |
+| `cancel-then-worker-kill` | 4 discrepancies (h4 and `orphaned_runs`, 2 runs). These are the same known kind 2 harness error as on rc.4 and rc.5: the kill lands after the Aborts are delivered (ADR-0054 §6a). The harness reports these runs as `success`, because its own check does not cover this. |
+
+**Against rc.5 (ADR-0055 §8).** For every scenario, the set of (property,
+verdict) pairs is the same as rc.5's comparison except one:
+`service-worker-kill-while-committing`'s `s3b-restart-bound` moved from
+reproduced to agree. There are no unexpected differences.
+
+**Caveats.**
+- `service-commit-fails` agrees in all 3 runs (4 starts, 2 restarts, k 0).
+  These measurements cannot show that a start record's commit actually failed,
+  because a failed commit counts nothing. The harness says it held storage past
+  both busy timeouts, unlike rc.5's runs 1–3; this comparison relies on that.
+- The evidence manifests were not checked with `verify`. That command is
+  Java-only (ADR-0041), and Java is not installed on this host.
+- There were no Linux runs.
 
 ## Consequences
 
 - rc.5 stays judged and predicted as before: CM13-05 remains a real rc.5 defect,
   reproduced 3/3.
-- rc.6 is predicted to close it with no other change in behaviour the model can
-  see.
+- rc.6 closes it, as predicted and as observed in 3 of 3 real runs (§9), with no
+  other change in behaviour the model can see.
 
 ## Relationships
 
