@@ -313,3 +313,27 @@ fn an_rc3_prediction_compares_only_with_observations_of_rc3() {
     );
     assert!(compare(&p, &[Observation::parse(&rc3).unwrap()]).is_ok());
 }
+
+#[test]
+fn the_rc3_scenario_files_are_the_1_2_1_files_with_only_the_model_changed() {
+    // ADR-0053 E2: the harness on 1.3.0-rc.3 carries these files' digests.
+    for name in [
+        "cancel-running",
+        "cancel-then-worker-kill",
+        "publish-restart",
+        "stale-partition",
+        "worker-kill",
+        "worker-loss-bound",
+        "worker-stop",
+    ] {
+        let old = std::fs::read_to_string(format!("{DIR}/{name}.json")).unwrap();
+        let new = std::fs::read_to_string(format!("{DIR}/1.3.0-rc.3/{name}.json")).unwrap();
+        assert_eq!(
+            new,
+            old.replacen("\"computemesh-1.2.1\"", "\"computemesh-1.3.0-rc.3\"", 1),
+            "{name}"
+        );
+        let s = mesh::CmScenario::from_json(&Json::parse(&new).unwrap()).unwrap();
+        assert_eq!(s.version, crate::computemesh::Version::V1_3_0Rc3);
+    }
+}

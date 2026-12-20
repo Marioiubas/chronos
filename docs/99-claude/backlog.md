@@ -421,7 +421,10 @@ plans record.
     Linux, E6 triage. D-1 and D-2 reported at once as preliminary findings
     ([EXP-0052](../06-experiments/EXP-0052-computemesh-1.3-preliminary-findings.md)).
     E1 done: the rc.3 pin and both names
-    ([EXP-0053](../06-experiments/EXP-0053-computemesh-1.3-rc3-pin.md)); E2 next.
+    ([EXP-0053](../06-experiments/EXP-0053-computemesh-1.3-rc3-pin.md)). E2 done on Linux: draft pull
+    request Marioiubas/computemesh#17
+    ([EXP-0054](../06-experiments/EXP-0054-computemesh-1.3-harness.md)); macOS needs the owner's
+    host. E3 next.
 
 ## Open owner and course items
 

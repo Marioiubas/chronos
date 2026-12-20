@@ -2,6 +2,8 @@
 
 The files name `computemesh-1.2.1`. Changing only `model` to `computemesh-1.3.0-rc.3` gives the same rules read
 against ComputeMesh 1.3.0-rc.3 (`101532e`), so that predictions name that revision (ADR-0053 E1, EXP-0053).
+Those files are in `1.3.0-rc.3/`, with the same names; the ComputeMesh harness on rc.3 carries their digests
+(ADR-0053 E2).
 
 The scenario files are the first scenario families of
 [ADR-0052](../../docs/05-decisions/0052-computemesh-real-system-differential.md) §4. There is one for each area:

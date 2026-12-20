@@ -1,0 +1,24 @@
+# chronos-results/1 experiment=worker-loss-bound runs=1 revision=83974979e9bf80d6d7c86817912200e3af7c1d64 tree=dirty sources=a8b831fc5d4f440e92b1229081a7b5cf6934fae290230f4ed0baa1ae76f834e4 rust=1.97.0
+observation,run,property,kind,predicted,observed,verdict
+worker-loss-bound-observed,1,outcome,outcome,1:F,1:F,agree
+worker-loss-bound-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-loss-bound-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-loss-bound-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+worker-loss-bound-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-loss-bound-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-loss-bound-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+worker-loss-bound-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+worker-loss-bound-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-loss-bound-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+worker-loss-bound-observed,1,i10-fenced-publication,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+worker-loss-bound-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+worker-loss-bound-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-loss-bound-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+worker-loss-bound-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+worker-loss-bound-observed,1,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+worker-loss-bound-observed,1,orphaned_runs,measurement,5..5,5,agree
+worker-loss-bound-observed,1,overlapping_tasks,measurement,1..1,1,agree
+worker-loss-bound-observed,1,reruns,measurement,4..4,4,agree
+worker-loss-bound-observed,1,restarts,measurement,0..0,0,agree
+worker-loss-bound-observed,1,runs_started,measurement,5..5,5,agree
+worker-loss-bound-observed,1,tasks_run,measurement,1..1,1,agree

@@ -434,6 +434,17 @@ properties under both names, and the committed 1.2.1 predictions are unchanged
 byte for byte: [EXP-0053](../06-experiments/EXP-0053-computemesh-1.3-rc3-pin.md).
 The re-read is the agent's and has not been reviewed independently.
 
+## E2 as built (2026-12-20)
+
+The harness is ported to rc.3 on ComputeMesh branch `claude/differential-harness-1.3`,
+draft pull request Marioiubas/computemesh#17 (harness `5e241f1`, `src/` at `101532e`). It
+reads only `computemesh.cli/v1` documents, exit codes, `cmesh fetch`, the task processes'
+files and the process table, and it adds `cancel-then-worker-kill` and `worker-loss-bound`.
+One clean Linux run per scenario names `101532e`. Against the rc.3 predictions, five
+scenarios show no discrepancy, and `cancel-then-worker-kill` shows the race §4.1 expected:
+the abort arrived before the kill, so nothing was orphaned.
+[EXP-0054](../06-experiments/EXP-0054-computemesh-1.3-harness.md). macOS is not run.
+
 ## Alternatives
 
 - **Compare rc.3 runs with the `computemesh-1.2.1` prediction.**

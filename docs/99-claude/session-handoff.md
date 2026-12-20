@@ -27,8 +27,12 @@ counted.
 
 **E1 is done** ([EXP-0053](../06-experiments/EXP-0053-computemesh-1.3-rc3-pin.md)):
 `computemesh-1.3.0-rc.3` shares the batch rules after a recorded re-read, and its
-predictions name `101532e`. E2, the harness on rc.3 in a new draft ComputeMesh
-pull request, is next.
+predictions name `101532e`.
+
+**E2 is done on Linux** ([EXP-0054](../06-experiments/EXP-0054-computemesh-1.3-harness.md)):
+the harness reads `computemesh.cli/v1` on draft pull request Marioiubas/computemesh#17
+(`5e241f1`), which this session watches; one run per scenario names `101532e`. Its
+`test (macos-latest)` failure is a `src/` unit test that fails at `101532e` too. E3 is next.
 
 - The pin stays 1.3.0-rc.3 (`101532e`). rc.4 (`98e8036`) exists, unreviewed: it
   adds `97c4198`, which counts every replica restart (D-1, D-2). Pinning it is the

@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "stale-partition",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "stale-partition.json",
+      "bytes": 658,
+      "sha256": "7b342d2a671aea54529e0448df43060cdbae0a37d003d856a08c37b75afc4926",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"stale-partition\",\n  \"model\": \"computemesh-1.3.0-rc.3\",\n  \"scenario\": \"half-open-partition\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 3, \"slots\": 2, \"task_ticks\": \"100-140\"},\n  \"horizon\": 1200,\n  \"workload\": [{\"at\": 5, \"submit\": {\"tasks\": 4}}],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"partition\", \"side\": [\"n2\"]},\n    {\"at\": 200, \"kind\": \"heal\"}\n  ],\n  \"description\": \"ADR-0052 D1, stale leases: a worker is cut off, half-open, past the coordinator's eviction, with free slots elsewhere. Real counterpart (D2): a relay that stops forwarding without closing either socket.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "18a102d5af4675356f12678d4c6c71cb42316d5bc3d276ab0814a316426fdc33",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "stale-partition-prediction.json",
+        "kind": "prediction",
+        "sha256": "388e1fa39862feb78740f8c7422dfc6378e4d86bbfac511532002703b413a9ca",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "0133573a3f4a8ccc38665c4552b903d34e0dba26b5fae994bcb9d21d51025ff2",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "83974979e9bf80d6d7c86817912200e3af7c1d64",
+    "tree": "dirty",
+    "sources": "a8b831fc5d4f440e92b1229081a7b5cf6934fae290230f4ed0baa1ae76f834e4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "stale-partition-prediction.json",
+      "bytes": 4294,
+      "sha256": "388e1fa39862feb78740f8c7422dfc6378e4d86bbfac511532002703b413a9ca"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "67ba36472238c93fc71b193383c76d6c2914f99c6be514ce2fa0c2ced0b4d4f4",
+    "execution_sha256": "cfc2251fa9e248f5f505923efc641c4af4cdf591a7808eac7100b42fd2ff5d23",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
