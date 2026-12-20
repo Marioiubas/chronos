@@ -376,7 +376,12 @@ plans record.
     wanted: a generator that writes space files with drawn schedules, ddmin
     for long fault lists, and more minimization passes (moving a fault later,
     merging submissions).
-  - [ ] I6: Reliability Studio specification.
+  - [x] I6: Reliability Studio specification over IntelligenceOS evidence
+    envelopes ([ADR-0050](../05-decisions/0050-reliability-studio-and-envelopes.md),
+    [EXP-0047](../06-experiments/EXP-0047-intelligenceos-envelopes.md)). For
+    IntelligenceOS's maintainers, not Chronos work: the Rehearsal views, a
+    `chronos` engine in the capability register, and a way for posture to set
+    simulation records aside.
 
 ## Open owner and course items
 

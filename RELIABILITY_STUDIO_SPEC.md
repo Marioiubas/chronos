@@ -224,3 +224,10 @@ An implementation in the Studio meets this specification when, at least:
      and ADR-0050 would move there once one is approved.
   3. Whether the run and timeline views should read through a future
      IntelligenceOS artifact store instead of a configured directory.
+  4. **Simulation records count in a workspace's posture today.**
+     [EXP-0047](docs/06-experiments/EXP-0047-intelligenceos-envelopes.md)
+     ingested a run that fails by design, and `intelos status` turned the whole
+     workspace FAIL. Rule 3 needs either a way for posture to set a source
+     aside or group it, or the practice that designed counterexamples are
+     ingested as contracts (`expect=detected`) or into a workspace kept for
+     simulations. Until then, operators should follow that practice.

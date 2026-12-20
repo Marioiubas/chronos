@@ -71,6 +71,7 @@ Rust modules:
 | Experiment execution | `experiment`, `app::run_file` (record, replay) | plans, seeds, replay from data alone |
 | Reporting and evidence | `experiment::table`, `chart`, `evidence`, `provenance`, `digest`, `acceptance` | tables, charts, manifests, SHA-256, CodeProof reports (unsealed) |
 | Exploration | `exploration`, `exploration::minimize` | space files, explore and minimize, the fault benchmark suite |
+| IntelligenceOS evidence | `envelope` | evidence envelopes v1 for the IntelligenceOS ledger |
 
 ## 3. ComputeMesh: the highest-priority integration
 
@@ -301,21 +302,31 @@ I5 is done: [ADR-0049](docs/05-decisions/0049-fault-exploration-and-minimization
   slow workers, lost checkpoint uploads, interrupted branches, delayed
   metrics, duplicate experiments. Model behavior stays NeuralSurgeon's.
 
-## 7. Reliability Studio (I6, planned)
+## 7. Reliability Studio (I6, done)
 
-A specification for IntelligenceOS's Studio to show:
+I6 is done: [ADR-0050](docs/05-decisions/0050-reliability-studio-and-envelopes.md),
+[EXP-0047](docs/06-experiments/EXP-0047-intelligenceos-envelopes.md), and the
+[Reliability Studio specification](RELIABILITY_STUDIO_SPEC.md).
 
-- scenarios;
-- the infrastructure topology;
-- a time axis;
-- faults;
-- invariant results;
-- experiment tables;
-- counterexamples that can be replayed.
-
-All of it is read from I2's machine-readable reports. Chronos writes the data
-and the Studio draws it. The Studio code lives in IntelligenceOS, which is
-private and not changed from here.
+- **IntelligenceOS was inspected** read-only at `cc06e28` (2026-12-17). It
+  already has an evidence envelope v1, a hash-chained ledger with posture and
+  gates, and a Studio whose capability register labels every feature `live`,
+  `bridge`, `experimental`, `design-only`, or `review-gated`. Its brand
+  registry names Chronos as the engine of "Rehearsal", maturity `research`.
+- **Chronos writes IntelligenceOS's format, not a new one.**
+  `envelope MANIFEST|DIR OUT [bind=REPO]` turns verified `scenario`, `explore`,
+  and `minimize` bundles into envelopes: source `chronos`, subject
+  `simulation:MODEL/NAME`, kinds `simulation_run`, `simulation_exploration`,
+  and `simulation_minimization`, with IntelligenceOS's never-fake-a-pass rules.
+  An operator ingests them with `intelos ingest envelope FILE`; Chronos calls
+  nothing.
+- **The specification** proposes the Rehearsal views (evidence, run, time axis,
+  topology, faults, exploration, minimization, replay, editor), the files and
+  fields each reads, register entries, labels that cannot be removed, and
+  acceptance criteria. The Studio code stays IntelligenceOS's; none was written.
+- **Found:** a simulation that fails by design makes a workspace's posture
+  FAIL. Designed counterexamples belong in contracts or in a workspace kept for
+  simulations until posture can set a source aside.
 
 ## 8. Milestones
 
@@ -331,7 +342,7 @@ private and not changed from here.
 | P2 | Counterexample minimization; bounded exploration | I5 | **done** (implementation tests and a committed benchmark suite; [EXP-0046](docs/06-experiments/EXP-0046-fault-benchmarks.md)) |
 | P2 | Differential testing against real ComputeMesh | — | in ComputeMesh, with its review |
 | P2 | Constellation and security simulations | — | specifications (section 6) |
-| P3 | Calibrated digital twins; policy discovery; Studio | I6 and later | specification first |
+| P3 | Calibrated digital twins; policy discovery; Studio | I6 and later | **Studio specification done** with an envelope data path ([ADR-0050](docs/05-decisions/0050-reliability-studio-and-envelopes.md), [EXP-0047](docs/06-experiments/EXP-0047-intelligenceos-envelopes.md)); views unbuilt; twins and policy discovery not started |
 
 ## 9. Questions for the owner
 

@@ -114,8 +114,18 @@ shrinks a failing scenario (same seed, budget 2,000 runs) and writes the
 minimized scenario, its steps, and its `scenario` bundle, ready for `contract`.
 The fault benchmark suite is `rust/benchmarks/` with committed results; the
 test `the_committed_benchmark_results_are_reproduced` explores it again, so a
-model change shows as a diff there. **Next is I6**: the Reliability Studio
-specification, with its own ADR first.
+model change shows as a diff there. I6
+([ADR-0050](../05-decisions/0050-reliability-studio-and-envelopes.md),
+[EXP-0047](../06-experiments/EXP-0047-intelligenceos-envelopes.md),
+[I6 journal](../07-journal/2026-12-20-i6-reliability-studio.md)) inspected
+IntelligenceOS read-only at `cc06e28` (cloned to `/home/user/marioiubas/intelligenceos`
+in the session) and added `rust/src/envelope/` and `envelope MANIFEST|DIR OUT
+[bind=REPO]`, which writes IntelligenceOS evidence envelopes v1 from verified
+`scenario`, `explore`, and `minimize` bundles, plus the root
+`RELIABILITY_STUDIO_SPEC.md`. `intelos` was built in the scratchpad only, like
+CodeProof; it is not a dependency. **ADR-0045's milestones I1–I6 are done.**
+Nothing further is planned without the owner: the open questions are in the
+integration document §9 and the specification §6.
 CI has a second job, `rust-port`; every recent GitHub run never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a

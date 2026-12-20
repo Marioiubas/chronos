@@ -89,7 +89,7 @@ tags: [chronos]
 - **IntelligenceOS reliability engine**
   ([ADR-0045](../05-decisions/0045-intelligenceos-reliability-engine.md),
   [integration document](../../CHRONOS_STARTUP_INTEGRATION.md)): I1 done
-  (2026-12-19), I2, I3, I4, and I5 done (2026-12-20).
+  (2026-12-19), I2 to I6 done (2026-12-20).
   - The whole port was re-verified at `f3f89e2`
     ([parity verification report](../06-experiments/rust-parity-verification.md)).
   - ComputeMesh 1.2.1 and CodeProof 0.34.0 were read from source
@@ -123,7 +123,19 @@ tags: [chronos]
     committed with its results in `rust/benchmarks/`, and a test reproduces
     them. Every positive cell found its target and no control cell did:
     simulated results over finite seeds, not proofs or measurements.
-  - Next is I6 (Reliability Studio specification), with its own ADR first.
+  - I6 ([ADR-0050](../05-decisions/0050-reliability-studio-and-envelopes.md),
+    [EXP-0047](../06-experiments/EXP-0047-intelligenceos-envelopes.md),
+    [specification](../../RELIABILITY_STUDIO_SPEC.md)): IntelligenceOS was
+    inspected read-only at `cc06e28`. `envelope` writes its evidence envelopes
+    v1 from verified bundles (source `chronos`, subjects
+    `simulation:MODEL/NAME`); a real `intelos` built locally ingested 12 of
+    them with the statuses Chronos chose, and gates and staleness behaved as
+    intended. The Reliability Studio specification proposes the Rehearsal
+    views over those records and the bundles' files; no Studio code was
+    written. A simulation that fails by design makes a workspace's posture
+    FAIL, an open question for IntelligenceOS.
+  - The milestones of ADR-0045 are done. What comes next is the owner's
+    choice (see the integration document's questions).
 
 Application, tests, build/package utility, architecture check, and vault checker use
 only the standard JDK.

@@ -146,6 +146,22 @@ and never changes the seed. The fault benchmark suite is `benchmarks/`, with res
 reproduces ([EXP-0046](../docs/06-experiments/EXP-0046-fault-benchmarks.md)). Its shares are simulated results about
 the models over finite seeds, not measurements and not proofs.
 
+## IntelligenceOS evidence envelopes (IntelligenceOS I6)
+
+```sh
+rust/target/release/chronos envelope build/m build/env                  # one envelope per verified bundle
+rust/target/release/chronos envelope build/m build/env bind=.           # with git and file bindings (clean builds only)
+intelos ingest envelope build/env/NAME-scenario-envelope.json            # run by an operator, in their workspace
+```
+
+`envelope` writes IntelligenceOS evidence envelopes v1 from verified `scenario`, `explore`, and `minimize` bundles
+([ADR-0050](../docs/05-decisions/0050-reliability-studio-and-envelopes.md), `src/envelope/`): source `chronos`, subject
+`simulation:MODEL/NAME`. A failed invariant is `fail`; a `pass` needs an exercised invariant and a build from a clean
+tree, otherwise `inconclusive`; explorations and minimizations are `info`. The bytes are deterministic, so ingesting
+twice records once. [EXP-0047](../docs/06-experiments/EXP-0047-intelligenceos-envelopes.md) ingested them with a
+local build of `intelos`. The views that would draw them are specified in
+[RELIABILITY_STUDIO_SPEC.md](../RELIABILITY_STUDIO_SPEC.md).
+
 ## Render and the terminal laboratory (R28)
 
 ```sh

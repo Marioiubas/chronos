@@ -165,5 +165,11 @@ refusals.
   matching change here; EXP-0047 names the revision it was checked against.
 - The Studio views remain unbuilt until IntelligenceOS's maintainers take the
   specification up.
+- **Found by EXP-0047:** IntelligenceOS's posture includes every non-`info`
+  record, so a simulation that fails by design makes a workspace's posture
+  FAIL. The subject prefix keeps simulations from meeting other sources'
+  requirements, but not out of the overall verdict. Designed counterexamples
+  belong in contracts (`expect=detected`) or in a workspace kept for
+  simulations; a source filter in posture is a question for IntelligenceOS.
 - IntelligenceOS's well-known source list has no `chronos`; the envelope
   accepts any valid name, so nothing there needs to change for ingest.
