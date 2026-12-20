@@ -203,6 +203,27 @@ impl WorkerNode {
                         lease,
                         service: true,
                     } => {
+                        if now < self.config.start_fails_until {
+                            // ADR-0057: the replica's process cannot be started (no port, workspace or inputs, a
+                            // failed spawn); the worker says so (rc.7's `started: false`).
+                            ctx.observe(Note::TaskEnded {
+                                job,
+                                slot,
+                                lease,
+                                how: "not-started",
+                            });
+                            return self.transmit(
+                                ctx,
+                                Msg::TaskDone {
+                                    job,
+                                    slot,
+                                    attempt: 0,
+                                    lease,
+                                    success: false,
+                                    started: false,
+                                },
+                            );
+                        }
                         // 1.3: a replica runs until it exits or is killed; it draws nothing.
                         tasks.insert((job, slot, lease), false);
                         ctx.observe(Note::TaskStarted {
@@ -255,6 +276,7 @@ impl WorkerNode {
                                 attempt: 0,
                                 lease,
                                 success: false,
+                                started: true,
                             },
                         )
                     }
@@ -286,6 +308,7 @@ impl WorkerNode {
                 attempt: 0,
                 lease,
                 success,
+                started: true,
             },
         )
     }

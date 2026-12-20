@@ -70,8 +70,17 @@ pub const V1_3_0_RC6: Pin = Pin {
     source: "computemesh@f5f01e22b87cca1e3b07bdcba2b449b331be98ba (1.3.0-rc.6)",
 };
 
+/// ComputeMesh 1.3.0-rc.7 (ADR-0057): rc.6 with the CM13-06 fix, a service replica attempt whose process never
+/// started (`TaskResult.started: false`) counts no restart; it still backs off.
+pub const V1_3_0_RC7: Pin = Pin {
+    name: "computemesh-1.3.0-rc.7",
+    source: "computemesh@aceac04239ef3ecf24b111331f604a01ceb236d6 (1.3.0-rc.7)",
+};
+
 /// Every pin this build knows, oldest first. A pin is never edited or removed once a prediction names it.
-pub const PINS: [Pin; 5] = [V1_2_1, V1_3_0_RC3, V1_3_0_RC4, V1_3_0_RC5, V1_3_0_RC6];
+pub const PINS: [Pin; 6] = [
+    V1_2_1, V1_3_0_RC3, V1_3_0_RC4, V1_3_0_RC5, V1_3_0_RC6, V1_3_0_RC7,
+];
 
 /// rc.5's `UNSTARTED_RETRY` (1 s): the wait before a replica whose start record could not be committed is dispatched
 /// again.
@@ -158,6 +167,9 @@ pub enum Msg {
         attempt: u32,
         lease: u64,
         success: bool,
+        /// rc.7 (CM13-06): false only when the worker knows the task's process never started. The trace shows it
+        /// only when false, so a trace without such an attempt reads as before.
+        started: bool,
     },
 }
 
@@ -197,9 +209,11 @@ impl Msg {
                 attempt,
                 lease,
                 success,
+                started,
             } => {
                 format!(
-                    "job={job}, slot={slot}, attempt={attempt}, lease={lease}, success={success}"
+                    "job={job}, slot={slot}, attempt={attempt}, lease={lease}, success={success}{}",
+                    if *started { "" } else { ", started=false" }
                 )
             }
         }
@@ -624,6 +638,9 @@ pub struct Config {
     pub task_max: i64,
     /// Per mille: a task run that fails.
     pub task_fail: i64,
+    /// ADR-0057: every service replica `Assign` a worker receives before this tick fails before its process starts
+    /// (no port, workspace or inputs, a failed spawn); 0, the default, never.
+    pub start_fails_until: i64,
 }
 
 impl Default for Config {
@@ -639,6 +656,7 @@ impl Default for Config {
             task_min: 20,
             task_max: 60,
             task_fail: 0,
+            start_fails_until: 0,
         }
     }
 }

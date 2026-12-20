@@ -37,6 +37,12 @@ dispatches that never started, read from the trace and reported as
 `service-worker-kill-while-committing` predicts differently: the lost worker was
 never sent the `Assign`, so `restarts` is 0 and `s3b-restart-bound` holds.
 
+`rc7/` (ADR-0057) is `rc6/` with `"model": "computemesh-1.3.0-rc.7"` (revision
+`aceac04`, frozen as `candidate/1.3.0-rc.7`; the CM13-06 fix), plus
+`service-start-fails.json`: the cluster key `start_fails_until` makes every
+replica `Assign` before that tick fail before its process starts. rc.7 counts
+no restart for those tries (`service_restarts` 0, `unstarted_dispatches` 3).
+
 `chronos predict FILE DIR` turns one into a `chronos-prediction/1` file.
 
 The two `worker-kill-fixture-*.json` files are **hand-written fixtures**, and no process ran to produce them. Their

@@ -89,6 +89,9 @@ pub struct CoordinatorNode {
     /// rc.6 (CM13-05's fix): a held replica is `unsent` until its `Assign` goes, and a worker lost meanwhile counts no
     /// restart; rc.5 counts one.
     unsent_no_loss: bool,
+    /// rc.7 (CM13-06's fix): a service replica's result that says its process never started counts no restart; rc.6
+    /// ignores the flag (its workers never sent it), so the attempt counts.
+    not_started_no_restart: bool,
 }
 
 fn candidate(lease: u64) -> String {
@@ -119,6 +122,7 @@ impl CoordinatorNode {
         power_losses: Rc<Vec<i64>>,
         held_starts: bool,
         unsent_no_loss: bool,
+        not_started_no_restart: bool,
     ) -> CoordinatorNode {
         let disk = Disk::new(config.full_sync, config.checkpoint);
         CoordinatorNode {
@@ -130,6 +134,7 @@ impl CoordinatorNode {
             up: None,
             held_starts,
             unsent_no_loss,
+            not_started_no_restart,
         }
     }
 
@@ -705,6 +710,7 @@ impl CoordinatorNode {
         self.dispatch(ctx)
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn task_done(
         &mut self,
         ctx: Ctx,
@@ -713,6 +719,7 @@ impl CoordinatorNode {
         slot: usize,
         lease: u64,
         success: bool,
+        started: bool,
     ) -> Result<()> {
         // `check_outputs` pins the uploaded outputs `candidate:<lease>`; the data plane takes them only for a lease
         // still in flight on that worker.
@@ -720,10 +727,11 @@ impl CoordinatorNode {
             self.pin(ctx, candidate(lease), lease, "upload");
         }
         let now = ctx.now()?.ticks() as i64;
+        let counts = started || !self.not_started_no_restart;
         let outcome = self
             .up()
             .sched
-            .complete(worker, job, slot, lease, success, now);
+            .complete(worker, job, slot, lease, success, counts, now);
         let (status, attempts, losses) =
             match self.up().sched.job(job).and_then(|j| j.tasks.get(slot)) {
                 Some(t) => (t.status, t.attempts, t.losses),
@@ -942,8 +950,9 @@ impl NodeBehavior<ComputeMesh> for CoordinatorNode {
                         slot,
                         lease,
                         success,
+                        started,
                         ..
-                    }) => self.task_done(ctx, worker, job, slot, lease, success),
+                    }) => self.task_done(ctx, worker, job, slot, lease, success, started),
                     _ => Ok(()),
                 }
             }

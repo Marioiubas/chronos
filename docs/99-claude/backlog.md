@@ -455,6 +455,14 @@ plans record.
       362 agree, 6 reproduced (h4 orphans), 4 discrepancies (the known kind 2
       `cancel-then-worker-kill` harness error). CM13-05 fixed 3/3. ADR-0056 §9.
     - [ ] Linux runs.
+  - [ ] ComputeMesh 1.3.0-rc.7 ([ADR-0057](../05-decisions/0057-computemesh-1.3.0-rc.7-model.md),
+    proposed, same branch): rc.6 + the CM13-06 fix.
+    - [x] The rc.7 pin (`aceac04`, `candidate/1.3.0-rc.7`), `started` on `TaskDone`,
+      cluster key `start_fails_until`, `rust/differential/rc7/` (rc.6's 15 files +
+      `service-start-fails`); prediction and mutation tests.
+    - [ ] Real rc.7 runs (the rc.7 harness) and the comparison (ADR-0057 §9).
+    - [ ] Owner's call: the bound cannot tell CM13-06's fault from its fix (§3).
+    - [ ] Linux runs.
     - [ ] F3: the rc.4 harness, a separate ComputeMesh draft pull request.
     - [ ] F4: E3 (`exit-code`, `not_modelled`).
     - [ ] F5: the campaign, macOS and Linux. F6: triage.

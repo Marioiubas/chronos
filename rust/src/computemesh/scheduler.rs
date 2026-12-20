@@ -438,6 +438,7 @@ impl Scheduler {
 
     /// `complete`: applied only if the task is in flight on `from` under exactly `lease`; anything else is Stale
     /// and changes nothing.
+    #[allow(clippy::too_many_arguments)]
     pub fn complete(
         &mut self,
         from: u64,
@@ -445,6 +446,7 @@ impl Scheduler {
         slot: usize,
         lease: u64,
         success: bool,
+        counts: bool,
         now: i64,
     ) -> Completion {
         let key = (job_id, slot);
@@ -475,9 +477,12 @@ impl Scheduler {
         }
         if job.service {
             // 1.3: a replica that exits, however it exits, is started again after a backoff (rc.4 counts the exit
-            // as an attempt).
+            // as an attempt). rc.7 (CM13-06): an attempt whose process never started (`counts` false) is not counted,
+            // but backs off all the same.
             let t = &mut job.tasks[slot];
-            t.attempts = t.attempts.saturating_add(1);
+            if counts {
+                t.attempts = t.attempts.saturating_add(1);
+            }
             if now - t.assigned_at >= STABLE_RUN {
                 t.crash_streak = 0;
             } else {

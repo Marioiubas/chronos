@@ -28,7 +28,7 @@ const KEYS: [&str; 11] = [
     "faults",
     "description",
 ];
-const CLUSTER_KEYS: [&str; 9] = [
+const CLUSTER_KEYS: [&str; 10] = [
     "workers",
     "slots",
     "latency",
@@ -38,6 +38,7 @@ const CLUSTER_KEYS: [&str; 9] = [
     "batch_fail",
     "task_ticks",
     "task_fail",
+    "start_fails_until",
 ];
 pub const DEFAULT_HORIZON: i64 = 1200;
 const MAX_HORIZON: i64 = 100_000;
@@ -290,6 +291,32 @@ impl CmScenario {
                 ]),
             })
             .collect();
+        let mut cluster = Json::object([
+            ("workers", Json::int(c.workers)),
+            ("slots", Json::int(c.slots)),
+            ("latency", Json::int(c.latency)),
+            ("commit", Json::int(c.commit)),
+            (
+                "sync",
+                Json::str(if c.full_sync { "full" } else { "normal" }),
+            ),
+            ("checkpoint", Json::int(c.checkpoint as u64)),
+            ("batch_fail", Json::int(c.batch_fail)),
+            (
+                "task_ticks",
+                Json::str(format!("{}-{}", c.task_min, c.task_max)),
+            ),
+            ("task_fail", Json::int(c.task_fail)),
+        ]);
+        // ADR-0057: shown only when set, so every earlier scenario resolves as before.
+        if c.start_fails_until != 0 {
+            if let Json::Object(fields) = &mut cluster {
+                fields.push((
+                    "start_fails_until".to_string(),
+                    Json::int(c.start_fails_until),
+                ));
+            }
+        }
         Json::object([
             ("name", Json::str(&self.name)),
             ("model", Json::str(self.pin.name)),
@@ -302,26 +329,7 @@ impl CmScenario {
                     ("loss", Json::int(self.loss)),
                 ]),
             ),
-            (
-                "cluster",
-                Json::object([
-                    ("workers", Json::int(c.workers)),
-                    ("slots", Json::int(c.slots)),
-                    ("latency", Json::int(c.latency)),
-                    ("commit", Json::int(c.commit)),
-                    (
-                        "sync",
-                        Json::str(if c.full_sync { "full" } else { "normal" }),
-                    ),
-                    ("checkpoint", Json::int(c.checkpoint as u64)),
-                    ("batch_fail", Json::int(c.batch_fail)),
-                    (
-                        "task_ticks",
-                        Json::str(format!("{}-{}", c.task_min, c.task_max)),
-                    ),
-                    ("task_fail", Json::int(c.task_fail)),
-                ]),
-            ),
+            ("cluster", cluster),
             ("horizon", Json::int(self.horizon)),
             ("workload", Json::Array(workload)),
             (
@@ -471,6 +479,9 @@ fn cluster(json: Option<&Json>, model: &str) -> Result<Config> {
     if has("task_fail") {
         config.task_fail = ranged(json, "task_fail", 0, 1000)?;
     }
+    if has("start_fails_until") {
+        config.start_fails_until = ranged(json, "start_fails_until", 0, MAX_HORIZON)?;
+    }
     Ok(config)
 }
 
@@ -496,13 +507,18 @@ fn only_keys(entry: &Json, keys: &[&str], what: &str) -> Result<()> {
 
 fn work(entry: &Json, horizon: i64, pin: Pin) -> Result<Work> {
     if entry.get("service").is_some() || entry.get("exit").is_some() {
-        if pin != super::V1_3_0_RC4 && pin != super::V1_3_0_RC5 && pin != super::V1_3_0_RC6 {
+        if pin != super::V1_3_0_RC4
+            && pin != super::V1_3_0_RC5
+            && pin != super::V1_3_0_RC6
+            && pin != super::V1_3_0_RC7
+        {
             return argument(format!(
-                "The {} model has no services; they are modeled for {}, {} and {} only (ADR-0054 to ADR-0056)",
+                "The {} model has no services; they are modeled for {}, {}, {} and {} only (ADR-0054 to ADR-0057)",
                 pin.name,
                 super::V1_3_0_RC4.name,
                 super::V1_3_0_RC5.name,
-                super::V1_3_0_RC6.name
+                super::V1_3_0_RC6.name,
+                super::V1_3_0_RC7.name
             ));
         }
         only_keys(entry, &["at", "service", "exit"], "workload")?;
@@ -628,22 +644,37 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
     // ADR-0055: rc.5 holds a service replica's `Assign` until its start record commits, and documents `restarts`
     // as a bound; rc.4 sent it first and documented the exact count. ADR-0056: rc.6 keeps rc.5's dispatch and bound
     // and no longer counts a loss for a held replica whose `Assign` was never sent (CM13-05).
-    let rc6 = scenario.pin == super::V1_3_0_RC6;
+    // ADR-0057: rc.7 keeps rc.6 and counts no restart for a replica attempt whose process never started (CM13-06).
+    let rc7 = scenario.pin == super::V1_3_0_RC7;
+    let rc6 = rc7 || scenario.pin == super::V1_3_0_RC6;
     let held = rc6 || scenario.pin == super::V1_3_0_RC5;
     let contract = if held {
         check::RestartContract::Bound
     } else {
         check::RestartContract::Exact
     };
-    run_as(scenario, held, rc6, contract)
+    run_rules(scenario, held, rc6, rc7, contract)
 }
 
-/// [`run`] with the dispatch rule (`held_starts`: rc.5's held `Assign`; `unsent_no_loss`: rc.6's CM13-05 fix) and
-/// the `restarts` contract chosen apart from the pin: only the mutation tests mix them.
+/// [`run_rules`] without rc.7's CM13-06 rule.
+#[cfg(test)]
 pub(crate) fn run_as(
     scenario: &CmScenario,
     held_starts: bool,
     unsent_no_loss: bool,
+    contract: check::RestartContract,
+) -> Result<CmRun> {
+    run_rules(scenario, held_starts, unsent_no_loss, false, contract)
+}
+
+/// [`run`] with the dispatch rule (`held_starts`: rc.5's held `Assign`; `unsent_no_loss`: rc.6's CM13-05 fix;
+/// `not_started_no_restart`: rc.7's CM13-06 fix) and the `restarts` contract chosen apart from the pin: only the
+/// mutation tests mix them.
+pub(crate) fn run_rules(
+    scenario: &CmScenario,
+    held_starts: bool,
+    unsent_no_loss: bool,
+    not_started_no_restart: bool,
     contract: check::RestartContract,
 ) -> Result<CmRun> {
     let config = Rc::new(scenario.config.clone());
@@ -671,6 +702,7 @@ pub(crate) fn run_as(
                     Rc::clone(&power_losses),
                     held_starts,
                     unsent_no_loss,
+                    not_started_no_restart,
                 ))
             } else {
                 Box::new(WorkerNode::new(Rc::clone(&config), Rc::clone(&refusals)))

@@ -8,13 +8,14 @@ use crate::experiment::{ExperimentPlan, SCHEMA as PLAN_SCHEMA};
 pub const SCHEMA: &str = "chronos-scenario/1";
 /// The models this build knows: the educational Raft, the ComputeMesh 1.2.1 model of ADR-0047, and its 1.3.0-rc.3
 /// (ADR-0053 E1), 1.3.0-rc.4 (ADR-0054), 1.3.0-rc.5 (ADR-0055) and 1.3.0-rc.6 (ADR-0056) pins.
-pub const MODELS: [&str; 6] = [
+pub const MODELS: [&str; 7] = [
     "raft",
     crate::computemesh::V1_2_1.name,
     crate::computemesh::V1_3_0_RC3.name,
     crate::computemesh::V1_3_0_RC4.name,
     crate::computemesh::V1_3_0_RC5.name,
     crate::computemesh::V1_3_0_RC6.name,
+    crate::computemesh::V1_3_0_RC7.name,
 ];
 const KEYS: [&str; 8] = [
     "schema",

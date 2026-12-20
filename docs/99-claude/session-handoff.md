@@ -9,7 +9,21 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-20, ComputeMesh 1.3.0-rc.6 model: ADR-0056)
+## Latest (2026-12-20, ComputeMesh 1.3.0-rc.7 model: ADR-0057)
+
+[ADR-0057](../05-decisions/0057-computemesh-1.3.0-rc.7-model.md), new commits on
+the same branch (draft PR #4), adds the pin `computemesh-1.3.0-rc.7`
+(`aceac04`, frozen as `candidate/1.3.0-rc.7`): rc.6 plus the CM13-06 fix, where
+a service replica attempt whose process never started (`TaskResult.started:
+false`) counts no restart but still backs off. The model gains `started` on
+`TaskDone` (printed only when false) and the cluster key `start_fails_until`.
+`rust/differential/rc7/` is `rc6/` renamed plus `service-start-fails`: 3 tries
+fail before start, the fourth runs; rc.7 predicts `service_restarts` 0, rc.6's
+counting 3, and `s3b` holds for both because every failed try is in k (§3, an
+owner's call). rc.4–rc.6 outputs are byte-identical. Next: compare with the
+real rc.7 runs (§9).
+
+## Earlier (2026-12-20, ComputeMesh 1.3.0-rc.6 model: ADR-0056)
 
 [ADR-0056](../05-decisions/0056-computemesh-1.3.0-rc.6-model.md), new commits on
 the same branch (`proposed/computemesh-1.3.0-rc.5-differential`, draft PR #4),

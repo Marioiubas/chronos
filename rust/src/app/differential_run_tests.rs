@@ -377,6 +377,47 @@ fn the_rc6_pin_predicts_every_batch_scenario_as_1_2_1_does() {
     assert_pin_predicts_as_1_2_1(crate::computemesh::V1_3_0_RC6, Some("rc6"), "rc6-pin");
 }
 
+/// ADR-0057: likewise under `computemesh-1.3.0-rc.7`, from `differential/rc7/`. CM13-06's fix touches service
+/// replicas only.
+#[test]
+fn the_rc7_pin_predicts_every_batch_scenario_as_1_2_1_does() {
+    assert_pin_predicts_as_1_2_1(crate::computemesh::V1_3_0_RC7, Some("rc7"), "rc7-pin");
+}
+
+/// ADR-0057: `differential/rc7/` is `differential/rc6/` with only the model changed, plus `service-start-fails`, the
+/// one scenario CM13-06 adds.
+#[test]
+fn every_rc7_scenario_is_its_rc6_file_with_the_model_changed_plus_one() {
+    use crate::computemesh::{V1_3_0_RC6, V1_3_0_RC7};
+    let names = |pin_dir: &str| {
+        let mut names: Vec<String> = fs::read_dir(format!("{DIR}/{pin_dir}"))
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        names.sort();
+        names
+    };
+    let rc6 = names("rc6");
+    let mut rc7 = names("rc7");
+    let added = rc7
+        .iter()
+        .position(|n| n == "service-start-fails.json")
+        .unwrap();
+    rc7.remove(added);
+    assert_eq!(rc6, rc7);
+    for name in rc6 {
+        let old = fs::read_to_string(format!("{DIR}/rc6/{name}")).unwrap();
+        let new = fs::read_to_string(format!("{DIR}/rc7/{name}")).unwrap();
+        let model = |pin: crate::computemesh::Pin| format!("\"model\": \"{}\"", pin.name);
+        assert!(new.contains(&model(V1_3_0_RC7)), "{name}");
+        assert_eq!(
+            new.replace(&model(V1_3_0_RC7), &model(V1_3_0_RC6)),
+            old,
+            "{name}"
+        );
+    }
+}
+
 /// ADR-0056: `differential/rc6/` is `differential/rc5/` with only the model changed, so rc.6 is predicted on exactly
 /// the scenarios rc.5 was compared on.
 #[test]
@@ -434,6 +475,10 @@ fn every_computemesh_pin_is_kept_and_distinct() {
             (
                 "computemesh-1.3.0-rc.6",
                 "computemesh@f5f01e22b87cca1e3b07bdcba2b449b331be98ba (1.3.0-rc.6)",
+            ),
+            (
+                "computemesh-1.3.0-rc.7",
+                "computemesh@aceac04239ef3ecf24b111331f604a01ceb236d6 (1.3.0-rc.7)",
             ),
         ]
     );
@@ -583,6 +628,23 @@ fn rc5_service_scenarios_predict_the_owners_restart_bound() {
 #[test]
 fn rc6_service_scenarios_predict_the_bound_holding_after_cm13_05() {
     assert_service_predictions("rc6", &held_service_cases(("holds", (0, 0))));
+}
+
+/// ADR-0057: rc.7 predicts rc.6's service table unchanged, and on `service-start-fails` no restart for the 3 tries
+/// that never started (rc.6 would count 3, still inside the bound).
+#[test]
+fn rc7_service_scenarios_predict_rc6_and_no_restart_for_a_start_that_failed() {
+    let cases = held_service_cases(("holds", (0, 0)));
+    let mut all = cases.to_vec();
+    all.push((
+        "service-start-fails",
+        "1:R",
+        "holds",
+        (1, 1),
+        (0, 0),
+        (3, 3),
+    ));
+    assert_service_predictions("rc7", &all);
 }
 
 type Range = (i64, i64);

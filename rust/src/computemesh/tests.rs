@@ -4,7 +4,7 @@
 
 use super::connection::Link;
 use super::disk::{Disk, Op};
-use super::scenario::{run, run_as, CmScenario};
+use super::scenario::{run, run_as, run_rules, CmScenario};
 use super::scheduler::{RestoredTask, Scheduler};
 use super::{Body, Completion, Msg, Status, MAX_LOSSES, RTO_FIRST, RTO_MAX};
 use crate::evidence::Json;
@@ -31,7 +31,7 @@ fn respects_slot_capacity_and_balances_load() {
     assert_eq!(a.iter().filter(|x| x.worker == 2).count(), 4);
     assert!(s.schedule(0).is_empty(), "no capacity left");
     assert_eq!(
-        s.complete(a[0].worker, job, a[0].slot, a[0].lease, true, 0),
+        s.complete(a[0].worker, job, a[0].slot, a[0].lease, true, true, 0),
         Completion::Accepted
     );
     assert_eq!(s.schedule(0).len(), 1, "a freed slot is reused");
@@ -43,11 +43,11 @@ fn failed_tasks_retry_until_max_attempts() {
     s.add_worker(1, 1);
     let job = submit(&mut s, 1, 2);
     let a1 = s.schedule(0).remove(0);
-    s.complete(1, job, 0, a1.lease, false, 0);
+    s.complete(1, job, 0, a1.lease, false, true, 0);
     let a2 = s.schedule(0).remove(0);
     assert_eq!(a2.attempt, a1.attempt + 1);
     assert_ne!(a2.lease, a1.lease);
-    s.complete(1, job, 0, a2.lease, false, 0);
+    s.complete(1, job, 0, a2.lease, false, true, 0);
     assert!(s.schedule(0).is_empty());
     let j = s.job(job).unwrap();
     assert_eq!(j.statuses(), vec![Status::Failed]);
@@ -75,13 +75,13 @@ fn worker_loss_requeues_at_the_front_without_burning_attempts() {
         "lost work keeps its order at the front"
     );
     assert_eq!(
-        s.complete(1, job, a[0].slot, a[0].lease, true, 0),
+        s.complete(1, job, a[0].slot, a[0].lease, true, true, 0),
         Completion::Stale,
         "a late result of the dead worker"
     );
     for x in &b {
         assert_eq!(
-            s.complete(2, job, x.slot, x.lease, true, 0),
+            s.complete(2, job, x.slot, x.lease, true, true, 0),
             Completion::Accepted
         );
     }
@@ -107,23 +107,23 @@ fn a_lease_mismatch_is_stale_even_from_the_same_worker() {
     s.add_worker(1, 1);
     let job = submit(&mut s, 1, 3);
     let first = s.schedule(0).remove(0);
-    s.complete(1, job, 0, first.lease, false, 0);
+    s.complete(1, job, 0, first.lease, false, true, 0);
     let second = s.schedule(0).remove(0);
     assert_eq!((second.worker, second.slot), (1, 0));
     assert!(second.lease > first.lease);
     assert_eq!(
-        s.complete(1, job, 0, first.lease, true, 0),
+        s.complete(1, job, 0, first.lease, true, true, 0),
         Completion::Stale,
         "a duplicate of the first run"
     );
     assert_eq!(
-        s.complete(1, job, 0, second.lease + 1000, true, 0),
+        s.complete(1, job, 0, second.lease + 1000, true, true, 0),
         Completion::Stale,
         "a lease never issued"
     );
     s.add_worker(2, 1);
     assert_eq!(
-        s.complete(2, job, 0, second.lease, true, 0),
+        s.complete(2, job, 0, second.lease, true, true, 0),
         Completion::Stale,
         "the right lease from the wrong worker"
     );
@@ -131,11 +131,11 @@ fn a_lease_mismatch_is_stale_even_from_the_same_worker() {
     assert_eq!((t.status, t.attempts), (Status::Running, 1));
     assert!(s.running(1, second.lease));
     assert_eq!(
-        s.complete(1, job, 0, second.lease, true, 0),
+        s.complete(1, job, 0, second.lease, true, true, 0),
         Completion::Accepted
     );
     assert_eq!(
-        s.complete(1, job, 0, second.lease, true, 0),
+        s.complete(1, job, 0, second.lease, true, true, 0),
         Completion::Stale,
         "a replayed accepted result"
     );
@@ -184,7 +184,7 @@ fn cancel_returns_aborts_and_never_requeues() {
         "cancelling again re-reports what is outstanding"
     );
     assert_eq!(
-        s.complete(1, job, a[0].slot, a[0].lease, false, 0),
+        s.complete(1, job, a[0].slot, a[0].lease, false, true, 0),
         Completion::Released,
         "a failure is not retried"
     );
@@ -687,7 +687,7 @@ fn rc4_service_replicas_restart_and_count_every_restart() {
     s.add_worker(100, 1);
     let a = s.schedule(10).remove(0);
     assert_eq!(
-        s.complete(100, 1, 0, a.lease, false, 20),
+        s.complete(100, 1, 0, a.lease, false, true, 20),
         Completion::Accepted
     );
     assert_eq!(s.job(1).unwrap().restarts(), 8, "an exit is a restart too");
@@ -915,4 +915,92 @@ fn rc6_restart_bound_holds_where_rc5_counting_breaks_it() {
         (1, 1),
         "without the held dispatch, CM13-04 is back"
     );
+}
+
+fn rc7_file(name: &str) -> CmScenario {
+    let text = std::fs::read_to_string(format!(
+        "{}/differential/rc7/{name}.json",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    scenario(&text)
+}
+
+fn measured(report: &crate::scenario::InvariantReport, name: &str) -> i128 {
+    let extra = report
+        .extra
+        .as_ref()
+        .expect("a ComputeMesh report has measurements");
+    match extra.measurements.get(name) {
+        Some(Json::Int(n)) => *n,
+        other => panic!("{name}: {other:?}"),
+    }
+}
+
+/// ADR-0057, rc.7's `scheduler.rs` (CM13-06): a service replica's attempt that never started counts no restart but
+/// backs off like a quick exit; one that started counts, as does every rc.6 completion. Batch tasks are unchanged.
+#[test]
+fn rc7_a_replica_attempt_that_never_started_counts_no_restart() {
+    let mut s = Scheduler::with_seeds(1, 1);
+    s.restore_job(1, 1, 0, true, false, &[]).unwrap();
+    s.add_worker(1, 1);
+    let a = s.schedule(0).remove(0);
+    assert_eq!(
+        s.complete(1, 1, 0, a.lease, false, false, 0),
+        Completion::Accepted
+    );
+    assert_eq!(s.job(1).unwrap().restarts(), 0, "never started");
+    assert_eq!(s.job(1).unwrap().tasks[0].status, Status::Pending);
+    assert!(s.schedule(0).is_empty(), "it waits out its backoff");
+    let b = s.schedule(1000).remove(0);
+    assert_eq!(
+        s.complete(1, 1, 0, b.lease, false, true, 1000),
+        Completion::Accepted
+    );
+    assert_eq!(s.job(1).unwrap().restarts(), 1, "a started run counts");
+
+    // A batch task: a failed start is a failed attempt, whatever `counts` says (the flag is the coordinator's
+    // choice for services only, but the scheduler must not lose a batch attempt either way).
+    let mut b = Scheduler::with_seeds(1, 1);
+    b.restore_job(1, 1, 2, false, false, &[]).unwrap();
+    b.add_worker(1, 1);
+    let t = b.schedule(0).remove(0);
+    b.complete(1, 1, 0, t.lease, false, false, 0);
+    assert_eq!(b.job(1).unwrap().tasks[0].attempts, 1);
+}
+
+/// ADR-0057's scenario under rc.7 and under rc.6's counting: the owner's bound holds either way, since each failed
+/// try is a sent dispatch that never started (it is in `k`); only `service_restarts` tells them apart (0 against
+/// the 3 failed tries). So s3b alone cannot catch a CM13-06 regression (ADR-0057 §3).
+#[test]
+fn rc7_pre_start_failures_hold_the_bound_and_count_nothing_where_rc6_counts_each() {
+    use super::check::RestartContract::Bound;
+    let file = rc7_file("service-start-fails");
+    let rc7 = run(&file).unwrap().report;
+    assert_eq!(verdict(&rc7, "s3b-restart-bound"), (1, 0));
+    assert_eq!(measured(&rc7, "replica_starts"), 1);
+    assert_eq!(measured(&rc7, "service_restarts"), 0);
+    assert_eq!(measured(&rc7, "unstarted_dispatches"), 3);
+    let rc6 = run_rules(&file, true, true, false, Bound).unwrap().report;
+    assert_eq!(
+        verdict(&rc6, "s3b-restart-bound"),
+        (1, 0),
+        "inside the bound: restarts 3 <= 0 + k 3"
+    );
+    assert_eq!(
+        measured(&rc6, "service_restarts"),
+        3,
+        "rc.6 counts each try"
+    );
+    assert_eq!(measured(&rc6, "unstarted_dispatches"), 3);
+    // Without the fault the pins agree.
+    let mut plain = file.clone();
+    plain.config.start_fails_until = 0;
+    let (a, b) = (
+        run(&plain).unwrap().report,
+        run_rules(&plain, true, true, false, Bound).unwrap().report,
+    );
+    assert_eq!(measured(&a, "service_restarts"), 0);
+    assert_eq!(measured(&b, "service_restarts"), 0);
+    assert_eq!(measured(&a, "unstarted_dispatches"), 0);
 }

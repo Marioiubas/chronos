@@ -212,6 +212,8 @@ reproduced to agree. There are no unexpected differences.
 
 ## Relationships
 
+- **Followed by** [ADR-0057](0057-computemesh-1.3.0-rc.7-model.md), rc.7 and
+  the CM13-06 fix.
 - **Follows** [ADR-0055](0055-computemesh-1.3.0-rc.5-model.md) §8 and its
   Question 1, answered by the owner with the fix.
 - **Extends** [ADR-0052](0052-computemesh-real-system-differential.md) §2 (pins).
