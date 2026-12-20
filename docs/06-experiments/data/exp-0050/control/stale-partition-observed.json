@@ -1,0 +1,1099 @@
+{
+  "evidence_class": "implementation test (ComputeMesh, local host)",
+  "harness": {
+    "name": "computemesh tests/differential",
+    "revision": "3114ac3e0c29508e0f724ef7de71dad3b4e9053d"
+  },
+  "injected": [
+    "workload: 4 tasks of 100-140 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+    "a TCP relay in front of n2 stops forwarding at tick 20, closing no socket",
+    "the relay forwards again at tick 200"
+  ],
+  "name": "stale-partition-observed",
+  "runs": [
+    {
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 1
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 2
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 3
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 4
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 5
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 6
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 7
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 8
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 9
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 6,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 10
+    }
+  ],
+  "scenario": {
+    "file": "stale-partition.json",
+    "sha256": "3d71a9799b390b915aedbf59748cfbd3af363ee83643df6f373eea05f0c5d243"
+  },
+  "schema": "chronos-observation/1",
+  "system": {
+    "name": "computemesh",
+    "revision": "4108eea9b005a4f7e371ad1a6b31079a436375e6"
+  },
+  "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction), the ones the model reads in ticks",
+  "volatile": {
+    "runs": [
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 55039,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 1,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files for 4 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 1,
+        "submitted_ms_after_tick0": 1252,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1305,
+              26888
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18659,
+              45352
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1305,
+              29698
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1305,
+              31505
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1305,
+              26888
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18659,
+              50573
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 55040,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 1,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files for 4 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 2,
+        "submitted_ms_after_tick0": 1252,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1303,
+              26892
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18664,
+              45353
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1303,
+              29702
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1303,
+              31407
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1303,
+              26892
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18664,
+              50569
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 55041,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 1,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 2,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files for 4 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 3,
+        "submitted_ms_after_tick0": 1252,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1303,
+              26892
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18662,
+              45360
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1303,
+              29701
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1303,
+              31409
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1303,
+              26892
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18662,
+              50577
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 55040,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 0,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files for 4 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 4,
+        "submitted_ms_after_tick0": 1251,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1303,
+              26891
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18660,
+              45352
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1303,
+              29701
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1303,
+              31507
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1303,
+              26891
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18660,
+              50569
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 55039,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 1,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files for 4 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 5,
+        "submitted_ms_after_tick0": 1252,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1302,
+              26985
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18658,
+              45345
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1302,
+              29694
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1302,
+              31500
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1302,
+              26985
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18658,
+              50563
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 55036,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 0,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 0,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files for 4 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 6,
+        "submitted_ms_after_tick0": 1251,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1303,
+              26987
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18659,
+              45349
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1303,
+              29696
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1303,
+              31502
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1303,
+              26987
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18659,
+              50566
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 55039,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 1,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 0,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files for 4 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 7,
+        "submitted_ms_after_tick0": 1251,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1302,
+              26988
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18660,
+              45353
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1302,
+              29697
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1302,
+              31406
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1302,
+              26988
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18660,
+              50569
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 55041,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 0,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files for 4 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 8,
+        "submitted_ms_after_tick0": 1251,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1303,
+              26889
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18658,
+              45354
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1303,
+              29700
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1303,
+              31405
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1303,
+              26889
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18658,
+              50572
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 55038,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 0,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files for 4 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 9,
+        "submitted_ms_after_tick0": 1252,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1303,
+              26899
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18666,
+              45370
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1303,
+              29707
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1303,
+              31413
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1303,
+              26899
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18666,
+              50587
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 55040,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 1,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files for 4 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 10,
+        "submitted_ms_after_tick0": 1252,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1303,
+              26891
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              18662,
+              45356
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1303,
+              29700
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1303,
+              31506
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1303,
+              26891
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 4,
+            "seen_ms": [
+              18662,
+              50572
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

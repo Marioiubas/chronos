@@ -402,9 +402,12 @@ plans record.
   - [x] D3: the cancellation and worker-loss campaign, with SIGSTOP/SIGCONT,
     ten runs each and no discrepancy
     ([EXP-0049](../06-experiments/EXP-0049-computemesh-cancel-and-worker-loss.md)).
-  - [ ] D4–D5: the stale-lease and publication campaign; then triage,
-    including stale-partition's placement discrepancy, and regression
-    contracts. Owner questions 4–5 are still open.
+  - [x] D4: the stale-lease and publication campaign, ten runs each, and a
+    control that traced stale-partition's discrepancy to the harness's join
+    race ([EXP-0050](../06-experiments/EXP-0050-computemesh-stale-leases-and-publication.md)).
+  - [ ] D5: triage of every discrepancy into ADR-0052 §7's kinds, drafts of
+    regression contracts for real defects, if any, and a summary report. Owner
+    questions 4–5 are still open.
 
 ## Open owner and course items
 

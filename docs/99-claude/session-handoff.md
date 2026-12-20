@@ -9,7 +9,7 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-20, D3)
+## Latest (2026-12-20, D4)
 
 [ADR-0052](../05-decisions/0052-computemesh-real-system-differential.md), real-system
 differential verification against ComputeMesh `v1.2.1`, is accepted.
@@ -36,7 +36,17 @@ has ten runs each of `cancel-running`, `worker-kill` and the new `worker-stop`
 discrepancy in the 30 runs, and H4 was reproduced 10/10. The harness is at
 `d32a620` in the draft pull request.
 
-Next: D4, the stale-lease and publication campaign. The
+**D4 is done.** [EXP-0050](../06-experiments/EXP-0050-computemesh-stale-leases-and-publication.md)
+has ten runs each:
+
+- **publish-restart:** all 10 agree.
+- **stale-partition:** the count discrepancies recurred. They trace to the
+  harness's worker join race: both schedulers break ties by the lowest worker
+  id. Harness `3114ac3` makes workers join in order, and a control of ten runs
+  agreed on every count. It is a harness error, kind 2.
+
+Next: D5, triage and a summary report; there is no known ComputeMesh defect so
+far. The
 IntelligenceOS draft pull request Marioiubas/intelligenceos#12 stays a draft at
 `b910b30`.
 

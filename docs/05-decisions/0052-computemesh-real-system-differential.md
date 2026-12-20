@@ -12,8 +12,8 @@ tags: [chronos]
 **Status: accepted** by the owner on 2026-12-20 ("Accept and start D1"). D1 is
 built; see [D1 as built](#d1-as-built-2026-12-20). The owner answered Q1 on
 2026-12-20 ("Draft PR in ComputeMesh"), and D2 is built; see
-[D2 as built](#d2-as-built-2026-12-20). D3 is done; see
-[D3 as run](#d3-as-run-2026-12-20). Q4 and Q5 stay open. Accepting this ADR
+[D2 as built](#d2-as-built-2026-12-20). D3 and D4 are done; see
+[D3 as run](#d3-as-run-2026-12-20) and [D4 as run](#d4-as-run-2026-12-20). Q4 and Q5 stay open. Accepting this ADR
 does not authorize any merge, any push to ComputeMesh beyond the draft pull
 request's branch, or any change to CodeProof acceptance pins.
 
@@ -230,7 +230,7 @@ Each milestone is finished and verified before the next starts:
 | **D1** | `chronos-prediction/1`, `chronos-observation/1` and `chronos-differential/1`; `predict` and `compare`; tests with hand-written observation fixtures. No real run. | Chronos | this ADR accepted |
 | **D2** | The harness: separate `cmesh` processes, SIGKILL, SIGSTOP and SIGCONT, the relay, the observer, observation files; one smoke scenario per area on `v1.2.1` | per Q1 (ComputeMesh draft PR) | Q1–Q3; **done**, without SIGSTOP/SIGCONT |
 | **D3** | Cancellation and worker-loss campaign; EXP note with every verdict | both | D2; **done** (EXP-0049) |
-| **D4** | Stale-lease and artifact-publication campaign, including coordinator restart; EXP note | both | D3 |
+| **D4** | Stale-lease and artifact-publication campaign, including coordinator restart; EXP note | both | D3; **done** (EXP-0050) |
 | **D5** | Triage of every discrepancy into §7's kinds; drafts of regression contracts for real defects; a summary report | both | D4 and the owner's review |
 
 ## D1 as built (2026-12-20)
@@ -406,6 +406,29 @@ compared:
 
 These are implementation tests on one host.
 
+## D4 as run (2026-12-20)
+
+**Campaign.** Ten real runs each of `stale-partition` and `publish-restart`,
+harness `d32a620`. publish-restart agreed in all 10. h3 held, and the epoch
+rose every time. stale-partition again had count discrepancies: 21, in 7 of
+10 runs.
+
+**Explanation.** Reading both schedulers showed that they follow the same rule:
+the most free slots wins, and ties go to the lowest worker id. Ids follow join
+order. The scenario's workers join as n2, n3, n4, but the harness started them
+at once, so the worker behind the relay usually joined later and got one task
+instead of two.
+
+**Change and control.** Harness `3114ac3` makes workers join in order, checks
+that order and records it. Ten control runs then agreed on every count.
+
+**Status of the discrepancy.** It is §7's kind 2, a harness error, not a model
+error or a ComputeMesh defect. D5 records it as such. No prediction was
+widened.
+
+**Results.** [EXP-0050](../06-experiments/EXP-0050-computemesh-stale-leases-and-publication.md).
+These are implementation tests on one host.
+
 ## Alternatives
 
 - **Chronos runs ComputeMesh itself.** That needs sockets, processes and
@@ -496,7 +519,9 @@ output, so it can be removed. The harness lives outside Chronos.
   (model only) and [EXP-0048](../06-experiments/EXP-0048-computemesh-differential-smoke.md)
   (D2: one real run per area) and
   [EXP-0049](../06-experiments/EXP-0049-computemesh-cancel-and-worker-loss.md)
-  (D3: ten runs each of three scenarios); implementation tests on one host.
+  (D3: ten runs each of three scenarios) and
+  [EXP-0050](../06-experiments/EXP-0050-computemesh-stale-leases-and-publication.md)
+  (D4: ten runs each of two scenarios and a control); implementation tests on one host.
 - Supersedes nothing. `CHRONOS_STARTUP_INTEGRATION.md` §8's row "Differential
   testing against real ComputeMesh — in ComputeMesh, with its review" stays
   true. This ADR adds the Chronos half and proposes the harness half.

@@ -205,3 +205,15 @@ These readings follow the kinds of ADR-0052 §7.
   - These files are not committed. The logs were kept in a scratch directory.
 - **2026-12-20, this record.** Harness `ecc1350`, clean. All four scenarios ran
   in one command. Results as tabled.
+- **2026-12-20, follow-up from D4 (not a re-run of this record).** The
+  stale-partition discrepancy above is now explained.
+  [EXP-0050](EXP-0050-computemesh-stale-leases-and-publication.md) traced it to
+  the order in which workers join.
+  - Both schedulers break placement ties by the lowest worker id, and ids
+    follow join order.
+  - This harness started all workers at once.
+  - With ordered joins (harness `3114ac3`), ten control runs agreed on every
+    count.
+
+  The preliminary kind 3 reading above gives way to kind 2, a harness error.
+  D5 records the triage. The verdicts tabled here stay as observed.
