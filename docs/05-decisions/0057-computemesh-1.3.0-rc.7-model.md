@@ -183,16 +183,63 @@ attempt that failed before start.
 The rc.6 harness session builds the rc.7 harness. It adds one scenario for
 CM13-06 and runs the campaign. The comparison is recorded in §9.
 
-### 9. Compared against real rc.7 runs
+### 9. Compared against real rc.7 runs (done, macOS)
 
-Pending: awaiting the bundles.
+**The runs.**
+- The rc.7 harness (`tests/differential-rc7` at `33dfb3f`, ComputeMesh draft
+  PR #25) ran the frozen rc.7 release binary (aceac04, aarch64-apple-darwin)
+  42 times on macOS. Every run reports `success`.
+- The observations are stamped against the scenario files of Chronos
+  `07cab50`. `service-start-fails` is sha256 `6715b623…ffcb`, and no field
+  reads `pending`.
+
+**The comparison.**
+- Ran `chronos compare` at `07cab50`, a clean build (`tree=clean`).
+- Each scenario's prediction (20 seeds) was compared with all of its runs.
+- Reports are in
+  `differential-observations/1.3.0-rc.7/_chronos-compare-07cab50/`, with
+  per-scenario counts in `totals.txt`.
+
+| | Verdicts |
+|---|---|
+| Total, 16 scenarios, 42 runs | 988 verdicts: **392 agree, 6 reproduced, 4 discrepancies**, 515 not observable, 71 not exercised |
+| **`service-start-fails`** (CM13-06), 3 runs | **all agree 3/3.** Outcome `1:R`, `s3b-restart-bound` pass. `replica_starts` 1, `service_restarts` **0**, `unstarted_dispatches` 0, `not_started_attempts` 4, `replica_starts_while_failing` 0, `service_restarts_while_failing` 0. h3 and h4 are not exercised, as predicted. |
+| `h4-no-orphans` | Reproduced, as on rc.4–rc.6: `service-worker-kill` 3/3, `worker-kill` 2/2, `worker-loss-bound` 1/1. |
+| `cancel-then-worker-kill` | 4 discrepancies (h4 and `orphaned_runs`, 2 runs). These are the known kind 2 harness error (ADR-0054 §6a), as on rc.4–rc.6. |
+| Every other scenario | All agree. |
+
+**Against rc.6 (ADR-0056 §9).**
+- The 15 scenarios carried over from rc.6 have exactly the same set of
+  (property, verdict) pairs as in rc.6's comparison.
+- `service-start-fails` is new.
+- There are no unexpected differences.
+
+**What this shows.**
+- The real rc.7 binary counts none of the 4 failed tries as a restart. Each
+  run's own reading says the same: the task view before the fix reads
+  `attempts` 0 with the last error `failed to start: cannot create workspace`.
+  The harness samples `restarts` every 500 ms before tick 85, and it never
+  rises above 0.
+- rc.6 counted each such try (the verifier's F-1). On this scenario, under §3's
+  reading of k, rc.6's counting would fail `s3b`, as the mutation test shows.
+- This comparison observes rc.7 only. No rc.6 binary was run on this
+  scenario.
+
+**Caveats.**
+- The model keeps its default backoff cap, while the real service ran with
+  `--max-backoff 4`. The try count before tick 85 still agrees (4), and no
+  compared value depends on the timing.
+- The evidence manifests were not checked with `verify`. That command is
+  Java-only (ADR-0041), and Java is not installed on this host.
+- There were no Linux runs.
 
 ## Consequences
 
 - rc.6 stays predicted as before on its own scenarios. On rc.7's
   `service-start-fails`, rc.6's counting would fail `s3b`: that is CM13-06.
-- rc.7 is predicted to count no restart for a try that never started, with no
-  other change the model can see.
+- rc.7 counts no restart for a try that never started. This was predicted and
+  then observed in 3 of 3 real runs (§9), with no other change the model can
+  see.
 - k now explicitly excludes a dispatch that was answered (§3). That is a
   reading of the owner's bound, and the owner can overrule it.
 

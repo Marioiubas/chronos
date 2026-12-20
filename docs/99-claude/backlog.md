@@ -461,7 +461,9 @@ plans record.
       cluster key `start_fails_until`, `rust/differential/rc7/` (rc.6's 15 files +
       `service-start-fails`, matched to the rc.7 harness: T 85); k excludes an answered
       pre-start failure; prediction and mutation tests.
-    - [ ] Real rc.7 runs (the rc.7 harness) and the comparison (ADR-0057 §9).
+    - [x] Real rc.7 runs (42 macOS runs, harness tests/differential-rc7 @ 33dfb3f):
+      392 agree, 6 reproduced (h4 orphans), 4 discrepancies (the known kind 2
+      `cancel-then-worker-kill` harness error). CM13-06 fixed 3/3. ADR-0057 §9.
     - [ ] Owner's call: confirm k excludes answered pre-start failures (§3).
     - [ ] Linux runs.
     - [ ] F3: the rc.4 harness, a separate ComputeMesh draft pull request.

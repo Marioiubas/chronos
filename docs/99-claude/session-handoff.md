@@ -22,8 +22,10 @@ to the rc.7 harness: workspaces read-only until tick 85): 4 tries fail before
 start, the fifth runs; rc.7 predicts `service_restarts` 0 and `s3b` holds,
 while rc.6's counting gives 4 and fails it. k is the dispatches lost before
 start, so an answered pre-start failure is not in it (§3, a reading the owner
-can overrule). rc.4–rc.6 outputs are byte-identical. Next: compare with the
-real rc.7 runs (§9).
+can overrule). rc.4–rc.6 outputs are byte-identical. Compared with 42 real
+macOS rc.7 runs (§9): `service-start-fails` agrees 3/3 (4 tries fail, restarts
+0, `s3b` holds), and every other verdict is as on rc.6. Next: Linux runs, and
+the owner's confirmation of §3.
 
 ## Earlier (2026-12-20, ComputeMesh 1.3.0-rc.6 model: ADR-0056)
 
