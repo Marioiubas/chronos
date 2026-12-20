@@ -128,7 +128,7 @@ The owner answered those questions on 2026-12-20
 ([ADR-0051](../05-decisions/0051-shared-simulation-evidence-contract.md),
 [journal](../07-journal/2026-12-20-intelligenceos-posture-groups.md)). The
 envelope's canonical schema is now IntelligenceOS's shared contract
-`chronos.simulation-evidence/1` (schema SHA-256 `e207f64b…8cfe`), and Chronos
+`chronos.simulation-evidence/1` (schema SHA-256 `b1d3ac22…5c27`), and Chronos
 keeps no copy. The posture-group correction is the **draft** pull request
 Marioiubas/intelligenceos#12 (branch `claude/posture-evidence-groups`). Do not
 merge, deploy, or mark it ready. Chronos code is unchanged. The licence stays

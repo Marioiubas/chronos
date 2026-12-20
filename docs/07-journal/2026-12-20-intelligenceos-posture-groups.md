@@ -82,3 +82,32 @@ of it ran on hosted CI.
 The AI assistant wrote the IntelligenceOS change, the contract, the tests, and
 these notes, under the owner's written approval. No review or sign-off was
 written by the agent.
+
+## Follow-up: review corrections (same day)
+
+An independent read-only review of the pull request at `1574474` approved the
+design. Two findings had to be fixed before merge; both are fixed at
+`b910b30`, and the pull request stays a draft.
+
+- **PG-01, schema and consumer parity.**
+  - The schema now states every rule.
+  - The consumer checks the schema keyword by keyword, plus five documented
+    consistency rules.
+  - `tests/contract_differential.rs` compares the consumer with the
+    `jsonschema` crate on 9,788 mutants of the nine fixtures: 0 disagreements.
+  - Python `jsonschema` agrees with the crate on every mutant. That
+    cross-check ran in the scratchpad only.
+  - Removing any one of four consumer checks made the test fail.
+- **PG-02, counted status.** Every entry carries `counted_status` beside
+  `status` and `effective`. Counts, gates, routing gates, and the Studio use
+  it.
+- **Pre-existing Studio test.** The Studio test failure is recorded as
+  Marioiubas/intelligenceos#13. It depends on timing and is not caused by the
+  pull request.
+
+**Verification.** Locally, 112 Rust tests pass, and the full Studio suite
+passed 51 of 51 in three runs. The pull request's self-hosted CI job also ran
+the 112 Rust tests and passed.
+
+**Chronos.** Code and fixtures are unchanged. Only the schema digest quoted in
+ADR-0051, the decisions index, and the handoff changed.

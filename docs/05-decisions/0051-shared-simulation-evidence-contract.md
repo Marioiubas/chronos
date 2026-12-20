@@ -65,7 +65,7 @@ On 2026-12-20 the owner answered them:
    of the envelope that `chronos envelope` writes (ADR-0050) is
    `contracts/chronos/simulation-evidence/1/` in IntelligenceOS:
    - the schema `envelope.schema.json`, SHA-256
-     `e207f64bf9f094981e9e3906f1a519fef099279d774408c2d55d438e25328cfe`;
+     `b1d3ac228ae4dd3769c44abeb454b43ff861d13cde1bc68221472f5cbeb05c27`;
    - the semantics in its `README.md`;
    - 9 valid fixtures written by this repository's `envelope` command at
      `7a81738` (explorations from the bundles committed at `5ed71c4`);
@@ -108,6 +108,37 @@ On 2026-12-20 the owner answered them:
    in this repository. They move into `contracts/` only when something in
    IntelligenceOS consumes them, which is the Reliability Studio views'
    milestone.
+
+### Revised after review (2026-12-20)
+
+An independent read-only review of the pull request at `1574474` approved the
+design and found two gaps. Both are corrected at `b910b30`, and the pull
+request is still a draft.
+
+- **PG-01, parity.** The consumer did not enforce everything the schema
+  required. The schema now states the whole contract, including:
+  - the title prefix for each status;
+  - `bundle.verify`, `replay`, `scenario.seed` and `trace.events`;
+  - `invariants.verdict` and its agreement with `failed`;
+  - the shape of each `failing` entry;
+  - run status in both directions.
+
+  The consumer checks the schema keyword by keyword. It also checks five
+  cross-field consistency rules:
+  - `detail.model` is the subject's model;
+  - the manifest and `verify` names match the subject;
+  - the title names the record;
+  - a run's scenario name is the subject's, and its title states the seed;
+  - the `failing` list agrees with the counts.
+
+  The schema digest is now
+  `b1d3ac228ae4dd3769c44abeb454b43ff861d13cde1bc68221472f5cbeb05c27`. Chronos's
+  output did not change: all nine fixtures satisfy the revised contract as
+  written. A differential test compares the consumer with an independent JSON
+  Schema validator on 9,788 mutants, with 0 disagreements.
+- **PG-02, counted status.** Group counts had followed the effective status.
+  They now follow a new `counted_status`, under which a contract error never
+  counts as a pass.
 
 ## Alternatives
 
