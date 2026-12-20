@@ -343,7 +343,7 @@ fn is_blank(line: &str) -> bool {
 }
 
 /// `[a-z0-9]+(-[a-z0-9]+)*`.
-fn valid_name(name: &str) -> bool {
+pub(crate) fn valid_name(name: &str) -> bool {
     !name.is_empty()
         && name.split('-').all(|word| {
             !word.is_empty()

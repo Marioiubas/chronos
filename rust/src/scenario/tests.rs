@@ -190,7 +190,7 @@ fn a_scenario_file_stands_for_a_one_run_plan() {
 }
 
 fn refused(text: &str) -> String {
-    match ScenarioFile::parse(text) {
+    match Scenario::parse(text) {
         Ok(_) => panic!("accepted {text}"),
         Err(error) => error.to_string(),
     }
@@ -209,8 +209,8 @@ fn a_scenario_file_refuses_anything_else() {
             "Expected the schema chronos-scenario/1",
         ),
         (
-            with(r#""model":"raft""#, r#""model":"computemesh-1.2.1""#),
-            "Unknown model computemesh-1.2.1",
+            with(r#""model":"raft""#, r#""model":"paxos""#),
+            "Unknown model paxos; this build knows raft, computemesh-1.2.1",
         ),
         (with(r#""seed":7"#, r#""seed":-7"#), "must not be negative"),
         (
@@ -248,4 +248,25 @@ fn a_scenario_file_refuses_anything_else() {
             "{expected:?} not in {message:?}"
         );
     }
+}
+
+#[test]
+fn a_scenario_file_is_read_by_its_model_reader() {
+    assert!(matches!(Scenario::parse(GOOD).unwrap(), Scenario::Raft(_)));
+    let mesh = r#"{"schema":"chronos-scenario/1","name":"mesh","model":"computemesh-1.2.1","scenario":"x","seed":1,"conditions":{"jitter":0,"loss":0},"workload":[{"at":5,"submit":{"tasks":2}}]}"#;
+    let read = Scenario::parse(mesh).unwrap();
+    assert!(matches!(read, Scenario::ComputeMesh(_)));
+    assert_eq!(read.model(), "computemesh-1.2.1");
+    let message =
+        ScenarioFile::parse(&GOOD.replace(r#""model":"raft""#, r#""model":"computemesh-1.2.1""#))
+            .unwrap_err()
+            .to_string();
+    assert!(message.contains("has its own reader"), "{message}");
+    let as_raft = Scenario::parse(&mesh.replace(
+        r#""workload":[{"at":5,"submit":{"tasks":2}}]"#,
+        r#""cluster":"nodes=5""#,
+    ))
+    .unwrap_err()
+    .to_string();
+    assert!(as_raft.contains("cluster must be an object"), "{as_raft}");
 }

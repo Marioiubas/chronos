@@ -6,8 +6,8 @@ use crate::evidence::Json;
 use crate::experiment::{ExperimentPlan, SCHEMA as PLAN_SCHEMA};
 
 pub const SCHEMA: &str = "chronos-scenario/1";
-/// The models this build knows. ADR-0045's I3 adds the ComputeMesh model.
-pub const MODELS: [&str; 1] = ["raft"];
+/// The models this build knows: the educational Raft, and the ComputeMesh 1.2.1 model of ADR-0047.
+pub const MODELS: [&str; 2] = ["raft", crate::computemesh::MODEL];
 const KEYS: [&str; 8] = [
     "schema",
     "name",
@@ -59,11 +59,8 @@ impl ScenarioFile {
         }
         let name = required_text(&json, "name")?;
         let model = required_text(&json, "model")?;
-        if !MODELS.contains(&model.as_str()) {
-            return argument(format!(
-                "Unknown model {model}; this build knows {}",
-                MODELS.join(", ")
-            ));
+        if model != "raft" {
+            return Err(unknown_or_other(&model));
         }
         let scenario = required_text(&json, "scenario")?;
         let seed = required_int(&json, "seed")?;
@@ -146,6 +143,49 @@ impl ScenarioFile {
                 self.cluster.as_ref().map_or(Json::Null, Json::str),
             ),
         ])
+    }
+}
+
+/// A scenario file of any model this build knows (ADR-0046, ADR-0047).
+#[derive(Debug, Clone)]
+pub enum Scenario {
+    Raft(ScenarioFile),
+    ComputeMesh(crate::computemesh::scenario::CmScenario),
+}
+
+impl Scenario {
+    /// Reads a scenario file, choosing its reader by its `model`; each reader then refuses what its model does not take.
+    pub fn parse(text: &str) -> Result<Scenario> {
+        let json = Json::parse(text)?;
+        match json.get("model") {
+            Some(Json::Str(model)) if model == crate::computemesh::MODEL => Ok(
+                Scenario::ComputeMesh(crate::computemesh::scenario::CmScenario::from_json(&json)?),
+            ),
+            Some(Json::Str(model)) if model != "raft" => Err(unknown_or_other(model)),
+            _ => Ok(Scenario::Raft(ScenarioFile::parse(text)?)),
+        }
+    }
+
+    /// The model the file names.
+    pub fn model(&self) -> &str {
+        match self {
+            Scenario::Raft(file) => &file.model,
+            Scenario::ComputeMesh(_) => crate::computemesh::MODEL,
+        }
+    }
+}
+
+/// The refusal of a model the Raft reader does not read.
+fn unknown_or_other(model: &str) -> crate::error::Error {
+    if MODELS.contains(&model) {
+        crate::error::Error::Argument(format!(
+            "The model {model} has its own reader; read the file with Scenario::parse"
+        ))
+    } else {
+        crate::error::Error::Argument(format!(
+            "Unknown model {model}; this build knows {}",
+            MODELS.join(", ")
+        ))
     }
 }
 

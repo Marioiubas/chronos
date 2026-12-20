@@ -1,0 +1,669 @@
+//! The ComputeMesh model's tests (ADR-0047): the scheduler port against ComputeMesh 1.2.1's own scheduler tests
+//! (reduced to one slot per task), the connection and the disk, whole runs and their checks, and the scenario reader's
+//! refusals. Every run here is a simulated result about one finite seeded run.
+
+use super::connection::Link;
+use super::disk::{Disk, Op};
+use super::scenario::{run, CmScenario};
+use super::scheduler::{RestoredTask, Scheduler};
+use super::{Body, Completion, Msg, Status, MAX_LOSSES, RTO_FIRST, RTO_MAX};
+use crate::evidence::Json;
+use crate::scenario::report::{HYPOTHESIS, INVARIANT};
+
+fn submit(s: &mut Scheduler, tasks: usize, max_attempts: u32) -> u64 {
+    let id = s.reserve_job();
+    s.restore_job(id, tasks, max_attempts, false, &[]).unwrap();
+    id
+}
+
+// ---- the scheduler, after `src/scheduler.rs`'s tests ----
+
+#[test]
+fn respects_slot_capacity_and_balances_load() {
+    let mut s = Scheduler::with_seeds(1, 1);
+    s.add_worker(1, 2);
+    s.add_worker(2, 4);
+    let job = submit(&mut s, 10, 3);
+    let a = s.schedule();
+    assert_eq!(a.len(), 6, "only 6 slots exist");
+    assert_eq!(a.iter().filter(|x| x.worker == 1).count(), 2);
+    assert_eq!(a.iter().filter(|x| x.worker == 2).count(), 4);
+    assert!(s.schedule().is_empty(), "no capacity left");
+    assert_eq!(
+        s.complete(a[0].worker, job, a[0].slot, a[0].lease, true),
+        Completion::Accepted
+    );
+    assert_eq!(s.schedule().len(), 1, "a freed slot is reused");
+}
+
+#[test]
+fn failed_tasks_retry_until_max_attempts() {
+    let mut s = Scheduler::with_seeds(1, 1);
+    s.add_worker(1, 1);
+    let job = submit(&mut s, 1, 2);
+    let a1 = s.schedule().remove(0);
+    s.complete(1, job, 0, a1.lease, false);
+    let a2 = s.schedule().remove(0);
+    assert_eq!(a2.attempt, a1.attempt + 1);
+    assert_ne!(a2.lease, a1.lease);
+    s.complete(1, job, 0, a2.lease, false);
+    assert!(s.schedule().is_empty());
+    let j = s.job(job).unwrap();
+    assert_eq!(j.statuses(), vec![Status::Failed]);
+    assert!(j.is_finished());
+}
+
+#[test]
+fn worker_loss_requeues_at_the_front_without_burning_attempts() {
+    let mut s = Scheduler::with_seeds(1, 1);
+    s.add_worker(1, 2);
+    let job = submit(&mut s, 2, 3);
+    let a = s.schedule();
+    assert_eq!(a.len(), 2);
+    let (losses, _) = s.remove_worker(1);
+    assert_eq!(losses.len(), 2);
+    assert!(losses
+        .iter()
+        .all(|l| l.status == Status::Pending && l.losses == 1));
+    s.add_worker(2, 2);
+    let b = s.schedule();
+    assert!(b.iter().all(|x| x.worker == 2));
+    assert_eq!(
+        (b[0].slot, b[1].slot),
+        (0, 1),
+        "lost work keeps its order at the front"
+    );
+    assert_eq!(
+        s.complete(1, job, a[0].slot, a[0].lease, true),
+        Completion::Stale,
+        "a late result of the dead worker"
+    );
+    for x in &b {
+        assert_eq!(
+            s.complete(2, job, x.slot, x.lease, true),
+            Completion::Accepted
+        );
+    }
+    let t = &s.job(job).unwrap().tasks[0];
+    assert_eq!((t.attempts, t.losses), (0, 1));
+}
+
+#[test]
+fn repeated_loss_eventually_fails_a_task() {
+    let mut s = Scheduler::with_seeds(1, 1);
+    let job = submit(&mut s, 1, 3);
+    for worker in 0..u64::from(MAX_LOSSES) {
+        s.add_worker(worker, 1);
+        assert_eq!(s.schedule().len(), 1);
+        s.remove_worker(worker);
+    }
+    assert_eq!(s.job(job).unwrap().statuses(), vec![Status::Failed]);
+}
+
+#[test]
+fn a_lease_mismatch_is_stale_even_from_the_same_worker() {
+    let mut s = Scheduler::with_seeds(1, 1);
+    s.add_worker(1, 1);
+    let job = submit(&mut s, 1, 3);
+    let first = s.schedule().remove(0);
+    s.complete(1, job, 0, first.lease, false);
+    let second = s.schedule().remove(0);
+    assert_eq!((second.worker, second.slot), (1, 0));
+    assert!(second.lease > first.lease);
+    assert_eq!(
+        s.complete(1, job, 0, first.lease, true),
+        Completion::Stale,
+        "a duplicate of the first run"
+    );
+    assert_eq!(
+        s.complete(1, job, 0, second.lease + 1000, true),
+        Completion::Stale,
+        "a lease never issued"
+    );
+    s.add_worker(2, 1);
+    assert_eq!(
+        s.complete(2, job, 0, second.lease, true),
+        Completion::Stale,
+        "the right lease from the wrong worker"
+    );
+    let t = &s.job(job).unwrap().tasks[0];
+    assert_eq!((t.status, t.attempts), (Status::Running, 1));
+    assert!(s.running(1, second.lease));
+    assert_eq!(
+        s.complete(1, job, 0, second.lease, true),
+        Completion::Accepted
+    );
+    assert_eq!(
+        s.complete(1, job, 0, second.lease, true),
+        Completion::Stale,
+        "a replayed accepted result"
+    );
+}
+
+#[test]
+fn leases_are_unique_and_seedable() {
+    let mut s = Scheduler::with_seeds(10, 500);
+    assert_eq!((s.next_job_id(), s.next_lease()), (10, 500));
+    s.add_worker(1, 4);
+    assert_eq!(submit(&mut s, 4, 3), 10);
+    let leases: Vec<u64> = s.schedule().iter().map(|a| a.lease).collect();
+    assert_eq!(leases, vec![500, 501, 502, 503]);
+    assert_eq!((s.next_job_id(), s.next_lease()), (11, 504));
+    let z = Scheduler::with_seeds(0, 0);
+    assert_eq!((z.next_job_id(), z.next_lease()), (1, 1));
+}
+
+#[test]
+fn cancel_returns_aborts_and_never_requeues() {
+    let mut s = Scheduler::with_seeds(1, 1);
+    s.add_worker(1, 2);
+    let job = submit(&mut s, 5, 3);
+    let a = s.schedule();
+    let (aborts, finished) = s.cancel(job).unwrap();
+    assert!(finished);
+    assert_eq!(aborts.len(), 2);
+    for (x, ab) in a.iter().zip(&aborts) {
+        assert_eq!((ab.worker, ab.slot, ab.lease), (x.worker, x.slot, x.lease));
+    }
+    assert!(s.schedule().is_empty());
+    assert!(s
+        .job(job)
+        .unwrap()
+        .statuses()
+        .iter()
+        .all(|st| *st == Status::Cancelled));
+    assert_eq!(
+        s.workers[&1].free_slots(),
+        0,
+        "slots stay held until the processes stop"
+    );
+    assert_eq!(
+        s.cancel(job).unwrap().0,
+        aborts,
+        "cancelling again re-reports what is outstanding"
+    );
+    assert_eq!(
+        s.complete(1, job, a[0].slot, a[0].lease, false),
+        Completion::Released,
+        "a failure is not retried"
+    );
+    assert_eq!(s.cancel(job).unwrap().0, aborts[1..].to_vec());
+    s.remove_worker(1);
+    s.add_worker(2, 2);
+    assert!(
+        s.schedule().is_empty(),
+        "losing the worker requeues nothing"
+    );
+    assert!(s.cancel(99).is_none());
+}
+
+#[test]
+fn restore_rebuilds_state_and_bumps_counters() {
+    let stored = [
+        RestoredTask {
+            slot: 0,
+            status: Status::Succeeded,
+            attempts: 0,
+            losses: 0,
+            last: Some((41, true)),
+        },
+        RestoredTask {
+            slot: 1,
+            status: Status::Failed,
+            attempts: 2,
+            losses: 0,
+            last: Some((40, false)),
+        },
+        RestoredTask {
+            slot: 2,
+            status: Status::Running,
+            attempts: 1,
+            losses: 1,
+            last: Some((39, false)),
+        },
+        RestoredTask {
+            slot: 3,
+            status: Status::Pending,
+            attempts: 1,
+            losses: 0,
+            last: None,
+        },
+    ];
+    let mut s = Scheduler::with_seeds(1, 1);
+    s.restore_job(7, 6, 3, false, &stored).unwrap();
+    let j = s.job(7).unwrap();
+    use Status::*;
+    assert_eq!(
+        j.statuses(),
+        vec![Succeeded, Failed, Pending, Pending, Pending, Pending],
+        "running -> pending"
+    );
+    assert!(!j.is_finished());
+    assert_eq!((s.next_job_id(), s.next_lease()), (8, 42));
+    s.add_worker(1, 8);
+    let a = s.schedule();
+    assert_eq!(a.len(), 4);
+    assert!(a.iter().all(|x| x.lease >= 42));
+    // A cancelled job's unfinished tasks come back cancelled.
+    s.restore_job(9, 6, 3, true, &stored).unwrap();
+    assert_eq!(
+        s.job(9).unwrap().statuses(),
+        vec![Succeeded, Failed, Cancelled, Cancelled, Cancelled, Cancelled]
+    );
+    assert!(s.job(9).unwrap().is_finished());
+    assert!(s
+        .restore_job(9, 1, 3, false, &[])
+        .unwrap_err()
+        .contains("already exists"));
+    assert!(s
+        .restore_job(10, 0, 3, false, &[])
+        .unwrap_err()
+        .contains("no tasks"));
+    assert!(s
+        .restore_job(11, 2, 3, false, &stored)
+        .unwrap_err()
+        .contains("out of range"));
+    let twice = [stored[0].clone(), stored[0].clone()];
+    assert!(s
+        .restore_job(12, 2, 3, false, &twice)
+        .unwrap_err()
+        .contains("twice"));
+}
+
+// ---- the connection and the disk ----
+
+fn hello() -> Msg {
+    Msg::Hello { slots: 1 }
+}
+
+#[test]
+fn a_link_takes_frames_in_order_and_retransmits_with_a_doubling_timeout() {
+    let mut a = Link::new(1);
+    let mut b = Link::new(1);
+    let f1 = a.send(hello());
+    let f2 = a.send(hello());
+    let Body::Frame {
+        seq: s2,
+        ack: k2,
+        msg: m2,
+        ..
+    } = &f2
+    else {
+        panic!()
+    };
+    // The second frame first: not taken, and the acknowledgment stays at 0.
+    let early = b.receive(*s2, *k2, m2);
+    assert!(early.message.is_none());
+    assert!(matches!(early.ack, Body::Ack { ack: 0, .. }));
+    let Body::Frame { seq, ack, msg, .. } = &f1 else {
+        panic!()
+    };
+    let first = b.receive(*seq, *ack, msg);
+    assert!(first.message.is_some());
+    assert!(matches!(first.ack, Body::Ack { ack: 1, .. }));
+    assert!(a.has_unacked());
+    assert_eq!(a.rto(), RTO_FIRST);
+    let again = a.retransmit();
+    assert_eq!(
+        again.len(),
+        2,
+        "go-back-N resends everything unacknowledged"
+    );
+    assert_eq!(a.rto(), 2 * RTO_FIRST);
+    for _ in 0..20 {
+        a.retransmit();
+    }
+    assert_eq!(a.rto(), RTO_MAX);
+    assert!(a.acknowledged(2));
+    assert!(!a.has_unacked());
+    assert_eq!(
+        a.rto(),
+        RTO_FIRST,
+        "an acknowledgment that advances starts the timer over"
+    );
+    assert!(!a.acknowledged(2));
+}
+
+#[test]
+fn a_power_loss_takes_only_unsynced_commits_and_full_sync_takes_none() {
+    let mut normal = Disk::new(false, 4);
+    for i in 0..6 {
+        normal.commit(vec![Op::Epoch(i)]);
+    }
+    assert_eq!(
+        (normal.transactions(), normal.unsynced()),
+        (6, 2),
+        "synced at the checkpoint of 4"
+    );
+    assert_eq!(normal.power_loss(1), 1);
+    assert_eq!((normal.transactions(), normal.unsynced()), (5, 0));
+    assert_eq!(normal.image().epoch, 4);
+    let mut full = Disk::new(true, 4);
+    for i in 0..6 {
+        full.commit(vec![Op::Epoch(i)]);
+    }
+    assert_eq!(full.unsynced(), 0);
+    assert_eq!(full.power_loss(0), 0);
+    assert_eq!(full.image().epoch, 5);
+}
+
+#[test]
+fn the_disk_image_gives_back_what_a_restore_reads() {
+    let mut disk = Disk::new(true, 1);
+    disk.commit(vec![
+        Op::NextJob(2),
+        Op::InsertJob {
+            id: 1,
+            tasks: 3,
+            max_attempts: 2,
+        },
+        Op::Task {
+            job: 1,
+            slot: 0,
+            status: Status::Succeeded,
+            attempts: 0,
+            losses: 0,
+            last: Some((5, true)),
+        },
+        Op::Task {
+            job: 1,
+            slot: 1,
+            status: Status::Running,
+            attempts: 1,
+            losses: 0,
+            last: None,
+        },
+    ]);
+    let image = disk.image();
+    let row = &image.jobs[&1];
+    assert_eq!(image.next_job, Some(2));
+    use Status::*;
+    assert_eq!(
+        row.statuses(),
+        vec![Succeeded, Pending, Pending],
+        "a stored running task restores as pending"
+    );
+    disk.commit(vec![Op::MarkCancelled(1)]);
+    assert_eq!(
+        disk.image().jobs[&1].statuses(),
+        vec![Succeeded, Cancelled, Cancelled]
+    );
+}
+
+// ---- whole runs ----
+
+const HEAD: &str = r#"{"schema":"chronos-scenario/1","name":"mesh","model":"computemesh-1.2.1","scenario":"probe","seed":SEED,"conditions":{"jitter":0,"loss":0},"#;
+
+fn scenario(text: &str) -> CmScenario {
+    CmScenario::from_json(&Json::parse(text).unwrap()).unwrap()
+}
+
+fn with_seed(seed: u64, rest: &str) -> CmScenario {
+    scenario(&(HEAD.replace("SEED", &seed.to_string()) + rest))
+}
+
+fn failing(report: &crate::scenario::InvariantReport, kind: &str) -> Vec<&'static str> {
+    report
+        .checks
+        .iter()
+        .filter(|c| c.kind == kind && !c.violations.is_empty())
+        .map(|c| c.id)
+        .collect()
+}
+
+const PLAIN: &str = r#""workload":[{"at":5,"submit":{"tasks":8}}],"horizon":400}"#;
+const POWER: &str = r#""workload":[{"at":5,"submit":{"tasks":12}},{"at":30,"submit":{"tasks":4}},{"at":200,"submit":{"tasks":2}}],"faults":[{"at":110,"kind":"power-loss","node":"n1"},{"at":140,"kind":"recover","node":"n1"}],"horizon":1200}"#;
+const WORKER_CRASH: &str = r#""workload":[{"at":5,"submit":{"tasks":12}}],"faults":[{"at":30,"kind":"crash","node":"n3"},{"at":50,"kind":"recover","node":"n3"}],"horizon":1200}"#;
+
+#[test]
+fn the_same_scenario_gives_the_same_bytes() {
+    let a = run(&with_seed(4, POWER)).unwrap();
+    let b = run(&with_seed(4, POWER)).unwrap();
+    assert_eq!(a.trace_text, b.trace_text);
+    assert_eq!(a.trace_sha256, b.trace_sha256);
+    assert_eq!(a.report.to_json().pretty(), b.report.to_json().pretty());
+    let c = run(&with_seed(5, POWER)).unwrap();
+    assert_ne!(a.trace_sha256, c.trace_sha256, "another seed, another run");
+}
+
+#[test]
+fn a_run_without_faults_finishes_every_task_and_holds_everything() {
+    let r = run(&with_seed(1, PLAIN)).unwrap();
+    assert_eq!(r.report.verdict(), "pass");
+    assert!(failing(&r.report, HYPOTHESIS).is_empty());
+    let m = &r.report.extra.as_ref().unwrap().measurements;
+    assert_eq!(m.get("tasks_run").and_then(Json::as_int), Some(8));
+    assert_eq!(m.get("reruns").and_then(Json::as_int), Some(0));
+    let pass = |id: &str| {
+        r.report
+            .checks
+            .iter()
+            .find(|c| c.id == id)
+            .unwrap()
+            .status()
+    };
+    for id in [
+        "i1-one-holder",
+        "i2-capacity",
+        "i4-unique-leases",
+        "i5-one-outcome",
+        "i8-acks-follow-commits",
+    ] {
+        assert_eq!(pass(id), "pass", "{id}");
+    }
+    assert!(r.trace_text.lines().any(|l| l.contains("Submitted")));
+    assert_eq!(r.trace_lines, r.trace_text.lines().count());
+}
+
+#[test]
+fn full_sync_survives_a_power_loss_and_normal_sync_may_not() {
+    let mut normal_failures = 0;
+    for seed in 1..=10 {
+        let full = run(&with_seed(
+            seed,
+            &POWER.replace(r#""workload""#, r#""cluster":{"sync":"full"},"workload""#),
+        ))
+        .unwrap();
+        assert_eq!(full.report.verdict(), "pass", "seed {seed}");
+        assert!(
+            failing(&full.report, HYPOTHESIS).is_empty(),
+            "seed {seed}: {:?}",
+            failing(&full.report, HYPOTHESIS)
+        );
+        let normal = run(&with_seed(seed, POWER)).unwrap();
+        assert!(
+            failing(&normal.report, INVARIANT).is_empty(),
+            "seed {seed}: {:?}",
+            failing(&normal.report, INVARIANT)
+        );
+        normal_failures += usize::from(!failing(&normal.report, HYPOTHESIS).is_empty());
+    }
+    assert!(
+        normal_failures > 0,
+        "some power loss under synchronous=NORMAL loses acknowledged work in the model"
+    );
+}
+
+#[test]
+fn a_worker_process_crash_leaves_orphans_and_the_exit_status_ignores_hypotheses() {
+    let r = run(&with_seed(2, WORKER_CRASH)).unwrap();
+    assert_eq!(failing(&r.report, HYPOTHESIS), vec!["h4-no-orphans"]);
+    assert_eq!(r.report.verdict(), "pass");
+    assert_eq!(r.report.violations(), 0);
+    assert!(r.report.hypothesis_violations() > 0);
+    let m = &r.report.extra.as_ref().unwrap().measurements;
+    assert!(m.get("orphaned_runs").and_then(Json::as_int).unwrap() > 0);
+    let json = r.report.to_json();
+    assert_eq!(
+        json.get("model_source").and_then(Json::as_str),
+        Some(super::MODEL_SOURCE)
+    );
+    assert!(json
+        .get("summary")
+        .and_then(|s| s.get("hypothesis_violations"))
+        .is_some());
+}
+
+#[test]
+fn no_invariant_fails_across_seeds_and_fault_kinds() {
+    let cases = [
+        r#""cluster":{"task_ticks":"20-60"},"workload":[{"at":5,"submit":{"tasks":6}}],"faults":[{"at":40,"kind":"partition","side":["n2"]},{"at":240,"kind":"heal"}],"horizon":1200}"#,
+        r#""workload":[{"at":5,"submit":{"tasks":12}},{"at":30,"submit":{"tasks":4}}],"faults":[{"at":70,"kind":"crash","node":"n1"},{"at":100,"kind":"recover","node":"n1"}],"horizon":1200}"#,
+        r#""cluster":{"batch_fail":150},"workload":[{"at":5,"submit":{"tasks":12}},{"at":30,"submit":{"tasks":4}}],"faults":[{"at":400,"kind":"crash","node":"n1"},{"at":420,"kind":"recover","node":"n1"}],"horizon":1200}"#,
+    ];
+    let mut batch_flags = 0;
+    for seed in 1..=12 {
+        for (i, rest) in cases.iter().enumerate() {
+            let r = run(&with_seed(seed, rest)).unwrap();
+            assert!(
+                failing(&r.report, INVARIANT).is_empty(),
+                "case {i} seed {seed}: {:?}",
+                failing(&r.report, INVARIANT)
+            );
+            if i == 2 {
+                batch_flags +=
+                    usize::from(failing(&r.report, HYPOTHESIS).contains(&"h1-durable-on-disk"));
+            }
+        }
+        let lossy = HEAD
+            .replace("SEED", &seed.to_string())
+            .replace(r#""jitter":0,"loss":0"#, r#""jitter":3,"loss":100"#)
+            + r#""cluster":{"task_fail":200},"workload":[{"at":5,"submit":{"tasks":12,"max_attempts":2}},{"at":40,"cancel":1},{"at":41,"submit":{"tasks":5}}],"faults":[{"at":300,"kind":"crash","node":"n1"},{"at":330,"kind":"recover","node":"n1"}],"horizon":1500}"#;
+        let r = run(&scenario(&lossy)).unwrap();
+        assert!(
+            failing(&r.report, INVARIANT).is_empty(),
+            "lossy seed {seed}"
+        );
+        assert!(
+            !failing(&r.report, HYPOTHESIS).contains(&"h1-durable-on-disk"),
+            "a cancel is not a false H1 (seed {seed})"
+        );
+    }
+    assert!(
+        batch_flags > 0,
+        "a failed batch can leave a job flagged durable over a missing result"
+    );
+}
+
+#[test]
+fn a_scenario_refuses_what_the_model_does_not_take() {
+    let base = HEAD.replace("SEED", "1") + PLAIN;
+    let cases = [
+        (
+            base.replace(r#""loss":0"#, r#""loss":0,"drift":3"#),
+            "takes no drift",
+        ),
+        (
+            base.replace(r#""horizon":400"#, r#""horizon":400,"bogus":1"#),
+            "Unknown key bogus",
+        ),
+        (
+            base.replace(r#""horizon":400"#, r#""horizon":0"#),
+            "horizon",
+        ),
+        (
+            base.replace(r#""horizon":400"#, r#""horizon":100001"#),
+            "horizon",
+        ),
+        (base.replace(r#""at":5"#, r#""at":401"#), "at"),
+        (
+            base.replace(r#""workload""#, r#""cluster":{"workers":0},"workload""#),
+            "workers",
+        ),
+        (
+            base.replace(r#""workload""#, r#""cluster":{"sync":"off"},"workload""#),
+            "sync",
+        ),
+        (
+            base.replace(
+                r#""workload""#,
+                r#""cluster":{"task_ticks":"60-20"},"workload""#,
+            ),
+            "task_ticks",
+        ),
+        (
+            base.replace(r#""workload""#, r#""cluster":{"nodes":5},"workload""#),
+            "nodes",
+        ),
+        (
+            base.replace(r#""workload""#, r#""cluster":"nodes=5","workload""#),
+            "cluster must be an object",
+        ),
+        (
+            base.replace(r#""name":"mesh""#, r#""name":"Mesh""#),
+            "lowercase",
+        ),
+        (base.replace(r#""seed":1"#, r#""seed":-1"#), "negative"),
+    ];
+    for (text, expected) in cases {
+        let message = match CmScenario::from_json(&Json::parse(&text).unwrap()) {
+            Ok(_) => panic!("accepted {text}"),
+            Err(error) => error.to_string(),
+        };
+        assert!(
+            message.to_lowercase().contains(&expected.to_lowercase()),
+            "{expected:?} not in {message:?}"
+        );
+    }
+}
+
+/// EXP-0044's sweep: seven fault families and a partition with spare capacity, on seeds 1-20, one table row per
+/// family. Run with `cargo test --release --lib exp_0044_sweep -- --ignored --nocapture`.
+#[test]
+#[ignore = "EXP-0044's sweep; prints a table"]
+fn exp_0044_sweep() {
+    let power = r#""workload":[{"at":5,"submit":{"tasks":12}},{"at":30,"submit":{"tasks":4}},{"at":200,"submit":{"tasks":2}}],"faults":[{"at":110,"kind":"power-loss","node":"n1"},{"at":140,"kind":"recover","node":"n1"}],"horizon":1200}"#;
+    let families: [(&str, &str, String); 8] = [
+        ("partition", "0,0", r#""cluster":{"task_ticks":"20-60"},"workload":[{"at":5,"submit":{"tasks":6}}],"faults":[{"at":40,"kind":"partition","side":["n2"]},{"at":240,"kind":"heal"}],"horizon":1200}"#.into()),
+        ("partition-spare", "2,0", r#""cluster":{"task_ticks":"200-300"},"workload":[{"at":5,"submit":{"tasks":4}}],"faults":[{"at":40,"kind":"partition","side":["n2"]},{"at":240,"kind":"heal"}],"horizon":1200}"#.into()),
+        ("coordinator-crash", "0,0", r#""workload":[{"at":5,"submit":{"tasks":12}},{"at":30,"submit":{"tasks":4}}],"faults":[{"at":70,"kind":"crash","node":"n1"},{"at":100,"kind":"recover","node":"n1"}],"horizon":1200}"#.into()),
+        ("power-normal", "0,0", format!(r#""cluster":{{"sync":"normal"}},{power}"#)),
+        ("power-full", "0,0", format!(r#""cluster":{{"sync":"full"}},{power}"#)),
+        ("batch-fail", "0,0", r#""cluster":{"batch_fail":150},"workload":[{"at":5,"submit":{"tasks":12}},{"at":30,"submit":{"tasks":4}}],"faults":[{"at":400,"kind":"crash","node":"n1"},{"at":420,"kind":"recover","node":"n1"}],"horizon":1200}"#.into()),
+        ("worker-crash", "0,0", WORKER_CRASH.into()),
+        ("lossy-cancel", "3,100", r#""cluster":{"task_fail":200},"workload":[{"at":5,"submit":{"tasks":12,"max_attempts":2}},{"at":40,"cancel":1},{"at":41,"submit":{"tasks":5}}],"faults":[{"at":300,"kind":"crash","node":"n1"},{"at":330,"kind":"recover","node":"n1"}],"horizon":1500}"#.into()),
+    ];
+    println!("| family | runs | invariant violations | H1 | H2 | H3 | H4 | reruns (mean) | runs with overlap | longest overlap | orphaned runs |");
+    println!("|---|---|---|---|---|---|---|---|---|---|---|");
+    let int = |m: &Json, k: &str| m.get(k).and_then(Json::as_int).unwrap();
+    for (family, conditions, rest) in families {
+        let (jitter, loss) = conditions.split_once(',').unwrap();
+        let (mut violations, mut h, mut reruns, mut overlap_runs, mut longest, mut orphans) =
+            (0, [0; 4], 0, 0, 0, 0);
+        for seed in 1..=20u64 {
+            let text = HEAD
+                .replace("SEED", &seed.to_string())
+                .replace(
+                    r#""jitter":0,"loss":0"#,
+                    &format!(r#""jitter":{jitter},"loss":{loss}"#),
+                )
+                .replace(
+                    r#""scenario":"probe""#,
+                    &format!(r#""scenario":"{family}""#),
+                )
+                + &rest;
+            let r = run(&scenario(&text)).unwrap();
+            violations += r.report.violations();
+            for (i, id) in [
+                "h1-durable-on-disk",
+                "h2-published-matches-record",
+                "h3-acknowledged-survives-restart",
+                "h4-no-orphans",
+            ]
+            .iter()
+            .enumerate()
+            {
+                h[i] += usize::from(failing(&r.report, HYPOTHESIS).contains(id));
+            }
+            let m = &r.report.extra.as_ref().unwrap().measurements;
+            reruns += int(m, "reruns");
+            overlap_runs += usize::from(int(m, "overlapping_tasks") > 0);
+            longest = longest.max(int(m, "longest_overlap_ticks"));
+            orphans += int(m, "orphaned_runs");
+        }
+        println!(
+            "| {family} | 20 | {violations} | {} | {} | {} | {} | {:.2} | {overlap_runs} | {longest} | {orphans} |",
+            h[0], h[1], h[2], h[3], reruns as f64 / 20.0
+        );
+    }
+}

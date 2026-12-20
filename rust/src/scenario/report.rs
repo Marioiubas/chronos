@@ -474,6 +474,8 @@ pub fn observations(trace: &[TraceEvent<Raft>]) -> BTreeMap<&'static str, u64> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Check {
     pub id: &'static str,
+    /// `invariant`, or (ADR-0047) `hypothesis`: a hypothesis is reported but does not decide the verdict.
+    pub kind: &'static str,
     pub title: &'static str,
     pub observed_from: Vec<&'static str>,
     pub observations: u64,
@@ -501,7 +503,21 @@ pub struct InvariantReport {
     pub seed: i64,
     pub trace_sha256: String,
     pub checks: Vec<Check>,
+    /// ADR-0047: what a model other than Chronos's own Raft adds. `None` keeps a Raft report's bytes unchanged.
+    pub extra: Option<ModelExtra>,
 }
+
+/// A modeled system's report fields (ADR-0047): where the model was read from, its own limitations, the kind of
+/// each check, and measurements that never pass or fail.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModelExtra {
+    pub model_source: String,
+    pub limitations: Vec<&'static str>,
+    pub measurements: Json,
+}
+
+pub const INVARIANT: &str = "invariant";
+pub const HYPOTHESIS: &str = "hypothesis";
 
 pub const LIMITATIONS: [&str; 4] = [
     "One finite seeded run of a simulation: evidence about this run, not a proof for all runs.",
@@ -527,6 +543,7 @@ impl InvariantReport {
             .iter()
             .map(|family| Check {
                 id: family.id,
+                kind: INVARIANT,
                 title: family.title,
                 observed_from: family.observed_from.to_vec(),
                 observations: family.observed_from.iter().map(|s| observed[s]).sum(),
@@ -545,6 +562,7 @@ impl InvariantReport {
         if !unclassified.is_empty() {
             checks.push(Check {
                 id: UNCLASSIFIED,
+                kind: INVARIANT,
                 title: "A violation whose message no rule of this report knows",
                 observed_from: Vec::new(),
                 observations: unclassified.len() as u64,
@@ -558,14 +576,49 @@ impl InvariantReport {
             seed,
             trace_sha256: trace_sha256.to_string(),
             checks,
+            extra: None,
         }
     }
 
-    pub fn violations(&self) -> usize {
-        self.checks.iter().map(|c| c.violations.len()).sum()
+    /// A report of checks a model made itself (ADR-0047).
+    pub fn from_checks(
+        name: &str,
+        model: &str,
+        scenario: &str,
+        seed: i64,
+        trace_sha256: &str,
+        checks: Vec<Check>,
+        extra: ModelExtra,
+    ) -> InvariantReport {
+        InvariantReport {
+            name: name.to_string(),
+            model: model.to_string(),
+            scenario: scenario.to_string(),
+            seed,
+            trace_sha256: trace_sha256.to_string(),
+            checks,
+            extra: Some(extra),
+        }
     }
 
-    /// `pass` when no check found a violation, else `fail`.
+    /// Violations of invariants; a hypothesis's violations are findings and are counted apart.
+    pub fn violations(&self) -> usize {
+        self.checks
+            .iter()
+            .filter(|c| c.kind == INVARIANT)
+            .map(|c| c.violations.len())
+            .sum()
+    }
+
+    pub fn hypothesis_violations(&self) -> usize {
+        self.checks
+            .iter()
+            .filter(|c| c.kind == HYPOTHESIS)
+            .map(|c| c.violations.len())
+            .sum()
+    }
+
+    /// `pass` when no invariant check found a violation, else `fail`.
     pub fn verdict(&self) -> &'static str {
         if self.violations() == 0 {
             "pass"
@@ -580,13 +633,26 @@ impl InvariantReport {
 
     /// The summary a manifest records.
     pub fn summary(&self) -> Json {
-        Json::object([
-            ("checks", Json::int(self.checks.len() as u64)),
-            ("passed", Json::int(self.count("pass"))),
-            ("failed", Json::int(self.count("fail"))),
-            ("not_exercised", Json::int(self.count("not_exercised"))),
-            ("violations", Json::int(self.violations() as u64)),
-        ])
+        let mut summary = vec![
+            ("checks".to_string(), Json::int(self.checks.len() as u64)),
+            ("passed".to_string(), Json::int(self.count("pass"))),
+            ("failed".to_string(), Json::int(self.count("fail"))),
+            (
+                "not_exercised".to_string(),
+                Json::int(self.count("not_exercised")),
+            ),
+            (
+                "violations".to_string(),
+                Json::int(self.violations() as u64),
+            ),
+        ];
+        if self.extra.is_some() {
+            summary.push((
+                "hypothesis_violations".to_string(),
+                Json::int(self.hypothesis_violations() as u64),
+            ));
+        }
+        Json::Object(summary)
     }
 
     pub fn to_json(&self) -> Json {
@@ -594,8 +660,11 @@ impl InvariantReport {
             .checks
             .iter()
             .map(|check| {
-                Json::object([
-                    ("id", Json::str(check.id)),
+                let mut fields = vec![("id".to_string(), Json::str(check.id))];
+                if self.extra.is_some() {
+                    fields.push(("kind".to_string(), Json::str(check.kind)));
+                }
+                let Json::Object(rest) = Json::object([
                     ("title", Json::str(check.title)),
                     ("status", Json::str(check.status())),
                     ("observations", Json::int(check.observations)),
@@ -607,25 +676,42 @@ impl InvariantReport {
                         "violations",
                         Json::Array(check.violations.iter().map(violation_json).collect()),
                     ),
-                ])
+                ]) else {
+                    unreachable!("an object")
+                };
+                fields.extend(rest);
+                Json::Object(fields)
             })
             .collect();
-        Json::object([
-            ("schema", Json::str(SCHEMA)),
-            ("evidence_class", Json::str(EVIDENCE_CLASS)),
-            ("name", Json::str(&self.name)),
-            ("model", Json::str(&self.model)),
-            ("scenario", Json::str(&self.scenario)),
-            ("seed", Json::int(self.seed)),
-            ("trace_sha256", Json::str(&self.trace_sha256)),
-            ("verdict", Json::str(self.verdict())),
-            ("summary", self.summary()),
-            ("checks", Json::Array(checks)),
-            (
-                "limitations",
-                Json::Array(LIMITATIONS.iter().map(|s| Json::str(*s)).collect()),
-            ),
-        ])
+        let mut fields = vec![
+            ("schema".to_string(), Json::str(SCHEMA)),
+            ("evidence_class".to_string(), Json::str(EVIDENCE_CLASS)),
+            ("name".to_string(), Json::str(&self.name)),
+            ("model".to_string(), Json::str(&self.model)),
+        ];
+        if let Some(extra) = &self.extra {
+            fields.push(("model_source".to_string(), Json::str(&extra.model_source)));
+        }
+        fields.extend([
+            ("scenario".to_string(), Json::str(&self.scenario)),
+            ("seed".to_string(), Json::int(self.seed)),
+            ("trace_sha256".to_string(), Json::str(&self.trace_sha256)),
+            ("verdict".to_string(), Json::str(self.verdict())),
+            ("summary".to_string(), self.summary()),
+            ("checks".to_string(), Json::Array(checks)),
+        ]);
+        let limitations: Vec<&str> = match &self.extra {
+            Some(extra) => extra.limitations.clone(),
+            None => LIMITATIONS.to_vec(),
+        };
+        if let Some(extra) = &self.extra {
+            fields.push(("measurements".to_string(), extra.measurements.clone()));
+        }
+        fields.push((
+            "limitations".to_string(),
+            Json::Array(limitations.iter().map(|s| Json::str(*s)).collect()),
+        ));
+        Json::Object(fields)
     }
 }
 

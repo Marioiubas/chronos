@@ -86,8 +86,14 @@ a fresh container needs them cloned again. I2
 added the `scenario` module and `scenario FILE DIR`: a `chronos-scenario/1`
 JSON file runs one Raft run and writes its run file, `chronos-trace-json/1`
 lines, a `chronos-invariants/1` report, and a manifest `verify-evidence`
-checks; examples are in `rust/scenarios/`. **Next is I3**: the ComputeMesh
-1.2.1 model as the scenario file's second `model`, with its own ADR.
+checks; examples are in `rust/scenarios/`. I3
+([ADR-0047](../05-decisions/0047-computemesh-model.md),
+[EXP-0044](../06-experiments/EXP-0044-computemesh-model.md),
+[I3 journal](../07-journal/2026-12-20-i3-computemesh-model.md)) added
+`rust/src/computemesh/`: a scenario file with `"model": "computemesh-1.2.1"`
+runs a model of ComputeMesh 1.2.1 under faults, with 11 invariants that decide
+the exit status and hypotheses H1–H4 that are only reported. **Next is I4**:
+CodeProof acceptance reports, with its own ADR first.
 CI has a second job, `rust-port`; every recent GitHub run never started because of an account billing block, which the owner
 must clear (see the R3 journal). The Java
 project is unchanged and authoritative. Java checks need JDK 25 (Temurin); a

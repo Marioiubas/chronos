@@ -11,6 +11,7 @@ mod timeline;
 
 pub use cluster::ClusterShape;
 pub use metric::{Group, Metric};
+pub(crate) use plan::valid_name;
 pub use plan::{ExperimentPlan, RunSpec, Variation, DRIFT_COLUMN, MAX_SEEDS, SCHEMA};
 pub use run_metrics::{catch_up_ticks, far_messages, RunMetrics, ScenarioRun};
 pub use runner::{

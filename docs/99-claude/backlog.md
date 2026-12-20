@@ -357,7 +357,11 @@ plans record.
     CodeProof read from source.
   - [x] I2: `chronos-scenario/1` and JSON trace and invariant reports
     ([ADR-0046](../05-decisions/0046-scenario-interface-and-reports.md)).
-  - [ ] I3: ComputeMesh 1.2.1 model with its eleven invariants and faults.
+  - [x] I3: ComputeMesh 1.2.1 model with its eleven invariants and faults
+    ([ADR-0047](../05-decisions/0047-computemesh-model.md),
+    [EXP-0044](../06-experiments/EXP-0044-computemesh-model.md)). Worth testing
+    on the real code later (not Chronos work): a power cut with
+    `synchronous=NORMAL`, and a SIGKILL of a worker process with running tasks.
   - [ ] I4: CodeProof acceptance reports (schema 1.0.0, `observed`, unsealed)
     and regression contracts from saved counterexamples.
   - [ ] I5: bounded fault exploration, minimization, and a seeded fault

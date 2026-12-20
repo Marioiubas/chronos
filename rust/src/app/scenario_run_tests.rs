@@ -48,7 +48,7 @@ fn the_same_scenario_gives_the_same_bytes_and_its_run_file_replays() {
         second.report.to_json().pretty()
     );
     assert_eq!(first.report.verdict(), "pass");
-    let parsed = RunFile::parse(&first.run_file).unwrap();
+    let parsed = RunFile::parse(first.run_file.as_deref().unwrap()).unwrap();
     let replayed = parsed.replay().unwrap();
     assert!(parsed.matches(&replayed), "{}", parsed.compare(&replayed));
     assert_eq!(replayed.digest, first.trace_sha256);
@@ -59,7 +59,7 @@ fn the_json_trace_mirrors_the_text_trace_line_for_line() {
     let dir = scratch("mirror");
     let file = write(&dir, "prevote.json", PREVOTE);
     let outputs = execute(&open(&file).unwrap(), &Provenance::unknown()).unwrap();
-    let run = RunFile::parse(&outputs.run_file).unwrap();
+    let run = RunFile::parse(outputs.run_file.as_deref().unwrap()).unwrap();
     let text_trace = run.trace.unwrap();
     let lines: Vec<&str> = outputs.trace_json.lines().collect();
     let header = Json::parse(lines[0]).unwrap();
@@ -269,4 +269,69 @@ fn a_missing_script_or_an_unknown_scenario_is_refused_before_anything_runs() {
         }
     }
     assert!(!dir.join("out").exists());
+}
+
+const MESH: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/scenarios/computemesh-worker-crash.json"
+);
+
+#[test]
+fn a_computemesh_bundle_has_no_run_file_verifies_and_hypotheses_keep_exit_zero() {
+    let dir = scratch("mesh");
+    let build = provenance::current();
+    let opened = open(MESH).unwrap();
+    let provenance = Provenance::of_build(&build);
+    let first = execute(&opened, &provenance).unwrap();
+    let second = execute(&open(MESH).unwrap(), &provenance).unwrap();
+    assert!(first.run_file.is_none());
+    assert_eq!(first.trace_json, second.trace_json);
+    let written = run(&opened, dir.join("out").to_str().unwrap(), &build).unwrap();
+    assert_eq!(
+        written.status, 0,
+        "hypotheses do not change the exit status"
+    );
+    assert!(
+        written
+            .lines
+            .iter()
+            .any(|l| l.starts_with("# invariants: pass (11 checks")),
+        "{:?}",
+        written.lines
+    );
+    assert!(
+        written
+            .lines
+            .iter()
+            .any(|l| l.starts_with("# hypotheses: 1 of 4 failed")),
+        "{:?}",
+        written.lines
+    );
+    assert!(!dir.join("out/computemesh-worker-crash.run").exists());
+    let report = Json::parse(
+        &fs::read_to_string(dir.join("out/computemesh-worker-crash-invariants.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(report.get("verdict").unwrap().as_str(), Some("pass"));
+    assert_eq!(
+        report.get("model").unwrap().as_str(),
+        Some("computemesh-1.2.1")
+    );
+    let header = Json::parse(first.trace_json.lines().next().unwrap()).unwrap();
+    assert_eq!(
+        header.get("trace_sha256").unwrap().as_str(),
+        Some(first.trace_sha256.as_str())
+    );
+    let manifest = dir.join("out/computemesh-worker-crash-scenario-evidence.json");
+    let verdict = verify(&manifest, false).unwrap();
+    assert!(verdict.problems.is_empty(), "{:?}", verdict.problems);
+    // An edited report (here a hypothesis turned into an invariant) is noticed.
+    let path = dir.join("out/computemesh-worker-crash-invariants.json");
+    let text = fs::read_to_string(&path).unwrap().replacen(
+        r#""kind": "hypothesis""#,
+        r#""kind": "invariant""#,
+        4,
+    );
+    fs::write(&path, text).unwrap();
+    assert!(!verify(&manifest, false).unwrap().problems.is_empty());
 }

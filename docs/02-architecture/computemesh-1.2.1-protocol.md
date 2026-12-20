@@ -3,7 +3,7 @@ title: "ComputeMesh 1.2.1: the coordination protocol, as read for a Chronos mode
 type: reference
 status: draft
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-20
 tags: [chronos]
 ---
 
@@ -12,8 +12,10 @@ tags: [chronos]
 This note is the source record for the planned ComputeMesh model (I3,
 [ADR-0045](../05-decisions/0045-intelligenceos-reliability-engine.md)).
 
-- **Evidence class:** modeled behavior, read from source. Nothing here has
-  been simulated yet.
+- **Evidence class:** modeled behavior, read from source. I3 simulates it
+  ([ADR-0047](../05-decisions/0047-computemesh-model.md),
+  [EXP-0044](../06-experiments/EXP-0044-computemesh-model.md)); the model's
+  results are simulated results about the model, not about ComputeMesh's code.
 - **Source:** `github.com/Marioiubas/computemesh` at
   `4108eea9b005a4f7e371ad1a6b31079a436375e6` (v1.2.1), read-only, 2026-12-19.
   Paths are relative to that repository.

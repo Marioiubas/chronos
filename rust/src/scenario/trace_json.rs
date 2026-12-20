@@ -4,9 +4,8 @@
 //! delivered.
 
 use super::{kind_of, EVIDENCE_CLASS};
-use crate::consensus::Raft;
 use crate::evidence::Json;
-use crate::network::{trace_format, Message, TraceEvent};
+use crate::network::{trace_format, Message, Protocol, TraceEvent};
 
 pub const SCHEMA: &str = "chronos-trace-json/1";
 
@@ -21,7 +20,7 @@ pub struct Header<'a> {
 }
 
 /// The whole document: the header and one line per event, each line ending with a line break.
-pub fn lines(header: &Header, trace: &[TraceEvent<Raft>]) -> String {
+pub fn lines<P: Protocol>(header: &Header, trace: &[TraceEvent<P>]) -> String {
     let mut out = Json::object([
         ("schema", Json::str(SCHEMA)),
         ("trace_schema", Json::str(trace_format::SCHEMA)),
@@ -43,7 +42,7 @@ pub fn lines(header: &Header, trace: &[TraceEvent<Raft>]) -> String {
 }
 
 /// One event as a JSON object.
-pub fn event_json(seq: usize, event: &TraceEvent<Raft>) -> Json {
+pub fn event_json<P: Protocol>(seq: usize, event: &TraceEvent<P>) -> Json {
     let mut fields: Vec<(String, Json)> = Vec::new();
     let mut put = |key: &str, value: Json| fields.push((key.to_string(), value));
     put("seq", Json::int(seq as u64));

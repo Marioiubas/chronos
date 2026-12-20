@@ -153,7 +153,7 @@ The brief's "expired lease" becomes "a lease ended by session loss". Timed
 leases may be studied later as a separate, labeled design variant
 (ADR-0045, alternatives).
 
-### What the adapter will be (I3, planned)
+### What the adapter is (I3, done: [ADR-0047](docs/05-decisions/0047-computemesh-model.md))
 
 - A model of ComputeMesh 1.2.1 inside Chronos's engine.
 - The actors and messages are those above.
@@ -297,7 +297,7 @@ private and not changed from here.
 | P0 | Preserve reproducible traces and fixtures | all | **holding**: no Java fixture or dataset changed |
 | P0 | Fix Rust-port CI failures | I1 | **blocked on the owner**: billing; no test failure exists |
 | P1 | Versioned scenario and trace interfaces | I2 | **done** (implementation test; [ADR-0046](docs/05-decisions/0046-scenario-interface-and-reports.md)) |
-| P1 | ComputeMesh lease and coordinator model | I3 | planned |
+| P1 | ComputeMesh lease and coordinator model | I3 | **done** (simulated result about a model; [ADR-0047](docs/05-decisions/0047-computemesh-model.md), [EXP-0044](docs/06-experiments/EXP-0044-computemesh-model.md)) |
 | P1 | CodeProof invariant and evidence integration | I4 | planned |
 | P1 | Automated fault-schedule generation | I5 | planned |
 | P2 | Counterexample minimization; bounded exploration | I5 | planned |

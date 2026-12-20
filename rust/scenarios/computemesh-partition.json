@@ -1,0 +1,16 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "computemesh-partition",
+  "model": "computemesh-1.2.1",
+  "scenario": "worker-partition",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 3, "slots": 2, "task_ticks": "20-60"},
+  "horizon": 1200,
+  "workload": [{"at": 5, "submit": {"tasks": 6}}],
+  "faults": [
+    {"at": 40, "kind": "partition", "side": ["n2"]},
+    {"at": 240, "kind": "heal"}
+  ],
+  "description": "Modeled ComputeMesh 1.2.1: one worker cut off for 50 s of simulated time; its session is evicted and its tasks run again elsewhere."
+}

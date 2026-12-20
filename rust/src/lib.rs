@@ -3,6 +3,7 @@
 
 pub mod app;
 pub mod chart;
+pub mod computemesh;
 pub mod consensus;
 pub mod core;
 pub mod digest;

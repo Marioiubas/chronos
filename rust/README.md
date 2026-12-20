@@ -94,6 +94,24 @@ messages classified, never reworded), and a `chronos-evidence/1` manifest. Every
 one seeded run of the educational Raft: evidence, not proof, and not a measurement. This command is Rust's own; Java
 has none.
 
+## The ComputeMesh 1.2.1 model (IntelligenceOS I3)
+
+```sh
+rust/target/release/chronos scenario rust/scenarios/computemesh-partition.json build/m     # 0: invariants held
+rust/target/release/chronos scenario rust/scenarios/computemesh-worker-crash.json build/m  # 0, H4 fails (orphans)
+rust/target/release/chronos verify-evidence build/m
+cd rust && cargo test --release --lib exp_0044_sweep -- --ignored --nocapture        # EXP-0044's table
+```
+
+A scenario file with `"model": "computemesh-1.2.1"` runs a model of ComputeMesh 1.2.1's coordinator, scheduler,
+storage, and workers, as read from its source at `4108eea`
+([ADR-0047](../docs/05-decisions/0047-computemesh-model.md), `src/computemesh/`). It takes a `cluster` object, a
+`horizon`, a `workload`, and `faults` (crash, power loss, recover, partition, heal). Its report holds 11 invariants,
+which decide the exit status, and 4 hypotheses H1–H4, which are reported but do not change it, with measurements
+such as reruns and overlapping runs. It writes no run file. A ComputeMesh run is a simulated result about a model:
+it is not ComputeMesh's code, and nothing in it was measured on hardware
+([EXP-0044](../docs/06-experiments/EXP-0044-computemesh-model.md)).
+
 ## Render and the terminal laboratory (R28)
 
 ```sh

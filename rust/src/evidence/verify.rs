@@ -411,6 +411,8 @@ fn json_problems(
         .and_then(Json::as_array)
         .unwrap_or(&[])
         .iter()
+        // ADR-0047: a hypothesis's violations are reported but do not decide the verdict.
+        .filter(|check| check.get("kind").and_then(Json::as_str) != Some("hypothesis"))
         .map(|check| {
             check
                 .get("violations")
