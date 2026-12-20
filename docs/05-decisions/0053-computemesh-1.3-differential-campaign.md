@@ -445,6 +445,20 @@ scenarios show no discrepancy, and `cancel-then-worker-kill` shows the race §4.
 the abort arrived before the kill, so nothing was orphaned.
 [EXP-0054](../06-experiments/EXP-0054-computemesh-1.3-harness.md). macOS is not run.
 
+## E3 as built (2026-12-20)
+
+`compare` reads `chronos-observation/2`. Each run carries `exit_codes` (the exit status
+of `cmesh wait`, by job) and `harness_only` properties. The predicted exit code is
+derived at compare time from each predicted outcome, so prediction files do not change:
+0 when every task succeeded, 2 when the job finished otherwise, none while a task is
+pending or running. Harness-only properties get `not_modelled`, never `agree` and never a
+discrepancy; their failures are counted apart as candidate documentation divergences.
+A comparison that includes a `/2` file writes `chronos-differential/2`; one of `/1`
+files alone still writes `/1`. All 21 committed `/1` reports rebuild byte for byte.
+Hand-written fixtures give every verdict.
+[EXP-0055](../06-experiments/EXP-0055-computemesh-exit-code-not-modelled.md). No real
+observation is `/2` yet: the harness writes it from E4 on.
+
 ## Alternatives
 
 - **Compare rc.3 runs with the `computemesh-1.2.1` prediction.**

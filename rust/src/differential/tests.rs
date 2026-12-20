@@ -337,3 +337,204 @@ fn the_rc3_scenario_files_are_the_1_2_1_files_with_only_the_model_changed() {
         assert_eq!(s.version, crate::computemesh::Version::V1_3_0Rc3);
     }
 }
+
+fn v2() -> String {
+    with_sha(
+        &std::fs::read_to_string(format!("{DIR}/worker-kill-fixture-v2.json")).unwrap(),
+        &"a".repeat(64),
+    )
+}
+
+#[test]
+fn the_exit_code_follows_from_a_jobs_final_letters_as_cmesh_wait_reports_it() {
+    // ADR-0053 E3: 0 succeeded, 2 failed or cancelled; none while a task is pending or running; 1 never predicted.
+    for (letters, code) in [
+        ("SSS", Some(0)),
+        ("SSF", Some(2)),
+        ("CCC", Some(2)),
+        ("SFC", Some(2)),
+        ("SSR", None),
+        ("PSS", None),
+        ("", None),
+    ] {
+        assert_eq!(exit_code_of(letters), code, "{letters}");
+    }
+    assert_eq!(letters_of("1:SS 2:CF", 2), Some("CF"));
+    assert_eq!(letters_of("1:SS 2:CF", 3), None);
+    assert_eq!(letters_of("none", 1), None);
+}
+
+#[test]
+fn a_v2_observation_gives_exit_code_and_not_modelled_verdicts() {
+    let p = prediction("worker-kill", 20);
+    let o = Observation::parse(&v2()).unwrap();
+    assert_eq!(o.version, 2);
+    assert_eq!(o.runs[0].exit_codes, vec![(1, Some(0))]);
+    assert_eq!(o.runs[2].exit_codes, vec![(1, None)]);
+    let d = compare(&p, std::slice::from_ref(&o)).unwrap();
+    assert_eq!(d.version, 2);
+    let find = |run: u64, property: &str| {
+        d.verdicts
+            .iter()
+            .find(|v| v.run == run && v.property == property)
+            .unwrap()
+    };
+    assert_eq!(find(1, EXIT_CODE).verdict, "agree");
+    assert_eq!(find(1, EXIT_CODE).predicted, "job 1: 0");
+    assert_eq!(find(2, EXIT_CODE).verdict, "discrepancy");
+    assert_eq!(find(3, EXIT_CODE).verdict, "not_observable");
+    let s7 = find(1, "s7-no-health-check-descendants");
+    assert_eq!(
+        (s7.verdict, s7.kind.as_str()),
+        ("not_modelled", HARNESS_ONLY)
+    );
+    assert!(s7.predicted.starts_with("not modelled; documented: "));
+    // A harness-only failure is shown, but it is no discrepancy with the model: only run 2's exit code is.
+    assert_eq!(find(2, "s7-no-health-check-descendants").observed, "fail");
+    assert_eq!(d.discrepancies(), 1);
+    assert_eq!(d.harness_only_failures(), 1);
+    let json = d.to_json(
+        &p,
+        ("p.json", &"c".repeat(64)),
+        &[(o, "o.json".into(), "d".repeat(64))],
+    );
+    assert_eq!(
+        json.get("schema").and_then(Json::as_str),
+        Some(DIFFERENTIAL_2)
+    );
+    assert_eq!(
+        json.get("harness_only_failures").and_then(Json::as_int),
+        Some(1)
+    );
+    let summary = json.get("summary").unwrap();
+    let total: i128 = VERDICTS_2
+        .iter()
+        .map(|v| summary.get(v).and_then(Json::as_int).unwrap())
+        .sum();
+    assert_eq!(total as usize, d.verdicts.len());
+    assert_eq!(summary.get("not_modelled").and_then(Json::as_int), Some(2));
+    let limits = json.get("limitations").and_then(Json::as_array).unwrap();
+    assert_eq!(
+        limits.len(),
+        DIFFERENTIAL_LIMITATIONS.len() + DIFFERENTIAL_2_LIMITATIONS.len()
+    );
+}
+
+#[test]
+fn a_comparison_of_v1_files_alone_stays_v1() {
+    let p = prediction("worker-kill", 3);
+    let o = Observation::parse(&with_sha(&agree(), &"a".repeat(64))).unwrap();
+    assert_eq!(o.version, 1);
+    assert!(o
+        .runs
+        .iter()
+        .all(|r| r.exit_codes.is_empty() && r.harness_only.is_empty()));
+    let d = compare(&p, std::slice::from_ref(&o)).unwrap();
+    assert_eq!(d.version, 1);
+    let json = d.to_json(
+        &p,
+        ("p.json", &"c".repeat(64)),
+        &[(o.clone(), "o.json".into(), "d".repeat(64))],
+    );
+    let Some(Json::Object(summary)) = json.get("summary") else {
+        panic!("no summary")
+    };
+    assert_eq!(
+        summary.iter().map(|(k, _)| k.as_str()).collect::<Vec<_>>(),
+        VERDICTS
+    );
+    assert!(json.get("harness_only_failures").is_none());
+    // With a /2 file beside it, the whole report is /2.
+    let o2 = Observation::parse(&v2()).unwrap();
+    assert_eq!(compare(&p, &[o, o2]).unwrap().version, 2);
+}
+
+#[test]
+fn a_v2_observation_is_read_strictly() {
+    let text = v2();
+    assert!(Observation::parse(&text).is_ok());
+    for (from, to) in [
+        ("\"exit_codes\": {\"1\": 0}", "\"exit_codes\": {\"1\": 256}"),
+        ("\"exit_codes\": {\"1\": 0}", "\"exit_codes\": {\"1\": -1}"),
+        ("\"exit_codes\": {\"1\": 0}", "\"exit_codes\": {\"01\": 0}"),
+        ("\"exit_codes\": {\"1\": 0}", "\"exit_codes\": {\"0\": 0}"),
+        (
+            "\"exit_codes\": {\"1\": 0}",
+            "\"exit_codes\": {\"1\": \"0\"}",
+        ),
+        ("\"exit_codes\": {\"1\": 0}", "\"exit_codes\": [0]"),
+        ("\"exit_codes\": {\"1\": 0},", ""),
+        ("\"harness_only\": {}", "\"harness_only\": []"),
+        ("\"observed\": \"pass\"", "\"observed\": \"passed\""),
+        ("\"documented\": \"failure", "\"documentation\": \"failure"),
+        (
+            "\"s7-no-health-check-descendants\": {\n          \"documented\"",
+            "\"h4-no-orphans\": {\n          \"documented\"",
+        ),
+        ("chronos-observation/2", "chronos-observation/3"),
+    ] {
+        assert!(text.contains(from), "{from}");
+        let bad = text.replacen(from, to, 1);
+        assert!(
+            Observation::parse(&bad).is_err(),
+            "accepted after {from} -> {to}"
+        );
+    }
+    // The new keys belong to /2: a /1 file that carries them is refused.
+    let v1 = text.replacen("chronos-observation/2", "chronos-observation/1", 1);
+    assert!(Observation::parse(&v1)
+        .unwrap_err()
+        .to_string()
+        .contains("Unknown key"));
+}
+
+#[test]
+fn compare_refuses_an_exit_code_or_harness_only_property_it_cannot_place() {
+    let p = prediction("worker-kill", 3);
+    let refused = |text: &str| {
+        let o = Observation::parse(text).unwrap();
+        compare(&p, &[o]).unwrap_err().to_string()
+    };
+    assert!(
+        refused(&v2().replacen("{\"1\": 1}", "{\"2\": 1}", 1)).contains("no predicted outcome has")
+    );
+    assert!(refused(&v2().replacen(
+        "\"s7-no-health-check-descendants\"",
+        "\"i4-unique-leases\"",
+        1
+    ))
+    .contains("the model checks it"));
+}
+
+#[test]
+fn an_exit_code_the_outcomes_do_not_give_is_a_discrepancy() {
+    // The mutation check of ADR-0053's validation: the same observed code, against predictions whose outcomes give
+    // another code or none, is a discrepancy; against one that gives it among others, it agrees.
+    let base = prediction("worker-kill", 3);
+    let o = Observation::parse(&v2()).unwrap();
+    let verdict = |outcomes: &[&str]| {
+        let mut p = base.clone();
+        p.outcomes = outcomes.iter().map(|o| (o.to_string(), 1)).collect();
+        let d = compare(&p, std::slice::from_ref(&o)).unwrap();
+        let v = d
+            .verdicts
+            .iter()
+            .find(|v| v.run == 1 && v.property == EXIT_CODE)
+            .unwrap()
+            .clone();
+        (v.predicted, v.verdict)
+    };
+    assert_eq!(verdict(&["1:SSSSSSSSSSSS"]), ("job 1: 0".into(), "agree"));
+    assert_eq!(
+        verdict(&["1:SSSSSSSSSSSF"]),
+        ("job 1: 2".into(), "discrepancy")
+    );
+    assert_eq!(
+        verdict(&["1:SSSSSSSSSSSR"]),
+        ("job 1: unfinished".into(), "discrepancy")
+    );
+    assert_eq!(
+        verdict(&["1:SSSSSSSSSSSF", "1:SSSSSSSSSSSS"]),
+        ("job 1: 0 | 2".into(), "agree")
+    );
+}

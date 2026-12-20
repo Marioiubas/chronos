@@ -1,0 +1,56 @@
+# chronos-results/1 experiment=worker-kill runs=3 revision=9a91288d81113ca7cc2dfd61c99a0e0fd8bced0f tree=dirty sources=91cae0f4c8a4642b836a7a679b5ec5bdffb2a9f1a47e172a48de56247d2841e2 rust=1.97.0
+observation,run,property,kind,predicted,observed,verdict
+worker-kill-fixture-v2,1,outcome,outcome,1:SSSSSSSSSSSS,1:SSSSSSSSSSSS,agree
+worker-kill-fixture-v2,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+worker-kill-fixture-v2,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,1,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+worker-kill-fixture-v2,1,exit-code,exit-code,job 1: 0,job 1: 0,agree
+worker-kill-fixture-v2,1,s7-no-health-check-descendants,harness-only,"not modelled; documented: failure-semantics.md, Exec health checks (CM13-01): no process started by an exec health check outlives the check",pass,not_modelled
+worker-kill-fixture-v2,1,tasks_run,measurement,12..12,12,agree
+worker-kill-fixture-v2,2,outcome,outcome,1:SSSSSSSSSSSS,1:SSSSSSSSSSSS,agree
+worker-kill-fixture-v2,2,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,2,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,2,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,2,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,2,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,2,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,2,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,2,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,2,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,2,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,2,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,2,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,2,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,2,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,2,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,2,exit-code,exit-code,job 1: 0,job 1: 1,discrepancy
+worker-kill-fixture-v2,2,s7-no-health-check-descendants,harness-only,"not modelled; documented: failure-semantics.md, Exec health checks (CM13-01): no process started by an exec health check outlives the check",fail,not_modelled
+worker-kill-fixture-v2,3,outcome,outcome,1:SSSSSSSSSSSS,-,not_observable
+worker-kill-fixture-v2,3,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,3,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,3,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,3,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,3,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,3,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,3,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,3,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,3,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,3,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,3,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,3,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,3,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,3,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,3,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",not_observable,not_observable
+worker-kill-fixture-v2,3,exit-code,exit-code,job 1: 0,job 1: -,not_observable

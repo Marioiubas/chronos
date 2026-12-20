@@ -424,7 +424,8 @@ plans record.
     ([EXP-0053](../06-experiments/EXP-0053-computemesh-1.3-rc3-pin.md)). E2 done on Linux: draft pull
     request Marioiubas/computemesh#17
     ([EXP-0054](../06-experiments/EXP-0054-computemesh-1.3-harness.md)); macOS needs the owner's
-    host. E3 next.
+    host. E3 done: `chronos-observation/2` and `not_modelled`
+    ([EXP-0055](../06-experiments/EXP-0055-computemesh-exit-code-not-modelled.md)). E4 next.
 
 ## Open owner and course items
 

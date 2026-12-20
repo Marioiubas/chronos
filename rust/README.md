@@ -179,6 +179,9 @@ rust/target/release/chronos compare build/p/worker-kill-prediction.json OBSERVAT
 `compare` reads `chronos-observation/1` files that a harness outside Chronos wrote from real runs. It refuses another
 ComputeMesh revision or another scenario, and it gives each property of each run one verdict: `agree`, `reproduced`,
 `discrepancy`, `not_observable`, or `not_exercised`. It exits 1 when there is a discrepancy and 2 for a refused file.
+`chronos-observation/2` (ADR-0053 E3) adds each run's `exit_codes`, compared as an `exit-code` property derived from
+the predicted outcomes, and `harness_only` properties, which get `not_modelled`; a comparison with a `/2` file writes
+`chronos-differential/2`, and one of `/1` files alone stays `/1`.
 
 Chronos starts no process and opens no socket.
 
@@ -186,7 +189,7 @@ Chronos starts no process and opens no socket.
   Marioiubas/computemesh#16, and it writes the observation files.
 - **Its first run** is in [EXP-0048](../docs/06-experiments/EXP-0048-computemesh-differential-smoke.md), with the data
   in `docs/06-experiments/data/exp-0048/`.
-- **The two `worker-kill-fixture-*.json` files** in `differential/` are hand-written fixtures. They are labelled as
+- **The three `worker-kill-fixture-*.json` files** in `differential/` are hand-written fixtures. They are labelled as
   such and are about nothing real.
 
 ## Render and the terminal laboratory (R28)

@@ -279,12 +279,23 @@ pub fn compare(
     lines.push(format!(
         "# {} verdicts over {observed_runs} observed runs: {}",
         differential.verdicts.len(),
-        differential::VERDICTS
+        differential
+            .verdict_names()
             .iter()
             .map(|v| format!("{} {v}", differential.count(v)))
             .collect::<Vec<_>>()
             .join(", ")
     ));
+    for v in differential
+        .verdicts
+        .iter()
+        .filter(|v| v.verdict == "not_modelled" && v.observed == "fail")
+    {
+        lines.push(format!(
+            "# {} run {}: {} failed against the documentation, not the model ({})",
+            v.observation, v.run, v.property, v.predicted
+        ));
+    }
     let fixtures = plain
         .iter()
         .filter(|o| o.evidence_class == differential::FIXTURE_CLASS)

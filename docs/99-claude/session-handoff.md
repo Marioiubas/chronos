@@ -32,7 +32,12 @@ predictions name `101532e`.
 **E2 is done on Linux** ([EXP-0054](../06-experiments/EXP-0054-computemesh-1.3-harness.md)):
 the harness reads `computemesh.cli/v1` on draft pull request Marioiubas/computemesh#17
 (`5e241f1`), which this session watches; one run per scenario names `101532e`. Its
-`test (macos-latest)` failure is a `src/` unit test that fails at `101532e` too. E3 is next.
+`test (macos-latest)` failure is a `src/` unit test that fails at `101532e` too.
+
+**E3 is done** ([EXP-0055](../06-experiments/EXP-0055-computemesh-exit-code-not-modelled.md)):
+`chronos-observation/2` adds `exit_codes` and `harness_only`, and `compare` answers them
+with an `exit-code` property and `not_modelled` in `chronos-differential/2`. `/1`
+outputs are unchanged byte for byte. E4, services in the model, is next.
 
 - The pin stays 1.3.0-rc.3 (`101532e`). rc.4 (`98e8036`) exists, unreviewed: it
   adds `97c4198`, which counts every replica restart (D-1, D-2). Pinning it is the

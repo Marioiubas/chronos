@@ -20,7 +20,10 @@ The scenario files are the first scenario families of
 
 `chronos predict FILE DIR` turns one into a `chronos-prediction/1` file.
 
-The two `worker-kill-fixture-*.json` files are **hand-written fixtures**, and no process ran to produce them. Their
+`worker-kill-fixture-v2.json` is a `chronos-observation/2` fixture (ADR-0053 E3). It adds each run's `exit_codes`
+(the exit status of `cmesh wait`, by job) and `harness_only` properties, which `compare` answers with `not_modelled`.
+
+The three `worker-kill-fixture-*.json` files are **hand-written fixtures**, and no process ran to produce them. Their
 `evidence_class` says `fixture (hand-written, no real run)`. They exist so that `compare` can be tested on every verdict
 without a real run. They say nothing about ComputeMesh. Real observations come from the harness in ComputeMesh's tree
 (`tests/differential/`, a draft pull request). Its first run is EXP-0048, with the data in

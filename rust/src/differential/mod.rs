@@ -15,7 +15,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub const PREDICTION: &str = "chronos-prediction/1";
 pub const OBSERVATION: &str = "chronos-observation/1";
+/// ADR-0053 E3: `/1` plus each run's `exit_codes` and `harness_only` properties. `/1` files are read as before.
+pub const OBSERVATION_2: &str = "chronos-observation/2";
 pub const DIFFERENTIAL: &str = "chronos-differential/1";
+/// Written when any observation compared is `/2`; a comparison of `/1` files alone stays `/1`, byte for byte.
+pub const DIFFERENTIAL_2: &str = "chronos-differential/2";
 /// What a prediction is (ADR-0045 §3).
 pub const PREDICTED_CLASS: &str = "simulated result";
 /// What an observation is (ADR-0052 §6): a local run of ComputeMesh is an implementation test, never a production
@@ -29,6 +33,10 @@ pub const DEFAULT_RUNS: u64 = 20;
 pub const MAX_RUNS: u64 = 1000;
 /// The pseudo-property that compares a run's final job statuses.
 pub const OUTCOME: &str = "outcome";
+/// ADR-0053 E3: the pseudo-property that compares the exit status of `cmesh wait` on a job.
+pub const EXIT_CODE: &str = "exit-code";
+/// The kind of a harness-only property's verdict.
+pub const HARNESS_ONLY: &str = "harness-only";
 
 pub const VERDICTS: [&str; 5] = [
     "agree",
@@ -36,6 +44,17 @@ pub const VERDICTS: [&str; 5] = [
     "discrepancy",
     "not_observable",
     "not_exercised",
+];
+
+/// `chronos-differential/2`'s verdicts: `/1`'s and `not_modelled`, a harness-only property observed against the
+/// documentation (ADR-0053 §4.4). It is never `agree` and never counts as a discrepancy.
+pub const VERDICTS_2: [&str; 6] = [
+    "agree",
+    "reproduced",
+    "discrepancy",
+    "not_observable",
+    "not_exercised",
+    "not_modelled",
 ];
 
 pub const PREDICTION_LIMITATIONS: [&str; 4] = [
@@ -53,6 +72,35 @@ pub const DIFFERENTIAL_LIMITATIONS: [&str; 4] = [
     "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or \
      a real defect; it is not by itself a finding about ComputeMesh.",
 ];
+
+/// `chronos-differential/2` adds these to [`DIFFERENTIAL_LIMITATIONS`].
+pub const DIFFERENTIAL_2_LIMITATIONS: [&str; 2] = [
+    "A not_modelled verdict compares a harness-only property with ComputeMesh's documentation, not with the model: \
+     the model says nothing about it, and its pass is not agreement.",
+    "The predicted exit-code of a job is derived from each predicted outcome as cmesh wait reports it: 0 when every \
+     task succeeded, 2 when the job finished otherwise; an outcome with a task pending or running predicts none.",
+];
+
+/// The exit status `cmesh wait` gives a job whose tasks end in `letters` (ADR-0053 §2): `None` while a task is
+/// pending or running, 0 when every task succeeded, 2 when the job failed or was cancelled. 1 (an error) is never
+/// predicted.
+pub fn exit_code_of(letters: &str) -> Option<i64> {
+    if letters.is_empty() || letters.chars().any(|c| c == 'P' || c == 'R') {
+        None
+    } else if letters.chars().all(|c| c == 'S') {
+        Some(0)
+    } else {
+        Some(2)
+    }
+}
+
+/// A job's letters in an outcome such as `1:SSF 2:CC`.
+fn letters_of(outcome: &str, job: u64) -> Option<&str> {
+    outcome.split(' ').find_map(|part| {
+        let (j, letters) = part.split_once(':')?;
+        (j.parse::<u64>().ok()? == job).then_some(letters)
+    })
+}
 
 /// The final status of each task, as `JOB:LETTERS` in job order (`none` without jobs), rebuilt from the notes alone:
 /// a start forgets everything but what it restores, a cancel turns a job's unfinished tasks `C` as the client's view
@@ -569,11 +617,27 @@ pub struct ObservedRun {
     pub outcome: Option<String>,
     pub properties: Vec<(String, String)>,
     pub measurements: Vec<(String, i128)>,
+    /// `/2` only: `(job, exit status of cmesh wait)`, `None` when the harness could not see it.
+    pub exit_codes: Vec<(u64, Option<i64>)>,
+    /// `/2` only: properties the model does not cover, observed against the documentation.
+    pub harness_only: Vec<HarnessOnly>,
+}
+
+/// A property only the harness checks (ADR-0053 §4.4), such as s7: what the documentation says and what was seen.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HarnessOnly {
+    pub id: String,
+    /// Where the documentation states the behaviour, and what it states.
+    pub documented: String,
+    /// One of [`OBSERVED_STATUSES`].
+    pub observed: String,
 }
 
 /// An observation file, read strictly.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Observation {
+    /// 1 or 2: the schema the file named.
+    pub version: u8,
     /// [`OBSERVED_CLASS`] or [`FIXTURE_CLASS`].
     pub evidence_class: &'static str,
     pub name: String,
@@ -607,7 +671,15 @@ impl Observation {
                 "volatile",
             ],
         )?;
-        top.konst("schema", OBSERVATION)?;
+        let version = match top.get("schema")?.as_str() {
+            Some(OBSERVATION) => 1,
+            Some(OBSERVATION_2) => 2,
+            _ => {
+                return argument(format!(
+                    "an observation.schema must be {OBSERVATION} or {OBSERVATION_2}"
+                ))
+            }
+        };
         let evidence_class = match top.get("evidence_class")?.as_str() {
             Some(OBSERVED_CLASS) => OBSERVED_CLASS,
             Some(FIXTURE_CLASS) => FIXTURE_CLASS,
@@ -649,11 +721,19 @@ impl Observation {
         }
         let mut runs: Vec<ObservedRun> = Vec::new();
         for r in top.array("runs")? {
-            let f = Fields::of(
-                r,
-                "a run",
-                &["run", "outcome", "properties", "measurements"],
-            )?;
+            let keys: &[&str] = if version == 1 {
+                &["run", "outcome", "properties", "measurements"]
+            } else {
+                &[
+                    "run",
+                    "outcome",
+                    "properties",
+                    "measurements",
+                    "exit_codes",
+                    "harness_only",
+                ]
+            };
+            let f = Fields::of(r, "a run", keys)?;
             let run = f.count("run")?;
             if run == 0 || runs.iter().any(|o| o.run == run) {
                 return argument(format!("Run {run} is not a unique number from 1"));
@@ -695,17 +775,75 @@ impl Observation {
                     _ => return argument(format!("Run {run}'s measurement {m} is not a count")),
                 }
             }
+            let (mut exit_codes, mut harness_only) = (Vec::new(), Vec::new());
+            if version == 2 {
+                let Json::Object(codes) = f.get("exit_codes")? else {
+                    return argument(format!("Run {run}'s exit_codes are not an object"));
+                };
+                for (job, code) in codes {
+                    let job = match job.parse::<u64>() {
+                        Ok(j) if j > 0 && j.to_string() == *job => j,
+                        _ => {
+                            return argument(format!(
+                                "Run {run}'s exit_codes key {job:?} is not a job number"
+                            ))
+                        }
+                    };
+                    let code = match code {
+                        Json::Null => None,
+                        c => match c.as_int() {
+                            Some(n) if (0..=255).contains(&n) => Some(n as i64),
+                            _ => {
+                                return argument(format!(
+                                    "Run {run}'s exit code of job {job} is neither 0..=255 nor null"
+                                ))
+                            }
+                        },
+                    };
+                    exit_codes.push((job, code));
+                }
+                let Json::Object(only) = f.get("harness_only")? else {
+                    return argument(format!("Run {run}'s harness_only is not an object"));
+                };
+                for (id, entry) in only {
+                    if !ident(id) || properties.iter().any(|(p, _)| p == id) {
+                        return argument(format!(
+                            "Run {run}'s harness-only property {id:?} is not a plain identifier of its own"
+                        ));
+                    }
+                    let e = Fields::of(
+                        entry,
+                        "a harness-only property",
+                        &["documented", "observed"],
+                    )?;
+                    let observed = e.string("observed")?;
+                    if !OBSERVED_STATUSES.contains(&observed.as_str()) {
+                        return argument(format!(
+                            "Run {run}'s harness-only property {id} is not one of {}",
+                            OBSERVED_STATUSES.join(", ")
+                        ));
+                    }
+                    harness_only.push(HarnessOnly {
+                        id: id.clone(),
+                        documented: e.string("documented")?,
+                        observed,
+                    });
+                }
+            }
             runs.push(ObservedRun {
                 run,
                 outcome,
                 properties,
                 measurements,
+                exit_codes,
+                harness_only,
             });
         }
         if runs.is_empty() {
             return argument("An observation holds at least one run");
         }
         Ok(Observation {
+            version,
             evidence_class,
             name,
             system: "computemesh".into(),
@@ -727,7 +865,7 @@ pub struct Verdict {
     pub observation: String,
     pub run: u64,
     pub property: String,
-    /// `outcome`, `invariant`, `hypothesis`, or `measurement`.
+    /// `outcome`, `invariant`, `hypothesis`, `measurement`, `exit-code` or `harness-only`.
     pub kind: String,
     pub predicted: String,
     pub observed: String,
@@ -749,6 +887,8 @@ pub fn property_verdict(predicted: &PredictedProperty, observed: &str) -> &'stat
 /// The comparison of one prediction with one or more observations.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Differential {
+    /// 2 when any observation compared was `/2`, else 1: the report's schema.
+    pub version: u8,
     pub verdicts: Vec<Verdict>,
 }
 
@@ -833,6 +973,55 @@ pub fn compare(prediction: &Prediction, observations: &[Observation]) -> Result<
                     property_verdict(p, observed),
                 );
             }
+            for (job, code) in &run.exit_codes {
+                if !prediction
+                    .outcomes
+                    .iter()
+                    .any(|(o, _)| letters_of(o, *job).is_some())
+                {
+                    return argument(format!(
+                        "The observation {} reports the exit code of a job {job} no predicted outcome has",
+                        observation.name
+                    ));
+                }
+                let predicted: BTreeSet<Option<i64>> = prediction
+                    .outcomes
+                    .iter()
+                    .map(|(o, _)| letters_of(o, *job).and_then(exit_code_of))
+                    .collect();
+                let shown = predicted
+                    .iter()
+                    .map(|c| c.map_or("unfinished".to_string(), |c| c.to_string()))
+                    .collect::<Vec<_>>()
+                    .join(" | ");
+                let (observed, v) = match code {
+                    None => ("-".to_string(), "not_observable"),
+                    Some(c) if predicted.contains(&Some(*c)) => (c.to_string(), "agree"),
+                    Some(c) => (c.to_string(), "discrepancy"),
+                };
+                verdict(
+                    EXIT_CODE,
+                    EXIT_CODE,
+                    format!("job {job}: {shown}"),
+                    format!("job {job}: {observed}"),
+                    v,
+                );
+            }
+            for h in &run.harness_only {
+                if prediction.property(&h.id).is_some() {
+                    return argument(format!(
+                        "The observation {} calls {} harness-only, but the model checks it",
+                        observation.name, h.id
+                    ));
+                }
+                verdict(
+                    &h.id,
+                    HARNESS_ONLY,
+                    format!("not modelled; documented: {}", h.documented),
+                    h.observed.clone(),
+                    "not_modelled",
+                );
+            }
             for (name, value) in &run.measurements {
                 let Some((min, max)) = measured.get(name.as_str()) else {
                     return argument(format!(
@@ -855,7 +1044,8 @@ pub fn compare(prediction: &Prediction, observations: &[Observation]) -> Result<
             }
         }
     }
-    Ok(Differential { verdicts })
+    let version = observations.iter().map(|o| o.version).max().unwrap_or(1);
+    Ok(Differential { version, verdicts })
 }
 
 impl Differential {
@@ -868,6 +1058,24 @@ impl Differential {
 
     pub fn discrepancies(&self) -> usize {
         self.count("discrepancy")
+    }
+
+    /// The verdicts this report's schema knows.
+    pub fn verdict_names(&self) -> &'static [&'static str] {
+        if self.version == 2 {
+            &VERDICTS_2
+        } else {
+            &VERDICTS
+        }
+    }
+
+    /// Harness-only properties observed to fail: candidates for a documentation divergence (ADR-0053 kind 5), not
+    /// discrepancies with the model.
+    pub fn harness_only_failures(&self) -> usize {
+        self.verdicts
+            .iter()
+            .filter(|v| v.verdict == "not_modelled" && v.observed == "fail")
+            .count()
     }
 
     pub fn table(&self) -> Result<ResultTable> {
@@ -902,7 +1110,7 @@ impl Differential {
 
     pub fn summary(&self) -> Json {
         Json::Object(
-            VERDICTS
+            self.verdict_names()
                 .iter()
                 .map(|v| (v.to_string(), Json::int(self.count(v) as u64)))
                 .collect(),
@@ -915,8 +1123,12 @@ impl Differential {
         prediction_file: (&str, &str),
         observations: &[(Observation, String, String)],
     ) -> Json {
-        Json::object([
-            ("schema", Json::str(DIFFERENTIAL)),
+        let v2 = self.version == 2;
+        let mut fields = vec![
+            (
+                "schema",
+                Json::str(if v2 { DIFFERENTIAL_2 } else { DIFFERENTIAL }),
+            ),
             ("evidence_class", Json::str(COMPARED_CLASS)),
             ("name", Json::str(&prediction.name)),
             ("model", Json::str(&prediction.model)),
@@ -956,35 +1168,49 @@ impl Differential {
             ),
             ("summary", self.summary()),
             ("discrepancies", Json::int(self.discrepancies() as u64)),
-            (
-                "verdicts",
-                Json::Array(
-                    self.verdicts
-                        .iter()
-                        .map(|v| {
-                            Json::object([
-                                ("observation", Json::str(&v.observation)),
-                                ("run", Json::int(v.run)),
-                                ("property", Json::str(&v.property)),
-                                ("kind", Json::str(&v.kind)),
-                                ("predicted", Json::str(&v.predicted)),
-                                ("observed", Json::str(&v.observed)),
-                                ("verdict", Json::str(v.verdict)),
-                            ])
-                        })
-                        .collect(),
-                ),
+        ];
+        if v2 {
+            fields.push((
+                "harness_only_failures",
+                Json::int(self.harness_only_failures() as u64),
+            ));
+        }
+        fields.push((
+            "verdicts",
+            Json::Array(
+                self.verdicts
+                    .iter()
+                    .map(|v| {
+                        Json::object([
+                            ("observation", Json::str(&v.observation)),
+                            ("run", Json::int(v.run)),
+                            ("property", Json::str(&v.property)),
+                            ("kind", Json::str(&v.kind)),
+                            ("predicted", Json::str(&v.predicted)),
+                            ("observed", Json::str(&v.observed)),
+                            ("verdict", Json::str(v.verdict)),
+                        ])
+                    })
+                    .collect(),
             ),
-            (
-                "limitations",
-                Json::Array(
-                    DIFFERENTIAL_LIMITATIONS
-                        .iter()
-                        .map(|s| Json::str(*s))
-                        .collect(),
-                ),
+        ));
+        let extra: &[&str] = if v2 { &DIFFERENTIAL_2_LIMITATIONS } else { &[] };
+        fields.push((
+            "limitations",
+            Json::Array(
+                DIFFERENTIAL_LIMITATIONS
+                    .iter()
+                    .chain(extra)
+                    .map(|s| Json::str(*s))
+                    .collect(),
             ),
-        ])
+        ));
+        Json::Object(
+            fields
+                .into_iter()
+                .map(|(k, v)| (k.to_string(), v))
+                .collect(),
+        )
     }
 }
 

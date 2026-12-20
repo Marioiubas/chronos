@@ -1,0 +1,47 @@
+{
+  "schema": "chronos-observation/2",
+  "evidence_class": "fixture (hand-written, no real run)",
+  "name": "worker-kill-fixture-v2",
+  "system": {"name": "computemesh", "revision": "4108eea9b005a4f7e371ad1a6b31079a436375e6"},
+  "harness": {"name": "hand-written-fixture", "revision": "none"},
+  "scenario": {"file": "worker-kill.json", "sha256": "97b2fb4e6ae6d7b44fa67b6e55e1e4339d0e1f69d483c037b0a3752616801c0a"},
+  "time_mapping": "none: a hand-written fixture for ADR-0053 E3's tests; no process ran",
+  "injected": ["none: the SIGKILL of worker n3 is only described, never performed"],
+  "runs": [
+    {
+      "run": 1,
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {"i3-fenced-results": "pass", "h4-no-orphans": "fail"},
+      "measurements": {"tasks_run": 12},
+      "exit_codes": {"1": 0},
+      "harness_only": {
+        "s7-no-health-check-descendants": {
+          "documented": "failure-semantics.md, Exec health checks (CM13-01): no process started by an exec health check outlives the check",
+          "observed": "pass"
+        }
+      }
+    },
+    {
+      "run": 2,
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {},
+      "measurements": {},
+      "exit_codes": {"1": 1},
+      "harness_only": {
+        "s7-no-health-check-descendants": {
+          "documented": "failure-semantics.md, Exec health checks (CM13-01): no process started by an exec health check outlives the check",
+          "observed": "fail"
+        }
+      }
+    },
+    {
+      "run": 3,
+      "outcome": null,
+      "properties": {},
+      "measurements": {},
+      "exit_codes": {"1": null},
+      "harness_only": {}
+    }
+  ],
+  "volatile": {"note": "Nothing here was observed. Run 1 gives every agreeing verdict, run 2 an exit-code discrepancy and a harness-only failure, run 3 an exit code the harness could not see."}
+}
