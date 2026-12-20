@@ -69,3 +69,14 @@ proposal, added two cheap first scenarios with a test, and stopped there.
 ## Next
 
 The owner's answers to ADR-0053's questions. E1 starts only after that.
+
+## Later the same day: accepted, and E1
+
+The owner accepted ADR-0053. E1 pinned `computemesh-1.3.0-rc.3`. Reading the
+diff `4108eea..101532e` in the seven files the model cites found no batch
+change: every new branch in `scheduler.rs`, `worker.rs` and `coordinator.rs`
+needs a service or a non-native isolation. So the pin is a name and a source
+over the same rules, and a test shows all seven batch scenarios predict the
+same bytes under both names once the pin is put back. A second test shows
+`compare` refusing a 1.2.1 observation against an rc.3 prediction. No
+committed output changed.

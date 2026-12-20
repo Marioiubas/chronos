@@ -131,7 +131,7 @@ fn execute_mesh(scenario: &CmScenario) -> Result<Outputs> {
     let trace_json = trace_json::lines(
         &trace_json::Header {
             name: &scenario.name,
-            model: crate::computemesh::MODEL,
+            model: scenario.pin.name,
             seed: scenario.seed,
             trace_sha256: &run.trace_sha256,
             trace_lines: run.trace_lines,
@@ -283,7 +283,7 @@ fn identity(opened: &Opened) -> Json {
                 ("resolved", scenario.resolved()),
                 (
                     "model_source",
-                    Json::str(crate::computemesh::MODEL_SOURCE),
+                    Json::str(scenario.pin.source),
                 ),
                 (
                     "randomness",

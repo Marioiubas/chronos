@@ -4,7 +4,7 @@
 use super::check::{self, Down};
 use super::coordinator::CoordinatorNode;
 use super::worker::WorkerNode;
-use super::{Body, ComputeMesh, Config, COORDINATOR, MODEL, MODEL_SOURCE};
+use super::{Body, ComputeMesh, Config, Pin, COORDINATOR};
 use crate::core::{NodeId, SimTime};
 use crate::digest::sha256;
 use crate::error::{argument, Result};
@@ -119,6 +119,8 @@ fn fault_json(at: i64, kind: &str, node: Option<NodeId>) -> Json {
 /// A ComputeMesh scenario, read and checked.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CmScenario {
+    /// The revision the file's `model` names.
+    pub pin: Pin,
     pub name: String,
     pub scenario: String,
     pub seed: i64,
@@ -132,15 +134,20 @@ pub struct CmScenario {
 }
 
 impl CmScenario {
-    /// Reads the object of a `chronos-scenario/1` file whose model is `computemesh-1.2.1`.
+    /// Reads the object of a `chronos-scenario/1` file whose model is a ComputeMesh pin.
     pub fn from_json(json: &Json) -> Result<CmScenario> {
         let Json::Object(fields) = json else {
             return argument(format!("A {SCHEMA} file is one JSON object"));
         };
+        let model = text(json, "model")?;
+        let Some(pin) = super::pin(&model) else {
+            return argument(format!("{model} is not a ComputeMesh model"));
+        };
+        let model = pin.name;
         for (key, _) in fields {
             if !KEYS.contains(&key.as_str()) {
                 return argument(format!(
-                    "Unknown key {key} in a {MODEL} scenario; the keys are {}",
+                    "Unknown key {key} in a {model} scenario; the keys are {}",
                     KEYS.join(", ")
                 ));
             }
@@ -171,7 +178,7 @@ impl CmScenario {
         };
         for (key, _) in condition_fields {
             if key == "drift" {
-                return argument(format!("The {MODEL} model takes no drift"));
+                return argument(format!("The {model} model takes no drift"));
             }
             if key != "jitter" && key != "loss" {
                 return argument(format!(
@@ -182,7 +189,7 @@ impl CmScenario {
         let jitter = int(conditions, "jitter")?;
         let loss = int(conditions, "loss")?;
         NetworkConditions::seeded(seed, jitter, i32::try_from(loss).unwrap_or(-1))?;
-        let config = cluster(json.get("cluster"))?;
+        let config = cluster(json.get("cluster"), model)?;
         let horizon = match json.get("horizon") {
             None => DEFAULT_HORIZON,
             Some(_) => int(json, "horizon")?,
@@ -215,6 +222,7 @@ impl CmScenario {
             Some(_) => return argument("description must be text or null"),
         };
         Ok(CmScenario {
+            pin,
             name,
             scenario,
             seed,
@@ -256,7 +264,7 @@ impl CmScenario {
             .collect();
         Json::object([
             ("name", Json::str(&self.name)),
-            ("model", Json::str(MODEL)),
+            ("model", Json::str(self.pin.name)),
             ("scenario", Json::str(&self.scenario)),
             ("seed", Json::int(self.seed)),
             (
@@ -373,13 +381,13 @@ fn ranged(json: &Json, key: &str, low: i64, high: i64) -> Result<i64> {
     Ok(value)
 }
 
-fn cluster(json: Option<&Json>) -> Result<Config> {
+fn cluster(json: Option<&Json>, model: &str) -> Result<Config> {
     let mut config = Config::default();
     let Some(json) = json else {
         return Ok(config);
     };
     let Json::Object(fields) = json else {
-        return argument(format!("cluster must be an object for the {MODEL} model"));
+        return argument(format!("cluster must be an object for the {model} model"));
     };
     for (key, _) in fields {
         if !CLUSTER_KEYS.contains(&key.as_str()) {
@@ -650,13 +658,13 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
     let checked = check::check(network.trace(), &scenario.downs(), scenario.horizon);
     let report = InvariantReport::from_checks(
         &scenario.name,
-        MODEL,
+        scenario.pin.name,
         &scenario.scenario,
         scenario.seed,
         &trace_sha256,
         checked.checks,
         ModelExtra {
-            model_source: MODEL_SOURCE.to_string(),
+            model_source: scenario.pin.source.to_string(),
             limitations: LIMITATIONS.to_vec(),
             measurements: checked.measurements,
         },

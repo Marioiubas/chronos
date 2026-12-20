@@ -412,11 +412,14 @@ plans record.
     repeats `CMESH_ATTEMPT` is the ComputeMesh owner's call.
   - [ ] A differential campaign against ComputeMesh 1.3.0-rc.3
     ([ADR-0053](../05-decisions/0053-computemesh-1.3-differential-campaign.md),
-    proposed, on branch `proposed/computemesh-1.3-differential`): E1 the rc.3
-    pin, E2 the harness on rc.3 (a new ComputeMesh draft pull request), E3 an
+    accepted 2026-12-20, on branch `proposed/computemesh-1.3-differential`):
+    E1 the rc.3 pin (done), E2 the harness on rc.3 (a new ComputeMesh draft pull request), E3 an
     exit-code property and `not_modelled`, E4 services in the model, E5 the
     campaign on macOS and Linux, E6 triage. Two batch scenarios and a test are
-    on the branch. Waiting on the owner's answers to its five questions.
+    on the branch. E2 waits on the owner's answers to Q1 and Q2.
+    - [x] E1: `computemesh-1.3.0-rc.3` pinned, sharing the batch rules after a
+      recorded reading of `v1.2.1..101532e`; all seven batch scenarios predict
+      as under 1.2.1, and an rc.3 prediction refuses a 1.2.1 observation.
 
 ## Open owner and course items
 

@@ -10,8 +10,12 @@ The scenario files are the first scenario families of
 | `stale-partition.json` | stale leases |
 | `publish-restart.json` | artifact publication |
 | `worker-stop.json` | worker loss (D3): a frozen worker, `SIGSTOP` then `SIGCONT` in the real run. The model has no pause and models it as a partition of the worker. Unlike a partitioned worker, a frozen one runs no timer of its own. |
-| `worker-loss-bound.json` | worker loss, proposed ([ADR-0053](../../docs/05-decisions/0053-computemesh-1.3-differential-campaign.md)): the only worker is killed five times while it runs the one task; the task fails at the 5-loss bound. |
-| `cancel-then-worker-kill.json` | cancellation crossed with worker loss, proposed (ADR-0053): a worker is killed one tick after the cancel; nothing is requeued. |
+| `worker-loss-bound.json` | worker loss ([ADR-0053](../../docs/05-decisions/0053-computemesh-1.3-differential-campaign.md)): the only worker is killed five times while it runs the one task; the task fails at the 5-loss bound. |
+| `cancel-then-worker-kill.json` | cancellation crossed with worker loss (ADR-0053): a worker is killed one tick after the cancel; nothing is requeued. |
+
+Every file names the model `computemesh-1.2.1`. For a prediction of ComputeMesh 1.3.0-rc.3, copy the file with
+`"model": "computemesh-1.3.0-rc.3"` (ADR-0053 E1): the batch rules are the same, and the prediction then carries
+rc.3's revision, so `compare` accepts only observations of `101532e`.
 
 `chronos predict FILE DIR` turns one into a `chronos-prediction/1` file.
 

@@ -6,8 +6,13 @@ use crate::evidence::Json;
 use crate::experiment::{ExperimentPlan, SCHEMA as PLAN_SCHEMA};
 
 pub const SCHEMA: &str = "chronos-scenario/1";
-/// The models this build knows: the educational Raft, and the ComputeMesh 1.2.1 model of ADR-0047.
-pub const MODELS: [&str; 2] = ["raft", crate::computemesh::MODEL];
+/// The models this build knows: the educational Raft, the ComputeMesh 1.2.1 model of ADR-0047, and its 1.3.0-rc.3 pin
+/// (ADR-0053 E1).
+pub const MODELS: [&str; 3] = [
+    "raft",
+    crate::computemesh::V1_2_1.name,
+    crate::computemesh::V1_3_0_RC3.name,
+];
 const KEYS: [&str; 8] = [
     "schema",
     "name",
@@ -158,7 +163,7 @@ impl Scenario {
     pub fn parse(text: &str) -> Result<Scenario> {
         let json = Json::parse(text)?;
         match json.get("model") {
-            Some(Json::Str(model)) if model == crate::computemesh::MODEL => Ok(
+            Some(Json::Str(model)) if crate::computemesh::pin(model).is_some() => Ok(
                 Scenario::ComputeMesh(crate::computemesh::scenario::CmScenario::from_json(&json)?),
             ),
             Some(Json::Str(model)) if model != "raft" => Err(unknown_or_other(model)),
@@ -170,7 +175,7 @@ impl Scenario {
     pub fn model(&self) -> &str {
         match self {
             Scenario::Raft(file) => &file.model,
-            Scenario::ComputeMesh(_) => crate::computemesh::MODEL,
+            Scenario::ComputeMesh(scenario) => scenario.pin.name,
         }
     }
 }

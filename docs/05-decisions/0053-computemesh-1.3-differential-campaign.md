@@ -1,7 +1,7 @@
 ---
 title: "ADR-0053 — A differential campaign against ComputeMesh 1.3.0-rc.3 (E1–E6)"
 type: adr
-status: open
+status: accepted
 created: 2026-12-20
 updated: 2026-12-20
 tags: [chronos]
@@ -9,12 +9,13 @@ tags: [chronos]
 
 # ADR-0053 — A differential campaign against ComputeMesh 1.3.0-rc.3 (E1–E6)
 
-**Status: proposed.** This is a plan, on the branch
-`proposed/computemesh-1.3-differential` and its draft pull request. No milestone
-below starts before the owner accepts it and answers the questions at the end.
+**Status: accepted** by the owner on 2026-12-20; E1 is done (see
+[E1: the batch reading](#e1-the-batch-reading-of-v121101532e)). The work stays on
+the branch `proposed/computemesh-1.3-differential` and its draft pull request.
 Accepting it authorizes no merge, no push to any ComputeMesh branch, tag or
 `candidate/*` ref, and no change to CodeProof acceptance pins, Alpha 001,
-Noetform Assurance, or the pinned Sandbox integration.
+Noetform Assurance, or the pinned Sandbox integration. The questions at the end
+stay open: E2 waits on Q1 and Q2.
 
 Two first scenarios and one test are on this branch (see
 [What is on this branch](#what-is-on-this-branch)). They use the existing
@@ -307,6 +308,46 @@ Each milestone is finished and verified before the next starts.
   Changing the expected status of i7 to `fails` made the test fail, as it
   should.
 - **No change** to the model, the formats, the commands or any committed output.
+- **E1, after acceptance.** The pin `computemesh-1.3.0-rc.3` and its two tests;
+  see the next section.
+
+## E1: the batch reading of `v1.2.1..101532e`
+
+The diff `4108eea..101532e` was read for every file the model cites
+(`src/coordinator.rs`, `hub.rs`, `persist.rs`, `protocol.rs`, `scheduler.rs`,
+`storage.rs`, `worker.rs`). Every removed or changed line was read, and every
+added line in a function the batch path runs.
+
+| File | Change | Batch behaviour |
+|---|---|---|
+| `scheduler.rs` | `lose_worker` clears `replica` and `endpoint`, and fails a task at 5 losses only if `spec.service.is_none()`. `complete` returns early for services. `cancel` cancels pending replicas. `schedule` first moves due delayed replicas to the queue. `node_eligible` adds `services` and `isolation_served` conditions. | Unchanged. Each new branch needs a service or a non-native isolation; a batch job has neither, so `delayed` stays empty and `node_eligible` reduces to 1.2.1's test. |
+| `worker.rs` | `Assign` builds a kill channel only for a service; `run_process` becomes `run_command` with an optional `kill`. Memory probing moves to `hardware.rs`. | Unchanged. A batch task gets `kill = None`, so the timeout, abort and lost-connection paths are 1.2.1's. Timers (heartbeat 3 s, idle 20 s, welcome 10 s, backoff 0.5–10 s) are untouched. |
+| `coordinator.rs` | Housekeeping also dispatches when a replica restart is due. `Role::Worker` boxes its `NodeInfo`. A worker's host address is recorded. `ReplicaStatus` is handled. | Unchanged. The housekeeping branch needs a delayed replica; the rest is a type change or service-only. Ping 5 s, eviction 15 s, housekeeping 3.75 s are untouched. |
+| `protocol.rs` | New features, fields (`service`, `isolation`, `broker`, GPU detail, CPU model) and `ReplicaStatus`. `uses_workspace` is also true for non-native isolation. | Unchanged for native batch tasks. The frames the model has keep their meaning. |
+| `storage.rs` | Schema v4: no table change, a `min_version` of 1.3.0 so older coordinators refuse the database. | Unchanged. The model's durable state is the job table, not its schema number. |
+| `persist.rs` | Two test fields. | Unchanged. |
+| `hub.rs` | No change. | Unchanged. |
+
+So the pin shares the batch rules with no parameter. Things this reading does
+not cover: services and broker isolation (E4 and out of scope), and anything
+outside the files above, which the model never read.
+
+What the pin is:
+
+- **The name.** `computemesh-1.3.0-rc.3`, with source
+  `computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)`, as
+  `computemesh::V1_3_0_RC3` beside `V1_2_1`. A scenario's `model` chooses the
+  pin. Its name and source go into the report, the trace header, the
+  prediction and the evidence; the rules are the same code.
+- **The test `the_rc3_pin_predicts_every_batch_scenario_as_1_2_1_does`.** All
+  seven batch scenarios in `rust/differential/` are predicted (20 seeds) under
+  both names. With the pin's name, source and revision and the scenario hash
+  put back, the two predictions are the same bytes.
+- **The test `an_rc3_prediction_refuses_a_1_2_1_observation`.** `compare`
+  refuses an observation of `4108eea` against an rc.3 prediction (ADR-0052 §2).
+- **Committed outputs.** No file under `rust/benchmarks/`, `rust/scenarios/`,
+  `rust/differential/` or `docs/06-experiments/data/` changes. The 82 parity
+  tests and the 632 unit tests pass.
 
 ## A spot-check on a real binary, before the campaign
 

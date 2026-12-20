@@ -25,6 +25,36 @@ pub const MODEL: &str = "computemesh-1.2.1";
 /// The source the model was read from.
 pub const MODEL_SOURCE: &str = "computemesh@4108eea9b005a4f7e371ad1a6b31079a436375e6 (v1.2.1)";
 
+/// A ComputeMesh revision the model is pinned to: the name a scenario file gives and the source it was read from
+/// (ADR-0052 §2). A prediction carries the pin's source, and `compare` refuses an observation of another revision.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Pin {
+    pub name: &'static str,
+    pub source: &'static str,
+}
+
+/// ComputeMesh 1.2.1, the model of ADR-0047.
+pub const V1_2_1: Pin = Pin {
+    name: MODEL,
+    source: MODEL_SOURCE,
+};
+
+/// ComputeMesh 1.3.0-rc.3 (ADR-0053 E1). Its batch-job rules are 1.2.1's: the re-read of `v1.2.1..101532e`,
+/// recorded in ADR-0053 ("E1: the batch reading"), found every change in the files this model
+/// reads gated on services or non-native isolation, neither of which this model has. Services are E4.
+pub const V1_3_0_RC3: Pin = Pin {
+    name: "computemesh-1.3.0-rc.3",
+    source: "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+};
+
+/// Every pin this build knows, oldest first.
+pub const PINS: [Pin; 2] = [V1_2_1, V1_3_0_RC3];
+
+/// The pin a scenario file's `model` names, if this build knows it.
+pub fn pin(name: &str) -> Option<Pin> {
+    PINS.into_iter().find(|p| p.name == name)
+}
+
 /// `src/scheduler.rs`: a task lost this many times fails.
 pub const MAX_LOSSES: u32 = 5;
 /// `src/persist.rs`: leases are `epoch << 40 | counter`.

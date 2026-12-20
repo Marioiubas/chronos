@@ -9,13 +9,21 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-20, a proposal for ComputeMesh 1.3.0-rc.3)
+## Latest (2026-12-20, ComputeMesh 1.3.0-rc.3: ADR-0053 accepted, E1 done)
 
 [ADR-0053](../05-decisions/0053-computemesh-1.3-differential-campaign.md) proposes a
 differential campaign against ComputeMesh 1.3.0-rc.3 (`101532e`): cancellation,
-worker loss, stale leases, service recovery and artifact publication. It is
-**proposed**, on branch `proposed/computemesh-1.3-differential` as a draft pull
-request, waiting on the owner's five questions; E1–E6 are not started.
+worker loss, stale leases, service recovery and artifact publication. The owner
+**accepted** it; the work stays on branch `proposed/computemesh-1.3-differential`
+as a draft pull request.
+
+- **E1 is done.** The model name `computemesh-1.3.0-rc.3` (`computemesh::V1_3_0_RC3`)
+  shares the batch rules: a file-by-file reading of `v1.2.1..101532e`, recorded in
+  the ADR, found every change gated on services or non-native isolation. All seven
+  batch scenarios predict the same under both names, and an rc.3 prediction
+  refuses a 1.2.1 observation.
+- **Next.** E2 (the harness on rc.3, a new ComputeMesh draft pull request) waits on
+  the owner's Q1 and Q2; E3 can start now.
 
 - Two batch scenarios (`worker-loss-bound`, `cancel-then-worker-kill`) and a test
   are on the branch, on the existing `computemesh-1.2.1` model.
