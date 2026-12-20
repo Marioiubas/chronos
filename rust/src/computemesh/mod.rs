@@ -67,7 +67,7 @@ pub const V1_3_0_RC5: Pin = Pin {
 /// sent counts no restart.
 pub const V1_3_0_RC6: Pin = Pin {
     name: "computemesh-1.3.0-rc.6",
-    source: "computemesh@42901c7c275d30d34e5b31d89d4743f7bba48321 (1.3.0-rc.6)",
+    source: "computemesh@f5f01e22b87cca1e3b07bdcba2b449b331be98ba (1.3.0-rc.6)",
 };
 
 /// Every pin this build knows, oldest first. A pin is never edited or removed once a prediction names it.

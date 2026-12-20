@@ -433,7 +433,7 @@ fn every_computemesh_pin_is_kept_and_distinct() {
             ),
             (
                 "computemesh-1.3.0-rc.6",
-                "computemesh@42901c7c275d30d34e5b31d89d4743f7bba48321 (1.3.0-rc.6)",
+                "computemesh@f5f01e22b87cca1e3b07bdcba2b449b331be98ba (1.3.0-rc.6)",
             ),
         ]
     );

@@ -23,24 +23,50 @@ restart for a replica never sent to it, so `s3b-restart-bound` fails. The owner
 named it CM13-05 and authorized 1.3.0-rc.6 = rc.5 + the fix (ComputeMesh #20,
 merged into `rc/1.3`).
 
-rc.6 is `42901c7c275d30d34e5b31d89d4743f7bba48321` on `rc/1.3`. It is **not yet
-frozen** as a `candidate/*` ref (its CI is being rerun after an unrelated macOS
-test flake). If the frozen commit differs, the pin's source must be re-read and
-the pin added again under the frozen commit; this one is never edited.
+rc.6 is frozen as `candidate/1.3.0-rc.6` at
+`f5f01e22b87cca1e3b07bdcba2b449b331be98ba` (ComputeMesh's
+`evidence/release-candidates/1.3.0-rc.6/PROVENANCE.md`). The model was first
+read at `42901c7` on `rc/1.3`, before the freeze; §1a records the re-pin.
 
 ## Decision
 
 ### 1. The pin
 
 `V1_3_0_RC6`: name `computemesh-1.3.0-rc.6`, source
-`computemesh@42901c7c275d30d34e5b31d89d4743f7bba48321 (1.3.0-rc.6)`. It is the
+`computemesh@f5f01e22b87cca1e3b07bdcba2b449b331be98ba (1.3.0-rc.6)`. It is the
 fifth entry of `PINS` and the sixth of the scenario file's `MODELS`. Services
 are modelled for rc.4, rc.5 and rc.6.
 
+### 1a. The re-pin from `42901c7` to the frozen `f5f01e2`
+
+The pin was first committed (`a346710`) with source `42901c7`, explicitly
+provisional because rc.6 was not frozen. rc.6 was then frozen one commit later,
+at `f5f01e2` (ComputeMesh #23). Checked with git in the rc worktree:
+
+- `git log 42901c7..f5f01e2` is that one commit, and `42901c7` is its ancestor.
+- `git diff 42901c7 f5f01e2` touches only `src/worker.rs`, inside `mod tests`
+  (the unit test `workspaces_are_private_and_broker_files_never_outlive_them`
+  now shares one `tree` lock).
+- `src/scheduler.rs`, `src/coordinator.rs` and `docs/` are byte-identical.
+
+So the reading in §2 holds for `f5f01e2`. The pin's source was **updated in
+place**, not added as a second pin, because:
+- no prediction stamped `42901c7` was ever published, compared or kept as
+  evidence (only in a scratch directory), and the commit is on an unmerged
+  draft branch;
+- a second pin could not share the name `computemesh-1.3.0-rc.6`, and the real
+  harness stamps the frozen revision, which `compare` must match.
+
+The rule "a pin is never edited once a prediction names it" therefore is not
+broken. Every rc.6 prediction was rerun after the re-pin. Apart from the
+revision string and the provenance that follows from it, they equal the
+`42901c7` predictions.
+
 ### 2. The rule, read from the source
 
-From `git diff 7dfe920 42901c7 -- src/scheduler.rs src/coordinator.rs` (the
-other changed files are the version, CHANGELOG, docs and a test):
+From `git diff 7dfe920 42901c7 -- src/scheduler.rs src/coordinator.rs`, identical
+to `7dfe920..f5f01e2` for these files (the other changed files are the version,
+CHANGELOG, docs and tests):
 
 - `InFlight` gains `unsent`, set at placement for a service replica
   (`unsent: job.spec.service.is_some()`).
@@ -127,8 +153,8 @@ Results: 650 unit tests and 82 parity tests pass; `cargo fmt --check` and clippy
 
 ### 8. Real runs
 
-Not done here. They need the rc.6 binary once frozen (and checksummed) and the
-rc.5 harness (ComputeMesh #21) pointed at it. The prediction to test is the one
+Not done in the first commit. They need the frozen, checksummed rc.6 binary and
+the rc.5 harness (ComputeMesh #21) pointed at it; §9 records the comparison. The prediction to test is the one
 row that changed: worker kill while committing, `restarts` 0, `s3b` holds; and
 every other row agreeing as on rc.5.
 

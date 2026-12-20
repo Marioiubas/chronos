@@ -33,7 +33,7 @@ dispatches that never started, read from the trace and reported as
 `unstarted_dispatches`).
 
 `rc6/` (ADR-0056) is `rc5/` with `"model": "computemesh-1.3.0-rc.6"` (revision
-`42901c7`, the CM13-05 fix) and nothing else changed; a test keeps it so. Only
+`f5f01e2`, frozen as `candidate/1.3.0-rc.6`; the CM13-05 fix) and nothing else changed; a test keeps it so. Only
 `service-worker-kill-while-committing` predicts differently: the lost worker was
 never sent the `Assign`, so `restarts` is 0 and `s3b-restart-bound` holds.
 
