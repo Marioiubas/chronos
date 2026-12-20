@@ -52,8 +52,13 @@ has ten runs each:
   error or a ComputeMesh defect, so no regression contract was drafted.
 - **Confirmation.** At the final harness, `3114ac3`, five scenarios × 10 runs
   gave 550 agree, 10 reproduced and 0 discrepancies.
-- **Open.** Q4 and Q5 are still open. The draft pull request
-  Marioiubas/computemesh#16 stays a draft.
+- **Q4 and Q5, answered by the owner.**
+  - Regression contracts get independent review: Chronos, the repository's
+    maintainer, CodeProof, and the owner. A draft pull request may carry a
+    failing test under strict rules.
+  - The harness's CI keeps an artifact bundle on success and failure. This is
+    implemented in `cfa120d` on the draft pull request
+    Marioiubas/computemesh#16, which stays a draft.
 
 No further milestone is planned. The next step is the owner's. The
 IntelligenceOS draft pull request Marioiubas/intelligenceos#12 stays a draft at

@@ -408,8 +408,11 @@ plans record.
   - [x] D5: every discrepancy triaged (all harness errors, so no regression
     contract), and a confirmation run at the final harness with 0
     discrepancies ([EXP-0051](../06-experiments/EXP-0051-computemesh-differential-summary.md)).
-    Owner questions 4–5 stay open. Whether to document that a restart rerun
-    repeats `CMESH_ATTEMPT` is the ComputeMesh owner's call.
+    Whether to document that a restart rerun repeats `CMESH_ATTEMPT` is the
+    ComputeMesh owner's call.
+  - [x] Owner questions 4–5 answered (ADR-0052). For Q5, the harness's CI keeps
+    an artifact bundle on success and failure: draft pull request
+    Marioiubas/computemesh#16, `cfa120d`.
 
 ## Open owner and course items
 

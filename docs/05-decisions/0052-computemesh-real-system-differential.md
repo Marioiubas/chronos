@@ -12,8 +12,9 @@ tags: [chronos]
 **Status: accepted** by the owner on 2026-12-20 ("Accept and start D1"). D1 is
 built; see [D1 as built](#d1-as-built-2026-12-20). The owner answered Q1 on
 2026-12-20 ("Draft PR in ComputeMesh"), and D2 is built; see
-[D2 as built](#d2-as-built-2026-12-20). D1–D5 are done; see
-[D3 as run](#d3-as-run-2026-12-20), [D4 as run](#d4-as-run-2026-12-20) and [D5 as run](#d5-as-run-2026-12-20). Q4 and Q5 stay open. Accepting this ADR
+[D2 as built](#d2-as-built-2026-12-20). D1–D5 are done, and the owner has answered all five questions (Q4 and Q5 in
+[the owner's answers to Q4 and Q5](#the-owners-answers-to-q4-and-q5-2026-12-20)); see
+[D3 as run](#d3-as-run-2026-12-20), [D4 as run](#d4-as-run-2026-12-20) and [D5 as run](#d5-as-run-2026-12-20). Accepting this ADR
 does not authorize any merge, any push to ComputeMesh beyond the draft pull
 request's branch, or any change to CodeProof acceptance pins.
 
@@ -465,6 +466,71 @@ harness revision: 550 `agree`, 10 `reproduced`, 0 discrepancies.
 These are implementation tests on one host. The draft pull request
 Marioiubas/computemesh#16 stays a draft, and is never merged by an agent.
 
+## The owner's answers to Q4 and Q5 (2026-12-20)
+
+These are the owner's answers, recorded as given. They amend §7 and complete
+§8.
+
+**Q4: who reviews regression contracts?** They need independent review, with
+the work divided as follows:
+
+| Party | Role |
+|---|---|
+| **Chronos** | Owns the failure scenario, the deterministic reproduction, the invariant's definition and the minimisation of the counterexample. |
+| **The affected repository's maintainer** | Reviews whether the contract represents the real implementation's intended behaviour. |
+| **CodeProof** | Independently verifies the reproducibility, the integrity of the evidence, and whether the regression test really detects the reported defect. |
+| **The owner** | Resolves disputed semantics, and approves changes to canonical cross-repository contracts. |
+
+**Q4: may a draft pull request carry a failing test?** Yes, as part of a
+test-first regression workflow, if the failure is reproducible, documented and
+linked to its underlying defect. Four rules hold:
+
+- required CI checks must report the actual failure;
+- the pull request is not merged while required regression tests fail;
+- agents never weaken assertions, change expected outcomes, or bypass CI to
+  get a pass;
+- an agent's self-review is never independent acceptance or human signoff.
+
+D5 drafted no contract, because nothing was kind 4. These rules apply to the
+next one.
+
+**Q5: should the harness's CI keep observation files?** Yes, as downloadable
+artifacts on both successful and failed runs. Failed runs matter most, because
+they keep counterexamples and diagnostics.
+
+A bundle includes, where they apply:
+
+- raw observation files;
+- execution traces;
+- failure schedules and seeds;
+- invariant violation reports;
+- the regression contract's id and version;
+- the repositories' commit SHAs;
+- an environment manifest;
+- a SHA-256 manifest;
+- reproduction commands.
+
+**As implemented for Q5** (ComputeMesh draft pull request #16, commit
+`cfa120d`):
+
+- **The workflow.** `.github/workflows/differential.yml` runs the harness on
+  Linux, for pull requests that touch the harness or the code, and on demand.
+  A failing test fails the job.
+- **The bundle.** Either way, `tests/differential/ci-bundle.sh` completes a
+  bundle, which is uploaded for 90 days. It holds:
+  - the observation files;
+  - the coordinator and worker logs and the harness's output, as the
+    execution traces;
+  - `environment.json`, with commit SHAs, runner and toolchain;
+  - `REPRODUCE.md`;
+  - `SHA256SUMS`.
+- **What the bundle's README says does not apply to a real run:**
+  - there is no seed, and the fault schedule is each observation's
+    `injected`;
+  - invariant reports are the harness's per-property results and assertion
+    messages, while verdicts against a prediction come from Chronos `compare`;
+  - no regression contract exists yet, so `regression_contracts` is empty.
+
 ## Alternatives
 
 - **Chronos runs ComputeMesh itself.** That needs sockets, processes and
@@ -540,9 +606,11 @@ output, so it can be removed. The harness lives outside Chronos.
    branch, after a re-read and a new model version.
 4. **Who reviews regression contracts** before they go into a CodeProof
    policy, and may a draft pull request to ComputeMesh carry a failing test?
+   *Answered 2026-12-20; see
+   [the owner's answers](#the-owners-answers-to-q4-and-q5-2026-12-20).*
 5. **Should the harness's CI keep observation files as downloadable
-   artifacts?** That would let an independent reviewer without a Rust
-   toolchain inspect real runs.
+   artifacts?** *Answered 2026-12-20: yes, on success and on failure, as a
+   bundle; see [the owner's answers](#the-owners-answers-to-q4-and-q5-2026-12-20).*
 
 ## Relationships
 
