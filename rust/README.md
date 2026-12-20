@@ -162,6 +162,27 @@ twice records once. [EXP-0047](../docs/06-experiments/EXP-0047-intelligenceos-en
 local build of `intelos`. The views that would draw them are specified in
 [RELIABILITY_STUDIO_SPEC.md](../RELIABILITY_STUDIO_SPEC.md).
 
+## Differential verification against ComputeMesh (D1)
+
+```sh
+rust/target/release/chronos predict rust/differential/worker-kill.json build/p runs=20   # what the model allows
+rust/target/release/chronos compare build/p/worker-kill-prediction.json OBSERVATION.json build/c   # one verdict per property
+```
+
+`predict` sweeps a ComputeMesh scenario over `runs` seeds and writes a `chronos-prediction/1` file
+([ADR-0052](../docs/05-decisions/0052-computemesh-real-system-differential.md), `src/differential/`). The file holds:
+
+- every final outcome and how many runs ended in it;
+- each check's counts and whether it `holds`, `fails`, `varies`, or was `not_exercised`;
+- each measurement's range.
+
+`compare` reads `chronos-observation/1` files that a harness outside Chronos wrote from real runs. It refuses another
+ComputeMesh revision or another scenario, and it gives each property of each run one verdict: `agree`, `reproduced`,
+`discrepancy`, `not_observable`, or `not_exercised`. It exits 1 when there is a discrepancy and 2 for a refused file.
+
+Chronos starts no process and opens no socket. No real harness exists yet (D2). The two `worker-kill-fixture-*.json`
+files in `differential/` are hand-written fixtures. They are labelled as such and are about nothing real.
+
 ## Render and the terminal laboratory (R28)
 
 ```sh

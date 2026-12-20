@@ -1,7 +1,7 @@
 ---
 title: "ADR-0052 — Real-system differential verification against ComputeMesh (D1–D5)"
 type: adr
-status: open
+status: accepted
 created: 2026-12-20
 updated: 2026-12-20
 tags: [chronos]
@@ -9,8 +9,9 @@ tags: [chronos]
 
 # ADR-0052 — Real-system differential verification against ComputeMesh (D1–D5)
 
-**Status: proposed.** This draft awaits the owner's answers to the questions at
-the end. No milestone below starts before they are answered. Accepting this ADR
+**Status: accepted** by the owner on 2026-12-20 ("Accept and start D1"). D1 is
+built; see [D1 as built](#d1-as-built-2026-12-20). The questions at the end are
+still open, and D2 does not start before Q1–Q3 are answered. Accepting this ADR
 does not authorize any push to ComputeMesh, any merge, or any change to
 CodeProof acceptance pins.
 
@@ -229,6 +230,81 @@ Each milestone is finished and verified before the next starts:
 | **D3** | Cancellation and worker-loss campaign; EXP note with every verdict | both | D2 |
 | **D4** | Stale-lease and artifact-publication campaign, including coordinator restart; EXP note | both | D3 |
 | **D5** | Triage of every discrepancy into §7's kinds; drafts of regression contracts for real defects; a summary report | both | D4 and the owner's review |
+
+## D1 as built (2026-12-20)
+
+**Where it lives.** The code is `rust/src/differential/` (formats, outcome,
+verdicts) and `rust/src/app/differential_run.rs` (commands and bundles). The
+scenarios and fixtures are in `rust/differential/`. Like I1–I6 it is Rust only,
+uses the standard library only, and starts no process.
+
+**`predict SCENARIO DIR [runs=N]`.** N runs from 1 to 1000, 20 by default.
+
+- **Scenarios.** A ComputeMesh scenario only; a Raft scenario is refused.
+- **The sweep.** It runs seeds `seed` to `seed + N − 1`.
+- **The prediction records:**
+  - every distinct **outcome**, meaning each task's final status as
+    `JOB:LETTERS`, rebuilt from the trace's notes as a client would list it.
+    A start forgets all but what it restores, and a cancel turns a job's
+    unfinished tasks `C`;
+  - each check's pass, fail and not-exercised counts, read as `holds`,
+    `fails`, `varies` or `not_exercised`;
+  - each measurement's minimum and maximum.
+- **The bundle** has one `prediction` artifact. `verify-evidence` reads it back
+  strictly.
+
+**`compare PREDICTION OBSERVATION... DIR`.**
+
+- **Refusals, exit 2:**
+  - a different 40-hex revision;
+  - a different scenario digest;
+  - an unknown property or measurement;
+  - two observations with one name;
+  - any malformed file.
+- **The verdicts:**
+  - a status the model produced in some run gives `agree` (a pass) or
+    `reproduced` (a failure); any other status is a `discrepancy`;
+  - a property the file omits is `not_observable`;
+  - an outcome outside the predicted set, or a measurement outside its range,
+    is a `discrepancy`.
+- **Output.** It writes `NAME-differential.json` (`chronos-differential/1`),
+  `NAME-differential.csv` and a manifest, and exits 1 with any discrepancy.
+
+**Three choices made while building, beyond the text above:**
+
+1. **The sweep varies the seed only.** The scenario's own jitter and loss
+   apply to every run. The timing perturbations of §3 need a model parameter
+   that does not exist yet. They are deferred to a model version of their own,
+   as §6 requires.
+2. **Tick measurements are refused in observations.** Measurements in
+   simulated ticks (`*_ticks`) cannot be compared with wall-clock runs, so only
+   counts are compared. Predictions still record tick ranges, for reading.
+3. **A second evidence class, `fixture (hand-written, no real run)`.**
+   Observation files may carry it as well as `implementation test (ComputeMesh,
+   local host)`. The two fixtures in `rust/differential/` use it, the report
+   names it, and `compare` prints that such files say nothing about ComputeMesh.
+
+**The four scenario families of §4:** `cancel-running`, `worker-kill`,
+`stale-partition` and `publish-restart`. Their 20-seed predictions, which are
+simulated results:
+
+| Scenario | Outcome | Notable predictions |
+|---|---|---|
+| `cancel-running` | `1:CCCCCC` in 20 of 20 | i7 holds |
+| `worker-kill` | `1:SSSSSSSSSSSS` in 20 of 20 | H4 fails in all 20; 1–2 orphaned runs |
+| `stale-partition` | `1:SSSS` in 20 of 20 | 2 tasks run twice at once (14 ticks in total) |
+| `publish-restart` | `1:SSSSSS` in 20 of 20 | i10, i11 and H2 hold; 1–6 reruns; 0–3 results lost to the restart |
+
+**Verification**, at the commit that records D1:
+
+- `cargo fmt --check` and `cargo clippy --release --all-targets -D warnings`
+  are clean.
+- `cargo test --release` passes 629 unit tests, 11 of them new, and 82 parity
+  tests.
+- Each new test was checked to fail for the right reason: accepting a pass the
+  model never produced made 3 of them fail.
+- These are implementation tests of Chronos. No real ComputeMesh run has been
+  made.
 
 ## Alternatives
 

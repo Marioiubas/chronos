@@ -11,10 +11,11 @@ tags: [chronos]
 
 ## Latest (2026-12-20, after the review corrections)
 
-[ADR-0052](../05-decisions/0052-computemesh-real-system-differential.md) proposes
-real-system differential verification against ComputeMesh `v1.2.1`, milestones
-D1–D5. It is **proposed**, waiting on the owner's five questions; nothing is
-built or run. The IntelligenceOS draft pull request Marioiubas/intelligenceos#12
+[ADR-0052](../05-decisions/0052-computemesh-real-system-differential.md), real-system
+differential verification against ComputeMesh `v1.2.1`, is **accepted**, and **D1 is
+built**: `predict` and `compare` in `rust/src/differential/`, scenarios and two
+hand-written fixtures in `rust/differential/`. No real run has been made. D2 (the
+harness, in ComputeMesh's tree) waits on the owner's answers to questions 1–3. The IntelligenceOS draft pull request Marioiubas/intelligenceos#12
 stays a draft at `b910b30`.
 
 ## Current state (2026-11-17)

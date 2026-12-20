@@ -1,0 +1,21 @@
+{
+  "schema": "chronos-observation/1",
+  "evidence_class": "fixture (hand-written, no real run)",
+  "name": "worker-kill-fixture-discrepancy",
+  "system": {"name": "computemesh", "revision": "4108eea9b005a4f7e371ad1a6b31079a436375e6"},
+  "harness": {"name": "hand-written-fixture", "revision": "none"},
+  "scenario": {"file": "worker-kill.json", "sha256": "97b2fb4e6ae6d7b44fa67b6e55e1e4339d0e1f69d483c037b0a3752616801c0a"},
+  "time_mapping": "none: a hand-written fixture for ADR-0052 D1's tests; no process ran",
+  "injected": ["none: the SIGKILL of worker n3 is only described, never performed"],
+  "runs": [
+    {
+      "run": 1,
+      "outcome": "1:SSSSSSSSSSSF",
+      "properties": {
+        "i3-fenced-results": "fail",
+        "h4-no-orphans": "pass"
+      },
+      "measurements": {"orphaned_runs": 0}
+    }
+  ]
+}

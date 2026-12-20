@@ -7,6 +7,7 @@ pub mod chart;
 pub mod computemesh;
 pub mod consensus;
 pub mod core;
+pub mod differential;
 pub mod digest;
 pub mod envelope;
 pub mod error;

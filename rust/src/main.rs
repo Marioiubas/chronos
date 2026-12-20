@@ -805,6 +805,61 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 )?)
             })
         }
+        // ADR-0052 (D1), Rust only: a prediction from a sweep of model runs, and its comparison with observation files
+        // a harness outside Chronos wrote. compare exits 1 with a discrepancy, 2 for a refused file.
+        "predict" => {
+            let (positional, keyed) = split_keyed(options, &["runs"])?;
+            let [scenario, out] = positional.as_slice() else {
+                return Err(Error::Argument(
+                    "The predict command needs a scenario file, an output directory, and optionally runs=N".into(),
+                ));
+            };
+            let runs = app::differential_run::parse_runs(
+                keyed
+                    .iter()
+                    .find(|(k, _)| k == "runs")
+                    .map(|(_, v)| v.as_str()),
+            )?;
+            let (scenario, out) = (scenario.clone(), out.clone());
+            Box::new(move || {
+                let build = chronos::provenance::current();
+                print(app::differential_run::predict(
+                    &scenario, &out, runs, &build,
+                )?)
+            })
+        }
+        "compare" => {
+            if options.len() < 3 {
+                return Err(Error::Argument(
+                    "The compare command needs a prediction file, one or more observation files, and an output directory".into(),
+                ));
+            }
+            let prediction = options[0].clone();
+            let observations = options[1..options.len() - 1].to_vec();
+            let out = options[options.len() - 1].clone();
+            Box::new(move || {
+                let build = chronos::provenance::current();
+                let compared = match app::differential_run::compare(
+                    &prediction,
+                    &observations,
+                    &out,
+                    &build,
+                ) {
+                    Ok(compared) => compared,
+                    Err(e) => {
+                        eprintln!("{e}");
+                        std::process::exit(2);
+                    }
+                };
+                print(compared.lines)?;
+                if compared.status != 0 {
+                    use std::io::Write;
+                    std::io::stdout().flush().ok();
+                    std::process::exit(compared.status);
+                }
+                Ok(())
+            })
+        }
         "envelope" => {
             let (positional, keyed) = split_keyed(options, &["bind"])?;
             let [path, out] = positional.as_slice() else {

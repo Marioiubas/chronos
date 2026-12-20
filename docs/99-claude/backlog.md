@@ -391,12 +391,14 @@ plans record.
     it.
   - [ ] Later, as its own reviewed milestone: the Reliability Studio views and
     an artifact store.
-  - [ ] Real-system differential verification against ComputeMesh `v1.2.1`
-    ([ADR-0052](../05-decisions/0052-computemesh-real-system-differential.md),
-    proposed): D1 `predict` and `compare` in Chronos, files only; D2 a harness
-    in ComputeMesh's tree with real faults; D3 cancellation and worker loss; D4
-    stale leases and artifact publication; D5 discrepancies as regression
-    contracts. Waiting on the owner's answers to its five questions.
+  - [x] D1: `predict` and `compare`, `chronos-prediction/1`,
+    `chronos-observation/1`, `chronos-differential/1`, four scenario families
+    and two hand-written fixtures
+    ([ADR-0052](../05-decisions/0052-computemesh-real-system-differential.md)).
+  - [ ] D2–D5: a harness in ComputeMesh's tree with real faults; cancellation
+    and worker loss; stale leases and artifact publication; discrepancies as
+    regression contracts. D2 waits on the owner's answers to ADR-0052's
+    questions 1–3.
 
 ## Open owner and course items
 

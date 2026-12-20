@@ -7,8 +7,8 @@
 //! It does not establish that the program that wrote them is correct, or who ran it: nothing here is a signature.
 
 use super::bundle::{
-    result_bytes, CSV_KINDS, JSON_KINDS, PNG_KINDS, RUN_FILE_KIND, SCENARIO_FILE_KIND, SCHEMA,
-    SUFFIX,
+    result_bytes, CSV_KINDS, DIFFERENTIAL_KINDS, JSON_KINDS, PNG_KINDS, RUN_FILE_KIND,
+    SCENARIO_FILE_KIND, SCHEMA, SUFFIX,
 };
 use super::json::Json;
 use crate::chart::png;
@@ -251,6 +251,8 @@ pub fn verify(manifest: &Path, release: bool) -> Result<Verdict> {
             problems.extend(run_file_problems(&path, content, &build));
         } else if JSON_KINDS.contains(&kind.as_str()) {
             problems.extend(json_problems(&path, &kind, content, artifact, &results));
+        } else if let Some((_, schema)) = DIFFERENTIAL_KINDS.iter().find(|(k, _)| *k == kind) {
+            problems.extend(differential_problems(&path, schema, content, &results));
         } else if kind == SCENARIO_FILE_KIND {
             // ADR-0049: a saved scenario must still read as one.
             let text = String::from_utf8_lossy(content);
@@ -442,6 +444,46 @@ fn json_problems(
             != Some(verdict)
     {
         problems.push(format!("{path}'s verdict differs from the manifest's"));
+    }
+    problems
+}
+
+/// ADR-0052: a prediction reads back strictly; a differential report names its schema and agrees with the manifest
+/// on its discrepancies.
+fn differential_problems(path: &str, schema: &str, content: &[u8], results: &Json) -> Vec<String> {
+    let Ok(text) = std::str::from_utf8(content) else {
+        return vec![format!("{path} is not UTF-8")];
+    };
+    if schema == crate::differential::PREDICTION {
+        return match crate::differential::Prediction::parse(text) {
+            Ok(_) => Vec::new(),
+            Err(error) => vec![format!("{path} is not a valid prediction: {error}")],
+        };
+    }
+    let Ok(report) = Json::parse(text) else {
+        return vec![format!("{path} is not JSON")];
+    };
+    let mut problems = Vec::new();
+    if report.get("schema").and_then(Json::as_str) != Some(schema) {
+        problems.push(format!("{path} is not a {schema} report"));
+    }
+    let discrepancies = report
+        .get("verdicts")
+        .and_then(Json::as_array)
+        .unwrap_or(&[])
+        .iter()
+        .filter(|v| v.get("verdict").and_then(Json::as_str) == Some("discrepancy"))
+        .count() as i128;
+    if report.get("discrepancies").and_then(Json::as_int) != Some(discrepancies)
+        || results
+            .get("invariants")
+            .and_then(|i| i.get("discrepancies"))
+            .and_then(Json::as_int)
+            != Some(discrepancies)
+    {
+        problems.push(format!(
+            "{path}'s discrepancies differ from its verdicts or the manifest"
+        ));
     }
     problems
 }
