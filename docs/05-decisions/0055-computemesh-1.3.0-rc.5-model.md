@@ -178,6 +178,48 @@ Comparing against real rc.5 runs needs a harness change from rc.4:
 
 That waits for the owner. This ADR starts no harness session and does not change #19.
 
+### 8. Compared against real rc.5 runs (done, macOS)
+
+**The runs.** The rc.5 harness is ComputeMesh draft PR #21, made by another session.
+- It made 44 runs over 15 scenarios on macOS arm64.
+- Every run used the `7dfe920` binary, checked against `SHA256SUMS` before each run.
+- The bundles are in `~/intelligenceos/differential-observations/1.3.0-rc.5/`.
+
+**The comparison.** Chronos predicted every scenario at `606b8cb` (20 seeds each)
+and compared it with each run's `observation.json`. The reports are in
+`_chronos-compare-606b8cb/` beside the bundles. Not compared:
+- `_smoke*` and `_bin`;
+- `service-replica-exit` run 1: a harness bug, logs only, no observation.
+
+**Totals:** 380 agree, 9 reproduced, 4 discrepancies, 515 not observable and
+71 not exercised.
+
+| Area | Result |
+|---|---|
+| Batch scenarios, 15 runs | All agree except `cancel-then-worker-kill`, whose 4 discrepancies (h4 and `orphaned_runs`, 2 runs) are the same as on rc.4. They are kind 2, a harness error: the kill lands after the Aborts are delivered (ADR-0054 §6a). |
+| `exit-code`, `wait_exit_code` | Agree in every batch run. |
+| Service scenarios, 28 runs | `s3b-restart-bound`, `replica_starts`, `service_restarts` and `unstarted_dispatches` all agree. |
+| CM13-04 (`service-coordinator-kill-before-commit`) | 3/3 agree: 1 start, 0 restarts. The fix holds on the real binary. |
+| The allowed overcount (`service-worker-kill-before-start`, `service-coordinator-kill-before-start`) | 3/3 and 5/5 agree, with k = 1. |
+| **`service-worker-kill-while-committing`** | **s3b reproduced 3/3:** 1 start, `restarts` 1, k 0. |
+| `h4-no-orphans` | Reproduced, as on rc.4. Lost workers' processes remain: `service-worker-kill`, `worker-kill`, `worker-loss-bound`. |
+
+**Triage (ADR-0052 §7).** The worker-kill-while-committing violation is now
+observed, not only modelled. It is kind 4: a defect, or a gap in the
+documentation, for the owner to decide (Question 1).
+
+**`service-commit-fails`.** All 6 runs agree, but they need care:
+- **Runs 4–6** injected real commit failures. The harness held SQLite's write lock
+  for 12 s.
+- **Runs 1–3 are inconclusive.** They held the lock for 8 s. The persister retries a
+  batch alone after a failed group commit, with a second 5 s busy wait, so no start
+  record failed.
+
+The model's `batch_fail` abstracts the time a lock must be held, so it needs no
+change. The retry is recorded here for a later model that times commits.
+
+**Not done:** Linux runs, because no host was available.
+
 ## Consequences
 
 - **No earlier output changes.** The rc.4 model, its predictions and every

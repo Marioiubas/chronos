@@ -440,7 +440,11 @@ plans record.
       from the trace, `rust/differential/rc5/` (14 scenarios), mutation tests.
     - [x] Predicted: CM13-04 holds under rc.5; a worker lost while a start record
       commits counts a restart outside the bound (candidate kind 4, owner's call).
-    - [ ] Real rc.5 runs: an rc.5 harness change, once the owner says where.
+    - [x] Real rc.5 runs (ComputeMesh draft PR #21, 44 macOS runs): 380 agree,
+      9 reproduced, 4 discrepancies (the known rc.4 kind 2 harness error). The
+      worker-kill-while-committing s3b violation is reproduced 3/3 (kind 4,
+      owner's call). ADR-0055 §8.
+    - [ ] Linux runs.
     - [ ] F3: the rc.4 harness, a separate ComputeMesh draft pull request.
     - [ ] F4: E3 (`exit-code`, `not_modelled`).
     - [ ] F5: the campaign, macOS and Linux. F6: triage.
