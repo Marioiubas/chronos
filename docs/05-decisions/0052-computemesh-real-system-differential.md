@@ -12,8 +12,8 @@ tags: [chronos]
 **Status: accepted** by the owner on 2026-12-20 ("Accept and start D1"). D1 is
 built; see [D1 as built](#d1-as-built-2026-12-20). The owner answered Q1 on
 2026-12-20 ("Draft PR in ComputeMesh"), and D2 is built; see
-[D2 as built](#d2-as-built-2026-12-20). D3 and D4 are done; see
-[D3 as run](#d3-as-run-2026-12-20) and [D4 as run](#d4-as-run-2026-12-20). Q4 and Q5 stay open. Accepting this ADR
+[D2 as built](#d2-as-built-2026-12-20). D1–D5 are done; see
+[D3 as run](#d3-as-run-2026-12-20), [D4 as run](#d4-as-run-2026-12-20) and [D5 as run](#d5-as-run-2026-12-20). Q4 and Q5 stay open. Accepting this ADR
 does not authorize any merge, any push to ComputeMesh beyond the draft pull
 request's branch, or any change to CodeProof acceptance pins.
 
@@ -231,7 +231,7 @@ Each milestone is finished and verified before the next starts:
 | **D2** | The harness: separate `cmesh` processes, SIGKILL, SIGSTOP and SIGCONT, the relay, the observer, observation files; one smoke scenario per area on `v1.2.1` | per Q1 (ComputeMesh draft PR) | Q1–Q3; **done**, without SIGSTOP/SIGCONT |
 | **D3** | Cancellation and worker-loss campaign; EXP note with every verdict | both | D2; **done** (EXP-0049) |
 | **D4** | Stale-lease and artifact-publication campaign, including coordinator restart; EXP note | both | D3; **done** (EXP-0050) |
-| **D5** | Triage of every discrepancy into §7's kinds; drafts of regression contracts for real defects; a summary report | both | D4 and the owner's review |
+| **D5** | Triage of every discrepancy into §7's kinds; drafts of regression contracts for real defects; a summary report | both | D4 and the owner's review; **done** (EXP-0051) |
 
 ## D1 as built (2026-12-20)
 
@@ -429,6 +429,42 @@ widened.
 **Results.** [EXP-0050](../06-experiments/EXP-0050-computemesh-stale-leases-and-publication.md).
 These are implementation tests on one host.
 
+## D5 as run (2026-12-20)
+
+**Owner's go-ahead.** The owner said "Start D5".
+
+**Triage.** I read every committed differential report and listed each
+`discrepancy` verdict: 24 verdicts, from two scenario runs. I added the one
+harness error found in D2's exploratory run, which was never recorded as data.
+All three items are §7's kind 2, harness errors:
+
+| Item | What went wrong |
+|---|---|
+| T1 | i3's proxy compared against the wrong counter. |
+| T2, T3 | Workers joined in a race, which changed tie-broken placement. |
+
+There are no model errors (kind 1), no under-specified predictions (kind 3)
+and no real defects (kind 4). The table is `data/exp-0051/triage.csv`.
+
+**No regression contract.** §7 drafts one only for kind 4, so none is drafted,
+no failing test goes to ComputeMesh, and Q4 does not yet arise.
+
+**Confirmation.** The four scenarios not yet run at the final harness,
+`3114ac3`, ran ten times each. All 40 runs agreed, with H4 reproduced in 10 of
+10. With EXP-0050's control, all five scenarios now have ten runs each at one
+harness revision: 550 `agree`, 10 `reproduced`, 0 discrepancies.
+
+**Facts for the owner, not defects.**
+
+- H4 orphans are documented behaviour.
+- After a coordinator restart, a rerun repeats `CMESH_ATTEMPT=1`. The
+  documentation implies this but does not state it, and fencing is by lease,
+  not by attempt.
+
+**Results.** [EXP-0051](../06-experiments/EXP-0051-computemesh-differential-summary.md).
+These are implementation tests on one host. The draft pull request
+Marioiubas/computemesh#16 stays a draft, and is never merged by an agent.
+
 ## Alternatives
 
 - **Chronos runs ComputeMesh itself.** That needs sockets, processes and
@@ -521,7 +557,9 @@ output, so it can be removed. The harness lives outside Chronos.
   [EXP-0049](../06-experiments/EXP-0049-computemesh-cancel-and-worker-loss.md)
   (D3: ten runs each of three scenarios) and
   [EXP-0050](../06-experiments/EXP-0050-computemesh-stale-leases-and-publication.md)
-  (D4: ten runs each of two scenarios and a control); implementation tests on one host.
+  (D4: ten runs each of two scenarios and a control) and
+  [EXP-0051](../06-experiments/EXP-0051-computemesh-differential-summary.md)
+  (D5: triage and a confirmation run); implementation tests on one host.
 - Supersedes nothing. `CHRONOS_STARTUP_INTEGRATION.md` §8's row "Differential
   testing against real ComputeMesh — in ComputeMesh, with its review" stays
   true. This ADR adds the Chronos half and proposes the harness half.

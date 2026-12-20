@@ -1,0 +1,2027 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "worker-stop",
+  "model": "computemesh-1.2.1",
+  "model_source": "computemesh@4108eea9b005a4f7e371ad1a6b31079a436375e6 (v1.2.1)",
+  "system_revision": "4108eea9b005a4f7e371ad1a6b31079a436375e6",
+  "prediction": {
+    "file": "worker-stop-prediction.json",
+    "sha256": "66dc6a05d06c011382d8da967b39b903c25b00325ee0d0661a8468c3497f35cc",
+    "runs": 20
+  },
+  "observations": [
+    {
+      "name": "worker-stop-observed",
+      "file": "worker-stop-observed.json",
+      "sha256": "90dc12e6fa0c297202acc28e7006e1cc95951a6d7e13a191c41e01b45bd5f2bb",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential",
+      "harness_revision": "3114ac3e0c29508e0f724ef7de71dad3b4e9053d",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction), the ones the model reads in ticks",
+      "injected": [
+        "workload: 6 tasks of 80-120 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+        "SIGSTOP of the cmesh worker process n3 at tick 30; its task processes keep running",
+        "SIGCONT of the cmesh worker process n3 at tick 130"
+      ],
+      "runs": 10
+    }
+  ],
+  "summary": {
+    "agree": 110,
+    "reproduced": 0,
+    "discrepancy": 0,
+    "not_observable": 80,
+    "not_exercised": 30
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSSSS",
+      "observed": "1:SSSSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSSSS",
+      "observed": "1:SSSSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 2,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSSSS",
+      "observed": "1:SSSSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 3,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSSSS",
+      "observed": "1:SSSSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 4,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSSSS",
+      "observed": "1:SSSSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 5,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSSSS",
+      "observed": "1:SSSSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 6,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSSSS",
+      "observed": "1:SSSSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 7,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSSSS",
+      "observed": "1:SSSSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 8,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSSSS",
+      "observed": "1:SSSSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 9,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSSSS",
+      "observed": "1:SSSSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "worker-stop-observed",
+      "run": 10,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of ComputeMesh on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about ComputeMesh."
+  ]
+}
+

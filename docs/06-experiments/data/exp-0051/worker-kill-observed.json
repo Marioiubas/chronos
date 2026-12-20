@@ -1,0 +1,1739 @@
+{
+  "evidence_class": "implementation test (ComputeMesh, local host)",
+  "harness": {
+    "name": "computemesh tests/differential",
+    "revision": "3114ac3e0c29508e0f724ef7de71dad3b4e9053d"
+  },
+  "injected": [
+    "workload: 12 tasks of 20-60 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+    "SIGKILL of the cmesh worker process n3 at tick 30",
+    "cmesh worker n3 started again with its name and state directory at tick 50"
+  ],
+  "name": "worker-kill-observed",
+  "runs": [
+    {
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 1
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 2
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 3
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 4
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 5
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 6
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 7
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 8
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 9
+    },
+    {
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 10
+    }
+  ],
+  "scenario": {
+    "file": "worker-kill.json",
+    "sha256": "97b2fb4e6ae6d7b44fa67b6e55e1e4339d0e1f69d483c037b0a3752616801c0a"
+  },
+  "schema": "chronos-observation/1",
+  "system": {
+    "name": "computemesh",
+    "revision": "4108eea9b005a4f7e371ad1a6b31079a436375e6"
+  },
+  "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction), the ones the model reads in ticks",
+  "volatile": {
+    "runs": [
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 27615,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 1,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files for 12 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 1,
+        "submitted_ms_after_tick0": 1252,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1302,
+              7923
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13342,
+              25483
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13543,
+              27489
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16553,
+              21971
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1302,
+              9729
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8023,
+              16453
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1302,
+              11436
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1302,
+              13242
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1302,
+              14948
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11536,
+              25183
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1302,
+              6418
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6619,
+              13442
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12539,
+              21169
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12539,
+              22975
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 27612,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 0,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files for 12 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 2,
+        "submitted_ms_after_tick0": 1251,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1302,
+              7923
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13343,
+              25483
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13543,
+              27492
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16554,
+              21972
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1302,
+              9729
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8124,
+              16454
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1302,
+              11434
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1302,
+              13242
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1302,
+              14948
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11535,
+              25182
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1302,
+              6418
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6619,
+              13443
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12538,
+              21170
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12538,
+              22975
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 27611,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 1,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 0,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files for 12 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 3,
+        "submitted_ms_after_tick0": 1251,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1302,
+              7924
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13346,
+              25491
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13647,
+              27497
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16558,
+              21978
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1302,
+              9733
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8025,
+              16457
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1302,
+              11439
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1302,
+              13246
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1302,
+              14952
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11539,
+              25190
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1302,
+              6420
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6620,
+              13446
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12543,
+              21175
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12543,
+              22981
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 27612,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 1,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files for 12 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 4,
+        "submitted_ms_after_tick0": 1252,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1303,
+              7925
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13343,
+              25487
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13544,
+              27494
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16557,
+              21976
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1303,
+              9730
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8025,
+              16456
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1303,
+              11437
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1303,
+              13243
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1303,
+              14951
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11537,
+              25186
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1303,
+              6419
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6620,
+              13444
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12540,
+              21174
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12540,
+              22980
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 27616,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 0,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 0,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files for 12 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 5,
+        "submitted_ms_after_tick0": 1252,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1303,
+              7926
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13345,
+              25488
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13646,
+              27495
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16556,
+              21977
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1303,
+              9733
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8026,
+              16456
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1303,
+              11439
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1303,
+              13245
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1303,
+              14951
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11539,
+              25187
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1303,
+              6421
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6622,
+              13446
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12542,
+              21174
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12542,
+              22980
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 27614,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 0,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files for 12 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 6,
+        "submitted_ms_after_tick0": 1251,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1303,
+              7927
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13345,
+              25490
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13546,
+              27498
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16559,
+              21979
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1303,
+              9733
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8027,
+              16459
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1303,
+              11440
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1303,
+              13245
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1303,
+              14951
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11540,
+              25189
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1303,
+              6422
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6623,
+              13446
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12543,
+              21176
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12543,
+              22982
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 27615,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 1,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files for 12 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 7,
+        "submitted_ms_after_tick0": 1252,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1303,
+              7924
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13342,
+              25484
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13542,
+              27491
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16552,
+              21972
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1303,
+              9730
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8125,
+              16452
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1303,
+              11435
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1303,
+              13241
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1303,
+              14947
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11536,
+              25183
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1303,
+              6419
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6520,
+              13442
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12539,
+              21169
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12539,
+              22975
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 27612,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 0,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 0,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files for 12 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 8,
+        "submitted_ms_after_tick0": 1251,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1302,
+              7925
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13344,
+              25488
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13545,
+              27494
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16556,
+              21975
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1302,
+              9731
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8025,
+              16456
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1302,
+              11437
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1302,
+              13244
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1302,
+              14951
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11537,
+              25187
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1302,
+              6421
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6621,
+              13445
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12540,
+              21173
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12540,
+              22979
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 27611,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 0,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 0,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files for 12 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 9,
+        "submitted_ms_after_tick0": 1251,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1303,
+              7926
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13344,
+              25486
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13545,
+              27493
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16555,
+              21976
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1303,
+              9732
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8026,
+              16455
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1303,
+              11437
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1303,
+              13244
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1303,
+              14950
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11538,
+              25186
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1303,
+              6420
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6621,
+              13444
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12541,
+              21173
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12541,
+              22978
+            ]
+          }
+        ]
+      },
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 27619,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 0,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files for 12 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 10,
+        "submitted_ms_after_tick0": 1252,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1302,
+              7924
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13345,
+              25490
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13545,
+              27496
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16556,
+              21975
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1302,
+              9732
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8025,
+              16455
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1302,
+              11438
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1302,
+              13244
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1302,
+              14950
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11538,
+              25189
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1302,
+              6420
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6520,
+              13445
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12542,
+              21172
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12542,
+              22978
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

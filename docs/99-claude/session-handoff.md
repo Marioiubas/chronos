@@ -9,7 +9,7 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-20, D4)
+## Latest (2026-12-20, D5)
 
 [ADR-0052](../05-decisions/0052-computemesh-real-system-differential.md), real-system
 differential verification against ComputeMesh `v1.2.1`, is accepted.
@@ -45,8 +45,17 @@ has ten runs each:
   id. Harness `3114ac3` makes workers join in order, and a control of ten runs
   agreed on every count. It is a harness error, kind 2.
 
-Next: D5, triage and a summary report; there is no known ComputeMesh defect so
-far. The
+**D5 is done, and so is ADR-0052's campaign.**
+[EXP-0051](../06-experiments/EXP-0051-computemesh-differential-summary.md):
+
+- **Triage.** Every discrepancy is a harness error (kind 2). None is a model
+  error or a ComputeMesh defect, so no regression contract was drafted.
+- **Confirmation.** At the final harness, `3114ac3`, five scenarios × 10 runs
+  gave 550 agree, 10 reproduced and 0 discrepancies.
+- **Open.** Q4 and Q5 are still open. The draft pull request
+  Marioiubas/computemesh#16 stays a draft.
+
+No further milestone is planned. The next step is the owner's. The
 IntelligenceOS draft pull request Marioiubas/intelligenceos#12 stays a draft at
 `b910b30`.
 

@@ -405,9 +405,11 @@ plans record.
   - [x] D4: the stale-lease and publication campaign, ten runs each, and a
     control that traced stale-partition's discrepancy to the harness's join
     race ([EXP-0050](../06-experiments/EXP-0050-computemesh-stale-leases-and-publication.md)).
-  - [ ] D5: triage of every discrepancy into ADR-0052 §7's kinds, drafts of
-    regression contracts for real defects, if any, and a summary report. Owner
-    questions 4–5 are still open.
+  - [x] D5: every discrepancy triaged (all harness errors, so no regression
+    contract), and a confirmation run at the final harness with 0
+    discrepancies ([EXP-0051](../06-experiments/EXP-0051-computemesh-differential-summary.md)).
+    Owner questions 4–5 stay open. Whether to document that a restart rerun
+    repeats `CMESH_ATTEMPT` is the ComputeMesh owner's call.
 
 ## Open owner and course items
 

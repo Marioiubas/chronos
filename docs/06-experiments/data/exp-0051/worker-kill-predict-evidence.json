@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "worker-kill",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "worker-kill.json",
+      "bytes": 547,
+      "sha256": "97b2fb4e6ae6d7b44fa67b6e55e1e4339d0e1f69d483c037b0a3752616801c0a",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"worker-kill\",\n  \"model\": \"computemesh-1.2.1\",\n  \"scenario\": \"worker-process-kill\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"horizon\": 1200,\n  \"workload\": [{\"at\": 5, \"submit\": {\"tasks\": 12}}],\n  \"faults\": [\n    {\"at\": 30, \"kind\": \"crash\", \"node\": \"n3\"},\n    {\"at\": 50, \"kind\": \"recover\", \"node\": \"n3\"}\n  ],\n  \"description\": \"ADR-0052 D1, worker loss: a worker's process is killed with tasks running and restarted. Real counterpart (D2): SIGKILL of a separate cmesh worker process.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "c9bc8a4861f3f93e0c5aa9467d1a00e03d66622cc13b590d14c639a4797bacef",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "worker-kill-prediction.json",
+        "kind": "prediction",
+        "sha256": "3d3b5887bc3fbda12f7fef489b774ba708821bc8f6ef8dc1d34e2e16965e48c5",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "3d97c04440aac9ec4c2598b92c38874913002932eafa02322b577f2c5e6800c0",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "cc05ca5308cfde66b5bc014635b57dce8b805e74",
+    "tree": "clean",
+    "sources": "30e2dfe9fd1e143f9366be6300e5969d1217bc97c97f2bb106bf02451483e6fd",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "worker-kill-prediction.json",
+      "bytes": 4281,
+      "sha256": "3d3b5887bc3fbda12f7fef489b774ba708821bc8f6ef8dc1d34e2e16965e48c5"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "1ed77533316691eecebd037f1c49a1bf11e024696f4d32bdfa9cde6e952bc069",
+    "execution_sha256": "b0576264305563bdf04b7be83fd21661fddfe8bd02cff6ef7e8ffb6058cf9fb0",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

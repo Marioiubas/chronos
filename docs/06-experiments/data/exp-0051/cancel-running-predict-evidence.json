@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "cancel-running",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "cancel-running.json",
+      "bytes": 548,
+      "sha256": "2cdc2b64d5760e4dfba26d1991f7748a0126720669dc08ef152328eac181c11e",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"cancel-running\",\n  \"model\": \"computemesh-1.2.1\",\n  \"scenario\": \"cancel-while-running\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 2, \"task_ticks\": \"80-120\"},\n  \"horizon\": 600,\n  \"workload\": [{\"at\": 5, \"submit\": {\"tasks\": 6}}, {\"at\": 60, \"cancel\": 1}],\n  \"faults\": [],\n  \"description\": \"ADR-0052 D1, cancellation: six long tasks on two workers of two slots; the job is cancelled while four run. Real counterpart (D2): cmesh cancel at the same point.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "61ffe89b70e84073ae8ab19185ef5abac59e8d974e74e4da3d0a1e41f30420f4",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "cancel-running-prediction.json",
+        "kind": "prediction",
+        "sha256": "40da87a1088efd3643b3f0719c8bd81fc9afbf8734e4ea9278f92f187d5054c3",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "4719cc8f9be125606cf75886cad522d6dca680e594bc3653d882b56e831ea6d5",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "cc05ca5308cfde66b5bc014635b57dce8b805e74",
+    "tree": "clean",
+    "sources": "30e2dfe9fd1e143f9366be6300e5969d1217bc97c97f2bb106bf02451483e6fd",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "cancel-running-prediction.json",
+      "bytes": 4299,
+      "sha256": "40da87a1088efd3643b3f0719c8bd81fc9afbf8734e4ea9278f92f187d5054c3"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "1ed77533316691eecebd037f1c49a1bf11e024696f4d32bdfa9cde6e952bc069",
+    "execution_sha256": "0f3652158c67b78f7c32e27a4cdc9669a2c2e2b528ea8cfea177965f15937c98",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
