@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "publish-restart",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "publish-restart.json",
+      "bytes": 707,
+      "sha256": "076fb9e136ad97e363e40d29391d1ad3d82b9c29570d6ed69ebb7cbdd0a60493",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"publish-restart\",\n  \"model\": \"computemesh-1.2.1\",\n  \"scenario\": \"coordinator-restart-during-publication\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"sync\": \"full\"},\n  \"horizon\": 1200,\n  \"workload\": [{\"at\": 5, \"submit\": {\"tasks\": 6}}],\n  \"faults\": [\n    {\"at\": 45, \"kind\": \"crash\", \"node\": \"n1\"},\n    {\"at\": 65, \"kind\": \"recover\", \"node\": \"n1\"}\n  ],\n  \"description\": \"ADR-0052 D1, artifact publication: the coordinator's process is killed while results arrive and is restarted on its state; reconciliation decides what stays published. Real counterpart (D2): SIGKILL of the coordinator process and a restart on the same directory.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "fd58b23c92cbeffbcf14e2d8c8ec33b630b030e6e2c11eaec7409cedac196c5c",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "publish-restart-prediction.json",
+        "kind": "prediction",
+        "sha256": "f0c1ddb7272f3a843b8123b682a1dbf0028dcc9bbc730d472e93d4b0c85e009d",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "53af81b32c87271aace74cedd5dd66e6bedd76c50911f480c391a3391b538c7c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "d682ed22ed827e6252c794a20af5ba93392e4f58",
+    "tree": "clean",
+    "sources": "30e2dfe9fd1e143f9366be6300e5969d1217bc97c97f2bb106bf02451483e6fd",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "publish-restart-prediction.json",
+      "bytes": 4278,
+      "sha256": "f0c1ddb7272f3a843b8123b682a1dbf0028dcc9bbc730d472e93d4b0c85e009d"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "b1866fe8e7361856e84240706f8ab28ff4af34dc1e9d181771efce7a667d48d2",
+    "execution_sha256": "be3744a3d07e98dec607eba123472cca5b681f679b535bf6ed16554bdb50fc85",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

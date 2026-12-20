@@ -14,4 +14,6 @@ The four scenario files are the first scenario families of
 
 The two `worker-kill-fixture-*.json` files are **hand-written fixtures**, and no process ran to produce them. Their
 `evidence_class` says `fixture (hand-written, no real run)`. They exist so that `compare` can be tested on every verdict
-before a real harness exists (D2). They say nothing about ComputeMesh.
+without a real run. They say nothing about ComputeMesh. Real observations come from the harness in ComputeMesh's tree
+(`tests/differential/`, a draft pull request). Its first run is EXP-0048, with the data in
+`docs/06-experiments/data/exp-0048/`.

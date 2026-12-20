@@ -9,14 +9,30 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-20, after the review corrections)
+## Latest (2026-12-20, D2)
 
 [ADR-0052](../05-decisions/0052-computemesh-real-system-differential.md), real-system
-differential verification against ComputeMesh `v1.2.1`, is **accepted**, and **D1 is
-built**: `predict` and `compare` in `rust/src/differential/`, scenarios and two
-hand-written fixtures in `rust/differential/`. No real run has been made. D2 (the
-harness, in ComputeMesh's tree) waits on the owner's answers to questions 1–3. The IntelligenceOS draft pull request Marioiubas/intelligenceos#12
-stays a draft at `b910b30`.
+differential verification against ComputeMesh `v1.2.1`, is accepted.
+
+- **D1** is built in Chronos: `predict` and `compare`.
+- **D2** is built in ComputeMesh, as the owner chose ("Draft PR in ComputeMesh"):
+  `tests/differential/` on branch `claude/differential-harness` (`ecc1350`), the
+  draft pull request Marioiubas/computemesh#16. This session watches it. It is
+  never merged by an agent.
+- **Assumptions, recorded in the ADR.** Q2 (building and running ComputeMesh
+  here) was taken as implied, and Q3 as `v1.2.1`. Q4 and Q5 are open.
+
+[EXP-0048](../06-experiments/EXP-0048-computemesh-differential-smoke.md) has one real
+run per area, as implementation tests on one host:
+
+- two scenarios agree;
+- worker-kill reproduces H4;
+- stale-partition has 3 count discrepancies, placement nondeterminism on a
+  preliminary reading.
+
+Next: D3, a repeated cancellation and worker-loss campaign with SIGSTOP/SIGCONT. The
+IntelligenceOS draft pull request Marioiubas/intelligenceos#12 stays a draft at
+`b910b30`.
 
 ## Current state (2026-11-17)
 

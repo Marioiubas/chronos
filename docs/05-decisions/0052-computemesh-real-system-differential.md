@@ -10,10 +10,11 @@ tags: [chronos]
 # ADR-0052 — Real-system differential verification against ComputeMesh (D1–D5)
 
 **Status: accepted** by the owner on 2026-12-20 ("Accept and start D1"). D1 is
-built; see [D1 as built](#d1-as-built-2026-12-20). The questions at the end are
-still open, and D2 does not start before Q1–Q3 are answered. Accepting this ADR
-does not authorize any push to ComputeMesh, any merge, or any change to
-CodeProof acceptance pins.
+built; see [D1 as built](#d1-as-built-2026-12-20). The owner answered Q1 on
+2026-12-20 ("Draft PR in ComputeMesh"), and D2 is built; see
+[D2 as built](#d2-as-built-2026-12-20). Q4 and Q5 stay open. Accepting this ADR
+does not authorize any merge, any push to ComputeMesh beyond the draft pull
+request's branch, or any change to CodeProof acceptance pins.
 
 ## Context
 
@@ -226,7 +227,7 @@ Each milestone is finished and verified before the next starts:
 | Milestone | Content | Where | Needs |
 |---|---|---|---|
 | **D1** | `chronos-prediction/1`, `chronos-observation/1` and `chronos-differential/1`; `predict` and `compare`; tests with hand-written observation fixtures. No real run. | Chronos | this ADR accepted |
-| **D2** | The harness: separate `cmesh` processes, SIGKILL, SIGSTOP and SIGCONT, the relay, the observer, observation files; one smoke scenario per area on `v1.2.1` | per Q1 | Q1–Q3 |
+| **D2** | The harness: separate `cmesh` processes, SIGKILL, SIGSTOP and SIGCONT, the relay, the observer, observation files; one smoke scenario per area on `v1.2.1` | per Q1 (ComputeMesh draft PR) | Q1–Q3; **done**, without SIGSTOP/SIGCONT |
 | **D3** | Cancellation and worker-loss campaign; EXP note with every verdict | both | D2 |
 | **D4** | Stale-lease and artifact-publication campaign, including coordinator restart; EXP note | both | D3 |
 | **D5** | Triage of every discrepancy into §7's kinds; drafts of regression contracts for real defects; a summary report | both | D4 and the owner's review |
@@ -305,6 +306,71 @@ simulated results:
   model never produced made 3 of them fail.
 - These are implementation tests of Chronos. No real ComputeMesh run has been
   made.
+
+## D2 as built (2026-12-20)
+
+**The owner's answers.**
+
+- **Q1.** The owner answered "Draft PR in ComputeMesh". The harness is
+  `tests/differential/` on ComputeMesh branch `claude/differential-harness`,
+  proposed as the draft pull request Marioiubas/computemesh#16. An agent never
+  merges it.
+- **Q2 was taken as implied by Q1.** ComputeMesh was built and run only inside
+  this session's container, on `127.0.0.1`, with its locked crates.
+- **Q3 was taken as the recommended default, `v1.2.1`.** No other revision was
+  run.
+
+The owner can overturn either assumption. Q4 and Q5 are open.
+
+**What it is.** Four `#[ignore]` tests, one smoke scenario per area of §4, run
+separate `cmesh` processes. They need no change in `src/`, and no dependency
+that the tree lacks. ComputeMesh's CI compiles them and runs none of them.
+
+| Area | Real fault |
+|---|---|
+| cancellation | `cancel` from an admin client |
+| worker loss | `SIGKILL` of a worker process, then a restart with its name and state directory |
+| stale leases | a TCP relay that stops forwarding and closes nothing, then heals |
+| artifact publication | `SIGKILL` of a `--durable-fsync` coordinator, then a restart on its state directory and port |
+
+**Three choices.**
+
+1. **Observation stays outside the system.**
+   - Each task writes a `pid-INDEX-ATTEMPT-PID` file.
+   - A monitor samples the process table every 100 ms.
+   - Outputs are read as `cmesh fetch` returns them.
+   - A property that cannot be seen this way is left out, and so reads
+     `not_observable`. i3 is a proxy, and i4 and i6 are partial. Its README
+     says so.
+2. **The pinned revision is earned, not declared.** The harness writes
+   `4108eea…` only when `src/`, `Cargo.toml` and `Cargo.lock` equal it.
+   Otherwise it writes the current commit, and `compare` refuses the file.
+3. **Default timings, 1 tick = 250 ms.** ComputeMesh runs with its own
+   defaults, which are the constants the model reads in ticks. So no timing is
+   changed to fit the model.
+
+**Results.** [EXP-0048](../06-experiments/EXP-0048-computemesh-differential-smoke.md)
+has one run per scenario. These are implementation tests on one host.
+
+- cancel-running and publish-restart agree everywhere they are observable.
+- worker-kill reproduces H4: two task processes outlived the killed worker.
+- stale-partition has three count discrepancies. The real scheduler placed one
+  task, not two, on the cut-off worker. The preliminary reading is kind 3 of
+  §7; D5 decides.
+- A first, exploratory run found a harness error (kind 2). It was fixed before
+  the recorded run.
+
+**Not done in D2.** `SIGSTOP`/`SIGCONT` is in none of the four scenarios, so it
+moves to D3–D4, with repeated runs.
+
+**Verification.**
+
+- ComputeMesh's own `cargo test` passed at `4108eea` before the harness.
+- With the harness:
+  - `cargo fmt --check` and `cargo clippy --release --all-targets -- -D
+    warnings` are clean;
+  - `cargo test --release --test differential` reports four tests ignored;
+  - the `--ignored` run passed in 137.65 s.
 
 ## Alternatives
 
@@ -392,8 +458,9 @@ output, so it can be removed. The harness lives outside Chronos.
   [ADR-0047](0047-computemesh-model.md),
   [ADR-0048](0048-codeproof-acceptance-reports.md) and
   [ADR-0049](0049-fault-exploration-and-minimization.md).
-- Evidence so far: [EXP-0044](../06-experiments/EXP-0044-computemesh-model.md)
-  (model only). No real run has been made.
+- Evidence: [EXP-0044](../06-experiments/EXP-0044-computemesh-model.md)
+  (model only) and [EXP-0048](../06-experiments/EXP-0048-computemesh-differential-smoke.md)
+  (D2: one real run per area, implementation tests on one host).
 - Supersedes nothing. `CHRONOS_STARTUP_INTEGRATION.md` §8's row "Differential
   testing against real ComputeMesh — in ComputeMesh, with its review" stays
   true. This ADR adds the Chronos half and proposes the harness half.

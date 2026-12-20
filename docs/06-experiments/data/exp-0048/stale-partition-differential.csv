@@ -1,0 +1,24 @@
+# chronos-results/1 experiment=stale-partition runs=1 revision=d682ed22ed827e6252c794a20af5ba93392e4f58 tree=clean sources=30e2dfe9fd1e143f9366be6300e5969d1217bc97c97f2bb106bf02451483e6fd rust=1.97.0
+observation,run,property,kind,predicted,observed,verdict
+stale-partition-observed,1,outcome,outcome,1:SSSS,1:SSSS,agree
+stale-partition-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+stale-partition-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-observed,1,orphaned_runs,measurement,0..0,0,agree
+stale-partition-observed,1,overlapping_tasks,measurement,2..2,1,discrepancy
+stale-partition-observed,1,reruns,measurement,2..2,1,discrepancy
+stale-partition-observed,1,restarts,measurement,0..0,0,agree
+stale-partition-observed,1,runs_started,measurement,6..6,5,discrepancy
+stale-partition-observed,1,tasks_run,measurement,4..4,4,agree

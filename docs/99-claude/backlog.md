@@ -395,10 +395,14 @@ plans record.
     `chronos-observation/1`, `chronos-differential/1`, four scenario families
     and two hand-written fixtures
     ([ADR-0052](../05-decisions/0052-computemesh-real-system-differential.md)).
-  - [ ] D2–D5: a harness in ComputeMesh's tree with real faults; cancellation
-    and worker loss; stale leases and artifact publication; discrepancies as
-    regression contracts. D2 waits on the owner's answers to ADR-0052's
-    questions 1–3.
+  - [x] D2: the harness in ComputeMesh's tree (`tests/differential/`, draft
+    pull request Marioiubas/computemesh#16, never merged by an agent), one
+    smoke run per area
+    ([EXP-0048](../06-experiments/EXP-0048-computemesh-differential-smoke.md)).
+  - [ ] D3–D5: the cancellation and worker-loss campaign, with SIGSTOP/SIGCONT;
+    the stale-lease and publication campaign; then triage, including
+    stale-partition's placement discrepancy, and regression contracts. Owner
+    questions 4–5 are still open.
 
 ## Open owner and course items
 

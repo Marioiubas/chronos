@@ -1,0 +1,123 @@
+{
+  "evidence_class": "implementation test (ComputeMesh, local host)",
+  "harness": {
+    "name": "computemesh tests/differential",
+    "revision": "ecc13501282f66f6a771e21d9a4fc21266c021c0"
+  },
+  "injected": [
+    "workload: 4 tasks of 100-140 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+    "a TCP relay in front of n2 stops forwarding at tick 20, closing no socket",
+    "the relay forwards again at tick 200"
+  ],
+  "name": "stale-partition-observed",
+  "runs": [
+    {
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 1,
+        "reruns": 1,
+        "restarts": 0,
+        "runs_started": 5,
+        "tasks_run": 4
+      },
+      "outcome": "1:SSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i3-fenced-results": "pass",
+        "i4-unique-leases": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 1
+    }
+  ],
+  "scenario": {
+    "file": "stale-partition.json",
+    "sha256": "3d71a9799b390b915aedbf59748cfbd3af363ee83643df6f373eea05f0c5d243"
+  },
+  "schema": "chronos-observation/1",
+  "system": {
+    "name": "computemesh",
+    "revision": "4108eea9b005a4f7e371ad1a6b31079a436375e6"
+  },
+  "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction), the ones the model reads in ticks",
+  "volatile": {
+    "runs": [
+      {
+        "durable": true,
+        "ended_ms_after_tick0": 55041,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "partition",
+            "late_ms": 0,
+            "tick": 20
+          },
+          {
+            "fault": "heal",
+            "late_ms": 1,
+            "tick": 200
+          }
+        ],
+        "fetch": "fetch wrote 4 files for 4 tasks, 0 without outputs",
+        "finished": true,
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is partial: only the leases of the recorded results are visible",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 1,
+        "submitted_ms_after_tick0": 1252,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1303,
+              27998
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1303,
+              29703
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1303,
+              26994
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 3,
+            "seen_ms": [
+              18665,
+              48861
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1303,
+              33214
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
