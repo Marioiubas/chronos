@@ -17,6 +17,9 @@ Every file names the model `computemesh-1.2.1`. For a prediction of ComputeMesh 
 `"model": "computemesh-1.3.0-rc.3"` (ADR-0053 E1): the batch rules are the same, and the prediction then carries
 rc.3's revision, so `compare` accepts only observations of `101532e`.
 
+`rc4/` holds the same batch scenarios with `"model": "computemesh-1.3.0-rc.4"` (ADR-0054). A test keeps each one equal
+to its 1.2.1 file with only the model changed. Their predictions carry rc.4's revision `0ed3df1`.
+
 `chronos predict FILE DIR` turns one into a `chronos-prediction/1` file.
 
 The two `worker-kill-fixture-*.json` files are **hand-written fixtures**, and no process ran to produce them. Their

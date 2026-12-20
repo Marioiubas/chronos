@@ -239,13 +239,17 @@ const BATCH_SCENARIOS: [&str; 7] = [
     "worker-stop",
 ];
 
-/// ADR-0053 E1: every batch scenario predicts the same under `computemesh-1.3.0-rc.3` as under `computemesh-1.2.1`.
-/// The two predictions differ only in the pin (model name, source, revision) and in the scenario file's hash, which
-/// covers the `model` line; outcomes, properties and measurements are byte for byte the same.
-#[test]
-fn the_rc3_pin_predicts_every_batch_scenario_as_1_2_1_does() {
-    use crate::computemesh::{V1_2_1, V1_3_0_RC3};
-    let dir = scratch("rc3-pin");
+/// Predicts every batch scenario under `pin` and under `computemesh-1.2.1`, and asserts the two predictions differ only
+/// in the pin (model name, source, revision) and in the scenario file's hash, which covers the `model` line. When
+/// `committed` names a directory, the pin's scenario files are read from there and must be the 1.2.1 files with only
+/// the model changed; otherwise they are written to scratch.
+fn assert_pin_predicts_as_1_2_1(
+    pin: crate::computemesh::Pin,
+    committed: Option<&str>,
+    label: &str,
+) {
+    use crate::computemesh::V1_2_1;
+    let dir = scratch(label);
     let build = provenance::current();
     let revision = |pin: crate::computemesh::Pin| {
         pin.source
@@ -260,14 +264,26 @@ fn the_rc3_pin_predicts_every_batch_scenario_as_1_2_1_does() {
         let text = fs::read_to_string(format!("{DIR}/{name}.json")).unwrap();
         let old_model = format!("\"model\": \"{}\"", V1_2_1.name);
         assert!(text.contains(&old_model), "{name} names another model");
-        let rc3_dir = dir.join("rc3-scenarios");
-        fs::create_dir_all(&rc3_dir).unwrap();
-        let rc3_file = rc3_dir.join(format!("{name}.json"));
-        fs::write(
-            &rc3_file,
-            text.replace(&old_model, &format!("\"model\": \"{}\"", V1_3_0_RC3.name)),
-        )
-        .unwrap();
+        let swapped = text.replace(&old_model, &format!("\"model\": \"{}\"", pin.name));
+        let pin_file = match committed {
+            Some(sub) => {
+                let file = Path::new(DIR).join(sub).join(format!("{name}.json"));
+                assert_eq!(
+                    fs::read_to_string(&file).unwrap(),
+                    swapped,
+                    "{name}: the committed {} file is not the 1.2.1 file with its model changed",
+                    pin.name
+                );
+                file
+            }
+            None => {
+                let pin_dir = dir.join("pin-scenarios");
+                fs::create_dir_all(&pin_dir).unwrap();
+                let file = pin_dir.join(format!("{name}.json"));
+                fs::write(&file, swapped).unwrap();
+                file
+            }
+        };
         predict(
             &format!("{DIR}/{name}.json"),
             &s(&dir.join("old")),
@@ -275,28 +291,62 @@ fn the_rc3_pin_predicts_every_batch_scenario_as_1_2_1_does() {
             &build,
         )
         .unwrap();
-        predict(&s(&rc3_file), &s(&dir.join("rc3")), 20, &build).unwrap();
+        predict(&s(&pin_file), &s(&dir.join("pin")), 20, &build).unwrap();
         let read = |side: &str| {
             fs::read_to_string(dir.join(side).join(format!("{name}-prediction.json"))).unwrap()
         };
-        let (old, rc3) = (read("old"), read("rc3"));
-        assert!(rc3.contains(&format!("\"model\": \"{}\"", V1_3_0_RC3.name)));
-        assert!(rc3.contains(&format!("\"model_source\": \"{}\"", V1_3_0_RC3.source)));
-        assert!(rc3.contains(&format!(
-            "\"system_revision\": \"{}\"",
-            revision(V1_3_0_RC3)
-        )));
+        let (old, new) = (read("old"), read("pin"));
+        assert!(new.contains(&format!("\"model\": \"{}\"", pin.name)));
+        assert!(new.contains(&format!("\"model_source\": \"{}\"", pin.source)));
+        assert!(new.contains(&format!("\"system_revision\": \"{}\"", revision(pin))));
         let sha = |p: &str| {
             let at = p.find("\"sha256\": \"").unwrap() + 11;
             p[at..at + 64].to_string()
         };
-        let normalized = rc3
-            .replace(V1_3_0_RC3.source, V1_2_1.source)
-            .replace(revision(V1_3_0_RC3), revision(V1_2_1))
-            .replace(V1_3_0_RC3.name, V1_2_1.name)
-            .replace(&sha(&rc3), &sha(&old));
-        assert_eq!(normalized, old, "{name}: the rc.3 pin predicts differently");
+        let normalized = new
+            .replace(pin.source, V1_2_1.source)
+            .replace(revision(pin), revision(V1_2_1))
+            .replace(pin.name, V1_2_1.name)
+            .replace(&sha(&new), &sha(&old));
+        assert_eq!(normalized, old, "{name}: {} predicts differently", pin.name);
     }
+}
+
+/// ADR-0053 E1: every batch scenario predicts the same under `computemesh-1.3.0-rc.3` as under `computemesh-1.2.1`.
+#[test]
+fn the_rc3_pin_predicts_every_batch_scenario_as_1_2_1_does() {
+    assert_pin_predicts_as_1_2_1(crate::computemesh::V1_3_0_RC3, None, "rc3-pin");
+}
+
+/// ADR-0054: likewise under `computemesh-1.3.0-rc.4`, from the committed files in `differential/rc4/`.
+#[test]
+fn the_rc4_pin_predicts_every_batch_scenario_as_1_2_1_does() {
+    assert_pin_predicts_as_1_2_1(crate::computemesh::V1_3_0_RC4, Some("rc4"), "rc4-pin");
+}
+
+/// Every pin stays: names and sources are distinct, and none is ever edited (ADR-0054, "preserve all previous
+/// candidate models").
+#[test]
+fn every_computemesh_pin_is_kept_and_distinct() {
+    use crate::computemesh::PINS;
+    let sources: Vec<(&str, &str)> = PINS.iter().map(|p| (p.name, p.source)).collect();
+    assert_eq!(
+        sources,
+        [
+            (
+                "computemesh-1.2.1",
+                "computemesh@4108eea9b005a4f7e371ad1a6b31079a436375e6 (v1.2.1)"
+            ),
+            (
+                "computemesh-1.3.0-rc.3",
+                "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)"
+            ),
+            (
+                "computemesh-1.3.0-rc.4",
+                "computemesh@0ed3df1a42be0f71a21c2c16446e9127dac5c575 (1.3.0-rc.4)"
+            ),
+        ]
+    );
 }
 
 /// ADR-0052 §2 under the new pin: an rc.3 prediction refuses an observation of v1.2.1.
@@ -330,4 +380,31 @@ fn an_rc3_prediction_refuses_a_1_2_1_observation() {
         .join("c")
         .join("worker-kill-compare-evidence.json")
         .exists());
+}
+
+/// ADR-0054: an rc.4 prediction refuses an observation of another revision.
+#[test]
+fn an_rc4_prediction_refuses_an_observation_of_another_revision() {
+    let dir = scratch("rc4-refuses");
+    let build = provenance::current();
+    predict(
+        &format!("{DIR}/rc4/worker-kill.json"),
+        &s(&dir.join("p")),
+        2,
+        &build,
+    )
+    .unwrap();
+    let error = compare(
+        &s(&dir.join("p").join("worker-kill-prediction.json")),
+        &[format!("{DIR}/worker-kill-fixture-agree.json")],
+        &s(&dir.join("c")),
+        &build,
+    )
+    .err()
+    .unwrap()
+    .to_string();
+    assert!(
+        error.contains("a different revision needs its own model"),
+        "{error}"
+    );
 }

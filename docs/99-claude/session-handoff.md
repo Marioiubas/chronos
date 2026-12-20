@@ -9,7 +9,23 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-20, ComputeMesh 1.3.0-rc.3: ADR-0053 accepted, E1 done)
+## Latest (2026-12-20, ComputeMesh 1.3.0-rc.4: ADR-0054, F1 done)
+
+The owner's review held rc.4 (`0ed3df1`) and asked for an rc.4 campaign.
+[ADR-0054](../05-decisions/0054-computemesh-1.3.0-rc.4-differential-campaign.md)
+plans it on branch `proposed/computemesh-1.3.0-rc.4-differential`, which is
+stacked on ADR-0053's branch.
+
+- **F1 is done.** The pin `computemesh-1.3.0-rc.4` sits beside the kept 1.2.1
+  and rc.3 pins, and `rust/differential/rc4/` holds the batch scenarios. The
+  batch predictions are the same bytes as under 1.2.1.
+- **The contract.** `s3-restart-accounting` is read from rc.4's docs: an
+  equality. CM13-04 is predicted to break it. #18's allowed overcount also
+  breaks it, which needs the owner's decision.
+- **Next.** F2 is services in the model. F3 is the harness, a separate
+  ComputeMesh draft pull request, raised as a proposal card.
+
+## Previous (2026-12-20, ComputeMesh 1.3.0-rc.3: ADR-0053 accepted, E1 done)
 
 [ADR-0053](../05-decisions/0053-computemesh-1.3-differential-campaign.md) proposes a
 differential campaign against ComputeMesh 1.3.0-rc.3 (`101532e`): cancellation,

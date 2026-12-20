@@ -47,8 +47,17 @@ pub const V1_3_0_RC3: Pin = Pin {
     source: "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
 };
 
-/// Every pin this build knows, oldest first.
-pub const PINS: [Pin; 2] = [V1_2_1, V1_3_0_RC3];
+/// ComputeMesh 1.3.0-rc.4 (ADR-0054). Its batch-job rules are 1.2.1's: the re-read of `101532e..0ed3df1`, recorded in
+/// ADR-0054, found its only changes in the files this model reads (dispatch persisting a service replica's start, a
+/// running replica stored as running, a restored running replica counted as a loss, `restarts` adding losses) gated
+/// on a service, which this model does not yet have.
+pub const V1_3_0_RC4: Pin = Pin {
+    name: "computemesh-1.3.0-rc.4",
+    source: "computemesh@0ed3df1a42be0f71a21c2c16446e9127dac5c575 (1.3.0-rc.4)",
+};
+
+/// Every pin this build knows, oldest first. A pin is never edited or removed once a prediction names it.
+pub const PINS: [Pin; 3] = [V1_2_1, V1_3_0_RC3, V1_3_0_RC4];
 
 /// The pin a scenario file's `model` names, if this build knows it.
 pub fn pin(name: &str) -> Option<Pin> {

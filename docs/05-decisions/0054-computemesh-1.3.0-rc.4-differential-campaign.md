@@ -1,0 +1,264 @@
+---
+title: "ADR-0054 — A differential campaign against ComputeMesh 1.3.0-rc.4 (F1–F6)"
+type: adr
+status: open
+created: 2026-12-20
+updated: 2026-12-20
+tags: [chronos]
+---
+
+# ADR-0054 — A differential campaign against ComputeMesh 1.3.0-rc.4 (F1–F6)
+
+**Status: proposed.** The work is on the branch
+`proposed/computemesh-1.3.0-rc.4-differential`, stacked on ADR-0053's branch, and
+on its draft pull request. F1 is done on that branch. Nothing here authorizes a
+merge, a push to any ComputeMesh branch, tag or `candidate/*` ref, or a change
+to IntelligenceOS, CodeProof acceptance pins, Alpha 001, Noetform Assurance, or
+the pinned Sandbox integration.
+
+## Context
+
+The owner's independent review of ComputeMesh 1.3.0-rc.4 holds the candidate.
+Its Chronos section asks for the following:
+
+- **A model of its own.** Proceed with an rc.4 differential campaign, with a
+  version-specific model pinned to the exact rc.4 commit.
+- **A separate harness.** The harness is a separate draft pull request.
+- **Priorities:**
+  - cancellation;
+  - worker loss;
+  - fencing;
+  - service recovery;
+  - artifact publication;
+  - the new crash-consistency defect, CM13-04.
+- **Keep what exists.** Every earlier candidate model and observation stays.
+- **Evidence.** Use checksummed candidate binaries. Keep successful, failed and
+  inconclusive observation bundles alike.
+- **An independent oracle.** Chronos predicts the intended contract. It does
+  not redefine its oracle to match an implementation defect.
+
+Facts:
+
+- **The candidate.** rc.4 is `0ed3df1a42be0f71a21c2c16446e9127dac5c575`, frozen
+  as `candidate/1.3.0-rc.4`.
+- **Its binaries.** They carry `SHA256SUMS` and build records. They come from
+  the CI artifact `release-candidate-0ed3df1…`, with a local copy in
+  `~/intelligenceos/candidates/1.3.0-rc.4-0ed3df1/`.
+- **What rc.4 changed.** The changes since rc.3 are ComputeMesh's response to
+  ADR-0053's D-1 and D-2:
+  - `restarts` now adds `losses` to `attempts`;
+  - a service replica's start is persisted at dispatch;
+  - a restored running replica counts a loss.
+- **CM13-04, the defect found next.** A replica starts before its `running`
+  row commits. If the coordinator gets SIGKILL in that window and restarts,
+  there are two replica starts and `restarts` is 0.
+- **The proposed fix.** Draft ComputeMesh #18, branch `fix/cm13-04`, not a
+  candidate. It states a contract in
+  `docs/design/cm13-04-service-start-durability.md`. This ADR treats that
+  document as the implementer's claim to test, not as Chronos's oracle.
+
+## Decision
+
+### 1. F1: the rc.4 pin (done)
+
+- **The pin.** `computemesh-1.3.0-rc.4`, source
+  `computemesh@0ed3df1a42be0f71a21c2c16446e9127dac5c575 (1.3.0-rc.4)`, as
+  `computemesh::V1_3_0_RC4`.
+- **Older pins stay as they are.** `computemesh-1.2.1` and
+  `computemesh-1.3.0-rc.3` are unchanged. The test
+  `every_computemesh_pin_is_kept_and_distinct` fixes all three names and
+  sources. Every committed prediction and observation, including EXP-0049 to
+  EXP-0051, stays byte for byte.
+- **The batch reading of `101532e..0ed3df1`.** The files the model cites
+  changed as follows; `hub.rs`, `worker.rs` and `storage.rs` did not change.
+
+  | File | Change | Batch behaviour |
+  |---|---|---|
+  | `coordinator.rs` | `dispatch` collects a `task_op` for each assignment whose job is a service, and sends them to the persister after shipping every assignment. `State` holds a `Persister`. | Unchanged. A batch assignment adds no op, and the op list sent is empty. |
+  | `persist.rs` | `task_op` stores a running task as pending only when `job.spec.service.is_none()`. `Persister` is `Clone`. | Unchanged. |
+  | `scheduler.rs` | `restarts` adds `losses`; a restored `Running` row of a service gets `losses + 1`. | Unchanged. The batch path is the same, and ComputeMesh's own test pins it. |
+
+  So the pin shares the batch rules with no parameter.
+  `the_rc4_pin_predicts_every_batch_scenario_as_1_2_1_does` predicts the seven
+  batch scenarios from the committed files in `rust/differential/rc4/`. It
+  checks that each file is the 1.2.1 file with only its model changed, and that
+  the predictions are the same bytes once the pin is put back.
+  `an_rc4_prediction_refuses_an_observation_of_another_revision` covers
+  ADR-0052 §2.
+
+### 2. The service contract, read independently
+
+The contract comes from what rc.4 itself tells its users: `docs/services.md`
+and `docs/json-output.md` at `0ed3df1`. Neither the implementation nor the fix
+proposal is the source.
+
+- `services.md`: *RESTARTS* "shows the total: every exit, every lost worker and
+  every coordinator restart while a replica ran".
+- `json-output.md`: `restarts` "counts every exit of a replica, every lost
+  worker, and every coordinator restart while a replica ran".
+
+Each replica start after the first is caused by exactly one of those three
+events: its process exited, its worker was lost, or the coordinator restarted
+while it ran. Nothing else starts a replica again. A replica that never ran
+was not running when anything happened to it. So:
+
+- **s3-restart-accounting.** For every replica slot, at any quiescent point,
+  `restarts(slot) = starts(slot) − 1` once the slot has started. In the service
+  total: `restarts = Σ starts − (replicas that ever started)`. This is an
+  **equality**. An undercount and an overcount both break it.
+- **s9-no-unrecorded-start.** No replica process runs that the coordinator,
+  after any sequence of crashes and recoveries, does not account for, either as
+  the current start or as a counted restart. This is s3 seen from the process
+  table. It is listed apart because the harness sees it directly: a start
+  marker that no `restarts` count matches.
+
+What Chronos predicts for the CM13-04 schedule (one replica; coordinator
+SIGKILL after the replica starts and before its row commits; restart on the
+same state directory):
+
+| Quantity | Contract (s3) | Reading of rc.4's source |
+|---|---|---|
+| Replica starts | 2 | 2 |
+| `restarts` | 1 | 0: the row is lost uncommitted, so the restore finds no `running` row and counts nothing |
+| s3 | holds | **fails** |
+
+So for the rc.4 pin, s3 is predicted to **fail** on this schedule: the rc.4
+model predicts the contract violation. The property stays the contract. If the
+real rc.4 also fails it, the verdict is `reproduced` and the triage kind is 4,
+a real defect. Chronos does not loosen s3 to `restarts ≥ starts − 2`, or to
+anything else that rc.4 happens to meet.
+
+### 3. The implementer's claim in #18, against the contract
+
+The design note for #18 promises two things:
+
+1. `restarts ≥ starts − 1` always.
+2. `restarts` may overcount by one when the coordinator crashes, or the worker
+   is lost, after the start record commits and before `Assign` reaches the
+   worker.
+
+Against s3:
+
+- **The undercount.** Claim 1 closes CM13-04's undercount. A model of #18's
+  ordering, commit before `Assign`, predicts s3 holds on the CM13-04 schedule.
+- **The overcount.** Claim 2 breaks s3 as rc.4's docs state it. In that window
+  no replica ran, so rc.4's own words, "while a replica ran", count nothing.
+  Under #18, `restarts` would then exceed `starts − 1` by one. Chronos predicts
+  this for a schedule with a coordinator crash between the commit and the
+  `Assign`. A worker loss in the same window counts it the same way.
+- **The decision is the owner's.** Either the documentation changes to
+  "committed dispatches after the first", as #18's note says, or the
+  implementation keeps the equality. Chronos records the gap as a kind-5
+  divergence (code against docs, ADR-0053 §3) to be resolved by that decision.
+  It does not adopt either side as its oracle on its own.
+- **#18 gets no pin.** It is not a candidate, so this is a reading, not a
+  prediction. If a successor candidate carries the fix, it gets its own pin
+  (F1's procedure), and s3 is tested as the documentation of that candidate
+  states it.
+
+### 4. The areas, in the review's order
+
+| Area | Scenarios (`rust/differential/rc4/` and §5) | Model | Real side |
+|---|---|---|---|
+| Cancellation | `cancel-running`, `cancel-then-worker-kill` | Ready (F1) | Harness (F3) |
+| Worker loss | `worker-kill`, `worker-stop`, `worker-loss-bound` | Ready (F1) | Harness (F3) |
+| Fencing (stale leases) | `stale-partition` | Ready (F1); i4 `not_observable` through `cli/v1` (ADR-0053 §4.3) | Harness (F3) |
+| Service recovery | `service-replica-exit`, `service-worker-kill`, `service-coordinator-kill-before-commit` (CM13-04), `service-coordinator-kill-after-commit` | Needs F2 | Harness (F3) |
+| Artifact publication | `publish-restart` | Ready (F1) | Harness (F3) |
+
+### 5. F2: services in the rc.4 model
+
+F2 is the part of ADR-0053's E4 that CM13-04 needs. The rest of E4 (health
+states, endpoints, s1, s2 and s4 to s8) follows later.
+
+- **Workload.** `{"at": T, "service": {"replicas": R}}`. A replica runs until it
+  is killed.
+- **A new fault.** `{"at": T, "exit": {"job": J, "slot": S}}`: the replica's
+  process exits (for the harness, `kill -9` of that process).
+- **The scheduler, read from rc.4.**
+  - A replica that exits goes to pending after the restart backoff (1 s doubling
+    to `--max-backoff`; `crash_streak` resets after a 60 s run) and counts one
+    `attempt`.
+  - A lost worker counts one `loss` and never fails the slot.
+  - `restarts = Σ (attempts + losses)`.
+- **The coordinator, read from rc.4.**
+  - `dispatch` ships `Assign` and only then enqueues the replica's `running`
+    row on the persister's normal commit timer. A crash before the commit
+    loses the row, which is the model's existing rule for uncommitted batches.
+  - A restore of a `running` row counts a loss.
+- **The checker.** `s3-restart-accounting` compares `restarts` with replica
+  starts. The starts come from the trace (`Started` notes at the worker), never
+  from the coordinator's counters, so the oracle does not read the thing it
+  checks.
+- **Pins.** Services exist only under the rc.4 pin. A service workload under
+  `computemesh-1.2.1` or `computemesh-1.3.0-rc.3` is refused. rc.3's rule
+  (`restarts = Σ attempts`) is not modelled, because rc.3 is superseded and
+  its D-1 was observed directly.
+- **Validation.**
+  - `service-coordinator-kill-before-commit` predicts s3 fails, with 2 starts
+    and 0 restarts.
+  - `service-coordinator-kill-after-commit` predicts s3 holds, with 2 starts
+    and 1 restart.
+  - `service-replica-exit` and `service-worker-kill` predict s3 holds.
+  - A mutated checker that reads the coordinator's counter for starts is shown
+    to miss CM13-04.
+
+### 6. F3: the harness, a separate draft pull request
+
+- **Where it lives.** A new ComputeMesh branch,
+  `claude/differential-harness-1.3.0-rc.4`, cut from `candidate/1.3.0-rc.4`
+  without touching that ref. It is a draft pull request of its own; #16 (1.2.1)
+  stays as it is.
+- **What it drives.** The checksummed rc.4 binary, from outside: `cli/v1` JSON,
+  `wait` exit codes, a copy of the state directory, the process table, and
+  start markers written by task and replica commands. Nothing is compiled from
+  the candidate.
+- **Every run is kept.** One `chronos-observation/1` per run. Each run's
+  bundle is kept whatever it found: observation, logs, copied state and
+  commands. That includes successful runs, failed runs and inconclusive runs,
+  where the fault missed its window. An inconclusive run is labelled, never
+  dropped. A proposal card for this work was raised with the user.
+
+### 7. Milestones
+
+| | What | Where | Needs |
+|---|---|---|---|
+| **F1** | The rc.4 pin, the batch reading, the rc.4 batch scenarios, the pin tests | Chronos (done) | — |
+| **F2** | Services in the rc.4 model, as in §5 | Chronos | F1 |
+| **F3** | The rc.4 harness, as in §6 | ComputeMesh, a new draft pull request | the user starting it |
+| **F4** | ADR-0053's E3: `exit-code` and `not_modelled` | Chronos | F1 |
+| **F5** | The campaign: 10 runs a scenario on macOS; Linux when a Linux host is available (Docker is unusable here) | both | F2, F3, F4 |
+| **F6** | Triage by ADR-0052 §7 and ADR-0053 kind 5. CM13-04 is expected `reproduced`, kind 4. #18's overcount is recorded as kind 5, pending the owner's decision. | Chronos | F5 |
+
+## Consequences
+
+- **No existing output changes.** There are three pins now. Later
+  candidates each add one by the same procedure.
+- **CM13-04 against Chronos's oracle.** It is predicted by the rc.4 model and
+  judged against the documented contract, so its verdict cannot become `agree`
+  by loosening the property.
+- **A decision for the owner.** #18 swaps an undercount for a bounded overcount.
+  The owner must choose between changing the documentation and tightening the
+  fix. Chronos's s3 follows the candidate's own documentation, whichever is
+  chosen.
+
+## Questions for the owner
+
+1. **Which count is intended?**
+   - For #18: is `restarts` meant to count replica starts after the first, as
+     rc.4's docs say (an equality)?
+   - Or committed dispatches after the first, as #18's note says (`≥`, overcount
+     allowed)?
+2. **Where should Linux runs come from** for F5: a cloud session, CI, or a host
+   you name?
+3. **ADR-0053's Q2 to Q5 carry over.** Q1 is answered by the review: a
+   separate draft harness per candidate.
+
+## Relationships
+
+- **Supersedes, for rc.4,** the comparison plan of
+  [ADR-0053](0053-computemesh-1.3-differential-campaign.md). ADR-0053's pin and
+  evidence stay.
+- **Extends** [ADR-0052](0052-computemesh-real-system-differential.md): §2 pins
+  and §7 triage.
+- **Builds on** [ADR-0047](0047-computemesh-model.md).
