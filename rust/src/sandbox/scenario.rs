@@ -59,6 +59,22 @@ pub fn all() -> Vec<Scenario> {
             events: vec![Start(a1), Launch(a1), Check(a1), Crash, Restart, Start(a2), Launch(a2), Check(a2)],
         },
         Scenario {
+            name: "daemon-and-cli-crash-then-next-attempt",
+            description: "brokerd and the CLI are killed together; no result is written, and the next attempt \
+                          starts a new brokerd",
+            replayable: true,
+            events: vec![
+                Start(a1),
+                Launch(a1),
+                Check(a1),
+                CrashAll,
+                Restart,
+                Start(a2),
+                Launch(a2),
+                Check(a2),
+            ],
+        },
+        Scenario {
             name: "stop-running-attempt",
             description: "the scheduler cancels a running attempt",
             replayable: true,
@@ -101,6 +117,7 @@ pub fn all() -> Vec<Scenario> {
 pub struct Prediction {
     pub outcomes: Vec<(u8, Outcome)>,
     pub max_live: usize,
+    pub live_at_end: usize,
     pub ran_after_result: bool,
     pub violated: Vec<&'static str>,
 }
@@ -146,6 +163,7 @@ pub fn predict(config: Config, scenario: &Scenario) -> Result<Prediction, String
     Ok(Prediction {
         outcomes,
         max_live,
+        live_at_end: s.procs.len(),
         ran_after_result: ran_after,
         violated,
     })
@@ -172,6 +190,7 @@ pub fn prediction_json(scenario: &Scenario) -> Json {
                         ),
                     ),
                     ("max_live_processes", Json::int(p.max_live as i64)),
+                    ("live_processes_at_end", Json::int(p.live_at_end as i64)),
                     ("ran_after_result", Json::Bool(p.ran_after_result)),
                     (
                         "violated",

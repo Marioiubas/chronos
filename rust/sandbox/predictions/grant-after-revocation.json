@@ -37,6 +37,7 @@
       "prediction": {
         "results": [],
         "max_live_processes": 1,
+        "live_processes_at_end": 1,
         "ran_after_result": false,
         "violated": [
           "A1-no-grant-after-revocation"
@@ -48,6 +49,7 @@
       "prediction": {
         "results": [],
         "max_live_processes": 1,
+        "live_processes_at_end": 1,
         "ran_after_result": false,
         "violated": [
           "A1-no-grant-after-revocation"
@@ -59,6 +61,7 @@
       "prediction": {
         "results": [],
         "max_live_processes": 1,
+        "live_processes_at_end": 1,
         "ran_after_result": false,
         "violated": []
       }
@@ -68,6 +71,7 @@
       "prediction": {
         "results": [],
         "max_live_processes": 1,
+        "live_processes_at_end": 1,
         "ran_after_result": false,
         "violated": []
       }

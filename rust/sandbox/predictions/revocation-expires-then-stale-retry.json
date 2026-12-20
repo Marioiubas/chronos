@@ -74,6 +74,7 @@
           }
         ],
         "max_live_processes": 1,
+        "live_processes_at_end": 0,
         "ran_after_result": false,
         "violated": [
           "H1-revoked-attempt-never-runs-again"
@@ -94,6 +95,7 @@
           }
         ],
         "max_live_processes": 1,
+        "live_processes_at_end": 0,
         "ran_after_result": false,
         "violated": [
           "H1-revoked-attempt-never-runs-again"
@@ -114,6 +116,7 @@
           }
         ],
         "max_live_processes": 1,
+        "live_processes_at_end": 0,
         "ran_after_result": false,
         "violated": [
           "H1-revoked-attempt-never-runs-again"
@@ -134,6 +137,7 @@
           }
         ],
         "max_live_processes": 1,
+        "live_processes_at_end": 0,
         "ran_after_result": false,
         "violated": [
           "H1-revoked-attempt-never-runs-again"

@@ -42,6 +42,7 @@
           }
         ],
         "max_live_processes": 1,
+        "live_processes_at_end": 0,
         "ran_after_result": false,
         "violated": [
           "L2-no-success-after-revocation"
@@ -58,6 +59,7 @@
           }
         ],
         "max_live_processes": 1,
+        "live_processes_at_end": 0,
         "ran_after_result": false,
         "violated": [
           "L2-no-success-after-revocation"
@@ -74,6 +76,7 @@
           }
         ],
         "max_live_processes": 1,
+        "live_processes_at_end": 0,
         "ran_after_result": false,
         "violated": []
       }
@@ -88,6 +91,7 @@
           }
         ],
         "max_live_processes": 1,
+        "live_processes_at_end": 0,
         "ran_after_result": false,
         "violated": []
       }

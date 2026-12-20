@@ -30,7 +30,7 @@ regression tests. ADR-0045 §6 keeps security scenarios as questions, so the mod
 
 ## Verification
 
-- `cargo test --release`: 652 + 82 pass, 11 of them new.
+- `cargo test --release`: 653 + 82 pass, 12 of them new.
 - `cargo clippy --release --all-targets -D warnings` and `cargo fmt --check` are clean.
 - No JDK is installed locally. The Java build is unchanged, and CI runs `java tools/Chronos.java
   verify`.

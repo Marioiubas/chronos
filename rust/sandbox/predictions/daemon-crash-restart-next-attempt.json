@@ -50,6 +50,7 @@
           }
         ],
         "max_live_processes": 1,
+        "live_processes_at_end": 1,
         "ran_after_result": false,
         "violated": []
       }
@@ -64,6 +65,7 @@
           }
         ],
         "max_live_processes": 2,
+        "live_processes_at_end": 2,
         "ran_after_result": true,
         "violated": [
           "L3-nothing-runs-after-result",
@@ -81,6 +83,7 @@
           }
         ],
         "max_live_processes": 1,
+        "live_processes_at_end": 1,
         "ran_after_result": false,
         "violated": []
       }
@@ -95,6 +98,7 @@
           }
         ],
         "max_live_processes": 1,
+        "live_processes_at_end": 1,
         "ran_after_result": false,
         "violated": []
       }

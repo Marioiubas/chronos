@@ -135,7 +135,7 @@ across budgets, ties broken by its labels.
   - the resulting audit rows;
   - the live processes;
   - `"status": "candidate: to be confirmed or refuted on the real system"`.
-- `rust/sandbox/predictions/SCENARIO.json` (`chronos-sandbox-prediction/1`): eleven named scenarios,
+- `rust/sandbox/predictions/SCENARIO.json` (`chronos-sandbox-prediction/1`): twelve named scenarios,
   with each configuration's predicted results, peak processes, whether anything ran after its
   result, and the invariants violated.
   - `replayable` says whether a real harness can order the external events. The other scenarios are
@@ -152,9 +152,9 @@ across budgets, ties broken by its labels.
   - `check.rs`: properties;
   - `explore.rs`: exploration, replay, JSON;
   - `scenario.rs`: scenarios and predictions;
-  - `tests.rs`: 11 tests.
+  - `tests.rs`: 12 tests.
 - `rust/sandbox/`: the fixtures above.
-- No existing output changes. `cargo test --release` passes 652 + 82 tests. `cargo clippy -D warnings`
+- No existing output changes. `cargo test --release` passes 653 + 82 tests. `cargo clippy -D warnings`
   and `cargo fmt --check` are clean. The Java project is untouched.
 
 ## Results (modeled behavior at `ee6ab8b`)

@@ -171,6 +171,22 @@ fn the_crash_scenario_predicts_an_orphan_on_the_pinned_macos_only() {
 }
 
 #[test]
+fn a_crash_of_daemon_and_cli_leaves_an_orphan_only_until_a_daemon_starts() {
+    let s = all()
+        .into_iter()
+        .find(|s| s.name == "daemon-and-cli-crash-then-next-attempt")
+        .unwrap();
+    let pin = predict(MAC_PIN, &s).unwrap();
+    assert_eq!((pin.max_live, pin.live_at_end), (2, 2));
+    assert!(pin.violated.contains(&"L4-no-orphan-beside-a-session"));
+    for c in [LINUX_PIN, MAC_FIXED, LINUX_FIXED] {
+        let p = predict(c, &s).unwrap();
+        assert_eq!((p.max_live, p.live_at_end), (1, 1), "{}", c.name());
+        assert!(p.violated.is_empty(), "{}", c.name());
+    }
+}
+
+#[test]
 fn properties_are_named_by_their_kind() {
     for p in PROPERTIES {
         let prefix = if p.kind == Kind::Hypothesis {
