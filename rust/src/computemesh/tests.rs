@@ -969,38 +969,49 @@ fn rc7_a_replica_attempt_that_never_started_counts_no_restart() {
     assert_eq!(b.job(1).unwrap().tasks[0].attempts, 1);
 }
 
-/// ADR-0057's scenario under rc.7 and under rc.6's counting: the owner's bound holds either way, since each failed
-/// try is a sent dispatch that never started (it is in `k`); only `service_restarts` tells them apart (0 against
-/// the 3 failed tries). So s3b alone cannot catch a CM13-06 regression (ADR-0057 §3).
+/// ADR-0057's scenario under rc.7 and under rc.6's counting. Each failed try reached a running worker and was
+/// answered, so it is not in the bound's k (lost between commit and spawn): rc.7 counts nothing and holds the bound;
+/// rc.6's counting reports a restart per failed try with 1 start and k 0, outside the bound (the verifier's F-1).
 #[test]
-fn rc7_pre_start_failures_hold_the_bound_and_count_nothing_where_rc6_counts_each() {
+fn rc7_pre_start_failures_count_nothing_where_rc6_counting_breaks_the_bound() {
     use super::check::RestartContract::Bound;
     let file = rc7_file("service-start-fails");
     let rc7 = run(&file).unwrap().report;
     assert_eq!(verdict(&rc7, "s3b-restart-bound"), (1, 0));
-    assert_eq!(measured(&rc7, "replica_starts"), 1);
-    assert_eq!(measured(&rc7, "service_restarts"), 0);
-    assert_eq!(measured(&rc7, "unstarted_dispatches"), 3);
+    for (name, value) in [
+        ("replica_starts", 1),
+        ("service_restarts", 0),
+        ("unstarted_dispatches", 0),
+        ("not_started_attempts", 4),
+        ("replica_starts_while_failing", 0),
+        ("service_restarts_while_failing", 0),
+    ] {
+        assert_eq!(measured(&rc7, name), value, "rc.7 {name}");
+    }
     let rc6 = run_rules(&file, true, true, false, Bound).unwrap().report;
     assert_eq!(
         verdict(&rc6, "s3b-restart-bound"),
-        (1, 0),
-        "inside the bound: restarts 3 <= 0 + k 3"
+        (1, 1),
+        "restarts 4 > starts 1 - 1 + k 0"
     );
     assert_eq!(
         measured(&rc6, "service_restarts"),
-        3,
+        4,
         "rc.6 counts each try"
     );
-    assert_eq!(measured(&rc6, "unstarted_dispatches"), 3);
-    // Without the fault the pins agree.
+    assert_eq!(measured(&rc6, "service_restarts_while_failing"), 4);
+    assert_eq!(measured(&rc6, "unstarted_dispatches"), 0);
+    // Without the fault the pins agree, and the while-failing measurements are not reported.
     let mut plain = file.clone();
     plain.config.start_fails_until = 0;
     let (a, b) = (
         run(&plain).unwrap().report,
         run_rules(&plain, true, true, false, Bound).unwrap().report,
     );
+    assert_eq!(verdict(&a, "s3b-restart-bound"), (1, 0));
+    assert_eq!(verdict(&b, "s3b-restart-bound"), (1, 0));
     assert_eq!(measured(&a, "service_restarts"), 0);
     assert_eq!(measured(&b, "service_restarts"), 0);
-    assert_eq!(measured(&a, "unstarted_dispatches"), 0);
+    let extra = a.extra.as_ref().unwrap();
+    assert!(extra.measurements.get("not_started_attempts").is_none());
 }

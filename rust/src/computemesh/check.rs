@@ -121,6 +121,7 @@ pub fn check(
     downs: &BTreeMap<(i64, NodeId), Down>,
     end: i64,
     contract: Option<RestartContract>,
+    failing_until: i64,
 ) -> Checked {
     let mut tally = Tally::default();
     let mut inc = Incarnation::default();
@@ -153,6 +154,11 @@ pub fn check(
     // rc.5: the leases whose `Assign` was sent after their start record committed, and the leases a worker started.
     let mut sent: BTreeMap<u64, BTreeSet<u64>> = BTreeMap::new();
     let mut started: BTreeSet<u64> = BTreeSet::new();
+    // ADR-0057: the leases whose worker reported that the process never started. Such a dispatch reached a running
+    // worker and was answered, so it is not one of the bound's k (lost between commit and spawn). And, before
+    // `failing_until`, the tries that failed so, the replica starts, and the highest `restarts` seen.
+    let mut not_started: BTreeSet<u64> = BTreeSet::new();
+    let (mut failed_tries, mut starts_failing, mut restarts_failing) = (0u64, 0u64, 0u64);
     let mut coordinator_up = true;
 
     for event in trace {
@@ -201,6 +207,9 @@ pub fn check(
                         running,
                         replicas,
                     } => {
+                        if t < failing_until {
+                            restarts_failing = restarts_failing.max(*restarts as u64);
+                        }
                         views.insert(*job, (t, *restarts, *running, *replicas));
                     }
                     Note::AssignSent { job, lease, .. } => {
@@ -606,6 +615,9 @@ pub fn check(
                         if services.contains(job) {
                             *starts.entry(*job).or_default().entry(*slot).or_default() += 1;
                             started.insert(*lease);
+                            if t < failing_until {
+                                starts_failing += 1;
+                            }
                         }
                         open.entry(node).or_default().push(runs.len());
                         runs.push(Run {
@@ -615,7 +627,13 @@ pub fn check(
                             end: Some(*until),
                         });
                     }
-                    Note::TaskEnded { lease, .. } => {
+                    Note::TaskEnded { lease, how, .. } => {
+                        if *how == "not-started" {
+                            not_started.insert(*lease);
+                            if t < failing_until {
+                                failed_tries += 1;
+                            }
+                        }
                         if let Some(indices) = open.get_mut(&node) {
                             if let Some(position) =
                                 indices.iter().position(|&i| runs[i].lease == *lease)
@@ -698,7 +716,12 @@ pub fn check(
     if let Some(contract) = contract {
         let unstarted: BTreeMap<u64, u64> = sent
             .iter()
-            .map(|(job, leases)| (*job, leases.difference(&started).count() as u64))
+            .map(|(job, leases)| {
+                let lost = leases
+                    .iter()
+                    .filter(|l| !started.contains(l) && !not_started.contains(l));
+                (*job, lost.count() as u64)
+            })
             .collect();
         let (check, replica_starts, service_restarts) = restart_accounting(
             &services,
@@ -716,6 +739,18 @@ pub fn check(
             if contract == RestartContract::Bound {
                 let k: u64 = unstarted.values().sum();
                 fields.push(("unstarted_dispatches".into(), Json::int(k)));
+            }
+            if failing_until > 0 {
+                // ADR-0057, named as the rc.7 harness names them; only a scenario with the fault reports them.
+                fields.push(("not_started_attempts".into(), Json::int(failed_tries)));
+                fields.push((
+                    "replica_starts_while_failing".into(),
+                    Json::int(starts_failing),
+                ));
+                fields.push((
+                    "service_restarts_while_failing".into(),
+                    Json::int(restarts_failing),
+                ));
             }
         }
     }

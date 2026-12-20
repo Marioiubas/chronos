@@ -459,9 +459,10 @@ plans record.
     proposed, same branch): rc.6 + the CM13-06 fix.
     - [x] The rc.7 pin (`aceac04`, `candidate/1.3.0-rc.7`), `started` on `TaskDone`,
       cluster key `start_fails_until`, `rust/differential/rc7/` (rc.6's 15 files +
-      `service-start-fails`); prediction and mutation tests.
+      `service-start-fails`, matched to the rc.7 harness: T 85); k excludes an answered
+      pre-start failure; prediction and mutation tests.
     - [ ] Real rc.7 runs (the rc.7 harness) and the comparison (ADR-0057 §9).
-    - [ ] Owner's call: the bound cannot tell CM13-06's fault from its fix (§3).
+    - [ ] Owner's call: confirm k excludes answered pre-start failures (§3).
     - [ ] Linux runs.
     - [ ] F3: the rc.4 harness, a separate ComputeMesh draft pull request.
     - [ ] F4: E3 (`exit-code`, `not_modelled`).

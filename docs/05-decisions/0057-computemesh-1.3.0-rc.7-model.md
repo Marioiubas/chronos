@@ -71,79 +71,111 @@ In the model:
   `true`, which is the same as rc.6's coordinator reading `None` from a worker
   that never sent the field.
 
-### 3. The oracle, unchanged, and what it cannot see
+### 3. The oracle: k is the dispatches lost before they started
 
-`s3b-restart-bound` is unchanged:
-`starts − 1 ≤ restarts ≤ starts − 1 + k`, where k counts the sent dispatches
-that never started. A pre-start failure is exactly such a dispatch: its
-`Assign` was sent, and no `TaskStarted` follows. So each failed try adds 1 to k.
+`s3b-restart-bound` keeps its form, `starts − 1 ≤ restarts ≤ starts − 1 + k`.
+This ADR settles which dispatches k counts. **k is the sent dispatches that no
+worker started and that no worker answered.** In other words, the dispatches lost
+between the commit and the spawn: a worker crashed or was lost, or the
+coordinator restarted. That is the allowance the rc.5 and rc.6 docs and the
+owner's bound were written for (ADR-0055 §3).
 
-On rc.7's own scenario, both counts fall inside the bound:
+A pre-start failure is not in k. Its `Assign` reached a running worker, and the
+worker answered it: in the model, `TaskEnded[how=not-started]` and
+`TaskDone{started: false}`. ADR-0055 §3's wording, "an `AssignSent` but no
+`TaskStarted`", read literally, would have counted it.
 
-- rc.7: 1 start, `restarts` 0, k 3, so `0 ≤ 0 ≤ 3` holds.
-- rc.6's counting: 1 start, `restarts` 3, k 3, so `0 ≤ 3 ≤ 3` also holds.
+The rc.7 harness reads k this way too. Its `unstarted_dispatches` counts a
+dispatch only if its `Assign` never reached a running worker. Because a worker
+logs `running task` before it prepares the workspace, the failed tries read
+`started: true` there.
 
-**The owner's bound therefore cannot tell CM13-06's fault from its fix.** The
-difference shows only in the `service_restarts` measurement: 0 against the 3
-failed tries. The ComputeMesh session expected rc.6 to break `s3b` here, and it
-does not. That expectation came from the real rc.6 finding (1 start, restarts
-6), not from the bound.
+The other reading, that k counts every dispatch whose process never started, was
+considered. Under it, rc.6's counting also holds the bound on rc.7's scenario
+(restarts 4 ≤ 0 + k 4), so `s3b` could not tell CM13-06's fault from its fix.
+The narrower reading:
 
-If the real harness counts each failed try in `unstarted_dispatches`, real rc.6
-runs would also pass `s3b`. A rule that `restarts` excludes never-started tries
-would need a stricter check, such as `restarts ≤ starts − 1 + k_sent_lost`, with
-a pre-start failure kept out of k. That is a contract change for the owner. This
-ADR does not make it.
+- matches what the bound was written to allow;
+- catches the fault rc.6's verifier found (F-1, "beyond the documented
+  allowance");
+- changes no earlier prediction, since no earlier scenario has a pre-start
+  failure (§6).
+
+It remains a reading of the owner's contract, and the owner can overrule it. If
+they take the broader one, the harness's bundles carry what is needed:
+`k' = unstarted_dispatches + not_started_attempts`.
+
+A scenario with the fault also reports three measurements, named as the rc.7
+harness names them. All three are read before `start_fails_until`:
+
+- `not_started_attempts`: the tries that failed before start;
+- `replica_starts_while_failing`;
+- `service_restarts_while_failing`: the highest `restarts` the coordinator
+  reported.
+
+Scenarios without the fault do not report them, so their outputs are unchanged.
 
 ### 4. Scenarios: `rust/differential/rc7/`
 
 This directory is `rc6/` with `"model": "computemesh-1.3.0-rc.7"`, plus one
-new file, `service-start-fails.json`, which uses 1 worker with 1 slot:
+new file, `service-start-fails.json`. It matches the rc.7 harness's scenario
+(tests/differential-rc7, ComputeMesh draft PR #25, harness `33dfb3f`):
 
-- A service of 1 replica is submitted at tick 5, with `start_fails_until` 60.
-- In seed 1, the failed tries reach the worker at ticks 8, 17 and 32. The
-  backoff grows 4, 8, 16 ticks, plus the start-record commit.
-- The fourth try, at tick 62, starts and stays up.
+- 1 worker with 1 slot, and a service of 1 replica submitted at tick 5.
+- `start_fails_until` is 85, horizon 400.
+- In the real runs, n2's `workspaces/` is `chmod 0500` from tick 0 to tick 85.
+  The service uses `--input`, so every try fails with "failed to start: cannot
+  create workspace".
+- In seed 1 of the model, the failed tries reach the worker at ticks 8, 17, 32
+  and 62. The fifth try, at about tick 127, starts and stays up.
+- The harness's trial run also had 4 failed tries, and its fifth try started at
+  about tick 90.
+- The model keeps its default backoff cap. The real service runs with
+  `--max-backoff 4`, so its fifth try comes sooner. The measurements this
+  ADR compares do not depend on that timing.
 
 A test keeps the other 15 files equal to rc.6's, with only the model changed.
-The real counterpart is the rc.7 harness's pre-start failure scenario (§8).
 
 ### 5. Predictions (20 seeds each)
 
 Every rc.6 scenario predicts under rc.7 exactly as under rc.6. This covers the
-batch scenarios (still 1.2.1's) and ADR-0056 §5's service table. The fault is
-not set in any of them, so the new rule has nothing to act on.
+batch scenarios (still 1.2.1's) and ADR-0056 §5's service table. None of them
+sets the fault.
 
-| Scenario | Outcome | s3b | replica_starts | service_restarts | unstarted_dispatches |
-|---|---|---|---|---|---|
-| `service-start-fails` (rc.7) | `1:R` 20/20 | holds 20/20 | 1 | **0** | 3 |
-| the same run with rc.6's counting (test only) | `1:R` | holds | 1 | 3 | 3 |
+| Scenario | Outcome | s3b | replica_starts | service_restarts | k | not_started_attempts | starts / restarts while failing |
+|---|---|---|---|---|---|---|---|
+| `service-start-fails` (rc.7) | `1:R` 20/20 | **holds** 20/20 | 1 | **0** | 0 | 4 | 0 / 0 |
+| the same run with rc.6's counting (test only) | `1:R` | **fails** | 1 | 4 | 0 | 4 | 0 / 4 |
 
 ### 6. Earlier pins unchanged
 
 All 41 rc.4, rc.5 and rc.6 predictions were regenerated from the committed
-scenario files, 20 seeds each. They are byte-identical to the ones in
-`differential-observations/1.3.0-rc.{4,5,6}/_chronos-compare-*`. The trace text
-is unchanged too, because `started=false` is printed only when false, and no
-earlier scenario sets the fault.
+scenario files, 20 seeds each. They are byte-identical to the predictions in
+`differential-observations/1.3.0-rc.{4,5,6}/_chronos-compare-*` (checked with
+`cmp`). The narrower k changes nothing there: no earlier scenario has an
+attempt that failed before start.
 
 ### 7. Tests
 
 - `rc7_a_replica_attempt_that_never_started_counts_no_restart` (scheduler):
-  a never-started attempt counts nothing, goes back to pending and waits out
-  its backoff; a started one counts; a batch task's failed start is still a
-  failed attempt.
-- `rc7_pre_start_failures_hold_the_bound_and_count_nothing_where_rc6_counts_each`
-  (mutation): rc.7 gives `service_restarts` 0. rc.6's counting
-  (`run_rules(.., false, ..)`) gives 3. Both hold `s3b`, which pins down §3.
-  Without the fault, both give 0.
+  - an attempt that never started counts nothing, returns to pending and
+    waits out its backoff;
+  - an attempt that started counts;
+  - a batch task's failed start is still a failed attempt.
+- `rc7_pre_start_failures_count_nothing_where_rc6_counting_breaks_the_bound`
+  (mutation test):
+  - rc.7 holds `s3b`, with the measurements above;
+  - rc.6's counting (`run_rules(.., false, ..)`) fails it, with restarts 4 and
+    k 0;
+  - without the fault, both pins hold `s3b` and report no while-failing
+    measurements.
 - `rc7_service_scenarios_predict_rc6_and_no_restart_for_a_start_that_failed`,
   `the_rc7_pin_predicts_every_batch_scenario_as_1_2_1_does`, and
   `every_rc7_scenario_is_its_rc6_file_with_the_model_changed_plus_one`.
 - The pin list test now includes rc.7.
 - Results: `cargo test --release` gives 655 unit tests and 82 parity tests
-  passing. `cargo fmt --check` is clean. `cargo clippy --all-targets -D
-  warnings` is clean. `complete` and `task_done` take
+  passing. `cargo fmt --check` and `cargo clippy --all-targets -D warnings`
+  are clean. `complete` and `task_done` carry
   `#[allow(clippy::too_many_arguments)]`, as other functions in the crate do.
 
 ### 8. Real runs
@@ -157,14 +189,16 @@ Pending: awaiting the bundles.
 
 ## Consequences
 
-- rc.6 stays judged and predicted as before. Under the owner's bound, CM13-06
-  is not a violation; it is a difference in a measurement.
+- rc.6 stays predicted as before on its own scenarios. On rc.7's
+  `service-start-fails`, rc.6's counting would fail `s3b`: that is CM13-06.
 - rc.7 is predicted to count no restart for a try that never started, with no
   other change the model can see.
+- k now explicitly excludes a dispatch that was answered (§3). That is a
+  reading of the owner's bound, and the owner can overrule it.
 
 ## Relationships
 
 - **Follows** [ADR-0056](0056-computemesh-1.3.0-rc.6-model.md).
 - **Extends** [ADR-0052](0052-computemesh-real-system-differential.md) §2
-  (pins) and [ADR-0055](0055-computemesh-1.3.0-rc.5-model.md) §3 (the bound,
-  unchanged).
+  (pins) and [ADR-0055](0055-computemesh-1.3.0-rc.5-model.md) §3 (the bound;
+  §3 here settles which dispatches k counts).

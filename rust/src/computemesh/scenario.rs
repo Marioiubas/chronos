@@ -800,6 +800,7 @@ pub(crate) fn run_rules(
         &scenario.downs(),
         scenario.horizon,
         services.then_some(contract),
+        scenario.config.start_fails_until,
     );
     let report = InvariantReport::from_checks(
         &scenario.name,

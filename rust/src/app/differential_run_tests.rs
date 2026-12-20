@@ -630,8 +630,8 @@ fn rc6_service_scenarios_predict_the_bound_holding_after_cm13_05() {
     assert_service_predictions("rc6", &held_service_cases(("holds", (0, 0))));
 }
 
-/// ADR-0057: rc.7 predicts rc.6's service table unchanged, and on `service-start-fails` no restart for the 3 tries
-/// that never started (rc.6 would count 3, still inside the bound).
+/// ADR-0057: rc.7 predicts rc.6's service table unchanged, and on `service-start-fails` no restart for the 4 tries
+/// that never started (rc.6 would count 4, outside the bound).
 #[test]
 fn rc7_service_scenarios_predict_rc6_and_no_restart_for_a_start_that_failed() {
     let cases = held_service_cases(("holds", (0, 0)));
@@ -642,7 +642,7 @@ fn rc7_service_scenarios_predict_rc6_and_no_restart_for_a_start_that_failed() {
         "holds",
         (1, 1),
         (0, 0),
-        (3, 3),
+        (0, 0),
     ));
     assert_service_predictions("rc7", &all);
 }

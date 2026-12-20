@@ -17,10 +17,12 @@ the same branch (draft PR #4), adds the pin `computemesh-1.3.0-rc.7`
 a service replica attempt whose process never started (`TaskResult.started:
 false`) counts no restart but still backs off. The model gains `started` on
 `TaskDone` (printed only when false) and the cluster key `start_fails_until`.
-`rust/differential/rc7/` is `rc6/` renamed plus `service-start-fails`: 3 tries
-fail before start, the fourth runs; rc.7 predicts `service_restarts` 0, rc.6's
-counting 3, and `s3b` holds for both because every failed try is in k (§3, an
-owner's call). rc.4–rc.6 outputs are byte-identical. Next: compare with the
+`rust/differential/rc7/` is `rc6/` renamed plus `service-start-fails` (matched
+to the rc.7 harness: workspaces read-only until tick 85): 4 tries fail before
+start, the fifth runs; rc.7 predicts `service_restarts` 0 and `s3b` holds,
+while rc.6's counting gives 4 and fails it. k is the dispatches lost before
+start, so an answered pre-start failure is not in it (§3, a reading the owner
+can overrule). rc.4–rc.6 outputs are byte-identical. Next: compare with the
 real rc.7 runs (§9).
 
 ## Earlier (2026-12-20, ComputeMesh 1.3.0-rc.6 model: ADR-0056)
