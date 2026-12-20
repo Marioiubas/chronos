@@ -1,0 +1,323 @@
+---
+title: "ADR-0052 — Real-system differential verification against ComputeMesh (D1–D5)"
+type: adr
+status: open
+created: 2026-12-20
+updated: 2026-12-20
+tags: [chronos]
+---
+
+# ADR-0052 — Real-system differential verification against ComputeMesh (D1–D5)
+
+**Status: proposed.** This draft awaits the owner's answers to the questions at
+the end. No milestone below starts before they are answered. Accepting this ADR
+does not authorize any push to ComputeMesh, any merge, or any change to
+CodeProof acceptance pins.
+
+## Context
+
+[ADR-0047](0047-computemesh-model.md) built a model of ComputeMesh 1.2.1 (read
+from `Marioiubas/computemesh` at `4108eea`, tag `v1.2.1`). Its seeded runs
+([EXP-0044](../06-experiments/EXP-0044-computemesh-model.md)) are **simulated
+results about a model**. They say what the model does. They do not say what
+ComputeMesh does. EXP-0044 left predictions that only the real code can settle:
+
+- **Worker process crash.** H4 ("no orphans") failed in all 20 model runs. This
+  matches the 1.2.1 documentation (`docs/failure-semantics.md`: "on Unix nothing
+  kills them").
+- **Partitions with free slots.** In 19 of 20 runs the model ran a task twice at
+  the same time. The documentation describes the same window for half-open
+  connections.
+- **Fencing.** No invariant failed in 160 runs. That includes fenced results,
+  unique leases, no requeue after cancel, and fenced publication.
+
+The owner asked, on 2026-12-20, for the next campaign to "establish real-system
+differential verification". It should start with ComputeMesh's cancellation,
+worker-loss recovery, stale leases and artifact publication, compare Chronos's
+predicted behaviour with actual runtime experiments, and turn discrepancies into
+CodeProof regression contracts.
+
+Constraints that remain in force:
+
+- **No sockets in Chronos.** Chronos opens no sockets and starts no processes
+  (CLAUDE.md; [ADR-0045](0045-intelligenceos-reliability-engine.md) §4). The
+  Rust port stays standard library only.
+- **The real tests belong to ComputeMesh.** ADR-0045 and
+  `CHRONOS_STARTUP_INTEGRATION.md` §8 say differential tests against real
+  processes "belong to ComputeMesh's own repository, under its review".
+- **Evidence classes stay distinct.** ADR-0045 §3 names four classes. A local
+  run of ComputeMesh is not a production observation.
+- **Untouched.** Java v1.29, its fixtures and its datasets do not change. The
+  model's existing `computemesh-1.2.1` behaviour and its benchmark bytes do not
+  change either.
+
+What the real code offers, from a read-only inspection of `4108eea`:
+
+- **An in-process harness.** `tests/mesh.rs` and `tests/artifacts.rs` start a
+  real coordinator and real workers inside one test process. They use TLS
+  sockets on `127.0.0.1` and run real child processes.
+- **Tests already cover parts of the four areas:**
+  - `cancel_kills_running_processes`;
+  - `survives_worker_crash_mid_job`;
+  - `silent_worker_is_evicted_by_heartbeat_timeout`;
+  - `a_stale_lease_cannot_publish_outputs`;
+  - `worker_killed_during_upload_reruns_and_only_the_accepted_lease_publishes`;
+  - `restart_keeps_identity_credentials_and_unfinished_work`.
+- **What the in-process harness cannot do.** It crashes a worker with
+  `JoinHandle::abort()`, which drops the worker. `kill_on_drop` then kills its
+  children. That is an orderly exit, not a process crash, so the harness cannot
+  reproduce the orphans that the model and the documentation predict. A real
+  crash needs the worker as its own operating-system process (`cmesh`, from
+  `src/bin/cmesh.rs`), killed with SIGKILL.
+- **Unreleased branches.** `release-1.2.2`, `release-1.2.3` and `rc/1.3` exist
+  but are not released. The model was read from `v1.2.1`.
+
+## Decision
+
+### 1. Division of labour
+
+| Side | Owns | Never does |
+|---|---|---|
+| **Chronos** (this repository, `rust/`) | Predictions from the model, the comparison, the reports, and the model-side contracts | Opening a socket, starting a ComputeMesh process, reading ComputeMesh's databases |
+| **Harness** (ComputeMesh's tree, see Q1) | Starting real processes, injecting real faults, observing from outside, writing observation files | Deciding pass or fail; changing ComputeMesh's behaviour to make a comparison agree |
+| **The owner and reviewers** | Accepting harness changes, regression contracts and acceptance pins | — |
+
+The two sides exchange **files only**. Chronos reads an observation file as it
+reads a scenario file: as data, checked strictly.
+
+### 2. Pinned revision
+
+- **The first campaign targets `v1.2.1` (`4108eea`).** This is the revision the
+  model was read from. A discrepancy against another revision would mix model
+  error with code change.
+- **Another revision needs its own pin.** The model must be re-read against it,
+  and the result is a new model name (`computemesh-1.2.3`, say), under its own
+  ADR. An observation file names the revision it ran. `compare` refuses a
+  prediction and an observation whose revisions differ.
+
+### 3. What is compared: properties, not traces
+
+A real run is not deterministic. Operating-system scheduling, TLS handshakes
+and wall-clock timers decide the order of events, so a real trace cannot match
+a model trace byte for byte. The comparison is therefore over **properties**,
+and a prediction is a **set**:
+
+- **Building a prediction.** `predict` runs a scenario over a declared sweep:
+  seeds, jitter, and the timing perturbations listed in the scenario. It records
+  every outcome the model produced and, for each property, whether it held in
+  all runs, failed in all runs, or varied.
+- **Reading an observation.** Each real run gives one outcome and the
+  properties that could be observed from outside.
+- **The verdict per property:**
+
+  | Verdict | Meaning |
+  |---|---|
+  | `agree` | The observed value is in the predicted set. |
+  | `reproduced` | The model predicted a failure (a failed hypothesis, a run overlap, an orphan) and the real run showed it. This is the strongest evidence the campaign can produce. |
+  | `discrepancy` | The observed value is outside the predicted set. For example, a property held in every model run but failed in the real run, or a failure the model always produced never appeared after the declared number of real runs. |
+  | `not_observable` | The harness cannot see this property from outside. |
+  | `not_exercised` | The run never reached the situation the property is about. |
+
+- **Not reproducing a predicted failure** is reported with the number of real
+  runs tried. It becomes a `discrepancy` only when the prediction says the
+  failure occurs in every run, as H4 does after a worker crash.
+
+The properties are ADR-0047's eleven invariants, H1–H4 and the measurements,
+restricted to what a black box can see (see §5). They keep the identifiers the
+checker uses (`i3`, `H4`, and so on).
+
+### 4. The four areas and their first scenario families
+
+| Area | Real fault or action | Properties compared |
+|---|---|---|
+| Cancellation | `cmesh cancel` while tasks run; cancel then coordinator crash and restart | i7 (no requeue after cancel), i8 (acknowledgment after commit, through restart), final statuses `Cancelled`, abort reaches the processes (no task process left), H3 for the cancel |
+| Worker-loss recovery | SIGKILL of a worker process with tasks running; repeated loss up to the 5-loss bound | Requeue at the front, `attempt` numbering, `losses ≤ 5` (i6), final statuses, **H4 orphans** (expected `reproduced`), rerun count |
+| Stale leases | SIGSTOP then SIGCONT of a worker past the heartbeat timeout; a half-open partition through a relay (below) | i3 (stale results ignored), i4 (unique leases), i5 (one terminal outcome per lease), run overlap (expected `reproduced` with a free slot), the late result's fate |
+| Artifact publication | Worker killed during upload; coordinator crash and restart between candidate and publication | i10 (only an accepted lease publishes; no candidate after reconciliation), i11, H2 (published outputs match the record) |
+
+Fault mapping, and the faults left out:
+
+| Model fault | Real counterpart | Status |
+|---|---|---|
+| `crash` of a worker | SIGKILL of a separate `cmesh` worker process | in scope |
+| `crash` of the coordinator, then `recover` | SIGKILL of the coordinator process, restarted on the same state directory | in scope |
+| A frozen worker (no model fault today) | SIGSTOP / SIGCONT | in scope; the model gets a matching fault only through its own ADR |
+| `partition` / `heal` | A TCP relay in the harness between worker and coordinator, which stops forwarding in both directions without closing either socket (half-open) | in scope; a relay, not `iptables`, so no root and no host network change |
+| `power-loss` | — | **out of scope.** It cannot be produced safely on a development host. The model's H2/H3 predictions under `synchronous=NORMAL` stay simulated results. |
+| `batch_fail` | — | **out of scope.** It would need a fault-injecting filesystem or a change to ComputeMesh. |
+| `loss`, `jitter` | — | **not reproduced.** TCP hides loss. The model's TCP abstraction is itself part of what is being tested. |
+
+### 5. Observation without instrumentation
+
+The first campaign changes no ComputeMesh source. The harness observes only what
+a user or operator could see:
+
+- the client API's job and task views: status, attempt, worker, lease, with a
+  poll interval written in the file;
+- the hub's pins, read after the coordinator has stopped, from a copy of its
+  state directory;
+- the process table, sampled for each task's process group, for orphans;
+- its own fault injections, with wall-clock times.
+
+Some properties need events that only the coordinator sees, such as the exact
+moment of an assignment. These are `not_observable` in the first campaign.
+Adding trace hooks to ComputeMesh is a separate proposal for its owner.
+
+### 6. Two new file formats and two commands in Chronos
+
+| Item | Content |
+|---|---|
+| `chronos-prediction/1` | Scenario digest, model name and source revision, the sweep, each property's predicted set, the outcome set, measurement ranges, and evidence class `simulated result` |
+| `chronos-observation/1` | Written by the harness. ComputeMesh revision, harness revision, host OS and toolchain, the scenario it realized and how ticks became wall-clock time, the injected faults, the observed outcome and properties, and evidence class `implementation test (ComputeMesh, local host)` |
+| `predict SCENARIO DIR [runs=N]` | Writes a prediction and a `chronos-evidence/1` manifest. |
+| `compare PREDICTION OBSERVATION... DIR` | Writes a `chronos-differential/1` report with one verdict per property per run, plus a manifest. Exit 0 with no discrepancy, 1 with one, 2 for a refused file. |
+
+Rules for these formats:
+
+- **Strict reading.** Both formats are read strictly, as the scenario file is
+  (ADR-0046).
+- **Volatile fields are kept apart.** Wall-clock times and host details go in
+  a separate section, as in the evidence manifest (ADR-0042). They never enter
+  a digest that a comparison relies on.
+- **Durations are not performance.** No duration in an observation is reported
+  as performance. Times exist only to place faults and to show that a timeout
+  was crossed.
+
+**Timing.**
+
+- The model's tick is 250 ms of simulated time (ADR-0047). The harness runs
+  ComputeMesh with its real constants, except those its configuration exposes,
+  such as the coordinator's `heartbeat_timeout`.
+- The prediction is computed for the constants the real run used. If the model
+  needs a constant it does not take today, that is a model change with its own
+  version, never an edit of `computemesh-1.2.1`.
+
+### 7. From a discrepancy to a contract
+
+Every discrepancy is triaged into exactly one of four kinds, recorded in the
+experiment note with its evidence:
+
+1. **Model error.** The model is fixed under a new model version and ADR, and a
+   Chronos `contract` (ADR-0048) is saved, so the old behaviour cannot return
+   unnoticed.
+2. **Harness error.** The harness is fixed. Nothing about ComputeMesh is
+   claimed.
+3. **Under-specified prediction.** Nondeterminism the sweep did not cover. The
+   sweep is widened, and the widening is recorded with its reason. A
+   prediction is never widened just to absorb a discrepancy that has another
+   explanation.
+4. **Real defect, or a gap in ComputeMesh's documentation.**
+   - **The test.** A failing ComputeMesh test reproduces it without Chronos.
+     This is the CodeProof regression contract: a CodeProof policy rule
+     requires the test to pass, so the policy fails until a fix lands.
+   - **How it is proposed.** The test and the policy rule go to ComputeMesh
+     only as a draft for its owner. An agent never merges it, never fixes
+     ComputeMesh in the same change, and never edits an acceptance pin.
+
+A `reproduced` prediction (H4 orphans, for example) is not a defect by itself.
+ComputeMesh documents orphans on Unix. Whether to change that behaviour is the
+owner's decision.
+
+### 8. Milestones
+
+Each milestone is finished and verified before the next starts:
+
+| Milestone | Content | Where | Needs |
+|---|---|---|---|
+| **D1** | `chronos-prediction/1`, `chronos-observation/1` and `chronos-differential/1`; `predict` and `compare`; tests with hand-written observation fixtures. No real run. | Chronos | this ADR accepted |
+| **D2** | The harness: separate `cmesh` processes, SIGKILL, SIGSTOP and SIGCONT, the relay, the observer, observation files; one smoke scenario per area on `v1.2.1` | per Q1 | Q1–Q3 |
+| **D3** | Cancellation and worker-loss campaign; EXP note with every verdict | both | D2 |
+| **D4** | Stale-lease and artifact-publication campaign, including coordinator restart; EXP note | both | D3 |
+| **D5** | Triage of every discrepancy into §7's kinds; drafts of regression contracts for real defects; a summary report | both | D4 and the owner's review |
+
+## Alternatives
+
+- **Chronos runs ComputeMesh itself.** That needs sockets, processes and
+  ComputeMesh's dependencies inside Chronos, which breaks the standard-library
+  rule and ADR-0045 §4. Rejected.
+- **Compare traces event by event.** Wall-clock nondeterminism makes exact
+  matching meaningless, and a tolerance window would hide real reorderings.
+  Rejected for properties over predicted sets.
+- **Use only the existing in-process tests.** They are good regression tests,
+  but `abort()` is an orderly drop, not a crash, so they cannot see orphans.
+  Kept as a baseline that D2 must not break.
+- **Instrument ComputeMesh first.** Instrumentation would make more properties
+  observable, but it changes the system under test and needs its owner's
+  review. Deferred until the black-box campaign shows which properties matter.
+- **Partition with `iptables` or network namespaces.** These are closer to a
+  real network fault, but they need root and change the host. A relay is
+  enough for the half-open case ComputeMesh documents. Deferred.
+- **Target the newest candidate (`rc/1.3`).** It is unreleased and unread, and
+  it is not what the model describes. Deferred to its own pin.
+
+## Consequences
+
+**Benefits.**
+
+- **The model's main claims become checkable on the code.** That covers
+  fencing, front requeue, cancel finality and fenced publication.
+- **A disagreement is useful whichever side is wrong.** It finds either a model
+  error or a code fact.
+
+**Costs and limits.**
+
+- **What a real run is.** It is an implementation test of ComputeMesh on one
+  host. It is not a production observation, and not a benchmark.
+- **Power loss and storage-batch failure stay simulated only.** These are the
+  model's most striking H2/H3 results.
+- **Black-box observation leaves some invariants `not_observable`.**
+- **A real run is not reproducible bit for bit.** Its file records what
+  happened, not a seed that replays it.
+- **Building ComputeMesh pulls its locked crates.io dependencies.** That
+  affects the harness only. Chronos stays standard library only.
+
+**Reversal.** D1 adds formats and commands without changing any existing
+output, so it can be removed. The harness lives outside Chronos.
+
+## Validation
+
+- **D1.** Unit and command tests for both formats. Hand-written observations
+  must produce each verdict: `agree`, `reproduced`, `discrepancy`,
+  `not_observable`, `not_exercised`. A prediction and an observation of
+  different revisions must be refused.
+- **D2.** Each fault mapping is shown to do what it claims:
+  - SIGKILL leaves the worker's task processes alive on Linux;
+  - SIGSTOP crosses the heartbeat timeout;
+  - the relay keeps both sockets open while forwarding nothing.
+
+  ComputeMesh's own `cargo test` stays green at the pinned revision.
+- **D3–D4.** EXP notes record the actual commands, revisions, host, run counts
+  and every verdict, including `not_observable` ones. Results are reported as
+  measured on the runs made, never as general guarantees.
+
+## Questions for the owner
+
+1. **Where does the harness live?** Recommended: a `tests/differential/`
+   directory and a small binary in ComputeMesh, proposed as a draft pull
+   request on a branch from `v1.2.1` and never merged by an agent. The
+   alternative is a separate private repository that depends on ComputeMesh by
+   revision.
+2. **May this cloud session build and run ComputeMesh `v1.2.1`?** That means
+   fetching its locked crates and running real coordinator and worker
+   processes and their child tasks on `127.0.0.1` inside the session's
+   container.
+3. **Is `v1.2.1` the right first target?** The alternative is a candidate
+   branch, after a re-read and a new model version.
+4. **Who reviews regression contracts** before they go into a CodeProof
+   policy, and may a draft pull request to ComputeMesh carry a failing test?
+5. **Should the harness's CI keep observation files as downloadable
+   artifacts?** That would let an independent reviewer without a Rust
+   toolchain inspect real runs.
+
+## Relationships
+
+- Builds on [ADR-0045](0045-intelligenceos-reliability-engine.md) §3–4,
+  [ADR-0046](0046-scenario-interface-and-reports.md),
+  [ADR-0047](0047-computemesh-model.md),
+  [ADR-0048](0048-codeproof-acceptance-reports.md) and
+  [ADR-0049](0049-fault-exploration-and-minimization.md).
+- Evidence so far: [EXP-0044](../06-experiments/EXP-0044-computemesh-model.md)
+  (model only). No real run has been made.
+- Supersedes nothing. `CHRONOS_STARTUP_INTEGRATION.md` §8's row "Differential
+  testing against real ComputeMesh — in ComputeMesh, with its review" stays
+  true. This ADR adds the Chronos half and proposes the harness half.

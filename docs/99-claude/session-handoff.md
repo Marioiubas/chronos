@@ -9,6 +9,14 @@ tags: [chronos]
 
 # Current session handoff
 
+## Latest (2026-12-20, after the review corrections)
+
+[ADR-0052](../05-decisions/0052-computemesh-real-system-differential.md) proposes
+real-system differential verification against ComputeMesh `v1.2.1`, milestones
+D1–D5. It is **proposed**, waiting on the owner's five questions; nothing is
+built or run. The IntelligenceOS draft pull request Marioiubas/intelligenceos#12
+stays a draft at `b910b30`.
+
 ## Current state (2026-11-17)
 
 **v0.1 through v1.29 are complete. In progress: a parallel Rust port**

@@ -340,7 +340,7 @@ I6 is done: [ADR-0050](docs/05-decisions/0050-reliability-studio-and-envelopes.m
 | P1 | CodeProof invariant and evidence integration | I4 | **done** (implementation tests and a local CodeProof 0.34.0 gate; [ADR-0048](docs/05-decisions/0048-codeproof-acceptance-reports.md), [EXP-0045](docs/06-experiments/EXP-0045-codeproof-acceptance.md)) |
 | P1 | Automated fault-schedule generation | I5 | **done** as explicit schedules in space files (simulated results; [ADR-0049](docs/05-decisions/0049-fault-exploration-and-minimization.md)); drawn schedules deferred |
 | P2 | Counterexample minimization; bounded exploration | I5 | **done** (implementation tests and a committed benchmark suite; [EXP-0046](docs/06-experiments/EXP-0046-fault-benchmarks.md)) |
-| P2 | Differential testing against real ComputeMesh | — | in ComputeMesh, with its review |
+| P2 | Differential testing against real ComputeMesh | D1–D5 | **proposed** ([ADR-0052](docs/05-decisions/0052-computemesh-real-system-differential.md)): Chronos predicts and compares, files only; the harness lives in ComputeMesh, with its review; awaiting the owner's answers |
 | P2 | Constellation and security simulations | — | specifications (section 6) |
 | P3 | Calibrated digital twins; policy discovery; Studio | I6 and later | **Studio specification done** with an envelope data path ([ADR-0050](docs/05-decisions/0050-reliability-studio-and-envelopes.md), [EXP-0047](docs/06-experiments/EXP-0047-intelligenceos-envelopes.md)); views unbuilt; twins and policy discovery not started |
 
