@@ -9,7 +9,22 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-20, D5)
+## Latest (2026-12-20, a proposal for ComputeMesh 1.3.0-rc.3)
+
+[ADR-0053](../05-decisions/0053-computemesh-1.3-differential-campaign.md) proposes a
+differential campaign against ComputeMesh 1.3.0-rc.3 (`101532e`): cancellation,
+worker loss, stale leases, service recovery and artifact publication. It is
+**proposed**, on branch `proposed/computemesh-1.3-differential` as a draft pull
+request, waiting on the owner's five questions; E1–E6 are not started.
+
+- Two batch scenarios (`worker-loss-bound`, `cancel-then-worker-kill`) and a test
+  are on the branch, on the existing `computemesh-1.2.1` model.
+- A one-off spot-check of the rc.2 binary suggests a documentation divergence
+  (D-1): service `restarts` does not count restarts after a worker loss or a
+  coordinator restart. Reported, not fixed.
+- No ComputeMesh branch, tag or `candidate/*` ref was changed.
+
+## Previous (2026-12-20, D5)
 
 [ADR-0052](../05-decisions/0052-computemesh-real-system-differential.md), real-system
 differential verification against ComputeMesh `v1.2.1`, is accepted.
