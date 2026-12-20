@@ -496,12 +496,13 @@ fn only_keys(entry: &Json, keys: &[&str], what: &str) -> Result<()> {
 
 fn work(entry: &Json, horizon: i64, pin: Pin) -> Result<Work> {
     if entry.get("service").is_some() || entry.get("exit").is_some() {
-        if pin != super::V1_3_0_RC4 && pin != super::V1_3_0_RC5 {
+        if pin != super::V1_3_0_RC4 && pin != super::V1_3_0_RC5 && pin != super::V1_3_0_RC6 {
             return argument(format!(
-                "The {} model has no services; they are modeled for {} and {} only (ADR-0054, ADR-0055)",
+                "The {} model has no services; they are modeled for {}, {} and {} only (ADR-0054 to ADR-0056)",
                 pin.name,
                 super::V1_3_0_RC4.name,
-                super::V1_3_0_RC5.name
+                super::V1_3_0_RC5.name,
+                super::V1_3_0_RC6.name
             ));
         }
         only_keys(entry, &["at", "service", "exit"], "workload")?;
@@ -625,21 +626,24 @@ pub struct CmRun {
 /// Builds the scenario's network, runs it to the horizon, and checks its trace.
 pub fn run(scenario: &CmScenario) -> Result<CmRun> {
     // ADR-0055: rc.5 holds a service replica's `Assign` until its start record commits, and documents `restarts`
-    // as a bound; rc.4 sent it first and documented the exact count.
-    let rc5 = scenario.pin == super::V1_3_0_RC5;
-    let contract = if rc5 {
+    // as a bound; rc.4 sent it first and documented the exact count. ADR-0056: rc.6 keeps rc.5's dispatch and bound
+    // and no longer counts a loss for a held replica whose `Assign` was never sent (CM13-05).
+    let rc6 = scenario.pin == super::V1_3_0_RC6;
+    let held = rc6 || scenario.pin == super::V1_3_0_RC5;
+    let contract = if held {
         check::RestartContract::Bound
     } else {
         check::RestartContract::Exact
     };
-    run_as(scenario, rc5, contract)
+    run_as(scenario, held, rc6, contract)
 }
 
-/// [`run`] with the dispatch rule and the `restarts` contract chosen apart from the pin: only the mutation tests
-/// mix them.
+/// [`run`] with the dispatch rule (`held_starts`: rc.5's held `Assign`; `unsent_no_loss`: rc.6's CM13-05 fix) and
+/// the `restarts` contract chosen apart from the pin: only the mutation tests mix them.
 pub(crate) fn run_as(
     scenario: &CmScenario,
     held_starts: bool,
+    unsent_no_loss: bool,
     contract: check::RestartContract,
 ) -> Result<CmRun> {
     let config = Rc::new(scenario.config.clone());
@@ -666,6 +670,7 @@ pub(crate) fn run_as(
                     Rc::clone(&config),
                     Rc::clone(&power_losses),
                     held_starts,
+                    unsent_no_loss,
                 ))
             } else {
                 Box::new(WorkerNode::new(Rc::clone(&config), Rc::clone(&refusals)))

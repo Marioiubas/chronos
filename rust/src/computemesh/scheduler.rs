@@ -209,6 +209,11 @@ pub struct Scheduler {
     next_lease: u64,
     /// 1.3: replicas waiting out a restart backoff, `(due tick, job, slot)`; pending but not queued.
     delayed: BTreeSet<(i64, u64, usize)>,
+    /// rc.6 (CM13-05): whether a service replica's dispatch is tracked as unsent until [`Scheduler::mark_sent`]. Off
+    /// for every earlier pin, whose `remove_worker` counts a loss for any running task.
+    track_unsent: bool,
+    /// rc.6's `InFlight::unsent`, by lease: service replicas whose `Assign` is still held (leases are unique).
+    unsent: BTreeSet<u64>,
 }
 
 /// 1.3 `restart_backoff`: 1 s doubling `n` times, at most `MAX_BACKOFF`.
@@ -228,7 +233,21 @@ impl Scheduler {
             next_job: next_job.max(1),
             next_lease: next_lease.max(1),
             delayed: BTreeSet::new(),
+            track_unsent: false,
+            unsent: BTreeSet::new(),
         }
+    }
+
+    /// rc.6 (CM13-05): from now on a service replica's dispatch is unsent until [`Scheduler::mark_sent`], and losing
+    /// its worker meanwhile counts no loss.
+    pub fn track_unsent(&mut self) {
+        self.track_unsent = true;
+    }
+
+    /// rc.6's `Scheduler::mark_sent`: the held `Assign` under `lease` was sent, so losing its worker now counts. No
+    /// effect on any other lease.
+    pub fn mark_sent(&mut self, lease: u64) {
+        self.unsent.remove(&lease);
     }
 
     pub fn next_job_id(&self) -> u64 {
@@ -395,6 +414,9 @@ impl Scheduler {
                 free -= 1;
                 job.tasks[slot].status = Status::Running;
                 job.held += 1;
+                if self.track_unsent && job.service {
+                    self.unsent.insert(lease);
+                }
                 let task = &mut job.tasks[slot];
                 task.worker = Some(wid);
                 task.lease = lease;
@@ -506,8 +528,12 @@ impl Scheduler {
                 continue;
             }
             job.unhold(slot);
+            // rc.6 (CM13-05): a replica whose `Assign` was never sent did not run; it is placed again without a loss.
+            let unsent = self.unsent.remove(&lease);
             if job.tasks[slot].status == Status::Running {
-                job.tasks[slot].losses += 1;
+                if !unsent {
+                    job.tasks[slot].losses += 1;
+                }
                 // 1.3: a service keeps its replicas whatever happens to workers.
                 if job.tasks[slot].losses >= MAX_LOSSES && !job.service {
                     job.tasks[slot].status = Status::Failed;
@@ -569,6 +595,7 @@ impl Scheduler {
         match t.status {
             Status::Cancelled => {
                 w.inflight.remove(&key);
+                self.unsent.remove(&lease);
                 job.unhold(slot);
                 Unstarted::Released {
                     finished: job.mark_finished_if_done(),
@@ -576,6 +603,7 @@ impl Scheduler {
             }
             Status::Running if retry => {
                 w.inflight.remove(&key);
+                self.unsent.remove(&lease);
                 job.unhold(slot);
                 job.tasks[slot].status = Status::Pending;
                 self.delayed

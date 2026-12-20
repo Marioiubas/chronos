@@ -370,6 +370,42 @@ fn the_rc5_pin_predicts_every_batch_scenario_as_1_2_1_does() {
     assert_pin_predicts_as_1_2_1(crate::computemesh::V1_3_0_RC5, Some("rc5"), "rc5-pin");
 }
 
+/// ADR-0056: likewise under `computemesh-1.3.0-rc.6`, from `differential/rc6/`. CM13-05's fix touches service
+/// replicas only.
+#[test]
+fn the_rc6_pin_predicts_every_batch_scenario_as_1_2_1_does() {
+    assert_pin_predicts_as_1_2_1(crate::computemesh::V1_3_0_RC6, Some("rc6"), "rc6-pin");
+}
+
+/// ADR-0056: `differential/rc6/` is `differential/rc5/` with only the model changed, so rc.6 is predicted on exactly
+/// the scenarios rc.5 was compared on.
+#[test]
+fn every_rc6_scenario_is_its_rc5_file_with_the_model_changed() {
+    use crate::computemesh::{V1_3_0_RC5, V1_3_0_RC6};
+    let names = |pin_dir: &str| {
+        let mut names: Vec<String> = fs::read_dir(format!("{DIR}/{pin_dir}"))
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        names.sort();
+        names
+    };
+    let rc5 = names("rc5");
+    assert_eq!(rc5.len(), 15);
+    assert_eq!(rc5, names("rc6"));
+    for name in rc5 {
+        let old = fs::read_to_string(format!("{DIR}/rc5/{name}")).unwrap();
+        let new = fs::read_to_string(format!("{DIR}/rc6/{name}")).unwrap();
+        let model = |pin: crate::computemesh::Pin| format!("\"model\": \"{}\"", pin.name);
+        assert!(new.contains(&model(V1_3_0_RC6)), "{name}");
+        assert_eq!(
+            new.replace(&model(V1_3_0_RC6), &model(V1_3_0_RC5)),
+            old,
+            "{name}"
+        );
+    }
+}
+
 /// Every pin stays: names and sources are distinct, and none is ever edited (ADR-0054, "preserve all previous
 /// candidate models").
 #[test]
@@ -394,6 +430,10 @@ fn every_computemesh_pin_is_kept_and_distinct() {
             (
                 "computemesh-1.3.0-rc.5",
                 "computemesh@7dfe920a9c07eb8a6747f9e0a356aeb78317a27b (1.3.0-rc.5)",
+            ),
+            (
+                "computemesh-1.3.0-rc.6",
+                "computemesh@42901c7c275d30d34e5b31d89d4743f7bba48321 (1.3.0-rc.6)",
             ),
         ]
     );
@@ -534,13 +574,34 @@ fn rc4_service_scenarios_predict_the_documented_restart_contract() {
 /// start record is still committing counts a restart outside the bound.
 #[test]
 fn rc5_service_scenarios_predict_the_owners_restart_bound() {
-    let dir = scratch("rc5-services");
-    let build = provenance::current();
-    // (scenario, outcome, s3b, replica_starts, service_restarts, unstarted_dispatches), measurements as (min, max).
-    // In `service-commit-fails` a failed batch can take the service's own submit (no service in that run: s3b not
-    // exercised, measurements 0); in the others a failed start record is retried and counts nothing.
-    type Range = (i64, i64);
-    let cases: [(&str, &str, &str, Range, Range, Range); 8] = [
+    assert_service_predictions("rc5", &held_service_cases(("fails", (1, 1))));
+}
+
+/// ADR-0056: the rc.5 service scenarios under the rc.6 pin (CM13-05's fix). A worker lost while the start record is
+/// still committing was never sent the `Assign`, so it counts no restart and the bound holds; every other service
+/// scenario predicts as under rc.5.
+#[test]
+fn rc6_service_scenarios_predict_the_bound_holding_after_cm13_05() {
+    assert_service_predictions("rc6", &held_service_cases(("holds", (0, 0))));
+}
+
+type Range = (i64, i64);
+/// (scenario, outcome, s3b, replica_starts, service_restarts, unstarted_dispatches), measurements as (min, max).
+type ServiceCase = (
+    &'static str,
+    &'static str,
+    &'static str,
+    Range,
+    Range,
+    Range,
+);
+
+/// The service table of ADR-0055 §5, shared by rc.5 and rc.6; `committing` is the s3b verdict and `restarts` range of
+/// `service-worker-kill-while-committing`, the one row CM13-05's fix changes.
+/// In `service-commit-fails` a failed batch can take the service's own submit (no service in that run: s3b not
+/// exercised, measurements 0); in the others a failed start record is retried and counts nothing.
+fn held_service_cases(committing: (&'static str, Range)) -> [ServiceCase; 8] {
+    [
         (
             "service-coordinator-kill-before-commit",
             "1:R",
@@ -592,9 +653,9 @@ fn rc5_service_scenarios_predict_the_owners_restart_bound() {
         (
             "service-worker-kill-while-committing",
             "1:R",
-            "fails",
+            committing.0,
             (1, 1),
-            (1, 1),
+            committing.1,
             (0, 0),
         ),
         (
@@ -605,9 +666,16 @@ fn rc5_service_scenarios_predict_the_owners_restart_bound() {
             (0, 2),
             (0, 0),
         ),
-    ];
-    for (name, outcome, s3b, replica_starts, service_restarts, unstarted) in cases {
-        let file = format!("{DIR}/rc5/{name}.json");
+    ]
+}
+
+/// Predicts each case from `differential/{pin_dir}/` twice (20 seeds), and checks determinism, the outcome, the
+/// `s3b-restart-bound` verdict, the three measurements, and the evidence.
+fn assert_service_predictions(pin_dir: &str, cases: &[ServiceCase]) {
+    let dir = scratch(&format!("{pin_dir}-services"));
+    let build = provenance::current();
+    for &(name, outcome, s3b, replica_starts, service_restarts, unstarted) in cases {
+        let file = format!("{DIR}/{pin_dir}/{name}.json");
         predict(&file, &s(&dir.join(format!("{name}-a"))), 20, &build).unwrap();
         predict(&file, &s(&dir.join(format!("{name}-b"))), 20, &build).unwrap();
         let read = |side: &str| {
@@ -632,7 +700,7 @@ fn rc5_service_scenarios_predict_the_owners_restart_bound() {
         );
         assert!(
             !compact.contains("s3-restart-accounting"),
-            "{name}: rc.5 is not judged by rc.4's equality"
+            "{name}: rc.5 and rc.6 are not judged by rc.4's equality"
         );
         for (measure, value) in [
             ("replica_starts", replica_starts),

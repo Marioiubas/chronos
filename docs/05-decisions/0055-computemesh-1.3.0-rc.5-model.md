@@ -239,6 +239,9 @@ change. The retry is recorded here for a later model that times commits.
 
 ## Relationships
 
+- **Followed by** [ADR-0056](0056-computemesh-1.3.0-rc.6-model.md): the owner
+  answered Question 1 with the CM13-05 fix, rc.6, modelled there. This ADR's
+  rc.5 pin and evidence stay.
 - **Follows** [ADR-0054](0054-computemesh-1.3.0-rc.4-differential-campaign.md)
   §3, the owner's decision. Its rc.4 pin and evidence stay.
 - **Extends** [ADR-0052](0052-computemesh-real-system-differential.md): §2 pins

@@ -796,7 +796,7 @@ fn rc5_restart_bound_catches_cm13_04_and_allows_only_the_documented_overcount() 
     );
     assert_eq!(
         verdict(
-            &run_as(&before, false, Bound).unwrap().report,
+            &run_as(&before, false, false, Bound).unwrap().report,
             "s3b-restart-bound"
         ),
         (1, 1),
@@ -809,7 +809,7 @@ fn rc5_restart_bound_catches_cm13_04_and_allows_only_the_documented_overcount() 
     );
     assert_eq!(
         verdict(
-            &run_as(&window, true, Exact).unwrap().report,
+            &run_as(&window, true, false, Exact).unwrap().report,
             "s3-restart-accounting"
         ),
         (1, 1),
@@ -820,5 +820,99 @@ fn rc5_restart_bound_catches_cm13_04_and_allows_only_the_documented_overcount() 
         verdict(&run(&committing).unwrap().report, "s3b-restart-bound"),
         (1, 1),
         "a worker lost before the commit counts a restart rc.5's docs do not allow"
+    );
+}
+
+fn rc6_file(name: &str) -> CmScenario {
+    let text = std::fs::read_to_string(format!(
+        "{}/differential/rc6/{name}.json",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    scenario(&text)
+}
+
+/// ADR-0056, rc.6's `scheduler.rs` (CM13-05): a service replica's dispatch is unsent until `mark_sent`; losing its
+/// worker before then counts no loss, after it counts one. Batch tasks and untracked schedulers (every earlier pin)
+/// count every loss, as before.
+#[test]
+fn rc6_a_worker_lost_before_the_assign_is_sent_counts_no_restart() {
+    let mut s = Scheduler::with_seeds(1, 1);
+    s.track_unsent();
+    s.restore_job(1, 1, 0, true, false, &[]).unwrap();
+    s.add_worker(1, 1);
+    s.add_worker(2, 1);
+    let a = s.schedule(0).remove(0);
+    s.remove_worker(a.worker);
+    assert_eq!(s.job(1).unwrap().tasks[0].status, Status::Pending);
+    assert_eq!(s.job(1).unwrap().restarts(), 0, "never sent, never ran");
+    let b = s.schedule(0).remove(0);
+    assert_ne!(b.worker, a.worker);
+    s.mark_sent(b.lease);
+    s.mark_sent(b.lease);
+    s.mark_sent(999);
+    s.remove_worker(b.worker);
+    assert_eq!(
+        s.job(1).unwrap().restarts(),
+        1,
+        "sent: the lost worker counts"
+    );
+
+    // rc.5 (nothing tracked): the same loss before the send counts.
+    let mut r = Scheduler::with_seeds(1, 1);
+    r.restore_job(1, 1, 0, true, false, &[]).unwrap();
+    r.add_worker(1, 1);
+    let a = r.schedule(0).remove(0);
+    r.remove_worker(a.worker);
+    assert_eq!(r.job(1).unwrap().restarts(), 1, "rc.5 counts it");
+
+    // A batch task is never held, so it is never unsent.
+    let mut t = Scheduler::with_seeds(1, 1);
+    t.track_unsent();
+    t.restore_job(1, 1, 3, false, false, &[]).unwrap();
+    t.add_worker(1, 1);
+    t.schedule(0);
+    t.remove_worker(1);
+    assert_eq!(t.job(1).unwrap().tasks[0].losses, 1);
+}
+
+/// ADR-0056, the mutation: on the scenario that reproduced CM13-05 on rc.5, rc.5's counting (a loss for an unsent
+/// replica) breaks `s3b-restart-bound` and rc.6's holds. rc.6 still allows the documented overcount (a worker lost
+/// after the `Assign` was sent, before the spawn) and still catches CM13-04 if the held dispatch is removed.
+#[test]
+fn rc6_restart_bound_holds_where_rc5_counting_breaks_it() {
+    use super::check::RestartContract::Bound;
+    let committing = rc6_file("service-worker-kill-while-committing");
+    assert_eq!(
+        verdict(&run(&committing).unwrap().report, "s3b-restart-bound"),
+        (1, 0),
+        "rc.6: the replica never sent to the lost worker counts nothing"
+    );
+    assert_eq!(
+        verdict(
+            &run_as(&committing, true, false, Bound).unwrap().report,
+            "s3b-restart-bound"
+        ),
+        (1, 1),
+        "rc.5's counting on the same run: 1 start, restarts 1, k 0"
+    );
+    let window = rc6_file("service-worker-kill-before-start");
+    assert_eq!(
+        verdict(&run(&window).unwrap().report, "s3b-restart-bound"),
+        (1, 0),
+        "a worker lost after the send still counts, inside k"
+    );
+    let before = rc6_file("service-coordinator-kill-before-commit");
+    assert_eq!(
+        verdict(&run(&before).unwrap().report, "s3b-restart-bound"),
+        (1, 0)
+    );
+    assert_eq!(
+        verdict(
+            &run_as(&before, false, true, Bound).unwrap().report,
+            "s3b-restart-bound"
+        ),
+        (1, 1),
+        "without the held dispatch, CM13-04 is back"
     );
 }

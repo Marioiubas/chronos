@@ -86,6 +86,9 @@ pub struct CoordinatorNode {
     up: Option<Up>,
     /// rc.5: hold a service replica's `Assign` until its start record commits (CM13-04's fix); rc.4 sends it first.
     held_starts: bool,
+    /// rc.6 (CM13-05's fix): a held replica is `unsent` until its `Assign` goes, and a worker lost meanwhile counts no
+    /// restart; rc.5 counts one.
+    unsent_no_loss: bool,
 }
 
 fn candidate(lease: u64) -> String {
@@ -115,6 +118,7 @@ impl CoordinatorNode {
         config: Rc<Config>,
         power_losses: Rc<Vec<i64>>,
         held_starts: bool,
+        unsent_no_loss: bool,
     ) -> CoordinatorNode {
         let disk = Disk::new(config.full_sync, config.checkpoint);
         CoordinatorNode {
@@ -125,6 +129,7 @@ impl CoordinatorNode {
             last_callback: 0,
             up: None,
             held_starts,
+            unsent_no_loss,
         }
     }
 
@@ -166,6 +171,9 @@ impl CoordinatorNode {
         let max_id = image.jobs.keys().max().copied().unwrap_or(0);
         let next_job = image.next_job.unwrap_or(1).max(max_id + 1);
         let mut sched = Scheduler::with_seeds(next_job, (epoch << LEASE_EPOCH_SHIFT).max(1));
+        if self.unsent_no_loss {
+            sched.track_unsent();
+        }
         let mut sent_marks = BTreeSet::new();
         let mut restored = Vec::new();
         for (&id, row) in &image.jobs {
@@ -518,6 +526,9 @@ impl CoordinatorNode {
     }
 
     fn send_assign(&mut self, ctx: Ctx, a: &Assignment, service: bool) -> Result<()> {
+        // rc.6's `mark_sent` (held_dispatches calls this only after the commit, for a current lease); a no-op for a
+        // batch task and under every earlier pin, which track nothing.
+        self.up().sched.mark_sent(a.lease);
         let Some(&key) = self.up().workers.get(&a.worker) else {
             return Ok(());
         };

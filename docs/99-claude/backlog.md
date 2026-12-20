@@ -445,6 +445,13 @@ plans record.
       worker-kill-while-committing s3b violation is reproduced 3/3 (kind 4,
       owner's call). ADR-0055 §8.
     - [ ] Linux runs.
+  - [ ] ComputeMesh 1.3.0-rc.6 ([ADR-0056](../05-decisions/0056-computemesh-1.3.0-rc.6-model.md),
+    proposed, same branch): rc.5 + the CM13-05 fix.
+    - [x] The rc.6 pin (`42901c7`, not yet frozen), `rust/differential/rc6/`,
+      predictions: only worker-kill-while-committing changes (restarts 0, s3b
+      holds); prediction and mutation tests.
+    - [ ] Re-check the pin once rc.6 is frozen as `candidate/1.3.0-rc.6`.
+    - [ ] Real rc.6 runs with the rc.5 harness.
     - [ ] F3: the rc.4 harness, a separate ComputeMesh draft pull request.
     - [ ] F4: E3 (`exit-code`, `not_modelled`).
     - [ ] F5: the campaign, macOS and Linux. F6: triage.

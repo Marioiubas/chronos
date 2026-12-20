@@ -32,6 +32,11 @@ record commits. The services are judged by `s3b-restart-bound`
 dispatches that never started, read from the trace and reported as
 `unstarted_dispatches`).
 
+`rc6/` (ADR-0056) is `rc5/` with `"model": "computemesh-1.3.0-rc.6"` (revision
+`42901c7`, the CM13-05 fix) and nothing else changed; a test keeps it so. Only
+`service-worker-kill-while-committing` predicts differently: the lost worker was
+never sent the `Assign`, so `restarts` is 0 and `s3b-restart-bound` holds.
+
 `chronos predict FILE DIR` turns one into a `chronos-prediction/1` file.
 
 The two `worker-kill-fixture-*.json` files are **hand-written fixtures**, and no process ran to produce them. Their

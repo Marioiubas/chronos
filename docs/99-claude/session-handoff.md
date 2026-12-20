@@ -9,7 +9,18 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-20, ComputeMesh 1.3.0-rc.5 model: ADR-0055)
+## Latest (2026-12-20, ComputeMesh 1.3.0-rc.6 model: ADR-0056)
+
+[ADR-0056](../05-decisions/0056-computemesh-1.3.0-rc.6-model.md), new commits on
+the same branch (`proposed/computemesh-1.3.0-rc.5-differential`, draft PR #4),
+adds the pin `computemesh-1.3.0-rc.6` (`42901c7` on `rc/1.3`, not yet frozen):
+rc.5 plus the CM13-05 fix, where a worker lost before a held replica's `Assign`
+was sent counts no restart. `rust/differential/rc6/` is `rc5/` with the model
+renamed. Predicted: only `service-worker-kill-while-committing` changes
+(restarts 0, `s3b` holds); rc.4 and rc.5 outputs are byte-identical. Next: re-check
+the pin when rc.6 is frozen, then real rc.6 runs.
+
+## Earlier (2026-12-20, ComputeMesh 1.3.0-rc.5 model: ADR-0055)
 
 [ADR-0055](../05-decisions/0055-computemesh-1.3.0-rc.5-model.md), on branch
 `proposed/computemesh-1.3.0-rc.5-differential` (stacked on the rc.4 branch),

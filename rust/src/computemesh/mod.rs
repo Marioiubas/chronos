@@ -63,8 +63,15 @@ pub const V1_3_0_RC5: Pin = Pin {
     source: "computemesh@7dfe920a9c07eb8a6747f9e0a356aeb78317a27b (1.3.0-rc.5)",
 };
 
+/// ComputeMesh 1.3.0-rc.6 (ADR-0056): rc.5 with the CM13-05 fix, a worker lost before a held replica's `Assign` was
+/// sent counts no restart.
+pub const V1_3_0_RC6: Pin = Pin {
+    name: "computemesh-1.3.0-rc.6",
+    source: "computemesh@42901c7c275d30d34e5b31d89d4743f7bba48321 (1.3.0-rc.6)",
+};
+
 /// Every pin this build knows, oldest first. A pin is never edited or removed once a prediction names it.
-pub const PINS: [Pin; 4] = [V1_2_1, V1_3_0_RC3, V1_3_0_RC4, V1_3_0_RC5];
+pub const PINS: [Pin; 5] = [V1_2_1, V1_3_0_RC3, V1_3_0_RC4, V1_3_0_RC5, V1_3_0_RC6];
 
 /// rc.5's `UNSTARTED_RETRY` (1 s): the wait before a replica whose start record could not be committed is dispatched
 /// again.
