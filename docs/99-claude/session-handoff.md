@@ -9,6 +9,23 @@ tags: [chronos]
 
 # Current session handoff
 
+## Latest (2026-12-20, ADR-0055 proposed: a Sandbox lifecycle model)
+
+On `proposed/sandbox-lifecycle-model` (a draft pull request, not to be merged before the owner accepts it):
+
+- [ADR-0055](../05-decisions/0055-sandbox-lifecycle-model.md);
+- `rust/src/sandbox/`;
+- the `rust/sandbox/` fixtures.
+
+What the model shows:
+
+- At Sandbox `ee6ab8b`, small-scope exploration finds L2, A1 and A2 on both platforms, and L3 and L4
+  on macOS (orphans after a daemon crash; a real SIGKILL spot-check agrees).
+- With Sandbox ADR-063's four fixes, only the documented hypotheses H1–H3 remain.
+- Each fix is shown necessary.
+
+Next: the owner's answers to ADR-0055's three questions. The Sandbox side is in Sandbox.
+
 ## Latest (2026-12-20, ADR-0053 accepted)
 
 The owner accepted [ADR-0053](../05-decisions/0053-computemesh-1.3-differential-campaign.md)

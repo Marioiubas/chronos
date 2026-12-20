@@ -1,0 +1,180 @@
+{
+  "schema": "chronos-sandbox-exploration/1",
+  "model": "sandbox-lifecycle",
+  "pin": "ee6ab8b800485b75c3978074569395bf16a17b68",
+  "configs": [
+    {
+      "config": "linux-pin",
+      "states": 1824413,
+      "depth": 19,
+      "properties": [
+        {
+          "property": "L2-no-success-after-revocation",
+          "violated_in": 5
+        },
+        {
+          "property": "L3-nothing-runs-after-result",
+          "violated_in": null
+        },
+        {
+          "property": "L4-no-orphan-beside-a-session",
+          "violated_in": null
+        },
+        {
+          "property": "A1-no-grant-after-revocation",
+          "violated_in": 5
+        },
+        {
+          "property": "A2-no-grant-row-without-grant",
+          "violated_in": 5
+        },
+        {
+          "property": "A3-deny-is-final",
+          "violated_in": null
+        },
+        {
+          "property": "H1-revoked-attempt-never-runs-again",
+          "violated_in": 3
+        },
+        {
+          "property": "H2-launch-under-revocation-is-caught",
+          "violated_in": 3
+        },
+        {
+          "property": "H3-one-attempt-at-a-time",
+          "violated_in": 7
+        }
+      ]
+    },
+    {
+      "config": "macos-pin",
+      "states": 2366797,
+      "depth": 19,
+      "properties": [
+        {
+          "property": "L2-no-success-after-revocation",
+          "violated_in": 5
+        },
+        {
+          "property": "L3-nothing-runs-after-result",
+          "violated_in": 3
+        },
+        {
+          "property": "L4-no-orphan-beside-a-session",
+          "violated_in": 6
+        },
+        {
+          "property": "A1-no-grant-after-revocation",
+          "violated_in": 5
+        },
+        {
+          "property": "A2-no-grant-row-without-grant",
+          "violated_in": 5
+        },
+        {
+          "property": "A3-deny-is-final",
+          "violated_in": null
+        },
+        {
+          "property": "H1-revoked-attempt-never-runs-again",
+          "violated_in": 3
+        },
+        {
+          "property": "H2-launch-under-revocation-is-caught",
+          "violated_in": 3
+        },
+        {
+          "property": "H3-one-attempt-at-a-time",
+          "violated_in": 7
+        }
+      ]
+    },
+    {
+      "config": "linux-fixed",
+      "states": 1067062,
+      "depth": 18,
+      "properties": [
+        {
+          "property": "L2-no-success-after-revocation",
+          "violated_in": null
+        },
+        {
+          "property": "L3-nothing-runs-after-result",
+          "violated_in": null
+        },
+        {
+          "property": "L4-no-orphan-beside-a-session",
+          "violated_in": null
+        },
+        {
+          "property": "A1-no-grant-after-revocation",
+          "violated_in": null
+        },
+        {
+          "property": "A2-no-grant-row-without-grant",
+          "violated_in": null
+        },
+        {
+          "property": "A3-deny-is-final",
+          "violated_in": null
+        },
+        {
+          "property": "H1-revoked-attempt-never-runs-again",
+          "violated_in": 3
+        },
+        {
+          "property": "H2-launch-under-revocation-is-caught",
+          "violated_in": 3
+        },
+        {
+          "property": "H3-one-attempt-at-a-time",
+          "violated_in": 7
+        }
+      ]
+    },
+    {
+      "config": "macos-fixed",
+      "states": 1081424,
+      "depth": 18,
+      "properties": [
+        {
+          "property": "L2-no-success-after-revocation",
+          "violated_in": null
+        },
+        {
+          "property": "L3-nothing-runs-after-result",
+          "violated_in": null
+        },
+        {
+          "property": "L4-no-orphan-beside-a-session",
+          "violated_in": null
+        },
+        {
+          "property": "A1-no-grant-after-revocation",
+          "violated_in": null
+        },
+        {
+          "property": "A2-no-grant-row-without-grant",
+          "violated_in": null
+        },
+        {
+          "property": "A3-deny-is-final",
+          "violated_in": null
+        },
+        {
+          "property": "H1-revoked-attempt-never-runs-again",
+          "violated_in": 3
+        },
+        {
+          "property": "H2-launch-under-revocation-is-caught",
+          "violated_in": 3
+        },
+        {
+          "property": "H3-one-attempt-at-a-time",
+          "violated_in": 7
+        }
+      ]
+    }
+  ]
+}
+

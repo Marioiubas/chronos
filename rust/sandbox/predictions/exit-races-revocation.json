@@ -1,0 +1,97 @@
+{
+  "schema": "chronos-sandbox-prediction/1",
+  "model": "sandbox-lifecycle",
+  "pin": "ee6ab8b800485b75c3978074569395bf16a17b68",
+  "scenario": "exit-races-revocation",
+  "description": "the workload exits as the revocation lands; the loop sees the exit first",
+  "replayable": false,
+  "events": [
+    {
+      "event": "start:a1",
+      "actor": "external"
+    },
+    {
+      "event": "launch:a1",
+      "actor": "system"
+    },
+    {
+      "event": "check:a1",
+      "actor": "system"
+    },
+    {
+      "event": "revoke:attempt:a1",
+      "actor": "external"
+    },
+    {
+      "event": "exit:a1",
+      "actor": "system"
+    },
+    {
+      "event": "finish:a1",
+      "actor": "system"
+    }
+  ],
+  "predictions": [
+    {
+      "config": "linux-pin",
+      "prediction": {
+        "results": [
+          {
+            "attempt": "a1",
+            "outcome": "succeeded"
+          }
+        ],
+        "max_live_processes": 1,
+        "ran_after_result": false,
+        "violated": [
+          "L2-no-success-after-revocation"
+        ]
+      }
+    },
+    {
+      "config": "macos-pin",
+      "prediction": {
+        "results": [
+          {
+            "attempt": "a1",
+            "outcome": "succeeded"
+          }
+        ],
+        "max_live_processes": 1,
+        "ran_after_result": false,
+        "violated": [
+          "L2-no-success-after-revocation"
+        ]
+      }
+    },
+    {
+      "config": "linux-fixed",
+      "prediction": {
+        "results": [
+          {
+            "attempt": "a1",
+            "outcome": "cancelled/revoked"
+          }
+        ],
+        "max_live_processes": 1,
+        "ran_after_result": false,
+        "violated": []
+      }
+    },
+    {
+      "config": "macos-fixed",
+      "prediction": {
+        "results": [
+          {
+            "attempt": "a1",
+            "outcome": "cancelled/revoked"
+          }
+        ],
+        "max_live_processes": 1,
+        "ran_after_result": false,
+        "violated": []
+      }
+    }
+  ]
+}
+

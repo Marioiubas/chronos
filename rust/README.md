@@ -112,6 +112,16 @@ such as reruns and overlapping runs. It writes no run file. A ComputeMesh run is
 it is not ComputeMesh's code, and nothing in it was measured on hardware
 ([EXP-0044](../docs/06-experiments/EXP-0044-computemesh-model.md)).
 
+## A Sandbox lifecycle model (proposed, ADR-0055)
+
+`src/sandbox/` models Sandbox's execution lifecycle as read from its source at `ee6ab8b`: admission, launch,
+revocation, approvals, expiry, cancellation, daemon and CLI crashes, and stale leases
+([ADR-0055](../docs/05-decisions/0055-sandbox-lifecycle-model.md), proposed). Every budget of up to three actors
+is explored exhaustively and breadth first, so each counterexample is a shortest one.
+`rust/sandbox/` holds the committed results: an exploration summary, counterexamples, and scenario predictions.
+A test checks them; `CHRONOS_SANDBOX_WRITE=1 cargo test --release sandbox::` rewrites them. It is modeled
+behavior: a counterexample is a candidate for Sandbox to reproduce, not a finding about Sandbox's code.
+
 ## CodeProof acceptance reports and regression contracts (IntelligenceOS I4)
 
 ```sh

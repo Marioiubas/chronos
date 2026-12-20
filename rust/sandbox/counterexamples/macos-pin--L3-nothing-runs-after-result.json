@@ -1,0 +1,41 @@
+{
+  "schema": "chronos-sandbox-counterexample/1",
+  "model": "sandbox-lifecycle",
+  "pin": "ee6ab8b800485b75c3978074569395bf16a17b68",
+  "config": "macos-pin",
+  "property": "L3-nothing-runs-after-result",
+  "kind": "invariant",
+  "statement": "once a session's result is reported, no process of that session runs",
+  "events": [
+    {
+      "event": "start:a1",
+      "actor": "external"
+    },
+    {
+      "event": "launch:a1",
+      "actor": "system"
+    },
+    {
+      "event": "daemon:crash",
+      "actor": "external"
+    }
+  ],
+  "audit": [
+    {
+      "row": "session.start",
+      "attempt": "a1",
+      "session": 1,
+      "admitted_at": 0
+    },
+    {
+      "row": "execution.result",
+      "attempt": "a1",
+      "session": 1,
+      "outcome": "error/broker_unavailable",
+      "at": 0
+    }
+  ],
+  "live_processes": 1,
+  "status": "candidate: to be confirmed or refuted on the real system"
+}
+

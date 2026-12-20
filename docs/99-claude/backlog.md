@@ -427,6 +427,11 @@ plans record.
     host. E3 done: `chronos-observation/2` and `not_modelled`
     ([EXP-0055](../06-experiments/EXP-0055-computemesh-exit-code-not-modelled.md)). E4 next.
 
+## Proposed (2026-12-20: Sandbox roadmap Phase 8)
+
+- [ ] ADR-0055, a Sandbox lifecycle model: awaiting the owner's acceptance and answers to its three
+  questions; then merge `proposed/sandbox-lifecycle-model` into the development branch.
+
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.

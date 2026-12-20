@@ -1,0 +1,53 @@
+{
+  "schema": "chronos-sandbox-counterexample/1",
+  "model": "sandbox-lifecycle",
+  "pin": "ee6ab8b800485b75c3978074569395bf16a17b68",
+  "config": "macos-pin",
+  "property": "A1-no-grant-after-revocation",
+  "kind": "invariant",
+  "statement": "no `approval.granted` row follows an active revocation that covers the approval's session",
+  "events": [
+    {
+      "event": "start:a1",
+      "actor": "external"
+    },
+    {
+      "event": "launch:a1",
+      "actor": "system"
+    },
+    {
+      "event": "revoke:attempt:a1",
+      "actor": "external"
+    },
+    {
+      "event": "approval:ask",
+      "actor": "external"
+    },
+    {
+      "event": "approval:grant",
+      "actor": "external"
+    }
+  ],
+  "audit": [
+    {
+      "row": "session.start",
+      "attempt": "a1",
+      "session": 1,
+      "admitted_at": 0
+    },
+    {
+      "row": "session.revoked",
+      "scope": "attempt:a1",
+      "at": 0,
+      "not_after": 2
+    },
+    {
+      "row": "approval.granted",
+      "session": 1,
+      "at": 0
+    }
+  ],
+  "live_processes": 1,
+  "status": "candidate: to be confirmed or refuted on the real system"
+}
+

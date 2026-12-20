@@ -1,0 +1,101 @@
+{
+  "schema": "chronos-sandbox-prediction/1",
+  "model": "sandbox-lifecycle",
+  "pin": "ee6ab8b800485b75c3978074569395bf16a17b68",
+  "scenario": "revoke-between-admission-and-launch",
+  "description": "the revocation lands after admission and before the loop's first check",
+  "replayable": false,
+  "events": [
+    {
+      "event": "start:a1",
+      "actor": "external"
+    },
+    {
+      "event": "revoke:attempt:a1",
+      "actor": "external"
+    },
+    {
+      "event": "launch:a1",
+      "actor": "system"
+    },
+    {
+      "event": "check:a1",
+      "actor": "system"
+    },
+    {
+      "event": "finish:a1",
+      "actor": "system"
+    }
+  ],
+  "predictions": [
+    {
+      "config": "linux-pin",
+      "prediction": {
+        "results": [
+          {
+            "attempt": "a1",
+            "outcome": "cancelled/revoked"
+          }
+        ],
+        "max_live_processes": 1,
+        "ran_after_result": false,
+        "violated": [
+          "H1-revoked-attempt-never-runs-again",
+          "H2-launch-under-revocation-is-caught"
+        ]
+      }
+    },
+    {
+      "config": "macos-pin",
+      "prediction": {
+        "results": [
+          {
+            "attempt": "a1",
+            "outcome": "cancelled/revoked"
+          }
+        ],
+        "max_live_processes": 1,
+        "ran_after_result": false,
+        "violated": [
+          "H1-revoked-attempt-never-runs-again",
+          "H2-launch-under-revocation-is-caught"
+        ]
+      }
+    },
+    {
+      "config": "linux-fixed",
+      "prediction": {
+        "results": [
+          {
+            "attempt": "a1",
+            "outcome": "cancelled/revoked"
+          }
+        ],
+        "max_live_processes": 1,
+        "ran_after_result": false,
+        "violated": [
+          "H1-revoked-attempt-never-runs-again",
+          "H2-launch-under-revocation-is-caught"
+        ]
+      }
+    },
+    {
+      "config": "macos-fixed",
+      "prediction": {
+        "results": [
+          {
+            "attempt": "a1",
+            "outcome": "cancelled/revoked"
+          }
+        ],
+        "max_live_processes": 1,
+        "ran_after_result": false,
+        "violated": [
+          "H1-revoked-attempt-never-runs-again",
+          "H2-launch-under-revocation-is-caught"
+        ]
+      }
+    }
+  ]
+}
+

@@ -1,0 +1,89 @@
+{
+  "schema": "chronos-sandbox-prediction/1",
+  "model": "sandbox-lifecycle",
+  "pin": "ee6ab8b800485b75c3978074569395bf16a17b68",
+  "scenario": "grant-row-then-session-ends",
+  "description": "the grant is on record, then the session ends before the grant is applied",
+  "replayable": false,
+  "events": [
+    {
+      "event": "start:a1",
+      "actor": "external"
+    },
+    {
+      "event": "launch:a1",
+      "actor": "system"
+    },
+    {
+      "event": "check:a1",
+      "actor": "system"
+    },
+    {
+      "event": "approval:ask",
+      "actor": "external"
+    },
+    {
+      "event": "approval:grant",
+      "actor": "external"
+    },
+    {
+      "event": "exit:a1",
+      "actor": "system"
+    },
+    {
+      "event": "finish:a1",
+      "actor": "system"
+    },
+    {
+      "event": "approval:grant-apply",
+      "actor": "system"
+    }
+  ],
+  "predictions": [
+    {
+      "config": "linux-pin",
+      "prediction": {
+        "results": [
+          {
+            "attempt": "a1",
+            "outcome": "succeeded"
+          }
+        ],
+        "max_live_processes": 1,
+        "ran_after_result": false,
+        "violated": [
+          "A2-no-grant-row-without-grant"
+        ]
+      }
+    },
+    {
+      "config": "macos-pin",
+      "prediction": {
+        "results": [
+          {
+            "attempt": "a1",
+            "outcome": "succeeded"
+          }
+        ],
+        "max_live_processes": 1,
+        "ran_after_result": false,
+        "violated": [
+          "A2-no-grant-row-without-grant"
+        ]
+      }
+    },
+    {
+      "config": "linux-fixed",
+      "prediction": {
+        "not_applicable": "grant-row-then-session-ends: event 7 (approval:grant-apply) is not enabled under linux-fixed"
+      }
+    },
+    {
+      "config": "macos-fixed",
+      "prediction": {
+        "not_applicable": "grant-row-then-session-ends: event 7 (approval:grant-apply) is not enabled under macos-fixed"
+      }
+    }
+  ]
+}
+
