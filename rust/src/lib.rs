@@ -8,6 +8,7 @@ pub mod computemesh;
 pub mod consensus;
 pub mod core;
 pub mod digest;
+pub mod envelope;
 pub mod error;
 pub mod evidence;
 pub mod experiment;

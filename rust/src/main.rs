@@ -805,6 +805,20 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 )?)
             })
         }
+        "envelope" => {
+            let (positional, keyed) = split_keyed(options, &["bind"])?;
+            let [path, out] = positional.as_slice() else {
+                return Err(Error::Argument(
+                    "The envelope command needs a manifest or directory, an output directory, and optionally bind=REPO".into(),
+                ));
+            };
+            let bind = keyed
+                .iter()
+                .find(|(k, _)| k == "bind")
+                .map(|(_, v)| v.clone());
+            let lines = app::envelope_run::envelope(path, out, bind.as_deref())?;
+            Box::new(move || print(lines))
+        }
         "accept" => {
             let (positional, keyed) = split_keyed(options, &["at"])?;
             let [path, out] = positional.as_slice() else {

@@ -11,6 +11,9 @@ mod catch_up_tests;
 pub mod client;
 pub mod client_metrics;
 pub mod drift;
+pub mod envelope_run;
+#[cfg(test)]
+mod envelope_run_tests;
 pub mod experiments;
 pub mod explore_run;
 #[cfg(test)]
