@@ -173,7 +173,9 @@ contract from a verified `scenario` bundle into a new directory `DIR`:
 - **`codeproof.policy.toml`** holds one rule per contracted check, with
   `kinds = ["observed"]`, `on_inconclusive = "block"`, and
   `subjects = ["software"]`. Each rule has no metric: it requires the
-  contract's own check, `chronos.contract.<name>.<check-id>`, to pass.
+  contract's own check, `chronos.contract.<name>.<check-id>.<mode>`, to pass.
+  The mode, `fixed` or `detected`, is part of the id, so the policy, pinned by
+  its digest, binds the expectation as well as the checks.
 
 The two modes say what passing means:
 
@@ -192,8 +194,12 @@ digest but not its text.
 
 **`contract-check DIR OUT [at=TIME]`** checks a contract:
 
-1. It refuses a `contract.json` of another schema, and a `scenario.json` or a
-   `codeproof.policy.toml` whose SHA-256 differs from the contract's (exit 2).
+1. It refuses (exit 2):
+   - a `contract.json` of another schema;
+   - a `scenario.json` or a `codeproof.policy.toml` whose SHA-256 differs from
+     the contract's;
+   - a `contract.json` that does not judge exactly the checks the policy's
+     rules name, in the policy's mode. An edited `expect` is caught here.
 2. It runs the scenario, as `scenario` does, into `OUT`.
 3. It writes the run's acceptance report, `OUT/NAME-acceptance.json`, as
    `accept` would.
@@ -204,7 +210,7 @@ digest but not its text.
      finds the counterexample, not that the modeled system is correct;
    - `sources`: `contract.json` (`chronos-contract`), the run's report
      (`chronos-acceptance`), and the run's own sources;
-   - one check per contracted check: `chronos.contract.<name>.<check-id>`,
+   - one check per contracted check: `chronos.contract.<name>.<check-id>.<mode>`,
      kind `observed`, verdict `pass` when the expectation held and `fail` when
      it did not, the run's measurements plus `met` (1 or 0), the run's
      attributes plus `contract_expect`, `contract_expectation`,
@@ -265,6 +271,13 @@ entry.
   escalates on an unexercised invariant or a hypothesis (`info`). A rule with
   `metric = "violations"` and `max = 0` asks instead for no violations, and
   accepts `info` checks with none. EXP-0045 shows both.
+- The pinned policy binds the checks and the mode, not the scenario: the gate
+  cannot see which scenario ran. `contract.json` records the scenario's SHA-256
+  and the contract report carries it as `scenario_sha256`, but a contract
+  directory edited as a whole (scenario, record, and digests together) would
+  still match a policy that names the same check ids. The contract directory
+  belongs in CodeProof's pipeline beside the policy, not in the change it
+  judges. EXP-0045 records this.
 - A contract is only as stable as its check ids. Renaming a check or a scenario
   breaks the contract, visibly: the rule becomes unresolved.
 - Plans (`experiment`, `report`) are not converted. Their runs reach CodeProof

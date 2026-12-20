@@ -19,8 +19,8 @@ fn ids_and_subjects_are_dotted_and_named_for_the_code_that_ran() {
         "chronos.power.election-safety"
     );
     assert_eq!(
-        contract_check_id("power", "election-safety"),
-        "chronos.contract.power.election-safety"
+        contract_check_id("power", "election-safety", Expect::Fixed),
+        "chronos.contract.power.election-safety.fixed"
     );
     assert_eq!(subject_name("raft"), "chronos/raft");
     assert_eq!(
@@ -86,7 +86,10 @@ fn contract_json(expect: &str, kind: &str, scenario: &str, policy: &str) -> Json
             "checks",
             Json::Array(vec![Json::object([
                 ("id", Json::str("chronos.power.c")),
-                ("contract_id", Json::str("chronos.contract.power.c")),
+                (
+                    "contract_id",
+                    Json::str(format!("chronos.contract.power.c.{expect}")),
+                ),
                 ("check", Json::str("c")),
                 ("kind", Json::str(kind)),
             ])]),
@@ -165,15 +168,17 @@ fn a_contracted_check_missing_from_the_run_is_not_met() {
     assert_eq!(judged[0].observed, "missing from the report");
 }
 
+const POLICY: &str = "[policy]\nname = \"x\"\n\n[[rules]]\nid = \"r\"\nchecks = \"chronos.contract.power.c.fixed\"\n";
+
 #[test]
 fn a_changed_scenario_or_policy_is_refused() {
-    let contract = contract_json("fixed", "invariant", "scenario", "policy");
-    assert!(check_contract_files(&contract, "scenario", "policy").is_ok());
-    let changed = check_contract_files(&contract, "scenario!", "policy")
+    let contract = contract_json("fixed", "invariant", "scenario", POLICY);
+    assert!(check_contract_files(&contract, "scenario", POLICY).is_ok());
+    let changed = check_contract_files(&contract, "scenario!", POLICY)
         .unwrap_err()
         .to_string();
     assert!(changed.contains("scenario.json was changed"), "{changed}");
-    let changed = check_contract_files(&contract, "scenario", "policy ")
+    let changed = check_contract_files(&contract, "scenario", &format!("{POLICY} "))
         .unwrap_err()
         .to_string();
     assert!(
@@ -181,7 +186,26 @@ fn a_changed_scenario_or_policy_is_refused() {
         "{changed}"
     );
     let other = Json::object([("schema", Json::str("chronos-contract/0"))]);
-    assert!(check_contract_files(&other, "scenario", "policy").is_err());
+    assert!(check_contract_files(&other, "scenario", POLICY).is_err());
+}
+
+#[test]
+fn a_contract_whose_mode_does_not_match_its_pinned_policy_is_refused() {
+    let detected = POLICY.replace(".fixed", ".detected");
+    // Saved as fixed, edited to detected: the policy still names the fixed check.
+    let edited = contract_json("detected", "invariant", "scenario", POLICY);
+    let refused = check_contract_files(&edited, "scenario", POLICY)
+        .unwrap_err()
+        .to_string();
+    assert!(
+        refused.contains("has no rule for chronos.contract.power.c.detected"),
+        "{refused}"
+    );
+    let consistent = contract_json("detected", "invariant", "scenario", &detected);
+    assert!(check_contract_files(&consistent, "scenario", &detected).is_ok());
+    let two = format!("{detected}\n[[rules]]\nid = \"s\"\nchecks = \"other\"\n");
+    let extra = contract_json("detected", "invariant", "scenario", &two);
+    assert!(check_contract_files(&extra, "scenario", &two).is_err());
 }
 
 #[test]
@@ -204,7 +228,7 @@ fn the_contract_report_passes_exactly_the_checks_that_met_their_expectation() {
         let check = &report.get("checks").and_then(Json::as_array).unwrap()[0];
         assert_eq!(
             check.get("id").and_then(Json::as_str),
-            Some("chronos.contract.power.c")
+            Some("chronos.contract.power.c.detected")
         );
         assert_eq!(check.get("verdict").and_then(Json::as_str), Some(expected));
         assert_eq!(check.get("kind").and_then(Json::as_str), Some("observed"));

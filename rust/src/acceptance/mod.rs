@@ -134,9 +134,11 @@ pub fn check_id(name: &str, check: &str) -> String {
     format!("chronos.{name}.{check}")
 }
 
-/// The id of the check that states whether a contract on `check` held: `chronos.contract.<name>.<check>`.
-pub fn contract_check_id(name: &str, check: &str) -> String {
-    format!("chronos.contract.{name}.{check}")
+/// The id of the check that states whether a contract on `check` held:
+/// `chronos.contract.<name>.<check>.<fixed|detected>`. The mode is part of the id so that the pinned policy, which
+/// names it, binds the expectation: a `contract.json` whose mode was edited judges checks the policy does not name.
+pub fn contract_check_id(name: &str, check: &str, expect: Expect) -> String {
+    format!("chronos.contract.{name}.{check}.{}", expect.word())
 }
 
 fn chronos_kind(check: &Json) -> &str {
@@ -505,13 +507,16 @@ pub fn contract(bundle: &Bundle, expect: Expect, selected: Option<&[String]>) ->
         let codeproof = check_id(f.name, id);
         entries.push(Json::object([
             ("id", Json::str(&codeproof)),
-            ("contract_id", Json::str(contract_check_id(f.name, id))),
+            (
+                "contract_id",
+                Json::str(contract_check_id(f.name, id, expect)),
+            ),
             ("check", Json::str(id)),
             ("kind", Json::str(kind)),
             ("violations", Json::int(found.len() as u64)),
             ("counterexample", Json::str(&first)),
         ]));
-        let contract_id = contract_check_id(f.name, id);
+        let contract_id = contract_check_id(f.name, id, expect);
         let description = match expect {
             Expect::Detected => format!("Chronos must go on finding this counterexample: {first}"),
             Expect::Fixed if kind == "hypothesis" => {
@@ -621,7 +626,28 @@ pub fn check_contract_files(contract: &Json, scenario: &str, policy: &str) -> Re
             ));
         }
     }
-    Expect::parse(text(contract, &["expect"])?)?;
+    // The policy is the pinned half: the contract must judge exactly the checks its rules name, in its mode.
+    let expect = Expect::parse(text(contract, &["expect"])?)?;
+    let name = text(contract, &["name"])?;
+    let entries = walk(contract, &["checks"])?.as_array().unwrap_or(&[]);
+    let rules = policy.lines().filter(|l| l.trim() == "[[rules]]").count();
+    if entries.is_empty() || rules != entries.len() {
+        return argument(format!(
+            "{CONTRACT_FILE} lists {} checks and {POLICY_FILE} has {rules} rules",
+            entries.len()
+        ));
+    }
+    for entry in entries {
+        let id = contract_check_id(name, text(entry, &["check"])?, expect);
+        if !policy
+            .lines()
+            .any(|l| l.trim() == format!("checks = {}", toml_string(&id)))
+        {
+            return argument(format!(
+                "{POLICY_FILE} has no rule for {id}: {CONTRACT_FILE} does not match the policy it was saved with"
+            ));
+        }
+    }
     Ok(())
 }
 
@@ -690,7 +716,8 @@ pub fn contract_report(
         ));
     }
     let name = text(contract, &["name"])?;
-    let expect = text(contract, &["expect"])?;
+    let mode = Expect::parse(text(contract, &["expect"])?)?;
+    let expect = mode.word();
     let captured = text(contract, &["captured", "trace_sha256"])?;
     let policy_sha256 = text(contract, &["policy", "sha256"])?;
     let run_checks = walk(acceptance, &["checks"])?.as_array().unwrap_or(&[]);
@@ -747,7 +774,7 @@ pub fn contract_report(
             reasons.extend(r.iter().cloned());
         }
         checks.push(Json::Object(vec![
-            ("id".into(), Json::str(contract_check_id(name, check))),
+            ("id".into(), Json::str(contract_check_id(name, check, mode))),
             (
                 "title".into(),
                 Json::str(format!("Regression contract (expect={expect}) on {}", j.id)),

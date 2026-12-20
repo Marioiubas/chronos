@@ -171,8 +171,10 @@ fn a_detected_contract_is_met_and_a_fixed_one_is_not_while_the_failure_reproduce
         );
         let policy = fs::read_to_string(k.join(POLICY_FILE)).unwrap();
         assert!(
-            policy
-                .contains("checks = \"chronos.contract.power-later-torn.one-leadership-per-term\""),
+            policy.contains(&format!(
+                "checks = \"chronos.contract.power-later-torn.one-leadership-per-term.{}\"",
+                expect.word()
+            )),
             "{policy}"
         );
         assert!(!policy.contains("metric"), "{policy}");
