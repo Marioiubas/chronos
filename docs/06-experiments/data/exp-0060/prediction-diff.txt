@@ -1,0 +1,493 @@
+--- unswept-m2/cancel-then-worker-kill-prediction.json
++++ predictions/cancel-then-worker-kill-swept-prediction.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "chronos-prediction/1",
+   "evidence_class": "simulated result",
+-  "name": "cancel-then-worker-kill",
++  "name": "cancel-then-worker-kill-swept",
+   "model": "computemesh-1.3.0-rc.3+m2",
+   "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+   "system_revision": "101532e42e9cbb011858aa4f836abb805122bd1b",
+@@ -12,13 +12,328 @@
+   "sweep": {
+     "seed_from": 1,
+     "seed_to": 20,
+-    "runs": 20,
+-    "varied": "seed"
++    "runs": 40,
++    "varied": "seed,fault-offset",
++    "sweep_file": {
++      "file": "cancel-then-worker-kill.json",
++      "sha256": "14cd2af30c9642068310103b26ac558495a9106926c273e8f4ee8283507208d8"
++    },
++    "decision": "ADR-0055",
++    "reason": "The model's hops are at least one tick (250 ms); real loopback hops take milliseconds. A kill one tick after a cancel is inside the model's time resolution, so its order against the abort is not determined (E6-1, EXP-0058).",
++    "fault": {
++      "at": 61,
++      "kind": "crash",
++      "node": "n3"
++    },
++    "offsets": [
++      0,
++      1
++    ],
++    "by_offset": [
++      {
++        "offset": 0,
++        "runs": 20,
++        "outcomes": [
++          {
++            "outcome": "1:CCCCCC",
++            "runs": 20
++          }
++        ],
++        "properties": [
++          {
++            "id": "i1-one-holder",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "i2-capacity",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "i3-fenced-results",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "i4-unique-leases",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "i5-one-outcome",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "i6-bounded-counters",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "i7-no-requeue-after-cancel",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "i8-acks-follow-commits",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "i9-durable-outcomes-survive",
++            "pass": 0,
++            "fail": 0,
++            "not_exercised": 20
++          },
++          {
++            "id": "i10-fenced-publication",
++            "pass": 0,
++            "fail": 0,
++            "not_exercised": 20
++          },
++          {
++            "id": "i11-no-late-candidates",
++            "pass": 0,
++            "fail": 0,
++            "not_exercised": 20
++          },
++          {
++            "id": "h1-durable-on-disk",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "h2-published-matches-record",
++            "pass": 0,
++            "fail": 0,
++            "not_exercised": 20
++          },
++          {
++            "id": "h3-acknowledged-survives-restart",
++            "pass": 0,
++            "fail": 0,
++            "not_exercised": 20
++          },
++          {
++            "id": "h4-no-orphans",
++            "pass": 0,
++            "fail": 20,
++            "not_exercised": 0
++          }
++        ],
++        "measurements": [
++          {
++            "name": "runs_started",
++            "min": 4,
++            "max": 4
++          },
++          {
++            "name": "tasks_run",
++            "min": 4,
++            "max": 4
++          },
++          {
++            "name": "reruns",
++            "min": 0,
++            "max": 0
++          },
++          {
++            "name": "overlap_ticks",
++            "min": 0,
++            "max": 0
++          },
++          {
++            "name": "longest_overlap_ticks",
++            "min": 0,
++            "max": 0
++          },
++          {
++            "name": "overlapping_tasks",
++            "min": 0,
++            "max": 0
++          },
++          {
++            "name": "orphaned_runs",
++            "min": 2,
++            "max": 2
++          },
++          {
++            "name": "results_lost_to_restarts",
++            "min": 0,
++            "max": 0
++          },
++          {
++            "name": "restarts",
++            "min": 0,
++            "max": 0
++          }
++        ]
++      },
++      {
++        "offset": 1,
++        "runs": 20,
++        "outcomes": [
++          {
++            "outcome": "1:CCCCCC",
++            "runs": 20
++          }
++        ],
++        "properties": [
++          {
++            "id": "i1-one-holder",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "i2-capacity",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "i3-fenced-results",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "i4-unique-leases",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "i5-one-outcome",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "i6-bounded-counters",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "i7-no-requeue-after-cancel",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "i8-acks-follow-commits",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "i9-durable-outcomes-survive",
++            "pass": 0,
++            "fail": 0,
++            "not_exercised": 20
++          },
++          {
++            "id": "i10-fenced-publication",
++            "pass": 0,
++            "fail": 0,
++            "not_exercised": 20
++          },
++          {
++            "id": "i11-no-late-candidates",
++            "pass": 0,
++            "fail": 0,
++            "not_exercised": 20
++          },
++          {
++            "id": "h1-durable-on-disk",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          },
++          {
++            "id": "h2-published-matches-record",
++            "pass": 0,
++            "fail": 0,
++            "not_exercised": 20
++          },
++          {
++            "id": "h3-acknowledged-survives-restart",
++            "pass": 0,
++            "fail": 0,
++            "not_exercised": 20
++          },
++          {
++            "id": "h4-no-orphans",
++            "pass": 20,
++            "fail": 0,
++            "not_exercised": 0
++          }
++        ],
++        "measurements": [
++          {
++            "name": "runs_started",
++            "min": 4,
++            "max": 4
++          },
++          {
++            "name": "tasks_run",
++            "min": 4,
++            "max": 4
++          },
++          {
++            "name": "reruns",
++            "min": 0,
++            "max": 0
++          },
++          {
++            "name": "overlap_ticks",
++            "min": 0,
++            "max": 0
++          },
++          {
++            "name": "longest_overlap_ticks",
++            "min": 0,
++            "max": 0
++          },
++          {
++            "name": "overlapping_tasks",
++            "min": 0,
++            "max": 0
++          },
++          {
++            "name": "orphaned_runs",
++            "min": 0,
++            "max": 0
++          },
++          {
++            "name": "results_lost_to_restarts",
++            "min": 0,
++            "max": 0
++          },
++          {
++            "name": "restarts",
++            "min": 0,
++            "max": 0
++          }
++        ]
++      }
++    ]
+   },
+   "outcomes": [
+     {
+       "outcome": "1:CCCCCC",
+-      "runs": 20
++      "runs": 40
+     }
+   ],
+   "properties": [
+@@ -26,7 +341,7 @@
+       "id": "i1-one-holder",
+       "kind": "invariant",
+       "predicted": "holds",
+-      "pass": 20,
++      "pass": 40,
+       "fail": 0,
+       "not_exercised": 0
+     },
+@@ -34,7 +349,7 @@
+       "id": "i2-capacity",
+       "kind": "invariant",
+       "predicted": "holds",
+-      "pass": 20,
++      "pass": 40,
+       "fail": 0,
+       "not_exercised": 0
+     },
+@@ -42,7 +357,7 @@
+       "id": "i3-fenced-results",
+       "kind": "invariant",
+       "predicted": "holds",
+-      "pass": 20,
++      "pass": 40,
+       "fail": 0,
+       "not_exercised": 0
+     },
+@@ -50,7 +365,7 @@
+       "id": "i4-unique-leases",
+       "kind": "invariant",
+       "predicted": "holds",
+-      "pass": 20,
++      "pass": 40,
+       "fail": 0,
+       "not_exercised": 0
+     },
+@@ -58,7 +373,7 @@
+       "id": "i5-one-outcome",
+       "kind": "invariant",
+       "predicted": "holds",
+-      "pass": 20,
++      "pass": 40,
+       "fail": 0,
+       "not_exercised": 0
+     },
+@@ -66,7 +381,7 @@
+       "id": "i6-bounded-counters",
+       "kind": "invariant",
+       "predicted": "holds",
+-      "pass": 20,
++      "pass": 40,
+       "fail": 0,
+       "not_exercised": 0
+     },
+@@ -74,7 +389,7 @@
+       "id": "i7-no-requeue-after-cancel",
+       "kind": "invariant",
+       "predicted": "holds",
+-      "pass": 20,
++      "pass": 40,
+       "fail": 0,
+       "not_exercised": 0
+     },
+@@ -82,7 +397,7 @@
+       "id": "i8-acks-follow-commits",
+       "kind": "invariant",
+       "predicted": "holds",
+-      "pass": 20,
++      "pass": 40,
+       "fail": 0,
+       "not_exercised": 0
+     },
+@@ -92,7 +407,7 @@
+       "predicted": "not_exercised",
+       "pass": 0,
+       "fail": 0,
+-      "not_exercised": 20
++      "not_exercised": 40
+     },
+     {
+       "id": "i10-fenced-publication",
+@@ -100,7 +415,7 @@
+       "predicted": "not_exercised",
+       "pass": 0,
+       "fail": 0,
+-      "not_exercised": 20
++      "not_exercised": 40
+     },
+     {
+       "id": "i11-no-late-candidates",
+@@ -108,13 +423,13 @@
+       "predicted": "not_exercised",
+       "pass": 0,
+       "fail": 0,
+-      "not_exercised": 20
++      "not_exercised": 40
+     },
+     {
+       "id": "h1-durable-on-disk",
+       "kind": "hypothesis",
+       "predicted": "holds",
+-      "pass": 20,
++      "pass": 40,
+       "fail": 0,
+       "not_exercised": 0
+     },
+@@ -124,7 +439,7 @@
+       "predicted": "not_exercised",
+       "pass": 0,
+       "fail": 0,
+-      "not_exercised": 20
++      "not_exercised": 40
+     },
+     {
+       "id": "h3-acknowledged-survives-restart",
+@@ -132,13 +447,13 @@
+       "predicted": "not_exercised",
+       "pass": 0,
+       "fail": 0,
+-      "not_exercised": 20
++      "not_exercised": 40
+     },
+     {
+       "id": "h4-no-orphans",
+       "kind": "hypothesis",
+-      "predicted": "fails",
+-      "pass": 0,
++      "predicted": "varies",
++      "pass": 20,
+       "fail": 20,
+       "not_exercised": 0
+     }
+@@ -176,7 +491,7 @@
+     },
+     {
+       "name": "orphaned_runs",
+-      "min": 2,
++      "min": 0,
+       "max": 2
+     },
+     {
+@@ -192,7 +507,7 @@
+   ],
+   "limitations": [
+     "A prediction is the set of what finite seeded runs of a model produced: simulated results, not a proof and not a measurement.",
+-    "The sweep varies the seed only; the scenario's own jitter and loss apply to every run.",
++    "The sweep varies the seed and moves one fault by the offsets its reviewed sweep file declares (ADR-0055); every other value is as the scenario writes it.",
+     "The outcome is the final status of each task as a client would list it, rebuilt from the trace's notes.",
+     "The model is a reading of ComputeMesh's source at the named revision, not its code (ADR-0047)."
+   ]

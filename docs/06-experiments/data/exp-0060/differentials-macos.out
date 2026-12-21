@@ -1,0 +1,5 @@
+wrote docs/06-experiments/data/exp-0060/differentials/macos/cancel-then-worker-kill-swept-differential.json
+wrote docs/06-experiments/data/exp-0060/differentials/macos/cancel-then-worker-kill-swept-differential.csv
+wrote docs/06-experiments/data/exp-0060/differentials/macos/cancel-then-worker-kill-swept-compare-evidence.json (evidence manifest)
+# 230 verdicts over 10 observed runs: 110 agree, 0 reproduced, 0 discrepancy, 100 not_observable, 20 not_exercised, 0 not_modelled
+# observed runs are implementation tests of ComputeMesh on one host; predictions are simulated results

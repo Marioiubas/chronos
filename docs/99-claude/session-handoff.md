@@ -3,7 +3,7 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-12-20
+updated: 2026-12-21
 tags: [chronos]
 ---
 
@@ -54,10 +54,17 @@ process table); it adds s7 on stale-report and service-stop end timing for E6.
 
 **E6 is done** ([EXP-0058](../06-experiments/EXP-0058-computemesh-1.3-triage.md),
 `data/exp-0058/triage.csv`): harness `892c6ef`, `371794f` and `4dee6b2` on #17.
-- E6-1, the cancel/kill race: kind 3. The widening is drafted as
-  [ADR-0055](../05-decisions/0055-computemesh-cancel-kill-sweep.md) (proposed, not built): a
-  reviewed sweep file moves the kill by 0 or +1 tick; a scratch check showed a kill at 62
-  already gives h4 holds and 0 orphans in 20 of 20. Three owner questions are open.
+- E6-1, the cancel/kill race: kind 3. **Closed** under
+  [ADR-0055](../05-decisions/0055-computemesh-cancel-kill-sweep.md) (accepted on "Build
+  ADR-0055"), Chronos `395645d`:
+  - `chronos-sweep/1` files and `predict ... sweep=FILE` (a `-swept` prediction);
+  - E5's 60 h4 and `orphaned_runs` rows now agree;
+  - the guard `cancel-then-late-worker-kill` (#17 `9be5d75`) agrees in 10 local and 10 CI runs
+    ([EXP-0060](../06-experiments/EXP-0060-computemesh-cancel-kill-sweep.md)).
+  - #17's `windows-build` is red. The cause is ComputeMesh's own
+    `health_check_processes_do_not_outlive_their_check`, which is intermittent and was also red at the
+    pin. Porting `rc/1.3`'s test fix (`b5794ea`) didn't cure it. One re-run passed, so the head is green
+    (23 of 23). It is reported on #17 and left for the owner, with `src/` kept at the pin.
 - E6-2, coordinator-restart s1: kind 1, model error. **Fixed** under
   [ADR-0054](../05-decisions/0054-computemesh-rc3-model-revision-2.md) (accepted on
   "Build ADR-0054"), at Chronos `8694d2c`:

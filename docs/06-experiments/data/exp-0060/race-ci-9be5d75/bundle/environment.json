@@ -1,0 +1,22 @@
+{
+  "schema": "computemesh-differential-ci-environment/1",
+  "harness_revision": "9be5d7596323e72d5173397925211b4cdf6bc4c0",
+  "system_revision": "101532e42e9cbb011858aa4f836abb805122bd1b",
+  "test_exit_status": 0,
+  "test": "cancel_then_worker_kill",
+  "runs_per_scenario": 10,
+  "retention_days": 90,
+  "observation_files": 1,
+  "event": "pull_request",
+  "repository": "Marioiubas/computemesh",
+  "workflow_run": "https://github.com/Marioiubas/computemesh/actions/runs/50861313839",
+  "run_attempt": "1",
+  "runner_os": "Linux",
+  "runner_arch": "X64",
+  "kernel": "Linux 7.0.0-1024-azure x86_64",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25);binary: rustc;commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf;commit-date: 2026-11-25;host: x86_64-unknown-linux-gnu;release: 1.100.1;LLVM version: 23.1.5;",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "finished_utc": "2026-12-21T17:53:32Z",
+  "evidence_class": "implementation test (ComputeMesh, CI runner)",
+  "regression_contracts": []
+}

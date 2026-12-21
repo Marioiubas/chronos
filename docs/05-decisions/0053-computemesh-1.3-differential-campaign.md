@@ -543,7 +543,7 @@ The owner said "start e6". The triage is in
 
 | Item | Kind | Status |
 |---|---|---|
-| E6-1, the cancel/kill race | 3, under-specified prediction | Pre-registered in §4.1. The sweep fixed by ADR-0052 D1 varies only the seed, so widening it needs an ADR |
+| E6-1, the cancel/kill race | 3, under-specified prediction | Pre-registered in §4.1. The sweep fixed by ADR-0052 D1 varies only the seed, so widening it needs an ADR. Done under [ADR-0055](0055-computemesh-cancel-kill-sweep.md) ([EXP-0060](../06-experiments/EXP-0060-computemesh-cancel-kill-sweep.md)): the 60 rows agree, and a guard scenario keeps h4 strict |
 | E6-2, coordinator-restart s1 | 1, model error | Not fixed in E6. It needs a new model version, an ADR and a contract. *Later:* fixed under `computemesh-1.3.0-rc.3+m2` ([ADR-0054](0054-computemesh-rc3-model-revision-2.md), [EXP-0059](../06-experiments/EXP-0059-computemesh-rc3-m2.md)) |
 | E6-3, service-stop end timing | 2, harness error | Fixed. macOS passes 10 of 10 under the same load |
 | E6-4, s7 on macOS under load | 2, harness error | Fixed in `4dee6b2`. macOS passes 10 of 10 under the same load |

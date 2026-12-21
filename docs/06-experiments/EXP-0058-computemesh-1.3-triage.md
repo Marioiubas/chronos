@@ -137,7 +137,10 @@ in E5's 280 Linux runs, nor in L1. It was
   [EXP-0059](EXP-0059-computemesh-rc3-m2.md)). This triage is left as it was
   run.
 - **One under-specified prediction is recorded (E6-1).** Its widening needs an
-  ADR, because the sweep is defined to vary the seed only.
+  ADR, because the sweep is defined to vary the seed only. That is now done
+  under [ADR-0055](../05-decisions/0055-computemesh-cancel-kill-sweep.md): a
+  reviewed sweep file moves the kill by one tick, and a guard scenario keeps h4
+  strict ([EXP-0060](EXP-0060-computemesh-cancel-kill-sweep.md)).
 - **Two documentation divergences go to the owner (E6-6, E6-7).**
 - **One earlier observation is closed as documented (E6-5).**
 

@@ -98,6 +98,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-20 — The ComputeMesh 1.3.0-rc.3 campaign on Linux (E5)](2026-12-20-computemesh-1.3-campaign-e5.md)
 - [2026-12-21 — Triage of the ComputeMesh 1.3.0-rc.3 campaign (E6)](2026-12-21-computemesh-1.3-triage-e6.md)
 - [2026-12-21 — Model revision 2 of rc.3 for E6-2 (ADR-0054)](2026-12-21-computemesh-rc3-m2.md)
+- [2026-12-21 — A declared sweep for the cancel/kill race (ADR-0055)](2026-12-21-computemesh-cancel-kill-sweep.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

@@ -1,0 +1,7 @@
+set,where,harness_revision,prediction,runs,agree,discrepancy,not_observable,not_exercised,h4,orphaned_runs,live_before_cancel,live_before_kill
+e5-recompare,local,9b1ad88,cancel-then-worker-kill-swept,10,110,0,100,20,pass 10/10 agree,0 in 10/10 agree,4 in 10/10,0 in 10/10
+e5-recompare,ci,9b1ad88,cancel-then-worker-kill-swept,10,110,0,100,20,pass 10/10 agree,0 in 10/10 agree,4 in 10/10,0 in 10/10
+e5-recompare,macos,ab4f82b,cancel-then-worker-kill-swept,10,110,0,100,20,pass 10/10 agree,0 in 10/10 agree,4 in 10/10,0 in 10/10
+race-new,ci run 50861313839,9be5d75,cancel-then-worker-kill-swept,10,110,0,100,20,pass 10/10 agree,0 in 10/10 agree,4 in 10/10,0 in 10/10
+guard,local,9be5d75,cancel-then-late-worker-kill,10,110,0,100,20,pass 10/10 agree,0 in 10/10 agree,4 in 10/10,0 in 10/10
+guard,ci run 50861313839,9be5d75,cancel-then-late-worker-kill,10,110,0,100,20,pass 10/10 agree,0 in 10/10 agree,4 in 10/10,0 in 10/10

@@ -1,7 +1,7 @@
 ---
 title: "ADR-0055 — A declared fault-timing sweep for the cancel/kill race (E6-1)"
 type: adr
-status: proposed
+status: accepted
 created: 2026-12-21
 updated: 2026-12-21
 tags: [chronos]
@@ -9,9 +9,23 @@ tags: [chronos]
 
 # ADR-0055 — A declared fault-timing sweep for the cancel/kill race (E6-1)
 
-**Status: proposed.** This is a draft for the owner, and nothing in it is built.
-It authorizes nothing until it is accepted. The questions are at
-[the end](#questions-for-the-owner).
+**Status: accepted** on 2026-12-21. The owner said "Build ADR-0055", and that is
+taken as accepting the draft as written, with all three questions answered:
+
+- question 1: a reviewed `chronos-sweep/1` file;
+- question 2: one tick either way, with only the named fault moved;
+- question 3: the guard scenario on draft PR #17.
+
+Built and validated; see [As built](#as-built-2026-12-21) and
+[EXP-0060](../06-experiments/EXP-0060-computemesh-cancel-kill-sweep.md).
+
+Accepting it authorized:
+
+- the Chronos changes below, on the development branch;
+- one harness scenario and its CI matrix entry on ComputeMesh draft PR #17.
+
+It authorized nothing in ComputeMesh `src/`, CodeProof, IntelligenceOS or any
+acceptance pin.
 
 ## Context
 
@@ -106,7 +120,7 @@ Neither fits:
 The remaining risk is that a widened h4 could no longer catch a real abort that
 fails. That is addressed by D3.
 
-## Decision (proposed)
+## Decision
 
 ### D1. A sweep file, reviewed like a scenario
 
@@ -254,6 +268,85 @@ With the swept prediction, the 30 E5 observations of `cancel-then-worker-kill`
 3. **The guard.** May the harness on draft PR #17 gain
    `cancel-then-late-worker-kill` (D3)? That is a test file only, with
    ComputeMesh `src/` staying at `101532e`, plus one local run and one CI run.
+
+## As built (2026-12-21)
+
+### Chronos, `395645d`
+
+- **`rust/src/computemesh/sweep.rs`** reads `chronos-sweep/1`. On its own, a
+  file is refused for:
+  - an unknown key or another schema;
+  - a scenario given with a directory;
+  - a SHA-256 that is not 64 lower-case hex digits;
+  - a `decision` that is not `ADR-NNNN`, or an empty `reason`;
+  - anything but exactly one perturbation;
+  - an offset beyond one tick, an offset listed twice, offsets without 0, or
+    only the offset 0.
+
+  Against its scenario, `apply` also refuses:
+  - another file name or SHA-256;
+  - a fault that is not in the scenario exactly once, as written (keys compared
+    in any order);
+  - an offset that moves the fault outside 1 to the horizon, or onto or past
+    another fault with the same target (a node, or a replica).
+- **`Fault::with_at` and `Fault::target`** were added to
+  `rust/src/computemesh/scenario.rs`.
+- **`chronos-prediction/1` gained an optional swept record**
+  (`rust/src/differential/mod.rs`). `sweep.varied` is `seed` or
+  `seed,fault-offset`. The swept form adds:
+  - `sweep_file` (name and SHA-256), `decision`, `reason`, `fault` and
+    `offsets`;
+  - `by_offset`, each offset's runs, outcomes, property counts and measurement
+    ranges.
+
+  Reading it back checks that the offsets add up to the totals, property by
+  property. A sweep of seeds alone is written exactly as before.
+- **One limitation line changes in a swept prediction.** "The sweep varies the
+  seed only" is replaced by a line naming the sweep file.
+- **`predict ... sweep=FILE`** (`predict_with` in
+  `rust/src/app/differential_run.rs`). The bundle identity adds the sweep file's
+  text and digest. The printed summary gives each offset's properties that differ
+  between offsets.
+- **Files:**
+  - `rust/differential/1.3.0-rc.3/sweeps/cancel-then-worker-kill.json` (SHA-256
+    `14cd2af3…08d8`);
+  - the guard `rust/differential/1.3.0-rc.3/cancel-then-late-worker-kill.json`
+    (SHA-256 `b64e6e93…d98c`).
+- **Tests:** two new tests in `rust/src/app/differential_run_tests.rs`.
+
+### ComputeMesh draft PR #17
+
+- **`9be5d75`:** the guard scenario `cancel_then_late_worker_kill`, with a README
+  row and the CI matrix entry. Test files only.
+- **`b5794ea`:** `tests/windows.rs`, ported from `rc/1.3` (`317c510`,
+  `0ed3df1`). On `9be5d75`, `windows-build` failed in a ComputeMesh test that
+  was already failing at the pin itself.
+  - The port did not make that test pass: on `b5794ea` a health-check
+    grandchild still survived the check.
+  - The test is intermittent across commits whatever the harness change, so it
+    is not this ADR's change.
+  - It is reported on PR #17 and left for the owner. Fixing it may need
+    ComputeMesh `src/`, which stays at the pin.
+  - One re-run on `b5794ea` passed, which leaves the head green (23 of 23).
+- **`src/` is unchanged** at `101532e`.
+
+### Results ([EXP-0060](../06-experiments/EXP-0060-computemesh-cancel-kill-sweep.md))
+
+- **The swept prediction, as the draft expected:**
+  - h4 `varies` (20 pass, 20 fail): offset 0 fails in 20 of 20, and +1 passes
+    in 20 of 20;
+  - `orphaned_runs` from 0 to 2;
+  - i7 holds in 40 of 40;
+  - the outcome is `1:CCCCCC` in 40 of 40;
+  - every other property is the same at both offsets.
+- **D4:** the 30 E5 observations compare again with 0 discrepancies. Exactly 60
+  verdicts change, h4 and `orphaned_runs` from `discrepancy` to `agree`, 10
+  runs each on local, CI and macOS. Nothing else changes.
+- **The guard (D3)** agrees in 10 of 10 local runs and 10 of 10 CI runs (run
+  50861313839): h4 passes, no run is orphaned, and i7 holds. Every run had 4
+  live task processes before the cancel and 0 before the kill.
+- **10 new CI runs of the race itself** (same campaign, harness `9be5d75`) also
+  agree with the swept prediction.
 
 ## Links
 

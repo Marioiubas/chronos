@@ -1,0 +1,21 @@
+wrote docs/06-experiments/data/exp-0060/predictions/cancel-then-worker-kill-swept-prediction.json
+wrote docs/06-experiments/data/exp-0060/predictions/cancel-then-worker-kill-swept-predict-evidence.json (evidence manifest)
+# outcome 1:CCCCCC: 40 of 40 runs
+# invariant i1-one-holder: holds (40 pass, 0 fail, 0 not exercised)
+# invariant i2-capacity: holds (40 pass, 0 fail, 0 not exercised)
+# invariant i3-fenced-results: holds (40 pass, 0 fail, 0 not exercised)
+# invariant i4-unique-leases: holds (40 pass, 0 fail, 0 not exercised)
+# invariant i5-one-outcome: holds (40 pass, 0 fail, 0 not exercised)
+# invariant i6-bounded-counters: holds (40 pass, 0 fail, 0 not exercised)
+# invariant i7-no-requeue-after-cancel: holds (40 pass, 0 fail, 0 not exercised)
+# invariant i8-acks-follow-commits: holds (40 pass, 0 fail, 0 not exercised)
+# invariant i9-durable-outcomes-survive: not_exercised (0 pass, 0 fail, 40 not exercised)
+# invariant i10-fenced-publication: not_exercised (0 pass, 0 fail, 40 not exercised)
+# invariant i11-no-late-candidates: not_exercised (0 pass, 0 fail, 40 not exercised)
+# hypothesis h1-durable-on-disk: holds (40 pass, 0 fail, 0 not exercised)
+# hypothesis h2-published-matches-record: not_exercised (0 pass, 0 fail, 40 not exercised)
+# hypothesis h3-acknowledged-survives-restart: not_exercised (0 pass, 0 fail, 40 not exercised)
+# hypothesis h4-no-orphans: varies (20 pass, 20 fail, 0 not exercised)
+# offset +0: 20 runs; properties that differ between offsets: h4-no-orphans 0 pass, 20 fail, 0 not exercised
+# offset +1: 20 runs; properties that differ between offsets: h4-no-orphans 20 pass, 0 fail, 0 not exercised
+# predicted from 40 model runs, seeds 1 to 20 at offsets [0, 1] of {"at":61,"kind":"crash","node":"n3"} (ADR-0055, sweep file cancel-then-worker-kill.json): simulated results, not measurements

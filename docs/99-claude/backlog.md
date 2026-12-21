@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-12-20
+updated: 2026-12-21
 tags: [chronos]
 ---
 
@@ -436,9 +436,12 @@ plans record.
     CM13-01 test). E6-2 fixed under `computemesh-1.3.0-rc.3+m2`
     ([ADR-0054](../05-decisions/0054-computemesh-rc3-model-revision-2.md),
     [EXP-0059](../06-experiments/EXP-0059-computemesh-rc3-m2.md)); the harness's s1 was tightened
-    (`d54a11d`, ADR-0054's question 3); E6-1's sweep
-    widening is drafted as [ADR-0055](../05-decisions/0055-computemesh-cancel-kill-sweep.md)
-    (proposed; build after the owner answers its three questions).
+    (`d54a11d`, ADR-0054's question 3); E6-1 closed by a
+    declared sweep and a guard scenario ([ADR-0055](../05-decisions/0055-computemesh-cancel-kill-sweep.md),
+    [EXP-0060](../06-experiments/EXP-0060-computemesh-cancel-kill-sweep.md)).
+  - [ ] Owner: #17 `windows-build` goes red at times (green on re-run). The cause is ComputeMesh's intermittent
+    `health_check_processes_do_not_outlive_their_check`, also red at the pin; a Windows
+    reproduction is needed (CM13-01 on Windows?).
 
 ## Open owner and course items
 

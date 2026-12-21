@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "cancel-then-late-worker-kill",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "cancel-then-late-worker-kill.json",
+      "bytes": 1087,
+      "sha256": "b64e6e93678467982b26d442fa76516783c22fefdd9050ec79fd90206c80d98c",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"cancel-then-late-worker-kill\",\n  \"model\": \"computemesh-1.3.0-rc.3\",\n  \"scenario\": \"cancel-then-late-worker-process-kill\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 2, \"task_ticks\": \"80-120\"},\n  \"horizon\": 600,\n  \"workload\": [{\"at\": 5, \"submit\": {\"tasks\": 6}}, {\"at\": 60, \"cancel\": 1}],\n  \"faults\": [\n    {\"at\": 70, \"kind\": \"crash\", \"node\": \"n3\"},\n    {\"at\": 80, \"kind\": \"recover\", \"node\": \"n3\"}\n  ],\n  \"description\": \"ADR-0055 D3 (computemesh-1.3 differential, E6-1 guard): the same six long tasks on two workers of two slots; the job is cancelled while four run, and ten ticks (2.5 s) later, well outside the model's one-tick resolution, one worker's process is killed, then restarted. The abort has long reached the worker, so no task process may be left to orphan: h4 stays strict here while cancel-then-worker-kill sweeps the kill by one tick. Real counterpart: cmesh cancel, then SIGKILL of a separate cmesh worker process 2.5 s later and a restart on its name and state directory.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "computemesh-1.3.0-rc.3+m2"
+  },
+  "identity_sha256": "89fa9a5eee2efaf40fb2a6985c37e6c1a7b6724b758eca54ff57c28a13c21b42",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "cancel-then-late-worker-kill-prediction.json",
+        "kind": "prediction",
+        "sha256": "82b7a0dd35a90d7f95936e2a2b60fa819073ac56d49aa1d2b321cd2b7b2ee7bb",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "17c55d82d9fffee4c328ea3b6becf82f77c165cbc2c884f7cff6cf6a502aec5c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "395645ddd18292916741e924ae27e539314edf52",
+    "tree": "clean",
+    "sources": "f13e0613c5696308ef321828dad4214ca93f38727613a1325fdc36871af9e33c",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "cancel-then-late-worker-kill-prediction.json",
+      "bytes": 4331,
+      "sha256": "82b7a0dd35a90d7f95936e2a2b60fa819073ac56d49aa1d2b321cd2b7b2ee7bb"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "10c7b04b42fe84f4d6f1df284209a3da45d6d47638fec154140641b3fa0187e3",
+    "execution_sha256": "ba03f21f15288e8b7e05579ba23b327bf6348c1cb37fdb783697bea153958552",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
