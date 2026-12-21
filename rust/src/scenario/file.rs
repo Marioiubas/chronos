@@ -7,11 +7,12 @@ use crate::experiment::{ExperimentPlan, SCHEMA as PLAN_SCHEMA};
 
 pub const SCHEMA: &str = "chronos-scenario/1";
 /// The models this build knows: the educational Raft, the ComputeMesh 1.2.1 model of ADR-0047, and the same batch rules
-/// read against ComputeMesh 1.3.0-rc.3 (ADR-0053 E1).
-pub const MODELS: [&str; 3] = [
+/// read against ComputeMesh 1.3.0-rc.3 (ADR-0053 E1), and its model revision 2 (ADR-0054).
+pub const MODELS: [&str; 4] = [
     "raft",
     crate::computemesh::MODEL,
     crate::computemesh::MODEL_RC3,
+    crate::computemesh::MODEL_RC3_M2,
 ];
 const KEYS: [&str; 8] = [
     "schema",

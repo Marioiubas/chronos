@@ -243,3 +243,59 @@ fn a_changed_contract_file_is_refused_before_anything_runs() {
         0
     );
 }
+
+/// ADR-0054: an `exercised` contract on s1 of the coordinator-restart scenario. Model revision 2 exercises s1 there
+/// and the contract holds; revision 1 does not, so no such contract can be saved from it.
+#[test]
+fn an_exercised_contract_guards_a_check_that_must_keep_running() {
+    let dir = scratch("exercised");
+    let rc3 = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/differential/1.3.0-rc.3/replica-coordinator-restart.json"
+    ))
+    .unwrap();
+    let m2 = rc3.replace(
+        "\"computemesh-1.3.0-rc.3\"",
+        "\"computemesh-1.3.0-rc.3+m2\"",
+    );
+    assert_ne!(rc3, m2);
+    let s1 = Some(vec!["s1-replicas-stay-up".to_string()]);
+
+    for sub in ["m1", "m2"] {
+        fs::create_dir_all(dir.join(sub)).unwrap();
+    }
+    let old = bundle(&dir.join("m1"), &rc3);
+    let refused = contract(
+        &s(&old),
+        &s(&dir.join("k-m1")),
+        Expect::Exercised,
+        s1.clone(),
+    );
+    assert!(
+        refused.is_err_and(|e| e.to_string().contains("0 observations")),
+        "m1 leaves s1 unexercised (E6-2)"
+    );
+    assert!(!dir.join("k-m1").exists());
+
+    let new = bundle(&dir.join("m2"), &m2);
+    let k = dir.join("k");
+    assert!(
+        contract(&s(&new), &s(&k), Expect::Exercised, None).is_err(),
+        "exercised needs checks="
+    );
+    contract(&s(&new), &s(&k), Expect::Exercised, s1).unwrap();
+    let policy = fs::read_to_string(k.join(POLICY_FILE)).unwrap();
+    assert!(policy.contains(
+        "checks = \"chronos.contract.replica-coordinator-restart.s1-replicas-stay-up.exercised\""
+    ));
+    let out = dir.join("run");
+    let checked = contract_check(&s(&k), &s(&out), AT, &provenance::current()).unwrap();
+    assert_eq!(checked.status, 0, "{:?}", checked.lines);
+    let report = json(&out.join("replica-coordinator-restart-contract-acceptance.json"));
+    assert_eq!(report.get("verdict").and_then(Json::as_str), Some("pass"));
+    let limitations = report.get("limitations").and_then(Json::as_array).unwrap();
+    assert_eq!(
+        limitations[1].as_str(),
+        Some(crate::acceptance::EXERCISED_LIMITATION)
+    );
+}

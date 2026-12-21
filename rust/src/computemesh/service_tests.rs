@@ -366,7 +366,7 @@ fn edited(
 }
 
 fn violations(s: &CmScenario, trace: &[TraceEvent<ComputeMesh>], id: &str) -> Vec<String> {
-    let checked = service_check::check(trace, &s.probes(), s.horizon);
+    let checked = service_check::check(trace, &s.probes(), s.horizon, s.version);
     checked
         .checks
         .iter()
@@ -678,4 +678,157 @@ fn the_unhealthy_scenario_kills_only_after_the_start_period() {
             "killed at {k}, started at {start}"
         );
     }
+}
+
+// ---- model revision 2: s1 at a coordinator restart (ADR-0054) ----
+
+fn as_m2(s: &CmScenario) -> CmScenario {
+    let mut m2 = s.clone();
+    m2.version = super::Version::V1_3_0Rc3M2;
+    m2
+}
+
+/// Drops the notes `drop` names once the second `Epoch` (the restart) is noted.
+fn after_restart(
+    s: &CmScenario,
+    mut drop: impl FnMut(&Note) -> bool,
+) -> Vec<TraceEvent<ComputeMesh>> {
+    let mut epochs = 0;
+    edited(s, |t, n| {
+        if let Note::Epoch { .. } = n {
+            epochs += 1;
+        }
+        if epochs >= 2 && drop(n) {
+            None
+        } else {
+            keep(t, n)
+        }
+    })
+}
+
+fn s1(checks: &[Check]) -> &Check {
+    checks
+        .iter()
+        .find(|c| c.id == "s1-replicas-stay-up")
+        .unwrap()
+}
+
+#[test]
+fn m2_exercises_s1_at_a_coordinator_restart_with_the_same_trace() {
+    let m1 = file("replica-coordinator-restart");
+    let m2 = as_m2(&m1);
+    let (a, b) = (run(&m1).unwrap(), run(&m2).unwrap());
+    assert_eq!(
+        a.trace_sha256, b.trace_sha256,
+        "the same model, the same trace"
+    );
+    let (old, new) = (s1(&a.report.checks), s1(&b.report.checks));
+    assert_eq!(old.observations, 0, "m1 keeps E6-2's model error");
+    assert_eq!(old.observed_from, vec!["Completed", "Lost"]);
+    assert_eq!(
+        new.observations, 2,
+        "both replicas were stopped by the restart"
+    );
+    assert!(new.violations.is_empty(), "{:?}", new.violations);
+    assert_eq!(
+        new.observed_from,
+        vec!["Completed", "Lost", "Epoch", "RestoredJob"]
+    );
+}
+
+#[test]
+fn m2_changes_nothing_but_s1_and_only_where_the_coordinator_restarts() {
+    for (name, _) in FILES {
+        let m1 = file(name);
+        let (a, b) = (run(&m1).unwrap(), run(&as_m2(&m1)).unwrap());
+        assert_eq!(a.trace_sha256, b.trace_sha256, "{name}");
+        assert_eq!(
+            a.report.extra, b.report.extra,
+            "{name}: source, limitations, measurements"
+        );
+        assert_eq!(a.report.checks.len(), b.report.checks.len(), "{name}");
+        for (x, y) in a.report.checks.iter().zip(&b.report.checks) {
+            assert_eq!(x.id, y.id);
+            if x.id == "s1-replicas-stay-up" {
+                // m2's s1 is observed from more notes in every scenario (ADR-0054).
+                assert_eq!(
+                    y.observed_from,
+                    vec!["Completed", "Lost", "Epoch", "RestoredJob"]
+                );
+                if name == "replica-coordinator-restart" {
+                    continue;
+                }
+                assert_eq!(x.observations, y.observations, "{name} s1");
+                assert_eq!(x.violations.len(), y.violations.len(), "{name} s1");
+                continue;
+            }
+            assert_eq!(x.observations, y.observations, "{name} {}", x.id);
+            assert_eq!(x.violations.len(), y.violations.len(), "{name} {}", x.id);
+            assert_eq!(x.observed_from, y.observed_from, "{name} {}", x.id);
+        }
+    }
+}
+
+#[test]
+fn m2_s1_fails_for_a_replica_not_placed_after_a_restart_while_a_worker_has_room() {
+    let m1 = file("replica-coordinator-restart");
+    let m2 = as_m2(&m1);
+    let trace = after_restart(&m2, |n| matches!(n, Note::Assigned { .. }));
+    let v = violations(&m2, &trace, "s1-replicas-stay-up");
+    assert!(
+        v.iter()
+            .any(|m| m.contains("not placed again") && m.contains("after its restart")),
+        "{v:?}"
+    );
+    assert!(
+        violations(&m1, &trace, "s1-replicas-stay-up").is_empty(),
+        "m1 does not judge restarts"
+    );
+}
+
+#[test]
+fn m2_s1_waits_for_a_worker_before_it_judges_a_placement() {
+    let m2 = as_m2(&file("replica-coordinator-restart"));
+    let trace = after_restart(&m2, |n| {
+        matches!(n, Note::Assigned { .. } | Note::WorkerAdded { .. })
+    });
+    let checked = service_check::check(&trace, &m2.probes(), m2.horizon, m2.version);
+    let s1 = s1(&checked.checks);
+    assert_eq!(
+        s1.observations, 2,
+        "the stopped replicas are still observed"
+    );
+    assert!(s1.violations.is_empty(), "{:?}", s1.violations);
+}
+
+#[test]
+fn m2_s1_fails_for_a_restore_that_ends_a_replica() {
+    let m1 = file("replica-coordinator-restart");
+    let m2 = as_m2(&m1);
+    let trace = edited(&m2, |t, n| match n {
+        Note::RestoredJob { .. } => {
+            let mut n = n.clone();
+            if let Note::RestoredJob { statuses, .. } = &mut n {
+                statuses[0] = Status::Succeeded;
+            }
+            Some((t, n))
+        }
+        _ => keep(t, n),
+    });
+    let v = violations(&m2, &trace, "s1-replicas-stay-up");
+    assert!(v.iter().any(|m| m.contains("is Succeeded")), "{v:?}");
+    assert!(violations(&m1, &trace, "s1-replicas-stay-up").is_empty());
+}
+
+#[test]
+fn m2_takes_services_and_names_the_same_source() {
+    let text = RC3.replace("computemesh-1.3.0-rc.3", "computemesh-1.3.0-rc.3+m2")
+        + r#""workload":[{"at":5,"service":{"replicas":1}}],"horizon":100}"#;
+    let s = CmScenario::from_json(&Json::parse(&text).unwrap()).unwrap();
+    assert_eq!(s.version, super::Version::V1_3_0Rc3M2);
+    assert_eq!(s.version.source(), super::Version::V1_3_0Rc3.source());
+    assert_eq!(
+        s.resolved().get("model").and_then(Json::as_str),
+        Some("computemesh-1.3.0-rc.3+m2")
+    );
 }

@@ -135,7 +135,7 @@ pub fn check_id(name: &str, check: &str) -> String {
 }
 
 /// The id of the check that states whether a contract on `check` held:
-/// `chronos.contract.<name>.<check>.<fixed|detected>`. The mode is part of the id so that the pinned policy, which
+/// `chronos.contract.<name>.<check>.<fixed|detected|exercised>`. The mode is part of the id so that the pinned policy, which
 /// names it, binds the expectation: a `contract.json` whose mode was edited judges checks the policy does not name.
 pub fn contract_check_id(name: &str, check: &str, expect: Expect) -> String {
     format!("chronos.contract.{name}.{check}.{}", expect.word())
@@ -427,6 +427,9 @@ pub enum Expect {
     Fixed,
     /// The checker must go on finding it.
     Detected,
+    /// The check must go on being exercised and holding (ADR-0054): it guards a fix whose old fault was a check
+    /// that never ran, where there is no counterexample to keep.
+    Exercised,
 }
 
 impl Expect {
@@ -434,7 +437,10 @@ impl Expect {
         match text {
             "fixed" => Ok(Expect::Fixed),
             "detected" => Ok(Expect::Detected),
-            _ => argument(format!("expect must be fixed or detected, not {text}")),
+            "exercised" => Ok(Expect::Exercised),
+            _ => argument(format!(
+                "expect must be fixed, detected or exercised, not {text}"
+            )),
         }
     }
 
@@ -442,6 +448,7 @@ impl Expect {
         match self {
             Expect::Fixed => "fixed",
             Expect::Detected => "detected",
+            Expect::Exercised => "exercised",
         }
     }
 }
@@ -481,6 +488,11 @@ pub fn contract(bundle: &Bundle, expect: Expect, selected: Option<&[String]>) ->
             }
             out
         }
+        None if expect == Expect::Exercised => {
+            return argument(
+                "expect=exercised needs checks=ID,...: a check that holds has no violation to choose it by",
+            )
+        }
         None => all.iter().filter(|c| !violations(c).is_empty()).collect(),
     };
     if chosen.is_empty() {
@@ -498,6 +510,13 @@ pub fn contract(bundle: &Bundle, expect: Expect, selected: Option<&[String]>) ->
         if expect == Expect::Detected && found.is_empty() {
             return argument(format!(
                 "{id} had no violation in this run: there is nothing for expect=detected to keep finding"
+            ));
+        }
+        let observed = int(check, &["observations"])?;
+        if expect == Expect::Exercised && (observed < 1 || !found.is_empty()) {
+            return argument(format!(
+                "{id} has {observed} observations and {} violations in this run: expect=exercised needs a check that was exercised and held",
+                found.len()
             ));
         }
         let first = match found.first() {
@@ -523,6 +542,9 @@ pub fn contract(bundle: &Bundle, expect: Expect, selected: Option<&[String]>) ->
                 format!("This hypothesis must hold again (no violations): {first}")
             }
             Expect::Fixed => format!("This invariant must pass again: {first}"),
+            Expect::Exercised => format!(
+                "This check must stay exercised and hold (it was observed {observed} times with no violation)"
+            ),
         };
         rules.push_str(&format!(
             "\n[[rules]]\nid = {}\ndescription = {}\nchecks = {}\nkinds = [\"observed\"]\n",
@@ -663,6 +685,8 @@ pub fn judge(contract: &Json, acceptance: &Json) -> Result<Vec<Judged>> {
             (Expect::Detected, _) => "violations >= 1",
             (Expect::Fixed, "hypothesis") => "violations = 0",
             (Expect::Fixed, _) => "verdict pass",
+            (Expect::Exercised, "hypothesis") => "observations >= 1, violations = 0",
+            (Expect::Exercised, _) => "observations >= 1, verdict pass",
         };
         let found = checks
             .iter()
@@ -676,12 +700,24 @@ pub fn judge(contract: &Json, acceptance: &Json) -> Result<Vec<Judged>> {
                     .and_then(|m| m.get("violations"))
                     .and_then(Json::as_int)
                     .unwrap_or(-1);
+                let seen = c
+                    .get("measurements")
+                    .and_then(|m| m.get("observations"))
+                    .and_then(Json::as_int)
+                    .unwrap_or(-1);
                 let met = match expectation {
                     "violations >= 1" => count >= 1,
                     "violations = 0" => count == 0,
+                    "observations >= 1, violations = 0" => seen >= 1 && count == 0,
+                    "observations >= 1, verdict pass" => seen >= 1 && verdict == "pass",
                     _ => verdict == "pass",
                 };
-                (format!("verdict {verdict}, {count} violations"), met)
+                let observed = if expect == Expect::Exercised {
+                    format!("verdict {verdict}, {seen} observations, {count} violations")
+                } else {
+                    format!("verdict {verdict}, {count} violations")
+                };
+                (observed, met)
             }
         };
         out.push(Judged {
@@ -696,6 +732,9 @@ pub fn judge(contract: &Json, acceptance: &Json) -> Result<Vec<Judged>> {
 
 /// What the contract report says it is.
 pub const CONTRACT_LIMITATION: &str = "Each check states whether a saved regression contract held in this run, as Chronos's contract-check judged it against the run's acceptance report: a pass for expect=detected means the checker still finds the counterexample, not that the modeled system is correct.";
+
+/// What a contract report in the `exercised` mode adds (ADR-0054).
+pub const EXERCISED_LIMITATION: &str = "A pass for expect=exercised means the check ran on this scenario and held in this run, not that the modeled system is correct.";
 
 /// The acceptance report of a contract's judgements: one check per contracted check, pass when the
 /// expectation held and fail when it did not. `acceptance_file` and `acceptance_sha256` name the run's
@@ -798,6 +837,9 @@ pub fn contract_report(
         sources.extend(s.iter().cloned());
     }
     let mut limitations = vec![Json::str(CONTRACT_LIMITATION)];
+    if mode == Expect::Exercised {
+        limitations.push(Json::str(EXERCISED_LIMITATION));
+    }
     if let Some(l) = acceptance.get("limitations").and_then(Json::as_array) {
         limitations.extend(l.iter().cloned());
     }

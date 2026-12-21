@@ -1,7 +1,7 @@
 //! Tests of `predict` and `compare` (ADR-0052, D1) as commands: deterministic predictions, bundles that verify, exit
 //! statuses, and refusals.
 
-use super::differential_run::{compare, parse_runs, predict};
+use super::differential_run::{compare, parse_runs, predict, predict_as};
 use crate::evidence::verify::verify;
 use crate::provenance;
 use std::fs;
@@ -243,5 +243,61 @@ fn proposed_rc3_campaign_scenarios_predict_what_computemesh_documents() {
             .join(format!("{name}-predict-evidence.json"));
         let problems = verify(&manifest, false).unwrap().problems;
         assert!(problems.is_empty(), "{name}: {problems:?}");
+    }
+}
+
+/// ADR-0054: `model=` reads an rc.3 scenario file under model revision 2 of the same source, keeping the file's
+/// digest so that the real runs that realized it compare; another source or an unknown name is refused.
+#[test]
+fn predict_reads_a_scenario_under_another_revision_of_its_model_only_for_the_same_source() {
+    let dir = scratch("model");
+    let build = provenance::current();
+    let file = format!("{DIR}/1.3.0-rc.3/replica-coordinator-restart.json");
+    predict(&file, &s(&dir.join("m1")), 3, &build).unwrap();
+    predict_as(
+        &file,
+        &s(&dir.join("m2")),
+        3,
+        Some("computemesh-1.3.0-rc.3+m2"),
+        &build,
+    )
+    .unwrap();
+    let read = |d: &str| {
+        crate::evidence::Json::parse(
+            &fs::read_to_string(
+                dir.join(d)
+                    .join("replica-coordinator-restart-prediction.json"),
+            )
+            .unwrap(),
+        )
+        .unwrap()
+    };
+    let (m1, m2) = (read("m1"), read("m2"));
+    let field = |j: &crate::evidence::Json, k: &str| {
+        j.get(k)
+            .and_then(crate::evidence::Json::as_str)
+            .unwrap()
+            .to_string()
+    };
+    assert_eq!(field(&m2, "model"), "computemesh-1.3.0-rc.3+m2");
+    assert_eq!(field(&m1, "model"), "computemesh-1.3.0-rc.3");
+    for k in ["system_revision", "model_source"] {
+        assert_eq!(field(&m1, k), field(&m2, k), "{k}");
+    }
+    let scenario = |j: &crate::evidence::Json| j.get("scenario").unwrap().compact();
+    assert_eq!(scenario(&m1), scenario(&m2), "the same file and SHA-256");
+    let manifest = dir
+        .join("m2")
+        .join("replica-coordinator-restart-predict-evidence.json");
+    let problems = verify(&manifest, false).unwrap().problems;
+    assert!(problems.is_empty(), "{problems:?}");
+    for (name, why) in [
+        ("computemesh-1.2.1", "a different revision"),
+        ("computemesh-1.3.0-rc.4", "no ComputeMesh model"),
+    ] {
+        let e = predict_as(&file, &s(&dir.join(name)), 1, Some(name), &build)
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains(why), "{name}: {e}");
     }
 }

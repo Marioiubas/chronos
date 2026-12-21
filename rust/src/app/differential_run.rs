@@ -70,13 +70,52 @@ pub fn predict(
     runs: u64,
     build: &BuildProvenance,
 ) -> Result<Vec<String>> {
+    predict_as(file, directory, runs, None, build)
+}
+
+/// The version `model=NAME` asks `predict` to read a scenario with (ADR-0054): a revision of the model of the same
+/// source, so that the prediction keeps the scenario file, and its SHA-256, that the real runs realized.
+pub fn model_override(
+    name: &str,
+    scenario: &mesh::CmScenario,
+) -> Result<crate::computemesh::Version> {
+    let Some(version) = crate::computemesh::Version::named(name) else {
+        return Err(Error::Argument(format!(
+            "model= names no ComputeMesh model this build knows: {name}"
+        )));
+    };
+    if version.source() != scenario.version.source() {
+        return Err(Error::Argument(format!(
+            "model={name} reads {}, but the scenario's model {} reads {}; a different revision needs its own scenario",
+            version.source(),
+            scenario.version.name(),
+            scenario.version.source()
+        )));
+    }
+    Ok(version)
+}
+
+/// `predict SCENARIO DIR [runs=N] [model=NAME]`: with `model=`, the scenario file is swept under that model
+/// revision of the same source (ADR-0054), and the bundle's identity records it.
+pub fn predict_as(
+    file: &str,
+    directory: &str,
+    runs: u64,
+    model: Option<&str>,
+    build: &BuildProvenance,
+) -> Result<Vec<String>> {
     let opened = scenario_run::open(file)?;
-    let Model::ComputeMesh(scenario) = &opened.model else {
+    let Model::ComputeMesh(read) = &opened.model else {
         return Err(Error::Argument(
-            "predict compares a model with a real system; only a modeled system's scenario (computemesh-1.2.1 or computemesh-1.3.0-rc.3) has one"
+            "predict compares a model with a real system; only a modeled system's scenario (computemesh-1.2.1 or computemesh-1.3.0-rc.3, or its revision computemesh-1.3.0-rc.3+m2) has one"
                 .into(),
         ));
     };
+    let mut overridden = read.clone();
+    if let Some(name) = model {
+        overridden.version = model_override(name, read)?;
+    }
+    let scenario = &overridden;
     let model_runs = sweep(scenario, runs)?;
     let prediction = Prediction::of(
         &scenario.name,
@@ -91,12 +130,23 @@ pub fn predict(
     let bundle = Bundle {
         command: "predict",
         experiment: prediction.name.clone(),
-        identity: Json::object([
-            ("command", Json::str("predict")),
-            ("scenario_file", file_json(file, &opened.text)),
-            ("runs", Json::int(runs)),
-            ("varied", Json::str("seed")),
-        ]),
+        identity: {
+            let mut identity = vec![
+                ("command", Json::str("predict")),
+                ("scenario_file", file_json(file, &opened.text)),
+                ("runs", Json::int(runs)),
+                ("varied", Json::str("seed")),
+            ];
+            if let Some(name) = model {
+                identity.push(("model", Json::str(name)));
+            }
+            Json::Object(
+                identity
+                    .into_iter()
+                    .map(|(k, v)| (k.to_string(), v))
+                    .collect(),
+            )
+        },
         runs: Runs {
             expected: runs as usize,
             completed: model_runs.len(),

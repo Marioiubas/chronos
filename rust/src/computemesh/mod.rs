@@ -37,6 +37,9 @@ pub const MODEL_RC3: &str = "computemesh-1.3.0-rc.3";
 /// The source the 1.3.0-rc.3 reading was made from.
 pub const MODEL_RC3_SOURCE: &str =
     "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)";
+/// Model revision 2 of the same 1.3.0-rc.3 reading (ADR-0054): s1 also judges the replicas a coordinator restart
+/// stopped. Its source is `MODEL_RC3_SOURCE`; `computemesh-1.3.0-rc.3` stays as it was.
+pub const MODEL_RC3_M2: &str = "computemesh-1.3.0-rc.3+m2";
 
 /// Which ComputeMesh revision a scenario is read against (ADR-0053 E1).
 ///
@@ -48,17 +51,20 @@ pub const MODEL_RC3_SOURCE: &str =
 pub enum Version {
     V1_2_1,
     V1_3_0Rc3,
+    /// Model revision 2 of 1.3.0-rc.3 (ADR-0054): the same target, the same trace, s1 judged at restarts.
+    V1_3_0Rc3M2,
 }
 
 impl Version {
     /// Every version, oldest first.
-    pub const ALL: [Version; 2] = [Version::V1_2_1, Version::V1_3_0Rc3];
+    pub const ALL: [Version; 3] = [Version::V1_2_1, Version::V1_3_0Rc3, Version::V1_3_0Rc3M2];
 
     /// The name a scenario file gives as its `model`.
     pub fn name(self) -> &'static str {
         match self {
             Version::V1_2_1 => MODEL,
             Version::V1_3_0Rc3 => MODEL_RC3,
+            Version::V1_3_0Rc3M2 => MODEL_RC3_M2,
         }
     }
 
@@ -66,8 +72,18 @@ impl Version {
     pub fn source(self) -> &'static str {
         match self {
             Version::V1_2_1 => MODEL_SOURCE,
-            Version::V1_3_0Rc3 => MODEL_RC3_SOURCE,
+            Version::V1_3_0Rc3 | Version::V1_3_0Rc3M2 => MODEL_RC3_SOURCE,
         }
+    }
+
+    /// Whether the version models services (ADR-0053 E4): the 1.3.0-rc.3 readings do, 1.2.1 does not.
+    pub fn services(self) -> bool {
+        self != Version::V1_2_1
+    }
+
+    /// Whether s1 judges the replicas a coordinator restart stopped (ADR-0054); only model revision 2 does.
+    pub fn s1_at_restarts(self) -> bool {
+        self == Version::V1_3_0Rc3M2
     }
 
     /// The version a model name stands for, if any.

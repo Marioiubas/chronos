@@ -808,12 +808,16 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
         // ADR-0052 (D1), Rust only: a prediction from a sweep of model runs, and its comparison with observation files
         // a harness outside Chronos wrote. compare exits 1 with a discrepancy, 2 for a refused file.
         "predict" => {
-            let (positional, keyed) = split_keyed(options, &["runs"])?;
+            let (positional, keyed) = split_keyed(options, &["runs", "model"])?;
             let [scenario, out] = positional.as_slice() else {
                 return Err(Error::Argument(
-                    "The predict command needs a scenario file, an output directory, and optionally runs=N".into(),
+                    "The predict command needs a scenario file, an output directory, and optionally runs=N and model=NAME".into(),
                 ));
             };
+            let model = keyed
+                .iter()
+                .find(|(k, _)| k == "model")
+                .map(|(_, v)| v.clone());
             let runs = app::differential_run::parse_runs(
                 keyed
                     .iter()
@@ -823,8 +827,12 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
             let (scenario, out) = (scenario.clone(), out.clone());
             Box::new(move || {
                 let build = chronos::provenance::current();
-                print(app::differential_run::predict(
-                    &scenario, &out, runs, &build,
+                print(app::differential_run::predict_as(
+                    &scenario,
+                    &out,
+                    runs,
+                    model.as_deref(),
+                    &build,
                 )?)
             })
         }
@@ -889,7 +897,7 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
             let (positional, keyed) = split_keyed(options, &["expect", "checks"])?;
             let [manifest, dir] = positional.as_slice() else {
                 return Err(Error::Argument(
-                    "The contract command needs a scenario manifest, a new directory, expect=fixed|detected, and optionally checks=ID,...".into(),
+                    "The contract command needs a scenario manifest, a new directory, expect=fixed|detected|exercised, and optionally checks=ID,... (required for exercised)".into(),
                 ));
             };
             let Some(expect) = keyed

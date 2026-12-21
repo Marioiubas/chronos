@@ -160,7 +160,7 @@ pub fn accept(path: &str, out: &str, at: &str) -> Result<Vec<String>> {
     Ok(lines)
 }
 
-/// `contract MANIFEST DIR expect=fixed|detected [checks=ID,...]`: saves a counterexample into a new directory.
+/// `contract MANIFEST DIR expect=fixed|detected|exercised [checks=ID,...]`: saves a counterexample into a new directory.
 pub fn contract(
     manifest: &str,
     dir: &str,

@@ -60,9 +60,10 @@ fn toml_strings_escape_quotes_backslashes_and_controls() {
 }
 
 #[test]
-fn expect_takes_two_words() {
+fn expect_takes_three_words() {
     assert_eq!(Expect::parse("fixed").unwrap(), Expect::Fixed);
     assert_eq!(Expect::parse("detected").unwrap().word(), "detected");
+    assert_eq!(Expect::parse("exercised").unwrap(), Expect::Exercised);
     assert!(Expect::parse("passing").is_err());
 }
 
@@ -157,6 +158,41 @@ fn each_expectation_is_judged_by_what_the_run_observed() {
     assert!(!met("fixed", "invariant", "info", 0));
     assert!(met("fixed", "hypothesis", "info", 0));
     assert!(!met("fixed", "hypothesis", "info", 3));
+}
+
+fn met_observed(kind: &str, verdict: &str, observations: u64, violations: u64) -> bool {
+    let contract = contract_json("exercised", kind, "s", "p");
+    let mut report = report_with(verdict, violations);
+    if let Json::Object(fields) = &mut report {
+        for (k, v) in fields.iter_mut() {
+            if k == "checks" {
+                if let Json::Array(checks) = v {
+                    if let Json::Object(c) = &mut checks[0] {
+                        for (ck, cv) in c.iter_mut() {
+                            if ck == "measurements" {
+                                *cv = Json::object([
+                                    ("observations", Json::int(observations)),
+                                    ("violations", Json::int(violations)),
+                                ]);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    judge(&contract, &report).unwrap()[0].met
+}
+
+#[test]
+fn exercised_needs_an_observation_and_no_violation() {
+    assert!(met_observed("invariant", "pass", 2, 0));
+    // The old fault of ADR-0054: the check never ran.
+    assert!(!met_observed("invariant", "info", 0, 0));
+    assert!(!met_observed("invariant", "fail", 2, 1));
+    assert!(met_observed("hypothesis", "info", 3, 0));
+    assert!(!met_observed("hypothesis", "info", 0, 0));
+    assert!(!met_observed("hypothesis", "info", 3, 1));
 }
 
 #[test]

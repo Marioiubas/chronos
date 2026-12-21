@@ -6,10 +6,14 @@
 //! copy shows as a violation.
 //!
 //! s7 (a replica's real process, port, and probe) is harness-only: the model has no processes, so it is not here.
+//!
+//! Model revision 2 (`computemesh-1.3.0-rc.3+m2`, ADR-0054) differs in s1 only: it also judges the replicas a
+//! coordinator restart stopped. They are restored `Pending` and placed again, and no `Completed` or `Lost` note is
+//! written for them, so revision 1 left s1 unexercised there (EXP-0058's E6-2).
 
 use super::worker::Probe;
 use super::{
-    Completion, ComputeMesh, Note, ReplicaState, Service, Status, EVICTION, HOUSEKEEPING,
+    Completion, ComputeMesh, Note, ReplicaState, Service, Status, Version, EVICTION, HOUSEKEEPING,
     WORKER_IDLE,
 };
 use crate::core::NodeId;
@@ -38,6 +42,9 @@ const SPECS: [Spec; 7] = [
     Spec { id: "s6-cancel-stops-service", kind: "invariant", title: "A cancelled service is never placed again, every replica it held ends, and its endpoints are empty", observed_from: &["Cancelled"] },
     Spec { id: "s8-restarts-counted", kind: "hypothesis", title: "A service's restarts count every time one of its replicas stopped and had to run again (exits, lost workers, coordinator restarts)", observed_from: &["ServiceView"] },
 ];
+
+/// What s1 is observed from under model revision 2 (ADR-0054).
+const S1_OBSERVED_FROM_M2: [&str; 4] = ["Completed", "Lost", "Epoch", "RestoredJob"];
 
 /// The service checks and measurements of one run.
 pub struct Checked {
@@ -150,10 +157,12 @@ struct ReplicaRun {
     reports: Vec<(i64, ReplicaState)>,
 }
 
-/// A restart the checker waits for: no placement before `earliest`, one by `deadline` while a worker has room.
+/// A restart the checker waits for: no placement before `earliest`, one by `deadline` while a worker has room. A
+/// replica stopped by a coordinator restart has no deadline until the new incarnation first has a worker with room
+/// (ADR-0054).
 struct Due {
     earliest: i64,
-    deadline: i64,
+    deadline: Option<i64>,
     why: &'static str,
 }
 
@@ -202,8 +211,15 @@ impl Counts {
     }
 }
 
-/// Checks the services of one run; `probes` is the scenario's probe schedule and `end` the run's last tick.
-pub fn check(trace: &[TraceEvent<ComputeMesh>], probes: &[Probe], end: i64) -> Checked {
+/// Checks the services of one run; `probes` is the scenario's probe schedule, `end` the run's last tick, and
+/// `version` the model the run names (only [`Version::s1_at_restarts`] changes what is checked).
+pub fn check(
+    trace: &[TraceEvent<ComputeMesh>],
+    probes: &[Probe],
+    end: i64,
+    version: Version,
+) -> Checked {
+    let at_restarts = version.s1_at_restarts();
     let coordinator = super::COORDINATOR;
     let mut tally = Tally::default();
     let mut inc = Incarnation::default();
@@ -235,15 +251,40 @@ pub fn check(trace: &[TraceEvent<ComputeMesh>], probes: &[Probe], end: i64) -> C
                 let node = *node;
                 match note {
                     Note::Epoch { .. } => {
+                        let mut stopped = Vec::new();
                         if started {
-                            for ((job, _), _) in inc.live.values() {
+                            for ((job, slot), _) in inc.live.values() {
                                 if specs.contains_key(job) && !cancelled.contains_key(job) {
                                     counts.entry(*job).or_default().interrupted += 1;
+                                    stopped.push((*job, *slot));
                                 }
                             }
                         }
                         started = true;
                         inc = Incarnation::default();
+                        if at_restarts {
+                            // ADR-0054: each replica the restart stopped is one s1 observation and must be placed
+                            // again; its deadline starts when a worker with room belongs to this incarnation.
+                            for key in stopped {
+                                tally.saw("s1-replicas-stay-up");
+                                inc.dues.insert(
+                                    key,
+                                    Due {
+                                        earliest: t,
+                                        deadline: None,
+                                        why: "restart",
+                                    },
+                                );
+                            }
+                        }
+                    }
+                    Note::RestoredJob { job, statuses, .. }
+                        if at_restarts && specs.contains_key(job) =>
+                    {
+                        // ADR-0054: a restore never ends a replica of a service that is not cancelled.
+                        for (slot, status) in statuses.iter().enumerate() {
+                            status_rule(&mut tally, t, node, *job, slot, *status, &cancelled);
+                        }
                     }
                     Note::ServiceSubmitted { job, service } => {
                         specs.insert(*job, *service);
@@ -251,6 +292,11 @@ pub fn check(trace: &[TraceEvent<ComputeMesh>], probes: &[Probe], end: i64) -> C
                     }
                     Note::WorkerAdded { worker, slots, .. } => {
                         inc.registered.insert(*worker, *slots);
+                        if inc.free() > 0 {
+                            for due in inc.dues.values_mut().filter(|d| d.deadline.is_none()) {
+                                due.deadline = Some(t + HOUSEKEEPING);
+                            }
+                        }
                     }
                     Note::WorkerRemoved { worker, .. } => {
                         inc.registered.remove(worker);
@@ -328,7 +374,7 @@ pub fn check(trace: &[TraceEvent<ComputeMesh>], probes: &[Probe], end: i64) -> C
                                 (*job, *slot),
                                 Due {
                                     earliest: t + wait,
-                                    deadline: t + wait + HOUSEKEEPING,
+                                    deadline: Some(t + wait + HOUSEKEEPING),
                                     why: "exit",
                                 },
                             );
@@ -358,7 +404,7 @@ pub fn check(trace: &[TraceEvent<ComputeMesh>], probes: &[Probe], end: i64) -> C
                                 (*job, *slot),
                                 Due {
                                     earliest: t,
-                                    deadline: t + HOUSEKEEPING,
+                                    deadline: Some(t + HOUSEKEEPING),
                                     why: "loss",
                                 },
                             );
@@ -610,7 +656,11 @@ pub fn check(trace: &[TraceEvent<ComputeMesh>], probes: &[Probe], end: i64) -> C
             id: spec.id,
             kind: spec.kind,
             title: spec.title,
-            observed_from: spec.observed_from.to_vec(),
+            observed_from: if at_restarts && spec.id == "s1-replicas-stay-up" {
+                S1_OBSERVED_FROM_M2.to_vec()
+            } else {
+                spec.observed_from.to_vec()
+            },
             observations: tally.observations[i],
             violations: std::mem::take(&mut tally.violations[i]),
         })
@@ -626,12 +676,13 @@ fn overdue(tally: &mut Tally, inc: &mut Incarnation, t: i64) {
     let late: Vec<(u64, usize)> = inc
         .dues
         .iter()
-        .filter(|(_, d)| d.deadline < t)
+        .filter(|(_, d)| d.deadline.is_some_and(|deadline| deadline < t))
         .map(|(k, _)| *k)
         .collect();
     let free = inc.free();
     for key in late {
         let due = inc.dues.remove(&key).expect("listed");
+        let deadline = due.deadline.expect("listed with a deadline");
         let id = if due.why == "exit" {
             "s2-restart-backoff"
         } else {
@@ -640,11 +691,11 @@ fn overdue(tally: &mut Tally, inc: &mut Incarnation, t: i64) {
         if free > 0 {
             tally.fail(
                 id,
-                due.deadline,
+                deadline,
                 super::COORDINATOR,
                 format!(
                     "replica {}/{} is not placed again by t={} after its {}, with {free} free slots",
-                    key.0, key.1, due.deadline, due.why
+                    key.0, key.1, deadline, due.why
                 ),
             );
         }

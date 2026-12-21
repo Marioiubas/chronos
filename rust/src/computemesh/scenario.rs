@@ -287,10 +287,11 @@ impl CmScenario {
         };
         let services = workload.iter().any(|w| matches!(w, Work::Service { .. }))
             || faults.iter().any(Fault::is_service);
-        if services && version != Version::V1_3_0Rc3 {
+        if services && !version.services() {
             return argument(format!(
-                "Services, replica-exit and health faults need the model {}, not {model}",
-                Version::V1_3_0Rc3.name()
+                "Services, replica-exit and health faults need the model {} or {}, not {model}",
+                Version::V1_3_0Rc3.name(),
+                Version::V1_3_0Rc3M2.name()
             ));
         }
         let description = match json.get("description") {
@@ -900,7 +901,12 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
     let mut checked = check::check(network.trace(), &scenario.downs(), scenario.horizon);
     let mut limitations = LIMITATIONS.to_vec();
     if scenario.has_service() {
-        let services = service_check::check(network.trace(), &scenario.probes(), scenario.horizon);
+        let services = service_check::check(
+            network.trace(),
+            &scenario.probes(),
+            scenario.horizon,
+            scenario.version,
+        );
         checked.checks.extend(services.checks);
         if let Json::Object(fields) = &mut checked.measurements {
             fields.extend(services.measurements);
