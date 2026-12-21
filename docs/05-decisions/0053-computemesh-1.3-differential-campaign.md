@@ -523,6 +523,48 @@ added two results of its own:
 
 Both are for E6.
 
+## E6 as run (2026-12-21)
+
+The owner said "start e6". The triage is in
+[EXP-0058](../06-experiments/EXP-0058-computemesh-1.3-triage.md) and
+`data/exp-0058/triage.csv`.
+
+**Harness changes on #17:**
+
+- **`892c6ef`:** check-child identity by start time, and a stop counts as
+  ending a run only if a sample taken before the stop request had already
+  found the run gone.
+- **`371794f`:** a description of each check child alive past s7's bound.
+- `src/` stays at `101532e`. No prediction and no verdict rule changed.
+
+**Each item's kind:**
+
+| Item | Kind | Status |
+|---|---|---|
+| E6-1, the cancel/kill race | 3, under-specified prediction | Pre-registered in §4.1. The sweep fixed by ADR-0052 D1 varies only the seed, so widening it needs an ADR |
+| E6-2, coordinator-restart s1 | 1, model error | Not fixed. It needs a new model version, an ADR and a contract |
+| E6-3, service-stop end timing | 2, harness error | Fixed. macOS passes 10 of 10 under the same load |
+| E6-4, s7 on macOS under load | Candidate 4 | Not confirmed (below) |
+| E6-5, the wrapper kill | Not a divergence | Documented behaviour (failure-semantics.md) |
+| E6-6, D-1 (`restarts`) | 5 | Reproduced (s8). Reported to the owner |
+| E6-7, D-2 (`attempts`) | 5 | Found by reading. Reported to the owner |
+| E6-8, the macOS unit-test failure | Outside the campaign | Not re-run |
+
+**E6-4 in detail:**
+
+- **What was seen.** In 6 of 20 macOS runs, under the load of seven parallel
+  jobs, a check's background `sleep` outlived its check by about 155 s.
+- **The likely mechanism.** The survivor's parent was its own group leader,
+  which had exited but was never reaped. That suggests the group was never
+  killed after the leader exited.
+- **On Linux it was never seen.**
+- **No contract yet.** ADR-0052 §7 asks for a ComputeMesh test that
+  reproduces the defect without Chronos, and none exists yet, so no
+  regression contract is drafted.
+
+**No confirmed kind 4, so no contract.** No failing test went to ComputeMesh,
+and no acceptance pin was touched. #17 stays a draft.
+
 ## Alternatives
 
 - **Compare rc.3 runs with the `computemesh-1.2.1` prediction.**

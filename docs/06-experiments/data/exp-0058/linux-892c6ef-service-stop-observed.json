@@ -1,0 +1,154 @@
+{
+  "evidence_class": "implementation test (ComputeMesh, local host)",
+  "harness": {
+    "name": "computemesh tests/differential",
+    "revision": "ab4f82b0228af7f9fec2bf48cdd4f702fde9df5c+uncommitted"
+  },
+  "injected": [
+    "workload: cmesh service run of 2 replicas (each runs until stopped, --max-backoff 60, an exec health check, --health-interval 1 --health-threshold 3 --start-period 2) at tick 5 on 2 worker processes of 2 slots",
+    "cmesh service stop of the service from an admin client at tick 100"
+  ],
+  "name": "service-stop-observed",
+  "runs": [
+    {
+      "exit_codes": {
+        "1": 2
+      },
+      "harness_only": {
+        "s7-exec-check-tree": {
+          "documented": "CHANGELOG.md 1.3.0 (CM13-01): an exec health check's whole process tree is ended when the check exits or is abandoned",
+          "observed": "pass"
+        }
+      },
+      "measurements": {
+        "health_kills": 0,
+        "orphaned_runs": 0,
+        "overlapping_tasks": 0,
+        "replica_restarts": 0,
+        "replica_runs": 2,
+        "reported_restarts": 0,
+        "reruns": 0,
+        "restarts": 0,
+        "runs_started": 2,
+        "services": 1,
+        "tasks_run": 2
+      },
+      "outcome": "1:CC",
+      "properties": {
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i7-no-requeue-after-cancel": "pass",
+        "s1-replicas-stay-up": "pass",
+        "s2-restart-backoff": "not_exercised",
+        "s3-endpoints-ready": "pass",
+        "s5-health-kills": "pass",
+        "s6-cancel-stops-service": "pass",
+        "s8-restarts-counted": "pass"
+      },
+      "run": 1
+    }
+  ],
+  "scenario": {
+    "file": "service-stop.json",
+    "sha256": "9a910dec9747ac5b55d5c823e57d629c59ed08bb52102e07fe69925c6f9fda2e"
+  },
+  "schema": "chronos-observation/2",
+  "system": {
+    "name": "computemesh",
+    "revision": "101532e42e9cbb011858aa4f836abb805122bd1b"
+  },
+  "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction), the ones the model reads in ticks",
+  "volatile": {
+    "runs": [
+      {
+        "check_children": 46,
+        "ended_ms_after_tick0": 99777,
+        "epochs": [
+          1
+        ],
+        "fail_windows_ms": [],
+        "faults": [
+          {
+            "fault": "cancel",
+            "late_ms": 1,
+            "live_task_processes_before": 2,
+            "tick": 100
+          }
+        ],
+        "final": {
+          "endpoints": [],
+          "finished": true,
+          "replicas": [
+            {
+              "index": 0,
+              "replica": null,
+              "slot": 0,
+              "status": "cancelled"
+            },
+            {
+              "index": 1,
+              "replica": null,
+              "slot": 1,
+              "status": "cancelled"
+            }
+          ],
+          "restarts": 0
+        },
+        "host": "Linux 6.18.44-fc-v3140 x86_64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_check_processes_killed": 0,
+        "leftover_replica_processes_killed": 0,
+        "longest_pending_ms": 0,
+        "loss_windows_ms": [],
+        "notes": [
+          "s1 from 395 samples of job --json every 250 ms: no replica succeeded or failed, none was cancelled before the stop, none waited pending longer than --max-backoff + 3.75 s + 3 s",
+          "s2 judges each pair of runs of a replica whose first run ended by an exit, not a loss (worker or coordinator killed, partition): the next run's pid file is written no sooner than the backoff - 0.3 s after the first run's last sample, and no later than the backoff + 3.75 s + 1.5 s",
+          "s4 is not observable: computemesh.cli/v1 does not expose leases",
+          "s5 judges runs no loss touched: a replica ends only while its check fails, no sooner than (threshold - 1) checks after the failures can count, and before threshold checks + 2.5 s; it is `unhealthy` only while its check fails or within 2 s after",
+          "s7: 46 background processes started by exec checks; the longest seen alive 0 ms after it was first seen (the bound is 2000 ms); a child counts as alive only while its pid names the process first seen with it (the same start time), and 0 pids were seen naming a later process"
+        ],
+        "poll_failures": 0,
+        "replica_runs": [
+          {
+            "alive_at_end": false,
+            "attempt": 1,
+            "created_ms": 1260,
+            "index": 0,
+            "seen_ms": [
+              1302,
+              24977
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 1,
+            "created_ms": 1260,
+            "index": 1,
+            "seen_ms": [
+              1302,
+              24977
+            ]
+          }
+        ],
+        "run": 1,
+        "s1_violations": [],
+        "s2_pairs": [],
+        "s3_violations": [],
+        "s5_violations": [],
+        "s6_violations": [],
+        "samples": 395,
+        "stop_exit_code": 0,
+        "submitted_ms_after_tick0": 1266,
+        "unhealthy_samples": 0,
+        "wait": {
+          "exit_code": 2,
+          "state": "cancelled"
+        }
+      }
+    ]
+  }
+}

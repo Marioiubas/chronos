@@ -50,8 +50,19 @@ CI matrix with 90-day milestone artifacts). Ten runs per scenario in this contai
 CI gave identical verdicts. Two discrepancy sets wait for E6: the cancel/kill race and an
 s1 exercise-condition mismatch on the coordinator restart. `verify-evidence` now accepts
 `chronos-differential/2`. **macOS done** on the owner's Mac (harness `ab4f82b`, a `ps`
-process table); it adds s7 on stale-report and service-stop end timing for E6. E6, the
-triage, is next.
+process table); it adds s7 on stale-report and service-stop end timing for E6.
+
+**E6 is done** ([EXP-0058](../06-experiments/EXP-0058-computemesh-1.3-triage.md),
+`data/exp-0058/triage.csv`): harness `892c6ef` and `371794f` on #17.
+- E6-1, the cancel/kill race: kind 3. Widening the sweep needs an ADR.
+- E6-2, coordinator-restart s1: kind 1, model error. Not fixed; it needs a new model
+  version.
+- E6-3, service-stop timing: kind 2, fixed.
+- E6-4, s7 on macOS under load: a candidate kind 4. A check's `sleep` outlived its
+  check with an unreaped leader, in 6 of 20 runs. There is no contract until a
+  standalone ComputeMesh repro exists.
+- E6-5, the wrapper kill: documented behaviour.
+- D-1 and D-2: kind 5, for the owner.
 
 - The pin stays 1.3.0-rc.3 (`101532e`). rc.4 (`98e8036`) exists, unreviewed: it
   adds `97c4198`, which counts every replica restart (D-1, D-2). Pinning it is the
