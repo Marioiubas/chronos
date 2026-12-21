@@ -100,12 +100,70 @@ repeats the same pair.
 **The evidence.** All 35 manifests under `data/exp-0059/` verify with
 `verify-evidence`.
 
+## Question 3: the harness's s1 (2026-12-21)
+
+The owner asked for the harness's s1 to be tightened ("Tighten harness s1").
+
+**Before.** The harness counted s1 as exercised whenever it had a sample, so a
+run in which no replica ever stopped still passed s1.
+
+**After** (ComputeMesh draft pull request Marioiubas/computemesh#17, harness
+`d54a11d`): s1 is exercised only with at least one of:
+
+- a replica process that ended during the run;
+- a replica placed again, meaning a second run of one index;
+- a coordinator restart.
+
+Its rules are unchanged. Its note now says which of these happened. This
+matches the model, which counts an exit, a loss, an abort at the stop, and,
+under m2, a restart.
+
+**The first try counted ended processes and restarts only.** That ran on an
+uncommitted tree over `4dee6b2`; the observations name it `+uncommitted`. In it,
+`replica-worker-kill` became `not_exercised`, although its replica was lost and
+placed again. The killed worker's replica outlives it as an orphan (h4), so no
+replica process ended. Counting a replica placed again closes that gap. This
+first try is kept as evidence of why that rule exists.
+
+**Runs:** one run per scenario, in this container (Linux 6.18.44) and in CI,
+GitHub Actions run 50853802339. CI's 22 checks all pass on `d54a11d`. Each
+observation was compared with its m2 prediction. The data is in
+`data/exp-0059/harness-s1/`, and the table is `summary.csv`.
+
+| Set | s1 exercised | s1 verdict against m2 | `compare` |
+|---|---|---|---|
+| First try (uncommitted) | 6 of 7; worker-kill `not_exercised` | 6 `agree`, 1 `not_exercised` | 7 × exit 0 |
+| Local, `d54a11d` | 7 of 7 | 7 `agree` | 7 × exit 0 |
+| CI, `d54a11d` | 7 of 7 | 7 `agree` | 7 × exit 0 |
+
+What exercised s1, at `d54a11d`, the same locally and in CI:
+
+| Scenario | Replica runs ended | Placed again | Coordinator restarts |
+|---|---|---|---|
+| `replica-worker-kill` | 0 | 1 | 0 |
+| `service-stop` | 2 | 0 | 0 |
+| `replica-coordinator-restart` | 2 | 2 | 1 |
+
+In every other scenario, replica runs ended and were placed again.
+
+**What was kept, and what was not:**
+
+- **The CI bundles** were downloaded through the REST API, and every
+  `SHA256SUMS` line verified. Only their observations, `environment.json` and
+  `SHA256SUMS` are kept; the artifacts expire on 2027-01-20.
+- **The coordinator and worker logs are not committed,** because they print
+  tokens.
+- **All 21 comparison bundles verify.**
+
+No `not_exercised` was seen at `d54a11d`. A run where no replica stops would
+show it, but none of the seven scenarios has such a run.
+
 ## Limitations
 
 - **No new real runs.** The comparison reuses E5's observations, which are 30
   coordinator-restart runs in all.
-- **The harness's s1 is unchanged.** It counts s1 as exercised whenever it has
-  samples. That is looser than the model, and it is ADR-0054's question 3.
+- **The harness's s1 criterion was tightened later** (see question 3 above).
+  That change has one run per scenario per host.
 - **A replica waiting out a backoff when the coordinator dies is not
   judged.** It is not live, so m2 adds no restart deadline for it. It is still
   restored `Pending`, and its status is judged.

@@ -1,0 +1,92 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "compare",
+  "experiment": "replica-crash",
+  "identity": {
+    "command": "compare",
+    "prediction_file": {
+      "file": "replica-crash-prediction.json",
+      "bytes": 6083,
+      "sha256": "9c53e6e61f40518f7e8830e296fa191b614286ee8d35a9daa20239bb2ce10192",
+      "text": "{\n  \"schema\": \"chronos-prediction/1\",\n  \"evidence_class\": \"simulated result\",\n  \"name\": \"replica-crash\",\n  \"model\": \"computemesh-1.3.0-rc.3+m2\",\n  \"model_source\": \"computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)\",\n  \"system_revision\": \"101532e42e9cbb011858aa4f836abb805122bd1b\",\n  \"scenario\": {\n    \"file\": \"replica-crash.json\",\n    \"sha256\": \"fb6391ddede172613b52c2049dae3cd81fe6a51486bf4a3abd40f08776a10b70\"\n  },\n  \"sweep\": {\n    \"seed_from\": 1,\n    \"seed_to\": 20,\n    \"runs\": 20,\n    \"varied\": \"seed\"\n  },\n  \"outcomes\": [\n    {\n      \"outcome\": \"1:RR\",\n      \"runs\": 20\n    }\n  ],\n  \"properties\": [\n    {\n      \"id\": \"i1-one-holder\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"holds\",\n      \"pass\": 20,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"i2-capacity\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"holds\",\n      \"pass\": 20,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"i3-fenced-results\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"holds\",\n      \"pass\": 20,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"i4-unique-leases\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"holds\",\n      \"pass\": 20,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"i5-one-outcome\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"holds\",\n      \"pass\": 20,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"i6-bounded-counters\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"holds\",\n      \"pass\": 20,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"i7-no-requeue-after-cancel\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 20\n    },\n    {\n      \"id\": \"i8-acks-follow-commits\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"holds\",\n      \"pass\": 20,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"i9-durable-outcomes-survive\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 20\n    },\n    {\n      \"id\": \"i10-fenced-publication\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 20\n    },\n    {\n      \"id\": \"i11-no-late-candidates\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 20\n    },\n    {\n      \"id\": \"h1-durable-on-disk\",\n      \"kind\": \"hypothesis\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 20\n    },\n    {\n      \"id\": \"h2-published-matches-record\",\n      \"kind\": \"hypothesis\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 20\n    },\n    {\n      \"id\": \"h3-acknowledged-survives-restart\",\n      \"kind\": \"hypothesis\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 20\n    },\n    {\n      \"id\": \"h4-no-orphans\",\n      \"kind\": \"hypothesis\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 20\n    },\n    {\n      \"id\": \"s1-replicas-stay-up\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"holds\",\n      \"pass\": 20,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"s2-restart-backoff\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"holds\",\n      \"pass\": 20,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"s3-endpoints-ready\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"holds\",\n      \"pass\": 20,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"s4-fenced-reports\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"holds\",\n      \"pass\": 20,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"s5-health-kills\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"holds\",\n      \"pass\": 20,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"s6-cancel-stops-service\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 20\n    },\n    {\n      \"id\": \"s8-restarts-counted\",\n      \"kind\": \"hypothesis\",\n      \"predicted\": \"holds\",\n      \"pass\": 20,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    }\n  ],\n  \"measurements\": [\n    {\n      \"name\": \"runs_started\",\n      \"min\": 3,\n      \"max\": 3\n    },\n    {\n      \"name\": \"tasks_run\",\n      \"min\": 2,\n      \"max\": 2\n    },\n    {\n      \"name\": \"reruns\",\n      \"min\": 1,\n      \"max\": 1\n    },\n    {\n      \"name\": \"overlap_ticks\",\n      \"min\": 0,\n      \"max\": 0\n    },\n    {\n      \"name\": \"longest_overlap_ticks\",\n      \"min\": 0,\n      \"max\": 0\n    },\n    {\n      \"name\": \"overlapping_tasks\",\n      \"min\": 0,\n      \"max\": 0\n    },\n    {\n      \"name\": \"orphaned_runs\",\n      \"min\": 0,\n      \"max\": 0\n    },\n    {\n      \"name\": \"results_lost_to_restarts\",\n      \"min\": 0,\n      \"max\": 0\n    },\n    {\n      \"name\": \"restarts\",\n      \"min\": 0,\n      \"max\": 0\n    },\n    {\n      \"name\": \"services\",\n      \"min\": 1,\n      \"max\": 1\n    },\n    {\n      \"name\": \"replica_runs\",\n      \"min\": 3,\n      \"max\": 3\n    },\n    {\n      \"name\": \"replica_exits\",\n      \"min\": 1,\n      \"max\": 1\n    },\n    {\n      \"name\": \"replica_losses\",\n      \"min\": 0,\n      \"max\": 0\n    },\n    {\n      \"name\": \"replicas_stopped_by_restarts\",\n      \"min\": 0,\n      \"max\": 0\n    },\n    {\n      \"name\": \"replica_restarts\",\n      \"min\": 1,\n      \"max\": 1\n    },\n    {\n      \"name\": \"reported_restarts\",\n      \"min\": 1,\n      \"max\": 1\n    },\n    {\n      \"name\": \"health_kills\",\n      \"min\": 0,\n      \"max\": 0\n    }\n  ],\n  \"limitations\": [\n    \"A prediction is the set of what finite seeded runs of a model produced: simulated results, not a proof and not a measurement.\",\n    \"The sweep varies the seed only; the scenario's own jitter and loss apply to every run.\",\n    \"The outcome is the final status of each task as a client would list it, rebuilt from the trace's notes.\",\n    \"The model is a reading of ComputeMesh's source at the named revision, not its code (ADR-0047).\"\n  ]\n}\n\n"
+    },
+    "observation_files": [
+      {
+        "file": "replica-crash-observed.json",
+        "bytes": 5047,
+        "sha256": "883f5c0bf8d1ff155352af006088f502c59ac8313027db58cc4df998df206d55",
+        "text": "{\n  \"evidence_class\": \"implementation test (ComputeMesh, local host)\",\n  \"harness\": {\n    \"name\": \"computemesh tests/differential\",\n    \"revision\": \"4dee6b228343184a77a98e3be8524e88337662a7+uncommitted\"\n  },\n  \"injected\": [\n    \"workload: cmesh service run of 2 replicas (each runs until stopped, --max-backoff 60, no health check) at tick 5 on 2 worker processes of 2 slots\",\n    \"SIGKILL of the running process of replica slot 0 at tick 100\"\n  ],\n  \"name\": \"replica-crash-observed\",\n  \"runs\": [\n    {\n      \"exit_codes\": {\n        \"1\": null\n      },\n      \"harness_only\": {},\n      \"measurements\": {\n        \"orphaned_runs\": 0,\n        \"overlapping_tasks\": 0,\n        \"replica_restarts\": 1,\n        \"replica_runs\": 3,\n        \"reported_restarts\": 1,\n        \"reruns\": 1,\n        \"restarts\": 0,\n        \"runs_started\": 3,\n        \"services\": 1,\n        \"tasks_run\": 2\n      },\n      \"outcome\": \"1:RR\",\n      \"properties\": {\n        \"h3-acknowledged-survives-restart\": \"not_exercised\",\n        \"h4-no-orphans\": \"not_exercised\",\n        \"i7-no-requeue-after-cancel\": \"not_exercised\",\n        \"s1-replicas-stay-up\": \"pass\",\n        \"s2-restart-backoff\": \"pass\",\n        \"s3-endpoints-ready\": \"pass\",\n        \"s6-cancel-stops-service\": \"not_exercised\",\n        \"s8-restarts-counted\": \"pass\"\n      },\n      \"run\": 1\n    }\n  ],\n  \"scenario\": {\n    \"file\": \"replica-crash.json\",\n    \"sha256\": \"fb6391ddede172613b52c2049dae3cd81fe6a51486bf4a3abd40f08776a10b70\"\n  },\n  \"schema\": \"chronos-observation/2\",\n  \"system\": {\n    \"name\": \"computemesh\",\n    \"revision\": \"101532e42e9cbb011858aa4f836abb805122bd1b\"\n  },\n  \"time_mapping\": \"1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction), the ones the model reads in ticks\",\n  \"volatile\": {\n    \"runs\": [\n      {\n        \"check_children\": 0,\n        \"ended_ms_after_tick0\": 149775,\n        \"epochs\": [\n          1\n        ],\n        \"fail_windows_ms\": [],\n        \"faults\": [\n          {\n            \"fault\": \"kill-replica 0\",\n            \"late_ms\": 1,\n            \"live_task_processes_before\": 2,\n            \"tick\": 100\n          }\n        ],\n        \"final\": {\n          \"endpoints\": [\n            \"127.0.0.1:34439\",\n            \"127.0.0.1:38979\"\n          ],\n          \"finished\": false,\n          \"replicas\": [\n            {\n              \"index\": 0,\n              \"replica\": \"ready\",\n              \"slot\": 0,\n              \"status\": \"running\"\n            },\n            {\n              \"index\": 1,\n              \"replica\": \"ready\",\n              \"slot\": 1,\n              \"status\": \"running\"\n            }\n          ],\n          \"restarts\": 1\n        },\n        \"host\": \"Linux 6.18.44-fc-v3140 x86_64\",\n        \"job\": 1,\n        \"join_order\": [\n          \"n2\",\n          \"n3\"\n        ],\n        \"leftover_check_processes_killed\": 0,\n        \"leftover_replica_processes_killed\": 2,\n        \"longest_pending_ms\": 1000,\n        \"loss_windows_ms\": [],\n        \"notes\": [\n          \"s1 from 595 samples of job --json every 250 ms, exercised by 1 replica runs that ended and 0 coordinator restarts: no replica succeeded or failed, none was cancelled before the stop, none waited pending longer than --max-backoff + 3.75 s + 3 s\",\n          \"s2 judges each pair of runs of a replica whose first run ended by an exit, not a loss (worker or coordinator killed, partition): the next run's pid file is written no sooner than the backoff - 0.3 s after the first run's last sample, and no later than the backoff + 3.75 s + 1.5 s\",\n          \"s4 is not observable: computemesh.cli/v1 does not expose leases\",\n          \"s5 is not reported: without a health check a replica is ready at once, which 250 ms samples cannot confirm\"\n        ],\n        \"poll_failures\": 0,\n        \"replica_runs\": [\n          {\n            \"alive_at_end\": false,\n            \"attempt\": 1,\n            \"created_ms\": 1264,\n            \"index\": 0,\n            \"seen_ms\": [\n              1303,\n              24979\n            ]\n          },\n          {\n            \"alive_at_end\": true,\n            \"attempt\": 2,\n            \"created_ms\": 26152,\n            \"index\": 0,\n            \"seen_ms\": [\n              26183,\n              149718\n            ]\n          },\n          {\n            \"alive_at_end\": true,\n            \"attempt\": 1,\n            \"created_ms\": 1260,\n            \"index\": 1,\n            \"seen_ms\": [\n              1303,\n              149718\n            ]\n          }\n        ],\n        \"run\": 1,\n        \"s1_violations\": [],\n        \"s2_pairs\": [\n          {\n            \"attempt\": 1,\n            \"gap_ms\": 1122,\n            \"index\": 0,\n            \"judged\": true,\n            \"ok\": true,\n            \"streak\": 1,\n            \"wait_ms\": 1000\n          }\n        ],\n        \"s3_violations\": [],\n        \"s5_violations\": [],\n        \"s6_violations\": [],\n        \"samples\": 595,\n        \"stop_exit_code\": null,\n        \"submitted_ms_after_tick0\": 1264,\n        \"unhealthy_samples\": 0,\n        \"wait\": null\n      }\n    ]\n  }\n}\n"
+      }
+    ]
+  },
+  "identity_sha256": "12f897040ea6dd240a31f09f2545915bb641fcc309232f2c3bda7feb212f4fab",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "summary": {
+        "agree": 15,
+        "reproduced": 0,
+        "discrepancy": 0,
+        "not_observable": 15,
+        "not_exercised": 4,
+        "not_modelled": 0
+      },
+      "discrepancies": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "replica-crash-differential.json",
+        "kind": "differential-report",
+        "sha256": "90c985af5cf27d39fe5c744409e31229ccc50523145cba8de90c28b997f86169",
+        "discrepancies": 0
+      },
+      {
+        "path": "replica-crash-differential.csv",
+        "kind": "differential-table",
+        "sha256": "90edbc7c84aa3b8c92244f91927dc3f59e4f5be7d76cce02a9746befe661c9ca",
+        "rows": 34
+      }
+    ]
+  },
+  "results_sha256": "0146cab24ef809f2afd2df14731b146087755eccd97c9766302a6135331eefd5",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+    "tree": "clean",
+    "sources": "6e0a5861b485f6bbd966fc13ffce99d2bcde43a6267b5567b2f89603de65b22f",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "replica-crash-differential.json",
+      "bytes": 11243,
+      "sha256": "90c985af5cf27d39fe5c744409e31229ccc50523145cba8de90c28b997f86169"
+    },
+    {
+      "path": "replica-crash-differential.csv",
+      "bytes": 3846,
+      "sha256": "d68378a99c38873104b32a0e7928e7d68188c082b51ad9f6dd8dc18b9110015d"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6293278fda9c69b24f7c36c3fb295b1638d74e50e9a3ceec3519c1c5ef39e7c",
+    "execution_sha256": "aa92b6bac948afdd7492b6eac1ee594a9a2d19657ba8dd26ef2b40bcb7a0d710",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

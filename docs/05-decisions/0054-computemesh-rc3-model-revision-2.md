@@ -15,7 +15,7 @@ is taken as accepting the draft as written:
 - question 1: the name `+m2`;
 - question 2: the `exercised` mode inside `chronos-contract/1`.
 
-Question 3, the harness's criterion, stays open. Built and validated; see
+Question 3 was answered later by "Tighten harness s1" (harness `d54a11d`). Built and validated; see
 [As built](#as-built-2026-12-21) and
 [EXP-0059](../06-experiments/EXP-0059-computemesh-rc3-m2.md).
 
@@ -334,8 +334,8 @@ EXP-0059 records that §7's contract step was not met.
 
 - This is still a reading of the source. An m2 `pass` on 20 seeds is evidence,
   not proof.
-- The harness side is unchanged. Its s1 is exercised whenever it has samples,
-  which is looser than the model's.
+- The harness side was tightened afterwards, under question 3 (harness
+  `d54a11d`).
 - Nothing here is ComputeMesh acceptance evidence, operational evidence, or a
   CodeProof decision.
 
@@ -351,7 +351,15 @@ throughout.
 ## Questions for the owner
 
 Questions 1 and 2 were answered by "Build ADR-0054" (the draft as written).
-Question 3 is open.
+Question 3 was answered "Tighten harness s1". The change is harness `d54a11d`
+on Marioiubas/computemesh#17. s1 is now exercised only by one of:
+
+- a replica process that ended;
+- a replica placed again;
+- a coordinator restart.
+
+All seven service scenarios agree with m2, locally and in CI
+([EXP-0059](../06-experiments/EXP-0059-computemesh-rc3-m2.md#question-3-the-harnesss-s1-2026-12-21)).
 
 1. **The name.** Is `computemesh-1.3.0-rc.3+m2` acceptable for a model revision
    of an unchanged target? An alternative is `computemesh-1.3.0-rc.3-model2`.

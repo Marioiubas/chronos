@@ -63,8 +63,10 @@ process table); it adds s7 on stale-report and service-stop end timing for E6.
   - an `expect=exercised` contract mode.
 
   [EXP-0059](../06-experiments/EXP-0059-computemesh-rc3-m2.md): the 30 E5 rows now agree,
-  nothing else changed, and the contract is met. ADR-0054's question 3, the harness's
-  s1 criterion, is open.
+  nothing else changed, and the contract is met. ADR-0054's question 3 is done.
+  Harness `d54a11d` on #17 counts s1 as exercised only by a replica that ended, one
+  placed again, or a coordinator restart. CI passes 22 of 22. All seven service
+  scenarios agree with m2, locally and in CI.
 - E6-3, service-stop timing: kind 2, fixed.
 - E6-4, s7 on macOS under load: kind 2, a harness error. The identity was taken
   late, and reused pids, mostly replica `sleep`s, counted as check children. Fixed

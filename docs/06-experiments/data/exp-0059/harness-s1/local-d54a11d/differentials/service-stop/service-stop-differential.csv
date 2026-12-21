@@ -1,0 +1,38 @@
+# chronos-results/1 experiment=service-stop runs=1 revision=8694d2c787c7331ac277dda3a0bf0d1f3bc75c51 tree=clean sources=6e0a5861b485f6bbd966fc13ffce99d2bcde43a6267b5567b2f89603de65b22f rust=1.97.0
+observation,run,property,kind,predicted,observed,verdict
+service-stop-observed,1,outcome,outcome,1:CC,1:CC,agree
+service-stop-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-stop-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-stop-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-stop-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-stop-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-stop-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-stop-observed,1,i7-no-requeue-after-cancel,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-stop-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-stop-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-stop-observed,1,i10-fenced-publication,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-stop-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-stop-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-stop-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-stop-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-stop-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-stop-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-stop-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-stop-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-stop-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-stop-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-stop-observed,1,s6-cancel-stops-service,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-stop-observed,1,s8-restarts-counted,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-stop-observed,1,exit-code,exit-code,job 1: 2,job 1: 2,agree
+service-stop-observed,1,s7-exec-check-tree,harness-only,not modelled; documented: CHANGELOG.md 1.3.0 (CM13-01): an exec health check's whole process tree is ended when the check exits or is abandoned,pass,not_modelled
+service-stop-observed,1,health_kills,measurement,0..0,0,agree
+service-stop-observed,1,orphaned_runs,measurement,0..0,0,agree
+service-stop-observed,1,overlapping_tasks,measurement,0..0,0,agree
+service-stop-observed,1,replica_restarts,measurement,0..0,0,agree
+service-stop-observed,1,replica_runs,measurement,2..2,2,agree
+service-stop-observed,1,reported_restarts,measurement,0..0,0,agree
+service-stop-observed,1,reruns,measurement,0..0,0,agree
+service-stop-observed,1,restarts,measurement,0..0,0,agree
+service-stop-observed,1,runs_started,measurement,2..2,2,agree
+service-stop-observed,1,services,measurement,1..1,1,agree
+service-stop-observed,1,tasks_run,measurement,2..2,2,agree

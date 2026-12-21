@@ -435,8 +435,8 @@ plans record.
     contract. E6-4 turned out to be a harness error (fixed in `4dee6b2`, with a standalone
     CM13-01 test). E6-2 fixed under `computemesh-1.3.0-rc.3+m2`
     ([ADR-0054](../05-decisions/0054-computemesh-rc3-model-revision-2.md),
-    [EXP-0059](../06-experiments/EXP-0059-computemesh-rc3-m2.md)); open: ADR-0054's question 3
-    (the harness's s1 criterion); E6-1's sweep
+    [EXP-0059](../06-experiments/EXP-0059-computemesh-rc3-m2.md)); the harness's s1 was tightened
+    (`d54a11d`, ADR-0054's question 3); E6-1's sweep
     widening needs an ADR.
 
 ## Open owner and course items

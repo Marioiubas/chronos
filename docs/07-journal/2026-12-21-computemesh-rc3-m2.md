@@ -34,6 +34,12 @@ contract.
   - 30 E5 rows change, s1 `discrepancy` → `agree`, and nothing else does;
   - the contract is met, and refused under m1.
 
+- **Question 3, "Tighten harness s1".** Harness `d54a11d` on #17. The first
+  rule (ended processes or restarts) missed `replica-worker-kill`, whose
+  replica outlives its killed worker. Counting a replica placed again fixed
+  that. All seven scenarios agree with m2, locally and in CI run 50853802339
+  (22 of 22 checks pass).
+
 ## Evidence
 
 - `cargo test --release` in `rust/`: 668 + 82 parity, all pass. Clippy is
