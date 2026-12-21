@@ -433,7 +433,8 @@ plans record.
     owner's Mac (harness `ab4f82b`). E6 done: triage
     ([EXP-0058](../06-experiments/EXP-0058-computemesh-1.3-triage.md)); no confirmed kind 4, so no
     contract. E6-4 turned out to be a harness error (fixed in `4dee6b2`, with a standalone
-    CM13-01 test). Open: E6-2 needs a model fix under a new version and ADR; E6-1's sweep
+    CM13-01 test). Open: E6-2's model fix is proposed as
+    [ADR-0054](../05-decisions/0054-computemesh-rc3-model-revision-2.md) (awaiting the owner); E6-1's sweep
     widening needs an ADR.
 
 ## Open owner and course items
