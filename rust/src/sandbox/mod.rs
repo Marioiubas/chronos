@@ -12,6 +12,7 @@
 
 pub mod check;
 pub mod explore;
+pub mod leases;
 pub mod model;
 pub mod scenario;
 pub mod step;

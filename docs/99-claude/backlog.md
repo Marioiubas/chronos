@@ -432,6 +432,12 @@ plans record.
 - [ ] ADR-0055, a Sandbox lifecycle model: awaiting the owner's acceptance and answers to its three
   questions; then merge `proposed/sandbox-lifecycle-model` into the development branch.
 
+## Proposed (2026-12-21: Sandbox ADR-071, leases across hosts)
+
+- [ ] ADR-0058, a two-host model of fences and expiring leases: awaiting the owner's acceptance and answers
+  to its three questions, after ADR-0055; then merge `proposed/sandbox-lease-model` (stacked on
+  `proposed/sandbox-lifecycle-model`).
+
 ## Open owner and course items
 
 - [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.

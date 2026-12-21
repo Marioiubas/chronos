@@ -122,6 +122,12 @@ is explored exhaustively and breadth first, so each counterexample is a shortest
 A test checks them; `CHRONOS_SANDBOX_WRITE=1 cargo test --release sandbox::` rewrites them. It is modeled
 behavior: a counterexample is a candidate for Sandbox to reproduce, not a finding about Sandbox's code.
 
+`src/sandbox/leases/` is a separate two-host model of Sandbox's fences and expiring leases, read from Sandbox
+`6c0a0d2` ([ADR-0058](../docs/05-decisions/0058-sandbox-lease-model.md), proposed): a scheduler, two brokers,
+partitions, bounded clock skew, renewals, lapses, teardown, reassignment and an effect receiver. It is explored
+exhaustively; `rust/sandbox/leases/` holds the summary and the counterexamples, checked by a test and rewritten
+the same way. It is modeled behavior too.
+
 ## CodeProof acceptance reports and regression contracts (IntelligenceOS I4)
 
 ```sh

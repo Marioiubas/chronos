@@ -1,0 +1,102 @@
+{
+  "schema": "chronos-sandbox-lease-counterexample/1",
+  "model": "sandbox-leases",
+  "pin": "6c0a0d23974c665b1645c8b504ab59a37a89668a",
+  "evidence": "modeled behavior",
+  "config": {
+    "name": "rule+fences-only",
+    "policy": "rule",
+    "reassign_after": "lease_expires_at + 2 (skew bound 1, teardown 1; strictly after)",
+    "assumed_skew": 1,
+    "actual_skew": 1,
+    "lease_ttl": 2,
+    "teardown": 1,
+    "max_time": 10,
+    "host_ends_attempt_on_lapse": false,
+    "host_fences": true,
+    "receiver": "unchecked"
+  },
+  "property": "E1-no-stale-effect-accepted",
+  "statement": "the receiver never accepts an effect from an attempt after the scheduler gave the workload a newer fence",
+  "events": [
+    {
+      "at": 0,
+      "event": "clock:h1:-1",
+      "actor": "environment"
+    },
+    {
+      "at": 0,
+      "event": "clock:h2:-1",
+      "actor": "environment"
+    },
+    {
+      "at": 0,
+      "event": "assign:h1",
+      "actor": "scheduler"
+    },
+    {
+      "at": 0,
+      "event": "deliver:h1",
+      "actor": "host"
+    },
+    {
+      "at": 0,
+      "event": "launch:h1:f1",
+      "actor": "host"
+    },
+    {
+      "at": 0,
+      "event": "partition:h1",
+      "actor": "environment"
+    },
+    {
+      "at": 0,
+      "event": "effect:h1:f1",
+      "actor": "attempt"
+    },
+    {
+      "at": 0,
+      "event": "tick",
+      "actor": "environment"
+    },
+    {
+      "at": 1,
+      "event": "tick",
+      "actor": "environment"
+    },
+    {
+      "at": 2,
+      "event": "tick",
+      "actor": "environment"
+    },
+    {
+      "at": 3,
+      "event": "tick",
+      "actor": "environment"
+    },
+    {
+      "at": 4,
+      "event": "tick",
+      "actor": "environment"
+    },
+    {
+      "at": 5,
+      "event": "reassign:h2",
+      "actor": "scheduler"
+    },
+    {
+      "at": 5,
+      "event": "land:f1",
+      "actor": "receiver"
+    }
+  ],
+  "alive_at_end": [
+    {
+      "host": "h1",
+      "fence": 1,
+      "lease_expires_at": 2
+    }
+  ],
+  "status": "candidate: modeled behavior, to be reproduced or refuted on the real system (Sandbox, ComputeMesh)"
+}
+

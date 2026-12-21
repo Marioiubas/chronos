@@ -3,11 +3,31 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-12-20
+updated: 2026-12-21
 tags: [chronos]
 ---
 
 # Current session handoff
+
+## Latest (2026-12-21, ADR-0058 proposed: a two-host lease model)
+
+On `proposed/sandbox-lease-model`, stacked on `proposed/sandbox-lifecycle-model` (a draft pull request, not
+to be merged before the owner accepts it, nor before ADR-0055):
+
+- [ADR-0058](../05-decisions/0058-sandbox-lease-model.md);
+- `rust/src/sandbox/leases/`;
+- the `rust/sandbox/leases/` fixtures.
+
+What the model shows (modeled behavior, read from Sandbox `6c0a0d2`, ADR-068 and ADR-071):
+
+- Under ADR-071's rule (reassign only after lease + skew bound + teardown), no two attempts run across
+  hosts in the explored scope.
+- Reassigning at plain expiry, real skew beyond the assumed bound, and hosts that do not end lapsed
+  attempts (fences only: the partition hazard) each break it; each counterexample is committed.
+- A lease alone lets an effect sent before the lapse land after reassignment; a receiver that checks
+  fences refuses it in every configuration.
+
+Next: the owner's answers to ADR-0058's three questions, after ADR-0055's.
 
 ## Latest (2026-12-20, ADR-0055 proposed: a Sandbox lifecycle model)
 

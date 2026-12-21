@@ -1,0 +1,279 @@
+{
+  "schema": "chronos-sandbox-lease-exploration/1",
+  "model": "sandbox-leases",
+  "pin": "6c0a0d23974c665b1645c8b504ab59a37a89668a",
+  "evidence": "modeled behavior",
+  "configs": [
+    {
+      "config": {
+        "name": "rule",
+        "policy": "rule",
+        "reassign_after": "lease_expires_at + 2 (skew bound 1, teardown 1; strictly after)",
+        "assumed_skew": 1,
+        "actual_skew": 1,
+        "lease_ttl": 2,
+        "teardown": 1,
+        "max_time": 10,
+        "host_ends_attempt_on_lapse": true,
+        "host_fences": true,
+        "receiver": "unchecked"
+      },
+      "states": 515052,
+      "depth": 30,
+      "properties": [
+        {
+          "property": "X1-one-attempt-across-hosts",
+          "kind": "invariant",
+          "violated_in": null
+        },
+        {
+          "property": "P1-one-attempt-per-host",
+          "kind": "invariant",
+          "violated_in": null
+        },
+        {
+          "property": "E1-no-stale-effect-accepted",
+          "kind": "invariant",
+          "violated_in": 16
+        },
+        {
+          "property": "W1-reassigned-attempt-runs",
+          "kind": "witness",
+          "reached_in": 12
+        },
+        {
+          "property": "W2-renewal-extends-a-lease",
+          "kind": "witness",
+          "reached_in": 7
+        },
+        {
+          "property": "W3-partitioned-attempt-ends-on-lapse",
+          "kind": "witness",
+          "reached_in": 7
+        },
+        {
+          "property": "W4-stale-effect-refused",
+          "kind": "witness",
+          "reached_in": null
+        }
+      ]
+    },
+    {
+      "config": {
+        "name": "rule+fenced-receiver",
+        "policy": "rule",
+        "reassign_after": "lease_expires_at + 2 (skew bound 1, teardown 1; strictly after)",
+        "assumed_skew": 1,
+        "actual_skew": 1,
+        "lease_ttl": 2,
+        "teardown": 1,
+        "max_time": 10,
+        "host_ends_attempt_on_lapse": true,
+        "host_fences": true,
+        "receiver": "fence-checked"
+      },
+      "states": 515052,
+      "depth": 30,
+      "properties": [
+        {
+          "property": "X1-one-attempt-across-hosts",
+          "kind": "invariant",
+          "violated_in": null
+        },
+        {
+          "property": "P1-one-attempt-per-host",
+          "kind": "invariant",
+          "violated_in": null
+        },
+        {
+          "property": "E1-no-stale-effect-accepted",
+          "kind": "invariant",
+          "violated_in": null
+        },
+        {
+          "property": "W1-reassigned-attempt-runs",
+          "kind": "witness",
+          "reached_in": 12
+        },
+        {
+          "property": "W2-renewal-extends-a-lease",
+          "kind": "witness",
+          "reached_in": 7
+        },
+        {
+          "property": "W3-partitioned-attempt-ends-on-lapse",
+          "kind": "witness",
+          "reached_in": 7
+        },
+        {
+          "property": "W4-stale-effect-refused",
+          "kind": "witness",
+          "reached_in": 16
+        }
+      ]
+    },
+    {
+      "config": {
+        "name": "early-reassign",
+        "policy": "early-reassign",
+        "reassign_after": "lease_expires_at + 0 (skew bound 1, teardown 1; strictly after)",
+        "assumed_skew": 1,
+        "actual_skew": 1,
+        "lease_ttl": 2,
+        "teardown": 1,
+        "max_time": 10,
+        "host_ends_attempt_on_lapse": true,
+        "host_fences": true,
+        "receiver": "unchecked"
+      },
+      "states": 1236516,
+      "depth": 34,
+      "properties": [
+        {
+          "property": "X1-one-attempt-across-hosts",
+          "kind": "invariant",
+          "violated_in": 12
+        },
+        {
+          "property": "P1-one-attempt-per-host",
+          "kind": "invariant",
+          "violated_in": null
+        },
+        {
+          "property": "E1-no-stale-effect-accepted",
+          "kind": "invariant",
+          "violated_in": 12
+        },
+        {
+          "property": "W1-reassigned-attempt-runs",
+          "kind": "witness",
+          "reached_in": 10
+        },
+        {
+          "property": "W2-renewal-extends-a-lease",
+          "kind": "witness",
+          "reached_in": 7
+        },
+        {
+          "property": "W3-partitioned-attempt-ends-on-lapse",
+          "kind": "witness",
+          "reached_in": 7
+        },
+        {
+          "property": "W4-stale-effect-refused",
+          "kind": "witness",
+          "reached_in": null
+        }
+      ]
+    },
+    {
+      "config": {
+        "name": "rule+skew-beyond-bound",
+        "policy": "rule",
+        "reassign_after": "lease_expires_at + 2 (skew bound 1, teardown 1; strictly after)",
+        "assumed_skew": 1,
+        "actual_skew": 2,
+        "lease_ttl": 2,
+        "teardown": 1,
+        "max_time": 10,
+        "host_ends_attempt_on_lapse": true,
+        "host_fences": true,
+        "receiver": "unchecked"
+      },
+      "states": 1202726,
+      "depth": 31,
+      "properties": [
+        {
+          "property": "X1-one-attempt-across-hosts",
+          "kind": "invariant",
+          "violated_in": 15
+        },
+        {
+          "property": "P1-one-attempt-per-host",
+          "kind": "invariant",
+          "violated_in": null
+        },
+        {
+          "property": "E1-no-stale-effect-accepted",
+          "kind": "invariant",
+          "violated_in": 15
+        },
+        {
+          "property": "W1-reassigned-attempt-runs",
+          "kind": "witness",
+          "reached_in": 12
+        },
+        {
+          "property": "W2-renewal-extends-a-lease",
+          "kind": "witness",
+          "reached_in": 7
+        },
+        {
+          "property": "W3-partitioned-attempt-ends-on-lapse",
+          "kind": "witness",
+          "reached_in": 7
+        },
+        {
+          "property": "W4-stale-effect-refused",
+          "kind": "witness",
+          "reached_in": null
+        }
+      ]
+    },
+    {
+      "config": {
+        "name": "rule+fences-only",
+        "policy": "rule",
+        "reassign_after": "lease_expires_at + 2 (skew bound 1, teardown 1; strictly after)",
+        "assumed_skew": 1,
+        "actual_skew": 1,
+        "lease_ttl": 2,
+        "teardown": 1,
+        "max_time": 10,
+        "host_ends_attempt_on_lapse": false,
+        "host_fences": true,
+        "receiver": "unchecked"
+      },
+      "states": 621092,
+      "depth": 27,
+      "properties": [
+        {
+          "property": "X1-one-attempt-across-hosts",
+          "kind": "invariant",
+          "violated_in": 14
+        },
+        {
+          "property": "P1-one-attempt-per-host",
+          "kind": "invariant",
+          "violated_in": null
+        },
+        {
+          "property": "E1-no-stale-effect-accepted",
+          "kind": "invariant",
+          "violated_in": 14
+        },
+        {
+          "property": "W1-reassigned-attempt-runs",
+          "kind": "witness",
+          "reached_in": 12
+        },
+        {
+          "property": "W2-renewal-extends-a-lease",
+          "kind": "witness",
+          "reached_in": 7
+        },
+        {
+          "property": "W3-partitioned-attempt-ends-on-lapse",
+          "kind": "witness",
+          "reached_in": null
+        },
+        {
+          "property": "W4-stale-effect-refused",
+          "kind": "witness",
+          "reached_in": null
+        }
+      ]
+    }
+  ]
+}
+
