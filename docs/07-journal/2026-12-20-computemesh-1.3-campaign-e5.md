@@ -33,11 +33,22 @@ Run ADR-0053's campaign: ten real runs of every scenario against ComputeMesh
   report since E3, the committed EXP-0055 fixture bundle included. A test now covers
   this.
 
+- **macOS, the same evening.** The owner's Mac was attached through Remote Control. The
+  harness gained a `ps` process table where there is no `/proc` (ComputeMesh `ab4f82b`),
+  and ran ten runs per scenario in two waves. Chronos was built and `compare` run on the
+  Mac, and the data was pushed from there (`b4d6670`).
+  - Every Linux verdict was reproduced.
+  - Two results appeared only on macOS. One is s7 on stale-report, which a single run
+    alone did not reproduce. The other is service-stop end timing.
+
 ## What went wrong
 
 - **A container restart killed the local campaign partway through.** The four
   finished scenarios were kept. The other ten were started again from scratch, and
   nothing partial was used.
+- **The first macOS aggregation passed two halves of one scenario in a single `compare`
+  call.** It was refused, because the files share a name. Each half is now compared on its
+  own.
 - **The `verify-evidence` gap was a miss in E3.** Its tests compared `/2` files but
   never verified the resulting bundle.
 

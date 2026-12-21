@@ -508,8 +508,20 @@ scenarios and writes `chronos-observation/2`. One EXP note records all five area
 
 Building E5 also fixed `verify-evidence`, which refused the `chronos-differential/2`
 reports `compare` has written since E3.
-[EXP-0057](../06-experiments/EXP-0057-computemesh-1.3-campaign.md). macOS is not run; it
-needs the owner's host.
+[EXP-0057](../06-experiments/EXP-0057-computemesh-1.3-campaign.md).
+
+**macOS (2026-12-20).** Ten runs per scenario on the owner's Mac (macOS 26.5.2, arm64),
+reached through Remote Control. The harness first needed a `ps` reading of the process
+table where there is no `/proc` (`ab4f82b`). The Mac reproduced every Linux verdict and
+added two results of its own:
+
+- **`s7-exec-check-tree` failed on replica-stale-report in 10 of 10 runs.** A diagnostic
+  run alone passed. The leading hypothesis is pid reuse under parallel load, which the
+  harness's liveness check cannot tell apart from a live child.
+- **service-stop judged replicas ended before the stop in 3 of 10 runs.** This is a
+  candidate harness error: the harness dates a replica's end too precisely.
+
+Both are for E6.
 
 ## Alternatives
 

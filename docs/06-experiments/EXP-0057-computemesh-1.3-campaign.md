@@ -1,19 +1,20 @@
 ---
-title: "EXP-0057 — The ComputeMesh 1.3.0-rc.3 differential campaign: ten runs of every scenario on Linux (ADR-0053 E5)"
+title: "EXP-0057 — The ComputeMesh 1.3.0-rc.3 differential campaign: ten runs of every scenario on Linux and macOS (ADR-0053 E5)"
 type: experiment
 status: verified
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-21
 tags: [chronos]
 ---
 
-# EXP-0057 — The ComputeMesh 1.3.0-rc.3 campaign on Linux (ADR-0053 E5)
+# EXP-0057 — The ComputeMesh 1.3.0-rc.3 campaign on Linux and macOS (ADR-0053 E5)
 
 Milestone E5 of
 [ADR-0053](../05-decisions/0053-computemesh-1.3-differential-campaign.md): ten real
 runs of every scenario of §4.1–§4.5 against ComputeMesh 1.3.0-rc.3 (`101532e`). Each
-scenario ran on two Linux hosts, this cloud container and GitHub's CI runner, and each run
-was compared with `computemesh-1.3.0-rc.3`'s predictions. Triage is E6. This note
+scenario ran on three hosts: two Linux hosts (this cloud container and GitHub's CI runner)
+and, from 2026-12-20, the owner's Mac. Each run was compared with
+`computemesh-1.3.0-rc.3`'s predictions. Triage is E6. This note
 records the verdicts; it does not classify them.
 
 ADR-0053 asked for "one EXP note per area pair". The fourteen scenarios ran as one
@@ -22,8 +23,8 @@ area by area.
 
 ## Kind of evidence
 
-- **Observations:** implementation tests of ComputeMesh on two Linux hosts. They are not
-  production observations. Counts and times are not performance figures.
+- **Observations:** implementation tests of ComputeMesh on two Linux hosts and one Mac.
+  They are not production observations. Counts and times are not performance figures.
 - **Predictions:** simulated results of the `computemesh-1.3.0-rc.3` model (20 seeds
   each). They are the files committed with
   [EXP-0054](EXP-0054-computemesh-1.3-harness.md) (batch) and
@@ -200,7 +201,7 @@ measurements on shared machines, not performance figures.
    - Candidate kind 1 or 2, a harness or model error in the exercise condition. It is not
      a ComputeMesh defect. Nothing is changed before E6.
 
-No other discrepancy and no harness-only failure was found.
+No other discrepancy and no harness-only failure was found on Linux.
 
 ## Where it is
 
@@ -217,11 +218,14 @@ committed, because they print tokens.
 
 ## Limitations
 
-- **macOS was not run.** ADR-0053 named "this host" as macOS, but no macOS host is
-  available to this session. E5 is therefore complete on Linux only. A macOS campaign
-  needs the owner's machine.
-- **Both hosts are Linux,** one kernel each. Ten runs per host is evidence, not proof:
-  the race in finding 1 could go the other way on a slower or more loaded machine.
+- **One machine per platform:** one kernel each. Ten runs per host is evidence, not
+  proof: the race in finding 1 could go the other way on a slower or more loaded
+  machine.
+- **The macOS runs used harness `ab4f82b`, not `9b1ad88`.** `ab4f82b` changes only how
+  the process table is read where there is no `/proc`. On Linux it reads `/proc` as
+  before, and its Linux re-run of three scenarios matched the campaign.
+- **The macOS campaign ran seven jobs at a time on a machine also in personal use.**
+  Load may explain both macOS-only results.
 - **i1–i6, i8–i11 and s4 are `not_observable` through `computemesh.cli/v1`,** as in E2.
   i3 and i6 stay proxies or partial.
 - **The local runs ran three scenarios at a time on 4 CPUs.** That load is not
@@ -230,9 +234,79 @@ committed, because they print tokens.
   to the ComputeMesh maintainer. Independent verification falls to CodeProof or another
   independent reviewer. Neither has happened.
 
+## macOS (added 2026-12-20, after the Linux runs)
+
+**Host:** the owner's Mac (macOS 26.5.2, arm64, 10 cores, rustc 1.100.1), reached through
+Remote Control with the owner's approval.
+
+- The harness was cloned fresh into a folder of its own, beside the owner's checkout,
+  which was not touched.
+- ComputeMesh was built with `cargo build --release --locked --all-targets`, and Chronos
+  at `104d720` with `cargo build --release`.
+
+**One harness fix was needed first: ComputeMesh `ab4f82b`.**
+
+- On macOS the harness had no `/proc`. So `alive` counted zombies as live (`kill(pid, 0)`),
+  and the checks of a process's command line never matched.
+- Without `/proc` it now reads states and command lines from one
+  `ps -A -ww -o pid=,stat=,command=` call, cached for 20 ms.
+- Linux still reads `/proc`. A Linux re-run of replica-unhealthy, replica-worker-kill,
+  worker-kill and cancel-then-worker-kill after the change matched the campaign.
+- Clippy and fmt are clean, and the change is pushed to #17.
+
+**Commands:** [macos-scripts/e5mac.sh](data/exp-0057/macos-scripts/e5mac.sh) ran two
+waves, because one background command on the Mac may run for at most 30 minutes.
+
+- Wave a ran 17:07–17:31Z and wave b 18:01–18:18Z, with 7 parallel chains each.
+- The four longest service scenarios and worker-loss-bound ran as two halves of 5 runs,
+  `-a` and `-b`. Each half was compared on its own, in `differentials/part-a` and
+  `part-b`. `compare` refuses two files of one scenario in one call, because they share a
+  name.
+- Every job ended `1 passed`.
+- `chronos compare` ran on the Mac, and `verify-evidence` verified all 20 bundles.
+
+**Results ([macos/summary.csv](data/exp-0057/macos/summary.csv)):**
+
+- **Matching Linux:** every predicted outcome was observed in all 140 runs. Every
+  predicted failure reproduced (h4 and s8), as did both Linux discrepancy sets:
+  cancel-then-worker-kill (20 rows) and the coordinator-restart s1 mismatch (10 rows).
+- **Two results appeared only on macOS:**
+  1. **replica-stale-report: `s7-exec-check-tree` observed `fail` in 10 of 10 runs**,
+     reported as `not_modelled`, with 10 harness-only failures.
+     - In every run one child was seen "alive" for 150–154 s against a 2 s bound, that
+       is, until about the end of the run. Each run had 272 or 276 check children.
+     - **A diagnostic run did not reproduce it.** One more run was made with nothing else
+       running, while a second loop listed every `sleep 300` process every 2 s:
+       [diagnostic-s7/](data/exp-0057/macos/diagnostic-s7/).
+     - The harness saw `pass`, with the longest child alive 0 ms after first seen. The
+       outside listing saw only 8 such processes, none older than 1 s.
+     - **Two explanations remain.**
+       - The failure may need the parallel load. One candidate mechanism: rc.3 kills a
+         check's group only after `waitid(WNOWAIT)` reports the leader exited, and on
+         macOS tokio's `SIGCHLD` reaper can reap the leader first. `waitid` would then
+         fail and the `killpg` would not run (`src/service.rs`, `run_check`).
+       - Or it is a harness artifact. The s7 liveness check asks only whether the pid
+         exists, not whether it is still `sleep 300`. With seven jobs each starting about
+         20 processes a second, macOS's sequential pids can wrap during a wave. A dead
+         check's pid could then be reused by a long-lived process, such as another job's
+         worker.
+       - The near-constant 150–154 s favours the second explanation. E6 can test it by
+         checking the command line in `alive` for check children.
+     - Not yet classified.
+  2. **service-stop: in 3 of 10 runs, both replicas were judged to have ended before
+     the stop** (9 rows: s5, s8 and `replica_restarts` 2 against 0).
+     - In those runs they were last seen 30–70 ms before the stop was sent.
+     - The harness puts a replica's end at its last sighting plus 50 ms (half a sample),
+       and compares that with the time the stop was acknowledged.
+     - A replica killed by the stop between two samples can therefore count as ended
+       before it.
+     - This is a candidate harness error, kind 1: the end is placed with too much
+       confidence. It is not taken as a ComputeMesh defect.
+
 ## Next
 
-E6: triage the two findings above by ADR-0052 §7, with the owner's review. Two items carry
+E6: triage the two Linux findings and the two macOS-only results above by ADR-0052 §7,
+with the owner's review. Two items carry
 over from earlier milestones:
 
 - the unexplained wrapper-kill observation of the spot-check;

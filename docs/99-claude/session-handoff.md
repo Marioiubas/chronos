@@ -49,7 +49,9 @@ harness `9b1ad88` on draft pull request Marioiubas/computemesh#17 (services, `/2
 CI matrix with 90-day milestone artifacts). Ten runs per scenario in this container and in
 CI gave identical verdicts. Two discrepancy sets wait for E6: the cancel/kill race and an
 s1 exercise-condition mismatch on the coordinator restart. `verify-evidence` now accepts
-`chronos-differential/2`. E6, the triage, is next; macOS needs the owner's host.
+`chronos-differential/2`. **macOS done** on the owner's Mac (harness `ab4f82b`, a `ps`
+process table); it adds s7 on stale-report and service-stop end timing for E6. E6, the
+triage, is next.
 
 - The pin stays 1.3.0-rc.3 (`101532e`). rc.4 (`98e8036`) exists, unreviewed: it
   adds `97c4198`, which counts every replica restart (D-1, D-2). Pinning it is the
