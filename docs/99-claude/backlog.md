@@ -439,9 +439,14 @@ plans record.
     (`d54a11d`, ADR-0054's question 3); E6-1 closed by a
     declared sweep and a guard scenario ([ADR-0055](../05-decisions/0055-computemesh-cancel-kill-sweep.md),
     [EXP-0060](../06-experiments/EXP-0060-computemesh-cancel-kill-sweep.md)).
-  - [ ] Owner: #17 `windows-build` goes red at times (green on re-run). The cause is ComputeMesh's intermittent
-    `health_check_processes_do_not_outlive_their_check`, also red at the pin; a Windows
-    reproduction is needed (CM13-01 on Windows?).
+  - [ ] Open acceptance concern (owner, 2026-12-21: "A passing rerun does not establish that process
+    cleanup is correct"): `health_check_processes_do_not_outlive_their_check` fails 3 in 29 on rc.4–rc.9's
+    test file, always case 1 ([EXP-0061](../06-experiments/EXP-0061-computemesh-rc9-reconciliation-and-windows.md)).
+    Next: the owner authorizes the test-only Windows diagnostic draft PR (about 30 runner jobs), or not.
+  - [ ] rc.9 campaign: the owner answers [ADR-0059](../05-decisions/0059-computemesh-1.3.0-rc.9-campaign.md)'s
+    four questions; then G1 (verify the earlier sessions' rc.4–rc.7 stack), G2 (integrate and renumber),
+    the rc.9 pin, `s3c-restart-bound`, gap scenarios, a harness draft PR, and runs.
+  - [ ] #17's description: point to ADR-0059 and EXP-0061 and state the Windows concern as open.
 
 ## Open owner and course items
 

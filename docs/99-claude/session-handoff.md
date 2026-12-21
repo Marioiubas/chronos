@@ -9,7 +9,30 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-20, ADR-0053 accepted)
+## Latest (2026-12-21, the owner's decisions on the open questions)
+
+The owner decided: reconcile D-1/D-2 against rc.9; keep the rc.4 pin as historical
+regression evidence and extend the campaign to rc.9; investigate the Windows failure
+independently and keep it an open acceptance concern; update #17's description after.
+
+- [EXP-0061](../06-experiments/EXP-0061-computemesh-rc9-reconciliation-and-windows.md),
+  a reading with no ComputeMesh run:
+  - rc.9 (`e4a7c96`) has rc.7's behaviour; rc.8 and rc.9 change docs and comments only.
+  - D-1 and D-2 are resolved on rc.9 by reading. rc.9 documents a two-level upper bound
+    on `restarts` (one ahead per replica waiting to start again).
+  - Windows: on the current test file, 3 of 29 `windows-build` jobs failed, always case 1
+    (`hb-check-exited` survived). Test timing and a real cleanup fault are not yet
+    separated. A test-only diagnostic is proposed and needs authorization.
+- [ADR-0059](../05-decisions/0059-computemesh-1.3.0-rc.9-campaign.md) (proposed) plans rc.9:
+  - build on the rc.4–rc.7 models that other sessions made on
+    `proposed/computemesh-1.3.0-rc.5-differential` (Chronos draft PR #4);
+  - verify that stack first (its `cargo test --release` passes here; its predictions
+    and runs are reported by previous agents, not checked);
+  - renumber its colliding ADR-0054 and ADR-0055 on integration;
+  - add an rc.9 pin, a two-level check `s3c-restart-bound`, gap scenarios, and a new
+    harness draft PR. Four questions wait for the owner.
+
+## Earlier (2026-12-20, ADR-0053 accepted)
 
 The owner accepted [ADR-0053](../05-decisions/0053-computemesh-1.3-differential-campaign.md)
 and its answers to Q1–Q5 (the section "The owner's decision"): the 1.3 harness goes
