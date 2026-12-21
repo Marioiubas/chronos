@@ -17,6 +17,7 @@ pub mod disk;
 pub mod scenario;
 pub mod scheduler;
 pub mod service_check;
+pub mod sweep;
 pub mod worker;
 
 #[cfg(test)]

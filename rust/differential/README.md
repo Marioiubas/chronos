@@ -39,6 +39,21 @@ coordinator restart stopped. The files here keep naming `computemesh-1.3.0-rc.3`
 digests; `chronos predict FILE DIR model=computemesh-1.3.0-rc.3+m2` reads one under m2 and keeps its SHA-256
 ([EXP-0059](../../docs/06-experiments/EXP-0059-computemesh-rc3-m2.md)).
 
+`1.3.0-rc.3/cancel-then-late-worker-kill.json` is the guard of E6-1
+([ADR-0055](../../docs/05-decisions/0055-computemesh-cancel-kill-sweep.md) D3): the same cancel, with the worker killed
+ten ticks later, well outside the model's one-tick resolution, so that `h4-no-orphans` stays strict there.
+
+`1.3.0-rc.3/sweeps/` holds reviewed `chronos-sweep/1` files (ADR-0055). Each names one scenario by file name and
+SHA-256, one of its faults exactly as written, offsets of at most one tick either way (0 always among them), the
+decision record that allowed it, and the reason. `chronos predict FILE DIR sweep=SWEEP` runs every seed at every offset
+and writes `<name>-swept-prediction.json`, which records the sweep file and keeps each offset's own counts. The scenario
+file, and so the digest the harness carries, is not changed. A sweep file is a widening of a prediction: it needs its
+own decision record, and ADR-0052 §7 forbids one that only absorbs a discrepancy with another explanation.
+
+| Sweep file | Fault moved | Offsets | Decision |
+|---|---|---|---|
+| `cancel-then-worker-kill.json` | the kill of `n3` at tick 61 | 0, +1 | ADR-0055 (E6-1) |
+
 A probe's outcome is a scheduled fault: from its tick on, the probes of that replica fail or pass. The real probe is
 worker-local, and the model does not run it.
 

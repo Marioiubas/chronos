@@ -188,6 +188,10 @@ rust/target/release/chronos compare build/p/worker-kill-prediction.json OBSERVAT
 `model=NAME` reads the scenario under another revision of its model with the same source, such as
 `computemesh-1.3.0-rc.3+m2` for an rc.3 file ([ADR-0054](../docs/05-decisions/0054-computemesh-rc3-model-revision-2.md)):
 the prediction keeps the file and its SHA-256, so the real runs that realized it still compare.
+`sweep=FILE` widens the sweep by a reviewed `chronos-sweep/1` file, which moves one fault of the scenario by offsets of
+at most one tick ([ADR-0055](../docs/05-decisions/0055-computemesh-cancel-kill-sweep.md)). The prediction is then named
+`<name>-swept`, records the sweep file, its decision and reason, and keeps each offset's counts; the scenario file and
+its SHA-256 stay as they are.
 
 `predict` sweeps a ComputeMesh scenario over `runs` seeds and writes a `chronos-prediction/1` file
 ([ADR-0052](../docs/05-decisions/0052-computemesh-real-system-differential.md), `src/differential/`). The file holds:

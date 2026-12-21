@@ -5,7 +5,8 @@
 use super::files;
 use super::scenario_run::{self, Model};
 use crate::computemesh::scenario as mesh;
-use crate::differential::{self, ModelRun, Observation, Prediction};
+use crate::computemesh::sweep::SweepFile;
+use crate::differential::{self, ModelRun, Observation, OffsetPrediction, Prediction, Swept};
 use crate::digest::sha256;
 use crate::error::{Error, Result};
 use crate::evidence::bundle::{Artifact, Bundle, Runs};
@@ -104,6 +105,28 @@ pub fn predict_as(
     model: Option<&str>,
     build: &BuildProvenance,
 ) -> Result<Vec<String>> {
+    predict_with(file, directory, runs, model, None, build)
+}
+
+/// The sweep file `sweep=FILE` names, read and checked on its own, with its text.
+fn open_sweep(file: &str) -> Result<(SweepFile, String)> {
+    let text = std::fs::read_to_string(file)
+        .map_err(|e| Error::Argument(format!("Cannot read the sweep file {file}: {e}")))?;
+    Ok((SweepFile::parse(&text)?, text))
+}
+
+/// `predict SCENARIO DIR [runs=N] [model=NAME] [sweep=FILE]`: with `sweep=`, every seed is also run with one fault
+/// moved by each offset a reviewed `chronos-sweep/1` file declares (ADR-0055). The prediction is named
+/// `<scenario>-swept`, records the sweep file, its decision and reason, and keeps each offset's own aggregate; the
+/// scenario file, and so the SHA-256 the real runs realized, is unchanged.
+pub fn predict_with(
+    file: &str,
+    directory: &str,
+    runs: u64,
+    model: Option<&str>,
+    sweep_file: Option<&str>,
+    build: &BuildProvenance,
+) -> Result<Vec<String>> {
     let opened = scenario_run::open(file)?;
     let Model::ComputeMesh(read) = &opened.model else {
         return Err(Error::Argument(
@@ -116,15 +139,57 @@ pub fn predict_as(
         overridden.version = model_override(name, read)?;
     }
     let scenario = &overridden;
-    let model_runs = sweep(scenario, runs)?;
-    let prediction = Prediction::of(
+    let scenario_sha256 = sha256::hex_digest(opened.text.as_bytes());
+    let swept = match sweep_file {
+        None => None,
+        Some(path) => {
+            let (declared, text) = open_sweep(path)?;
+            let variants = declared.apply(scenario, &base_name(file), &scenario_sha256)?;
+            Some((declared, text, path, variants))
+        }
+    };
+    let (model_runs, by_offset) = match &swept {
+        None => (sweep(scenario, runs)?, Vec::new()),
+        Some((_, _, _, variants)) => {
+            let mut all = Vec::new();
+            let mut by_offset = Vec::new();
+            for (offset, variant) in variants {
+                let these = sweep(variant, runs)?;
+                let alone = Prediction::of(
+                    &scenario.name,
+                    scenario.version.name(),
+                    scenario.version.source(),
+                    &base_name(file),
+                    &scenario_sha256,
+                    &these,
+                )?;
+                by_offset.push(OffsetPrediction::of(*offset, &alone));
+                all.extend(these);
+            }
+            (all, by_offset)
+        }
+    };
+    let mut prediction = Prediction::of(
         &scenario.name,
         scenario.version.name(),
         scenario.version.source(),
         &base_name(file),
-        &sha256::hex_digest(opened.text.as_bytes()),
+        &scenario_sha256,
         &model_runs,
     )?;
+    if let Some((declared, text, path, _)) = &swept {
+        prediction.name = format!("{}-swept", scenario.name);
+        prediction.swept = Some(Swept {
+            file: base_name(path),
+            sha256: sha256::hex_digest(text.as_bytes()),
+            decision: declared.decision.clone(),
+            reason: declared.reason.clone(),
+            fault: declared.fault.clone(),
+            offsets: declared.offsets.clone(),
+            by_offset,
+        });
+    }
+    let total_runs = model_runs.len() as u64;
     let content = prediction.to_json().pretty() + "\n";
     let path = format!("{}-prediction.json", prediction.name);
     let bundle = Bundle {
@@ -135,10 +200,20 @@ pub fn predict_as(
                 ("command", Json::str("predict")),
                 ("scenario_file", file_json(file, &opened.text)),
                 ("runs", Json::int(runs)),
-                ("varied", Json::str("seed")),
+                (
+                    "varied",
+                    Json::str(if swept.is_some() {
+                        differential::VARIED_SWEPT
+                    } else {
+                        differential::VARIED_SEED
+                    }),
+                ),
             ];
             if let Some(name) = model {
                 identity.push(("model", Json::str(name)));
+            }
+            if let Some((_, text, path, _)) = &swept {
+                identity.push(("sweep_file", file_json(path, text)));
             }
             Json::Object(
                 identity
@@ -148,7 +223,7 @@ pub fn predict_as(
             )
         },
         runs: Runs {
-            expected: runs as usize,
+            expected: total_runs as usize,
             completed: model_runs.len(),
             failed: 0,
             cancelled: 0,
@@ -175,7 +250,7 @@ pub fn predict_as(
             path: path.clone(),
             kind: PREDICTION_KIND,
             content: content.into_bytes(),
-            facts: vec![("runs".into(), Json::int(runs))],
+            facts: vec![("runs".into(), Json::int(total_runs))],
         }],
         build: build.clone(),
         executable: crate::provenance::executable_digest(),
@@ -187,7 +262,7 @@ pub fn predict_as(
         format!("wrote {} (evidence manifest)", manifest.display()),
     ];
     for (outcome, n) in &prediction.outcomes {
-        lines.push(format!("# outcome {outcome}: {n} of {runs} runs"));
+        lines.push(format!("# outcome {outcome}: {n} of {total_runs} runs"));
     }
     for p in &prediction.properties {
         lines.push(format!(
@@ -200,10 +275,44 @@ pub fn predict_as(
             p.not_exercised
         ));
     }
-    lines.push(format!(
-        "# predicted from {runs} model runs, seeds {} to {}: simulated results, not measurements",
-        prediction.seed_from, prediction.seed_to
-    ));
+    if let Some(swept) = &prediction.swept {
+        let first = &swept.by_offset[0];
+        for o in &swept.by_offset {
+            let differing: Vec<String> = o
+                .properties
+                .iter()
+                .zip(&first.properties)
+                .filter(|(a, _)| swept.by_offset.iter().any(|b| !b.properties.contains(a)))
+                .map(|((id, pass, fail, ne), _)| {
+                    format!("{id} {pass} pass, {fail} fail, {ne} not exercised")
+                })
+                .collect();
+            lines.push(format!(
+                "# offset {:+}: {} runs; properties that differ between offsets: {}",
+                o.offset,
+                o.runs,
+                if differing.is_empty() {
+                    "none".to_string()
+                } else {
+                    differing.join("; ")
+                }
+            ));
+        }
+        lines.push(format!(
+            "# predicted from {total_runs} model runs, seeds {} to {} at offsets {:?} of {} ({}, sweep file {}): simulated results, not measurements",
+            prediction.seed_from,
+            prediction.seed_to,
+            swept.offsets,
+            swept.fault.compact(),
+            swept.decision,
+            swept.file
+        ));
+    } else {
+        lines.push(format!(
+            "# predicted from {runs} model runs, seeds {} to {}: simulated results, not measurements",
+            prediction.seed_from, prediction.seed_to
+        ));
+    }
     Ok(lines)
 }
 

@@ -808,12 +808,16 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
         // ADR-0052 (D1), Rust only: a prediction from a sweep of model runs, and its comparison with observation files
         // a harness outside Chronos wrote. compare exits 1 with a discrepancy, 2 for a refused file.
         "predict" => {
-            let (positional, keyed) = split_keyed(options, &["runs", "model"])?;
+            let (positional, keyed) = split_keyed(options, &["runs", "model", "sweep"])?;
             let [scenario, out] = positional.as_slice() else {
                 return Err(Error::Argument(
-                    "The predict command needs a scenario file, an output directory, and optionally runs=N and model=NAME".into(),
+                    "The predict command needs a scenario file, an output directory, and optionally runs=N, model=NAME and sweep=FILE".into(),
                 ));
             };
+            let sweep_file = keyed
+                .iter()
+                .find(|(k, _)| k == "sweep")
+                .map(|(_, v)| v.clone());
             let model = keyed
                 .iter()
                 .find(|(k, _)| k == "model")
@@ -827,11 +831,12 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
             let (scenario, out) = (scenario.clone(), out.clone());
             Box::new(move || {
                 let build = chronos::provenance::current();
-                print(app::differential_run::predict_as(
+                print(app::differential_run::predict_with(
                     &scenario,
                     &out,
                     runs,
                     model.as_deref(),
+                    sweep_file.as_deref(),
                     &build,
                 )?)
             })

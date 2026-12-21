@@ -258,6 +258,109 @@ pub struct Prediction {
     pub properties: Vec<PredictedProperty>,
     /// `(name, min, max)` of every measurement.
     pub measurements: Vec<(String, i128, i128)>,
+    /// The declared widening, when `predict` ran with a sweep file (ADR-0055); `None` for a sweep of seeds alone,
+    /// whose JSON is then exactly as before.
+    pub swept: Option<Swept>,
+}
+
+/// A widening of a prediction's sweep by a reviewed `chronos-sweep/1` file (ADR-0055).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Swept {
+    /// The sweep file's name, without a directory, and its SHA-256.
+    pub file: String,
+    pub sha256: String,
+    pub decision: String,
+    pub reason: String,
+    /// The fault moved, as the scenario writes it.
+    pub fault: Json,
+    pub offsets: Vec<i64>,
+    /// What each offset alone predicted, so the widening is not folded away.
+    pub by_offset: Vec<OffsetPrediction>,
+}
+
+/// The runs of one offset of a swept prediction.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OffsetPrediction {
+    pub offset: i64,
+    pub runs: u64,
+    pub outcomes: Vec<(String, u64)>,
+    /// `(id, pass, fail, not_exercised)`.
+    pub properties: Vec<(String, u64, u64, u64)>,
+    pub measurements: Vec<(String, i128, i128)>,
+}
+
+/// What varies in a sweep of seeds alone, and in one widened by a sweep file.
+pub const VARIED_SEED: &str = "seed";
+pub const VARIED_SWEPT: &str = "seed,fault-offset";
+
+pub const SWEPT_LIMITATION: &str =
+    "The sweep varies the seed and moves one fault by the offsets its reviewed \
+     sweep file declares (ADR-0055); every other value is as the scenario writes it.";
+
+impl OffsetPrediction {
+    /// The offset's own aggregate.
+    pub fn of(offset: i64, prediction: &Prediction) -> OffsetPrediction {
+        OffsetPrediction {
+            offset,
+            runs: prediction.runs(),
+            outcomes: prediction.outcomes.clone(),
+            properties: prediction
+                .properties
+                .iter()
+                .map(|p| (p.id.clone(), p.pass, p.fail, p.not_exercised))
+                .collect(),
+            measurements: prediction.measurements.clone(),
+        }
+    }
+
+    fn to_json(&self) -> Json {
+        Json::object([
+            ("offset", Json::int(self.offset)),
+            ("runs", Json::int(self.runs)),
+            ("outcomes", outcomes_json(&self.outcomes)),
+            (
+                "properties",
+                Json::Array(
+                    self.properties
+                        .iter()
+                        .map(|(id, pass, fail, ne)| {
+                            Json::object([
+                                ("id", Json::str(id)),
+                                ("pass", Json::int(*pass)),
+                                ("fail", Json::int(*fail)),
+                                ("not_exercised", Json::int(*ne)),
+                            ])
+                        })
+                        .collect(),
+                ),
+            ),
+            ("measurements", measurements_json(&self.measurements)),
+        ])
+    }
+}
+
+fn outcomes_json(outcomes: &[(String, u64)]) -> Json {
+    Json::Array(
+        outcomes
+            .iter()
+            .map(|(o, n)| Json::object([("outcome", Json::str(o)), ("runs", Json::int(*n))]))
+            .collect(),
+    )
+}
+
+fn measurements_json(measurements: &[(String, i128, i128)]) -> Json {
+    Json::Array(
+        measurements
+            .iter()
+            .map(|(name, min, max)| {
+                Json::object([
+                    ("name", Json::str(name)),
+                    ("min", Json::int(*min)),
+                    ("max", Json::int(*max)),
+                ])
+            })
+            .collect(),
+    )
 }
 
 /// The 40-hex revision in a model source such as `computemesh@<40 hex> (v1.2.1)`.
@@ -358,6 +461,7 @@ impl Prediction {
             outcomes,
             properties,
             measurements,
+            swept: None,
         })
     }
 
@@ -384,26 +488,8 @@ impl Prediction {
                     ("sha256", Json::str(&self.scenario_sha256)),
                 ]),
             ),
-            (
-                "sweep",
-                Json::object([
-                    ("seed_from", Json::int(self.seed_from)),
-                    ("seed_to", Json::int(self.seed_to)),
-                    ("runs", Json::int(self.runs())),
-                    ("varied", Json::str("seed")),
-                ]),
-            ),
-            (
-                "outcomes",
-                Json::Array(
-                    self.outcomes
-                        .iter()
-                        .map(|(o, n)| {
-                            Json::object([("outcome", Json::str(o)), ("runs", Json::int(*n))])
-                        })
-                        .collect(),
-                ),
-            ),
+            ("sweep", self.sweep_json()),
+            ("outcomes", outcomes_json(&self.outcomes)),
             (
                 "properties",
                 Json::Array(
@@ -422,31 +508,69 @@ impl Prediction {
                         .collect(),
                 ),
             ),
-            (
-                "measurements",
-                Json::Array(
-                    self.measurements
-                        .iter()
-                        .map(|(name, min, max)| {
-                            Json::object([
-                                ("name", Json::str(name)),
-                                ("min", Json::int(*min)),
-                                ("max", Json::int(*max)),
-                            ])
-                        })
-                        .collect(),
-                ),
-            ),
+            ("measurements", measurements_json(&self.measurements)),
             (
                 "limitations",
                 Json::Array(
                     PREDICTION_LIMITATIONS
                         .iter()
-                        .map(|s| Json::str(*s))
+                        .map(|s| {
+                            if self.swept.is_some()
+                                && s.starts_with("The sweep varies the seed only")
+                            {
+                                Json::str(SWEPT_LIMITATION)
+                            } else {
+                                Json::str(*s)
+                            }
+                        })
                         .collect(),
                 ),
             ),
         ])
+    }
+
+    fn sweep_json(&self) -> Json {
+        let mut fields = vec![
+            ("seed_from", Json::int(self.seed_from)),
+            ("seed_to", Json::int(self.seed_to)),
+            ("runs", Json::int(self.runs())),
+        ];
+        match &self.swept {
+            None => fields.push(("varied", Json::str(VARIED_SEED))),
+            Some(swept) => {
+                fields.push(("varied", Json::str(VARIED_SWEPT)));
+                fields.push((
+                    "sweep_file",
+                    Json::object([
+                        ("file", Json::str(&swept.file)),
+                        ("sha256", Json::str(&swept.sha256)),
+                    ]),
+                ));
+                fields.push(("decision", Json::str(&swept.decision)));
+                fields.push(("reason", Json::str(&swept.reason)));
+                fields.push(("fault", swept.fault.clone()));
+                fields.push((
+                    "offsets",
+                    Json::Array(swept.offsets.iter().map(|o| Json::int(*o)).collect()),
+                ));
+                fields.push((
+                    "by_offset",
+                    Json::Array(
+                        swept
+                            .by_offset
+                            .iter()
+                            .map(OffsetPrediction::to_json)
+                            .collect(),
+                    ),
+                ));
+            }
+        }
+        Json::Object(
+            fields
+                .into_iter()
+                .map(|(k, v)| (k.to_string(), v))
+                .collect(),
+        )
     }
 
     /// Reads a prediction back, strictly: every key, every type, and the consistency of its counts.
@@ -485,9 +609,41 @@ impl Prediction {
         let sweep = Fields::of(
             top.get("sweep")?,
             "sweep",
-            &["seed_from", "seed_to", "runs", "varied"],
+            &[
+                "seed_from",
+                "seed_to",
+                "runs",
+                "varied",
+                "sweep_file",
+                "decision",
+                "reason",
+                "fault",
+                "offsets",
+                "by_offset",
+            ],
         )?;
-        sweep.konst("varied", "seed")?;
+        let swept_keys = [
+            "sweep_file",
+            "decision",
+            "reason",
+            "fault",
+            "offsets",
+            "by_offset",
+        ];
+        let is_swept = match sweep.string("varied")?.as_str() {
+            VARIED_SEED => {
+                if let Some(key) = swept_keys.iter().find(|k| sweep.opt(k).is_some()) {
+                    return argument(format!("A sweep of seeds alone has no {key}"));
+                }
+                false
+            }
+            VARIED_SWEPT => true,
+            other => {
+                return argument(format!(
+                    "sweep.varied must be {VARIED_SEED} or {VARIED_SWEPT}, not {other}"
+                ))
+            }
+        };
         let mut outcomes = Vec::new();
         for o in top.array("outcomes")? {
             let o = Fields::of(o, "an outcome", &["outcome", "runs"])?;
@@ -531,6 +687,11 @@ impl Prediction {
             }
             measurements.push((f.string("name")?, min, max));
         }
+        let swept = if is_swept {
+            Some(parse_swept(&sweep, runs, &properties)?)
+        } else {
+            None
+        };
         Ok(Prediction {
             name: top.string("name")?,
             model: top.string("model")?,
@@ -543,8 +704,103 @@ impl Prediction {
             outcomes,
             properties,
             measurements,
+            swept,
         })
     }
+}
+
+/// A swept prediction's record, read strictly: the offsets add up to the whole, property by property.
+fn parse_swept(sweep: &Fields, runs: u64, properties: &[PredictedProperty]) -> Result<Swept> {
+    let file = Fields::of(
+        sweep.get("sweep_file")?,
+        "sweep.sweep_file",
+        &["file", "sha256"],
+    )?;
+    let sha256 = file.string("sha256")?;
+    if !hex(&sha256, 64) {
+        return argument("sweep.sweep_file.sha256 is not a SHA-256");
+    }
+    let fault = sweep.get("fault")?.clone();
+    if !matches!(fault, Json::Object(_)) {
+        return argument("sweep.fault is not an object");
+    }
+    let mut offsets = Vec::new();
+    for o in sweep.array("offsets")? {
+        let Some(o) = o.as_int() else {
+            return argument("sweep.offsets holds a value that is not an integer");
+        };
+        offsets.push(o as i64);
+    }
+    let mut by_offset = Vec::new();
+    for entry in sweep.array("by_offset")? {
+        let f = Fields::of(
+            entry,
+            "a sweep offset",
+            &["offset", "runs", "outcomes", "properties", "measurements"],
+        )?;
+        let mut outcomes = Vec::new();
+        for o in f.array("outcomes")? {
+            let o = Fields::of(o, "an outcome", &["outcome", "runs"])?;
+            outcomes.push((o.string("outcome")?, o.count("runs")?));
+        }
+        let mut props = Vec::new();
+        for p in f.array("properties")? {
+            let p = Fields::of(
+                p,
+                "an offset's property",
+                &["id", "pass", "fail", "not_exercised"],
+            )?;
+            props.push((
+                p.string("id")?,
+                p.count("pass")?,
+                p.count("fail")?,
+                p.count("not_exercised")?,
+            ));
+        }
+        let mut measurements = Vec::new();
+        for m in f.array("measurements")? {
+            let m = Fields::of(m, "a measurement", &["name", "min", "max"])?;
+            measurements.push((m.string("name")?, m.integer("min")?, m.integer("max")?));
+        }
+        by_offset.push(OffsetPrediction {
+            offset: f.integer("offset")? as i64,
+            runs: f.count("runs")?,
+            outcomes,
+            properties: props,
+            measurements,
+        });
+    }
+    let listed: Vec<i64> = by_offset.iter().map(|o| o.offset).collect();
+    if listed != offsets || offsets.len() < 2 || !offsets.contains(&0) {
+        return argument("sweep.by_offset does not match sweep.offsets, or the offsets lack 0");
+    }
+    if by_offset.iter().map(|o| o.runs).sum::<u64>() != runs {
+        return argument("The swept prediction's offsets do not add up to its runs");
+    }
+    for p in properties {
+        let mut sums = (0, 0, 0);
+        for o in &by_offset {
+            let Some((_, pass, fail, ne)) = o.properties.iter().find(|q| q.0 == p.id) else {
+                return argument(format!("An offset lacks the property {}", p.id));
+            };
+            sums = (sums.0 + pass, sums.1 + fail, sums.2 + ne);
+        }
+        if sums != (p.pass, p.fail, p.not_exercised) {
+            return argument(format!(
+                "The offsets of the property {} do not add up to its counts",
+                p.id
+            ));
+        }
+    }
+    Ok(Swept {
+        file: file.string("file")?,
+        sha256,
+        decision: sweep.string("decision")?,
+        reason: sweep.string("reason")?,
+        fault,
+        offsets,
+        by_offset,
+    })
 }
 
 /// An object's fields, read strictly: no key outside `allowed`, and typed accessors with explicit refusals.

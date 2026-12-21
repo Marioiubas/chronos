@@ -1,0 +1,10 @@
+{
+  "schema": "chronos-sweep/1",
+  "scenario": "cancel-then-worker-kill.json",
+  "scenario_sha256": "d5e4b9073f842a6de28670b983fe947429eda33d60d957a889f77407fcc849a1",
+  "perturbations": [
+    {"fault": {"at": 61, "kind": "crash", "node": "n3"}, "offsets": [0, 1]}
+  ],
+  "decision": "ADR-0055",
+  "reason": "The model's hops are at least one tick (250 ms); real loopback hops take milliseconds. A kill one tick after a cancel is inside the model's time resolution, so its order against the abort is not determined (E6-1, EXP-0058)."
+}

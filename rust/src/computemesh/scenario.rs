@@ -128,6 +128,35 @@ impl Fault {
         }
     }
 
+    /// The same fault at another tick (ADR-0055's sweep moves one fault this way).
+    pub fn with_at(&self, tick: i64) -> Fault {
+        let mut moved = self.clone();
+        match &mut moved {
+            Fault::Crash { at, .. }
+            | Fault::PowerLoss { at, .. }
+            | Fault::Recover { at, .. }
+            | Fault::Partition { at, .. }
+            | Fault::Heal { at }
+            | Fault::ReplicaExit { at, .. }
+            | Fault::Health { at, .. } => *at = tick,
+        }
+        moved
+    }
+
+    /// What the fault acts on, when it is one node or one replica: two faults with the same target must keep
+    /// their order when one of them is moved. Partitions and heals act on the whole network and have none.
+    pub fn target(&self) -> Option<String> {
+        match self {
+            Fault::Crash { node, .. }
+            | Fault::PowerLoss { node, .. }
+            | Fault::Recover { node, .. } => Some(format!("node {node}")),
+            Fault::ReplicaExit { job, slot, .. } | Fault::Health { job, slot, .. } => {
+                Some(format!("replica {job}/{slot}"))
+            }
+            Fault::Partition { .. } | Fault::Heal { .. } => None,
+        }
+    }
+
     /// Whether the fault is one of the service kinds (E4).
     pub fn is_service(&self) -> bool {
         matches!(self, Fault::ReplicaExit { .. } | Fault::Health { .. })

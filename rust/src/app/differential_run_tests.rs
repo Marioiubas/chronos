@@ -301,3 +301,189 @@ fn predict_reads_a_scenario_under_another_revision_of_its_model_only_for_the_sam
         assert!(e.contains(why), "{name}: {e}");
     }
 }
+
+/// ADR-0055: a reviewed sweep file widens a prediction by moving one fault, without changing the scenario file. The
+/// prediction is named `-swept`, keeps each offset's own counts, reads back equal, and its bundle verifies.
+#[test]
+fn a_sweep_file_moves_one_fault_and_keeps_each_offsets_counts() {
+    use super::differential_run::predict_with;
+    use crate::differential::{Prediction, VARIED_SWEPT};
+    let dir = scratch("swept");
+    let build = provenance::current();
+    let file = format!("{DIR}/1.3.0-rc.3/cancel-then-worker-kill.json");
+    let sweep = format!("{DIR}/1.3.0-rc.3/sweeps/cancel-then-worker-kill.json");
+    let out = dir.join("swept");
+    predict_with(
+        &file,
+        &s(&out),
+        4,
+        Some("computemesh-1.3.0-rc.3+m2"),
+        Some(&sweep),
+        &build,
+    )
+    .unwrap();
+    let text =
+        fs::read_to_string(out.join("cancel-then-worker-kill-swept-prediction.json")).unwrap();
+    let prediction = Prediction::parse(&text).unwrap();
+    assert_eq!(
+        prediction.to_json().pretty() + "\n",
+        text,
+        "reads back to the same bytes"
+    );
+    assert_eq!(prediction.name, "cancel-then-worker-kill-swept");
+    assert_eq!(prediction.runs(), 8, "4 seeds at each of 2 offsets");
+    assert_eq!(
+        prediction.scenario_sha256,
+        "d5e4b9073f842a6de28670b983fe947429eda33d60d957a889f77407fcc849a1",
+        "the scenario file the real runs realized"
+    );
+    assert!(text.contains(VARIED_SWEPT) && text.contains("ADR-0055"));
+    let swept = prediction.swept.as_ref().unwrap();
+    assert_eq!(swept.offsets, vec![0, 1]);
+    let h4 = |offset: usize| {
+        swept.by_offset[offset]
+            .properties
+            .iter()
+            .find(|p| p.0 == "h4-no-orphans")
+            .cloned()
+            .unwrap()
+    };
+    assert_eq!(
+        (h4(0).1, h4(0).2),
+        (0, 4),
+        "the kill at 61 lands before the abort"
+    );
+    assert_eq!((h4(1).1, h4(1).2), (4, 0), "the kill at 62 lands after it");
+    assert_eq!(
+        prediction.property("h4-no-orphans").unwrap().predicted(),
+        "varies"
+    );
+    assert_eq!(
+        prediction
+            .property("i7-no-requeue-after-cancel")
+            .unwrap()
+            .predicted(),
+        "holds"
+    );
+    let orphans = |o: usize| {
+        swept.by_offset[o]
+            .measurements
+            .iter()
+            .find(|m| m.0 == "orphaned_runs")
+            .map(|m| (m.1, m.2))
+            .unwrap()
+    };
+    assert_eq!((orphans(0), orphans(1)), ((2, 2), (0, 0)));
+    let manifest = out.join("cancel-then-worker-kill-swept-predict-evidence.json");
+    let problems = verify(&manifest, false).unwrap().problems;
+    assert!(problems.is_empty(), "{problems:?}");
+
+    // Without a sweep file nothing changes: the same bytes as `predict_as`.
+    predict_with(&file, &s(&dir.join("plain-a")), 3, None, None, &build).unwrap();
+    predict(&file, &s(&dir.join("plain-b")), 3, &build).unwrap();
+    let plain = |d: &str| {
+        fs::read_to_string(dir.join(d).join("cancel-then-worker-kill-prediction.json")).unwrap()
+    };
+    assert_eq!(plain("plain-a"), plain("plain-b"));
+    assert!(
+        plain("plain-a").contains("\"varied\": \"seed\"")
+            && !plain("plain-a").contains("by_offset")
+    );
+
+    // A swept prediction whose offsets do not add up is refused when read.
+    let at = text.find("by_offset").unwrap();
+    let tampered = format!(
+        "{}{}",
+        &text[..at],
+        text[at..].replacen("\"pass\": 4,", "\"pass\": 3,", 1)
+    );
+    let e = Prediction::parse(&tampered).unwrap_err().to_string();
+    assert!(e.contains("do not add up"), "{e}");
+}
+
+/// ADR-0055: the sweep file is a reviewed record, so everything about it is checked.
+#[test]
+fn a_sweep_file_is_refused_unless_it_names_its_scenario_and_stays_within_one_tick() {
+    use crate::computemesh::scenario::CmScenario;
+    use crate::computemesh::sweep::SweepFile;
+    use crate::evidence::Json;
+    let good = fs::read_to_string(format!(
+        "{DIR}/1.3.0-rc.3/sweeps/cancel-then-worker-kill.json"
+    ))
+    .unwrap();
+    assert!(SweepFile::parse(&good).is_ok());
+    for (from, to, why) in [
+        ("chronos-sweep/1", "chronos-sweep/2", "schema"),
+        ("\"decision\"", "\"decided\"", "Unknown key"),
+        ("\"offsets\": [0, 1]", "\"offsets\": [1, -1]", "must include 0"),
+        ("\"offsets\": [0, 1]", "\"offsets\": [0, 2]", "wider than 1"),
+        ("\"offsets\": [0, 1]", "\"offsets\": [0, 1, 1]", "listed twice"),
+        ("\"offsets\": [0, 1]", "\"offsets\": [0]", "widens nothing"),
+        ("\"ADR-0055\"", "\"because\"", "ADR-NNNN"),
+        ("\"reason\": \"The", "\"reason\": \"  \", \"x\": \"The", "Unknown key"),
+        (
+            "\"offsets\": [0, 1]}",
+            "\"offsets\": [0, 1]}, {\"fault\": {\"at\": 80, \"kind\": \"recover\", \"node\": \"n3\"}, \"offsets\": [0, 1]}",
+            "exactly one perturbation",
+        ),
+        ("cancel-then-worker-kill.json", "../cancel-then-worker-kill.json", "without a directory"),
+    ] {
+        assert!(good.contains(from), "{from}");
+        let e = SweepFile::parse(&good.replacen(from, to, 1))
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains(why), "{why}: {e}");
+    }
+
+    let text =
+        fs::read_to_string(format!("{DIR}/1.3.0-rc.3/cancel-then-worker-kill.json")).unwrap();
+    let sha = crate::digest::sha256::hex_digest(text.as_bytes());
+    let scenario = CmScenario::from_json(&Json::parse(&text).unwrap()).unwrap();
+    let sweep = SweepFile::parse(&good).unwrap();
+    let variants = sweep
+        .apply(&scenario, "cancel-then-worker-kill.json", &sha)
+        .unwrap();
+    assert_eq!(
+        variants
+            .iter()
+            .map(|(o, v)| (*o, v.faults[0].at()))
+            .collect::<Vec<_>>(),
+        vec![(0, 61), (1, 62)]
+    );
+    assert_eq!(
+        variants[1].1.faults[1], scenario.faults[1],
+        "only the named fault moves"
+    );
+    let refused = |s: &SweepFile, sc: &CmScenario, name: &str, digest: &str| {
+        s.apply(sc, name, digest).unwrap_err().to_string()
+    };
+    assert!(
+        refused(&sweep, &scenario, "cancel-running.json", &sha).contains("not cancel-running.json")
+    );
+    assert!(refused(
+        &sweep,
+        &scenario,
+        "cancel-then-worker-kill.json",
+        &"0".repeat(64)
+    )
+    .contains("reviewed again"));
+    let other_fault = SweepFile::parse(&good.replace("\"at\": 61", "\"at\": 60")).unwrap();
+    assert!(refused(
+        &other_fault,
+        &scenario,
+        "cancel-then-worker-kill.json",
+        &sha
+    )
+    .contains("0 times"));
+    // A recovery one tick after the kill: moving the kill onto it is refused.
+    let mut close = scenario.clone();
+    close.faults[1] = close.faults[1].with_at(62);
+    assert!(refused(&sweep, &close, "cancel-then-worker-kill.json", &sha).contains("onto or past"));
+    let mut short = scenario.clone();
+    short.horizon = 61;
+    short.faults.truncate(1);
+    assert!(
+        refused(&sweep, &short, "cancel-then-worker-kill.json", &sha)
+            .contains("outside 1 to the horizon")
+    );
+}
