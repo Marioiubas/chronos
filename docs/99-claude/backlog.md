@@ -443,9 +443,8 @@ plans record.
     cleanup is correct"): `health_check_processes_do_not_outlive_their_check` fails 3 in 29 on rc.4–rc.9's
     test file, always case 1 ([EXP-0061](../06-experiments/EXP-0061-computemesh-rc9-reconciliation-and-windows.md)).
     Next: the owner authorizes the test-only Windows diagnostic draft PR (about 30 runner jobs), or not.
-  - [ ] rc.9 campaign: the owner answers [ADR-0059](../05-decisions/0059-computemesh-1.3.0-rc.9-campaign.md)'s
-    four questions; then G1 (verify the earlier sessions' rc.4–rc.7 stack), G2 (integrate and renumber),
-    the rc.9 pin, `s3c-restart-bound`, gap scenarios, a harness draft PR, and runs.
+  - [ ] rc.9 campaign (ADR-0059, accepted): G1 done (EXP-0062). G2 waits for the owner: how the two
+    services models (this branch's rc.3 one and the other line's rc.4–rc.7 one) live together.
   - [ ] #17's description: point to ADR-0059 and EXP-0061 and state the Windows concern as open.
 
 ## Open owner and course items

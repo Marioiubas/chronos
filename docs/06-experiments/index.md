@@ -81,3 +81,4 @@ The Rust port's checks against these datasets are in the [Java/Rust parity repor
 
 Build duration is not a simulation benchmark. Deterministic repeatability is not
 Raft correctness, real distributed performance, or a production reliability claim.
+| [EXP-0062](EXP-0062-computemesh-rc4-rc7-independent-check.md) | Do the earlier sessions' committed rc.4–rc.7 scenario files and recorded observations reproduce their recorded predictions and verdicts (ADR-0059 G1)? | Verified (re-derivation only; no ComputeMesh run): 57 of 57 predictions and differential JSONs byte-identical; CSVs identical but for a provenance header in 26 rc.4/rc.5 files (recorded from a dirty tree one commit earlier, same source hash); the merge for G2 conflicts structurally, two separately built services models |

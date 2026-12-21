@@ -1,0 +1,9 @@
+# For each rc.4 and rc.5 scenario: line 1 (provenance header) of the recorded
+# differential CSV versus the one recomputed here; lines 2..end compared with cmp.
+# count  rc  body  sources-hash  recorded-revision  recorded-tree
+     11 rc4 body-same src-same revision=a572fb4 tree=dirty
+     15 rc5 body-same src-same revision=26f4e74 tree=dirty
+# Recomputed headers name revision=2b9afec (rc.4) and 606b8cb (rc.5), tree=clean,
+# with the same sources= hash. Example (rc4 worker-kill):
+# recomputed: revision=2b9afec914ffddd2510bbdb7925b3bd257835957 tree=clean sources=852cb8b4...6a41 rust=1.100.1
+# recorded:   revision=a572fb4a271174538a50cf698a1b368269ce48a9 tree=dirty sources=852cb8b4...6a41 rust=1.100.1

@@ -1,7 +1,7 @@
 ---
 title: "ADR-0059 — Extending the ComputeMesh 1.3 differential campaign to rc.9"
 type: adr
-status: open
+status: accepted
 created: 2026-12-21
 updated: 2026-12-21
 tags: [chronos]
@@ -9,16 +9,24 @@ tags: [chronos]
 
 # ADR-0059 — Extending the ComputeMesh 1.3 differential campaign to rc.9
 
-**Status: proposed.** The owner decided on 2026-12-21: "rc.4 pin: Preserve it
-as historical regression evidence. Prioritize extending the differential
-campaign to rc.9."
+**Status: accepted** on 2026-12-21 ("Accept ADR-0059"), with the four questions
+answered as drafted:
 
-Until accepted, this draft authorizes nothing:
+1. Integrate the earlier sessions' rc.4–rc.7 stack.
+2. Renumber their ADR-0054 and ADR-0055 to ADR-0060 and ADR-0061.
+3. ADR-0057 §3's reading of k.
+4. The Windows diagnostic draft PR and its runner jobs.
 
-- no Chronos model code;
-- no ComputeMesh branch or pull request;
-- no merge of another session's branch;
-- no acceptance pin.
+**Progress.**
+
+- **G1 is done**
+  ([EXP-0062](../06-experiments/EXP-0062-computemesh-rc4-rc7-independent-check.md)).
+  All 57 recorded rc.4–rc.7 predictions and differentials are reproduced byte
+  for byte. The exception is a provenance header in the rc.4 and rc.5 CSVs.
+- **G2 is stopped for the owner.** The two lines each built their own services
+  model, so a merge cannot keep both sides' predictions without a decision on
+  how the two models coexist (EXP-0062, "What this found for G2").
+- Nothing after G2 is started.
 
 ## Context
 

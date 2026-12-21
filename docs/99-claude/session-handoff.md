@@ -9,7 +9,16 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-21, the owner's decisions on the open questions)
+## Latest (2026-12-21, ADR-0059 accepted; G1 done, G2 stopped)
+
+ADR-0059 was accepted as drafted.
+[EXP-0062](../06-experiments/EXP-0062-computemesh-rc4-rc7-independent-check.md): on the owner's Mac,
+all 57 of the earlier sessions' rc.4–rc.7 predictions and differentials were reproduced byte for byte from
+their scenarios and recorded observations. Only a provenance header in 26 rc.4/rc.5 CSVs differs (dirty
+tree, same source hash). G2 was tried as a merge and aborted: both lines built their own services model,
+so integration needs the owner's choice. The Windows diagnostic is authorized but not started yet.
+
+## Earlier (2026-12-21, the owner's decisions on the open questions)
 
 The owner decided: reconcile D-1/D-2 against rc.9; keep the rc.4 pin as historical
 regression evidence and extend the campaign to rc.9; investigate the Windows failure
