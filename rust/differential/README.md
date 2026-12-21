@@ -33,6 +33,12 @@ takes a `service` workload entry or the `replica-exit`, `health-fail` and `healt
 | `replica-stale-report.json` | a worker partition past the eviction, with failing probes, then a heal |
 | `service-stop.json` | `cancel` of the service job (`cmesh service stop`) |
 
+`computemesh-1.3.0-rc.3+m2` is model revision 2 of the same reading
+([ADR-0054](../../docs/05-decisions/0054-computemesh-rc3-model-revision-2.md)): s1 also judges the replicas a
+coordinator restart stopped. The files here keep naming `computemesh-1.3.0-rc.3`, because the harness carries their
+digests; `chronos predict FILE DIR model=computemesh-1.3.0-rc.3+m2` reads one under m2 and keeps its SHA-256
+([EXP-0059](../../docs/06-experiments/EXP-0059-computemesh-rc3-m2.md)).
+
 A probe's outcome is a scheduled fault: from its tick on, the probes of that replica fail or pass. The real probe is
 worker-local, and the model does not run it.
 

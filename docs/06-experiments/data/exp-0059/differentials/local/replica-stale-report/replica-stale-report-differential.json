@@ -1,0 +1,3205 @@
+{
+  "schema": "chronos-differential/2",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "replica-stale-report",
+  "model": "computemesh-1.3.0-rc.3+m2",
+  "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+  "system_revision": "101532e42e9cbb011858aa4f836abb805122bd1b",
+  "prediction": {
+    "file": "replica-stale-report-prediction.json",
+    "sha256": "8598630464133d5281edbe62ba85a48fde6ce53768dfac1ed0f7b7b57352c0e7",
+    "runs": 20
+  },
+  "observations": [
+    {
+      "name": "replica-stale-report-observed",
+      "file": "replica-stale-report-observed.json",
+      "sha256": "1963a9eaa4e3d9dbe729f3aefb0f083f594e08d7eb8fb21455b58df758a714b2",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential",
+      "harness_revision": "9b1ad8899ca5f14691a01a8154f72342097ff391",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction), the ones the model reads in ticks",
+      "injected": [
+        "workload: cmesh service run of 2 replicas (each runs until stopped, --max-backoff 60, an exec health check, --health-interval 1 --health-threshold 3 --start-period 2) at tick 5 on 2 worker processes of 2 slots",
+        "a TCP relay in front of n2 stops forwarding at tick 100, closing no socket",
+        "from tick 130 the exec health check of replica slot 0 fails (the harness creates the file it tests)",
+        "from tick 135 the exec health check of replica slot 1 fails (the harness creates the file it tests)",
+        "the relay forwards again at tick 170",
+        "from tick 300 the exec health check of replica slot 0 passes (the harness removes that file)",
+        "from tick 300 the exec health check of replica slot 1 passes (the harness removes that file)"
+      ],
+      "runs": 10
+    }
+  ],
+  "summary": {
+    "agree": 140,
+    "reproduced": 10,
+    "discrepancy": 0,
+    "not_observable": 140,
+    "not_exercised": 50,
+    "not_modelled": 10
+  },
+  "discrepancies": 0,
+  "harness_only_failures": 0,
+  "verdicts": [
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "s8-restarts-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 20 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "exit-code",
+      "predicted": "job 1: unfinished",
+      "observed": "job 1: -",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "s7-exec-check-tree",
+      "kind": "harness-only",
+      "predicted": "not modelled; documented: CHANGELOG.md 1.3.0 (CM13-01): an exec health check's whole process tree is ended when the check exits or is abandoned",
+      "observed": "pass",
+      "verdict": "not_modelled"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "replica_restarts",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "s8-restarts-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 20 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "exit-code",
+      "kind": "exit-code",
+      "predicted": "job 1: unfinished",
+      "observed": "job 1: -",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "s7-exec-check-tree",
+      "kind": "harness-only",
+      "predicted": "not modelled; documented: CHANGELOG.md 1.3.0 (CM13-01): an exec health check's whole process tree is ended when the check exits or is abandoned",
+      "observed": "pass",
+      "verdict": "not_modelled"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "replica_restarts",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 2,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "s8-restarts-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 20 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "exit-code",
+      "kind": "exit-code",
+      "predicted": "job 1: unfinished",
+      "observed": "job 1: -",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "s7-exec-check-tree",
+      "kind": "harness-only",
+      "predicted": "not modelled; documented: CHANGELOG.md 1.3.0 (CM13-01): an exec health check's whole process tree is ended when the check exits or is abandoned",
+      "observed": "pass",
+      "verdict": "not_modelled"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "replica_restarts",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 3,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "s8-restarts-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 20 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "exit-code",
+      "kind": "exit-code",
+      "predicted": "job 1: unfinished",
+      "observed": "job 1: -",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "s7-exec-check-tree",
+      "kind": "harness-only",
+      "predicted": "not modelled; documented: CHANGELOG.md 1.3.0 (CM13-01): an exec health check's whole process tree is ended when the check exits or is abandoned",
+      "observed": "pass",
+      "verdict": "not_modelled"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "replica_restarts",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 4,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "s8-restarts-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 20 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "exit-code",
+      "kind": "exit-code",
+      "predicted": "job 1: unfinished",
+      "observed": "job 1: -",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "s7-exec-check-tree",
+      "kind": "harness-only",
+      "predicted": "not modelled; documented: CHANGELOG.md 1.3.0 (CM13-01): an exec health check's whole process tree is ended when the check exits or is abandoned",
+      "observed": "pass",
+      "verdict": "not_modelled"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "replica_restarts",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 5,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "s8-restarts-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 20 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "exit-code",
+      "kind": "exit-code",
+      "predicted": "job 1: unfinished",
+      "observed": "job 1: -",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "s7-exec-check-tree",
+      "kind": "harness-only",
+      "predicted": "not modelled; documented: CHANGELOG.md 1.3.0 (CM13-01): an exec health check's whole process tree is ended when the check exits or is abandoned",
+      "observed": "pass",
+      "verdict": "not_modelled"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "replica_restarts",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 6,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "s8-restarts-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 20 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "exit-code",
+      "kind": "exit-code",
+      "predicted": "job 1: unfinished",
+      "observed": "job 1: -",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "s7-exec-check-tree",
+      "kind": "harness-only",
+      "predicted": "not modelled; documented: CHANGELOG.md 1.3.0 (CM13-01): an exec health check's whole process tree is ended when the check exits or is abandoned",
+      "observed": "pass",
+      "verdict": "not_modelled"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "replica_restarts",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 7,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "s8-restarts-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 20 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "exit-code",
+      "kind": "exit-code",
+      "predicted": "job 1: unfinished",
+      "observed": "job 1: -",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "s7-exec-check-tree",
+      "kind": "harness-only",
+      "predicted": "not modelled; documented: CHANGELOG.md 1.3.0 (CM13-01): an exec health check's whole process tree is ended when the check exits or is abandoned",
+      "observed": "pass",
+      "verdict": "not_modelled"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "replica_restarts",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 8,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "s8-restarts-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 20 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "exit-code",
+      "kind": "exit-code",
+      "predicted": "job 1: unfinished",
+      "observed": "job 1: -",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "s7-exec-check-tree",
+      "kind": "harness-only",
+      "predicted": "not modelled; documented: CHANGELOG.md 1.3.0 (CM13-01): an exec health check's whole process tree is ended when the check exits or is abandoned",
+      "observed": "pass",
+      "verdict": "not_modelled"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "replica_restarts",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 9,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "s8-restarts-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 20 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "exit-code",
+      "kind": "exit-code",
+      "predicted": "job 1: unfinished",
+      "observed": "job 1: -",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "s7-exec-check-tree",
+      "kind": "harness-only",
+      "predicted": "not modelled; documented: CHANGELOG.md 1.3.0 (CM13-01): an exec health check's whole process tree is ended when the check exits or is abandoned",
+      "observed": "pass",
+      "verdict": "not_modelled"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "replica_restarts",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "8..8",
+      "observed": "8",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "9..9",
+      "observed": "9",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "11..11",
+      "observed": "11",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "replica-stale-report-observed",
+      "run": 10,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of ComputeMesh on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about ComputeMesh.",
+    "A not_modelled verdict compares a harness-only property with ComputeMesh's documentation, not with the model: the model says nothing about it, and its pass is not agreement.",
+    "The predicted exit-code of a job is derived from each predicted outcome as cmesh wait reports it: 0 when every task succeeded, 2 when the job finished otherwise; an outcome with a task pending or running predicts none."
+  ]
+}
+

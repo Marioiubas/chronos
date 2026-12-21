@@ -1,0 +1,2 @@
+s1-replicas-stay-up has 0 observations and 0 violations in this run: expect=exercised needs a check that was exercised and held
+exit=1

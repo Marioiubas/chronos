@@ -1,0 +1,822 @@
+{
+  "schema_version": "1.0.0",
+  "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+  "generated_at": "2026-12-21T12:00:00Z",
+  "subject": {
+    "kind": "software",
+    "name": "chronos/computemesh-1.3.0-rc.3+m2-model",
+    "version": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+    "digest": "sha256:6e0a5861b485f6bbd966fc13ffce99d2bcde43a6267b5567b2f89603de65b22f"
+  },
+  "verdict": "pass",
+  "checks": [
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.i1-one-holder",
+      "title": "One holder per running task",
+      "kind": "observed",
+      "verdict": "pass",
+      "measurements": {
+        "observations": 4,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "pass",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": []
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.i2-capacity",
+      "title": "In-flight leases per worker never exceed its slots",
+      "kind": "observed",
+      "verdict": "pass",
+      "measurements": {
+        "observations": 4,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "pass",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": []
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.i3-fenced-results",
+      "title": "A result changes state only under the sender's live session and its exact lease",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "observations": 0,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "not_exercised",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": [
+        "not exercised in this run: nothing to examine"
+      ]
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.i4-unique-leases",
+      "title": "No lease value is issued twice, across restarts",
+      "kind": "observed",
+      "verdict": "pass",
+      "measurements": {
+        "observations": 4,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "pass",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": []
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.i5-one-outcome",
+      "title": "At most one accepted terminal outcome per assignment",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "observations": 0,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "not_exercised",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": [
+        "not exercised in this run: nothing to examine"
+      ]
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.i6-bounded-counters",
+      "title": "attempts <= max(max_attempts, 1) and losses <= 5",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "observations": 0,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "not_exercised",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": [
+        "not exercised in this run: nothing to examine"
+      ]
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.i7-no-requeue-after-cancel",
+      "title": "A cancelled job is never assigned again",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "observations": 0,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "not_exercised",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": [
+        "not exercised in this run: nothing to examine"
+      ]
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.i8-acks-follow-commits",
+      "title": "Submitted and the cancel Ok imply their commits",
+      "kind": "observed",
+      "verdict": "pass",
+      "measurements": {
+        "observations": 1,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "pass",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": []
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.i9-durable-outcomes-survive",
+      "title": "After a restart, with no committed transaction lost and no batch failed, a job that was durable keeps its outcomes",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "observations": 0,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "not_exercised",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": [
+        "not exercised in this run: nothing to examine"
+      ]
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.i10-fenced-publication",
+      "title": "job: pins name only accepted successful leases; no candidate: pin survives reconciliation",
+      "kind": "observed",
+      "verdict": "pass",
+      "measurements": {
+        "observations": 1,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "pass",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": []
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.i11-no-late-candidates",
+      "title": "An ended lease adds no new candidate pins",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "observations": 0,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "not_exercised",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": [
+        "not exercised in this run: nothing to examine"
+      ]
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.h1-durable-on-disk",
+      "title": "A job flagged durable has its statuses on disk",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "observations": 0,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "hypothesis",
+        "chronos_status": "not_exercised",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": [
+        "a hypothesis about the modeled code (not_exercised); it gives no verdict, bound its violations in a policy"
+      ]
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.h2-published-matches-record",
+      "title": "Each published output is its task's recorded result, one per task",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "observations": 0,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "hypothesis",
+        "chronos_status": "not_exercised",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": [
+        "a hypothesis about the modeled code (not_exercised); it gives no verdict, bound its violations in a policy"
+      ]
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.h3-acknowledged-survives-restart",
+      "title": "What was acknowledged or flagged durable survives every restart, power losses included; epochs and job ids are not reused",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "observations": 2,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "hypothesis",
+        "chronos_status": "pass",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": [
+        "a hypothesis about the modeled code (pass); it gives no verdict, bound its violations in a policy"
+      ]
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.h4-no-orphans",
+      "title": "No task process outlives its worker",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "observations": 0,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "hypothesis",
+        "chronos_status": "not_exercised",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": [
+        "a hypothesis about the modeled code (not_exercised); it gives no verdict, bound its violations in a policy"
+      ]
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.s1-replicas-stay-up",
+      "title": "A service replica never ends Succeeded or Failed, is Cancelled only with its service, and a lost replica is placed again while a worker has room",
+      "kind": "observed",
+      "verdict": "pass",
+      "measurements": {
+        "observations": 2,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "pass",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": []
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.s2-restart-backoff",
+      "title": "A replica that exits is placed again no sooner than its restart backoff and, while a worker has room, within one housekeeping period after it",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "observations": 0,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "not_exercised",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": [
+        "not exercised in this run: nothing to examine"
+      ]
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.s3-endpoints-ready",
+      "title": "A service's endpoints are exactly its held, running replicas whose last accepted report is Ready",
+      "kind": "observed",
+      "verdict": "pass",
+      "measurements": {
+        "observations": 6,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "pass",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": []
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.s4-fenced-reports",
+      "title": "A replica's health report changes state only from the worker holding its exact lease",
+      "kind": "observed",
+      "verdict": "pass",
+      "measurements": {
+        "observations": 4,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "pass",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": []
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.s5-health-kills",
+      "title": "A replica's health reports and its kill follow its probes: Starting, Ready after a pass, Unhealthy after a failure while Ready, killed after threshold failures in a row",
+      "kind": "observed",
+      "verdict": "pass",
+      "measurements": {
+        "observations": 4,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "pass",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": []
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.s6-cancel-stops-service",
+      "title": "A cancelled service is never placed again, every replica it held ends, and its endpoints are empty",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "observations": 0,
+        "violations": 0
+      },
+      "attributes": {
+        "chronos_kind": "invariant",
+        "chronos_status": "not_exercised",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": [
+        "not exercised in this run: nothing to examine"
+      ]
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.s8-restarts-counted",
+      "title": "A service's restarts count every time one of its replicas stopped and had to run again (exits, lost workers, coordinator restarts)",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "observations": 6,
+        "violations": 3
+      },
+      "attributes": {
+        "chronos_kind": "hypothesis",
+        "chronos_status": "fail",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json",
+        "e6-2-coordinator-restart-s1-trace.jsonl"
+      ],
+      "reasons": [
+        "a hypothesis about the modeled code (fail); it gives no verdict, bound its violations in a policy",
+        "counterexample: t=140 n1: service 1 shows restarts 0 after 0 exits, 0 replicas lost with their worker, and 2 stopped by coordinator restarts",
+        "counterexample: t=174 n1: service 1 shows restarts 0 after 0 exits, 0 replicas lost with their worker, and 2 stopped by coordinator restarts",
+        "counterexample: t=174 n1: service 1 shows restarts 0 after 0 exits, 0 replicas lost with their worker, and 2 stopped by coordinator restarts"
+      ]
+    },
+    {
+      "id": "chronos.e6-2-coordinator-restart-s1.measurements",
+      "title": "What the run measured (no verdict)",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "runs_started": 4,
+        "tasks_run": 2,
+        "reruns": 2,
+        "overlap_ticks": 0,
+        "longest_overlap_ticks": 0,
+        "overlapping_tasks": 0,
+        "orphaned_runs": 0,
+        "results_lost_to_restarts": 0,
+        "restarts": 1,
+        "services": 1,
+        "replica_runs": 4,
+        "replica_exits": 0,
+        "replica_losses": 0,
+        "replicas_stopped_by_restarts": 2,
+        "replica_restarts": 2,
+        "reported_restarts": 0,
+        "health_kills": 0
+      },
+      "attributes": {
+        "chronos_kind": "measurements",
+        "chronos_status": "measured",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0-rc.3+m2",
+        "model_source": "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "coordinator-crash-recover",
+        "scenario_sha256": "7715846ec564051ad0cf01f5e8ba22c75795224a50b0119d6ca049cdc42f9b0c",
+        "seed": "1",
+        "source_revision": "8694d2c787c7331ac277dda3a0bf0d1f3bc75c51",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (8694d2c787c7331ac277dda3a0bf0d1f3bc75c51)",
+        "trace_lines": "1654",
+        "trace_sha256": "036f58bb3a65d40ce39852527f94128ba37c6e0daf6ea605a75209331526ef48",
+        "unit": "ticks of 250 ms of simulated time"
+      },
+      "evidence": [
+        "e6-2-coordinator-restart-s1-invariants.json"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "chronos-evidence",
+      "path": "e6-2-coordinator-restart-s1-scenario-evidence.json",
+      "digest": "sha256:a3be71e9921bcf62aecec7ace45c75755fda892d2593c1ee0cc9cef50e5e933b"
+    },
+    {
+      "kind": "chronos-invariants",
+      "path": "e6-2-coordinator-restart-s1-invariants.json",
+      "digest": "sha256:9b3b3419a1a31b2d07c0a240ca84cf0f32c6b8f8dbc9f32dd4ce6c4fe46ec499"
+    },
+    {
+      "kind": "chronos-trace-json",
+      "path": "e6-2-coordinator-restart-s1-trace.jsonl",
+      "digest": "sha256:7285c0683077f4e9c25f0976a592fdd1729082c11aabfb240d51ba3851bf42bb"
+    }
+  ],
+  "limitations": [
+    "One finite seeded run of a simulation: evidence about this run, not a proof for all runs.",
+    "The model is a reading of ComputeMesh 1.2.1's source, not its code; a failure here is a reason to read and test the real code, not a finding about it.",
+    "Simplified: every task takes one slot; memory, GPUs, tags, dependencies, client retries, tokens, TLS, and job garbage collection are not modeled.",
+    "Sessions are a TCP-like abstraction (ordered, retransmitted, reset); process deaths reach peers as modeled EOFs and refusals.",
+    "A not_exercised check had nothing to examine in this run; it is not a pass. A hypothesis is reported but does not decide the verdict.",
+    "Times are ticks of 250 ms of simulated time; nothing here was measured on hardware.",
+    "Services as read from 1.3.0-rc.3 (ADR-0053 E4): a probe's outcome at each check is a scheduled fault, not an HTTP or TCP probe, and it answers at once; an endpoint is a lease, not an address and port; a replica's command is not run.",
+    "Every check is a simulated result of Chronos's own code, observed in one seeded run: not a proof, not formal evidence, and not a measurement on hardware.",
+    "Unsealed: Chronos never seals or signs a report. CodeProof grades it unverified until a holder of an evidence key seals it, and a policy that requires signed evidence blocks it."
+  ]
+}
+

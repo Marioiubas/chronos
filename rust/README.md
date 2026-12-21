@@ -132,6 +132,10 @@ rust/target/release/chronos contract build/m/computemesh-worker-crash-scenario-e
 rust/target/release/chronos contract-check build/k build/k-run             # 0 met, 1 not met, 2 refused
 ```
 
+`expect=exercised checks=ID,...` ([ADR-0054](../docs/05-decisions/0054-computemesh-rc3-model-revision-2.md)) saves a
+contract on checks that were exercised and held: it is met while each still has observations and holds. It guards a
+fix whose old fault was a check that never ran, where there is no counterexample to keep.
+
 `accept` reads verified `scenario` bundles and writes CodeProof acceptance reports, schema `1.0.0`
 ([ADR-0048](../docs/05-decisions/0048-codeproof-acceptance-reports.md), `src/acceptance/`). Every check is
 `observed`; nothing is sealed, signed, or `formal`, so CodeProof grades the reports `unverified`. `at=TIME` fixes
@@ -180,6 +184,10 @@ local build of `intelos`. The views that would draw them are specified in
 rust/target/release/chronos predict rust/differential/worker-kill.json build/p runs=20   # what the model allows
 rust/target/release/chronos compare build/p/worker-kill-prediction.json OBSERVATION.json build/c   # one verdict per property
 ```
+
+`model=NAME` reads the scenario under another revision of its model with the same source, such as
+`computemesh-1.3.0-rc.3+m2` for an rc.3 file ([ADR-0054](../docs/05-decisions/0054-computemesh-rc3-model-revision-2.md)):
+the prediction keeps the file and its SHA-256, so the real runs that realized it still compare.
 
 `predict` sweeps a ComputeMesh scenario over `runs` seeds and writes a `chronos-prediction/1` file
 ([ADR-0052](../docs/05-decisions/0052-computemesh-real-system-differential.md), `src/differential/`). The file holds:

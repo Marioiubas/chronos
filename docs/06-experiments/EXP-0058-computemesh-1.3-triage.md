@@ -131,7 +131,11 @@ in E5's 280 Linux runs, nor in L1. It was
   `4dee6b2`. E6-4 was first taken for a candidate defect, and the standalone
   test showed it was not.
 - **One model error is recorded (E6-2), not fixed.** Kind 1 needs a new model
-  version, an ADR and a contract.
+  version, an ADR and a contract. *Later (2026-12-21):* it was fixed under
+  `computemesh-1.3.0-rc.3+m2`
+  ([ADR-0054](../05-decisions/0054-computemesh-rc3-model-revision-2.md),
+  [EXP-0059](EXP-0059-computemesh-rc3-m2.md)). This triage is left as it was
+  run.
 - **One under-specified prediction is recorded (E6-1).** Its widening needs an
   ADR, because the sweep is defined to vary the seed only.
 - **Two documentation divergences go to the owner (E6-6, E6-7).**

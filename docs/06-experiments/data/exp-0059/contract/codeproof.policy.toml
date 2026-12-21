@@ -1,0 +1,13 @@
+# chronos-contract/1 rules for e6-2-coordinator-restart-s1 (ADR-0048), expect=exercised. Pin this file by its digest in CodeProof's
+# pipeline; it belongs there, not with the change it judges. Evidence: NAME-contract-acceptance.json from contract-check.
+[policy]
+name = "chronos-contract-e6-2-coordinator-restart-s1"
+version = "1"
+subjects = ["software"]
+on_inconclusive = "block"
+
+[[rules]]
+id = "chronos.contract.e6-2-coordinator-restart-s1.s1-replicas-stay-up.exercised"
+description = "This check must stay exercised and hold (it was observed 2 times with no violation)"
+checks = "chronos.contract.e6-2-coordinator-restart-s1.s1-replicas-stay-up.exercised"
+kinds = ["observed"]

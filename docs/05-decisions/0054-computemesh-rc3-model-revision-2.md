@@ -1,7 +1,7 @@
 ---
 title: "ADR-0054 — Model revision 2 of ComputeMesh 1.3.0-rc.3: s1 at a coordinator restart (E6-2)"
 type: adr
-status: proposed
+status: accepted
 created: 2026-12-21
 updated: 2026-12-21
 tags: [chronos]
@@ -9,13 +9,22 @@ tags: [chronos]
 
 # ADR-0054 — Model revision 2 of ComputeMesh 1.3.0-rc.3: s1 at a coordinator restart (E6-2)
 
-**Status: proposed.** It is a draft for the owner. Nothing in it is built yet.
-Accepting it would authorize:
+**Status: accepted** on 2026-12-21. The owner said "Build ADR-0054", and that
+is taken as accepting the draft as written:
+
+- question 1: the name `+m2`;
+- question 2: the `exercised` mode inside `chronos-contract/1`.
+
+Question 3, the harness's criterion, stays open. Built and validated; see
+[As built](#as-built-2026-12-21) and
+[EXP-0059](../06-experiments/EXP-0059-computemesh-rc3-m2.md).
+
+Accepting it authorized:
 
 - the Chronos changes below, on the development branch;
 - one new `contract` mode.
 
-It would authorize nothing in ComputeMesh, CodeProof, IntelligenceOS or any
+It authorized nothing in ComputeMesh, CodeProof, IntelligenceOS or any
 acceptance pin.
 
 ## Context
@@ -168,7 +177,9 @@ never runs.
 **The new mode.** This ADR proposes a third mode, `expect=exercised`:
 
 - **`contract`** saves one only for a check that has at least one observation
-  and no violations in the bundle. Anything else is refused, with exit 2.
+  and no violations in the bundle. Anything else is refused. As built, the
+  refusal exits 1, like `contract`'s other refusals; see
+  [As built](#as-built-2026-12-21).
 - **`contract-check`** passes when the run's check has at least one observation
   and passes:
   - an invariant must pass;
@@ -218,6 +229,55 @@ it.
     verdict changed.
 - **Where it is recorded:** a new experiment note (EXP-0059) holds the m1 and m2
   diff, the comparisons and the contract check.
+
+## As built (2026-12-21)
+
+**Code, at Chronos `8694d2c`:**
+
+- `Version::V1_3_0Rc3M2`, named `computemesh-1.3.0-rc.3+m2`, with
+  `MODEL_RC3_SOURCE`. Services are taken by both rc.3 readings.
+- `service_check::check` takes the version. Under m2:
+  - an `Epoch` after the first turns each live lease of a service that is not
+    cancelled into one s1 observation and a restart with no deadline;
+  - a `WorkerAdded` that leaves a free slot gives those restarts the deadline
+    `t + HOUSEKEEPING`;
+  - `RestoredJob` statuses go through `status_rule`.
+- `contract` and `contract-check` take `expect=exercised`; `checks=` is
+  required.
+
+**Two corrections to the draft:**
+
+1. **`compare` checks the scenario file's SHA-256, not only the revision.** So
+   §1's claim that m2 predictions "compare with the E5 observations as they
+   are" was true only if the scenario file is unchanged. An m2 copy of a file
+   (with `model` changed) has another digest, and `compare` refuses it.
+   - **Built instead:** `predict FILE DIR model=NAME` reads an rc.3 file under
+     m2 and keeps the file, and its SHA-256, in the prediction.
+   - **The rule for `NAME`:** it must be a model with the same source as the
+     file's model. `computemesh-1.2.1` and unknown names are refused.
+   - **The record:** the bundle's identity records the `model`.
+2. **The refusal exits 1, not 2.** `contract` reports every refusal as an
+   error, exit 1. Only `contract-check` distinguishes "refused" (exit 2) from
+   "not met" (exit 1). The draft's "exit 2" was wrong; the behaviour follows the
+   existing command.
+
+**The contract.** It is named `e6-2-coordinator-restart-s1`: an m2 copy of the
+scenario renamed to that name. It is saved in
+`docs/06-experiments/data/exp-0059/contract/`.
+
+**Validation results**, all simulated
+([EXP-0059](../06-experiments/EXP-0059-computemesh-rc3-m2.md)):
+
+- **The predictions.** m2 differs from m1 only in the `model` line, and in
+  `replica-coordinator-restart`'s s1, which goes from `not_exercised` to holds
+  in 20 of 20 runs.
+- **The comparisons.** Re-comparing E5's local, CI and macOS observations
+  changes exactly 30 rows: s1 `discrepancy` → `agree` on coordinator-restart.
+  Nothing else changes.
+- **The contract.** It is met (2 observations, 0 violations). The same
+  scenario under m1 is refused (0 observations).
+- **The tests.** `cargo test --release` passes (668 + 82 parity), and clippy is
+  clean.
 
 ## Alternatives
 
@@ -284,15 +344,14 @@ throughout.
 
 ## Validation
 
-There is no evidence yet; nothing is built. Validation is §5. Results go to
-EXP-0059 with:
-
-- the actual commands;
-- the JDK, Rust and OS versions;
-- the source revision;
-- pass, fail and `not run` stated honestly.
+§5's checks were run; the results are in
+[EXP-0059](../06-experiments/EXP-0059-computemesh-rc3-m2.md) and summarised in
+[As built](#as-built-2026-12-21).
 
 ## Questions for the owner
+
+Questions 1 and 2 were answered by "Build ADR-0054" (the draft as written).
+Question 3 is open.
 
 1. **The name.** Is `computemesh-1.3.0-rc.3+m2` acceptable for a model revision
    of an unchanged target? An alternative is `computemesh-1.3.0-rc.3-model2`.
