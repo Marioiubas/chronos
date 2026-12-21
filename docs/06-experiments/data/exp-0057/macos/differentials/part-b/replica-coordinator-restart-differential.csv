@@ -1,0 +1,172 @@
+# chronos-results/1 experiment=replica-coordinator-restart runs=5 revision=104d7200498f67741195c179f540ea3034ab92b5 tree=clean sources=8dfd54f0f076fe10658ce665d68d424e0cf803d0856da5e11a9edb8b009ddbb5 rust=1.100.1
+observation,run,property,kind,predicted,observed,verdict
+replica-coordinator-restart-observed,1,outcome,outcome,1:RR,1:RR,agree
+replica-coordinator-restart-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,1,i5-one-outcome,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,1,i6-bounded-counters,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-coordinator-restart-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,1,s1-replicas-stay-up,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",pass,discrepancy
+replica-coordinator-restart-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-coordinator-restart-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,1,s8-restarts-counted,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+replica-coordinator-restart-observed,1,exit-code,exit-code,job 1: unfinished,job 1: -,not_observable
+replica-coordinator-restart-observed,1,orphaned_runs,measurement,0..0,0,agree
+replica-coordinator-restart-observed,1,overlapping_tasks,measurement,0..0,0,agree
+replica-coordinator-restart-observed,1,replica_restarts,measurement,2..2,2,agree
+replica-coordinator-restart-observed,1,replica_runs,measurement,4..4,4,agree
+replica-coordinator-restart-observed,1,reported_restarts,measurement,0..0,0,agree
+replica-coordinator-restart-observed,1,reruns,measurement,2..2,2,agree
+replica-coordinator-restart-observed,1,restarts,measurement,1..1,1,agree
+replica-coordinator-restart-observed,1,runs_started,measurement,4..4,4,agree
+replica-coordinator-restart-observed,1,services,measurement,1..1,1,agree
+replica-coordinator-restart-observed,1,tasks_run,measurement,2..2,2,agree
+replica-coordinator-restart-observed,2,outcome,outcome,1:RR,1:RR,agree
+replica-coordinator-restart-observed,2,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,2,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,2,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,2,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,2,i5-one-outcome,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,2,i6-bounded-counters,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,2,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,2,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,2,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,2,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,2,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,2,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,2,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,2,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-coordinator-restart-observed,2,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,2,s1-replicas-stay-up,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",pass,discrepancy
+replica-coordinator-restart-observed,2,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,2,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-coordinator-restart-observed,2,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,2,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,2,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,2,s8-restarts-counted,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+replica-coordinator-restart-observed,2,exit-code,exit-code,job 1: unfinished,job 1: -,not_observable
+replica-coordinator-restart-observed,2,orphaned_runs,measurement,0..0,0,agree
+replica-coordinator-restart-observed,2,overlapping_tasks,measurement,0..0,0,agree
+replica-coordinator-restart-observed,2,replica_restarts,measurement,2..2,2,agree
+replica-coordinator-restart-observed,2,replica_runs,measurement,4..4,4,agree
+replica-coordinator-restart-observed,2,reported_restarts,measurement,0..0,0,agree
+replica-coordinator-restart-observed,2,reruns,measurement,2..2,2,agree
+replica-coordinator-restart-observed,2,restarts,measurement,1..1,1,agree
+replica-coordinator-restart-observed,2,runs_started,measurement,4..4,4,agree
+replica-coordinator-restart-observed,2,services,measurement,1..1,1,agree
+replica-coordinator-restart-observed,2,tasks_run,measurement,2..2,2,agree
+replica-coordinator-restart-observed,3,outcome,outcome,1:RR,1:RR,agree
+replica-coordinator-restart-observed,3,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,3,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,3,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,3,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,3,i5-one-outcome,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,3,i6-bounded-counters,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,3,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,3,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,3,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,3,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,3,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,3,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,3,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,3,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-coordinator-restart-observed,3,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,3,s1-replicas-stay-up,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",pass,discrepancy
+replica-coordinator-restart-observed,3,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,3,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-coordinator-restart-observed,3,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,3,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,3,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,3,s8-restarts-counted,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+replica-coordinator-restart-observed,3,exit-code,exit-code,job 1: unfinished,job 1: -,not_observable
+replica-coordinator-restart-observed,3,orphaned_runs,measurement,0..0,0,agree
+replica-coordinator-restart-observed,3,overlapping_tasks,measurement,0..0,0,agree
+replica-coordinator-restart-observed,3,replica_restarts,measurement,2..2,2,agree
+replica-coordinator-restart-observed,3,replica_runs,measurement,4..4,4,agree
+replica-coordinator-restart-observed,3,reported_restarts,measurement,0..0,0,agree
+replica-coordinator-restart-observed,3,reruns,measurement,2..2,2,agree
+replica-coordinator-restart-observed,3,restarts,measurement,1..1,1,agree
+replica-coordinator-restart-observed,3,runs_started,measurement,4..4,4,agree
+replica-coordinator-restart-observed,3,services,measurement,1..1,1,agree
+replica-coordinator-restart-observed,3,tasks_run,measurement,2..2,2,agree
+replica-coordinator-restart-observed,4,outcome,outcome,1:RR,1:RR,agree
+replica-coordinator-restart-observed,4,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,4,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,4,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,4,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,4,i5-one-outcome,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,4,i6-bounded-counters,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,4,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,4,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,4,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,4,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,4,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,4,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,4,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,4,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-coordinator-restart-observed,4,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,4,s1-replicas-stay-up,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",pass,discrepancy
+replica-coordinator-restart-observed,4,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,4,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-coordinator-restart-observed,4,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,4,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,4,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,4,s8-restarts-counted,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+replica-coordinator-restart-observed,4,exit-code,exit-code,job 1: unfinished,job 1: -,not_observable
+replica-coordinator-restart-observed,4,orphaned_runs,measurement,0..0,0,agree
+replica-coordinator-restart-observed,4,overlapping_tasks,measurement,0..0,0,agree
+replica-coordinator-restart-observed,4,replica_restarts,measurement,2..2,2,agree
+replica-coordinator-restart-observed,4,replica_runs,measurement,4..4,4,agree
+replica-coordinator-restart-observed,4,reported_restarts,measurement,0..0,0,agree
+replica-coordinator-restart-observed,4,reruns,measurement,2..2,2,agree
+replica-coordinator-restart-observed,4,restarts,measurement,1..1,1,agree
+replica-coordinator-restart-observed,4,runs_started,measurement,4..4,4,agree
+replica-coordinator-restart-observed,4,services,measurement,1..1,1,agree
+replica-coordinator-restart-observed,4,tasks_run,measurement,2..2,2,agree
+replica-coordinator-restart-observed,5,outcome,outcome,1:RR,1:RR,agree
+replica-coordinator-restart-observed,5,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,5,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,5,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,5,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,5,i5-one-outcome,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,5,i6-bounded-counters,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,5,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,5,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,5,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,5,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,5,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,5,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,5,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,5,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-coordinator-restart-observed,5,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,5,s1-replicas-stay-up,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",pass,discrepancy
+replica-coordinator-restart-observed,5,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,5,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-coordinator-restart-observed,5,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,5,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-coordinator-restart-observed,5,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-coordinator-restart-observed,5,s8-restarts-counted,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+replica-coordinator-restart-observed,5,exit-code,exit-code,job 1: unfinished,job 1: -,not_observable
+replica-coordinator-restart-observed,5,orphaned_runs,measurement,0..0,0,agree
+replica-coordinator-restart-observed,5,overlapping_tasks,measurement,0..0,0,agree
+replica-coordinator-restart-observed,5,replica_restarts,measurement,2..2,2,agree
+replica-coordinator-restart-observed,5,replica_runs,measurement,4..4,4,agree
+replica-coordinator-restart-observed,5,reported_restarts,measurement,0..0,0,agree
+replica-coordinator-restart-observed,5,reruns,measurement,2..2,2,agree
+replica-coordinator-restart-observed,5,restarts,measurement,1..1,1,agree
+replica-coordinator-restart-observed,5,runs_started,measurement,4..4,4,agree
+replica-coordinator-restart-observed,5,services,measurement,1..1,1,agree
+replica-coordinator-restart-observed,5,tasks_run,measurement,2..2,2,agree

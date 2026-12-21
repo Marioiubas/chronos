@@ -1,0 +1,852 @@
+{
+  "evidence_class": "implementation test (ComputeMesh, local host)",
+  "harness": {
+    "name": "computemesh tests/differential",
+    "revision": "ab4f82b0228af7f9fec2bf48cdd4f702fde9df5c"
+  },
+  "injected": [
+    "workload: 1 tasks of 400-400 ticks submitted at tick 5 to 1 worker processes of 1 slots",
+    "SIGKILL of the cmesh worker process n2 at tick 40",
+    "cmesh worker n2 started again with its name and state directory at tick 45",
+    "SIGKILL of the cmesh worker process n2 at tick 120",
+    "cmesh worker n2 started again with its name and state directory at tick 125",
+    "SIGKILL of the cmesh worker process n2 at tick 200",
+    "cmesh worker n2 started again with its name and state directory at tick 205",
+    "SIGKILL of the cmesh worker process n2 at tick 280",
+    "cmesh worker n2 started again with its name and state directory at tick 285",
+    "SIGKILL of the cmesh worker process n2 at tick 360",
+    "cmesh worker n2 started again with its name and state directory at tick 365"
+  ],
+  "name": "worker-loss-bound-observed",
+  "runs": [
+    {
+      "exit_codes": {
+        "1": 2
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 5,
+        "overlapping_tasks": 1,
+        "reruns": 4,
+        "restarts": 0,
+        "runs_started": 5,
+        "tasks_run": 1
+      },
+      "outcome": "1:F",
+      "properties": {
+        "h2-published-matches-record": "not_exercised",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 1
+    },
+    {
+      "exit_codes": {
+        "1": 2
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 5,
+        "overlapping_tasks": 1,
+        "reruns": 4,
+        "restarts": 0,
+        "runs_started": 5,
+        "tasks_run": 1
+      },
+      "outcome": "1:F",
+      "properties": {
+        "h2-published-matches-record": "not_exercised",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 2
+    },
+    {
+      "exit_codes": {
+        "1": 2
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 5,
+        "overlapping_tasks": 1,
+        "reruns": 4,
+        "restarts": 0,
+        "runs_started": 5,
+        "tasks_run": 1
+      },
+      "outcome": "1:F",
+      "properties": {
+        "h2-published-matches-record": "not_exercised",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 3
+    },
+    {
+      "exit_codes": {
+        "1": 2
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 5,
+        "overlapping_tasks": 1,
+        "reruns": 4,
+        "restarts": 0,
+        "runs_started": 5,
+        "tasks_run": 1
+      },
+      "outcome": "1:F",
+      "properties": {
+        "h2-published-matches-record": "not_exercised",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 4
+    },
+    {
+      "exit_codes": {
+        "1": 2
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 5,
+        "overlapping_tasks": 1,
+        "reruns": 4,
+        "restarts": 0,
+        "runs_started": 5,
+        "tasks_run": 1
+      },
+      "outcome": "1:F",
+      "properties": {
+        "h2-published-matches-record": "not_exercised",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 5
+    }
+  ],
+  "scenario": {
+    "file": "worker-loss-bound.json",
+    "sha256": "dbc88753780e354d124396f2e7b5500331e73a8768293d110063f3d5b63fdd08"
+  },
+  "schema": "chronos-observation/2",
+  "system": {
+    "name": "computemesh",
+    "revision": "101532e42e9cbb011858aa4f836abb805122bd1b"
+  },
+  "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction), the ones the model reads in ticks",
+  "volatile": {
+    "runs": [
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 171543,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 1,
+            "tick": 40
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 1,
+            "tick": 45
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 2,
+            "tick": 120
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 2,
+            "tick": 125
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 3,
+            "tick": 200
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 3,
+            "tick": 205
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 4,
+            "tick": 280
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 4,
+            "tick": 285
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 5,
+            "tick": 360
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 5,
+            "tick": 365
+          }
+        ],
+        "fetch": "",
+        "finished": true,
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "job_state": "failed",
+        "join_order": [
+          "n2"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 1,
+        "submitted_ms_after_tick0": 1261,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1357,
+              101234
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              11442,
+              111206
+            ]
+          },
+          {
+            "attempt": 3,
+            "index": 1,
+            "seen_ms": [
+              31385,
+              131298
+            ]
+          },
+          {
+            "attempt": 4,
+            "index": 1,
+            "seen_ms": [
+              51545,
+              151284
+            ]
+          },
+          {
+            "attempt": 5,
+            "index": 1,
+            "seen_ms": [
+              71384,
+              171262
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 1,
+            "recorded_attempt": null,
+            "status": "failed"
+          }
+        ],
+        "wait": {
+          "exit_code": 2,
+          "state": "failed"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 171356,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 0,
+            "live_task_processes_before": 1,
+            "tick": 40
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 1,
+            "tick": 45
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 2,
+            "tick": 120
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 0,
+            "live_task_processes_before": 2,
+            "tick": 125
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 0,
+            "live_task_processes_before": 3,
+            "tick": 200
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 3,
+            "tick": 205
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 4,
+            "tick": 280
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 285
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 5,
+            "tick": 360
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 5,
+            "tick": 365
+          }
+        ],
+        "fetch": "",
+        "finished": true,
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "job_state": "failed",
+        "join_order": [
+          "n2"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 2,
+        "submitted_ms_after_tick0": 1258,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1355,
+              101150
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              11381,
+              111299
+            ]
+          },
+          {
+            "attempt": 3,
+            "index": 1,
+            "seen_ms": [
+              31329,
+              131222
+            ]
+          },
+          {
+            "attempt": 4,
+            "index": 1,
+            "seen_ms": [
+              51380,
+              151195
+            ]
+          },
+          {
+            "attempt": 5,
+            "index": 1,
+            "seen_ms": [
+              71363,
+              171200
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 1,
+            "recorded_attempt": null,
+            "status": "failed"
+          }
+        ],
+        "wait": {
+          "exit_code": 2,
+          "state": "failed"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 171469,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 1,
+            "tick": 40
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 1,
+            "tick": 45
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 2,
+            "tick": 120
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 2,
+            "tick": 125
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 9,
+            "live_task_processes_before": 3,
+            "tick": 200
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 3,
+            "tick": 205
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 0,
+            "live_task_processes_before": 4,
+            "tick": 280
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 3,
+            "live_task_processes_before": 4,
+            "tick": 285
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 5,
+            "tick": 360
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 5,
+            "tick": 365
+          }
+        ],
+        "fetch": "",
+        "finished": true,
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "job_state": "failed",
+        "join_order": [
+          "n2"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 3,
+        "submitted_ms_after_tick0": 1258,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1351,
+              101261
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              11384,
+              111299
+            ]
+          },
+          {
+            "attempt": 3,
+            "index": 1,
+            "seen_ms": [
+              31380,
+              131192
+            ]
+          },
+          {
+            "attempt": 4,
+            "index": 1,
+            "seen_ms": [
+              51388,
+              151234
+            ]
+          },
+          {
+            "attempt": 5,
+            "index": 1,
+            "seen_ms": [
+              71377,
+              171313
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 1,
+            "recorded_attempt": null,
+            "status": "failed"
+          }
+        ],
+        "wait": {
+          "exit_code": 2,
+          "state": "failed"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 171532,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 1,
+            "tick": 40
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 1,
+            "tick": 45
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 2,
+            "tick": 120
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 2,
+            "tick": 125
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 3,
+            "tick": 200
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 3,
+            "tick": 205
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 4,
+            "tick": 280
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 285
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 5,
+            "tick": 360
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 5,
+            "tick": 365
+          }
+        ],
+        "fetch": "",
+        "finished": true,
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "job_state": "failed",
+        "join_order": [
+          "n2"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 4,
+        "submitted_ms_after_tick0": 1262,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1270,
+              101169
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              11378,
+              111209
+            ]
+          },
+          {
+            "attempt": 3,
+            "index": 1,
+            "seen_ms": [
+              31386,
+              131275
+            ]
+          },
+          {
+            "attempt": 4,
+            "index": 1,
+            "seen_ms": [
+              51353,
+              151255
+            ]
+          },
+          {
+            "attempt": 5,
+            "index": 1,
+            "seen_ms": [
+              71353,
+              171252
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 1,
+            "recorded_attempt": null,
+            "status": "failed"
+          }
+        ],
+        "wait": {
+          "exit_code": 2,
+          "state": "failed"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 171468,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 1,
+            "tick": 40
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 1,
+            "tick": 45
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 2,
+            "tick": 120
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 2,
+            "tick": 125
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 3,
+            "tick": 200
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 3,
+            "tick": 205
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 280
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 4,
+            "tick": 285
+          },
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 5,
+            "tick": 360
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 5,
+            "tick": 365
+          }
+        ],
+        "fetch": "",
+        "finished": true,
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "job_state": "failed",
+        "join_order": [
+          "n2"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 5,
+        "submitted_ms_after_tick0": 1262,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1352,
+              101169
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 1,
+            "seen_ms": [
+              11432,
+              111314
+            ]
+          },
+          {
+            "attempt": 3,
+            "index": 1,
+            "seen_ms": [
+              31399,
+              131198
+            ]
+          },
+          {
+            "attempt": 4,
+            "index": 1,
+            "seen_ms": [
+              51332,
+              151275
+            ]
+          },
+          {
+            "attempt": 5,
+            "index": 1,
+            "seen_ms": [
+              71440,
+              171308
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": null,
+            "index": 1,
+            "recorded_attempt": null,
+            "status": "failed"
+          }
+        ],
+        "wait": {
+          "exit_code": 2,
+          "state": "failed"
+        }
+      }
+    ]
+  }
+}

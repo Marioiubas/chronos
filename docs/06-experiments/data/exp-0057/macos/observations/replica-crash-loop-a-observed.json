@@ -1,0 +1,1252 @@
+{
+  "evidence_class": "implementation test (ComputeMesh, local host)",
+  "harness": {
+    "name": "computemesh tests/differential",
+    "revision": "ab4f82b0228af7f9fec2bf48cdd4f702fde9df5c"
+  },
+  "injected": [
+    "workload: cmesh service run of 1 replicas (each exits with code 1 after 500 ms, --max-backoff 30, no health check) at tick 5 on 2 worker processes of 2 slots"
+  ],
+  "name": "replica-crash-loop-observed",
+  "runs": [
+    {
+      "exit_codes": {
+        "1": null
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 0,
+        "replica_restarts": 9,
+        "replica_runs": 9,
+        "reported_restarts": 9,
+        "reruns": 8,
+        "restarts": 0,
+        "runs_started": 9,
+        "services": 1,
+        "tasks_run": 1
+      },
+      "outcome": "1:P",
+      "properties": {
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i7-no-requeue-after-cancel": "not_exercised",
+        "s1-replicas-stay-up": "pass",
+        "s2-restart-backoff": "pass",
+        "s3-endpoints-ready": "pass",
+        "s6-cancel-stops-service": "not_exercised",
+        "s8-restarts-counted": "pass"
+      },
+      "run": 1
+    },
+    {
+      "exit_codes": {
+        "1": null
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 0,
+        "replica_restarts": 9,
+        "replica_runs": 9,
+        "reported_restarts": 9,
+        "reruns": 8,
+        "restarts": 0,
+        "runs_started": 9,
+        "services": 1,
+        "tasks_run": 1
+      },
+      "outcome": "1:P",
+      "properties": {
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i7-no-requeue-after-cancel": "not_exercised",
+        "s1-replicas-stay-up": "pass",
+        "s2-restart-backoff": "pass",
+        "s3-endpoints-ready": "pass",
+        "s6-cancel-stops-service": "not_exercised",
+        "s8-restarts-counted": "pass"
+      },
+      "run": 2
+    },
+    {
+      "exit_codes": {
+        "1": null
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 0,
+        "replica_restarts": 9,
+        "replica_runs": 9,
+        "reported_restarts": 9,
+        "reruns": 8,
+        "restarts": 0,
+        "runs_started": 9,
+        "services": 1,
+        "tasks_run": 1
+      },
+      "outcome": "1:P",
+      "properties": {
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i7-no-requeue-after-cancel": "not_exercised",
+        "s1-replicas-stay-up": "pass",
+        "s2-restart-backoff": "pass",
+        "s3-endpoints-ready": "pass",
+        "s6-cancel-stops-service": "not_exercised",
+        "s8-restarts-counted": "pass"
+      },
+      "run": 3
+    },
+    {
+      "exit_codes": {
+        "1": null
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 0,
+        "replica_restarts": 9,
+        "replica_runs": 9,
+        "reported_restarts": 9,
+        "reruns": 8,
+        "restarts": 0,
+        "runs_started": 9,
+        "services": 1,
+        "tasks_run": 1
+      },
+      "outcome": "1:P",
+      "properties": {
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i7-no-requeue-after-cancel": "not_exercised",
+        "s1-replicas-stay-up": "pass",
+        "s2-restart-backoff": "pass",
+        "s3-endpoints-ready": "pass",
+        "s6-cancel-stops-service": "not_exercised",
+        "s8-restarts-counted": "pass"
+      },
+      "run": 4
+    },
+    {
+      "exit_codes": {
+        "1": null
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 0,
+        "overlapping_tasks": 0,
+        "replica_restarts": 9,
+        "replica_runs": 9,
+        "reported_restarts": 9,
+        "reruns": 8,
+        "restarts": 0,
+        "runs_started": 9,
+        "services": 1,
+        "tasks_run": 1
+      },
+      "outcome": "1:P",
+      "properties": {
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "not_exercised",
+        "i7-no-requeue-after-cancel": "not_exercised",
+        "s1-replicas-stay-up": "pass",
+        "s2-restart-backoff": "pass",
+        "s3-endpoints-ready": "pass",
+        "s6-cancel-stops-service": "not_exercised",
+        "s8-restarts-counted": "pass"
+      },
+      "run": 5
+    }
+  ],
+  "scenario": {
+    "file": "replica-crash-loop.json",
+    "sha256": "f078a2030be2b06fb1662c8d62789ca42d31b1030a3e249948fcf29b0e2a4e98"
+  },
+  "schema": "chronos-observation/2",
+  "system": {
+    "name": "computemesh",
+    "revision": "101532e42e9cbb011858aa4f836abb805122bd1b"
+  },
+  "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction), the ones the model reads in ticks",
+  "volatile": {
+    "runs": [
+      {
+        "check_children": 0,
+        "ended_ms_after_tick0": 149775,
+        "epochs": [
+          1
+        ],
+        "fail_windows_ms": [],
+        "faults": [],
+        "final": {
+          "endpoints": [],
+          "finished": false,
+          "replicas": [
+            {
+              "index": 0,
+              "replica": null,
+              "slot": 0,
+              "status": "pending"
+            }
+          ],
+          "restarts": 9
+        },
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_check_processes_killed": 0,
+        "leftover_replica_processes_killed": 0,
+        "longest_pending_ms": 33001,
+        "loss_windows_ms": [],
+        "notes": [
+          "s1 from 595 samples of job --json every 250 ms: no replica succeeded or failed, none was cancelled before the stop, none waited pending longer than --max-backoff + 3.75 s + 3 s",
+          "s2 judges each pair of runs of a replica whose first run ended by an exit, not a loss (worker or coordinator killed, partition): the next run's pid file is written no sooner than the backoff - 0.3 s after the first run's last sample, and no later than the backoff + 3.75 s + 1.5 s",
+          "s4 is not observable: computemesh.cli/v1 does not expose leases",
+          "s5 is not reported: without a health check a replica is ready at once, which 250 ms samples cannot confirm"
+        ],
+        "poll_failures": 0,
+        "replica_runs": [
+          {
+            "alive_at_end": false,
+            "attempt": 1,
+            "created_ms": 1274,
+            "index": 0,
+            "seen_ms": [
+              1353,
+              1742
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 2,
+            "created_ms": 3656,
+            "index": 0,
+            "seen_ms": [
+              3739,
+              4130
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 3,
+            "created_ms": 7412,
+            "index": 0,
+            "seen_ms": [
+              7482,
+              7817
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 4,
+            "created_ms": 14911,
+            "index": 0,
+            "seen_ms": [
+              15037,
+              15299
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 5,
+            "created_ms": 26164,
+            "index": 0,
+            "seen_ms": [
+              26283,
+              26666
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 6,
+            "created_ms": 44907,
+            "index": 0,
+            "seen_ms": [
+              44934,
+              45366
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 7,
+            "created_ms": 78655,
+            "index": 0,
+            "seen_ms": [
+              78732,
+              79115
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 8,
+            "created_ms": 112407,
+            "index": 0,
+            "seen_ms": [
+              112494,
+              112880
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 9,
+            "created_ms": 146159,
+            "index": 0,
+            "seen_ms": [
+              146285,
+              146541
+            ]
+          }
+        ],
+        "run": 1,
+        "s1_violations": [],
+        "s2_pairs": [
+          {
+            "attempt": 1,
+            "gap_ms": 1864,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 1,
+            "wait_ms": 1000
+          },
+          {
+            "attempt": 2,
+            "gap_ms": 3231,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 2,
+            "wait_ms": 2000
+          },
+          {
+            "attempt": 3,
+            "gap_ms": 7044,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 3,
+            "wait_ms": 4000
+          },
+          {
+            "attempt": 4,
+            "gap_ms": 10814,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 4,
+            "wait_ms": 8000
+          },
+          {
+            "attempt": 5,
+            "gap_ms": 18190,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 5,
+            "wait_ms": 16000
+          },
+          {
+            "attempt": 6,
+            "gap_ms": 33239,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 6,
+            "wait_ms": 30000
+          },
+          {
+            "attempt": 7,
+            "gap_ms": 33241,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 7,
+            "wait_ms": 30000
+          },
+          {
+            "attempt": 8,
+            "gap_ms": 33228,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 8,
+            "wait_ms": 30000
+          }
+        ],
+        "s3_violations": [],
+        "s5_violations": [],
+        "s6_violations": [],
+        "samples": 595,
+        "stop_exit_code": null,
+        "submitted_ms_after_tick0": 1269,
+        "unhealthy_samples": 0,
+        "wait": null
+      },
+      {
+        "check_children": 0,
+        "ended_ms_after_tick0": 149765,
+        "epochs": [
+          1
+        ],
+        "fail_windows_ms": [],
+        "faults": [],
+        "final": {
+          "endpoints": [],
+          "finished": false,
+          "replicas": [
+            {
+              "index": 0,
+              "replica": null,
+              "slot": 0,
+              "status": "pending"
+            }
+          ],
+          "restarts": 9
+        },
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_check_processes_killed": 0,
+        "leftover_replica_processes_killed": 0,
+        "longest_pending_ms": 33000,
+        "loss_windows_ms": [],
+        "notes": [
+          "s1 from 595 samples of job --json every 250 ms: no replica succeeded or failed, none was cancelled before the stop, none waited pending longer than --max-backoff + 3.75 s + 3 s",
+          "s2 judges each pair of runs of a replica whose first run ended by an exit, not a loss (worker or coordinator killed, partition): the next run's pid file is written no sooner than the backoff - 0.3 s after the first run's last sample, and no later than the backoff + 3.75 s + 1.5 s",
+          "s4 is not observable: computemesh.cli/v1 does not expose leases",
+          "s5 is not reported: without a health check a replica is ready at once, which 250 ms samples cannot confirm"
+        ],
+        "poll_failures": 0,
+        "replica_runs": [
+          {
+            "alive_at_end": false,
+            "attempt": 1,
+            "created_ms": 1260,
+            "index": 0,
+            "seen_ms": [
+              1356,
+              1741
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 2,
+            "created_ms": 3629,
+            "index": 0,
+            "seen_ms": [
+              3666,
+              4051
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 3,
+            "created_ms": 7379,
+            "index": 0,
+            "seen_ms": [
+              7441,
+              7831
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 4,
+            "created_ms": 14881,
+            "index": 0,
+            "seen_ms": [
+              14989,
+              15380
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 5,
+            "created_ms": 26134,
+            "index": 0,
+            "seen_ms": [
+              26257,
+              26511
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 6,
+            "created_ms": 44879,
+            "index": 0,
+            "seen_ms": [
+              44963,
+              45224
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 7,
+            "created_ms": 78629,
+            "index": 0,
+            "seen_ms": [
+              78642,
+              79024
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 8,
+            "created_ms": 112379,
+            "index": 0,
+            "seen_ms": [
+              112410,
+              112815
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 9,
+            "created_ms": 146131,
+            "index": 0,
+            "seen_ms": [
+              146147,
+              146534
+            ]
+          }
+        ],
+        "run": 2,
+        "s1_violations": [],
+        "s2_pairs": [
+          {
+            "attempt": 1,
+            "gap_ms": 1838,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 1,
+            "wait_ms": 1000
+          },
+          {
+            "attempt": 2,
+            "gap_ms": 3278,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 2,
+            "wait_ms": 2000
+          },
+          {
+            "attempt": 3,
+            "gap_ms": 6999,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 3,
+            "wait_ms": 4000
+          },
+          {
+            "attempt": 4,
+            "gap_ms": 10704,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 4,
+            "wait_ms": 8000
+          },
+          {
+            "attempt": 5,
+            "gap_ms": 18317,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 5,
+            "wait_ms": 16000
+          },
+          {
+            "attempt": 6,
+            "gap_ms": 33354,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 6,
+            "wait_ms": 30000
+          },
+          {
+            "attempt": 7,
+            "gap_ms": 33304,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 7,
+            "wait_ms": 30000
+          },
+          {
+            "attempt": 8,
+            "gap_ms": 33265,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 8,
+            "wait_ms": 30000
+          }
+        ],
+        "s3_violations": [],
+        "s5_violations": [],
+        "s6_violations": [],
+        "samples": 595,
+        "stop_exit_code": null,
+        "submitted_ms_after_tick0": 1258,
+        "unhealthy_samples": 0,
+        "wait": null
+      },
+      {
+        "check_children": 0,
+        "ended_ms_after_tick0": 149769,
+        "epochs": [
+          1
+        ],
+        "fail_windows_ms": [],
+        "faults": [],
+        "final": {
+          "endpoints": [],
+          "finished": false,
+          "replicas": [
+            {
+              "index": 0,
+              "replica": null,
+              "slot": 0,
+              "status": "pending"
+            }
+          ],
+          "restarts": 9
+        },
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_check_processes_killed": 0,
+        "leftover_replica_processes_killed": 0,
+        "longest_pending_ms": 33000,
+        "loss_windows_ms": [],
+        "notes": [
+          "s1 from 595 samples of job --json every 250 ms: no replica succeeded or failed, none was cancelled before the stop, none waited pending longer than --max-backoff + 3.75 s + 3 s",
+          "s2 judges each pair of runs of a replica whose first run ended by an exit, not a loss (worker or coordinator killed, partition): the next run's pid file is written no sooner than the backoff - 0.3 s after the first run's last sample, and no later than the backoff + 3.75 s + 1.5 s",
+          "s4 is not observable: computemesh.cli/v1 does not expose leases",
+          "s5 is not reported: without a health check a replica is ready at once, which 250 ms samples cannot confirm"
+        ],
+        "poll_failures": 0,
+        "replica_runs": [
+          {
+            "alive_at_end": false,
+            "attempt": 1,
+            "created_ms": 1261,
+            "index": 0,
+            "seen_ms": [
+              1356,
+              1740
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 2,
+            "created_ms": 3622,
+            "index": 0,
+            "seen_ms": [
+              3664,
+              4058
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 3,
+            "created_ms": 7371,
+            "index": 0,
+            "seen_ms": [
+              7452,
+              7841
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 4,
+            "created_ms": 14872,
+            "index": 0,
+            "seen_ms": [
+              14945,
+              15329
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 5,
+            "created_ms": 26122,
+            "index": 0,
+            "seen_ms": [
+              26219,
+              26606
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 6,
+            "created_ms": 44872,
+            "index": 0,
+            "seen_ms": [
+              44997,
+              45250
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 7,
+            "created_ms": 78623,
+            "index": 0,
+            "seen_ms": [
+              78736,
+              79122
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 8,
+            "created_ms": 112375,
+            "index": 0,
+            "seen_ms": [
+              112475,
+              112861
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 9,
+            "created_ms": 146124,
+            "index": 0,
+            "seen_ms": [
+              146216,
+              146603
+            ]
+          }
+        ],
+        "run": 3,
+        "s1_violations": [],
+        "s2_pairs": [
+          {
+            "attempt": 1,
+            "gap_ms": 1832,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 1,
+            "wait_ms": 1000
+          },
+          {
+            "attempt": 2,
+            "gap_ms": 3263,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 2,
+            "wait_ms": 2000
+          },
+          {
+            "attempt": 3,
+            "gap_ms": 6980,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 3,
+            "wait_ms": 4000
+          },
+          {
+            "attempt": 4,
+            "gap_ms": 10742,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 4,
+            "wait_ms": 8000
+          },
+          {
+            "attempt": 5,
+            "gap_ms": 18216,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 5,
+            "wait_ms": 16000
+          },
+          {
+            "attempt": 6,
+            "gap_ms": 33322,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 6,
+            "wait_ms": 30000
+          },
+          {
+            "attempt": 7,
+            "gap_ms": 33203,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 7,
+            "wait_ms": 30000
+          },
+          {
+            "attempt": 8,
+            "gap_ms": 33213,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 8,
+            "wait_ms": 30000
+          }
+        ],
+        "s3_violations": [],
+        "s5_violations": [],
+        "s6_violations": [],
+        "samples": 595,
+        "stop_exit_code": null,
+        "submitted_ms_after_tick0": 1260,
+        "unhealthy_samples": 0,
+        "wait": null
+      },
+      {
+        "check_children": 0,
+        "ended_ms_after_tick0": 149766,
+        "epochs": [
+          1
+        ],
+        "fail_windows_ms": [],
+        "faults": [],
+        "final": {
+          "endpoints": [],
+          "finished": false,
+          "replicas": [
+            {
+              "index": 0,
+              "replica": null,
+              "slot": 0,
+              "status": "pending"
+            }
+          ],
+          "restarts": 9
+        },
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_check_processes_killed": 0,
+        "leftover_replica_processes_killed": 0,
+        "longest_pending_ms": 33001,
+        "loss_windows_ms": [],
+        "notes": [
+          "s1 from 595 samples of job --json every 250 ms: no replica succeeded or failed, none was cancelled before the stop, none waited pending longer than --max-backoff + 3.75 s + 3 s",
+          "s2 judges each pair of runs of a replica whose first run ended by an exit, not a loss (worker or coordinator killed, partition): the next run's pid file is written no sooner than the backoff - 0.3 s after the first run's last sample, and no later than the backoff + 3.75 s + 1.5 s",
+          "s4 is not observable: computemesh.cli/v1 does not expose leases",
+          "s5 is not reported: without a health check a replica is ready at once, which 250 ms samples cannot confirm"
+        ],
+        "poll_failures": 0,
+        "replica_runs": [
+          {
+            "alive_at_end": false,
+            "attempt": 1,
+            "created_ms": 1262,
+            "index": 0,
+            "seen_ms": [
+              1353,
+              1738
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 2,
+            "created_ms": 3630,
+            "index": 0,
+            "seen_ms": [
+              3672,
+              4058
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 3,
+            "created_ms": 7381,
+            "index": 0,
+            "seen_ms": [
+              7393,
+              7778
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 4,
+            "created_ms": 14880,
+            "index": 0,
+            "seen_ms": [
+              14962,
+              15349
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 5,
+            "created_ms": 26129,
+            "index": 0,
+            "seen_ms": [
+              26130,
+              26512
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 6,
+            "created_ms": 44879,
+            "index": 0,
+            "seen_ms": [
+              44918,
+              45301
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 7,
+            "created_ms": 78629,
+            "index": 0,
+            "seen_ms": [
+              78635,
+              79019
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 8,
+            "created_ms": 112388,
+            "index": 0,
+            "seen_ms": [
+              112496,
+              112761
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 9,
+            "created_ms": 146130,
+            "index": 0,
+            "seen_ms": [
+              146230,
+              146623
+            ]
+          }
+        ],
+        "run": 4,
+        "s1_violations": [],
+        "s2_pairs": [
+          {
+            "attempt": 1,
+            "gap_ms": 1842,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 1,
+            "wait_ms": 1000
+          },
+          {
+            "attempt": 2,
+            "gap_ms": 3273,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 2,
+            "wait_ms": 2000
+          },
+          {
+            "attempt": 3,
+            "gap_ms": 7051,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 3,
+            "wait_ms": 4000
+          },
+          {
+            "attempt": 4,
+            "gap_ms": 10729,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 4,
+            "wait_ms": 8000
+          },
+          {
+            "attempt": 5,
+            "gap_ms": 18317,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 5,
+            "wait_ms": 16000
+          },
+          {
+            "attempt": 6,
+            "gap_ms": 33277,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 6,
+            "wait_ms": 30000
+          },
+          {
+            "attempt": 7,
+            "gap_ms": 33318,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 7,
+            "wait_ms": 30000
+          },
+          {
+            "attempt": 8,
+            "gap_ms": 33318,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 8,
+            "wait_ms": 30000
+          }
+        ],
+        "s3_violations": [],
+        "s5_violations": [],
+        "s6_violations": [],
+        "samples": 595,
+        "stop_exit_code": null,
+        "submitted_ms_after_tick0": 1260,
+        "unhealthy_samples": 0,
+        "wait": null
+      },
+      {
+        "check_children": 0,
+        "ended_ms_after_tick0": 149765,
+        "epochs": [
+          1
+        ],
+        "fail_windows_ms": [],
+        "faults": [],
+        "final": {
+          "endpoints": [],
+          "finished": false,
+          "replicas": [
+            {
+              "index": 0,
+              "replica": null,
+              "slot": 0,
+              "status": "pending"
+            }
+          ],
+          "restarts": 9
+        },
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_check_processes_killed": 0,
+        "leftover_replica_processes_killed": 0,
+        "longest_pending_ms": 33001,
+        "loss_windows_ms": [],
+        "notes": [
+          "s1 from 595 samples of job --json every 250 ms: no replica succeeded or failed, none was cancelled before the stop, none waited pending longer than --max-backoff + 3.75 s + 3 s",
+          "s2 judges each pair of runs of a replica whose first run ended by an exit, not a loss (worker or coordinator killed, partition): the next run's pid file is written no sooner than the backoff - 0.3 s after the first run's last sample, and no later than the backoff + 3.75 s + 1.5 s",
+          "s4 is not observable: computemesh.cli/v1 does not expose leases",
+          "s5 is not reported: without a health check a replica is ready at once, which 250 ms samples cannot confirm"
+        ],
+        "poll_failures": 0,
+        "replica_runs": [
+          {
+            "alive_at_end": false,
+            "attempt": 1,
+            "created_ms": 1261,
+            "index": 0,
+            "seen_ms": [
+              1350,
+              1733
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 2,
+            "created_ms": 3601,
+            "index": 0,
+            "seen_ms": [
+              3672,
+              4067
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 3,
+            "created_ms": 7350,
+            "index": 0,
+            "seen_ms": [
+              7462,
+              7853
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 4,
+            "created_ms": 14852,
+            "index": 0,
+            "seen_ms": [
+              14910,
+              15306
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 5,
+            "created_ms": 26101,
+            "index": 0,
+            "seen_ms": [
+              26207,
+              26594
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 6,
+            "created_ms": 44850,
+            "index": 0,
+            "seen_ms": [
+              44854,
+              45233
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 7,
+            "created_ms": 78602,
+            "index": 0,
+            "seen_ms": [
+              78623,
+              79009
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 8,
+            "created_ms": 112354,
+            "index": 0,
+            "seen_ms": [
+              112364,
+              112852
+            ]
+          },
+          {
+            "alive_at_end": false,
+            "attempt": 9,
+            "created_ms": 146100,
+            "index": 0,
+            "seen_ms": [
+              146163,
+              146551
+            ]
+          }
+        ],
+        "run": 5,
+        "s1_violations": [],
+        "s2_pairs": [
+          {
+            "attempt": 1,
+            "gap_ms": 1817,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 1,
+            "wait_ms": 1000
+          },
+          {
+            "attempt": 2,
+            "gap_ms": 3233,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 2,
+            "wait_ms": 2000
+          },
+          {
+            "attempt": 3,
+            "gap_ms": 6948,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 3,
+            "wait_ms": 4000
+          },
+          {
+            "attempt": 4,
+            "gap_ms": 10745,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 4,
+            "wait_ms": 8000
+          },
+          {
+            "attempt": 5,
+            "gap_ms": 18205,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 5,
+            "wait_ms": 16000
+          },
+          {
+            "attempt": 6,
+            "gap_ms": 33319,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 6,
+            "wait_ms": 30000
+          },
+          {
+            "attempt": 7,
+            "gap_ms": 33294,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 7,
+            "wait_ms": 30000
+          },
+          {
+            "attempt": 8,
+            "gap_ms": 33198,
+            "index": 0,
+            "judged": true,
+            "ok": true,
+            "streak": 8,
+            "wait_ms": 30000
+          }
+        ],
+        "s3_violations": [],
+        "s5_violations": [],
+        "s6_violations": [],
+        "samples": 595,
+        "stop_exit_code": null,
+        "submitted_ms_after_tick0": 1258,
+        "unhealthy_samples": 0,
+        "wait": null
+      }
+    ]
+  }
+}

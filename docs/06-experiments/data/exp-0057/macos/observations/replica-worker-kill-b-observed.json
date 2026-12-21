@@ -1,0 +1,724 @@
+{
+  "evidence_class": "implementation test (ComputeMesh, local host)",
+  "harness": {
+    "name": "computemesh tests/differential",
+    "revision": "ab4f82b0228af7f9fec2bf48cdd4f702fde9df5c"
+  },
+  "injected": [
+    "workload: cmesh service run of 2 replicas (each runs until stopped, --max-backoff 60, no health check) at tick 5 on 2 worker processes of 2 slots",
+    "SIGKILL of the cmesh worker process n2 at tick 100",
+    "cmesh worker n2 started again with its name and state directory at tick 200"
+  ],
+  "name": "replica-worker-kill-observed",
+  "runs": [
+    {
+      "exit_codes": {
+        "1": null
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 1,
+        "overlapping_tasks": 1,
+        "replica_restarts": 1,
+        "replica_runs": 3,
+        "reported_restarts": 0,
+        "reruns": 1,
+        "restarts": 0,
+        "runs_started": 3,
+        "services": 1,
+        "tasks_run": 2
+      },
+      "outcome": "1:RR",
+      "properties": {
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i7-no-requeue-after-cancel": "not_exercised",
+        "s1-replicas-stay-up": "pass",
+        "s2-restart-backoff": "not_exercised",
+        "s3-endpoints-ready": "pass",
+        "s6-cancel-stops-service": "not_exercised",
+        "s8-restarts-counted": "fail"
+      },
+      "run": 1
+    },
+    {
+      "exit_codes": {
+        "1": null
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 1,
+        "overlapping_tasks": 1,
+        "replica_restarts": 1,
+        "replica_runs": 3,
+        "reported_restarts": 0,
+        "reruns": 1,
+        "restarts": 0,
+        "runs_started": 3,
+        "services": 1,
+        "tasks_run": 2
+      },
+      "outcome": "1:RR",
+      "properties": {
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i7-no-requeue-after-cancel": "not_exercised",
+        "s1-replicas-stay-up": "pass",
+        "s2-restart-backoff": "not_exercised",
+        "s3-endpoints-ready": "pass",
+        "s6-cancel-stops-service": "not_exercised",
+        "s8-restarts-counted": "fail"
+      },
+      "run": 2
+    },
+    {
+      "exit_codes": {
+        "1": null
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 1,
+        "overlapping_tasks": 1,
+        "replica_restarts": 1,
+        "replica_runs": 3,
+        "reported_restarts": 0,
+        "reruns": 1,
+        "restarts": 0,
+        "runs_started": 3,
+        "services": 1,
+        "tasks_run": 2
+      },
+      "outcome": "1:RR",
+      "properties": {
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i7-no-requeue-after-cancel": "not_exercised",
+        "s1-replicas-stay-up": "pass",
+        "s2-restart-backoff": "not_exercised",
+        "s3-endpoints-ready": "pass",
+        "s6-cancel-stops-service": "not_exercised",
+        "s8-restarts-counted": "fail"
+      },
+      "run": 3
+    },
+    {
+      "exit_codes": {
+        "1": null
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 1,
+        "overlapping_tasks": 1,
+        "replica_restarts": 1,
+        "replica_runs": 3,
+        "reported_restarts": 0,
+        "reruns": 1,
+        "restarts": 0,
+        "runs_started": 3,
+        "services": 1,
+        "tasks_run": 2
+      },
+      "outcome": "1:RR",
+      "properties": {
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i7-no-requeue-after-cancel": "not_exercised",
+        "s1-replicas-stay-up": "pass",
+        "s2-restart-backoff": "not_exercised",
+        "s3-endpoints-ready": "pass",
+        "s6-cancel-stops-service": "not_exercised",
+        "s8-restarts-counted": "fail"
+      },
+      "run": 4
+    },
+    {
+      "exit_codes": {
+        "1": null
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 1,
+        "overlapping_tasks": 1,
+        "replica_restarts": 1,
+        "replica_runs": 3,
+        "reported_restarts": 0,
+        "reruns": 1,
+        "restarts": 0,
+        "runs_started": 3,
+        "services": 1,
+        "tasks_run": 2
+      },
+      "outcome": "1:RR",
+      "properties": {
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i7-no-requeue-after-cancel": "not_exercised",
+        "s1-replicas-stay-up": "pass",
+        "s2-restart-backoff": "not_exercised",
+        "s3-endpoints-ready": "pass",
+        "s6-cancel-stops-service": "not_exercised",
+        "s8-restarts-counted": "fail"
+      },
+      "run": 5
+    }
+  ],
+  "scenario": {
+    "file": "replica-worker-kill.json",
+    "sha256": "6bd043ad7ca502b69864368025a1bf25ea4732a12c7f94c6c659344ace440027"
+  },
+  "schema": "chronos-observation/2",
+  "system": {
+    "name": "computemesh",
+    "revision": "101532e42e9cbb011858aa4f836abb805122bd1b"
+  },
+  "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction), the ones the model reads in ticks",
+  "volatile": {
+    "runs": [
+      {
+        "check_children": 0,
+        "ended_ms_after_tick0": 149796,
+        "epochs": [
+          1
+        ],
+        "fail_windows_ms": [],
+        "faults": [
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 2,
+            "tick": 100
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 3,
+            "tick": 200
+          }
+        ],
+        "final": {
+          "endpoints": [
+            "127.0.0.1:63423",
+            "127.0.0.1:64164"
+          ],
+          "finished": false,
+          "replicas": [
+            {
+              "index": 0,
+              "replica": "ready",
+              "slot": 0,
+              "status": "running"
+            },
+            {
+              "index": 1,
+              "replica": "ready",
+              "slot": 1,
+              "status": "running"
+            }
+          ],
+          "restarts": 0
+        },
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_check_processes_killed": 0,
+        "leftover_replica_processes_killed": 3,
+        "longest_pending_ms": 0,
+        "loss_windows_ms": [
+          [
+            25027,
+            55011
+          ]
+        ],
+        "notes": [
+          "s1 from 594 samples of job --json every 250 ms: no replica succeeded or failed, none was cancelled before the stop, none waited pending longer than --max-backoff + 3.75 s + 3 s",
+          "s2 judges each pair of runs of a replica whose first run ended by an exit, not a loss (worker or coordinator killed, partition): the next run's pid file is written no sooner than the backoff - 0.3 s after the first run's last sample, and no later than the backoff + 3.75 s + 1.5 s",
+          "s4 is not observable: computemesh.cli/v1 does not expose leases",
+          "s5 is not reported: without a health check a replica is ready at once, which 250 ms samples cannot confirm"
+        ],
+        "poll_failures": 0,
+        "replica_runs": [
+          {
+            "alive_at_end": true,
+            "attempt": 1,
+            "created_ms": 1269,
+            "index": 0,
+            "seen_ms": [
+              1355,
+              149695
+            ]
+          },
+          {
+            "alive_at_end": true,
+            "attempt": 2,
+            "created_ms": 25035,
+            "index": 0,
+            "seen_ms": [
+              25132,
+              149695
+            ]
+          },
+          {
+            "alive_at_end": true,
+            "attempt": 1,
+            "created_ms": 1265,
+            "index": 1,
+            "seen_ms": [
+              1355,
+              149695
+            ]
+          }
+        ],
+        "run": 1,
+        "s1_violations": [],
+        "s2_pairs": [],
+        "s3_violations": [],
+        "s5_violations": [],
+        "s6_violations": [],
+        "samples": 594,
+        "stop_exit_code": null,
+        "submitted_ms_after_tick0": 1259,
+        "unhealthy_samples": 0,
+        "wait": null
+      },
+      {
+        "check_children": 0,
+        "ended_ms_after_tick0": 149797,
+        "epochs": [
+          1
+        ],
+        "fail_windows_ms": [],
+        "faults": [
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 2,
+            "tick": 100
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 3,
+            "tick": 200
+          }
+        ],
+        "final": {
+          "endpoints": [
+            "127.0.0.1:51961",
+            "127.0.0.1:52778"
+          ],
+          "finished": false,
+          "replicas": [
+            {
+              "index": 0,
+              "replica": "ready",
+              "slot": 0,
+              "status": "running"
+            },
+            {
+              "index": 1,
+              "replica": "ready",
+              "slot": 1,
+              "status": "running"
+            }
+          ],
+          "restarts": 0
+        },
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_check_processes_killed": 0,
+        "leftover_replica_processes_killed": 3,
+        "longest_pending_ms": 0,
+        "loss_windows_ms": [
+          [
+            25026,
+            55028
+          ]
+        ],
+        "notes": [
+          "s1 from 594 samples of job --json every 250 ms: no replica succeeded or failed, none was cancelled before the stop, none waited pending longer than --max-backoff + 3.75 s + 3 s",
+          "s2 judges each pair of runs of a replica whose first run ended by an exit, not a loss (worker or coordinator killed, partition): the next run's pid file is written no sooner than the backoff - 0.3 s after the first run's last sample, and no later than the backoff + 3.75 s + 1.5 s",
+          "s4 is not observable: computemesh.cli/v1 does not expose leases",
+          "s5 is not reported: without a health check a replica is ready at once, which 250 ms samples cannot confirm"
+        ],
+        "poll_failures": 0,
+        "replica_runs": [
+          {
+            "alive_at_end": true,
+            "attempt": 1,
+            "created_ms": 1223,
+            "index": 0,
+            "seen_ms": [
+              1346,
+              149751
+            ]
+          },
+          {
+            "alive_at_end": true,
+            "attempt": 2,
+            "created_ms": 24990,
+            "index": 0,
+            "seen_ms": [
+              25131,
+              149751
+            ]
+          },
+          {
+            "alive_at_end": true,
+            "attempt": 1,
+            "created_ms": 1224,
+            "index": 1,
+            "seen_ms": [
+              1346,
+              149751
+            ]
+          }
+        ],
+        "run": 2,
+        "s1_violations": [],
+        "s2_pairs": [],
+        "s3_violations": [],
+        "s5_violations": [],
+        "s6_violations": [],
+        "samples": 594,
+        "stop_exit_code": null,
+        "submitted_ms_after_tick0": 1259,
+        "unhealthy_samples": 0,
+        "wait": null
+      },
+      {
+        "check_children": 0,
+        "ended_ms_after_tick0": 149811,
+        "epochs": [
+          1
+        ],
+        "fail_windows_ms": [],
+        "faults": [
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 2,
+            "tick": 100
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 3,
+            "tick": 200
+          }
+        ],
+        "final": {
+          "endpoints": [
+            "127.0.0.1:57091",
+            "127.0.0.1:58478"
+          ],
+          "finished": false,
+          "replicas": [
+            {
+              "index": 0,
+              "replica": "ready",
+              "slot": 0,
+              "status": "running"
+            },
+            {
+              "index": 1,
+              "replica": "ready",
+              "slot": 1,
+              "status": "running"
+            }
+          ],
+          "restarts": 0
+        },
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_check_processes_killed": 0,
+        "leftover_replica_processes_killed": 3,
+        "longest_pending_ms": 0,
+        "loss_windows_ms": [
+          [
+            25027,
+            55029
+          ]
+        ],
+        "notes": [
+          "s1 from 594 samples of job --json every 250 ms: no replica succeeded or failed, none was cancelled before the stop, none waited pending longer than --max-backoff + 3.75 s + 3 s",
+          "s2 judges each pair of runs of a replica whose first run ended by an exit, not a loss (worker or coordinator killed, partition): the next run's pid file is written no sooner than the backoff - 0.3 s after the first run's last sample, and no later than the backoff + 3.75 s + 1.5 s",
+          "s4 is not observable: computemesh.cli/v1 does not expose leases",
+          "s5 is not reported: without a health check a replica is ready at once, which 250 ms samples cannot confirm"
+        ],
+        "poll_failures": 0,
+        "replica_runs": [
+          {
+            "alive_at_end": true,
+            "attempt": 1,
+            "created_ms": 1260,
+            "index": 0,
+            "seen_ms": [
+              1350,
+              149701
+            ]
+          },
+          {
+            "alive_at_end": true,
+            "attempt": 2,
+            "created_ms": 25030,
+            "index": 0,
+            "seen_ms": [
+              25063,
+              149701
+            ]
+          },
+          {
+            "alive_at_end": true,
+            "attempt": 1,
+            "created_ms": 1260,
+            "index": 1,
+            "seen_ms": [
+              1350,
+              149701
+            ]
+          }
+        ],
+        "run": 3,
+        "s1_violations": [],
+        "s2_pairs": [],
+        "s3_violations": [],
+        "s5_violations": [],
+        "s6_violations": [],
+        "samples": 594,
+        "stop_exit_code": null,
+        "submitted_ms_after_tick0": 1258,
+        "unhealthy_samples": 0,
+        "wait": null
+      },
+      {
+        "check_children": 0,
+        "ended_ms_after_tick0": 149805,
+        "epochs": [
+          1
+        ],
+        "fail_windows_ms": [],
+        "faults": [
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 2,
+            "live_task_processes_before": 2,
+            "tick": 100
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 3,
+            "live_task_processes_before": 3,
+            "tick": 200
+          }
+        ],
+        "final": {
+          "endpoints": [
+            "127.0.0.1:62702",
+            "127.0.0.1:63537"
+          ],
+          "finished": false,
+          "replicas": [
+            {
+              "index": 0,
+              "replica": "ready",
+              "slot": 0,
+              "status": "running"
+            },
+            {
+              "index": 1,
+              "replica": "ready",
+              "slot": 1,
+              "status": "running"
+            }
+          ],
+          "restarts": 0
+        },
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_check_processes_killed": 0,
+        "leftover_replica_processes_killed": 3,
+        "longest_pending_ms": 0,
+        "loss_windows_ms": [
+          [
+            25021,
+            55006
+          ]
+        ],
+        "notes": [
+          "s1 from 594 samples of job --json every 250 ms: no replica succeeded or failed, none was cancelled before the stop, none waited pending longer than --max-backoff + 3.75 s + 3 s",
+          "s2 judges each pair of runs of a replica whose first run ended by an exit, not a loss (worker or coordinator killed, partition): the next run's pid file is written no sooner than the backoff - 0.3 s after the first run's last sample, and no later than the backoff + 3.75 s + 1.5 s",
+          "s4 is not observable: computemesh.cli/v1 does not expose leases",
+          "s5 is not reported: without a health check a replica is ready at once, which 250 ms samples cannot confirm"
+        ],
+        "poll_failures": 0,
+        "replica_runs": [
+          {
+            "alive_at_end": true,
+            "attempt": 1,
+            "created_ms": 1261,
+            "index": 0,
+            "seen_ms": [
+              1299,
+              149738
+            ]
+          },
+          {
+            "alive_at_end": true,
+            "attempt": 2,
+            "created_ms": 25024,
+            "index": 0,
+            "seen_ms": [
+              25128,
+              149738
+            ]
+          },
+          {
+            "alive_at_end": true,
+            "attempt": 1,
+            "created_ms": 1261,
+            "index": 1,
+            "seen_ms": [
+              1299,
+              149738
+            ]
+          }
+        ],
+        "run": 4,
+        "s1_violations": [],
+        "s2_pairs": [],
+        "s3_violations": [],
+        "s5_violations": [],
+        "s6_violations": [],
+        "samples": 594,
+        "stop_exit_code": null,
+        "submitted_ms_after_tick0": 1259,
+        "unhealthy_samples": 0,
+        "wait": null
+      },
+      {
+        "check_children": 0,
+        "ended_ms_after_tick0": 149771,
+        "epochs": [
+          1
+        ],
+        "fail_windows_ms": [],
+        "faults": [
+          {
+            "fault": "kill-worker n2",
+            "late_ms": 0,
+            "live_task_processes_before": 2,
+            "tick": 100
+          },
+          {
+            "fault": "restart-worker n2",
+            "late_ms": 1,
+            "live_task_processes_before": 3,
+            "tick": 200
+          }
+        ],
+        "final": {
+          "endpoints": [
+            "127.0.0.1:51266",
+            "127.0.0.1:52103"
+          ],
+          "finished": false,
+          "replicas": [
+            {
+              "index": 0,
+              "replica": "ready",
+              "slot": 0,
+              "status": "running"
+            },
+            {
+              "index": 1,
+              "replica": "ready",
+              "slot": 1,
+              "status": "running"
+            }
+          ],
+          "restarts": 0
+        },
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "join_order": [
+          "n2",
+          "n3"
+        ],
+        "leftover_check_processes_killed": 0,
+        "leftover_replica_processes_killed": 3,
+        "longest_pending_ms": 0,
+        "loss_windows_ms": [
+          [
+            25000,
+            55026
+          ]
+        ],
+        "notes": [
+          "s1 from 594 samples of job --json every 250 ms: no replica succeeded or failed, none was cancelled before the stop, none waited pending longer than --max-backoff + 3.75 s + 3 s",
+          "s2 judges each pair of runs of a replica whose first run ended by an exit, not a loss (worker or coordinator killed, partition): the next run's pid file is written no sooner than the backoff - 0.3 s after the first run's last sample, and no later than the backoff + 3.75 s + 1.5 s",
+          "s4 is not observable: computemesh.cli/v1 does not expose leases",
+          "s5 is not reported: without a health check a replica is ready at once, which 250 ms samples cannot confirm"
+        ],
+        "poll_failures": 0,
+        "replica_runs": [
+          {
+            "alive_at_end": true,
+            "attempt": 1,
+            "created_ms": 1261,
+            "index": 0,
+            "seen_ms": [
+              1363,
+              149741
+            ]
+          },
+          {
+            "alive_at_end": true,
+            "attempt": 2,
+            "created_ms": 25004,
+            "index": 0,
+            "seen_ms": [
+              25102,
+              149741
+            ]
+          },
+          {
+            "alive_at_end": true,
+            "attempt": 1,
+            "created_ms": 1260,
+            "index": 1,
+            "seen_ms": [
+              1363,
+              149741
+            ]
+          }
+        ],
+        "run": 5,
+        "s1_violations": [],
+        "s2_pairs": [],
+        "s3_violations": [],
+        "s5_violations": [],
+        "s6_violations": [],
+        "samples": 594,
+        "stop_exit_code": null,
+        "submitted_ms_after_tick0": 1258,
+        "unhealthy_samples": 0,
+        "wait": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,2709 @@
+{
+  "evidence_class": "implementation test (ComputeMesh, local host)",
+  "harness": {
+    "name": "computemesh tests/differential",
+    "revision": "ab4f82b0228af7f9fec2bf48cdd4f702fde9df5c"
+  },
+  "injected": [
+    "workload: 12 tasks of 20-60 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+    "SIGKILL of the cmesh worker process n3 at tick 30",
+    "cmesh worker n3 started again with its name and state directory at tick 50"
+  ],
+  "name": "worker-kill-observed",
+  "runs": [
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 1
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 2
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 3
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 4
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 5
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 6
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 7
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 8
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 9
+    },
+    {
+      "exit_codes": {
+        "1": 0
+      },
+      "harness_only": {},
+      "measurements": {
+        "orphaned_runs": 2,
+        "overlapping_tasks": 2,
+        "reruns": 2,
+        "restarts": 0,
+        "runs_started": 14,
+        "tasks_run": 12
+      },
+      "outcome": "1:SSSSSSSSSSSS",
+      "properties": {
+        "h2-published-matches-record": "pass",
+        "h3-acknowledged-survives-restart": "not_exercised",
+        "h4-no-orphans": "fail",
+        "i3-fenced-results": "pass",
+        "i6-bounded-counters": "pass",
+        "i7-no-requeue-after-cancel": "not_exercised"
+      },
+      "run": 10
+    }
+  ],
+  "scenario": {
+    "file": "worker-kill.json",
+    "sha256": "e2a302c3199a125dfbd6287256d98fc98d51e7c82b7bab99c2d2db0834003a02"
+  },
+  "schema": "chronos-observation/2",
+  "system": {
+    "name": "computemesh",
+    "revision": "101532e42e9cbb011858aa4f836abb805122bd1b"
+  },
+  "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction), the ones the model reads in ticks",
+  "volatile": {
+    "runs": [
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 27812,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 2,
+            "live_task_processes_before": 6,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 2,
+            "live_task_processes_before": 5,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files",
+        "finished": true,
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 1,
+        "submitted_ms_after_tick0": 1259,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1357,
+              8009
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13323,
+              25559
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13730,
+              27526
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16650,
+              22133
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1357,
+              9718
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8143,
+              16522
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1357,
+              11514
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1357,
+              13189
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1357,
+              14927
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11642,
+              25296
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1357,
+              6443
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6704,
+              13460
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12680,
+              21220
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12680,
+              23062
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 5,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 6,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 7,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 8,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 9,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 10,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 11,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 12,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 27912,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 2,
+            "live_task_processes_before": 6,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 5,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files",
+        "finished": true,
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 2,
+        "submitted_ms_after_tick0": 1259,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1363,
+              7900
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13442,
+              25496
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13702,
+              27480
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16712,
+              22022
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1363,
+              9732
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8162,
+              16449
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1363,
+              11403
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1363,
+              13181
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1363,
+              15013
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11659,
+              25233
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1363,
+              6461
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6592,
+              13442
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12686,
+              21254
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12686,
+              23053
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 5,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 6,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 7,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 8,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 9,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 10,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 11,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 12,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 27886,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 6,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 2,
+            "live_task_processes_before": 5,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files",
+        "finished": true,
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 3,
+        "submitted_ms_after_tick0": 1263,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1353,
+              7985
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13375,
+              25455
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13634,
+              27592
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16719,
+              22061
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1353,
+              9666
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8113,
+              16465
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1353,
+              11449
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1353,
+              13248
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1353,
+              14921
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11577,
+              25321
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1353,
+              6426
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6691,
+              13504
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12610,
+              21280
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12610,
+              22972
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 5,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 6,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 7,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 8,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 9,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 10,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 11,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 12,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 27685,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 6,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 2,
+            "live_task_processes_before": 5,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files",
+        "finished": true,
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 4,
+        "submitted_ms_after_tick0": 1263,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1350,
+              7953
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13437,
+              25471
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13694,
+              27529
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16688,
+              22081
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1350,
+              9677
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8082,
+              16560
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1350,
+              11523
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1350,
+              13176
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1350,
+              15005
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11653,
+              25215
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1350,
+              6508
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6637,
+              13566
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12566,
+              21269
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12566,
+              23000
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 5,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 6,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 7,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 8,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 9,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 10,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 11,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 12,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 27842,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 2,
+            "live_task_processes_before": 6,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 5,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files",
+        "finished": true,
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 5,
+        "submitted_ms_after_tick0": 1259,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1352,
+              7958
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13419,
+              25461
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13680,
+              27550
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16664,
+              22022
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1352,
+              9665
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8089,
+              16530
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1352,
+              11488
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1352,
+              13156
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1352,
+              15016
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11621,
+              25191
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1352,
+              6392
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6654,
+              13552
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12634,
+              21181
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12634,
+              22994
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 5,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 6,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 7,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 8,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 9,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 10,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 11,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 12,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 27859,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 2,
+            "live_task_processes_before": 6,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 2,
+            "live_task_processes_before": 5,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files",
+        "finished": true,
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 6,
+        "submitted_ms_after_tick0": 1258,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1360,
+              7898
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13332,
+              25505
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13738,
+              27571
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16738,
+              22104
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1360,
+              9693
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8155,
+              16457
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1360,
+              11488
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1360,
+              13192
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1360,
+              14971
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11617,
+              25248
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1360,
+              6485
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6611,
+              13469
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12641,
+              21309
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12641,
+              23026
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 5,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 6,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 7,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 8,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 9,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 10,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 11,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 12,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 27730,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 6,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 5,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files",
+        "finished": true,
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 7,
+        "submitted_ms_after_tick0": 1259,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1345,
+              8014
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13326,
+              25484
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13718,
+              27576
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16673,
+              21984
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1345,
+              9688
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8142,
+              16536
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1345,
+              11394
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1345,
+              13196
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1345,
+              14916
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11659,
+              25223
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1345,
+              6475
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6606,
+              13457
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12569,
+              21294
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12569,
+              22944
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 5,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 6,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 7,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 8,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 9,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 10,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 11,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 12,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 27869,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 2,
+            "live_task_processes_before": 6,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 2,
+            "live_task_processes_before": 5,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files",
+        "finished": true,
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 8,
+        "submitted_ms_after_tick0": 1262,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1355,
+              8004
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13435,
+              25553
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13715,
+              27583
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16705,
+              22122
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1355,
+              9735
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8133,
+              16562
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1355,
+              11432
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1355,
+              13165
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1355,
+              14944
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11696,
+              25304
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1355,
+              6528
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6659,
+              13435
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12629,
+              21212
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12629,
+              23014
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 5,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 6,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 7,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 8,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 9,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 10,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 11,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 12,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 27723,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 2,
+            "live_task_processes_before": 6,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 0,
+            "live_task_processes_before": 5,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files",
+        "finished": true,
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 9,
+        "submitted_ms_after_tick0": 1259,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1350,
+              8007
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13407,
+              25535
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13673,
+              27545
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16719,
+              22029
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1350,
+              9678
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8137,
+              16457
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1350,
+              11511
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1350,
+              13268
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1350,
+              14981
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11645,
+              25273
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1350,
+              6448
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6578,
+              13540
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12586,
+              21202
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12586,
+              22938
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 5,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 6,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 7,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 8,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 9,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 10,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 11,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 12,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      },
+      {
+        "cancel_exit_code": null,
+        "durable": true,
+        "ended_ms_after_tick0": 27816,
+        "epochs": [
+          1
+        ],
+        "faults": [
+          {
+            "fault": "kill-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 6,
+            "tick": 30
+          },
+          {
+            "fault": "restart-worker n3",
+            "late_ms": 1,
+            "live_task_processes_before": 5,
+            "tick": 50
+          }
+        ],
+        "fetch": "fetch wrote 12 files",
+        "finished": true,
+        "host": "Darwin 25.5.0 arm64",
+        "job": 1,
+        "job_state": "succeeded",
+        "join_order": [
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "leftover_task_processes_killed": 0,
+        "notes": [
+          "i3 is a proxy: every finished task's recorded result (the attempt number it printed, read from stdout_tail) carries the highest attempt number its processes ran under; two assignments with one number (seen after a coordinator restart) cannot be told apart",
+          "i4 is not observable: computemesh.cli/v1 does not expose leases",
+          "i6 is partial: attempts are visible, loss counts are not"
+        ],
+        "run": 10,
+        "submitted_ms_after_tick0": 1261,
+        "task_runs": [
+          {
+            "attempt": 1,
+            "index": 1,
+            "seen_ms": [
+              1356,
+              7910
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 10,
+            "seen_ms": [
+              13339,
+              25463
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 11,
+            "seen_ms": [
+              13748,
+              27529
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 12,
+            "seen_ms": [
+              16676,
+              22022
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 2,
+            "seen_ms": [
+              1356,
+              9755
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 2,
+            "seen_ms": [
+              8169,
+              16538
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 3,
+            "seen_ms": [
+              1356,
+              11458
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 4,
+            "seen_ms": [
+              1356,
+              13203
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 5,
+            "seen_ms": [
+              1356,
+              14995
+            ]
+          },
+          {
+            "attempt": 2,
+            "index": 5,
+            "seen_ms": [
+              11595,
+              25313
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 6,
+            "seen_ms": [
+              1356,
+              6388
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 7,
+            "seen_ms": [
+              6672,
+              13474
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 8,
+            "seen_ms": [
+              12697,
+              21243
+            ]
+          },
+          {
+            "attempt": 1,
+            "index": 9,
+            "seen_ms": [
+              12697,
+              22989
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 1,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 2,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 3,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 4,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 5,
+            "recorded_attempt": 2,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 6,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 7,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 8,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 9,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 10,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 11,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          },
+          {
+            "attempts": 0,
+            "exit_code": 0,
+            "index": 12,
+            "recorded_attempt": 1,
+            "status": "succeeded"
+          }
+        ],
+        "wait": {
+          "exit_code": 0,
+          "state": "succeeded"
+        }
+      }
+    ]
+  }
+}
