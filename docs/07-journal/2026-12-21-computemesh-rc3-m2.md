@@ -40,7 +40,7 @@ contract.
   clean.
 - 35 manifests verify.
 - `java tools/Chronos.java verify`: PASS, complete JDK-only verification
-  (Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock, Linux 6.18.44). Java code is unchanged.
+  (OpenJDK 25.0.5.1, Linux 6.18.44). Java code is unchanged.
 
 ## AI assistance
 
