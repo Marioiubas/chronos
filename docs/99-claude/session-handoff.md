@@ -16,7 +16,9 @@ ADR-0059 was accepted as drafted.
 all 57 of the earlier sessions' rc.4–rc.7 predictions and differentials were reproduced byte for byte from
 their scenarios and recorded observations. Only a provenance header in 26 rc.4/rc.5 CSVs differs (dirty
 tree, same source hash). G2 was tried as a merge and aborted: both lines built their own services model,
-so integration needs the owner's choice. The Windows diagnostic is authorized but not started yet.
+so integration needs the owner's choice. The Windows diagnostic ran on draft PR Marioiubas/computemesh#30
+(13 jobs): 390 trials clean, and the one failure caught was a stale heartbeat file with no live writer, so the
+evidence points to the test's timing, not cleanup (EXP-0061). It stays an open acceptance concern until decided.
 
 ## Earlier (2026-12-21, the owner's decisions on the open questions)
 

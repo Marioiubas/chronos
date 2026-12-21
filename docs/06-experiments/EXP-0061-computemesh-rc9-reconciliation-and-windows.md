@@ -210,34 +210,89 @@ stops. **No run so far measured that.** The failures cluster in case 1, where
 the deadline starts before the event it waits for. That fits A. It does not
 exclude B.
 
-### The diagnostic proposed (not run)
+### The diagnostic (run 2026-12-21, authorized under ADR-0059)
 
-The proposed diagnostic is a test-only branch from rc.9 (`e4a7c96`), on its
-own ComputeMesh draft pull request. It would change nothing in `src/`. When
-case 1 would fail, it keeps watching instead:
+**The branch.** Draft pull request Marioiubas/computemesh#30, branch
+`claude/windows-health-check-diagnostic`, from rc.9 `e4a7c96`. It changes only
+`tests/windows.rs` and the `windows-build` step of `ci.yml`, and is not for
+merging.
 
-- how long after the marker the heartbeat stops, up to 60 s;
-- whether the grandchild process still exists. This reads `Win32_Process` by
-  its script path, plus `IsProcessInJob` for that process.
+**What it adds.**
+- **`f4b02b9`: an ignored test, `diag_health_check_tree_end_latency`.** It
+  runs 30 checks that start a grandchild and exit. For each it prints a `DIAG`
+  line:
+  - when the check's PowerShell process ended, in ms after the check's marker
+    was seen;
+  - when the grandchild ended, the same way;
+  - `IsProcessInJob` for the grandchild.
 
-The diagnostic then fails anyway, so a failure stays visible. Repeating the
-Windows job about 30 times would give about 3 occurrences at the observed rate.
+  A grandchild alive 60 s after its marker fails it. The Windows job runs the
+  Windows tests a second time with this test included, under the same load.
+- **`d991ef1`: the original test, instrumented.** When it would fail, it first
+  keeps deleting the heartbeat every 100 ms. It takes the writer as gone once
+  the file has not come back for 3 s (a live writer rewrites it every 200 ms),
+  prints how long the writer was last seen, and then fails as before.
 
-- **Heartbeat stops within seconds:** explanation A. A test fix is for the
-  maintainer: start the deadline from the worker's view of the check's exit,
-  not from the marker.
-- **Heartbeat never stops:** explanation B, a real defect. It goes to CodeProof
-  as a regression contract; ComputeMesh `src/` is not touched.
+**Runs.**
+- `f4b02b9`: run 1.
+- `d991ef1`: run 1, then 11 re-runs of `windows-build` alone, stopped at 12
+  jobs. That is 13 Windows jobs in all.
+- Evidence:
+  [`data/exp-0061/diagnostic-jobs.tsv`](data/exp-0061/diagnostic-jobs.tsv) and
+  [`data/exp-0061/diagnostic-diag-lines.txt`](data/exp-0061/diagnostic-diag-lines.txt).
+  The job logs are not committed.
 
-This needs the owner's authorization. It is a new cross-repository draft pull
-request, and Windows runner minutes on a private repository are billed.
+**Observations.**
 
-### Status for acceptance
+| Measure | Result |
+|---|---|
+| Diagnostic trials (12 jobs at `d991ef1` × 30) | 360 |
+| Grandchild in a job | 360 of 360 |
+| Grandchild alive 60 s after the marker | 0 |
+| Grandchild ending more than 2 s after the marker | 0 |
+| Grandchild end after the marker, max / mean | 55 ms / 6 ms |
+| Original test runs at `d991ef1` (2 per job) | 24, of which 1 failed (job 12, attempt 12, first step) |
+| That failure's `DIAG survived` line | `writer_last_seen_ms_after_2s_check=0 writer_stopped=true` |
 
-The failure is an **open acceptance concern** for ComputeMesh 1.3 on Windows.
-The passing re-run of `b5794ea` (attempt 2) shows only that the test can pass.
-It does not show that cleanup is correct. Neither do the 26 passing runs on the
-current test file: under explanation B, cleanup would fail only intermittently.
+The `f4b02b9` run added 30 more trials, all with the grandchild in a job and
+ending within 46 ms. Its two original-test runs passed.
+
+**Reading the one captured failure.**
+- The heartbeat file existed at the test's 2 s check.
+- Deleted once more, it never came back during the next 3 s, although a live
+  writer rewrites it every 200 ms.
+- So no grandchild was writing at the moment of failure. The file was one
+  final write that landed after the test had deleted it, before the tree was
+  ended.
+
+The test fails then for a process that is already dead.
+
+### Conclusion, and what stays open
+
+- **The evidence supports explanation A** (a test timing fault) **and found no
+  evidence for B** (a cleanup fault):
+  - every grandchild measured was in the check's Job Object;
+  - every one ended within 55 ms of the marker;
+  - the one real failure caught was a stale file, not a live process.
+- **Why it fails at times.** The test deletes the heartbeat before it knows the
+  tree has ended, then treats any file present 2 s later as survival. One
+  write in flight across the deletion is enough to fail it.
+- **A test fix, for the maintainer to choose:**
+  - judge survival by rewrites over a window, as the diagnostic does, rather
+    than by one existence check;
+  - or delete only after the heartbeat has stopped changing.
+
+  ComputeMesh `src/` needs no change on this evidence, and this note proposes
+  no change to it.
+- **Limits.**
+  - The runs used GitHub's `windows-latest` runners only: 390 trials and 26
+    runs of the original test.
+  - Finite runs cannot prove that cleanup never fails.
+  - The trials ran in the same process as the other Windows tests, but most
+    after the suite's busiest seconds.
+- **Status.** This is still recorded as an **open acceptance concern** until
+  the owner or the maintainer decides. The evidence now points to the test,
+  not to process cleanup.
 
 ## Reproducibility record
 
@@ -253,3 +308,4 @@ current test file: under explanation B, cleanup would fail only intermittently.
 ## Run history
 
 - 2026-12-21: first record (this note).
+- 2026-12-21: the diagnostic on draft PR #30 (`f4b02b9`, `d991ef1`): 390 trials clean, 1 of 26 original-test runs failed on a stale file with no live writer.

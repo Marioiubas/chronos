@@ -46,6 +46,19 @@ Act on the owner's four decisions:
 - **#17's description is not updated yet.** The owner asked for that after the
   questions are resolved.
 
+## Later the same day: the Windows diagnostic
+
+ADR-0059 was accepted, and with it the test-only diagnostic. It ran on draft
+PR Marioiubas/computemesh#30 (13 Windows jobs).
+
+- **The trials.** All 390 instrumented trials were clean: each grandchild was
+  in the check's Job Object and was gone within 55 ms.
+- **The original test.** It failed once in 26 runs. That failure was a
+  heartbeat file left by a final write; no writer was alive.
+- **Where the evidence points.** To the test's timing, not to cleanup. The
+  details are in EXP-0061. The concern stays open for the owner and
+  maintainer.
+
 ## AI assistance
 
 Claude Code read the sources and job records, ran the prior stack's tests,

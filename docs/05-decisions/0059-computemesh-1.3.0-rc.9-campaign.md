@@ -27,6 +27,10 @@ answered as drafted:
   model, so a merge cannot keep both sides' predictions without a decision on
   how the two models coexist (EXP-0062, "What this found for G2").
 - Nothing after G2 is started.
+- **The §7 Windows diagnostic ran**: draft PR Marioiubas/computemesh#30, 13
+  Windows jobs ([EXP-0061](../06-experiments/EXP-0061-computemesh-rc9-reconciliation-and-windows.md)).
+  It gave 390 trials, all clean. The one failure it caught was a stale file
+  with no live writer. The concern stays open.
 
 ## Context
 
