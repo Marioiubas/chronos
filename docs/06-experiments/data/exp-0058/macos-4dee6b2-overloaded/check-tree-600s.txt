@@ -1,0 +1,39 @@
+warning: `package.homepage` is redundant with `package.repository`
+  --> Cargo.toml:14:12
+   |
+13 | repository = "https://github.com/Marioiubas/computemesh"
+   |              -------------------------------------------
+14 | homepage = "https://github.com/Marioiubas/computemesh"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `computemesh` (manifest) generated 1 warning
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on shared package cache
+    Blocking waiting for file lock on build directory
+    Finished `release` profile [optimized] target(s) in 0.37s
+     Running tests/check_tree.rs (target/release/build/computemesh/baa8ed0f7bae433d/out/check_tree-baa8ed0f7bae433d)
+
+running 1 test
+test exec_check_children_do_not_outlive_their_check has been running for over 60 seconds
+check_tree: 600 s, 8 load threads (208496 processes), 4 replicas, 1882 check children, 1 outlived the 2000 ms bound; service stop: "cancelled"
+
+thread 'exec_check_children_do_not_outlive_their_check' (30018602) panicked at tests/check_tree.rs:410:5:
+CM13-01: 1 of 1882 exec-check children outlived their check by more than 2000 ms:
+pid 64493 alive 3532 ms after first seen; last seen as ppid 1 pgid 64468 state ?E: (bash)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test exec_check_children_do_not_outlive_their_check ... FAILED
+
+failures:
+
+failures:
+    exec_check_children_do_not_outlive_their_check
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 601.04s
+
+error: test failed, to rerun pass `--test check_tree`
+exit 101

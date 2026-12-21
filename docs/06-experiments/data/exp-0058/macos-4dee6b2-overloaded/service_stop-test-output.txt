@@ -1,0 +1,38 @@
+warning: `package.homepage` is redundant with `package.repository`
+  --> Cargo.toml:14:12
+   |
+13 | repository = "https://github.com/Marioiubas/computemesh"
+   |              -------------------------------------------
+14 | homepage = "https://github.com/Marioiubas/computemesh"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `computemesh` (manifest) generated 1 warning
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on shared package cache
+    Blocking waiting for file lock on build directory
+    Finished `release` profile [optimized] target(s) in 0.36s
+     Running tests/differential/main.rs (target/release/build/computemesh/735c08208e6175b6/out/differential-735c08208e6175b6)
+
+running 1 test
+test service_stop ... FAILED
+
+failures:
+
+---- service_stop stdout ----
+
+thread 'service_stop' (30018501) panicked at tests/differential/main.rs:1970:67:
+called `Result::unwrap()` on an `Err` value: cmesh ["service", "stop", "1"] (exit 1): "accepted but not persisted: database or disk is full: Error code 13: database or disk is full"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    service_stop
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 13 filtered out; finished in 937.00s
+
+error: test failed, to rerun pass `--test differential`

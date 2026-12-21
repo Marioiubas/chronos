@@ -1,0 +1,1 @@
+cd /Users/mariosxenos/computemesh/e5-macos && CHECK_TREE_SECS=600 CHECK_TREE_LOAD=8 cargo test --release --locked --test check_tree -- --ignored --nocapture > /Users/mariosxenos/computemesh/e6-out3/check-tree.txt 2>&1; echo "exit $?" >> /Users/mariosxenos/computemesh/e6-out3/check-tree.txt
