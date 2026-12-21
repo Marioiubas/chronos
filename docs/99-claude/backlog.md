@@ -432,8 +432,9 @@ plans record.
     ([EXP-0057](../06-experiments/EXP-0057-computemesh-1.3-campaign.md)); macOS done on the
     owner's Mac (harness `ab4f82b`). E6 done: triage
     ([EXP-0058](../06-experiments/EXP-0058-computemesh-1.3-triage.md)); no confirmed kind 4, so no
-    contract. Open: E6-4 needs a standalone macOS repro; E6-2 needs a model fix under a new
-    version and ADR; E6-1's sweep widening needs an ADR.
+    contract. E6-4 turned out to be a harness error (fixed in `4dee6b2`, with a standalone
+    CM13-01 test). Open: E6-2 needs a model fix under a new version and ADR; E6-1's sweep
+    widening needs an ADR.
 
 ## Open owner and course items
 

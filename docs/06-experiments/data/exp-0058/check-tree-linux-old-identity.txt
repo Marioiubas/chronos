@@ -1,0 +1,27 @@
+   Compiling computemesh v1.3.0-rc.3 (/home/user/computemesh-1.3)
+    Finished `release` profile [optimized] target(s) in 5.74s
+     Running tests/check_tree.rs (target/release/deps/check_tree-905d237235eda6d7)
+
+running 1 test
+test exec_check_children_do_not_outlive_their_check has been running for over 60 seconds
+check_tree: 60 s, 8 load threads (177514 processes), 4 replicas, 204 check children, 5 outlived the 2000 ms bound; service stop: "cancelled"
+
+thread 'exec_check_children_do_not_outlive_their_check' (1036) panicked at tests/check_tree.rs:403:5:
+CM13-01: 5 of 204 exec-check children outlived their check by more than 2000 ms:
+pid 5945 alive 43424 ms after first seen; last seen as ppid 1035 pgid 948 state R: sh -c i=0; while [ $i -lt 20 ]; do i=$((i+1)); done
+pid 6982 alive 10576 ms after first seen; last seen as ppid 1035 pgid 948 state R: sh -c i=0; while [ $i -lt 20 ]; do i=$((i+1)); done
+pid 14746 alive 37297 ms after first seen; last seen as ppid 14723 pgid 14723 state S: sleep 100000
+pid 16225 alive 31954 ms after first seen; last seen as ppid 1035 pgid 948 state R: sh -c i=0; while [ $i -lt 20 ]; do i=$((i+1)); done
+pid 20778 alive 10656 ms after first seen; last seen as ppid 1035 pgid 948 state R: /home/user/computemesh-1.3/target/release/deps/check_tree-905d237235eda6d7 --ignored --nocapture
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test exec_check_children_do_not_outlive_their_check ... FAILED
+
+failures:
+
+failures:
+    exec_check_children_do_not_outlive_their_check
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 60.19s
+
+error: test failed, to rerun pass `--test check_tree`
+exit 101

@@ -1,0 +1,12 @@
+   Compiling computemesh v1.3.0-rc.3 (/home/user/computemesh-1.3)
+    Finished `release` profile [optimized] target(s) in 5.36s
+     Running tests/check_tree.rs (target/release/deps/check_tree-905d237235eda6d7)
+
+running 1 test
+test exec_check_children_do_not_outlive_their_check has been running for over 60 seconds
+check_tree: 60 s, 8 load threads (183175 processes), 4 replicas, 204 check children, 0 outlived the 2000 ms bound; service stop: "cancelled"
+test exec_check_children_do_not_outlive_their_check ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 60.20s
+
+exit 0

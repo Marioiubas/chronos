@@ -535,6 +535,8 @@ The owner said "start e6". The triage is in
   ending a run only if a sample taken before the stop request had already
   found the run gone.
 - **`371794f`:** a description of each check child alive past s7's bound.
+- **`4dee6b2`:** the identity is taken at the first sample or never, and
+  the standalone `tests/check_tree.rs` is added.
 - `src/` stays at `101532e`. No prediction and no verdict rule changed.
 
 **Each item's kind:**
@@ -544,7 +546,7 @@ The owner said "start e6". The triage is in
 | E6-1, the cancel/kill race | 3, under-specified prediction | Pre-registered in §4.1. The sweep fixed by ADR-0052 D1 varies only the seed, so widening it needs an ADR |
 | E6-2, coordinator-restart s1 | 1, model error | Not fixed. It needs a new model version, an ADR and a contract |
 | E6-3, service-stop end timing | 2, harness error | Fixed. macOS passes 10 of 10 under the same load |
-| E6-4, s7 on macOS under load | Candidate 4 | Not confirmed (below) |
+| E6-4, s7 on macOS under load | 2, harness error | Fixed in `4dee6b2`. macOS passes 10 of 10 under the same load |
 | E6-5, the wrapper kill | Not a divergence | Documented behaviour (failure-semantics.md) |
 | E6-6, D-1 (`restarts`) | 5 | Reproduced (s8). Reported to the owner |
 | E6-7, D-2 (`attempts`) | 5 | Found by reading. Reported to the owner |
@@ -552,17 +554,17 @@ The owner said "start e6". The triage is in
 
 **E6-4 in detail:**
 
-- **What was seen.** In 6 of 20 macOS runs, under the load of seven parallel
-  jobs, a check's background `sleep` outlived its check by about 155 s.
-- **The likely mechanism.** The survivor's parent was its own group leader,
-  which had exited but was never reaped. That suggests the group was never
-  killed after the leader exited.
-- **On Linux it was never seen.**
-- **No contract yet.** ADR-0052 §7 asks for a ComputeMesh test that
-  reproduces the defect without Chronos, and none exists yet, so no
-  regression contract is drafted.
+- **The cause.** The harness took a check child's start time at the first
+  sample that found its pid alive. Children already gone by then were later
+  matched to whatever process reused the pid after a wrap, about 150 s on
+  macOS. That was usually a replica's `sleep 100000`.
+- **First taken for a defect.** Before this was understood, the finding was
+  recorded as a candidate defect with an "unreaped leader".
+- **The standalone test settled it.** `tests/check_tree.rs`, which needs
+  nothing from Chronos, failed on Linux under the old rule and passes under
+  the new one.
 
-**No confirmed kind 4, so no contract.** No failing test went to ComputeMesh,
+**No kind 4, so no contract.** No failing test went to ComputeMesh,
 and no acceptance pin was touched. #17 stays a draft.
 
 ## Alternatives

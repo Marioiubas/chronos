@@ -37,6 +37,10 @@ evidence decides it?
 | L1 | `892c6ef` | Linux container | service_stop and replica_stale_report, 1 run each, 2 at once | Every verdict as in E5. s7 `pass`, 0 reused pids. service-stop s5/s8 `pass`, `replica_restarts` 0 |
 | M1 | `892c6ef` | Mac, 7 chains in parallel | replica_stale_report 2×5, service_stop 10, replica_crash 2×5, replica_crash_loop 5, replica_unhealthy 5 | Every job exited with status 0. service-stop: s5, s8 and s7 `pass` in 10 of 10 runs. stale-report: s7 `fail` in 4 of 10 runs, 4 reused pids seen. The other scenarios were as in E5 |
 | M2 | `371794f` | Mac, the same load | The same jobs | stale-report: s7 `fail` in 2 of 10 runs. The survivor is described below |
+| R1 | `4dee6b2` (old identity rule) | Linux container | The standalone test `tests/check_tree.rs`, 60 s, 8 load threads | `fail`: 5 of 204 children past the bound, all of them other processes |
+| R2 | `4dee6b2` | Linux container | The same test | `pass`: 0 of 204, with 183 175 load processes |
+| M3 | `4dee6b2` | Mac, the E5 load **plus** the test for 600 s | The M1 jobs, and the test | Overloaded and confounded. service-stop stopped on "database or disk is full". s5 failed in 5 of 15 runs. s7 passed in 10 of 10. The test flagged 1 of 1882 (below). Not classified |
+| M4 | `4dee6b2` | Mac, the E5 load only | The M1 jobs | Every job passed. s7, s5 and service-stop passed everywhere, and s8 failed where predicted (D-1) |
 
 - **Commands:** [macos-scripts/](data/exp-0058/macos-scripts/). L1 ran as
   `CHRONOS_RUNS=1 cargo test --release --locked --test differential --
@@ -67,33 +71,44 @@ No verdict rule was loosened. ComputeMesh's `src/` is untouched, at
 | E6-1 | cancel-then-worker-kill: h4 and `orphaned_runs` | **3, under-specified prediction** | The model's 1-tick hops make the abort arrive 2 ticks after the cancel, so the kill a tick later always wins. For real, 0 task processes were left before the kill, in 30 of 30 runs. ADR-0053 §4.1 pre-registered this as kind 3 |
 | E6-2 | replica-coordinator-restart: s1 `not_exercised` against `pass` | **1, model error** | The model exercises s1 only on `Completed`/`Lost` notes. Replicas ended by a coordinator's death, and placed again, write neither |
 | E6-3 | service-stop on macOS: replicas "ended before the stop" | **2, harness error** | Fixed in `892c6ef`: 10 of 10 runs now pass under the same load |
-| E6-4 | stale-report on macOS: s7, a check child outlives its check | **Candidate 4, real defect; not confirmed** | See below |
-| E6-5 | wrapper kill (EXP-0052): the listener kept serving, with no restart | **Not a divergence: documented** | `run_task` waits for EOF on stdout and stderr. failure-semantics.md: "A task that leaves a daemon running and holding its stdout open keeps the task 'running' until the timeout" |
-| E6-6 | D-1: `restarts` omits restarts after a loss or a coordinator restart | **5, documentation divergence** | s8 was predicted `fail` and reproduced on three scenarios, on both platforms |
-| E6-7 | D-2: a replica's `attempts` counts clean exits | **5, from reading** | Not exercised by E5 |
-| E6-8 | A `src/` unit test fails intermittently on macOS CI | **Outside the campaign** | Not re-run in E6 |
+| E6-4 | stale-report on macOS: s7, a check child seen alive about 155 s | **2, harness error** | Fi### E6-4 in detail
 
-### E6-4 in detail
+E6-4 is a harness error. Two earlier readings of it were wrong, and both are
+corrected here.
 
-- **Part of E5's signal was a harness error.** Some sightings were reused
-  pids: M1 saw 4 pids that named a later process, and the identity check now
-  excludes them.
-- **The rest is a real process that outlives its check.** In M1 (4 of 10) and
-  M2 (2 of 10), one check child kept its start time for about 155 s, that
-  is, until the run's teardown. In M2 it was:
+- **What the harness did.** From `892c6ef` on, a check child's identity, its
+  start time, was taken at **whichever** sample first found its pid alive. A
+  child gone before its first sample had no identity. If, once the pids
+  wrapped, any later process got the same pid, that process became the
+  child. The wrap takes about 150 s on macOS under this load.
+- **What the survivor really was.** M2 recorded `ppid 38407 pgid 38407 state
+  S: (sleep)`. This note first read that as a check's `sleep` under an
+  unreaped check shell, and that reading was wrong. It is the pattern of a
+  replica's `sleep 100000` under its own live shell, the task's group
+  leader. R1 shows the same thing on Linux: under the old rule, one
+  "survivor" was `ppid 14723 pgid 14723 state S: sleep 100000`. The other
+  four were the test's own load processes and the test binary.
+- **The fix (`4dee6b2`).** The identity is taken at the first sample after
+  the pid was read, or never.
+- **The fix, tested.**
+  - M4: macOS under the E5 load, 10 of 10 runs pass.
+  - R2: Linux, 0 of 204, under heavier churn.
+- **The standalone test `tests/check_tree.rs`.** It is on #17 and needs
+  nothing from Chronos: a real coordinator and worker, an exec check that
+  starts a background child, and failing checks that restart replicas.
+  Process churn supplies the load. It asserts CM13-01 directly. It is
+  `#[ignore]`d: it runs for minutes, and its bound depends on the load.
+- **M3, 600 s on macOS with the E5 jobs alongside: 1 of 1882 children
+  flagged.** It was alive 3.5 s after first seen, and last seen as `ppid 1
+  pgid 64468 state ?E: (bash)`. That is a check's shell in the middle of
+  exiting, after its group was signalled, in a wave that overloaded the
+  machine. This is the 2 s bound meeting extreme load, not a process that
+  survived its check.
+- **E5's 10 of 10 failures at `ab4f82b`** came from the same family of error,
+  with no identity check at all. A pid was "alive" whenever any process held
+  it.
 
-  `ppid 38407 pgid 38407 state S: (sleep)`
-
-  That is the background `sleep 300`. Its parent is its own group leader, the
-  check's outer `sh`. The parent's pid was never released, so the leader had
-  exited but was **not reaped**. And the group was **not killed**: rc.3's
-  `run_check` kills it only after `waitid(WNOWAIT)` returns, or when the
-  check future is dropped.
-- **Why the E5 cleanup missed it.** macOS `ps` showed the command as
-  `(sleep)`, not `sleep 300`. The harness's leftover cleanup matches
-  `sleep 300`, so it killed nothing (`leftover_check_processes_killed` is 0).
-  The process ended with the run's teardown.
-- **Never seen on Linux:** 0 runs in E5's 280 Linux runs, nor in L1. It was
+in E5's 280 Linux runs, nor in L1. It was
   never seen on macOS without parallel load either: EXP-0057's diagnostic run
   passed.
 - **The documentation's promise.** CHANGELOG 1.3.0, CM13-01: "an exec health
@@ -110,11 +125,11 @@ No verdict rule was loosened. ComputeMesh's `src/` is untouched, at
 
 ## Answer
 
-- **No confirmed real defect (kind 4).** So, per ADR-0052 §7, no regression
-  contract is drafted, and no failing test goes to ComputeMesh.
-- **One candidate:** E6-4. It is reported to the owner with its evidence.
-- **One harness error was fixed (E6-3).** Part of E6-4 was also a harness
-  error, and it was fixed too.
+- **No real defect (kind 4).** So, per ADR-0052 §7, no regression contract
+  is drafted, and no failing test goes to ComputeMesh.
+- **Two harness errors were fixed:** E6-3 in `892c6ef`, and E6-4 in
+  `4dee6b2`. E6-4 was first taken for a candidate defect, and the standalone
+  test showed it was not.
 - **One model error is recorded (E6-2), not fixed.** Kind 1 needs a new model
   version, an ADR and a contract.
 - **One under-specified prediction is recorded (E6-1).** Its widening needs an
@@ -126,9 +141,14 @@ No verdict rule was loosened. ComputeMesh's `src/` is untouched, at
 
 - M1 and M2 are 10 runs each of one scenario, on one Mac. The E6-4 rate
   (6 of 20) is a count, not an estimate.
-- E6-4's mechanism is inferred from one process description per failing run
-  and from reading `src/service.rs`. Worker logs do not separate failing runs
-  from passing ones.
+- E6-4's explanation rests on the process descriptions (M2 and R1), on the
+  fixed harness passing (M4 and R2), and on reading the harness code.
+  Observation files carry no pids, so the earlier runs cannot be re-judged
+  pid by pid.
+- M3 was overloaded: the E5 jobs plus the test's churn, with a "database or
+  disk is full" error from a coordinator. The disk had 29 GB free
+  afterwards. Its s5 failures were not explained, and M4, with the E5 load
+  alone, did not show them.
 - The observation files of L1, M1 and M2 were not passed through
   `chronos compare`. They differ from E5's only in the verdicts listed above.
 - Simulated results, implementation tests and production observations are

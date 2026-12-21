@@ -26,10 +26,18 @@ Sort every divergence from E5 into ADR-0052 §7's kinds or ADR-0053's kind 5
   again on Linux and on the Mac, the latter under the same seven-job load.
   `371794f` adds a description of any check child that lives too long.
 - **The service-stop timing error is gone:** 10 of 10 runs passed.
-- **s7 did not go away.** Part of E5's signal was reused pids. The rest is a
-  real `sleep` that outlived its check, whose parent was the check's
-  unreaped leader. It appeared in 6 of 20 runs, on macOS under load only. It
-  is a candidate defect, with no contract until a standalone repro exists.
+- **s7 did not go away at first.** I first read the remaining failures as a
+  real `sleep` outliving its check under an unreaped leader. I recorded them
+  as a candidate defect.
+- **The owner asked for a standalone repro.** I wrote `tests/check_tree.rs`
+  on #17. On Linux it failed under the harness's identity rule, and every
+  "survivor" was some other process, among them a replica's `sleep 100000`
+  under its own shell.
+- **The real cause.** The identity was taken late, so reused pids counted as
+  children. Fixed in `4dee6b2`.
+- **After the fix:** macOS passed 10 of 10 under the E5 load, and the Linux
+  test passed. E6-4 is a harness error, and the candidate defect is
+  withdrawn.
 - **The other carried-over items:**
   - The race (E6-1) is kind 3.
   - The s1 mismatch (E6-2) is kind 1, a model error, left for a new model
