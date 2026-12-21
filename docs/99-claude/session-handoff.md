@@ -54,7 +54,10 @@ process table); it adds s7 on stale-report and service-stop end timing for E6.
 
 **E6 is done** ([EXP-0058](../06-experiments/EXP-0058-computemesh-1.3-triage.md),
 `data/exp-0058/triage.csv`): harness `892c6ef`, `371794f` and `4dee6b2` on #17.
-- E6-1, the cancel/kill race: kind 3. Widening the sweep needs an ADR.
+- E6-1, the cancel/kill race: kind 3. The widening is drafted as
+  [ADR-0055](../05-decisions/0055-computemesh-cancel-kill-sweep.md) (proposed, not built): a
+  reviewed sweep file moves the kill by 0 or +1 tick; a scratch check showed a kill at 62
+  already gives h4 holds and 0 orphans in 20 of 20. Three owner questions are open.
 - E6-2, coordinator-restart s1: kind 1, model error. **Fixed** under
   [ADR-0054](../05-decisions/0054-computemesh-rc3-model-revision-2.md) (accepted on
   "Build ADR-0054"), at Chronos `8694d2c`:

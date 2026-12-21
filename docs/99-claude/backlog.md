@@ -437,7 +437,8 @@ plans record.
     ([ADR-0054](../05-decisions/0054-computemesh-rc3-model-revision-2.md),
     [EXP-0059](../06-experiments/EXP-0059-computemesh-rc3-m2.md)); the harness's s1 was tightened
     (`d54a11d`, ADR-0054's question 3); E6-1's sweep
-    widening needs an ADR.
+    widening is drafted as [ADR-0055](../05-decisions/0055-computemesh-cancel-kill-sweep.md)
+    (proposed; build after the owner answers its three questions).
 
 ## Open owner and course items
 
