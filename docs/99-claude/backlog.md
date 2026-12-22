@@ -467,7 +467,8 @@ plans record.
         predictions, and [EXP-0067](../06-experiments/EXP-0067-computemesh-rc9-m2-predictions.md).
       - [ ] Before C3: decide on a sweep for `replica-coordinator-restart`, where one tick decides
         whether `restarts` is 2 or 4.
-      - [ ] C3: real runs on 1.3.0 final, once frozen, with its own pin and ADR. Not authorized yet.
+      - [ ] C3: real runs on 1.3.0 final (released 2026-12-22, `v1.3.0` = `95f7339`), with its own pin
+        and ADR. Not authorized yet.
       - [ ] Finding C1-1: after a stop that failed to commit, a restart leaves the service running
         with a replica that never starts. Simulated and read in the source only. The owner decides
         whether to report it.

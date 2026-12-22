@@ -15,8 +15,9 @@ Ten service scenarios are in `rust/differential/rc9-m2/`, and 22 predictions und
 `computemesh-1.3.0-rc.9+m2` are committed before any real run
 ([EXP-0067](../06-experiments/EXP-0067-computemesh-rc9-m2-predictions.md)). No service check fails. A test
 reproduces them byte for byte, so the new name's rules are now fixed. `replica-coordinator-restart` sits on a
-one-tick race (`restarts` 2 or 4). ADR-0064 has nothing left to build in Chronos: C3, real runs, waits for 1.3.0 final
-to be frozen and for its own ADR. The owner still has to decide whether to report C1-1.
+one-tick race (`restarts` 2 or 4). ADR-0064 has nothing left to build in Chronos: C3, real runs, needs its own ADR.
+ComputeMesh 1.3.0 was released on 2026-12-22 (tag `v1.3.0`, `95f7339`), so the revision it waited for now exists. From
+rc.9 to 1.3.0 the scheduler changed only how ready replicas are counted for display (`git diff`, read, not run). The owner still has to decide whether to report C1-1.
 
 ## Earlier (2026-12-22, ADR-0064 C1 done: s1 to s6 for rc.9)
 

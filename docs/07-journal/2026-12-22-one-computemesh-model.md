@@ -54,7 +54,7 @@ tags: [chronos]
 
 ## Next
 
-C3, real runs of s1 to s6, waits for ComputeMesh 1.3.0 final. The independent review of the rc.9 model
+C3, real runs of s1 to s6, needs its own ADR. ComputeMesh 1.3.0 final came out today. The independent review of the rc.9 model
 and harness is still open.
 
 ## Student explain-back
