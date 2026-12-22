@@ -1,0 +1,15 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "service-worker-kill-while-committing",
+  "model": "computemesh-1.3.0",
+  "scenario": "cm13-04-bound-committing",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 2, "slots": 1, "commit": 20},
+  "horizon": 400,
+  "workload": [{"at": 5, "service": {"replicas": 1}}],
+  "faults": [
+    {"at": 26, "kind": "crash", "node": "n2"}
+  ],
+  "description": "ADR-0055, the edge of the owner's bound: one replica on two workers of one slot; the worker the replica is dispatched to is killed while the replica's start record is still committing (a 5 s commit window), and not restarted. rc.5 holds the Assign, so nothing starts there, but the lost worker counts a restart. The loss falls before the commit, outside the window rc.5's docs allow an overcount for. Real counterpart (rc.5 harness): SIGKILL of that cmesh worker while the start record's write is held."
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "service-worker-kill",
+  "model": "computemesh-1.3.0",
+  "scenario": "replica-worker-kill",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 2, "slots": 1},
+  "horizon": 400,
+  "workload": [{"at": 5, "service": {"replicas": 1}}],
+  "faults": [
+    {"at": 60, "kind": "crash", "node": "n2"}
+  ],
+  "description": "ADR-0054 F2, service recovery and worker loss: the worker running the one replica is killed and not restarted; the replica starts on the other worker. The killed worker's replica keeps running as an orphan (services.md, rc.4). Real counterpart (F3): SIGKILL of that cmesh worker process."
+}

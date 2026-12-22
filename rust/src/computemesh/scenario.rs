@@ -45,6 +45,9 @@ const CLUSTER_KEYS: [&str; 9] = [
 ];
 /// The one more cluster key of the names with [`Rules::rc4_spellings`] (ADR-0057).
 const START_FAILS_UNTIL: &str = "start_fails_until";
+/// The two more fault kinds of the names with [`Rules::disk_holds`] (ADR-0065).
+const COMMIT_HOLD: &str = "commit-hold";
+const COMMIT_RELEASE: &str = "commit-release";
 pub const DEFAULT_HORIZON: i64 = 1200;
 const MAX_HORIZON: i64 = 100_000;
 const EVENT_BUDGET: i64 = 5_000_000;
@@ -122,6 +125,14 @@ pub enum Fault {
         slot: usize,
         pass: bool,
     },
+    /// From `at`, another process holds the write lock of the coordinator's `state.db`, so nothing commits (ADR-0065).
+    CommitHold {
+        at: i64,
+    },
+    /// The lock is given back.
+    CommitRelease {
+        at: i64,
+    },
 }
 
 impl Fault {
@@ -133,7 +144,9 @@ impl Fault {
             | Fault::Partition { at, .. }
             | Fault::Heal { at }
             | Fault::ReplicaExit { at, .. }
-            | Fault::Health { at, .. } => *at,
+            | Fault::Health { at, .. }
+            | Fault::CommitHold { at }
+            | Fault::CommitRelease { at } => *at,
         }
     }
 
@@ -147,12 +160,14 @@ impl Fault {
             | Fault::Partition { at, .. }
             | Fault::Heal { at }
             | Fault::ReplicaExit { at, .. }
-            | Fault::Health { at, .. } => *at = tick,
+            | Fault::Health { at, .. }
+            | Fault::CommitHold { at }
+            | Fault::CommitRelease { at } => *at = tick,
         }
         moved
     }
 
-    /// What the fault acts on, when it is one node or one replica: two faults with the same target must keep
+    /// What the fault acts on, when it is one node, one replica or the disk: two faults with the same target must keep
     /// their order when one of them is moved. Partitions and heals act on the whole network and have none.
     pub fn target(&self) -> Option<String> {
         match self {
@@ -162,6 +177,7 @@ impl Fault {
             Fault::ReplicaExit { job, slot, .. } | Fault::Health { job, slot, .. } => {
                 Some(format!("replica {job}/{slot}"))
             }
+            Fault::CommitHold { .. } | Fault::CommitRelease { .. } => Some("disk".to_string()),
             Fault::Partition { .. } | Fault::Heal { .. } => None,
         }
     }
@@ -177,6 +193,8 @@ impl Fault {
             Fault::PowerLoss { at, node } => fault_json(*at, "power-loss", Some(*node)),
             Fault::Recover { at, node } => fault_json(*at, "recover", Some(*node)),
             Fault::Heal { at } => fault_json(*at, "heal", None),
+            Fault::CommitHold { at } => fault_json(*at, COMMIT_HOLD, None),
+            Fault::CommitRelease { at } => fault_json(*at, COMMIT_RELEASE, None),
             Fault::ReplicaExit { at, job, slot } => {
                 replica_fault_json(*at, "replica-exit", *job, *slot)
             }
@@ -330,7 +348,7 @@ impl CmScenario {
             None => Vec::new(),
             Some(Json::Array(entries)) => entries
                 .iter()
-                .map(|e| fault(e, horizon, nodes))
+                .map(|e| fault(e, horizon, nodes, version))
                 .collect::<Result<_>>()?,
             Some(_) => return argument("faults must be an array"),
         };
@@ -347,7 +365,7 @@ impl CmScenario {
             Some(Json::Str(text)) => Some(text.clone()),
             Some(_) => return argument("description must be text or null"),
         };
-        Ok(CmScenario {
+        let scenario = CmScenario {
             name,
             version,
             scenario,
@@ -359,7 +377,9 @@ impl CmScenario {
             workload,
             faults,
             description,
-        })
+        };
+        scenario.holds()?;
+        Ok(scenario)
     }
 
     /// Every value, defaults included, in a fixed order.
@@ -475,6 +495,48 @@ impl CmScenario {
                 _ => None,
             })
             .collect()
+    }
+
+    /// Ticks `[hold, release)` when the coordinator's disk is held (ADR-0065). Every hold ends, and while one lasts the
+    /// coordinator does not start or lose power: its start must write the new epoch, which would fail and end the
+    /// process, and a power loss would take the holding process with it. Neither is modeled.
+    fn holds(&self) -> Result<Vec<(i64, i64)>> {
+        let mut out: Vec<(i64, i64)> = Vec::new();
+        let mut held: Option<i64> = None;
+        let mut sorted: Vec<&Fault> = self.faults.iter().collect();
+        sorted.sort_by_key(|f| f.at());
+        for fault in &sorted {
+            match (*fault, held) {
+                (Fault::CommitHold { at }, None) if out.last().is_none_or(|(_, r)| r < at) => {
+                    held = Some(*at);
+                }
+                (Fault::CommitRelease { at }, Some(since)) if since < *at => {
+                    out.push((since, *at));
+                    held = None;
+                }
+                (Fault::CommitHold { at } | Fault::CommitRelease { at }, _) => {
+                    return argument(format!(
+                        "{COMMIT_HOLD} and {COMMIT_RELEASE} take turns, hold first, each at its own tick; the one at {at} does not"
+                    ));
+                }
+                _ => {}
+            }
+        }
+        if let Some(at) = held {
+            return argument(format!(
+                "The {COMMIT_HOLD} at {at} needs a {COMMIT_RELEASE} after it"
+            ));
+        }
+        for fault in &self.faults {
+            if let Fault::PowerLoss { at, node } | Fault::Recover { at, node } = fault {
+                if *node == COORDINATOR && out.iter().any(|(h, r)| h <= at && at <= r) {
+                    return argument(format!(
+                        "The coordinator cannot recover or lose power at {at}, while its disk is held"
+                    ));
+                }
+            }
+        }
+        Ok(out)
     }
 
     /// How each crash happened, keyed by its tick and node, for the checker.
@@ -805,7 +867,7 @@ fn node_of(value: &Json, nodes: u32) -> Result<NodeId> {
     }
 }
 
-fn fault(entry: &Json, horizon: i64, nodes: u32) -> Result<Fault> {
+fn fault(entry: &Json, horizon: i64, nodes: u32, version: Version) -> Result<Fault> {
     only_keys(
         entry,
         &["at", "kind", "node", "side", "job", "slot"],
@@ -883,8 +945,22 @@ fn fault(entry: &Json, horizon: i64, nodes: u32) -> Result<Fault> {
             }
             Ok(Fault::Partition { at, side: nodes_of })
         }
+        COMMIT_HOLD | COMMIT_RELEASE if version.rules().disk_holds => {
+            no("side")?;
+            no("node")?;
+            Ok(if kind == COMMIT_HOLD {
+                Fault::CommitHold { at }
+            } else {
+                Fault::CommitRelease { at }
+            })
+        }
         other => argument(format!(
-            "Unknown fault kind {other}; the kinds are crash, power-loss, recover, partition, heal, replica-exit, health-fail, health-pass"
+            "Unknown fault kind {other}; the kinds are crash, power-loss, recover, partition, heal, replica-exit, health-fail, health-pass{}",
+            if version.rules().disk_holds {
+                format!(", {COMMIT_HOLD}, {COMMIT_RELEASE}")
+            } else {
+                String::new()
+            }
         )),
     }
 }
@@ -923,6 +999,7 @@ pub(crate) fn run_rules(scenario: &CmScenario, rules: Rules) -> Result<CmRun> {
     );
     let refusals = Rc::new(scenario.refusals());
     let probes = Rc::new(scenario.probes());
+    let holds = Rc::new(scenario.holds()?);
     let mut network = SimulatedNetwork::new(
         topology.clone(),
         |id| -> Box<dyn NodeBehavior<ComputeMesh>> {
@@ -930,6 +1007,7 @@ pub(crate) fn run_rules(scenario: &CmScenario, rules: Rules) -> Result<CmRun> {
                 Box::new(CoordinatorNode::new(
                     Rc::clone(&config),
                     Rc::clone(&power_losses),
+                    Rc::clone(&holds),
                     rules,
                 ))
             } else {
@@ -980,8 +1058,8 @@ pub(crate) fn run_rules(scenario: &CmScenario, rules: Rules) -> Result<CmRun> {
                     )?;
                 }
             }
-            // Probe outcomes reach the workers through their schedule.
-            Fault::Health { .. } => {}
+            // Probe outcomes reach the workers, and holds the coordinator, through their schedules.
+            Fault::Health { .. } | Fault::CommitHold { .. } | Fault::CommitRelease { .. } => {}
         }
     }
     for item in &scenario.workload {

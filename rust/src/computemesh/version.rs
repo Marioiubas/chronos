@@ -24,6 +24,8 @@ pub const MODEL_RC3_M2: &str = "computemesh-1.3.0-rc.3+m2";
 /// Model revision 2 of the 1.3.0-rc.9 reading (ADR-0064): rc.9's rules with rc.3's reading of health, endpoints and
 /// stops. Its source is rc.9's; `computemesh-1.3.0-rc.9` stays as it was.
 pub const MODEL_RC9_M2: &str = "computemesh-1.3.0-rc.9+m2";
+/// The model's name for the released ComputeMesh 1.3.0 (ADR-0065), a campaign research pin, never an acceptance pin.
+pub const MODEL_1_3_0: &str = "computemesh-1.3.0";
 
 /// Which ComputeMesh revision a scenario is read against (ADR-0053 E1, ADR-0063).
 ///
@@ -50,6 +52,10 @@ pub enum Version {
     /// Model revision 2 of 1.3.0-rc.9 (ADR-0064): the same target with the checks s1 to s6, and the errors of the rc.5
     /// to rc.9 rows that the table names corrected.
     V1_3_0Rc9M2,
+    /// 1.3.0 as released (ADR-0065), read as rc.9+m2: `git diff e4a7c96 95f7339 -- src` leaves the coordinator, worker,
+    /// persister and service files alone, and in the scheduler changes one message and adds a count of ready replicas
+    /// for services without a port, which this model does not have.
+    V1_3_0,
 }
 
 /// What of a service the model reads, which also decides how its runs are worded in a trace. The two readings were
@@ -107,6 +113,9 @@ pub struct Rules {
     /// s2 expect no restart from a coordinator that is down, and none for a service a power loss erased. Without them,
     /// correct behaviour can be reported as a violation: an error of the rc.3 rows, kept likewise.
     pub service_checks_revised: bool,
+    /// Scenarios may hold the coordinator's disk (`commit-hold`, `commit-release`; ADR-0065). It adds a fault, not a
+    /// behaviour of ComputeMesh, so the earlier names refuse it only to keep reading exactly what they read before.
+    pub disk_holds: bool,
 }
 
 impl Rules {
@@ -130,6 +139,7 @@ const R1_2_1: Rules = Rules {
     held_start_rechecked: false,
     replica_starts_only: false,
     service_checks_revised: false,
+    disk_holds: false,
 };
 const R1_3_0_RC3: Rules = Rules {
     services: Some(Reading::Endpoints),
@@ -174,10 +184,14 @@ const R1_3_0_RC9_M2: Rules = Rules {
     service_checks_revised: true,
     ..R1_3_0_RC9
 };
+const R1_3_0: Rules = Rules {
+    disk_holds: true,
+    ..R1_3_0_RC9_M2
+};
 
 impl Version {
     /// Every version, oldest first. None is ever edited or removed once a prediction names it.
-    pub const ALL: [Version; 9] = [
+    pub const ALL: [Version; 10] = [
         Version::V1_2_1,
         Version::V1_3_0Rc3,
         Version::V1_3_0Rc3M2,
@@ -187,6 +201,7 @@ impl Version {
         Version::V1_3_0Rc7,
         Version::V1_3_0Rc9,
         Version::V1_3_0Rc9M2,
+        Version::V1_3_0,
     ];
 
     /// The name a scenario file gives as its `model`.
@@ -201,6 +216,7 @@ impl Version {
             Version::V1_3_0Rc7 => "computemesh-1.3.0-rc.7",
             Version::V1_3_0Rc9 => "computemesh-1.3.0-rc.9",
             Version::V1_3_0Rc9M2 => MODEL_RC9_M2,
+            Version::V1_3_0 => MODEL_1_3_0,
         }
     }
 
@@ -224,6 +240,7 @@ impl Version {
             Version::V1_3_0Rc9 | Version::V1_3_0Rc9M2 => {
                 "computemesh@e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9 (1.3.0-rc.9)"
             }
+            Version::V1_3_0 => "computemesh@95f7339c7f9099fa372057793c5578b85b93ba39 (1.3.0)",
         }
     }
 
@@ -239,6 +256,7 @@ impl Version {
             Version::V1_3_0Rc7 => R1_3_0_RC7,
             Version::V1_3_0Rc9 => R1_3_0_RC9,
             Version::V1_3_0Rc9M2 => R1_3_0_RC9_M2,
+            Version::V1_3_0 => R1_3_0,
         }
     }
 

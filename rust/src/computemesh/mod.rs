@@ -30,6 +30,8 @@ mod rc9_m2_tests;
 mod service_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod v1_3_0_tests;
 
 pub use version::{Reading, Rules, RunTimed, Version, MODEL, MODEL_SOURCE};
 
@@ -43,6 +45,8 @@ pub const MAX_LOSSES: u32 = 5;
 pub const LEASE_EPOCH_SHIFT: u32 = 40;
 /// `src/persist.rs`: most batches merged into one transaction.
 pub const MAX_GROUP: usize = 1024;
+/// `src/storage.rs`: how long one attempt to write waits for a held database, SQLite's `busy_timeout` of 5 s.
+pub const BUSY_TIMEOUT: i64 = 20;
 
 /// Worker heartbeat, 3 s (`src/worker.rs`).
 pub const WORKER_HEARTBEAT: i64 = 12;
@@ -590,6 +594,12 @@ pub enum Note {
         finishes: Vec<u64>,
         tasks: usize,
     },
+    /// The disk is held, so a group of `batches` waits: as one transaction, or `alone`, batch by batch after that failed
+    /// (ADR-0065).
+    CommitBlocked {
+        batches: usize,
+        alone: bool,
+    },
     /// A job flagged durable: its statuses in memory and on the disk at that moment.
     Durable {
         job: u64,
@@ -746,6 +756,9 @@ impl fmt::Display for Note {
                 list(cancels),
                 list(finishes)
             ),
+            Note::CommitBlocked { batches, alone } => {
+                write!(f, "CommitBlocked[batches={batches}, alone={alone}]")
+            }
             Note::Durable { job, memory, disk } => write!(
                 f,
                 "Durable[job={job}, memory={}, disk={}]",

@@ -750,6 +750,92 @@ fn every_rc9_m2_scenario_is_its_rc3_file_with_the_model_changed_plus_three() {
     );
 }
 
+/// ADR-0065 C3a: `differential/1.3.0/` is rc.3's seven and rc.9's twelve service files with only the model changed,
+/// plus four.
+#[test]
+fn every_1_3_0_scenario_is_an_earlier_file_with_the_model_changed_plus_four() {
+    let model = |v: Version| format!("\"model\": \"{}\"", v.name());
+    let mut added = Vec::new();
+    let mut copied = [0, 0];
+    for entry in fs::read_dir(format!("{DIR}/1.3.0")).unwrap() {
+        let name = entry.unwrap().file_name().into_string().unwrap();
+        let new = fs::read_to_string(format!("{DIR}/1.3.0/{name}")).unwrap();
+        assert!(new.contains(&model(Version::V1_3_0)), "{name}");
+        let sources = [
+            ("1.3.0-rc.3", Version::V1_3_0Rc3),
+            ("rc9", Version::V1_3_0Rc9),
+        ];
+        let from = |(dir, _): &(&str, Version)| Path::new(&format!("{DIR}/{dir}/{name}")).exists();
+        let Some(i) = sources.iter().position(from) else {
+            added.push(name);
+            continue;
+        };
+        let (dir, version) = sources[i];
+        let old = fs::read_to_string(format!("{DIR}/{dir}/{name}")).unwrap();
+        let back = new.replace(&model(Version::V1_3_0), &model(version));
+        assert_eq!(back, old, "{name}");
+        copied[i] += 1;
+    }
+    added.sort();
+    assert_eq!(copied, [7, 12]);
+    assert_eq!(
+        added,
+        [
+            "replica-unhealthy-commit-held.json",
+            "replica-unhealthy-coordinator-restart.json",
+            "service-stop-not-saved.json",
+            "service-stop-while-held.json"
+        ]
+    );
+}
+
+/// ADR-0065 C3a: what the four new files predict, over 20 seeds. The other nineteen predict what rc.9+m2 does
+/// (`tests/v1_3_0_predictions.rs`).
+#[test]
+fn the_new_1_3_0_scenarios_predict_their_starts_and_restarts() {
+    let one = |n: i64| (n, n);
+    let none = (0, 0);
+    let (up, stopped) = ("1:R", "1:C");
+    assert_service_predictions(
+        "1.3.0",
+        "s3c-restart-bound",
+        &[
+            (
+                "replica-unhealthy-commit-held",
+                up,
+                "holds",
+                one(2),
+                one(1),
+                none,
+            ),
+            (
+                "replica-unhealthy-coordinator-restart",
+                up,
+                "holds",
+                one(2),
+                one(1),
+                none,
+            ),
+            (
+                "service-stop-not-saved",
+                stopped,
+                "holds",
+                one(1),
+                none,
+                none,
+            ),
+            (
+                "service-stop-while-held",
+                stopped,
+                "holds",
+                none,
+                none,
+                none,
+            ),
+        ],
+    );
+}
+
 /// ADR-0064 C2: what the ten files predict, over 20 seeds.
 #[test]
 fn the_rc9_m2_service_scenarios_predict_their_starts_and_restarts() {
@@ -908,6 +994,10 @@ fn every_computemesh_pin_is_kept_and_distinct() {
             (
                 "computemesh-1.3.0-rc.9+m2",
                 "computemesh@e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9 (1.3.0-rc.9)",
+            ),
+            (
+                "computemesh-1.3.0",
+                "computemesh@95f7339c7f9099fa372057793c5578b85b93ba39 (1.3.0)",
             ),
         ]
     );

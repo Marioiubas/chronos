@@ -80,6 +80,23 @@ rc.9's twelve service files are not copied: `chronos predict rust/differential/r
 model=computemesh-1.3.0-rc.9+m2` reads them under the new name and keeps their SHA-256.
 Predictions: [EXP-0067](../../docs/06-experiments/EXP-0067-computemesh-rc9-m2-predictions.md).
 
+`1.3.0/` ([ADR-0065](../../docs/05-decisions/0065-computemesh-1.3.0-service-campaign.md)) is for
+`"model": "computemesh-1.3.0"`, the released revision, with rc.9+m2's rules. It holds rc.3's seven and rc.9's twelve
+service scenarios with only the model changed, and four of its own:
+
+| File | What happens |
+|---|---|
+| `service-stop-while-held.json` | the service is stopped while its first start waits for a held disk; nothing ever runs |
+| `replica-unhealthy-commit-held.json` | after an unhealthy kill, the next start's record fails once and is tried again |
+| `replica-unhealthy-coordinator-restart.json` | as in `rc9-m2/`, without the slow commits |
+| `service-stop-not-saved.json` | a stop fails to commit, then the coordinator restarts; **s1 is predicted to fail** (finding C1-1) |
+
+Only this name takes the two faults of the held disk, `{"at": T, "kind": "commit-hold"}` and
+`{"at": T, "kind": "commit-release"}`. In between, another process has the write lock of the coordinator's `state.db`.
+A commit waits 20 ticks (5 s), then each batch is tried once more on its own for 20 ticks, and then fails. Every hold
+needs a release, and the coordinator may not start or lose power in between.
+Predictions: [EXP-0068](../../docs/06-experiments/EXP-0068-computemesh-1.3.0-predictions.md).
+
 `chronos predict FILE DIR` turns one into a `chronos-prediction/1` file.
 
 `1.3.0-rc.3/` also holds the seven service scenarios of ADR-0053 §4.4 (E4). Only the `computemesh-1.3.0-rc.3`

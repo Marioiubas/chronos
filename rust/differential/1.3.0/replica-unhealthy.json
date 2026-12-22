@@ -1,0 +1,13 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "replica-unhealthy",
+  "model": "computemesh-1.3.0",
+  "scenario": "health-fails-past-threshold",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 2, "slots": 2},
+  "horizon": 400,
+  "workload": [{"at": 5, "service": {"replicas": 1, "health": {"interval": 1, "threshold": 3, "start_period": 2}}}],
+  "faults": [{"at": 100, "kind": "health-fail", "job": 1, "slot": 0}, {"at": 200, "kind": "health-pass", "job": 1, "slot": 0}],
+  "description": "ADR-0053 \u00a74.4, s3 and s5: one replica with a check every 1 s, threshold 3, start period 2 s; its probes fail from t=100 to t=200, so it turns unhealthy, is killed after three failures, and its restarts are killed in turn once the start period is over. Real counterpart (E5): a tcp check against a replica that closes its port."
+}

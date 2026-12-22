@@ -1277,6 +1277,7 @@ fn the_rule_table_is_the_one_adr_0063_and_0064_record() {
         held_start_rechecked: false,
         replica_starts_only: false,
         service_checks_revised: false,
+        disk_holds: false,
     };
     let rc3 = Rules {
         services: Some(Reading::Endpoints),
@@ -1322,16 +1323,21 @@ fn the_rule_table_is_the_one_adr_0063_and_0064_record() {
         ..rc7
     };
     assert_eq!(r(Version::V1_3_0Rc9), rc9);
+    let rc9_m2 = Rules {
+        services: Some(Reading::Endpoints),
+        run_timed: RunTimed::AtWorker,
+        s1_at_restarts: true,
+        held_start_rechecked: true,
+        replica_starts_only: true,
+        service_checks_revised: true,
+        ..rc9
+    };
+    assert_eq!(r(Version::V1_3_0Rc9M2), rc9_m2);
     assert_eq!(
-        r(Version::V1_3_0Rc9M2),
+        r(Version::V1_3_0),
         Rules {
-            services: Some(Reading::Endpoints),
-            run_timed: RunTimed::AtWorker,
-            s1_at_restarts: true,
-            held_start_rechecked: true,
-            replica_starts_only: true,
-            service_checks_revised: true,
-            ..rc9
+            disk_holds: true,
+            ..rc9_m2
         }
     );
 }

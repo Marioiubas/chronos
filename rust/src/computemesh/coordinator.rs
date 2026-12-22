@@ -12,7 +12,8 @@ use super::disk::{Disk, Op};
 use super::scheduler::{Assignment, Scheduler, Unstarted};
 use super::{
     Body, Completion, ComputeMesh, Config, Msg, Note, Reading, ReplicaState, Rules, RunEnd,
-    Service, Status, COORDINATOR_PING, EVICTION, HOUSEKEEPING, LEASE_EPOCH_SHIFT, MAX_GROUP,
+    Service, Status, BUSY_TIMEOUT, COORDINATOR_PING, EVICTION, HOUSEKEEPING, LEASE_EPOCH_SHIFT,
+    MAX_GROUP,
 };
 use crate::core::NodeId;
 use crate::error::Result;
@@ -57,6 +58,15 @@ struct Batch {
     ack: Ack,
 }
 
+/// A group the persister has taken and cannot write, because the disk is held (ADR-0065).
+struct Blocked {
+    group: Vec<Batch>,
+    /// The group failed as one transaction, so each batch is now tried on its own.
+    alone: bool,
+    /// When the attempt that waits now began.
+    since: i64,
+}
+
 struct Conn {
     link: Link,
     worker: u64,
@@ -74,7 +84,9 @@ struct Up {
     workers: BTreeMap<u64, ConnKey>,
     next_worker: u64,
     queue: Vec<Batch>,
+    /// Whether the persister will run again by itself: a commit is due, or it waits for a held disk.
     commit_armed: bool,
+    blocked: Option<Blocked>,
     /// The last `ServiceView` or `Restarts` noted for each service job.
     views: BTreeMap<u64, Note>,
 }
@@ -83,6 +95,8 @@ pub struct CoordinatorNode {
     config: Rc<Config>,
     /// Ticks of the coordinator's power losses, from the fault schedule.
     power_losses: Rc<Vec<i64>>,
+    /// Ticks `[hold, release)` when the disk is held, from the fault schedule.
+    holds: Rc<Vec<(i64, i64)>>,
     disk: Disk,
     /// `index.db` (synchronous FULL): owner → leases whose outputs it pins.
     hub: BTreeMap<String, BTreeSet<u64>>,
@@ -114,11 +128,17 @@ fn parse_rto_timer(name: &str) -> Option<ConnKey> {
 }
 
 impl CoordinatorNode {
-    pub fn new(config: Rc<Config>, power_losses: Rc<Vec<i64>>, rules: Rules) -> CoordinatorNode {
+    pub fn new(
+        config: Rc<Config>,
+        power_losses: Rc<Vec<i64>>,
+        holds: Rc<Vec<(i64, i64)>>,
+        rules: Rules,
+    ) -> CoordinatorNode {
         let disk = Disk::new(config.full_sync, config.checkpoint);
         CoordinatorNode {
             config,
             power_losses,
+            holds,
             disk,
             hub: BTreeMap::new(),
             last_callback: 0,
@@ -252,6 +272,7 @@ impl CoordinatorNode {
             next_worker: 1,
             queue: Vec::new(),
             commit_armed: false,
+            blocked: None,
             views: BTreeMap::new(),
         });
         self.note_services(ctx);
@@ -275,14 +296,85 @@ impl CoordinatorNode {
         Ok(())
     }
 
-    fn commit(&mut self, ctx: Ctx) -> Result<()> {
+    /// `persist::run`'s loop body: a commit is due, or a wait for the held disk has ended.
+    fn commit(&mut self, ctx: Ctx, now: i64) -> Result<()> {
         let up = self.up();
-        up.commit_armed = false;
-        let take = up.queue.len().min(MAX_GROUP);
-        let group: Vec<Batch> = up.queue.drain(..take).collect();
+        let taken = match up.blocked.take() {
+            Some(blocked) => blocked,
+            None => {
+                let take = up.queue.len().min(MAX_GROUP);
+                Blocked {
+                    group: up.queue.drain(..take).collect(),
+                    alone: false,
+                    since: now,
+                }
+            }
+        };
+        let Some((group, alone)) = self.lock(ctx, now, taken)? else {
+            return Ok(());
+        };
+        self.up().commit_armed = false;
+        if !group.is_empty() {
+            self.write(ctx, group, alone)?;
+        }
+        let commit = self.config.commit;
+        let up = self.up();
+        if !up.queue.is_empty() && !up.commit_armed {
+            up.commit_armed = true;
+            ctx.start_timer(COMMIT, commit)?;
+        }
+        Ok(())
+    }
+
+    /// Takes SQLite's write lock for a group (ADR-0065). While the disk is held, an attempt waits up to
+    /// [`BUSY_TIMEOUT`] and then fails: the group as one transaction first, then each batch on its own, one after the
+    /// other. Returns what may be written now and whether batch by batch, or nothing while it still waits. Batches
+    /// queued meanwhile are in no group yet.
+    fn lock(&mut self, ctx: Ctx, now: i64, taken: Blocked) -> Result<Option<(Vec<Batch>, bool)>> {
+        let Blocked {
+            mut group,
+            mut alone,
+            mut since,
+        } = taken;
+        let held = self.holds.iter().find(|(h, r)| (*h..*r).contains(&now));
+        let Some(&(_, release)) = held else {
+            return Ok(Some((group, alone)));
+        };
+        if now - since >= BUSY_TIMEOUT {
+            since = now;
+            if alone {
+                let failed = Batch {
+                    bad: true,
+                    ..group.remove(0)
+                };
+                self.write(ctx, vec![failed], true)?;
+            }
+            alone = true;
+        }
+        if group.is_empty() {
+            return Ok(Some((group, alone)));
+        }
+        ctx.observe(Note::CommitBlocked {
+            batches: group.len(),
+            alone,
+        });
+        let up = self.up();
+        up.commit_armed = true;
+        up.blocked = Some(Blocked {
+            group,
+            alone,
+            since,
+        });
+        ctx.start_timer(COMMIT, release.min(since + BUSY_TIMEOUT) - now)?;
+        Ok(None)
+    }
+
+    /// Writes a group and acknowledges its batches: one transaction, or batch by batch when one of them is bad or the
+    /// group has already failed as a whole.
+    fn write(&mut self, ctx: Ctx, group: Vec<Batch>, alone: bool) -> Result<()> {
         let mut outcomes = Vec::with_capacity(group.len());
         let mut transactions = 0;
-        if group.iter().all(|b| !b.bad) {
+        if !alone && group.iter().all(|b| !b.bad) {
             let all: Vec<Op> = group.iter().flat_map(|b| b.ops.iter().cloned()).collect();
             if !all.is_empty() {
                 self.disk.commit(all);
@@ -329,12 +421,6 @@ impl CoordinatorNode {
         });
         for (batch, ok) in group.into_iter().zip(outcomes) {
             self.acknowledge(ctx, batch.ack, ok)?;
-        }
-        let commit = self.config.commit;
-        let up = self.up();
-        if !up.queue.is_empty() && !up.commit_armed {
-            up.commit_armed = true;
-            ctx.start_timer(COMMIT, commit)?;
         }
         Ok(())
     }
@@ -1016,7 +1102,7 @@ impl NodeBehavior<ComputeMesh> for CoordinatorNode {
     fn on_timer(&mut self, ctx: Ctx, timer: &str) -> Result<()> {
         let now = self.touch(ctx)?;
         match timer {
-            COMMIT => self.commit(ctx),
+            COMMIT => self.commit(ctx, now),
             HOUSEKEEP => self.housekeeping(ctx, now),
             PING => self.ping(ctx),
             other => match parse_rto_timer(other) {

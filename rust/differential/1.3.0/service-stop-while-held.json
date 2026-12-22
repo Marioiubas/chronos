@@ -1,0 +1,13 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "service-stop-while-held",
+  "model": "computemesh-1.3.0",
+  "scenario": "stop-before-the-start-record-commits",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 1, "slots": 2},
+  "horizon": 400,
+  "workload": [{"at": 5, "service": {"replicas": 1, "health": {"interval": 1, "threshold": 3, "start_period": 2}}}, {"at": 20, "cancel": 1}],
+  "faults": [{"at": 1, "kind": "crash", "node": "n2"}, {"at": 10, "kind": "commit-hold"}, {"at": 13, "kind": "recover", "node": "n2"}, {"at": 24, "kind": "commit-release"}],
+  "description": "ADR-0065, s6 and s3c: worker n2 is down when the service is submitted and joins at t=13, while the disk is held (t=10 to t=24, 3.5 s, within one 5 s attempt). The only replica is dispatched and its Assign waits for its start record; the service is stopped at t=20. The start is undone, nothing ever runs, and restarts is 0."
+}

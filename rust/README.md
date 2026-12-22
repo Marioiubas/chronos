@@ -113,7 +113,7 @@ it is not ComputeMesh's code, and nothing in it was measured on hardware
 ([EXP-0044](../docs/06-experiments/EXP-0044-computemesh-model.md)).
 
 One model runs every ComputeMesh version, `computemesh-1.2.1` and `computemesh-1.3.0-rc.3` (and `+m2`), `-rc.4`,
-`-rc.5`, `-rc.6`, `-rc.7` and `-rc.9` (and `+m2`). `src/computemesh/version.rs` holds the names and the table of rules that differ
+`-rc.5`, `-rc.6`, `-rc.7`, `-rc.9` (and `+m2`), and `computemesh-1.3.0`. `src/computemesh/version.rs` holds the names and the table of rules that differ
 ([ADR-0063](../docs/05-decisions/0063-one-computemesh-services-model.md)). `tests/baseline.rs` checks that 718 recorded
 outputs stay the same; a row that fails is never re-recorded
 ([EXP-0066](../docs/06-experiments/EXP-0066-one-model-same-outputs.md)), and `tests/model_pairs.rs` that rc.3 and rc.4
@@ -124,6 +124,11 @@ accepts these and rc.3's spellings below, and reports the service checks s1 to s
 ([ADR-0064](../docs/05-decisions/0064-computemesh-rc9-service-checks.md)). `predict model=` reads the file again under
 the named version. `tests/rc9_m2_predictions.rs` checks that its 22 committed predictions stay the same
 ([EXP-0067](../docs/06-experiments/EXP-0067-computemesh-rc9-m2-predictions.md)).
+`computemesh-1.3.0` is the released revision, with rc.9+m2's rules. It alone takes the faults `commit-hold` and
+`commit-release`, between which the coordinator's disk is held: a commit waits 5 s, each batch is tried once more
+alone for 5 s, and then it fails
+([ADR-0065](../docs/05-decisions/0065-computemesh-1.3.0-service-campaign.md)). `tests/v1_3_0_predictions.rs` checks its
+23 committed predictions ([EXP-0068](../docs/06-experiments/EXP-0068-computemesh-1.3.0-predictions.md)).
 
 Under `"model": "computemesh-1.3.0-rc.3"` a scenario may also run services (ADR-0053 E4,
 [EXP-0056](../docs/06-experiments/EXP-0056-computemesh-1.3-services-model.md)). The workload entry is

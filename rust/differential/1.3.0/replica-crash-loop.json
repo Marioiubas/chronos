@@ -1,0 +1,13 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "replica-crash-loop",
+  "model": "computemesh-1.3.0",
+  "scenario": "replica-exits-at-once",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 2, "slots": 2},
+  "horizon": 600,
+  "workload": [{"at": 5, "service": {"replicas": 1, "max_backoff": 30, "run_ticks": 2}}],
+  "faults": [],
+  "description": "ADR-0053 \u00a74.4, s2: one replica whose command exits 1 at once; each quick exit doubles the wait, 1 s, 2 s, 4 s, \u2026 up to max_backoff 30 s. Real counterpart (E5): a replica command that exits 1."
+}
