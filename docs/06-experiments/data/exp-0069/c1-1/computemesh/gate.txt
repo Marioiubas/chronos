@@ -1,0 +1,26 @@
+== main
+Gate decision: BLOCK  (policy computemesh-cancel-not-committed v1, sha256:b8e578902fa18fd0d1219619d3e9732535cc0998d694691d35d2d24c8352b300)
+  subject: software cm-c11 (sha256:80f834298a4199af7bb0b9477d63f7bcec8d80893acaa389bc25d3ba731cdc14)
+  protection: Satisfied
+  [ok  ] policy.subjects  (0 check(s))
+  [FAIL] cancel-not-committed  (1 check(s))
+         contract.cancel-not-committed: Expected exit code 0, got 101 (stderr: Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running tests/mesh.rs (target/debug/deps/mesh-63e729ba700e8622)
+error: test failed, to rerun pass `--test mesh`)
+  decision digest: sha256:919656d8f61e0054e9d05b040e5b89f6ec849eb1125125d116349dd0fe08aec2
+== fix
+Gate decision: ACCEPT  (policy computemesh-cancel-not-committed v1, sha256:b8e578902fa18fd0d1219619d3e9732535cc0998d694691d35d2d24c8352b300)
+  subject: software fix (sha256:7456109132cf7f6554d9995f0dc09b7647cef33f17ab24d213f0f573e3a88d66)
+  protection: Satisfied
+  [ok  ] policy.subjects  (0 check(s))
+  [ok  ] cancel-not-committed  (1 check(s))
+  decision digest: sha256:2eab40bac99bf5862f9ef27ef671fe58d85aad29c780f742f80d189e3f9aeb70
+== none
+Gate decision: BLOCK  (policy computemesh-cancel-not-committed v1, sha256:b8e578902fa18fd0d1219619d3e9732535cc0998d694691d35d2d24c8352b300)
+  subject: software none (sha256:deb97d4c1028d67f9af59c67ce2039c8d16467f2d37499a8edd52c88b67a5228)
+  protection: Satisfied
+  [ok  ] policy.subjects  (0 check(s))
+  [FAIL] cancel-not-committed  (1 check(s))
+         contract.cancel-not-committed: CLI stdout did not contain expected text `3 passed`
+  decision digest: sha256:04ae6949c3441d1d043628bd8fc7212252d02d7399e3b477c2d3e4a7ad1e888c

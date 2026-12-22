@@ -482,8 +482,10 @@ plans record.
       - [ ] Finding C1-1: after a stop that failed to commit, a restart leaves its replica
         cancelled for good. An ordinary running replica is enough. It happened on the released 1.3.0 in all
         20 campaign runs of `service-stop-not-saved` (EXP-0069), with one replica: the service ends stopped although
-        the stop was reported as failed. ComputeMesh documents the opposite (kind 4). The owner decides whether
-        to report it; the failing ComputeMesh test and CodeProof rule wait for that.
+        the stop was reported as failed. ComputeMesh documents the opposite (kind 4).
+        - [x] Reported: draft [computemesh#42](https://github.com/Marioiubas/computemesh/pull/42), three failing
+          tests and the CodeProof rule. 1.4.0 and batch jobs are affected too.
+        - [ ] ComputeMesh's maintainer decides whether the code or the document changes. Never merge or fix it from here.
       - [ ] Ask ComputeMesh's maintainer whether `restarts` may count a failed start that the
         coordinator never heard of (`s3c-restart-bound`).
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows

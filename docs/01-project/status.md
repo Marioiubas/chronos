@@ -121,7 +121,8 @@ tags: [chronos]
     draft pull request in ComputeMesh (computemesh#36). Ten runs of each scenario completed on
     Linux and on macOS, with the same verdicts and no discrepancy
     ([EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md)). They confirm finding C1-1, a stop
-    reported as not saved that still takes effect for good.
+    reported as not saved that still takes effect for good. It is reported to ComputeMesh as three failing
+    tests (draft computemesh#42), which also fail on 1.4.0.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,

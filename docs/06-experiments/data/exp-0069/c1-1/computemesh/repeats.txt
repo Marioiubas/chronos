@@ -1,0 +1,34 @@
+main ef0f68f + tests, rounds 2-5
+test batch_job_runs_every_task_after_a_cancel_that_did_not_commit ... FAILED
+test service_gets_all_replicas_back_after_a_cancel_that_did_not_commit ... FAILED
+test service_runs_again_after_a_cancel_that_did_not_commit ... FAILED
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 47 filtered out; finished in 25.43s
+test batch_job_runs_every_task_after_a_cancel_that_did_not_commit ... FAILED
+test service_runs_again_after_a_cancel_that_did_not_commit ... FAILED
+test service_gets_all_replicas_back_after_a_cancel_that_did_not_commit ... FAILED
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 47 filtered out; finished in 25.41s
+test batch_job_runs_every_task_after_a_cancel_that_did_not_commit ... FAILED
+test service_runs_again_after_a_cancel_that_did_not_commit ... FAILED
+test service_gets_all_replicas_back_after_a_cancel_that_did_not_commit ... FAILED
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 47 filtered out; finished in 25.43s
+test batch_job_runs_every_task_after_a_cancel_that_did_not_commit ... FAILED
+test service_runs_again_after_a_cancel_that_did_not_commit ... FAILED
+test service_gets_all_replicas_back_after_a_cancel_that_did_not_commit ... FAILED
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 47 filtered out; finished in 25.43s
+trial change + tests, rounds 2-5
+test batch_job_runs_every_task_after_a_cancel_that_did_not_commit ... ok
+test service_gets_all_replicas_back_after_a_cancel_that_did_not_commit ... ok
+test service_runs_again_after_a_cancel_that_did_not_commit ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 47 filtered out; finished in 10.71s
+test batch_job_runs_every_task_after_a_cancel_that_did_not_commit ... ok
+test service_runs_again_after_a_cancel_that_did_not_commit ... ok
+test service_gets_all_replicas_back_after_a_cancel_that_did_not_commit ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 47 filtered out; finished in 10.64s
+test batch_job_runs_every_task_after_a_cancel_that_did_not_commit ... ok
+test service_gets_all_replicas_back_after_a_cancel_that_did_not_commit ... ok
+test service_runs_again_after_a_cancel_that_did_not_commit ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 47 filtered out; finished in 10.64s
+test batch_job_runs_every_task_after_a_cancel_that_did_not_commit ... ok
+test service_runs_again_after_a_cancel_that_did_not_commit ... ok
+test service_gets_all_replicas_back_after_a_cancel_that_did_not_commit ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 47 filtered out; finished in 10.63s

@@ -1,0 +1,14 @@
+[[requirements]]
+id = "CANCEL-NOT-COMMITTED"
+title = "A cancel whose commit failed does not survive a coordinator restart"
+criticality = "critical"
+tests = ["did_not_commit"]
+
+[[contracts]]
+name = "cancel-not-committed"
+requirement_id = "CANCEL-NOT-COMMITTED"
+kind = "cli"
+command = "cargo test --test mesh did_not_commit"
+expected_exit_code = 0
+expect_stdout_contains = "3 passed"
+timeout_ms = 900000

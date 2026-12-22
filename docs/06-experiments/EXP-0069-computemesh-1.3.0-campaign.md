@@ -133,17 +133,36 @@ maintainer.
 and works again before the restart. The user wanted the stop, so with one replica the harm is
 a wrong message and a stored state that contradicts itself. The worse form, a service that comes
 back with some of its replicas missing, follows from the source and was simulated (ADR-0064).
-**No real run has shown it.** Batch tasks may be affected the same way; that was only read.
+No run of this campaign shows it. Batch tasks may be affected the same way; here that was only
+read. Both were shown afterwards, on the real program ("Reported", below).
 
 **What is kept.** The counterexample is saved as a Chronos contract, `expect=detected`, in
 [`data/exp-0069/c1-1/`](data/exp-0069/c1-1/contract/contract.json): the checker must go on finding this failure
 under `computemesh-1.3.0`. `contract-check` met it, 1 of 1. As a control, the same scenario
 without the held disk passes s1, and `contract` refuses to save it.
 
-**What is not done.** Kind 4 also calls for a failing ComputeMesh test and a CodeProof rule, as a
-draft for ComputeMesh's owner. The harness scenario already reproduces the failure without
-Chronos, but no such test is drafted: that repository is public, so a draft there is a
-report, and reporting is the owner's decision (ADR-0065 §7).
+**Reported.** The owner chose to report it. Draft [computemesh#42](https://github.com/Marioiubas/computemesh/pull/42) adds three tests
+that run a real coordinator and worker without Chronos, and all three fail:
+
+| Test: after a cancel that did not commit, and a restart | Expected | Seen |
+|---|---|---|
+| a service with one replica | runs again | finished and cancelled |
+| a service with one replica running and one waiting | 2 of 2 replicas | 1 of 2 |
+| a batch job with one task running and two waiting | 3 succeed | 2 succeed, 1 cancelled, job `finished` |
+
+- They fail on `main` at `ef0f68f` (1.4.0) in five of five rounds, and on `v1.3.0` in one round. The rest
+  of ComputeMesh's suite passes on that `main`.
+- **They can pass.** With a one-line trial change, which saves a cancelled task as pending, they passed in five of
+  five rounds. It was never pushed, reviewed or run against the full suite, and is not a proposed fix.
+- **The CodeProof rule** requires all three tests to pass. CodeProof 0.34.0 blocks `main` with the
+  tests, accepts the trial change, and blocks when the tests are missing. A first version, which mapped the
+  tests to source files, blocked the trial change too, because of unrelated findings in those files; it was dropped.
+  The rule is in the pull request's description, not a file there, because it should not sit beside the change it judges.
+- All of this ran on Linux. The outputs, the rule and the trial change are in
+  [`data/exp-0069/c1-1/computemesh/`](data/exp-0069/c1-1/computemesh/gate.txt).
+
+**What is open.** ComputeMesh's maintainer decides whether the code or the document changes. The tests
+check the document as it is now, so if the document changes, they must too. The tests and the triage need an independent review.
 
 ### The other reproduced failure: `h4-no-orphans`
 
@@ -189,6 +208,7 @@ expire on 2027-03-22. The macOS bundles are only on the owner's Mac.
 - 2026-12-22, `53ea6da` and `612c458`: trials, one run per scenario; not counted here.
 - 2026-12-22, run 51143115769 at `4aeee34`: 230 Linux runs.
 - 2026-12-22, the owner's Mac at `4aeee34`: 7 trial runs, not counted; then 230 runs.
+- 2026-12-22, C1-1's own tests in ComputeMesh, on Linux: `main` at `ef0f68f`, `v1.3.0`, and the trial change.
 
 ## AI assistance
 

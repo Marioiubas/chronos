@@ -240,9 +240,10 @@ observations are archived beside the macOS ones, and the verdicts of the two hos
 - **No discrepancy**, so nothing to triage among the 460 runs themselves.
 - **C1-1 is kind 4.** ComputeMesh's own document says that a stop whose commit failed "does not
   survive a restart". In 20 of 20 runs it did.
-- **The counterexample is saved** as a Chronos contract, `expect=detected`. The failing
-  ComputeMesh test and the CodeProof rule of ADR-0052 §7 are not drafted: a draft in that public
-  repository would report the finding, and §7 leaves that to the owner.
+- **The counterexample is saved** as a Chronos contract, `expect=detected`.
+- **Later the same day the owner chose to report it.** Draft [computemesh#42](https://github.com/Marioiubas/computemesh/pull/42)
+  holds three failing ComputeMesh tests and, in its description, the CodeProof rule of ADR-0052 §7. They show
+  that 1.4.0 is affected too, and batch jobs and services with several replicas as well.
 
 ## What this would not show
 

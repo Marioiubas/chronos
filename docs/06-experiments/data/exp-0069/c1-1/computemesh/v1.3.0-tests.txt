@@ -1,0 +1,12 @@
+test batch_job_runs_every_task_after_a_cancel_that_did_not_commit ... FAILED
+test service_runs_again_after_a_cancel_that_did_not_commit ... FAILED
+test service_gets_all_replicas_back_after_a_cancel_that_did_not_commit ... FAILED
+thread 'batch_job_runs_every_task_after_a_cancel_that_did_not_commit' (8111) panicked at tests/mesh.rs:2283:5:
+assertion `left == right` failed: JobView { id: 1, name: "test", total: 3, pending: 0, running: 0, succeeded: 2, failed: 0, cancelled: 1, elapsed_ms: 10554, finished: true, no_eligible_worker: false, durable: true, blocked_reasons: [], depends_on: [], cancel_reason: None, service: false, endpoints: [], ready: 0, restarts: 0 }
+  left: 2
+ right: 3
+thread 'service_runs_again_after_a_cancel_that_did_not_commit' (8113) panicked at tests/mesh.rs:507:9:
+condition never held: JobView { id: 1, name: "test", total: 1, pending: 0, running: 0, succeeded: 0, failed: 0, cancelled: 1, elapsed_ms: 10356, finished: true, no_eligible_worker: false, durable: true, blocked_reasons: [], depends_on: [], cancel_reason: None, service: true, endpoints: [], ready: 0, restarts: 0 }
+thread 'service_gets_all_replicas_back_after_a_cancel_that_did_not_commit' (8112) panicked at tests/mesh.rs:507:9:
+condition never held: JobView { id: 1, name: "test", total: 2, pending: 0, running: 1, succeeded: 0, failed: 0, cancelled: 1, elapsed_ms: 25387, finished: false, no_eligible_worker: false, durable: false, blocked_reasons: [], depends_on: [], cancel_reason: None, service: true, endpoints: ["127.0.0.1:40761"], ready: 1, restarts: 0 }
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 47 filtered out; finished in 25.43s

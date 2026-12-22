@@ -100,9 +100,16 @@ tags: [chronos]
 - Reading ComputeMesh's own failure document settled what C1-1 is: it says that such a stop does not survive a
   restart, and it does. A run without a discrepancy can still contain a defect, if the model predicted it.
 
+## C1-1 reported
+
+- Draft [computemesh#42](https://github.com/Marioiubas/computemesh/pull/42): three failing tests, no fix. Writing them
+  showed more than the campaign did: batch jobs and 1.4.0 are affected too.
+- A failing test must also be able to pass, or it proves nothing. A trial change made all three pass.
+- The same check caught a bad CodeProof rule, which would have blocked even a correct fix.
+
 ## Next
 
-The owner decides whether to report C1-1. The independent review of the rc.9 model
+ComputeMesh's maintainer decides whether code or document changes. The independent review of the rc.9 model
 and harness is still open.
 
 ## Student explain-back

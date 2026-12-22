@@ -1,0 +1,11 @@
+[policy]
+name = "computemesh-cancel-not-committed"
+version = "1"
+subjects = ["software"]
+on_inconclusive = "block"
+
+[[rules]]
+id = "cancel-not-committed"
+description = "A cancel whose commit failed does not survive a coordinator restart"
+checks = "contract.cancel-not-committed"
+kinds = ["observed"]
