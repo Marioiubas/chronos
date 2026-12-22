@@ -474,11 +474,13 @@ plans record.
         - [x] C3b: the harness, draft
           [computemesh#36](https://github.com/Marioiubas/computemesh/pull/36), with tests of its
           judges and one trial run per scenario. It confirms each failed commit from the log.
-        - [ ] C3c: ten runs of each scenario on Linux. C3d: the same on the owner's Mac.
-        - [ ] C3e: compare, triage and an experiment record.
+        - [x] C3c: ten runs of each scenario on Linux: 230 completed, no discrepancy. The bundles
+          expire on 2027-03-22.
+        - [ ] C3d: the same on the owner's Mac.
+        - [ ] C3e: compare, triage, the observations archived here, and an experiment record.
       - [ ] Finding C1-1: after a stop that failed to commit, a restart leaves its replica
-        cancelled for good. An ordinary running replica is enough. It happened on the released 1.3.0 in both trials of
-        `service-stop-not-saved` (ADR-0065, C3b), with one replica: the service ends stopped although
+        cancelled for good. An ordinary running replica is enough. It happened on the released 1.3.0 in both trials and all
+        ten Linux runs of `service-stop-not-saved` (ADR-0065), with one replica: the service ends stopped although
         the stop was reported as failed. The owner decides whether to report it.
       - [ ] Ask ComputeMesh's maintainer whether `restarts` may count a failed start that the
         coordinator never heard of (`s3c-restart-bound`).

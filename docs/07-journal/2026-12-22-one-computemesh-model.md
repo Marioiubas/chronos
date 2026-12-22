@@ -82,9 +82,15 @@ tags: [chronos]
   ends stopped, although its user was told that the stop had failed.
 - A compiled Python file got into the first commit, and a second commit removes it.
 
+## C3c: 230 real runs on Linux
+
+- Ten runs of each scenario: all completed, and none contradicted a prediction.
+- A perfect result needs its own check. The records all differ, a second judging agreed, and the restart
+  times lie well inside the limits rather than on them.
+
 ## Next
 
-C3c, ten runs of each scenario on Linux, then the owner's Mac. The independent review of the rc.9 model
+C3d, the same runs on the owner's Mac, then the experiment record. The independent review of the rc.9 model
 and harness is still open.
 
 ## Student explain-back

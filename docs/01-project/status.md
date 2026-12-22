@@ -118,8 +118,8 @@ tags: [chronos]
     (accepted) plans those runs on the released 1.3.0. Its predictions, under
     `computemesh-1.3.0`, are committed
     ([EXP-0068](../06-experiments/EXP-0068-computemesh-1.3.0-predictions.md)). The harness is a
-    draft pull request in ComputeMesh (computemesh#36) with one trial run per scenario; the campaign
-    of ten runs each is still to come.
+    draft pull request in ComputeMesh (computemesh#36). Ten Linux runs of each scenario completed
+    with no discrepancy; the Mac runs and the experiment record are still to come.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,

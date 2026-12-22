@@ -197,6 +197,26 @@ Draft pull request [computemesh#36](https://github.com/Marioiubas/computemesh/pu
 - **A limit.** In `replica-stale-report` the partition makes the backoff unknown for every replica,
   so s2 is not exercised there and the health kills are not counted, although the model predicts both.
 
+## C3c as run
+
+Ten Linux runs of each scenario on 2026-12-22, at harness commit `4aeee34`
+([run 51143115769](https://github.com/Marioiubas/computemesh/actions/runs/51143115769), 23 bundles, kept until 2027-03-22).
+
+- **230 of 230 runs completed**, none inconclusive or failed, all with the released binary
+  (`1628cc346ac9…`) on one kind of GitHub runner. Every bundle's hashes match its own list.
+- **A first `compare`** with EXP-0068's predictions: 8,350 verdicts, 4,090 agree, 30 reproduced, no
+  discrepancy, 3,380 not observable, 850 not exercised.
+- **The 30 reproduced failures** are ten each of `h4-no-orphans` in `replica-worker-kill` and
+  `service-worker-kill`, and `s1-replicas-stay-up` in `service-stop-not-saved` (C1-1). In all ten C1-1
+  runs the stop was answered "accepted but not persisted", the job's flag was not saved, and the
+  replica's row was cancelled.
+- **Checks on a clean result.** The 230 records all differ. Judging them again gave the same statuses.
+  220 restarts after an exit came between 25 ms before and 3.3 s after their backoff; the judge allows 0.3 s before
+  and 5.25 s after.
+- **No token is in the 1,060 logs.** The matches found were ComputeMesh's own placeholders.
+
+C3e still owes the full triage, the archived observations and the experiment record.
+
 ## What this would not show
 
 - One host per run, ten runs per scenario. Agreement is evidence for those schedules, not proof.

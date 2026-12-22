@@ -9,7 +9,15 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-22, ADR-0065 C3b done: the harness for ComputeMesh 1.3.0)
+## Latest (2026-12-22, ADR-0065 C3c done: 230 Linux runs)
+
+Ten Linux runs of each of the 23 scenarios completed at harness commit `4aeee34` (run 51143115769, bundles until
+2027-03-22): no run inconclusive, no discrepancy, 30 predicted failures reproduced, ten of them C1-1
+([ADR-0065](../05-decisions/0065-computemesh-1.3.0-service-campaign.md), "C3c as run"). Next is C3d on the owner's Mac,
+which must be connected again first, then C3e: archive the observations, triage, and write the experiment record. C3e
+could also start with Linux alone. The owner has not decided whether to report C1-1.
+
+## Earlier (2026-12-22, ADR-0065 C3b done: the harness for ComputeMesh 1.3.0)
 
 The harness is draft pull request [computemesh#36](https://github.com/Marioiubas/computemesh/pull/36), from
 `candidate/1.3.0`: 23 scenarios on the published release, judges in a file of their own, 42 tests. Each scenario ran once
