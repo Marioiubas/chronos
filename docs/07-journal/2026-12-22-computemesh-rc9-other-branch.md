@@ -18,7 +18,7 @@ stays the rc.3 record.
 
 ## Done
 
-- On that branch: ADR-0062 (the model), EXP-0063 (the Linux campaign), and their journal
+- On that branch: ADR-0062 (the model), EXP-0063 (the campaign on Linux and macOS), and their journal
   entry with the commands.
 - In ComputeMesh: draft PR Marioiubas/computemesh#32 (the harness), and #17's description
   updated as ADR-0059 §8 asks.
@@ -27,7 +27,7 @@ stays the rc.3 record.
 
 ## Still open
 
-The macOS runs, an independent review, an ADR to unify the two models, and the Windows
+An independent review, an ADR to unify the two models, and the Windows
 concern (EXP-0061).
 
 ## AI assistance

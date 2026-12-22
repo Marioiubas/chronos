@@ -32,14 +32,13 @@ answered as drafted:
 - **The rc.9 model is built** there, with its own ADR-0062 (`f49c0d6`): §3's pin, §4's
   check `s3c-restart-bound`, and §5's three scenarios. All 64 earlier predictions of
   that line are byte-identical.
-- **The Linux campaign is done** (EXP-0063 on that branch): ComputeMesh draft PR
-  Marioiubas/computemesh#32, 19 scenarios, ten real runs each against the frozen
-  package.
+- **The campaign is done on Linux and macOS** (EXP-0063 on that branch): ComputeMesh draft PR
+  Marioiubas/computemesh#32, 19 scenarios, ten real runs each on each host, against
+  the frozen package. The two hosts gave identical results; the counts are per host.
   - 190 of 190 runs completed, and `s3c` passed in all 120 service runs.
   - Verdicts: 1,810 agree, 30 reproduced (h4, documented), 20 discrepancies. All 20
     are the known kind 2 harness error of `cancel-then-worker-kill`.
   - No real defect was found.
-- **The macOS runs are not done.** They wait for the owner's machine.
 - **#17's description (§8) is updated.**
 - **The §7 Windows diagnostic ran**: draft PR Marioiubas/computemesh#30, 13
   Windows jobs ([EXP-0061](../06-experiments/EXP-0061-computemesh-rc9-reconciliation-and-windows.md)).

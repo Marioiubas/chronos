@@ -446,8 +446,8 @@ plans record.
     writer, so the evidence points to the test. Open until the owner or maintainer decides; a test fix is theirs.
   - [ ] rc.9 campaign (ADR-0059, accepted): G1 done (EXP-0062). By the owner's choice the rc.9
     model and its record (ADR-0062, EXP-0063) are on `claude/computemesh-1.3.0-rc.9-campaign`.
-    - [x] Linux: 190 of 190 real runs, `s3c` passed in all 120 service runs, no real defect.
-    - [ ] macOS, on the owner's machine.
+    - [x] Linux and macOS: 190 of 190 real runs on each, identical; `s3c` passed in all 240 service
+      runs, no real defect.
     - [ ] Independent review of the rc.9 model and harness.
     - [ ] An ADR that unifies the two services models (this branch's rc.3 one and the other
       line's rc.4–rc.9 one), with the renumbering and G3's provenance lines.

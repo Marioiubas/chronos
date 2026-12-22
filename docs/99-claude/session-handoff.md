@@ -9,15 +9,14 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-22, rc.9 on its own branch; Linux campaign done)
+## Latest (2026-12-22, rc.9 on its own branch; campaign done)
 
 The owner chose "Branch from other line": the rc.9 model is on
 `claude/computemesh-1.3.0-rc.9-campaign` (from `0192178`), with ADR-0062 and EXP-0063
 there, and this branch stays the rc.3 record. ComputeMesh draft PR
-Marioiubas/computemesh#32 ran 19 scenarios ten times each on Linux: `s3c-restart-bound`
-passed in all 120 service runs, the 20 discrepancies are the known kind 2 harness error,
-and no real defect was found. Open: the macOS runs (the owner's machine), an independent
-review, one ADR to unify the two services models, and the Windows concern.
+Marioiubas/computemesh#32 ran 19 scenarios ten times each on Linux and on macOS, with
+identical results: `s3c-restart-bound` passed in all 240 service runs, the 20 discrepancies are the known kind 2 harness error,
+and no real defect was found. Open: an independent review, one ADR to unify the two services models, and the Windows concern.
 
 ## Earlier (2026-12-21, ADR-0059 accepted; G1 done, G2 stopped)
 
