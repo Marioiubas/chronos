@@ -215,7 +215,24 @@ Ten Linux runs of each scenario on 2026-12-22, at harness commit `4aeee34`
   and 5.25 s after.
 - **No token is in the 1,060 logs.** The matches found were ComputeMesh's own placeholders.
 
-C3e still owes the full triage, the archived observations and the experiment record.
+## C3d as run
+
+The same ten runs of each scenario on the owner's Mac on 2026-12-22 (macOS 26.5.2, arm64, 10 cores), at the
+same harness commit, with the published macOS binary (`a395a37a9923…`), in four lanes at once.
+
+- **230 of 230 runs completed**, none inconclusive or failed. All 230 records differ, and judging them
+  again gave the same statuses.
+- **The verdicts are those of Linux**, counted per prediction: 4,090 agree, the same 30 failures
+  reproduced (C1-1 in ten of ten), no discrepancy.
+- **The machine was busy.** Other work ran beside the campaign, with a load average between 8 and 19. The 220
+  restarts judged still came 0.4 to 3.7 s after their backoff, inside the limits. A loaded machine
+  makes the runs harsher, not quieter.
+- **No token is in the 1,060 logs**, which stay on the Mac with the raw bundles
+  (`computemesh/v130-macos`).
+- **Archived here**: the 230 observations and their comparisons, in `docs/06-experiments/data/exp-0069/macos/`.
+  A second comparison of them on Linux gave the same tables.
+
+C3e still owes the full triage, the archived Linux observations and the experiment record.
 
 ## What this would not show
 

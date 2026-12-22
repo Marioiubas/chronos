@@ -9,13 +9,19 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-22, ADR-0065 C3c done: 230 Linux runs)
+## Latest (2026-12-22, ADR-0065 C3d done: 230 macOS runs)
+
+The same 230 runs on the owner's Mac, at the same harness commit: all completed, with the same verdicts as Linux
+([ADR-0065](../05-decisions/0065-computemesh-1.3.0-service-campaign.md), "C3d as run"). The observations and comparisons
+are in `docs/06-experiments/data/exp-0069/macos/` (commit `b4e2ee0`); the raw bundles are only on the Mac, in
+`computemesh/v130-macos`. Next is C3e: archive the Linux observations beside them (from run 51143115769, before
+2027-03-22), triage, and write EXP-0069. The owner has not decided whether to report C1-1.
+
+## Earlier (2026-12-22, ADR-0065 C3c done: 230 Linux runs)
 
 Ten Linux runs of each of the 23 scenarios completed at harness commit `4aeee34` (run 51143115769, bundles until
 2027-03-22): no run inconclusive, no discrepancy, 30 predicted failures reproduced, ten of them C1-1
-([ADR-0065](../05-decisions/0065-computemesh-1.3.0-service-campaign.md), "C3c as run"). Next is C3d on the owner's Mac,
-which must be connected again first, then C3e: archive the observations, triage, and write the experiment record. C3e
-could also start with Linux alone. The owner has not decided whether to report C1-1.
+([ADR-0065](../05-decisions/0065-computemesh-1.3.0-service-campaign.md), "C3c as run"). Next is C3d on the owner's Mac.
 
 ## Earlier (2026-12-22, ADR-0065 C3b done: the harness for ComputeMesh 1.3.0)
 

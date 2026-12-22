@@ -88,9 +88,15 @@ tags: [chronos]
 - A perfect result needs its own check. The records all differ, a second judging agreed, and the restart
   times lie well inside the limits rather than on them.
 
+## C3d: the same 230 runs on the Mac
+
+- Same harness, the macOS build, four lanes at once on a busy machine: the verdicts equal those of Linux.
+- Two platforms agreeing says the predictions do not depend on the platform. It does not say the
+  model is right about what neither run can observe.
+
 ## Next
 
-C3d, the same runs on the owner's Mac, then the experiment record. The independent review of the rc.9 model
+C3e: archive the Linux observations, triage, and write the experiment record. The independent review of the rc.9 model
 and harness is still open.
 
 ## Student explain-back

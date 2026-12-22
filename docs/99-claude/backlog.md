@@ -476,8 +476,8 @@ plans record.
           judges and one trial run per scenario. It confirms each failed commit from the log.
         - [x] C3c: ten runs of each scenario on Linux: 230 completed, no discrepancy. The bundles
           expire on 2027-03-22.
-        - [ ] C3d: the same on the owner's Mac.
-        - [ ] C3e: compare, triage, the observations archived here, and an experiment record.
+        - [x] C3d: the same on the owner's Mac: 230 completed, the same verdicts as Linux.
+        - [ ] C3e: compare, triage, the Linux observations archived here (the Mac ones are), and an experiment record.
       - [ ] Finding C1-1: after a stop that failed to commit, a restart leaves its replica
         cancelled for good. An ordinary running replica is enough. It happened on the released 1.3.0 in both trials and all
         ten Linux runs of `service-stop-not-saved` (ADR-0065), with one replica: the service ends stopped although
