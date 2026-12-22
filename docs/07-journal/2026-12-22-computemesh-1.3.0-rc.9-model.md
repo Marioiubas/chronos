@@ -46,12 +46,12 @@ rc.9's documentation is about had never been judged.
 Written by Claude Code. The student should be able to explain why the bound needs two
 levels, and why `due` must be read from the trace rather than from `restarts`.
 
-## Later the same day: the Linux campaign
+## Later the same day: the campaign
 
-[EXP-0063](../06-experiments/EXP-0063-computemesh-1.3.0-rc.9-linux-campaign.md) compares
-190 real runs in CI with the predictions. The first CI run was discarded: its clean-up
+[EXP-0063](../06-experiments/EXP-0063-computemesh-1.3.0-rc.9-campaign.md) compares
+190 real runs in CI and 190 on the owner's Mac with the predictions; the two hosts agree. The first CI run was discarded: its clean-up
 step killed its own log writer.
 
 ## Next
 
-macOS runs on the owner's machine, and an independent review of the model and harness.
+An independent review of the model and harness.

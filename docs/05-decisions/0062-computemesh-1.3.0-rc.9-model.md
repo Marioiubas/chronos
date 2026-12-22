@@ -96,11 +96,11 @@ byte the same with this build as with a build of `0192178`.
 
 ### 7. Compared with real runs
 
-[EXP-0063](../06-experiments/EXP-0063-computemesh-1.3.0-rc.9-linux-campaign.md): ten
-Linux runs of each scenario against the frozen rc.9 package. `s3c-restart-bound` passed
-in all 120 service runs, and the three scenarios of §3 gave the predicted starts and
+[EXP-0063](../06-experiments/EXP-0063-computemesh-1.3.0-rc.9-campaign.md): ten
+runs of each scenario on Linux and ten on macOS, against the frozen rc.9 package. `s3c-restart-bound` passed
+in all 240 service runs, and the three scenarios of §3 gave the predicted starts and
 `restarts` every time. The only discrepancies are the known kind 2 harness error of
-`cancel-then-worker-kill`. macOS and Windows were not run.
+`cancel-then-worker-kill`, on both hosts. Windows was not run.
 
 ## Alternatives considered
 
