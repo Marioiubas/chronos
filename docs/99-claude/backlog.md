@@ -444,9 +444,15 @@ plans record.
     test file, always case 1 ([EXP-0061](../06-experiments/EXP-0061-computemesh-rc9-reconciliation-and-windows.md)).
     Diagnostic done (draft PR #30): 390 trials clean, and the one failure caught was a stale file with no live
     writer, so the evidence points to the test. Open until the owner or maintainer decides; a test fix is theirs.
-  - [ ] rc.9 campaign (ADR-0059, accepted): G1 done (EXP-0062). G2 waits for the owner: how the two
-    services models (this branch's rc.3 one and the other line's rc.4–rc.7 one) live together.
-  - [ ] #17's description: point to ADR-0059 and EXP-0061 and state the Windows concern as open.
+  - [ ] rc.9 campaign (ADR-0059, accepted): G1 done (EXP-0062). By the owner's choice the rc.9
+    model and its record (ADR-0062, EXP-0063) are on `claude/computemesh-1.3.0-rc.9-campaign`.
+    - [x] Linux: 190 of 190 real runs, `s3c` passed in all 120 service runs, no real defect.
+    - [ ] macOS, on the owner's machine.
+    - [ ] Independent review of the rc.9 model and harness.
+    - [ ] An ADR that unifies the two services models (this branch's rc.3 one and the other
+      line's rc.4–rc.9 one), with the renumbering and G3's provenance lines.
+  - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
+    concern as open.
 
 ## Open owner and course items
 

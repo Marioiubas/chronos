@@ -3,7 +3,7 @@ title: "ADR-0059 — Extending the ComputeMesh 1.3 differential campaign to rc.9
 type: adr
 status: accepted
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [chronos]
 ---
 
@@ -23,10 +23,24 @@ answered as drafted:
   ([EXP-0062](../06-experiments/EXP-0062-computemesh-rc4-rc7-independent-check.md)).
   All 57 recorded rc.4–rc.7 predictions and differentials are reproduced byte
   for byte. The exception is a provenance header in the rc.4 and rc.5 CSVs.
-- **G2 is stopped for the owner.** The two lines each built their own services
-  model, so a merge cannot keep both sides' predictions without a decision on
-  how the two models coexist (EXP-0062, "What this found for G2").
-- Nothing after G2 is started.
+- **G2 is changed by the owner's choice** (2026-12-22, "Branch from other line").
+  The two lines each built their own services model, so a merge could not keep both
+  sides' predictions (EXP-0062, "What this found for G2"). Nothing is merged. The
+  rc.9 work is on a new branch, `claude/computemesh-1.3.0-rc.9-campaign`, from the
+  other line's head `0192178`, and this branch stays the rc.3 record. One later ADR
+  would unify the two models. The renumbering (to 0060 and 0061) and G3 wait for it.
+- **The rc.9 model is built** there, with its own ADR-0062 (`f49c0d6`): §3's pin, §4's
+  check `s3c-restart-bound`, and §5's three scenarios. All 64 earlier predictions of
+  that line are byte-identical.
+- **The Linux campaign is done** (EXP-0063 on that branch): ComputeMesh draft PR
+  Marioiubas/computemesh#32, 19 scenarios, ten real runs each against the frozen
+  package.
+  - 190 of 190 runs completed, and `s3c` passed in all 120 service runs.
+  - Verdicts: 1,810 agree, 30 reproduced (h4, documented), 20 discrepancies. All 20
+    are the known kind 2 harness error of `cancel-then-worker-kill`.
+  - No real defect was found.
+- **The macOS runs are not done.** They wait for the owner's machine.
+- **#17's description (§8) is updated.**
 - **The §7 Windows diagnostic ran**: draft PR Marioiubas/computemesh#30, 13
   Windows jobs ([EXP-0061](../06-experiments/EXP-0061-computemesh-rc9-reconciliation-and-windows.md)).
   It gave 390 trials, all clean. The one failure it caught was a stale file
