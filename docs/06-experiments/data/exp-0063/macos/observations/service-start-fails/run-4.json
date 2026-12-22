@@ -1,0 +1,448 @@
+{
+ "evidence_class": "implementation test (ComputeMesh, local host)",
+ "harness": {
+  "name": "computemesh tests/differential-rc9",
+  "revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c"
+ },
+ "injected": [
+  "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 1 cmesh worker process(es) of 1 slots",
+  "CM13-06: one worker n2 with one slot; once it has joined, its workspaces/ directory is made read-only (chmod 0500); the service is submitted at tick 5 with an --input file and --max-backoff 4, so every attempt fails before its process starts (its workspace and input cannot be prepared), with no crash and no lost worker; at tick 85 workspaces/ is made writable again (chmod 0700) and the next attempt starts"
+ ],
+ "name": "service-start-fails-run4-observed",
+ "runs": [
+  {
+   "measurements": {
+    "not_started_attempts": 4,
+    "orphaned_runs": 0,
+    "replica_starts": 1,
+    "replica_starts_while_failing": 0,
+    "restarts": 0,
+    "service_restarts": 0,
+    "service_restarts_while_failing": 0,
+    "unstarted_dispatches": 0
+   },
+   "outcome": "1:R",
+   "properties": {
+    "h3-acknowledged-survives-restart": "not_exercised",
+    "h4-no-orphans": "not_exercised",
+    "s3c-restart-bound": "pass"
+   },
+   "run": 1
+  }
+ ],
+ "scenario": {
+  "file": "service-start-fails.json",
+  "sha256": "8bf3d8a58561c0df6644e73335672110532b26117b25598cb2479739b7945285"
+ },
+ "schema": "chronos-observation/1",
+ "system": {
+  "name": "computemesh",
+  "revision": "e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9"
+ },
+ "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+ "volatile": {
+  "binary": {
+   "archive": "cmesh-v1.3.0-rc.9-aarch64-apple-darwin.tar.gz",
+   "archive_sha256": "6a15ca34768eeb780cf086a1bad81713e3929b47db62ea13edcec9b68670467f",
+   "binary_sha256": "ff9dcf6c678c48b75839f3c1138284b917aa86061f13a9d3c6014f3f5b75b02f",
+   "buildinfo": "cmesh-v1.3.0-rc.9-aarch64-apple-darwin.buildinfo",
+   "buildinfo_sha256": "5fc9d617c59eec46cd161077731a6e490178aed829179f83a5f42af267cca97e",
+   "sha256sums_sha256": "9ede988c3c0956674b515a97940a75b5065a3d0b9e160fb9d2f0e739ae3cf5b9",
+   "target": "aarch64-apple-darwin",
+   "verified": "2026-12-22T08:19:25.194+00:00",
+   "version": "1.3.0-rc.9"
+  },
+  "commit_to_spawn": [],
+  "dispatches": [
+   {
+    "assigned_wall_ms": 1797927566878,
+    "index": "0",
+    "lease": "1099511627776",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797927566879,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797927569034,
+    "index": "0",
+    "lease": "1099511627777",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797927569034,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797927572795,
+    "index": "0",
+    "lease": "1099511627778",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797927572806,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797927580287,
+    "index": "0",
+    "lease": "1099511627779",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797927580287,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797927587790,
+    "index": "0",
+    "lease": "1099511627780",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797927587791,
+    "worker": "n2",
+    "worker_id": "1"
+   }
+  ],
+  "endpoints": [
+   "127.0.0.1:58940"
+  ],
+  "epochs": [
+   1
+  ],
+  "faults": [
+   {
+    "fault": "workspaces-read-only",
+    "late_ms": 0,
+    "mode": "0500",
+    "path": "w-n2/workspaces",
+    "target": "n2",
+    "tick": 0,
+    "wall_ms": 1797927565545
+   },
+   {
+    "fault": "workspaces-writable",
+    "late_ms": 188,
+    "mode": "0700",
+    "path": "w-n2/workspaces",
+    "target": "n2",
+    "tick": 85,
+    "wall_ms": 1797927586984
+   }
+  ],
+  "harness_run": 4,
+  "host": "Darwin 25.5.0 arm64",
+  "inconclusive_because": [],
+  "job": 1,
+  "join_order": [
+   "n2"
+  ],
+  "leftover_replica_processes_killed": 0,
+  "orphaned": [],
+  "reading": {
+   "by_replica": [
+    {
+     "index": "0",
+     "k": 0,
+     "least": 0,
+     "most": 0,
+     "starts": 1,
+     "state": "running"
+    }
+   ],
+   "committed_dispatches_never_started": 0,
+   "coordinator_crashes_or_worker_losses_in_commit_to_spawn_window": 0,
+   "replicas": 1,
+   "restarts": 0,
+   "starts": 1
+  },
+  "replica_processes": [
+   {
+    "pid": 55294,
+    "ppid": 53142,
+    "seen_ms": [
+     22556,
+     26605
+    ],
+    "start": 1
+   }
+  ],
+  "replica_view": [
+   {
+    "attempts": 0,
+    "endpoint": "127.0.0.1:58940",
+    "replica": "ready",
+    "slot": 0,
+    "status": "running",
+    "worker": "n2"
+   }
+  ],
+  "run_status": "success",
+  "service": {
+   "blocked_reasons": [],
+   "endpoints": [
+    "127.0.0.1:58940"
+   ],
+   "id": 1,
+   "name": "service-start-fails",
+   "ready": 1,
+   "replicas": 1,
+   "restarts": 0,
+   "state": "running"
+  },
+  "service_stop_exit": 0,
+  "stored_final": [
+   {
+    "attempts": 0,
+    "losses": 0,
+    "slot": 0,
+    "status": "cancelled"
+   }
+  ],
+  "while_failing": {
+   "fixed_wall_ms": 1797927586984,
+   "max_service_restarts": 0,
+   "replica_starts": 0,
+   "samples": [
+    {
+     "ms": 1357,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 1927,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 2468,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 3000,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 3551,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 4090,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 4656,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 5249,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 5832,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 6399,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 6994,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 7532,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 8061,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 8637,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 9165,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 9694,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 10217,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 10739,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 11259,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 11787,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 12312,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 12891,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 13413,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 13960,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 14475,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 14997,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 15537,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 16057,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 16582,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 17107,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 17627,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 18165,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 18731,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 19284,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 19806,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 20329,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    },
+    {
+     "ms": 20899,
+     "ready": 0,
+     "replica_starts": 0,
+     "restarts": 0
+    }
+   ],
+   "task_view_before_fix": [
+    {
+     "attempts": 0,
+     "error": "failed to start: cannot create workspace: Permission denied (os error 13)",
+     "replica": null,
+     "slot": 0,
+     "status": "pending",
+     "worker": "n2"
+    }
+   ],
+   "worker_failed_to_start_reasons": [
+    "cannot create workspace: Permission denied (os error 13)"
+   ],
+   "worker_logged_failed_to_start": 4
+  },
+  "written": "2026-12-22T08:19:53.666+00:00"
+ }
+}
