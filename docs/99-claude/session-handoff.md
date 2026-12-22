@@ -9,18 +9,23 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-22, finding C1-1 reported to ComputeMesh)
+## Latest (2026-12-22, ADR-0066 proposed: Phase 2)
+
+[ADR-0066](../05-decisions/0066-shared-reliability-infrastructure.md) proposes the directive's Phase 2 in six milestones.
+**Nothing is built; do not start before the owner accepts it** and answers its four questions. P1 would come first: a
+negative control for every check, because ten of the 15 batch checks can be silenced without a test noticing.
+Chronos draft PRs #3 and #5 (Sandbox models with their own formats) are left alone.
+
+## Earlier (2026-12-22, finding C1-1 reported to ComputeMesh)
 
 Draft [computemesh#42](https://github.com/Marioiubas/computemesh/pull/42), from `main` at 1.4.0, adds three tests that fail on
 purpose: after a cancel that did not commit and a restart, the tasks that were running stay cancelled. 1.4.0 and batch jobs
 are affected too ([EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md), "Reported"). Its red `test` and `msrv` checks are
-intended; do not fix, skip or merge anything there. Waiting for others:
+intended (CI finished: exactly those three tests fail on Ubuntu and macOS, all else passes); do not fix, skip or merge anything there. Waiting for others:
 
 - **ComputeMesh's maintainer:** does the code or the document change? May `restarts` count a failed start the
   coordinator never heard of?
 - **An independent review** of the model, the harness (draft computemesh#36), the tests and the triage.
-
-Next is the directive's Phase 2 (a reusable target adapter and campaign format), with an ADR first, if the owner says so.
 
 ## Earlier (2026-12-22, ADR-0065 C3e done: the 1.3.0 campaign is recorded)
 

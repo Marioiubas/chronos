@@ -107,7 +107,17 @@ tags: [chronos]
 - A failing test must also be able to pass, or it proves nothing. A trial change made all three pass.
 - The same check caught a bad CodeProof rule, which would have blocked even a correct fix.
 
+## Phase 2 proposed
+
+- [ADR-0066](../05-decisions/0066-shared-reliability-infrastructure.md) proposes a shared toolkit. Nothing is built.
+- Before writing it, each batch check was switched off in turn. For ten of 15, every test still passed. The
+  checks may be right, but nothing would tell us if one stopped working.
+- `minimize` left three replicas where one was enough, and could not remove a held disk that had nothing to do
+  with the failure.
+
 ## Next
+
+The owner decides on ADR-0066.
 
 ComputeMesh's maintainer decides whether code or document changes. The independent review of the rc.9 model
 and harness is still open.

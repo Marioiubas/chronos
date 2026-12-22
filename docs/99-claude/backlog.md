@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [chronos]
 ---
 
@@ -488,6 +488,8 @@ plans record.
         - [ ] ComputeMesh's maintainer decides whether the code or the document changes. Never merge or fix it from here.
       - [ ] Ask ComputeMesh's maintainer whether `restarts` may count a failed start that the
         coordinator never heard of (`s3c-restart-bound`).
+      - [ ] Phase 2, one toolkit for several repositories: proposed 2026-12-22 as
+        [ADR-0066](../05-decisions/0066-shared-reliability-infrastructure.md), P1 to P6. Waits for the owner.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.
   - [ ] A differential campaign against ComputeMesh 1.3.0-rc.4, per the owner's
