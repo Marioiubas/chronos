@@ -19,6 +19,9 @@ tags: [chronos]
   ADR-0061, so the renumbering could not wait.
 - Results: [EXP-0066](../06-experiments/EXP-0066-one-model-same-outputs.md).
 
+- U4: EXP-0064's 14 pairs are tests, `rust/tests/model_pairs.rs`. They now compare every
+  replica start, not only how many there were.
+
 ## Learned
 
 - The 710 recorded outputs all matched on the first full run, and one random scenario in
@@ -29,7 +32,8 @@ tags: [chronos]
 
 ## Next
 
-U4: the 14 pairs of EXP-0064 as tests.
+ADR-0063 is complete. The next step is the owner's choice: an independent review of the
+rc.9 model and harness, or an ADR to give rc.9 the checks s1 to s6.
 
 ## Student explain-back
 

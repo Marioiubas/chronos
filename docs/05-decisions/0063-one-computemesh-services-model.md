@@ -31,7 +31,9 @@ baseline"), with the four questions answered as recommended:
   baseline had missed. It was removed by keeping the old behaviour.
 - **U3, the documents, is done** in the same merge commit, because the merged code already
   cites ADR-0060 and ADR-0061.
-- **U4 is not started.**
+- **U4, the record, is done**: `rust/tests/model_pairs.rs` runs EXP-0064's 14 pairs under
+  rc.3 and rc.4 on every `cargo test` ([EXP-0066](../06-experiments/EXP-0066-one-model-same-outputs.md)).
+  With it this ADR's work is complete. The independent review is still open.
 
 It carries out steps G2 and G3 of
 [ADR-0059](0059-computemesh-1.3.0-rc.9-campaign.md), which stopped because each line

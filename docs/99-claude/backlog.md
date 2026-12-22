@@ -449,7 +449,7 @@ plans record.
     - [x] Linux and macOS: 190 of 190 real runs on each, identical; `s3c` passed in all 240 service
       runs, no real defect.
     - [ ] Independent review of the rc.9 model and harness.
-    - [ ] An ADR that unifies the two services models (this branch's rc.3 one and the other
+    - [x] An ADR that unifies the two services models (this branch's rc.3 one and the other
       line's rc.4–rc.9 one), with the renumbering and G3's provenance lines. Accepted as
       [ADR-0063](../05-decisions/0063-one-computemesh-services-model.md).
       - [x] U1, the baseline ([EXP-0065](../06-experiments/EXP-0065-baseline-before-the-merge.md)).
@@ -457,7 +457,7 @@ plans record.
         ([EXP-0066](../06-experiments/EXP-0066-one-model-same-outputs.md)).
       - [x] U3, the documents: done in the same merge commit, because the merged code cites the
         new numbers.
-      - [ ] U4: the 14 pairs of EXP-0064 as tests.
+      - [x] U4: the 14 pairs of EXP-0064 as tests (`rust/tests/model_pairs.rs`).
       - [ ] Found by the merge, for a later `+m2` revision of rc.4 to rc.9: a batch job that gets
         a lost service's id is counted as replica starts (EXP-0066).
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows

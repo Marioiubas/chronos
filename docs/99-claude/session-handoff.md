@@ -9,14 +9,14 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-22, ADR-0063 U2 and U3 done: one ComputeMesh model)
+## Latest (2026-12-22, ADR-0063 done: one ComputeMesh model)
 
 The rc.9 branch is merged. `rust/src/computemesh/` has one model for 1.2.1 to rc.9;
 `version.rs` holds the names and the rule table. All 718 baseline outputs match byte for byte,
 and random scenarios gave the same files from the old and merged builds
 ([EXP-0066](../06-experiments/EXP-0066-one-model-same-outputs.md)). The other line's ADR-0054 and
-ADR-0055 are now 0060 and 0061; scenario files keep the old numbers. Next: U4, EXP-0064's 14
-pairs as tests. Still open: an independent review of the rc.9 model and harness, the Windows
+ADR-0055 are now 0060 and 0061; scenario files keep the old numbers. U4 is done too: EXP-0064's
+14 pairs are tests (`rust/tests/model_pairs.rs`). Still open: an independent review of the rc.9 model and harness, the Windows
 concern, and an ADR to give rc.9 the checks s1 to s6.
 
 ## Earlier (2026-12-22, ADR-0063 accepted, U1 done)

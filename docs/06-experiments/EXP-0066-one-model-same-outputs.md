@@ -1,5 +1,5 @@
 ---
-title: "EXP-0066 — One ComputeMesh model gives the outputs of the two it replaced (ADR-0063 U2)"
+title: "EXP-0066 — One ComputeMesh model gives the outputs of the two it replaced (ADR-0063 U2 and U4)"
 type: experiment
 status: verified
 created: 2026-12-22
@@ -7,7 +7,7 @@ updated: 2026-12-22
 tags: [chronos]
 ---
 
-# EXP-0066 — One ComputeMesh model gives the outputs of the two it replaced (ADR-0063 U2)
+# EXP-0066 — One ComputeMesh model gives the outputs of the two it replaced (ADR-0063 U2 and U4)
 
 ## Question
 
@@ -74,6 +74,30 @@ run of the merged tree. Eight were added in U2 (below).
 failed starts for rc.4 to rc.6 (three rows), and a reused job number for rc.4 to rc.9 (five
 rows). Their hashes come from the other line's old build, not from the merged one.
 
+## The 14 pairs as tests (U4)
+
+[EXP-0064](EXP-0064-two-services-models-compared.md) compared the two models by hand on 14
+scenarios, each written once for rc.3 and once for rc.4. `rust/tests/model_pairs.rs` repeats
+that comparison on the merged model, over the same 20 seeds, from the recorded inputs:
+
+- **The inputs.** The two files of a pair ask for the same run: only the model name and the
+  spelling of a replica's exit differ.
+- **The same run.** In each of the 280 runs per version, the same replicas start at the same
+  tick, on the same node, with the same lease. Outcomes, the 9 shared measurements and the
+  15 shared checks are equal. EXP-0064 compared the number of starts, not each start.
+- **The one difference.** In every run, rc.4's `restarts` is rc.3's plus the replicas lost
+  with a worker or stopped by a coordinator restart. The exception is
+  `service-coordinator-kill-before-commit`, where the start was not on disk (CM13-04). All
+  14 recorded rows are reproduced.
+
+**Would they notice?** The 19 breaks above were repeated against these tests. Four are
+caught: `restarts` counting losses under either version, a dispatched replica not stored as
+running, and rc.4 holding `Assign`. These are the ones that separate rc.3 from rc.4 in these
+scenarios. The other 15 change later versions, a check only one version has, or a run length
+or job number no pair reaches; the baseline catches them. The baseline caught these four
+too, so the pairs add no coverage of single rules. They add a statement the hashes cannot
+make: what the versions share, and the one way they differ.
+
 ## Analysis and limitations
 
 - **What it establishes.** On the recorded files and on these random scenarios, the merged
@@ -92,4 +116,4 @@ rows). Their hashes come from the other line's old build, not from the merged on
 
 ## Reproduce
 
-From `rust/`: `cargo test --release --test baseline`.
+From `rust/`: `cargo test --release --test baseline --test model_pairs`.

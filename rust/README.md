@@ -116,7 +116,8 @@ One model runs every ComputeMesh version, `computemesh-1.2.1` and `computemesh-1
 `-rc.5`, `-rc.6`, `-rc.7` and `-rc.9`. `src/computemesh/version.rs` holds the names and the table of rules that differ
 ([ADR-0063](../docs/05-decisions/0063-one-computemesh-services-model.md)). `tests/baseline.rs` checks that 718 recorded
 outputs stay the same; a row that fails is never re-recorded
-([EXP-0066](../docs/06-experiments/EXP-0066-one-model-same-outputs.md)). From rc.4 on, a scenario may run services
+([EXP-0066](../docs/06-experiments/EXP-0066-one-model-same-outputs.md)), and `tests/model_pairs.rs` that rc.3 and rc.4
+differ only in what `restarts` counts. From rc.4 on, a scenario may run services
 with `{"at":T,"service":{"replicas":R}}`, `{"at":T,"exit":{"job":J,"slot":S}}` and the cluster key
 `start_fails_until`, and `restarts` is judged by the version's documented contract.
 

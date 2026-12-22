@@ -75,6 +75,8 @@ replica ran. That is CM13-04, already recorded in the other line's rc.4 ADR.
   two ticks of 60 seconds. No scenario here comes that close.
 - **Not compared.** Health checks, `max_backoff`, failed starts, and rc.5 to rc.9's
   own rules, which only one side has.
+- **Now a test.** `rust/tests/model_pairs.rs` repeats the service comparison on the merged
+  model ([EXP-0066](EXP-0066-one-model-same-outputs.md)).
 - **Simulated results only.** Nothing here is evidence about ComputeMesh.
 
 ## Run history
