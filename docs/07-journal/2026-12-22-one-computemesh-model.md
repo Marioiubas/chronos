@@ -72,9 +72,19 @@ tags: [chronos]
   new coordinator has forgotten the backoff. The test corrected the description.
 - Five ways of breaking the held disk were tried in a scratch copy, and the tests caught each.
 
+## C3b: the harness for ComputeMesh 1.3.0
+
+- Draft pull request computemesh#36, with 23 scenarios on the published release and one trial run of each, here and
+  in CI ([ADR-0065](../05-decisions/0065-computemesh-1.3.0-service-campaign.md), "C3b as built").
+- The first trial of `service-start-fails` contradicted a prediction. The prediction was right: my judge
+  had missed starts that fail faster than it samples, and added their waits together.
+- C1-1 happened on the real program. Seeing it also made it smaller: with one replica the service simply
+  ends stopped, although its user was told that the stop had failed.
+- A compiled Python file got into the first commit, and a second commit removes it.
+
 ## Next
 
-C3b, the harness as a draft pull request in ComputeMesh, then the real runs. The independent review of the rc.9 model
+C3c, ten runs of each scenario on Linux, then the owner's Mac. The independent review of the rc.9 model
 and harness is still open.
 
 ## Student explain-back

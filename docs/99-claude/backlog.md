@@ -471,15 +471,15 @@ plans record.
         [ADR-0065](../05-decisions/0065-computemesh-1.3.0-service-campaign.md):
         - [x] C3a: the name `computemesh-1.3.0`, the held disk, 23 scenarios and predictions
           ([EXP-0068](../06-experiments/EXP-0068-computemesh-1.3.0-predictions.md)).
-        - [ ] C3b: the harness, as a new draft pull request in ComputeMesh from `candidate/1.3.0`,
-          with tests of its judges and one trial run per scenario. It must confirm each failed
-          commit from the log.
+        - [x] C3b: the harness, draft
+          [computemesh#36](https://github.com/Marioiubas/computemesh/pull/36), with tests of its
+          judges and one trial run per scenario. It confirms each failed commit from the log.
         - [ ] C3c: ten runs of each scenario on Linux. C3d: the same on the owner's Mac.
         - [ ] C3e: compare, triage and an experiment record.
-      - [ ] Finding C1-1: after a stop that failed to commit, a restart leaves the service running
-        with a replica that never starts. Simulated and read in the source only. An ordinary
-        running replica is enough (ADR-0065), and `service-stop-not-saved` will test it on the real
-        program. The owner decides whether to report it.
+      - [ ] Finding C1-1: after a stop that failed to commit, a restart leaves its replica
+        cancelled for good. An ordinary running replica is enough. It happened on the released 1.3.0 in both trials of
+        `service-stop-not-saved` (ADR-0065, C3b), with one replica: the service ends stopped although
+        the stop was reported as failed. The owner decides whether to report it.
       - [ ] Ask ComputeMesh's maintainer whether `restarts` may count a failed start that the
         coordinator never heard of (`s3c-restart-bound`).
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows

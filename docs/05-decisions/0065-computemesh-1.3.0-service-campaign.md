@@ -164,6 +164,39 @@ real run passes s1, the model is wrong (kind 1).
   commit fails, so the harness must find the failure in ComputeMesh's log, or call the run
   inconclusive.
 
+## C3b as built
+
+Draft pull request [computemesh#36](https://github.com/Marioiubas/computemesh/pull/36), branch
+`claude/differential-harness-1.3.0` from `95f7339`, commits `53ea6da` and `612c458`. It adds
+`tests/differential-1.3.0/` and one workflow, and nothing else.
+
+- **The judges are a file of their own.** `judges.py` reads one plain record and starts nothing.
+  So a test can hand it a record that breaks a rule, and a kept run can be judged again. Each of
+  24 deliberate faults put into the judges made one of the 42 tests fail.
+- **An inconclusive run hands over no results.** Otherwise `compare` could still count its passes.
+  A run whose disk was deliberately never held was called inconclusive, and gave no agreement.
+- **Four scenarios follow events, not ticks, after their first fault.** For example, the disk is held once
+  the health kill is seen. On a real machine that kill comes at a time the schedule cannot fix.
+- **Trials.** Each scenario ran once here and once in GitHub Actions
+  ([run 51138236922](https://github.com/Marioiubas/computemesh/actions/runs/51138236922), bundles
+  until 2027-01-21). No run was inconclusive. In CI: 409 verdicts agree, 3 are reproduced, none is a
+  discrepancy, 338 are not observable and 85 not exercised. Outcomes and measurements were the
+  same in both places. One run each checks the harness; it is not the campaign.
+- **One discrepancy, in the harness (kind 2).** In the first `service-start-fails` trial s1 failed.
+  A start that fails within milliseconds is never sampled as `running`, so the judge
+  added four short waits into one long one. The wait now begins again at each failed start, with a test on
+  each side. The [observation](../06-experiments/data/adr-0065-c3b/service-start-fails-trial-s1-harness-error-observation.json)
+  and [record](../06-experiments/data/adr-0065-c3b/service-start-fails-trial-s1-harness-error-record.json)
+  that showed it are kept. No prediction was touched.
+- **C1-1 happened in both trials** of `service-stop-not-saved`, as predicted
+  ([observation](../06-experiments/data/adr-0065-c3b/service-stop-not-saved-ci-trial-observation.json)).
+  The stop was answered with an error ("accepted but not persisted"). The replica's row was
+  still saved as cancelled, but the job's flag was not. After the restart the service was finished and
+  cancelled, and its replica never ran again. For one replica the effect is therefore that a stop
+  reported as failed took effect for good.
+- **A limit.** In `replica-stale-report` the partition makes the backoff unknown for every replica,
+  so s2 is not exercised there and the health kills are not counted, although the model predicts both.
+
 ## What this would not show
 
 - One host per run, ten runs per scenario. Agreement is evidence for those schedules, not proof.

@@ -9,7 +9,17 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-22, ADR-0065 accepted, C3a done: predictions for ComputeMesh 1.3.0)
+## Latest (2026-12-22, ADR-0065 C3b done: the harness for ComputeMesh 1.3.0)
+
+The harness is draft pull request [computemesh#36](https://github.com/Marioiubas/computemesh/pull/36), from
+`candidate/1.3.0`: 23 scenarios on the published release, judges in a file of their own, 42 tests. Each scenario ran once
+here and once in CI. No CI verdict is a discrepancy. The one found in the first trial was an error in the s1
+judge, now fixed and recorded in [ADR-0065](../05-decisions/0065-computemesh-1.3.0-service-campaign.md) ("C3b as built").
+C1-1 happened in both trials, as predicted. Next is C3c, if the owner says so: ten runs each on Linux, by a commit with
+the trailers `Differential-Runs: 10` and `Differential-Milestone: true`. Then C3d (the owner's Mac) and C3e. The ComputeMesh
+repository is public, so its pull request states the predictions but not the C1-1 result.
+
+## Earlier (2026-12-22, ADR-0065 accepted, C3a done: predictions for ComputeMesh 1.3.0)
 
 The owner accepted [ADR-0065](../05-decisions/0065-computemesh-1.3.0-service-campaign.md) with all five recommended
 answers. C3a is built: the name `computemesh-1.3.0` (`95f7339`), a held disk in the model, and 23 service
