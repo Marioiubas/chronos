@@ -96,13 +96,16 @@ explain-back observations separately from generated code explanations.
 - [2026-12-20 — A proposal for a differential campaign against ComputeMesh 1.3.0-rc.3](2026-12-20-computemesh-1.3-differential-proposal.md)
 - [2026-12-20 — ADR-0053 accepted, D-1 and D-2 checked, and E1–E4](2026-12-20-adr-0053-accepted-d1-d2.md)
 - [2026-12-20 — The ComputeMesh 1.3.0-rc.3 campaign on Linux (E5)](2026-12-20-computemesh-1.3-campaign-e5.md)
+- [2026-12-20 — ComputeMesh 1.3.0-rc.4: a pin of its own, and CM13-04 against the documented contract](2026-12-20-computemesh-1.3.0-rc.4-campaign.md)
 - [2026-12-21 — Triage of the ComputeMesh 1.3.0-rc.3 campaign (E6)](2026-12-21-computemesh-1.3-triage-e6.md)
 - [2026-12-21 — Model revision 2 of rc.3 for E6-2 (ADR-0054)](2026-12-21-computemesh-rc3-m2.md)
 - [2026-12-21 — A declared sweep for the cancel/kill race (ADR-0055)](2026-12-21-computemesh-cancel-kill-sweep.md)
 - [2026-12-21 — The owner's decisions: rc.9, D-1/D-2 and the Windows failure](2026-12-21-computemesh-rc9-open-questions.md)
 - [2026-12-22 — The rc.9 campaign goes to a branch of its own](2026-12-22-computemesh-rc9-other-branch.md)
+- [2026-12-22 — ComputeMesh 1.3.0-rc.9: restarts counted when due](2026-12-22-computemesh-1.3.0-rc.9-model.md)
 - [2026-12-22 — A proposal for one ComputeMesh services model](2026-12-22-one-computemesh-model-proposal.md)
 - [2026-12-22 — A baseline before the merge](2026-12-22-baseline-before-the-merge.md)
+- [2026-12-22 — One ComputeMesh model](2026-12-22-one-computemesh-model.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

@@ -212,14 +212,14 @@ impl Counts {
 }
 
 /// Checks the services of one run; `probes` is the scenario's probe schedule, `end` the run's last tick, and
-/// `version` the model the run names (only [`Version::s1_at_restarts`] changes what is checked).
+/// `version` the model the run names (only its rule `s1_at_restarts` changes what is checked).
 pub fn check(
     trace: &[TraceEvent<ComputeMesh>],
     probes: &[Probe],
     end: i64,
     version: Version,
 ) -> Checked {
-    let at_restarts = version.s1_at_restarts();
+    let at_restarts = version.rules().s1_at_restarts;
     let coordinator = super::COORDINATOR;
     let mut tally = Tally::default();
     let mut inc = Incarnation::default();
@@ -286,7 +286,11 @@ pub fn check(
                             status_rule(&mut tally, t, node, *job, slot, *status, &cancelled);
                         }
                     }
-                    Note::ServiceSubmitted { job, service } => {
+                    Note::Submitted {
+                        job,
+                        service: Some(service),
+                        ..
+                    } => {
                         specs.insert(*job, *service);
                         counts.entry(*job).or_default();
                     }

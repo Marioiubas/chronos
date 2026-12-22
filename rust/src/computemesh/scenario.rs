@@ -6,7 +6,7 @@ use super::coordinator::CoordinatorNode;
 use super::service_check;
 use super::worker::{Probe, WorkerNode};
 use super::{
-    Body, ComputeMesh, Config, Health, Service, Version, COORDINATOR, MAX_REPLICAS,
+    Body, ComputeMesh, Config, Health, Reading, Rules, Service, Version, COORDINATOR, MAX_REPLICAS,
     TICKS_PER_SECOND,
 };
 use crate::core::{NodeId, SimTime};
@@ -43,6 +43,8 @@ const CLUSTER_KEYS: [&str; 9] = [
     "task_ticks",
     "task_fail",
 ];
+/// The one more cluster key of the names with [`Reading::Restarts`] (ADR-0057).
+const START_FAILS_UNTIL: &str = "start_fails_until";
 pub const DEFAULT_HORIZON: i64 = 1200;
 const MAX_HORIZON: i64 = 100_000;
 const EVENT_BUDGET: i64 = 5_000_000;
@@ -71,10 +73,17 @@ pub enum Work {
         at: i64,
         job: u64,
     },
-    /// `cmesh service run` (E4; `computemesh-1.3.0-rc.3` only).
+    /// `cmesh service run`; what may be given depends on the version's reading of services.
     Service {
         at: i64,
         service: Service,
+    },
+    /// The process of replica `(job, slot)` dies (`kill -9`), at whichever worker runs it: how a scenario of rc.4 to
+    /// rc.9 spells rc.3's `replica-exit` fault. A name reads only its own spelling, so no recorded file changes meaning.
+    Exit {
+        at: i64,
+        job: u64,
+        slot: usize,
     },
 }
 
@@ -232,8 +241,7 @@ pub struct CmScenario {
 }
 
 impl CmScenario {
-    /// Reads the object of a `chronos-scenario/1` file whose model is a ComputeMesh version (`computemesh-1.2.1` or
-    /// `computemesh-1.3.0-rc.3`).
+    /// Reads the object of a `chronos-scenario/1` file whose model is a ComputeMesh version ([`Version::ALL`]).
     pub fn from_json(json: &Json) -> Result<CmScenario> {
         let Json::Object(fields) = json else {
             return argument(format!("A {SCHEMA} file is one JSON object"));
@@ -287,7 +295,7 @@ impl CmScenario {
         let jitter = int(conditions, "jitter")?;
         let loss = int(conditions, "loss")?;
         NetworkConditions::seeded(seed, jitter, i32::try_from(loss).unwrap_or(-1))?;
-        let config = cluster(json.get("cluster"), &model)?;
+        let config = cluster(json.get("cluster"), version)?;
         let horizon = match json.get("horizon") {
             None => DEFAULT_HORIZON,
             Some(_) => int(json, "horizon")?,
@@ -302,7 +310,7 @@ impl CmScenario {
             None => Vec::new(),
             Some(Json::Array(entries)) => entries
                 .iter()
-                .map(|e| work(e, horizon))
+                .map(|e| work(e, horizon, version))
                 .collect::<Result<_>>()?,
             Some(_) => return argument("workload must be an array"),
         };
@@ -314,13 +322,12 @@ impl CmScenario {
                 .collect::<Result<_>>()?,
             Some(_) => return argument("faults must be an array"),
         };
-        let services = workload.iter().any(|w| matches!(w, Work::Service { .. }))
-            || faults.iter().any(Fault::is_service);
-        if services && !version.services() {
+        if faults.iter().any(Fault::is_service)
+            && version.rules().services != Some(Reading::Endpoints)
+        {
             return argument(format!(
-                "Services, replica-exit and health faults need the model {} or {}, not {model}",
-                Version::V1_3_0Rc3.name(),
-                Version::V1_3_0Rc3M2.name()
+                "replica-exit and health faults need one of the models {}, not {model}",
+                Version::names_reading(Reading::Endpoints)
             ));
         }
         let description = match json.get("description") {
@@ -370,8 +377,36 @@ impl CmScenario {
                 Work::Service { at, service } => {
                     Json::object([("at", Json::int(*at)), ("service", service_json(service))])
                 }
+                Work::Exit { at, job, slot } => Json::object([
+                    ("at", Json::int(*at)),
+                    (
+                        "exit",
+                        Json::object([("job", Json::int(*job)), ("slot", Json::int(*slot as u64))]),
+                    ),
+                ]),
             })
             .collect();
+        let mut cluster = vec![
+            ("workers", Json::int(c.workers)),
+            ("slots", Json::int(c.slots)),
+            ("latency", Json::int(c.latency)),
+            ("commit", Json::int(c.commit)),
+            (
+                "sync",
+                Json::str(if c.full_sync { "full" } else { "normal" }),
+            ),
+            ("checkpoint", Json::int(c.checkpoint as u64)),
+            ("batch_fail", Json::int(c.batch_fail)),
+            (
+                "task_ticks",
+                Json::str(format!("{}-{}", c.task_min, c.task_max)),
+            ),
+            ("task_fail", Json::int(c.task_fail)),
+        ];
+        // ADR-0057: shown only when set, so every earlier scenario resolves as before.
+        if c.start_fails_until != 0 {
+            cluster.push((START_FAILS_UNTIL, Json::int(c.start_fails_until)));
+        }
         Json::object([
             ("name", Json::str(&self.name)),
             ("model", Json::str(self.version.name())),
@@ -386,23 +421,12 @@ impl CmScenario {
             ),
             (
                 "cluster",
-                Json::object([
-                    ("workers", Json::int(c.workers)),
-                    ("slots", Json::int(c.slots)),
-                    ("latency", Json::int(c.latency)),
-                    ("commit", Json::int(c.commit)),
-                    (
-                        "sync",
-                        Json::str(if c.full_sync { "full" } else { "normal" }),
-                    ),
-                    ("checkpoint", Json::int(c.checkpoint as u64)),
-                    ("batch_fail", Json::int(c.batch_fail)),
-                    (
-                        "task_ticks",
-                        Json::str(format!("{}-{}", c.task_min, c.task_max)),
-                    ),
-                    ("task_fail", Json::int(c.task_fail)),
-                ]),
+                Json::Object(
+                    cluster
+                        .into_iter()
+                        .map(|(key, value)| (key.to_string(), value))
+                        .collect(),
+                ),
             ),
             ("horizon", Json::int(self.horizon)),
             ("workload", Json::Array(workload)),
@@ -413,7 +437,7 @@ impl CmScenario {
         ])
     }
 
-    /// Whether the scenario has a service (E4): only then are service checks, notes, and measurements added.
+    /// Whether the scenario has a service: only then are service checks, notes, and measurements added.
     pub fn has_service(&self) -> bool {
         self.workload
             .iter()
@@ -519,19 +543,26 @@ fn ranged(json: &Json, key: &str, low: i64, high: i64) -> Result<i64> {
     Ok(value)
 }
 
-fn cluster(json: Option<&Json>, model: &str) -> Result<Config> {
+fn cluster(json: Option<&Json>, version: Version) -> Result<Config> {
     let mut config = Config::default();
     let Some(json) = json else {
         return Ok(config);
     };
     let Json::Object(fields) = json else {
-        return argument(format!("cluster must be an object for the {model} model"));
+        return argument(format!(
+            "cluster must be an object for the {} model",
+            version.name()
+        ));
     };
+    let mut keys = CLUSTER_KEYS.to_vec();
+    if version.rules().services == Some(Reading::Restarts) {
+        keys.push(START_FAILS_UNTIL);
+    }
     for (key, _) in fields {
-        if !CLUSTER_KEYS.contains(&key.as_str()) {
+        if !keys.contains(&key.as_str()) {
             return argument(format!(
                 "Unknown cluster key {key}; the keys are {}",
-                CLUSTER_KEYS.join(", ")
+                keys.join(", ")
             ));
         }
     }
@@ -581,6 +612,9 @@ fn cluster(json: Option<&Json>, model: &str) -> Result<Config> {
     if has("task_fail") {
         config.task_fail = ranged(json, "task_fail", 0, 1000)?;
     }
+    if has(START_FAILS_UNTIL) {
+        config.start_fails_until = ranged(json, START_FAILS_UNTIL, 0, MAX_HORIZON)?;
+    }
     Ok(config)
 }
 
@@ -604,16 +638,45 @@ fn only_keys(entry: &Json, keys: &[&str], what: &str) -> Result<()> {
     Ok(())
 }
 
-fn work(entry: &Json, horizon: i64) -> Result<Work> {
-    only_keys(entry, &["at", "submit", "cancel", "service"], "workload")?;
+fn work(entry: &Json, horizon: i64, version: Version) -> Result<Work> {
+    only_keys(
+        entry,
+        &["at", "submit", "cancel", "service", "exit"],
+        "workload",
+    )?;
     let at = at_of(entry, horizon)?;
-    if let Some(service) = entry.get("service") {
-        if entry.get("submit").is_some() || entry.get("cancel").is_some() {
-            return argument("A workload entry has one of submit, cancel, or service");
+    let (service, exit) = (entry.get("service"), entry.get("exit"));
+    if service.is_some() || exit.is_some() {
+        let others = [entry.get("submit"), entry.get("cancel")];
+        if others.iter().any(Option::is_some) || (service.is_some() && exit.is_some()) {
+            return argument("A workload entry has one of submit, cancel, service or exit");
         }
-        return Ok(Work::Service {
+        let Some(reading) = version.rules().services else {
+            return argument(format!(
+                "The {} model has no services; they are modeled for {} and {}",
+                version.name(),
+                Version::names_reading(Reading::Endpoints),
+                Version::names_reading(Reading::Restarts)
+            ));
+        };
+        if let Some(service) = service {
+            return Ok(Work::Service {
+                at,
+                service: service_of(service, horizon, reading)?,
+            });
+        }
+        let exit = exit.expect("one of the two is given");
+        if reading != Reading::Restarts {
+            return argument(format!(
+                "The {} model has no exit entry; a replica's exit is its replica-exit fault",
+                version.name()
+            ));
+        }
+        only_keys(exit, &["job", "slot"], "exit")?;
+        return Ok(Work::Exit {
             at,
-            service: service_of(service, horizon)?,
+            job: ranged(exit, "job", 1, i64::MAX)? as u64,
+            slot: ranged(exit, "slot", 0, MAX_REPLICAS as i64 - 1)? as usize,
         });
     }
     match (entry.get("submit"), entry.get("cancel")) {
@@ -639,8 +702,11 @@ fn work(entry: &Json, horizon: i64) -> Result<Work> {
 }
 
 /// A service as a scenario file gives it: seconds for `max_backoff` and the health check's times, ticks for
-/// `run_ticks`.
+/// `run_ticks`; under [`Reading::Restarts`], its replicas alone.
 fn service_json(service: &Service) -> Json {
+    if service.reading == Reading::Restarts {
+        return Json::object([("replicas", Json::int(service.replicas))]);
+    }
     let mut fields = vec![
         ("replicas".to_string(), Json::int(service.replicas)),
         (
@@ -664,7 +730,12 @@ fn service_json(service: &Service) -> Json {
     Json::Object(fields)
 }
 
-fn service_of(json: &Json, horizon: i64) -> Result<Service> {
+fn service_of(json: &Json, horizon: i64, reading: Reading) -> Result<Service> {
+    if reading == Reading::Restarts {
+        only_keys(json, &["replicas"], "service")?;
+        let replicas = ranged(json, "replicas", 1, MAX_REPLICAS as i64)? as u32;
+        return Ok(Service::replicas_only(replicas));
+    }
     only_keys(
         json,
         &["replicas", "max_backoff", "health", "run_ticks"],
@@ -706,6 +777,7 @@ fn service_of(json: &Json, horizon: i64) -> Result<Service> {
         max_backoff_secs,
         health,
         run,
+        reading,
     })
 }
 
@@ -812,8 +884,14 @@ pub struct CmRun {
     pub report: InvariantReport,
 }
 
-/// Builds the scenario's network, runs it to the horizon, and checks its trace.
+/// Builds the scenario's network, runs it to the horizon, and checks its trace, under its version's rules.
 pub fn run(scenario: &CmScenario) -> Result<CmRun> {
+    run_rules(scenario, scenario.version.rules())
+}
+
+/// [`run`] with the rules chosen apart from the version: only the mutation tests give others, to show that a changed
+/// rule is noticed.
+pub(crate) fn run_rules(scenario: &CmScenario, rules: Rules) -> Result<CmRun> {
     let config = Rc::new(scenario.config.clone());
     let nodes = config.workers + 1;
     let topology = Topology::full_mesh(nodes as i32, config.latency)?;
@@ -838,6 +916,7 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
                 Box::new(CoordinatorNode::new(
                     Rc::clone(&config),
                     Rc::clone(&power_losses),
+                    rules,
                 ))
             } else {
                 Box::new(WorkerNode::new(
@@ -882,6 +961,7 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
                         Body::ReplicaExit {
                             job: *job,
                             slot: *slot,
+                            reading: Reading::Endpoints,
                         },
                     )?;
                 }
@@ -902,6 +982,7 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
                 Body::Submit {
                     tasks: *tasks,
                     max_attempts: *max_attempts,
+                    service: None,
                 },
             )?,
             Work::Cancel { at, job } => network.schedule_input(
@@ -912,8 +993,25 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
             Work::Service { at, service } => network.schedule_input(
                 SimTime::new(*at)?,
                 COORDINATOR,
-                Body::SubmitService { service: *service },
+                Body::Submit {
+                    tasks: service.replicas,
+                    max_attempts: service.max_attempts(),
+                    service: Some(*service),
+                },
             )?,
+            Work::Exit { at, job, slot } => {
+                for worker in 2..=nodes {
+                    network.schedule_input(
+                        SimTime::new(*at)?,
+                        NodeId::of(worker),
+                        Body::ReplicaExit {
+                            job: *job,
+                            slot: *slot,
+                            reading: Reading::Restarts,
+                        },
+                    )?;
+                }
+            }
         }
     }
     let events = network.run_until(SimTime::new(scenario.horizon)?, EVENT_BUDGET)?;
@@ -927,9 +1025,16 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
     let mut trace_text = lines.join("\n");
     trace_text.push('\n');
     let trace_sha256 = sha256::hex_digest(trace_text.as_bytes());
-    let mut checked = check::check(network.trace(), &scenario.downs(), scenario.horizon);
+    let has_service = scenario.has_service();
+    let mut checked = check::check(
+        network.trace(),
+        &scenario.downs(),
+        scenario.horizon,
+        rules.restart_contract.filter(|_| has_service),
+        scenario.config.start_fails_until,
+    );
     let mut limitations = LIMITATIONS.to_vec();
-    if scenario.has_service() {
+    if has_service && rules.services == Some(Reading::Endpoints) {
         let services = service_check::check(
             network.trace(),
             &scenario.probes(),

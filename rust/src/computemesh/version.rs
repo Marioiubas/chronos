@@ -1,0 +1,220 @@
+//! Which ComputeMesh revision a scenario is read against, and the table of rules that revision selects (ADR-0063).
+//!
+//! There is one scheduler, coordinator, worker and checker. A version name selects one row of [`Rules`]; the rest of
+//! the model asks for a rule and never for a version. Each row is written as the row before it plus what that
+//! candidate changed, so the table is also the history of the changes.
+//!
+//! A name's rules never change once a prediction names it: a better reading gets a new name, as
+//! `computemesh-1.3.0-rc.3+m2` did.
+
+use super::restart_check::RestartContract;
+
+/// The model's name in a `chronos-scenario/1` file, for ComputeMesh 1.2.1.
+pub const MODEL: &str = "computemesh-1.2.1";
+/// The source the model was read from.
+pub const MODEL_SOURCE: &str = "computemesh@4108eea9b005a4f7e371ad1a6b31079a436375e6 (v1.2.1)";
+/// The model's name for ComputeMesh 1.3.0-rc.3 (ADR-0053 E1), a campaign research pin, never an acceptance pin.
+pub const MODEL_RC3: &str = "computemesh-1.3.0-rc.3";
+/// The source the 1.3.0-rc.3 reading was made from.
+pub const MODEL_RC3_SOURCE: &str =
+    "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)";
+/// Model revision 2 of the same 1.3.0-rc.3 reading (ADR-0054): s1 also judges the replicas a coordinator restart
+/// stopped. Its source is `MODEL_RC3_SOURCE`; `computemesh-1.3.0-rc.3` stays as it was.
+pub const MODEL_RC3_M2: &str = "computemesh-1.3.0-rc.3+m2";
+
+/// Which ComputeMesh revision a scenario is read against (ADR-0053 E1, ADR-0063).
+///
+/// Every version runs the same batch rules: each recorded re-read found that the changes since 1.2.1 which touch
+/// scheduling, leases, losses or cancellation are gated on a service. The version also names the revision a
+/// prediction claims to describe, so that `compare` accepts only observations of that revision.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Version {
+    V1_2_1,
+    V1_3_0Rc3,
+    /// Model revision 2 of 1.3.0-rc.3 (ADR-0054): the same target, the same trace, s1 judged at restarts.
+    V1_3_0Rc3M2,
+    /// 1.3.0-rc.4: a replica's start is stored, and `restarts` counts losses.
+    V1_3_0Rc4,
+    /// 1.3.0-rc.5: rc.4 with the CM13-04 fix.
+    V1_3_0Rc5,
+    /// 1.3.0-rc.6: rc.5 with the CM13-05 fix.
+    V1_3_0Rc6,
+    /// 1.3.0-rc.7: rc.6 with the CM13-06 fix.
+    V1_3_0Rc7,
+    /// 1.3.0-rc.9 (ADR-0062): rc.7's code (`git diff aceac04 e4a7c96 -- src` changes comments only) under rc.9's
+    /// documentation, which counts a restart when it becomes due and so bounds `restarts` in two levels.
+    V1_3_0Rc9,
+}
+
+/// What of a service the model reads, which also decides how its runs are worded in a trace. The two readings were
+/// made separately and each has recorded predictions, so neither wording changed when they were joined (ADR-0063).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Reading {
+    /// The rc.3 reading (ADR-0053 E4): health checks, reports to the coordinator, endpoints, a restart backoff limit
+    /// and replicas that exit by themselves.
+    Endpoints,
+    /// The rc.4 to rc.9 reading: replicas and their `restarts` only. Health and endpoints are not modelled, so no
+    /// report is sent and none is checked.
+    Restarts,
+}
+
+/// Where a replica's run is timed, for the 60 s that reset its crash streak.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RunTimed {
+    /// From the process start to its end, as ComputeMesh's worker reports it (`TaskResult::duration_ms`).
+    AtWorker,
+    /// From the dispatch to the result at the coordinator: a recorded approximation of the rc.4 to rc.9 reading, longer
+    /// by the messages' latency.
+    SinceDispatch,
+}
+
+/// One row of the version table (ADR-0063 section 1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Rules {
+    /// The reading of services; `None` for a version that has none.
+    pub services: Option<Reading>,
+    /// `restarts` adds the replicas' losses (lost workers, coordinator restarts) to their attempts.
+    pub restarts_count_losses: bool,
+    /// A dispatched replica is stored as running, and a restored running replica counts a loss.
+    pub start_recorded: bool,
+    /// CM13-04's fix: a replica's `Assign` is held until its start record commits.
+    pub start_held: bool,
+    /// CM13-05's fix: a worker lost before a held `Assign` was sent counts no restart.
+    pub unsent_uncounted: bool,
+    /// CM13-06's fix: an attempt whose process never started counts no restart. It still backs off.
+    pub unstarted_uncounted: bool,
+    pub run_timed: RunTimed,
+    /// s1 also judges the replicas a coordinator restart stopped (ADR-0054).
+    pub s1_at_restarts: bool,
+    /// The documented contract `restarts` is judged by; `None` leaves it to the hypothesis s8.
+    pub restart_contract: Option<RestartContract>,
+    /// A prediction includes the exit code of `cmesh wait` (ADR-0053 E3).
+    pub exit_code: bool,
+}
+
+const R1_2_1: Rules = Rules {
+    services: None,
+    restarts_count_losses: false,
+    start_recorded: false,
+    start_held: false,
+    unsent_uncounted: false,
+    unstarted_uncounted: false,
+    run_timed: RunTimed::AtWorker,
+    s1_at_restarts: false,
+    restart_contract: None,
+    exit_code: false,
+};
+const R1_3_0_RC3: Rules = Rules {
+    services: Some(Reading::Endpoints),
+    ..R1_2_1
+};
+const R1_3_0_RC3_M2: Rules = Rules {
+    s1_at_restarts: true,
+    ..R1_3_0_RC3
+};
+const R1_3_0_RC4: Rules = Rules {
+    services: Some(Reading::Restarts),
+    restarts_count_losses: true,
+    start_recorded: true,
+    run_timed: RunTimed::SinceDispatch,
+    restart_contract: Some(RestartContract::Exact),
+    exit_code: true,
+    ..R1_3_0_RC3
+};
+const R1_3_0_RC5: Rules = Rules {
+    start_held: true,
+    restart_contract: Some(RestartContract::Bound),
+    ..R1_3_0_RC4
+};
+const R1_3_0_RC6: Rules = Rules {
+    unsent_uncounted: true,
+    ..R1_3_0_RC5
+};
+const R1_3_0_RC7: Rules = Rules {
+    unstarted_uncounted: true,
+    ..R1_3_0_RC6
+};
+const R1_3_0_RC9: Rules = Rules {
+    restart_contract: Some(RestartContract::DueBound),
+    ..R1_3_0_RC7
+};
+
+impl Version {
+    /// Every version, oldest first. None is ever edited or removed once a prediction names it.
+    pub const ALL: [Version; 8] = [
+        Version::V1_2_1,
+        Version::V1_3_0Rc3,
+        Version::V1_3_0Rc3M2,
+        Version::V1_3_0Rc4,
+        Version::V1_3_0Rc5,
+        Version::V1_3_0Rc6,
+        Version::V1_3_0Rc7,
+        Version::V1_3_0Rc9,
+    ];
+
+    /// The name a scenario file gives as its `model`.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Version::V1_2_1 => MODEL,
+            Version::V1_3_0Rc3 => MODEL_RC3,
+            Version::V1_3_0Rc3M2 => MODEL_RC3_M2,
+            Version::V1_3_0Rc4 => "computemesh-1.3.0-rc.4",
+            Version::V1_3_0Rc5 => "computemesh-1.3.0-rc.5",
+            Version::V1_3_0Rc6 => "computemesh-1.3.0-rc.6",
+            Version::V1_3_0Rc7 => "computemesh-1.3.0-rc.7",
+            Version::V1_3_0Rc9 => "computemesh-1.3.0-rc.9",
+        }
+    }
+
+    /// The source revision the model was read from.
+    pub const fn source(self) -> &'static str {
+        match self {
+            Version::V1_2_1 => MODEL_SOURCE,
+            Version::V1_3_0Rc3 | Version::V1_3_0Rc3M2 => MODEL_RC3_SOURCE,
+            Version::V1_3_0Rc4 => {
+                "computemesh@0ed3df1a42be0f71a21c2c16446e9127dac5c575 (1.3.0-rc.4)"
+            }
+            Version::V1_3_0Rc5 => {
+                "computemesh@7dfe920a9c07eb8a6747f9e0a356aeb78317a27b (1.3.0-rc.5)"
+            }
+            Version::V1_3_0Rc6 => {
+                "computemesh@f5f01e22b87cca1e3b07bdcba2b449b331be98ba (1.3.0-rc.6)"
+            }
+            Version::V1_3_0Rc7 => {
+                "computemesh@aceac04239ef3ecf24b111331f604a01ceb236d6 (1.3.0-rc.7)"
+            }
+            Version::V1_3_0Rc9 => {
+                "computemesh@e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9 (1.3.0-rc.9)"
+            }
+        }
+    }
+
+    /// The version's row of the table.
+    pub const fn rules(self) -> Rules {
+        match self {
+            Version::V1_2_1 => R1_2_1,
+            Version::V1_3_0Rc3 => R1_3_0_RC3,
+            Version::V1_3_0Rc3M2 => R1_3_0_RC3_M2,
+            Version::V1_3_0Rc4 => R1_3_0_RC4,
+            Version::V1_3_0Rc5 => R1_3_0_RC5,
+            Version::V1_3_0Rc6 => R1_3_0_RC6,
+            Version::V1_3_0Rc7 => R1_3_0_RC7,
+            Version::V1_3_0Rc9 => R1_3_0_RC9,
+        }
+    }
+
+    /// The version a model name stands for, if any.
+    pub fn named(name: &str) -> Option<Version> {
+        Version::ALL.into_iter().find(|v| v.name() == name)
+    }
+
+    /// The names of the versions with this reading of services, joined for a message.
+    pub fn names_reading(reading: Reading) -> String {
+        Version::ALL
+            .into_iter()
+            .filter(|v| v.rules().services == Some(reading))
+            .map(Version::name)
+            .collect::<Vec<_>>()
+            .join(", ")
+    }
+}

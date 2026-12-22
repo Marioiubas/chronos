@@ -538,3 +538,95 @@ fn an_exit_code_the_outcomes_do_not_give_is_a_discrepancy() {
         ("job 1: 0 | 2".into(), "agree")
     );
 }
+
+/// ADR-0053 E3: the exit code `cmesh wait --json` documents is derived from the outcome, only for one finished batch
+/// job.
+#[test]
+fn the_exit_code_is_derived_from_one_finished_batch_job() {
+    assert_eq!(exit_code("1:SSSS", true), ("pass", Some(0)));
+    assert_eq!(exit_code("1:SSFS", true), ("pass", Some(2)));
+    assert_eq!(exit_code("1:CCCCCC", true), ("pass", Some(2)));
+    assert_eq!(exit_code("1:F", true), ("pass", Some(2)));
+    // Unfinished, several jobs, a service, nothing: no exit code to predict.
+    assert_eq!(exit_code("1:SSRS", true), ("not_exercised", None));
+    assert_eq!(exit_code("1:SS 2:SS", true), ("not_exercised", None));
+    assert_eq!(exit_code("1:C", false), ("not_exercised", None));
+    assert_eq!(exit_code("none", true), ("not_exercised", None));
+    assert_eq!(exit_code("1:", true), ("not_exercised", None));
+}
+
+/// ADR-0053 E3: `harness_only` is read strictly.
+#[test]
+fn harness_only_is_read_strictly() {
+    let with = |list: &str| {
+        agree().replacen(
+            "\"runs\": [",
+            &format!("\"harness_only\": {list},\n  \"runs\": ["),
+            1,
+        )
+    };
+    assert_eq!(
+        Observation::parse(&with("[\"s7-no-check-descendants\"]"))
+            .unwrap()
+            .harness_only,
+        ["s7-no-check-descendants"]
+    );
+    assert!(Observation::parse(&agree())
+        .unwrap()
+        .harness_only
+        .is_empty());
+    for bad in [
+        "[\"a\", \"a\"]",
+        "[1]",
+        "[\"\"]",
+        "\"s7\"",
+        "[\"has space\"]",
+    ] {
+        assert!(Observation::parse(&with(bad)).is_err(), "{bad}");
+    }
+}
+
+/// ADR-0063: `/2` keeps `harness_only` in each run, so the `/1` list is refused there and there is one way to write it.
+#[test]
+fn a_v2_observation_refuses_the_v1_harness_only_list() {
+    let text = v2().replacen(
+        "\"runs\": [",
+        "\"harness_only\": [\"s7-no-check-descendants\"],\n  \"runs\": [",
+        1,
+    );
+    let e = Observation::parse(&text).unwrap_err().to_string();
+    assert!(e.contains("gives harness_only in each run"), "{e}");
+}
+
+/// ADR-0063: a prediction with an `exit-code` property (rc.4 to rc.9) and a `/2` observation: the code is compared job
+/// by job, and the property is not reported a second time as unseen.
+#[test]
+fn a_v2_exit_code_answers_a_predicted_exit_code_property_once() {
+    let p = prediction("worker-kill", 3);
+    let mut with_property = p.clone();
+    with_property.properties.push(PredictedProperty {
+        id: EXIT_CODE.into(),
+        kind: "invariant".into(),
+        pass: 3,
+        fail: 0,
+        not_exercised: 0,
+    });
+    let o = Observation::parse(&v2()).unwrap();
+    let observed: Vec<u64> = o
+        .runs
+        .iter()
+        .filter(|r| !r.exit_codes.is_empty())
+        .map(|r| r.run)
+        .collect();
+    assert!(!observed.is_empty());
+    let of = |prediction: &Prediction| -> Vec<Verdict> {
+        compare(prediction, std::slice::from_ref(&o))
+            .unwrap()
+            .verdicts
+            .into_iter()
+            .filter(|v| v.property == EXIT_CODE && observed.contains(&v.run))
+            .collect()
+    };
+    assert_eq!(of(&p), of(&with_property));
+    assert!(of(&p).iter().all(|v| v.kind == EXIT_CODE));
+}

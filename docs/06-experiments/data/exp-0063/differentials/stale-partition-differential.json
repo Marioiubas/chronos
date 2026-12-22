@@ -1,0 +1,2342 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "stale-partition",
+  "model": "computemesh-1.3.0-rc.9",
+  "model_source": "computemesh@e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9 (1.3.0-rc.9)",
+  "system_revision": "e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9",
+  "prediction": {
+    "file": "stale-partition-prediction.json",
+    "sha256": "2441c9970405aa427e1c4f15a03f986f9f0cdee2e586678ce5ebbea4391e9c2b",
+    "runs": 20
+  },
+  "observations": [
+    {
+      "name": "stale-partition-run1-observed",
+      "file": "run-1.json",
+      "sha256": "86ef3c7330c24218f3c83314a473b4a7189e70a7896a68571463cc455d33217b",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-rc9",
+      "harness_revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "workload: 4 tasks of 100-140 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+        "a TCP relay in front of n2 stops forwarding, closing no socket, at tick 20",
+        "the relay in front of n2 forwards again at tick 200"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "stale-partition-run2-observed",
+      "file": "run-2.json",
+      "sha256": "dd67211397b44753da6e78431da8348a6b61abce4c4e1614c72e7c471c722908",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-rc9",
+      "harness_revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "workload: 4 tasks of 100-140 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+        "a TCP relay in front of n2 stops forwarding, closing no socket, at tick 20",
+        "the relay in front of n2 forwards again at tick 200"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "stale-partition-run3-observed",
+      "file": "run-3.json",
+      "sha256": "4c45c78c571135755af44e0d3f21ce5f26bd4f0fb4e5b5bbdccf04c2b6f85d22",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-rc9",
+      "harness_revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "workload: 4 tasks of 100-140 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+        "a TCP relay in front of n2 stops forwarding, closing no socket, at tick 20",
+        "the relay in front of n2 forwards again at tick 200"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "stale-partition-run4-observed",
+      "file": "run-4.json",
+      "sha256": "61e940ed5308c3d3c88adc90b4680e122f7a7ce2ec5a665631c33dcf27d78545",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-rc9",
+      "harness_revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "workload: 4 tasks of 100-140 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+        "a TCP relay in front of n2 stops forwarding, closing no socket, at tick 20",
+        "the relay in front of n2 forwards again at tick 200"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "stale-partition-run5-observed",
+      "file": "run-5.json",
+      "sha256": "db1711a52079bbc7a0bb946cb80528b18dcb71c1464fa651544e7de20af97adb",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-rc9",
+      "harness_revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "workload: 4 tasks of 100-140 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+        "a TCP relay in front of n2 stops forwarding, closing no socket, at tick 20",
+        "the relay in front of n2 forwards again at tick 200"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "stale-partition-run6-observed",
+      "file": "run-6.json",
+      "sha256": "c2022b664a4980661a28eddbc8195f932552c55442675bb762e8f39a0fa7f593",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-rc9",
+      "harness_revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "workload: 4 tasks of 100-140 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+        "a TCP relay in front of n2 stops forwarding, closing no socket, at tick 20",
+        "the relay in front of n2 forwards again at tick 200"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "stale-partition-run7-observed",
+      "file": "run-7.json",
+      "sha256": "87e27ca96340c438c0e8d2a1133187be802d98fed0a8abecd2ff625b7a300f5b",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-rc9",
+      "harness_revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "workload: 4 tasks of 100-140 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+        "a TCP relay in front of n2 stops forwarding, closing no socket, at tick 20",
+        "the relay in front of n2 forwards again at tick 200"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "stale-partition-run8-observed",
+      "file": "run-8.json",
+      "sha256": "5dc70a27e35640606167d5eb3b3188de1b5b326ca3762866b95ea2667cc33df3",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-rc9",
+      "harness_revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "workload: 4 tasks of 100-140 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+        "a TCP relay in front of n2 stops forwarding, closing no socket, at tick 20",
+        "the relay in front of n2 forwards again at tick 200"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "stale-partition-run9-observed",
+      "file": "run-9.json",
+      "sha256": "250b5ad78f80f631d288a23813ff6efe1c1eb76cac34aa2668c412cd14811a30",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-rc9",
+      "harness_revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "workload: 4 tasks of 100-140 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+        "a TCP relay in front of n2 stops forwarding, closing no socket, at tick 20",
+        "the relay in front of n2 forwards again at tick 200"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "stale-partition-run10-observed",
+      "file": "run-10.json",
+      "sha256": "c0279036fdbbacd2e1f3db149e156ac78d59270ee6cb0214f2e523fd37cffeb7",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-rc9",
+      "harness_revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "workload: 4 tasks of 100-140 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+        "a TCP relay in front of n2 stops forwarding, closing no socket, at tick 20",
+        "the relay in front of n2 forwards again at tick 200"
+      ],
+      "runs": 1
+    }
+  ],
+  "summary": {
+    "agree": 130,
+    "reproduced": 0,
+    "discrepancy": 0,
+    "not_observable": 80,
+    "not_exercised": 30
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSS",
+      "observed": "1:SSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run1-observed",
+      "run": 1,
+      "property": "wait_exit_code",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSS",
+      "observed": "1:SSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run2-observed",
+      "run": 1,
+      "property": "wait_exit_code",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSS",
+      "observed": "1:SSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run3-observed",
+      "run": 1,
+      "property": "wait_exit_code",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSS",
+      "observed": "1:SSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run4-observed",
+      "run": 1,
+      "property": "wait_exit_code",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSS",
+      "observed": "1:SSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run5-observed",
+      "run": 1,
+      "property": "wait_exit_code",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSS",
+      "observed": "1:SSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run6-observed",
+      "run": 1,
+      "property": "wait_exit_code",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSS",
+      "observed": "1:SSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run7-observed",
+      "run": 1,
+      "property": "wait_exit_code",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSS",
+      "observed": "1:SSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run8-observed",
+      "run": 1,
+      "property": "wait_exit_code",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSS",
+      "observed": "1:SSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run9-observed",
+      "run": 1,
+      "property": "wait_exit_code",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:SSSS",
+      "observed": "1:SSSS",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "stale-partition-run10-observed",
+      "run": 1,
+      "property": "wait_exit_code",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of ComputeMesh on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about ComputeMesh."
+  ]
+}
+

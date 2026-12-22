@@ -1,5 +1,6 @@
 # ADR-0063 U1: what each line's build produced before the two ComputeMesh models were merged.
 # Built from ea814a0 (this) and f49c0d6 (other). Never re-record a row to make a test pass (ADR-0063 section 2).
+# The last eight rows (probe-start-fails-*, probe-job-id-reused-*) were added in U2, from the same build of f49c0d6.
 # source: the recorded files a row reproduces; owner-mac: a recorded copy outside this repository; generated: none.
 # In a .csv output the sha256 leaves out the lines that start with #, which name the build.
 line	status	output	sha256	source	command
@@ -713,3 +714,11 @@ other	0	probe-reset-boundary-rc5-invariants.json	e2bcffe1e8c046ad3f30eb5cf2f90e8
 other	0	probe-reset-boundary-rc6-invariants.json	af5a55565a724c2eafbf4b5b24486fb5f2d5996ddde09dda45dbf1fd2face43c	generated	scenario rust/tests/baseline/probes/probe-reset-boundary-rc6.json OUT
 other	0	probe-reset-boundary-rc7-invariants.json	5e49677688dd762193f6dda1163d5bbdce0297fc81dcf83be626ec61a20cfc06	generated	scenario rust/tests/baseline/probes/probe-reset-boundary-rc7.json OUT
 other	0	probe-reset-boundary-rc9-invariants.json	2ba8b67e6e3aa754699458a49390afdf835d52833dee4e912f1aad91d2f87487	generated	scenario rust/tests/baseline/probes/probe-reset-boundary-rc9.json OUT
+other	0	probe-start-fails-rc4-prediction.json	00c977d8e43684eac92153eea9c6a766341cbefbf011dc21f7a3d026e159bc2e	generated	predict rust/tests/baseline/probes/probe-start-fails-rc4.json OUT runs=20
+other	0	probe-start-fails-rc5-prediction.json	59d5d2266423957fa459a49b1eefb1b00e37d4eec479df07faf870c724911938	generated	predict rust/tests/baseline/probes/probe-start-fails-rc5.json OUT runs=20
+other	0	probe-start-fails-rc6-prediction.json	a383dc17b7622d53666a3f41e594241b1c202987ae97848c0d533581c14fc7c4	generated	predict rust/tests/baseline/probes/probe-start-fails-rc6.json OUT runs=20
+other	0	probe-job-id-reused-rc4-prediction.json	2d3eabbdc4d4b9a0f071e3bbdc1473a4128ac434bc28e14ed07ae3a25748df5e	generated	predict rust/tests/baseline/probes/probe-job-id-reused-rc4.json OUT runs=20
+other	0	probe-job-id-reused-rc5-prediction.json	7a79be5f5a23bc5c8161399a5cb2960553738f5565602dee76e84a5d27f5491f	generated	predict rust/tests/baseline/probes/probe-job-id-reused-rc5.json OUT runs=20
+other	0	probe-job-id-reused-rc6-prediction.json	371510e55e2576c6af147f7152830f433e6f6246913a93665cb02d37f8c218d5	generated	predict rust/tests/baseline/probes/probe-job-id-reused-rc6.json OUT runs=20
+other	0	probe-job-id-reused-rc7-prediction.json	30b5393cf1999ee261faad9d118c0067c3219408a6cd456c40488dfe5d7711ec	generated	predict rust/tests/baseline/probes/probe-job-id-reused-rc7.json OUT runs=20
+other	0	probe-job-id-reused-rc9-prediction.json	ac7ebbbf04012f8ebc1a8bd3ceeebc4d00c2ab60c9d5be8ff5bc30c5425e6ca8	generated	predict rust/tests/baseline/probes/probe-job-id-reused-rc9.json OUT runs=20

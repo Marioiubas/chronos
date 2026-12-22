@@ -6,6 +6,7 @@ use super::files;
 use super::scenario_run::{self, Model};
 use crate::computemesh::scenario as mesh;
 use crate::computemesh::sweep::SweepFile;
+use crate::computemesh::Version;
 use crate::differential::{self, ModelRun, Observation, OffsetPrediction, Prediction, Swept};
 use crate::digest::sha256;
 use crate::error::{Error, Result};
@@ -59,7 +60,23 @@ pub fn sweep(scenario: &mesh::CmScenario, runs: u64) -> Result<Vec<ModelRun>> {
             .ok_or_else(|| Error::Argument("The seeds of the sweep overflow".into()))?;
         let run = mesh::run(&s)?;
         let outcome = differential::outcome(run.network.trace());
-        out.push(ModelRun::of(&run.report, outcome));
+        let mut model_run = ModelRun::of(&run.report, outcome);
+        if scenario.version.rules().exit_code {
+            let (status, code) =
+                differential::exit_code(&model_run.outcome, !scenario.has_service());
+            // An invariant of the documented CLI contract, derived by the model from the outcome.
+            model_run.checks.push((
+                differential::EXIT_CODE.into(),
+                "invariant".into(),
+                status.into(),
+            ));
+            if let Some(code) = code {
+                model_run
+                    .measurements
+                    .push((differential::WAIT_EXIT_CODE.into(), code));
+            }
+        }
+        out.push(model_run);
     }
     Ok(out)
 }
@@ -76,11 +93,8 @@ pub fn predict(
 
 /// The version `model=NAME` asks `predict` to read a scenario with (ADR-0054): a revision of the model of the same
 /// source, so that the prediction keeps the scenario file, and its SHA-256, that the real runs realized.
-pub fn model_override(
-    name: &str,
-    scenario: &mesh::CmScenario,
-) -> Result<crate::computemesh::Version> {
-    let Some(version) = crate::computemesh::Version::named(name) else {
+pub fn model_override(name: &str, scenario: &mesh::CmScenario) -> Result<Version> {
+    let Some(version) = Version::named(name) else {
         return Err(Error::Argument(format!(
             "model= names no ComputeMesh model this build knows: {name}"
         )));
@@ -129,10 +143,10 @@ pub fn predict_with(
 ) -> Result<Vec<String>> {
     let opened = scenario_run::open(file)?;
     let Model::ComputeMesh(read) = &opened.model else {
-        return Err(Error::Argument(
-            "predict compares a model with a real system; only a modeled system's scenario (computemesh-1.2.1 or computemesh-1.3.0-rc.3, or its revision computemesh-1.3.0-rc.3+m2) has one"
-                .into(),
-        ));
+        return Err(Error::Argument(format!(
+            "predict compares a model with a real system; only a modeled system's scenario ({}) has one",
+            Version::ALL.map(Version::name).join(", ")
+        )));
     };
     let mut overridden = read.clone();
     if let Some(name) = model {
@@ -448,7 +462,7 @@ pub fn compare(
     for v in differential
         .verdicts
         .iter()
-        .filter(|v| v.verdict == "not_modelled" && v.observed == "fail")
+        .filter(|v| v.verdict == differential::NOT_MODELLED && v.observed == "fail")
     {
         lines.push(format!(
             "# {} run {}: {} failed against the documentation, not the model ({})",

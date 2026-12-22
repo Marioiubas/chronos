@@ -1,0 +1,242 @@
+# chronos-results/1 experiment=publish-restart runs=10 revision=f49c0d6db1b06b211d9457dce0c2036349b512d4 tree=clean sources=ed84cc589b24fb76d85e5ba19e84de7373e81da246e0fb12b348b69f24c224c3 rust=1.97.0
+observation,run,property,kind,predicted,observed,verdict
+publish-restart-run1-observed,1,outcome,outcome,1:SSSSSS,1:SSSSSS,agree
+publish-restart-run1-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run1-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run1-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run1-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run1-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run1-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run1-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run1-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run1-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+publish-restart-run1-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run1-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run1-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run1-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run1-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run1-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run1-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run1-observed,1,orphaned_runs,measurement,0..0,0,agree
+publish-restart-run1-observed,1,overlapping_tasks,measurement,0..0,0,agree
+publish-restart-run1-observed,1,reruns,measurement,1..6,3,agree
+publish-restart-run1-observed,1,restarts,measurement,1..1,1,agree
+publish-restart-run1-observed,1,runs_started,measurement,7..12,9,agree
+publish-restart-run1-observed,1,tasks_run,measurement,6..6,6,agree
+publish-restart-run1-observed,1,wait_exit_code,measurement,0..0,0,agree
+publish-restart-run2-observed,1,outcome,outcome,1:SSSSSS,1:SSSSSS,agree
+publish-restart-run2-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run2-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run2-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run2-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run2-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run2-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run2-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run2-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run2-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+publish-restart-run2-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run2-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run2-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run2-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run2-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run2-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run2-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run2-observed,1,orphaned_runs,measurement,0..0,0,agree
+publish-restart-run2-observed,1,overlapping_tasks,measurement,0..0,0,agree
+publish-restart-run2-observed,1,reruns,measurement,1..6,3,agree
+publish-restart-run2-observed,1,restarts,measurement,1..1,1,agree
+publish-restart-run2-observed,1,runs_started,measurement,7..12,9,agree
+publish-restart-run2-observed,1,tasks_run,measurement,6..6,6,agree
+publish-restart-run2-observed,1,wait_exit_code,measurement,0..0,0,agree
+publish-restart-run3-observed,1,outcome,outcome,1:SSSSSS,1:SSSSSS,agree
+publish-restart-run3-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run3-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run3-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run3-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run3-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run3-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run3-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run3-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run3-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+publish-restart-run3-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run3-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run3-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run3-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run3-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run3-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run3-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run3-observed,1,orphaned_runs,measurement,0..0,0,agree
+publish-restart-run3-observed,1,overlapping_tasks,measurement,0..0,0,agree
+publish-restart-run3-observed,1,reruns,measurement,1..6,3,agree
+publish-restart-run3-observed,1,restarts,measurement,1..1,1,agree
+publish-restart-run3-observed,1,runs_started,measurement,7..12,9,agree
+publish-restart-run3-observed,1,tasks_run,measurement,6..6,6,agree
+publish-restart-run3-observed,1,wait_exit_code,measurement,0..0,0,agree
+publish-restart-run4-observed,1,outcome,outcome,1:SSSSSS,1:SSSSSS,agree
+publish-restart-run4-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run4-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run4-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run4-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run4-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run4-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run4-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run4-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run4-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+publish-restart-run4-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run4-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run4-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run4-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run4-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run4-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run4-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run4-observed,1,orphaned_runs,measurement,0..0,0,agree
+publish-restart-run4-observed,1,overlapping_tasks,measurement,0..0,0,agree
+publish-restart-run4-observed,1,reruns,measurement,1..6,3,agree
+publish-restart-run4-observed,1,restarts,measurement,1..1,1,agree
+publish-restart-run4-observed,1,runs_started,measurement,7..12,9,agree
+publish-restart-run4-observed,1,tasks_run,measurement,6..6,6,agree
+publish-restart-run4-observed,1,wait_exit_code,measurement,0..0,0,agree
+publish-restart-run5-observed,1,outcome,outcome,1:SSSSSS,1:SSSSSS,agree
+publish-restart-run5-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run5-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run5-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run5-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run5-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run5-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run5-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run5-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run5-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+publish-restart-run5-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run5-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run5-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run5-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run5-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run5-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run5-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run5-observed,1,orphaned_runs,measurement,0..0,0,agree
+publish-restart-run5-observed,1,overlapping_tasks,measurement,0..0,0,agree
+publish-restart-run5-observed,1,reruns,measurement,1..6,3,agree
+publish-restart-run5-observed,1,restarts,measurement,1..1,1,agree
+publish-restart-run5-observed,1,runs_started,measurement,7..12,9,agree
+publish-restart-run5-observed,1,tasks_run,measurement,6..6,6,agree
+publish-restart-run5-observed,1,wait_exit_code,measurement,0..0,0,agree
+publish-restart-run6-observed,1,outcome,outcome,1:SSSSSS,1:SSSSSS,agree
+publish-restart-run6-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run6-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run6-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run6-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run6-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run6-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run6-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run6-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run6-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+publish-restart-run6-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run6-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run6-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run6-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run6-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run6-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run6-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run6-observed,1,orphaned_runs,measurement,0..0,0,agree
+publish-restart-run6-observed,1,overlapping_tasks,measurement,0..0,0,agree
+publish-restart-run6-observed,1,reruns,measurement,1..6,3,agree
+publish-restart-run6-observed,1,restarts,measurement,1..1,1,agree
+publish-restart-run6-observed,1,runs_started,measurement,7..12,9,agree
+publish-restart-run6-observed,1,tasks_run,measurement,6..6,6,agree
+publish-restart-run6-observed,1,wait_exit_code,measurement,0..0,0,agree
+publish-restart-run7-observed,1,outcome,outcome,1:SSSSSS,1:SSSSSS,agree
+publish-restart-run7-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run7-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run7-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run7-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run7-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run7-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run7-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run7-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run7-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+publish-restart-run7-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run7-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run7-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run7-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run7-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run7-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run7-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run7-observed,1,orphaned_runs,measurement,0..0,0,agree
+publish-restart-run7-observed,1,overlapping_tasks,measurement,0..0,0,agree
+publish-restart-run7-observed,1,reruns,measurement,1..6,3,agree
+publish-restart-run7-observed,1,restarts,measurement,1..1,1,agree
+publish-restart-run7-observed,1,runs_started,measurement,7..12,9,agree
+publish-restart-run7-observed,1,tasks_run,measurement,6..6,6,agree
+publish-restart-run7-observed,1,wait_exit_code,measurement,0..0,0,agree
+publish-restart-run8-observed,1,outcome,outcome,1:SSSSSS,1:SSSSSS,agree
+publish-restart-run8-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run8-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run8-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run8-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run8-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run8-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run8-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run8-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run8-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+publish-restart-run8-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run8-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run8-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run8-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run8-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run8-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run8-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run8-observed,1,orphaned_runs,measurement,0..0,0,agree
+publish-restart-run8-observed,1,overlapping_tasks,measurement,0..0,0,agree
+publish-restart-run8-observed,1,reruns,measurement,1..6,3,agree
+publish-restart-run8-observed,1,restarts,measurement,1..1,1,agree
+publish-restart-run8-observed,1,runs_started,measurement,7..12,9,agree
+publish-restart-run8-observed,1,tasks_run,measurement,6..6,6,agree
+publish-restart-run8-observed,1,wait_exit_code,measurement,0..0,0,agree
+publish-restart-run9-observed,1,outcome,outcome,1:SSSSSS,1:SSSSSS,agree
+publish-restart-run9-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run9-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run9-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run9-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run9-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run9-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run9-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run9-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run9-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+publish-restart-run9-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run9-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run9-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run9-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run9-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run9-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run9-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run9-observed,1,orphaned_runs,measurement,0..0,0,agree
+publish-restart-run9-observed,1,overlapping_tasks,measurement,0..0,0,agree
+publish-restart-run9-observed,1,reruns,measurement,1..6,3,agree
+publish-restart-run9-observed,1,restarts,measurement,1..1,1,agree
+publish-restart-run9-observed,1,runs_started,measurement,7..12,9,agree
+publish-restart-run9-observed,1,tasks_run,measurement,6..6,6,agree
+publish-restart-run9-observed,1,wait_exit_code,measurement,0..0,0,agree
+publish-restart-run10-observed,1,outcome,outcome,1:SSSSSS,1:SSSSSS,agree
+publish-restart-run10-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run10-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run10-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run10-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run10-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run10-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run10-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run10-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run10-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+publish-restart-run10-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run10-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run10-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+publish-restart-run10-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run10-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run10-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+publish-restart-run10-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+publish-restart-run10-observed,1,orphaned_runs,measurement,0..0,0,agree
+publish-restart-run10-observed,1,overlapping_tasks,measurement,0..0,0,agree
+publish-restart-run10-observed,1,reruns,measurement,1..6,3,agree
+publish-restart-run10-observed,1,restarts,measurement,1..1,1,agree
+publish-restart-run10-observed,1,runs_started,measurement,7..12,9,agree
+publish-restart-run10-observed,1,tasks_run,measurement,6..6,6,agree
+publish-restart-run10-observed,1,wait_exit_code,measurement,0..0,0,agree

@@ -112,6 +112,14 @@ such as reruns and overlapping runs. It writes no run file. A ComputeMesh run is
 it is not ComputeMesh's code, and nothing in it was measured on hardware
 ([EXP-0044](../docs/06-experiments/EXP-0044-computemesh-model.md)).
 
+One model runs every ComputeMesh version, `computemesh-1.2.1` and `computemesh-1.3.0-rc.3` (and `+m2`), `-rc.4`,
+`-rc.5`, `-rc.6`, `-rc.7` and `-rc.9`. `src/computemesh/version.rs` holds the names and the table of rules that differ
+([ADR-0063](../docs/05-decisions/0063-one-computemesh-services-model.md)). `tests/baseline.rs` checks that 718 recorded
+outputs stay the same; a row that fails is never re-recorded
+([EXP-0066](../docs/06-experiments/EXP-0066-one-model-same-outputs.md)). From rc.4 on, a scenario may run services
+with `{"at":T,"service":{"replicas":R}}`, `{"at":T,"exit":{"job":J,"slot":S}}` and the cluster key
+`start_fails_until`, and `restarts` is judged by the version's documented contract.
+
 Under `"model": "computemesh-1.3.0-rc.3"` a scenario may also run services (ADR-0053 E4,
 [EXP-0056](../docs/06-experiments/EXP-0056-computemesh-1.3-services-model.md)). The workload entry is
 `{"at":T,"service":{"replicas":R,"max_backoff":S,"health":{"interval":S,"threshold":N,"start_period":S},"run_ticks":N}}`,

@@ -4,9 +4,14 @@
 
 use super::connection::Link;
 use super::disk::{Disk, Op};
-use super::scenario::{run, CmScenario};
+use super::restart_check::RestartContract::{Bound, Exact};
+use super::scenario::{run, run_rules, CmScenario};
 use super::scheduler::{RestoredTask, Scheduler};
-use super::{Body, Completion, Msg, Status, MAX_LOSSES, RTO_FIRST, RTO_MAX};
+use super::version::{MODEL_RC3, MODEL_RC3_SOURCE};
+use super::{
+    restart_backoff, Body, Completion, Msg, Rules, RunEnd, Service, Status, Version,
+    MAX_BACKOFF_SECS, MAX_LOSSES, RTO_FIRST, RTO_MAX,
+};
 use crate::evidence::Json;
 use crate::scenario::report::{HYPOTHESIS, INVARIANT};
 
@@ -31,7 +36,14 @@ fn respects_slot_capacity_and_balances_load() {
     assert_eq!(a.iter().filter(|x| x.worker == 2).count(), 4);
     assert!(s.schedule(0).is_empty(), "no capacity left");
     assert_eq!(
-        s.complete(a[0].worker, job, a[0].slot, a[0].lease, true, 0, 0),
+        s.complete(
+            a[0].worker,
+            job,
+            a[0].slot,
+            a[0].lease,
+            RunEnd::batch(true),
+            0
+        ),
         Completion::Accepted
     );
     assert_eq!(s.schedule(0).len(), 1, "a freed slot is reused");
@@ -43,11 +55,11 @@ fn failed_tasks_retry_until_max_attempts() {
     s.add_worker(1, 1);
     let job = submit(&mut s, 1, 2);
     let a1 = s.schedule(0).remove(0);
-    s.complete(1, job, 0, a1.lease, false, 0, 0);
+    s.complete(1, job, 0, a1.lease, RunEnd::batch(false), 0);
     let a2 = s.schedule(0).remove(0);
     assert_eq!(a2.attempt, a1.attempt + 1);
     assert_ne!(a2.lease, a1.lease);
-    s.complete(1, job, 0, a2.lease, false, 0, 0);
+    s.complete(1, job, 0, a2.lease, RunEnd::batch(false), 0);
     assert!(s.schedule(0).is_empty());
     let j = s.job(job).unwrap();
     assert_eq!(j.statuses(), vec![Status::Failed]);
@@ -75,13 +87,13 @@ fn worker_loss_requeues_at_the_front_without_burning_attempts() {
         "lost work keeps its order at the front"
     );
     assert_eq!(
-        s.complete(1, job, a[0].slot, a[0].lease, true, 0, 0),
+        s.complete(1, job, a[0].slot, a[0].lease, RunEnd::batch(true), 0),
         Completion::Stale,
         "a late result of the dead worker"
     );
     for x in &b {
         assert_eq!(
-            s.complete(2, job, x.slot, x.lease, true, 0, 0),
+            s.complete(2, job, x.slot, x.lease, RunEnd::batch(true), 0),
             Completion::Accepted
         );
     }
@@ -107,23 +119,23 @@ fn a_lease_mismatch_is_stale_even_from_the_same_worker() {
     s.add_worker(1, 1);
     let job = submit(&mut s, 1, 3);
     let first = s.schedule(0).remove(0);
-    s.complete(1, job, 0, first.lease, false, 0, 0);
+    s.complete(1, job, 0, first.lease, RunEnd::batch(false), 0);
     let second = s.schedule(0).remove(0);
     assert_eq!((second.worker, second.slot), (1, 0));
     assert!(second.lease > first.lease);
     assert_eq!(
-        s.complete(1, job, 0, first.lease, true, 0, 0),
+        s.complete(1, job, 0, first.lease, RunEnd::batch(true), 0),
         Completion::Stale,
         "a duplicate of the first run"
     );
     assert_eq!(
-        s.complete(1, job, 0, second.lease + 1000, true, 0, 0),
+        s.complete(1, job, 0, second.lease + 1000, RunEnd::batch(true), 0),
         Completion::Stale,
         "a lease never issued"
     );
     s.add_worker(2, 1);
     assert_eq!(
-        s.complete(2, job, 0, second.lease, true, 0, 0),
+        s.complete(2, job, 0, second.lease, RunEnd::batch(true), 0),
         Completion::Stale,
         "the right lease from the wrong worker"
     );
@@ -131,11 +143,11 @@ fn a_lease_mismatch_is_stale_even_from_the_same_worker() {
     assert_eq!((t.status, t.attempts), (Status::Running, 1));
     assert!(s.running(1, second.lease));
     assert_eq!(
-        s.complete(1, job, 0, second.lease, true, 0, 0),
+        s.complete(1, job, 0, second.lease, RunEnd::batch(true), 0),
         Completion::Accepted
     );
     assert_eq!(
-        s.complete(1, job, 0, second.lease, true, 0, 0),
+        s.complete(1, job, 0, second.lease, RunEnd::batch(true), 0),
         Completion::Stale,
         "a replayed accepted result"
     );
@@ -184,7 +196,7 @@ fn cancel_returns_aborts_and_never_requeues() {
         "cancelling again re-reports what is outstanding"
     );
     assert_eq!(
-        s.complete(1, job, a[0].slot, a[0].lease, false, 0, 0),
+        s.complete(1, job, a[0].slot, a[0].lease, RunEnd::batch(false), 0),
         Completion::Released,
         "a failure is not retried"
     );
@@ -674,12 +686,11 @@ fn exp_0044_sweep() {
 
 #[test]
 fn every_version_has_one_name_and_one_source_revision() {
-    use super::Version;
     for v in Version::ALL {
         assert_eq!(Version::named(v.name()), Some(v));
         assert!(v.source().starts_with("computemesh@"));
     }
-    assert_eq!(Version::named("computemesh-1.3.0-rc.4"), None);
+    assert_eq!(Version::named("computemesh-1.3.0-rc.8"), None);
     assert_eq!(Version::named("raft"), None);
     assert!(Version::V1_3_0Rc3
         .source()
@@ -695,21 +706,18 @@ fn the_rc3_model_runs_the_batch_rules_of_1_2_1_under_its_own_name_and_source() {
             .replace("computemesh-1.2.1", "computemesh-1.3.0-rc.3")
             + WORKER_CRASH),
     );
-    assert_eq!(old.version, super::Version::V1_2_1);
-    assert_eq!(new.version, super::Version::V1_3_0Rc3);
+    assert_eq!(old.version, Version::V1_2_1);
+    assert_eq!(new.version, Version::V1_3_0Rc3);
     let (a, b) = (run(&old).unwrap(), run(&new).unwrap());
     // The same rules: the same trace, byte for byte, and the same checks.
     assert_eq!(a.trace_text, b.trace_text);
     assert_eq!(a.trace_sha256, b.trace_sha256);
     let mut ja = a.report.to_json();
     let mut jb = b.report.to_json();
-    assert_eq!(
-        jb.get("model").and_then(Json::as_str),
-        Some(super::MODEL_RC3)
-    );
+    assert_eq!(jb.get("model").and_then(Json::as_str), Some(MODEL_RC3));
     assert_eq!(
         jb.get("model_source").and_then(Json::as_str),
-        Some(super::MODEL_RC3_SOURCE)
+        Some(MODEL_RC3_SOURCE)
     );
     assert_eq!(
         new.resolved().get("model").and_then(Json::as_str),
@@ -727,10 +735,590 @@ fn the_rc3_model_runs_the_batch_rules_of_1_2_1_under_its_own_name_and_source() {
 fn a_model_name_that_is_no_computemesh_version_is_refused() {
     let text = HEAD
         .replace("SEED", "1")
-        .replace("computemesh-1.2.1", "computemesh-1.3.0-rc.4")
+        .replace("computemesh-1.2.1", "computemesh-1.3.0-rc.8")
         + WORKER_CRASH;
     let error = CmScenario::from_json(&Json::parse(&text).unwrap())
         .unwrap_err()
         .to_string();
     assert!(error.contains("not a ComputeMesh model"), "{error}");
+}
+
+// ---- the rc.4 to rc.9 rules (ADR-0056, ADR-0057, ADR-0060 to ADR-0062) ----
+
+/// An attempt whose process never started.
+const NEVER_STARTED: RunEnd = RunEnd {
+    success: false,
+    started: false,
+    ran: 0,
+};
+
+fn scheduler(version: Version) -> Scheduler {
+    Scheduler::with_seeds(1, 1).under(version.rules())
+}
+
+/// ADR-0060 F2, rc.4's `scheduler.rs` for services: a replica is never failed for losses, an exit restarts it after a
+/// backoff counted as an attempt, a restored running replica counts a loss, and `restarts` is `Σ attempts + losses`.
+#[test]
+fn rc4_service_replicas_restart_and_count_every_restart() {
+    let mut s = scheduler(Version::V1_3_0Rc4);
+    s.restore_job(1, 1, 0, false, &[], Some(Service::replicas_only(1)))
+        .unwrap();
+    for loss in 1..=7u32 {
+        s.add_worker(loss as u64, 1);
+        let a = s.schedule(0);
+        assert_eq!(a.len(), 1, "a lost replica is always placed again");
+        s.remove_worker(loss as u64);
+        assert_eq!(s.job(1).unwrap().tasks[0].status, Status::Pending);
+        assert_eq!(s.view(1).unwrap().restarts, loss);
+    }
+    s.add_worker(100, 1);
+    let a = s.schedule(10).remove(0);
+    assert_eq!(
+        s.complete(100, 1, 0, a.lease, RunEnd::batch(false), 20),
+        Completion::Accepted
+    );
+    assert_eq!(s.view(1).unwrap().restarts, 8, "an exit is a restart too");
+    assert!(
+        s.schedule(20).is_empty(),
+        "the replica waits out its backoff"
+    );
+    assert_eq!(
+        s.next_restart_due(),
+        Some(20 + restart_backoff(0, MAX_BACKOFF_SECS))
+    );
+    assert_eq!(
+        s.schedule(20 + restart_backoff(0, MAX_BACKOFF_SECS)).len(),
+        1
+    );
+
+    let running = RestoredTask {
+        slot: 0,
+        status: Status::Running,
+        attempts: 2,
+        losses: 1,
+        last: None,
+    };
+    let mut r = scheduler(Version::V1_3_0Rc4);
+    r.restore_job(
+        5,
+        1,
+        0,
+        false,
+        std::slice::from_ref(&running),
+        Some(Service::replicas_only(1)),
+    )
+    .unwrap();
+    assert_eq!(
+        r.view(5).unwrap().restarts,
+        4,
+        "2 exits, 1 lost worker, 1 coordinator restart"
+    );
+    r.restore_job(6, 1, 3, false, &[running], None).unwrap();
+    assert_eq!(
+        r.job(6).unwrap().tasks[0].losses,
+        1,
+        "a batch task counts nothing"
+    );
+}
+
+fn rc5_file(name: &str) -> CmScenario {
+    let text = std::fs::read_to_string(format!(
+        "{}/differential/rc5/{name}.json",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    scenario(&text)
+}
+
+fn verdict(report: &crate::scenario::InvariantReport, id: &str) -> (u64, usize) {
+    let check = report
+        .checks
+        .iter()
+        .find(|c| c.id == id)
+        .unwrap_or_else(|| panic!("no {id}"));
+    (check.observations, check.violations.len())
+}
+
+/// ADR-0061: a held dispatch whose start record failed to commit goes back to pending after `UNSTARTED_RETRY` and
+/// counts nothing; one whose job was cancelled meanwhile is released; one whose lease moved on is stale.
+#[test]
+fn rc5_unstarted_dispatches_count_nothing() {
+    use super::scheduler::Unstarted;
+    let mut s = scheduler(Version::V1_3_0Rc5);
+    s.restore_job(1, 2, 0, false, &[], Some(Service::replicas_only(2)))
+        .unwrap();
+    s.add_worker(10, 2);
+    let a = s.schedule(0);
+    assert_eq!(a.len(), 2);
+    assert_eq!(
+        s.unstarted(10, 1, a[0].slot, a[0].lease, true, 5),
+        Unstarted::Retry
+    );
+    assert_eq!(s.job(1).unwrap().tasks[a[0].slot].status, Status::Pending);
+    assert_eq!(
+        s.view(1).unwrap().restarts,
+        0,
+        "nothing ran, nothing counts"
+    );
+    assert_eq!(s.next_restart_due(), Some(5 + super::UNSTARTED_RETRY));
+    assert_eq!(
+        s.unstarted(10, 1, a[0].slot, a[0].lease, true, 5),
+        Unstarted::Stale,
+        "the lease is no longer held"
+    );
+    assert_eq!(
+        s.unstarted(10, 1, a[1].slot, a[1].lease, false, 5),
+        Unstarted::Stale,
+        "a committed start that is still current is not undone"
+    );
+    assert!(
+        s.cancel(1).unwrap().1,
+        "cancelling finishes the job at once"
+    );
+    assert_eq!(
+        s.unstarted(10, 1, a[1].slot, a[1].lease, false, 6),
+        Unstarted::Released { finished: false },
+        "the held slot is released; the job had already finished"
+    );
+    assert_eq!(s.job(1).unwrap().held, 0);
+    assert_eq!(s.view(1).unwrap().restarts, 0);
+}
+
+/// ADR-0061, the mutations: `s3b-restart-bound` is not vacuous. rc.4's dispatch (Assign first) under rc.5's
+/// contract breaks the lower side on CM13-04's scenario; rc.4's exact contract under rc.5's dispatch breaks on the
+/// overcount the rc.5 docs allow. The pins themselves hold.
+#[test]
+fn rc5_restart_bound_catches_cm13_04_and_allows_only_the_documented_overcount() {
+    let before = rc5_file("service-coordinator-kill-before-commit");
+    assert_eq!(
+        verdict(&run(&before).unwrap().report, "s3b-restart-bound"),
+        (1, 0)
+    );
+    assert_eq!(
+        verdict(
+            &run_rules(
+                &before,
+                Rules {
+                    restart_contract: Some(Bound),
+                    ..Version::V1_3_0Rc4.rules()
+                }
+            )
+            .unwrap()
+            .report,
+            "s3b-restart-bound"
+        ),
+        (1, 1),
+        "rc.4's dispatch undercounts: 2 starts, restarts 0"
+    );
+    let window = rc5_file("service-worker-kill-before-start");
+    assert_eq!(
+        verdict(&run(&window).unwrap().report, "s3b-restart-bound"),
+        (1, 0)
+    );
+    assert_eq!(
+        verdict(
+            &run_rules(
+                &window,
+                Rules {
+                    restart_contract: Some(Exact),
+                    ..Version::V1_3_0Rc5.rules()
+                }
+            )
+            .unwrap()
+            .report,
+            "s3-restart-accounting"
+        ),
+        (1, 1),
+        "1 start, restarts 1: inside the bound, not the equality"
+    );
+    let committing = rc5_file("service-worker-kill-while-committing");
+    assert_eq!(
+        verdict(&run(&committing).unwrap().report, "s3b-restart-bound"),
+        (1, 1),
+        "a worker lost before the commit counts a restart rc.5's docs do not allow"
+    );
+}
+
+fn rc6_file(name: &str) -> CmScenario {
+    let text = std::fs::read_to_string(format!(
+        "{}/differential/rc6/{name}.json",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    scenario(&text)
+}
+
+/// ADR-0056, rc.6's `scheduler.rs` (CM13-05): a service replica's dispatch is unsent until `mark_sent`; losing its
+/// worker before then counts no loss, after it counts one. Batch tasks and untracked schedulers (every earlier pin)
+/// count every loss, as before.
+#[test]
+fn rc6_a_worker_lost_before_the_assign_is_sent_counts_no_restart() {
+    let mut s = scheduler(Version::V1_3_0Rc6);
+    s.restore_job(1, 1, 0, false, &[], Some(Service::replicas_only(1)))
+        .unwrap();
+    s.add_worker(1, 1);
+    s.add_worker(2, 1);
+    let a = s.schedule(0).remove(0);
+    s.remove_worker(a.worker);
+    assert_eq!(s.job(1).unwrap().tasks[0].status, Status::Pending);
+    assert_eq!(s.view(1).unwrap().restarts, 0, "never sent, never ran");
+    let b = s.schedule(0).remove(0);
+    assert_ne!(b.worker, a.worker);
+    s.mark_sent(b.lease);
+    s.mark_sent(b.lease);
+    s.mark_sent(999);
+    s.remove_worker(b.worker);
+    assert_eq!(
+        s.view(1).unwrap().restarts,
+        1,
+        "sent: the lost worker counts"
+    );
+
+    // rc.5 (nothing tracked): the same loss before the send counts.
+    let mut r = scheduler(Version::V1_3_0Rc5);
+    r.restore_job(1, 1, 0, false, &[], Some(Service::replicas_only(1)))
+        .unwrap();
+    r.add_worker(1, 1);
+    let a = r.schedule(0).remove(0);
+    r.remove_worker(a.worker);
+    assert_eq!(r.view(1).unwrap().restarts, 1, "rc.5 counts it");
+
+    // A batch task is never held, so it is never unsent.
+    let mut t = scheduler(Version::V1_3_0Rc6);
+    t.restore_job(1, 1, 3, false, &[], None).unwrap();
+    t.add_worker(1, 1);
+    t.schedule(0);
+    t.remove_worker(1);
+    assert_eq!(t.job(1).unwrap().tasks[0].losses, 1);
+}
+
+/// ADR-0056, the mutation: on the scenario that reproduced CM13-05 on rc.5, rc.5's counting (a loss for an unsent
+/// replica) breaks `s3b-restart-bound` and rc.6's holds. rc.6 still allows the documented overcount (a worker lost
+/// after the `Assign` was sent, before the spawn) and still catches CM13-04 if the held dispatch is removed.
+#[test]
+fn rc6_restart_bound_holds_where_rc5_counting_breaks_it() {
+    let committing = rc6_file("service-worker-kill-while-committing");
+    assert_eq!(
+        verdict(&run(&committing).unwrap().report, "s3b-restart-bound"),
+        (1, 0),
+        "rc.6: the replica never sent to the lost worker counts nothing"
+    );
+    assert_eq!(
+        verdict(
+            &run_rules(&committing, Version::V1_3_0Rc5.rules())
+                .unwrap()
+                .report,
+            "s3b-restart-bound"
+        ),
+        (1, 1),
+        "rc.5's counting on the same run: 1 start, restarts 1, k 0"
+    );
+    let window = rc6_file("service-worker-kill-before-start");
+    assert_eq!(
+        verdict(&run(&window).unwrap().report, "s3b-restart-bound"),
+        (1, 0),
+        "a worker lost after the send still counts, inside k"
+    );
+    let before = rc6_file("service-coordinator-kill-before-commit");
+    assert_eq!(
+        verdict(&run(&before).unwrap().report, "s3b-restart-bound"),
+        (1, 0)
+    );
+    assert_eq!(
+        verdict(
+            &run_rules(
+                &before,
+                Rules {
+                    start_held: false,
+                    ..Version::V1_3_0Rc6.rules()
+                }
+            )
+            .unwrap()
+            .report,
+            "s3b-restart-bound"
+        ),
+        (1, 1),
+        "without the held dispatch, CM13-04 is back"
+    );
+}
+
+fn rc7_file(name: &str) -> CmScenario {
+    let text = std::fs::read_to_string(format!(
+        "{}/differential/rc7/{name}.json",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    scenario(&text)
+}
+
+fn measured(report: &crate::scenario::InvariantReport, name: &str) -> i128 {
+    let extra = report
+        .extra
+        .as_ref()
+        .expect("a ComputeMesh report has measurements");
+    match extra.measurements.get(name) {
+        Some(Json::Int(n)) => *n,
+        other => panic!("{name}: {other:?}"),
+    }
+}
+
+/// ADR-0057, rc.7's `scheduler.rs` (CM13-06): a service replica's attempt that never started counts no restart but
+/// backs off like a quick exit; one that started counts, as does every rc.6 completion. Batch tasks are unchanged.
+#[test]
+fn rc7_a_replica_attempt_that_never_started_counts_no_restart() {
+    let mut s = scheduler(Version::V1_3_0Rc7);
+    s.restore_job(1, 1, 0, false, &[], Some(Service::replicas_only(1)))
+        .unwrap();
+    s.add_worker(1, 1);
+    let a = s.schedule(0).remove(0);
+    assert_eq!(
+        s.complete(1, 1, 0, a.lease, NEVER_STARTED, 0),
+        Completion::Accepted
+    );
+    assert_eq!(s.view(1).unwrap().restarts, 0, "never started");
+    assert_eq!(s.job(1).unwrap().tasks[0].status, Status::Pending);
+    assert!(s.schedule(0).is_empty(), "it waits out its backoff");
+    let b = s.schedule(1000).remove(0);
+    assert_eq!(
+        s.complete(1, 1, 0, b.lease, RunEnd::batch(false), 1000),
+        Completion::Accepted
+    );
+    assert_eq!(s.view(1).unwrap().restarts, 1, "a started run counts");
+
+    // A batch task: a failed start is a failed attempt, whatever `counts` says (the flag is the coordinator's
+    // choice for services only, but the scheduler must not lose a batch attempt either way).
+    let mut b = scheduler(Version::V1_3_0Rc7);
+    b.restore_job(1, 1, 2, false, &[], None).unwrap();
+    b.add_worker(1, 1);
+    let t = b.schedule(0).remove(0);
+    b.complete(1, 1, 0, t.lease, NEVER_STARTED, 0);
+    assert_eq!(b.job(1).unwrap().tasks[0].attempts, 1);
+}
+
+/// ADR-0057's scenario under rc.7 and under rc.6's counting. Each failed try reached a running worker and was
+/// answered, so it is not in the bound's k (lost between commit and spawn): rc.7 counts nothing and holds the bound;
+/// rc.6's counting reports a restart per failed try with 1 start and k 0, outside the bound (the verifier's F-1).
+#[test]
+fn rc7_pre_start_failures_count_nothing_where_rc6_counting_breaks_the_bound() {
+    let file = rc7_file("service-start-fails");
+    let rc7 = run(&file).unwrap().report;
+    assert_eq!(verdict(&rc7, "s3b-restart-bound"), (1, 0));
+    for (name, value) in [
+        ("replica_starts", 1),
+        ("service_restarts", 0),
+        ("unstarted_dispatches", 0),
+        ("not_started_attempts", 4),
+        ("replica_starts_while_failing", 0),
+        ("service_restarts_while_failing", 0),
+    ] {
+        assert_eq!(measured(&rc7, name), value, "rc.7 {name}");
+    }
+    let rc6 = run_rules(&file, Version::V1_3_0Rc6.rules()).unwrap().report;
+    assert_eq!(
+        verdict(&rc6, "s3b-restart-bound"),
+        (1, 1),
+        "restarts 4 > starts 1 - 1 + k 0"
+    );
+    assert_eq!(
+        measured(&rc6, "service_restarts"),
+        4,
+        "rc.6 counts each try"
+    );
+    assert_eq!(measured(&rc6, "service_restarts_while_failing"), 4);
+    assert_eq!(measured(&rc6, "unstarted_dispatches"), 0);
+    // Without the fault the pins agree, and the while-failing measurements are not reported.
+    let mut plain = file.clone();
+    plain.config.start_fails_until = 0;
+    let (a, b) = (
+        run(&plain).unwrap().report,
+        run_rules(&plain, Version::V1_3_0Rc6.rules())
+            .unwrap()
+            .report,
+    );
+    assert_eq!(verdict(&a, "s3b-restart-bound"), (1, 0));
+    assert_eq!(verdict(&b, "s3b-restart-bound"), (1, 0));
+    assert_eq!(measured(&a, "service_restarts"), 0);
+    assert_eq!(measured(&b, "service_restarts"), 0);
+    let extra = a.extra.as_ref().unwrap();
+    assert!(extra.measurements.get("not_started_attempts").is_none());
+}
+
+fn rc9_file(name: &str) -> CmScenario {
+    let text = std::fs::read_to_string(format!(
+        "{}/differential/rc9/{name}.json",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    scenario(&text)
+}
+
+/// ADR-0062, rc.9's bound for one replica: `starts - 1 ..= starts - 1 + k` while its latest start runs, one more
+/// while a restart is due; nothing is owed by a replica that never started.
+#[test]
+fn rc9_bound_of_one_replica_has_two_levels() {
+    use super::restart_check::Replica;
+    let bound = |starts, due, k| Replica { starts, due, k }.bound();
+    assert_eq!(bound(3, false, 0), (2, 2));
+    assert_eq!(bound(3, true, 0), (2, 3), "the doc's example: 3 starts, 3");
+    assert_eq!(bound(1, false, 1), (0, 1));
+    assert_eq!(bound(1, true, 1), (0, 2));
+    assert_eq!(bound(0, true, 0), (0, 0), "never started, nothing lost");
+    assert_eq!(bound(0, false, 1), (0, 1), "its first dispatch was lost");
+}
+
+/// ADR-0062: the state rc.9 documents and `s3b-restart-bound` never judged. One replica stopped in its backoff is one
+/// ahead, two are two ahead, and a replica stopped while it runs is not ahead at all.
+#[test]
+fn rc9_a_service_stopped_in_the_gap_is_judged_per_replica() {
+    for (name, starts, restarts) in [
+        ("service-stop-during-backoff", 3, 3),
+        ("service-two-replicas-backoff", 6, 6),
+        ("service-stop-while-running", 3, 2),
+    ] {
+        let file = rc9_file(name);
+        let report = run(&file).unwrap().report;
+        assert_eq!(verdict(&report, "s3c-restart-bound"), (1, 0), "{name}");
+        assert_eq!(measured(&report, "replica_starts"), starts, "{name}");
+        assert_eq!(measured(&report, "service_restarts"), restarts, "{name}");
+        assert_eq!(measured(&report, "unstarted_dispatches"), 0, "{name}");
+        let old = run_rules(&file, Version::V1_3_0Rc7.rules()).unwrap().report;
+        assert_eq!(
+            verdict(&old, "s3b-restart-bound"),
+            (0, 0),
+            "{name}: the rc.5 to rc.7 check does not judge a stopped service"
+        );
+    }
+}
+
+/// ADR-0062, the mutations: each earlier defect, put back under rc.9's contract, breaks `s3c-restart-bound`, so its
+/// extra level hides none of them.
+#[test]
+fn rc9_bound_still_catches_every_earlier_defect() {
+    for (name, start_held, unsent_uncounted, unstarted_uncounted, defect) in [
+        (
+            "service-coordinator-kill-before-commit",
+            false,
+            true,
+            true,
+            "CM13-04: 2 starts, restarts 0",
+        ),
+        (
+            "service-worker-kill-while-committing",
+            true,
+            false,
+            true,
+            "CM13-05: 1 start, restarts 1, k 0",
+        ),
+        (
+            "service-start-fails",
+            true,
+            true,
+            false,
+            "CM13-06: 1 start, restarts 4, k 0",
+        ),
+    ] {
+        let file = rc9_file(name);
+        assert_eq!(
+            verdict(&run(&file).unwrap().report, "s3c-restart-bound"),
+            (1, 0),
+            "{name}"
+        );
+        let broken = run_rules(
+            &file,
+            Rules {
+                start_held,
+                unsent_uncounted,
+                unstarted_uncounted,
+                ..Version::V1_3_0Rc9.rules()
+            },
+        )
+        .unwrap()
+        .report;
+        assert_eq!(verdict(&broken, "s3c-restart-bound"), (1, 1), "{defect}");
+    }
+    // CM13-06 with the service still failing at the end, so a restart is due: a try that never started is not a
+    // start, and the looser level does not excuse it.
+    let mut failing = rc9_file("service-start-fails");
+    failing.config.start_fails_until = failing.horizon + 1;
+    assert_eq!(
+        verdict(&run(&failing).unwrap().report, "s3c-restart-bound"),
+        (1, 0)
+    );
+    let broken = run_rules(
+        &failing,
+        Rules {
+            unstarted_uncounted: false,
+            ..Version::V1_3_0Rc9.rules()
+        },
+    )
+    .unwrap()
+    .report;
+    assert_eq!(verdict(&broken, "s3c-restart-bound"), (1, 1));
+}
+
+/// ADR-0063 section 1: the version table, row by row. Each version is the one before it with the changes named here;
+/// a cell that moves changes what a recorded name means.
+#[test]
+fn the_rule_table_is_the_one_adr_0063_records() {
+    use super::restart_check::RestartContract::DueBound;
+    use super::version::{Reading, RunTimed};
+    let r = |v: Version| v.rules();
+    let v121 = Rules {
+        services: None,
+        restarts_count_losses: false,
+        start_recorded: false,
+        start_held: false,
+        unsent_uncounted: false,
+        unstarted_uncounted: false,
+        run_timed: RunTimed::AtWorker,
+        s1_at_restarts: false,
+        restart_contract: None,
+        exit_code: false,
+    };
+    let rc3 = Rules {
+        services: Some(Reading::Endpoints),
+        ..v121
+    };
+    let rc4 = Rules {
+        services: Some(Reading::Restarts),
+        restarts_count_losses: true,
+        start_recorded: true,
+        run_timed: RunTimed::SinceDispatch,
+        restart_contract: Some(Exact),
+        exit_code: true,
+        ..rc3
+    };
+    let rc5 = Rules {
+        start_held: true,
+        restart_contract: Some(Bound),
+        ..rc4
+    };
+    let rc6 = Rules {
+        unsent_uncounted: true,
+        ..rc5
+    };
+    let rc7 = Rules {
+        unstarted_uncounted: true,
+        ..rc6
+    };
+    assert_eq!(r(Version::V1_2_1), v121);
+    assert_eq!(r(Version::V1_3_0Rc3), rc3);
+    assert_eq!(
+        r(Version::V1_3_0Rc3M2),
+        Rules {
+            s1_at_restarts: true,
+            ..rc3
+        }
+    );
+    assert_eq!(r(Version::V1_3_0Rc4), rc4);
+    assert_eq!(r(Version::V1_3_0Rc5), rc5);
+    assert_eq!(r(Version::V1_3_0Rc6), rc6);
+    assert_eq!(r(Version::V1_3_0Rc7), rc7);
+    assert_eq!(
+        r(Version::V1_3_0Rc9),
+        Rules {
+            restart_contract: Some(DueBound),
+            ..rc7
+        }
+    );
 }

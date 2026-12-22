@@ -1,9 +1,11 @@
 //! The ComputeMesh model's checks (ADR-0047): the protocol note's eleven invariants and four hypotheses, checked
 //! from the trace alone. The checker rebuilds holders, leases, pins, and records from the nodes' notes and the fault
 //! list; it never reads the model's internal state, so it does not share the model's bugs. It also measures
-//! reruns, overlapping runs, and results lost to restarts, which are recorded and never pass or fail.
+//! reruns, overlapping runs, and results lost to restarts, which are recorded and never pass or fail. For a service of
+//! rc.4 to rc.9 it also gathers what `restart_check` judges.
 
-use super::{Completion, ComputeMesh, Note, Status, MAX_LOSSES};
+use super::restart_check::{restart_accounting, Replica, RestartContract};
+use super::{Completion, ComputeMesh, Note, Reading, Status, MAX_LOSSES};
 use crate::core::NodeId;
 use crate::evidence::Json;
 use crate::network::TraceEvent;
@@ -101,11 +103,16 @@ struct Incarnation {
     reconcile_successes: BTreeSet<(u64, u64)>,
 }
 
-/// Checks one run's trace; `downs` says how each crash in the trace happened, `end` is the run's last tick.
+/// Checks one run's trace; `downs` says how each crash in the trace happened, `end` is the run's last tick, and
+/// `contract` names the documented `restarts` contract, given when the scenario starts a service (its check is
+/// then part of every run, including one whose service was never submitted). `failing_until` is the scenario's
+/// `start_fails_until`.
 pub fn check(
     trace: &[TraceEvent<ComputeMesh>],
     downs: &BTreeMap<(i64, NodeId), Down>,
     end: i64,
+    contract: Option<RestartContract>,
+    failing_until: i64,
 ) -> Checked {
     let mut tally = Tally::default();
     let mut inc = Incarnation::default();
@@ -123,7 +130,7 @@ pub fn check(
     let mut runs: Vec<Run> = Vec::new();
     let mut open: BTreeMap<NodeId, Vec<usize>> = BTreeMap::new();
     let mut accepted_in: BTreeMap<(u64, usize), usize> = BTreeMap::new();
-    // Service jobs (ADR-0053 E4): no attempt or loss bound applies to their replicas.
+    // Service jobs: no attempt or loss bound applies to their replicas.
     let mut services: BTreeSet<u64> = BTreeSet::new();
     let (mut restarts, mut lost_results, mut orphans) = (0u64, 0u64, 0u64);
     // Committed transactions the current start's power loss took from the disk.
@@ -132,9 +139,31 @@ pub fn check(
     // which ComputeMesh documents ("unless its own batch failed, which is logged").
     let mut failed_batches = 0usize;
     let coordinator = super::COORDINATOR;
+    // For the restart contracts: each replica's starts as the workers recorded them, and the coordinator's last view of
+    // each service's `restarts` while it is up.
+    let mut starts: BTreeMap<u64, BTreeMap<usize, u64>> = BTreeMap::new();
+    let mut views: BTreeMap<u64, (i64, u32, usize, usize)> = BTreeMap::new();
+    // rc.5: the leases whose `Assign` was sent after their start record committed, and the leases a worker started.
+    let mut sent: BTreeMap<u64, BTreeSet<u64>> = BTreeMap::new();
+    let mut started: BTreeSet<u64> = BTreeSet::new();
+    // ADR-0057: the leases whose worker reported that the process never started. Such a dispatch reached a running
+    // worker and was answered, so it is not one of the bound's k (lost between commit and spawn). And, before
+    // `failing_until`, the tries that failed so, the replica starts, and the highest `restarts` seen.
+    let mut not_started: BTreeSet<u64> = BTreeSet::new();
+    let (mut failed_tries, mut starts_failing, mut restarts_failing) = (0u64, 0u64, 0u64);
+    // rc.9: each replica's `due` state ([`Replica`]), and the leases sent and then lost, with their replica; those no
+    // worker started or answered are the bound's k.
+    let mut due: BTreeSet<(u64, usize)> = BTreeSet::new();
+    let mut in_flight: BTreeMap<u64, (u64, usize)> = BTreeMap::new();
+    let mut lost_dispatches: BTreeMap<u64, (u64, usize)> = BTreeMap::new();
+    let mut coordinator_up = true;
 
     for event in trace {
         match event {
+            TraceEvent::Crashed(_, node) if *node == coordinator => {
+                coordinator_up = false;
+                views.clear();
+            }
             TraceEvent::Crashed(time, node) if *node != coordinator => {
                 let t = time.ticks() as i64;
                 let down = downs.get(&(t, *node)).copied().unwrap_or(Down::Crash);
@@ -168,8 +197,68 @@ pub fn check(
             TraceEvent::Observed(time, node, note) => {
                 let t = time.ticks() as i64;
                 let node = *node;
+                // What the restart contracts count as a replica's start. A job id is a service's once a service had it: when
+                // a power loss takes the service and a batch job gets its id, that job's starts count too. The rc.4 to rc.9
+                // reports were recorded so, and ADR-0063 changes none of them.
+                let replica_start = match note {
+                    Note::ReplicaStarted {
+                        job, slot, lease, ..
+                    } => Some(((*job, *slot), *lease)),
+                    Note::TaskStarted {
+                        job, slot, lease, ..
+                    } if services.contains(job) => Some(((*job, *slot), *lease)),
+                    _ => None,
+                };
+                if let Some(((job, slot), lease)) = replica_start {
+                    *starts.entry(job).or_default().entry(slot).or_default() += 1;
+                    started.insert(lease);
+                    // A start the coordinator already gave up on (its `Assign` was on its way) is itself due.
+                    if inc.live.contains_key(&lease) {
+                        due.remove(&(job, slot));
+                    }
+                    if t < failing_until {
+                        starts_failing += 1;
+                    }
+                }
                 match note {
+                    Note::Restarts {
+                        job,
+                        restarts,
+                        running,
+                        replicas,
+                    } => {
+                        if t < failing_until {
+                            restarts_failing = restarts_failing.max(*restarts as u64);
+                        }
+                        views.insert(*job, (t, *restarts, *running, *replicas));
+                    }
+                    Note::AssignSent {
+                        job, slot, lease, ..
+                    } => {
+                        sent.entry(*job).or_default().insert(*lease);
+                        in_flight.insert(*lease, (*job, *slot));
+                    }
+                    Note::Unstarted {
+                        job,
+                        slot,
+                        lease,
+                        worker,
+                        ..
+                    } => {
+                        // rc.5: the dispatch is undone before its `Assign` left; it frees its slot like an outcome.
+                        tally.saw("i5-one-outcome");
+                        if !inc.terminal.insert(*lease) {
+                            tally.fail(
+                                "i5-one-outcome",
+                                t,
+                                node,
+                                format!("lease {lease} has a second terminal outcome"),
+                            );
+                        }
+                        release(&mut inc, (*job, *slot), *lease, *worker);
+                    }
                     Note::Epoch { epoch, lost, .. } => {
+                        coordinator_up = true;
                         disk_lost = *lost;
                         if incarnation > 0 {
                             tally.saw("h3-acknowledged-survives-restart");
@@ -189,15 +278,23 @@ pub fn check(
                         incarnation += 1;
                         inc = Incarnation::default();
                         record.clear();
+                        lost_dispatches.append(&mut in_flight);
                     }
                     Note::RestoredJob {
                         job,
                         max_attempts: m,
+                        service,
                         cancelled,
                         statuses,
                         lasts,
                         ..
                     } => {
+                        if service.is_some() {
+                            services.insert(*job);
+                            if !*cancelled {
+                                due.extend((0..statuses.len()).map(|slot| (*job, slot)));
+                            }
+                        }
                         max_attempts.insert(*job, *m);
                         inc.restored.insert(*job, (*cancelled, statuses.clone()));
                         for (slot, last) in lasts.iter().enumerate() {
@@ -402,6 +499,10 @@ pub fn check(
                             );
                         }
                         release(&mut inc, task, *lease, *worker);
+                        in_flight.remove(lease);
+                        if *status == Status::Pending {
+                            due.insert(task);
+                        }
                         record.insert(task, Some(*lease));
                         if *outcome == Completion::Accepted {
                             accepted_in.insert(task, incarnation);
@@ -416,7 +517,7 @@ pub fn check(
                         lease,
                         worker,
                         losses,
-                        ..
+                        status,
                     } => {
                         tally.saw("i5-one-outcome");
                         tally.saw("i6-bounded-counters");
@@ -438,6 +539,12 @@ pub fn check(
                         }
                         inc.terminal.insert(*lease);
                         release(&mut inc, (*job, *slot), *lease, *worker);
+                        // A stopped service's lost replica is not started again, so nothing becomes due.
+                        let sent = in_flight.remove(lease);
+                        if *status == Status::Pending {
+                            due.insert((*job, *slot));
+                            lost_dispatches.extend(sent.map(|key| (*lease, key)));
+                        }
                     }
                     Note::Cancelled { job } => {
                         tally.saw("i7-no-requeue-after-cancel");
@@ -453,18 +560,17 @@ pub fn check(
                         inc.committed_jobs.extend(jobs.iter().copied());
                         inc.committed_cancels.extend(cancels.iter().copied());
                     }
-                    Note::Submitted { job, .. } | Note::ServiceSubmitted { job, .. } => {
-                        tally.saw("i8-acks-follow-commits");
-                        match note {
-                            Note::Submitted {
-                                max_attempts: m, ..
-                            } => {
-                                max_attempts.insert(*job, *m);
-                            }
-                            _ => {
-                                services.insert(*job);
-                            }
+                    Note::Submitted {
+                        job,
+                        max_attempts: m,
+                        service,
+                        ..
+                    } => {
+                        if service.is_some() {
+                            services.insert(*job);
                         }
+                        tally.saw("i8-acks-follow-commits");
+                        max_attempts.insert(*job, *m);
                         if !inc.committed_jobs.contains(job) {
                             tally.fail(
                                 "i8-acks-follow-commits",
@@ -556,17 +662,29 @@ pub fn check(
                         slot,
                         lease,
                         until,
+                        reading,
                         ..
                     } => {
                         open.entry(node).or_default().push(runs.len());
+                        // How long a replica that nothing stops would run, as its reading words it.
+                        let forever = match reading {
+                            Reading::Endpoints => end,
+                            Reading::Restarts => i64::MAX,
+                        };
                         runs.push(Run {
                             task: (*job, *slot),
                             lease: *lease,
                             start: t,
-                            end: Some(until.unwrap_or(end)),
+                            end: Some(until.unwrap_or(forever)),
                         });
                     }
-                    Note::TaskEnded { lease, .. } => {
+                    Note::TaskEnded { lease, how, .. } => {
+                        if *how == "not-started" {
+                            not_started.insert(*lease);
+                            if t < failing_until {
+                                failed_tries += 1;
+                            }
+                        }
                         if let Some(indices) = open.get_mut(&node) {
                             if let Some(position) =
                                 indices.iter().position(|&i| runs[i].lease == *lease)
@@ -633,8 +751,8 @@ pub fn check(
         }
     }
 
-    let measurements = measure(&runs, end, restarts, lost_results, orphans);
-    let checks = SPECS
+    let mut measurements = measure(&runs, end, restarts, lost_results, orphans);
+    let mut checks: Vec<Check> = SPECS
         .iter()
         .enumerate()
         .map(|(i, spec)| Check {
@@ -646,6 +764,62 @@ pub fn check(
             violations: std::mem::take(&mut tally.violations[i]),
         })
         .collect();
+    if let Some(contract) = contract {
+        let unstarted: BTreeMap<u64, u64> = sent
+            .iter()
+            .map(|(job, leases)| {
+                let lost = leases
+                    .iter()
+                    .filter(|l| !started.contains(l) && !not_started.contains(l));
+                (*job, lost.count() as u64)
+            })
+            .collect();
+        let mut replicas: BTreeMap<(u64, usize), Replica> = BTreeMap::new();
+        for (job, by_slot) in &starts {
+            for (slot, n) in by_slot {
+                let key = (*job, *slot);
+                let replica = replicas.entry(key).or_default();
+                replica.starts = *n;
+                replica.due = due.contains(&key);
+            }
+        }
+        for (lease, key) in &lost_dispatches {
+            if !started.contains(lease) && !not_started.contains(lease) {
+                replicas.entry(*key).or_default().k += 1;
+            }
+        }
+        let (check, replica_starts, service_restarts) = restart_accounting(
+            &services,
+            &starts,
+            &views,
+            coordinator_up,
+            end,
+            contract,
+            &unstarted,
+            &replicas,
+        );
+        checks.push(check);
+        if let Json::Object(fields) = &mut measurements {
+            fields.push(("replica_starts".into(), Json::int(replica_starts)));
+            fields.push(("service_restarts".into(), Json::int(service_restarts)));
+            if contract != RestartContract::Exact {
+                let k: u64 = unstarted.values().sum();
+                fields.push(("unstarted_dispatches".into(), Json::int(k)));
+            }
+            if failing_until > 0 {
+                // ADR-0057, named as the rc.7 harness names them; only a scenario with the fault reports them.
+                fields.push(("not_started_attempts".into(), Json::int(failed_tries)));
+                fields.push((
+                    "replica_starts_while_failing".into(),
+                    Json::int(starts_failing),
+                ));
+                fields.push((
+                    "service_restarts_while_failing".into(),
+                    Json::int(restarts_failing),
+                ));
+            }
+        }
+    }
     Checked {
         checks,
         measurements,

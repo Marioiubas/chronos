@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-worker-kill-while-committing",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-worker-kill-while-committing.json",
+      "bytes": 937,
+      "sha256": "27170da7ff2d541969cb77e58bd492f033df64dcdb55dd32b91b6f63e70506ac",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-worker-kill-while-committing\",\n  \"model\": \"computemesh-1.3.0-rc.9\",\n  \"scenario\": \"cm13-04-bound-committing\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 1, \"commit\": 20},\n  \"horizon\": 400,\n  \"workload\": [{\"at\": 5, \"service\": {\"replicas\": 1}}],\n  \"faults\": [\n    {\"at\": 26, \"kind\": \"crash\", \"node\": \"n2\"}\n  ],\n  \"description\": \"ADR-0055, the edge of the owner's bound: one replica on two workers of one slot; the worker the replica is dispatched to is killed while the replica's start record is still committing (a 5 s commit window), and not restarted. rc.5 holds the Assign, so nothing starts there, but the lost worker counts a restart. The loss falls before the commit, outside the window rc.5's docs allow an overcount for. Real counterpart (rc.5 harness): SIGKILL of that cmesh worker while the start record's write is held.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "23d2508c9d4b4ca4d4dd662f7333339e53114521aa55cebc6aadf791df981c15",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-worker-kill-while-committing-prediction.json",
+        "kind": "prediction",
+        "sha256": "75925393b1e4af8baba318ec1a40165ba91ff688bd51c604c4a40cb2804afa28",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "9e45c46785ee5cdcbac71273ffd41670f9c94716e51790578a104364cdf4af0a",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "f49c0d6db1b06b211d9457dce0c2036349b512d4",
+    "tree": "clean",
+    "sources": "ed84cc589b24fb76d85e5ba19e84de7373e81da246e0fb12b348b69f24c224c3",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-worker-kill-while-committing-prediction.json",
+      "bytes": 4921,
+      "sha256": "75925393b1e4af8baba318ec1a40165ba91ff688bd51c604c4a40cb2804afa28"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "91c403ddbdb5c1e8fbc2ef751d411fef451fd9b02b685dc132d41a03e48f6866",
+    "execution_sha256": "763d99fab0c5a1596642932e212b08c20eb3a137e4624ae513b2a25d0e9c8321",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -4,11 +4,13 @@
 //!
 //! Services (ADR-0053 E4, read at `101532e`): a replica that exits is pending again after `restart_backoff`, with
 //! no attempt limit; a lost replica has no loss bound; `set_replica_status` is lease-fenced; and `view` gives the
-//! endpoints (running and ready) and `restarts` (the sum of attempts). A job without a service runs exactly as
-//! before.
+//! endpoints (running and ready) and `restarts`. What changed from rc.4 to rc.7 is asked of the version's [`Rules`]
+//! (ADR-0063): which ends count as a restart, whether a dispatch is unsent until its `Assign` leaves, and where a run
+//! is timed. A job without a service runs exactly as before, whatever the rules.
 
 use super::{
-    restart_backoff, Completion, LastResult, ReplicaState, Service, Status, MAX_LOSSES, STABLE_RUN,
+    restart_backoff, Completion, LastResult, ReplicaState, Rules, RunEnd, RunTimed, Service,
+    Status, Version, MAX_LOSSES, STABLE_RUN, UNSTARTED_RETRY,
 };
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -28,6 +30,8 @@ pub struct Task {
     pub replica: Option<ReplicaState>,
     /// Services: exits in a row after short runs (not persisted).
     pub crash_streak: u32,
+    /// Services: the tick of the current assignment, for [`RunTimed::SinceDispatch`].
+    pub assigned_at: i64,
 }
 
 impl Task {
@@ -41,6 +45,7 @@ impl Task {
             last: None,
             replica: None,
             crash_streak: 0,
+            assigned_at: 0,
         }
     }
 
@@ -106,8 +111,9 @@ impl Job {
         }
     }
 
-    /// `Job::view` for a service: `None` for a plain job.
-    pub fn view(&self) -> Option<View> {
+    /// `Job::view` for a service: `None` for a plain job. `restarts` is the sum of the replicas' attempts, and from
+    /// rc.4 on of their losses too.
+    pub fn view(&self, rules: &Rules) -> Option<View> {
         let service = self.service?;
         let endpoints: Vec<u64> = self
             .tasks
@@ -121,13 +127,20 @@ impl Job {
             restarts: self
                 .tasks
                 .iter()
-                .map(|t| t.attempts)
+                .map(|t| {
+                    let losses = if rules.restarts_count_losses {
+                        t.losses
+                    } else {
+                        0
+                    };
+                    t.attempts.saturating_add(losses)
+                })
                 .fold(0, u32::saturating_add),
             endpoints,
         })
     }
 
-    fn count(&self, status: Status) -> usize {
+    pub fn count(&self, status: Status) -> usize {
         self.tasks.iter().filter(|t| t.status == status).count()
     }
 
@@ -215,6 +228,17 @@ pub struct Loss {
     pub losses: u32,
 }
 
+/// rc.5's `Unstarted`: what [`Scheduler::unstarted`] did with a held dispatch whose `Assign` was never sent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Unstarted {
+    /// The job was cancelled meanwhile: the slot is released.
+    Released { finished: bool },
+    /// The start record did not commit: the replica is pending again, dispatched after `UNSTARTED_RETRY`.
+    Retry,
+    /// The lease is no longer current: nothing changed.
+    Stale,
+}
+
 #[derive(Debug, Clone)]
 pub struct Scheduler {
     pub jobs: BTreeMap<u64, Job>,
@@ -225,10 +249,15 @@ pub struct Scheduler {
     next_lease: u64,
     /// Service replicas waiting out their restart backoff: `(due tick, job, slot)`, pending but not queued.
     delayed: BTreeSet<(i64, u64, usize)>,
+    /// rc.6's `InFlight::unsent`, by lease: service replicas whose `Assign` is still held (leases are unique). Always
+    /// empty unless the rules leave an unsent dispatch uncounted.
+    unsent: BTreeSet<u64>,
+    rules: Rules,
 }
 
 impl Scheduler {
-    /// `Scheduler::with_seeds`: ids and leases start at the given values, never below 1.
+    /// `Scheduler::with_seeds`: ids and leases start at the given values, never below 1. The rules are 1.2.1's until
+    /// [`Scheduler::under`] names others.
     pub fn with_seeds(next_job: u64, next_lease: u64) -> Scheduler {
         Scheduler {
             jobs: BTreeMap::new(),
@@ -237,7 +266,26 @@ impl Scheduler {
             next_job: next_job.max(1),
             next_lease: next_lease.max(1),
             delayed: BTreeSet::new(),
+            unsent: BTreeSet::new(),
+            rules: Version::V1_2_1.rules(),
         }
+    }
+
+    /// The same scheduler under another version's rules.
+    pub fn under(mut self, rules: Rules) -> Scheduler {
+        self.rules = rules;
+        self
+    }
+
+    /// rc.6's `Scheduler::mark_sent`: the held `Assign` under `lease` was sent, so losing its worker now counts. No
+    /// effect on any other lease.
+    pub fn mark_sent(&mut self, lease: u64) {
+        self.unsent.remove(&lease);
+    }
+
+    /// The service's view under this scheduler's rules; `None` for a plain or unknown job.
+    pub fn view(&self, job: u64) -> Option<View> {
+        self.jobs.get(&job)?.view(&self.rules)
     }
 
     /// `next_restart_due`: when the next delayed replica restart is due, if any.
@@ -353,6 +401,14 @@ impl Scheduler {
             };
             t.attempts = rt.attempts;
             t.losses = rt.losses;
+            if self.rules.start_recorded
+                && rt.status == Status::Running
+                && !cancelled
+                && service.is_some()
+            {
+                // rc.4 stores a running replica as running: it is started again, a restart like a lost worker.
+                t.losses = t.losses.saturating_add(1);
+            }
             if let Some((lease, _)) = rt.last {
                 max_lease = max_lease.max(lease);
             }
@@ -432,10 +488,14 @@ impl Scheduler {
                 job.tasks[slot].status = Status::Running;
                 job.held += 1;
                 let service = job.service;
+                if self.rules.unsent_uncounted && service.is_some() {
+                    self.unsent.insert(lease);
+                }
                 let task = &mut job.tasks[slot];
                 task.worker = Some(wid);
                 task.lease = lease;
                 task.replica = None;
+                task.assigned_at = now;
                 out.push(Assignment {
                     worker: wid,
                     job: job_id,
@@ -454,19 +514,23 @@ impl Scheduler {
 
     /// `complete`: applied only if the task is in flight on `from` under exactly `lease`; anything else is Stale
     /// and changes nothing.
-    /// For a service replica, `ran` is the run's duration in ticks and `now` the tick of the result: a replica that
-    /// exits, however it exits, is pending again once `restart_backoff` has passed.
-    #[allow(clippy::too_many_arguments)]
+    /// `now` is the tick of the result. A replica that exits, however it exits, is pending again once
+    /// `restart_backoff` has passed; one whose process never started backs off too, counted as a restart or not by the
+    /// rules (CM13-06).
     pub fn complete(
         &mut self,
         from: u64,
         job_id: u64,
         slot: usize,
         lease: u64,
-        success: bool,
+        end: RunEnd,
         now: i64,
-        ran: i64,
     ) -> Completion {
+        let RunEnd {
+            success,
+            started,
+            ran,
+        } = end;
         let key = (job_id, slot);
         let Some(w) = self.workers.get_mut(&from) else {
             return Completion::Stale;
@@ -495,8 +559,14 @@ impl Scheduler {
         }
         if let Some(service) = job.service {
             let t = &mut job.tasks[slot];
-            t.attempts = t.attempts.saturating_add(1);
+            if started || !self.rules.unstarted_uncounted {
+                t.attempts = t.attempts.saturating_add(1);
+            }
             t.replica = None;
+            let ran = match self.rules.run_timed {
+                RunTimed::AtWorker => ran,
+                RunTimed::SinceDispatch => now - t.assigned_at,
+            };
             if ran >= STABLE_RUN {
                 t.crash_streak = 0;
             } else {
@@ -547,8 +617,12 @@ impl Scheduler {
                 continue;
             }
             job.unhold(slot);
+            // rc.6 (CM13-05): a replica whose `Assign` was never sent did not run; it is placed again without a loss.
+            let unsent = self.unsent.remove(&lease);
             if job.tasks[slot].status == Status::Running {
-                job.tasks[slot].losses += 1;
+                if !unsent {
+                    job.tasks[slot].losses += 1;
+                }
                 job.tasks[slot].replica = None;
                 // A service keeps its replicas whatever happens to workers.
                 if job.tasks[slot].losses >= MAX_LOSSES && job.service.is_none() {
@@ -573,6 +647,57 @@ impl Scheduler {
             }
         }
         (losses, finished)
+    }
+
+    /// rc.5's `Scheduler::unstarted` (CM13-04): undoes a held service replica's dispatch under `lease` on `worker`,
+    /// whose `Assign` was never sent. The worker never started it, so no counter changes.
+    pub fn unstarted(
+        &mut self,
+        worker: u64,
+        job_id: u64,
+        slot: usize,
+        lease: u64,
+        retry: bool,
+        now: i64,
+    ) -> Unstarted {
+        let key = (job_id, slot);
+        let Some(w) = self.workers.get_mut(&worker) else {
+            return Unstarted::Stale;
+        };
+        if w.inflight.get(&key) != Some(&lease) {
+            return Unstarted::Stale;
+        }
+        let Some(job) = self.jobs.get_mut(&job_id) else {
+            return Unstarted::Stale;
+        };
+        if job.service.is_none() {
+            return Unstarted::Stale;
+        }
+        let Some(t) = job.tasks.get(slot) else {
+            return Unstarted::Stale;
+        };
+        if t.worker != Some(worker) || t.lease != lease {
+            return Unstarted::Stale;
+        }
+        match t.status {
+            Status::Cancelled => {
+                w.inflight.remove(&key);
+                self.unsent.remove(&lease);
+                job.unhold(slot);
+                Unstarted::Released {
+                    finished: job.mark_finished_if_done(),
+                }
+            }
+            Status::Running if retry => {
+                w.inflight.remove(&key);
+                self.unsent.remove(&lease);
+                job.unhold(slot);
+                job.tasks[slot].status = Status::Pending;
+                self.delayed.insert((now + UNSTARTED_RETRY, job_id, slot));
+                Unstarted::Retry
+            }
+            _ => Unstarted::Stale,
+        }
     }
 
     /// `cancel`: pending tasks become Cancelled; running ones become Cancelled, keep their reservation, and get an

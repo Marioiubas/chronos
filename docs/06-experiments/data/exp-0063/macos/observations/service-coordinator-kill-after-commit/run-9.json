@@ -1,0 +1,212 @@
+{
+ "evidence_class": "implementation test (ComputeMesh, local host)",
+ "harness": {
+  "name": "computemesh tests/differential-rc9",
+  "revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c"
+ },
+ "injected": [
+  "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 1 cmesh worker process(es) of 2 slots",
+  "the CM13-04 control: SIGKILL of the coordinator (--durable-fsync) at tick 80, after the replica's running row has committed (checked in a copy of state.db), and a restart on its state directory and port at tick 90"
+ ],
+ "name": "service-coordinator-kill-after-commit-run9-observed",
+ "runs": [
+  {
+   "measurements": {
+    "orphaned_runs": 0,
+    "replica_starts": 2,
+    "restarts": 1,
+    "service_restarts": 1,
+    "unstarted_dispatches": 0
+   },
+   "outcome": "1:R",
+   "properties": {
+    "h3-acknowledged-survives-restart": "pass",
+    "h4-no-orphans": "not_exercised",
+    "s3c-restart-bound": "pass"
+   },
+   "run": 1
+  }
+ ],
+ "scenario": {
+  "file": "service-coordinator-kill-after-commit.json",
+  "sha256": "91249ed34c84952e889dd3e228d7869176e022d8bd5691a07995796bc02ef1ab"
+ },
+ "schema": "chronos-observation/1",
+ "system": {
+  "name": "computemesh",
+  "revision": "e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9"
+ },
+ "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+ "volatile": {
+  "binary": {
+   "archive": "cmesh-v1.3.0-rc.9-aarch64-apple-darwin.tar.gz",
+   "archive_sha256": "6a15ca34768eeb780cf086a1bad81713e3929b47db62ea13edcec9b68670467f",
+   "binary_sha256": "ff9dcf6c678c48b75839f3c1138284b917aa86061f13a9d3c6014f3f5b75b02f",
+   "buildinfo": "cmesh-v1.3.0-rc.9-aarch64-apple-darwin.buildinfo",
+   "buildinfo_sha256": "5fc9d617c59eec46cd161077731a6e490178aed829179f83a5f42af267cca97e",
+   "sha256sums_sha256": "9ede988c3c0956674b515a97940a75b5065a3d0b9e160fb9d2f0e739ae3cf5b9",
+   "target": "aarch64-apple-darwin",
+   "verified": "2026-12-22T08:36:20.917+00:00",
+   "version": "1.3.0-rc.9"
+  },
+  "commit_to_spawn": [
+   {
+    "dispatches_sent_not_started": [],
+    "fault": "kill-coordinator",
+    "in_window": false,
+    "stored_before": null,
+    "target": null,
+    "wall_ms": 1797928601211
+   }
+  ],
+  "dispatches": [
+   {
+    "assigned_wall_ms": 1797928582480,
+    "index": "0",
+    "lease": "1099511627776",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797928582481,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797928604845,
+    "index": "0",
+    "lease": "2199023255552",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797928604846,
+    "worker": "n2",
+    "worker_id": "1"
+   }
+  ],
+  "endpoints": [
+   "127.0.0.1:63288"
+  ],
+  "epochs": [
+   1,
+   2
+  ],
+  "faults": [
+   {
+    "fault": "kill-coordinator",
+    "late_ms": 4,
+    "replicas": {
+     "0": {
+      "endpoint": "127.0.0.1:63213",
+      "pid": 58210,
+      "replica": "ready",
+      "worker": "n2"
+     }
+    },
+    "target": null,
+    "tick": 80,
+    "wall_ms": 1797928601211
+   },
+   {
+    "fault": "restart-coordinator",
+    "late_ms": 13,
+    "replicas": {},
+    "target": null,
+    "tick": 90,
+    "wall_ms": 1797928603720
+   }
+  ],
+  "harness_run": 9,
+  "host": "Darwin 25.5.0 arm64",
+  "inconclusive_because": [],
+  "job": 1,
+  "join_order": [
+   "n2"
+  ],
+  "leftover_replica_processes_killed": 0,
+  "orphaned": [],
+  "reading": {
+   "by_replica": [
+    {
+     "index": "0",
+     "k": 0,
+     "least": 1,
+     "most": 1,
+     "starts": 2,
+     "state": "running"
+    }
+   ],
+   "committed_dispatches_never_started": 0,
+   "coordinator_crashes_or_worker_losses_in_commit_to_spawn_window": 0,
+   "replicas": 1,
+   "restarts": 1,
+   "starts": 2
+  },
+  "replica_processes": [
+   {
+    "pid": 58210,
+    "ppid": 58051,
+    "seen_ms": [
+     1464,
+     20123
+    ],
+    "start": 1
+   },
+   {
+    "pid": 60330,
+    "ppid": 58051,
+    "seen_ms": [
+     24127,
+     28186
+    ],
+    "start": 2
+   }
+  ],
+  "replica_view": [
+   {
+    "attempts": 0,
+    "endpoint": "127.0.0.1:63288",
+    "replica": "ready",
+    "slot": 0,
+    "status": "running",
+    "worker": "n2"
+   }
+  ],
+  "run_status": "success",
+  "service": {
+   "blocked_reasons": [],
+   "endpoints": [
+    "127.0.0.1:63288"
+   ],
+   "id": 1,
+   "name": "service-coordinator-kill-after-commit",
+   "ready": 1,
+   "replicas": 1,
+   "restarts": 1,
+   "state": "running"
+  },
+  "service_stop_exit": 0,
+  "stored_after_kill": [
+   {
+    "attempts": 0,
+    "losses": 0,
+    "slot": 0,
+    "status": "running"
+   }
+  ],
+  "stored_before_kill": [
+   {
+    "attempts": 0,
+    "losses": 0,
+    "slot": 0,
+    "status": "running"
+   }
+  ],
+  "stored_final": [
+   {
+    "attempts": 0,
+    "losses": 1,
+    "slot": 0,
+    "status": "cancelled"
+   }
+  ],
+  "written": "2026-12-22T08:36:50.848+00:00"
+ }
+}

@@ -1,4 +1,4 @@
-//! ADR-0063 U1: the outputs both ComputeMesh lines gave before their models were merged, as SHA-256 sums. Every row
+//! ADR-0063: the outputs both ComputeMesh lines gave before their models were merged, as SHA-256 sums. Every row
 //! of `baseline/adr-0063.tsv` is one output of one command; the merged build must give the same bytes. A row that
 //! fails means the merge changed something recorded: the row is not re-recorded.
 //!
@@ -15,7 +15,7 @@ use std::sync::Mutex;
 const BASELINE: &str = include_str!("baseline/adr-0063.tsv");
 /// How many rows each line has; a row may be added, never dropped.
 const THIS: usize = 327;
-const OTHER: usize = 318;
+const OTHER: usize = 326;
 const BOTH: usize = 65;
 
 struct Row {
@@ -151,7 +151,7 @@ fn the_baseline_is_whole_and_its_recorded_files_are_unchanged() {
     keys.sort();
     keys.dedup();
     assert_eq!(rows.len(), keys.len(), "two rows for one output");
-    for row in rows.iter().filter(|r| r.line != "other") {
+    for row in &rows {
         for source in row.source.split(';') {
             if source != "generated" && !source.starts_with("owner-mac:") {
                 assert_eq!(Ok(row.sha256.to_string()), digest(&root().join(source)));
@@ -166,7 +166,6 @@ fn this_lines_outputs_are_unchanged() {
 }
 
 #[test]
-#[ignore = "needs the other line's model and files: ADR-0063 U2 enables it"]
 fn the_other_lines_outputs_are_unchanged() {
     check("other", &["other", "both"]);
 }

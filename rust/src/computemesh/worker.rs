@@ -7,11 +7,13 @@
 //! session ends, or its own run time (if any) is up; `check_health` reports Starting, then Ready after a passing
 //! probe, Unhealthy after a failing one while Ready, and kills the replica after `threshold` failures in a row.
 //! Failures while starting inside the start period are ignored. Probe outcomes come from the fault schedule.
+//! Under [`Reading::Restarts`] a replica only runs and ends: it has no health, so nothing is reported.
 
 use super::connection::Link;
 use super::{
-    Body, ComputeMesh, Config, Msg, Note, ReplicaState, Service, BACKOFF_FIRST, BACKOFF_MAX,
-    COORDINATOR, STARTING_CHECK, WELCOME_WAIT, WORKER_HEARTBEAT, WORKER_IDLE,
+    Body, ComputeMesh, Config, Msg, Note, Reading, ReplicaRun, ReplicaState, Service,
+    BACKOFF_FIRST, BACKOFF_MAX, COORDINATOR, STARTING_CHECK, WELCOME_WAIT, WORKER_HEARTBEAT,
+    WORKER_IDLE,
 };
 use crate::error::Result;
 use crate::network::{Message, NodeBehavior, NodeContext};
@@ -173,16 +175,16 @@ impl WorkerNode {
             self.state = state;
             return self.attempt_failed(ctx);
         };
-        for (job, slot, lease) in tasks.into_keys() {
-            ctx.cancel_timer(&task_timer(job, slot, lease))?;
-            ctx.observe(Note::TaskEnded {
-                job,
-                slot,
-                lease,
-                how: "killed",
-            });
+        // The two readings recorded the kills of one instant in different orders: batch tasks before replicas, or all by
+        // key. No check depends on it; both are kept so that no recorded trace changes.
+        let by_key = replicas
+            .values()
+            .any(|r| r.service.reading == Reading::Restarts);
+        let mut killed: Vec<TaskKey> = tasks.into_keys().chain(replicas.into_keys()).collect();
+        if by_key {
+            killed.sort_unstable();
         }
-        for (job, slot, lease) in replicas.into_keys() {
+        for (job, slot, lease) in killed {
             ctx.cancel_timer(&task_timer(job, slot, lease))?;
             ctx.cancel_timer(&probe_timer(job, slot, lease))?;
             ctx.observe(Note::TaskEnded {
@@ -254,13 +256,24 @@ impl WorkerNode {
             } => {
                 *last_inbound = now;
                 match msg {
-                    Msg::AssignReplica {
+                    Msg::Assign {
                         job,
                         slot,
                         attempt,
                         lease,
-                        service,
+                        service: Some(service),
                     } => {
+                        if now < self.config.start_fails_until {
+                            // ADR-0057: the replica's process cannot be started (no port, workspace or inputs, a
+                            // failed spawn); the worker says so (rc.7's `started: false`).
+                            ctx.observe(Note::TaskEnded {
+                                job,
+                                slot,
+                                lease,
+                                how: "not-started",
+                            });
+                            return self.replica_done(ctx, (job, slot, lease), &service, None);
+                        }
                         let until = service.run.map(|r| now + r);
                         replicas.insert(
                             (job, slot, lease),
@@ -280,7 +293,11 @@ impl WorkerNode {
                             lease,
                             attempt,
                             until,
+                            reading: service.reading,
                         });
+                        if service.reading == Reading::Restarts {
+                            return Ok(());
+                        }
                         match service.health {
                             None => {
                                 if let Some(r) = replicas.get_mut(&(job, slot, lease)) {
@@ -307,6 +324,7 @@ impl WorkerNode {
                         slot,
                         attempt,
                         lease,
+                        service: None,
                     } => {
                         let config = Rc::clone(&self.config);
                         let duration =
@@ -342,6 +360,8 @@ impl WorkerNode {
                                 attempt: 0,
                                 lease,
                                 success: false,
+                                started: true,
+                                replica: None,
                             },
                         )
                     }
@@ -396,14 +416,30 @@ impl WorkerNode {
             lease,
             how,
         });
+        self.replica_done(ctx, key, &replica.service, Some(now - replica.started))
+    }
+
+    /// A replica's result: never a success, with how long it ran, or `None` if its process never started.
+    fn replica_done(
+        &mut self,
+        ctx: Ctx,
+        (job, slot, lease): TaskKey,
+        service: &Service,
+        ran: Option<i64>,
+    ) -> Result<()> {
         self.transmit(
             ctx,
-            Msg::ReplicaDone {
+            Msg::TaskDone {
                 job,
                 slot,
+                attempt: 0,
                 lease,
                 success: false,
-                ran: now - replica.started,
+                started: ran.is_some(),
+                replica: Some(ReplicaRun {
+                    reading: service.reading,
+                    ran: ran.unwrap_or(0),
+                }),
             },
         )
     }
@@ -481,6 +517,8 @@ impl WorkerNode {
                 attempt: 0,
                 lease,
                 success,
+                started: true,
+                replica: None,
             },
         )
     }
@@ -611,17 +649,24 @@ impl NodeBehavior<ComputeMesh> for WorkerNode {
             Body::Eof { peer } if *peer == COORDINATOR && self.current_conn().is_some() => {
                 self.session_lost(ctx, "eof")
             }
-            Body::ReplicaExit { job, slot } => {
-                let key = match &self.state {
-                    State::Session { replicas, .. } => replicas
-                        .keys()
-                        .find(|k| k.0 == *job && k.1 == *slot)
-                        .copied(),
-                    _ => None,
+            Body::ReplicaExit { job, slot, reading } => {
+                let State::Session {
+                    tasks, replicas, ..
+                } = &self.state
+                else {
+                    return Ok(());
                 };
-                match key {
-                    Some(key) => self.end_replica(ctx, key, "exited"),
-                    None => Ok(()),
+                let named = |k: &&TaskKey| k.0 == *job && k.1 == *slot;
+                match (replicas.keys().find(named).copied(), reading) {
+                    (Some(key), Reading::Endpoints) => self.end_replica(ctx, key, "exited"),
+                    (Some(key), Reading::Restarts) => self.end_replica(ctx, key, "failed"),
+                    (None, Reading::Endpoints) => Ok(()),
+                    // An `exit` that names a batch task ends it with the outcome it had drawn. That is how the recorded
+                    // runs of this reading behave; no scenario of a campaign uses it.
+                    (None, Reading::Restarts) => match tasks.keys().find(named).copied() {
+                        Some((job, slot, lease)) => self.task_done(ctx, job, slot, lease),
+                        None => Ok(()),
+                    },
                 }
             }
             _ => Ok(()),

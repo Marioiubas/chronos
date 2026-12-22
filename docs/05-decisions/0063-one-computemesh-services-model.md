@@ -25,7 +25,13 @@ baseline"), with the four questions answered as recommended:
   494 commands, reproduced by both unmerged builds. It added probe scenarios, because
   the recorded ones missed two rules, and they found one more difference between the
   models: how a replica's run is timed. §1's table now has a row for it.
-- **U2 to U4 are not started.**
+- **U2, the merge and the rule table, is done**
+  ([EXP-0066](../06-experiments/EXP-0066-one-model-same-outputs.md)): all outputs match,
+  now 718 with eight added from the old build. Random scenarios found one difference the
+  baseline had missed. It was removed by keeping the old behaviour.
+- **U3, the documents, is done** in the same merge commit, because the merged code already
+  cites ADR-0060 and ADR-0061.
+- **U4 is not started.**
 
 It carries out steps G2 and G3 of
 [ADR-0059](0059-computemesh-1.3.0-rc.9-campaign.md), which stopped because each line
@@ -99,7 +105,11 @@ committed as SHA-256 sums. The unified build must reproduce it exactly:
 If one output differs, the merge is wrong. The output is not re-recorded, and
 a difference that cannot be removed comes back to the owner.
 
-**One exception, for question 2.** The two lines word service events differently in
+**One exception, for question 2 (allowed, but not used).** U2 found that it cannot be used:
+an invariant report holds its trace's SHA-256, so a trace cannot change without its report.
+Both wordings are kept, chosen by the version, and no trace changed. What was allowed:
+
+The two lines word service events differently in
 traces. rc.3's service traces are recorded by hash and none for rc.4 or later
 is, so this branch's wording is used for all. The text of rc.4 to rc.9 service
 traces then changes. Their predictions and invariant reports do not.
@@ -109,6 +119,8 @@ traces then changes. Their predictions and invariant reports do not.
 - **Both spellings of a replica's exit are read**: a `replica-exit` fault and an
   `exit` workload entry. Neither set of files is rewritten, because each prediction
   records its scenario file's SHA-256. New files use the fault.
+  (As built, each name reads the spelling its line had: the fault for rc.3, the workload
+  entry for rc.4 to rc.9. The next point requires it.)
 - **A name accepts only what it accepts today.** `health` under an rc.9 name stays
   refused. Allowing it would claim a reading of rc.9's health code that nobody has
   recorded.

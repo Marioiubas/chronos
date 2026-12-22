@@ -3,9 +3,11 @@
 //! `github.com/Marioiubas/computemesh` at `4108eea` and run on the Chronos network. It is modeled behavior: a reading of
 //! the source, not the ComputeMesh code, and a run of it is a simulated result, never a measurement of a real system.
 //!
-//! Under `computemesh-1.3.0-rc.3` a scenario may also run services (ADR-0053 E4), read from `101532e`: replicas that
-//! restart after a backoff, health reports, endpoints, and a lease-fenced `replica_status`. Their checks are in
-//! `service_check`, and they appear only in a run that has a service, so a batch run's outputs are unchanged.
+//! Under a 1.3.0 name a scenario may also run services. There are two readings of them ([`Reading`]): rc.3's
+//! (ADR-0053 E4, from `101532e`) has replicas that restart after a backoff, health reports, endpoints, and a
+//! lease-fenced `replica_status`, checked in `service_check`; rc.4 to rc.9's has replicas and their `restarts`, checked
+//! in `check`. What each version does differently is one row of the table in `version` (ADR-0063). Services appear only
+//! in a run that has one, so a batch run's outputs are unchanged.
 //!
 //! One tick is 250 ms, so every 1.2.1 constant is a whole number of ticks. `n1` is the coordinator; `n2`, `n3`, … are
 //! workers. Client submissions and cancels are inputs at `n1`.
@@ -14,10 +16,12 @@ pub mod check;
 pub mod connection;
 pub mod coordinator;
 pub mod disk;
+pub mod restart_check;
 pub mod scenario;
 pub mod scheduler;
 pub mod service_check;
 pub mod sweep;
+pub mod version;
 pub mod worker;
 
 #[cfg(test)]
@@ -25,73 +29,11 @@ mod service_tests;
 #[cfg(test)]
 mod tests;
 
+pub use version::{Reading, Rules, RunTimed, Version, MODEL, MODEL_SOURCE};
+
 use crate::core::NodeId;
 use crate::network::{MessageBody, Protocol};
 use std::fmt;
-
-/// The model's name in a `chronos-scenario/1` file, for ComputeMesh 1.2.1.
-pub const MODEL: &str = "computemesh-1.2.1";
-/// The source the model was read from.
-pub const MODEL_SOURCE: &str = "computemesh@4108eea9b005a4f7e371ad1a6b31079a436375e6 (v1.2.1)";
-/// The model's name for ComputeMesh 1.3.0-rc.3 (ADR-0053 E1), a campaign research pin, never an acceptance pin.
-pub const MODEL_RC3: &str = "computemesh-1.3.0-rc.3";
-/// The source the 1.3.0-rc.3 reading was made from.
-pub const MODEL_RC3_SOURCE: &str =
-    "computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)";
-/// Model revision 2 of the same 1.3.0-rc.3 reading (ADR-0054): s1 also judges the replicas a coordinator restart
-/// stopped. Its source is `MODEL_RC3_SOURCE`; `computemesh-1.3.0-rc.3` stays as it was.
-pub const MODEL_RC3_M2: &str = "computemesh-1.3.0-rc.3+m2";
-
-/// Which ComputeMesh revision a scenario is read against (ADR-0053 E1).
-///
-/// Both versions run the same batch rules: every change from 1.2.1 to 1.3.0-rc.3 that touches scheduling, leases,
-/// losses or cancellation is gated on a service spec or a non-native isolation tier, and the model has neither
-/// (EXP-0053). The version names the revision a prediction claims to describe, so that `compare` accepts only
-/// observations of that revision.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Version {
-    V1_2_1,
-    V1_3_0Rc3,
-    /// Model revision 2 of 1.3.0-rc.3 (ADR-0054): the same target, the same trace, s1 judged at restarts.
-    V1_3_0Rc3M2,
-}
-
-impl Version {
-    /// Every version, oldest first.
-    pub const ALL: [Version; 3] = [Version::V1_2_1, Version::V1_3_0Rc3, Version::V1_3_0Rc3M2];
-
-    /// The name a scenario file gives as its `model`.
-    pub fn name(self) -> &'static str {
-        match self {
-            Version::V1_2_1 => MODEL,
-            Version::V1_3_0Rc3 => MODEL_RC3,
-            Version::V1_3_0Rc3M2 => MODEL_RC3_M2,
-        }
-    }
-
-    /// The source revision the model was read from.
-    pub fn source(self) -> &'static str {
-        match self {
-            Version::V1_2_1 => MODEL_SOURCE,
-            Version::V1_3_0Rc3 | Version::V1_3_0Rc3M2 => MODEL_RC3_SOURCE,
-        }
-    }
-
-    /// Whether the version models services (ADR-0053 E4): the 1.3.0-rc.3 readings do, 1.2.1 does not.
-    pub fn services(self) -> bool {
-        self != Version::V1_2_1
-    }
-
-    /// Whether s1 judges the replicas a coordinator restart stopped (ADR-0054); only model revision 2 does.
-    pub fn s1_at_restarts(self) -> bool {
-        self == Version::V1_3_0Rc3M2
-    }
-
-    /// The version a model name stands for, if any.
-    pub fn named(name: &str) -> Option<Version> {
-        Version::ALL.into_iter().find(|v| v.name() == name)
-    }
-}
 
 /// `src/scheduler.rs`: a task lost this many times fails.
 pub const MAX_LOSSES: u32 = 5;
@@ -121,8 +63,8 @@ pub const RTO_MAX: i64 = 480;
 /// The coordinator.
 pub const COORDINATOR: NodeId = NodeId::of(1);
 
-// ---- Services (ADR-0053 E4), read from `101532e`: `src/scheduler.rs`, `src/service.rs`, `src/protocol.rs`,
-// `docs/services.md`. Only `computemesh-1.3.0-rc.3` scenarios may submit one.
+// ---- Services, read from `101532e` (ADR-0053 E4) and, for `restarts`, from rc.4 to rc.9: `src/scheduler.rs`,
+// `src/service.rs`, `src/protocol.rs`, `docs/services.md`. Only the 1.3.0 names may submit one.
 
 /// Ticks in one second.
 pub const TICKS_PER_SECOND: i64 = 4;
@@ -130,6 +72,10 @@ pub const TICKS_PER_SECOND: i64 = 4;
 pub const MAX_REPLICAS: u32 = 64;
 /// `scheduler::STABLE_RUN`: a replica that ran 60 s or more restarts after the shortest wait.
 pub const STABLE_RUN: i64 = 60 * TICKS_PER_SECOND;
+/// rc.5's `UNSTARTED_RETRY`: the wait before a replica whose start record could not be committed is dispatched again.
+pub const UNSTARTED_RETRY: i64 = TICKS_PER_SECOND;
+/// `cmesh service run --max-backoff`'s default from rc.4 on, 300 s.
+pub const MAX_BACKOFF_SECS: u64 = 300;
 /// `service::check_health`: a starting replica is checked every second (or at its interval, if shorter).
 pub const STARTING_CHECK: i64 = TICKS_PER_SECOND;
 
@@ -159,9 +105,31 @@ pub struct Service {
     /// Ticks after which each run exits by itself with a failure (a replica command that exits 1); `None` runs
     /// until it is killed, stopped, or its worker goes.
     pub run: Option<i64>,
+    /// The reading it runs under, which its messages and notes are worded by.
+    pub reading: Reading,
 }
 
 impl Service {
+    /// A service under [`Reading::Restarts`], which knows only its number of replicas.
+    pub fn replicas_only(replicas: u32) -> Service {
+        Service {
+            replicas,
+            max_backoff_secs: MAX_BACKOFF_SECS,
+            health: None,
+            run: None,
+            reading: Reading::Restarts,
+        }
+    }
+
+    /// The `max_attempts` a service's job is stored with. No replica is limited by it; the two readings recorded
+    /// different values.
+    pub fn max_attempts(&self) -> u32 {
+        match self.reading {
+            Reading::Endpoints => 1,
+            Reading::Restarts => 0,
+        }
+    }
+
     fn fields(&self) -> String {
         let health = match self.health {
             None => "-".to_string(),
@@ -173,6 +141,49 @@ impl Service {
             self.max_backoff_secs,
             self.run.map_or("-".to_string(), |r| r.to_string())
         )
+    }
+}
+
+/// `, service` for a service under [`Reading::Restarts`], and nothing otherwise.
+fn restarts_service(service: &Option<Service>) -> &'static str {
+    match service {
+        Some(s) if s.reading == Reading::Restarts => ", service",
+        _ => "",
+    }
+}
+
+/// The service, if it is one under [`Reading::Endpoints`].
+fn endpoints_service(service: &Option<Service>) -> Option<&Service> {
+    service.as_ref().filter(|s| s.reading == Reading::Endpoints)
+}
+
+/// A replica's finished run, as its worker measured it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ReplicaRun {
+    pub reading: Reading,
+    /// Ticks from the process's start to its end; 0 for one that never started. The coordinator uses it only under
+    /// [`RunTimed::AtWorker`], and only the [`Reading::Endpoints`] wording shows it.
+    pub ran: i64,
+}
+
+/// How a run ended, as the scheduler takes it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RunEnd {
+    pub success: bool,
+    /// False only when the process is known never to have started (CM13-06).
+    pub started: bool,
+    /// Ticks from start to end as the worker measured them; used for a replica under [`RunTimed::AtWorker`].
+    pub ran: i64,
+}
+
+impl RunEnd {
+    /// A batch task's end: only its success matters.
+    pub fn batch(success: bool) -> RunEnd {
+        RunEnd {
+            success,
+            started: true,
+            ran: 0,
+        }
     }
 }
 
@@ -217,6 +228,8 @@ pub enum Msg {
         slot: usize,
         attempt: u32,
         lease: u64,
+        /// The service whose replica this is; `None` for a batch task.
+        service: Option<Service>,
     },
     Abort {
         job: u64,
@@ -233,14 +246,11 @@ pub enum Msg {
         attempt: u32,
         lease: u64,
         success: bool,
-    },
-    /// An `Assign` whose task spec carries a service (E4).
-    AssignReplica {
-        job: u64,
-        slot: usize,
-        attempt: u32,
-        lease: u64,
-        service: Service,
+        /// rc.7 (CM13-06): false only when the worker knows the task's process never started. The trace shows it only
+        /// when false.
+        started: bool,
+        /// How long it ran, for a replica.
+        replica: Option<ReplicaRun>,
     },
     /// `Msg::ReplicaStatus`: the port is not modelled; a replica's endpoint is its lease.
     ReplicaStatus {
@@ -249,28 +259,29 @@ pub enum Msg {
         lease: u64,
         state: ReplicaState,
     },
-    /// A replica's `TaskDone`, with the run's duration in ticks (`TaskResult::duration_ms`).
-    ReplicaDone {
-        job: u64,
-        slot: usize,
-        lease: u64,
-        success: bool,
-        ran: i64,
-    },
+}
+
+/// The replica's run, if it is one under [`Reading::Endpoints`].
+fn endpoints_run(replica: &Option<ReplicaRun>) -> Option<i64> {
+    replica
+        .filter(|r| r.reading == Reading::Endpoints)
+        .map(|r| r.ran)
 }
 
 impl Msg {
+    /// The message's name in a trace. A replica's `Assign` and `TaskDone` under [`Reading::Endpoints`] have names of
+    /// their own.
     pub fn name(&self) -> &'static str {
         match self {
             Msg::Hello { .. } => "Hello",
             Msg::Welcome { .. } => "Welcome",
+            Msg::Assign { service, .. } if endpoints_service(service).is_some() => "AssignReplica",
             Msg::Assign { .. } => "Assign",
             Msg::Abort { .. } => "Abort",
             Msg::Heartbeat { .. } => "Heartbeat",
+            Msg::TaskDone { replica, .. } if endpoints_run(replica).is_some() => "ReplicaDone",
             Msg::TaskDone { .. } => "TaskDone",
-            Msg::AssignReplica { .. } => "AssignReplica",
             Msg::ReplicaStatus { .. } => "ReplicaStatus",
-            Msg::ReplicaDone { .. } => "ReplicaDone",
         }
     }
 
@@ -283,8 +294,13 @@ impl Msg {
                 slot,
                 attempt,
                 lease,
+                service,
             } => {
-                format!("job={job}, slot={slot}, attempt={attempt}, lease={lease}")
+                let what = match endpoints_service(service) {
+                    Some(service) => format!(", {}", service.fields()),
+                    None => restarts_service(service).to_string(),
+                };
+                format!("job={job}, slot={slot}, attempt={attempt}, lease={lease}{what}")
             }
             Msg::Abort { job, slot, lease } => format!("job={job}, slot={slot}, lease={lease}"),
             Msg::Heartbeat { running } => format!("running={running}"),
@@ -294,21 +310,17 @@ impl Msg {
                 attempt,
                 lease,
                 success,
-            } => {
-                format!(
-                    "job={job}, slot={slot}, attempt={attempt}, lease={lease}, success={success}"
-                )
-            }
-            Msg::AssignReplica {
-                job,
-                slot,
-                attempt,
-                lease,
-                service,
-            } => format!(
-                "job={job}, slot={slot}, attempt={attempt}, lease={lease}, {}",
-                service.fields()
-            ),
+                started,
+                replica,
+            } => match endpoints_run(replica) {
+                Some(ran) => {
+                    format!("job={job}, slot={slot}, lease={lease}, success={success}, ran={ran}")
+                }
+                None => format!(
+                    "job={job}, slot={slot}, attempt={attempt}, lease={lease}, success={success}{}",
+                    if *started { "" } else { ", started=false" }
+                ),
+            },
             Msg::ReplicaStatus {
                 job,
                 slot,
@@ -318,13 +330,6 @@ impl Msg {
                 "job={job}, slot={slot}, lease={lease}, state={}",
                 state.word()
             ),
-            Msg::ReplicaDone {
-                job,
-                slot,
-                lease,
-                success,
-                ran,
-            } => format!("job={job}, slot={slot}, lease={lease}, success={success}, ran={ran}"),
         }
     }
 }
@@ -344,16 +349,23 @@ pub enum Body {
     Ack { conn: u32, ack: u64 },
     /// No such connection here, as an RST is.
     Reset { conn: u32 },
-    /// A client's submission, at the coordinator.
-    Submit { tasks: u32, max_attempts: u32 },
+    /// A client's submission, at the coordinator: a batch job, or with `service` a `cmesh service run` of `tasks`
+    /// replicas.
+    Submit {
+        tasks: u32,
+        max_attempts: u32,
+        service: Option<Service>,
+    },
     /// A client's cancel, at the coordinator.
     Cancel { job: u64 },
     /// The operating system closed every connection to `peer`, whose process died (modeled from the fault schedule).
     Eof { peer: NodeId },
-    /// A client's `cmesh service run`, at the coordinator (E4).
-    SubmitService { service: Service },
     /// The process of replica `(job, slot)` dies (`kill -9`), at every worker; the one running it notices.
-    ReplicaExit { job: u64, slot: usize },
+    ReplicaExit {
+        job: u64,
+        slot: usize,
+        reading: Reading,
+    },
 }
 
 impl fmt::Display for Body {
@@ -375,13 +387,24 @@ impl fmt::Display for Body {
             Body::Submit {
                 tasks,
                 max_attempts,
-            } => {
-                write!(f, "Submit[tasks={tasks}, max_attempts={max_attempts}]")
-            }
+                service,
+            } => match endpoints_service(service) {
+                Some(service) => write!(f, "SubmitService[{}]", service.fields()),
+                None => write!(
+                    f,
+                    "Submit[tasks={tasks}, max_attempts={max_attempts}{}]",
+                    restarts_service(service)
+                ),
+            },
             Body::Cancel { job } => write!(f, "Cancel[job={job}]"),
             Body::Eof { peer } => write!(f, "Eof[peer={peer}]"),
-            Body::SubmitService { service } => write!(f, "SubmitService[{}]", service.fields()),
-            Body::ReplicaExit { job, slot } => write!(f, "ReplicaExit[job={job}, slot={slot}]"),
+            Body::ReplicaExit { job, slot, reading } => {
+                let name = match reading {
+                    Reading::Endpoints => "ReplicaExit",
+                    Reading::Restarts => "Exit",
+                };
+                write!(f, "{name}[job={job}, slot={slot}]")
+            }
         }
     }
 }
@@ -469,6 +492,7 @@ pub enum Note {
     RestoredJob {
         job: u64,
         max_attempts: u32,
+        service: Option<Service>,
         cancelled: bool,
         finished: bool,
         statuses: Vec<Status>,
@@ -479,10 +503,28 @@ pub enum Note {
         released: usize,
         dropped: usize,
     },
+    /// A submission acknowledged after its commit: a batch job, or a service (`cmesh service run`).
     Submitted {
         job: u64,
         tasks: u32,
         max_attempts: u32,
+        service: Option<Service>,
+    },
+    /// rc.5: a held replica's `Assign` sent, its start record having committed (`send_assign` after `held_dispatches`).
+    AssignSent {
+        job: u64,
+        slot: usize,
+        lease: u64,
+        worker: u64,
+    },
+    /// rc.5: a held dispatch undone without sending its `Assign` (`Scheduler::unstarted`): `released` when its job was
+    /// cancelled meanwhile, `retry` when its start record did not commit. Its slot is freed and nothing counts.
+    Unstarted {
+        job: u64,
+        slot: usize,
+        lease: u64,
+        worker: u64,
+        how: &'static str,
     },
     SubmitFailed {
         job: u64,
@@ -561,11 +603,6 @@ pub enum Note {
         owner: String,
         lease: u64,
     },
-    /// `cmesh service run`'s submission, acknowledged after its commit (E4).
-    ServiceSubmitted {
-        job: u64,
-        service: Service,
-    },
     /// A `ReplicaStatus` received, and whether its lease fence let it through.
     ReplicaReported {
         job: u64,
@@ -583,6 +620,14 @@ pub enum Note {
         ready: u32,
         restarts: u32,
         endpoints: Vec<u64>,
+    },
+    /// What `cmesh service list` would show of `restarts` under [`Reading::Restarts`], recorded whenever it or the
+    /// number of running replicas changes.
+    Restarts {
+        job: u64,
+        restarts: u32,
+        running: usize,
+        replicas: usize,
     },
     // A worker.
     Connected {
@@ -613,6 +658,7 @@ pub enum Note {
         lease: u64,
         attempt: u32,
         until: Option<i64>,
+        reading: Reading,
     },
     /// A `ReplicaStatus` sent.
     ReplicaHealth {
@@ -638,9 +684,10 @@ impl fmt::Display for Note {
                 f,
                 "Epoch[epoch={epoch}, next_lease={next_lease}, kept={kept}, lost={lost}]"
             ),
-            Note::RestoredJob { job, max_attempts, cancelled, finished, statuses, lasts } => write!(
+            Note::RestoredJob { job, max_attempts, service, cancelled, finished, statuses, lasts } => write!(
                 f,
-                "RestoredJob[job={job}, max_attempts={max_attempts}, cancelled={cancelled}, finished={finished}, statuses={}, lasts={}]",
+                "RestoredJob[job={job}, max_attempts={max_attempts}{}, cancelled={cancelled}, finished={finished}, statuses={}, lasts={}]",
+                restarts_service(service),
                 letters(statuses),
                 lasts.iter().map(last_text).collect::<Vec<_>>().join(" ")
             ),
@@ -648,9 +695,22 @@ impl fmt::Display for Note {
                 f,
                 "Reconciled[republished={republished}, released={released}, dropped={dropped}]"
             ),
-            Note::Submitted { job, tasks, max_attempts } => {
-                write!(f, "Submitted[job={job}, tasks={tasks}, max_attempts={max_attempts}]")
-            }
+            Note::Submitted { job, tasks, max_attempts, service } => match endpoints_service(service) {
+                Some(service) => write!(f, "ServiceSubmitted[job={job}, {}]", service.fields()),
+                None => write!(
+                    f,
+                    "Submitted[job={job}, tasks={tasks}, max_attempts={max_attempts}{}]",
+                    restarts_service(service)
+                ),
+            },
+            Note::AssignSent { job, slot, lease, worker } => write!(
+                f,
+                "AssignSent[job={job}, slot={slot}, lease={lease}, worker={worker}]"
+            ),
+            Note::Unstarted { job, slot, lease, worker, how } => write!(
+                f,
+                "Unstarted[job={job}, slot={slot}, lease={lease}, worker={worker}, how={how}]"
+            ),
             Note::SubmitFailed { job } => write!(f, "SubmitFailed[job={job}]"),
             Note::Cancelled { job } => write!(f, "Cancelled[job={job}]"),
             Note::CancelOk { job } => write!(f, "CancelOk[job={job}]"),
@@ -705,9 +765,6 @@ impl fmt::Display for Note {
             Note::TaskEnded { job, slot, lease, how } => {
                 write!(f, "TaskEnded[job={job}, slot={slot}, lease={lease}, how={how}]")
             }
-            Note::ServiceSubmitted { job, service } => {
-                write!(f, "ServiceSubmitted[job={job}, {}]", service.fields())
-            }
             Note::ReplicaReported { job, slot, lease, worker, state, accepted } => write!(
                 f,
                 "ReplicaReported[job={job}, slot={slot}, lease={lease}, worker={worker}, state={}, accepted={accepted}]",
@@ -718,11 +775,24 @@ impl fmt::Display for Note {
                 "ServiceView[job={job}, ready={ready}/{replicas}, restarts={restarts}, endpoints=[{}]]",
                 list(endpoints)
             ),
-            Note::ReplicaStarted { job, slot, lease, attempt, until } => write!(
+            Note::Restarts { job, restarts, running, replicas } => write!(
                 f,
-                "ReplicaStarted[job={job}, slot={slot}, lease={lease}, attempt={attempt}, until={}]",
-                until.map_or("-".to_string(), |u| u.to_string())
+                "Restarts[job={job}, restarts={restarts}, running={running}, replicas={replicas}]"
             ),
+            Note::ReplicaStarted { job, slot, lease, attempt, until, reading } => {
+                let (name, until) = match (reading, until) {
+                    (Reading::Endpoints, Some(until)) => ("ReplicaStarted", until.to_string()),
+                    (Reading::Endpoints, None) => ("ReplicaStarted", "-".to_string()),
+                    // This wording has no sign for "until it is stopped".
+                    (Reading::Restarts, until) => {
+                        ("TaskStarted", until.unwrap_or(i64::MAX).to_string())
+                    }
+                };
+                write!(
+                    f,
+                    "{name}[job={job}, slot={slot}, lease={lease}, attempt={attempt}, until={until}]"
+                )
+            }
             Note::ReplicaHealth { job, slot, lease, state } => write!(
                 f,
                 "ReplicaHealth[job={job}, slot={slot}, lease={lease}, state={}]",
@@ -750,6 +820,9 @@ pub struct Config {
     pub task_max: i64,
     /// Per mille: a task run that fails.
     pub task_fail: i64,
+    /// ADR-0057: every replica `Assign` a worker receives before this tick fails before its process starts (no port,
+    /// workspace or inputs, a failed spawn); 0, the default, never. Only [`Reading::Restarts`] scenarios may set it.
+    pub start_fails_until: i64,
 }
 
 impl Default for Config {
@@ -765,6 +838,7 @@ impl Default for Config {
             task_min: 20,
             task_max: 60,
             task_fail: 0,
+            start_fails_until: 0,
         }
     }
 }

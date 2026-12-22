@@ -1,0 +1,196 @@
+{
+ "evidence_class": "implementation test (ComputeMesh, local host)",
+ "harness": {
+  "name": "computemesh tests/differential-rc9",
+  "revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c"
+ },
+ "injected": [
+  "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 1 slots",
+  "SIGKILL of cmesh worker process n2, which runs the replica, at tick 60; it is not restarted"
+ ],
+ "name": "service-worker-kill-run3-observed",
+ "runs": [
+  {
+   "measurements": {
+    "orphaned_runs": 1,
+    "replica_starts": 2,
+    "restarts": 0,
+    "service_restarts": 1,
+    "unstarted_dispatches": 0
+   },
+   "outcome": "1:R",
+   "properties": {
+    "h3-acknowledged-survives-restart": "not_exercised",
+    "h4-no-orphans": "fail",
+    "s3c-restart-bound": "pass"
+   },
+   "run": 1
+  }
+ ],
+ "scenario": {
+  "file": "service-worker-kill.json",
+  "sha256": "f8647d7071db40717b1e9551c49892ff922c5292e23f4c4d12f2552110dadacd"
+ },
+ "schema": "chronos-observation/1",
+ "system": {
+  "name": "computemesh",
+  "revision": "e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9"
+ },
+ "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+ "volatile": {
+  "binary": {
+   "archive": "cmesh-v1.3.0-rc.9-aarch64-apple-darwin.tar.gz",
+   "archive_sha256": "6a15ca34768eeb780cf086a1bad81713e3929b47db62ea13edcec9b68670467f",
+   "binary_sha256": "ff9dcf6c678c48b75839f3c1138284b917aa86061f13a9d3c6014f3f5b75b02f",
+   "buildinfo": "cmesh-v1.3.0-rc.9-aarch64-apple-darwin.buildinfo",
+   "buildinfo_sha256": "5fc9d617c59eec46cd161077731a6e490178aed829179f83a5f42af267cca97e",
+   "sha256sums_sha256": "9ede988c3c0956674b515a97940a75b5065a3d0b9e160fb9d2f0e739ae3cf5b9",
+   "target": "aarch64-apple-darwin",
+   "verified": "2026-12-22T08:16:11.307+00:00",
+   "version": "1.3.0-rc.9"
+  },
+  "commit_to_spawn": [
+   {
+    "dispatches_sent_not_started": [],
+    "fault": "kill-worker",
+    "in_window": false,
+    "stored_before": null,
+    "target": "n2",
+    "wall_ms": 1797927386641
+   }
+  ],
+  "dispatches": [
+   {
+    "assigned_wall_ms": 1797927372914,
+    "index": "0",
+    "lease": "1099511627776",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797927372914,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797927387022,
+    "index": "0",
+    "lease": "1099511627777",
+    "started": true,
+    "started_on": "n3",
+    "started_wall_ms": 1797927387022,
+    "worker": "n3",
+    "worker_id": "2"
+   }
+  ],
+  "endpoints": [
+   "127.0.0.1:57685"
+  ],
+  "epochs": [
+   1
+  ],
+  "faults": [
+   {
+    "fault": "kill-worker",
+    "late_ms": 3,
+    "replicas": {
+     "0": {
+      "endpoint": "127.0.0.1:57603",
+      "pid": 33896,
+      "replica": "ready",
+      "worker": "n2"
+     }
+    },
+    "target": "n2",
+    "tick": 60,
+    "wall_ms": 1797927386641
+   }
+  ],
+  "harness_run": 3,
+  "host": "Darwin 25.5.0 arm64",
+  "inconclusive_because": [],
+  "job": 1,
+  "join_order": [
+   "n2",
+   "n3"
+  ],
+  "leftover_replica_processes_killed": 1,
+  "orphaned": [
+   {
+    "pid": 33896,
+    "port": 57603,
+    "ppid": 33737,
+    "serving": true,
+    "worker_alive": false
+   }
+  ],
+  "reading": {
+   "by_replica": [
+    {
+     "index": "0",
+     "k": 0,
+     "least": 1,
+     "most": 1,
+     "starts": 2,
+     "state": "running"
+    }
+   ],
+   "committed_dispatches_never_started": 0,
+   "coordinator_crashes_or_worker_losses_in_commit_to_spawn_window": 0,
+   "replicas": 1,
+   "restarts": 1,
+   "starts": 2
+  },
+  "replica_processes": [
+   {
+    "pid": 33896,
+    "ppid": 33737,
+    "seen_ms": [
+     1556,
+     20700
+    ],
+    "start": 1
+   },
+   {
+    "pid": 34992,
+    "ppid": 33769,
+    "seen_ms": [
+     15863,
+     20700
+    ],
+    "start": 2
+   }
+  ],
+  "replica_view": [
+   {
+    "attempts": 0,
+    "endpoint": "127.0.0.1:57685",
+    "replica": "ready",
+    "slot": 0,
+    "status": "running",
+    "worker": "n3"
+   }
+  ],
+  "run_status": "success",
+  "service": {
+   "blocked_reasons": [],
+   "endpoints": [
+    "127.0.0.1:57685"
+   ],
+   "id": 1,
+   "name": "service-worker-kill",
+   "ready": 1,
+   "replicas": 1,
+   "restarts": 1,
+   "state": "running"
+  },
+  "service_stop_exit": 0,
+  "stored_final": [
+   {
+    "attempts": 0,
+    "losses": 1,
+    "slot": 0,
+    "status": "cancelled"
+   }
+  ],
+  "written": "2026-12-22T08:16:35.533+00:00"
+ }
+}

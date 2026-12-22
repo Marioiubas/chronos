@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-start-fails",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-start-fails.json",
+      "bytes": 904,
+      "sha256": "8bf3d8a58561c0df6644e73335672110532b26117b25598cb2479739b7945285",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-start-fails\",\n  \"model\": \"computemesh-1.3.0-rc.9\",\n  \"scenario\": \"replica-start-fails\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 1, \"slots\": 1, \"start_fails_until\": 85},\n  \"horizon\": 400,\n  \"workload\": [{\"at\": 5, \"service\": {\"replicas\": 1}}],\n  \"faults\": [],\n  \"description\": \"ADR-0057, CM13-06: until tick 85 the worker cannot start the replica's process (no port, workspace or inputs, a failed spawn), so each try fails before anything runs, is answered, and is retried after its backoff; the first try from tick 85 on starts and stays up. rc.7 counts none of the failed tries as a restart; rc.6 counted each. Real counterpart (rc.7 harness, tests/differential-rc7): n2's workspaces/ is chmod 0500 from tick 0 to 85, the service uses --input and --max-backoff 4 (the model keeps its default backoff cap).\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "71cc77e624b6b27167ada54f38136cdd22e33100a6b0d80733865c8692d2a2b7",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-start-fails-prediction.json",
+        "kind": "prediction",
+        "sha256": "aa772f90e2cf49f3f7f00cf55ae83a55d1636ecbffc486a94badb4afed0ecd52",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "ea3e8149ead5f73df1d4386312757b3165bf16e6a4db02b62e9d9120628fabf9",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "f49c0d6db1b06b211d9457dce0c2036349b512d4",
+    "tree": "clean",
+    "sources": "ed84cc589b24fb76d85e5ba19e84de7373e81da246e0fb12b348b69f24c224c3",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-start-fails-prediction.json",
+      "bytes": 5151,
+      "sha256": "aa772f90e2cf49f3f7f00cf55ae83a55d1636ecbffc486a94badb4afed0ecd52"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "91c403ddbdb5c1e8fbc2ef751d411fef451fd9b02b685dc132d41a03e48f6866",
+    "execution_sha256": "82886bd9aa9c9d86255b19311975747755fc443126c3119fef5de3b2f3862d7b",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

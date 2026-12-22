@@ -1,0 +1,16 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "service-commit-fails",
+  "model": "computemesh-1.3.0-rc.5",
+  "scenario": "cm13-04-commit-fails",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 2, "slots": 2, "batch_fail": 300},
+  "horizon": 600,
+  "workload": [
+    {"at": 5, "service": {"replicas": 2}},
+    {"at": 120, "exit": {"job": 1, "slot": 0}},
+    {"at": 240, "exit": {"job": 1, "slot": 1}}
+  ],
+  "description": "ADR-0055, rc.5's failed commit: 3 in 10 commit batches fail. A replica whose start record fails to commit is not started, counts nothing, and is dispatched again 1 s later (rc.5's UNSTARTED_RETRY); each replica also exits once. Real counterpart: none on a healthy disk; this is a model-only check of the documented rule."
+}

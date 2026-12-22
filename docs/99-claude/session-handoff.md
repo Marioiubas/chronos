@@ -9,7 +9,17 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-22, ADR-0063 accepted, U1 done)
+## Latest (2026-12-22, ADR-0063 U2 and U3 done: one ComputeMesh model)
+
+The rc.9 branch is merged. `rust/src/computemesh/` has one model for 1.2.1 to rc.9;
+`version.rs` holds the names and the rule table. All 718 baseline outputs match byte for byte,
+and random scenarios gave the same files from the old and merged builds
+([EXP-0066](../06-experiments/EXP-0066-one-model-same-outputs.md)). The other line's ADR-0054 and
+ADR-0055 are now 0060 and 0061; scenario files keep the old numbers. Next: U4, EXP-0064's 14
+pairs as tests. Still open: an independent review of the rc.9 model and harness, the Windows
+concern, and an ADR to give rc.9 the checks s1 to s6.
+
+## Earlier (2026-12-22, ADR-0063 accepted, U1 done)
 
 [ADR-0063](../05-decisions/0063-one-computemesh-services-model.md) proposes one ComputeMesh services
 model for rc.3 to rc.9: a table of version rules, and a baseline of every recorded prediction that the
@@ -154,6 +164,91 @@ draft pull request, waiting on the owner's five questions.
   (D-1): service `restarts` does not count restarts after a worker loss or a
   coordinator restart. Reported, not fixed.
 - No ComputeMesh branch, tag or `candidate/*` ref was changed.
+
+## Other line (2026-12-22, ComputeMesh 1.3.0-rc.9 model: ADR-0062)
+
+[ADR-0062](../05-decisions/0062-computemesh-1.3.0-rc.9-model.md), on the new
+branch `claude/computemesh-1.3.0-rc.9-campaign` (from `0192178`; the owner's
+choice), adds the pin `computemesh-1.3.0-rc.9` (`e4a7c96`): rc.7's code under new
+documentation. `s3c-restart-bound` judges rc.9's two-level bound per replica, for
+a stopped or waiting service too. `rust/differential/rc9/` is rc.7's files renamed
+plus three. Every earlier prediction is byte-identical. Its
+campaign ([EXP-0063](../06-experiments/EXP-0063-computemesh-1.3.0-rc.9-campaign.md),
+ComputeMesh draft pull request #32) completed 190 of 190 runs on Linux and 190 of
+190 on macOS, with identical results: `s3c` passed in all 240 service runs, and the only
+discrepancies are the known kind 2 harness error. Next: an independent review of the
+model and harness, and one ADR to unify the two services models.
+The branch `claude/blissful-gates-63nq3i` holds ADR-0058, ADR-0059 and EXP-0061 and
+EXP-0062; one later ADR would unify the two models.
+
+## Other line (2026-12-20, ComputeMesh 1.3.0-rc.7 model: ADR-0057)
+
+[ADR-0057](../05-decisions/0057-computemesh-1.3.0-rc.7-model.md), new commits on
+the same branch (draft PR #4), adds the pin `computemesh-1.3.0-rc.7`
+(`aceac04`, frozen as `candidate/1.3.0-rc.7`): rc.6 plus the CM13-06 fix, where
+a service replica attempt whose process never started (`TaskResult.started:
+false`) counts no restart but still backs off. The model gains `started` on
+`TaskDone` (printed only when false) and the cluster key `start_fails_until`.
+`rust/differential/rc7/` is `rc6/` renamed plus `service-start-fails` (matched
+to the rc.7 harness: workspaces read-only until tick 85): 4 tries fail before
+start, the fifth runs; rc.7 predicts `service_restarts` 0 and `s3b` holds,
+while rc.6's counting gives 4 and fails it. k is the dispatches lost before
+start, so an answered pre-start failure is not in it (§3, a reading the owner
+can overrule). rc.4–rc.6 outputs are byte-identical. Compared with 42 real
+macOS rc.7 runs (§9): `service-start-fails` agrees 3/3 (4 tries fail, restarts
+0, `s3b` holds), and every other verdict is as on rc.6. Next: Linux runs, and
+the owner's confirmation of §3.
+
+## Other line (2026-12-20, ComputeMesh 1.3.0-rc.6 model: ADR-0056)
+
+[ADR-0056](../05-decisions/0056-computemesh-1.3.0-rc.6-model.md), new commits on
+the same branch (`proposed/computemesh-1.3.0-rc.5-differential`, draft PR #4),
+adds the pin `computemesh-1.3.0-rc.6` (`f5f01e2`, frozen as `candidate/1.3.0-rc.6`):
+rc.5 plus the CM13-05 fix, where a worker lost before a held replica's `Assign`
+was sent counts no restart. `rust/differential/rc6/` is `rc5/` with the model
+renamed. Predicted: only `service-worker-kill-while-committing` changes
+(restarts 0, `s3b` holds); rc.4 and rc.5 outputs are byte-identical. The pin
+first named the unfrozen `42901c7`; it was updated in place to the frozen
+commit (ADR-0056 §1a). Compared with 39 real macOS rc.6 runs (ADR-0056 §9):
+the CM13-05 scenario now agrees 3/3 (restarts 0, `s3b` holds), and every other
+verdict is as on rc.5. Next: Linux runs.
+
+## Other line (2026-12-20, ComputeMesh 1.3.0-rc.5 model: ADR-0061)
+
+[ADR-0061](../05-decisions/0061-computemesh-1.3.0-rc.5-model.md), on branch
+`proposed/computemesh-1.3.0-rc.5-differential` (stacked on the rc.4 branch),
+covers the rc.5 model:
+
+- **The pin.** `computemesh-1.3.0-rc.5` models rc.5's held dispatch: the
+  `Assign` is sent only after the start record commits, and an unsent dispatch
+  is undone.
+- **The oracle.** The owner's bound is the check `s3b-restart-bound`. rc.4
+  keeps `s3`.
+- **The predictions.** CM13-04 now holds. A worker killed after the commit and
+  before the start is the allowed overcount (k = 1). A worker killed while the
+  start record commits fails the bound: rc.5's `remove_worker` counts a loss
+  for a replica that never ran.
+- **Next.** Real runs need an rc.5 harness, which the owner must approve.
+
+## Other line (2026-12-20, ComputeMesh 1.3.0-rc.4: ADR-0060, F1 and F2 done)
+
+The owner's review held rc.4 (`0ed3df1`) and asked for an rc.4 campaign.
+[ADR-0060](../05-decisions/0060-computemesh-1.3.0-rc.4-differential-campaign.md)
+plans it on branch `proposed/computemesh-1.3.0-rc.4-differential`, which is
+stacked on ADR-0053's branch.
+
+- **F1 is done.** The pin `computemesh-1.3.0-rc.4` sits beside the kept 1.2.1
+  and rc.3 pins, and `rust/differential/rc4/` holds the batch scenarios. The
+  batch predictions are the same bytes as under 1.2.1.
+- **The contract.** `s3-restart-accounting` is read from rc.4's docs: an
+  equality. CM13-04 is predicted to break it. #18's allowed overcount also
+  breaks it, which needs the owner's decision.
+- **F2 is done.** The rc.4 model has services: the scenarios
+  `rust/differential/rc4/service-*.json` and the check `s3-restart-accounting`.
+  CM13-04 is predicted to fail it in 20 of 20 runs (2 starts, 0 restarts); the
+  after-commit control holds.
+- **Next.** F3 is the harness, a separate ComputeMesh draft pull request,
+  raised as a proposal card. F4 is E3.
 
 ## Previous (2026-12-20, D5)
 

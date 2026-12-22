@@ -15,13 +15,62 @@ The scenario files are the first scenario families of
 | `stale-partition.json` | stale leases |
 | `publish-restart.json` | artifact publication |
 | `worker-stop.json` | worker loss (D3): a frozen worker, `SIGSTOP` then `SIGCONT` in the real run. The model has no pause and models it as a partition of the worker. Unlike a partitioned worker, a frozen one runs no timer of its own. |
-| `worker-loss-bound.json` | worker loss, proposed ([ADR-0053](../../docs/05-decisions/0053-computemesh-1.3-differential-campaign.md)): the only worker is killed five times while it runs the one task; the task fails at the 5-loss bound. |
-| `cancel-then-worker-kill.json` | cancellation crossed with worker loss, proposed (ADR-0053): a worker is killed one tick after the cancel; nothing is requeued. |
+| `worker-loss-bound.json` | worker loss ([ADR-0053](../../docs/05-decisions/0053-computemesh-1.3-differential-campaign.md)): the only worker is killed five times while it runs the one task; the task fails at the 5-loss bound. |
+| `cancel-then-worker-kill.json` | cancellation crossed with worker loss (ADR-0053): a worker is killed one tick after the cancel; nothing is requeued. |
+
+Every file names the model `computemesh-1.2.1`. For a prediction of ComputeMesh 1.3.0-rc.3, copy the file with
+`"model": "computemesh-1.3.0-rc.3"` (ADR-0053 E1): the batch rules are the same, and the prediction then carries
+rc.3's revision, so `compare` accepts only observations of `101532e`.
+
+**Decision numbers inside `rc4/` to `rc9/`.** Those files were written on another branch, where "ADR-0054" and
+"ADR-0055" were its rc.4 and rc.5 decisions. Here they are
+[ADR-0060](../../docs/05-decisions/0060-computemesh-1.3.0-rc.4-differential-campaign.md) and
+[ADR-0061](../../docs/05-decisions/0061-computemesh-1.3.0-rc.5-model.md). The files keep the old numbers, because
+predictions record their SHA-256; in the rest of this note and of the repository ADR-0054 and ADR-0055 are the rc.3
+decisions below. One model runs every version, by a table of rules
+([ADR-0063](../../docs/05-decisions/0063-one-computemesh-services-model.md)).
+
+`rc4/` holds the same batch scenarios with `"model": "computemesh-1.3.0-rc.4"` (ADR-0060). A test keeps each one equal
+to its 1.2.1 file with only the model changed. Their predictions carry rc.4's revision `0ed3df1`. `rc4/service-*.json` are
+the service scenarios of ADR-0060 F2. They are
+judged by `s3-restart-accounting`, the restart contract read from rc.4's docs.
+`service-coordinator-kill-before-commit` is CM13-04.
+
+`rc5/` (ADR-0061) holds the same 11 files with `"model": "computemesh-1.3.0-rc.5"`
+(revision `7dfe920`) and four more service scenarios:
+`service-worker-kill-before-start`, `service-coordinator-kill-before-start`, `service-worker-kill-while-committing` and
+`service-commit-fails`. Under rc.5 a replica's `Assign` is held until its start
+record commits. The services are judged by `s3b-restart-bound`
+(`starts − 1 ≤ restarts ≤ starts − 1 + k`, where k is the number of committed
+dispatches that never started, read from the trace and reported as
+`unstarted_dispatches`).
+
+`rc6/` (ADR-0056) is `rc5/` with `"model": "computemesh-1.3.0-rc.6"` (revision
+`f5f01e2`, frozen as `candidate/1.3.0-rc.6`; the CM13-05 fix) and nothing else changed; a test keeps it so. Only
+`service-worker-kill-while-committing` predicts differently: the lost worker was
+never sent the `Assign`, so `restarts` is 0 and `s3b-restart-bound` holds.
+
+`rc7/` (ADR-0057) is `rc6/` with `"model": "computemesh-1.3.0-rc.7"` (revision
+`aceac04`, frozen as `candidate/1.3.0-rc.7`; the CM13-06 fix), plus
+`service-start-fails.json`: the cluster key `start_fails_until` makes every
+replica `Assign` before that tick fail before its process starts (85, as in the
+rc.7 harness). rc.7 counts no restart for those tries (`service_restarts` 0,
+`not_started_attempts` 4); they were answered, so they are not in k
+(`unstarted_dispatches` 0).
+
+`rc9/` (ADR-0062) is `rc7/` with `"model": "computemesh-1.3.0-rc.9"` (revision
+`e4a7c96`, frozen as `candidate/1.3.0-rc.9`; rc.7's code), plus three scenarios
+that stop a service: `service-stop-during-backoff` and
+`service-two-replicas-backoff`, where `restarts` is one ahead per waiting replica,
+and the control `service-stop-while-running`. They are judged by
+`s3c-restart-bound`, rc.9's bound per replica: `starts − 1 ≤ restarts ≤
+starts − 1 + k`, or `≤ starts + k` while a restart is due but not started.
 
 `chronos predict FILE DIR` turns one into a `chronos-prediction/1` file.
 
-`1.3.0-rc.3/` also holds the seven service scenarios of ADR-0053 §4.4 (E4). Only the `computemesh-1.3.0-rc.3` model
-takes a `service` workload entry or the `replica-exit`, `health-fail` and `health-pass` faults:
+`1.3.0-rc.3/` also holds the seven service scenarios of ADR-0053 §4.4 (E4). Only the `computemesh-1.3.0-rc.3`
+names take the `replica-exit`, `health-fail` and `health-pass` faults and a service's `health` block; rc.4 and later
+write a replica's exit as an `exit` workload entry:
 
 | File | Fault |
 |---|---|
@@ -65,3 +114,9 @@ The three `worker-kill-fixture-*.json` files are **hand-written fixtures**, and 
 without a real run. They say nothing about ComputeMesh. Real observations come from the harness in ComputeMesh's tree
 (`tests/differential/`, a draft pull request). Its first run is EXP-0048, with the data in
 `docs/06-experiments/data/exp-0048/`.
+
+ADR-0060 F4 (the other branch's ADR-0053 E3): from rc.4 on a prediction also carries the
+invariant `exit-code` and the measurement `wait_exit_code`, derived from the
+outcome (0 for `succeeded`, 2 for `failed` or `cancelled`). A `chronos-observation/1` file may
+list `harness_only` property ids at its top (the rc.4 harness did; `/2` gives them in each run), which `compare` reports as `not_modelled`,
+never `agree`.

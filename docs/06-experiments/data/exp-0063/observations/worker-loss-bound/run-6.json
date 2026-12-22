@@ -1,0 +1,235 @@
+{
+ "evidence_class": "implementation test (ComputeMesh, local host)",
+ "harness": {
+  "name": "computemesh tests/differential-rc9",
+  "revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c"
+ },
+ "injected": [
+  "workload: 1 tasks of 400-400 ticks submitted at tick 5 to 1 worker processes of 1 slots",
+  "SIGKILL of cmesh worker process n2 at tick 40",
+  "cmesh worker n2 started again on its name and state directory at tick 45",
+  "SIGKILL of cmesh worker process n2 at tick 120",
+  "cmesh worker n2 started again on its name and state directory at tick 125",
+  "SIGKILL of cmesh worker process n2 at tick 200",
+  "cmesh worker n2 started again on its name and state directory at tick 205",
+  "SIGKILL of cmesh worker process n2 at tick 280",
+  "cmesh worker n2 started again on its name and state directory at tick 285",
+  "SIGKILL of cmesh worker process n2 at tick 360",
+  "cmesh worker n2 started again on its name and state directory at tick 365"
+ ],
+ "name": "worker-loss-bound-run6-observed",
+ "runs": [
+  {
+   "measurements": {
+    "orphaned_runs": 5,
+    "overlapping_tasks": 1,
+    "reruns": 4,
+    "restarts": 0,
+    "runs_started": 5,
+    "tasks_run": 1,
+    "wait_exit_code": 2
+   },
+   "outcome": "1:F",
+   "properties": {
+    "exit-code": "pass",
+    "h2-published-matches-record": "not_exercised",
+    "h3-acknowledged-survives-restart": "not_exercised",
+    "h4-no-orphans": "fail",
+    "i3-fenced-results": "not_exercised",
+    "i6-bounded-counters": "pass",
+    "i7-no-requeue-after-cancel": "not_exercised"
+   },
+   "run": 1
+  }
+ ],
+ "scenario": {
+  "file": "worker-loss-bound.json",
+  "sha256": "b4a9ef3e9d18beb3a043fd04dd02792639fd48b3e0985505c12e0f8a7c289a5a"
+ },
+ "schema": "chronos-observation/1",
+ "system": {
+  "name": "computemesh",
+  "revision": "e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9"
+ },
+ "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+ "volatile": {
+  "binary": {
+   "archive": "cmesh-v1.3.0-rc.9-x86_64-unknown-linux-gnu.tar.gz",
+   "archive_sha256": "42cb7a1aab36e666bdd8597a5db1e2bfd985c8a5ee8679371971d803f2707ff0",
+   "binary_sha256": "6de15b448ba2db6f1009acfeeaa6e43c33f09a30f442a5c29727e1e5a21dbaff",
+   "buildinfo": "cmesh-v1.3.0-rc.9-x86_64-unknown-linux-gnu.buildinfo",
+   "buildinfo_sha256": "5f18e835d73e343cb82368f176ff23f7067c62ba15495a3efb441955ae5b6412",
+   "sha256sums_sha256": "9ede988c3c0956674b515a97940a75b5065a3d0b9e160fb9d2f0e739ae3cf5b9",
+   "target": "x86_64-unknown-linux-gnu",
+   "verified": "2026-12-22T04:12:38.785+00:00",
+   "version": "1.3.0-rc.9"
+  },
+  "durable": true,
+  "ended_ms_after_tick0": 171413,
+  "epochs": [
+   1
+  ],
+  "faults": [
+   {
+    "fault": "kill-worker",
+    "late_ms": 8,
+    "target": "n2",
+    "task_processes_alive": 1,
+    "task_processes_on_worker": 1,
+    "tick": 40
+   },
+   {
+    "fault": "restart-worker",
+    "late_ms": 0,
+    "target": "n2",
+    "task_processes_alive": 1,
+    "tick": 45
+   },
+   {
+    "fault": "kill-worker",
+    "late_ms": 18,
+    "target": "n2",
+    "task_processes_alive": 2,
+    "task_processes_on_worker": 1,
+    "tick": 120
+   },
+   {
+    "fault": "restart-worker",
+    "late_ms": 0,
+    "target": "n2",
+    "task_processes_alive": 2,
+    "tick": 125
+   },
+   {
+    "fault": "kill-worker",
+    "late_ms": 18,
+    "target": "n2",
+    "task_processes_alive": 3,
+    "task_processes_on_worker": 1,
+    "tick": 200
+   },
+   {
+    "fault": "restart-worker",
+    "late_ms": 0,
+    "target": "n2",
+    "task_processes_alive": 3,
+    "tick": 205
+   },
+   {
+    "fault": "kill-worker",
+    "late_ms": 18,
+    "target": "n2",
+    "task_processes_alive": 4,
+    "task_processes_on_worker": 1,
+    "tick": 280
+   },
+   {
+    "fault": "restart-worker",
+    "late_ms": 0,
+    "target": "n2",
+    "task_processes_alive": 4,
+    "tick": 285
+   },
+   {
+    "fault": "kill-worker",
+    "late_ms": 9,
+    "target": "n2",
+    "task_processes_alive": 5,
+    "task_processes_on_worker": 1,
+    "tick": 360
+   },
+   {
+    "fault": "restart-worker",
+    "late_ms": 0,
+    "target": "n2",
+    "task_processes_alive": 5,
+    "tick": 365
+   }
+  ],
+  "fetch_exit": 2,
+  "finished": true,
+  "harness_run": 6,
+  "host": "Linux 6.8.0-1077-azure x86_64",
+  "inconclusive_because": [],
+  "job": 1,
+  "join_order": [
+   "n2"
+  ],
+  "leftover_task_processes_killed": 0,
+  "notes": [
+   "i6 reads attempts and losses from the copied state database (attempts <= 3, losses <= 5)"
+  ],
+  "run_status": "success",
+  "state": "failed",
+  "stored_tasks": [
+   {
+    "attempt": null,
+    "attempts": 0,
+    "lease": null,
+    "losses": 5,
+    "slot": 0,
+    "status": "failed"
+   }
+  ],
+  "submitted_ms_after_tick0": 1261,
+  "task_runs": [
+   {
+    "attempt": 1,
+    "index": 1,
+    "pid": 11833,
+    "ppid": 11801,
+    "seen_ms": [
+     1346,
+     101188
+    ]
+   },
+   {
+    "attempt": 2,
+    "index": 1,
+    "pid": 11844,
+    "ppid": 11837,
+    "seen_ms": [
+     11269,
+     111229
+    ]
+   },
+   {
+    "attempt": 3,
+    "index": 1,
+    "pid": 11860,
+    "ppid": 11853,
+    "seen_ms": [
+     31330,
+     131241
+    ]
+   },
+   {
+    "attempt": 4,
+    "index": 1,
+    "pid": 11874,
+    "ppid": 11867,
+    "seen_ms": [
+     51297,
+     151250
+    ]
+   },
+   {
+    "attempt": 5,
+    "index": 1,
+    "pid": 11887,
+    "ppid": 11880,
+    "seen_ms": [
+     71268,
+     171225
+    ]
+   }
+  ],
+  "wait": {
+   "exit": 2,
+   "expected_by_json_output_md": 2,
+   "kind": "job",
+   "matches": true
+  },
+  "written": "2026-12-22T04:15:30.349+00:00"
+ }
+}

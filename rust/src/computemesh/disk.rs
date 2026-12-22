@@ -15,10 +15,10 @@ pub enum Op {
         id: u64,
         tasks: usize,
         max_attempts: u32,
-        /// The service spec of a service job (ADR-0053 E4), none for a batch job.
+        /// The service of a service job, none for a batch job.
         service: Option<Service>,
     },
-    /// A task row; a running task is stored as pending.
+    /// A task row; a running task is stored as pending, a running service replica from rc.4 on as running.
     Task {
         job: u64,
         slot: usize,

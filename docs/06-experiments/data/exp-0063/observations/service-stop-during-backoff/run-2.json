@@ -1,0 +1,234 @@
+{
+ "evidence_class": "implementation test (ComputeMesh, local host)",
+ "harness": {
+  "name": "computemesh tests/differential-rc9",
+  "revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c"
+ },
+ "injected": [
+  "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 1 cmesh worker process(es) of 2 slots",
+  "kill -9 of the replica process at ticks 60, 120 and 180; cmesh service stop at tick 184, 1 s into the 4 s backoff after the third exit"
+ ],
+ "name": "service-stop-during-backoff-run2-observed",
+ "runs": [
+  {
+   "measurements": {
+    "orphaned_runs": 0,
+    "replica_starts": 3,
+    "restarts": 0,
+    "service_restarts": 3,
+    "unstarted_dispatches": 0
+   },
+   "outcome": "1:C",
+   "properties": {
+    "h3-acknowledged-survives-restart": "not_exercised",
+    "h4-no-orphans": "not_exercised",
+    "i7-no-requeue-after-cancel": "pass",
+    "s3c-restart-bound": "pass"
+   },
+   "run": 1
+  }
+ ],
+ "scenario": {
+  "file": "service-stop-during-backoff.json",
+  "sha256": "0a25a1b7d613fe05bcbec1f68954565594ed39077286c88e1696151d1e86960b"
+ },
+ "schema": "chronos-observation/1",
+ "system": {
+  "name": "computemesh",
+  "revision": "e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9"
+ },
+ "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+ "volatile": {
+  "binary": {
+   "archive": "cmesh-v1.3.0-rc.9-x86_64-unknown-linux-gnu.tar.gz",
+   "archive_sha256": "42cb7a1aab36e666bdd8597a5db1e2bfd985c8a5ee8679371971d803f2707ff0",
+   "binary_sha256": "6de15b448ba2db6f1009acfeeaa6e43c33f09a30f442a5c29727e1e5a21dbaff",
+   "buildinfo": "cmesh-v1.3.0-rc.9-x86_64-unknown-linux-gnu.buildinfo",
+   "buildinfo_sha256": "5f18e835d73e343cb82368f176ff23f7067c62ba15495a3efb441955ae5b6412",
+   "sha256sums_sha256": "9ede988c3c0956674b515a97940a75b5065a3d0b9e160fb9d2f0e739ae3cf5b9",
+   "target": "x86_64-unknown-linux-gnu",
+   "verified": "2026-12-22T04:00:49.227+00:00",
+   "version": "1.3.0-rc.9"
+  },
+  "commit_to_spawn": [],
+  "dispatches": [
+   {
+    "assigned_wall_ms": 1797912050618,
+    "index": "0",
+    "lease": "1099511627776",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797912050618,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797912067992,
+    "index": "0",
+    "lease": "1099511627777",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797912067992,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797912082992,
+    "index": "0",
+    "lease": "1099511627778",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797912082992,
+    "worker": "n2",
+    "worker_id": "1"
+   }
+  ],
+  "endpoints": [],
+  "epochs": [
+   1
+  ],
+  "faults": [
+   {
+    "fault": "exit",
+    "late_ms": 13,
+    "replicas": {
+     "0": {
+      "endpoint": "127.0.0.1:46633",
+      "pid": 2370,
+      "replica": "ready",
+      "worker": "n2"
+     }
+    },
+    "target": 0,
+    "tick": 60,
+    "wall_ms": 1797912064369
+   },
+   {
+    "fault": "exit",
+    "late_ms": 15,
+    "replicas": {
+     "0": {
+      "endpoint": "127.0.0.1:42823",
+      "pid": 2395,
+      "replica": "ready",
+      "worker": "n2"
+     }
+    },
+    "target": 0,
+    "tick": 120,
+    "wall_ms": 1797912079370
+   },
+   {
+    "fault": "exit",
+    "late_ms": 14,
+    "replicas": {
+     "0": {
+      "endpoint": "127.0.0.1:43831",
+      "pid": 2417,
+      "replica": "ready",
+      "worker": "n2"
+     }
+    },
+    "target": 0,
+    "tick": 180,
+    "wall_ms": 1797912094370
+   },
+   {
+    "exit": 0,
+    "fault": "stop",
+    "late_ms": 1,
+    "replica_states": {
+     "0": "due"
+    },
+    "replicas": {
+     "0": {
+      "endpoint": null,
+      "pid": null,
+      "replica": null,
+      "worker": "n2"
+     }
+    },
+    "target": null,
+    "tick": 184,
+    "wall_ms": 1797912095356
+   }
+  ],
+  "harness_run": 2,
+  "host": "Linux 6.8.0-1077-azure x86_64",
+  "inconclusive_because": [],
+  "job": 1,
+  "join_order": [
+   "n2"
+  ],
+  "leftover_replica_processes_killed": 0,
+  "orphaned": [],
+  "reading": {
+   "by_replica": [
+    {
+     "index": "0",
+     "k": 0,
+     "least": 2,
+     "most": 3,
+     "starts": 3,
+     "state": "due"
+    }
+   ],
+   "committed_dispatches_never_started": 0,
+   "coordinator_crashes_or_worker_losses_in_commit_to_spawn_window": 0,
+   "replicas": 1,
+   "restarts": 3,
+   "starts": 3
+  },
+  "replica_processes": [
+   {
+    "pid": 2370,
+    "ppid": 2338,
+    "seen_ms": [
+     1352,
+     14935
+    ],
+    "start": 1
+   },
+   {
+    "pid": 2395,
+    "ppid": 2338,
+    "seen_ms": [
+     18668,
+     29967
+    ],
+    "start": 2
+   },
+   {
+    "pid": 2417,
+    "ppid": 2338,
+    "seen_ms": [
+     33738,
+     45019
+    ],
+    "start": 3
+   }
+  ],
+  "replica_view": [
+   {
+    "attempts": 3,
+    "endpoint": null,
+    "replica": null,
+    "slot": 0,
+    "status": "cancelled",
+    "worker": "n2"
+   }
+  ],
+  "run_status": "success",
+  "service": {},
+  "service_stop_exit": 0,
+  "stored_final": [
+   {
+    "attempts": 3,
+    "losses": 0,
+    "slot": 0,
+    "status": "pending"
+   }
+  ],
+  "written": "2026-12-22T04:01:43.455+00:00"
+ }
+}

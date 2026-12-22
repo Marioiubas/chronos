@@ -1,19 +1,23 @@
 //! `chronos-scenario/1` (ADR-0046): one run, named in JSON. The file is translated into a one-run plan and parsed by
 //! the plan parser, so every value is checked by the code, and with the messages, that check a plan's.
 
+use crate::computemesh::Version;
 use crate::error::{argument, Result};
 use crate::evidence::Json;
 use crate::experiment::{ExperimentPlan, SCHEMA as PLAN_SCHEMA};
 
 pub const SCHEMA: &str = "chronos-scenario/1";
-/// The models this build knows: the educational Raft, the ComputeMesh 1.2.1 model of ADR-0047, and the same batch rules
-/// read against ComputeMesh 1.3.0-rc.3 (ADR-0053 E1), and its model revision 2 (ADR-0054).
-pub const MODELS: [&str; 4] = [
-    "raft",
-    crate::computemesh::MODEL,
-    crate::computemesh::MODEL_RC3,
-    crate::computemesh::MODEL_RC3_M2,
-];
+/// The models this build knows: the educational Raft, and the ComputeMesh versions of ADR-0047, ADR-0053 and ADR-0063,
+/// oldest first.
+pub const MODELS: [&str; 1 + Version::ALL.len()] = {
+    let mut names = ["raft"; 1 + Version::ALL.len()];
+    let mut i = 0;
+    while i < Version::ALL.len() {
+        names[i + 1] = Version::ALL[i].name();
+        i += 1;
+    }
+    names
+};
 const KEYS: [&str; 8] = [
     "schema",
     "name",
@@ -164,9 +168,9 @@ impl Scenario {
     pub fn parse(text: &str) -> Result<Scenario> {
         let json = Json::parse(text)?;
         match json.get("model") {
-            Some(Json::Str(model)) if crate::computemesh::Version::named(model).is_some() => Ok(
-                Scenario::ComputeMesh(crate::computemesh::scenario::CmScenario::from_json(&json)?),
-            ),
+            Some(Json::Str(model)) if Version::named(model).is_some() => Ok(Scenario::ComputeMesh(
+                crate::computemesh::scenario::CmScenario::from_json(&json)?,
+            )),
             Some(Json::Str(model)) if model != "raft" => Err(unknown_or_other(model)),
             _ => Ok(Scenario::Raft(ScenarioFile::parse(text)?)),
         }

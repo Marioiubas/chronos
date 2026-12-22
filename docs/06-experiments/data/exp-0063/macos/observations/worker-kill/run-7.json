@@ -1,0 +1,350 @@
+{
+ "evidence_class": "implementation test (ComputeMesh, local host)",
+ "harness": {
+  "name": "computemesh tests/differential-rc9",
+  "revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c"
+ },
+ "injected": [
+  "workload: 12 tasks of 20-60 ticks submitted at tick 5 to 3 worker processes of 2 slots",
+  "SIGKILL of cmesh worker process n3 at tick 30",
+  "cmesh worker n3 started again on its name and state directory at tick 50"
+ ],
+ "name": "worker-kill-run7-observed",
+ "runs": [
+  {
+   "measurements": {
+    "orphaned_runs": 2,
+    "overlapping_tasks": 2,
+    "reruns": 2,
+    "restarts": 0,
+    "runs_started": 14,
+    "tasks_run": 12,
+    "wait_exit_code": 0
+   },
+   "outcome": "1:SSSSSSSSSSSS",
+   "properties": {
+    "exit-code": "pass",
+    "h2-published-matches-record": "pass",
+    "h3-acknowledged-survives-restart": "not_exercised",
+    "h4-no-orphans": "fail",
+    "i3-fenced-results": "pass",
+    "i4-unique-leases": "pass",
+    "i6-bounded-counters": "pass",
+    "i7-no-requeue-after-cancel": "not_exercised"
+   },
+   "run": 1
+  }
+ ],
+ "scenario": {
+  "file": "worker-kill.json",
+  "sha256": "4cb76e5a0b82d62d76b6969c1508e6ca3098f5029d142218dea079ba83e4a164"
+ },
+ "schema": "chronos-observation/1",
+ "system": {
+  "name": "computemesh",
+  "revision": "e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9"
+ },
+ "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+ "volatile": {
+  "binary": {
+   "archive": "cmesh-v1.3.0-rc.9-aarch64-apple-darwin.tar.gz",
+   "archive_sha256": "6a15ca34768eeb780cf086a1bad81713e3929b47db62ea13edcec9b68670467f",
+   "binary_sha256": "ff9dcf6c678c48b75839f3c1138284b917aa86061f13a9d3c6014f3f5b75b02f",
+   "buildinfo": "cmesh-v1.3.0-rc.9-aarch64-apple-darwin.buildinfo",
+   "buildinfo_sha256": "5fc9d617c59eec46cd161077731a6e490178aed829179f83a5f42af267cca97e",
+   "sha256sums_sha256": "9ede988c3c0956674b515a97940a75b5065a3d0b9e160fb9d2f0e739ae3cf5b9",
+   "target": "aarch64-apple-darwin",
+   "verified": "2026-12-22T08:53:29.650+00:00",
+   "version": "1.3.0-rc.9"
+  },
+  "durable": true,
+  "ended_ms_after_tick0": 30083,
+  "epochs": [
+   1
+  ],
+  "faults": [
+   {
+    "fault": "kill-worker",
+    "late_ms": 5,
+    "target": "n3",
+    "task_processes_alive": 6,
+    "task_processes_on_worker": 2,
+    "tick": 30
+   },
+   {
+    "fault": "restart-worker",
+    "late_ms": 10,
+    "target": "n3",
+    "task_processes_alive": 5,
+    "tick": 50
+   }
+  ],
+  "fetch_exit": 0,
+  "finished": true,
+  "harness_run": 7,
+  "host": "Darwin 25.5.0 arm64",
+  "inconclusive_because": [],
+  "job": 1,
+  "join_order": [
+   "n2",
+   "n3",
+   "n4"
+  ],
+  "leftover_task_processes_killed": 0,
+  "notes": [
+   "i3 is a proxy: each finished task's result in the copied state database carries the highest CMESH_ATTEMPT any of its processes ran under; two assignments with one number (after a coordinator restart) cannot be told apart",
+   "i4 is partial: only the leases of the stored results are visible",
+   "i6 reads attempts and losses from the copied state database (attempts <= 3, losses <= 5)"
+  ],
+  "run_status": "success",
+  "state": "succeeded",
+  "stored_tasks": [
+   {
+    "attempt": 1,
+    "attempts": 0,
+    "lease": 1099511627776,
+    "losses": 0,
+    "slot": 0,
+    "status": "succeeded"
+   },
+   {
+    "attempt": 2,
+    "attempts": 0,
+    "lease": 1099511627783,
+    "losses": 1,
+    "slot": 1,
+    "status": "succeeded"
+   },
+   {
+    "attempt": 1,
+    "attempts": 0,
+    "lease": 1099511627778,
+    "losses": 0,
+    "slot": 2,
+    "status": "succeeded"
+   },
+   {
+    "attempt": 1,
+    "attempts": 0,
+    "lease": 1099511627779,
+    "losses": 0,
+    "slot": 3,
+    "status": "succeeded"
+   },
+   {
+    "attempt": 2,
+    "attempts": 0,
+    "lease": 1099511627784,
+    "losses": 1,
+    "slot": 4,
+    "status": "succeeded"
+   },
+   {
+    "attempt": 1,
+    "attempts": 0,
+    "lease": 1099511627781,
+    "losses": 0,
+    "slot": 5,
+    "status": "succeeded"
+   },
+   {
+    "attempt": 1,
+    "attempts": 0,
+    "lease": 1099511627782,
+    "losses": 0,
+    "slot": 6,
+    "status": "succeeded"
+   },
+   {
+    "attempt": 1,
+    "attempts": 0,
+    "lease": 1099511627785,
+    "losses": 0,
+    "slot": 7,
+    "status": "succeeded"
+   },
+   {
+    "attempt": 1,
+    "attempts": 0,
+    "lease": 1099511627786,
+    "losses": 0,
+    "slot": 8,
+    "status": "succeeded"
+   },
+   {
+    "attempt": 1,
+    "attempts": 0,
+    "lease": 1099511627787,
+    "losses": 0,
+    "slot": 9,
+    "status": "succeeded"
+   },
+   {
+    "attempt": 1,
+    "attempts": 0,
+    "lease": 1099511627788,
+    "losses": 0,
+    "slot": 10,
+    "status": "succeeded"
+   },
+   {
+    "attempt": 1,
+    "attempts": 0,
+    "lease": 1099511627789,
+    "losses": 0,
+    "slot": 11,
+    "status": "succeeded"
+   }
+  ],
+  "submitted_ms_after_tick0": 1278,
+  "task_runs": [
+   {
+    "attempt": 1,
+    "index": 3,
+    "pid": 39752,
+    "ppid": 39604,
+    "seen_ms": [
+     1399,
+     11545
+    ]
+   },
+   {
+    "attempt": 1,
+    "index": 6,
+    "pid": 39754,
+    "ppid": 39604,
+    "seen_ms": [
+     1399,
+     6477
+    ]
+   },
+   {
+    "attempt": 1,
+    "index": 1,
+    "pid": 39763,
+    "ppid": 39540,
+    "seen_ms": [
+     1399,
+     8043
+    ]
+   },
+   {
+    "attempt": 1,
+    "index": 4,
+    "pid": 39765,
+    "ppid": 39540,
+    "seen_ms": [
+     1399,
+     13204
+    ]
+   },
+   {
+    "attempt": 1,
+    "index": 5,
+    "pid": 39773,
+    "ppid": 39572,
+    "seen_ms": [
+     1399,
+     15091
+    ]
+   },
+   {
+    "attempt": 1,
+    "index": 2,
+    "pid": 39775,
+    "ppid": 39572,
+    "seen_ms": [
+     1399,
+     9707
+    ]
+   },
+   {
+    "attempt": 1,
+    "index": 7,
+    "pid": 40065,
+    "ppid": 39604,
+    "seen_ms": [
+     6867,
+     13613
+    ]
+   },
+   {
+    "attempt": 2,
+    "index": 2,
+    "pid": 40154,
+    "ppid": 39540,
+    "seen_ms": [
+     8265,
+     16593
+    ]
+   },
+   {
+    "attempt": 2,
+    "index": 5,
+    "pid": 40360,
+    "ppid": 39604,
+    "seen_ms": [
+     11730,
+     25357
+    ]
+   },
+   {
+    "attempt": 1,
+    "index": 9,
+    "pid": 40471,
+    "ppid": 40420,
+    "seen_ms": [
+     12835,
+     23132
+    ]
+   },
+   {
+    "attempt": 1,
+    "index": 8,
+    "pid": 40472,
+    "ppid": 40420,
+    "seen_ms": [
+     12835,
+     21498
+    ]
+   },
+   {
+    "attempt": 1,
+    "index": 10,
+    "pid": 40528,
+    "ppid": 39540,
+    "seen_ms": [
+     13613,
+     25704
+    ]
+   },
+   {
+    "attempt": 1,
+    "index": 11,
+    "pid": 40564,
+    "ppid": 39604,
+    "seen_ms": [
+     13962,
+     27721
+    ]
+   },
+   {
+    "attempt": 1,
+    "index": 12,
+    "pid": 40777,
+    "ppid": 39540,
+    "seen_ms": [
+     16960,
+     22248
+    ]
+   }
+  ],
+  "wait": {
+   "exit": 0,
+   "expected_by_json_output_md": 0,
+   "kind": "job",
+   "matches": true
+  },
+  "written": "2026-12-22T08:54:00.546+00:00"
+ }
+}

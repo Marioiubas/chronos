@@ -1,0 +1,242 @@
+# chronos-results/1 experiment=stale-partition runs=10 revision=308c4681be39b964587f6c74d8df8cd23a8295ca tree=clean sources=ed84cc589b24fb76d85e5ba19e84de7373e81da246e0fb12b348b69f24c224c3 rust=1.100.1
+observation,run,property,kind,predicted,observed,verdict
+stale-partition-run1-observed,1,outcome,outcome,1:SSSS,1:SSSS,agree
+stale-partition-run1-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run1-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run1-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run1-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run1-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run1-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run1-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run1-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run1-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+stale-partition-run1-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run1-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run1-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run1-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run1-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run1-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run1-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run1-observed,1,orphaned_runs,measurement,0..0,0,agree
+stale-partition-run1-observed,1,overlapping_tasks,measurement,2..2,2,agree
+stale-partition-run1-observed,1,reruns,measurement,2..2,2,agree
+stale-partition-run1-observed,1,restarts,measurement,0..0,0,agree
+stale-partition-run1-observed,1,runs_started,measurement,6..6,6,agree
+stale-partition-run1-observed,1,tasks_run,measurement,4..4,4,agree
+stale-partition-run1-observed,1,wait_exit_code,measurement,0..0,0,agree
+stale-partition-run2-observed,1,outcome,outcome,1:SSSS,1:SSSS,agree
+stale-partition-run2-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run2-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run2-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run2-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run2-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run2-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run2-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run2-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run2-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+stale-partition-run2-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run2-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run2-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run2-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run2-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run2-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run2-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run2-observed,1,orphaned_runs,measurement,0..0,0,agree
+stale-partition-run2-observed,1,overlapping_tasks,measurement,2..2,2,agree
+stale-partition-run2-observed,1,reruns,measurement,2..2,2,agree
+stale-partition-run2-observed,1,restarts,measurement,0..0,0,agree
+stale-partition-run2-observed,1,runs_started,measurement,6..6,6,agree
+stale-partition-run2-observed,1,tasks_run,measurement,4..4,4,agree
+stale-partition-run2-observed,1,wait_exit_code,measurement,0..0,0,agree
+stale-partition-run3-observed,1,outcome,outcome,1:SSSS,1:SSSS,agree
+stale-partition-run3-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run3-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run3-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run3-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run3-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run3-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run3-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run3-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run3-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+stale-partition-run3-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run3-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run3-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run3-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run3-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run3-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run3-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run3-observed,1,orphaned_runs,measurement,0..0,0,agree
+stale-partition-run3-observed,1,overlapping_tasks,measurement,2..2,2,agree
+stale-partition-run3-observed,1,reruns,measurement,2..2,2,agree
+stale-partition-run3-observed,1,restarts,measurement,0..0,0,agree
+stale-partition-run3-observed,1,runs_started,measurement,6..6,6,agree
+stale-partition-run3-observed,1,tasks_run,measurement,4..4,4,agree
+stale-partition-run3-observed,1,wait_exit_code,measurement,0..0,0,agree
+stale-partition-run4-observed,1,outcome,outcome,1:SSSS,1:SSSS,agree
+stale-partition-run4-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run4-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run4-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run4-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run4-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run4-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run4-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run4-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run4-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+stale-partition-run4-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run4-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run4-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run4-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run4-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run4-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run4-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run4-observed,1,orphaned_runs,measurement,0..0,0,agree
+stale-partition-run4-observed,1,overlapping_tasks,measurement,2..2,2,agree
+stale-partition-run4-observed,1,reruns,measurement,2..2,2,agree
+stale-partition-run4-observed,1,restarts,measurement,0..0,0,agree
+stale-partition-run4-observed,1,runs_started,measurement,6..6,6,agree
+stale-partition-run4-observed,1,tasks_run,measurement,4..4,4,agree
+stale-partition-run4-observed,1,wait_exit_code,measurement,0..0,0,agree
+stale-partition-run5-observed,1,outcome,outcome,1:SSSS,1:SSSS,agree
+stale-partition-run5-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run5-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run5-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run5-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run5-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run5-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run5-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run5-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run5-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+stale-partition-run5-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run5-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run5-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run5-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run5-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run5-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run5-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run5-observed,1,orphaned_runs,measurement,0..0,0,agree
+stale-partition-run5-observed,1,overlapping_tasks,measurement,2..2,2,agree
+stale-partition-run5-observed,1,reruns,measurement,2..2,2,agree
+stale-partition-run5-observed,1,restarts,measurement,0..0,0,agree
+stale-partition-run5-observed,1,runs_started,measurement,6..6,6,agree
+stale-partition-run5-observed,1,tasks_run,measurement,4..4,4,agree
+stale-partition-run5-observed,1,wait_exit_code,measurement,0..0,0,agree
+stale-partition-run6-observed,1,outcome,outcome,1:SSSS,1:SSSS,agree
+stale-partition-run6-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run6-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run6-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run6-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run6-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run6-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run6-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run6-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run6-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+stale-partition-run6-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run6-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run6-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run6-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run6-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run6-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run6-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run6-observed,1,orphaned_runs,measurement,0..0,0,agree
+stale-partition-run6-observed,1,overlapping_tasks,measurement,2..2,2,agree
+stale-partition-run6-observed,1,reruns,measurement,2..2,2,agree
+stale-partition-run6-observed,1,restarts,measurement,0..0,0,agree
+stale-partition-run6-observed,1,runs_started,measurement,6..6,6,agree
+stale-partition-run6-observed,1,tasks_run,measurement,4..4,4,agree
+stale-partition-run6-observed,1,wait_exit_code,measurement,0..0,0,agree
+stale-partition-run7-observed,1,outcome,outcome,1:SSSS,1:SSSS,agree
+stale-partition-run7-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run7-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run7-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run7-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run7-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run7-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run7-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run7-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run7-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+stale-partition-run7-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run7-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run7-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run7-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run7-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run7-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run7-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run7-observed,1,orphaned_runs,measurement,0..0,0,agree
+stale-partition-run7-observed,1,overlapping_tasks,measurement,2..2,2,agree
+stale-partition-run7-observed,1,reruns,measurement,2..2,2,agree
+stale-partition-run7-observed,1,restarts,measurement,0..0,0,agree
+stale-partition-run7-observed,1,runs_started,measurement,6..6,6,agree
+stale-partition-run7-observed,1,tasks_run,measurement,4..4,4,agree
+stale-partition-run7-observed,1,wait_exit_code,measurement,0..0,0,agree
+stale-partition-run8-observed,1,outcome,outcome,1:SSSS,1:SSSS,agree
+stale-partition-run8-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run8-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run8-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run8-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run8-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run8-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run8-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run8-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run8-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+stale-partition-run8-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run8-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run8-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run8-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run8-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run8-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run8-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run8-observed,1,orphaned_runs,measurement,0..0,0,agree
+stale-partition-run8-observed,1,overlapping_tasks,measurement,2..2,2,agree
+stale-partition-run8-observed,1,reruns,measurement,2..2,2,agree
+stale-partition-run8-observed,1,restarts,measurement,0..0,0,agree
+stale-partition-run8-observed,1,runs_started,measurement,6..6,6,agree
+stale-partition-run8-observed,1,tasks_run,measurement,4..4,4,agree
+stale-partition-run8-observed,1,wait_exit_code,measurement,0..0,0,agree
+stale-partition-run9-observed,1,outcome,outcome,1:SSSS,1:SSSS,agree
+stale-partition-run9-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run9-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run9-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run9-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run9-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run9-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run9-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run9-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run9-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+stale-partition-run9-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run9-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run9-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run9-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run9-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run9-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run9-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run9-observed,1,orphaned_runs,measurement,0..0,0,agree
+stale-partition-run9-observed,1,overlapping_tasks,measurement,2..2,2,agree
+stale-partition-run9-observed,1,reruns,measurement,2..2,2,agree
+stale-partition-run9-observed,1,restarts,measurement,0..0,0,agree
+stale-partition-run9-observed,1,runs_started,measurement,6..6,6,agree
+stale-partition-run9-observed,1,tasks_run,measurement,4..4,4,agree
+stale-partition-run9-observed,1,wait_exit_code,measurement,0..0,0,agree
+stale-partition-run10-observed,1,outcome,outcome,1:SSSS,1:SSSS,agree
+stale-partition-run10-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run10-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run10-observed,1,i3-fenced-results,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run10-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run10-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run10-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run10-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run10-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run10-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+stale-partition-run10-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run10-observed,1,i11-no-late-candidates,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run10-observed,1,h1-durable-on-disk,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+stale-partition-run10-observed,1,h2-published-matches-record,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run10-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run10-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+stale-partition-run10-observed,1,exit-code,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+stale-partition-run10-observed,1,orphaned_runs,measurement,0..0,0,agree
+stale-partition-run10-observed,1,overlapping_tasks,measurement,2..2,2,agree
+stale-partition-run10-observed,1,reruns,measurement,2..2,2,agree
+stale-partition-run10-observed,1,restarts,measurement,0..0,0,agree
+stale-partition-run10-observed,1,runs_started,measurement,6..6,6,agree
+stale-partition-run10-observed,1,tasks_run,measurement,4..4,4,agree
+stale-partition-run10-observed,1,wait_exit_code,measurement,0..0,0,agree

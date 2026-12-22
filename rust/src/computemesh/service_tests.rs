@@ -6,8 +6,8 @@ use super::scenario::{run, CmScenario};
 use super::scheduler::Scheduler;
 use super::service_check;
 use super::{
-    restart_backoff, Completion, ComputeMesh, Health, Note, ReplicaState, Service, Status,
-    STABLE_RUN,
+    restart_backoff, Completion, ComputeMesh, Health, Note, Reading, ReplicaState, RunEnd, Service,
+    Status, Version, STABLE_RUN,
 };
 use crate::core::SimTime;
 use crate::evidence::Json;
@@ -17,10 +17,24 @@ use crate::scenario::report::{Check, HYPOTHESIS, INVARIANT};
 fn service(replicas: u32, max_backoff_secs: u64) -> Service {
     Service {
         replicas,
+        reading: Reading::Endpoints,
         max_backoff_secs,
         health: None,
         run: None,
     }
+}
+
+/// A replica's process that ran for `ran` ticks.
+fn ran(success: bool, ran: i64) -> RunEnd {
+    RunEnd {
+        ran,
+        ..RunEnd::batch(success)
+    }
+}
+
+/// A scheduler under the rc.3 rules.
+fn scheduler() -> Scheduler {
+    Scheduler::with_seeds(1, 1).under(Version::V1_3_0Rc3.rules())
 }
 
 fn submit_service(s: &mut Scheduler, svc: Service) -> u64 {
@@ -49,13 +63,13 @@ fn restart_backoff_doubles_from_one_second_up_to_the_cap() {
 
 #[test]
 fn a_replica_that_exits_waits_out_its_backoff_and_runs_again_with_a_new_lease() {
-    let mut s = Scheduler::with_seeds(1, 1);
+    let mut s = scheduler();
     s.add_worker(1, 1);
     let job = submit_service(&mut s, service(1, 30));
     let a1 = s.schedule(0).remove(0);
     assert_eq!(a1.service, Some(service(1, 30)));
     assert_eq!(
-        s.complete(1, job, 0, a1.lease, false, 10, 2),
+        s.complete(1, job, 0, a1.lease, ran(false, 2), 10),
         Completion::Accepted
     );
     let t = &s.job(job).unwrap().tasks[0];
@@ -71,14 +85,14 @@ fn a_replica_that_exits_waits_out_its_backoff_and_runs_again_with_a_new_lease() 
     assert!(s.schedule(13).is_empty());
     let a2 = s.schedule(14).remove(0);
     assert_ne!(a2.lease, a1.lease);
-    s.complete(1, job, 0, a2.lease, false, 20, 2);
+    s.complete(1, job, 0, a2.lease, ran(false, 2), 20);
     assert_eq!(
         s.next_restart_due(),
         Some(28),
         "a second quick exit waits 2 s"
     );
     let a3 = s.schedule(28).remove(0);
-    s.complete(1, job, 0, a3.lease, true, 300, STABLE_RUN);
+    s.complete(1, job, 0, a3.lease, ran(true, STABLE_RUN), 300);
     assert_eq!(s.job(job).unwrap().tasks[0].crash_streak, 0);
     assert_eq!(
         s.next_restart_due(),
@@ -93,7 +107,7 @@ fn a_replica_that_exits_waits_out_its_backoff_and_runs_again_with_a_new_lease() 
 
 #[test]
 fn a_replica_has_no_loss_bound() {
-    let mut s = Scheduler::with_seeds(1, 1);
+    let mut s = scheduler();
     let job = submit_service(&mut s, service(1, 60));
     for worker in 1..=12u64 {
         s.add_worker(worker, 1);
@@ -106,7 +120,7 @@ fn a_replica_has_no_loss_bound() {
 
 #[test]
 fn replica_reports_are_lease_fenced_and_build_the_endpoints() {
-    let mut s = Scheduler::with_seeds(1, 1);
+    let mut s = scheduler();
     s.add_worker(1, 2);
     s.add_worker(2, 2);
     let job = submit_service(&mut s, service(2, 60));
@@ -121,7 +135,7 @@ fn replica_reports_are_lease_fenced_and_build_the_endpoints() {
         s.set_replica_status(w, job, 0, lease + 1000, ReplicaState::Ready),
         (false, false)
     );
-    assert!(s.job(job).unwrap().view().unwrap().endpoints.is_empty());
+    assert!(s.view(job).unwrap().endpoints.is_empty());
     assert_eq!(
         s.set_replica_status(w, job, 0, lease, ReplicaState::Ready),
         (true, true)
@@ -130,34 +144,31 @@ fn replica_reports_are_lease_fenced_and_build_the_endpoints() {
         s.set_replica_status(w, job, 0, lease, ReplicaState::Ready),
         (true, false)
     );
-    let view = s.job(job).unwrap().view().unwrap();
+    let view = s.view(job).unwrap();
     assert_eq!((view.ready, view.endpoints.clone()), (1, vec![lease]));
     s.set_replica_status(w, job, 0, lease, ReplicaState::Unhealthy);
-    assert!(s.job(job).unwrap().view().unwrap().endpoints.is_empty());
+    assert!(s.view(job).unwrap().endpoints.is_empty());
     s.set_replica_status(w, job, 0, lease, ReplicaState::Ready);
-    s.complete(w, job, 0, lease, false, 50, 10);
+    s.complete(w, job, 0, lease, ran(false, 10), 50);
     assert_eq!(
         s.set_replica_status(w, job, 0, lease, ReplicaState::Ready),
         (false, false),
         "an ended lease is fenced off"
     );
-    let view = s.job(job).unwrap().view().unwrap();
+    let view = s.view(job).unwrap();
     assert_eq!((view.endpoints.len(), view.restarts), (0, 1));
     let plain = s.reserve_job();
     s.restore_job(plain, 1, 3, false, &[], None).unwrap();
-    assert!(
-        s.job(plain).unwrap().view().is_none(),
-        "a batch job has no service view"
-    );
+    assert!(s.view(plain).is_none(), "a batch job has no service view");
 }
 
 #[test]
 fn a_cancel_also_stops_replicas_waiting_out_a_backoff() {
-    let mut s = Scheduler::with_seeds(1, 1);
+    let mut s = scheduler();
     s.add_worker(1, 2);
     let job = submit_service(&mut s, service(2, 60));
     let a = s.schedule(0);
-    s.complete(1, job, a[0].slot, a[0].lease, false, 10, 1);
+    s.complete(1, job, a[0].slot, a[0].lease, ran(false, 1), 10);
     let (aborts, _) = s.cancel(job).unwrap();
     assert_eq!(aborts.len(), 1, "the replica still running is aborted");
     assert_eq!(
@@ -182,16 +193,27 @@ fn refused(text: &str) -> String {
 }
 
 #[test]
-fn services_and_their_faults_need_the_rc3_model_and_well_formed_values() {
+fn services_and_their_faults_need_a_model_that_reads_them_and_well_formed_values() {
     let v121 = RC3.replace("computemesh-1.3.0-rc.3", "computemesh-1.2.1");
-    assert!(
-        refused(&(v121.clone() + r#""workload":[{"at":5,"service":{"replicas":1}}]}"#))
-            .contains("need the model")
-    );
-    assert!(
-        refused(&(v121 + r#""faults":[{"at":5,"kind":"replica-exit","job":1,"slot":0}]}"#))
-            .contains("need the model")
-    );
+    let service = r#""workload":[{"at":5,"service":{"replicas":1}}]}"#;
+    let e = refused(&(v121.clone() + service));
+    assert!(e.contains("has no services"), "{e}");
+    // ADR-0063 section 3: a name accepts only what it accepted before the models were joined, so the faults stay with
+    // the rc.3 reading and rc.9 does not take them.
+    let rc9 = RC3.replace("computemesh-1.3.0-rc.3", "computemesh-1.3.0-rc.9");
+    for head in [v121, rc9.clone()] {
+        for fault in [
+            r#""faults":[{"at":5,"kind":"replica-exit","job":1,"slot":0}]}"#,
+            r#""faults":[{"at":5,"kind":"health-fail","job":1,"slot":0}]}"#,
+        ] {
+            let e = refused(&(head.clone() + fault));
+            assert!(e.contains("need one of the models"), "{e}");
+            assert!(e.contains("computemesh-1.3.0-rc.3+m2"), "{e}");
+        }
+    }
+    let health = r#""workload":[{"at":5,"service":{"replicas":1,"health":{}}}]}"#;
+    let e = refused(&(rc9 + health));
+    assert!(e.contains("health"), "{e}");
     for (rest, why) in [
         (
             r#""workload":[{"at":5,"service":{"replicas":0}}]}"#,
@@ -211,7 +233,7 @@ fn services_and_their_faults_need_the_rc3_model_and_well_formed_values() {
         ),
         (
             r#""workload":[{"at":5,"service":{"replicas":1},"cancel":1}]}"#,
-            "one of submit, cancel, or service",
+            "one of submit, cancel, service or exit",
         ),
         (
             r#""faults":[{"at":5,"kind":"replica-exit","job":1}]}"#,
@@ -684,7 +706,7 @@ fn the_unhealthy_scenario_kills_only_after_the_start_period() {
 
 fn as_m2(s: &CmScenario) -> CmScenario {
     let mut m2 = s.clone();
-    m2.version = super::Version::V1_3_0Rc3M2;
+    m2.version = Version::V1_3_0Rc3M2;
     m2
 }
 
@@ -825,8 +847,8 @@ fn m2_takes_services_and_names_the_same_source() {
     let text = RC3.replace("computemesh-1.3.0-rc.3", "computemesh-1.3.0-rc.3+m2")
         + r#""workload":[{"at":5,"service":{"replicas":1}}],"horizon":100}"#;
     let s = CmScenario::from_json(&Json::parse(&text).unwrap()).unwrap();
-    assert_eq!(s.version, super::Version::V1_3_0Rc3M2);
-    assert_eq!(s.version.source(), super::Version::V1_3_0Rc3.source());
+    assert_eq!(s.version, Version::V1_3_0Rc3M2);
+    assert_eq!(s.version.source(), Version::V1_3_0Rc3.source());
     assert_eq!(
         s.resolved().get("model").and_then(Json::as_str),
         Some("computemesh-1.3.0-rc.3+m2")

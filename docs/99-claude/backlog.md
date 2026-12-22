@@ -453,10 +453,73 @@ plans record.
       line's rc.4–rc.9 one), with the renumbering and G3's provenance lines. Accepted as
       [ADR-0063](../05-decisions/0063-one-computemesh-services-model.md).
       - [x] U1, the baseline ([EXP-0065](../06-experiments/EXP-0065-baseline-before-the-merge.md)).
-      - [ ] U2, the merge and the rule table.
-      - [ ] U3, the documents. U4, the record.
+      - [x] U2, the merge and the rule table
+        ([EXP-0066](../06-experiments/EXP-0066-one-model-same-outputs.md)).
+      - [x] U3, the documents: done in the same merge commit, because the merged code cites the
+        new numbers.
+      - [ ] U4: the 14 pairs of EXP-0064 as tests.
+      - [ ] Found by the merge, for a later `+m2` revision of rc.4 to rc.9: a batch job that gets
+        a lost service's id is counted as replica starts (EXP-0066).
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.
+  - [ ] A differential campaign against ComputeMesh 1.3.0-rc.4, per the owner's
+    review ([ADR-0060](../05-decisions/0060-computemesh-1.3.0-rc.4-differential-campaign.md),
+    accepted 2026-12-22 for the model, from branch `proposed/computemesh-1.3.0-rc.4-differential`).
+    - [x] F1: the rc.4 pin, its batch reading, `rust/differential/rc4/`, pin tests.
+    - [x] F2: services in the rc.4 model; `s3-restart-accounting`; CM13-04 predicted
+      to fail it (2 starts, 0 restarts), the after-commit control to keep it.
+    - [x] F3: harness, ComputeMesh draft PR #19 (another session).
+    - [x] F5/F6 on macOS: 26 runs over 11 scenarios. CM13-04 reproduced 3/3
+      (kind 4). Two discrepancies, both kind 2, harness errors (ADR-0060 §6a).
+    - [x] F4: E3, `exit-code`, `wait_exit_code` and `not_modelled` (ADR-0060 §6b).
+    - [x] E3 compared on rc.4: all 14 batch runs agree on `exit-code` and `wait_exit_code` (harness 15f72af).
+    - [ ] Harness follow-up: stall a worker's link, so that
+      `cancel-then-worker-kill` can reach the window with an Abort in flight.
+    - [ ] Linux runs.
+  - [ ] ComputeMesh 1.3.0-rc.5 ([ADR-0061](../05-decisions/0061-computemesh-1.3.0-rc.5-model.md),
+    accepted 2026-12-22 for the model, from branch `proposed/computemesh-1.3.0-rc.5-differential`).
+    - [x] The rc.5 pin (`7dfe920`), held-dispatch rule, `s3b-restart-bound` with k
+      from the trace, `rust/differential/rc5/` (14 scenarios), mutation tests.
+    - [x] Predicted: CM13-04 holds under rc.5; a worker lost while a start record
+      commits counts a restart outside the bound (candidate kind 4, owner's call).
+    - [x] Real rc.5 runs (ComputeMesh draft PR #21, 44 macOS runs): 380 agree,
+      9 reproduced, 4 discrepancies (the known rc.4 kind 2 harness error). The
+      worker-kill-while-committing s3b violation is reproduced 3/3 (kind 4,
+      owner's call). ADR-0061 §8.
+    - [ ] Linux runs.
+  - [ ] ComputeMesh 1.3.0-rc.6 ([ADR-0056](../05-decisions/0056-computemesh-1.3.0-rc.6-model.md),
+    accepted 2026-12-22 for the model, same branch): rc.5 + the CM13-05 fix.
+    - [x] The rc.6 pin (`f5f01e2`, frozen as `candidate/1.3.0-rc.6`), `rust/differential/rc6/`,
+      predictions: only worker-kill-while-committing changes (restarts 0, s3b
+      holds); prediction and mutation tests.
+    - [x] Re-pinned to the frozen `f5f01e2` (test-only change since `42901c7`; ADR-0056 §1a).
+    - [x] Real rc.6 runs (39 macOS runs, harness tests/differential-rc6 @ a104ecb):
+      362 agree, 6 reproduced (h4 orphans), 4 discrepancies (the known kind 2
+      `cancel-then-worker-kill` harness error). CM13-05 fixed 3/3. ADR-0056 §9.
+    - [ ] Linux runs.
+  - [ ] ComputeMesh 1.3.0-rc.7 ([ADR-0057](../05-decisions/0057-computemesh-1.3.0-rc.7-model.md),
+    accepted 2026-12-22 for the model, same branch): rc.6 + the CM13-06 fix.
+    - [x] The rc.7 pin (`aceac04`, `candidate/1.3.0-rc.7`), `started` on `TaskDone`,
+      cluster key `start_fails_until`, `rust/differential/rc7/` (rc.6's 15 files +
+      `service-start-fails`, matched to the rc.7 harness: T 85); k excludes an answered
+      pre-start failure; prediction and mutation tests.
+    - [x] Real rc.7 runs (42 macOS runs, harness tests/differential-rc7 @ 33dfb3f):
+      392 agree, 6 reproduced (h4 orphans), 4 discrepancies (the known kind 2
+      `cancel-then-worker-kill` harness error). CM13-06 fixed 3/3. ADR-0057 §9.
+    - [ ] Owner's call: confirm k excludes answered pre-start failures (§3).
+    - [ ] Linux runs.
+    - [ ] F3: the rc.4 harness, a separate ComputeMesh draft pull request.
+    - [ ] F4: E3 (`exit-code`, `not_modelled`).
+    - [ ] F5: the campaign, macOS and Linux. F6: triage.
+  - [ ] ComputeMesh 1.3.0-rc.9 ([ADR-0062](../05-decisions/0062-computemesh-1.3.0-rc.9-model.md),
+    branch `claude/computemesh-1.3.0-rc.9-campaign`): rc.7's code, new documented bound.
+    - [x] The rc.9 pin, `s3c-restart-bound`, `rust/differential/rc9/` (rc.7's 16 files + 3),
+      mutation tests, earlier outputs byte-identical.
+    - [x] Real rc.9 runs on Linux, ten per scenario
+      ([EXP-0063](../06-experiments/EXP-0063-computemesh-1.3.0-rc.9-campaign.md)):
+      1,810 agree, 30 reproduced, 20 discrepancies (known kind 2), no real defect.
+    - [ ] Independent review of the rc.9 model and harness.
+    - [x] Real rc.9 runs on macOS, ten per scenario: identical to Linux (EXP-0063).
 
 ## Open owner and course items
 

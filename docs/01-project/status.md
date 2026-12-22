@@ -107,7 +107,10 @@ tags: [chronos]
     "computemesh-1.2.1"`. In 160 seeded runs no invariant failed. In the model,
     a power loss with `synchronous=NORMAL` loses acknowledged results (H2, H3)
     and a worker process crash leaves orphaned tasks (H4): simulated results
-    about a model, not findings about ComputeMesh's code.
+    about a model, not findings about ComputeMesh's code. Since 2026-12-22 one model with
+    a rule table covers 1.2.1 and 1.3.0-rc.3 to rc.9
+    ([ADR-0063](../05-decisions/0063-one-computemesh-services-model.md),
+    [EXP-0066](../06-experiments/EXP-0066-one-model-same-outputs.md)).
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,

@@ -3,7 +3,7 @@ title: "ADR-0053 — A differential campaign against ComputeMesh 1.3.0-rc.3 (E1�
 type: adr
 status: accepted
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-22
 tags: [chronos]
 ---
 
@@ -433,6 +433,49 @@ only rc.3 observations. All seven batch scenarios predict the same outcomes and
 properties under both names, and the committed 1.2.1 predictions are unchanged
 byte for byte: [EXP-0053](../06-experiments/EXP-0053-computemesh-1.3-rc3-pin.md).
 The re-read is the agent's and has not been reviewed independently.
+
+### E1 as read on the other line
+
+*Added on 2026-12-22 by the integration ([ADR-0063](0063-one-computemesh-services-model.md) §5).
+Another session did E1 too, on the line that became the rc.4 to rc.9 models, and reached the
+same result. This is its text. Its name `V1_3_0_RC3` and its two tests are not in the merged
+code; the tests of this branch check the same things.*
+
+The diff `4108eea..101532e` was read for every file the model cites
+(`src/coordinator.rs`, `hub.rs`, `persist.rs`, `protocol.rs`, `scheduler.rs`,
+`storage.rs`, `worker.rs`). Every removed or changed line was read, and every
+added line in a function the batch path runs.
+
+| File | Change | Batch behaviour |
+|---|---|---|
+| `scheduler.rs` | `lose_worker` clears `replica` and `endpoint`, and fails a task at 5 losses only if `spec.service.is_none()`. `complete` returns early for services. `cancel` cancels pending replicas. `schedule` first moves due delayed replicas to the queue. `node_eligible` adds `services` and `isolation_served` conditions. | Unchanged. Each new branch needs a service or a non-native isolation; a batch job has neither, so `delayed` stays empty and `node_eligible` reduces to 1.2.1's test. |
+| `worker.rs` | `Assign` builds a kill channel only for a service; `run_process` becomes `run_command` with an optional `kill`. Memory probing moves to `hardware.rs`. | Unchanged. A batch task gets `kill = None`, so the timeout, abort and lost-connection paths are 1.2.1's. Timers (heartbeat 3 s, idle 20 s, welcome 10 s, backoff 0.5–10 s) are untouched. |
+| `coordinator.rs` | Housekeeping also dispatches when a replica restart is due. `Role::Worker` boxes its `NodeInfo`. A worker's host address is recorded. `ReplicaStatus` is handled. | Unchanged. The housekeeping branch needs a delayed replica; the rest is a type change or service-only. Ping 5 s, eviction 15 s, housekeeping 3.75 s are untouched. |
+| `protocol.rs` | New features, fields (`service`, `isolation`, `broker`, GPU detail, CPU model) and `ReplicaStatus`. `uses_workspace` is also true for non-native isolation. | Unchanged for native batch tasks. The frames the model has keep their meaning. |
+| `storage.rs` | Schema v4: no table change, a `min_version` of 1.3.0 so older coordinators refuse the database. | Unchanged. The model's durable state is the job table, not its schema number. |
+| `persist.rs` | Two test fields. | Unchanged. |
+| `hub.rs` | No change. | Unchanged. |
+
+So the pin shares the batch rules with no parameter. Things this reading does
+not cover: services and broker isolation (E4 and out of scope), and anything
+outside the files above, which the model never read.
+
+What the pin is:
+
+- **The name.** `computemesh-1.3.0-rc.3`, with source
+  `computemesh@101532e42e9cbb011858aa4f836abb805122bd1b (1.3.0-rc.3)`, as
+  `computemesh::V1_3_0_RC3` beside `V1_2_1`. A scenario's `model` chooses the
+  pin. Its name and source go into the report, the trace header, the
+  prediction and the evidence; the rules are the same code.
+- **The test `the_rc3_pin_predicts_every_batch_scenario_as_1_2_1_does`.** All
+  seven batch scenarios in `rust/differential/` are predicted (20 seeds) under
+  both names. With the pin's name, source and revision and the scenario hash
+  put back, the two predictions are the same bytes.
+- **The test `an_rc3_prediction_refuses_a_1_2_1_observation`.** `compare`
+  refuses an observation of `4108eea` against an rc.3 prediction (ADR-0052 §2).
+- **Committed outputs.** No file under `rust/benchmarks/`, `rust/scenarios/`,
+  `rust/differential/` or `docs/06-experiments/data/` changes. The 82 parity
+  tests and the 632 unit tests pass.
 
 ## E2 as built (2026-12-20)
 

@@ -1,0 +1,16 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "stale-partition",
+  "model": "computemesh-1.3.0-rc.9",
+  "scenario": "half-open-partition",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 3, "slots": 2, "task_ticks": "100-140"},
+  "horizon": 1200,
+  "workload": [{"at": 5, "submit": {"tasks": 4}}],
+  "faults": [
+    {"at": 20, "kind": "partition", "side": ["n2"]},
+    {"at": 200, "kind": "heal"}
+  ],
+  "description": "ADR-0052 D1, stale leases: a worker is cut off, half-open, past the coordinator's eviction, with free slots elsewhere. Real counterpart (D2): a relay that stops forwarding without closing either socket."
+}

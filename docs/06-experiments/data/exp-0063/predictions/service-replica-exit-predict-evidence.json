@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-replica-exit",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-replica-exit.json",
+      "bytes": 604,
+      "sha256": "fb8843909699411e8da1418905d2bbdafbb3383e39a4a630103c699bb74a209d",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-replica-exit\",\n  \"model\": \"computemesh-1.3.0-rc.9\",\n  \"scenario\": \"replica-exit\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 2},\n  \"horizon\": 400,\n  \"workload\": [\n    {\"at\": 5, \"service\": {\"replicas\": 2}},\n    {\"at\": 60, \"exit\": {\"job\": 1, \"slot\": 0}},\n    {\"at\": 120, \"exit\": {\"job\": 1, \"slot\": 0}}\n  ],\n  \"description\": \"ADR-0054 F2, service recovery: a replica's process exits twice (kill -9) and is restarted each time after its backoff. Real counterpart (F3): kill -9 of the replica process.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "9ec64f14cfec9ff1dbc10502c76cfd71e87233db293f58332ae43f23e6d6e795",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-replica-exit-prediction.json",
+        "kind": "prediction",
+        "sha256": "f2cb43031a7f3193276000ba25211dcf70910f3eee498dd54f09e7334fe3cdf8",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "c5c18b0e3b77c7114bec65869dabafb087c2eed38a4dbe1721848ec794515918",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "f49c0d6db1b06b211d9457dce0c2036349b512d4",
+    "tree": "clean",
+    "sources": "ed84cc589b24fb76d85e5ba19e84de7373e81da246e0fb12b348b69f24c224c3",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-replica-exit-prediction.json",
+      "bytes": 4890,
+      "sha256": "f2cb43031a7f3193276000ba25211dcf70910f3eee498dd54f09e7334fe3cdf8"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "91c403ddbdb5c1e8fbc2ef751d411fef451fd9b02b685dc132d41a03e48f6866",
+    "execution_sha256": "a48ba69d249bca380fb6cec6c9bb6d918397769febcb717919c94bf08a6c9a48",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

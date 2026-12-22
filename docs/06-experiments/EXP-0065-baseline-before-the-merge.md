@@ -87,7 +87,8 @@ scenario comes near the boundary, so no recorded verdict is affected.
   commits are covered by one scenario per version, `health` only for rc.3.
 - **Not in the baseline.**
   - rc.4 to rc.7 comparisons, whose observations are only on the owner's Mac.
-  - Traces of rc.4 to rc.9 service runs, whose text may change (ADR-0063, question 2).
+  - Traces of rc.4 to rc.9 service runs, whose text may change (ADR-0063, question 2). They
+    are covered indirectly: each invariant report holds its trace's hash (found in U2).
   - Evidence manifests, which name the build.
   - EXP-0064's translated inputs, which U4 turns into tests.
 
