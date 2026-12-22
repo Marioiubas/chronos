@@ -111,6 +111,32 @@ pub enum RestartContract {
     /// per replica, `k` the dispatches whose start record committed but whose process never started
     /// (`s3b-restart-bound`).
     Bound,
+    /// rc.9's documentation (`failure-semantics.md`, "The bound"; ADR-0062): a restart counts when it becomes due, so
+    /// per replica `starts − 1 ≤ restarts ≤ starts − 1 + k` while its latest start runs, or if the service was stopped
+    /// while it ran, and `≤ starts + k` while a restart is due but not started, or if the service was stopped in that
+    /// gap. A service's value is the sum over its replicas (`s3c-restart-bound`).
+    DueBound,
+}
+
+/// What the trace says of one service replica, for [`RestartContract::DueBound`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Replica {
+    /// The starts its workers recorded.
+    pub starts: u64,
+    /// Whether a restart became due after its latest start: that run's exit was accepted, its worker was lost, or a
+    /// coordinator restart found it running. A stop (cancel) is none of these.
+    pub due: bool,
+    /// Its dispatches lost between the commit and the spawn.
+    pub k: u64,
+}
+
+impl Replica {
+    /// The `restarts` rc.9 documents for this replica, as an inclusive range.
+    pub fn bound(&self) -> (u64, u64) {
+        let least = self.starts.saturating_sub(1);
+        let most = if self.due { self.starts } else { least };
+        (least, most + self.k)
+    }
 }
 
 /// Checks one run's trace; `downs` says how each crash in the trace happened, `end` is the run's last tick, and
@@ -159,6 +185,11 @@ pub fn check(
     // `failing_until`, the tries that failed so, the replica starts, and the highest `restarts` seen.
     let mut not_started: BTreeSet<u64> = BTreeSet::new();
     let (mut failed_tries, mut starts_failing, mut restarts_failing) = (0u64, 0u64, 0u64);
+    // rc.9: each replica's `due` state ([`Replica`]), and the leases sent and then lost, with their replica; those no
+    // worker started or answered are the bound's k.
+    let mut due: BTreeSet<(u64, usize)> = BTreeSet::new();
+    let mut in_flight: BTreeMap<u64, (u64, usize)> = BTreeMap::new();
+    let mut lost_dispatches: BTreeMap<u64, (u64, usize)> = BTreeMap::new();
     let mut coordinator_up = true;
 
     for event in trace {
@@ -212,8 +243,11 @@ pub fn check(
                         }
                         views.insert(*job, (t, *restarts, *running, *replicas));
                     }
-                    Note::AssignSent { job, lease, .. } => {
+                    Note::AssignSent {
+                        job, slot, lease, ..
+                    } => {
                         sent.entry(*job).or_default().insert(*lease);
+                        in_flight.insert(*lease, (*job, *slot));
                     }
                     Note::Unstarted {
                         job,
@@ -255,6 +289,7 @@ pub fn check(
                         incarnation += 1;
                         inc = Incarnation::default();
                         record.clear();
+                        lost_dispatches.append(&mut in_flight);
                     }
                     Note::RestoredJob {
                         job,
@@ -267,6 +302,9 @@ pub fn check(
                     } => {
                         if *service {
                             services.insert(*job);
+                            if !*cancelled {
+                                due.extend((0..statuses.len()).map(|slot| (*job, slot)));
+                            }
                         }
                         max_attempts.insert(*job, *m);
                         inc.restored.insert(*job, (*cancelled, statuses.clone()));
@@ -473,6 +511,10 @@ pub fn check(
                             );
                         }
                         release(&mut inc, task, *lease, *worker);
+                        in_flight.remove(lease);
+                        if *status == Status::Pending {
+                            due.insert(task);
+                        }
                         record.insert(task, Some(*lease));
                         if *outcome == Completion::Accepted {
                             accepted_in.insert(task, incarnation);
@@ -487,7 +529,7 @@ pub fn check(
                         lease,
                         worker,
                         losses,
-                        ..
+                        status,
                     } => {
                         tally.saw("i5-one-outcome");
                         tally.saw("i6-bounded-counters");
@@ -509,6 +551,12 @@ pub fn check(
                         }
                         inc.terminal.insert(*lease);
                         release(&mut inc, (*job, *slot), *lease, *worker);
+                        // A stopped service's lost replica is not started again, so nothing becomes due.
+                        let sent = in_flight.remove(lease);
+                        if *status == Status::Pending {
+                            due.insert((*job, *slot));
+                            lost_dispatches.extend(sent.map(|key| (*lease, key)));
+                        }
                     }
                     Note::Cancelled { job } => {
                         tally.saw("i7-no-requeue-after-cancel");
@@ -615,6 +663,10 @@ pub fn check(
                         if services.contains(job) {
                             *starts.entry(*job).or_default().entry(*slot).or_default() += 1;
                             started.insert(*lease);
+                            // A start the coordinator already gave up on (its `Assign` was on its way) is itself due.
+                            if inc.live.contains_key(lease) {
+                                due.remove(&(*job, *slot));
+                            }
                             if t < failing_until {
                                 starts_failing += 1;
                             }
@@ -723,6 +775,20 @@ pub fn check(
                 (*job, lost.count() as u64)
             })
             .collect();
+        let mut replicas: BTreeMap<(u64, usize), Replica> = BTreeMap::new();
+        for (job, by_slot) in &starts {
+            for (slot, n) in by_slot {
+                let key = (*job, *slot);
+                let replica = replicas.entry(key).or_default();
+                replica.starts = *n;
+                replica.due = due.contains(&key);
+            }
+        }
+        for (lease, key) in &lost_dispatches {
+            if !started.contains(lease) && !not_started.contains(lease) {
+                replicas.entry(*key).or_default().k += 1;
+            }
+        }
         let (check, replica_starts, service_restarts) = restart_accounting(
             &services,
             &starts,
@@ -731,12 +797,13 @@ pub fn check(
             end,
             contract,
             &unstarted,
+            &replicas,
         );
         checks.push(check);
         if let Json::Object(fields) = &mut measurements {
             fields.push(("replica_starts".into(), Json::int(replica_starts)));
             fields.push(("service_restarts".into(), Json::int(service_restarts)));
-            if contract == RestartContract::Bound {
+            if contract != RestartContract::Exact {
                 let k: u64 = unstarted.values().sum();
                 fields.push(("unstarted_dispatches".into(), Json::int(k)));
             }
@@ -770,6 +837,11 @@ pub fn check(
 /// Under [`RestartContract::Bound`] (rc.5) the check is `s3b-restart-bound`: `starts − slots ≤ restarts ≤ starts −
 /// slots + k`, where `k` counts the leases whose `Assign` was sent after their start record committed but that no
 /// worker ever started, also read from the trace, never from the coordinator's counters.
+///
+/// Under [`RestartContract::DueBound`] (rc.9) the check is `s3c-restart-bound`: `restarts` within the sum of its
+/// replicas' [`Replica::bound`]s. That contract covers a waiting or stopped replica too, so it is judged whenever the
+/// coordinator is up at the end.
+#[allow(clippy::too_many_arguments)]
 fn restart_accounting(
     services: &BTreeSet<u64>,
     starts: &BTreeMap<u64, BTreeMap<usize, u64>>,
@@ -778,10 +850,12 @@ fn restart_accounting(
     end: i64,
     contract: RestartContract,
     unstarted: &BTreeMap<u64, u64>,
+    by_replica: &BTreeMap<(u64, usize), Replica>,
 ) -> (Check, u64, u64) {
     let id = match contract {
         RestartContract::Exact => "s3-restart-accounting",
         RestartContract::Bound => "s3b-restart-bound",
+        RestartContract::DueBound => "s3c-restart-bound",
     };
     let (mut observations, mut violations) = (0u64, Vec::new());
     let (mut total_starts, mut total_restarts) = (0u64, 0u64);
@@ -794,13 +868,19 @@ fn restart_accounting(
             continue;
         };
         total_restarts += restarts as u64;
-        if !coordinator_up || running != replicas {
+        let quiescent = running == replicas || contract == RestartContract::DueBound;
+        if !coordinator_up || !quiescent {
             continue;
         }
         observations += 1;
         let expected = started - slots;
         let k = unstarted.get(job).copied().unwrap_or(0);
         let restarts = restarts as u64;
+        let of_job = || by_replica.range((*job, 0)..=(*job, usize::MAX));
+        let (least, most) = of_job().fold((0, 0), |(a, b), (_, r)| {
+            let (x, y) = r.bound();
+            (a + x, b + y)
+        });
         let message = match contract {
             RestartContract::Exact if restarts != expected => Some(format!(
                 "service {job} reports restarts={restarts}, but its replicas started {started} times over {slots} replicas, so {expected} restarts"
@@ -808,6 +888,11 @@ fn restart_accounting(
             RestartContract::Bound if restarts < expected || restarts > expected + k => Some(format!(
                 "service {job} reports restarts={restarts}, outside {expected}..={}: its replicas started {started} times over {slots} replicas, and {k} committed dispatches never started",
                 expected + k
+            )),
+            RestartContract::DueBound if restarts < least || restarts > most => Some(format!(
+                "service {job} reports restarts={restarts}, outside {least}..={most}: its replicas started {started} times over {slots} replicas, {} of them have a restart due and not started, and {} dispatches were lost before their start",
+                of_job().filter(|(_, r)| r.due).count(),
+                of_job().map(|(_, r)| r.k).sum::<u64>()
             )),
             _ => None,
         };
@@ -829,10 +914,19 @@ fn restart_accounting(
             title: match contract {
                 RestartContract::Exact => "A service's restarts equal its replica starts less one per replica (rc.4 docs: every exit, lost worker and coordinator restart while a replica ran)",
                 RestartContract::Bound => "A service's restarts are at least its replica starts less one per replica, and at most that plus the committed dispatches that never started (rc.5 docs, the owner's bound)",
+                RestartContract::DueBound => "Per replica and summed, a service's restarts are at least its starts less one, and at most that plus its lost dispatches, or one more while a restart is due but not started (rc.9 docs)",
             },
             observed_from: match contract {
                 RestartContract::Exact => vec!["Restarts", "TaskStarted"],
                 RestartContract::Bound => vec!["Restarts", "TaskStarted", "AssignSent"],
+                RestartContract::DueBound => vec![
+                    "Restarts",
+                    "TaskStarted",
+                    "AssignSent",
+                    "Completed",
+                    "Lost",
+                    "RestoredJob",
+                ],
             },
             observations,
             violations,

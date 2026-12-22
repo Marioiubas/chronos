@@ -511,14 +511,16 @@ fn work(entry: &Json, horizon: i64, pin: Pin) -> Result<Work> {
             && pin != super::V1_3_0_RC5
             && pin != super::V1_3_0_RC6
             && pin != super::V1_3_0_RC7
+            && pin != super::V1_3_0_RC9
         {
             return argument(format!(
-                "The {} model has no services; they are modeled for {}, {}, {} and {} only (ADR-0054 to ADR-0057)",
+                "The {} model has no services; they are modeled for {}, {}, {}, {} and {} only (ADR-0054 to ADR-0057, ADR-0062)",
                 pin.name,
                 super::V1_3_0_RC4.name,
                 super::V1_3_0_RC5.name,
                 super::V1_3_0_RC6.name,
-                super::V1_3_0_RC7.name
+                super::V1_3_0_RC7.name,
+                super::V1_3_0_RC9.name
             ));
         }
         only_keys(entry, &["at", "service", "exit"], "workload")?;
@@ -645,10 +647,14 @@ pub fn run(scenario: &CmScenario) -> Result<CmRun> {
     // as a bound; rc.4 sent it first and documented the exact count. ADR-0056: rc.6 keeps rc.5's dispatch and bound
     // and no longer counts a loss for a held replica whose `Assign` was never sent (CM13-05).
     // ADR-0057: rc.7 keeps rc.6 and counts no restart for a replica attempt whose process never started (CM13-06).
-    let rc7 = scenario.pin == super::V1_3_0_RC7;
+    // ADR-0062: rc.9 is rc.7's code; only its documented bound differs.
+    let rc9 = scenario.pin == super::V1_3_0_RC9;
+    let rc7 = rc9 || scenario.pin == super::V1_3_0_RC7;
     let rc6 = rc7 || scenario.pin == super::V1_3_0_RC6;
     let held = rc6 || scenario.pin == super::V1_3_0_RC5;
-    let contract = if held {
+    let contract = if rc9 {
+        check::RestartContract::DueBound
+    } else if held {
         check::RestartContract::Bound
     } else {
         check::RestartContract::Exact

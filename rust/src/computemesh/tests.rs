@@ -1015,3 +1015,110 @@ fn rc7_pre_start_failures_count_nothing_where_rc6_counting_breaks_the_bound() {
     let extra = a.extra.as_ref().unwrap();
     assert!(extra.measurements.get("not_started_attempts").is_none());
 }
+
+fn rc9_file(name: &str) -> CmScenario {
+    let text = std::fs::read_to_string(format!(
+        "{}/differential/rc9/{name}.json",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    scenario(&text)
+}
+
+/// ADR-0062, rc.9's bound for one replica: `starts - 1 ..= starts - 1 + k` while its latest start runs, one more
+/// while a restart is due; nothing is owed by a replica that never started.
+#[test]
+fn rc9_bound_of_one_replica_has_two_levels() {
+    use super::check::Replica;
+    let bound = |starts, due, k| Replica { starts, due, k }.bound();
+    assert_eq!(bound(3, false, 0), (2, 2));
+    assert_eq!(bound(3, true, 0), (2, 3), "the doc's example: 3 starts, 3");
+    assert_eq!(bound(1, false, 1), (0, 1));
+    assert_eq!(bound(1, true, 1), (0, 2));
+    assert_eq!(bound(0, true, 0), (0, 0), "never started, nothing lost");
+    assert_eq!(bound(0, false, 1), (0, 1), "its first dispatch was lost");
+}
+
+/// ADR-0062: the state rc.9 documents and `s3b-restart-bound` never judged. One replica stopped in its backoff is one
+/// ahead, two are two ahead, and a replica stopped while it runs is not ahead at all.
+#[test]
+fn rc9_a_service_stopped_in_the_gap_is_judged_per_replica() {
+    use super::check::RestartContract::Bound;
+    for (name, starts, restarts) in [
+        ("service-stop-during-backoff", 3, 3),
+        ("service-two-replicas-backoff", 6, 6),
+        ("service-stop-while-running", 3, 2),
+    ] {
+        let file = rc9_file(name);
+        let report = run(&file).unwrap().report;
+        assert_eq!(verdict(&report, "s3c-restart-bound"), (1, 0), "{name}");
+        assert_eq!(measured(&report, "replica_starts"), starts, "{name}");
+        assert_eq!(measured(&report, "service_restarts"), restarts, "{name}");
+        assert_eq!(measured(&report, "unstarted_dispatches"), 0, "{name}");
+        let old = run_rules(&file, true, true, true, Bound).unwrap().report;
+        assert_eq!(
+            verdict(&old, "s3b-restart-bound"),
+            (0, 0),
+            "{name}: the rc.5 to rc.7 check does not judge a stopped service"
+        );
+    }
+}
+
+/// ADR-0062, the mutations: each earlier defect, put back under rc.9's contract, breaks `s3c-restart-bound`, so its
+/// extra level hides none of them.
+#[test]
+fn rc9_bound_still_catches_every_earlier_defect() {
+    use super::check::RestartContract::DueBound;
+    for (name, held, unsent_no_loss, not_started_no_restart, defect) in [
+        (
+            "service-coordinator-kill-before-commit",
+            false,
+            true,
+            true,
+            "CM13-04: 2 starts, restarts 0",
+        ),
+        (
+            "service-worker-kill-while-committing",
+            true,
+            false,
+            true,
+            "CM13-05: 1 start, restarts 1, k 0",
+        ),
+        (
+            "service-start-fails",
+            true,
+            true,
+            false,
+            "CM13-06: 1 start, restarts 4, k 0",
+        ),
+    ] {
+        let file = rc9_file(name);
+        assert_eq!(
+            verdict(&run(&file).unwrap().report, "s3c-restart-bound"),
+            (1, 0),
+            "{name}"
+        );
+        let broken = run_rules(
+            &file,
+            held,
+            unsent_no_loss,
+            not_started_no_restart,
+            DueBound,
+        )
+        .unwrap()
+        .report;
+        assert_eq!(verdict(&broken, "s3c-restart-bound"), (1, 1), "{defect}");
+    }
+    // CM13-06 with the service still failing at the end, so a restart is due: a try that never started is not a
+    // start, and the looser level does not excuse it.
+    let mut failing = rc9_file("service-start-fails");
+    failing.config.start_fails_until = failing.horizon + 1;
+    assert_eq!(
+        verdict(&run(&failing).unwrap().report, "s3c-restart-bound"),
+        (1, 0)
+    );
+    let broken = run_rules(&failing, true, true, false, DueBound)
+        .unwrap()
+        .report;
+    assert_eq!(verdict(&broken, "s3c-restart-bound"), (1, 1));
+}

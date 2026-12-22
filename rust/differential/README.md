@@ -45,6 +45,14 @@ rc.7 harness). rc.7 counts no restart for those tries (`service_restarts` 0,
 `not_started_attempts` 4); they were answered, so they are not in k
 (`unstarted_dispatches` 0).
 
+`rc9/` (ADR-0062) is `rc7/` with `"model": "computemesh-1.3.0-rc.9"` (revision
+`e4a7c96`, frozen as `candidate/1.3.0-rc.9`; rc.7's code), plus three scenarios
+that stop a service: `service-stop-during-backoff` and
+`service-two-replicas-backoff`, where `restarts` is one ahead per waiting replica,
+and the control `service-stop-while-running`. They are judged by
+`s3c-restart-bound`, rc.9's bound per replica: `starts − 1 ≤ restarts ≤
+starts − 1 + k`, or `≤ starts + k` while a restart is due but not started.
+
 `chronos predict FILE DIR` turns one into a `chronos-prediction/1` file.
 
 The two `worker-kill-fixture-*.json` files are **hand-written fixtures**, and no process ran to produce them. Their

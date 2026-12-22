@@ -384,6 +384,50 @@ fn the_rc7_pin_predicts_every_batch_scenario_as_1_2_1_does() {
     assert_pin_predicts_as_1_2_1(crate::computemesh::V1_3_0_RC7, Some("rc7"), "rc7-pin");
 }
 
+/// ADR-0062: likewise under `computemesh-1.3.0-rc.9`, from `differential/rc9/`. rc.9 has rc.7's code.
+#[test]
+fn the_rc9_pin_predicts_every_batch_scenario_as_1_2_1_does() {
+    assert_pin_predicts_as_1_2_1(crate::computemesh::V1_3_0_RC9, Some("rc9"), "rc9-pin");
+}
+
+/// ADR-0062: `differential/rc9/` is `differential/rc7/` with only the model changed, plus the three scenarios of a
+/// service stopped in and out of the gap rc.9 documents.
+#[test]
+fn every_rc9_scenario_is_its_rc7_file_with_the_model_changed_plus_three() {
+    use crate::computemesh::{V1_3_0_RC7, V1_3_0_RC9};
+    let names = |pin_dir: &str| {
+        let mut names: Vec<String> = fs::read_dir(format!("{DIR}/{pin_dir}"))
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        names.sort();
+        names
+    };
+    let rc7 = names("rc7");
+    let (kept, added): (Vec<String>, Vec<String>) =
+        names("rc9").into_iter().partition(|n| rc7.contains(n));
+    assert_eq!(rc7, kept);
+    assert_eq!(
+        added,
+        [
+            "service-stop-during-backoff.json",
+            "service-stop-while-running.json",
+            "service-two-replicas-backoff.json"
+        ]
+    );
+    for name in rc7 {
+        let old = fs::read_to_string(format!("{DIR}/rc7/{name}")).unwrap();
+        let new = fs::read_to_string(format!("{DIR}/rc9/{name}")).unwrap();
+        let model = |pin: crate::computemesh::Pin| format!("\"model\": \"{}\"", pin.name);
+        assert!(new.contains(&model(V1_3_0_RC9)), "{name}");
+        assert_eq!(
+            new.replace(&model(V1_3_0_RC9), &model(V1_3_0_RC7)),
+            old,
+            "{name}"
+        );
+    }
+}
+
 /// ADR-0057: `differential/rc7/` is `differential/rc6/` with only the model changed, plus `service-start-fails`, the
 /// one scenario CM13-06 adds.
 #[test]
@@ -479,6 +523,10 @@ fn every_computemesh_pin_is_kept_and_distinct() {
             (
                 "computemesh-1.3.0-rc.7",
                 "computemesh@aceac04239ef3ecf24b111331f604a01ceb236d6 (1.3.0-rc.7)",
+            ),
+            (
+                "computemesh-1.3.0-rc.9",
+                "computemesh@e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9 (1.3.0-rc.9)",
             ),
         ]
     );
@@ -619,7 +667,7 @@ fn rc4_service_scenarios_predict_the_documented_restart_contract() {
 /// start record is still committing counts a restart outside the bound.
 #[test]
 fn rc5_service_scenarios_predict_the_owners_restart_bound() {
-    assert_service_predictions("rc5", &held_service_cases(("fails", (1, 1))));
+    assert_service_predictions("rc5", S3B, &held_service_cases(("fails", (1, 1))));
 }
 
 /// ADR-0056: the rc.5 service scenarios under the rc.6 pin (CM13-05's fix). A worker lost while the start record is
@@ -627,15 +675,54 @@ fn rc5_service_scenarios_predict_the_owners_restart_bound() {
 /// scenario predicts as under rc.5.
 #[test]
 fn rc6_service_scenarios_predict_the_bound_holding_after_cm13_05() {
-    assert_service_predictions("rc6", &held_service_cases(("holds", (0, 0))));
+    assert_service_predictions("rc6", S3B, &held_service_cases(("holds", (0, 0))));
 }
 
 /// ADR-0057: rc.7 predicts rc.6's service table unchanged, and on `service-start-fails` no restart for the 4 tries
 /// that never started (rc.6 would count 4, outside the bound).
 #[test]
 fn rc7_service_scenarios_predict_rc6_and_no_restart_for_a_start_that_failed() {
-    let cases = held_service_cases(("holds", (0, 0)));
-    let mut all = cases.to_vec();
+    assert_service_predictions("rc7", S3B, &rc7_service_cases());
+}
+
+/// ADR-0062: rc.9 predicts rc.7's service table unchanged, judged by rc.9's own bound, and `restarts` one ahead of the
+/// real restarts for each replica that waits out its backoff when the service is stopped.
+#[test]
+fn rc9_service_scenarios_predict_rc7_and_the_documented_gap() {
+    let mut all = rc7_service_cases();
+    all.extend([
+        (
+            "service-stop-during-backoff",
+            "1:C",
+            "holds",
+            (3, 3),
+            (3, 3),
+            (0, 0),
+        ),
+        (
+            "service-two-replicas-backoff",
+            "1:CC",
+            "holds",
+            (6, 6),
+            (6, 6),
+            (0, 0),
+        ),
+        (
+            "service-stop-while-running",
+            "1:C",
+            "holds",
+            (3, 3),
+            (2, 2),
+            (0, 0),
+        ),
+    ]);
+    assert_service_predictions("rc9", "s3c-restart-bound", &all);
+}
+
+const S3B: &str = "s3b-restart-bound";
+
+fn rc7_service_cases() -> Vec<ServiceCase> {
+    let mut all = held_service_cases(("holds", (0, 0))).to_vec();
     all.push((
         "service-start-fails",
         "1:R",
@@ -644,7 +731,7 @@ fn rc7_service_scenarios_predict_rc6_and_no_restart_for_a_start_that_failed() {
         (0, 0),
         (0, 0),
     ));
-    assert_service_predictions("rc7", &all);
+    all
 }
 
 type Range = (i64, i64);
@@ -732,11 +819,11 @@ fn held_service_cases(committing: (&'static str, Range)) -> [ServiceCase; 8] {
 }
 
 /// Predicts each case from `differential/{pin_dir}/` twice (20 seeds), and checks determinism, the outcome, the
-/// `s3b-restart-bound` verdict, the three measurements, and the evidence.
-fn assert_service_predictions(pin_dir: &str, cases: &[ServiceCase]) {
+/// `check` verdict (the pin's restart bound), the three measurements, and the evidence.
+fn assert_service_predictions(pin_dir: &str, check: &str, cases: &[ServiceCase]) {
     let dir = scratch(&format!("{pin_dir}-services"));
     let build = provenance::current();
-    for &(name, outcome, s3b, replica_starts, service_restarts, unstarted) in cases {
+    for &(name, outcome, verdict, replica_starts, service_restarts, unstarted) in cases {
         let file = format!("{DIR}/{pin_dir}/{name}.json");
         predict(&file, &s(&dir.join(format!("{name}-a"))), 20, &build).unwrap();
         predict(&file, &s(&dir.join(format!("{name}-b"))), 20, &build).unwrap();
@@ -756,13 +843,13 @@ fn assert_service_predictions(pin_dir: &str, cases: &[ServiceCase]) {
         );
         assert!(
             compact.contains(&format!(
-                "\"id\":\"s3b-restart-bound\",\"kind\":\"invariant\",\"predicted\":\"{s3b}\""
+                "\"id\":\"{check}\",\"kind\":\"invariant\",\"predicted\":\"{verdict}\""
             )),
-            "{name}: s3b should be {s3b}: {prediction}"
+            "{name}: {check} should be {verdict}: {prediction}"
         );
         assert!(
             !compact.contains("s3-restart-accounting"),
-            "{name}: rc.5 and rc.6 are not judged by rc.4's equality"
+            "{name}: only rc.4 is judged by its equality"
         );
         for (measure, value) in [
             ("replica_starts", replica_starts),

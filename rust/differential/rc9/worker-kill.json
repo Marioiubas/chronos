@@ -1,0 +1,15 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "worker-kill",
+  "model": "computemesh-1.3.0-rc.9",
+  "scenario": "worker-process-kill",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "horizon": 1200,
+  "workload": [{"at": 5, "submit": {"tasks": 12}}],
+  "faults": [
+    {"at": 30, "kind": "crash", "node": "n3"},
+    {"at": 50, "kind": "recover", "node": "n3"}
+  ],
+  "description": "ADR-0052 D1, worker loss: a worker's process is killed with tasks running and restarted. Real counterpart (D2): SIGKILL of a separate cmesh worker process."
+}

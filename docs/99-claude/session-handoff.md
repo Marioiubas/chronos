@@ -3,13 +3,25 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-12-20
+updated: 2026-12-22
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Latest (2026-12-20, ComputeMesh 1.3.0-rc.7 model: ADR-0057)
+## Latest (2026-12-22, ComputeMesh 1.3.0-rc.9 model: ADR-0062)
+
+[ADR-0062](../05-decisions/0062-computemesh-1.3.0-rc.9-model.md), on the new
+branch `claude/computemesh-1.3.0-rc.9-campaign` (from `0192178`; the owner's
+choice), adds the pin `computemesh-1.3.0-rc.9` (`e4a7c96`): rc.7's code under new
+documentation. `s3c-restart-bound` judges rc.9's two-level bound per replica, for
+a stopped or waiting service too. `rust/differential/rc9/` is rc.7's files renamed
+plus three. Every earlier prediction is byte-identical. Next: real rc.9 runs on
+Linux (ComputeMesh branch `claude/differential-harness-1.3.0-rc.9`), then macOS.
+The branch `claude/blissful-gates-63nq3i` holds ADR-0058, ADR-0059 and EXP-0061 and
+EXP-0062; one later ADR would unify the two models.
+
+## Earlier (2026-12-20, ComputeMesh 1.3.0-rc.7 model: ADR-0057)
 
 [ADR-0057](../05-decisions/0057-computemesh-1.3.0-rc.7-model.md), new commits on
 the same branch (draft PR #4), adds the pin `computemesh-1.3.0-rc.7`

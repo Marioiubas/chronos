@@ -469,6 +469,12 @@ plans record.
     - [ ] F3: the rc.4 harness, a separate ComputeMesh draft pull request.
     - [ ] F4: E3 (`exit-code`, `not_modelled`).
     - [ ] F5: the campaign, macOS and Linux. F6: triage.
+  - [ ] ComputeMesh 1.3.0-rc.9 ([ADR-0062](../05-decisions/0062-computemesh-1.3.0-rc.9-model.md),
+    branch `claude/computemesh-1.3.0-rc.9-campaign`): rc.7's code, new documented bound.
+    - [x] The rc.9 pin, `s3c-restart-bound`, `rust/differential/rc9/` (rc.7's 16 files + 3),
+      mutation tests, earlier outputs byte-identical.
+    - [ ] Real rc.9 runs on Linux (ten per scenario).
+    - [ ] Real rc.9 runs on macOS (needs the owner's Mac).
 
 ## Open owner and course items
 

@@ -77,9 +77,16 @@ pub const V1_3_0_RC7: Pin = Pin {
     source: "computemesh@aceac04239ef3ecf24b111331f604a01ceb236d6 (1.3.0-rc.7)",
 };
 
+/// ComputeMesh 1.3.0-rc.9 (ADR-0062): rc.7's code (`git diff aceac04 e4a7c96 -- src` changes comments only) under
+/// rc.9's documentation, which counts a restart when it becomes due and so bounds `restarts` in two levels.
+pub const V1_3_0_RC9: Pin = Pin {
+    name: "computemesh-1.3.0-rc.9",
+    source: "computemesh@e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9 (1.3.0-rc.9)",
+};
+
 /// Every pin this build knows, oldest first. A pin is never edited or removed once a prediction names it.
-pub const PINS: [Pin; 6] = [
-    V1_2_1, V1_3_0_RC3, V1_3_0_RC4, V1_3_0_RC5, V1_3_0_RC6, V1_3_0_RC7,
+pub const PINS: [Pin; 7] = [
+    V1_2_1, V1_3_0_RC3, V1_3_0_RC4, V1_3_0_RC5, V1_3_0_RC6, V1_3_0_RC7, V1_3_0_RC9,
 ];
 
 /// rc.5's `UNSTARTED_RETRY` (1 s): the wait before a replica whose start record could not be committed is dispatched
