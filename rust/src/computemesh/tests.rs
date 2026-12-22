@@ -1259,7 +1259,7 @@ fn rc9_bound_still_catches_every_earlier_defect() {
 /// ADR-0063 section 1: the version table, row by row. Each version is the one before it with the changes named here;
 /// a cell that moves changes what a recorded name means.
 #[test]
-fn the_rule_table_is_the_one_adr_0063_records() {
+fn the_rule_table_is_the_one_adr_0063_and_0064_record() {
     use super::restart_check::RestartContract::DueBound;
     use super::version::{Reading, RunTimed};
     let r = |v: Version| v.rules();
@@ -1274,6 +1274,9 @@ fn the_rule_table_is_the_one_adr_0063_records() {
         s1_at_restarts: false,
         restart_contract: None,
         exit_code: false,
+        held_start_rechecked: false,
+        replica_starts_only: false,
+        service_checks_revised: false,
     };
     let rc3 = Rules {
         services: Some(Reading::Endpoints),
@@ -1314,11 +1317,21 @@ fn the_rule_table_is_the_one_adr_0063_records() {
     assert_eq!(r(Version::V1_3_0Rc5), rc5);
     assert_eq!(r(Version::V1_3_0Rc6), rc6);
     assert_eq!(r(Version::V1_3_0Rc7), rc7);
+    let rc9 = Rules {
+        restart_contract: Some(DueBound),
+        ..rc7
+    };
+    assert_eq!(r(Version::V1_3_0Rc9), rc9);
     assert_eq!(
-        r(Version::V1_3_0Rc9),
+        r(Version::V1_3_0Rc9M2),
         Rules {
-            restart_contract: Some(DueBound),
-            ..rc7
+            services: Some(Reading::Endpoints),
+            run_timed: RunTimed::AtWorker,
+            s1_at_restarts: true,
+            held_start_rechecked: true,
+            replica_starts_only: true,
+            service_checks_revised: true,
+            ..rc9
         }
     );
 }

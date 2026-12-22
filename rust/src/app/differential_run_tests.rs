@@ -304,6 +304,36 @@ fn predict_reads_a_scenario_under_another_revision_of_its_model_only_for_the_sam
     }
 }
 
+/// ADR-0064: `model=` reads the services of a committed rc.9 file as rc.9+m2 does. With only the rules changed they
+/// would keep rc.9's reading, and s5 would fail for want of the probes that reading never sends.
+#[test]
+fn predict_reads_the_services_of_an_rc9_file_as_rc9_m2_does() {
+    use crate::evidence::Json;
+    let dir = scratch("model-rc9");
+    let file = format!("{DIR}/rc9/service-start-fails.json");
+    predict_as(
+        &file,
+        &s(&dir),
+        3,
+        Some("computemesh-1.3.0-rc.9+m2"),
+        &provenance::current(),
+    )
+    .unwrap();
+    let text = fs::read_to_string(dir.join("service-start-fails-prediction.json")).unwrap();
+    let json = Json::parse(&text).unwrap();
+    assert_eq!(
+        json.get("scenario").unwrap().get("sha256").unwrap(),
+        &Json::str(crate::digest::sha256::hex_digest(&fs::read(&file).unwrap())),
+        "the file the real runs realized"
+    );
+    let prediction = crate::differential::Prediction::parse(&text).unwrap();
+    assert_eq!(prediction.model, "computemesh-1.3.0-rc.9+m2");
+    for id in ["s3-endpoints-ready", "s5-health-kills", "s3c-restart-bound"] {
+        let p = prediction.properties.iter().find(|p| p.id == id).unwrap();
+        assert_eq!((p.pass, p.fail), (3, 0), "{id}");
+    }
+}
+
 /// ADR-0055: a reviewed sweep file widens a prediction by moving one fault, without changing the scenario file. The
 /// prediction is named `-swept`, keeps each offset's own counts, reads back equal, and its bundle verifies.
 #[test]
@@ -790,6 +820,10 @@ fn every_computemesh_pin_is_kept_and_distinct() {
             ),
             (
                 "computemesh-1.3.0-rc.9",
+                "computemesh@e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9 (1.3.0-rc.9)",
+            ),
+            (
+                "computemesh-1.3.0-rc.9+m2",
                 "computemesh@e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9 (1.3.0-rc.9)",
             ),
         ]

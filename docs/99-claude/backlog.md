@@ -461,8 +461,16 @@ plans record.
       - [ ] Found by the merge, for a later `+m2` revision of rc.4 to rc.9: a batch job that gets
         a lost service's id is counted as replica starts (EXP-0066).
     - [ ] rc.9 checks s1 to s6 ([ADR-0064](../05-decisions/0064-computemesh-rc9-service-checks.md),
-      proposed): waits for the owner's answers. Its trial found a model error in rc.5 to rc.9: a
-      service stopped while its start is held is started anyway. Real rc.9 does not do this.
+      accepted 2026-12-22), as `computemesh-1.3.0-rc.9+m2`:
+      - [x] C1: the row, three rules, the check corrections, `model=` and the tests.
+      - [ ] C2: seven copied and three new scenarios in `rust/differential/rc9-m2/`, their
+        predictions, and EXP-0067.
+      - [ ] C3: real runs on 1.3.0 final, once frozen, with its own pin and ADR. Not authorized yet.
+      - [ ] Finding C1-1: after a stop that failed to commit, a restart leaves the service running
+        with a replica that never starts. Simulated and read in the source only. The owner decides
+        whether to report it.
+      - [ ] Ask ComputeMesh's maintainer whether `restarts` may count a failed start that the
+        coordinator never heard of (`s3c-restart-bound`).
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.
   - [ ] A differential campaign against ComputeMesh 1.3.0-rc.4, per the owner's

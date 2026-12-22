@@ -25,6 +25,8 @@ pub mod version;
 pub mod worker;
 
 #[cfg(test)]
+mod rc9_m2_tests;
+#[cfg(test)]
 mod service_tests;
 #[cfg(test)]
 mod tests;
@@ -821,7 +823,7 @@ pub struct Config {
     /// Per mille: a task run that fails.
     pub task_fail: i64,
     /// ADR-0057: every replica `Assign` a worker receives before this tick fails before its process starts (no port,
-    /// workspace or inputs, a failed spawn); 0, the default, never. Only [`Reading::Restarts`] scenarios may set it.
+    /// workspace or inputs, a failed spawn); 0, the default, never. Only names with [`Rules::rc4_spellings`] may set it.
     pub start_fails_until: i64,
 }
 

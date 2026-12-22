@@ -33,10 +33,21 @@ tags: [chronos]
 - The difference was a flaw in the old checker. Keeping it was right here: a merge that also
   corrects things can no longer be checked by "nothing changed".
 
+## Later the same day: ADR-0064 accepted, C1 built
+
+- The owner accepted ADR-0064 with both recommended answers. `computemesh-1.3.0-rc.9+m2`
+  now runs.
+- The random scenarios earned their place. The six problems of the trial came from
+  scenarios somebody chose. Random ones found five more checker errors, a wrong default
+  (60 s for 300 s), and a possible defect in ComputeMesh (C1-1 in the ADR).
+- Most of what they reported was the checker's fault. Each report was traced to the
+  source before anything changed, and one kind was left failing, because the document
+  does not settle who is right.
+
 ## Next
 
-ADR-0063 is complete. ADR-0064 waits for the owner's two answers. The independent review of
-the rc.9 model and harness is still open.
+C2: the scenarios and predictions for rc.9+m2. The independent review of the rc.9 model
+and harness is still open.
 
 ## Student explain-back
 

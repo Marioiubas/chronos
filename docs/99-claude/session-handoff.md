@@ -9,13 +9,14 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-22, ADR-0064 proposed: s1 to s6 for rc.9)
+## Latest (2026-12-22, ADR-0064 C1 done: s1 to s6 for rc.9)
 
-[ADR-0064](../05-decisions/0064-computemesh-rc9-service-checks.md) is a draft; no code has changed. It proposes
-`computemesh-1.3.0-rc.9+m2`. A scratch trial found six problems a plain table row would have. The main one is an error in
-our rc.5 to rc.9 model (a service stopped while its start is held still starts); real rc.9 handles it, and no recorded
-result depends on it. ComputeMesh now has a "1.3.0: final revision" commit (`95f7339`), not frozen yet. Next: the owner's
-two answers, then C1.
+[ADR-0064](../05-decisions/0064-computemesh-rc9-service-checks.md) is accepted and C1 is built:
+`computemesh-1.3.0-rc.9+m2` runs rc.9 with s1 to s6 and `s3c`. Every earlier name is unchanged (718 of 718
+baseline outputs). Random scenarios found five more checker errors and a wrong default, all corrected under the new
+name. They also found C1-1, a possible ComputeMesh defect: a stop that failed to commit can leave a replica stopped for
+good after a restart. That is simulated and read in the source, not run. Next: C2 (scenarios, predictions,
+EXP-0067). C3, real runs, needs 1.3.0 final frozen and a new ADR.
 
 ## Earlier (2026-12-22, ADR-0063 done: one ComputeMesh model)
 

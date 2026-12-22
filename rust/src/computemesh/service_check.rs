@@ -10,11 +10,22 @@
 //! Model revision 2 (`computemesh-1.3.0-rc.3+m2`, ADR-0054) differs in s1 only: it also judges the replicas a
 //! coordinator restart stopped. They are restored `Pending` and placed again, and no `Completed` or `Lost` note is
 //! written for them, so revision 1 left s1 unexercised there (EXP-0058's E6-2).
+//!
+//! Under `computemesh-1.3.0-rc.9+m2` (ADR-0064) a start may be held and then undone:
+//!
+//! - an undone start frees its lease, and s1 judges when a start whose record failed is tried again. rc.9 does not
+//!   dispatch at that moment, so a replica waiting for the freed slot may wait until the retry is due and one
+//!   housekeeping pass more;
+//! - s4 expects a stopped service's reports to be refused;
+//! - no restart is owed while the coordinator is down. The owed ones are owed again once their service is restored, and
+//!   a service that a power loss erased is owed none;
+//! - a stop that a restart does not find on disk no longer counts for s6, as for i7;
+//! - s8 is not reported: rc.9 documents what `restarts` counts, and `restart_check` judges it.
 
 use super::worker::Probe;
 use super::{
-    Completion, ComputeMesh, Note, ReplicaState, Service, Status, Version, EVICTION, HOUSEKEEPING,
-    WORKER_IDLE,
+    Completion, ComputeMesh, Note, ReplicaState, Rules, Service, Status, EVICTION, HOUSEKEEPING,
+    UNSTARTED_RETRY, WORKER_IDLE,
 };
 use crate::core::NodeId;
 use crate::evidence::Json;
@@ -45,6 +56,9 @@ const SPECS: [Spec; 7] = [
 
 /// What s1 is observed from under model revision 2 (ADR-0054).
 const S1_OBSERVED_FROM_M2: [&str; 4] = ["Completed", "Lost", "Epoch", "RestoredJob"];
+/// And where a start may be undone (ADR-0064).
+const S1_OBSERVED_FROM_HELD: [&str; 5] = ["Completed", "Lost", "Epoch", "RestoredJob", "Unstarted"];
+const UNDONE: &str = "failed start record";
 
 /// The service checks and measurements of one run.
 pub struct Checked {
@@ -212,14 +226,14 @@ impl Counts {
 }
 
 /// Checks the services of one run; `probes` is the scenario's probe schedule, `end` the run's last tick, and
-/// `version` the model the run names (only its rule `s1_at_restarts` changes what is checked).
+/// `rules` those of the model the run names.
 pub fn check(
     trace: &[TraceEvent<ComputeMesh>],
     probes: &[Probe],
     end: i64,
-    version: Version,
+    rules: &Rules,
 ) -> Checked {
-    let at_restarts = version.rules().s1_at_restarts;
+    let at_restarts = rules.s1_at_restarts;
     let coordinator = super::COORDINATOR;
     let mut tally = Tally::default();
     let mut inc = Incarnation::default();
@@ -232,6 +246,8 @@ pub fn check(
     let mut open: BTreeMap<NodeId, BTreeSet<u64>> = BTreeMap::new();
     let mut after_cancel: BTreeSet<u64> = BTreeSet::new();
     let mut health_kills = 0u64;
+    // Replicas owed a placement when the coordinator went down, until their service is restored.
+    let mut owed: BTreeSet<(u64, usize)> = BTreeSet::new();
 
     for event in trace {
         let t = match event {
@@ -241,6 +257,9 @@ pub fn check(
         overdue(&mut tally, &mut inc, t);
         match event {
             TraceEvent::Crashed(_, node) => {
+                if rules.service_checks_revised && *node == coordinator {
+                    owed.extend(std::mem::take(&mut inc.dues).into_keys());
+                }
                 for lease in open.remove(node).unwrap_or_default() {
                     if let Some(run) = runs.get_mut(&lease) {
                         run.end = Some((t, "crashed"));
@@ -262,7 +281,9 @@ pub fn check(
                         }
                         started = true;
                         inc = Incarnation::default();
-                        if at_restarts {
+                        if rules.service_checks_revised {
+                            owed.extend(stopped);
+                        } else if at_restarts {
                             // ADR-0054: each replica the restart stopped is one s1 observation and must be placed
                             // again; its deadline starts when a worker with room belongs to this incarnation.
                             for key in stopped {
@@ -278,19 +299,50 @@ pub fn check(
                             }
                         }
                     }
-                    Note::RestoredJob { job, statuses, .. }
-                        if at_restarts && specs.contains_key(job) =>
-                    {
+                    Note::RestoredJob {
+                        job,
+                        statuses,
+                        cancelled: stopped,
+                        ..
+                    } if at_restarts && specs.contains_key(job) => {
+                        if rules.service_checks_revised && !stopped {
+                            // The stop never reached the disk. As for i7, the service runs again; h3 judges whether
+                            // the stop had been acknowledged.
+                            cancelled.remove(job);
+                        }
                         // ADR-0054: a restore never ends a replica of a service that is not cancelled.
                         for (slot, status) in statuses.iter().enumerate() {
                             status_rule(&mut tally, t, node, *job, slot, *status, &cancelled);
+                            if owed.remove(&(*job, slot)) && !cancelled.contains_key(job) {
+                                tally.saw("s1-replicas-stay-up");
+                                inc.dues.insert(
+                                    (*job, slot),
+                                    Due {
+                                        earliest: t,
+                                        deadline: None,
+                                        why: "restart",
+                                    },
+                                );
+                            }
                         }
+                    }
+                    Note::Submitted {
+                        job, service: None, ..
+                    } if rules.service_checks_revised => {
+                        // This batch job may have got the number of a service that a power loss erased.
+                        specs.remove(job);
+                        cancelled.remove(job);
+                        owed.retain(|(j, _)| j != job);
                     }
                     Note::Submitted {
                         job,
                         service: Some(service),
                         ..
                     } => {
+                        if rules.service_checks_revised {
+                            cancelled.remove(job);
+                            owed.retain(|(j, _)| j != job);
+                        }
                         specs.insert(*job, *service);
                         counts.entry(*job).or_default();
                     }
@@ -342,6 +394,45 @@ pub fn check(
                                     );
                                 }
                             }
+                            if due.why == UNDONE && t < due.earliest {
+                                tally.fail(
+                                    "s1-replicas-stay-up",
+                                    t,
+                                    node,
+                                    format!(
+                                        "replica {job}/{slot} is placed again {} ticks before the retry of its failed start record is due at t={}",
+                                        due.earliest - t,
+                                        due.earliest
+                                    ),
+                                );
+                            }
+                        }
+                    }
+                    Note::Unstarted {
+                        job,
+                        slot,
+                        lease,
+                        how,
+                        ..
+                    } => {
+                        inc.release(*lease);
+                        // Nothing is dispatched now: a housekeeping pass dispatches once a restart is due, and at
+                        // the latest this one is, `UNSTARTED_RETRY` from now.
+                        let next_pass = t + UNSTARTED_RETRY + HOUSEKEEPING;
+                        for due in inc.dues.values_mut() {
+                            due.deadline = due.deadline.map(|d| d.max(next_pass));
+                        }
+                        if *how == "retry" && !cancelled.contains_key(job) {
+                            tally.saw("s1-replicas-stay-up");
+                            let earliest = t + UNSTARTED_RETRY;
+                            inc.dues.insert(
+                                (*job, *slot),
+                                Due {
+                                    earliest,
+                                    deadline: Some(earliest + HOUSEKEEPING),
+                                    why: UNDONE,
+                                },
+                            );
                         }
                     }
                     Note::Completed {
@@ -428,7 +519,9 @@ pub fn check(
                         accepted,
                     } => {
                         tally.saw("s4-fenced-reports");
-                        let fenced = inc.registered.contains_key(worker)
+                        let stopped = rules.service_checks_revised && cancelled.contains_key(job);
+                        let fenced = !stopped
+                            && inc.registered.contains_key(worker)
                             && inc.live.get(lease) == Some(&((*job, *slot), *worker));
                         if fenced != *accepted {
                             tally.fail(
@@ -656,11 +749,14 @@ pub fn check(
     let checks = SPECS
         .iter()
         .enumerate()
+        .filter(|(_, spec)| spec.id != "s8-restarts-counted" || rules.restart_contract.is_none())
         .map(|(i, spec)| Check {
             id: spec.id,
             kind: spec.kind,
             title: spec.title,
-            observed_from: if at_restarts && spec.id == "s1-replicas-stay-up" {
+            observed_from: if spec.id == "s1-replicas-stay-up" && rules.start_held {
+                S1_OBSERVED_FROM_HELD.to_vec()
+            } else if spec.id == "s1-replicas-stay-up" && at_restarts {
                 S1_OBSERVED_FROM_M2.to_vec()
             } else {
                 spec.observed_from.to_vec()

@@ -150,7 +150,7 @@ pub fn predict_with(
     };
     let mut overridden = read.clone();
     if let Some(name) = model {
-        overridden.version = model_override(name, read)?;
+        *overridden = mesh::CmScenario::read_as(&opened.text, model_override(name, read)?)?;
     }
     let scenario = &overridden;
     let scenario_sha256 = sha256::hex_digest(opened.text.as_bytes());

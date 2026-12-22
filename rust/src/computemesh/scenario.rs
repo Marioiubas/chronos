@@ -6,8 +6,8 @@ use super::coordinator::CoordinatorNode;
 use super::service_check;
 use super::worker::{Probe, WorkerNode};
 use super::{
-    Body, ComputeMesh, Config, Health, Reading, Rules, Service, Version, COORDINATOR, MAX_REPLICAS,
-    TICKS_PER_SECOND,
+    Body, ComputeMesh, Config, Health, Reading, Rules, Service, Version, COORDINATOR,
+    MAX_BACKOFF_SECS, MAX_REPLICAS, TICKS_PER_SECOND,
 };
 use crate::core::{NodeId, SimTime};
 use crate::digest::sha256;
@@ -43,7 +43,7 @@ const CLUSTER_KEYS: [&str; 9] = [
     "task_ticks",
     "task_fail",
 ];
-/// The one more cluster key of the names with [`Reading::Restarts`] (ADR-0057).
+/// The one more cluster key of the names with [`Rules::rc4_spellings`] (ADR-0057).
 const START_FAILS_UNTIL: &str = "start_fails_until";
 pub const DEFAULT_HORIZON: i64 = 1200;
 const MAX_HORIZON: i64 = 100_000;
@@ -241,6 +241,18 @@ pub struct CmScenario {
 }
 
 impl CmScenario {
+    /// Reads a scenario's text as if it named `version` (`predict model=`). The whole file is read again, because the
+    /// version decides how its services are read, not only the rules they run under (ADR-0064).
+    pub fn read_as(text: &str, version: Version) -> Result<CmScenario> {
+        let mut json = Json::parse(text)?;
+        if let Json::Object(fields) = &mut json {
+            for (_, value) in fields.iter_mut().filter(|(key, _)| key == "model") {
+                *value = Json::Str(version.name().to_string());
+            }
+        }
+        CmScenario::from_json(&json)
+    }
+
     /// Reads the object of a `chronos-scenario/1` file whose model is a ComputeMesh version ([`Version::ALL`]).
     pub fn from_json(json: &Json) -> Result<CmScenario> {
         let Json::Object(fields) = json else {
@@ -555,7 +567,7 @@ fn cluster(json: Option<&Json>, version: Version) -> Result<Config> {
         ));
     };
     let mut keys = CLUSTER_KEYS.to_vec();
-    if version.rules().services == Some(Reading::Restarts) {
+    if version.rules().rc4_spellings() {
         keys.push(START_FAILS_UNTIL);
     }
     for (key, _) in fields {
@@ -662,11 +674,11 @@ fn work(entry: &Json, horizon: i64, version: Version) -> Result<Work> {
         if let Some(service) = service {
             return Ok(Work::Service {
                 at,
-                service: service_of(service, horizon, reading)?,
+                service: service_of(service, horizon, reading, &version.rules())?,
             });
         }
         let exit = exit.expect("one of the two is given");
-        if reading != Reading::Restarts {
+        if !version.rules().rc4_spellings() {
             return argument(format!(
                 "The {} model has no exit entry; a replica's exit is its replica-exit fault",
                 version.name()
@@ -730,7 +742,7 @@ fn service_json(service: &Service) -> Json {
     Json::Object(fields)
 }
 
-fn service_of(json: &Json, horizon: i64, reading: Reading) -> Result<Service> {
+fn service_of(json: &Json, horizon: i64, reading: Reading, rules: &Rules) -> Result<Service> {
     if reading == Reading::Restarts {
         only_keys(json, &["replicas"], "service")?;
         let replicas = ranged(json, "replicas", 1, MAX_REPLICAS as i64)? as u32;
@@ -742,8 +754,10 @@ fn service_of(json: &Json, horizon: i64, reading: Reading) -> Result<Service> {
         "service",
     )?;
     let replicas = ranged(json, "replicas", 1, MAX_REPLICAS as i64)? as u32;
-    // `protocol::ServiceSpec` defaults: a 60 s cap on the restart backoff.
+    // Without a limit, rc.3's rows take 60 s, as recorded, though `protocol::ServiceSpec` says 300 s: their harness
+    // always passes one. A name with the restart contract takes the program's own 300 s, as rc.9's row does.
     let max_backoff_secs = match json.get("max_backoff") {
+        None if rules.rc4_spellings() => MAX_BACKOFF_SECS,
         None => 60,
         Some(_) => ranged(json, "max_backoff", 1, 86_400)? as u64,
     };
@@ -1007,7 +1021,7 @@ pub(crate) fn run_rules(scenario: &CmScenario, rules: Rules) -> Result<CmRun> {
                         Body::ReplicaExit {
                             job: *job,
                             slot: *slot,
-                            reading: Reading::Restarts,
+                            reading: rules.services.unwrap_or(Reading::Restarts),
                         },
                     )?;
                 }
@@ -1032,6 +1046,7 @@ pub(crate) fn run_rules(scenario: &CmScenario, rules: Rules) -> Result<CmRun> {
         scenario.horizon,
         rules.restart_contract.filter(|_| has_service),
         scenario.config.start_fails_until,
+        rules.replica_starts_only,
     );
     let mut limitations = LIMITATIONS.to_vec();
     if has_service && rules.services == Some(Reading::Endpoints) {
@@ -1039,7 +1054,7 @@ pub(crate) fn run_rules(scenario: &CmScenario, rules: Rules) -> Result<CmRun> {
             network.trace(),
             &scenario.probes(),
             scenario.horizon,
-            scenario.version,
+            &rules,
         );
         checked.checks.extend(services.checks);
         if let Json::Object(fields) = &mut checked.measurements {

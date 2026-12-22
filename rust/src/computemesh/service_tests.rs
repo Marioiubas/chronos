@@ -315,6 +315,19 @@ fn file(name: &str) -> CmScenario {
     CmScenario::from_json(&Json::parse(text).unwrap()).unwrap()
 }
 
+/// The same file under rc.9's model revision 2 (ADR-0064), which reads services alike and holds their starts.
+fn file_rc9_m2(name: &str) -> CmScenario {
+    let mut s = file(name);
+    s.version = Version::V1_3_0Rc9M2;
+    s
+}
+
+/// Runs a test's body with the files of rc.3 and again with the same files under rc.9+m2.
+fn under_both(body: impl Fn(fn(&str) -> CmScenario)) {
+    body(file);
+    body(file_rc9_m2);
+}
+
 fn failing(checks: &[Check], kind: &str) -> Vec<&'static str> {
     checks
         .iter()
@@ -388,7 +401,7 @@ fn edited(
 }
 
 fn violations(s: &CmScenario, trace: &[TraceEvent<ComputeMesh>], id: &str) -> Vec<String> {
-    let checked = service_check::check(trace, &s.probes(), s.horizon, s.version);
+    let checked = service_check::check(trace, &s.probes(), s.horizon, &s.version.rules());
     checked
         .checks
         .iter()
@@ -406,225 +419,239 @@ fn keep(t: i64, n: &Note) -> Option<(i64, Note)> {
 
 #[test]
 fn every_service_check_passes_on_the_unchanged_traces() {
-    for (name, _) in FILES {
-        let s = file(name);
-        let trace = edited(&s, keep);
-        for id in [
-            "s1-replicas-stay-up",
-            "s2-restart-backoff",
-            "s3-endpoints-ready",
-            "s4-fenced-reports",
-            "s5-health-kills",
-            "s6-cancel-stops-service",
-        ] {
-            assert!(violations(&s, &trace, id).is_empty(), "{name} {id}");
+    under_both(|file| {
+        for (name, _) in FILES {
+            let s = file(name);
+            let trace = edited(&s, keep);
+            for id in [
+                "s1-replicas-stay-up",
+                "s2-restart-backoff",
+                "s3-endpoints-ready",
+                "s4-fenced-reports",
+                "s5-health-kills",
+                "s6-cancel-stops-service",
+            ] {
+                assert!(violations(&s, &trace, id).is_empty(), "{name} {id}");
+            }
         }
-    }
+    });
 }
 
 #[test]
 fn s1_fails_for_a_replica_that_ends_failed_or_is_not_placed_after_a_loss() {
-    let s = file("replica-crash");
-    let trace = edited(&s, |t, n| match n {
-        Note::Completed { .. } => {
-            let mut n = n.clone();
-            if let Note::Completed { status, .. } = &mut n {
-                *status = Status::Failed;
+    under_both(|file| {
+        let s = file("replica-crash");
+        let trace = edited(&s, |t, n| match n {
+            Note::Completed { .. } => {
+                let mut n = n.clone();
+                if let Note::Completed { status, .. } = &mut n {
+                    *status = Status::Failed;
+                }
+                Some((t, n))
             }
-            Some((t, n))
-        }
-        _ => keep(t, n),
-    });
-    let v = violations(&s, &trace, "s1-replicas-stay-up");
-    assert!(v.iter().any(|m| m.contains("is Failed")), "{v:?}");
+            _ => keep(t, n),
+        });
+        let v = violations(&s, &trace, "s1-replicas-stay-up");
+        assert!(v.iter().any(|m| m.contains("is Failed")), "{v:?}");
 
-    let s = file("replica-worker-kill");
-    let mut lost_at = None;
-    let trace = edited(&s, |t, n| match n {
-        Note::Lost { .. } => {
-            lost_at = Some(t);
-            keep(t, n)
-        }
-        Note::Assigned { .. } if lost_at.is_some() => None,
-        _ => keep(t, n),
+        let s = file("replica-worker-kill");
+        let mut lost_at = None;
+        let trace = edited(&s, |t, n| match n {
+            Note::Lost { .. } => {
+                lost_at = Some(t);
+                keep(t, n)
+            }
+            Note::Assigned { .. } if lost_at.is_some() => None,
+            _ => keep(t, n),
+        });
+        let v = violations(&s, &trace, "s1-replicas-stay-up");
+        assert!(
+            v.iter()
+                .any(|m| m.contains("not placed again") && m.contains("loss")),
+            "{v:?}"
+        );
     });
-    let v = violations(&s, &trace, "s1-replicas-stay-up");
-    assert!(
-        v.iter()
-            .any(|m| m.contains("not placed again") && m.contains("loss")),
-        "{v:?}"
-    );
 }
 
 #[test]
 fn s2_fails_for_a_restart_before_its_backoff_or_none_after_it() {
-    let s = file("replica-crash-loop");
-    let mut exits = 0;
-    let mut exit_at = 0;
-    let trace = edited(&s, |t, n| match n {
-        Note::Completed { .. } => {
-            exits += 1;
-            exit_at = t;
-            keep(t, n)
-        }
-        Note::Assigned { .. } if exits == 3 => {
-            exits += 1;
-            Some((exit_at, n.clone()))
-        }
-        _ => keep(t, n),
-    });
-    let v = violations(&s, &trace, "s2-restart-backoff");
-    assert!(
-        v.iter().any(|m| m.contains("before its restart backoff")),
-        "{v:?}"
-    );
+    under_both(|file| {
+        let s = file("replica-crash-loop");
+        let mut exits = 0;
+        let mut exit_at = 0;
+        let trace = edited(&s, |t, n| match n {
+            Note::Completed { .. } => {
+                exits += 1;
+                exit_at = t;
+                keep(t, n)
+            }
+            Note::Assigned { .. } if exits == 3 => {
+                exits += 1;
+                Some((exit_at, n.clone()))
+            }
+            _ => keep(t, n),
+        });
+        let v = violations(&s, &trace, "s2-restart-backoff");
+        assert!(
+            v.iter().any(|m| m.contains("before its restart backoff")),
+            "{v:?}"
+        );
 
-    // The trace stops after the second exit: no placement follows it.
-    let mut exits = 0;
-    let trace = edited(&s, |t, n| {
-        if exits >= 2 {
-            return None;
-        }
-        if let Note::Completed { .. } = n {
-            exits += 1;
-        }
-        keep(t, n)
+        // The trace stops after the second exit: no placement follows it.
+        let mut exits = 0;
+        let trace = edited(&s, |t, n| {
+            if exits >= 2 {
+                return None;
+            }
+            if let Note::Completed { .. } = n {
+                exits += 1;
+            }
+            keep(t, n)
+        });
+        let v = violations(&s, &trace, "s2-restart-backoff");
+        assert!(
+            v.iter()
+                .any(|m| m.contains("not placed again") && m.contains("exit")),
+            "{v:?}"
+        );
     });
-    let v = violations(&s, &trace, "s2-restart-backoff");
-    assert!(
-        v.iter()
-            .any(|m| m.contains("not placed again") && m.contains("exit")),
-        "{v:?}"
-    );
 }
 
 #[test]
 fn s3_fails_for_endpoints_that_are_not_the_ready_replicas() {
-    let s = file("replica-crash");
-    let trace = edited(&s, |t, n| match n {
-        Note::ServiceView { endpoints, .. } if !endpoints.is_empty() => {
-            let mut n = n.clone();
-            if let Note::ServiceView { endpoints, .. } = &mut n {
-                endpoints.push(999);
+    under_both(|file| {
+        let s = file("replica-crash");
+        let trace = edited(&s, |t, n| match n {
+            Note::ServiceView { endpoints, .. } if !endpoints.is_empty() => {
+                let mut n = n.clone();
+                if let Note::ServiceView { endpoints, .. } = &mut n {
+                    endpoints.push(999);
+                }
+                Some((t, n))
             }
-            Some((t, n))
-        }
-        _ => keep(t, n),
+            _ => keep(t, n),
+        });
+        assert!(!violations(&s, &trace, "s3-endpoints-ready").is_empty());
     });
-    assert!(!violations(&s, &trace, "s3-endpoints-ready").is_empty());
 }
 
 #[test]
 fn s4_fails_when_a_report_gets_past_the_fence_or_is_wrongly_refused() {
-    let s = file("replica-stale-report");
-    let mut flipped = false;
-    let trace = edited(&s, |t, n| match n {
-        Note::ReplicaReported { .. } if !flipped => {
-            flipped = true;
-            let mut n = n.clone();
-            if let Note::ReplicaReported { accepted, .. } = &mut n {
-                *accepted = !*accepted;
+    under_both(|file| {
+        let s = file("replica-stale-report");
+        let mut flipped = false;
+        let trace = edited(&s, |t, n| match n {
+            Note::ReplicaReported { .. } if !flipped => {
+                flipped = true;
+                let mut n = n.clone();
+                if let Note::ReplicaReported { accepted, .. } = &mut n {
+                    *accepted = !*accepted;
+                }
+                Some((t, n))
             }
-            Some((t, n))
-        }
-        _ => keep(t, n),
+            _ => keep(t, n),
+        });
+        let v = violations(&s, &trace, "s4-fenced-reports");
+        assert!(
+            v.iter()
+                .any(|m| m.contains("refused but the fence lets it through")),
+            "{v:?}"
+        );
     });
-    let v = violations(&s, &trace, "s4-fenced-reports");
-    assert!(
-        v.iter()
-            .any(|m| m.contains("refused but the fence lets it through")),
-        "{v:?}"
-    );
 }
 
 #[test]
 fn s5_fails_for_reports_or_kills_the_probes_do_not_give() {
-    let s = file("replica-unhealthy");
-    let mut dropped = false;
-    let trace = edited(&s, |t, n| match n {
-        Note::ReplicaHealth {
-            state: ReplicaState::Unhealthy,
-            ..
-        } if !dropped => {
-            dropped = true;
-            None
-        }
-        _ => keep(t, n),
-    });
-    let v = violations(&s, &trace, "s5-health-kills");
-    assert!(v.iter().any(|m| m.contains("but its probes give")), "{v:?}");
+    under_both(|file| {
+        let s = file("replica-unhealthy");
+        let mut dropped = false;
+        let trace = edited(&s, |t, n| match n {
+            Note::ReplicaHealth {
+                state: ReplicaState::Unhealthy,
+                ..
+            } if !dropped => {
+                dropped = true;
+                None
+            }
+            _ => keep(t, n),
+        });
+        let v = violations(&s, &trace, "s5-health-kills");
+        assert!(v.iter().any(|m| m.contains("but its probes give")), "{v:?}");
 
-    let s = file("replica-crash");
-    let trace = edited(&s, |t, n| match n {
-        Note::TaskEnded {
-            job, slot, lease, ..
-        } => Some((
-            t,
+        let s = file("replica-crash");
+        let trace = edited(&s, |t, n| match n {
             Note::TaskEnded {
-                job: *job,
-                slot: *slot,
-                lease: *lease,
-                how: "unhealthy",
-            },
-        )),
-        _ => keep(t, n),
-    });
-    let v = violations(&s, &trace, "s5-health-kills");
-    assert!(v.iter().any(|m| m.contains("do not call for")), "{v:?}");
+                job, slot, lease, ..
+            } => Some((
+                t,
+                Note::TaskEnded {
+                    job: *job,
+                    slot: *slot,
+                    lease: *lease,
+                    how: "unhealthy",
+                },
+            )),
+            _ => keep(t, n),
+        });
+        let v = violations(&s, &trace, "s5-health-kills");
+        assert!(v.iter().any(|m| m.contains("do not call for")), "{v:?}");
 
-    // A replica whose probes fail past the threshold and that is never killed.
-    let s = file("replica-unhealthy");
-    let trace = edited(&s, |t, n| match n {
-        Note::TaskEnded {
-            how: "unhealthy", ..
-        } => None,
-        _ => keep(t, n),
+        // A replica whose probes fail past the threshold and that is never killed.
+        let s = file("replica-unhealthy");
+        let trace = edited(&s, |t, n| match n {
+            Note::TaskEnded {
+                how: "unhealthy", ..
+            } => None,
+            _ => keep(t, n),
+        });
+        let v = violations(&s, &trace, "s5-health-kills");
+        assert!(v.iter().any(|m| m.contains("probes in a row")), "{v:?}");
     });
-    let v = violations(&s, &trace, "s5-health-kills");
-    assert!(v.iter().any(|m| m.contains("probes in a row")), "{v:?}");
 }
 
 #[test]
 fn s6_fails_for_a_stopped_service_that_keeps_a_replica_or_its_endpoints() {
-    let s = file("service-stop");
-    let trace = edited(&s, |t, n| match n {
-        Note::TaskEnded { how: "aborted", .. } => None,
-        _ => keep(t, n),
-    });
-    let v = violations(&s, &trace, "s6-cancel-stops-service");
-    assert!(
-        v.iter().any(|m| m.contains("still run at the end")),
-        "{v:?}"
-    );
+    under_both(|file| {
+        let s = file("service-stop");
+        let trace = edited(&s, |t, n| match n {
+            Note::TaskEnded { how: "aborted", .. } => None,
+            _ => keep(t, n),
+        });
+        let v = violations(&s, &trace, "s6-cancel-stops-service");
+        assert!(
+            v.iter().any(|m| m.contains("still run at the end")),
+            "{v:?}"
+        );
 
-    let mut cancelled = false;
-    let trace = edited(&s, |t, n| match n {
-        Note::Cancelled { .. } => {
-            cancelled = true;
-            keep(t, n)
-        }
-        Note::ServiceView {
-            job,
-            replicas,
-            restarts,
-            ..
-        } if cancelled => Some((
-            t,
+        let mut cancelled = false;
+        let trace = edited(&s, |t, n| match n {
+            Note::Cancelled { .. } => {
+                cancelled = true;
+                keep(t, n)
+            }
             Note::ServiceView {
-                job: *job,
-                replicas: *replicas,
-                ready: 1,
-                restarts: *restarts,
-                endpoints: vec![7],
-            },
-        )),
-        _ => keep(t, n),
+                job,
+                replicas,
+                restarts,
+                ..
+            } if cancelled => Some((
+                t,
+                Note::ServiceView {
+                    job: *job,
+                    replicas: *replicas,
+                    ready: 1,
+                    restarts: *restarts,
+                    endpoints: vec![7],
+                },
+            )),
+            _ => keep(t, n),
+        });
+        let v = violations(&s, &trace, "s6-cancel-stops-service");
+        assert!(
+            v.iter().any(|m| m.contains("still shows endpoints")),
+            "{v:?}"
+        );
     });
-    let v = violations(&s, &trace, "s6-cancel-stops-service");
-    assert!(
-        v.iter().any(|m| m.contains("still shows endpoints")),
-        "{v:?}"
-    );
 }
 
 #[test]
@@ -814,7 +841,7 @@ fn m2_s1_waits_for_a_worker_before_it_judges_a_placement() {
     let trace = after_restart(&m2, |n| {
         matches!(n, Note::Assigned { .. } | Note::WorkerAdded { .. })
     });
-    let checked = service_check::check(&trace, &m2.probes(), m2.horizon, m2.version);
+    let checked = service_check::check(&trace, &m2.probes(), m2.horizon, &m2.version.rules());
     let s1 = s1(&checked.checks);
     assert_eq!(
         s1.observations, 2,

@@ -581,7 +581,7 @@ impl CoordinatorNode {
         let mut done = Vec::new();
         let mut released = false;
         for a in assigns {
-            if committed && self.up().sched.running(a.worker, a.lease) {
+            if committed && self.up().sched.may_start(a.worker, a.lease) {
                 ctx.observe(Note::AssignSent {
                     job: a.job,
                     slot: a.slot,

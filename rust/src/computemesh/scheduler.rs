@@ -361,6 +361,22 @@ impl Scheduler {
             .is_some_and(|w| w.inflight.values().any(|&l| l == lease))
     }
 
+    /// May the held `Assign` of `lease` on `worker` be sent? ComputeMesh's `running_lease`: the lease is in flight there
+    /// and its task is still running. Rules without `held_start_rechecked` leave out the second condition.
+    pub fn may_start(&self, worker: u64, lease: u64) -> bool {
+        self.workers.get(&worker).is_some_and(|w| {
+            w.inflight.iter().any(|(&(job, slot), &l)| {
+                l == lease
+                    && (!self.rules.held_start_rechecked
+                        || self
+                            .jobs
+                            .get(&job)
+                            .and_then(|j| j.tasks.get(slot))
+                            .is_some_and(|t| t.status == Status::Running))
+            })
+        })
+    }
+
     /// `reserve_job`: an id for a submission that is created only once its commit succeeds.
     pub fn reserve_job(&mut self) -> u64 {
         let id = self.next_job;

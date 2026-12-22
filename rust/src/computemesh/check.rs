@@ -106,13 +106,14 @@ struct Incarnation {
 /// Checks one run's trace; `downs` says how each crash in the trace happened, `end` is the run's last tick, and
 /// `contract` names the documented `restarts` contract, given when the scenario starts a service (its check is
 /// then part of every run, including one whose service was never submitted). `failing_until` is the scenario's
-/// `start_fails_until`.
+/// `start_fails_until`; `replica_starts_only` is the version's rule of that name.
 pub fn check(
     trace: &[TraceEvent<ComputeMesh>],
     downs: &BTreeMap<(i64, NodeId), Down>,
     end: i64,
     contract: Option<RestartContract>,
     failing_until: i64,
+    replica_starts_only: bool,
 ) -> Checked {
     let mut tally = Tally::default();
     let mut inc = Incarnation::default();
@@ -199,14 +200,16 @@ pub fn check(
                 let node = *node;
                 // What the restart contracts count as a replica's start. A job id is a service's once a service had it: when
                 // a power loss takes the service and a batch job gets its id, that job's starts count too. The rc.4 to rc.9
-                // reports were recorded so, and ADR-0063 changes none of them.
+                // reports were recorded so, and ADR-0063 changes none of them; `replica_starts_only` (rc.9+m2) corrects it.
                 let replica_start = match note {
                     Note::ReplicaStarted {
                         job, slot, lease, ..
                     } => Some(((*job, *slot), *lease)),
                     Note::TaskStarted {
                         job, slot, lease, ..
-                    } if services.contains(job) => Some(((*job, *slot), *lease)),
+                    } if services.contains(job) && !replica_starts_only => {
+                        Some(((*job, *slot), *lease))
+                    }
                     _ => None,
                 };
                 if let Some(((job, slot), lease)) = replica_start {
@@ -231,6 +234,20 @@ pub fn check(
                             restarts_failing = restarts_failing.max(*restarts as u64);
                         }
                         views.insert(*job, (t, *restarts, *running, *replicas));
+                    }
+                    // The same view as rc.9+m2 words it. Its contract judges a service whatever its replicas do, so how many
+                    // of them run is not read.
+                    Note::ServiceView {
+                        job,
+                        replicas,
+                        restarts,
+                        ..
+                    } => {
+                        if t < failing_until {
+                            restarts_failing = restarts_failing.max(*restarts as u64);
+                        }
+                        let all = *replicas as usize;
+                        views.insert(*job, (t, *restarts, all, all));
                     }
                     Note::AssignSent {
                         job, slot, lease, ..

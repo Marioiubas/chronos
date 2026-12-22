@@ -1,7 +1,7 @@
 ---
 title: "ADR-0064 — The service checks s1 to s6 for ComputeMesh 1.3.0-rc.9 (model revision 2)"
 type: adr
-status: open
+status: accepted
 created: 2026-12-22
 updated: 2026-12-22
 tags: [chronos]
@@ -9,8 +9,10 @@ tags: [chronos]
 
 # ADR-0064 — The service checks s1 to s6 for ComputeMesh 1.3.0-rc.9 (model revision 2)
 
-**Status: proposed.** No model code has changed. The owner asked for this draft with
-"Draft the rc.9 checks ADR". Two questions for the owner are at the end.
+**Status: accepted 2026-12-22** by the owner, with both recommended answers: the real runs
+of s1 to s6 go to ComputeMesh 1.3.0 final once it is frozen as a candidate, under its own
+pin and ADR, and s8 is left out under the new name. C1 is built ([below](#c1-as-built)).
+C2 is next. C3 is not authorized yet.
 
 ## Context
 
@@ -76,7 +78,7 @@ same verdict counts.
 | A held start is sent only if the task is still running | no (error 1) | yes |
 | Only a replica's own starts count, not those of a batch job that got its id | no | yes |
 
-The fourth and fifth are new rules in the table. The fifth is the flaw found in
+The fourth and fifth are new rules in the table (C1 added a third, for the checks). The fifth is the flaw found in
 [EXP-0066](../06-experiments/EXP-0066-one-model-same-outputs.md); it was not part of the
 trial.
 
@@ -126,6 +128,62 @@ trial.
 C1 and C2 each end with `cargo test --release`, `clippy`, `fmt` and Java `verify`. The
 Java project and its fixtures are not touched.
 
+### C1 as built
+
+The random scenarios of §4 found more than the trial had. All of it applies under the new
+name only; every earlier name keeps its rules.
+
+**Corrections beyond the six above:**
+
+| Found | What `rc.9+m2` does |
+|---|---|
+| s1 and s2 expected a restart from a coordinator that was down | Restarts are owed again once the service is restored |
+| They expected one for a service that a power loss erased | None is owed |
+| They allowed one housekeeping pass after an undone start. rc.9 waits for the retry (1 s) first | One second more |
+| s6 held a service to a stop that a restart did not find on disk | The stop no longer counts, as for i7. h3 judges whether it had been acknowledged |
+| A batch job that got a lost service's number was judged as that service | It is not |
+| A service without `max_backoff` got the 60 s of the rc.3 rows. rc.9's default is 300 s | 300 s |
+
+The first five are one rule in the table, `service_checks_revised`, together with the s4
+correction. The table therefore gained three rules, not two. rc.3's harness always passes a
+backoff limit, so the 60 s affected no recorded run.
+
+**Finding C1-1, a possible ComputeMesh defect.** When a stop fails to commit, rc.9 answers
+`accepted but not persisted` and documents that the stop "does not survive a restart". But
+the replica it stopped is then saved as `Cancelled` on its own (`coordinator.rs`,
+`Unstarted::Released` and `persist::task_op`). After a restart the service runs again
+without that replica, and nothing ever starts it. Batch tasks can end up the same way.
+
+- s1 fails on it, as it should. A test keeps a scenario of four events that shows it.
+- The evidence is a simulated run and reading the source of rc.9 and of `95f7339`. **No real
+  run has shown it.** It needs a failing disk at the moment of the stop.
+- It is not reported to ComputeMesh yet, and no regression contract exists for it.
+
+**Open question about `restarts`.** A worker cannot start a replica, and the coordinator
+crashes, or the worker is lost, before the coordinator hears of it. The restart counts one
+although nothing started. rc.9 documents an overcount of one for a crash before the start,
+and none for a start that failed. `s3c` reports this case under rc.9 and rc.9+m2 alike. The
+bound was not widened, because the document does not clearly allow it.
+
+**Results** (simulated; no new real run):
+
+- The 718 baseline outputs match byte for byte.
+- 1,496 random scenarios ran under both names. 1,480 gave the same shared checks and
+  measurements. In the other 16 a service was stopped while its start was held, which is
+  error 1. These runs had no jitter or message loss, and no forced exits beside batch jobs,
+  because those make the two names draw different random numbers.
+- In those runs and the health scenarios run beside them, 19 failed a check: 3 are C1-1. The
+  other 16 are `s3c`: the open question above, or start records lost in a power loss (a
+  known limit). 14 of them fail the same way under rc.9; the other 2 are health scenarios that
+  rc.9's name cannot express.
+- 398 random runs of the earlier names gave the same files as the builds before C1.
+- Each of the 14 corrections was undone in turn in a scratch copy, and each time a test
+  failed. Each of s1 to s6 also fails when its rule is broken under the new name.
+- Compared with the 240 recorded real rc.9 runs, the verdicts are those of rc.9's own
+  predictions: 1,900 `agree`, none differ. s1 to s6 are `not_observable` in all of them.
+- The twelve rc.9 service files, 20 seeds each, give rc.9's outcomes, shared checks and
+  shared measurements.
+
 ## What this does not show
 
 - **No real run has tested s1 to s6 on rc.9.** The rc.9 harness (ComputeMesh draft PR
@@ -156,9 +214,9 @@ Java project and its fixtures are not touched.
 - One name covers what both readings covered, for the newest version with real runs.
 - Error 1 shows a limit of the baseline: it proves nothing changed, not that the model
   is right. The new check found it within one new scenario.
-- The table gains two rules and one row, and the model one more name to keep.
+- The table gains three rules and one row, and the model one more name to keep.
 
-## Questions for the owner
+## Questions for the owner (both answered as recommended, 2026-12-22)
 
 1. **Where should the real runs of s1 to s6 (C3) go?** Recommended: 1.3.0 final, once it
    is frozen as a candidate, with its own pin and ADR. A new campaign on rc.9 would
@@ -166,5 +224,5 @@ Java project and its fixtures are not touched.
 2. **May s8 be left out under the new name?** Recommended: yes, because `s3c` judges
    the documented rule.
 
-Accepting this ADR would authorize C1 and C2 in Chronos only. It would authorize no
+Accepting this ADR authorizes C1 and C2 in Chronos only. It authorizes no
 ComputeMesh change, no real run, and no change to any acceptance record or pin.
