@@ -1,10 +1,15 @@
-//! ADR-0065 C3a: nineteen of the 23 scenarios of `differential/1.3.0/` are earlier files under a new name, and predict
+//! ADR-0065 C3a: the committed predictions of EXP-0068 are what this build predicts, byte for byte. They were committed
+//! before any real run of ComputeMesh 1.3.0, so a change here would move a prediction after the fact: a new model name
+//! is needed instead. The evidence manifests name the build and are not compared.
+//!
+//! Nineteen of the 23 scenarios of `differential/1.3.0/` are earlier files under a new name, and predict
 //! under it exactly what EXP-0067 predicted for them under rc.9+m2. A difference would mean that the new name's rules
 //! are not rc.9+m2's.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+const COMMITTED: &str = "docs/06-experiments/data/exp-0068/predictions";
 /// EXP-0067's predictions, committed before any real run.
 const RC9_M2: &str = "docs/06-experiments/data/exp-0067/predictions";
 
@@ -44,6 +49,17 @@ fn predictions(out: &str) -> Vec<(String, String)> {
         all.extend(second.join().unwrap());
         all
     })
+}
+
+#[test]
+fn the_23_committed_predictions() {
+    for (name, now) in predictions("1.3.0") {
+        let file = root()
+            .join(COMMITTED)
+            .join(format!("{name}-prediction.json"));
+        let committed = std::fs::read_to_string(file).unwrap();
+        assert!(committed == now, "{name} is not what was committed");
+    }
 }
 
 #[test]

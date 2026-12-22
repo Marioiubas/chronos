@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "replica-crash-loop",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "replica-crash-loop.json",
+      "bytes": 582,
+      "sha256": "3f05717288b4600700e51351d216664c01d05d5ba8a0e4853c8c0824b46514e4",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"replica-crash-loop\",\n  \"model\": \"computemesh-1.3.0\",\n  \"scenario\": \"replica-exits-at-once\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 2},\n  \"horizon\": 600,\n  \"workload\": [{\"at\": 5, \"service\": {\"replicas\": 1, \"max_backoff\": 30, \"run_ticks\": 2}}],\n  \"faults\": [],\n  \"description\": \"ADR-0053 \\u00a74.4, s2: one replica whose command exits 1 at once; each quick exit doubles the wait, 1 s, 2 s, 4 s, \\u2026 up to max_backoff 30 s. Real counterpart (E5): a replica command that exits 1.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "519050ae70329b02c11b7680073347dd20ff151fd2371b0d98e3aecfee3cfa71",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "replica-crash-loop-prediction.json",
+        "kind": "prediction",
+        "sha256": "a35a9e3a62985501a31f9aa75d12ec0eb4066b0c1477c9d6aefd3dc17df6ab09",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "1acfb34547b8e9850d1caabfeab35e0f0e4d68b527b9bbfeab5a0f9e49401833",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "4dc345e8b560c945c32af2c3d123669d0088ac60",
+    "tree": "clean",
+    "sources": "c9f056a3f088a99fbae33670814eaf61bcfe5698fb0e44270c6231c8df0eeec5",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "replica-crash-loop-prediction.json",
+      "bytes": 6473,
+      "sha256": "a35a9e3a62985501a31f9aa75d12ec0eb4066b0c1477c9d6aefd3dc17df6ab09"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "565fc44a7bb2687ecaf4a31dda1a08b5a423f1f485c4e501440096138af16a79",
+    "execution_sha256": "ad4db11817c75759fd97bc92707fff4fc9f002b3d454e6611da7b0e54e276329",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

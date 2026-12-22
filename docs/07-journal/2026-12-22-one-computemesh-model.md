@@ -61,9 +61,20 @@ tags: [chronos]
 - A scenario with random commit failures allows almost any result, so a real run of it would prove
   nothing. A failure at a known time would.
 
+## C3a: predictions for ComputeMesh 1.3.0
+
+- The owner accepted ADR-0065. The model has the name `computemesh-1.3.0` and a disk that can be held; 23
+  predictions are committed before any real run
+  ([EXP-0068](../06-experiments/EXP-0068-computemesh-1.3.0-predictions.md)).
+- The first idea for `service-stop-while-held` could not have been run for real: two commits that are a tick apart in
+  the model are milliseconds apart on a machine. The worker now joins after the disk is held.
+- I expected s2 to be tested when the coordinator restarts after an unhealthy kill. It is not: the
+  new coordinator has forgotten the backoff. The test corrected the description.
+- Five ways of breaking the held disk were tried in a scratch copy, and the tests caught each.
+
 ## Next
 
-C3, real runs of s1 to s6, waits for the owner's answers in ADR-0065. ComputeMesh 1.3.0 final came out today. The independent review of the rc.9 model
+C3b, the harness as a draft pull request in ComputeMesh, then the real runs. The independent review of the rc.9 model
 and harness is still open.
 
 ## Student explain-back

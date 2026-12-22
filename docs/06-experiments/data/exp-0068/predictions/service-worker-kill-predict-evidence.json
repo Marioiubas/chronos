@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-worker-kill",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-worker-kill.json",
+      "bytes": 681,
+      "sha256": "9390afbd70a691795ce3817c099d020002b4f42b61ccbbddd1c6379098f2a030",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-worker-kill\",\n  \"model\": \"computemesh-1.3.0\",\n  \"scenario\": \"replica-worker-kill\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 1},\n  \"horizon\": 400,\n  \"workload\": [{\"at\": 5, \"service\": {\"replicas\": 1}}],\n  \"faults\": [\n    {\"at\": 60, \"kind\": \"crash\", \"node\": \"n2\"}\n  ],\n  \"description\": \"ADR-0054 F2, service recovery and worker loss: the worker running the one replica is killed and not restarted; the replica starts on the other worker. The killed worker's replica keeps running as an orphan (services.md, rc.4). Real counterpart (F3): SIGKILL of that cmesh worker process.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "afc27fa7b3d48088fc2c04cedbaa377aebdbbb833725ef56b603b07d36299033",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-worker-kill-prediction.json",
+        "kind": "prediction",
+        "sha256": "0dc1d98b74a4d8aa584c6a72db42d08b22953c1595e8e0927d0dddd7fc0c0f05",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "14cd8415587d1aefb52005cbdbcfe7f530c51a7404a28f37763ae38815bfa934",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "4dc345e8b560c945c32af2c3d123669d0088ac60",
+    "tree": "clean",
+    "sources": "c9f056a3f088a99fbae33670814eaf61bcfe5698fb0e44270c6231c8df0eeec5",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-worker-kill-prediction.json",
+      "bytes": 6491,
+      "sha256": "0dc1d98b74a4d8aa584c6a72db42d08b22953c1595e8e0927d0dddd7fc0c0f05"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "565fc44a7bb2687ecaf4a31dda1a08b5a423f1f485c4e501440096138af16a79",
+    "execution_sha256": "d2e19f72adcdcf5215e74169f392fa93ef7f130023f8bda446648a2ee5e95899",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-worker-kill-before-start",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-worker-kill-before-start.json",
+      "bytes": 889,
+      "sha256": "d056c29651350e15b9fb573feea9a19078c704ff62c4d8b9bb2dc58a398ee0de",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-worker-kill-before-start\",\n  \"model\": \"computemesh-1.3.0\",\n  \"scenario\": \"cm13-04-bound\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 1, \"commit\": 20},\n  \"horizon\": 400,\n  \"workload\": [{\"at\": 5, \"service\": {\"replicas\": 1}}],\n  \"faults\": [\n    {\"at\": 46, \"kind\": \"crash\", \"node\": \"n2\"}\n  ],\n  \"description\": \"ADR-0055, the upper side of the owner's bound: one replica on two workers of one slot; the replica's start record commits (a 5 s commit window), its Assign is sent, and the worker it was sent to is killed before it can start the process, then not restarted. The lost worker counts a restart for a replica that never ran (k = 1), which rc.5's docs allow. Real counterpart (rc.5 harness): SIGKILL of that cmesh worker between the start record's commit and the replica's spawn.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "54e402ae2b80680cd7978626cff816266f5eee11a097684ede9c70e3949dfd03",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-worker-kill-before-start-prediction.json",
+        "kind": "prediction",
+        "sha256": "a7d21ed28f307dd772c8e7f5b8f74f2b543c4f43ccf64bc0f77e2117c5721d55",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "55b087add646eb288a520f7acb76a10c81d71a40af3b7339d001c54e9e5bd94c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "4dc345e8b560c945c32af2c3d123669d0088ac60",
+    "tree": "clean",
+    "sources": "c9f056a3f088a99fbae33670814eaf61bcfe5698fb0e44270c6231c8df0eeec5",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-worker-kill-before-start-prediction.json",
+      "bytes": 6509,
+      "sha256": "a7d21ed28f307dd772c8e7f5b8f74f2b543c4f43ccf64bc0f77e2117c5721d55"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "565fc44a7bb2687ecaf4a31dda1a08b5a423f1f485c4e501440096138af16a79",
+    "execution_sha256": "6082add963be8f3a2663be77851fbf619854d23767aa337fda8eeda3b9530209",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

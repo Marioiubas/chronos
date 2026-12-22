@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-stop-while-held",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-stop-while-held.json",
+      "bytes": 934,
+      "sha256": "c797dce965ba162eee74987a96e6a8def6943321725e683f1c9f027499b97dfb",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-stop-while-held\",\n  \"model\": \"computemesh-1.3.0\",\n  \"scenario\": \"stop-before-the-start-record-commits\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 1, \"slots\": 2},\n  \"horizon\": 400,\n  \"workload\": [{\"at\": 5, \"service\": {\"replicas\": 1, \"health\": {\"interval\": 1, \"threshold\": 3, \"start_period\": 2}}}, {\"at\": 20, \"cancel\": 1}],\n  \"faults\": [{\"at\": 1, \"kind\": \"crash\", \"node\": \"n2\"}, {\"at\": 10, \"kind\": \"commit-hold\"}, {\"at\": 13, \"kind\": \"recover\", \"node\": \"n2\"}, {\"at\": 24, \"kind\": \"commit-release\"}],\n  \"description\": \"ADR-0065, s6 and s3c: worker n2 is down when the service is submitted and joins at t=13, while the disk is held (t=10 to t=24, 3.5 s, within one 5 s attempt). The only replica is dispatched and its Assign waits for its start record; the service is stopped at t=20. The start is undone, nothing ever runs, and restarts is 0.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "ec21cd913a383fd646278ff570d4380defde7699040570e626e87a4f5b8da8bc",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-stop-while-held-prediction.json",
+        "kind": "prediction",
+        "sha256": "c9c18d2fc9a8387e1fd5ff794acbb806b761e67b7652a35aa02dc5d2e13c8bff",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "82a417ce4743fa562dd9138fd574d4ddafe0f252db6d3ae7619103eaf9806c8f",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "4dc345e8b560c945c32af2c3d123669d0088ac60",
+    "tree": "clean",
+    "sources": "c9f056a3f088a99fbae33670814eaf61bcfe5698fb0e44270c6231c8df0eeec5",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-stop-while-held-prediction.json",
+      "bytes": 6499,
+      "sha256": "c9c18d2fc9a8387e1fd5ff794acbb806b761e67b7652a35aa02dc5d2e13c8bff"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "565fc44a7bb2687ecaf4a31dda1a08b5a423f1f485c4e501440096138af16a79",
+    "execution_sha256": "c3c1a362b512dad96de6e0e622ed05dfe6299795fec97f522cf1a6855aacd44a",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

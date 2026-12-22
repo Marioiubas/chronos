@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "replica-stale-report",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "replica-stale-report.json",
+      "bytes": 965,
+      "sha256": "05e379cd0e74684d5fae115e68109c7d722e20b6c9d054c718f45401ec0bdd1c",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"replica-stale-report\",\n  \"model\": \"computemesh-1.3.0\",\n  \"scenario\": \"worker-partition-past-eviction\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 2},\n  \"horizon\": 700,\n  \"workload\": [{\"at\": 5, \"service\": {\"replicas\": 2, \"health\": {\"interval\": 1, \"threshold\": 3, \"start_period\": 2}}}],\n  \"faults\": [{\"at\": 100, \"kind\": \"partition\", \"side\": [\"n2\"]}, {\"at\": 130, \"kind\": \"health-fail\", \"job\": 1, \"slot\": 0}, {\"at\": 135, \"kind\": \"health-fail\", \"job\": 1, \"slot\": 1}, {\"at\": 170, \"kind\": \"heal\"}, {\"at\": 300, \"kind\": \"health-pass\", \"job\": 1, \"slot\": 0}, {\"at\": 300, \"kind\": \"health-pass\", \"job\": 1, \"slot\": 1}],\n  \"description\": \"ADR-0053 \\u00a74.4, s3 and s4: two replicas with health checks; worker n2 is cut off at t=100, past the eviction, while probes fail and its reports cannot be delivered; heal at t=170. Real counterpart (E5): the relay, or SIGSTOP and SIGCONT.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "81bb89737a628ae19f2a216789e9f7d9de846a3e10a2e309fc87387a7004de26",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "replica-stale-report-prediction.json",
+        "kind": "prediction",
+        "sha256": "b451f050678dd25dbeee0dfb36b3805bba7dafee80594d88af76b62c8e5d0856",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "e4a45bc32460e84ae047e02dc36339b05635d472aed389098614ec42cc04e496",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "4dc345e8b560c945c32af2c3d123669d0088ac60",
+    "tree": "clean",
+    "sources": "c9f056a3f088a99fbae33670814eaf61bcfe5698fb0e44270c6231c8df0eeec5",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "replica-stale-report-prediction.json",
+      "bytes": 6484,
+      "sha256": "b451f050678dd25dbeee0dfb36b3805bba7dafee80594d88af76b62c8e5d0856"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "565fc44a7bb2687ecaf4a31dda1a08b5a423f1f485c4e501440096138af16a79",
+    "execution_sha256": "656b356959d990518d1f19e6812ccdc4e06823b45c07fe3cf395b962fad99df8",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -115,7 +115,10 @@ tags: [chronos]
     ([ADR-0064](../05-decisions/0064-computemesh-rc9-service-checks.md), C1 and C2,
     [EXP-0067](../06-experiments/EXP-0067-computemesh-rc9-m2-predictions.md)); no real run has
     tested them on rc.9. [ADR-0065](../05-decisions/0065-computemesh-1.3.0-service-campaign.md)
-    proposes those runs on 1.3.0.
+    (accepted) plans those runs on the released 1.3.0. Its predictions, under
+    `computemesh-1.3.0`, are committed
+    ([EXP-0068](../06-experiments/EXP-0068-computemesh-1.3.0-predictions.md)); the runs are still
+    to come.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,

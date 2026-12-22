@@ -9,7 +9,17 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-22, ADR-0065 proposed: real runs on ComputeMesh 1.3.0)
+## Latest (2026-12-22, ADR-0065 accepted, C3a done: predictions for ComputeMesh 1.3.0)
+
+The owner accepted [ADR-0065](../05-decisions/0065-computemesh-1.3.0-service-campaign.md) with all five recommended
+answers. C3a is built: the name `computemesh-1.3.0` (`95f7339`), a held disk in the model, and 23 service
+scenarios in `rust/differential/1.3.0/`. Their predictions are committed before any real run
+([EXP-0068](../06-experiments/EXP-0068-computemesh-1.3.0-predictions.md)). s1 is predicted to fail in one, the
+scenario for finding C1-1. Next is C3b: the harness, as a new draft pull request in ComputeMesh from
+`candidate/1.3.0`. It must read the failed commit of `replica-unhealthy-commit-held` from the log, because
+the prediction is the same without it.
+
+## Earlier (2026-12-22, ADR-0065 proposed: real runs on ComputeMesh 1.3.0)
 
 [ADR-0065](../05-decisions/0065-computemesh-1.3.0-service-campaign.md) proposes C3: s1 to s6 on the released
 1.3.0 (`95f7339`), with a new pin, a held disk in the model, 23 service scenarios and a new draft harness in

@@ -1,7 +1,7 @@
 ---
 title: "ADR-0065 — Real runs of the service checks on ComputeMesh 1.3.0"
 type: adr
-status: proposed
+status: accepted
 created: 2026-12-22
 updated: 2026-12-22
 tags: [chronos]
@@ -9,9 +9,10 @@ tags: [chronos]
 
 # ADR-0065 — Real runs of the service checks on ComputeMesh 1.3.0
 
-**Status: proposed 2026-12-22.** This is step C3 of
-[ADR-0064](0064-computemesh-rc9-service-checks.md). Nothing here is built or run. The owner's
-answers to the [questions](#questions-for-the-owner) decide what starts.
+**Status: accepted 2026-12-22**, with the recommended answer to each of the five
+[questions](#questions-for-the-owner). This is step C3 of
+[ADR-0064](0064-computemesh-rc9-service-checks.md). C3a, the Chronos part, is
+[built](#c3a-as-built). No real run has been made yet.
 
 ## Context
 
@@ -60,7 +61,7 @@ No new real run was made.
    saves it as `Cancelled`. In simulation, with 40% of commits failing, this happened in 4 of 40 seeds: the service came
    back after a restart with a replica that nothing starts.
 
-## Decision (proposed)
+## Decision
 
 ### 1. The pin
 
@@ -142,6 +143,27 @@ real defect. The next step would be a drafted regression contract, reviewed by C
 maintainer and independently. Whether and how to report it stays the owner's decision. If the
 real run passes s1, the model is wrong (kind 1).
 
+## C3a as built
+
+- **The name** `computemesh-1.3.0` has rc.9+m2's rules plus one, `disk_holds`, which lets a
+  scenario hold the disk. Every earlier name refuses the two new faults in the words it always
+  used, and all 718 baseline outputs are unchanged.
+- **The held disk** (`rust/src/computemesh/coordinator.rs`): the persister takes a group and
+  waits up to 20 ticks. If that fails, each batch is tried alone, one after the other, for up to
+  20 ticks each. A batch queued meanwhile waits for the next group. Every hold needs a release.
+  A coordinator that starts or loses power while its disk is held is refused, because what
+  ComputeMesh does then is not modeled.
+- **One change to a scenario.** `service-stop-while-held` cannot simply hold the disk after the
+  service is submitted: on a real machine the submission and the first start record commit
+  within milliseconds. So its worker joins only once the disk is held, as in PR #32's harness.
+  The disk is held for 3.5 s, and the start record waits a little over 2 s of it.
+- **Predictions:** 23, committed before any real run
+  ([EXP-0068](../06-experiments/EXP-0068-computemesh-1.3.0-predictions.md)). Nineteen equal
+  EXP-0067's. s1 fails only in `service-stop-not-saved`.
+- **For C3b:** the prediction of `replica-unhealthy-commit-held` is the same whether or not its
+  commit fails, so the harness must find the failure in ComputeMesh's log, or call the run
+  inconclusive.
+
 ## What this would not show
 
 - One host per run, ten runs per scenario. Agreement is evidence for those schedules, not proof.
@@ -168,6 +190,8 @@ real run passes s1, the model is wrong (kind 1).
 
 ## Questions for the owner
 
+The owner accepted on 2026-12-22 and asked for C3a to start. All five recommended answers apply.
+
 1. **May C3a and C3b start?** Recommended: yes. This allows one new branch and one draft pull
    request in ComputeMesh, holding only the harness and its CI workflow.
 2. **May the model get the held disk, and may `replica-unhealthy-commit-held` replace the random
@@ -178,7 +202,7 @@ real run passes s1, the model is wrong (kind 1).
    machine for a few hours.
 5. **Is "no sweep" right for the race?** Recommended: yes.
 
-Accepting this ADR would authorize the steps chosen above and nothing else: no change to
+Accepting this ADR authorizes the steps chosen above and nothing else: no change to
 ComputeMesh's source, no merge, and no change to any acceptance record or pin.
 
 ## AI assistance

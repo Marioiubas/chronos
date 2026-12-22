@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "replica-crash",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "replica-crash.json",
+      "bytes": 603,
+      "sha256": "3b843f0bbfe87041aefab0a07a1ddd840759802e829dace841d3ff17ed6ed874",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"replica-crash\",\n  \"model\": \"computemesh-1.3.0\",\n  \"scenario\": \"replica-process-exits\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 2},\n  \"horizon\": 600,\n  \"workload\": [{\"at\": 5, \"service\": {\"replicas\": 2}}],\n  \"faults\": [{\"at\": 100, \"kind\": \"replica-exit\", \"job\": 1, \"slot\": 0}],\n  \"description\": \"ADR-0053 \\u00a74.4, s1 and s2: a service of two replicas; replica 0's process dies at t=100 and is placed again after a 1 s backoff with a new lease. Real counterpart (E5): kill -9 of the replica's process.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "064ee3b3d32bd463eea8fcf6e347e7f66e32e234f9d08f2c98d1bb4944fa423e",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "replica-crash-prediction.json",
+        "kind": "prediction",
+        "sha256": "a37486679311cc2316f0de42fc3f5c5ea130de80bbb0442b7d79aaa1c39a19ad",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "00e223bd1fcec8b5f45493c1c184c155198a53535d72188f1de13d5baa8adaad",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "4dc345e8b560c945c32af2c3d123669d0088ac60",
+    "tree": "clean",
+    "sources": "c9f056a3f088a99fbae33670814eaf61bcfe5698fb0e44270c6231c8df0eeec5",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "replica-crash-prediction.json",
+      "bytes": 6464,
+      "sha256": "a37486679311cc2316f0de42fc3f5c5ea130de80bbb0442b7d79aaa1c39a19ad"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "565fc44a7bb2687ecaf4a31dda1a08b5a423f1f485c4e501440096138af16a79",
+    "execution_sha256": "126e7b94c1022d948b86db5dcd55b05d5e76220c78e8c7e32e47e475c71ddbcc",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

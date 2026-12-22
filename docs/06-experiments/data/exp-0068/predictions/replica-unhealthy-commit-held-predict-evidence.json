@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "replica-unhealthy-commit-held",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "replica-unhealthy-commit-held.json",
+      "bytes": 1018,
+      "sha256": "e857bcb9ece78c61ea15831b83405691eb95aec4aa9799762f6000108cd0645d",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"replica-unhealthy-commit-held\",\n  \"model\": \"computemesh-1.3.0\",\n  \"scenario\": \"a-restart-whose-start-record-is-not-saved\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 2},\n  \"horizon\": 400,\n  \"workload\": [{\"at\": 5, \"service\": {\"replicas\": 1, \"health\": {\"interval\": 1, \"threshold\": 3, \"start_period\": 2}}}],\n  \"faults\": [{\"at\": 100, \"kind\": \"health-fail\", \"job\": 1, \"slot\": 0}, {\"at\": 114, \"kind\": \"commit-hold\"}, {\"at\": 150, \"kind\": \"health-pass\", \"job\": 1, \"slot\": 0}, {\"at\": 168, \"kind\": \"commit-release\"}],\n  \"description\": \"ADR-0065, s1, s2, s5 and s3c: probes fail from t=100, and the replica is killed as unhealthy. The disk is held from t=114, after that end is saved, to t=168. The restart's start record waits 5 s, is tried once more alone for 5 s, and fails; the replica is dispatched again 1 s later, and that record commits when the disk is released. The start that failed runs nothing and counts no restart.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "09743e41f320b020c81a6ec8addd7c47f98dfd09004c60a5793fc9f8468ebf30",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "replica-unhealthy-commit-held-prediction.json",
+        "kind": "prediction",
+        "sha256": "4bbcf3b38baf6d43e79f2ff985bbe33bd70a70321888c51001be149509d69959",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "bec3bb4ae784f1df722125835181e81273320f62d92386d65bd22bfc888f6902",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "4dc345e8b560c945c32af2c3d123669d0088ac60",
+    "tree": "clean",
+    "sources": "c9f056a3f088a99fbae33670814eaf61bcfe5698fb0e44270c6231c8df0eeec5",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "replica-unhealthy-commit-held-prediction.json",
+      "bytes": 6495,
+      "sha256": "4bbcf3b38baf6d43e79f2ff985bbe33bd70a70321888c51001be149509d69959"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "565fc44a7bb2687ecaf4a31dda1a08b5a423f1f485c4e501440096138af16a79",
+    "execution_sha256": "8217e2c8f407cae521c8ff0691a24a75021cf5fd02c6cc93c8406fcd6d5727a1",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

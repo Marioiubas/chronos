@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-stop",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-stop.json",
+      "bytes": 672,
+      "sha256": "d8da11366b3821c4a269ccc4b3a1a2305d43a90c0b7995ac1ff460c44079584c",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-stop\",\n  \"model\": \"computemesh-1.3.0\",\n  \"scenario\": \"stop\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 2},\n  \"horizon\": 400,\n  \"workload\": [{\"at\": 5, \"service\": {\"replicas\": 2, \"health\": {\"interval\": 1, \"threshold\": 3, \"start_period\": 2}}}, {\"at\": 100, \"cancel\": 1}],\n  \"faults\": [],\n  \"description\": \"ADR-0053 \\u00a74.4, s6: two replicas with health checks, ready by t=100; the service is cancelled at t=100 (cmesh service stop), every replica is aborted, nothing restarts, and the endpoints empty. Real counterpart (E5): cmesh service stop ID --json, then wait.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "48e3be081c998bd72505ea3b445f2909c6c5a74f725198e4c985d8ab2f597936",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-stop-prediction.json",
+        "kind": "prediction",
+        "sha256": "71b814c8da370e56a0bb8d3d27a9f0654702f883fb5edd67b736af2bacff96bd",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "e859256a94bb6acb4bf7f8a0445d383586bcf7698db5b15fe39455d887315da3",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "4dc345e8b560c945c32af2c3d123669d0088ac60",
+    "tree": "clean",
+    "sources": "c9f056a3f088a99fbae33670814eaf61bcfe5698fb0e44270c6231c8df0eeec5",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-stop-prediction.json",
+      "bytes": 6446,
+      "sha256": "71b814c8da370e56a0bb8d3d27a9f0654702f883fb5edd67b736af2bacff96bd"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "565fc44a7bb2687ecaf4a31dda1a08b5a423f1f485c4e501440096138af16a79",
+    "execution_sha256": "ce13699f429d979d480c13af904dc5980ffa0607c6da8d7ec915a7c3c70a2308",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
