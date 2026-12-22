@@ -9,7 +9,15 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-22, ADR-0063 done: one ComputeMesh model)
+## Latest (2026-12-22, ADR-0064 proposed: s1 to s6 for rc.9)
+
+[ADR-0064](../05-decisions/0064-computemesh-rc9-service-checks.md) is a draft; no code has changed. It proposes
+`computemesh-1.3.0-rc.9+m2`. A scratch trial found six problems a plain table row would have. The main one is an error in
+our rc.5 to rc.9 model (a service stopped while its start is held still starts); real rc.9 handles it, and no recorded
+result depends on it. ComputeMesh now has a "1.3.0: final revision" commit (`95f7339`), not frozen yet. Next: the owner's
+two answers, then C1.
+
+## Earlier (2026-12-22, ADR-0063 done: one ComputeMesh model)
 
 The rc.9 branch is merged. `rust/src/computemesh/` has one model for 1.2.1 to rc.9;
 `version.rs` holds the names and the rule table. All 718 baseline outputs match byte for byte,

@@ -22,6 +22,9 @@ tags: [chronos]
 - U4: EXP-0064's 14 pairs are tests, `rust/tests/model_pairs.rs`. They now compare every
   replica start, not only how many there were.
 
+- [ADR-0064](../05-decisions/0064-computemesh-rc9-service-checks.md) drafted: s1 to s6 for rc.9. Trying the
+  design first showed that s6 finds an error in our rc.5 to rc.9 model that every rc.9 check misses.
+
 ## Learned
 
 - The 710 recorded outputs all matched on the first full run, and one random scenario in
@@ -32,8 +35,8 @@ tags: [chronos]
 
 ## Next
 
-ADR-0063 is complete. The next step is the owner's choice: an independent review of the
-rc.9 model and harness, or an ADR to give rc.9 the checks s1 to s6.
+ADR-0063 is complete. ADR-0064 waits for the owner's two answers. The independent review of
+the rc.9 model and harness is still open.
 
 ## Student explain-back
 

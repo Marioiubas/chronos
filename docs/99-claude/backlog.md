@@ -460,6 +460,9 @@ plans record.
       - [x] U4: the 14 pairs of EXP-0064 as tests (`rust/tests/model_pairs.rs`).
       - [ ] Found by the merge, for a later `+m2` revision of rc.4 to rc.9: a batch job that gets
         a lost service's id is counted as replica starts (EXP-0066).
+    - [ ] rc.9 checks s1 to s6 ([ADR-0064](../05-decisions/0064-computemesh-rc9-service-checks.md),
+      proposed): waits for the owner's answers. Its trial found a model error in rc.5 to rc.9: a
+      service stopped while its start is held is started anyway. Real rc.9 does not do this.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.
   - [ ] A differential campaign against ComputeMesh 1.3.0-rc.4, per the owner's
