@@ -102,6 +102,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-21 — The owner's decisions: rc.9, D-1/D-2 and the Windows failure](2026-12-21-computemesh-rc9-open-questions.md)
 - [2026-12-22 — The rc.9 campaign goes to a branch of its own](2026-12-22-computemesh-rc9-other-branch.md)
 - [2026-12-22 — A proposal for one ComputeMesh services model](2026-12-22-one-computemesh-model-proposal.md)
+- [2026-12-22 — A baseline before the merge](2026-12-22-baseline-before-the-merge.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

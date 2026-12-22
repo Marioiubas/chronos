@@ -1,0 +1,65 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "probe-lossy-service-rc3-m2",
+  "model": "computemesh-1.3.0-rc.3+m2",
+  "scenario": "probe-lossy-service",
+  "seed": 1,
+  "conditions": {
+    "jitter": 3,
+    "loss": 100
+  },
+  "cluster": {
+    "workers": 3,
+    "slots": 2
+  },
+  "horizon": 900,
+  "workload": [
+    {
+      "at": 5,
+      "service": {
+        "replicas": 3
+      }
+    }
+  ],
+  "faults": [
+    {
+      "at": 60,
+      "kind": "replica-exit",
+      "job": 1,
+      "slot": 0
+    },
+    {
+      "at": 150,
+      "kind": "replica-exit",
+      "job": 1,
+      "slot": 1
+    },
+    {
+      "at": 200,
+      "kind": "crash",
+      "node": "n2"
+    },
+    {
+      "at": 260,
+      "kind": "recover",
+      "node": "n2"
+    },
+    {
+      "at": 300,
+      "kind": "replica-exit",
+      "job": 1,
+      "slot": 0
+    },
+    {
+      "at": 420,
+      "kind": "crash",
+      "node": "n1"
+    },
+    {
+      "at": 440,
+      "kind": "recover",
+      "node": "n1"
+    }
+  ],
+  "description": "ADR-0063 U1 probe. A service under jitter and loss, with exits, a worker crash and a coordinator crash."
+}

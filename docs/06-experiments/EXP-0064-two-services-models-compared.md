@@ -70,6 +70,9 @@ replica ran. That is CM13-04, already recorded in the other line's rc.4 ADR.
 - **Few distinct schedules.** Every scenario has jitter 0 and loss 0. Except in
   `service-commit-fails`, where commits fail at random, the 20 seeds repeat one
   schedule. The 14 agreements are about 14 schedules, not 280.
+- **A difference found later.** [EXP-0065](EXP-0065-baseline-before-the-merge.md)
+  found that the two models time a replica's run differently, which matters within about
+  two ticks of 60 seconds. No scenario here comes that close.
 - **Not compared.** Health checks, `max_backoff`, failed starts, and rc.5 to rc.9's
   own rules, which only one side has.
 - **Simulated results only.** Nothing here is evidence about ComputeMesh.

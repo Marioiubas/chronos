@@ -9,13 +9,15 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-22, ADR-0063 drafted, waiting for the owner)
+## Latest (2026-12-22, ADR-0063 accepted, U1 done)
 
 [ADR-0063](../05-decisions/0063-one-computemesh-services-model.md) proposes one ComputeMesh services
 model for rc.3 to rc.9: a table of version rules, and a baseline of every recorded prediction that the
-merged build must reproduce byte for byte. It is **not accepted** and no code has changed.
+merged build must reproduce byte for byte. The owner accepted it with the recommended answers.
+U1 is done ([EXP-0065](../06-experiments/EXP-0065-baseline-before-the-merge.md)): `rust/tests/baseline.rs`
+checks 710 outputs; its test for the other line stays ignored until U2. No model code has changed.
 [EXP-0064](../06-experiments/EXP-0064-two-services-models-compared.md): the two models agree in all 14
-service scenarios both can express, apart from what `restarts` counts. Next, if accepted: U1, the baseline.
+service scenarios both can express, apart from what `restarts` counts. Next: U2, the merge.
 
 ## Earlier (2026-12-22, rc.9 on its own branch; campaign done)
 

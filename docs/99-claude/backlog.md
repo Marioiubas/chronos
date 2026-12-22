@@ -450,8 +450,11 @@ plans record.
       runs, no real defect.
     - [ ] Independent review of the rc.9 model and harness.
     - [ ] An ADR that unifies the two services models (this branch's rc.3 one and the other
-      line's rc.4–rc.9 one), with the renumbering and G3's provenance lines. Drafted as
-      [ADR-0063](../05-decisions/0063-one-computemesh-services-model.md); waits for the owner's answers.
+      line's rc.4–rc.9 one), with the renumbering and G3's provenance lines. Accepted as
+      [ADR-0063](../05-decisions/0063-one-computemesh-services-model.md).
+      - [x] U1, the baseline ([EXP-0065](../06-experiments/EXP-0065-baseline-before-the-merge.md)).
+      - [ ] U2, the merge and the rule table.
+      - [ ] U3, the documents. U4, the record.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.
 

@@ -1,7 +1,7 @@
 ---
 title: "ADR-0063 — One ComputeMesh services model for rc.3 to rc.9"
 type: adr
-status: open
+status: accepted
 created: 2026-12-22
 updated: 2026-12-22
 tags: [chronos]
@@ -9,10 +9,27 @@ tags: [chronos]
 
 # ADR-0063 — One ComputeMesh services model for rc.3 to rc.9
 
-**Status: proposed.** Drafted at the owner's request on 2026-12-22. No code has
-been changed. It carries out steps G2 and G3 of
+**Status: accepted** by the owner on 2026-12-22 ("Accept ADR-0063 and start the
+baseline"), with the four questions answered as recommended:
+
+1. One model with a rule table.
+2. The text of rc.4 to rc.9 service traces may change; their predictions and
+   invariant reports may not.
+3. The merge goes into `claude/blissful-gates-63nq3i`.
+4. The other line's ADRs are accepted on integration, for the models only.
+
+**Progress.**
+
+- **U1, the baseline, is done**
+  ([EXP-0065](../06-experiments/EXP-0065-baseline-before-the-merge.md)): 710 outputs of
+  494 commands, reproduced by both unmerged builds. It added probe scenarios, because
+  the recorded ones missed two rules, and they found one more difference between the
+  models: how a replica's run is timed. §1's table now has a row for it.
+- **U2 to U4 are not started.**
+
+It carries out steps G2 and G3 of
 [ADR-0059](0059-computemesh-1.3.0-rc.9-campaign.md), which stopped because each line
-had its own services model. The questions for the owner are at the end.
+had its own services model. The questions the owner answered are at the end.
 
 ## Context
 
@@ -34,7 +51,7 @@ had its own services model. The questions for the owner are at the end.
 - **Why it matters.** A fix or a new check must now be written twice. rc.9 has no
   check of endpoints or health, although this branch already has those checks.
 
-## Decision (proposed)
+## Decision
 
 ### 1. One model, with a table of version rules
 
@@ -48,6 +65,7 @@ of explicit rules; the code asks for a rule, never for a version.
 | `Assign` waits until the start is on disk | no | no | yes | yes | yes | yes |
 | A dispatch lost before sending counts no restart | no | no | no | yes | yes | yes |
 | A process that never started counts no restart | no | no | no | no | yes | yes |
+| A run is timed, for the 60-second reset, at | the worker | dispatch | dispatch | dispatch | dispatch | dispatch |
 | Check on `restarts` | `s8` | `s3` | `s3b` | `s3b` | `s3b` | `s3c` |
 | Checks s1 to s6 | yes | no | no | no | no | no |
 | The prediction includes `exit-code` | no | yes | yes | yes | yes | yes |
@@ -56,6 +74,11 @@ of explicit rules; the code asks for a rule, never for a version.
   `+m2` ([ADR-0054](0054-computemesh-rc3-model-revision-2.md)).
 - The other line also has an rc.3 name, batch only and with `exit-code`. No
   prediction under it is recorded there, so this branch's rc.3 is kept.
+- ComputeMesh times a run at the worker (`duration_ms`), so this branch reads it
+  correctly. The other line's rc.4 ADR records its way as an approximation. The two
+  differ only for runs within about two ticks of 60 seconds. The rc.4 to rc.9 names
+  keep the approximation, because a name's behaviour never changes; a later revision
+  such as `+m2` can correct it.
 - Two check names look alike and mean different things: `s3-endpoints-ready` (rc.3)
   and `s3-restart-accounting` (rc.4). Both keep their full names.
 
@@ -71,6 +94,7 @@ committed as SHA-256 sums. The unified build must reproduce it exactly:
 | Invariant reports of every scenario file | both builds |
 | Traces of every batch scenario and of rc.3 services | both builds |
 | Every differential whose observations are committed | the committed files |
+| Probe scenarios for what those files do not reach (added in U1) | both builds |
 
 If one output differs, the merge is wrong. The output is not re-recorded, and
 a difference that cannot be removed comes back to the owner.
@@ -154,12 +178,11 @@ Each step ends with `cargo test --release`, `clippy`, `fmt`, and Java
   explained in the defence.
 - **Risks.**
   - *The baseline sees only what the scenarios exercise.* They all have jitter 0 and
-    loss 0, so a difference that needs either would be missed. U4 therefore adds
-    seeded comparisons with jitter and loss, old build against unified build, and
-    reports any difference.
-  - *Run length.* This branch measures a run at the worker, the other line at the
-    coordinator from dispatch. It matters only near the 60-second reset. If one
-    way does not reproduce the baseline, it becomes a row in the table.
+    loss 0, so a difference that needs either would be missed. U4 was to add
+    comparisons with jitter and loss. U1 did it instead, while both old builds were at
+    hand: the probes cover both, over 20 seeds.
+  - *Run length.* This risk was real: U1 measured the difference, and it is now a row
+    in the table.
   - *Health messages.* rc.4 to rc.9 do not send `ReplicaStatus` in the other line's
     model. If sending it changes a baseline output, that also becomes a row.
 - **Undoing it.** Both parents stay on their branches, so reverting the merge restores
@@ -171,7 +194,7 @@ The baseline of §2 is the test. The review that is still open for the rc.9 mode
 and harness applies to the unified model too; the baseline shows the predictions did
 not change, not that they are right.
 
-## Questions for the owner
+## Questions for the owner (answered)
 
 1. **Approach.** One model with a rule table, rather than two modules side by side?
    Recommended: one model.
