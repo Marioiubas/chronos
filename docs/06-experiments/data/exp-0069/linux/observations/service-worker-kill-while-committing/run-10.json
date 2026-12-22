@@ -1,0 +1,206 @@
+{
+ "evidence_class": "implementation test (ComputeMesh, local host)",
+ "harness": {
+  "name": "computemesh tests/differential-1.3.0",
+  "revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416"
+ },
+ "injected": [
+  "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 1 slots",
+  "n3 joins after the dispatch to n2; SIGKILL of n2 while the start record still waits for the disk, which is then released; n2 is not started again"
+ ],
+ "name": "service-worker-kill-while-committing-run10-observed",
+ "runs": [
+  {
+   "measurements": {
+    "orphaned_runs": 0,
+    "overlapping_tasks": 0,
+    "replica_runs": 1,
+    "replica_starts": 1,
+    "reported_restarts": 0,
+    "reruns": 0,
+    "restarts": 0,
+    "runs_started": 1,
+    "service_restarts": 0,
+    "services": 1,
+    "tasks_run": 1,
+    "unstarted_dispatches": 0
+   },
+   "outcome": "1:R",
+   "properties": {
+    "h3-acknowledged-survives-restart": "not_exercised",
+    "h4-no-orphans": "pass",
+    "i7-no-requeue-after-cancel": "not_exercised",
+    "s1-replicas-stay-up": "pass",
+    "s2-restart-backoff": "not_exercised",
+    "s3-endpoints-ready": "pass",
+    "s3c-restart-bound": "pass",
+    "s4-fenced-reports": "not_observable",
+    "s5-health-kills": "not_observable",
+    "s6-cancel-stops-service": "not_exercised"
+   },
+   "run": 1
+  }
+ ],
+ "scenario": {
+  "file": "service-worker-kill-while-committing.json",
+  "sha256": "97e5472cb88df29c0d5f587b3f8a2984702225e65124d7fbb8d27e2b8db0399d"
+ },
+ "schema": "chronos-observation/1",
+ "system": {
+  "name": "computemesh",
+  "revision": "95f7339c7f9099fa372057793c5578b85b93ba39"
+ },
+ "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+ "volatile": {
+  "binary": {
+   "archive": "cmesh-v1.3.0-x86_64-unknown-linux-gnu.tar.gz",
+   "archive_sha256": "30ab149efbc6ba40959e2d34ffde42723eed52727553d381eaf92805161b364e",
+   "binary_sha256": "1628cc346ac918b8427ff85e3eac9c0d043f54b2a5941f64c2b205ed8607024c",
+   "buildinfo": "cmesh-v1.3.0-x86_64-unknown-linux-gnu.buildinfo",
+   "buildinfo_sha256": "e4b29e2921a06efeb2a35d32ce58bf34788c9f695920734945f4a61abab6b369",
+   "sha256sums_sha256": "0eb593bb7bc63d1c0de710db63808ca37a9b7bf711a091e4099885f5e5d9b126",
+   "target": "x86_64-unknown-linux-gnu",
+   "verified": "2026-12-22T19:01:57.220+00:00",
+   "version": "1.3.0"
+  },
+  "bounds": [
+   {
+    "index": "0",
+    "k": 0,
+    "least": 0,
+    "most": 0,
+    "starts": 1,
+    "state": "running"
+   }
+  ],
+  "commit_to_spawn": [
+   {
+    "dispatches_sent_not_started": [],
+    "fault": "kill-worker",
+    "in_window": false,
+    "stored_before": {
+     "cancelled": false,
+     "tasks": []
+    },
+    "target": "n2",
+    "wall_ms": 1797966117478
+   }
+  ],
+  "dispatches": [
+   {
+    "assigned_wall_ms": 1797966118053,
+    "index": "0",
+    "lease": "1099511627777",
+    "started": true,
+    "started_on": "n3",
+    "started_wall_ms": 1797966118053,
+    "worker": "n3",
+    "worker_id": "2"
+   }
+  ],
+  "ended_ms": 5277,
+  "epochs": [
+   1
+  ],
+  "failed_polls": 0,
+  "failed_start_records_ms": [],
+  "fails": [],
+  "faults": [
+   {
+    "fault": "commit-hold",
+    "t_ms": 34,
+    "target": null,
+    "wall_ms": 1797966117306
+   },
+   {
+    "fault": "dispatched",
+    "t_ms": 120,
+    "target": "n2",
+    "wall_ms": 1797966117392
+   },
+   {
+    "fault": "kill-worker",
+    "stored_before": {
+     "cancelled": false,
+     "tasks": []
+    },
+    "t_ms": 206,
+    "target": "n2",
+    "wall_ms": 1797966117478
+   },
+   {
+    "fault": "commit-release",
+    "t_ms": 720,
+    "target": null,
+    "wall_ms": 1797966117992
+   }
+  ],
+  "final": {
+   "asked": 5252,
+   "endpoints": [
+    "127.0.0.1:38947"
+   ],
+   "finished": false,
+   "replicas": [
+    {
+     "endpoint": "127.0.0.1:38947",
+     "index": 0,
+     "replica": "ready",
+     "slot": 0,
+     "status": "running",
+     "worker": "n3"
+    }
+   ],
+   "restarts": 0,
+   "state": "running",
+   "t": 5258
+  },
+  "harness_run": 10,
+  "host": "Linux 6.8.0-1077-azure x86_64",
+  "inconclusive_because": [],
+  "job": 1,
+  "join_order": [
+   "n2",
+   "n3"
+  ],
+  "leftover_replica_processes_killed": 0,
+  "losses": [
+   [
+    205,
+    5277
+   ]
+  ],
+  "orphans": [],
+  "outages": [],
+  "polls": 43,
+  "reasons": {},
+  "replica_processes": [
+   {
+    "attempt": 1,
+    "end": null,
+    "gone": null,
+    "index": 0,
+    "killed": false,
+    "last": 5277,
+    "pid": 6245,
+    "ppid": 6189,
+    "start": 782
+   }
+  ],
+  "run_status": "success",
+  "stop": null,
+  "stored_final": {
+   "cancelled": true,
+   "tasks": [
+    {
+     "attempts": 0,
+     "losses": 0,
+     "slot": 0,
+     "status": "cancelled"
+    }
+   ]
+  },
+  "t0_wall_ms": 1797966117272,
+  "written": "2026-12-22T19:02:03.582+00:00"
+ }
+}
