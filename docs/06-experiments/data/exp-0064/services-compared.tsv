@@ -1,0 +1,20 @@
+scenario	outcomes_equal	starts_rc3m2	starts_rc4	restarts_rc3m2	restarts_rc4	shared_measurements_differing	shared_checks_differing	not_expressible_in
+a-replica-coordinator-restart	yes	4	4	0	2	0	0	-
+a-replica-crash-loop	-	-	-	-	-	-	-	the other line
+a-replica-crash	yes	3	3	1	1	0	0	-
+a-replica-stale-report	-	-	-	-	-	-	-	the other line
+a-replica-unhealthy	-	-	-	-	-	-	-	the other line
+a-replica-worker-kill	yes	3	3	0	1	0	0	-
+a-service-stop	-	-	-	-	-	-	-	the other line
+b-service-commit-fails	yes	0..4	0..4	0..2	0..2	0	0	-
+b-service-coordinator-kill-after-commit	yes	2	2	0	1	0	0	-
+b-service-coordinator-kill-before-commit	yes	2	2	0	0	0	0	-
+b-service-coordinator-kill-before-start	yes	2	2	0	1	0	0	-
+b-service-replica-exit	yes	4	4	2	2	0	0	-
+b-service-start-fails	-	-	-	-	-	-	-	this branch
+b-service-stop-during-backoff	yes	3	3	3	3	0	0	-
+b-service-stop-while-running	yes	3	3	2	2	0	0	-
+b-service-two-replicas-backoff	yes	6	6	6	6	0	0	-
+b-service-worker-kill-before-start	yes	2	2	0	1	0	0	-
+b-service-worker-kill-while-committing	yes	1	1	0	1	0	0	-
+b-service-worker-kill	yes	2	2	0	1	0	0	-

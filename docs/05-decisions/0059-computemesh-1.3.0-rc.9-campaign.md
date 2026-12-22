@@ -29,6 +29,7 @@ answered as drafted:
   rc.9 work is on a new branch, `claude/computemesh-1.3.0-rc.9-campaign`, from the
   other line's head `0192178`, and this branch stays the rc.3 record. One later ADR
   would unify the two models. The renumbering (to 0060 and 0061) and G3 wait for it.
+  It is drafted as [ADR-0063](0063-one-computemesh-services-model.md).
 - **The rc.9 model is built** there, with its own ADR-0062 (`f49c0d6`): §3's pin, §4's
   check `s3c-restart-bound`, and §5's three scenarios. All 64 earlier predictions of
   that line are byte-identical.

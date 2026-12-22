@@ -9,7 +9,15 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-22, rc.9 on its own branch; campaign done)
+## Latest (2026-12-22, ADR-0063 drafted, waiting for the owner)
+
+[ADR-0063](../05-decisions/0063-one-computemesh-services-model.md) proposes one ComputeMesh services
+model for rc.3 to rc.9: a table of version rules, and a baseline of every recorded prediction that the
+merged build must reproduce byte for byte. It is **not accepted** and no code has changed.
+[EXP-0064](../06-experiments/EXP-0064-two-services-models-compared.md): the two models agree in all 14
+service scenarios both can express, apart from what `restarts` counts. Next, if accepted: U1, the baseline.
+
+## Earlier (2026-12-22, rc.9 on its own branch; campaign done)
 
 The owner chose "Branch from other line": the rc.9 model is on
 `claude/computemesh-1.3.0-rc.9-campaign` (from `0192178`), with ADR-0062 and EXP-0063
