@@ -9,7 +9,15 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-22, ADR-0064 C2 done: predictions for s1 to s6)
+## Latest (2026-12-22, ADR-0065 proposed: real runs on ComputeMesh 1.3.0)
+
+[ADR-0065](../05-decisions/0065-computemesh-1.3.0-service-campaign.md) proposes C3: s1 to s6 on the released
+1.3.0 (`95f7339`), with a new pin, a held disk in the model, 23 service scenarios and a new draft harness in
+ComputeMesh. It waits for the owner's answers to five questions; nothing is built or run. Checking it changed two views:
+the one-tick race of `replica-coordinator-restart` comes from the model's network delay and should not occur in real
+runs, so no sweep is recommended; and C1-1 needs only a running replica, not a held start.
+
+## Earlier (2026-12-22, ADR-0064 C2 done: predictions for s1 to s6)
 
 Ten service scenarios are in `rust/differential/rc9-m2/`, and 22 predictions under
 `computemesh-1.3.0-rc.9+m2` are committed before any real run

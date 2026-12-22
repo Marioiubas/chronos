@@ -114,7 +114,8 @@ tags: [chronos]
     adds the service checks s1 to s6 to rc.9's rules
     ([ADR-0064](../05-decisions/0064-computemesh-rc9-service-checks.md), C1 and C2,
     [EXP-0067](../06-experiments/EXP-0067-computemesh-rc9-m2-predictions.md)); no real run has
-    tested them on rc.9.
+    tested them on rc.9. [ADR-0065](../05-decisions/0065-computemesh-1.3.0-service-campaign.md)
+    proposes those runs on 1.3.0.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,

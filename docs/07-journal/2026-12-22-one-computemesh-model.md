@@ -52,9 +52,18 @@ tags: [chronos]
 - Moving each fault by a tick or two showed one scenario on a race the model cannot resolve.
   It is better to know that before the real runs than to explain it after them.
 
+## C3 proposed
+
+- [ADR-0065](../05-decisions/0065-computemesh-1.3.0-service-campaign.md) drafted, for the owner to answer. Nothing was
+  built or run.
+- The one-tick race looked like a reason to widen a prediction. The real rc.3 runs already recorded show
+  restarts 15.5 s after the crash, far from it. The race comes from network delay in the model. Old evidence answered a new question.
+- A scenario with random commit failures allows almost any result, so a real run of it would prove
+  nothing. A failure at a known time would.
+
 ## Next
 
-C3, real runs of s1 to s6, needs its own ADR. ComputeMesh 1.3.0 final came out today. The independent review of the rc.9 model
+C3, real runs of s1 to s6, waits for the owner's answers in ADR-0065. ComputeMesh 1.3.0 final came out today. The independent review of the rc.9 model
 and harness is still open.
 
 ## Student explain-back

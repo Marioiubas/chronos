@@ -466,12 +466,13 @@ plans record.
       - [x] C2: seven copied and three new scenarios in `rust/differential/rc9-m2/`, 22
         predictions, and [EXP-0067](../06-experiments/EXP-0067-computemesh-rc9-m2-predictions.md).
       - [ ] Before C3: decide on a sweep for `replica-coordinator-restart`, where one tick decides
-        whether `restarts` is 2 or 4.
+        whether `restarts` is 2 or 4. ADR-0065 recommends none.
       - [ ] C3: real runs on 1.3.0 final (released 2026-12-22, `v1.3.0` = `95f7339`), with its own pin
-        and ADR. Not authorized yet.
+        and ADR: [ADR-0065](../05-decisions/0065-computemesh-1.3.0-service-campaign.md), proposed,
+        with five questions for the owner. Not authorized yet.
       - [ ] Finding C1-1: after a stop that failed to commit, a restart leaves the service running
-        with a replica that never starts. Simulated and read in the source only. The owner decides
-        whether to report it.
+        with a replica that never starts. Simulated and read in the source only. An ordinary
+        running replica is enough (ADR-0065). The owner decides whether to report it.
       - [ ] Ask ComputeMesh's maintainer whether `restarts` may count a failed start that the
         coordinator never heard of (`s3c-restart-bound`).
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
