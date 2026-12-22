@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "cancel-then-worker-kill",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "cancel-then-worker-kill.json",
+      "bytes": 1023,
+      "sha256": "ea09040820545cb22f0d1d060a949ac7066493535faa2fe59bedef057455224c",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"cancel-then-worker-kill\",\n  \"model\": \"computemesh-1.3.0-rc.9\",\n  \"scenario\": \"cancel-then-worker-process-kill\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 2, \"task_ticks\": \"80-120\"},\n  \"horizon\": 600,\n  \"workload\": [{\"at\": 5, \"submit\": {\"tasks\": 6}}, {\"at\": 60, \"cancel\": 1}],\n  \"faults\": [\n    {\"at\": 61, \"kind\": \"crash\", \"node\": \"n3\"},\n    {\"at\": 80, \"kind\": \"recover\", \"node\": \"n3\"}\n  ],\n  \"description\": \"Proposal 2026-12-20 (computemesh-1.3 differential), cancellation crossed with worker loss: six long tasks on two workers of two slots; the job is cancelled while four run, and one tick later one worker's process is killed, then restarted. ComputeMesh documents that nothing in a cancelled job is ever retried or requeued, including when a worker running one of its tasks is lost. Real counterpart: cmesh cancel, then at once SIGKILL of a separate cmesh worker process and a restart on its name and state directory.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "6a0fd102e9add46098de93ecf9966af1afe8e45e5d3b8e811ce300b6c6fc9af0",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "cancel-then-worker-kill-prediction.json",
+        "kind": "prediction",
+        "sha256": "54834f4c4a061f4dd9df3a361b1e41b2e605a4f2785b7bf19a570866c9a04999",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "d74e44e70940bcfc3f67fe6a4969b3a349e1e016c0277b3e83a8261236442618",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "f49c0d6db1b06b211d9457dce0c2036349b512d4",
+    "tree": "clean",
+    "sources": "ed84cc589b24fb76d85e5ba19e84de7373e81da246e0fb12b348b69f24c224c3",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "cancel-then-worker-kill-prediction.json",
+      "bytes": 4547,
+      "sha256": "54834f4c4a061f4dd9df3a361b1e41b2e605a4f2785b7bf19a570866c9a04999"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "91c403ddbdb5c1e8fbc2ef751d411fef451fd9b02b685dc132d41a03e48f6866",
+    "execution_sha256": "b92424508e3ca45b93d28f09cd66dce9556cc146dd4dda2e3795da3f426cb2f1",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,206 @@
+{
+ "evidence_class": "implementation test (ComputeMesh, local host)",
+ "harness": {
+  "name": "computemesh tests/differential-rc9",
+  "revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c"
+ },
+ "injected": [
+  "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 1 cmesh worker process(es) of 2 slots",
+  "CM13-04: the service is submitted with no worker connected; SQLite's write lock is held on state.db; worker n2 joins and the replica is dispatched while its running row waits on the lock (rc.5 and later hold its Assign until that row commits); 2 s later, SIGKILL of the coordinator (--durable-fsync) before the row commits; the lock is released; the coordinator starts again on its state directory and port"
+ ],
+ "name": "service-coordinator-kill-before-commit-run1-observed",
+ "runs": [
+  {
+   "measurements": {
+    "orphaned_runs": 0,
+    "replica_starts": 1,
+    "restarts": 1,
+    "service_restarts": 0,
+    "unstarted_dispatches": 0
+   },
+   "outcome": "1:R",
+   "properties": {
+    "h3-acknowledged-survives-restart": "pass",
+    "h4-no-orphans": "not_exercised",
+    "s3c-restart-bound": "pass"
+   },
+   "run": 1
+  }
+ ],
+ "scenario": {
+  "file": "service-coordinator-kill-before-commit.json",
+  "sha256": "5fcc393fdf5e280906699e6432268ee0592f8e6c3ad4e78f532df8dd6eee1b95"
+ },
+ "schema": "chronos-observation/1",
+ "system": {
+  "name": "computemesh",
+  "revision": "e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9"
+ },
+ "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db (ComputeMesh's busy timeout is 5 s, so it is released well within that); faults follow observed events, not ticks",
+ "volatile": {
+  "assign_logged_under_lock": [],
+  "binary": {
+   "archive": "cmesh-v1.3.0-rc.9-x86_64-unknown-linux-gnu.tar.gz",
+   "archive_sha256": "42cb7a1aab36e666bdd8597a5db1e2bfd985c8a5ee8679371971d803f2707ff0",
+   "binary_sha256": "6de15b448ba2db6f1009acfeeaa6e43c33f09a30f442a5c29727e1e5a21dbaff",
+   "buildinfo": "cmesh-v1.3.0-rc.9-x86_64-unknown-linux-gnu.buildinfo",
+   "buildinfo_sha256": "5f18e835d73e343cb82368f176ff23f7067c62ba15495a3efb441955ae5b6412",
+   "sha256sums_sha256": "9ede988c3c0956674b515a97940a75b5065a3d0b9e160fb9d2f0e739ae3cf5b9",
+   "target": "x86_64-unknown-linux-gnu",
+   "verified": "2026-12-22T03:59:28.691+00:00",
+   "version": "1.3.0-rc.9"
+  },
+  "commit_to_spawn": [
+   {
+    "dispatches_sent_not_started": [],
+    "fault": "kill-coordinator",
+    "in_window": false,
+    "stored_before": "no task row for the replica: nothing about it is committed (it reads as pending)",
+    "target": null,
+    "wall_ms": 1797911970852
+   }
+  ],
+  "dispatched_under_lock": true,
+  "dispatches": [
+   {
+    "assigned_wall_ms": 1797911971358,
+    "index": "0",
+    "lease": "2199023255552",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797911971358,
+    "worker": "n2",
+    "worker_id": "1"
+   }
+  ],
+  "endpoints": [
+   "127.0.0.1:37023"
+  ],
+  "epochs": [
+   1,
+   2
+  ],
+  "faults": [
+   {
+    "fault": "write-lock",
+    "ms_after_t0": 35,
+    "target": null,
+    "wall_ms": 1797911968778
+   },
+   {
+    "fault": "dispatched",
+    "ms_after_t0": 102,
+    "target": "n2",
+    "view": {
+     "attempts": 0,
+     "duration_ms": null,
+     "endpoint": null,
+     "error": null,
+     "exit_code": null,
+     "index": 0,
+     "replica": null,
+     "slot": 0,
+     "status": "running",
+     "stderr_tail": null,
+     "stdout_tail": null,
+     "worker": "n2"
+    },
+    "wall_ms": 1797911968845
+   },
+   {
+    "fault": "kill-coordinator",
+    "ms_after_t0": 2108,
+    "starts_before": 0,
+    "stored_before": "no task row for the replica: nothing about it is committed (it reads as pending)",
+    "target": null,
+    "wall_ms": 1797911970852
+   },
+   {
+    "fault": "write-lock-released",
+    "ms_after_t0": 2140,
+    "target": null,
+    "wall_ms": 1797911970883
+   },
+   {
+    "fault": "restart-coordinator",
+    "ms_after_t0": 2192,
+    "target": null,
+    "wall_ms": 1797911970935
+   }
+  ],
+  "harness_run": 1,
+  "host": "Linux 6.8.0-1077-azure x86_64",
+  "inconclusive_because": [],
+  "job": 1,
+  "join_order": [
+   "n2"
+  ],
+  "leftover_replica_processes_killed": 0,
+  "orphaned": [],
+  "reading": {
+   "by_replica": [
+    {
+     "index": "0",
+     "k": 0,
+     "least": 0,
+     "most": 0,
+     "starts": 1,
+     "state": "running"
+    }
+   ],
+   "committed_dispatches_never_started": 0,
+   "coordinator_crashes_or_worker_losses_in_commit_to_spawn_window": 0,
+   "replicas": 1,
+   "restarts": 0,
+   "starts": 1
+  },
+  "replica_processes": [
+   {
+    "pid": 2133,
+    "ppid": 2089,
+    "seen_ms": [
+     2699,
+     6852
+    ],
+    "start": 1
+   }
+  ],
+  "replica_started_under_lock": false,
+  "replica_view": [
+   {
+    "attempts": 0,
+    "endpoint": "127.0.0.1:37023",
+    "replica": "ready",
+    "slot": 0,
+    "status": "running",
+    "worker": "n2"
+   }
+  ],
+  "run_status": "success",
+  "service": {
+   "blocked_reasons": [],
+   "endpoints": [
+    "127.0.0.1:37023"
+   ],
+   "id": 1,
+   "name": "service-coordinator-kill-before-commit",
+   "ready": 1,
+   "replicas": 1,
+   "restarts": 0,
+   "state": "running"
+  },
+  "service_stop_exit": 0,
+  "stored_after_kill": "no task row for the replica: nothing about it is committed (it reads as pending)",
+  "stored_before_kill": "no task row for the replica: nothing about it is committed (it reads as pending)",
+  "stored_final": [
+   {
+    "attempts": 0,
+    "losses": 0,
+    "slot": 0,
+    "status": "cancelled"
+   }
+  ],
+  "t0_wall_ms": 1797911968743,
+  "written": "2026-12-22T03:59:36.692+00:00"
+ }
+}

@@ -1,0 +1,285 @@
+{
+ "evidence_class": "implementation test (ComputeMesh, local host)",
+ "harness": {
+  "name": "computemesh tests/differential-rc9",
+  "revision": "9608d3c0c1230e6c45a34f248cb24d7a6344444c"
+ },
+ "injected": [
+  "a service of 2 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 2 slots",
+  "the failed commit (rc.5, kept since): workers n2 and n3, two slots each, two replicas; SQLite's write lock is held on state.db while both workers join and the replicas are dispatched, and kept for 12 s, past the persister's two 5 s busy waits (the group commit, then the batch alone), so the start records' commit fails (and its 1 s retries while the lock is held); the lock is released and the records commit; once both replicas are ready, kill -9 of slot 0's replica process, then (once ready again) of slot 1's"
+ ],
+ "name": "service-commit-fails-run3-observed",
+ "runs": [
+  {
+   "measurements": {
+    "orphaned_runs": 0,
+    "replica_starts": 4,
+    "restarts": 0,
+    "service_restarts": 2,
+    "unstarted_dispatches": 0
+   },
+   "outcome": "1:RR",
+   "properties": {
+    "h3-acknowledged-survives-restart": "not_exercised",
+    "h4-no-orphans": "not_exercised",
+    "s3c-restart-bound": "pass"
+   },
+   "run": 1
+  }
+ ],
+ "scenario": {
+  "file": "service-commit-fails.json",
+  "sha256": "539433f4cbbf629e2978b930286e07af9c789db35641f9a4bd60ed7b7fb579d9"
+ },
+ "schema": "chronos-observation/1",
+ "system": {
+  "name": "computemesh",
+  "revision": "e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9"
+ },
+ "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db (ComputeMesh's busy timeout is 5 s, so it is released well within that); faults follow observed events, not ticks",
+ "volatile": {
+  "assign_logged_under_lock": [],
+  "binary": {
+   "archive": "cmesh-v1.3.0-rc.9-x86_64-unknown-linux-gnu.tar.gz",
+   "archive_sha256": "42cb7a1aab36e666bdd8597a5db1e2bfd985c8a5ee8679371971d803f2707ff0",
+   "binary_sha256": "6de15b448ba2db6f1009acfeeaa6e43c33f09a30f442a5c29727e1e5a21dbaff",
+   "buildinfo": "cmesh-v1.3.0-rc.9-x86_64-unknown-linux-gnu.buildinfo",
+   "buildinfo_sha256": "5f18e835d73e343cb82368f176ff23f7067c62ba15495a3efb441955ae5b6412",
+   "sha256sums_sha256": "9ede988c3c0956674b515a97940a75b5065a3d0b9e160fb9d2f0e739ae3cf5b9",
+   "target": "x86_64-unknown-linux-gnu",
+   "verified": "2026-12-22T04:01:51.388+00:00",
+   "version": "1.3.0-rc.9"
+  },
+  "commit_to_spawn": [],
+  "dispatched_under_lock": true,
+  "dispatches": [
+   {
+    "assigned_wall_ms": 1797912123589,
+    "index": "0",
+    "lease": "1099511627778",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797912123589,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797912123589,
+    "index": "1",
+    "lease": "1099511627779",
+    "started": true,
+    "started_on": "n3",
+    "started_wall_ms": 1797912123589,
+    "worker": "n3",
+    "worker_id": "2"
+   },
+   {
+    "assigned_wall_ms": 1797912130158,
+    "index": "0",
+    "lease": "1099511627780",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797912130159,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797912137658,
+    "index": "1",
+    "lease": "1099511627781",
+    "started": true,
+    "started_on": "n3",
+    "started_wall_ms": 1797912137658,
+    "worker": "n3",
+    "worker_id": "2"
+   }
+  ],
+  "endpoints": [
+   "127.0.0.1:34867",
+   "127.0.0.1:39965"
+  ],
+  "epochs": [
+   1
+  ],
+  "failed_group_commits_logged": 1,
+  "failed_start_record_commits_logged": 1,
+  "faults": [
+   {
+    "fault": "write-lock",
+    "ms_after_t0": 37,
+    "target": null,
+    "wall_ms": 1797912111478
+   },
+   {
+    "fault": "dispatched",
+    "ms_after_t0": 101,
+    "target": "n2",
+    "view": {
+     "attempts": 0,
+     "duration_ms": null,
+     "endpoint": null,
+     "error": null,
+     "exit_code": null,
+     "index": 0,
+     "replica": null,
+     "slot": 0,
+     "status": "running",
+     "stderr_tail": null,
+     "stdout_tail": null,
+     "worker": "n2"
+    },
+    "wall_ms": 1797912111541
+   },
+   {
+    "fault": "write-lock-released",
+    "ms_after_t0": 12129,
+    "target": null,
+    "wall_ms": 1797912123569
+   },
+   {
+    "failed_logged": 1,
+    "fault": "commit-failures",
+    "ms_after_t0": 12129,
+    "target": null,
+    "wall_ms": 1797912123570
+   },
+   {
+    "fault": "exit",
+    "ms_after_t0": 15180,
+    "pid": 3092,
+    "target": 0,
+    "wall_ms": 1797912126621
+   },
+   {
+    "fault": "exit",
+    "ms_after_t0": 21800,
+    "pid": 3093,
+    "target": 1,
+    "wall_ms": 1797912133241
+   }
+  ],
+  "harness_run": 3,
+  "host": "Linux 6.8.0-1077-azure x86_64",
+  "inconclusive_because": [],
+  "job": 1,
+  "join_order": [
+   "n2",
+   "n3"
+  ],
+  "leftover_replica_processes_killed": 0,
+  "orphaned": [],
+  "reading": {
+   "by_replica": [
+    {
+     "index": "0",
+     "k": 0,
+     "least": 1,
+     "most": 1,
+     "starts": 2,
+     "state": "running"
+    },
+    {
+     "index": "1",
+     "k": 0,
+     "least": 1,
+     "most": 1,
+     "starts": 2,
+     "state": "running"
+    }
+   ],
+   "committed_dispatches_never_started": 0,
+   "coordinator_crashes_or_worker_losses_in_commit_to_spawn_window": 0,
+   "replicas": 2,
+   "restarts": 2,
+   "starts": 4
+  },
+  "replica_processes": [
+   {
+    "pid": 3092,
+    "ppid": 3031,
+    "seen_ms": [
+     12288,
+     15122
+    ],
+    "start": 1
+   },
+   {
+    "pid": 3093,
+    "ppid": 3050,
+    "seen_ms": [
+     12288,
+     21755
+    ],
+    "start": 2
+   },
+   {
+    "pid": 3194,
+    "ppid": 3031,
+    "seen_ms": [
+     18846,
+     30567
+    ],
+    "start": 3
+   },
+   {
+    "pid": 3327,
+    "ppid": 3050,
+    "seen_ms": [
+     26335,
+     30567
+    ],
+    "start": 4
+   }
+  ],
+  "replica_started_under_lock": false,
+  "replica_view": [
+   {
+    "attempts": 1,
+    "endpoint": "127.0.0.1:34867",
+    "replica": "ready",
+    "slot": 0,
+    "status": "running",
+    "worker": "n2"
+   },
+   {
+    "attempts": 1,
+    "endpoint": "127.0.0.1:39965",
+    "replica": "ready",
+    "slot": 1,
+    "status": "running",
+    "worker": "n3"
+   }
+  ],
+  "run_status": "success",
+  "service": {
+   "blocked_reasons": [],
+   "endpoints": [
+    "127.0.0.1:34867",
+    "127.0.0.1:39965"
+   ],
+   "id": 1,
+   "name": "service-commit-fails",
+   "ready": 2,
+   "replicas": 2,
+   "restarts": 2,
+   "state": "running"
+  },
+  "service_stop_exit": 0,
+  "stored_final": [
+   {
+    "attempts": 1,
+    "losses": 0,
+    "slot": 0,
+    "status": "cancelled"
+   },
+   {
+    "attempts": 1,
+    "losses": 0,
+    "slot": 1,
+    "status": "cancelled"
+   }
+  ],
+  "t0_wall_ms": 1797912111441,
+  "written": "2026-12-22T04:02:23.067+00:00"
+ }
+}

@@ -473,7 +473,10 @@ plans record.
     branch `claude/computemesh-1.3.0-rc.9-campaign`): rc.7's code, new documented bound.
     - [x] The rc.9 pin, `s3c-restart-bound`, `rust/differential/rc9/` (rc.7's 16 files + 3),
       mutation tests, earlier outputs byte-identical.
-    - [ ] Real rc.9 runs on Linux (ten per scenario).
+    - [x] Real rc.9 runs on Linux, ten per scenario
+      ([EXP-0063](../06-experiments/EXP-0063-computemesh-1.3.0-rc.9-linux-campaign.md)):
+      1,810 agree, 30 reproduced, 20 discrepancies (known kind 2), no real defect.
+    - [ ] Independent review of the rc.9 model and harness.
     - [ ] Real rc.9 runs on macOS (needs the owner's Mac).
 
 ## Open owner and course items

@@ -94,6 +94,14 @@ Tests put each earlier defect back under rc.9's contract, and `s3c` fails each t
 All 64 scenario files that existed before (1.2.1 and rc.4 to rc.7) predict byte for
 byte the same with this build as with a build of `0192178`.
 
+### 7. Compared with real runs
+
+[EXP-0063](../06-experiments/EXP-0063-computemesh-1.3.0-rc.9-linux-campaign.md): ten
+Linux runs of each scenario against the frozen rc.9 package. `s3c-restart-bound` passed
+in all 120 service runs, and the three scenarios of §3 gave the predicted starts and
+`restarts` every time. The only discrepancies are the known kind 2 harness error of
+`cancel-then-worker-kill`. macOS and Windows were not run.
+
 ## Alternatives considered
 
 - **Widen `s3b` instead.** Rejected: rc.5 to rc.7 are judged by the bound their own

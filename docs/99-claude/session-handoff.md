@@ -16,8 +16,11 @@ branch `claude/computemesh-1.3.0-rc.9-campaign` (from `0192178`; the owner's
 choice), adds the pin `computemesh-1.3.0-rc.9` (`e4a7c96`): rc.7's code under new
 documentation. `s3c-restart-bound` judges rc.9's two-level bound per replica, for
 a stopped or waiting service too. `rust/differential/rc9/` is rc.7's files renamed
-plus three. Every earlier prediction is byte-identical. Next: real rc.9 runs on
-Linux (ComputeMesh branch `claude/differential-harness-1.3.0-rc.9`), then macOS.
+plus three. Every earlier prediction is byte-identical. Its Linux
+campaign ([EXP-0063](../06-experiments/EXP-0063-computemesh-1.3.0-rc.9-linux-campaign.md),
+ComputeMesh draft pull request #32) completed 190 of 190 runs: `s3c` passed in all 120
+service runs, and the only discrepancies are the known kind 2 harness error. Next:
+macOS runs on the owner's machine, and an independent review.
 The branch `claude/blissful-gates-63nq3i` holds ADR-0058, ADR-0059 and EXP-0061 and
 EXP-0062; one later ADR would unify the two models.
 

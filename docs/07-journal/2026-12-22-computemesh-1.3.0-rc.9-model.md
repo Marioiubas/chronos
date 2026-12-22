@@ -46,6 +46,12 @@ rc.9's documentation is about had never been judged.
 Written by Claude Code. The student should be able to explain why the bound needs two
 levels, and why `due` must be read from the trace rather than from `restarts`.
 
+## Later the same day: the Linux campaign
+
+[EXP-0063](../06-experiments/EXP-0063-computemesh-1.3.0-rc.9-linux-campaign.md) compares
+190 real runs in CI with the predictions. The first CI run was discarded: its clean-up
+step killed its own log writer.
+
 ## Next
 
-Real rc.9 runs on Linux, then macOS.
+macOS runs on the owner's machine, and an independent review of the model and harness.
