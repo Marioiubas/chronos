@@ -1,0 +1,3412 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "service-worker-kill-while-committing",
+  "model": "computemesh-1.3.0",
+  "model_source": "computemesh@95f7339c7f9099fa372057793c5578b85b93ba39 (1.3.0)",
+  "system_revision": "95f7339c7f9099fa372057793c5578b85b93ba39",
+  "prediction": {
+    "file": "service-worker-kill-while-committing-prediction.json",
+    "sha256": "71593366db5757e2e824fbb763b33c6932744738b839712dfcda99a0ba12029c",
+    "runs": 20
+  },
+  "observations": [
+    {
+      "name": "service-worker-kill-while-committing-run1-observed",
+      "file": "observation.json",
+      "sha256": "aaaea2082e2f69ac550dc2816760ffaeef8b8f4519aba72f15198ffda4fe0af2",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 1 slots",
+        "n3 joins after the dispatch to n2; SIGKILL of n2 while the start record still waits for the disk, which is then released; n2 is not started again"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-worker-kill-while-committing-run10-observed",
+      "file": "observation.json",
+      "sha256": "2ad806af3c2a050fbf84c8ee2b64895e3508829edbfa20f53b8a70647c9d0c80",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 1 slots",
+        "n3 joins after the dispatch to n2; SIGKILL of n2 while the start record still waits for the disk, which is then released; n2 is not started again"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-worker-kill-while-committing-run2-observed",
+      "file": "observation.json",
+      "sha256": "427e2a458a836d9bde4413b4ebabade2c7613f16607e12954c3f416fb8db45d0",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 1 slots",
+        "n3 joins after the dispatch to n2; SIGKILL of n2 while the start record still waits for the disk, which is then released; n2 is not started again"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-worker-kill-while-committing-run3-observed",
+      "file": "observation.json",
+      "sha256": "9faf863a0560ceaef74f1d3e6f7341cf4c1835d984cafdd9bf30219c78c9e211",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 1 slots",
+        "n3 joins after the dispatch to n2; SIGKILL of n2 while the start record still waits for the disk, which is then released; n2 is not started again"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-worker-kill-while-committing-run4-observed",
+      "file": "observation.json",
+      "sha256": "a33265db8b150bc1c8f942886c87d549eee6f0ad168e1ae6e5414a03e96a92ad",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 1 slots",
+        "n3 joins after the dispatch to n2; SIGKILL of n2 while the start record still waits for the disk, which is then released; n2 is not started again"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-worker-kill-while-committing-run5-observed",
+      "file": "observation.json",
+      "sha256": "d58ac535f7ac8dbc3f9d2d2184a27237ff419064d7b8360a6ff67dde0105d79a",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 1 slots",
+        "n3 joins after the dispatch to n2; SIGKILL of n2 while the start record still waits for the disk, which is then released; n2 is not started again"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-worker-kill-while-committing-run6-observed",
+      "file": "observation.json",
+      "sha256": "8dd01bb4fe6b0ab4d227dbb4fe6892d0860088593fc54aaed2fb1d374c5bc7c4",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 1 slots",
+        "n3 joins after the dispatch to n2; SIGKILL of n2 while the start record still waits for the disk, which is then released; n2 is not started again"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-worker-kill-while-committing-run7-observed",
+      "file": "observation.json",
+      "sha256": "690906dc908e05624b6929d43462f4c5f31983bec53102d42e5388de4423d49a",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 1 slots",
+        "n3 joins after the dispatch to n2; SIGKILL of n2 while the start record still waits for the disk, which is then released; n2 is not started again"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-worker-kill-while-committing-run8-observed",
+      "file": "observation.json",
+      "sha256": "7ac7a7ccdfbf22eb4bfd732602b73e14b17eaa2414513a59ca91733df43833df",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 1 slots",
+        "n3 joins after the dispatch to n2; SIGKILL of n2 while the start record still waits for the disk, which is then released; n2 is not started again"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-worker-kill-while-committing-run9-observed",
+      "file": "observation.json",
+      "sha256": "b2684b3478cb8edee68d26180f414f85b7f762de908aba4dddd887f7d6b00ebd",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 1 slots",
+        "n3 joins after the dispatch to n2; SIGKILL of n2 while the start record still waits for the disk, which is then released; n2 is not started again"
+      ],
+      "runs": 1
+    }
+  ],
+  "summary": {
+    "agree": 170,
+    "reproduced": 0,
+    "discrepancy": 0,
+    "not_observable": 150,
+    "not_exercised": 40
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:R",
+      "observed": "1:R",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run1-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:R",
+      "observed": "1:R",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run10-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:R",
+      "observed": "1:R",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run2-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:R",
+      "observed": "1:R",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run3-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:R",
+      "observed": "1:R",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run4-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:R",
+      "observed": "1:R",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run5-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:R",
+      "observed": "1:R",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run6-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:R",
+      "observed": "1:R",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run7-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:R",
+      "observed": "1:R",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run8-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:R",
+      "observed": "1:R",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-worker-kill-while-committing-run9-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of ComputeMesh on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about ComputeMesh."
+  ]
+}
+

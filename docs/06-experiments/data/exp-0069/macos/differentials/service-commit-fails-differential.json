@@ -1,0 +1,3412 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "service-commit-fails",
+  "model": "computemesh-1.3.0",
+  "model_source": "computemesh@95f7339c7f9099fa372057793c5578b85b93ba39 (1.3.0)",
+  "system_revision": "95f7339c7f9099fa372057793c5578b85b93ba39",
+  "prediction": {
+    "file": "service-commit-fails-prediction.json",
+    "sha256": "e225f87abf9ca20bd49086aaa8d76a57eaec480d86e938bdf1629f6c437caeb6",
+    "runs": 20
+  },
+  "observations": [
+    {
+      "name": "service-commit-fails-run1-observed",
+      "file": "observation.json",
+      "sha256": "68ce53ca6d555c14473258e1484d4afbc32012c2f73cf4b95ca1cc5dcbd6b3c7",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 2 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 2 slots",
+        "both start records fail to commit: the disk is held for 12 s after the dispatch, past the persister's two 5 s waits, then released; once both replicas are ready, SIGKILL of slot 0's process, then of slot 1's"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-commit-fails-run10-observed",
+      "file": "observation.json",
+      "sha256": "6cd049974c4aa7088a785b4854678dc34d3106ed80074d226ff24ca70eaf6c7e",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 2 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 2 slots",
+        "both start records fail to commit: the disk is held for 12 s after the dispatch, past the persister's two 5 s waits, then released; once both replicas are ready, SIGKILL of slot 0's process, then of slot 1's"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-commit-fails-run2-observed",
+      "file": "observation.json",
+      "sha256": "8d6c4bf71e176499a9a0ff5b5685cc698100b586bb0d1a9c9beb88d59414223a",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 2 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 2 slots",
+        "both start records fail to commit: the disk is held for 12 s after the dispatch, past the persister's two 5 s waits, then released; once both replicas are ready, SIGKILL of slot 0's process, then of slot 1's"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-commit-fails-run3-observed",
+      "file": "observation.json",
+      "sha256": "89f09bd1458accea10771043a6c3f55157f774daae258021edc0e58ace7573de",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 2 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 2 slots",
+        "both start records fail to commit: the disk is held for 12 s after the dispatch, past the persister's two 5 s waits, then released; once both replicas are ready, SIGKILL of slot 0's process, then of slot 1's"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-commit-fails-run4-observed",
+      "file": "observation.json",
+      "sha256": "f460808a257bb5033e7ec6e00fe2d246b26370767bd90ba0a8b7584393a443c5",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 2 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 2 slots",
+        "both start records fail to commit: the disk is held for 12 s after the dispatch, past the persister's two 5 s waits, then released; once both replicas are ready, SIGKILL of slot 0's process, then of slot 1's"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-commit-fails-run5-observed",
+      "file": "observation.json",
+      "sha256": "da093594f179ddfe6af757862bf5c88f883e7326ec6357bac31777486ca55377",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 2 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 2 slots",
+        "both start records fail to commit: the disk is held for 12 s after the dispatch, past the persister's two 5 s waits, then released; once both replicas are ready, SIGKILL of slot 0's process, then of slot 1's"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-commit-fails-run6-observed",
+      "file": "observation.json",
+      "sha256": "8e3b784930f1372422d2ae1f4058f5948914b24903508b7b74511aeda53c0eac",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 2 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 2 slots",
+        "both start records fail to commit: the disk is held for 12 s after the dispatch, past the persister's two 5 s waits, then released; once both replicas are ready, SIGKILL of slot 0's process, then of slot 1's"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-commit-fails-run7-observed",
+      "file": "observation.json",
+      "sha256": "3c1db182e5b978d11535854a43a8264655fa1fd4582d4ef8b88a9151240e32d1",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 2 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 2 slots",
+        "both start records fail to commit: the disk is held for 12 s after the dispatch, past the persister's two 5 s waits, then released; once both replicas are ready, SIGKILL of slot 0's process, then of slot 1's"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-commit-fails-run8-observed",
+      "file": "observation.json",
+      "sha256": "1eecc195fcb2808bbe55459da6cd940b047ba858d448f6d4d2b101af8f1728cd",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 2 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 2 slots",
+        "both start records fail to commit: the disk is held for 12 s after the dispatch, past the persister's two 5 s waits, then released; once both replicas are ready, SIGKILL of slot 0's process, then of slot 1's"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-commit-fails-run9-observed",
+      "file": "observation.json",
+      "sha256": "642401b537ada57f905f3d7590d010565932b910b3e9bf53bbaecf82ea4224e0",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.3.0",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+      "injected": [
+        "a service of 2 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 2 slots",
+        "both start records fail to commit: the disk is held for 12 s after the dispatch, past the persister's two 5 s waits, then released; once both replicas are ready, SIGKILL of slot 0's process, then of slot 1's"
+      ],
+      "runs": 1
+    }
+  ],
+  "summary": {
+    "agree": 170,
+    "reproduced": 0,
+    "discrepancy": 0,
+    "not_observable": 150,
+    "not_exercised": 40
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR | none",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "0..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run1-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR | none",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "0..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run10-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR | none",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "0..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run2-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR | none",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "0..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run3-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR | none",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "0..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run4-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR | none",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "0..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run5-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR | none",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "0..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run6-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR | none",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "0..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run7-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR | none",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "0..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run8-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:RR | none",
+      "observed": "1:RR",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (16 pass, 0 fail, 4 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "0..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "0..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "0..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-commit-fails-run9-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of ComputeMesh on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about ComputeMesh."
+  ]
+}
+

@@ -1,0 +1,326 @@
+{
+ "evidence_class": "implementation test (ComputeMesh, local host)",
+ "harness": {
+  "name": "computemesh tests/differential-1.3.0",
+  "revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416"
+ },
+ "injected": [
+  "a service of 1 replica(s) (a shell that exits, no health check) on 2 cmesh worker process(es) of 2 slots",
+  "the replica exits with code 1 half a second after each start; --max-backoff 30"
+ ],
+ "name": "replica-crash-loop-run1-observed",
+ "runs": [
+  {
+   "measurements": {
+    "orphaned_runs": 0,
+    "overlapping_tasks": 0,
+    "replica_runs": 9,
+    "replica_starts": 9,
+    "reported_restarts": 9,
+    "reruns": 8,
+    "restarts": 0,
+    "runs_started": 9,
+    "service_restarts": 9,
+    "services": 1,
+    "tasks_run": 1,
+    "unstarted_dispatches": 0
+   },
+   "outcome": "1:P",
+   "properties": {
+    "h3-acknowledged-survives-restart": "not_exercised",
+    "h4-no-orphans": "not_exercised",
+    "i7-no-requeue-after-cancel": "not_exercised",
+    "s1-replicas-stay-up": "pass",
+    "s2-restart-backoff": "pass",
+    "s3-endpoints-ready": "pass",
+    "s3c-restart-bound": "pass",
+    "s4-fenced-reports": "not_observable",
+    "s5-health-kills": "not_observable",
+    "s6-cancel-stops-service": "not_exercised"
+   },
+   "run": 1
+  }
+ ],
+ "scenario": {
+  "file": "replica-crash-loop.json",
+  "sha256": "3f05717288b4600700e51351d216664c01d05d5ba8a0e4853c8c0824b46514e4"
+ },
+ "schema": "chronos-observation/1",
+ "system": {
+  "name": "computemesh",
+  "revision": "95f7339c7f9099fa372057793c5578b85b93ba39"
+ },
+ "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+ "volatile": {
+  "binary": {
+   "archive": "cmesh-v1.3.0-aarch64-apple-darwin.tar.gz",
+   "archive_sha256": "e1f280896b605464460b9252c725b0fd3befb7c471246b5e76610c5dc5c4d66f",
+   "binary_sha256": "a395a37a9923a8e263194e154b8f000ad5aa510dbee55c19edce7c2fca88576d",
+   "buildinfo": "cmesh-v1.3.0-aarch64-apple-darwin.buildinfo",
+   "buildinfo_sha256": "817f8b43e4138c605538055a49495b02c2d13e86a0d58ff26bffff8d4f679af5",
+   "sha256sums_sha256": "0eb593bb7bc63d1c0de710db63808ca37a9b7bf711a091e4099885f5e5d9b126",
+   "target": "aarch64-apple-darwin",
+   "verified": "2026-12-22T20:19:50.826+00:00",
+   "version": "1.3.0"
+  },
+  "bounds": [
+   {
+    "index": "0",
+    "k": 0,
+    "least": 8,
+    "most": 9,
+    "starts": 9,
+    "state": "due"
+   }
+  ],
+  "commit_to_spawn": [],
+  "dispatches": [
+   {
+    "assigned_wall_ms": 1797970792409,
+    "index": "0",
+    "lease": "1099511627776",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797970792410,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797970794630,
+    "index": "0",
+    "lease": "1099511627777",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797970794630,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797970798373,
+    "index": "0",
+    "lease": "1099511627778",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797970798373,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797970805875,
+    "index": "0",
+    "lease": "1099511627779",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797970805875,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797970817122,
+    "index": "0",
+    "lease": "1099511627780",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797970817122,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797970835883,
+    "index": "0",
+    "lease": "1099511627781",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797970835887,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797970869621,
+    "index": "0",
+    "lease": "1099511627782",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797970869622,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797970903391,
+    "index": "0",
+    "lease": "1099511627783",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797970903391,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797970937122,
+    "index": "0",
+    "lease": "1099511627784",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797970937122,
+    "worker": "n2",
+    "worker_id": "1"
+   }
+  ],
+  "ended_ms": 150273,
+  "epochs": [
+   1
+  ],
+  "failed_polls": 0,
+  "failed_start_records_ms": [],
+  "fails": [],
+  "faults": [],
+  "final": {
+   "asked": 150129,
+   "endpoints": [],
+   "finished": false,
+   "replicas": [
+    {
+     "endpoint": null,
+     "index": 0,
+     "replica": null,
+     "slot": 0,
+     "status": "pending",
+     "worker": "n2"
+    }
+   ],
+   "restarts": 9,
+   "state": "pending",
+   "t": 150142
+  },
+  "harness_run": 1,
+  "host": "Darwin 25.5.0 arm64",
+  "inconclusive_because": [],
+  "job": 1,
+  "join_order": [
+   "n2",
+   "n3"
+  ],
+  "leftover_replica_processes_killed": 0,
+  "losses": [],
+  "orphans": [],
+  "outages": [],
+  "polls": 598,
+  "reasons": {},
+  "replica_processes": [
+   {
+    "attempt": 1,
+    "end": 1892,
+    "gone": 1993,
+    "index": 0,
+    "killed": false,
+    "last": 1842,
+    "pid": 22430,
+    "ppid": 22230,
+    "start": 1314
+   },
+   {
+    "attempt": 2,
+    "end": 3981,
+    "gone": 4092,
+    "index": 0,
+    "killed": false,
+    "last": 3931,
+    "pid": 22644,
+    "ppid": 22230,
+    "start": 3521
+   },
+   {
+    "attempt": 3,
+    "end": 7715,
+    "gone": 7831,
+    "index": 0,
+    "killed": false,
+    "last": 7665,
+    "pid": 22986,
+    "ppid": 22230,
+    "start": 7269
+   },
+   {
+    "attempt": 4,
+    "end": 15252,
+    "gone": 15397,
+    "index": 0,
+    "killed": false,
+    "last": 15202,
+    "pid": 23687,
+    "ppid": 22230,
+    "start": 14782
+   },
+   {
+    "attempt": 5,
+    "end": 26427,
+    "gone": 26555,
+    "index": 0,
+    "killed": false,
+    "last": 26377,
+    "pid": 24758,
+    "ppid": 22230,
+    "start": 26002
+   },
+   {
+    "attempt": 6,
+    "end": 45393,
+    "gone": 45639,
+    "index": 0,
+    "killed": false,
+    "last": 45343,
+    "pid": 26577,
+    "ppid": 22230,
+    "start": 44782
+   },
+   {
+    "attempt": 7,
+    "end": 79058,
+    "gone": 79161,
+    "index": 0,
+    "killed": false,
+    "last": 79008,
+    "pid": 29793,
+    "ppid": 22230,
+    "start": 78526
+   },
+   {
+    "attempt": 8,
+    "end": 112733,
+    "gone": 112852,
+    "index": 0,
+    "killed": false,
+    "last": 112683,
+    "pid": 32831,
+    "ppid": 22230,
+    "start": 112279
+   },
+   {
+    "attempt": 9,
+    "end": 146494,
+    "gone": 146617,
+    "index": 0,
+    "killed": false,
+    "last": 146444,
+    "pid": 36286,
+    "ppid": 22230,
+    "start": 146001
+   }
+  ],
+  "run_status": "success",
+  "stop": null,
+  "stored_final": {
+   "cancelled": true,
+   "tasks": [
+    {
+     "attempts": 9,
+     "losses": 0,
+     "slot": 0,
+     "status": "pending"
+    }
+   ]
+  },
+  "t0_wall_ms": 1797970791138,
+  "written": "2026-12-22T20:22:22.603+00:00"
+ }
+}

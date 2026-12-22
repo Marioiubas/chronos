@@ -1,0 +1,294 @@
+{
+ "evidence_class": "implementation test (ComputeMesh, local host)",
+ "harness": {
+  "name": "computemesh tests/differential-1.3.0",
+  "revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416"
+ },
+ "injected": [
+  "a service of 1 replica(s) (a shell that sleeps, --health exec: every 1 s, threshold 3, start period 2 s) on 1 cmesh worker process(es) of 2 slots",
+  "with the replica ready, the disk is held; 2.5 s later cmesh service stop, whose commit fails after 10 s; 1.25 s after its answer the disk is released; 8.5 s later SIGKILL of the coordinator, which starts again after 2.5 s"
+ ],
+ "name": "service-stop-not-saved-run10-observed",
+ "runs": [
+  {
+   "measurements": {
+    "health_kills": 0,
+    "orphaned_runs": 0,
+    "overlapping_tasks": 0,
+    "replica_runs": 1,
+    "replica_starts": 1,
+    "reported_restarts": 0,
+    "reruns": 0,
+    "restarts": 1,
+    "runs_started": 1,
+    "service_restarts": 0,
+    "services": 1,
+    "tasks_run": 1,
+    "unstarted_dispatches": 0
+   },
+   "outcome": "1:C",
+   "properties": {
+    "h3-acknowledged-survives-restart": "pass",
+    "h4-no-orphans": "not_exercised",
+    "i7-no-requeue-after-cancel": "pass",
+    "s1-replicas-stay-up": "fail",
+    "s2-restart-backoff": "not_exercised",
+    "s3-endpoints-ready": "pass",
+    "s3c-restart-bound": "pass",
+    "s4-fenced-reports": "not_observable",
+    "s5-health-kills": "pass",
+    "s6-cancel-stops-service": "pass"
+   },
+   "run": 1
+  }
+ ],
+ "scenario": {
+  "file": "service-stop-not-saved.json",
+  "sha256": "34f7e971bfaa58e31c88f2e840562dde808677990a146bc4810069efa2262af6"
+ },
+ "schema": "chronos-observation/1",
+ "system": {
+  "name": "computemesh",
+  "revision": "95f7339c7f9099fa372057793c5578b85b93ba39"
+ },
+ "time_mapping": "1 tick = 250 ms of wall-clock time, from the moment every worker is connected, up to the first fault; each later fault follows an observed event, because a health kill and a restart come up to a few seconds apart in a real run",
+ "volatile": {
+  "binary": {
+   "archive": "cmesh-v1.3.0-aarch64-apple-darwin.tar.gz",
+   "archive_sha256": "e1f280896b605464460b9252c725b0fd3befb7c471246b5e76610c5dc5c4d66f",
+   "binary_sha256": "a395a37a9923a8e263194e154b8f000ad5aa510dbee55c19edce7c2fca88576d",
+   "buildinfo": "cmesh-v1.3.0-aarch64-apple-darwin.buildinfo",
+   "buildinfo_sha256": "817f8b43e4138c605538055a49495b02c2d13e86a0d58ff26bffff8d4f679af5",
+   "sha256sums_sha256": "0eb593bb7bc63d1c0de710db63808ca37a9b7bf711a091e4099885f5e5d9b126",
+   "target": "aarch64-apple-darwin",
+   "verified": "2026-12-22T20:52:32.791+00:00",
+   "version": "1.3.0"
+  },
+  "bounds": [
+   {
+    "index": "0",
+    "k": 0,
+    "least": 0,
+    "most": 0,
+    "starts": 1,
+    "state": "running"
+   }
+  ],
+  "commit_to_spawn": [
+   {
+    "dispatches_sent_not_started": [],
+    "fault": "kill-coordinator",
+    "in_window": false,
+    "stored_before": {
+     "cancelled": false,
+     "tasks": [
+      {
+       "attempts": 0,
+       "losses": 0,
+       "slot": 0,
+       "status": "cancelled"
+      }
+     ]
+    },
+    "target": null,
+    "wall_ms": 1797972788498
+   }
+  ],
+  "dispatches": [
+   {
+    "assigned_wall_ms": 1797972754247,
+    "index": "0",
+    "lease": "1099511627776",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1797972754248,
+    "worker": "n2",
+    "worker_id": "1"
+   }
+  ],
+  "ended_ms": 98188,
+  "epochs": [
+   1,
+   2
+  ],
+  "failed_polls": 11,
+  "failed_start_records_ms": [],
+  "fails": [],
+  "faults": [
+   {
+    "fault": "commit-hold",
+    "t_ms": 12728,
+    "target": null,
+    "wall_ms": 1797972765708
+   },
+   {
+    "fault": "stop",
+    "states": {
+     "0": "running"
+    },
+    "t_ms": 15295,
+    "target": null,
+    "wall_ms": 1797972768275
+   },
+   {
+    "error": "accepted but not persisted: op 0 of batch: MarkCancelled { id: 1, reason: None }: database is locked: Error code 5: database is locked",
+    "exit": 1,
+    "fault": "stop-answered",
+    "saved": false,
+    "t_ms": 25744,
+    "target": null,
+    "wall_ms": 1797972778724
+   },
+   {
+    "fault": "commit-release",
+    "t_ms": 27010,
+    "target": null,
+    "wall_ms": 1797972779990
+   },
+   {
+    "fault": "kill-coordinator",
+    "stored_before": {
+     "cancelled": false,
+     "tasks": [
+      {
+       "attempts": 0,
+       "losses": 0,
+       "slot": 0,
+       "status": "cancelled"
+      }
+     ]
+    },
+    "t_ms": 35518,
+    "target": null,
+    "wall_ms": 1797972788498
+   },
+   {
+    "fault": "restart-coordinator",
+    "t_ms": 38101,
+    "target": null,
+    "wall_ms": 1797972791081
+   }
+  ],
+  "final": {
+   "asked": 98106,
+   "endpoints": [],
+   "finished": true,
+   "replicas": [
+    {
+     "endpoint": null,
+     "index": 0,
+     "replica": null,
+     "slot": 0,
+     "status": "cancelled",
+     "worker": "n2"
+    }
+   ],
+   "restarts": 0,
+   "state": "cancelled",
+   "t": 98119
+  },
+  "harness_run": 10,
+  "host": "Darwin 25.5.0 arm64",
+  "inconclusive_because": [],
+  "job": 1,
+  "join_order": [
+   "n2"
+  ],
+  "leftover_replica_processes_killed": 0,
+  "losses": [
+   [
+    35518,
+    68101
+   ]
+  ],
+  "orphans": [],
+  "outages": [
+   [
+    35518,
+    38101
+   ]
+  ],
+  "polls": 391,
+  "reasons": {
+   "s1-replicas-stay-up": [
+    "38288 ms: replica 0 is cancelled, but its stop was never saved",
+    "38537 ms: replica 0 is cancelled, but its stop was never saved",
+    "38786 ms: replica 0 is cancelled, but its stop was never saved",
+    "39041 ms: replica 0 is cancelled, but its stop was never saved",
+    "39293 ms: replica 0 is cancelled, but its stop was never saved",
+    "39533 ms: replica 0 is cancelled, but its stop was never saved",
+    "39790 ms: replica 0 is cancelled, but its stop was never saved",
+    "40044 ms: replica 0 is cancelled, but its stop was never saved",
+    "40287 ms: replica 0 is cancelled, but its stop was never saved",
+    "40539 ms: replica 0 is cancelled, but its stop was never saved",
+    "40790 ms: replica 0 is cancelled, but its stop was never saved",
+    "41038 ms: replica 0 is cancelled, but its stop was never saved",
+    "41295 ms: replica 0 is cancelled, but its stop was never saved",
+    "41541 ms: replica 0 is cancelled, but its stop was never saved",
+    "41787 ms: replica 0 is cancelled, but its stop was never saved",
+    "42044 ms: replica 0 is cancelled, but its stop was never saved",
+    "42286 ms: replica 0 is cancelled, but its stop was never saved",
+    "42543 ms: replica 0 is cancelled, but its stop was never saved",
+    "42810 ms: replica 0 is cancelled, but its stop was never saved",
+    "43040 ms: replica 0 is cancelled, but its stop was never saved"
+   ]
+  },
+  "replica_processes": [
+   {
+    "attempt": 1,
+    "end": 15344,
+    "gone": 15357,
+    "index": 0,
+    "killed": false,
+    "last": 15294,
+    "pid": 34174,
+    "ppid": 33998,
+    "start": 1284
+   }
+  ],
+  "run_status": "success",
+  "stop": {
+   "answered": 25743,
+   "asked": 15295,
+   "error": "accepted but not persisted: op 0 of batch: MarkCancelled { id: 1, reason: None }: database is locked: Error code 5: database is locked",
+   "exit": 1,
+   "ok": false,
+   "saved": false
+  },
+  "stored_after_kill": {
+   "cancelled": false,
+   "tasks": [
+    {
+     "attempts": 0,
+     "losses": 0,
+     "slot": 0,
+     "status": "cancelled"
+    }
+   ]
+  },
+  "stored_before_kill": {
+   "cancelled": false,
+   "tasks": [
+    {
+     "attempts": 0,
+     "losses": 0,
+     "slot": 0,
+     "status": "cancelled"
+    }
+   ]
+  },
+  "stored_final": {
+   "cancelled": false,
+   "tasks": [
+    {
+     "attempts": 0,
+     "losses": 0,
+     "slot": 0,
+     "status": "cancelled"
+    }
+   ]
+  },
+  "t0_wall_ms": 1797972752979,
+  "written": "2026-12-22T20:54:11.329+00:00"
+ }
+}

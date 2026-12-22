@@ -1,0 +1,362 @@
+# chronos-results/1 experiment=replica-worker-kill runs=10 revision=d187359999eb4b3bd7317167a8cc77e31caaefc6 tree=clean sources=3355430bcf3a1b66c0b8472d7c395ec1f0f792d68541b540ed08c54cdc99631e rust=1.100.1
+observation,run,property,kind,predicted,observed,verdict
+replica-worker-kill-run1-observed,1,outcome,outcome,1:RR,1:RR,agree
+replica-worker-kill-run1-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run1-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run1-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run1-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run1-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run1-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run1-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run1-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run1-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run1-observed,1,i10-fenced-publication,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run1-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run1-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run1-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run1-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run1-observed,1,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+replica-worker-kill-run1-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run1-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run1-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run1-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run1-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run1-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run1-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run1-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run1-observed,1,orphaned_runs,measurement,1..1,1,agree
+replica-worker-kill-run1-observed,1,overlapping_tasks,measurement,1..1,1,agree
+replica-worker-kill-run1-observed,1,replica_runs,measurement,3..3,3,agree
+replica-worker-kill-run1-observed,1,replica_starts,measurement,3..3,3,agree
+replica-worker-kill-run1-observed,1,reported_restarts,measurement,1..1,1,agree
+replica-worker-kill-run1-observed,1,reruns,measurement,1..1,1,agree
+replica-worker-kill-run1-observed,1,restarts,measurement,0..0,0,agree
+replica-worker-kill-run1-observed,1,runs_started,measurement,3..3,3,agree
+replica-worker-kill-run1-observed,1,service_restarts,measurement,1..1,1,agree
+replica-worker-kill-run1-observed,1,services,measurement,1..1,1,agree
+replica-worker-kill-run1-observed,1,tasks_run,measurement,2..2,2,agree
+replica-worker-kill-run1-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+replica-worker-kill-run10-observed,1,outcome,outcome,1:RR,1:RR,agree
+replica-worker-kill-run10-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run10-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run10-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run10-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run10-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run10-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run10-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run10-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run10-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run10-observed,1,i10-fenced-publication,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run10-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run10-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run10-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run10-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run10-observed,1,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+replica-worker-kill-run10-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run10-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run10-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run10-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run10-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run10-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run10-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run10-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run10-observed,1,orphaned_runs,measurement,1..1,1,agree
+replica-worker-kill-run10-observed,1,overlapping_tasks,measurement,1..1,1,agree
+replica-worker-kill-run10-observed,1,replica_runs,measurement,3..3,3,agree
+replica-worker-kill-run10-observed,1,replica_starts,measurement,3..3,3,agree
+replica-worker-kill-run10-observed,1,reported_restarts,measurement,1..1,1,agree
+replica-worker-kill-run10-observed,1,reruns,measurement,1..1,1,agree
+replica-worker-kill-run10-observed,1,restarts,measurement,0..0,0,agree
+replica-worker-kill-run10-observed,1,runs_started,measurement,3..3,3,agree
+replica-worker-kill-run10-observed,1,service_restarts,measurement,1..1,1,agree
+replica-worker-kill-run10-observed,1,services,measurement,1..1,1,agree
+replica-worker-kill-run10-observed,1,tasks_run,measurement,2..2,2,agree
+replica-worker-kill-run10-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+replica-worker-kill-run2-observed,1,outcome,outcome,1:RR,1:RR,agree
+replica-worker-kill-run2-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run2-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run2-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run2-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run2-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run2-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run2-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run2-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run2-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run2-observed,1,i10-fenced-publication,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run2-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run2-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run2-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run2-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run2-observed,1,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+replica-worker-kill-run2-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run2-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run2-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run2-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run2-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run2-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run2-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run2-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run2-observed,1,orphaned_runs,measurement,1..1,1,agree
+replica-worker-kill-run2-observed,1,overlapping_tasks,measurement,1..1,1,agree
+replica-worker-kill-run2-observed,1,replica_runs,measurement,3..3,3,agree
+replica-worker-kill-run2-observed,1,replica_starts,measurement,3..3,3,agree
+replica-worker-kill-run2-observed,1,reported_restarts,measurement,1..1,1,agree
+replica-worker-kill-run2-observed,1,reruns,measurement,1..1,1,agree
+replica-worker-kill-run2-observed,1,restarts,measurement,0..0,0,agree
+replica-worker-kill-run2-observed,1,runs_started,measurement,3..3,3,agree
+replica-worker-kill-run2-observed,1,service_restarts,measurement,1..1,1,agree
+replica-worker-kill-run2-observed,1,services,measurement,1..1,1,agree
+replica-worker-kill-run2-observed,1,tasks_run,measurement,2..2,2,agree
+replica-worker-kill-run2-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+replica-worker-kill-run3-observed,1,outcome,outcome,1:RR,1:RR,agree
+replica-worker-kill-run3-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run3-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run3-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run3-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run3-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run3-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run3-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run3-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run3-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run3-observed,1,i10-fenced-publication,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run3-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run3-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run3-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run3-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run3-observed,1,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+replica-worker-kill-run3-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run3-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run3-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run3-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run3-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run3-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run3-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run3-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run3-observed,1,orphaned_runs,measurement,1..1,1,agree
+replica-worker-kill-run3-observed,1,overlapping_tasks,measurement,1..1,1,agree
+replica-worker-kill-run3-observed,1,replica_runs,measurement,3..3,3,agree
+replica-worker-kill-run3-observed,1,replica_starts,measurement,3..3,3,agree
+replica-worker-kill-run3-observed,1,reported_restarts,measurement,1..1,1,agree
+replica-worker-kill-run3-observed,1,reruns,measurement,1..1,1,agree
+replica-worker-kill-run3-observed,1,restarts,measurement,0..0,0,agree
+replica-worker-kill-run3-observed,1,runs_started,measurement,3..3,3,agree
+replica-worker-kill-run3-observed,1,service_restarts,measurement,1..1,1,agree
+replica-worker-kill-run3-observed,1,services,measurement,1..1,1,agree
+replica-worker-kill-run3-observed,1,tasks_run,measurement,2..2,2,agree
+replica-worker-kill-run3-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+replica-worker-kill-run4-observed,1,outcome,outcome,1:RR,1:RR,agree
+replica-worker-kill-run4-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run4-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run4-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run4-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run4-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run4-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run4-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run4-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run4-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run4-observed,1,i10-fenced-publication,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run4-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run4-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run4-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run4-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run4-observed,1,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+replica-worker-kill-run4-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run4-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run4-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run4-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run4-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run4-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run4-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run4-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run4-observed,1,orphaned_runs,measurement,1..1,1,agree
+replica-worker-kill-run4-observed,1,overlapping_tasks,measurement,1..1,1,agree
+replica-worker-kill-run4-observed,1,replica_runs,measurement,3..3,3,agree
+replica-worker-kill-run4-observed,1,replica_starts,measurement,3..3,3,agree
+replica-worker-kill-run4-observed,1,reported_restarts,measurement,1..1,1,agree
+replica-worker-kill-run4-observed,1,reruns,measurement,1..1,1,agree
+replica-worker-kill-run4-observed,1,restarts,measurement,0..0,0,agree
+replica-worker-kill-run4-observed,1,runs_started,measurement,3..3,3,agree
+replica-worker-kill-run4-observed,1,service_restarts,measurement,1..1,1,agree
+replica-worker-kill-run4-observed,1,services,measurement,1..1,1,agree
+replica-worker-kill-run4-observed,1,tasks_run,measurement,2..2,2,agree
+replica-worker-kill-run4-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+replica-worker-kill-run5-observed,1,outcome,outcome,1:RR,1:RR,agree
+replica-worker-kill-run5-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run5-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run5-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run5-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run5-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run5-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run5-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run5-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run5-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run5-observed,1,i10-fenced-publication,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run5-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run5-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run5-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run5-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run5-observed,1,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+replica-worker-kill-run5-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run5-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run5-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run5-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run5-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run5-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run5-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run5-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run5-observed,1,orphaned_runs,measurement,1..1,1,agree
+replica-worker-kill-run5-observed,1,overlapping_tasks,measurement,1..1,1,agree
+replica-worker-kill-run5-observed,1,replica_runs,measurement,3..3,3,agree
+replica-worker-kill-run5-observed,1,replica_starts,measurement,3..3,3,agree
+replica-worker-kill-run5-observed,1,reported_restarts,measurement,1..1,1,agree
+replica-worker-kill-run5-observed,1,reruns,measurement,1..1,1,agree
+replica-worker-kill-run5-observed,1,restarts,measurement,0..0,0,agree
+replica-worker-kill-run5-observed,1,runs_started,measurement,3..3,3,agree
+replica-worker-kill-run5-observed,1,service_restarts,measurement,1..1,1,agree
+replica-worker-kill-run5-observed,1,services,measurement,1..1,1,agree
+replica-worker-kill-run5-observed,1,tasks_run,measurement,2..2,2,agree
+replica-worker-kill-run5-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+replica-worker-kill-run6-observed,1,outcome,outcome,1:RR,1:RR,agree
+replica-worker-kill-run6-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run6-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run6-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run6-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run6-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run6-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run6-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run6-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run6-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run6-observed,1,i10-fenced-publication,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run6-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run6-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run6-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run6-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run6-observed,1,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+replica-worker-kill-run6-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run6-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run6-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run6-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run6-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run6-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run6-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run6-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run6-observed,1,orphaned_runs,measurement,1..1,1,agree
+replica-worker-kill-run6-observed,1,overlapping_tasks,measurement,1..1,1,agree
+replica-worker-kill-run6-observed,1,replica_runs,measurement,3..3,3,agree
+replica-worker-kill-run6-observed,1,replica_starts,measurement,3..3,3,agree
+replica-worker-kill-run6-observed,1,reported_restarts,measurement,1..1,1,agree
+replica-worker-kill-run6-observed,1,reruns,measurement,1..1,1,agree
+replica-worker-kill-run6-observed,1,restarts,measurement,0..0,0,agree
+replica-worker-kill-run6-observed,1,runs_started,measurement,3..3,3,agree
+replica-worker-kill-run6-observed,1,service_restarts,measurement,1..1,1,agree
+replica-worker-kill-run6-observed,1,services,measurement,1..1,1,agree
+replica-worker-kill-run6-observed,1,tasks_run,measurement,2..2,2,agree
+replica-worker-kill-run6-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+replica-worker-kill-run7-observed,1,outcome,outcome,1:RR,1:RR,agree
+replica-worker-kill-run7-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run7-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run7-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run7-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run7-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run7-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run7-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run7-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run7-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run7-observed,1,i10-fenced-publication,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run7-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run7-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run7-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run7-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run7-observed,1,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+replica-worker-kill-run7-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run7-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run7-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run7-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run7-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run7-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run7-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run7-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run7-observed,1,orphaned_runs,measurement,1..1,1,agree
+replica-worker-kill-run7-observed,1,overlapping_tasks,measurement,1..1,1,agree
+replica-worker-kill-run7-observed,1,replica_runs,measurement,3..3,3,agree
+replica-worker-kill-run7-observed,1,replica_starts,measurement,3..3,3,agree
+replica-worker-kill-run7-observed,1,reported_restarts,measurement,1..1,1,agree
+replica-worker-kill-run7-observed,1,reruns,measurement,1..1,1,agree
+replica-worker-kill-run7-observed,1,restarts,measurement,0..0,0,agree
+replica-worker-kill-run7-observed,1,runs_started,measurement,3..3,3,agree
+replica-worker-kill-run7-observed,1,service_restarts,measurement,1..1,1,agree
+replica-worker-kill-run7-observed,1,services,measurement,1..1,1,agree
+replica-worker-kill-run7-observed,1,tasks_run,measurement,2..2,2,agree
+replica-worker-kill-run7-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+replica-worker-kill-run8-observed,1,outcome,outcome,1:RR,1:RR,agree
+replica-worker-kill-run8-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run8-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run8-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run8-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run8-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run8-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run8-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run8-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run8-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run8-observed,1,i10-fenced-publication,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run8-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run8-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run8-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run8-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run8-observed,1,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+replica-worker-kill-run8-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run8-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run8-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run8-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run8-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run8-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run8-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run8-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run8-observed,1,orphaned_runs,measurement,1..1,1,agree
+replica-worker-kill-run8-observed,1,overlapping_tasks,measurement,1..1,1,agree
+replica-worker-kill-run8-observed,1,replica_runs,measurement,3..3,3,agree
+replica-worker-kill-run8-observed,1,replica_starts,measurement,3..3,3,agree
+replica-worker-kill-run8-observed,1,reported_restarts,measurement,1..1,1,agree
+replica-worker-kill-run8-observed,1,reruns,measurement,1..1,1,agree
+replica-worker-kill-run8-observed,1,restarts,measurement,0..0,0,agree
+replica-worker-kill-run8-observed,1,runs_started,measurement,3..3,3,agree
+replica-worker-kill-run8-observed,1,service_restarts,measurement,1..1,1,agree
+replica-worker-kill-run8-observed,1,services,measurement,1..1,1,agree
+replica-worker-kill-run8-observed,1,tasks_run,measurement,2..2,2,agree
+replica-worker-kill-run8-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+replica-worker-kill-run9-observed,1,outcome,outcome,1:RR,1:RR,agree
+replica-worker-kill-run9-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run9-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run9-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run9-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run9-observed,1,i5-one-outcome,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run9-observed,1,i6-bounded-counters,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run9-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run9-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run9-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run9-observed,1,i10-fenced-publication,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run9-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run9-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run9-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run9-observed,1,h3-acknowledged-survives-restart,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run9-observed,1,h4-no-orphans,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+replica-worker-kill-run9-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run9-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run9-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run9-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+replica-worker-kill-run9-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run9-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+replica-worker-kill-run9-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+replica-worker-kill-run9-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+replica-worker-kill-run9-observed,1,orphaned_runs,measurement,1..1,1,agree
+replica-worker-kill-run9-observed,1,overlapping_tasks,measurement,1..1,1,agree
+replica-worker-kill-run9-observed,1,replica_runs,measurement,3..3,3,agree
+replica-worker-kill-run9-observed,1,replica_starts,measurement,3..3,3,agree
+replica-worker-kill-run9-observed,1,reported_restarts,measurement,1..1,1,agree
+replica-worker-kill-run9-observed,1,reruns,measurement,1..1,1,agree
+replica-worker-kill-run9-observed,1,restarts,measurement,0..0,0,agree
+replica-worker-kill-run9-observed,1,runs_started,measurement,3..3,3,agree
+replica-worker-kill-run9-observed,1,service_restarts,measurement,1..1,1,agree
+replica-worker-kill-run9-observed,1,services,measurement,1..1,1,agree
+replica-worker-kill-run9-observed,1,tasks_run,measurement,2..2,2,agree
+replica-worker-kill-run9-observed,1,unstarted_dispatches,measurement,0..0,0,agree

@@ -1,0 +1,245 @@
+{
+ "evidence_class": "implementation test (ComputeMesh, local host)",
+ "harness": {
+  "name": "computemesh tests/differential-1.3.0",
+  "revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416"
+ },
+ "injected": [
+  "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 2 cmesh worker process(es) of 1 slots",
+  "the same window for a lost worker: n3 joins after the dispatch to n2; once the start record has committed and its Assign is held by the relay, SIGKILL of n2, which is not started again"
+ ],
+ "name": "service-worker-kill-before-start-run9-observed",
+ "runs": [
+  {
+   "measurements": {
+    "orphaned_runs": 0,
+    "overlapping_tasks": 0,
+    "replica_runs": 1,
+    "replica_starts": 1,
+    "reported_restarts": 1,
+    "reruns": 0,
+    "restarts": 0,
+    "runs_started": 1,
+    "service_restarts": 1,
+    "services": 1,
+    "tasks_run": 1,
+    "unstarted_dispatches": 1
+   },
+   "outcome": "1:R",
+   "properties": {
+    "h3-acknowledged-survives-restart": "not_exercised",
+    "h4-no-orphans": "pass",
+    "i7-no-requeue-after-cancel": "not_exercised",
+    "s1-replicas-stay-up": "pass",
+    "s2-restart-backoff": "not_exercised",
+    "s3-endpoints-ready": "pass",
+    "s3c-restart-bound": "pass",
+    "s4-fenced-reports": "not_observable",
+    "s5-health-kills": "not_observable",
+    "s6-cancel-stops-service": "not_exercised"
+   },
+   "run": 1
+  }
+ ],
+ "scenario": {
+  "file": "service-worker-kill-before-start.json",
+  "sha256": "d056c29651350e15b9fb573feea9a19078c704ff62c4d8b9bb2dc58a398ee0de"
+ },
+ "schema": "chronos-observation/1",
+ "system": {
+  "name": "computemesh",
+  "revision": "95f7339c7f9099fa372057793c5578b85b93ba39"
+ },
+ "time_mapping": "none: event-driven. The model's 5 s commit window stands in for SQLite's write lock, which the harness holds on state.db; faults follow observed events, not ticks",
+ "volatile": {
+  "binary": {
+   "archive": "cmesh-v1.3.0-aarch64-apple-darwin.tar.gz",
+   "archive_sha256": "e1f280896b605464460b9252c725b0fd3befb7c471246b5e76610c5dc5c4d66f",
+   "binary_sha256": "a395a37a9923a8e263194e154b8f000ad5aa510dbee55c19edce7c2fca88576d",
+   "buildinfo": "cmesh-v1.3.0-aarch64-apple-darwin.buildinfo",
+   "buildinfo_sha256": "817f8b43e4138c605538055a49495b02c2d13e86a0d58ff26bffff8d4f679af5",
+   "sha256sums_sha256": "0eb593bb7bc63d1c0de710db63808ca37a9b7bf711a091e4099885f5e5d9b126",
+   "target": "aarch64-apple-darwin",
+   "verified": "2026-12-22T19:45:36.712+00:00",
+   "version": "1.3.0"
+  },
+  "bounds": [
+   {
+    "index": "0",
+    "k": 1,
+    "least": 0,
+    "most": 1,
+    "starts": 1,
+    "state": "running"
+   }
+  ],
+  "commit_to_spawn": [
+   {
+    "dispatches_sent_not_started": [
+     "1099511627776"
+    ],
+    "fault": "kill-worker",
+    "in_window": true,
+    "stored_before": {
+     "cancelled": false,
+     "tasks": [
+      {
+       "attempts": 0,
+       "losses": 0,
+       "slot": 0,
+       "status": "running"
+      }
+     ]
+    },
+    "target": "n2",
+    "wall_ms": 1797968737414
+   }
+  ],
+  "dispatches": [
+   {
+    "assigned_wall_ms": 1797968737131,
+    "index": "0",
+    "lease": "1099511627776",
+    "started": false,
+    "started_on": null,
+    "started_wall_ms": null,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1797968737415,
+    "index": "0",
+    "lease": "1099511627777",
+    "started": true,
+    "started_on": "n3",
+    "started_wall_ms": 1797968737415,
+    "worker": "n3",
+    "worker_id": "2"
+   }
+  ],
+  "ended_ms": 5415,
+  "epochs": [
+   1
+  ],
+  "failed_polls": 0,
+  "failed_start_records_ms": [],
+  "fails": [],
+  "faults": [
+   {
+    "fault": "commit-hold",
+    "t_ms": 77,
+    "target": null,
+    "wall_ms": 1797968736847
+   },
+   {
+    "fault": "dispatched",
+    "t_ms": 195,
+    "target": "n2",
+    "wall_ms": 1797968736964
+   },
+   {
+    "fault": "relay-hold",
+    "t_ms": 330,
+    "target": "n2",
+    "wall_ms": 1797968737100
+   },
+   {
+    "fault": "commit-release",
+    "t_ms": 373,
+    "target": null,
+    "wall_ms": 1797968737143
+   },
+   {
+    "fault": "kill-worker",
+    "stored_before": {
+     "cancelled": false,
+     "tasks": [
+      {
+       "attempts": 0,
+       "losses": 0,
+       "slot": 0,
+       "status": "running"
+      }
+     ]
+    },
+    "t_ms": 645,
+    "target": "n2",
+    "wall_ms": 1797968737414
+   },
+   {
+    "dropped_bytes": 0,
+    "fault": "relay-drop",
+    "t_ms": 645,
+    "target": "n2",
+    "wall_ms": 1797968737414
+   }
+  ],
+  "final": {
+   "asked": 5294,
+   "endpoints": [
+    "127.0.0.1:53047"
+   ],
+   "finished": false,
+   "replicas": [
+    {
+     "endpoint": "127.0.0.1:53047",
+     "index": 0,
+     "replica": "ready",
+     "slot": 0,
+     "status": "running",
+     "worker": "n3"
+    }
+   ],
+   "restarts": 1,
+   "state": "running",
+   "t": 5308
+  },
+  "harness_run": 9,
+  "host": "Darwin 25.5.0 arm64",
+  "inconclusive_because": [],
+  "job": 1,
+  "join_order": [
+   "n2",
+   "n3"
+  ],
+  "leftover_replica_processes_killed": 0,
+  "losses": [
+   [
+    643,
+    5415
+   ]
+  ],
+  "orphans": [],
+  "outages": [],
+  "polls": 39,
+  "reasons": {},
+  "replica_processes": [
+   {
+    "attempt": 2,
+    "end": null,
+    "gone": null,
+    "index": 0,
+    "killed": false,
+    "last": 5415,
+    "pid": 18468,
+    "ppid": 18377,
+    "start": 676
+   }
+  ],
+  "run_status": "success",
+  "stop": null,
+  "stored_final": {
+   "cancelled": true,
+   "tasks": [
+    {
+     "attempts": 0,
+     "losses": 1,
+     "slot": 0,
+     "status": "cancelled"
+    }
+   ]
+  },
+  "t0_wall_ms": 1797968736769,
+  "written": "2026-12-22T19:45:43.331+00:00"
+ }
+}
