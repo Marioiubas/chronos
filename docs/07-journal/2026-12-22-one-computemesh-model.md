@@ -44,9 +44,17 @@ tags: [chronos]
   source before anything changed, and one kind was left failing, because the document
   does not settle who is right.
 
+## C2: the predictions
+
+- Ten scenarios and 22 predictions for `computemesh-1.3.0-rc.9+m2`
+  ([EXP-0067](../06-experiments/EXP-0067-computemesh-rc9-m2-predictions.md)), committed before
+  any real run. The scenarios were committed first, so each prediction names a clean revision.
+- Moving each fault by a tick or two showed one scenario on a race the model cannot resolve.
+  It is better to know that before the real runs than to explain it after them.
+
 ## Next
 
-C2: the scenarios and predictions for rc.9+m2. The independent review of the rc.9 model
+C3, real runs of s1 to s6, waits for ComputeMesh 1.3.0 final. The independent review of the rc.9 model
 and harness is still open.
 
 ## Student explain-back

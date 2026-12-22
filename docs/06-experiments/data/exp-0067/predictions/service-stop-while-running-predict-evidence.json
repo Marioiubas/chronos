@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-stop-while-running",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-stop-while-running.json",
+      "bytes": 746,
+      "sha256": "a6b7c00ba7a8219f66d630b1fc9b1e3e385c3a6c2d3f66b0693c1f7aea43a295",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-stop-while-running\",\n  \"model\": \"computemesh-1.3.0-rc.9\",\n  \"scenario\": \"restart-bound-gap-control\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 1, \"slots\": 2},\n  \"horizon\": 400,\n  \"workload\": [\n    {\"at\": 5, \"service\": {\"replicas\": 1}},\n    {\"at\": 60, \"exit\": {\"job\": 1, \"slot\": 0}},\n    {\"at\": 120, \"exit\": {\"job\": 1, \"slot\": 0}},\n    {\"at\": 184, \"cancel\": 1}\n  ],\n  \"description\": \"ADR-0062, the control: one replica exits twice, and the service is stopped while its third start runs. No restart is due, so restarts is starts less one (3 and 2). Real counterpart (rc.9 harness): kill -9 of each replica process, then cmesh service stop at tick 184.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "computemesh-1.3.0-rc.9+m2"
+  },
+  "identity_sha256": "a2a887360c0aeb716a17cf5dc1ba7beebc620f424bf8af702ef4a412771295f4",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-stop-while-running-prediction.json",
+        "kind": "prediction",
+        "sha256": "22d426e4d9acd59d1ca44a5ab87bed7b095b9fe7f524d2195523656cdc0ba7cd",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "42e7f0cfd327108855fbd79a9adc86e976827b9599387e68ea61c98cfb52e808",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "4ec275a5d47bbb89906b80b4b469f45579e0c39d",
+    "tree": "clean",
+    "sources": "7796933ccad8df40bf513e3fd4e03adcc377db880300ffc0775ee3014a91f7fd",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-stop-while-running-prediction.json",
+      "bytes": 6478,
+      "sha256": "22d426e4d9acd59d1ca44a5ab87bed7b095b9fe7f524d2195523656cdc0ba7cd"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "be2456b86b1cc295606cd7c7a49ec0caef3bca5ac45c4c06b0dd45064e76342b",
+    "execution_sha256": "cf368b9617be729f37a01e89298454fab711bbd616dc6705a4a18aa761fd6bfd",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

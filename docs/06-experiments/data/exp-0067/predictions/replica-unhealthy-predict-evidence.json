@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "replica-unhealthy",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "replica-unhealthy.json",
+      "bytes": 864,
+      "sha256": "1fcd0f78ea59d11ac4b28bcffbd3bc95cb725d484dead65630fd15b0bf59eae2",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"replica-unhealthy\",\n  \"model\": \"computemesh-1.3.0-rc.9+m2\",\n  \"scenario\": \"health-fails-past-threshold\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 2},\n  \"horizon\": 400,\n  \"workload\": [{\"at\": 5, \"service\": {\"replicas\": 1, \"health\": {\"interval\": 1, \"threshold\": 3, \"start_period\": 2}}}],\n  \"faults\": [{\"at\": 100, \"kind\": \"health-fail\", \"job\": 1, \"slot\": 0}, {\"at\": 200, \"kind\": \"health-pass\", \"job\": 1, \"slot\": 0}],\n  \"description\": \"ADR-0053 \\u00a74.4, s3 and s5: one replica with a check every 1 s, threshold 3, start period 2 s; its probes fail from t=100 to t=200, so it turns unhealthy, is killed after three failures, and its restarts are killed in turn once the start period is over. Real counterpart (E5): a tcp check against a replica that closes its port.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "computemesh-1.3.0-rc.9+m2"
+  },
+  "identity_sha256": "63a16c27bace27e24bed1f9d22b3bceb16ad2bafae0757326e61564c823902c7",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "replica-unhealthy-prediction.json",
+        "kind": "prediction",
+        "sha256": "ae04ada78777a04abb2a6d29115ad15e66787121395643993b763891aa878927",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "bdb7b99d55541ee3919c21a22c88f7301b24991cc09e0f5a314e19d05f397d0e",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "4ec275a5d47bbb89906b80b4b469f45579e0c39d",
+    "tree": "clean",
+    "sources": "7796933ccad8df40bf513e3fd4e03adcc377db880300ffc0775ee3014a91f7fd",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "replica-unhealthy-prediction.json",
+      "bytes": 6484,
+      "sha256": "ae04ada78777a04abb2a6d29115ad15e66787121395643993b763891aa878927"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "be2456b86b1cc295606cd7c7a49ec0caef3bca5ac45c4c06b0dd45064e76342b",
+    "execution_sha256": "6b3a865f6770862ab8ee549ea1e7a3681e76236cc840d6d490ce3859d28ac4ac",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

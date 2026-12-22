@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-stop-while-held",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-stop-while-held.json",
+      "bytes": 715,
+      "sha256": "efc6b74fa5c42a63946eb1786c8b602f56ee235fbe616bcc2080e3fb640e7199",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-stop-while-held\",\n  \"model\": \"computemesh-1.3.0-rc.9+m2\",\n  \"scenario\": \"stop-before-the-start-record-commits\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 1, \"slots\": 2, \"commit\": 8},\n  \"horizon\": 400,\n  \"workload\": [{\"at\": 5, \"service\": {\"replicas\": 1, \"health\": {\"interval\": 1, \"threshold\": 3, \"start_period\": 2}}}, {\"at\": 17, \"cancel\": 1}],\n  \"faults\": [],\n  \"description\": \"ADR-0064 C2, s6 and s3c: every commit takes 8 ticks (2 s); the service is stopped at t=17, half way through the wait, while the Assign of its only replica waits for its start record. The start is undone, nothing ever runs, and restarts is 0.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "computemesh-1.3.0-rc.9+m2"
+  },
+  "identity_sha256": "23212e9421703c958814a99c8173643a482f96fa0e4de3c593866dbb8bb9414c",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-stop-while-held-prediction.json",
+        "kind": "prediction",
+        "sha256": "eed22223c2db5a32f7b0ca1c46f4ae5adca9bc860383f3bc8ec032d4ba0a8fb5",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "25938e257d2046a0f744141667e0173fbbbb80028d2765c3365a785bd6fd2d4f",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "4ec275a5d47bbb89906b80b4b469f45579e0c39d",
+    "tree": "clean",
+    "sources": "7796933ccad8df40bf513e3fd4e03adcc377db880300ffc0775ee3014a91f7fd",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-stop-while-held-prediction.json",
+      "bytes": 6520,
+      "sha256": "eed22223c2db5a32f7b0ca1c46f4ae5adca9bc860383f3bc8ec032d4ba0a8fb5"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "be2456b86b1cc295606cd7c7a49ec0caef3bca5ac45c4c06b0dd45064e76342b",
+    "execution_sha256": "4b2782de364e1b729ee3969274f78a64306baeaae18d0fa16ef36fd1db3ec9ed",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

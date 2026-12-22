@@ -463,8 +463,10 @@ plans record.
     - [ ] rc.9 checks s1 to s6 ([ADR-0064](../05-decisions/0064-computemesh-rc9-service-checks.md),
       accepted 2026-12-22), as `computemesh-1.3.0-rc.9+m2`:
       - [x] C1: the row, three rules, the check corrections, `model=` and the tests.
-      - [ ] C2: seven copied and three new scenarios in `rust/differential/rc9-m2/`, their
-        predictions, and EXP-0067.
+      - [x] C2: seven copied and three new scenarios in `rust/differential/rc9-m2/`, 22
+        predictions, and [EXP-0067](../06-experiments/EXP-0067-computemesh-rc9-m2-predictions.md).
+      - [ ] Before C3: decide on a sweep for `replica-coordinator-restart`, where one tick decides
+        whether `restarts` is 2 or 4.
       - [ ] C3: real runs on 1.3.0 final, once frozen, with its own pin and ADR. Not authorized yet.
       - [ ] Finding C1-1: after a stop that failed to commit, a restart leaves the service running
         with a replica that never starts. Simulated and read in the source only. The owner decides

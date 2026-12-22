@@ -66,6 +66,20 @@ and the control `service-stop-while-running`. They are judged by
 `s3c-restart-bound`, rc.9's bound per replica: `starts − 1 ≤ restarts ≤
 starts − 1 + k`, or `≤ starts + k` while a restart is due but not started.
 
+`rc9-m2/` ([ADR-0064](../../docs/05-decisions/0064-computemesh-rc9-service-checks.md) C2) is for
+`"model": "computemesh-1.3.0-rc.9+m2"`: rc.9 with the service checks s1 to s6 beside `s3c`. It holds rc.3's seven
+service scenarios with only the model changed, and three new ones:
+
+| File | What happens |
+|---|---|
+| `service-stop-while-held.json` | the service is stopped while its first start waits for a slow disk; nothing ever runs |
+| `replica-unhealthy-commit-fails.json` | a replica is killed as unhealthy while a quarter of the commits fail |
+| `replica-unhealthy-coordinator-restart.json` | the coordinator is down between an unhealthy kill and the next start |
+
+rc.9's twelve service files are not copied: `chronos predict rust/differential/rc9/FILE DIR
+model=computemesh-1.3.0-rc.9+m2` reads them under the new name and keeps their SHA-256.
+Predictions: [EXP-0067](../../docs/06-experiments/EXP-0067-computemesh-rc9-m2-predictions.md).
+
 `chronos predict FILE DIR` turns one into a `chronos-prediction/1` file.
 
 `1.3.0-rc.3/` also holds the seven service scenarios of ADR-0053 §4.4 (E4). Only the `computemesh-1.3.0-rc.3`

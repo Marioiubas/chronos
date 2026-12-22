@@ -12,7 +12,7 @@ tags: [chronos]
 **Status: accepted 2026-12-22** by the owner, with both recommended answers: the real runs
 of s1 to s6 go to ComputeMesh 1.3.0 final once it is frozen as a candidate, under its own
 pin and ADR, and s8 is left out under the new name. C1 is built ([below](#c1-as-built)).
-C2 is next. C3 is not authorized yet.
+C2 is built. C3 is not authorized yet.
 
 ## Context
 
@@ -183,6 +183,19 @@ bound was not widened, because the document does not clearly allow it.
   predictions: 1,900 `agree`, none differ. s1 to s6 are `not_observable` in all of them.
 - The twelve rc.9 service files, 20 seeds each, give rc.9's outcomes, shared checks and
   shared measurements.
+
+### C2 as built
+
+The ten scenarios are in `rust/differential/rc9-m2/`, and the 22 predictions are in
+[EXP-0067](../06-experiments/EXP-0067-computemesh-rc9-m2-predictions.md), committed before
+any real run. No service check fails in them. rc.9's twelve files keep rc.9's recorded
+predictions in everything both names report.
+
+- `rust/tests/rc9_m2_predictions.rs` reproduces every committed prediction byte for byte.
+- `replica-coordinator-restart` sits on a one-tick race: `restarts` is 2 or 4. The file is an
+  exact copy, as decided in §3. A sweep for it needs its own decision, before C3's runs.
+- C3 needs two things the present harness lacks: a report of s1 to s6, and a way to make a
+  disk slow or make commits fail.
 
 ## What this does not show
 

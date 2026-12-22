@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-commit-fails",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-commit-fails.json",
+      "bytes": 779,
+      "sha256": "539433f4cbbf629e2978b930286e07af9c789db35641f9a4bd60ed7b7fb579d9",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-commit-fails\",\n  \"model\": \"computemesh-1.3.0-rc.9\",\n  \"scenario\": \"cm13-04-commit-fails\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 2, \"batch_fail\": 300},\n  \"horizon\": 600,\n  \"workload\": [\n    {\"at\": 5, \"service\": {\"replicas\": 2}},\n    {\"at\": 120, \"exit\": {\"job\": 1, \"slot\": 0}},\n    {\"at\": 240, \"exit\": {\"job\": 1, \"slot\": 1}}\n  ],\n  \"description\": \"ADR-0055, rc.5's failed commit: 3 in 10 commit batches fail. A replica whose start record fails to commit is not started, counts nothing, and is dispatched again 1 s later (rc.5's UNSTARTED_RETRY); each replica also exits once. Real counterpart: none on a healthy disk; this is a model-only check of the documented rule.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "computemesh-1.3.0-rc.9+m2"
+  },
+  "identity_sha256": "852ec353ff2593d5dd3d2c98cdd42954ccc72ca2d3914a13ccf0d1683f592ff0",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 2,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-commit-fails-prediction.json",
+        "kind": "prediction",
+        "sha256": "6fbd0ab0f97c21fa18c223f62e03ff446823d36a2126d2e6aabcdc5cc3a761c3",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "9d2d5b6f688d1b55d253b5bdda6bf2c5ceaed85caedb940c6f0b4887e94a51f3",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "4ec275a5d47bbb89906b80b4b469f45579e0c39d",
+    "tree": "clean",
+    "sources": "7796933ccad8df40bf513e3fd4e03adcc377db880300ffc0775ee3014a91f7fd",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-commit-fails-prediction.json",
+      "bytes": 6545,
+      "sha256": "6fbd0ab0f97c21fa18c223f62e03ff446823d36a2126d2e6aabcdc5cc3a761c3"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "be2456b86b1cc295606cd7c7a49ec0caef3bca5ac45c4c06b0dd45064e76342b",
+    "execution_sha256": "88023101dfe6dfc8c35031ae3e381700187140c340fc175aaad04de699a43d71",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -9,7 +9,16 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-22, ADR-0064 C1 done: s1 to s6 for rc.9)
+## Latest (2026-12-22, ADR-0064 C2 done: predictions for s1 to s6)
+
+Ten service scenarios are in `rust/differential/rc9-m2/`, and 22 predictions under
+`computemesh-1.3.0-rc.9+m2` are committed before any real run
+([EXP-0067](../06-experiments/EXP-0067-computemesh-rc9-m2-predictions.md)). No service check fails. A test
+reproduces them byte for byte, so the new name's rules are now fixed. `replica-coordinator-restart` sits on a
+one-tick race (`restarts` 2 or 4). ADR-0064 has nothing left to build in Chronos: C3, real runs, waits for 1.3.0 final
+to be frozen and for its own ADR. The owner still has to decide whether to report C1-1.
+
+## Earlier (2026-12-22, ADR-0064 C1 done: s1 to s6 for rc.9)
 
 [ADR-0064](../05-decisions/0064-computemesh-rc9-service-checks.md) is accepted and C1 is built:
 `computemesh-1.3.0-rc.9+m2` runs rc.9 with s1 to s6 and `s3c`. Every earlier name is unchanged (718 of 718

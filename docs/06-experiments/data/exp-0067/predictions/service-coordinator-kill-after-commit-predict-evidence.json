@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-coordinator-kill-after-commit",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-coordinator-kill-after-commit.json",
+      "bytes": 737,
+      "sha256": "91249ed34c84952e889dd3e228d7869176e022d8bd5691a07995796bc02ef1ab",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-coordinator-kill-after-commit\",\n  \"model\": \"computemesh-1.3.0-rc.9\",\n  \"scenario\": \"cm13-04-control\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 1, \"slots\": 2, \"commit\": 20},\n  \"horizon\": 400,\n  \"workload\": [{\"at\": 5, \"service\": {\"replicas\": 1}}],\n  \"faults\": [\n    {\"at\": 80, \"kind\": \"crash\", \"node\": \"n1\"},\n    {\"at\": 90, \"kind\": \"recover\", \"node\": \"n1\"}\n  ],\n  \"description\": \"ADR-0054 F2, CM13-04: one replica; the coordinator's process is killed after the replica's running row has committed (the control for CM13-04), then restarted on its state. Real counterpart (F3): SIGKILL of the coordinator with --durable-fsync after the commit.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "computemesh-1.3.0-rc.9+m2"
+  },
+  "identity_sha256": "f74cbadab0433c80d9111a72ad7c5ad8ef18e769a07a0763053691150dc30837",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-coordinator-kill-after-commit-prediction.json",
+        "kind": "prediction",
+        "sha256": "c706100e6a46dd2aaf578307e6ee234a4b5dd859e923581bd1c5d978931d0605",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "a789327f5a14198f790baa5c8396e8a227720fd96412ecb63bd54325d5a360e2",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "4ec275a5d47bbb89906b80b4b469f45579e0c39d",
+    "tree": "clean",
+    "sources": "7796933ccad8df40bf513e3fd4e03adcc377db880300ffc0775ee3014a91f7fd",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-coordinator-kill-after-commit-prediction.json",
+      "bytes": 6540,
+      "sha256": "c706100e6a46dd2aaf578307e6ee234a4b5dd859e923581bd1c5d978931d0605"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "be2456b86b1cc295606cd7c7a49ec0caef3bca5ac45c4c06b0dd45064e76342b",
+    "execution_sha256": "067f00e893b95072e5bc373c9694321bcf30a1d76d19c9016f62590a27ecb33c",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

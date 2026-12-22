@@ -122,7 +122,8 @@ with `{"at":T,"service":{"replicas":R}}`, `{"at":T,"exit":{"job":J,"slot":S}}` a
 `start_fails_until`, and `restarts` is judged by the version's documented contract. `computemesh-1.3.0-rc.9+m2`
 accepts these and rc.3's spellings below, and reports the service checks s1 to s6 as well
 ([ADR-0064](../docs/05-decisions/0064-computemesh-rc9-service-checks.md)). `predict model=` reads the file again under
-the named version.
+the named version. `tests/rc9_m2_predictions.rs` checks that its 22 committed predictions stay the same
+([EXP-0067](../docs/06-experiments/EXP-0067-computemesh-rc9-m2-predictions.md)).
 
 Under `"model": "computemesh-1.3.0-rc.3"` a scenario may also run services (ADR-0053 E4,
 [EXP-0056](../docs/06-experiments/EXP-0056-computemesh-1.3-services-model.md)). The workload entry is
