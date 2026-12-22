@@ -9,13 +9,25 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-22, ADR-0065 C3d done: 230 macOS runs)
+## Latest (2026-12-22, ADR-0065 C3e done: the 1.3.0 campaign is recorded)
+
+[EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md) records the 460 real runs of the released
+ComputeMesh 1.3.0: no discrepancy, the same verdicts on Linux and macOS. That ends ADR-0065. Waiting for the owner:
+
+- **Whether to report C1-1.** It is kind 4: ComputeMesh documents that a stop whose commit failed does not survive a
+  restart, and in 20 of 20 runs it did. The failing ComputeMesh test and the CodeProof rule are not drafted, because
+  that repository is public. The counterexample is saved in `docs/06-experiments/data/exp-0069/c1-1/`.
+- **Whether `restarts` may count** a failed start the coordinator never heard of.
+- **An independent review** of the model, the harness (draft computemesh#36) and the triage.
+
+After that the directive's Phase 2 comes next (a reusable target adapter and campaign format), with an ADR first.
+
+## Earlier (2026-12-22, ADR-0065 C3d done: 230 macOS runs)
 
 The same 230 runs on the owner's Mac, at the same harness commit: all completed, with the same verdicts as Linux
 ([ADR-0065](../05-decisions/0065-computemesh-1.3.0-service-campaign.md), "C3d as run"). The observations and comparisons
 are in `docs/06-experiments/data/exp-0069/macos/` (commit `b4e2ee0`); the raw bundles are only on the Mac, in
-`computemesh/v130-macos`. Next is C3e: archive the Linux observations beside them (from run 51143115769, before
-2027-03-22), triage, and write EXP-0069. The owner has not decided whether to report C1-1.
+`computemesh/v130-macos`. Next is C3e.
 
 ## Earlier (2026-12-22, ADR-0065 C3c done: 230 Linux runs)
 

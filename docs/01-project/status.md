@@ -119,7 +119,9 @@ tags: [chronos]
     `computemesh-1.3.0`, are committed
     ([EXP-0068](../06-experiments/EXP-0068-computemesh-1.3.0-predictions.md)). The harness is a
     draft pull request in ComputeMesh (computemesh#36). Ten runs of each scenario completed on
-    Linux and on macOS, with the same verdicts and no discrepancy; the experiment record is still to come.
+    Linux and on macOS, with the same verdicts and no discrepancy
+    ([EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md)). They confirm finding C1-1, a stop
+    reported as not saved that still takes effect for good.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,

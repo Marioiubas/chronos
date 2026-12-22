@@ -1,0 +1,13 @@
+# chronos-contract/1 rules for service-stop-not-saved (ADR-0048), expect=detected. Pin this file by its digest in CodeProof's
+# pipeline; it belongs there, not with the change it judges. Evidence: NAME-contract-acceptance.json from contract-check.
+[policy]
+name = "chronos-contract-service-stop-not-saved"
+version = "1"
+subjects = ["software"]
+on_inconclusive = "block"
+
+[[rules]]
+id = "chronos.contract.service-stop-not-saved.s1-replicas-stay-up.detected"
+description = "Chronos must go on finding this counterexample: t=150 n1: replica 1/0 of a service that is not cancelled is Cancelled"
+checks = "chronos.contract.service-stop-not-saved.s1-replicas-stay-up.detected"
+kinds = ["observed"]

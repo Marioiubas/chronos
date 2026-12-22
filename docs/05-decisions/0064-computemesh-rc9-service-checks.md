@@ -158,6 +158,8 @@ without that replica, and nothing ever starts it. Batch tasks can end up the sam
 - The evidence is a simulated run and reading the source of rc.9 and of `95f7339`. **No real
   run has shown it.** It needs a failing disk at the moment of the stop.
 - It is not reported to ComputeMesh yet, and no regression contract exists for it.
+- *Later (2026-12-22):* it happened in 20 of 20 real runs of the released 1.3.0, with one replica
+  ([EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md)).
 
 **Open question about `restarts`.** A worker cannot start a replica, and the coordinator
 crashes, or the worker is lost, before the coordinator hears of it. The restart counts one

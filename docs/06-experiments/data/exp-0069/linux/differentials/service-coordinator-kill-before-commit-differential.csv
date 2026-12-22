@@ -1,0 +1,362 @@
+# chronos-results/1 experiment=service-coordinator-kill-before-commit runs=10 revision=917e09fb30b20bc2607f9ddc28f94e5f9fb7e20d tree=clean sources=3355430bcf3a1b66c0b8472d7c395ec1f0f792d68541b540ed08c54cdc99631e rust=1.97.0
+observation,run,property,kind,predicted,observed,verdict
+service-coordinator-kill-before-commit-run1-observed,1,outcome,outcome,1:R,1:R,agree
+service-coordinator-kill-before-commit-run1-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run1-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run1-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run1-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run1-observed,1,i5-one-outcome,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run1-observed,1,i6-bounded-counters,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run1-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run1-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run1-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run1-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run1-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run1-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run1-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run1-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run1-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run1-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run1-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run1-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run1-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run1-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run1-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run1-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run1-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run1-observed,1,orphaned_runs,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run1-observed,1,overlapping_tasks,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run1-observed,1,replica_runs,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run1-observed,1,replica_starts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run1-observed,1,reported_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run1-observed,1,reruns,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run1-observed,1,restarts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run1-observed,1,runs_started,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run1-observed,1,service_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run1-observed,1,services,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run1-observed,1,tasks_run,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run1-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run10-observed,1,outcome,outcome,1:R,1:R,agree
+service-coordinator-kill-before-commit-run10-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run10-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run10-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run10-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run10-observed,1,i5-one-outcome,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run10-observed,1,i6-bounded-counters,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run10-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run10-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run10-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run10-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run10-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run10-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run10-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run10-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run10-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run10-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run10-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run10-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run10-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run10-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run10-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run10-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run10-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run10-observed,1,orphaned_runs,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run10-observed,1,overlapping_tasks,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run10-observed,1,replica_runs,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run10-observed,1,replica_starts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run10-observed,1,reported_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run10-observed,1,reruns,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run10-observed,1,restarts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run10-observed,1,runs_started,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run10-observed,1,service_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run10-observed,1,services,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run10-observed,1,tasks_run,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run10-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run2-observed,1,outcome,outcome,1:R,1:R,agree
+service-coordinator-kill-before-commit-run2-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run2-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run2-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run2-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run2-observed,1,i5-one-outcome,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run2-observed,1,i6-bounded-counters,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run2-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run2-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run2-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run2-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run2-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run2-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run2-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run2-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run2-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run2-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run2-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run2-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run2-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run2-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run2-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run2-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run2-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run2-observed,1,orphaned_runs,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run2-observed,1,overlapping_tasks,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run2-observed,1,replica_runs,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run2-observed,1,replica_starts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run2-observed,1,reported_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run2-observed,1,reruns,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run2-observed,1,restarts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run2-observed,1,runs_started,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run2-observed,1,service_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run2-observed,1,services,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run2-observed,1,tasks_run,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run2-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run3-observed,1,outcome,outcome,1:R,1:R,agree
+service-coordinator-kill-before-commit-run3-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run3-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run3-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run3-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run3-observed,1,i5-one-outcome,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run3-observed,1,i6-bounded-counters,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run3-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run3-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run3-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run3-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run3-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run3-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run3-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run3-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run3-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run3-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run3-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run3-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run3-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run3-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run3-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run3-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run3-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run3-observed,1,orphaned_runs,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run3-observed,1,overlapping_tasks,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run3-observed,1,replica_runs,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run3-observed,1,replica_starts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run3-observed,1,reported_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run3-observed,1,reruns,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run3-observed,1,restarts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run3-observed,1,runs_started,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run3-observed,1,service_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run3-observed,1,services,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run3-observed,1,tasks_run,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run3-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run4-observed,1,outcome,outcome,1:R,1:R,agree
+service-coordinator-kill-before-commit-run4-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run4-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run4-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run4-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run4-observed,1,i5-one-outcome,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run4-observed,1,i6-bounded-counters,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run4-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run4-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run4-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run4-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run4-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run4-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run4-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run4-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run4-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run4-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run4-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run4-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run4-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run4-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run4-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run4-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run4-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run4-observed,1,orphaned_runs,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run4-observed,1,overlapping_tasks,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run4-observed,1,replica_runs,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run4-observed,1,replica_starts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run4-observed,1,reported_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run4-observed,1,reruns,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run4-observed,1,restarts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run4-observed,1,runs_started,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run4-observed,1,service_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run4-observed,1,services,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run4-observed,1,tasks_run,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run4-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run5-observed,1,outcome,outcome,1:R,1:R,agree
+service-coordinator-kill-before-commit-run5-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run5-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run5-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run5-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run5-observed,1,i5-one-outcome,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run5-observed,1,i6-bounded-counters,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run5-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run5-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run5-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run5-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run5-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run5-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run5-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run5-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run5-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run5-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run5-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run5-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run5-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run5-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run5-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run5-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run5-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run5-observed,1,orphaned_runs,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run5-observed,1,overlapping_tasks,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run5-observed,1,replica_runs,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run5-observed,1,replica_starts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run5-observed,1,reported_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run5-observed,1,reruns,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run5-observed,1,restarts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run5-observed,1,runs_started,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run5-observed,1,service_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run5-observed,1,services,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run5-observed,1,tasks_run,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run5-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run6-observed,1,outcome,outcome,1:R,1:R,agree
+service-coordinator-kill-before-commit-run6-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run6-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run6-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run6-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run6-observed,1,i5-one-outcome,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run6-observed,1,i6-bounded-counters,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run6-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run6-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run6-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run6-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run6-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run6-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run6-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run6-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run6-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run6-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run6-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run6-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run6-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run6-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run6-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run6-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run6-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run6-observed,1,orphaned_runs,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run6-observed,1,overlapping_tasks,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run6-observed,1,replica_runs,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run6-observed,1,replica_starts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run6-observed,1,reported_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run6-observed,1,reruns,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run6-observed,1,restarts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run6-observed,1,runs_started,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run6-observed,1,service_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run6-observed,1,services,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run6-observed,1,tasks_run,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run6-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run7-observed,1,outcome,outcome,1:R,1:R,agree
+service-coordinator-kill-before-commit-run7-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run7-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run7-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run7-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run7-observed,1,i5-one-outcome,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run7-observed,1,i6-bounded-counters,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run7-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run7-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run7-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run7-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run7-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run7-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run7-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run7-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run7-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run7-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run7-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run7-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run7-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run7-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run7-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run7-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run7-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run7-observed,1,orphaned_runs,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run7-observed,1,overlapping_tasks,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run7-observed,1,replica_runs,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run7-observed,1,replica_starts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run7-observed,1,reported_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run7-observed,1,reruns,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run7-observed,1,restarts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run7-observed,1,runs_started,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run7-observed,1,service_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run7-observed,1,services,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run7-observed,1,tasks_run,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run7-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run8-observed,1,outcome,outcome,1:R,1:R,agree
+service-coordinator-kill-before-commit-run8-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run8-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run8-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run8-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run8-observed,1,i5-one-outcome,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run8-observed,1,i6-bounded-counters,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run8-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run8-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run8-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run8-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run8-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run8-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run8-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run8-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run8-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run8-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run8-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run8-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run8-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run8-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run8-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run8-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run8-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run8-observed,1,orphaned_runs,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run8-observed,1,overlapping_tasks,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run8-observed,1,replica_runs,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run8-observed,1,replica_starts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run8-observed,1,reported_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run8-observed,1,reruns,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run8-observed,1,restarts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run8-observed,1,runs_started,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run8-observed,1,service_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run8-observed,1,services,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run8-observed,1,tasks_run,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run8-observed,1,unstarted_dispatches,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run9-observed,1,outcome,outcome,1:R,1:R,agree
+service-coordinator-kill-before-commit-run9-observed,1,i1-one-holder,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run9-observed,1,i2-capacity,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run9-observed,1,i3-fenced-results,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run9-observed,1,i4-unique-leases,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run9-observed,1,i5-one-outcome,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run9-observed,1,i6-bounded-counters,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run9-observed,1,i7-no-requeue-after-cancel,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run9-observed,1,i8-acks-follow-commits,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run9-observed,1,i9-durable-outcomes-survive,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run9-observed,1,i10-fenced-publication,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run9-observed,1,i11-no-late-candidates,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run9-observed,1,h1-durable-on-disk,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run9-observed,1,h2-published-matches-record,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run9-observed,1,h3-acknowledged-survives-restart,hypothesis,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run9-observed,1,h4-no-orphans,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run9-observed,1,s3c-restart-bound,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run9-observed,1,s1-replicas-stay-up,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run9-observed,1,s2-restart-backoff,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run9-observed,1,s3-endpoints-ready,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+service-coordinator-kill-before-commit-run9-observed,1,s4-fenced-reports,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run9-observed,1,s5-health-kills,invariant,"holds (20 pass, 0 fail, 0 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run9-observed,1,s6-cancel-stops-service,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+service-coordinator-kill-before-commit-run9-observed,1,exit-code,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_observable,not_observable
+service-coordinator-kill-before-commit-run9-observed,1,orphaned_runs,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run9-observed,1,overlapping_tasks,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run9-observed,1,replica_runs,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run9-observed,1,replica_starts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run9-observed,1,reported_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run9-observed,1,reruns,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run9-observed,1,restarts,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run9-observed,1,runs_started,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run9-observed,1,service_restarts,measurement,0..0,0,agree
+service-coordinator-kill-before-commit-run9-observed,1,services,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run9-observed,1,tasks_run,measurement,1..1,1,agree
+service-coordinator-kill-before-commit-run9-observed,1,unstarted_dispatches,measurement,0..0,0,agree

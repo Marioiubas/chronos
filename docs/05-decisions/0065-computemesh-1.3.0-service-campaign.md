@@ -11,8 +11,8 @@ tags: [chronos]
 
 **Status: accepted 2026-12-22**, with the recommended answer to each of the five
 [questions](#questions-for-the-owner). This is step C3 of
-[ADR-0064](0064-computemesh-rc9-service-checks.md). C3a, the Chronos part, is
-[built](#c3a-as-built). No real run has been made yet.
+[ADR-0064](0064-computemesh-rc9-service-checks.md). All five parts, C3a to C3e, are done;
+the result is [EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md).
 
 ## Context
 
@@ -232,7 +232,17 @@ same harness commit, with the published macOS binary (`a395a37a9923…`), in fou
 - **Archived here**: the 230 observations and their comparisons, in `docs/06-experiments/data/exp-0069/macos/`.
   A second comparison of them on Linux gave the same tables.
 
-C3e still owes the full triage, the archived Linux observations and the experiment record.
+## C3e as done
+
+[EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md) is the record. The Linux
+observations are archived beside the macOS ones, and the verdicts of the two hosts are the same line for line.
+
+- **No discrepancy**, so nothing to triage among the 460 runs themselves.
+- **C1-1 is kind 4.** ComputeMesh's own document says that a stop whose commit failed "does not
+  survive a restart". In 20 of 20 runs it did.
+- **The counterexample is saved** as a Chronos contract, `expect=detected`. The failing
+  ComputeMesh test and the CodeProof rule of ADR-0052 §7 are not drafted: a draft in that public
+  repository would report the finding, and §7 leaves that to the owner.
 
 ## What this would not show
 

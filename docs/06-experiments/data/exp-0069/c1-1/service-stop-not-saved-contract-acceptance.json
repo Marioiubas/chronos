@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0.0",
+  "tool_version": "chronos-rust 0.1.0 (917e09fb30b20bc2607f9ddc28f94e5f9fb7e20d)",
+  "generated_at": "2026-12-22T12:00:00Z",
+  "subject": {
+    "kind": "software",
+    "name": "chronos/computemesh-1.3.0-model",
+    "version": "917e09fb30b20bc2607f9ddc28f94e5f9fb7e20d",
+    "digest": "sha256:3355430bcf3a1b66c0b8472d7c395ec1f0f792d68541b540ed08c54cdc99631e"
+  },
+  "verdict": "pass",
+  "checks": [
+    {
+      "id": "chronos.contract.service-stop-not-saved.s1-replicas-stay-up.detected",
+      "title": "Regression contract (expect=detected) on chronos.service-stop-not-saved.s1-replicas-stay-up",
+      "kind": "observed",
+      "verdict": "pass",
+      "measurements": {
+        "met": 1,
+        "observations": 1,
+        "violations": 1
+      },
+      "attributes": {
+        "captured_trace_sha256": "3d28cb747236d5b0e2d414a22a29b7775fc061540d61676368ab91837a72dd16",
+        "chronos_kind": "invariant",
+        "chronos_status": "fail",
+        "contract_check": "chronos.service-stop-not-saved.s1-replicas-stay-up",
+        "contract_expect": "detected",
+        "contract_expectation": "violations >= 1",
+        "contract_observed": "verdict fail, 1 violations",
+        "contract_policy_sha256": "bdd95df02435cb7ac78333afa8c2689575517c67b5837d29c2f9ed16d3840f02",
+        "contract_sha256": "c91630fcd9778a5176da46f93c2317bca41a095a2529d930af09b2e65ede5fa0",
+        "evidence_class": "simulated result",
+        "model": "computemesh-1.3.0",
+        "model_source": "computemesh@95f7339c7f9099fa372057793c5578b85b93ba39 (1.3.0)",
+        "replay_command": "chronos scenario scenario.json DIR",
+        "scenario": "stop-whose-commit-fails-then-coordinator-restart",
+        "scenario_sha256": "34f7e971bfaa58e31c88f2e840562dde808677990a146bc4810069efa2262af6",
+        "seed": "1",
+        "source_revision": "917e09fb30b20bc2607f9ddc28f94e5f9fb7e20d",
+        "source_tree": "clean",
+        "tool": "chronos",
+        "tool_version": "chronos-rust 0.1.0 (917e09fb30b20bc2607f9ddc28f94e5f9fb7e20d)",
+        "trace_as_captured": "yes",
+        "trace_lines": "680",
+        "trace_sha256": "3d28cb747236d5b0e2d414a22a29b7775fc061540d61676368ab91837a72dd16"
+      },
+      "evidence": [
+        "service-stop-not-saved-acceptance.json",
+        "contract.json"
+      ],
+      "reasons": [
+        "expected violations >= 1, observed verdict fail, 1 violations",
+        "counterexample: t=150 n1: replica 1/0 of a service that is not cancelled is Cancelled"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "chronos-contract",
+      "path": "contract.json",
+      "digest": "sha256:c91630fcd9778a5176da46f93c2317bca41a095a2529d930af09b2e65ede5fa0"
+    },
+    {
+      "kind": "chronos-acceptance",
+      "path": "service-stop-not-saved-acceptance.json",
+      "digest": "sha256:172b95a4d71189325e5802fd55ffad4c95624e485c0b6e5d6e758be0fee4db43"
+    },
+    {
+      "kind": "chronos-evidence",
+      "path": "service-stop-not-saved-scenario-evidence.json",
+      "digest": "sha256:454b5e8ee9c26acc5f2f2c5f3abc55890f4d47c26ca1ad6ee139c6228913dd0f"
+    },
+    {
+      "kind": "chronos-invariants",
+      "path": "service-stop-not-saved-invariants.json",
+      "digest": "sha256:25cf14354a43ef496b7a69ab2beb13fae7b9ce4b09d75586a805763ea6a541a0"
+    },
+    {
+      "kind": "chronos-trace-json",
+      "path": "service-stop-not-saved-trace.jsonl",
+      "digest": "sha256:b89167d2e966377f2059a998c4b8644891d419c2d78e005098852a4c0348ed84"
+    }
+  ],
+  "limitations": [
+    "Each check states whether a saved regression contract held in this run, as Chronos's contract-check judged it against the run's acceptance report: a pass for expect=detected means the checker still finds the counterexample, not that the modeled system is correct.",
+    "One finite seeded run of a simulation: evidence about this run, not a proof for all runs.",
+    "The model is a reading of ComputeMesh 1.2.1's source, not its code; a failure here is a reason to read and test the real code, not a finding about it.",
+    "Simplified: every task takes one slot; memory, GPUs, tags, dependencies, client retries, tokens, TLS, and job garbage collection are not modeled.",
+    "Sessions are a TCP-like abstraction (ordered, retransmitted, reset); process deaths reach peers as modeled EOFs and refusals.",
+    "A not_exercised check had nothing to examine in this run; it is not a pass. A hypothesis is reported but does not decide the verdict.",
+    "Times are ticks of 250 ms of simulated time; nothing here was measured on hardware.",
+    "Services as read from 1.3.0-rc.3 (ADR-0053 E4): a probe's outcome at each check is a scheduled fault, not an HTTP or TCP probe, and it answers at once; an endpoint is a lease, not an address and port; a replica's command is not run.",
+    "Every check is a simulated result of Chronos's own code, observed in one seeded run: not a proof, not formal evidence, and not a measurement on hardware.",
+    "Unsealed: Chronos never seals or signs a report. CodeProof grades it unverified until a holder of an evidence key seals it, and a policy that requires signed evidence blocks it."
+  ]
+}
+

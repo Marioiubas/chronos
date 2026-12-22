@@ -477,11 +477,13 @@ plans record.
         - [x] C3c: ten runs of each scenario on Linux: 230 completed, no discrepancy. The bundles
           expire on 2027-03-22.
         - [x] C3d: the same on the owner's Mac: 230 completed, the same verdicts as Linux.
-        - [ ] C3e: compare, triage, the Linux observations archived here (the Mac ones are), and an experiment record.
+        - [x] C3e: compare, triage, all 460 observations archived here, and
+          [EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md).
       - [ ] Finding C1-1: after a stop that failed to commit, a restart leaves its replica
-        cancelled for good. An ordinary running replica is enough. It happened on the released 1.3.0 in both trials and all
-        ten Linux runs of `service-stop-not-saved` (ADR-0065), with one replica: the service ends stopped although
-        the stop was reported as failed. The owner decides whether to report it.
+        cancelled for good. An ordinary running replica is enough. It happened on the released 1.3.0 in all
+        20 campaign runs of `service-stop-not-saved` (EXP-0069), with one replica: the service ends stopped although
+        the stop was reported as failed. ComputeMesh documents the opposite (kind 4). The owner decides whether
+        to report it; the failing ComputeMesh test and CodeProof rule wait for that.
       - [ ] Ask ComputeMesh's maintainer whether `restarts` may count a failed start that the
         coordinator never heard of (`s3c-restart-bound`).
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows

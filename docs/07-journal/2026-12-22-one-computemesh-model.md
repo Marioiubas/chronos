@@ -94,9 +94,15 @@ tags: [chronos]
 - Two platforms agreeing says the predictions do not depend on the platform. It does not say the
   model is right about what neither run can observe.
 
+## C3e: the record
+
+- [EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md) holds the result and all 460 observations.
+- Reading ComputeMesh's own failure document settled what C1-1 is: it says that such a stop does not survive a
+  restart, and it does. A run without a discrepancy can still contain a defect, if the model predicted it.
+
 ## Next
 
-C3e: archive the Linux observations, triage, and write the experiment record. The independent review of the rc.9 model
+The owner decides whether to report C1-1. The independent review of the rc.9 model
 and harness is still open.
 
 ## Student explain-back
