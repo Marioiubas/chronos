@@ -718,6 +718,89 @@ fn every_rc9_scenario_is_its_rc7_file_with_the_model_changed_plus_three() {
     }
 }
 
+/// ADR-0064 C2: `differential/rc9-m2/` is rc.3's seven service files with only the model changed, plus three. None is
+/// one of rc.9's twelve, which keep their hashes and are read with `model=`.
+#[test]
+fn every_rc9_m2_scenario_is_its_rc3_file_with_the_model_changed_plus_three() {
+    let mut added = Vec::new();
+    let mut copied = 0;
+    for entry in fs::read_dir(format!("{DIR}/rc9-m2")).unwrap() {
+        let name = entry.unwrap().file_name().into_string().unwrap();
+        let new = fs::read_to_string(format!("{DIR}/rc9-m2/{name}")).unwrap();
+        let model = |v: Version| format!("\"model\": \"{}\"", v.name());
+        assert!(new.contains(&model(Version::V1_3_0Rc9M2)), "{name}");
+        assert!(!Path::new(&format!("{DIR}/rc9/{name}")).exists(), "{name}");
+        let Ok(old) = fs::read_to_string(format!("{DIR}/1.3.0-rc.3/{name}")) else {
+            added.push(name);
+            continue;
+        };
+        let back = new.replace(&model(Version::V1_3_0Rc9M2), &model(Version::V1_3_0Rc3));
+        assert_eq!(back, old, "{name}");
+        copied += 1;
+    }
+    added.sort();
+    assert_eq!(copied, 7);
+    assert_eq!(
+        added,
+        [
+            "replica-unhealthy-commit-fails.json",
+            "replica-unhealthy-coordinator-restart.json",
+            "service-stop-while-held.json"
+        ]
+    );
+}
+
+/// ADR-0064 C2: what the ten files predict, over 20 seeds.
+#[test]
+fn the_rc9_m2_service_scenarios_predict_their_starts_and_restarts() {
+    let one = |n: i64| (n, n);
+    let none = (0, 0);
+    assert_service_predictions(
+        "rc9-m2",
+        "s3c-restart-bound",
+        &[
+            ("replica-crash", "1:RR", "holds", one(3), one(1), none),
+            ("replica-crash-loop", "1:P", "holds", one(9), one(9), none),
+            ("replica-worker-kill", "1:RR", "holds", one(3), one(1), none),
+            (
+                "replica-coordinator-restart",
+                "1:RR",
+                "holds",
+                one(4),
+                one(2),
+                none,
+            ),
+            ("replica-unhealthy", "1:R", "holds", one(4), one(3), none),
+            (
+                "replica-stale-report",
+                "1:RR",
+                "holds",
+                one(11),
+                one(9),
+                none,
+            ),
+            ("service-stop", "1:CC", "holds", one(2), none, none),
+            ("service-stop-while-held", "1:C", "holds", none, none, none),
+            (
+                "replica-unhealthy-commit-fails",
+                "1:R",
+                "holds",
+                (0, 4),
+                (0, 3),
+                none,
+            ),
+            (
+                "replica-unhealthy-coordinator-restart",
+                "1:R",
+                "holds",
+                one(2),
+                one(1),
+                none,
+            ),
+        ],
+    );
+}
+
 /// ADR-0057: `differential/rc7/` is `differential/rc6/` with only the model changed, plus `service-start-fails`, the
 /// one scenario CM13-06 adds.
 #[test]

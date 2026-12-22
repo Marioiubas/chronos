@@ -478,3 +478,87 @@ fn a_replica_waits_for_a_freed_slot_until_the_retry_and_one_pass_more() {
         assert_eq!(failures(&r.report), Vec::<&str>::new(), "seed {seed}");
     }
 }
+
+/// ADR-0064 C2: the scenarios of `differential/rc9-m2/`, each with the service checks its 20 seeds exercise.
+const C2: [(&str, &str); 10] = [
+    ("replica-crash", "s1 s2 s3 s3c s4 s5"),
+    ("replica-crash-loop", "s1 s2 s3 s3c s4 s5"),
+    ("replica-worker-kill", "s1 s3 s3c s4 s5"),
+    ("replica-coordinator-restart", "s1 s3 s3c s4 s5"),
+    ("replica-unhealthy", "s1 s2 s3 s3c s4 s5"),
+    ("replica-stale-report", "s1 s2 s3 s3c s4 s5"),
+    ("service-stop", "s1 s3 s3c s4 s5 s6"),
+    ("service-stop-while-held", "s3 s3c s6"),
+    ("replica-unhealthy-commit-fails", "s1 s2 s3 s3c s4 s5"),
+    ("replica-unhealthy-coordinator-restart", "s1 s3 s3c s4 s5"),
+];
+
+/// The runs of one of these scenarios, seeds 1 to 20.
+fn c2_runs(name: &str, rules: Rules) -> Vec<CmRun> {
+    let text = text(&format!("differential/rc9-m2/{name}.json"));
+    let runs = (1..=20).map(|seed| {
+        let mut s = CmScenario::read_as(&text, M2).unwrap();
+        s.seed = seed;
+        run_rules(&s, rules).unwrap()
+    });
+    runs.collect()
+}
+
+#[test]
+fn the_c2_scenarios_exercise_their_checks_and_fail_none() {
+    for (name, expected) in C2 {
+        let mut reached = std::collections::BTreeSet::new();
+        for r in c2_runs(name, M2.rules()) {
+            assert_eq!(failures(&r.report), Vec::<&str>::new(), "{name}");
+            assert!(r.report.checks.iter().all(|c| !c.id.starts_with("s8")));
+            let seen = r.report.checks.iter().filter(|c| c.observations > 0);
+            let ids = seen.filter_map(|c| c.id.strip_prefix('s')?.split('-').next());
+            reached.extend(ids.map(|n| format!("s{n}")));
+        }
+        let reached: Vec<String> = reached.into_iter().collect();
+        assert_eq!(reached.join(" "), expected, "{name}");
+    }
+}
+
+/// What each of the three new scenarios is for happens in it: the stop arrives while the start is held, and only the
+/// corrected rule keeps it from running; a start whose record failed is tried again after an unhealthy kill; the
+/// coordinator is down between the kill and the next start.
+#[test]
+fn the_new_c2_scenarios_reach_what_they_are_for() {
+    let uncorrected = Rules {
+        held_start_rechecked: false,
+        ..M2.rules()
+    };
+    for r in c2_runs("service-stop-while-held", uncorrected) {
+        assert_eq!(failures(&r.report), ["s6-cancel-stops-service"]);
+    }
+
+    let is_retry = |n: &Note| matches!(n, Note::Unstarted { how: "retry", .. });
+    let is_kill = |n: &Note| {
+        matches!(
+            n,
+            Note::TaskEnded {
+                how: "unhealthy",
+                ..
+            }
+        )
+    };
+    let after_a_kill = |r: &CmRun| {
+        let kill = notes(r).position(|(_, n)| is_kill(n));
+        let retry = notes(r).filter(|(_, n)| is_retry(n)).last();
+        kill.is_some_and(|k| retry.is_some_and(|(t, _)| t > notes(r).nth(k).unwrap().0))
+    };
+    let runs = c2_runs("replica-unhealthy-commit-fails", M2.rules());
+    let retried = runs.iter().filter(|r| after_a_kill(r)).count();
+    let never_saved = runs.iter().filter(|r| starts(r) == 0).count();
+    assert_eq!((retried, never_saved), (7, 3), "of 20 seeds");
+
+    for r in c2_runs("replica-unhealthy-coordinator-restart", M2.rules()) {
+        let at = |f: &dyn Fn(&Note) -> bool| -> Vec<i64> {
+            notes(&r).filter(|(_, n)| f(n)).map(|(t, _)| t).collect()
+        };
+        assert_eq!(at(&is_kill), [110]);
+        assert_eq!(at(&|n| matches!(n, Note::RestoredJob { .. })), [125]);
+        assert_eq!(at(&|n| matches!(n, Note::ReplicaStarted { .. })), [14, 132]);
+    }
+}

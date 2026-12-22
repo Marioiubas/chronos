@@ -1,0 +1,13 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "service-stop-while-held",
+  "model": "computemesh-1.3.0-rc.9+m2",
+  "scenario": "stop-before-the-start-record-commits",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 1, "slots": 2, "commit": 8},
+  "horizon": 400,
+  "workload": [{"at": 5, "service": {"replicas": 1, "health": {"interval": 1, "threshold": 3, "start_period": 2}}}, {"at": 17, "cancel": 1}],
+  "faults": [],
+  "description": "ADR-0064 C2, s6 and s3c: every commit takes 8 ticks (2 s); the service is stopped at t=17, half way through the wait, while the Assign of its only replica waits for its start record. The start is undone, nothing ever runs, and restarts is 0."
+}

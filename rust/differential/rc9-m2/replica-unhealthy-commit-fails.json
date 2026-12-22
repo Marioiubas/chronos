@@ -1,0 +1,13 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "replica-unhealthy-commit-fails",
+  "model": "computemesh-1.3.0-rc.9+m2",
+  "scenario": "health-fails-while-commits-fail",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 2, "slots": 2, "batch_fail": 250},
+  "horizon": 400,
+  "workload": [{"at": 5, "service": {"replicas": 1, "health": {"interval": 1, "threshold": 3, "start_period": 2}}}],
+  "faults": [{"at": 100, "kind": "health-fail", "job": 1, "slot": 0}, {"at": 200, "kind": "health-pass", "job": 1, "slot": 0}],
+  "description": "ADR-0064 C2, s1, s2, s5 and s3c: replica-unhealthy with a quarter of all commits failing. A replica killed as unhealthy waits for its backoff, and a start whose record failed is tried again 1 s later, which counts no restart."
+}
