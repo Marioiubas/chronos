@@ -31,7 +31,7 @@ pub const SCHEMA: &str = "chronos-evidence/1";
 pub const SUFFIX: &str = "-evidence.json";
 
 /// A table file: the provenance line, then CSV. Its content digest covers the CSV alone.
-pub const CSV_KINDS: [&str; 15] = [
+pub const CSV_KINDS: [&str; 16] = [
     "runs-table",
     "summary-table",
     "timeline-table",
@@ -50,7 +50,12 @@ pub const CSV_KINDS: [&str; 15] = [
     "minimize-steps-table",
     // ADR-0052.
     "differential-table",
+    // ADR-0066 P6.
+    CAMPAIGN_TABLE_KIND,
 ];
+/// Every verdict of a campaign (ADR-0066 P6), one row each, and its report, a `chronos-campaign-report/1` file.
+pub const CAMPAIGN_TABLE_KIND: &str = "campaign-table";
+pub const CAMPAIGN_REPORT_KIND: &str = "campaign-report";
 /// A chart file. Its content digest is the whole file's.
 pub const PNG_KINDS: [&str; 2] = ["bar-chart", "line-chart"];
 /// A `chronos-run/1` file with its trace (ADR-0046). Its content digest leaves out the provenance line and the seal,

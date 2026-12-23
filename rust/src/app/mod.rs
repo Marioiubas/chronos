@@ -4,6 +4,9 @@ pub mod accept_run;
 #[cfg(test)]
 mod accept_run_tests;
 pub mod axis_check;
+pub mod campaign_run;
+#[cfg(test)]
+mod campaign_run_tests;
 pub mod catalog;
 pub mod catch_up;
 #[cfg(test)]
@@ -61,3 +64,4 @@ pub mod stale_leader;
 pub mod stale_read;
 #[cfg(test)]
 mod stale_read_tests;
+pub mod strict;

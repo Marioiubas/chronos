@@ -5,6 +5,8 @@
 //!
 //! Chronos never starts a ComputeMesh process: observations arrive as files, and are read strictly.
 
+pub mod campaign;
+
 use crate::error::{argument, Result};
 use crate::evidence::Json;
 use crate::experiment::ResultTable;

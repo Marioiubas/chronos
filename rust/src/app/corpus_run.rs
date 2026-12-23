@@ -5,7 +5,7 @@
 
 use super::files;
 use super::scenario_run;
-use crate::digest::sha256;
+use super::strict::{Reader, NOT_RECORDED};
 use crate::error::{Error, Result};
 use crate::evidence::Json;
 use crate::provenance::BuildProvenance;
@@ -15,8 +15,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 pub const SCHEMA: &str = "chronos-corpus/1";
-/// What an entry says of a fact nobody wrote down at the time. It is never guessed afterwards.
-pub const NOT_RECORDED: &str = "not recorded";
 /// What an entry gives as `fixed` when no version has a fix.
 pub const NOT_FIXED: &str = "not fixed";
 
@@ -72,110 +70,8 @@ pub struct Checked {
     pub status: i32,
 }
 
-struct Reader<'a> {
-    file: &'a Path,
-    files: usize,
-    not_recorded: usize,
-}
-
+/// What only an entry holds.
 impl Reader<'_> {
-    fn refuse<T>(&self, why: impl std::fmt::Display) -> Result<T> {
-        Err(Error::Argument(format!("{}: {why}", self.file.display())))
-    }
-
-    /// The object at `place`, if it has exactly `keys`.
-    fn object<'j>(&self, json: &'j Json, place: &str, keys: &[&str]) -> Result<&'j Json> {
-        let Json::Object(fields) = json else {
-            return self.refuse(format!("{place} is not an object"));
-        };
-        for (i, (key, _)) in fields.iter().enumerate() {
-            if !keys.contains(&key.as_str()) {
-                return self.refuse(format!("unknown key {key} in {place}"));
-            }
-            if fields[..i].iter().any(|(k, _)| k == key) {
-                return self.refuse(format!("{key} is given twice in {place}"));
-            }
-        }
-        match keys.iter().find(|k| json.get(k).is_none()) {
-            Some(key) => self.refuse(format!(
-                "{place} has no {key}; write \"{NOT_RECORDED}\" if it was not recorded"
-            )),
-            None => Ok(json),
-        }
-    }
-
-    fn text(&mut self, json: &Json, place: &str, key: &str) -> Result<String> {
-        match json.get(key).and_then(Json::as_str) {
-            Some(NOT_RECORDED) => {
-                self.not_recorded += 1;
-                Ok(NOT_RECORDED.into())
-            }
-            Some(text) if !text.trim().is_empty() => Ok(text.into()),
-            _ => self.refuse(format!("{key} in {place} is not a text")),
-        }
-    }
-
-    fn known(&mut self, json: &Json, place: &str, key: &str) -> Result<String> {
-        match self.text(json, place, key)?.as_str() {
-            NOT_RECORDED => self.refuse(format!("{key} in {place} cannot be \"{NOT_RECORDED}\"")),
-            text => Ok(text.into()),
-        }
-    }
-
-    fn hex(&self, text: &str, place: &str, length: usize) -> Result<()> {
-        let hex = |b: u8| b.is_ascii_digit() || (b'a'..=b'f').contains(&b);
-        if text != NOT_RECORDED && !(text.len() == length && text.bytes().all(hex)) {
-            return self.refuse(format!("{place} is not {length} lowercase hex digits"));
-        }
-        Ok(())
-    }
-
-    /// The list under `key`, or `None` if it was not recorded. An empty list would hide that nothing is known.
-    fn list<'j>(&mut self, json: &'j Json, key: &str) -> Result<Option<&'j [Json]>> {
-        match json.get(key) {
-            Some(Json::Array(items)) if !items.is_empty() => Ok(Some(items)),
-            Some(Json::Str(text)) if text == NOT_RECORDED => {
-                self.not_recorded += 1;
-                Ok(None)
-            }
-            _ => self.refuse(format!(
-                "{key} is neither a list of at least one item nor \"{NOT_RECORDED}\""
-            )),
-        }
-    }
-
-    /// A file beside the entry, by a relative path.
-    fn beside(&self, name: &str) -> Result<PathBuf> {
-        if Path::new(name).is_absolute() {
-            return self.refuse(format!("{name} is not relative to the entry"));
-        }
-        let path = self.file.parent().unwrap_or(Path::new(".")).join(name);
-        if path.is_file() {
-            Ok(path)
-        } else {
-            self.refuse(format!("there is no file {name}"))
-        }
-    }
-
-    /// A `{file, sha256}` pair whose file has that digest.
-    fn pinned(&mut self, json: &Json, place: &str) -> Result<PathBuf> {
-        self.object(json, place, &["file", "sha256"])?;
-        let name = self.known(json, place, "file")?;
-        let expected = self.known(json, place, "sha256")?;
-        self.hex(&expected, &format!("sha256 in {place}"), 64)?;
-        let path = self.beside(&name)?;
-        let bytes = fs::read(&path)
-            .map_err(|e| Error::Argument(format!("Cannot read {}: {e}", path.display())))?;
-        let actual = sha256::hex_digest(&bytes);
-        if actual != expected {
-            return self.refuse(format!(
-                "{name} has the SHA-256 {actual}, not {expected} as the entry says"
-            ));
-        }
-        self.files += 1;
-        Ok(path)
-    }
-
     /// A model version, whose revision must be the one the model was read from.
     fn version(&mut self, json: &Json, place: &str) -> Result<Version> {
         self.object(json, place, &["model", "revision", "fix_commit", "check"])?;
@@ -256,6 +152,7 @@ fn parse(file: &Path) -> Result<Entry> {
     let json = Json::parse(&files::read_text("corpus", &file.to_string_lossy())?)?;
     let mut r = Reader {
         file,
+        what: "entry",
         files: 0,
         not_recorded: 0,
     };

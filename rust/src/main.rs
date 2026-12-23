@@ -1001,6 +1001,33 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 Ok(())
             })
         }
+        // ADR-0066 P6: exits 0 when every run is there and none differs, 1 when not, 2 when the campaign file is refused.
+        "campaign" => {
+            let [file, observations, out] = options else {
+                return Err(Error::Argument(
+                    "The campaign command needs a campaign file, a directory of observations, and an output directory".into(),
+                ));
+            };
+            let (file, observations, out) = (file.clone(), observations.clone(), out.clone());
+            Box::new(move || {
+                let build = chronos::provenance::current();
+                match app::campaign_run::campaign(&file, &observations, &out, &build) {
+                    Ok(done) => {
+                        print(done.lines)?;
+                        if done.status != 0 {
+                            use std::io::Write;
+                            std::io::stdout().flush().ok();
+                            std::process::exit(done.status);
+                        }
+                        Ok(())
+                    }
+                    Err(e) => {
+                        eprintln!("{e}");
+                        std::process::exit(2);
+                    }
+                }
+            })
+        }
         // ADR-0042, Rust only: the build provenance compiled into this executable.
         "provenance" => match options {
             [] => Box::new(|| {

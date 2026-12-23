@@ -7,11 +7,12 @@
 //! It does not establish that the program that wrote them is correct, or who ran it: nothing here is a signature.
 
 use super::bundle::{
-    result_bytes, CSV_KINDS, DIFFERENTIAL_KINDS, JSON_KINDS, PNG_KINDS, RUN_FILE_KIND,
-    SCENARIO_FILE_KIND, SCHEMA, SUFFIX,
+    result_bytes, CAMPAIGN_REPORT_KIND, CSV_KINDS, DIFFERENTIAL_KINDS, JSON_KINDS, PNG_KINDS,
+    RUN_FILE_KIND, SCENARIO_FILE_KIND, SCHEMA, SUFFIX,
 };
 use super::json::Json;
 use crate::chart::png;
+use crate::differential::campaign;
 use crate::digest::sha256;
 use crate::error::{Error, Result};
 use std::fs;
@@ -253,6 +254,8 @@ pub fn verify(manifest: &Path, release: bool) -> Result<Verdict> {
             problems.extend(json_problems(&path, &kind, content, artifact, &results));
         } else if let Some((_, schema)) = DIFFERENTIAL_KINDS.iter().find(|(k, _)| *k == kind) {
             problems.extend(differential_problems(&path, schema, content, &results));
+        } else if kind == CAMPAIGN_REPORT_KIND {
+            problems.extend(campaign_problems(&path, content, &results));
         } else if kind == SCENARIO_FILE_KIND {
             // ADR-0049: a saved scenario must still read as one.
             let text = String::from_utf8_lossy(content);
@@ -453,6 +456,36 @@ fn json_problems(
 
 /// ADR-0052: a prediction reads back strictly; a differential report names its schema and agrees with the manifest
 /// on its discrepancies.
+/// ADR-0066 P6: a campaign's status must follow from its gaps and discrepancies, and be the manifest's.
+fn campaign_problems(path: &str, content: &[u8], results: &Json) -> Vec<String> {
+    let report = std::str::from_utf8(content).ok().map(Json::parse);
+    let Some(Ok(report)) = report else {
+        return vec![format!("{path} is not JSON")];
+    };
+    let mut problems = Vec::new();
+    let text = |key: &str| report.get(key).and_then(Json::as_str);
+    if text("schema") != Some(campaign::REPORT) {
+        problems.push(format!("{path} is not a {} report", campaign::REPORT));
+    }
+    if text("accepts") != Some(campaign::NOTHING) {
+        problems.push(format!("{path} does not say that it accepts nothing"));
+    }
+    let gaps = report.get("gaps").and_then(Json::as_array);
+    let discrepancies = report.get("discrepancies").and_then(Json::as_int);
+    let (Some(gaps), Some(discrepancies)) = (gaps, discrepancies) else {
+        problems.push(format!("{path} has no gaps or discrepancies"));
+        return problems;
+    };
+    let status = campaign::status(gaps.len(), discrepancies as usize);
+    let recorded = results.get("invariants").and_then(|i| i.get("status"));
+    if text("status") != Some(status) || recorded.and_then(Json::as_str) != Some(status) {
+        problems.push(format!(
+            "{path}'s status should be {status}, from its gaps and discrepancies"
+        ));
+    }
+    problems
+}
+
 fn differential_problems(path: &str, schema: &str, content: &[u8], results: &Json) -> Vec<String> {
     let Ok(text) = std::str::from_utf8(content) else {
         return vec![format!("{path} is not UTF-8")];

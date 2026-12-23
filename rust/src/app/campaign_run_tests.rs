@@ -1,0 +1,451 @@
+//! EXP-0069 as a campaign, and the same campaign with one thing wrong at a time.
+
+use super::campaign_run::{campaign, Done};
+use crate::error::Result;
+use crate::evidence::{verify, Json};
+use crate::provenance;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+const ROOT: &str = env!("CARGO_MANIFEST_DIR");
+const FILE: &str = "campaigns/computemesh-1.3.0-services.json";
+const DATA: &str = "../docs/06-experiments/data/exp-0069";
+const NAME: &str = "computemesh-1.3.0-services";
+
+fn at(path: &str) -> PathBuf {
+    Path::new(ROOT).join(path)
+}
+
+/// A directory of this test's own, removed at its end.
+struct Dir(PathBuf);
+
+impl Dir {
+    fn new(name: &str) -> Dir {
+        let dir = at("target").join(format!("campaign-{}-{name}", std::process::id()));
+        fs::remove_dir_all(&dir).ok();
+        fs::create_dir_all(&dir).unwrap();
+        Dir(dir)
+    }
+
+    fn file(&self, name: &str) -> PathBuf {
+        self.0.join(name)
+    }
+}
+
+impl Drop for Dir {
+    fn drop(&mut self) {
+        fs::remove_dir_all(&self.0).ok();
+    }
+}
+
+fn run(file: &Path, observations: &Path, out: &Path) -> Result<Done> {
+    let text = |p: &Path| p.to_string_lossy().to_string();
+    let build = provenance::current();
+    campaign(&text(file), &text(observations), &text(out), &build)
+}
+
+fn report(out: &Path) -> Json {
+    let file = out.join(format!("{NAME}-campaign.json"));
+    Json::parse(&fs::read_to_string(file).unwrap()).unwrap()
+}
+
+/// A small campaign: two scenarios with two runs each on both platforms, in a directory where they can be changed.
+fn small(name: &str) -> (Dir, PathBuf) {
+    let dir = Dir::new(name);
+    let mut json = Json::parse(&fs::read_to_string(at(FILE)).unwrap()).unwrap();
+    let Json::Object(fields) = &mut json else {
+        panic!()
+    };
+    for (key, value) in fields.iter_mut() {
+        match (key.as_str(), value) {
+            ("runs_per_scenario", v) => *v = Json::int(2u64),
+            ("scenarios", Json::Array(items)) => items.retain(|s| {
+                let name = s.get("name").and_then(Json::as_str).unwrap();
+                ["service-stop", "service-stop-not-saved"].contains(&name)
+            }),
+            _ => {}
+        }
+    }
+    let text = json
+        .pretty()
+        .replace("\"../../docs", "\"../../../docs")
+        .replace("\"../differential", "\"../../differential");
+    let file = dir.file("campaign.json");
+    fs::write(&file, text).unwrap();
+    for host in ["linux", "macos"] {
+        for scenario in ["service-stop", "service-stop-not-saved"] {
+            let within = format!("{host}/observations/{scenario}");
+            let to = dir.file("runs").join(&within);
+            fs::create_dir_all(&to).unwrap();
+            for run in ["run-1.json", "run-2.json"] {
+                fs::copy(at(DATA).join(&within).join(run), to.join(run)).unwrap();
+            }
+        }
+    }
+    (dir, file)
+}
+
+const RUN: &str = "linux/observations/service-stop/run-2.json";
+
+fn edit(path: &Path, from: &str, to: &str) {
+    let text = fs::read_to_string(path).unwrap();
+    assert!(text.contains(from), "{from}");
+    fs::write(path, text.replacen(from, to, 1)).unwrap();
+}
+
+/// Changes the small campaign, compares it, and returns its status and its gaps as `kind file: why`.
+fn gaps(name: &str, change: impl Fn(&Path)) -> (String, Vec<String>) {
+    let (dir, file) = small(name);
+    change(&dir.file("runs"));
+    let done = run(&file, &dir.file("runs"), &dir.file("out")).unwrap();
+    let report = report(&dir.file("out"));
+    let status = report.get("status").and_then(Json::as_str).unwrap();
+    assert_eq!(done.status, i32::from(status != "agrees"));
+    assert!(done.lines.last().unwrap().starts_with(status));
+    let text = |g: &Json, key: &str| g.get(key).and_then(Json::as_str).unwrap().to_string();
+    let gaps = report.get("gaps").and_then(Json::as_array).unwrap();
+    let gaps: Vec<String> = gaps
+        .iter()
+        .map(|g| {
+            format!(
+                "{} {}: {}",
+                text(g, "kind"),
+                text(g, "file"),
+                text(g, "why")
+            )
+        })
+        .collect();
+    for gap in &gaps {
+        assert!(done.lines.contains(gap), "{gap} is not printed");
+    }
+    (status.to_string(), gaps)
+}
+
+fn one_gap(name: &str, change: impl Fn(&Path)) -> String {
+    let (status, gaps) = gaps(name, change);
+    assert_eq!(status, "incomplete");
+    assert_eq!(gaps.len(), 1, "{gaps:?}");
+    gaps[0].clone()
+}
+
+/// The rows of a table without its provenance line and header.
+fn rows(file: &Path) -> Vec<String> {
+    let text = fs::read_to_string(file).unwrap();
+    text.lines().skip(2).map(String::from).collect()
+}
+
+/// ADR-0066 P6: the 8,350 verdicts per host that EXP-0069 recorded, row for row.
+#[test]
+fn exp_0069_is_reproduced() {
+    let dir = Dir::new("exp-0069");
+    let done = run(&at(FILE), &at(DATA), &dir.0).unwrap();
+    assert_eq!(done.status, 0, "{:#?}", done.lines);
+    let said = |what: &str| done.lines.iter().any(|l| l.contains(what));
+    assert!(said(
+        "agrees: 460 of 460 runs compared, 0 gaps, 0 discrepancies"
+    ));
+    assert!(said("was written afterwards"));
+    assert!(said("this accepts nothing"));
+    let all = rows(&dir.file(&format!("{NAME}-verdicts.csv")));
+    assert_eq!(all.len(), 16_700);
+    for (host, platform) in [("linux", "linux-x86_64,"), ("macos", "macos-arm64,")] {
+        // A campaign's row is `compare`'s with the platform and the scenario before it.
+        let mut now: Vec<&str> = all
+            .iter()
+            .filter_map(|r| r.strip_prefix(platform))
+            .map(|r| r.split_once(',').unwrap().1)
+            .collect();
+        let mut recorded = Vec::new();
+        for item in fs::read_dir(at(DATA).join(host).join("differentials")).unwrap() {
+            let path = item.unwrap().path();
+            if path.extension().is_some_and(|e| e == "csv") {
+                recorded.extend(rows(&path));
+            }
+        }
+        now.sort_unstable();
+        recorded.sort_unstable();
+        assert_eq!(now.len(), 8350);
+        assert!(now == recorded, "{host} differs");
+    }
+}
+
+#[test]
+fn one_observation_removed_makes_it_incomplete() {
+    let gap = one_gap("missing", |runs| fs::remove_file(runs.join(RUN)).unwrap());
+    assert_eq!(gap, format!("missing {RUN}: there is no such file"));
+    let (status, gaps) = gaps("no-platform", |runs| {
+        fs::remove_dir_all(runs.join("macos")).unwrap()
+    });
+    assert_eq!((status.as_str(), gaps.len()), ("incomplete", 4));
+}
+
+#[test]
+fn an_extra_run_makes_it_incomplete_wherever_it_is() {
+    for (name, extra) in [
+        ("more", "linux/observations/service-stop/run-3.json"),
+        ("other", "linux/observations/replica-crash/run-1.json"),
+        ("notes", "macos/observations/notes.txt"),
+        ("platform", "windows/observations/service-stop/run-1.json"),
+        ("hidden", "linux/kept/run-9.json"),
+    ] {
+        let gap = one_gap(name, |runs| {
+            let to = runs.join(extra);
+            fs::create_dir_all(to.parent().unwrap()).unwrap();
+            fs::copy(runs.join(RUN), to).unwrap();
+        });
+        assert!(gap.starts_with(&format!("extra {extra}: ")), "{gap}");
+    }
+    let (status, _) = gaps("beside", |runs| {
+        fs::write(runs.join("linux/summary.txt"), "not a run").unwrap()
+    });
+    assert_eq!(status, "agrees");
+}
+
+#[test]
+fn an_inconclusive_run_makes_it_incomplete() {
+    let gap = one_gap("ended", |runs| {
+        let run = runs.join(RUN);
+        edit(
+            &run,
+            "\"run_status\": \"success\"",
+            "\"run_status\": \"inconclusive\"",
+        );
+        edit(
+            &run,
+            "\"inconclusive_because\": []",
+            "\"inconclusive_because\": [\"the stop was saved\"]",
+        );
+    });
+    let why = "the harness ended it as inconclusive: the stop was saved";
+    assert_eq!(gap, format!("inconclusive {RUN}: {why}"));
+    // A harness that says success but saw nothing.
+    let gap = one_gap("empty", |runs| {
+        let run = runs.join(RUN);
+        let mut json = Json::parse(&fs::read_to_string(&run).unwrap()).unwrap();
+        let empty = [
+            ("run", Json::int(1u64)),
+            ("outcome", Json::Null),
+            ("properties", Json::Object(vec![])),
+            ("measurements", Json::Object(vec![])),
+        ];
+        let Json::Object(fields) = &mut json else {
+            panic!()
+        };
+        let runs = fields.iter_mut().find(|(k, _)| k == "runs").unwrap();
+        runs.1 = Json::Array(vec![Json::object(empty)]);
+        fs::write(&run, json.pretty()).unwrap();
+    });
+    assert_eq!(gap, format!("inconclusive {RUN}: it holds no result"));
+}
+
+#[test]
+fn a_run_of_something_else_is_refused() {
+    let class = "implementation test (ComputeMesh, local host)";
+    for (name, from, to, why) in [
+        ("binary", "1628cc34", "1628cc35", "its binary is 1628cc35"),
+        ("archive", "30ab149e", "30ab149f", "its archive is 30ab149f"),
+        (
+            "harness",
+            "4aeee344",
+            "4aeee345",
+            "its harness revision is 4aeee345",
+        ),
+        (
+            "revision",
+            "95f7339c",
+            "95f7339d",
+            "its revision is 95f7339d",
+        ),
+        (
+            "scenario",
+            "d8da1136",
+            "d8da1137",
+            "its scenario is d8da1137",
+        ),
+        (
+            "class",
+            class,
+            "fixture (hand-written, no real run)",
+            "its evidence class is",
+        ),
+        (
+            "number",
+            "\"harness_run\": 2",
+            "\"harness_run\": 3",
+            "it is another run",
+        ),
+        ("json", "{", "[", ""),
+    ] {
+        let gap = one_gap(name, |runs| edit(&runs.join(RUN), from, to));
+        assert!(gap.starts_with(&format!("refused {RUN}: {why}")), "{gap}");
+    }
+    let copied = |from: &'static str| {
+        move |runs: &Path| {
+            fs::copy(runs.join(from), runs.join(RUN)).unwrap();
+        }
+    };
+    let gap = one_gap("copy", copied("linux/observations/service-stop/run-1.json"));
+    assert!(gap.contains("it is a copy of linux/observations/service-stop/run-1.json"));
+    let gap = one_gap("named", |runs| {
+        edit(
+            &runs.join(RUN),
+            "service-stop-run2-observed",
+            "service-stop-run1-observed",
+        )
+    });
+    assert!(gap.contains("another run is also named"), "{gap}");
+}
+
+/// A run that differs is a discrepancy when everything is there. With a gap as well, `incomplete` comes first.
+#[test]
+fn a_discrepancy_differs_and_never_hides_a_gap() {
+    let differ = |runs: &Path| {
+        edit(
+            &runs.join(RUN),
+            "\"s6-cancel-stops-service\": \"pass\"",
+            "\"s6-cancel-stops-service\": \"fail\"",
+        )
+    };
+    let (status, gaps_found) = gaps("differs", differ);
+    assert_eq!((status.as_str(), gaps_found.len()), ("differs", 0));
+    let gap = one_gap("both", |runs| {
+        differ(runs);
+        fs::remove_file(runs.join("linux/observations/service-stop/run-1.json")).unwrap();
+    });
+    assert!(gap.starts_with("missing"), "{gap}");
+}
+
+/// Reads the small campaign with one text of its file changed.
+fn refusal(name: &str, from: &str, to: &str) -> String {
+    let (dir, file) = small(name);
+    edit(&file, from, to);
+    let out = dir.file("out");
+    let refused = run(&file, &dir.file("runs"), &out).unwrap_err().to_string();
+    assert!(!out.exists(), "a refused campaign writes nothing");
+    refused
+}
+
+#[test]
+fn a_campaign_file_that_claims_or_omits_something_is_refused() {
+    for (name, from, to, why) in [
+        (
+            "accepts",
+            "\"accepts\": \"nothing\"",
+            "\"accepts\": \"1.3.0\"",
+            "it can only be \"nothing\"",
+        ),
+        (
+            "pins",
+            "\"pins\": \"research\"",
+            "\"pins\": \"release\"",
+            "it can only be \"research\"",
+        ),
+        (
+            "class",
+            "implementation test (",
+            "production observation (",
+            "evidence_class is",
+        ),
+        (
+            "when",
+            "\"when\": \"afterwards\"",
+            "\"when\": \"in time\"",
+            "neither \"before any run\"",
+        ),
+        (
+            "unknown",
+            "\"title\"",
+            "\"reviewed_by\": \"someone\",\n  \"title\"",
+            "unknown key reviewed_by",
+        ),
+        (
+            "omitted",
+            "\"pins\": \"research\",",
+            "",
+            "the campaign has no pins",
+        ),
+        (
+            "kept",
+            "\"retention_days\": 90",
+            "\"retention_days\": 29",
+            "at least 30",
+        ),
+        (
+            "runs",
+            "\"runs_per_scenario\": 2",
+            "\"runs_per_scenario\": 0",
+            "runs_per_scenario is not",
+        ),
+        (
+            "system",
+            "\"system\": \"computemesh\"",
+            "\"system\": \"raft\"",
+            "raft is no real system",
+        ),
+        (
+            "target",
+            "\"revision\": \"95f7339c",
+            "\"revision\": \"95f7339d",
+            "not the target",
+        ),
+        (
+            "scenario",
+            "\"sha256\": \"d8da1136",
+            "\"sha256\": \"d8da1137",
+            "has the SHA-256 d8da1136",
+        ),
+        (
+            "platform",
+            "\"macos/observations\"",
+            "\"linux/observations\"",
+            "shares its name or directory",
+        ),
+        (
+            "outside",
+            "\"macos/observations\"",
+            "\"../macos\"",
+            "a directory below the observations",
+        ),
+        (
+            "twice",
+            "\"name\": \"service-stop-not-saved\"",
+            "\"name\": \"service-stop\"",
+            "but its prediction is",
+        ),
+    ] {
+        let refused = refusal(name, from, to);
+        assert!(refused.contains(why), "{name}: {refused}");
+    }
+}
+
+/// The evidence manifest is checked by `verify-evidence`, which also derives the status again from the report.
+#[test]
+fn the_report_cannot_be_edited_into_agreement() {
+    let (dir, file) = small("edited");
+    fs::remove_file(dir.file("runs").join(RUN)).unwrap();
+    let out = dir.file("out");
+    run(&file, &dir.file("runs"), &out).unwrap();
+    let manifest = out.join(format!("{NAME}-campaign-evidence.json"));
+    assert_eq!(verify(&manifest, false).unwrap().problems, [""; 0]);
+    let report = out.join(format!("{NAME}-campaign.json"));
+    edit(
+        &report,
+        "\"status\": \"incomplete\"",
+        "\"status\": \"agrees\"",
+    );
+    let problems = verify(&manifest, false).unwrap().problems;
+    let status = "status should be incomplete, from its gaps and discrepancies";
+    assert!(problems.iter().any(|p| p.contains(status)), "{problems:?}");
+}
+
+/// Real runs never become simulation evidence: `envelope` takes no campaign.
+#[test]
+fn a_campaign_gets_no_simulation_envelope() {
+    let (dir, file) = small("envelope");
+    let out = dir.file("out");
+    run(&file, &dir.file("runs"), &out).unwrap();
+    let text = |p: &Path| p.to_string_lossy().to_string();
+    let refused = super::envelope_run::envelope(&text(&out), &text(&dir.file("envelopes")), None);
+    let refused = refused.err().unwrap().to_string();
+    assert!(refused.contains("was written by \"campaign\""), "{refused}");
+}
