@@ -136,7 +136,9 @@ tags: [chronos]
     ([EXP-0072](../06-experiments/EXP-0072-generated-schedules.md)). It showed that `s5` was wrong for a
     run of no length, corrected as `computemesh-1.3.0+m3`
     ([ADR-0068](../05-decisions/0068-s5-counts-the-first-report.md)). P5 is done: `rust/corpus/` holds the
-    four confirmed findings and `corpus-check` reruns them. P6 is not built.
+    four confirmed findings and `corpus-check` reruns them. P6 is
+    done: `campaign` compares all runs of a `chronos-campaign/1` file at once
+    ([EXP-0073](../06-experiments/EXP-0073-campaign-file.md)). Its proposal to IntelligenceOS is not opened.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,

@@ -502,7 +502,9 @@ plans record.
         - [ ] For ComputeMesh's maintainer: may `restarts` also count a failed start that the coordinator heard of and
           did not save before it restarted?
         - [x] P5: `rust/corpus/` and `corpus-check`.
-        - [ ] P6, the campaign file. Its pull request to IntelligenceOS must be asked for.
+        - [x] P6, the campaign file ([EXP-0073](../06-experiments/EXP-0073-campaign-file.md)).
+        - [ ] For the owner: open a draft pull request in IntelligenceOS with `chronos-campaign/1`, marked "no consumer yet"?
+        - [ ] Phase 3: an ADR for the first campaign, CodeProof.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.
   - [ ] A differential campaign against ComputeMesh 1.3.0-rc.4, per the owner's

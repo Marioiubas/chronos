@@ -110,6 +110,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-23 — One interface for both targets](2026-12-23-target-interface.md)
 - [2026-12-23 — Minimizing by component](2026-12-23-minimize-by-component.md)
 - [2026-12-23 — Generated schedules](2026-12-23-generated-schedules.md)
+- [2026-12-23 — The s5 correction and the campaign file](2026-12-23-campaign-file.md)
 - [2026-12-23 — The regression corpus](2026-12-23-regression-corpus.md)
 
 [Journal template](../90-templates/journal-template.md) ·

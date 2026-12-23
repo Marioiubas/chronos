@@ -209,6 +209,19 @@ rust/target/release/chronos corpus-check rust/corpus      # 0 as recorded, 1 not
 It checks the digests of the files an entry names. Then it runs the scenario on the version with the defect, which must
 fail, and on the fixed one, which must pass. It tests Chronos's models, not ComputeMesh.
 
+`campaign FILE OBSERVATIONS DIR` compares every real run of a campaign with its predictions at once (ADR-0066 P6). The
+file, `chronos-campaign/1`, states the target's revision, the binaries, the scenarios, the predictions, and how many
+runs there must be ([`campaigns/`](campaigns/)):
+
+```sh
+rust/target/release/chronos campaign rust/campaigns/computemesh-1.3.0-services.json \
+    docs/06-experiments/data/exp-0069 build/campaign        # 0 agrees, 1 differs or incomplete, 2 refused
+```
+
+A run that is missing, extra, inconclusive, or of another binary, revision, harness or scenario is listed, and the
+campaign is `incomplete`. No status accepts a release, and `envelope` takes no campaign
+([EXP-0073](../docs/06-experiments/EXP-0073-campaign-file.md)).
+
 ## IntelligenceOS evidence envelopes (IntelligenceOS I6)
 
 ```sh

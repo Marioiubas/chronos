@@ -1,0 +1,17 @@
+# campaign computemesh-1.3.0-services: ComputeMesh 95f7339c7f9099fa372057793c5578b85b93ba39, 2 platforms, 23 scenarios, 10 runs of each: 460 runs expected
+# linux-x86_64: 230 of 230 runs compared, 8350 verdicts: 4090 agree, 30 reproduced, 0 discrepancy, 3380 not_observable, 850 not_exercised
+# macos-arm64: 229 of 230 runs compared, 8313 verdicts: 4070 agree, 30 reproduced, 0 discrepancy, 3366 not_observable, 847 not_exercised
+# linux-x86_64 replica-worker-kill: h4-no-orphans reproduced in 10 runs (predicted fails (0 pass, 20 fail, 0 not exercised), observed fail)
+# linux-x86_64 service-stop-not-saved: s1-replicas-stay-up reproduced in 10 runs (predicted fails (0 pass, 20 fail, 0 not exercised), observed fail)
+# linux-x86_64 service-worker-kill: h4-no-orphans reproduced in 10 runs (predicted fails (0 pass, 20 fail, 0 not exercised), observed fail)
+# macos-arm64 replica-worker-kill: h4-no-orphans reproduced in 10 runs (predicted fails (0 pass, 20 fail, 0 not exercised), observed fail)
+# macos-arm64 service-stop-not-saved: s1-replicas-stay-up reproduced in 10 runs (predicted fails (0 pass, 20 fail, 0 not exercised), observed fail)
+# macos-arm64 service-worker-kill: h4-no-orphans reproduced in 10 runs (predicted fails (0 pass, 20 fail, 0 not exercised), observed fail)
+missing macos/observations/service-stop/run-7.json: there is no such file
+wrote build/p6/less/computemesh-1.3.0-services-campaign.json
+wrote build/p6/less/computemesh-1.3.0-services-verdicts.csv
+wrote build/p6/less/computemesh-1.3.0-services-campaign-evidence.json (evidence manifest)
+# 153 other files beside the platforms' observations were not read
+# the campaign file was written afterwards: it fixed nothing before the runs
+# this accepts nothing; still to be reviewed by: the ComputeMesh maintainer; CodeProof or another independent reviewer
+incomplete: 459 of 460 runs compared, 1 gaps, 0 discrepancies
