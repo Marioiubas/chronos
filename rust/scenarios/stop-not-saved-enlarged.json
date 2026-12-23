@@ -1,0 +1,91 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "stop-not-saved-enlarged",
+  "model": "computemesh-1.3.0",
+  "scenario": "stop-whose-commit-fails-then-coordinator-restart",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "workers": 3,
+    "slots": 2
+  },
+  "horizon": 400,
+  "workload": [
+    {
+      "at": 5,
+      "service": {
+        "replicas": 3,
+        "health": {
+          "interval": 1,
+          "threshold": 3,
+          "start_period": 2
+        }
+      }
+    },
+    {
+      "at": 60,
+      "cancel": 1
+    }
+  ],
+  "faults": [
+    {
+      "at": 20,
+      "kind": "commit-hold"
+    },
+    {
+      "at": 28,
+      "kind": "commit-release"
+    },
+    {
+      "at": 30,
+      "kind": "crash",
+      "node": "n4"
+    },
+    {
+      "at": 36,
+      "kind": "recover",
+      "node": "n4"
+    },
+    {
+      "at": 50,
+      "kind": "commit-hold"
+    },
+    {
+      "at": 106,
+      "kind": "commit-release"
+    },
+    {
+      "at": 140,
+      "kind": "crash",
+      "node": "n1"
+    },
+    {
+      "at": 150,
+      "kind": "recover",
+      "node": "n1"
+    },
+    {
+      "at": 180,
+      "kind": "partition",
+      "side": [
+        "n1"
+      ]
+    },
+    {
+      "at": 200,
+      "kind": "heal"
+    },
+    {
+      "at": 250,
+      "kind": "commit-hold"
+    },
+    {
+      "at": 262,
+      "kind": "commit-release"
+    }
+  ],
+  "description": "Finding C1-1 (service-stop-not-saved) with things that have nothing to do with it: three replicas on three workers, a worker crash and recovery, a partition, and two more times when the disk is held. It is the input of a test of minimize passes=2 (ADR-0066 P3)."
+}

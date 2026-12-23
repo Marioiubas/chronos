@@ -254,7 +254,7 @@ fn minimize(
     test: impl FnMut(&Json) -> std::result::Result<usize, String>,
 ) -> Minimized {
     let target = crate::target::ALL.of_scenario(&start.compact()).unwrap();
-    minimize::minimize(target, start, budget, test)
+    minimize::minimize(target, target.reductions()[0], start, budget, test)
 }
 
 #[test]
@@ -352,4 +352,107 @@ fn a_raft_scenario_loses_options_its_failure_does_not_need() {
         out.scenario.get("conditions").unwrap().compact(),
         r#"{"jitter":0,"loss":0}"#
     );
+}
+
+/// `minimize passes=2` with a stand-in test.
+fn by_component(
+    start: &str,
+    test: impl FnMut(&Json) -> std::result::Result<usize, String>,
+) -> Minimized {
+    let start = Json::parse(start).unwrap();
+    let target = crate::target::ALL.of_scenario(&start.compact()).unwrap();
+    minimize::minimize(target, target.reductions()[1], start, 500, test)
+}
+
+/// The changes that were kept, in order.
+fn kept(out: &Minimized) -> Vec<&str> {
+    out.steps
+        .iter()
+        .filter(|s| s.result == "kept")
+        .map(|s| s.change.as_str())
+        .collect()
+}
+
+#[test]
+fn a_component_goes_at_once_and_a_pair_goes_together() {
+    let start = r#"{"model":"computemesh-1.3.0","seed":1,"conditions":{"jitter":0,"loss":0},"horizon":400,
+        "workload":[{"at":5,"submit":{"tasks":1}}],
+        "faults":[{"at":10,"kind":"crash","node":"n2"},{"at":20,"kind":"recover","node":"n2"},
+                  {"at":30,"kind":"crash","node":"n3"},{"at":40,"kind":"recover","node":"n3"},
+                  {"at":50,"kind":"commit-hold"},{"at":60,"kind":"commit-release"},
+                  {"at":70,"kind":"partition","side":["n1"]},{"at":90,"kind":"heal"}]}"#;
+    // Only valid with matching holds; fails while the partition is there.
+    let test = |json: &Json| {
+        let kinds: Vec<&str> = json
+            .get("faults")
+            .and_then(Json::as_array)
+            .unwrap()
+            .iter()
+            .filter_map(|f| f.get("kind").and_then(Json::as_str))
+            .collect();
+        let count = |kind| kinds.iter().filter(|k| **k == kind).count();
+        if count("commit-hold") != count("commit-release") {
+            return Err("unmatched".into());
+        }
+        Ok(count("partition"))
+    };
+    let out = by_component(start, test);
+    let kept = kept(&out);
+    assert_eq!(kept[0], "remove everything on the worker");
+    assert_eq!(kept[1], "remove disk at 50 60 (disk)");
+    assert_eq!(kept[2], "remove job 1 at 5 (client)");
+    // The partition is needed, its heal is not.
+    assert!(kept[3].contains("heal"), "{kept:?}");
+    let faults = out.scenario.get("faults").and_then(Json::as_array).unwrap();
+    assert_eq!(faults.len(), 1);
+    assert_eq!(
+        faults[0].get("kind").and_then(Json::as_str),
+        Some("partition")
+    );
+}
+
+#[test]
+fn a_job_goes_with_everything_that_names_it_and_later_jobs_are_renumbered() {
+    let start = r#"{"model":"computemesh-1.3.0","seed":1,"conditions":{"jitter":0,"loss":0},"horizon":400,
+        "workload":[{"at":60,"cancel":2},{"at":5,"service":{"replicas":2}},{"at":70,"cancel":1},
+                    {"at":9,"service":{"replicas":2}}],
+        "faults":[{"at":30,"kind":"replica-exit","job":1,"slot":0},
+                  {"at":40,"kind":"health-fail","job":2,"slot":1},{"at":47,"kind":"health-pass","job":2,"slot":1}]}"#;
+    // Fails while some service whose replica 1 is unhealthy for 7 ticks is cancelled later, whatever its number.
+    let test = |json: &Json| {
+        let list = |key: &str| json.get(key).and_then(Json::as_array).unwrap();
+        let int = |e: &Json, key: &str| e.get(key).and_then(Json::as_int);
+        let tick = |kind: &str| {
+            list("faults")
+                .iter()
+                .find(|f| f.get("kind").and_then(Json::as_str) == Some(kind))
+                .map(|f| (int(f, "job").unwrap(), int(f, "at").unwrap()))
+        };
+        let (Some((job, fail)), Some((_, pass))) = (tick("health-fail"), tick("health-pass"))
+        else {
+            return Ok(0);
+        };
+        assert!(pass - fail <= 7, "a group was made longer");
+        let services = list("workload")
+            .iter()
+            .filter(|w| w.get("service").is_some());
+        let cancelled = list("workload")
+            .iter()
+            .any(|w| int(w, "cancel") == Some(job));
+        Ok(usize::from(
+            pass - fail == 7 && cancelled && job <= services.count() as i128,
+        ))
+    };
+    let out = by_component(start, test);
+    // The exit of job 1's replica went before it, as a group of its own.
+    let kept = kept(&out);
+    assert_eq!(kept[0], "remove exit of replica 1/0 at 30 (worker)");
+    assert_eq!(kept[1], "remove job 1 at 5 70 (client)");
+    let text = out.scenario.compact();
+    assert!(
+        text.contains(r#""cancel":1"#) && !text.contains(r#""cancel":2"#),
+        "{text}"
+    );
+    assert_eq!(text.matches(r#""job":1"#).count(), 2, "{text}");
+    assert_eq!(text.matches("replicas").count(), 1, "{text}");
 }

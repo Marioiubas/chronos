@@ -784,16 +784,22 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
         }
         // ADR-0049, Rust only: a smaller scenario in which the same check still fails.
         "minimize" => {
-            let (positional, keyed) = split_keyed(options, &["check"])?;
+            let (positional, keyed) = split_keyed(options, &["check", "passes"])?;
             let [scenario, out] = positional.as_slice() else {
                 return Err(Error::Argument(
-                    "The minimize command needs a scenario file, an output directory, and optionally check=ID".into(),
+                    "The minimize command needs a scenario file, an output directory, and optionally check=ID and passes=N".into(),
                 ));
             };
             let check = keyed
                 .iter()
                 .find(|(k, _)| k == "check")
                 .map(|(_, v)| v.clone());
+            let passes = match keyed.iter().find(|(k, _)| k == "passes") {
+                None => 1,
+                Some((_, text)) => text.parse::<usize>().map_err(|_| {
+                    Error::Argument(format!("passes must be a whole number, not {text}"))
+                })?,
+            };
             let (scenario, out) = (scenario.clone(), out.clone());
             Box::new(move || {
                 let build = chronos::provenance::current();
@@ -801,6 +807,7 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                     &scenario,
                     &out,
                     check.as_deref(),
+                    passes,
                     &build,
                 )?)
             })

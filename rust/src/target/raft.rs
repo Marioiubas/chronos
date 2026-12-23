@@ -1,7 +1,7 @@
 //! The educational Raft of `consensus`. It is Chronos's own model and stands for no real system, so nothing can be
 //! predicted for it or compared with it. Its scenarios are one-run plans and may name scripts, which `app` reads.
 
-use super::{Outputs, Scenario, Target};
+use super::{Outputs, Round, Scenario, Target};
 use crate::app::catalog;
 use crate::app::experiments::Loaded;
 use crate::app::report::input_json;
@@ -49,84 +49,89 @@ impl Target for Raft {
         Ok(Box::new(RaftScenario { scenario, loaded }))
     }
 
-    fn reduce(&self, s: &mut Search<'_>) -> bool {
-        let mut changed = s.shrink("calmer-network", &[k("conditions"), k("loss")], 0);
-        changed |= s.shrink("calmer-network", &[k("conditions"), k("jitter")], 0);
-        if s.current
-            .get("conditions")
-            .and_then(|c| c.get("drift"))
-            .is_some()
-        {
-            let mut candidate = s.current.clone();
-            if let Some(Json::Object(fields)) = field_mut(&mut candidate, "conditions") {
-                fields.retain(|(k, _)| k != "drift");
-            }
-            if s.try_candidate(
-                "calmer-network",
-                "remove conditions.drift".into(),
-                candidate,
-            ) {
-                changed = true;
-            } else {
-                changed |= s.shrink("calmer-network", &[k("conditions"), k("drift")], 0);
-            }
+    fn reductions(&self) -> &'static [Round] {
+        &[round]
+    }
+}
+
+/// Fewer cluster options, smaller values, and a calmer network.
+fn round(s: &mut Search<'_>) -> bool {
+    let mut changed = s.shrink("calmer-network", &[k("conditions"), k("loss")], 0);
+    changed |= s.shrink("calmer-network", &[k("conditions"), k("jitter")], 0);
+    if s.current
+        .get("conditions")
+        .and_then(|c| c.get("drift"))
+        .is_some()
+    {
+        let mut candidate = s.current.clone();
+        if let Some(Json::Object(fields)) = field_mut(&mut candidate, "conditions") {
+            fields.retain(|(k, _)| k != "drift");
         }
-        // The cluster line: drop each token, then lower each whole-number value.
-        let mut i = 0;
+        if s.try_candidate(
+            "calmer-network",
+            "remove conditions.drift".into(),
+            candidate,
+        ) {
+            changed = true;
+        } else {
+            changed |= s.shrink("calmer-network", &[k("conditions"), k("drift")], 0);
+        }
+    }
+    // The cluster line: drop each token, then lower each whole-number value.
+    let mut i = 0;
+    loop {
+        let tokens = cluster_tokens(&s.current);
+        if i >= tokens.len() {
+            break;
+        }
+        let mut rest = tokens.clone();
+        let removed = rest.remove(i);
+        let mut candidate = s.current.clone();
+        set(&mut candidate, &[k("cluster")], Json::str(rest.join(" ")));
+        if s.try_candidate(
+            "fewer-options",
+            format!("remove cluster token {removed}"),
+            candidate,
+        ) {
+            changed = true;
+        } else {
+            i += 1;
+        }
+    }
+    for i in 0..cluster_tokens(&s.current).len() {
         loop {
             let tokens = cluster_tokens(&s.current);
-            if i >= tokens.len() {
+            let Some((key, value)) = tokens[i].split_once('=') else {
+                break;
+            };
+            let Ok(x) = value.parse::<i128>() else {
+                break;
+            };
+            let mut tries = vec![1, x / 2, x - 1];
+            tries.retain(|&v| v >= 1 && v < x);
+            tries.dedup();
+            let mut kept = false;
+            for v in tries {
+                let mut next = tokens.clone();
+                next[i] = format!("{key}={v}");
+                let mut candidate = s.current.clone();
+                set(&mut candidate, &[k("cluster")], Json::str(next.join(" ")));
+                if s.try_candidate(
+                    "smaller-values",
+                    format!("cluster {key}={x} -> {v}"),
+                    candidate,
+                ) {
+                    kept = true;
+                    changed = true;
+                    break;
+                }
+            }
+            if !kept {
                 break;
             }
-            let mut rest = tokens.clone();
-            let removed = rest.remove(i);
-            let mut candidate = s.current.clone();
-            set(&mut candidate, &[k("cluster")], Json::str(rest.join(" ")));
-            if s.try_candidate(
-                "fewer-options",
-                format!("remove cluster token {removed}"),
-                candidate,
-            ) {
-                changed = true;
-            } else {
-                i += 1;
-            }
         }
-        for i in 0..cluster_tokens(&s.current).len() {
-            loop {
-                let tokens = cluster_tokens(&s.current);
-                let Some((key, value)) = tokens[i].split_once('=') else {
-                    break;
-                };
-                let Ok(x) = value.parse::<i128>() else {
-                    break;
-                };
-                let mut tries = vec![1, x / 2, x - 1];
-                tries.retain(|&v| v >= 1 && v < x);
-                tries.dedup();
-                let mut kept = false;
-                for v in tries {
-                    let mut next = tokens.clone();
-                    next[i] = format!("{key}={v}");
-                    let mut candidate = s.current.clone();
-                    set(&mut candidate, &[k("cluster")], Json::str(next.join(" ")));
-                    if s.try_candidate(
-                        "smaller-values",
-                        format!("cluster {key}={x} -> {v}"),
-                        candidate,
-                    ) {
-                        kept = true;
-                        changed = true;
-                        break;
-                    }
-                }
-                if !kept {
-                    break;
-                }
-            }
-        }
-        changed
     }
+    changed
 }
 
 /// A scenario file with the one-run plan it stands for and the scripts that plan reads.

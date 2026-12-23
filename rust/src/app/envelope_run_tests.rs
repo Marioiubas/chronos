@@ -111,6 +111,7 @@ fn scenario_explore_and_minimize_bundles_become_valid_deterministic_envelopes() 
         &s(&dir.join("x/computemesh-worker-crash-r11.json")),
         &s(&dir.join("m")),
         None,
+        1,
         &build,
     )
     .unwrap();

@@ -35,8 +35,8 @@ impl Target for Lamp {
         Err(Error::Argument("the lamp has no scenarios".into()))
     }
 
-    fn reduce(&self, _search: &mut Search<'_>) -> bool {
-        false
+    fn reductions(&self) -> &'static [Round] {
+        &[]
     }
 }
 

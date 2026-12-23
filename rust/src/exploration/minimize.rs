@@ -2,7 +2,7 @@
 //! is tested by a caller-supplied run, so this module never runs a simulation itself.
 
 use crate::evidence::Json;
-use crate::target::Target;
+use crate::target::{Round, Target};
 
 /// The default number of candidate runs.
 pub const BUDGET: usize = 2_000;
@@ -166,6 +166,13 @@ pub fn field_mut<'a>(json: &'a mut Json, key: &str) -> Option<&'a mut Json> {
     }
 }
 
+pub fn array_mut<'a>(json: &'a mut Json, key: &str) -> Option<&'a mut Vec<Json>> {
+    match field_mut(json, key) {
+        Some(Json::Array(items)) => Some(items),
+        _ => None,
+    }
+}
+
 pub fn set(json: &mut Json, path: &[Key], value: Json) -> bool {
     let Some((last, parents)) = path.split_last() else {
         return false;
@@ -218,10 +225,16 @@ pub fn last_event(json: &Json) -> i128 {
         .unwrap_or(0)
 }
 
-/// Shrinks `scenario` (a whole `chronos-scenario/1` object) with the target's reductions while `test` reports
+/// Shrinks `scenario` (a whole `chronos-scenario/1` object) with one set of the target's reductions while `test` reports
 /// violations of the check that must keep failing. `test` returns their number in a candidate's run, or an error for a
 /// candidate the reader refuses.
-pub fn minimize<F>(target: &dyn Target, scenario: Json, budget: usize, mut test: F) -> Minimized
+pub fn minimize<F>(
+    target: &dyn Target,
+    round: Round,
+    scenario: Json,
+    budget: usize,
+    mut test: F,
+) -> Minimized
 where
     F: FnMut(&Json) -> Result<usize, String>,
 {
@@ -231,7 +244,7 @@ where
         steps: Vec::new(),
         budget,
     };
-    while target.reduce(&mut search) && !search.out_of_budget() {}
+    while round(&mut search) && !search.out_of_budget() {}
     let budget_spent = search.out_of_budget();
     Minimized {
         scenario: search.current,

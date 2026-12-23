@@ -211,25 +211,40 @@ pub fn minimize(
     file: &str,
     directory: &str,
     check: Option<&str>,
+    passes: usize,
     build: &BuildProvenance,
 ) -> Result<Vec<String>> {
     let opened = scenario_run::open(file)?;
+    let system = target::ALL.of_scenario(&opened.text)?;
+    let sets = system.reductions();
+    let Some(&round) = passes.checked_sub(1).and_then(|i| sets.get(i)) else {
+        return Err(Error::Argument(format!(
+            "passes must be 1 to {} for {}, not {passes}",
+            sets.len(),
+            system.title()
+        )));
+    };
     let name = opened.scenario.name().to_string();
     let (report, _) = run_report(&opened)?;
     let target = target_check(&report, check)?;
     let original = Json::parse(&opened.text)?;
-    let system = target::ALL.of_scenario(&opened.text)?;
     let min_name = format!("{name}-min");
     let Minimized {
         scenario,
         steps,
         budget_spent,
-    } = minimize::minimize(system, original.clone(), minimize::BUDGET, |candidate| {
-        let text = candidate.pretty();
-        let opened = open_text(file, text).map_err(|e| e.to_string())?;
-        let (report, _) = run_report(&opened).map_err(|e| e.to_string())?;
-        Ok(exploration::target_violations(&report, &target))
-    });
+    } = minimize::minimize(
+        system,
+        round,
+        original.clone(),
+        minimize::BUDGET,
+        |candidate| {
+            let text = candidate.pretty();
+            let opened = open_text(file, text).map_err(|e| e.to_string())?;
+            let (report, _) = run_report(&opened).map_err(|e| e.to_string())?;
+            Ok(exploration::target_violations(&report, &target))
+        },
+    );
     // The result, renamed and described.
     let Json::Object(fields) = scenario.clone() else {
         return Err(Error::State("A scenario is an object".into()));
@@ -245,7 +260,8 @@ pub fn minimize(
     renamed.push((
         "description".into(),
         Json::str(format!(
-            "Minimized from {name} by chronos minimize (ADR-0049): {target} still fails with the same seed.{}",
+            "Minimized from {name} by chronos minimize{} (ADR-0049): {target} still fails with the same seed.{}",
+            if passes > 1 { format!(" passes={passes}") } else { String::new() },
             if budget_spent { " The budget ran out; it may shrink further." } else { "" }
         )),
     ));
@@ -277,15 +293,25 @@ pub fn minimize(
         rows,
     )?;
     let kept = steps.iter().filter(|s| s.result == "kept").count();
+    let mut identity = vec![
+        ("command", Json::str("minimize")),
+        ("scenario_file", file_json(file, &opened.text)),
+        ("target", Json::str(&target)),
+        ("budget", Json::int(minimize::BUDGET as u64)),
+    ];
+    // Results of the first set are recorded without it (EXP-0046), and stay as they are.
+    if passes > 1 {
+        identity.push(("passes", Json::int(passes as u64)));
+    }
     let bundle = Bundle {
         command: "minimize",
         experiment: min_name.clone(),
-        identity: Json::object([
-            ("command", Json::str("minimize")),
-            ("scenario_file", file_json(file, &opened.text)),
-            ("target", Json::str(&target)),
-            ("budget", Json::int(minimize::BUDGET as u64)),
-        ]),
+        identity: Json::Object(
+            identity
+                .into_iter()
+                .map(|(k, v)| (k.to_string(), v))
+                .collect(),
+        ),
         runs: Runs {
             expected: steps.len(),
             completed: steps.len(),
@@ -330,8 +356,15 @@ pub fn minimize(
     let written = scenario_run::run(&final_opened, directory, build)?;
     lines.extend(written.lines);
     lines.push(format!("# target: {target}"));
-    lines.push(format!("# before: {}", minimize::size(&original)));
-    lines.push(format!("# after:  {}", minimize::size(&scenario)));
+    let size = |json: &Json| {
+        let mut size = minimize::size(json);
+        if passes > 1 {
+            size = format!("{size} {}", system.size(json));
+        }
+        size
+    };
+    lines.push(format!("# before: {}", size(&original)));
+    lines.push(format!("# after:  {}", size(&scenario)));
     lines.push(format!(
         "# {} candidate runs, {kept} kept; {target} still fails ({left} violations) with seed {}{}",
         steps.len(),

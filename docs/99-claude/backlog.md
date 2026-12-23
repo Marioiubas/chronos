@@ -495,7 +495,8 @@ plans record.
           ([ADR-0067](../05-decisions/0067-i7-across-restarts.md)).
         - [x] P2: one interface for both targets, `rust/src/target/`, and `observation-check`. No output changed.
         - [ ] The Sandbox drafts (#3, #5) can now be judged against it, with the Phase 3 ADR for Sandbox.
-        - [ ] P3 to P5, without asking at each. P6's pull request to IntelligenceOS must be asked for.
+        - [x] P3: `minimize passes=2` ([EXP-0071](../06-experiments/EXP-0071-minimize-by-component.md)).
+        - [ ] P4 and P5, without asking at each. P6's pull request to IntelligenceOS must be asked for.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.
   - [ ] A differential campaign against ComputeMesh 1.3.0-rc.4, per the owner's

@@ -11,7 +11,8 @@ tags: [chronos]
 
 **Status: accepted 2026-12-23 with the recommended [answers](#questions-for-the-owner). P1 is built
 ([EXP-0070](../06-experiments/EXP-0070-negative-controls.md)) and found one wrong check, corrected in
-[ADR-0067](0067-i7-across-restarts.md). P2 is [built](#p2-as-built).** This ADR covers Phase 2 of the owner's directive of 2026-12-20. Phase 1,
+[ADR-0067](0067-i7-across-restarts.md). P2 is [built](#p2-as-built),
+and so is P3 ([EXP-0071](../06-experiments/EXP-0071-minimize-by-component.md)).** This ADR covers Phase 2 of the owner's directive of 2026-12-20. Phase 1,
 the ComputeMesh campaigns, ended with
 [EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md).
 
@@ -139,6 +140,11 @@ that comparison are only the build's own revision and source digest, and the dig
 - **Chosen by `passes=2`.** The default stays, so the committed benchmark results keep their bytes.
 - **"Component" here means a part of one target.** A sequence across repositories needs a model of two
   targets at once. That is Phase 4, and is not designed here.
+
+**As built** (`rust/src/target/components.rs`). A target lists its sets of reductions, and `passes=N` picks one. Raft
+has only the first, because its scenario files name no events. A job is a group too: its submission, its cancels and the
+faults on its replicas go together, and later jobs are renumbered. A group moves earlier only as a whole, and its end only
+comes closer, so no hold gets longer.
 
 ### P4. Generated schedules, and what they covered
 

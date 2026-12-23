@@ -5,6 +5,7 @@
 //! observations, predictions and reports are the shared ones, and a target that needs more proposes a new version of
 //! them. A harness for a real system stays in that system's repository; Chronos starts no process.
 
+mod components;
 mod computemesh;
 mod raft;
 
@@ -20,6 +21,9 @@ use crate::scenario::InvariantReport;
 
 /// The targets of this build. Models are listed in this order.
 pub static ALL: Targets = Targets(&[&raft::Raft, &computemesh::Mesh]);
+
+/// One round of a set of reductions; true if any candidate was kept.
+pub type Round = fn(&mut Search<'_>) -> bool;
 
 /// A system with a model in Chronos.
 pub trait Target: Sync {
@@ -58,8 +62,14 @@ pub trait Target: Sync {
         scenario
     }
 
-    /// One round of the target's reductions, for `minimize`; true if any was kept.
-    fn reduce(&self, search: &mut Search<'_>) -> bool;
+    /// The sets of reductions `minimize` may use: `passes=1` is the first. A set never changes once a result names it;
+    /// a better one is added after it.
+    fn reductions(&self) -> &'static [Round];
+
+    /// What the later sets print about a scenario's size, beside what every target's scenario has.
+    fn size(&self, _scenario: &Json) -> String {
+        String::new()
+    }
 }
 
 /// A scenario of some target, read and checked.

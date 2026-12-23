@@ -190,6 +190,10 @@ and never changes the seed. The fault benchmark suite is `benchmarks/`, with res
 reproduces ([EXP-0046](../docs/06-experiments/EXP-0046-fault-benchmarks.md)). Its shares are simulated results about
 the models over finite seeds, not measurements and not proofs.
 
+`minimize ... passes=2` ([EXP-0071](../docs/06-experiments/EXP-0071-minimize-by-component.md)) removes everything on one
+component of ComputeMesh, then groups such as a held disk with its release, then single events. It also makes services
+smaller, and it never makes a hold, an outage or a partition longer. Raft has only `passes=1`, the default.
+
 ## IntelligenceOS evidence envelopes (IntelligenceOS I6)
 
 ```sh

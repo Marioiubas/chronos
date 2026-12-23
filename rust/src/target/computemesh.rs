@@ -1,7 +1,7 @@
 //! ComputeMesh, as read from its source at the revisions in `computemesh::version`. The one target with a real system
 //! beside it: its predictions are compared with what harnesses in ComputeMesh's repository observed.
 
-use super::{Outputs, Predictable, Scenario, Target, Widened};
+use super::{components, Outputs, Predictable, Round, Scenario, Target, Widened};
 use crate::app::run_file::Provenance;
 use crate::computemesh::outcome::{exit_code, exit_code_of, outcome};
 use crate::computemesh::scenario::{self as mesh, CmScenario, DEFAULT_HORIZON};
@@ -60,26 +60,35 @@ impl Target for Mesh {
         json
     }
 
-    fn reduce(&self, s: &mut Search<'_>) -> bool {
-        let mut changed = s.remove_each("fewer-faults", "faults");
-        changed |= s.remove_each("fewer-work", "workload");
-        for i in 0..len(&s.current, "faults") {
-            changed |= s.shrink("earlier-faults", &[k("faults"), Key::Index(i), k("at")], 0);
-        }
-        for i in 0..len(&s.current, "workload") {
-            changed |= s.shrink(
-                "fewer-tasks",
-                &[k("workload"), Key::Index(i), k("submit"), k("tasks")],
-                1,
-            );
-        }
-        let floor = last_event(&s.current) + 1;
-        changed |= s.shrink("shorter-horizon", &[k("horizon")], floor);
-        changed |= s.shrink("fewer-workers", &[k("cluster"), k("workers")], 1);
-        changed |= s.shrink("calmer-network", &[k("conditions"), k("loss")], 0);
-        changed |= s.shrink("calmer-network", &[k("conditions"), k("jitter")], 0);
-        changed
+    fn reductions(&self) -> &'static [Round] {
+        &[one_by_one, components::round]
     }
+
+    fn size(&self, scenario: &Json) -> String {
+        components::size(scenario)
+    }
+}
+
+/// `passes=1` (ADR-0049): events, values and conditions one at a time.
+fn one_by_one(s: &mut Search<'_>) -> bool {
+    let mut changed = s.remove_each("fewer-faults", "faults");
+    changed |= s.remove_each("fewer-work", "workload");
+    for i in 0..len(&s.current, "faults") {
+        changed |= s.shrink("earlier-faults", &[k("faults"), Key::Index(i), k("at")], 0);
+    }
+    for i in 0..len(&s.current, "workload") {
+        changed |= s.shrink(
+            "fewer-tasks",
+            &[k("workload"), Key::Index(i), k("submit"), k("tasks")],
+            1,
+        );
+    }
+    let floor = last_event(&s.current) + 1;
+    changed |= s.shrink("shorter-horizon", &[k("horizon")], floor);
+    changed |= s.shrink("fewer-workers", &[k("cluster"), k("workers")], 1);
+    changed |= s.shrink("calmer-network", &[k("conditions"), k("loss")], 0);
+    changed |= s.shrink("calmer-network", &[k("conditions"), k("jitter")], 0);
+    changed
 }
 
 impl Scenario for CmScenario {
