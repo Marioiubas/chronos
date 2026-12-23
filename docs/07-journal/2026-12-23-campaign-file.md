@@ -22,6 +22,9 @@ The owner approved both steps.
 - **Proposed** to IntelligenceOS with the owner's word, as draft [IntelligenceOS#17](https://github.com/Marioiubas/intelligenceos/pull/17). Nothing there
   reads it yet. Of 1,655 changed files, `campaign` accepted none that the proposed schema refuses. It refused 94 that the
   schema accepts, all under rules a schema cannot express.
+- **C1-1 is fixed.** ComputeMesh's maintainer changed the code ([`c5da8ee`](https://github.com/Marioiubas/computemesh/commit/c5da8ee670f34694161bb7f391c5d18aa6f0e460)) and kept the reported tests. I ran
+  those tests on the fix, unchanged, and they pass. The defect was predicted here, seen in real runs, and
+  is now fixed there.
 - **To explain.** Why a missing run may not be ignored: the run that is missing can be the one that failed.
 
 AI assistance: Claude wrote the code, the tests, the records and this page.

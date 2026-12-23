@@ -203,12 +203,18 @@ and `compare.out`; `linux/artifacts.tsv`, the CI artifacts' ids and digests; and
 The full bundles hold logs and are not committed. All 23 Linux archives match GitHub's digests and
 expire on 2027-03-22. The macOS bundles are only on the owner's Mac.
 
+**Fixed in ComputeMesh, 2026-12-23.** The maintainer changed the code in [`c5da8ee`](https://github.com/Marioiubas/computemesh/commit/c5da8ee670f34694161bb7f391c5d18aa6f0e460): after a restart, tasks that
+such a cancel stopped run again, and a replica that had started counts a restart. The commit takes over the three tests, makes the
+first stricter and adds two. The three tests as reported pass on it, unchanged, in one run on Linux. The fix is on `main` and in no
+release yet. No campaign has run on it, and `computemesh-1.3.0` still describes 1.3.0, which has the defect.
+
 ## Run history
 
 - 2026-12-22, `53ea6da` and `612c458`: trials, one run per scenario; not counted here.
 - 2026-12-22, run 51143115769 at `4aeee34`: 230 Linux runs.
 - 2026-12-22, the owner's Mac at `4aeee34`: 7 trial runs, not counted; then 230 runs.
 - 2026-12-22, C1-1's own tests in ComputeMesh, on Linux: `main` at `ef0f68f`, `v1.3.0`, and the trial change.
+- 2026-12-23, the same three tests on `c5da8ee`, on Linux: all pass.
 
 ## AI assistance
 

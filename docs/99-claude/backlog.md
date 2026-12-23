@@ -485,7 +485,10 @@ plans record.
         the stop was reported as failed. ComputeMesh documents the opposite (kind 4).
         - [x] Reported: draft [computemesh#42](https://github.com/Marioiubas/computemesh/pull/42), three failing
           tests and the CodeProof rule. 1.4.0 and batch jobs are affected too.
-        - [ ] ComputeMesh's maintainer decides whether the code or the document changes. Never merge or fix it from here.
+        - [x] The maintainer changed the code: [`c5da8ee`](https://github.com/Marioiubas/computemesh/commit/c5da8ee670f34694161bb7f391c5d18aa6f0e460) on ComputeMesh's `main`, after 1.4.0 and not
+          released yet. #42's three tests pass on it, unchanged.
+        - [ ] For the owner: close #42 without merging. `main` has its tests.
+        - [ ] Once a ComputeMesh release has the fix: a new model version, so that corpus entry C1-1 gets a fixed side.
       - [ ] Ask ComputeMesh's maintainer whether `restarts` may count a failed start that the
         coordinator never heard of (`s3c-restart-bound`).
       - [ ] Phase 2, one toolkit for several repositories

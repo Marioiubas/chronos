@@ -122,7 +122,7 @@ tags: [chronos]
     Linux and on macOS, with the same verdicts and no discrepancy
     ([EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md)). They confirm finding C1-1, a stop
     reported as not saved that still takes effect for good. It is reported to ComputeMesh as three failing
-    tests (draft computemesh#42), which also fail on 1.4.0.
+    tests (draft computemesh#42), which also fail on 1.4.0. The maintainer has fixed it on `main` (`c5da8ee`), not yet released.
   - Phase 2, one toolkit for several repositories
     ([ADR-0066](../05-decisions/0066-shared-reliability-infrastructure.md), accepted): P1 is done. Every
     invariant check has a test that makes it fail

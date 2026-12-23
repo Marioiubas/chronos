@@ -30,6 +30,8 @@ P1 to P5 follow one another without asking, **stopping if P1 finds a wrong check
 - **Proposed:** draft [IntelligenceOS#17](https://github.com/Marioiubas/intelligenceos/pull/17), on PR #12's branch, adds the format to
   `contracts/`. It is not merged before it has a consumer, and then only by the owner. A change to what `campaign` reads must
   be made there too.
+- **C1-1 is fixed in ComputeMesh** by its maintainer, [`c5da8ee`](https://github.com/Marioiubas/computemesh/commit/c5da8ee670f34694161bb7f391c5d18aa6f0e460), not released yet. Draft
+  computemesh#42 is superseded and conflicts with `main`, which now has its tests. It waits only for the owner to close it.
 - **Next:** the Phase 3 ADR for CodeProof.
 - New checks need a control in `computemesh/control_tests.rs` or `consensus/tests/controls.rs`; a test counts them.
 
@@ -42,7 +44,7 @@ purpose: after a cancel that did not commit and a restart, the tasks that were r
 are affected too ([EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md), "Reported"). Its red `test` and `msrv` checks are
 intended (CI finished: exactly those three tests fail on Ubuntu and macOS, all else passes); do not fix, skip or merge anything there. Waiting for others:
 
-- **ComputeMesh's maintainer:** does the code or the document change? May `restarts` count a failed start the
+- **ComputeMesh's maintainer:** does the code or the document change? (Answered on 2026-12-23: the code.) May `restarts` count a failed start the
   coordinator never heard of?
 - **An independent review** of the model, the harness (draft computemesh#36), the tests and the triage.
 
