@@ -12,7 +12,8 @@ tags: [chronos]
 **Status: accepted 2026-12-23 with the recommended [answers](#questions-for-the-owner). P1 is built
 ([EXP-0070](../06-experiments/EXP-0070-negative-controls.md)) and found one wrong check, corrected in
 [ADR-0067](0067-i7-across-restarts.md). P2 is [built](#p2-as-built),
-and so is P3 ([EXP-0071](../06-experiments/EXP-0071-minimize-by-component.md)).** This ADR covers Phase 2 of the owner's directive of 2026-12-20. Phase 1,
+and so are P3 ([EXP-0071](../06-experiments/EXP-0071-minimize-by-component.md)) and P4
+([EXP-0072](../06-experiments/EXP-0072-generated-schedules.md)).** This ADR covers Phase 2 of the owner's directive of 2026-12-20. Phase 1,
 the ComputeMesh campaigns, ended with
 [EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md).
 
@@ -159,6 +160,15 @@ comes closer, so no hold gets longer.
 - **The test of its worth** is the defects already known. With only the event kinds given, and a grid not
   tuned to the answers, how many of CM13-04, CM13-05, CM13-06 and C1-1 does it find, in the model versions that have them?
   The answer is reported whatever it is.
+
+**As built.** The block names `events` (each with what it acts `on`, how long it lasts, `for`, and its own `at_most`,
+1 by default), `ticks`, `at_most`, and optionally a `sample`. A space too large for the limit is refused unless it has a sample.
+
+- **Fewer events come first**, so the first failure in a table is also one of the shortest.
+- **Two events on one thing at the same time are invalid**, such as two outages of one worker. The model would accept
+  them, but the second would do nothing.
+- **An event that is invalid at every tick is refused**, because it is a mistake in the file.
+- **A state is worked out from the run's notes**, in `rust/src/target/strikes.rs`. It is as fine as those notes and no finer.
 
 ### P5. The regression corpus
 

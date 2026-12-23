@@ -1,0 +1,4 @@
+# chronos-results/1 experiment=rc4-normal runs=9332 revision=bb86b0fb8595ed4dee4c711d1a9d388d696a03f7 tree=clean sources=454b4e553b2e81bb81089c6e1893e423b9c46020bba6440cdc5d51ae89f826b9 rust=1.97.0
+commit,runs,found,found_share,first_found_seed,runs_to_first_found,failing_checks
+1,4666,1857,0.40,1,2,h3-acknowledged-survives-restart:917;h4-no-orphans:1576;i4-unique-leases:50;s3-restart-accounting:1856
+10,4666,1391,0.30,1,2,h3-acknowledged-survives-restart:1371;h4-no-orphans:1317;i4-unique-leases:23;s3-restart-accounting:1388

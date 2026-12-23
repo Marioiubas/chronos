@@ -194,6 +194,10 @@ the models over finite seeds, not measurements and not proofs.
 component of ComputeMesh, then groups such as a held disk with its release, then single events. It also makes services
 smaller, and it never makes a hold, an outage or a partition longer. Raft has only `passes=1`, the default.
 
+A `chronos-space/2` file ([EXP-0072](../docs/06-experiments/EXP-0072-generated-schedules.md)) also generates its
+schedules: it names kinds of event, ticks, and at most how many together. `explore` then writes two more tables. One
+counts what was covered, and one lists each combination skipped as invalid, with the reason. Coverage is not correctness.
+
 ## IntelligenceOS evidence envelopes (IntelligenceOS I6)
 
 ```sh

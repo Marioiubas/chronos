@@ -109,6 +109,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-23 — A control for every check](2026-12-23-negative-controls.md)
 - [2026-12-23 — One interface for both targets](2026-12-23-target-interface.md)
 - [2026-12-23 — Minimizing by component](2026-12-23-minimize-by-component.md)
+- [2026-12-23 — Generated schedules](2026-12-23-generated-schedules.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

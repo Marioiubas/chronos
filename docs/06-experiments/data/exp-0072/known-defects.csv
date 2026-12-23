@@ -1,0 +1,13 @@
+finding,sync,space_with_it,space_with_the_fix,runs,failing_before,failing_after,fails_then_passes,first_such_schedule,first_such_check
+CM13-04,normal,rc4-normal,rc5-normal,9332,3248,3190,259,commit=10 coordinator-crash@25+10 partition:n2@145+50,s3-restart-accounting
+CM13-05,normal,rc5-normal,rc6-normal,9332,3190,3171,42,commit=10 coordinator-crash@40+10 worker-crash:n2@55+10 replica-exit:1/0@55,s3b-restart-bound
+CM13-06,normal,rc6-normal,rc7-normal,9332,3171,1684,1501,commit=1 start-failure@115,s3b-restart-bound
+CM13-04,full,rc4-full,rc5-full,9332,2591,2202,436,commit=10 coordinator-crash@25+10 partition:n2@145+50,s3-restart-accounting
+CM13-05,full,rc5-full,rc6-full,9332,2202,2098,104,commit=1 coordinator-crash@40+10 coordinator-power-loss@25+10 replica-exit:1/0@145,s3b-restart-bound
+CM13-06,full,rc6-full,rc7-full,9332,2098,146,1952,commit=1 start-failure@115,s3b-restart-bound
+C1-1,normal,v1-3-0-normal,none,9138,1675,,0,,
+C1-1,full,v1-3-0-full-s1,none,9138,78,,0,,
+C1-1,full,v1-3-0-full-s2,none,9144,92,,1,commit=1 coordinator-power-loss@145+50 disk-hold@55+50 cancel:1@55,s1-replicas-stay-up
+C1-1,full,v1-3-0-full-s3,none,9150,88,,2,commit=1 coordinator-crash@130+50 disk-hold@40+50 cancel:1@40,s1-replicas-stay-up
+C1-1,full,v1-3-0-full-s4,none,9196,83,,1,commit=1 coordinator-crash@130+10 disk-hold@40+50 cancel:1@40,s1-replicas-stay-up
+C1-1,full,three-kinds,none,5304,56,,56,commit=1 coordinator-crash@70+10 disk-hold@10+50 cancel:1@10,s1-replicas-stay-up

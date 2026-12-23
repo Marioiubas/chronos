@@ -496,7 +496,11 @@ plans record.
         - [x] P2: one interface for both targets, `rust/src/target/`, and `observation-check`. No output changed.
         - [ ] The Sandbox drafts (#3, #5) can now be judged against it, with the Phase 3 ADR for Sandbox.
         - [x] P3: `minimize passes=2` ([EXP-0071](../06-experiments/EXP-0071-minimize-by-component.md)).
-        - [ ] P4 and P5, without asking at each. P6's pull request to IntelligenceOS must be asked for.
+        - [x] P4: `chronos-space/2` and coverage ([EXP-0072](../06-experiments/EXP-0072-generated-schedules.md)).
+        - [ ] For the owner: `s5` misjudges a replica that ends in the tick it starts. Fix it in a new model version?
+        - [ ] For ComputeMesh's maintainer: may `restarts` also count a failed start that the coordinator heard of and
+          did not save before it restarted?
+        - [ ] P5, without asking at each. P6's pull request to IntelligenceOS must be asked for.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.
   - [ ] A differential campaign against ComputeMesh 1.3.0-rc.4, per the owner's
