@@ -15,10 +15,10 @@ The owner accepted [ADR-0066](../05-decisions/0066-shared-reliability-infrastruc
 P1 to P5 follow one another without asking, **stopping if P1 finds a wrong check**. P1 did
 ([EXP-0070](../06-experiments/EXP-0070-negative-controls.md)):
 
-- **Wrong check:** `i7` does not see a job restored as cancelled after a coordinator restart and then assigned again. A
-  test records what it does today (`i7_does_not_see_a_job_restored_as_cancelled_and_assigned_again`).
-- **Waiting for the owner:** may `i7` be corrected in a new model version (suggested: `computemesh-1.3.0+m2`)? Never change
-  it under a name that recorded predictions use. **P2 does not start before the answer.**
+- **Wrong check:** `i7` did not see a job restored as cancelled after a coordinator restart and then assigned again. The
+  owner approved the correction: `computemesh-1.3.0+m2` ([ADR-0067](../05-decisions/0067-i7-across-restarts.md)). The earlier
+  names keep the old check. No past verdict changed.
+- **Next:** P2 to P5, without asking at each. P6's pull request to IntelligenceOS must be asked for.
 - New checks need a control in `computemesh/control_tests.rs` or `consensus/tests/controls.rs`; a test counts them.
 
 Chronos draft PRs #3 and #5 (Sandbox models with their own formats) are left alone until P2 exists.

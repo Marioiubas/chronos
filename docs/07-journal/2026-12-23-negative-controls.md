@@ -30,7 +30,8 @@ tags: [chronos]
 
 ## Next
 
-The owner decides whether `i7` is corrected in a new model version. P2 waits for that, as agreed.
+The owner approved correcting `i7` in a new model version. Built as `computemesh-1.3.0+m2`
+([ADR-0067](../05-decisions/0067-i7-across-restarts.md)): EXP-0069's 460 runs give the same verdicts. P2 is next.
 
 ## Student explain-back
 

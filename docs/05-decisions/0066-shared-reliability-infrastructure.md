@@ -10,8 +10,8 @@ tags: [chronos]
 # ADR-0066 — Phase 2: one reliability toolkit for several Noetform repositories
 
 **Status: accepted 2026-12-23 with the recommended [answers](#questions-for-the-owner). P1 is built
-([EXP-0070](../06-experiments/EXP-0070-negative-controls.md)) and found one wrong check, so P2 waits for the owner.**
-P2 to P6 are not built. This ADR covers Phase 2 of the owner's directive of 2026-12-20. Phase 1,
+([EXP-0070](../06-experiments/EXP-0070-negative-controls.md)) and found one wrong check, corrected in
+[ADR-0067](0067-i7-across-restarts.md).** This ADR covers Phase 2 of the owner's directive of 2026-12-20. Phase 1,
 the ComputeMesh campaigns, ended with
 [EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md).
 
@@ -79,8 +79,8 @@ because everything after them relies on them.
   model version and a triage of the campaigns that relied on it. Old outputs are not rewritten.
 - **Result (2026-12-23).** 28 of the 85 places that report a violation could be silenced without a library test
   noticing; now none can. One check is wrong: `i7` does not see a job that a restart restores as cancelled and
-  that is then assigned again. No recorded output depends on it. It is not corrected yet
-  ([EXP-0070](../06-experiments/EXP-0070-negative-controls.md)).
+  that is then assigned again. No recorded output depends on it. It is corrected under a
+  new name ([ADR-0067](0067-i7-across-restarts.md)).
 - **What this does not give.** The model's checks and the harness's judges are separate code, but both
   come from the same reading of ComputeMesh. Controls do not make them independent. That needs a
   reviewer who did not write them.

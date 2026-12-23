@@ -575,12 +575,21 @@ fn is_epoch(event: &TraceEvent<ComputeMesh>) -> bool {
     matches!(event, TraceEvent::Observed(_, _, Note::Epoch { .. }))
 }
 
+/// The batch checks as the oldest version runs them; every version must pass the same controls.
 fn batch_checks(trace: &Trace, contract: Option<RestartContract>) -> Vec<Check> {
+    batch_checks_as(trace, contract, Version::V1_2_1)
+}
+
+fn batch_checks_as(
+    trace: &Trace,
+    contract: Option<RestartContract>,
+    version: Version,
+) -> Vec<Check> {
     let downs = BTreeMap::from([
         ((30, COORDINATOR), Down::Crash),
         ((60, WORKER), Down::Crash),
     ]);
-    check::check(trace, &downs, END, contract, 0, false).checks
+    check::check(trace, &downs, END, contract, 0, &version.rules()).checks
 }
 
 /// The checks that fail, each with its messages.
@@ -620,9 +629,11 @@ fn passes(checks: &[Check]) {
 
 #[test]
 fn every_batch_check_fails_on_a_trace_changed_to_break_it() {
-    passes(&batch_checks(&batch(), None));
-    for control in &BATCH {
-        breaks(control, batch(), |t| batch_checks(t, None));
+    for version in Version::ALL {
+        passes(&batch_checks_as(&batch(), None, version));
+        for control in &BATCH {
+            breaks(control, batch(), |t| batch_checks_as(t, None, version));
+        }
     }
 }
 
@@ -661,12 +672,11 @@ fn a_lost_durable_outcome_is_h3s_when_the_disk_explains_it() {
     }
 }
 
-/// A gap in i7 that its control uncovered: the check forgets the cancels at a restart and does not take them back
-/// from the jobs restored as cancelled, so such a job can be assigned again and nothing reports it. The rule
-/// (`computemesh-1.2.1-protocol.md`, invariant 7) has no such exception. Correcting it changes what the recorded
-/// model names mean, so it needs a new model version (ADR-0052, ADR-0066); until then this records what i7 does.
+/// The gap in i7 that its control uncovered (EXP-0070): the check forgets the cancels at a restart, so a job restored
+/// as cancelled can be assigned again unseen. The names that recorded predictions use keep it; `computemesh-1.3.0+m2`
+/// corrects it (ADR-0067).
 #[test]
-fn i7_does_not_see_a_job_restored_as_cancelled_and_assigned_again() {
+fn i7_sees_a_job_restored_as_cancelled_and_assigned_again_only_from_1_3_0_m2_on() {
     let mut t = batch();
     let again = assigned(2, 0, 202, 2);
     after(
@@ -674,7 +684,44 @@ fn i7_does_not_see_a_job_restored_as_cancelled_and_assigned_again() {
         |n| matches!(n, Note::WorkerAdded { worker: 2, .. }),
         again,
     );
-    assert_eq!(failures(&batch_checks(&t, None)), BTreeMap::new());
+    for version in Version::ALL {
+        let failed = failures(&batch_checks_as(&t, None, version));
+        let expected: &[&str] = match version {
+            Version::V1_3_0M2 => &["i7-no-requeue-after-cancel"],
+            _ => &[],
+        };
+        let ids: Vec<&str> = failed.keys().copied().collect();
+        assert_eq!(ids, expected, "{version:?}: {failed:?}");
+    }
+}
+
+/// A cancel that a crash kept from the disk is not restored, and then the job may run on under either rule.
+#[test]
+fn a_cancel_that_was_never_saved_does_not_bind_the_next_start() {
+    let mut t = batch();
+    t.retain(|e| !matches!(e, TraceEvent::Observed(_, _, Note::CancelOk { .. })));
+    change(&mut t, cancel_commit, |n| *n = committed(&[], &[]));
+    change(&mut t, restored(2), |n| {
+        if let Note::RestoredJob {
+            cancelled,
+            finished,
+            statuses,
+            ..
+        } = n
+        {
+            (*cancelled, *finished) = (false, false);
+            statuses[0] = Status::Pending;
+        }
+    });
+    after(
+        &mut t,
+        |n| matches!(n, Note::WorkerAdded { worker: 2, .. }),
+        assigned(2, 0, 202, 2),
+    );
+    for version in Version::ALL {
+        let failed = failures(&batch_checks_as(&t, None, version));
+        assert_eq!(failed, BTreeMap::new(), "{version:?}");
+    }
 }
 
 // ---- the service checks, s1 to s6 and s8 ----

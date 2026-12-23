@@ -71,6 +71,11 @@ fn failures(run: &CmRun) -> Vec<&'static str> {
     failed.map(|c| c.id).collect()
 }
 
+/// The versions before 1.3.0.
+fn earlier() -> impl Iterator<Item = Version> {
+    Version::ALL.into_iter().take_while(|v| *v != V)
+}
+
 #[test]
 fn its_rules_are_rc9_m2_s_plus_the_held_disk() {
     let expected = Rules {
@@ -78,8 +83,7 @@ fn its_rules_are_rc9_m2_s_plus_the_held_disk() {
         ..Version::V1_3_0Rc9M2.rules()
     };
     assert_eq!(V.rules(), expected);
-    let others = Version::ALL.into_iter().filter(|v| *v != V);
-    assert!(others.into_iter().all(|v| !v.rules().disk_holds));
+    assert!(earlier().all(|v| !v.rules().disk_holds));
 }
 
 /// Every rc.9+m2 scenario gives the same trace under the new name: only the pin and the new faults differ.
@@ -227,7 +231,7 @@ fn the_coordinator_neither_starts_nor_loses_power_while_its_disk_is_held() {
 #[test]
 fn the_earlier_names_do_not_know_the_held_disk() {
     let known = "the kinds are crash, power-loss, recover, partition, heal, replica-exit, health-fail, health-pass";
-    for version in Version::ALL.into_iter().filter(|v| *v != V) {
+    for version in earlier() {
         let e = error(version, r#"{"at":9,"kind":"commit-hold"}"#);
         assert!(
             e.ends_with(&format!("Unknown fault kind commit-hold; {known}")),

@@ -18,7 +18,7 @@ fn root() -> PathBuf {
 }
 
 /// Predicts every scenario of the directory, in parallel, and returns each name with its prediction.
-fn predictions(out: &str) -> Vec<(String, String)> {
+fn predictions(out: &str, options: &[&str]) -> Vec<(String, String)> {
     let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join(out);
     std::fs::create_dir_all(&out).unwrap();
     let files = std::fs::read_dir(root().join("rust/differential/1.3.0")).unwrap();
@@ -34,6 +34,7 @@ fn predictions(out: &str) -> Vec<(String, String)> {
             .arg(format!("rust/differential/1.3.0/{name}.json"))
             .arg(&out)
             .arg("runs=20")
+            .args(options)
             .current_dir(root())
             .output()
             .unwrap();
@@ -53,7 +54,7 @@ fn predictions(out: &str) -> Vec<(String, String)> {
 
 #[test]
 fn the_23_committed_predictions() {
-    for (name, now) in predictions("1.3.0") {
+    for (name, now) in predictions("1.3.0", &[]) {
         let file = root()
             .join(COMMITTED)
             .join(format!("{name}-prediction.json"));
@@ -65,7 +66,7 @@ fn the_23_committed_predictions() {
 #[test]
 fn the_nineteen_copies_predict_what_rc9_m2_did() {
     let mut same = 0;
-    for (name, now) in predictions("1.3.0-copies") {
+    for (name, now) in predictions("1.3.0-copies", &[]) {
         let old = root().join(RC9_M2).join(format!("{name}-prediction.json"));
         let new_schedule = [
             "replica-unhealthy-coordinator-restart",
@@ -81,6 +82,20 @@ fn the_nineteen_copies_predict_what_rc9_m2_did() {
         same += 1;
     }
     assert_eq!(same, 19);
+}
+
+/// ADR-0067: with i7 corrected, all 23 predict what is committed. Only the model's name differs.
+#[test]
+fn the_corrected_i7_changes_no_prediction() {
+    for (name, now) in predictions("1.3.0-m2", &["model=computemesh-1.3.0+m2"]) {
+        let file = root()
+            .join(COMMITTED)
+            .join(format!("{name}-prediction.json"));
+        let committed = std::fs::read_to_string(file).unwrap();
+        let renamed = now.replace("\"computemesh-1.3.0+m2\"", "\"computemesh-1.3.0\"");
+        assert!(now != committed, "{name} names no new model");
+        assert!(renamed == committed, "{name} differs in more than the name");
+    }
 }
 
 /// A prediction without the lines that name the revision and the scenario file, which must differ.

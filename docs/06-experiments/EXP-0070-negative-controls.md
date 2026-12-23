@@ -97,6 +97,12 @@ then assigned again. No recorded run tests that.
 - The observation campaigns (EXP-0048 to EXP-0069) were not compared again under the corrected `i7`. Their
   verdicts come from predictions, and the committed ones recomputed by tests are those of EXP-0067 and EXP-0068 and the baseline's.
 
+## Afterwards
+
+The owner decided the same day to correct `i7` under a new name, `computemesh-1.3.0+m2`
+([ADR-0067](../05-decisions/0067-i7-across-restarts.md)). EXP-0069's runs were then compared again: no verdict
+changed. The test that recorded the gap now checks both forms.
+
 ## AI assistance
 
 Written by Claude Code. The student should be able to explain why a check that never fails proves

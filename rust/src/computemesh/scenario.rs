@@ -1124,7 +1124,7 @@ pub(crate) fn run_rules(scenario: &CmScenario, rules: Rules) -> Result<CmRun> {
         scenario.horizon,
         rules.restart_contract.filter(|_| has_service),
         scenario.config.start_fails_until,
-        rules.replica_starts_only,
+        &rules,
     );
     let mut limitations = LIMITATIONS.to_vec();
     if has_service && rules.services == Some(Reading::Endpoints) {

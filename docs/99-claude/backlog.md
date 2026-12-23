@@ -491,8 +491,8 @@ plans record.
       - [ ] Phase 2, one toolkit for several repositories
         ([ADR-0066](../05-decisions/0066-shared-reliability-infrastructure.md), accepted 2026-12-23), P1 to P6.
         - [x] P1: a negative control for every check ([EXP-0070](../06-experiments/EXP-0070-negative-controls.md)).
-        - [ ] The owner decides on correcting `i7`, which misses a cancelled job assigned again after a restart. It
-          needs a new model version. P2 waits for this.
+        - [x] `i7` missed a cancelled job assigned again after a restart. Corrected as `computemesh-1.3.0+m2`
+          ([ADR-0067](../05-decisions/0067-i7-across-restarts.md)).
         - [ ] P2 to P5, without asking at each. P6's pull request to IntelligenceOS must be asked for.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.

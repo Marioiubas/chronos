@@ -5,7 +5,8 @@
 //! rc.4 to rc.9 it also gathers what `restart_check` judges.
 
 use super::restart_check::{restart_accounting, Replica, RestartContract};
-use super::{Completion, ComputeMesh, Note, Reading, Status, MAX_LOSSES};
+
+use super::{Completion, ComputeMesh, Note, Reading, Rules, Status, MAX_LOSSES};
 use crate::core::NodeId;
 use crate::evidence::Json;
 use crate::network::TraceEvent;
@@ -106,14 +107,14 @@ struct Incarnation {
 /// Checks one run's trace; `downs` says how each crash in the trace happened, `end` is the run's last tick, and
 /// `contract` names the documented `restarts` contract, given when the scenario starts a service (its check is
 /// then part of every run, including one whose service was never submitted). `failing_until` is the scenario's
-/// `start_fails_until`; `replica_starts_only` is the version's rule of that name.
+/// `start_fails_until`; `rules` are the version's.
 pub fn check(
     trace: &[TraceEvent<ComputeMesh>],
     downs: &BTreeMap<(i64, NodeId), Down>,
     end: i64,
     contract: Option<RestartContract>,
     failing_until: i64,
-    replica_starts_only: bool,
+    rules: &Rules,
 ) -> Checked {
     let mut tally = Tally::default();
     let mut inc = Incarnation::default();
@@ -207,7 +208,7 @@ pub fn check(
                     } => Some(((*job, *slot), *lease)),
                     Note::TaskStarted {
                         job, slot, lease, ..
-                    } if services.contains(job) && !replica_starts_only => {
+                    } if services.contains(job) && !rules.replica_starts_only => {
                         Some(((*job, *slot), *lease))
                     }
                     _ => None,
@@ -313,6 +314,9 @@ pub fn check(
                             }
                         }
                         max_attempts.insert(*job, *m);
+                        if *cancelled && rules.i7_across_restarts {
+                            inc.cancelled.insert(*job);
+                        }
                         inc.restored.insert(*job, (*cancelled, statuses.clone()));
                         for (slot, last) in lasts.iter().enumerate() {
                             record.insert((*job, slot), last.map(|(lease, _)| lease));
