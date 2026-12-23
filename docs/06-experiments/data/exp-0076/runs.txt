@@ -1,0 +1,31 @@
+clock-back run 1: success: 1:0 2:0 3:1 4:2 5:1 log:INVALID 0,1
+clock-back run 2: success: 1:0 2:0 3:1 4:2 5:1 log:INVALID 0,1
+clock-back run 3: success: 1:0 2:0 3:1 4:2 5:1 log:INVALID 0,1
+control-same-delays run 3: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+control-same-delays run 1: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+control-same-delays run 2: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+control-two-appends run 3: success: 1:0 2:0 3:0 log:valid 0,1
+control-two-appends run 1: success: 1:0 2:0 3:0 log:valid 0,1
+control-two-appends run 2: success: 1:0 2:0 3:0 log:valid 0,1
+empty-lock run 2: success: 1:0 2:killed 3:2 4:0 log:valid 0
+empty-lock run 1: success: 1:0 2:killed 3:2 4:0 log:valid 0
+empty-lock run 3: success: 1:0 2:killed 3:2 4:0 log:valid 0
+gate-after-clock-back run 2: success: 1:0 2:0 3:2 log:INVALID 0,1
+gate-after-clock-back run 3: success: 1:0 2:0 3:2 log:INVALID 0,1
+gate-after-clock-back run 1: success: 1:0 2:0 3:2 log:INVALID 0,1
+gate-cannot-lock run 3: success: 1:0 2:killed 3:2 4:0 log:valid 0
+gate-cannot-lock run 1: success: 1:0 2:killed 3:2 4:0 log:valid 0
+gate-cannot-lock run 2: success: 1:0 2:killed 3:2 4:0 log:valid 0
+half-entry run 3: success: 1:0 2:killed 3:2 4:2 log:unreadable 0
+half-entry run 1: success: 1:0 2:killed 3:2 4:2 log:unreadable 0
+half-entry run 2: success: 1:0 2:killed 3:2 4:2 log:unreadable 0
+killed-before-newline run 2: success: 1:0 2:killed 3:0 4:0 5:2 6:2 log:unreadable 0,1,2
+killed-before-newline run 1: success: 1:0 2:killed 3:0 4:0 5:2 6:2 log:unreadable 0,1,2
+killed-before-newline run 3: success: 1:0 2:killed 3:0 4:0 5:2 6:2 log:unreadable 0,1,2
+two-takeovers run 3: success: 1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1
+two-takeovers run 2: success: 1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1
+two-takeovers run 1: success: 1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1
+unreadable-lock run 3: success: 1:0 2:killed 3:2 4:0 log:valid 0
+unreadable-lock run 1: success: 1:0 2:killed 3:2 4:0 log:valid 0
+unreadable-lock run 2: success: 1:0 2:killed 3:2 4:0 log:valid 0
+30 of 30 runs happened as their scenarios say

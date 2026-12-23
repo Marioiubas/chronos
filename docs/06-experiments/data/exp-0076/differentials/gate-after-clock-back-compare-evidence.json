@@ -1,0 +1,103 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "compare",
+  "experiment": "gate-after-clock-back",
+  "identity": {
+    "command": "compare",
+    "prediction_file": {
+      "file": "gate-after-clock-back-prediction.json",
+      "bytes": 3128,
+      "sha256": "fa3ec2b53c7bbd699d93631376abc0b1af679b8538a44fcbe7d3843a99940f87",
+      "text": "{\n  \"schema\": \"chronos-prediction/1\",\n  \"evidence_class\": \"simulated result\",\n  \"name\": \"gate-after-clock-back\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"model_source\": \"codeproof@17f32201b9972f4e4c2ec7331f5786f0f3831b12 (1.0.0-rc.5, not tagged)\",\n  \"system_revision\": \"17f32201b9972f4e4c2ec7331f5786f0f3831b12\",\n  \"scenario\": {\n    \"file\": \"gate-after-clock-back.json\",\n    \"sha256\": \"1452a3be58c8fd46b1ce9c15f3f38f9b4b590416988de5cf6d2162c86323741b\"\n  },\n  \"sweep\": {\n    \"seed_from\": 1,\n    \"seed_to\": 1000,\n    \"runs\": 1000,\n    \"varied\": \"seed\"\n  },\n  \"outcomes\": [\n    {\n      \"outcome\": \"1:0 2:0 3:2 log:INVALID 0,1\",\n      \"runs\": 1000\n    }\n  ],\n  \"properties\": [\n    {\n      \"id\": \"l1-reported-is-logged\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"holds\",\n      \"pass\": 1000,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"l2-one-lock-holder\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"holds\",\n      \"pass\": 1000,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"l3-log-stays-valid\",\n      \"kind\": \"hypothesis\",\n      \"predicted\": \"fails\",\n      \"pass\": 0,\n      \"fail\": 1000,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"l4-next-writer-goes-on\",\n      \"kind\": \"hypothesis\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 1000\n    },\n    {\n      \"id\": \"l5-revoked-key-stays-out\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 1000\n    },\n    {\n      \"id\": \"l6-unlogged-gate-fails\",\n      \"kind\": \"hypothesis\",\n      \"predicted\": \"holds\",\n      \"pass\": 1000,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"l7-serial-seen-by-gate\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 1000\n    },\n    {\n      \"id\": \"l7b-serial-order-in-log\",\n      \"kind\": \"hypothesis\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 1000\n    }\n  ],\n  \"measurements\": [\n    {\n      \"name\": \"commands_started\",\n      \"min\": 3,\n      \"max\": 3\n    },\n    {\n      \"name\": \"appends_reported\",\n      \"min\": 2,\n      \"max\": 2\n    },\n    {\n      \"name\": \"appends_refused\",\n      \"min\": 1,\n      \"max\": 1\n    },\n    {\n      \"name\": \"writers_killed\",\n      \"min\": 0,\n      \"max\": 0\n    },\n    {\n      \"name\": \"dead_locks_removed\",\n      \"min\": 0,\n      \"max\": 0\n    },\n    {\n      \"name\": \"log_lines\",\n      \"min\": 2,\n      \"max\": 2\n    },\n    {\n      \"name\": \"faults_not_struck\",\n      \"min\": 0,\n      \"max\": 0\n    }\n  ],\n  \"limitations\": [\n    \"A prediction is the set of what finite seeded runs of a model produced: simulated results, not a proof and not a measurement.\",\n    \"The sweep varies the seed only; the scenario's own jitter and loss apply to every run.\",\n    \"The outcome is each command's exit status, what audit verify-log would say of the log, and its entries' sequence numbers, rebuilt from the trace's notes.\",\n    \"The model is a reading of CodeProof's source at the named revision, not its code (ADR-0047).\"\n  ]\n}\n\n"
+    },
+    "observation_files": [
+      {
+        "file": "run-1.json",
+        "bytes": 2225,
+        "sha256": "0f615fca620f0f7d10b5cce0c43d523794c66b940168e2d0b83a0533b065ed83",
+        "text": "{\n  \"schema\": \"chronos-observation/1\",\n  \"evidence_class\": \"implementation test (CodeProof, local host)\",\n  \"name\": \"gate-after-clock-back-run-1\",\n  \"system\": {\n    \"name\": \"codeproof\",\n    \"revision\": \"17f32201b9972f4e4c2ec7331f5786f0f3831b12\"\n  },\n  \"harness\": {\n    \"name\": \"codeproof tests/chronos-log\",\n    \"revision\": \"699aa1c9f7bdc255d13df0b7057c1ad1e5d71309\"\n  },\n  \"scenario\": {\n    \"file\": \"gate-after-clock-back.json\",\n    \"sha256\": \"1452a3be58c8fd46b1ce9c15f3f38f9b4b590416988de5cf6d2162c86323741b\"\n  },\n  \"time_mapping\": \"1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes\",\n  \"injected\": [\n    \"clock of n1 by -600 s from tick 150\",\n    \"clock of n1 by +600 s from tick 350\"\n  ],\n  \"runs\": [\n    {\n      \"run\": 1,\n      \"outcome\": \"1:0 2:0 3:2 log:INVALID 0,1\",\n      \"properties\": {\n        \"l1-reported-is-logged\": \"pass\",\n        \"l2-one-lock-holder\": \"pass\",\n        \"l3-log-stays-valid\": \"fail\",\n        \"l4-next-writer-goes-on\": \"not_exercised\",\n        \"l5-revoked-key-stays-out\": \"not_exercised\",\n        \"l6-unlogged-gate-fails\": \"pass\",\n        \"l7-serial-seen-by-gate\": \"not_exercised\",\n        \"l7b-serial-order-in-log\": \"not_exercised\"\n      },\n      \"measurements\": {\n        \"commands_started\": 3,\n        \"faults_not_struck\": 0,\n        \"appends_reported\": 2,\n        \"appends_refused\": 1,\n        \"writers_killed\": 0,\n        \"dead_locks_removed\": 0,\n        \"log_lines\": 2\n      }\n    }\n  ],\n  \"volatile\": {\n    \"harness_run\": 1,\n    \"run_status\": \"success\",\n    \"inconclusive_because\": [],\n    \"outcome_seen\": \"1:0 2:0 3:2 log:INVALID 0,1\",\n    \"violations\": {\n      \"l3-log-stays-valid\": [\n        \"command 2 reports success on a log that verified and was then INVALID\"\n      ]\n    },\n    \"milliseconds\": 4152,\n    \"harness_changed_since\": false,\n    \"binary\": {\n      \"binary_sha256\": \"ddb009e0f78ba6d06973dc8cb364730520b2313f2f57cec1ee380c95fc73f777\",\n      \"rustc\": \"rustc 1.97.0 (2d8144b78 2026-07-07)\",\n      \"steps_sha256\": \"fec555efd2f833b8ddc05045a5f4a425033230574177cff1619f2da167a48934\"\n    },\n    \"host\": \"Linux 7.0.0-1020-azure x86_64\",\n    \"watched_by_strace\": [],\n    \"exit_reasons\": {\n      \"3\": \"invalid\"\n    }\n  }\n}\n"
+      },
+      {
+        "file": "run-2.json",
+        "bytes": 2225,
+        "sha256": "0f478b3d1a1ba38d151dd96bf94382900611c55805190cb1df51346e029de139",
+        "text": "{\n  \"schema\": \"chronos-observation/1\",\n  \"evidence_class\": \"implementation test (CodeProof, local host)\",\n  \"name\": \"gate-after-clock-back-run-2\",\n  \"system\": {\n    \"name\": \"codeproof\",\n    \"revision\": \"17f32201b9972f4e4c2ec7331f5786f0f3831b12\"\n  },\n  \"harness\": {\n    \"name\": \"codeproof tests/chronos-log\",\n    \"revision\": \"699aa1c9f7bdc255d13df0b7057c1ad1e5d71309\"\n  },\n  \"scenario\": {\n    \"file\": \"gate-after-clock-back.json\",\n    \"sha256\": \"1452a3be58c8fd46b1ce9c15f3f38f9b4b590416988de5cf6d2162c86323741b\"\n  },\n  \"time_mapping\": \"1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes\",\n  \"injected\": [\n    \"clock of n1 by -600 s from tick 150\",\n    \"clock of n1 by +600 s from tick 350\"\n  ],\n  \"runs\": [\n    {\n      \"run\": 1,\n      \"outcome\": \"1:0 2:0 3:2 log:INVALID 0,1\",\n      \"properties\": {\n        \"l1-reported-is-logged\": \"pass\",\n        \"l2-one-lock-holder\": \"pass\",\n        \"l3-log-stays-valid\": \"fail\",\n        \"l4-next-writer-goes-on\": \"not_exercised\",\n        \"l5-revoked-key-stays-out\": \"not_exercised\",\n        \"l6-unlogged-gate-fails\": \"pass\",\n        \"l7-serial-seen-by-gate\": \"not_exercised\",\n        \"l7b-serial-order-in-log\": \"not_exercised\"\n      },\n      \"measurements\": {\n        \"commands_started\": 3,\n        \"faults_not_struck\": 0,\n        \"appends_reported\": 2,\n        \"appends_refused\": 1,\n        \"writers_killed\": 0,\n        \"dead_locks_removed\": 0,\n        \"log_lines\": 2\n      }\n    }\n  ],\n  \"volatile\": {\n    \"harness_run\": 2,\n    \"run_status\": \"success\",\n    \"inconclusive_because\": [],\n    \"outcome_seen\": \"1:0 2:0 3:2 log:INVALID 0,1\",\n    \"violations\": {\n      \"l3-log-stays-valid\": [\n        \"command 2 reports success on a log that verified and was then INVALID\"\n      ]\n    },\n    \"milliseconds\": 4148,\n    \"harness_changed_since\": false,\n    \"binary\": {\n      \"binary_sha256\": \"ddb009e0f78ba6d06973dc8cb364730520b2313f2f57cec1ee380c95fc73f777\",\n      \"rustc\": \"rustc 1.97.0 (2d8144b78 2026-07-07)\",\n      \"steps_sha256\": \"fec555efd2f833b8ddc05045a5f4a425033230574177cff1619f2da167a48934\"\n    },\n    \"host\": \"Linux 7.0.0-1020-azure x86_64\",\n    \"watched_by_strace\": [],\n    \"exit_reasons\": {\n      \"3\": \"invalid\"\n    }\n  }\n}\n"
+      },
+      {
+        "file": "run-3.json",
+        "bytes": 2225,
+        "sha256": "4af493aa95412b53f404e1655752b570eab6c72dd929cdd43d4b2e7641824538",
+        "text": "{\n  \"schema\": \"chronos-observation/1\",\n  \"evidence_class\": \"implementation test (CodeProof, local host)\",\n  \"name\": \"gate-after-clock-back-run-3\",\n  \"system\": {\n    \"name\": \"codeproof\",\n    \"revision\": \"17f32201b9972f4e4c2ec7331f5786f0f3831b12\"\n  },\n  \"harness\": {\n    \"name\": \"codeproof tests/chronos-log\",\n    \"revision\": \"699aa1c9f7bdc255d13df0b7057c1ad1e5d71309\"\n  },\n  \"scenario\": {\n    \"file\": \"gate-after-clock-back.json\",\n    \"sha256\": \"1452a3be58c8fd46b1ce9c15f3f38f9b4b590416988de5cf6d2162c86323741b\"\n  },\n  \"time_mapping\": \"1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes\",\n  \"injected\": [\n    \"clock of n1 by -600 s from tick 150\",\n    \"clock of n1 by +600 s from tick 350\"\n  ],\n  \"runs\": [\n    {\n      \"run\": 1,\n      \"outcome\": \"1:0 2:0 3:2 log:INVALID 0,1\",\n      \"properties\": {\n        \"l1-reported-is-logged\": \"pass\",\n        \"l2-one-lock-holder\": \"pass\",\n        \"l3-log-stays-valid\": \"fail\",\n        \"l4-next-writer-goes-on\": \"not_exercised\",\n        \"l5-revoked-key-stays-out\": \"not_exercised\",\n        \"l6-unlogged-gate-fails\": \"pass\",\n        \"l7-serial-seen-by-gate\": \"not_exercised\",\n        \"l7b-serial-order-in-log\": \"not_exercised\"\n      },\n      \"measurements\": {\n        \"commands_started\": 3,\n        \"faults_not_struck\": 0,\n        \"appends_reported\": 2,\n        \"appends_refused\": 1,\n        \"writers_killed\": 0,\n        \"dead_locks_removed\": 0,\n        \"log_lines\": 2\n      }\n    }\n  ],\n  \"volatile\": {\n    \"harness_run\": 3,\n    \"run_status\": \"success\",\n    \"inconclusive_because\": [],\n    \"outcome_seen\": \"1:0 2:0 3:2 log:INVALID 0,1\",\n    \"violations\": {\n      \"l3-log-stays-valid\": [\n        \"command 2 reports success on a log that verified and was then INVALID\"\n      ]\n    },\n    \"milliseconds\": 4148,\n    \"harness_changed_since\": false,\n    \"binary\": {\n      \"binary_sha256\": \"ddb009e0f78ba6d06973dc8cb364730520b2313f2f57cec1ee380c95fc73f777\",\n      \"rustc\": \"rustc 1.97.0 (2d8144b78 2026-07-07)\",\n      \"steps_sha256\": \"fec555efd2f833b8ddc05045a5f4a425033230574177cff1619f2da167a48934\"\n    },\n    \"host\": \"Linux 7.0.0-1020-azure x86_64\",\n    \"watched_by_strace\": [],\n    \"exit_reasons\": {\n      \"3\": \"invalid\"\n    }\n  }\n}\n"
+      }
+    ]
+  },
+  "identity_sha256": "e5cc314cca0a66bacb807d8da4a52b583b2127c58252c1a5e27b3fa969d9ef3e",
+  "results": {
+    "runs": {
+      "expected": 3,
+      "completed": 3,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "summary": {
+        "agree": 33,
+        "reproduced": 3,
+        "discrepancy": 0,
+        "not_observable": 0,
+        "not_exercised": 12
+      },
+      "discrepancies": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "gate-after-clock-back-differential.json",
+        "kind": "differential-report",
+        "sha256": "3e19a60866e6b7761781c470620cb1f8cdd5eb79527ba901f2c3ad3d27224313",
+        "discrepancies": 0
+      },
+      {
+        "path": "gate-after-clock-back-differential.csv",
+        "kind": "differential-table",
+        "sha256": "621611bc87a1c9a4d10c13b09f3a0f146e3ba7d5187f758d4794cc0957f87fdb",
+        "rows": 48
+      }
+    ]
+  },
+  "results_sha256": "2eb8db50cab3012f660141779eac4db530b6a2f74367c2eb37b286ceb55b9e56",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c614f973a9d3c16365f159f7e40a1e2075beb0bf",
+    "tree": "clean",
+    "sources": "909ee881fff104d635b5441d05f293e37c172356e8c212b38009ed3bff49ec03",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "gate-after-clock-back-differential.json",
+      "bytes": 15316,
+      "sha256": "3e19a60866e6b7761781c470620cb1f8cdd5eb79527ba901f2c3ad3d27224313"
+    },
+    {
+      "path": "gate-after-clock-back-differential.csv",
+      "bytes": 5255,
+      "sha256": "0bddcca23d19ccb6ef8608e6a00b284f13ec777cfa9ff6c36ea68c0b42eb435b"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "2a49299df1ebfe6387b54e79484aa59ca555215cccd35725627caa71d0482aca",
+    "execution_sha256": "33e2aa8be47fadec35591fa2dc683cecc2d147e1136bf09d078c7e9fd22edd01",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

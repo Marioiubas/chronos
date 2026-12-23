@@ -1,0 +1,103 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "compare",
+  "experiment": "half-entry",
+  "identity": {
+    "command": "compare",
+    "prediction_file": {
+      "file": "half-entry-prediction.json",
+      "bytes": 3116,
+      "sha256": "2c2234eb9ace5407529f86f45fe3a02ef9f94f72ba31a04a8c86bae0fabdac46",
+      "text": "{\n  \"schema\": \"chronos-prediction/1\",\n  \"evidence_class\": \"simulated result\",\n  \"name\": \"half-entry\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"model_source\": \"codeproof@17f32201b9972f4e4c2ec7331f5786f0f3831b12 (1.0.0-rc.5, not tagged)\",\n  \"system_revision\": \"17f32201b9972f4e4c2ec7331f5786f0f3831b12\",\n  \"scenario\": {\n    \"file\": \"half-entry.json\",\n    \"sha256\": \"b345a1bc1f22cdefcd363ba4e0aa99b85ef3c491136400e4520a4c309adf5b7f\"\n  },\n  \"sweep\": {\n    \"seed_from\": 1,\n    \"seed_to\": 1000,\n    \"runs\": 1000,\n    \"varied\": \"seed\"\n  },\n  \"outcomes\": [\n    {\n      \"outcome\": \"1:0 2:killed 3:2 4:2 log:unreadable 0\",\n      \"runs\": 1000\n    }\n  ],\n  \"properties\": [\n    {\n      \"id\": \"l1-reported-is-logged\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"holds\",\n      \"pass\": 1000,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"l2-one-lock-holder\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"holds\",\n      \"pass\": 1000,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"l3-log-stays-valid\",\n      \"kind\": \"hypothesis\",\n      \"predicted\": \"holds\",\n      \"pass\": 1000,\n      \"fail\": 0,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"l4-next-writer-goes-on\",\n      \"kind\": \"hypothesis\",\n      \"predicted\": \"fails\",\n      \"pass\": 0,\n      \"fail\": 1000,\n      \"not_exercised\": 0\n    },\n    {\n      \"id\": \"l5-revoked-key-stays-out\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 1000\n    },\n    {\n      \"id\": \"l6-unlogged-gate-fails\",\n      \"kind\": \"hypothesis\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 1000\n    },\n    {\n      \"id\": \"l7-serial-seen-by-gate\",\n      \"kind\": \"invariant\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 1000\n    },\n    {\n      \"id\": \"l7b-serial-order-in-log\",\n      \"kind\": \"hypothesis\",\n      \"predicted\": \"not_exercised\",\n      \"pass\": 0,\n      \"fail\": 0,\n      \"not_exercised\": 1000\n    }\n  ],\n  \"measurements\": [\n    {\n      \"name\": \"commands_started\",\n      \"min\": 4,\n      \"max\": 4\n    },\n    {\n      \"name\": \"appends_reported\",\n      \"min\": 1,\n      \"max\": 1\n    },\n    {\n      \"name\": \"appends_refused\",\n      \"min\": 1,\n      \"max\": 1\n    },\n    {\n      \"name\": \"writers_killed\",\n      \"min\": 1,\n      \"max\": 1\n    },\n    {\n      \"name\": \"dead_locks_removed\",\n      \"min\": 1,\n      \"max\": 1\n    },\n    {\n      \"name\": \"log_lines\",\n      \"min\": 2,\n      \"max\": 2\n    },\n    {\n      \"name\": \"faults_not_struck\",\n      \"min\": 0,\n      \"max\": 0\n    }\n  ],\n  \"limitations\": [\n    \"A prediction is the set of what finite seeded runs of a model produced: simulated results, not a proof and not a measurement.\",\n    \"The sweep varies the seed only; the scenario's own jitter and loss apply to every run.\",\n    \"The outcome is each command's exit status, what audit verify-log would say of the log, and its entries' sequence numbers, rebuilt from the trace's notes.\",\n    \"The model is a reading of CodeProof's source at the named revision, not its code (ADR-0047).\"\n  ]\n}\n\n"
+    },
+    "observation_files": [
+      {
+        "file": "run-1.json",
+        "bytes": 2263,
+        "sha256": "4918ad9c3c0684d3232a6d985f852156c96b13a773ff912ffb72a07fd297fbe9",
+        "text": "{\n  \"schema\": \"chronos-observation/1\",\n  \"evidence_class\": \"implementation test (CodeProof, local host)\",\n  \"name\": \"half-entry-run-1\",\n  \"system\": {\n    \"name\": \"codeproof\",\n    \"revision\": \"17f32201b9972f4e4c2ec7331f5786f0f3831b12\"\n  },\n  \"harness\": {\n    \"name\": \"codeproof tests/chronos-log\",\n    \"revision\": \"699aa1c9f7bdc255d13df0b7057c1ad1e5d71309\"\n  },\n  \"scenario\": {\n    \"file\": \"half-entry.json\",\n    \"sha256\": \"b345a1bc1f22cdefcd363ba4e0aa99b85ef3c491136400e4520a4c309adf5b7f\"\n  },\n  \"time_mapping\": \"1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes\",\n  \"injected\": [\n    \"kill n1 during write-entry, from tick 200: struck command 2\"\n  ],\n  \"runs\": [\n    {\n      \"run\": 1,\n      \"outcome\": \"1:0 2:killed 3:2 4:2 log:unreadable 0\",\n      \"properties\": {\n        \"l1-reported-is-logged\": \"pass\",\n        \"l2-one-lock-holder\": \"pass\",\n        \"l3-log-stays-valid\": \"pass\",\n        \"l4-next-writer-goes-on\": \"fail\",\n        \"l5-revoked-key-stays-out\": \"not_exercised\",\n        \"l6-unlogged-gate-fails\": \"not_exercised\",\n        \"l7-serial-seen-by-gate\": \"not_exercised\",\n        \"l7b-serial-order-in-log\": \"not_exercised\"\n      },\n      \"measurements\": {\n        \"commands_started\": 4,\n        \"faults_not_struck\": 0,\n        \"appends_reported\": 1,\n        \"appends_refused\": 1,\n        \"writers_killed\": 1,\n        \"dead_locks_removed\": 1,\n        \"log_lines\": 2\n      }\n    }\n  ],\n  \"volatile\": {\n    \"harness_run\": 1,\n    \"run_status\": \"success\",\n    \"inconclusive_because\": [],\n    \"outcome_seen\": \"1:0 2:killed 3:2 4:2 log:unreadable 0\",\n    \"violations\": {\n      \"l4-next-writer-goes-on\": [\n        \"command 4 cannot read the log after what command 2 left when it was killed\"\n      ]\n    },\n    \"milliseconds\": 6117,\n    \"harness_changed_since\": false,\n    \"binary\": {\n      \"binary_sha256\": \"ddb009e0f78ba6d06973dc8cb364730520b2313f2f57cec1ee380c95fc73f777\",\n      \"rustc\": \"rustc 1.97.0 (2d8144b78 2026-07-07)\",\n      \"steps_sha256\": \"fec555efd2f833b8ddc05045a5f4a425033230574177cff1619f2da167a48934\"\n    },\n    \"host\": \"Linux 7.0.0-1020-azure x86_64\",\n    \"watched_by_strace\": [\n      1,\n      2\n    ],\n    \"exit_reasons\": {\n      \"3\": \"unreadable\",\n      \"4\": \"unreadable\"\n    }\n  }\n}\n"
+      },
+      {
+        "file": "run-2.json",
+        "bytes": 2263,
+        "sha256": "6abfe5dd90bf472d0ef2da638e324c33f3a0dfed6eaf4fc83ef69590415d1bcf",
+        "text": "{\n  \"schema\": \"chronos-observation/1\",\n  \"evidence_class\": \"implementation test (CodeProof, local host)\",\n  \"name\": \"half-entry-run-2\",\n  \"system\": {\n    \"name\": \"codeproof\",\n    \"revision\": \"17f32201b9972f4e4c2ec7331f5786f0f3831b12\"\n  },\n  \"harness\": {\n    \"name\": \"codeproof tests/chronos-log\",\n    \"revision\": \"699aa1c9f7bdc255d13df0b7057c1ad1e5d71309\"\n  },\n  \"scenario\": {\n    \"file\": \"half-entry.json\",\n    \"sha256\": \"b345a1bc1f22cdefcd363ba4e0aa99b85ef3c491136400e4520a4c309adf5b7f\"\n  },\n  \"time_mapping\": \"1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes\",\n  \"injected\": [\n    \"kill n1 during write-entry, from tick 200: struck command 2\"\n  ],\n  \"runs\": [\n    {\n      \"run\": 1,\n      \"outcome\": \"1:0 2:killed 3:2 4:2 log:unreadable 0\",\n      \"properties\": {\n        \"l1-reported-is-logged\": \"pass\",\n        \"l2-one-lock-holder\": \"pass\",\n        \"l3-log-stays-valid\": \"pass\",\n        \"l4-next-writer-goes-on\": \"fail\",\n        \"l5-revoked-key-stays-out\": \"not_exercised\",\n        \"l6-unlogged-gate-fails\": \"not_exercised\",\n        \"l7-serial-seen-by-gate\": \"not_exercised\",\n        \"l7b-serial-order-in-log\": \"not_exercised\"\n      },\n      \"measurements\": {\n        \"commands_started\": 4,\n        \"faults_not_struck\": 0,\n        \"appends_reported\": 1,\n        \"appends_refused\": 1,\n        \"writers_killed\": 1,\n        \"dead_locks_removed\": 1,\n        \"log_lines\": 2\n      }\n    }\n  ],\n  \"volatile\": {\n    \"harness_run\": 2,\n    \"run_status\": \"success\",\n    \"inconclusive_because\": [],\n    \"outcome_seen\": \"1:0 2:killed 3:2 4:2 log:unreadable 0\",\n    \"violations\": {\n      \"l4-next-writer-goes-on\": [\n        \"command 4 cannot read the log after what command 2 left when it was killed\"\n      ]\n    },\n    \"milliseconds\": 6116,\n    \"harness_changed_since\": false,\n    \"binary\": {\n      \"binary_sha256\": \"ddb009e0f78ba6d06973dc8cb364730520b2313f2f57cec1ee380c95fc73f777\",\n      \"rustc\": \"rustc 1.97.0 (2d8144b78 2026-07-07)\",\n      \"steps_sha256\": \"fec555efd2f833b8ddc05045a5f4a425033230574177cff1619f2da167a48934\"\n    },\n    \"host\": \"Linux 7.0.0-1020-azure x86_64\",\n    \"watched_by_strace\": [\n      1,\n      2\n    ],\n    \"exit_reasons\": {\n      \"3\": \"unreadable\",\n      \"4\": \"unreadable\"\n    }\n  }\n}\n"
+      },
+      {
+        "file": "run-3.json",
+        "bytes": 2263,
+        "sha256": "25838eb45ad4f4f33daafdf2539242ac9ca52b9114958b5712567744d6cc7c75",
+        "text": "{\n  \"schema\": \"chronos-observation/1\",\n  \"evidence_class\": \"implementation test (CodeProof, local host)\",\n  \"name\": \"half-entry-run-3\",\n  \"system\": {\n    \"name\": \"codeproof\",\n    \"revision\": \"17f32201b9972f4e4c2ec7331f5786f0f3831b12\"\n  },\n  \"harness\": {\n    \"name\": \"codeproof tests/chronos-log\",\n    \"revision\": \"699aa1c9f7bdc255d13df0b7057c1ad1e5d71309\"\n  },\n  \"scenario\": {\n    \"file\": \"half-entry.json\",\n    \"sha256\": \"b345a1bc1f22cdefcd363ba4e0aa99b85ef3c491136400e4520a4c309adf5b7f\"\n  },\n  \"time_mapping\": \"1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes\",\n  \"injected\": [\n    \"kill n1 during write-entry, from tick 200: struck command 2\"\n  ],\n  \"runs\": [\n    {\n      \"run\": 1,\n      \"outcome\": \"1:0 2:killed 3:2 4:2 log:unreadable 0\",\n      \"properties\": {\n        \"l1-reported-is-logged\": \"pass\",\n        \"l2-one-lock-holder\": \"pass\",\n        \"l3-log-stays-valid\": \"pass\",\n        \"l4-next-writer-goes-on\": \"fail\",\n        \"l5-revoked-key-stays-out\": \"not_exercised\",\n        \"l6-unlogged-gate-fails\": \"not_exercised\",\n        \"l7-serial-seen-by-gate\": \"not_exercised\",\n        \"l7b-serial-order-in-log\": \"not_exercised\"\n      },\n      \"measurements\": {\n        \"commands_started\": 4,\n        \"faults_not_struck\": 0,\n        \"appends_reported\": 1,\n        \"appends_refused\": 1,\n        \"writers_killed\": 1,\n        \"dead_locks_removed\": 1,\n        \"log_lines\": 2\n      }\n    }\n  ],\n  \"volatile\": {\n    \"harness_run\": 3,\n    \"run_status\": \"success\",\n    \"inconclusive_because\": [],\n    \"outcome_seen\": \"1:0 2:killed 3:2 4:2 log:unreadable 0\",\n    \"violations\": {\n      \"l4-next-writer-goes-on\": [\n        \"command 4 cannot read the log after what command 2 left when it was killed\"\n      ]\n    },\n    \"milliseconds\": 6112,\n    \"harness_changed_since\": false,\n    \"binary\": {\n      \"binary_sha256\": \"ddb009e0f78ba6d06973dc8cb364730520b2313f2f57cec1ee380c95fc73f777\",\n      \"rustc\": \"rustc 1.97.0 (2d8144b78 2026-07-07)\",\n      \"steps_sha256\": \"fec555efd2f833b8ddc05045a5f4a425033230574177cff1619f2da167a48934\"\n    },\n    \"host\": \"Linux 7.0.0-1020-azure x86_64\",\n    \"watched_by_strace\": [\n      1,\n      2\n    ],\n    \"exit_reasons\": {\n      \"3\": \"unreadable\",\n      \"4\": \"unreadable\"\n    }\n  }\n}\n"
+      }
+    ]
+  },
+  "identity_sha256": "55e4284e3dbf697d1abbaa95152186e6ee778bb34213f7d98c5c59a343207b99",
+  "results": {
+    "runs": {
+      "expected": 3,
+      "completed": 3,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "summary": {
+        "agree": 33,
+        "reproduced": 3,
+        "discrepancy": 0,
+        "not_observable": 0,
+        "not_exercised": 12
+      },
+      "discrepancies": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "half-entry-differential.json",
+        "kind": "differential-report",
+        "sha256": "40fe525be8d79014c6ff705dab47eb5d3d47fcbb0fceea5c3192d6356daa5cd7",
+        "discrepancies": 0
+      },
+      {
+        "path": "half-entry-differential.csv",
+        "kind": "differential-table",
+        "sha256": "e2c8188383b2befb598bb2958c188c393839e8314ecd9bb617340c1bf86ee6fb",
+        "rows": 48
+      }
+    ]
+  },
+  "results_sha256": "030924bf01356472b053e2e508716b3372b2c64c9d95440a334922a7700e8f49",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c614f973a9d3c16365f159f7e40a1e2075beb0bf",
+    "tree": "clean",
+    "sources": "909ee881fff104d635b5441d05f293e37c172356e8c212b38009ed3bff49ec03",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "half-entry-differential.json",
+      "bytes": 14724,
+      "sha256": "40fe525be8d79014c6ff705dab47eb5d3d47fcbb0fceea5c3192d6356daa5cd7"
+    },
+    {
+      "path": "half-entry-differential.csv",
+      "bytes": 4764,
+      "sha256": "956f37d5d6a3c47ac7630259670f50ccb4af0a194b080377e4bb20e2aaac8007"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "2a49299df1ebfe6387b54e79484aa59ca555215cccd35725627caa71d0482aca",
+    "execution_sha256": "8c5967eb1b20e765dc9c31a16a6c24d845dcc258ccbf0ba399f222c7d176d7c9",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

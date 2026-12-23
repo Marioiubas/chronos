@@ -1,15 +1,18 @@
 ---
-title: "Private report to CodeProof's maintainer: the transparency log (draft, not sent)"
+title: "Private report to CodeProof's maintainer: the transparency log (never sent)"
 type: reference
-status: open
+status: superseded
 created: 2026-12-23
 updated: 2026-12-23
 tags: [chronos]
 ---
 
-# Private report to CodeProof's maintainer: the transparency log (draft, not sent)
+# Private report to CodeProof's maintainer: the transparency log (never sent)
 
-**Not sent.** The owner sends it, through GitHub's private security advisory form on the CodeProof repository, as CodeProof's
+**Never sent.** On 2026-12-23 the owner, who also owns CodeProof, dropped this step and asked for a public draft pull request with the
+harness instead: [codeproof#63](https://github.com/Marioiubas/codeproof/pull/63). It says what this report says. The text below is kept as it was.
+
+**Before that:** The owner sends it, through GitHub's private security advisory form on the CodeProof repository, as CodeProof's
 `docs/SECURITY_REVIEW.md` asks. **CodeProof is public: do not paste it into an issue or a pull request.** The text to
 send starts below the line.
 

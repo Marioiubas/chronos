@@ -1,0 +1,50 @@
+# chronos-results/1 experiment=control-two-appends runs=3 revision=c614f973a9d3c16365f159f7e40a1e2075beb0bf tree=clean sources=909ee881fff104d635b5441d05f293e37c172356e8c212b38009ed3bff49ec03 rust=1.97.0
+observation,run,property,kind,predicted,observed,verdict
+control-two-appends-run-1,1,outcome,outcome,"1:0 2:0 3:0 log:valid 0,1","1:0 2:0 3:0 log:valid 0,1",agree
+control-two-appends-run-1,1,l1-reported-is-logged,invariant,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+control-two-appends-run-1,1,l2-one-lock-holder,invariant,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+control-two-appends-run-1,1,l3-log-stays-valid,hypothesis,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+control-two-appends-run-1,1,l4-next-writer-goes-on,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+control-two-appends-run-1,1,l5-revoked-key-stays-out,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+control-two-appends-run-1,1,l6-unlogged-gate-fails,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+control-two-appends-run-1,1,l7-serial-seen-by-gate,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+control-two-appends-run-1,1,l7b-serial-order-in-log,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+control-two-appends-run-1,1,commands_started,measurement,3..3,3,agree
+control-two-appends-run-1,1,faults_not_struck,measurement,0..0,0,agree
+control-two-appends-run-1,1,appends_reported,measurement,2..2,2,agree
+control-two-appends-run-1,1,appends_refused,measurement,0..0,0,agree
+control-two-appends-run-1,1,writers_killed,measurement,0..0,0,agree
+control-two-appends-run-1,1,dead_locks_removed,measurement,0..0,0,agree
+control-two-appends-run-1,1,log_lines,measurement,2..2,2,agree
+control-two-appends-run-2,1,outcome,outcome,"1:0 2:0 3:0 log:valid 0,1","1:0 2:0 3:0 log:valid 0,1",agree
+control-two-appends-run-2,1,l1-reported-is-logged,invariant,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+control-two-appends-run-2,1,l2-one-lock-holder,invariant,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+control-two-appends-run-2,1,l3-log-stays-valid,hypothesis,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+control-two-appends-run-2,1,l4-next-writer-goes-on,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+control-two-appends-run-2,1,l5-revoked-key-stays-out,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+control-two-appends-run-2,1,l6-unlogged-gate-fails,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+control-two-appends-run-2,1,l7-serial-seen-by-gate,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+control-two-appends-run-2,1,l7b-serial-order-in-log,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+control-two-appends-run-2,1,commands_started,measurement,3..3,3,agree
+control-two-appends-run-2,1,faults_not_struck,measurement,0..0,0,agree
+control-two-appends-run-2,1,appends_reported,measurement,2..2,2,agree
+control-two-appends-run-2,1,appends_refused,measurement,0..0,0,agree
+control-two-appends-run-2,1,writers_killed,measurement,0..0,0,agree
+control-two-appends-run-2,1,dead_locks_removed,measurement,0..0,0,agree
+control-two-appends-run-2,1,log_lines,measurement,2..2,2,agree
+control-two-appends-run-3,1,outcome,outcome,"1:0 2:0 3:0 log:valid 0,1","1:0 2:0 3:0 log:valid 0,1",agree
+control-two-appends-run-3,1,l1-reported-is-logged,invariant,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+control-two-appends-run-3,1,l2-one-lock-holder,invariant,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+control-two-appends-run-3,1,l3-log-stays-valid,hypothesis,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+control-two-appends-run-3,1,l4-next-writer-goes-on,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+control-two-appends-run-3,1,l5-revoked-key-stays-out,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+control-two-appends-run-3,1,l6-unlogged-gate-fails,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+control-two-appends-run-3,1,l7-serial-seen-by-gate,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+control-two-appends-run-3,1,l7b-serial-order-in-log,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+control-two-appends-run-3,1,commands_started,measurement,3..3,3,agree
+control-two-appends-run-3,1,faults_not_struck,measurement,0..0,0,agree
+control-two-appends-run-3,1,appends_reported,measurement,2..2,2,agree
+control-two-appends-run-3,1,appends_refused,measurement,0..0,0,agree
+control-two-appends-run-3,1,writers_killed,measurement,0..0,0,agree
+control-two-appends-run-3,1,dead_locks_removed,measurement,0..0,0,agree
+control-two-appends-run-3,1,log_lines,measurement,2..2,2,agree

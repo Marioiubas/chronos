@@ -1,0 +1,84 @@
+ok   kill-after-gate-read: struck after gate-read
+ok   kill-before-gate-read: struck after the start
+ok   kill-before-write-decision: struck after gate-read
+ok   kill-before-create-lock: struck after write-decision
+ok   pause-before-gate-read: struck after the start
+ok   pause-before-write-decision: struck after gate-read
+ok   kill-after-create-lock: struck after create-lock
+ok   kill-before-write-lock: struck after create-lock
+ok   kill-during-write-lock: struck after write-lock
+ok   pause-before-create-lock: struck after write-decision
+ok   kill-after-write-lock: struck after write-lock
+ok   pause-before-write-lock: struck after create-lock
+ok   kill-before-read-holder: struck after create-lock
+ok   kill-after-read-holder: struck after read-holder
+ok   kill-before-reread-holder: struck after read-holder
+ok   pause-before-read-holder: struck after create-lock
+ok   kill-after-reread-holder: struck after reread-holder
+ok   kill-before-take-over: struck after reread-holder
+ok   pause-before-reread-holder: struck after read-holder
+ok   kill-before-read-log: struck after write-lock
+ok   kill-after-take-over: struck after take-over
+ok   kill-after-read-log: struck after read-log
+ok   kill-before-write-entry: struck after read-log
+ok   pause-before-read-log: struck after write-lock
+ok   pause-before-take-over: struck after reread-holder
+ok   kill-during-write-entry: struck after write-entry
+ok   kill-after-write-entry: struck after write-entry
+ok   kill-before-write-newline: struck after write-entry
+ok   kill-after-write-newline: struck after write-newline
+ok   pause-before-write-entry: struck after read-log
+ok   kill-before-sync: struck after write-newline
+ok   kill-after-sync: struck after sync
+ok   kill-before-reread-lock: struck after sync
+ok   pause-before-write-newline: struck after write-entry
+ok   kill-after-reread-lock: struck after reread-lock
+ok   pause-before-sync: struck after write-newline
+ok   kill-before-remove-lock: struck after reread-lock
+ok   kill-after-remove-lock: struck after remove-lock
+ok   kill-before-exit: struck after remove-lock
+ok   pause-before-reread-lock: struck after sync
+ok   noticed-late-kill-create-lock: command 1: strace saw create-lock, the events say no step
+ok   noticed-late-kill-write-lock: command 1: strace saw create-lock write-lock, the events say create-lock
+ok   pause-before-remove-lock: struck after reread-lock
+ok   noticed-late-kill-write-entry: no order of the events explains their results and the log's bytes; command 1: strace saw create-lock write-lock read-log write-entry, the events say create-lock write-lock read-log
+ok   noticed-late-kill-write-newline: no order of the events explains their results and the log's bytes; command 1: strace saw create-lock write-lock read-log write-entry write-newline, the events say create-lock write-lock read-log write-entry
+ok   noticed-late-kill-sync: command 1: strace saw create-lock write-lock read-log write-entry write-newline sync, the events say create-lock write-lock read-log write-entry write-newline
+ok   noticed-late-kill-remove-lock: command 1: strace saw create-lock write-lock read-log write-entry write-newline sync reread-lock remove-lock, the events say create-lock write-lock read-log write-entry write-newline sync reread-lock
+ok   pause-before-exit: struck after remove-lock
+ok   noticed-no-strike: fault 1 (kill before take-over) struck nothing
+ok   noticed-short-pause: fault 1: strace saw 0.05 s before write-entry, not 0.5 s
+ok   made-up-l1-lost: l1 fail 
+ok   made-up-l1-kept: l1 pass 
+ok   made-up-l2-two-holders: l2 fail 
+ok   made-up-l2-one-holder: l2 pass 
+ok   made-up-l3-broken: l3 fail 
+ok   made-up-l3-kept: l3 pass 
+ok   made-up-l4-lock-left: l4 fail 
+ok   made-up-l4-half-left: l4 fail 
+ok   made-up-l4-goes-on: l4 pass 
+ok   made-up-l5-relies: l5 fail 
+ok   made-up-l5-other-key: l5 pass 
+ok   made-up-l5-refused: l5 pass 
+ok   made-up-l5-before: l5 not_exercised 
+ok   made-up-l6-unlogged: l6 fail 
+ok   made-up-l6-logged: l6 pass 
+ok   made-up-l7-older: l7 fail 
+ok   made-up-l7-newer: l7 pass 
+ok   made-up-l7-refused: l7 pass 
+ok   made-up-l7-other-key: l7 not_exercised 
+ok   made-up-l7-read-first: l7 not_exercised 
+ok   made-up-l7b-read-first: l7b fail 
+ok   made-up-l7b-newer: l7b pass 
+ok   fixture-layer: 1:0 log:valid 0
+ok   fixture-key: 1:0 log:valid 0
+ok   fixture-approval: 1:0 log:valid 0
+ok   fixture-revocation: 1:0 log:valid 0
+ok   honest: 1:0 2:0 log:valid 0,1
+ok   noticed-newline-event-lost: no order of the events explains their results and the log's bytes; command 1: sync after write-entry is not in the source
+ok   noticed-last-step-lost: command 1 has no last step
+ok   noticed-killed-unseen: command 1 ended with -9, the events say not killed
+ok   noticed-log-changed: no order of the events explains their results and the log's bytes
+ok   plain: [0, 0] [0, 1] valid
+ok   gate-without-log: exits 0
+every fault struck where it was named, and every wrong one was noticed

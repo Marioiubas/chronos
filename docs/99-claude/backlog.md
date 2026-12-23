@@ -511,10 +511,10 @@ plans record.
         - [x] Phase 3: an ADR for the first campaign, CodeProof, is drafted
           ([ADR-0069](../05-decisions/0069-codeproof-log-campaign.md)), and accepted.
           - [x] L1: the model `codeproof-log-1.0.0-rc.5` ([EXP-0074](../06-experiments/EXP-0074-codeproof-log-model.md)).
-          - [ ] For the owner: send the [private report](../06-experiments/codeproof-log-private-report.md) to CodeProof's maintainer.
-          - [ ] L2: the harness, a draft pull request in CodeProof. Needs the maintainer's agreement and write access.
+          - [x] The [private report](../06-experiments/codeproof-log-private-report.md) was dropped by the owner for a public draft pull request.
+          - [x] L2: the harness, draft [codeproof#63](https://github.com/Marioiubas/codeproof/pull/63) ([EXP-0076](../06-experiments/EXP-0076-codeproof-log-harness.md)).
           - [x] L3: generated schedules and 33 predictions ([EXP-0075](../06-experiments/EXP-0075-codeproof-log-predictions.md)).
-          - [ ] L3: the campaign file, after L2 and before the first run.
+          - [ ] L3: the campaign file, before the first run. First add the 23 untried scenarios to the harness, and see CI build the same binary twice.
           - [ ] L4: the runs. L5: triage, corpus and report.
         - [ ] After CodeProof 1.0.0: a second ADR for evidence freshness and the gate.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows

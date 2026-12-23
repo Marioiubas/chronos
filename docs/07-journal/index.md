@@ -115,6 +115,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-23 — Phase 3: the CodeProof ADR](2026-12-23-codeproof-adr.md)
 - [2026-12-23 — A model of CodeProof's log](2026-12-23-codeproof-log-model.md)
 - [2026-12-23 — Predictions for CodeProof's log](2026-12-23-codeproof-log-predictions.md)
+- [2026-12-23 — A harness for CodeProof's log](2026-12-23-codeproof-log-harness.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

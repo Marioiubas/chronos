@@ -1,0 +1,10 @@
+clock-back 48 verdicts over 3 observed runs: 30 agree, 3 reproduced, 0 discrepancy, 0 not_observable, 15 not_exercised
+control-same-delays 48 verdicts over 3 observed runs: 33 agree, 0 reproduced, 0 discrepancy, 0 not_observable, 15 not_exercised
+control-two-appends 48 verdicts over 3 observed runs: 33 agree, 0 reproduced, 0 discrepancy, 0 not_observable, 15 not_exercised
+empty-lock 48 verdicts over 3 observed runs: 33 agree, 3 reproduced, 0 discrepancy, 0 not_observable, 12 not_exercised
+gate-after-clock-back 48 verdicts over 3 observed runs: 33 agree, 3 reproduced, 0 discrepancy, 0 not_observable, 12 not_exercised
+gate-cannot-lock 48 verdicts over 3 observed runs: 36 agree, 3 reproduced, 0 discrepancy, 0 not_observable, 9 not_exercised
+half-entry 48 verdicts over 3 observed runs: 33 agree, 3 reproduced, 0 discrepancy, 0 not_observable, 12 not_exercised
+killed-before-newline 48 verdicts over 3 observed runs: 27 agree, 9 reproduced, 0 discrepancy, 0 not_observable, 12 not_exercised
+two-takeovers 48 verdicts over 3 observed runs: 30 agree, 6 reproduced, 0 discrepancy, 0 not_observable, 12 not_exercised
+unreadable-lock 48 verdicts over 3 observed runs: 33 agree, 3 reproduced, 0 discrepancy, 0 not_observable, 12 not_exercised

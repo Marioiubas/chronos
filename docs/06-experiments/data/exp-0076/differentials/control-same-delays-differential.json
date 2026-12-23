@@ -1,0 +1,506 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "control-same-delays",
+  "model": "codeproof-log-1.0.0-rc.5",
+  "model_source": "codeproof@17f32201b9972f4e4c2ec7331f5786f0f3831b12 (1.0.0-rc.5, not tagged)",
+  "system_revision": "17f32201b9972f4e4c2ec7331f5786f0f3831b12",
+  "prediction": {
+    "file": "control-same-delays-prediction.json",
+    "sha256": "b127053b8303210409b4e7fc17839dffd70143cb9fe7daff2cd5838b0651a9b8",
+    "runs": 1000
+  },
+  "observations": [
+    {
+      "name": "control-same-delays-run-1",
+      "file": "run-1.json",
+      "sha256": "0e09343bf7bd356bf4c276b4879ac4d2e3e3cb73659c074b1031d3f98d4a0135",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log",
+      "harness_revision": "699aa1c9f7bdc255d13df0b7057c1ad1e5d71309",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "pause n1 before write-entry for 8 s, from tick 200: struck command 2",
+        "pause n2 before write-entry for 4 s, from tick 300: struck command 3"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "control-same-delays-run-2",
+      "file": "run-2.json",
+      "sha256": "e5903331d06c578aef5e4579da07ae25fc3acca8da188a3438ead5cec126da2f",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log",
+      "harness_revision": "699aa1c9f7bdc255d13df0b7057c1ad1e5d71309",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "pause n1 before write-entry for 8 s, from tick 200: struck command 2",
+        "pause n2 before write-entry for 4 s, from tick 300: struck command 3"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "control-same-delays-run-3",
+      "file": "run-3.json",
+      "sha256": "ca5e31b9b5c2f6b0c735194246fe14a07da8da367aede81e1e4e0b43e4ba02ae",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log",
+      "harness_revision": "699aa1c9f7bdc255d13df0b7057c1ad1e5d71309",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "pause n1 before write-entry for 8 s, from tick 200: struck command 2",
+        "pause n2 before write-entry for 4 s, from tick 300: struck command 3"
+      ],
+      "runs": 1
+    }
+  ],
+  "summary": {
+    "agree": 33,
+    "reproduced": 0,
+    "discrepancy": 0,
+    "not_observable": 0,
+    "not_exercised": 15
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "control-same-delays-run-1",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 3:0 4:0 log:valid 0,1,2",
+      "observed": "1:0 2:0 3:0 4:0 log:valid 0,1,2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-1",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-1",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-1",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-1",
+      "run": 1,
+      "property": "l4-next-writer-goes-on",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "control-same-delays-run-1",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "control-same-delays-run-1",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "control-same-delays-run-1",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "control-same-delays-run-1",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "control-same-delays-run-1",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-1",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-1",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-1",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-1",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-1",
+      "run": 1,
+      "property": "dead_locks_removed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-1",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-2",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 3:0 4:0 log:valid 0,1,2",
+      "observed": "1:0 2:0 3:0 4:0 log:valid 0,1,2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-2",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-2",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-2",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-2",
+      "run": 1,
+      "property": "l4-next-writer-goes-on",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "control-same-delays-run-2",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "control-same-delays-run-2",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "control-same-delays-run-2",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "control-same-delays-run-2",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "control-same-delays-run-2",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-2",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-2",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-2",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-2",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-2",
+      "run": 1,
+      "property": "dead_locks_removed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-2",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-3",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 3:0 4:0 log:valid 0,1,2",
+      "observed": "1:0 2:0 3:0 4:0 log:valid 0,1,2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-3",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-3",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-3",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-3",
+      "run": 1,
+      "property": "l4-next-writer-goes-on",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "control-same-delays-run-3",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "control-same-delays-run-3",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "control-same-delays-run-3",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "control-same-delays-run-3",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "control-same-delays-run-3",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-3",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-3",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-3",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-3",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-3",
+      "run": 1,
+      "property": "dead_locks_removed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "control-same-delays-run-3",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of CodeProof on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about CodeProof."
+  ]
+}
+

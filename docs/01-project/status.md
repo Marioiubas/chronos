@@ -144,8 +144,10 @@ tags: [chronos]
     ([ADR-0069](../05-decisions/0069-codeproof-log-campaign.md), accepted). L1 is done: a model of the log gives what the
     trials by hand gave ([EXP-0074](../06-experiments/EXP-0074-codeproof-log-model.md)). Of L3,
     the generated schedules and 33 predictions are done
-    ([EXP-0075](../06-experiments/EXP-0075-codeproof-log-predictions.md)); the campaign file waits for the harness. These are
-    simulated results. There is no harness yet, and nothing has been sent to CodeProof from here.
+    ([EXP-0075](../06-experiments/EXP-0075-codeproof-log-predictions.md)); these are
+    simulated results. L2, the harness, is draft [codeproof#63](https://github.com/Marioiubas/codeproof/pull/63). In Linux CI it
+    reproduces the trials on real CodeProof processes ([EXP-0076](../06-experiments/EXP-0076-codeproof-log-harness.md)).
+    The campaign file is next, then the runs. Nobody has reviewed either side independently.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,

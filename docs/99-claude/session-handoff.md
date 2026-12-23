@@ -9,18 +9,21 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-23, ADR-0069 accepted, L1 and L3's predictions done)
+## Latest (2026-12-23, ADR-0069: L1, L2 and L3's predictions done)
 
 - **The model** `codeproof-log-1.0.0-rc.5` is in `rust/src/codeproof/`, its target in `rust/src/target/codeproof.rs`, its 16
   scenarios in `rust/scenarios/codeproof/` ([EXP-0074](../06-experiments/EXP-0074-codeproof-log-model.md)). New checks need a control in
   `codeproof/control_tests.rs`.
-- **Publish nothing about T1 to T5 or the model's predictions.** CodeProof is public. The
-  [private report](../06-experiments/codeproof-log-private-report.md) is drafted; only the owner sends it.
+- **The harness** is draft [codeproof#63](https://github.com/Marioiubas/codeproof/pull/63), branch `claude/chronos-log-harness`, in `tests/chronos-log/`
+  ([EXP-0076](../06-experiments/EXP-0076-codeproof-log-harness.md)). The owner dropped the private report, so T1 to T5 are public. **Never merge it.** After any change
+  there, `check_harness.py` has to pass.
 - **The predictions are fixed.** 33 scenarios in `rust/differential/codeproof-1.0.0-rc.5/`, predictions in
   `docs/06-experiments/data/exp-0075/predictions/` ([EXP-0075](../06-experiments/EXP-0075-codeproof-log-predictions.md)). The model's rules may
   not change under its name any more; `rust/tests/codeproof_predictions.rs` compares every byte.
-- **Next, only on the owner's word:** L2, the harness. It needs write access to CodeProof and its maintainer's agreement. Then the campaign
-  file, committed before the first run. **Do not run the campaign's scenarios on the real program before that.**
+- **Next, only on the owner's word:** the campaign file. It names the harness's commit and the binary's digest. So first add the 23 untried
+  scenarios to the harness, and see CI build the same binary twice (its digest differs from the one built here). Commit the file before the
+  first run. **Until then the untried scenarios do not run on the real program**; the harness refuses them without `--untried`. L4, the runs,
+  changes only `RUNS` and the command in the workflow, so the harness's commit stays the one the file names.
 
 ## Earlier (2026-12-23, ADR-0066 accepted, P1 to P6 done)
 

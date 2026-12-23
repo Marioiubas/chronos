@@ -162,6 +162,21 @@ Done 2026-12-23, before L2, on the owner's word ([EXP-0075](../06-experiments/EX
 - **Not done: the campaign file.** `chronos-campaign/1` must name the harness's commit and the binary's digest. It is written after L2 and before
   the first run of L4.
 
+## L2: the harness
+
+Done 2026-12-23 ([EXP-0076](../06-experiments/EXP-0076-codeproof-log-harness.md)), as draft
+[codeproof#63](https://github.com/Marioiubas/codeproof/pull/63). It changes nothing in `src/`.
+
+- **The private report was dropped by the owner**, who owns CodeProof too, on 2026-12-23: "Start L2 with public PR". This replaces the
+  answer to question 2. T1 to T5 are now public. The [report](../06-experiments/codeproof-log-private-report.md) was never sent.
+- **A library places the faults, not `strace`.** `strace` strikes at the n-th call of a kind, and how often a waiting writer tries the lock is not known
+  beforehand. A small library loaded into each process knows the step by its file and its content.
+- **`strace` became the witness.** It watches every process a fault can strike, and the harness reads the steps from its record a second
+  time. A run counts only if both agree. This answers "shown wrong if": faults that strike elsewhere on purpose are all noticed.
+- **T1, T2 and T4 are reproduced in Linux CI**, and T3, T5 and two controls with them. Every verdict is as predicted. That is no new evidence for
+  the model, which was built from these trials.
+- **Nothing untried has run.** The harness refuses such a scenario unless told otherwise.
+
 ## Alternatives
 
 - **Report T1 to T4 and build no model.** This is the cheapest path, and the trials needed no model. It should happen
