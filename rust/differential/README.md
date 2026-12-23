@@ -154,12 +154,12 @@ never `agree`.
 
 ## CodeProof's log (ADR-0069 L3)
 
-`codeproof-1.0.0-rc.5/` holds the 32 scenarios that a harness is to run on CodeProof at `17f3220`, under the model
+`codeproof-1.0.0-rc.5/` holds the 33 scenarios that a harness is to run on CodeProof at `17f3220`, under the model
 `codeproof-log-1.0.0-rc.5`. The 16 files in `../scenarios/codeproof/` are the model's own first scenarios and are not part
 of the campaign.
 
 - **Each file says what was known.** Its description begins with "Known", and the trial that showed it, or with "Not tried.".
-- **Pauses fix the order.** Every step takes 1 to 4 ticks, by the seed, and each pause is far longer than a whole command. 29
+- **Pauses fix the order.** Every step takes 1 to 4 ticks, by the seed, and each pause is far longer than a whole command. 30
   scenarios give one result for all 1,000 seeds.
 - **`no-delay-*` leave the order open.** Their steps take 1 to 21 ticks, and two of the three predict several results.
 - **Clocks change only between commands**, because a harness can set a process's clock only when it starts it.
