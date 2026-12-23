@@ -1,0 +1,52 @@
+{
+ "schema": "chronos-space/2",
+ "name": "log-clocks",
+ "base": {
+  "model": "codeproof-log-1.0.0-rc.5",
+  "scenario": "generated",
+  "conditions": { "jitter": 0, "loss": 0 },
+  "cluster": { "writers": 2, "lock_wait": 200 },
+  "horizon": 1000,
+  "workload": [
+   {
+    "at": 1,
+    "node": "n1",
+    "append": { "kind": "policy" }
+   },
+   {
+    "at": 30,
+    "node": "n2",
+    "gate": { "verdict": "accept", "key": "k1", "layer": "org", "serial": 1 }
+   },
+   {
+    "at": 60,
+    "node": "n1",
+    "append": { "kind": "policy" }
+   },
+   {
+    "at": 90,
+    "node": "n2",
+    "append": { "kind": "policy" }
+   },
+   {
+    "at": 800,
+    "node": "n1",
+    "verify": {}
+   }
+  ],
+  "faults": []
+ },
+ "seeds": { "from": 1, "to": 1 },
+ "axes": [],
+ "generate": {
+  "events": [
+   { "event": "clock", "on": [ "n1/-60", "n1/60", "n2/-60", "n2/60" ], "for": [ null, 30 ], "at_most": 2 },
+   { "event": "kill", "on": [ "n1/before/create-lock", "n1/before/write-lock", "n1/before/read-log", "n1/before/write-entry", "n1/before/write-newline", "n1/before/sync", "n1/before/reread-lock", "n1/before/remove-lock", "n1/before/exit", "n1/before/read-holder", "n1/before/reread-holder", "n1/before/take-over", "n1/during/write-lock", "n1/during/write-entry" ] }
+  ],
+  "ticks": { "from": 20, "to": 80, "step": 30 },
+  "at_most": 2
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "The writers' clocks are changed at two moments, for good or for a while, and one writer may be killed."
+}

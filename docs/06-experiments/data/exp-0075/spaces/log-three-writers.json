@@ -1,0 +1,60 @@
+{
+ "schema": "chronos-space/2",
+ "name": "log-three-writers",
+ "base": {
+  "model": "codeproof-log-1.0.0-rc.5",
+  "scenario": "generated",
+  "conditions": { "jitter": 0, "loss": 0 },
+  "cluster": { "writers": 3, "lock_wait": 200 },
+  "horizon": 1000,
+  "workload": [
+   {
+    "at": 1,
+    "node": "n1",
+    "append": { "kind": "policy" }
+   },
+   {
+    "at": 20,
+    "node": "n1",
+    "append": { "kind": "policy" }
+   },
+   {
+    "at": 40,
+    "node": "n2",
+    "append": { "kind": "policy" }
+   },
+   {
+    "at": 40,
+    "node": "n3",
+    "append": { "kind": "policy" }
+   },
+   {
+    "at": 400,
+    "node": "n1",
+    "append": { "kind": "policy" }
+   },
+   {
+    "at": 800,
+    "node": "n1",
+    "verify": {}
+   }
+  ],
+  "faults": [
+   { "at": 20, "kind": "kill", "node": "n1", "before": "write-entry" }
+  ]
+ },
+ "seeds": { "from": 1, "to": 1 },
+ "axes": [],
+ "generate": {
+  "events": [
+   { "event": "pause", "on": [ "n2/create-lock", "n2/write-lock", "n2/read-log", "n2/write-entry", "n2/write-newline", "n2/sync", "n2/reread-lock", "n2/remove-lock", "n2/exit", "n2/read-holder", "n2/reread-holder", "n2/take-over" ], "for": [ 15, 60 ] },
+   { "event": "pause", "on": [ "n3/create-lock", "n3/write-lock", "n3/read-log", "n3/write-entry", "n3/write-newline", "n3/sync", "n3/reread-lock", "n3/remove-lock", "n3/exit", "n3/read-holder", "n3/reread-holder", "n3/take-over" ], "for": [ 15, 60 ] },
+   { "event": "kill", "on": [ "n2/before/create-lock", "n2/before/write-lock", "n2/before/read-log", "n2/before/write-entry", "n2/before/write-newline", "n2/before/sync", "n2/before/reread-lock", "n2/before/remove-lock", "n2/before/exit", "n2/before/read-holder", "n2/before/reread-holder", "n2/before/take-over", "n2/during/write-lock", "n2/during/write-entry" ] }
+  ],
+  "ticks": { "from": 20, "to": 20, "step": 1 },
+  "at_most": 3
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "A dead writer's lock and two writers that find it, each paused at any step, and one may be killed."
+}

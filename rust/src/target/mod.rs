@@ -8,6 +8,7 @@
 mod codeproof;
 mod components;
 mod computemesh;
+mod log_strikes;
 mod raft;
 mod strikes;
 

@@ -1,0 +1,89 @@
+{
+ "schema": "chronos-space/2",
+ "name": "log-revocation",
+ "base": {
+  "model": "codeproof-log-1.0.0-rc.5",
+  "scenario": "generated",
+  "conditions": { "jitter": 0, "loss": 0 },
+  "cluster": { "writers": 2, "lock_wait": 200 },
+  "horizon": 1000,
+  "workload": [],
+  "faults": []
+ },
+ "seeds": { "from": 1, "to": 1 },
+ "axes": [
+  {
+   "name": "work",
+   "path": "workload",
+   "labels": [ "approval", "gate" ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "gate": { "verdict": "accept", "key": "k1", "layer": "org", "serial": 3 }
+     },
+     {
+      "at": 20,
+      "node": "n1",
+      "append": { "kind": "revocation", "key": "k1" }
+     },
+     {
+      "at": 20,
+      "node": "n2",
+      "append": { "kind": "approval", "key": "k1" }
+     },
+     {
+      "at": 400,
+      "node": "n1",
+      "append": { "kind": "policy" }
+     },
+     {
+      "at": 800,
+      "node": "n1",
+      "verify": {}
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "gate": { "verdict": "accept", "key": "k1", "layer": "org", "serial": 3 }
+     },
+     {
+      "at": 20,
+      "node": "n1",
+      "append": { "kind": "revocation", "key": "k1" }
+     },
+     {
+      "at": 20,
+      "node": "n2",
+      "gate": { "verdict": "accept", "key": "k1", "layer": "org", "serial": 4 }
+     },
+     {
+      "at": 400,
+      "node": "n1",
+      "append": { "kind": "policy" }
+     },
+     {
+      "at": 800,
+      "node": "n1",
+      "verify": {}
+     }
+    ]
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   { "event": "pause", "on": [ "n1/gate-read", "n1/write-decision", "n1/create-lock", "n1/write-lock", "n1/read-log", "n1/write-entry", "n1/write-newline", "n1/sync", "n1/reread-lock", "n1/remove-lock", "n1/exit", "n1/read-holder", "n1/reread-holder", "n1/take-over" ], "for": [ 60 ] },
+   { "event": "pause", "on": [ "n2/gate-read", "n2/write-decision", "n2/create-lock", "n2/write-lock", "n2/read-log", "n2/write-entry", "n2/write-newline", "n2/sync", "n2/reread-lock", "n2/remove-lock", "n2/exit", "n2/read-holder", "n2/reread-holder", "n2/take-over" ], "for": [ 60 ] },
+   { "event": "kill", "on": [ "n1/before/gate-read", "n1/before/write-decision", "n1/before/create-lock", "n1/before/write-lock", "n1/before/read-log", "n1/before/write-entry", "n1/before/write-newline", "n1/before/sync", "n1/before/reread-lock", "n1/before/remove-lock", "n1/before/exit", "n1/before/read-holder", "n1/before/reread-holder", "n1/before/take-over", "n1/during/write-lock", "n1/during/write-entry" ] }
+  ],
+  "ticks": { "from": 20, "to": 20, "step": 1 },
+  "at_most": 3
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "A revocation starts together with a record that relies on the key; each writer is paused at any step, and one may be killed."
+}
