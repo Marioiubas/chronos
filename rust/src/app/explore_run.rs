@@ -3,7 +3,7 @@
 
 use super::files;
 use super::run_file::Provenance;
-use super::scenario_run::{self, execute, open_text, Model, Opened};
+use super::scenario_run::{self, open_text, Opened};
 use crate::digest::sha256;
 use crate::error::{Error, Result};
 use crate::evidence::bundle::{Artifact, Bundle, Runs, SCENARIO_FILE_KIND};
@@ -13,6 +13,7 @@ use crate::exploration::minimize::{self, Minimized};
 use crate::exploration::{self, Outcome, Space};
 use crate::provenance::BuildProvenance;
 use crate::scenario::report::{InvariantReport, HYPOTHESIS, INVARIANT};
+use crate::target;
 use std::path::Path;
 
 fn table(path: String, kind: &'static str, header: &str, table: &ResultTable) -> Artifact {
@@ -38,7 +39,7 @@ fn file_json(file: &str, text: &str) -> Json {
 }
 
 fn run_report(opened: &Opened) -> Result<(InvariantReport, String)> {
-    let outputs = execute(opened, &Provenance::unknown())?;
+    let outputs = opened.scenario.run(&Provenance::unknown())?;
     Ok((outputs.report, outputs.trace_sha256))
 }
 
@@ -205,13 +206,6 @@ fn target_check(report: &InvariantReport, named: Option<&str>) -> Result<String>
     ))
 }
 
-fn scenario_name(opened: &Opened) -> String {
-    match &opened.model {
-        Model::Raft { scenario, .. } => scenario.name.clone(),
-        Model::ComputeMesh(scenario) => scenario.name.clone(),
-    }
-}
-
 /// `minimize SCENARIO DIR [check=ID]`.
 pub fn minimize(
     file: &str,
@@ -220,16 +214,17 @@ pub fn minimize(
     build: &BuildProvenance,
 ) -> Result<Vec<String>> {
     let opened = scenario_run::open(file)?;
-    let name = scenario_name(&opened);
+    let name = opened.scenario.name().to_string();
     let (report, _) = run_report(&opened)?;
     let target = target_check(&report, check)?;
     let original = Json::parse(&opened.text)?;
+    let system = target::ALL.of_scenario(&opened.text)?;
     let min_name = format!("{name}-min");
     let Minimized {
         scenario,
         steps,
         budget_spent,
-    } = minimize::minimize(original.clone(), minimize::BUDGET, |candidate| {
+    } = minimize::minimize(system, original.clone(), minimize::BUDGET, |candidate| {
         let text = candidate.pretty();
         let opened = open_text(file, text).map_err(|e| e.to_string())?;
         let (report, _) = run_report(&opened).map_err(|e| e.to_string())?;

@@ -9,7 +9,7 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-23, ADR-0066 accepted, P1 done)
+## Latest (2026-12-23, ADR-0066 accepted, P1 and P2 done)
 
 The owner accepted [ADR-0066](../05-decisions/0066-shared-reliability-infrastructure.md) with its recommended answers:
 P1 to P5 follow one another without asking, **stopping if P1 finds a wrong check**. P1 did
@@ -18,10 +18,11 @@ P1 to P5 follow one another without asking, **stopping if P1 finds a wrong check
 - **Wrong check:** `i7` did not see a job restored as cancelled after a coordinator restart and then assigned again. The
   owner approved the correction: `computemesh-1.3.0+m2` ([ADR-0067](../05-decisions/0067-i7-across-restarts.md)). The earlier
   names keep the old check. No past verdict changed.
-- **Next:** P2 to P5, without asking at each. P6's pull request to IntelligenceOS must be asked for.
+- **P2:** a new model goes in `rust/src/target/` and its list `ALL`. No command may match on a model's name.
+- **Next:** P3 to P5, without asking at each. P6's pull request to IntelligenceOS must be asked for.
 - New checks need a control in `computemesh/control_tests.rs` or `consensus/tests/controls.rs`; a test counts them.
 
-Chronos draft PRs #3 and #5 (Sandbox models with their own formats) are left alone until P2 exists.
+Chronos draft PRs #3 and #5 (Sandbox models with their own formats) are left alone until the Phase 3 ADR for Sandbox.
 
 ## Earlier (2026-12-22, finding C1-1 reported to ComputeMesh)
 

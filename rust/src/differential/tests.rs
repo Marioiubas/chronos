@@ -2,6 +2,7 @@
 //! strict observation files, and every verdict `compare` can give.
 
 use super::*;
+use crate::computemesh::outcome::{exit_code, exit_code_of, outcome};
 use crate::computemesh::scenario as mesh;
 use crate::evidence::Json;
 

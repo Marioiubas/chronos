@@ -3,10 +3,11 @@
 //! model. `tests/baseline.rs` keeps each version's outputs unchanged, and this file keeps two versions alike where
 //! only the way `restarts` counts may differ.
 
+use chronos::computemesh::outcome::outcome;
 use chronos::computemesh::scenario::{run, CmRun, CmScenario};
 use chronos::computemesh::{ComputeMesh, Note, Version};
 use chronos::core::NodeId;
-use chronos::differential::{outcome, ModelRun};
+use chronos::differential::ModelRun;
 use chronos::evidence::json::Json;
 use chronos::network::TraceEvent;
 use std::collections::BTreeMap;

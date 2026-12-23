@@ -3,16 +3,14 @@
 //! process: observations arrive as files.
 
 use super::files;
-use super::scenario_run::{self, Model};
-use crate::computemesh::scenario as mesh;
-use crate::computemesh::sweep::SweepFile;
-use crate::computemesh::Version;
-use crate::differential::{self, ModelRun, Observation, OffsetPrediction, Prediction, Swept};
+use super::scenario_run;
+use crate::differential::{self, Observation, OffsetPrediction, Prediction, Swept};
 use crate::digest::sha256;
 use crate::error::{Error, Result};
 use crate::evidence::bundle::{Artifact, Bundle, Runs};
 use crate::evidence::Json;
 use crate::provenance::BuildProvenance;
+use crate::target;
 use std::path::Path;
 
 pub const PREDICTION_KIND: &str = "prediction";
@@ -49,38 +47,6 @@ pub fn parse_runs(text: Option<&str>) -> Result<u64> {
     }
 }
 
-/// The sweep of a ComputeMesh scenario: seeds `seed`, `seed + 1`, ... with everything else as written.
-pub fn sweep(scenario: &mesh::CmScenario, runs: u64) -> Result<Vec<ModelRun>> {
-    let mut out = Vec::with_capacity(runs as usize);
-    for i in 0..runs as i64 {
-        let mut s = scenario.clone();
-        s.seed = scenario
-            .seed
-            .checked_add(i)
-            .ok_or_else(|| Error::Argument("The seeds of the sweep overflow".into()))?;
-        let run = mesh::run(&s)?;
-        let outcome = differential::outcome(run.network.trace());
-        let mut model_run = ModelRun::of(&run.report, outcome);
-        if scenario.version.rules().exit_code {
-            let (status, code) =
-                differential::exit_code(&model_run.outcome, !scenario.has_service());
-            // An invariant of the documented CLI contract, derived by the model from the outcome.
-            model_run.checks.push((
-                differential::EXIT_CODE.into(),
-                "invariant".into(),
-                status.into(),
-            ));
-            if let Some(code) = code {
-                model_run
-                    .measurements
-                    .push((differential::WAIT_EXIT_CODE.into(), code));
-            }
-        }
-        out.push(model_run);
-    }
-    Ok(out)
-}
-
 /// `predict SCENARIO DIR [runs=N]`.
 pub fn predict(
     file: &str,
@@ -89,25 +55,6 @@ pub fn predict(
     build: &BuildProvenance,
 ) -> Result<Vec<String>> {
     predict_as(file, directory, runs, None, build)
-}
-
-/// The version `model=NAME` asks `predict` to read a scenario with (ADR-0054): a revision of the model of the same
-/// source, so that the prediction keeps the scenario file, and its SHA-256, that the real runs realized.
-pub fn model_override(name: &str, scenario: &mesh::CmScenario) -> Result<Version> {
-    let Some(version) = Version::named(name) else {
-        return Err(Error::Argument(format!(
-            "model= names no ComputeMesh model this build knows: {name}"
-        )));
-    };
-    if version.source() != scenario.version.source() {
-        return Err(Error::Argument(format!(
-            "model={name} reads {}, but the scenario's model {} reads {}; a different revision needs its own scenario",
-            version.source(),
-            scenario.version.name(),
-            scenario.version.source()
-        )));
-    }
-    Ok(version)
 }
 
 /// `predict SCENARIO DIR [runs=N] [model=NAME]`: with `model=`, the scenario file is swept under that model
@@ -120,13 +67,6 @@ pub fn predict_as(
     build: &BuildProvenance,
 ) -> Result<Vec<String>> {
     predict_with(file, directory, runs, model, None, build)
-}
-
-/// The sweep file `sweep=FILE` names, read and checked on its own, with its text.
-fn open_sweep(file: &str) -> Result<(SweepFile, String)> {
-    let text = std::fs::read_to_string(file)
-        .map_err(|e| Error::Argument(format!("Cannot read the sweep file {file}: {e}")))?;
-    Ok((SweepFile::parse(&text)?, text))
 }
 
 /// `predict SCENARIO DIR [runs=N] [model=NAME] [sweep=FILE]`: with `sweep=`, every seed is also run with one fault
@@ -142,37 +82,43 @@ pub fn predict_with(
     build: &BuildProvenance,
 ) -> Result<Vec<String>> {
     let opened = scenario_run::open(file)?;
-    let Model::ComputeMesh(read) = &opened.model else {
+    let name = opened.scenario.name();
+    let Some(read) = opened.scenario.predictable() else {
+        let models: Vec<&str> = target::ALL.observable().flat_map(|t| t.models()).collect();
         return Err(Error::Argument(format!(
             "predict compares a model with a real system; only a modeled system's scenario ({}) has one",
-            Version::ALL.map(Version::name).join(", ")
+            models.join(", ")
         )));
     };
-    let mut overridden = read.clone();
-    if let Some(name) = model {
-        *overridden = mesh::CmScenario::read_as(&opened.text, model_override(name, read)?)?;
-    }
-    let scenario = &overridden;
+    let overridden;
+    let scenario = match model {
+        None => read,
+        Some(model) => {
+            overridden = read.read_as(&opened.text, model)?;
+            overridden.as_ref()
+        }
+    };
     let scenario_sha256 = sha256::hex_digest(opened.text.as_bytes());
     let swept = match sweep_file {
         None => None,
         Some(path) => {
-            let (declared, text) = open_sweep(path)?;
-            let variants = declared.apply(scenario, &base_name(file), &scenario_sha256)?;
-            Some((declared, text, path, variants))
+            let text = std::fs::read_to_string(path)
+                .map_err(|e| Error::Argument(format!("Cannot read the sweep file {path}: {e}")))?;
+            let widened = scenario.widen(&text, &base_name(file), &scenario_sha256)?;
+            Some((widened, text, path))
         }
     };
     let (model_runs, by_offset) = match &swept {
-        None => (sweep(scenario, runs)?, Vec::new()),
-        Some((_, _, _, variants)) => {
+        None => (scenario.sweep(runs)?, Vec::new()),
+        Some((widened, _, _)) => {
             let mut all = Vec::new();
             let mut by_offset = Vec::new();
-            for (offset, variant) in variants {
-                let these = sweep(variant, runs)?;
+            for (offset, variant) in &widened.variants {
+                let these = variant.sweep(runs)?;
                 let alone = Prediction::of(
-                    &scenario.name,
-                    scenario.version.name(),
-                    scenario.version.source(),
+                    name,
+                    scenario.model(),
+                    scenario.source(),
                     &base_name(file),
                     &scenario_sha256,
                     &these,
@@ -184,22 +130,22 @@ pub fn predict_with(
         }
     };
     let mut prediction = Prediction::of(
-        &scenario.name,
-        scenario.version.name(),
-        scenario.version.source(),
+        name,
+        scenario.model(),
+        scenario.source(),
         &base_name(file),
         &scenario_sha256,
         &model_runs,
     )?;
-    if let Some((declared, text, path, _)) = &swept {
-        prediction.name = format!("{}-swept", scenario.name);
+    if let Some((declared, text, path)) = &swept {
+        prediction.name = format!("{name}-swept");
         prediction.swept = Some(Swept {
             file: base_name(path),
             sha256: sha256::hex_digest(text.as_bytes()),
             decision: declared.decision.clone(),
             reason: declared.reason.clone(),
             fault: declared.fault.clone(),
-            offsets: declared.offsets.clone(),
+            offsets: declared.variants.iter().map(|(o, _)| *o).collect(),
             by_offset,
         });
     }
@@ -226,7 +172,7 @@ pub fn predict_with(
             if let Some(name) = model {
                 identity.push(("model", Json::str(name)));
             }
-            if let Some((_, text, path, _)) = &swept {
+            if let Some((_, text, path)) = &swept {
                 identity.push(("sweep_file", file_json(path, text)));
             }
             Json::Object(
@@ -475,11 +421,15 @@ pub fn compare(
         .count();
     lines.push(if fixtures > 0 {
         format!(
-            "# {fixtures} of {} observation files are hand-written fixtures, not real runs: nothing here is about ComputeMesh",
-            plain.len()
+            "# {fixtures} of {} observation files are hand-written fixtures, not real runs: nothing here is about {}",
+            plain.len(),
+            differential.title
         )
     } else {
-        "# observed runs are implementation tests of ComputeMesh on one host; predictions are simulated results".into()
+        format!(
+            "# observed runs are implementation tests of {} on one host; predictions are simulated results",
+            differential.title
+        )
     });
     Ok(Compared {
         lines,
@@ -489,4 +439,27 @@ pub fn compare(
             0
         },
     })
+}
+
+/// `observation-check FILE`: reads an observation as `compare` would, so that a harness can test its output where it is
+/// written, without a prediction.
+pub fn observation_check(file: &str) -> Result<Vec<String>> {
+    let text = std::fs::read_to_string(file)
+        .map_err(|e| Error::Argument(format!("Cannot read the observation {file}: {e}")))?;
+    let o = Observation::parse(&text).map_err(|e| Error::Argument(format!("{file}: {e}")))?;
+    Ok(vec![
+        format!(
+            "# {} is a readable chronos-observation/{}: {} at {}, {} runs, by {} at {}",
+            base_name(file),
+            o.version,
+            o.system,
+            o.system_revision,
+            o.runs.len(),
+            o.harness,
+            o.harness_revision
+        ),
+        format!("# evidence class: {}", o.evidence_class),
+        format!("# realizes {} with SHA-256 {}", o.scenario_file, o.scenario_sha256),
+        "# not checked here: whether that scenario, its properties and its measurements are a prediction's; compare does that".into(),
+    ])
 }

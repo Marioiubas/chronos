@@ -11,7 +11,7 @@ tags: [chronos]
 
 **Status: accepted 2026-12-23 with the recommended [answers](#questions-for-the-owner). P1 is built
 ([EXP-0070](../06-experiments/EXP-0070-negative-controls.md)) and found one wrong check, corrected in
-[ADR-0067](0067-i7-across-restarts.md).** This ADR covers Phase 2 of the owner's directive of 2026-12-20. Phase 1,
+[ADR-0067](0067-i7-across-restarts.md). P2 is [built](#p2-as-built).** This ADR covers Phase 2 of the owner's directive of 2026-12-20. Phase 1,
 the ComputeMesh campaigns, ended with
 [EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md).
 
@@ -109,6 +109,26 @@ nobody has read.
   harnesses share only about a third of their lines (492 of the 1,356 in the 1.3.0 one
   are also in the rc.9 one, in order). So no shared harness library is proposed. Instead a command, `observation-check
   FILE`, lets any harness check its output.
+
+#### P2 as built
+
+`rust/src/target/` holds the trait `Target`, the list `ALL`, and one file for each of Raft and ComputeMesh. `scenario`,
+`explore`, `minimize`, `predict`, `compare`, `observation-check` and `verify-evidence` ask the list; none matches on a model.
+
+- **Split in two.** `Target` is what Raft and ComputeMesh share. `Predictable` is what `predict` needs, and only a
+  target with a real system has it. Raft has no real system, so there is no outcome to leave empty.
+- **An exit code is optional.** `cmesh wait`'s rule moved to `computemesh/outcome.rs`. A target without such a command
+  may not report `exit_codes`.
+- **The events are not there yet.** P4 adds them with their first user.
+- **The formats are tried with a second real system**, one that exists only in the tests. Its observation is refused by
+  the real list, accepted by the test's list, and refused in ComputeMesh's evidence class or against a
+  ComputeMesh prediction.
+- **`target` uses `app`**, because a Raft scenario is a plan that may name scripts, and `app` reads those. Moving
+  that reading would have been a second change.
+
+**No output changed.** The builds before and after ran 1,070 commands on every committed scenario, space, prediction
+and observation, and on 17 bad inputs. Exit status, printed text and the 2,719 files written were the same. Left out of
+that comparison are only the build's own revision and source digest, and the digests of files that contain them.
 
 ### P3. Minimizing sequences across components
 

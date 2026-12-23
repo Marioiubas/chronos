@@ -10,7 +10,7 @@ pub mod trace_json;
 #[cfg(test)]
 mod tests;
 
-pub use file::{Scenario, ScenarioFile, MODELS, SCHEMA};
+pub use file::{ScenarioFile, SCHEMA};
 pub use report::{classify, InvariantReport, FAMILIES, RULES};
 
 /// The evidence class every output of this module carries (ADR-0045).

@@ -1,7 +1,7 @@
 //! Tests of `predict` and `compare` (ADR-0052, D1) as commands: deterministic predictions, bundles that verify, exit
 //! statuses, and refusals.
 
-use super::differential_run::{compare, parse_runs, predict, predict_as};
+use super::differential_run::{compare, observation_check, parse_runs, predict, predict_as};
 use crate::computemesh::Version;
 use crate::evidence::verify::verify;
 use crate::provenance;
@@ -1486,4 +1486,34 @@ fn e3_exit_code_and_not_modelled_on_fixtures() {
     .unwrap()
     .to_string();
     assert!(error.contains("does not know"), "{error}");
+}
+
+#[test]
+fn observation_check_reads_what_compare_reads_and_refuses_the_rest() {
+    let dir = scratch("observation-check");
+    let write = |text: &str| {
+        let path = dir.join("o.json");
+        fs::write(&path, text).unwrap();
+        s(&path)
+    };
+    let good = format!(
+        r#"{{"schema":"chronos-observation/1","evidence_class":"fixture (hand-written, no real run)","name":"o",
+            "system":{{"name":"computemesh","revision":"{}"}},"harness":{{"name":"h","revision":"r"}},
+            "scenario":{{"file":"s.json","sha256":"{}"}},"time_mapping":"none","injected":[],
+            "runs":[{{"run":1,"outcome":null,"properties":{{}},"measurements":{{}}}}]}}"#,
+        "a".repeat(40),
+        "b".repeat(64)
+    );
+    let lines = observation_check(&write(&good)).unwrap();
+    assert!(lines[0].contains("chronos-observation/1: computemesh at aaaa"));
+    assert!(lines[1].contains("fixture"));
+    for (from, to, why) in [
+        ("computemesh", "sandbox", "system.name must be computemesh"),
+        ("observation/1", "observation/3", "schema must be"),
+        ("\"run\":1", "\"run\":0", "unique number from 1"),
+    ] {
+        let e = observation_check(&write(&good.replace(from, to))).unwrap_err();
+        assert!(e.to_string().contains(why), "{e}");
+    }
+    assert!(observation_check(&s(&dir.join("none.json"))).is_err());
 }

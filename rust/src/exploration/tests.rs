@@ -79,7 +79,8 @@ fn a_runs_scenario_has_the_base_its_seed_and_its_axis_values() {
         .and_then(Json::as_str)
         .unwrap()
         .contains("loss=50 shape=three"));
-    crate::scenario::Scenario::parse(&text).unwrap();
+    let target = crate::target::ALL.of_scenario(&text).unwrap();
+    target.check(&text).unwrap();
 }
 
 fn refused(change: &str, from: &str, to: &str) -> String {
@@ -247,6 +248,15 @@ fn stand_in(json: &Json) -> std::result::Result<usize, String> {
     Ok(usize::from(bad && tasks >= 3))
 }
 
+fn minimize(
+    start: Json,
+    budget: usize,
+    test: impl FnMut(&Json) -> std::result::Result<usize, String>,
+) -> Minimized {
+    let target = crate::target::ALL.of_scenario(&start.compact()).unwrap();
+    minimize::minimize(target, start, budget, test)
+}
+
 #[test]
 fn the_minimizer_keeps_only_what_the_failure_needs() {
     let start = Json::parse(
@@ -260,7 +270,7 @@ fn the_minimizer_keeps_only_what_the_failure_needs() {
         scenario,
         steps,
         budget_spent,
-    } = minimize::minimize(start.clone(), 500, stand_in);
+    } = minimize(start.clone(), 500, stand_in);
     assert!(!budget_spent);
     let faults = scenario.get("faults").and_then(Json::as_array).unwrap();
     assert_eq!(faults.len(), 1);
@@ -289,7 +299,7 @@ fn the_minimizer_keeps_only_what_the_failure_needs() {
     assert_eq!(stand_in(&scenario), Ok(1));
     assert!(steps.iter().all(|s| s.result != "kept" || s.violations > 0));
     // The same search gives the same steps.
-    assert_eq!(minimize::minimize(start, 500, stand_in).steps, steps);
+    assert_eq!(minimize(start, 500, stand_in).steps, steps);
 }
 
 #[test]
@@ -300,7 +310,7 @@ fn the_budget_stops_the_search_and_invalid_candidates_are_skipped() {
             "faults":[{"at":90,"kind":"bad"}]}"#,
     )
     .unwrap();
-    let out = minimize::minimize(start.clone(), 3, stand_in);
+    let out = minimize(start.clone(), 3, stand_in);
     assert!(out.budget_spent);
     assert_eq!(out.steps.len(), 3);
     let refusing = |json: &Json| -> std::result::Result<usize, String> {
@@ -314,7 +324,7 @@ fn the_budget_stops_the_search_and_invalid_candidates_are_skipped() {
             stand_in(json)
         }
     };
-    let out = minimize::minimize(start, 500, refusing);
+    let out = minimize(start, 500, refusing);
     assert_eq!(out.steps[0].result, "invalid");
 }
 
@@ -333,7 +343,7 @@ fn a_raft_scenario_loses_options_its_failure_does_not_need() {
             .unwrap_or(0);
         Ok(usize::from(cluster.contains("persist=later") && disk >= 4))
     };
-    let out = minimize::minimize(start, 500, test);
+    let out = minimize(start, 500, test);
     assert_eq!(
         out.scenario.get("cluster").and_then(Json::as_str),
         Some("disk=4 persist=later")

@@ -1,23 +1,12 @@
 //! `chronos-scenario/1` (ADR-0046): one run, named in JSON. The file is translated into a one-run plan and parsed by
 //! the plan parser, so every value is checked by the code, and with the messages, that check a plan's.
 
-use crate::computemesh::Version;
 use crate::error::{argument, Result};
 use crate::evidence::Json;
 use crate::experiment::{ExperimentPlan, SCHEMA as PLAN_SCHEMA};
+use crate::target;
 
 pub const SCHEMA: &str = "chronos-scenario/1";
-/// The models this build knows: the educational Raft, and the ComputeMesh versions of ADR-0047, ADR-0053 and ADR-0063,
-/// oldest first.
-pub const MODELS: [&str; 1 + Version::ALL.len()] = {
-    let mut names = ["raft"; 1 + Version::ALL.len()];
-    let mut i = 0;
-    while i < Version::ALL.len() {
-        names[i + 1] = Version::ALL[i].name();
-        i += 1;
-    }
-    names
-};
 const KEYS: [&str; 8] = [
     "schema",
     "name",
@@ -70,7 +59,7 @@ impl ScenarioFile {
         let name = required_text(&json, "name")?;
         let model = required_text(&json, "model")?;
         if model != "raft" {
-            return Err(unknown_or_other(&model));
+            return Err(not_raft(&model));
         }
         let scenario = required_text(&json, "scenario")?;
         let seed = required_int(&json, "seed")?;
@@ -156,47 +145,12 @@ impl ScenarioFile {
     }
 }
 
-/// A scenario file of any model this build knows (ADR-0046, ADR-0047).
-#[derive(Debug, Clone)]
-pub enum Scenario {
-    Raft(ScenarioFile),
-    ComputeMesh(crate::computemesh::scenario::CmScenario),
-}
-
-impl Scenario {
-    /// Reads a scenario file, choosing its reader by its `model`; each reader then refuses what its model does not take.
-    pub fn parse(text: &str) -> Result<Scenario> {
-        let json = Json::parse(text)?;
-        match json.get("model") {
-            Some(Json::Str(model)) if Version::named(model).is_some() => Ok(Scenario::ComputeMesh(
-                crate::computemesh::scenario::CmScenario::from_json(&json)?,
-            )),
-            Some(Json::Str(model)) if model != "raft" => Err(unknown_or_other(model)),
-            _ => Ok(Scenario::Raft(ScenarioFile::parse(text)?)),
-        }
-    }
-
-    /// The model the file names.
-    pub fn model(&self) -> &str {
-        match self {
-            Scenario::Raft(file) => &file.model,
-            Scenario::ComputeMesh(scenario) => scenario.version.name(),
-        }
-    }
-}
-
-/// The refusal of a model the Raft reader does not read.
-fn unknown_or_other(model: &str) -> crate::error::Error {
-    if MODELS.contains(&model) {
-        crate::error::Error::Argument(format!(
-            "The model {model} has its own reader; read the file with Scenario::parse"
-        ))
-    } else {
-        crate::error::Error::Argument(format!(
-            "Unknown model {model}; this build knows {}",
-            MODELS.join(", ")
-        ))
-    }
+/// The refusal of a model this reader, Raft's, does not read.
+fn not_raft(model: &str) -> crate::error::Error {
+    crate::error::Error::Argument(match target::ALL.of_model(model) {
+        Some(_) => format!("The model {model} has its own reader; read the file with target::ALL"),
+        None => target::ALL.unknown(model),
+    })
 }
 
 /// The one-run plan a scenario stands for.

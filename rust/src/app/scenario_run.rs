@@ -2,35 +2,21 @@
 //! bundle: for the Raft model the run file with its trace, and for both models the trace as JSON lines, the invariant
 //! report, and a `chronos-evidence/1` manifest. File I/O stays here and in [`super::files`].
 
-use super::catalog;
-use super::experiments::Loaded;
 use super::files;
-use super::report::{input_json, written};
-use super::run_commands::Scenarios;
+use super::report::written;
 use super::run_file::Provenance;
-use crate::computemesh::scenario::{self as mesh, CmScenario};
 use crate::digest::sha256;
-use crate::error::{Error, Result};
+use crate::error::Result;
 use crate::evidence::{Artifact, Bundle, Json, Runs};
 use crate::provenance::BuildProvenance;
-use crate::scenario::{trace_json, InvariantReport, Scenario, ScenarioFile};
+use crate::target::{self, Scenario};
 use std::path::Path;
 
-/// A scenario file, read and resolved before anything runs: its text and its values, with, for the Raft model, the
-/// one-run plan it stands for and the scripts that plan reads.
+/// A scenario file, read and resolved before anything runs.
 pub struct Opened {
     pub file: String,
     pub text: String,
-    pub model: Model,
-}
-
-/// What a scenario file names, by model.
-pub enum Model {
-    Raft {
-        scenario: Box<ScenarioFile>,
-        loaded: Box<Loaded>,
-    },
-    ComputeMesh(Box<CmScenario>),
+    pub scenario: Box<dyn Scenario>,
 }
 
 /// Reads and checks a scenario file and the scripts it names; any problem is invalid input, reported before anything
@@ -43,108 +29,11 @@ pub fn open(file: &str) -> Result<Opened> {
 /// Checks a scenario's text as [`open`] does a file's; `file` names it and places the scripts it reads (ADR-0049:
 /// explored and minimized scenarios are never read from disk).
 pub fn open_text(file: &str, text: String) -> Result<Opened> {
-    let model = match Scenario::parse(&text)? {
-        Scenario::Raft(scenario) => {
-            let (runner, inputs) = catalog::runner_and_inputs(&scenario.plan, file)?;
-            let loaded = Loaded {
-                plan: scenario.plan.clone(),
-                runner,
-                file: file.to_string(),
-                text: scenario.plan_text.clone(),
-                inputs,
-            };
-            Model::Raft {
-                scenario: Box::new(scenario),
-                loaded: Box::new(loaded),
-            }
-        }
-        Scenario::ComputeMesh(scenario) => Model::ComputeMesh(Box::new(scenario)),
-    };
+    let scenario = target::ALL.of_scenario(&text)?.open(file, &text)?;
     Ok(Opened {
         file: file.to_string(),
         text,
-        model,
-    })
-}
-
-/// What the result files hold, before they are written: built from the run alone, so the same scenario gives the same
-/// bytes on every build but for the run file's provenance line and seal. A ComputeMesh run has no run file (ADR-0047).
-pub struct Outputs {
-    pub run_file: Option<String>,
-    pub trace_lines: usize,
-    pub trace_sha256: String,
-    pub trace_json: String,
-    pub events: usize,
-    pub report: InvariantReport,
-}
-
-/// Runs the scenario's one run.
-pub fn execute(opened: &Opened, provenance: &Provenance) -> Result<Outputs> {
-    let (scenario, loaded) = match &opened.model {
-        Model::Raft { scenario, loaded } => (scenario, loaded),
-        Model::ComputeMesh(scenario) => return execute_mesh(scenario),
-    };
-    let runs = loaded.plan.runs();
-    let [spec] = runs.as_slice() else {
-        return Err(Error::State(format!(
-            "A scenario is one run, not {}",
-            runs.len()
-        )));
-    };
-    let executed = Scenarios::of(loaded)?.execute(spec)?;
-    let file = executed.file(provenance, true)?;
-    let trace = executed.run.cluster.network().trace();
-    let violations = executed.run.cluster.violations()?;
-    let report = InvariantReport::of(
-        &scenario.name,
-        &scenario.model,
-        &scenario.scenario,
-        scenario.seed,
-        &file.trace_digest,
-        trace,
-        &violations,
-    );
-    let trace_json = trace_json::lines(
-        &trace_json::Header {
-            name: &scenario.name,
-            model: &scenario.model,
-            seed: scenario.seed,
-            trace_sha256: &file.trace_digest,
-            trace_lines: file.trace_lines,
-        },
-        trace,
-    );
-    Ok(Outputs {
-        run_file: Some(file.format()?),
-        trace_lines: file.trace_lines,
-        trace_sha256: file.trace_digest.clone(),
-        trace_json,
-        events: trace.len(),
-        report,
-    })
-}
-
-/// Runs a ComputeMesh scenario (ADR-0047): the trace's text is hashed as a run file's would be, but not written.
-fn execute_mesh(scenario: &CmScenario) -> Result<Outputs> {
-    let run = mesh::run(scenario)?;
-    let trace = run.network.trace();
-    let trace_json = trace_json::lines(
-        &trace_json::Header {
-            name: &scenario.name,
-            model: scenario.version.name(),
-            seed: scenario.seed,
-            trace_sha256: &run.trace_sha256,
-            trace_lines: run.trace_lines,
-        },
-        trace,
-    );
-    Ok(Outputs {
-        run_file: None,
-        trace_lines: run.trace_lines,
-        trace_sha256: run.trace_sha256.clone(),
-        trace_json,
-        events: trace.len(),
-        report: run.report,
+        scenario,
     })
 }
 
@@ -157,12 +46,8 @@ pub struct Written {
 
 /// Runs the scenario and writes its bundle into `directory`.
 pub fn run(opened: &Opened, directory: &str, build: &BuildProvenance) -> Result<Written> {
-    let outputs = execute(opened, &Provenance::of_build(build))?;
-    let name = match &opened.model {
-        Model::Raft { scenario, .. } => scenario.name.clone(),
-        Model::ComputeMesh(scenario) => scenario.name.clone(),
-    };
-    let name = &name;
+    let outputs = opened.scenario.run(&Provenance::of_build(build))?;
+    let name = opened.scenario.name();
     let report = &outputs.report;
     let report_text = report.to_json().pretty();
     let mut files = Vec::new();
@@ -205,7 +90,7 @@ pub fn run(opened: &Opened, directory: &str, build: &BuildProvenance) -> Result<
     ]);
     let bundle = Bundle {
         command: "scenario",
-        experiment: name.clone(),
+        experiment: name.to_string(),
         identity: identity(opened),
         runs: Runs {
             expected: 1,
@@ -258,8 +143,7 @@ pub fn run(opened: &Opened, directory: &str, build: &BuildProvenance) -> Result<
     })
 }
 
-/// The bundle's identity: the scenario file as read, the plan it stands for and each script (Raft), and the resolved
-/// values.
+/// The bundle's identity: the scenario file as read, and what its target adds.
 fn identity(opened: &Opened) -> Json {
     let file_name = Path::new(&opened.file)
         .file_name()
@@ -274,57 +158,15 @@ fn identity(opened: &Opened) -> Json {
         ),
         ("text", Json::str(&opened.text)),
     ]);
-    let (scenario, loaded) = match &opened.model {
-        Model::Raft { scenario, loaded } => (scenario, loaded),
-        Model::ComputeMesh(scenario) => {
-            return Json::object([
-                ("command", Json::str("scenario")),
-                ("scenario_file", scenario_file),
-                ("resolved", scenario.resolved()),
-                (
-                    "model_source",
-                    Json::str(scenario.version.source()),
-                ),
-                (
-                    "randomness",
-                    Json::str("SplitMix64 keyed streams, one per independent consumer, seeded from the run's seed (ADR-0007)"),
-                ),
-                (
-                    "scheduler",
-                    Json::str("logical ticks of 250 ms of simulated time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0047)"),
-                ),
-            ]);
-        }
-    };
-    let plan = &loaded.plan;
-    Json::object([
+    let mut fields = vec![
         ("command", Json::str("scenario")),
         ("scenario_file", scenario_file),
-        (
-            "plan",
-            Json::object([
-                ("file", Json::Null),
-                ("bytes", Json::int(loaded.text.len() as u64)),
-                (
-                    "sha256",
-                    Json::str(sha256::hex_digest(loaded.text.as_bytes())),
-                ),
-                ("text", Json::str(&loaded.text)),
-            ]),
-        ),
-        (
-            "inputs",
-            Json::Array(loaded.inputs.iter().map(input_json).collect()),
-        ),
-        ("resolved", scenario.resolved()),
-        ("canonical", Json::str(plan.format())),
-        (
-            "randomness",
-            Json::str("SplitMix64 keyed streams, one per independent consumer, seeded from the run's seed (ADR-0007)"),
-        ),
-        (
-            "scheduler",
-            Json::str("logical ticks; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001)"),
-        ),
-    ])
+    ];
+    fields.extend(opened.scenario.identity());
+    Json::Object(
+        fields
+            .into_iter()
+            .map(|(k, v)| (k.to_string(), v))
+            .collect(),
+    )
 }

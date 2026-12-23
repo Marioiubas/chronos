@@ -128,7 +128,8 @@ tags: [chronos]
     invariant check has a test that makes it fail
     ([EXP-0070](../06-experiments/EXP-0070-negative-controls.md)). One check, `i7`, was wrong after a coordinator
     restart and is corrected as `computemesh-1.3.0+m2`
-    ([ADR-0067](../05-decisions/0067-i7-across-restarts.md)). P2 to P6 are not built.
+    ([ADR-0067](../05-decisions/0067-i7-across-restarts.md)). P2 is done: Raft and
+    ComputeMesh are behind one interface, `rust/src/target/`, and no output changed. P3 to P6 are not built.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,

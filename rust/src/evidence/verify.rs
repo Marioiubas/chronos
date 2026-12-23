@@ -256,7 +256,10 @@ pub fn verify(manifest: &Path, release: bool) -> Result<Verdict> {
         } else if kind == SCENARIO_FILE_KIND {
             // ADR-0049: a saved scenario must still read as one.
             let text = String::from_utf8_lossy(content);
-            if let Err(error) = crate::scenario::Scenario::parse(&text) {
+            if let Err(error) = crate::target::ALL
+                .of_scenario(&text)
+                .and_then(|t| t.check(&text))
+            {
                 problems.push(format!("{path} is not a scenario file: {error}"));
             }
         } else {

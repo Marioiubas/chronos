@@ -493,7 +493,9 @@ plans record.
         - [x] P1: a negative control for every check ([EXP-0070](../06-experiments/EXP-0070-negative-controls.md)).
         - [x] `i7` missed a cancelled job assigned again after a restart. Corrected as `computemesh-1.3.0+m2`
           ([ADR-0067](../05-decisions/0067-i7-across-restarts.md)).
-        - [ ] P2 to P5, without asking at each. P6's pull request to IntelligenceOS must be asked for.
+        - [x] P2: one interface for both targets, `rust/src/target/`, and `observation-check`. No output changed.
+        - [ ] The Sandbox drafts (#3, #5) can now be judged against it, with the Phase 3 ADR for Sandbox.
+        - [ ] P3 to P5, without asking at each. P6's pull request to IntelligenceOS must be asked for.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.
   - [ ] A differential campaign against ComputeMesh 1.3.0-rc.4, per the owner's

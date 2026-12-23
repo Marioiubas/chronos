@@ -136,6 +136,10 @@ cancelled job that is assigned again after a coordinator restart; `computemesh-1
 `computemesh-1.3.0` ([ADR-0067](../docs/05-decisions/0067-i7-across-restarts.md),
 [EXP-0070](../docs/06-experiments/EXP-0070-negative-controls.md)).
 
+`src/target/` is the one interface to both models ([ADR-0066](../docs/05-decisions/0066-shared-reliability-infrastructure.md),
+P2): names, pinned sources, the scenario reader, one run, and the reductions `minimize` tries. A new model is one more
+file there and one more entry in `ALL`.
+
 Under `"model": "computemesh-1.3.0-rc.3"` a scenario may also run services (ADR-0053 E4,
 [EXP-0056](../docs/06-experiments/EXP-0056-computemesh-1.3-services-model.md)). The workload entry is
 `{"at":T,"service":{"replicas":R,"max_backoff":S,"health":{"interval":S,"threshold":N,"start_period":S},"run_ticks":N}}`,
@@ -227,6 +231,10 @@ its SHA-256 stay as they are.
 `compare` reads `chronos-observation/1` files that a harness outside Chronos wrote from real runs. It refuses another
 ComputeMesh revision or another scenario, and it gives each property of each run one verdict: `agree`, `reproduced`,
 `discrepancy`, `not_observable`, or `not_exercised`. It exits 1 when there is a discrepancy and 2 for a refused file.
+
+`observation-check FILE` reads an observation as `compare` would, without a prediction, and exits 2 if it is refused. A
+harness can test its output with it. `system.name` must be a real system this build has a model of.
+
 `chronos-observation/2` (ADR-0053 E3) adds each run's `exit_codes`, compared as an `exit-code` property derived from
 the predicted outcomes, and `harness_only` properties, which get `not_modelled`; a comparison with a `/2` file writes
 `chronos-differential/2`, and one of `/1` files alone stays `/1`. `verify-evidence` checks the bundles of either version (E5).

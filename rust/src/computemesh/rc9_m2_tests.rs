@@ -2,10 +2,11 @@
 //! to matter by undoing it, and on rc.9's own scenario files it must agree with `computemesh-1.3.0-rc.9` in everything
 //! both report. `service_tests` breaks s1 to s6 under this name too. Every run is a simulated result.
 
+use super::outcome::outcome;
 use super::scenario::{run, run_rules, CmRun, CmScenario};
 use super::{service_check, ComputeMesh, Note, Rules, Version, HOUSEKEEPING, UNSTARTED_RETRY};
 use crate::core::SimTime;
-use crate::differential::{outcome, ModelRun};
+use crate::differential::ModelRun;
 use crate::network::TraceEvent;
 use crate::scenario::report::{Check, InvariantReport as Report, INVARIANT};
 

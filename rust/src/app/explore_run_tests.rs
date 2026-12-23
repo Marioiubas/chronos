@@ -66,7 +66,8 @@ fn explore_writes_the_same_tables_twice_and_a_bundle_that_verifies() {
     // keep=2: the first two found runs of the crash cell, runs 4 and 5.
     for kept in ["small-r4.json", "small-r5.json"] {
         let text = fs::read_to_string(dir.join("a").join(kept)).unwrap();
-        crate::scenario::Scenario::parse(&text).unwrap();
+        let target = crate::target::ALL.of_scenario(&text).unwrap();
+        target.check(&text).unwrap();
     }
     assert!(!dir.join("a/small-r6.json").exists());
     assert!(!dir.join("a/small-r1.json").exists());

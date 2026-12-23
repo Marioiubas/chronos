@@ -873,6 +873,24 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 Ok(())
             })
         }
+        // ADR-0066 P2, Rust only: whether a harness's observation file is one compare can read; exit 2 if not.
+        "observation-check" => {
+            let [file] = options else {
+                return Err(Error::Argument(
+                    "The observation-check command needs an observation file".into(),
+                ));
+            };
+            let file = file.clone();
+            Box::new(
+                move || match app::differential_run::observation_check(&file) {
+                    Ok(lines) => print(lines),
+                    Err(e) => {
+                        eprintln!("{e}");
+                        std::process::exit(2);
+                    }
+                },
+            )
+        }
         "envelope" => {
             let (positional, keyed) = split_keyed(options, &["bind"])?;
             let [path, out] = positional.as_slice() else {

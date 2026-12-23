@@ -5,6 +5,7 @@ use super::report::{classify, Rule, RULES, UNCLASSIFIED};
 use super::*;
 use crate::consensus::Raft;
 use crate::network::TraceEvent;
+use crate::target;
 
 /// One example of each message template, as `consensus::invariants` words it, with the rule it must match.
 const EXAMPLES: [(&str, &str); 40] = [
@@ -190,8 +191,8 @@ fn a_scenario_file_stands_for_a_one_run_plan() {
 }
 
 fn refused(text: &str) -> String {
-    match Scenario::parse(text) {
-        Ok(_) => panic!("accepted {text}"),
+    match target::ALL.of_scenario(text).and_then(|t| t.check(text)) {
+        Ok(()) => panic!("accepted {text}"),
         Err(error) => error.to_string(),
     }
 }
@@ -252,21 +253,19 @@ fn a_scenario_file_refuses_anything_else() {
 
 #[test]
 fn a_scenario_file_is_read_by_its_model_reader() {
-    assert!(matches!(Scenario::parse(GOOD).unwrap(), Scenario::Raft(_)));
+    let target_of = |text: &str| target::ALL.of_scenario(text).unwrap().name();
+    assert_eq!(target_of(GOOD), "raft");
     let mesh = r#"{"schema":"chronos-scenario/1","name":"mesh","model":"computemesh-1.2.1","scenario":"x","seed":1,"conditions":{"jitter":0,"loss":0},"workload":[{"at":5,"submit":{"tasks":2}}]}"#;
-    let read = Scenario::parse(mesh).unwrap();
-    assert!(matches!(read, Scenario::ComputeMesh(_)));
-    assert_eq!(read.model(), "computemesh-1.2.1");
+    assert_eq!(target_of(mesh), "computemesh");
+    target::ALL.of_scenario(mesh).unwrap().check(mesh).unwrap();
     let message =
         ScenarioFile::parse(&GOOD.replace(r#""model":"raft""#, r#""model":"computemesh-1.2.1""#))
             .unwrap_err()
             .to_string();
     assert!(message.contains("has its own reader"), "{message}");
-    let as_raft = Scenario::parse(&mesh.replace(
+    let as_raft = refused(&mesh.replace(
         r#""workload":[{"at":5,"submit":{"tasks":2}}]"#,
         r#""cluster":"nodes=5""#,
-    ))
-    .unwrap_err()
-    .to_string();
+    ));
     assert!(as_raft.contains("cluster must be an object"), "{as_raft}");
 }

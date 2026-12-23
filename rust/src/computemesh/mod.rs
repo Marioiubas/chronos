@@ -16,6 +16,7 @@ pub mod check;
 pub mod connection;
 pub mod coordinator;
 pub mod disk;
+pub mod outcome;
 pub mod restart_check;
 pub mod scenario;
 pub mod scheduler;

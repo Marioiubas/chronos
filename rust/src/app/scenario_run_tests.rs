@@ -3,11 +3,12 @@
 
 use super::run_commands;
 use super::run_file::{Provenance, RunFile};
-use super::scenario_run::{execute, open, run};
+use super::scenario_run::{open, run, Opened};
 use crate::evidence::json::Json;
 use crate::evidence::verify::verify;
 use crate::network::trace_format;
 use crate::provenance;
+use crate::target::Outputs;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -32,6 +33,10 @@ fn write(dir: &Path, name: &str, text: &str) -> String {
 const PREVOTE: &str = r#"{"schema":"chronos-scenario/1","name":"prevote-lossy","model":"raft","scenario":"raft-prevote","seed":7,"conditions":{"jitter":2,"loss":50},"cluster":"nodes=5 timeout=20-40 heartbeat=12"}"#;
 /// A run of EXP-0042 that loses a leadership by design: a server whose vote was not yet synced votes again.
 const POWER: &str = r#"{"schema":"chronos-scenario/1","name":"power-later-torn","model":"raft","scenario":"power-loss-election","seed":188,"conditions":{"jitter":1,"loss":0},"cluster":"nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=later torn=on"}"#;
+
+fn execute(opened: &Opened, provenance: &Provenance) -> crate::error::Result<Outputs> {
+    opened.scenario.run(provenance)
+}
 
 #[test]
 fn the_same_scenario_gives_the_same_bytes_and_its_run_file_replays() {

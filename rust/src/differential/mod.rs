@@ -5,12 +5,11 @@
 //!
 //! Chronos never starts a ComputeMesh process: observations arrive as files, and are read strictly.
 
-use crate::computemesh::{ComputeMesh, Note, Status};
 use crate::error::{argument, Result};
 use crate::evidence::Json;
 use crate::experiment::ResultTable;
-use crate::network::TraceEvent;
 use crate::scenario::report::InvariantReport;
+use crate::target::{self, Target, Targets};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const PREDICTION: &str = "chronos-prediction/1";
@@ -22,9 +21,11 @@ pub const DIFFERENTIAL: &str = "chronos-differential/1";
 pub const DIFFERENTIAL_2: &str = "chronos-differential/2";
 /// What a prediction is (ADR-0045 §3).
 pub const PREDICTED_CLASS: &str = "simulated result";
-/// What an observation is (ADR-0052 §6): a local run of ComputeMesh is an implementation test, never a production
-/// observation.
-pub const OBSERVED_CLASS: &str = "implementation test (ComputeMesh, local host)";
+/// What an observation is (ADR-0052 §6): a local run of a real system is an implementation test of it, never a
+/// production observation.
+pub fn observed_class(system: &dyn Target) -> String {
+    format!("implementation test ({}, local host)", system.title())
+}
 /// A hand-written observation for tests and examples (ADR-0052 §8, D1): it was never a real run, and it says so.
 pub const FIXTURE_CLASS: &str = "fixture (hand-written, no real run)";
 pub const COMPARED_CLASS: &str = "comparison of a simulated result with an implementation test";
@@ -63,57 +64,36 @@ pub const VERDICTS_2: [&str; 6] = [
     NOT_MODELLED,
 ];
 
+/// Each report's limitations are written for the system it is about.
+const TITLE: &str = "{title}";
+
+fn limitations<'a>(lines: impl Iterator<Item = &'a &'static str>, title: &str) -> Json {
+    Json::Array(lines.map(|l| Json::str(l.replace(TITLE, title))).collect())
+}
+
 pub const PREDICTION_LIMITATIONS: [&str; 4] = [
     "A prediction is the set of what finite seeded runs of a model produced: simulated results, not a proof and not \
      a measurement.",
     "The sweep varies the seed only; the scenario's own jitter and loss apply to every run.",
     "The outcome is the final status of each task as a client would list it, rebuilt from the trace's notes.",
-    "The model is a reading of ComputeMesh's source at the named revision, not its code (ADR-0047).",
+    "The model is a reading of {title}'s source at the named revision, not its code (ADR-0047).",
 ];
 
 pub const DIFFERENTIAL_LIMITATIONS: [&str; 4] = [
     "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
-    "Observed runs are implementation tests of ComputeMesh on one host, not production observations or benchmarks.",
+    "Observed runs are implementation tests of {title} on one host, not production observations or benchmarks.",
     "A property the harness could not see is not_observable, never a pass.",
     "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or \
-     a real defect; it is not by itself a finding about ComputeMesh.",
+     a real defect; it is not by itself a finding about {title}.",
 ];
 
 /// `chronos-differential/2` adds these to [`DIFFERENTIAL_LIMITATIONS`].
 pub const DIFFERENTIAL_2_LIMITATIONS: [&str; 2] = [
-    "A not_modelled verdict compares a harness-only property with ComputeMesh's documentation, not with the model: \
+    "A not_modelled verdict compares a harness-only property with {title}'s documentation, not with the model: \
      the model says nothing about it, and its pass is not agreement.",
     "The predicted exit-code of a job is derived from each predicted outcome as cmesh wait reports it: 0 when every \
      task succeeded, 2 when the job finished otherwise; an outcome with a task pending or running predicts none.",
 ];
-
-/// The exit status `cmesh wait` gives a job whose tasks end in `letters` (ADR-0053 §2): `None` while a task is
-/// pending or running, 0 when every task succeeded, 2 when the job failed or was cancelled. 1 (an error) is never
-/// predicted.
-pub fn exit_code_of(letters: &str) -> Option<i64> {
-    if letters.is_empty() || letters.chars().any(|c| c == 'P' || c == 'R') {
-        None
-    } else if letters.chars().all(|c| c == 'S') {
-        Some(0)
-    } else {
-        Some(2)
-    }
-}
-
-/// The `exit-code` check and the `wait_exit_code` measurement of one model run, from its outcome (ADR-0053 E3 as the
-/// rc.4 to rc.9 predictions have it). They are exercised only when the run has exactly one job, a batch job
-/// (`batch`), and every task of it ended: `cmesh wait` waits on one job, and one still running has no exit code yet.
-pub fn exit_code(outcome: &str, batch: bool) -> (&'static str, Option<i128>) {
-    let mut jobs = outcome.split(' ');
-    let code = match (jobs.next().and_then(|job| job.split_once(':')), jobs.next()) {
-        (Some((_, letters)), None) if batch => exit_code_of(letters),
-        _ => None,
-    };
-    match code {
-        Some(code) => ("pass", Some(code.into())),
-        None => ("not_exercised", None),
-    }
-}
 
 /// A job's letters in an outcome such as `1:SSF 2:CC`.
 fn letters_of(outcome: &str, job: u64) -> Option<&str> {
@@ -121,76 +101,6 @@ fn letters_of(outcome: &str, job: u64) -> Option<&str> {
         let (j, letters) = part.split_once(':')?;
         (j.parse::<u64>().ok()? == job).then_some(letters)
     })
-}
-
-/// The final status of each task, as `JOB:LETTERS` in job order (`none` without jobs), rebuilt from the notes alone:
-/// a start forgets everything but what it restores, a cancel turns a job's unfinished tasks `C` as the client's view
-/// does, and every assignment and outcome sets its task's status.
-pub fn outcome(trace: &[TraceEvent<ComputeMesh>]) -> String {
-    let mut sizes: BTreeMap<u64, usize> = BTreeMap::new();
-    let mut statuses: BTreeMap<(u64, usize), Status> = BTreeMap::new();
-    for event in trace {
-        let TraceEvent::Observed(_, _, note) = event else {
-            continue;
-        };
-        match note {
-            Note::Epoch { .. } => {
-                sizes.clear();
-                statuses.clear();
-            }
-            Note::RestoredJob {
-                job, statuses: s, ..
-            } => {
-                sizes.insert(*job, s.len());
-                for (slot, status) in s.iter().enumerate() {
-                    statuses.insert((*job, slot), *status);
-                }
-            }
-            Note::Submitted { job, tasks, .. } => {
-                sizes.insert(*job, *tasks as usize);
-            }
-            Note::Cancelled { job } => {
-                let n = sizes.get(job).copied().unwrap_or(0);
-                for slot in 0..n {
-                    let status = statuses.entry((*job, slot)).or_insert(Status::Pending);
-                    if matches!(status, Status::Pending | Status::Running) {
-                        *status = Status::Cancelled;
-                    }
-                }
-            }
-            Note::Assigned { job, slot, .. } => {
-                statuses.insert((*job, *slot), Status::Running);
-            }
-            Note::Completed {
-                job, slot, status, ..
-            }
-            | Note::Lost {
-                job, slot, status, ..
-            } => {
-                statuses.insert((*job, *slot), *status);
-            }
-            _ => {}
-        }
-    }
-    if sizes.is_empty() {
-        return "none".into();
-    }
-    sizes
-        .iter()
-        .map(|(job, n)| {
-            let letters: String = (0..*n)
-                .map(|slot| {
-                    statuses
-                        .get(&(*job, slot))
-                        .copied()
-                        .unwrap_or(Status::Pending)
-                        .letter()
-                })
-                .collect();
-            format!("{job}:{letters}")
-        })
-        .collect::<Vec<_>>()
-        .join(" ")
 }
 
 /// One model run of a sweep.
@@ -530,19 +440,18 @@ impl Prediction {
             ("measurements", measurements_json(&self.measurements)),
             (
                 "limitations",
-                Json::Array(
-                    PREDICTION_LIMITATIONS
-                        .iter()
-                        .map(|s| {
-                            if self.swept.is_some()
-                                && s.starts_with("The sweep varies the seed only")
-                            {
-                                Json::str(SWEPT_LIMITATION)
-                            } else {
-                                Json::str(*s)
-                            }
-                        })
-                        .collect(),
+                limitations(
+                    PREDICTION_LIMITATIONS.iter().map(|s| {
+                        if self.swept.is_some() && s.starts_with("The sweep varies the seed only") {
+                            &SWEPT_LIMITATION
+                        } else {
+                            s
+                        }
+                    }),
+                    // A prediction is only made from the scenario of a target, so its model has one.
+                    target::ALL
+                        .of_model(&self.model)
+                        .map_or(self.model.as_str(), |t| t.title()),
                 ),
             ),
         ])
@@ -916,8 +825,8 @@ pub struct HarnessOnly {
 pub struct Observation {
     /// 1 or 2: the schema the file named.
     pub version: u8,
-    /// [`OBSERVED_CLASS`] or [`FIXTURE_CLASS`].
-    pub evidence_class: &'static str,
+    /// [`observed_class`] of the system, or [`FIXTURE_CLASS`].
+    pub evidence_class: String,
     pub name: String,
     pub system: String,
     pub system_revision: String,
@@ -934,7 +843,13 @@ pub struct Observation {
 }
 
 impl Observation {
+    /// Reads an observation of a real system this build has a model of.
     pub fn parse(text: &str) -> Result<Observation> {
+        Observation::parse_among(text, target::ALL)
+    }
+
+    /// Reads an observation of one of these targets.
+    pub fn parse_among(text: &str, targets: Targets) -> Result<Observation> {
         let json = Json::parse(text)?;
         let top = Fields::of(
             &json,
@@ -962,23 +877,28 @@ impl Observation {
                 ))
             }
         };
-        let evidence_class = match top.get("evidence_class")?.as_str() {
-            Some(OBSERVED_CLASS) => OBSERVED_CLASS,
-            Some(FIXTURE_CLASS) => FIXTURE_CLASS,
-            _ => {
-                return argument(format!(
-                    "an observation's evidence_class is {OBSERVED_CLASS:?} or {FIXTURE_CLASS:?}"
-                ))
-            }
+        let system = Fields::of(top.get("system")?, "system", &["name", "revision"])?;
+        let system_name = system.string("name")?;
+        let Some(observed) = targets.observed(&system_name) else {
+            let known: Vec<&str> = targets.observable().map(|t| t.name()).collect();
+            return argument(format!(
+                "system.name must be {}, not {system_name}",
+                known.join(" or ")
+            ));
         };
+        let evidence_class = top.string("evidence_class")?;
+        let class = observed_class(observed);
+        if evidence_class != class && evidence_class != FIXTURE_CLASS {
+            return argument(format!(
+                "an observation's evidence_class is {class:?} or {FIXTURE_CLASS:?}"
+            ));
+        }
         let name = top.string("name")?;
         if !ident(&name) {
             return argument(format!(
                 "The observation's name {name:?} is not a plain identifier"
             ));
         }
-        let system = Fields::of(top.get("system")?, "system", &["name", "revision"])?;
-        system.konst("name", "computemesh")?;
         let system_revision = system.string("revision")?;
         if !hex(&system_revision, 40) {
             return argument("system.revision is not a 40-hex revision");
@@ -1078,6 +998,12 @@ impl Observation {
                 let Json::Object(codes) = f.get("exit_codes")? else {
                     return argument(format!("Run {run}'s exit_codes are not an object"));
                 };
+                if !codes.is_empty() && observed.exit_code_of().is_none() {
+                    return argument(format!(
+                        "Run {run} has exit_codes, but no exit code of {} is modelled",
+                        observed.title()
+                    ));
+                }
                 for (job, code) in codes {
                     let job = match job.parse::<u64>() {
                         Ok(j) if j > 0 && j.to_string() == *job => j,
@@ -1144,7 +1070,7 @@ impl Observation {
             version,
             evidence_class,
             name,
-            system: "computemesh".into(),
+            system: system_name,
             system_revision,
             harness: harness.string("name")?,
             harness_revision: harness.string("revision")?,
@@ -1188,12 +1114,35 @@ pub fn property_verdict(predicted: &PredictedProperty, observed: &str) -> &'stat
 pub struct Differential {
     /// 2 when any observation compared was `/2`, else 1: the report's schema.
     pub version: u8,
+    /// The system compared, as sentences name it.
+    pub title: &'static str,
     pub verdicts: Vec<Verdict>,
 }
 
 /// Compares, after refusing what cannot be compared: a different revision or scenario, a property or measurement the
 /// prediction does not know, or two observations with one name.
 pub fn compare(prediction: &Prediction, observations: &[Observation]) -> Result<Differential> {
+    compare_among(prediction, observations, target::ALL)
+}
+
+/// The real system a prediction is about.
+pub fn predicted_system(prediction: &Prediction, targets: Targets) -> Result<&'static dyn Target> {
+    match targets.of_model(&prediction.model) {
+        Some(system) if system.observable() => Ok(system),
+        _ => argument(format!(
+            "The prediction's model {} is no model of a real system this build knows",
+            prediction.model
+        )),
+    }
+}
+
+/// [`compare`] for the systems of these targets.
+pub fn compare_among(
+    prediction: &Prediction,
+    observations: &[Observation],
+    targets: Targets,
+) -> Result<Differential> {
+    let system = predicted_system(prediction, targets)?;
     let mut names = BTreeSet::new();
     let measured: BTreeMap<&str, (i128, i128)> = prediction
         .measurements
@@ -1205,10 +1154,18 @@ pub fn compare(prediction: &Prediction, observations: &[Observation]) -> Result<
         if !names.insert(observation.name.as_str()) {
             return argument(format!("Two observations are named {}", observation.name));
         }
+        if observation.system != system.name() {
+            return argument(format!(
+                "The observation {} ran {}, but the prediction models {}",
+                observation.name,
+                observation.system,
+                system.name()
+            ));
+        }
         if observation.system_revision != prediction.system_revision {
             return argument(format!(
-                "The observation {} ran ComputeMesh {}, but the prediction models {}: a different revision needs its own model (ADR-0052 §2)",
-                observation.name, observation.system_revision, prediction.system_revision
+                "The observation {} ran {} {}, but the prediction models {}: a different revision needs its own model (ADR-0052 §2)",
+                observation.name, system.title(), observation.system_revision, prediction.system_revision
             ));
         }
         if observation.scenario_sha256 != prediction.scenario_sha256 {
@@ -1294,6 +1251,7 @@ pub fn compare(prediction: &Prediction, observations: &[Observation]) -> Result<
                     property_verdict(p, observed),
                 );
             }
+            let exit_code_of = |letters| system.exit_code_of().and_then(|code| code(letters));
             for (job, code) in &run.exit_codes {
                 if !prediction
                     .outcomes
@@ -1366,7 +1324,11 @@ pub fn compare(prediction: &Prediction, observations: &[Observation]) -> Result<
         }
     }
     let version = observations.iter().map(|o| o.version).max().unwrap_or(1);
-    Ok(Differential { version, verdicts })
+    Ok(Differential {
+        version,
+        title: system.title(),
+        verdicts,
+    })
 }
 
 impl Differential {
@@ -1473,7 +1435,7 @@ impl Differential {
                                 ("name", Json::str(&o.name)),
                                 ("file", Json::str(file)),
                                 ("sha256", Json::str(sha)),
-                                ("evidence_class", Json::str(o.evidence_class)),
+                                ("evidence_class", Json::str(&o.evidence_class)),
                                 ("harness", Json::str(&o.harness)),
                                 ("harness_revision", Json::str(&o.harness_revision)),
                                 ("time_mapping", Json::str(&o.time_mapping)),
@@ -1518,13 +1480,7 @@ impl Differential {
         let extra: &[&str] = if v2 { &DIFFERENTIAL_2_LIMITATIONS } else { &[] };
         fields.push((
             "limitations",
-            Json::Array(
-                DIFFERENTIAL_LIMITATIONS
-                    .iter()
-                    .chain(extra)
-                    .map(|s| Json::str(*s))
-                    .collect(),
-            ),
+            limitations(DIFFERENTIAL_LIMITATIONS.iter().chain(extra), self.title),
         ));
         Json::Object(
             fields

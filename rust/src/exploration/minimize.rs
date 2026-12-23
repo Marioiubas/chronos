@@ -2,6 +2,7 @@
 //! is tested by a caller-supplied run, so this module never runs a simulation itself.
 
 use crate::evidence::Json;
+use crate::target::Target;
 
 /// The default number of candidate runs.
 pub const BUDGET: usize = 2_000;
@@ -26,20 +27,24 @@ pub struct Minimized {
     pub budget_spent: bool,
 }
 
-struct Search<'a, F: FnMut(&Json) -> Result<usize, String>> {
-    current: Json,
-    test: &'a mut F,
+/// Tests a candidate: the target check's violations in its run, or an error for one the reader refuses.
+type Test<'a> = dyn FnMut(&Json) -> Result<usize, String> + 'a;
+
+/// A search for a smaller scenario. A target's reductions use it to try candidates.
+pub struct Search<'a> {
+    pub current: Json,
+    test: &'a mut Test<'a>,
     steps: Vec<Step>,
     budget: usize,
 }
 
-impl<F: FnMut(&Json) -> Result<usize, String>> Search<'_, F> {
+impl Search<'_> {
     fn out_of_budget(&self) -> bool {
         self.steps.len() >= self.budget
     }
 
     /// Tests a candidate; keeps it when the target still fails.
-    fn try_candidate(&mut self, pass: &'static str, change: String, candidate: Json) -> bool {
+    pub fn try_candidate(&mut self, pass: &'static str, change: String, candidate: Json) -> bool {
         if self.out_of_budget() || candidate == self.current {
             return false;
         }
@@ -64,7 +69,7 @@ impl<F: FnMut(&Json) -> Result<usize, String>> Search<'_, F> {
     }
 
     /// Lowers the whole number at `path` towards `lo`: the bound, then half, then one less, until none is kept.
-    fn shrink(&mut self, pass: &'static str, path: &[Key], lo: i128) -> bool {
+    pub fn shrink(&mut self, pass: &'static str, path: &[Key], lo: i128) -> bool {
         let mut any = false;
         loop {
             let Some(x) = get(&self.current, path).and_then(Json::as_int) else {
@@ -92,7 +97,7 @@ impl<F: FnMut(&Json) -> Result<usize, String>> Search<'_, F> {
     }
 
     /// Removes each element of the array at `key`, in turn.
-    fn remove_each(&mut self, pass: &'static str, key: &str) -> bool {
+    pub fn remove_each(&mut self, pass: &'static str, key: &str) -> bool {
         let mut any = false;
         let mut i = 0;
         loop {
@@ -123,7 +128,7 @@ pub enum Key {
     Index(usize),
 }
 
-fn k(name: &str) -> Key {
+pub fn k(name: &str) -> Key {
     Key::Field(name.to_string())
 }
 
@@ -154,14 +159,14 @@ fn get<'a>(json: &'a Json, path: &[Key]) -> Option<&'a Json> {
     Some(node)
 }
 
-fn field_mut<'a>(json: &'a mut Json, key: &str) -> Option<&'a mut Json> {
+pub fn field_mut<'a>(json: &'a mut Json, key: &str) -> Option<&'a mut Json> {
     match json {
         Json::Object(fields) => fields.iter_mut().find(|(k, _)| k == key).map(|(_, v)| v),
         _ => None,
     }
 }
 
-fn set(json: &mut Json, path: &[Key], value: Json) -> bool {
+pub fn set(json: &mut Json, path: &[Key], value: Json) -> bool {
     let Some((last, parents)) = path.split_last() else {
         return false;
     };
@@ -197,33 +202,14 @@ fn set(json: &mut Json, path: &[Key], value: Json) -> bool {
     }
 }
 
-fn len(json: &Json, key: &str) -> usize {
+pub fn len(json: &Json, key: &str) -> usize {
     json.get(key)
         .and_then(Json::as_array)
         .map_or(0, <[Json]>::len)
 }
 
-/// Gives a ComputeMesh scenario an explicit horizon and worker count, so that both can be reduced.
-fn explicit(mut json: Json) -> Json {
-    if json.get("horizon").is_none() {
-        set(
-            &mut json,
-            &[k("horizon")],
-            Json::int(crate::computemesh::scenario::DEFAULT_HORIZON),
-        );
-    }
-    if json.get("cluster").is_none() {
-        set(&mut json, &[k("cluster")], Json::Object(Vec::new()));
-    }
-    if json.get("cluster").and_then(|c| c.get("workers")).is_none() {
-        let workers = crate::computemesh::Config::default().workers;
-        set(&mut json, &[k("cluster"), k("workers")], Json::int(workers));
-    }
-    json
-}
-
 /// The last tick any fault or workload entry names.
-fn last_event(json: &Json) -> i128 {
+pub fn last_event(json: &Json) -> i128 {
     ["faults", "workload"]
         .iter()
         .flat_map(|key| json.get(key).and_then(Json::as_array).unwrap_or(&[]).iter())
@@ -232,31 +218,20 @@ fn last_event(json: &Json) -> i128 {
         .unwrap_or(0)
 }
 
-/// Shrinks `scenario` (a whole `chronos-scenario/1` object) while `test` reports violations of the target. `test`
-/// returns the target's violations in a candidate's run, or an error for a candidate the reader refuses.
-pub fn minimize<F>(scenario: Json, budget: usize, mut test: F) -> Minimized
+/// Shrinks `scenario` (a whole `chronos-scenario/1` object) with the target's reductions while `test` reports
+/// violations of the check that must keep failing. `test` returns their number in a candidate's run, or an error for a
+/// candidate the reader refuses.
+pub fn minimize<F>(target: &dyn Target, scenario: Json, budget: usize, mut test: F) -> Minimized
 where
     F: FnMut(&Json) -> Result<usize, String>,
 {
-    let raft = scenario.get("model").and_then(Json::as_str) == Some("raft");
-    let start = if raft { scenario } else { explicit(scenario) };
     let mut search = Search {
-        current: start,
+        current: target.explicit(scenario),
         test: &mut test,
         steps: Vec::new(),
         budget,
     };
-    loop {
-        let mut changed = false;
-        if raft {
-            changed |= raft_round(&mut search);
-        } else {
-            changed |= mesh_round(&mut search);
-        }
-        if !changed || search.out_of_budget() {
-            break;
-        }
-    }
+    while target.reduce(&mut search) && !search.out_of_budget() {}
     let budget_spent = search.out_of_budget();
     Minimized {
         scenario: search.current,
@@ -265,107 +240,8 @@ where
     }
 }
 
-fn mesh_round<F: FnMut(&Json) -> Result<usize, String>>(s: &mut Search<'_, F>) -> bool {
-    let mut changed = s.remove_each("fewer-faults", "faults");
-    changed |= s.remove_each("fewer-work", "workload");
-    for i in 0..len(&s.current, "faults") {
-        changed |= s.shrink("earlier-faults", &[k("faults"), Key::Index(i), k("at")], 0);
-    }
-    for i in 0..len(&s.current, "workload") {
-        changed |= s.shrink(
-            "fewer-tasks",
-            &[k("workload"), Key::Index(i), k("submit"), k("tasks")],
-            1,
-        );
-    }
-    let floor = last_event(&s.current) + 1;
-    changed |= s.shrink("shorter-horizon", &[k("horizon")], floor);
-    changed |= s.shrink("fewer-workers", &[k("cluster"), k("workers")], 1);
-    changed |= s.shrink("calmer-network", &[k("conditions"), k("loss")], 0);
-    changed |= s.shrink("calmer-network", &[k("conditions"), k("jitter")], 0);
-    changed
-}
-
-fn raft_round<F: FnMut(&Json) -> Result<usize, String>>(s: &mut Search<'_, F>) -> bool {
-    let mut changed = s.shrink("calmer-network", &[k("conditions"), k("loss")], 0);
-    changed |= s.shrink("calmer-network", &[k("conditions"), k("jitter")], 0);
-    if s.current
-        .get("conditions")
-        .and_then(|c| c.get("drift"))
-        .is_some()
-    {
-        let mut candidate = s.current.clone();
-        if let Some(Json::Object(fields)) = field_mut(&mut candidate, "conditions") {
-            fields.retain(|(k, _)| k != "drift");
-        }
-        if s.try_candidate(
-            "calmer-network",
-            "remove conditions.drift".into(),
-            candidate,
-        ) {
-            changed = true;
-        } else {
-            changed |= s.shrink("calmer-network", &[k("conditions"), k("drift")], 0);
-        }
-    }
-    // The cluster line: drop each token, then lower each whole-number value.
-    let mut i = 0;
-    loop {
-        let tokens = cluster_tokens(&s.current);
-        if i >= tokens.len() {
-            break;
-        }
-        let mut rest = tokens.clone();
-        let removed = rest.remove(i);
-        let mut candidate = s.current.clone();
-        set(&mut candidate, &[k("cluster")], Json::str(rest.join(" ")));
-        if s.try_candidate(
-            "fewer-options",
-            format!("remove cluster token {removed}"),
-            candidate,
-        ) {
-            changed = true;
-        } else {
-            i += 1;
-        }
-    }
-    for i in 0..cluster_tokens(&s.current).len() {
-        loop {
-            let tokens = cluster_tokens(&s.current);
-            let Some((key, value)) = tokens[i].split_once('=') else {
-                break;
-            };
-            let Ok(x) = value.parse::<i128>() else {
-                break;
-            };
-            let mut tries = vec![1, x / 2, x - 1];
-            tries.retain(|&v| v >= 1 && v < x);
-            tries.dedup();
-            let mut kept = false;
-            for v in tries {
-                let mut next = tokens.clone();
-                next[i] = format!("{key}={v}");
-                let mut candidate = s.current.clone();
-                set(&mut candidate, &[k("cluster")], Json::str(next.join(" ")));
-                if s.try_candidate(
-                    "smaller-values",
-                    format!("cluster {key}={x} -> {v}"),
-                    candidate,
-                ) {
-                    kept = true;
-                    changed = true;
-                    break;
-                }
-            }
-            if !kept {
-                break;
-            }
-        }
-    }
-    changed
-}
-
-fn cluster_tokens(json: &Json) -> Vec<String> {
+/// The options of a Raft scenario's cluster line.
+pub fn cluster_tokens(json: &Json) -> Vec<String> {
     json.get("cluster")
         .and_then(Json::as_str)
         .unwrap_or("")
