@@ -31,8 +31,9 @@ P1 to P5 follow one another without asking, **stopping if P1 finds a wrong check
   `contracts/`. It is not merged before it has a consumer, and then only by the owner. A change to what `campaign` reads must
   be made there too.
 - **C1-1 is fixed in ComputeMesh** by its maintainer, [`c5da8ee`](https://github.com/Marioiubas/computemesh/commit/c5da8ee670f34694161bb7f391c5d18aa6f0e460), not released yet. Draft
-  computemesh#42 is superseded and conflicts with `main`, which now has its tests. It waits only for the owner to close it.
-- **Next:** the Phase 3 ADR for CodeProof.
+  computemesh#42 is superseded and conflicts with `main`, which now has its tests. It was closed without merging on 2026-12-23.
+- **Phase 3:** [ADR-0069](../05-decisions/0069-codeproof-log-campaign.md) proposes a campaign on CodeProof's transparency log. It
+  waits for the owner. **Build nothing before that**, and publish nothing about trials T1 to T4: CodeProof is a public repository.
 - New checks need a control in `computemesh/control_tests.rs` or `consensus/tests/controls.rs`; a test counts them.
 
 Chronos draft PRs #3 and #5 (Sandbox models with their own formats) are left alone until the Phase 3 ADR for Sandbox.

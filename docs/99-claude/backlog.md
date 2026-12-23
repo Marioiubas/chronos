@@ -487,7 +487,7 @@ plans record.
           tests and the CodeProof rule. 1.4.0 and batch jobs are affected too.
         - [x] The maintainer changed the code: [`c5da8ee`](https://github.com/Marioiubas/computemesh/commit/c5da8ee670f34694161bb7f391c5d18aa6f0e460) on ComputeMesh's `main`, after 1.4.0 and not
           released yet. #42's three tests pass on it, unchanged.
-        - [ ] For the owner: close #42 without merging. `main` has its tests.
+        - [x] #42 closed without merging (2026-12-23, on the owner's word). `main` has its tests.
         - [ ] Once a ComputeMesh release has the fix: a new model version, so that corpus entry C1-1 gets a fixed side.
       - [ ] Ask ComputeMesh's maintainer whether `restarts` may count a failed start that the
         coordinator never heard of (`s3c-restart-bound`).
@@ -508,7 +508,10 @@ plans record.
         - [x] P6, the campaign file ([EXP-0073](../06-experiments/EXP-0073-campaign-file.md)).
         - [x] `chronos-campaign/1` proposed as draft [IntelligenceOS#17](https://github.com/Marioiubas/intelligenceos/pull/17), "no consumer yet".
         - [ ] For the owner: what reads a campaign first? Until then the proposal is not merged.
-        - [ ] Phase 3: an ADR for the first campaign, CodeProof.
+        - [x] Phase 3: an ADR for the first campaign, CodeProof, is drafted
+          ([ADR-0069](../05-decisions/0069-codeproof-log-campaign.md), proposed).
+        - [ ] For the owner: accept or change ADR-0069, and decide how trials T1 to T4 reach CodeProof's maintainer.
+        - [ ] After CodeProof 1.0.0: a second ADR for evidence freshness and the gate.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.
   - [ ] A differential campaign against ComputeMesh 1.3.0-rc.4, per the owner's

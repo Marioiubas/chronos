@@ -140,6 +140,8 @@ tags: [chronos]
     done: `campaign` compares all runs of a `chronos-campaign/1` file at once
     ([EXP-0073](../06-experiments/EXP-0073-campaign-file.md)). It is proposed to IntelligenceOS as draft
     [IntelligenceOS#17](https://github.com/Marioiubas/intelligenceos/pull/17), with no consumer yet.
+  - Phase 3, campaigns for other repositories: the first, on CodeProof's transparency log, is proposed in
+    [ADR-0069](../05-decisions/0069-codeproof-log-campaign.md). Nothing is built.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,
