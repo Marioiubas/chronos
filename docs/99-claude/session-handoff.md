@@ -21,10 +21,11 @@ P1 to P5 follow one another without asking, **stopping if P1 finds a wrong check
 - **P2:** a new model goes in `rust/src/target/` and its list `ALL`. No command may match on a model's name.
 - **P3:** `minimize passes=2` is `rust/src/target/components.rs`. The first set of reductions never changes.
 - **P4:** `explore` reads `chronos-space/2`. The generator is `rust/src/exploration/generate.rs`, the events and states
-  are `rust/src/target/strikes.rs`. It found an error in check `s5`, not fixed: it needs a new model version.
+  are `rust/src/target/strikes.rs`. It found an error in check `s5`, corrected as
+  `computemesh-1.3.0+m3` ([ADR-0068](../05-decisions/0068-s5-counts-the-first-report.md)). Use that name for new scenarios.
 - **P5:** `rust/corpus/` has the four confirmed findings, and `corpus-check rust/corpus` reruns them. A new confirmed
   finding gets an entry. The test in `rust/src/app/corpus_run_tests.rs` counts them.
-- **Next:** the owner decides on correcting `s5`, then P6. P6's pull request to IntelligenceOS must be asked for.
+- **Next:** P6 on this branch. P6's pull request to IntelligenceOS must be asked for.
 - New checks need a control in `computemesh/control_tests.rs` or `consensus/tests/controls.rs`; a test counts them.
 
 Chronos draft PRs #3 and #5 (Sandbox models with their own formats) are left alone until the Phase 3 ADR for Sandbox.

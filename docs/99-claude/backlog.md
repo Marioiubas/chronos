@@ -497,7 +497,8 @@ plans record.
         - [ ] The Sandbox drafts (#3, #5) can now be judged against it, with the Phase 3 ADR for Sandbox.
         - [x] P3: `minimize passes=2` ([EXP-0071](../06-experiments/EXP-0071-minimize-by-component.md)).
         - [x] P4: `chronos-space/2` and coverage ([EXP-0072](../06-experiments/EXP-0072-generated-schedules.md)).
-        - [ ] For the owner: `s5` misjudges a replica that ends in the tick it starts. Fix it in a new model version?
+        - [x] `s5` misjudged a replica that ends in the tick it starts. Corrected as `computemesh-1.3.0+m3`
+          ([ADR-0068](../05-decisions/0068-s5-counts-the-first-report.md)).
         - [ ] For ComputeMesh's maintainer: may `restarts` also count a failed start that the coordinator heard of and
           did not save before it restarted?
         - [x] P5: `rust/corpus/` and `corpus-check`.

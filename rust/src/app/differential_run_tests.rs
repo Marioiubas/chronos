@@ -1003,6 +1003,10 @@ fn every_computemesh_pin_is_kept_and_distinct() {
                 "computemesh-1.3.0+m2",
                 "computemesh@95f7339c7f9099fa372057793c5578b85b93ba39 (1.3.0)",
             ),
+            (
+                "computemesh-1.3.0+m3",
+                "computemesh@95f7339c7f9099fa372057793c5578b85b93ba39 (1.3.0)",
+            ),
         ]
     );
 }

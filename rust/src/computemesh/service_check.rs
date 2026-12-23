@@ -646,7 +646,10 @@ pub fn check(
             .reports
             .iter()
             .copied()
-            .filter(|(at, _)| *at < stop || (unhealthy && *at == stop))
+            .filter(|(at, _)| {
+                let first = rules.s5_counts_first_report && *at == run.start;
+                *at < stop || first || (unhealthy && *at == stop)
+            })
             .collect();
         if seen != expected {
             tally.fail(

@@ -1279,6 +1279,7 @@ fn the_rule_table_is_the_one_the_adrs_record() {
         service_checks_revised: false,
         disk_holds: false,
         i7_across_restarts: false,
+        s5_counts_first_report: false,
     };
     let rc3 = Rules {
         services: Some(Reading::Endpoints),
@@ -1339,11 +1340,14 @@ fn the_rule_table_is_the_one_the_adrs_record() {
         ..rc9_m2
     };
     assert_eq!(r(Version::V1_3_0), v130);
-    assert_eq!(
-        r(Version::V1_3_0M2),
-        Rules {
-            i7_across_restarts: true,
-            ..v130
-        }
-    );
+    let v130_m2 = Rules {
+        i7_across_restarts: true,
+        ..v130
+    };
+    assert_eq!(r(Version::V1_3_0M2), v130_m2);
+    let v130_m3 = Rules {
+        s5_counts_first_report: true,
+        ..v130_m2
+    };
+    assert_eq!(r(Version::V1_3_0M3), v130_m3);
 }

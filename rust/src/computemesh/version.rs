@@ -29,6 +29,8 @@ pub const MODEL_1_3_0: &str = "computemesh-1.3.0";
 /// Model revision 2 of the 1.3.0 reading (ADR-0067): i7 remembers cancels across a coordinator restart. Its source is
 /// 1.3.0's; `computemesh-1.3.0` stays as it was.
 pub const MODEL_1_3_0_M2: &str = "computemesh-1.3.0+m2";
+/// Model revision 3 of the 1.3.0 reading (ADR-0068): s5 counts the report of a replica that ends in the tick it starts.
+pub const MODEL_1_3_0_M3: &str = "computemesh-1.3.0+m3";
 
 /// Which ComputeMesh revision a scenario is read against (ADR-0053 E1, ADR-0063).
 ///
@@ -61,6 +63,8 @@ pub enum Version {
     V1_3_0,
     /// Model revision 2 of 1.3.0 (ADR-0067): the same target and the same traces, i7 judged across restarts.
     V1_3_0M2,
+    /// Model revision 3 of 1.3.0 (ADR-0068): the same target and the same traces, s5 right for a run of no length.
+    V1_3_0M3,
 }
 
 /// What of a service the model reads, which also decides how its runs are worded in a trace. The two readings were
@@ -124,6 +128,10 @@ pub struct Rules {
     /// i7 also covers a job restored as cancelled. Without it, i7 forgets every cancel when the coordinator restarts and
     /// misses a later assignment: an error of all the earlier rows, kept because predictions name them (EXP-0070).
     pub i7_across_restarts: bool,
+    /// s5 counts the report a replica makes at its start even when it ends in that tick. Without it, s5 expects the
+    /// report and leaves it out, so it fails such a run: an error of the earlier rows, kept as predictions name them
+    /// (EXP-0072).
+    pub s5_counts_first_report: bool,
 }
 
 impl Rules {
@@ -149,6 +157,7 @@ const R1_2_1: Rules = Rules {
     service_checks_revised: false,
     disk_holds: false,
     i7_across_restarts: false,
+    s5_counts_first_report: false,
 };
 const R1_3_0_RC3: Rules = Rules {
     services: Some(Reading::Endpoints),
@@ -201,10 +210,14 @@ const R1_3_0_M2: Rules = Rules {
     i7_across_restarts: true,
     ..R1_3_0
 };
+const R1_3_0_M3: Rules = Rules {
+    s5_counts_first_report: true,
+    ..R1_3_0_M2
+};
 
 impl Version {
     /// Every version, oldest first. None is ever edited or removed once a prediction names it.
-    pub const ALL: [Version; 11] = [
+    pub const ALL: [Version; 12] = [
         Version::V1_2_1,
         Version::V1_3_0Rc3,
         Version::V1_3_0Rc3M2,
@@ -216,6 +229,7 @@ impl Version {
         Version::V1_3_0Rc9M2,
         Version::V1_3_0,
         Version::V1_3_0M2,
+        Version::V1_3_0M3,
     ];
 
     /// The name a scenario file gives as its `model`.
@@ -232,6 +246,7 @@ impl Version {
             Version::V1_3_0Rc9M2 => MODEL_RC9_M2,
             Version::V1_3_0 => MODEL_1_3_0,
             Version::V1_3_0M2 => MODEL_1_3_0_M2,
+            Version::V1_3_0M3 => MODEL_1_3_0_M3,
         }
     }
 
@@ -255,7 +270,7 @@ impl Version {
             Version::V1_3_0Rc9 | Version::V1_3_0Rc9M2 => {
                 "computemesh@e4a7c96a4b9391d2a5e4ded294b9ef702e910cd9 (1.3.0-rc.9)"
             }
-            Version::V1_3_0 | Version::V1_3_0M2 => {
+            Version::V1_3_0 | Version::V1_3_0M2 | Version::V1_3_0M3 => {
                 "computemesh@95f7339c7f9099fa372057793c5578b85b93ba39 (1.3.0)"
             }
         }
@@ -275,6 +290,7 @@ impl Version {
             Version::V1_3_0Rc9M2 => R1_3_0_RC9_M2,
             Version::V1_3_0 => R1_3_0,
             Version::V1_3_0M2 => R1_3_0_M2,
+            Version::V1_3_0M3 => R1_3_0_M3,
         }
     }
 

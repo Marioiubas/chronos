@@ -113,7 +113,7 @@ it is not ComputeMesh's code, and nothing in it was measured on hardware
 ([EXP-0044](../docs/06-experiments/EXP-0044-computemesh-model.md)).
 
 One model runs every ComputeMesh version, `computemesh-1.2.1` and `computemesh-1.3.0-rc.3` (and `+m2`), `-rc.4`,
-`-rc.5`, `-rc.6`, `-rc.7`, `-rc.9` (and `+m2`), and `computemesh-1.3.0` (and `+m2`). `src/computemesh/version.rs` holds the names and the table of rules that differ
+`-rc.5`, `-rc.6`, `-rc.7`, `-rc.9` (and `+m2`), and `computemesh-1.3.0` (and `+m2`, `+m3`). `src/computemesh/version.rs` holds the names and the table of rules that differ
 ([ADR-0063](../docs/05-decisions/0063-one-computemesh-services-model.md)). `tests/baseline.rs` checks that 718 recorded
 outputs stay the same; a row that fails is never re-recorded
 ([EXP-0066](../docs/06-experiments/EXP-0066-one-model-same-outputs.md)), and `tests/model_pairs.rs` that rc.3 and rc.4
@@ -134,7 +134,8 @@ Every check has a negative control: a short hand-written trace that makes it fai
 `src/consensus/tests/controls.rs`). A test fails if a check, or a second place that reports it, has none. `i7` missed a
 cancelled job that is assigned again after a coordinator restart; `computemesh-1.3.0+m2` corrects that and is otherwise
 `computemesh-1.3.0` ([ADR-0067](../docs/05-decisions/0067-i7-across-restarts.md),
-[EXP-0070](../docs/06-experiments/EXP-0070-negative-controls.md)).
+[EXP-0070](../docs/06-experiments/EXP-0070-negative-controls.md)). `s5` failed a replica that ends in the tick it starts;
+`computemesh-1.3.0+m3` corrects that too ([ADR-0068](../docs/05-decisions/0068-s5-counts-the-first-report.md)).
 
 `src/target/` is the one interface to both models ([ADR-0066](../docs/05-decisions/0066-shared-reliability-infrastructure.md),
 P2): names, pinned sources, the scenario reader, one run, and the reductions `minimize` tries. A new model is one more

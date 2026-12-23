@@ -77,7 +77,9 @@ rust/target/release/chronos explore docs/06-experiments/data/exp-0072/spaces/thr
   says the replica runs, so one restart is counted for a start that never happened.
 - **`s5` misjudges a replica that ends in the tick it starts.** It expects the first health report, and leaves out reports
   from the last tick, which here is the same one. All 33 are of this kind. The name `computemesh-1.3.0+m2` keeps the
-  error, because a name's rules do not change; a fix needs a new model version, which is for the owner to decide.
+  error, because a name's rules do not change. **Corrected afterwards** as `computemesh-1.3.0+m3`
+  ([ADR-0068](../05-decisions/0068-s5-counts-the-first-report.md)): the same four samples then lose these 33 failures and
+  nothing else.
 
 **What the coverage table shows.** In `three-kinds`, a coordinator crash struck seven different states. All 56
 failures are the 56 crashes that struck a service already recorded as finished while its stop was not saved. In the

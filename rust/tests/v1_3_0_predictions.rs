@@ -84,15 +84,22 @@ fn the_nineteen_copies_predict_what_rc9_m2_did() {
     assert_eq!(same, 19);
 }
 
-/// ADR-0067: with i7 corrected, all 23 predict what is committed. Only the model's name differs.
+/// ADR-0067 and ADR-0068: with i7 corrected, and with s5 too, all 23 predict what is committed. Only the model's name
+/// differs.
 #[test]
-fn the_corrected_i7_changes_no_prediction() {
-    for (name, now) in predictions("1.3.0-m2", &["model=computemesh-1.3.0+m2"]) {
+fn the_corrected_checks_change_no_prediction() {
+    renames_only("+m2");
+    renames_only("+m3");
+}
+
+fn renames_only(revision: &str) {
+    let model = format!("computemesh-1.3.0{revision}");
+    for (name, now) in predictions(&format!("1.3.0{revision}"), &[&format!("model={model}")]) {
         let file = root()
             .join(COMMITTED)
             .join(format!("{name}-prediction.json"));
         let committed = std::fs::read_to_string(file).unwrap();
-        let renamed = now.replace("\"computemesh-1.3.0+m2\"", "\"computemesh-1.3.0\"");
+        let renamed = now.replace(&format!("\"{model}\""), "\"computemesh-1.3.0\"");
         assert!(now != committed, "{name} names no new model");
         assert!(renamed == committed, "{name} differs in more than the name");
     }

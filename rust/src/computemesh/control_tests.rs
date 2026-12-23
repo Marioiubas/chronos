@@ -687,7 +687,7 @@ fn i7_sees_a_job_restored_as_cancelled_and_assigned_again_only_from_1_3_0_m2_on(
     for version in Version::ALL {
         let failed = failures(&batch_checks_as(&t, None, version));
         let expected: &[&str] = match version {
-            Version::V1_3_0M2 => &["i7-no-requeue-after-cancel"],
+            Version::V1_3_0M2 | Version::V1_3_0M3 => &["i7-no-requeue-after-cancel"],
             _ => &[],
         };
         let ids: Vec<&str> = failed.keys().copied().collect();
@@ -941,6 +941,52 @@ fn service_checks(trace: &Trace, version: Version) -> Vec<Check> {
     };
     let probes = [probe(19, false), probe(29, true)];
     service_check::check(trace, &probes, END, &version.rules()).checks
+}
+
+/// A service stopped in the tick its second replica starts, which reports `starting` once.
+fn stopped_at_its_start() -> Trace {
+    let mut t = service();
+    drop(&mut t, |n| {
+        matches!(
+            n,
+            Note::ReplicaHealth {
+                lease: 2,
+                state: ReplicaState::Ready,
+                ..
+            } | Note::ReplicaReported { lease: 2, .. }
+                | Note::Cancelled { .. }
+        )
+    });
+    drop(&mut t, shows(2));
+    t.truncate(position(&t, ended_as(2)));
+    t.extend([
+        by(COORDINATOR, 31, Note::Cancelled { job: 1 }),
+        by(WORKER, 31, ended(1, 0, 2, "aborted")),
+        by(COORDINATOR, 32, completed(1, 0, 2, 1, Status::Cancelled)),
+        by(COORDINATOR, 32, view(1, &[])),
+    ]);
+    t
+}
+
+/// The names that recorded predictions use fail s5 on such a run; `computemesh-1.3.0+m3` does not (ADR-0068). If the
+/// report is missing, every version fails.
+#[test]
+fn s5_accepts_a_run_that_ends_in_the_tick_it_starts_only_from_1_3_0_m3_on() {
+    let failed = |t: &Trace, version| -> Vec<&'static str> {
+        failures(&service_checks(t, version)).into_keys().collect()
+    };
+    for version in with_service_checks() {
+        let mut t = stopped_at_its_start();
+        let expected: &[&str] = match version {
+            Version::V1_3_0M3 => &[],
+            _ => &["s5-health-kills"],
+        };
+        assert_eq!(failed(&t, version), expected, "{version:?}");
+        drop(&mut t, |n| {
+            matches!(n, Note::ReplicaHealth { lease: 2, .. })
+        });
+        assert_eq!(failed(&t, version), ["s5-health-kills"], "{version:?}");
+    }
 }
 
 /// The versions whose reports carry s1 to s6.
