@@ -3,18 +3,25 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-12-22
+updated: 2026-12-23
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Latest (2026-12-22, ADR-0066 proposed: Phase 2)
+## Latest (2026-12-23, ADR-0066 accepted, P1 done)
 
-[ADR-0066](../05-decisions/0066-shared-reliability-infrastructure.md) proposes the directive's Phase 2 in six milestones.
-**Nothing is built; do not start before the owner accepts it** and answers its four questions. P1 would come first: a
-negative control for every check, because ten of the 15 batch checks can be silenced without a test noticing.
-Chronos draft PRs #3 and #5 (Sandbox models with their own formats) are left alone.
+The owner accepted [ADR-0066](../05-decisions/0066-shared-reliability-infrastructure.md) with its recommended answers:
+P1 to P5 follow one another without asking, **stopping if P1 finds a wrong check**. P1 did
+([EXP-0070](../06-experiments/EXP-0070-negative-controls.md)):
+
+- **Wrong check:** `i7` does not see a job restored as cancelled after a coordinator restart and then assigned again. A
+  test records what it does today (`i7_does_not_see_a_job_restored_as_cancelled_and_assigned_again`).
+- **Waiting for the owner:** may `i7` be corrected in a new model version (suggested: `computemesh-1.3.0+m2`)? Never change
+  it under a name that recorded predictions use. **P2 does not start before the answer.**
+- New checks need a control in `computemesh/control_tests.rs` or `consensus/tests/controls.rs`; a test counts them.
+
+Chronos draft PRs #3 and #5 (Sandbox models with their own formats) are left alone until P2 exists.
 
 ## Earlier (2026-12-22, finding C1-1 reported to ComputeMesh)
 

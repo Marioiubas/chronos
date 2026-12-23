@@ -130,6 +130,11 @@ alone for 5 s, and then it fails
 ([ADR-0065](../docs/05-decisions/0065-computemesh-1.3.0-service-campaign.md)). `tests/v1_3_0_predictions.rs` checks its
 23 committed predictions ([EXP-0068](../docs/06-experiments/EXP-0068-computemesh-1.3.0-predictions.md)).
 
+Every check has a negative control: a short hand-written trace that makes it fail (`src/computemesh/control_tests.rs`,
+`src/consensus/tests/controls.rs`). A test fails if a check, or a second place that reports it, has none. `i7` misses a
+cancelled job that is assigned again after a coordinator restart
+([EXP-0070](../docs/06-experiments/EXP-0070-negative-controls.md)).
+
 Under `"model": "computemesh-1.3.0-rc.3"` a scenario may also run services (ADR-0053 E4,
 [EXP-0056](../docs/06-experiments/EXP-0056-computemesh-1.3-services-model.md)). The workload entry is
 `{"at":T,"service":{"replicas":R,"max_backoff":S,"health":{"interval":S,"threshold":N,"start_period":S},"run_ticks":N}}`,

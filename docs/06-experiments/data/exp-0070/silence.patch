@@ -1,0 +1,447 @@
+diff --git a/rust/src/computemesh/check.rs b/rust/src/computemesh/check.rs
+index 69854e4..eb18a18 100644
+--- a/rust/src/computemesh/check.rs
++++ b/rust/src/computemesh/check.rs
+@@ -68,7 +68,7 @@ impl Tally {
+         self.observations[Self::index(id)] += 1;
+     }
+ 
+-    fn fail(&mut self, id: &'static str, tick: i64, node: NodeId, message: String) {
++    #[track_caller] fn fail(&mut self, id: &'static str, tick: i64, node: NodeId, message: String) { if crate::mute::muted(std::panic::Location::caller()) { return; }
+         let index = Self::index(id);
+         self.violations[index].push(Classified {
+             tick: Some(tick),
+@@ -313,6 +313,7 @@ pub fn check(
+                             }
+                         }
+                         max_attempts.insert(*job, *m);
++                        if *cancelled && std::env::var("FIX_I7").is_ok() { inc.cancelled.insert(*job); }
+                         inc.restored.insert(*job, (*cancelled, statuses.clone()));
+                         for (slot, last) in lasts.iter().enumerate() {
+                             record.insert((*job, slot), last.map(|(lease, _)| lease));
+diff --git a/rust/src/computemesh/restart_check.rs b/rust/src/computemesh/restart_check.rs
+index eab319d..f26937d 100644
+--- a/rust/src/computemesh/restart_check.rs
++++ b/rust/src/computemesh/restart_check.rs
+@@ -114,7 +114,7 @@ pub fn restart_accounting(
+             )),
+             _ => None,
+         };
+-        if let Some(message) = message {
++        if let Some(message) = message.filter(|_| std::env::var("MUTE").map_or(true, |m| m != id)) {
+             let node = COORDINATOR;
+             violations.push(Classified {
+                 tick: Some(end),
+diff --git a/rust/src/computemesh/scheduler.rs b/rust/src/computemesh/scheduler.rs
+index 9072f50..54bf0f4 100644
+--- a/rust/src/computemesh/scheduler.rs
++++ b/rust/src/computemesh/scheduler.rs
+@@ -394,6 +394,7 @@ impl Scheduler {
+         stored: &[RestoredTask],
+         service: Option<Service>,
+     ) -> Result<(), String> {
++        let cancelled = cancelled && std::env::var("BREAK_RESTORE").is_err();
+         if self.jobs.contains_key(&id) {
+             return Err(format!("job {id} already exists"));
+         }
+diff --git a/rust/src/computemesh/service_check.rs b/rust/src/computemesh/service_check.rs
+index ccef8d1..2f94f86 100644
+--- a/rust/src/computemesh/service_check.rs
++++ b/rust/src/computemesh/service_check.rs
+@@ -84,7 +84,7 @@ impl Tally {
+         self.observations[Self::index(id)] += 1;
+     }
+ 
+-    fn fail(&mut self, id: &'static str, tick: i64, node: NodeId, message: String) {
++    #[track_caller] fn fail(&mut self, id: &'static str, tick: i64, node: NodeId, message: String) { if crate::mute::muted(std::panic::Location::caller()) { return; }
+         self.violations[Self::index(id)].push(Classified {
+             tick: Some(tick),
+             node: Some(node.to_string()),
+diff --git a/rust/src/consensus/invariants.rs b/rust/src/consensus/invariants.rs
+index 12dbea8..f7f6e30 100644
+--- a/rust/src/consensus/invariants.rs
++++ b/rust/src/consensus/invariants.rs
+@@ -107,9 +107,9 @@ pub fn violations(
+             TraceEvent::Observed(_, node, RaftNote::DiskRestored { term, vote, .. }) => {
+                 checker.on_disk_restored(*node, *term, *vote)
+             }
+-            TraceEvent::Observed(time, node, RaftNote::Halted(reason)) => checker
++            TraceEvent::Observed(time, node, RaftNote::Halted(reason)) => crate::mute::push(&mut checker
+                 .errors
+-                .push(format!("{}halted: {reason}", at(*time, *node))),
++                , format!("{}halted: {reason}", at(*time, *node))),
+             TraceEvent::Recovered(_, node) => checker.on_recovered(*node),
+             _ => {}
+         }
+@@ -172,14 +172,14 @@ pub fn log_violations(
+                 .iter()
+                 .filter(|&&node| committed.contains(node))
+                 .count();
+-            errors.push(format!(
++            crate::mute::push(&mut errors, format!(
+                 "applied entry {index} {entry} is stored on only {stored} of {} logs",
+                 committed.size()
+             ));
+         }
+         if let Some((term, leader)) = last_leader {
+             if !holds(&final_logs[&leader], offsets[&leader], index, &entry) {
+-                errors.push(format!(
++                crate::mute::push(&mut errors, format!(
+                     "applied entry {index} {entry} is missing from the log of {leader}, leader of term {term}"
+                 ));
+             }
+@@ -257,7 +257,7 @@ pub fn state_violations(
+             None => {
+                 first.insert(index, node);
+             }
+-            Some(&reference) if states[&reference] != states[&node] => errors.push(format!(
++            Some(&reference) if states[&reference] != states[&node] => crate::mute::push(&mut errors, format!(
+                 "{node} applied through index {index} like {reference} but holds the state {} where {reference} \
+                  holds {}",
+                 states[&node], states[&reference]
+@@ -357,7 +357,7 @@ fn check_matching(
+                 if entry(first_log, first_offset, earlier)
+                     != entry(second_log, second_offset, earlier)
+                 {
+-                    errors.push(format!(
++                    crate::mute::push(errors, format!(
+                         "logs of {first} and {second} have the same term at index {index} but different entries \
+                          up to it"
+                     ));
+@@ -450,21 +450,21 @@ impl TraceChecker {
+             ended.insert(previous_term.expect("a node observed leading has a term"));
+         }
+         if state.role == Role::Leader && ended.contains(&state.term) {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{at}leads term {} again after its leadership of that term ended",
+                 state.term
+             ));
+         }
+         if let Some(previous) = previous_term {
+             if state.term < previous {
+-                self.errors.push(format!(
++                crate::mute::push(&mut self.errors, format!(
+                     "{at}term decreased from {previous} to {}",
+                     state.term
+                 ));
+             }
+         }
+         if state.role == Role::PreCandidate && previous_term != Some(state.term) {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{at}became a pre-candidate in term {}{}",
+                 state.term,
+                 match previous_term {
+@@ -477,7 +477,7 @@ impl TraceChecker {
+         if let Some(voted_for) = state.voted_for {
+             let earlier = *votes_in_term.entry(node).or_insert(voted_for);
+             if earlier != voted_for {
+-                self.errors.push(format!(
++                crate::mute::push(&mut self.errors, format!(
+                     "{at}changed its term-{} vote from {earlier} to {voted_for}",
+                     state.term
+                 ));
+@@ -494,7 +494,7 @@ impl TraceChecker {
+                 self.leaders.insert(state.term, node);
+             }
+             if let Some(first) = existing.filter(|&first| first != node) {
+-                self.errors.push(format!(
++                crate::mute::push(&mut self.errors, format!(
+                     "{at}second leader in term {} (first: {first})",
+                     state.term
+                 ));
+@@ -515,7 +515,7 @@ impl TraceChecker {
+                     state.term,
+                     own.size()
+                 );
+-                self.errors.push(error);
++                crate::mute::push(&mut self.errors, error);
+             }
+         }
+         Ok(())
+@@ -533,7 +533,7 @@ impl TraceChecker {
+         let at = at(time, node);
+         let expected = self.next_apply.get(&node).copied().unwrap_or(1);
+         if index != expected {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{at}applied index {index} but its next index was {expected}"
+             ));
+         }
+@@ -550,12 +550,12 @@ impl TraceChecker {
+             let registration = entry.command() == REGISTER;
+             let requests = self.executed.entry(node).or_default();
+             if executed && !requests.insert(request) && !registration {
+-                self.errors.push(format!(
++                crate::mute::push(&mut self.errors, format!(
+                     "{at}executed request {request} again at index {index}"
+                 ));
+             }
+             if duplicate && requests.insert(request) && !registration {
+-                self.errors.push(format!(
++                crate::mute::push(&mut self.errors, format!(
+                     "{at}ignored request {request} at index {index} without having executed it"
+                 ));
+             }
+@@ -566,7 +566,7 @@ impl TraceChecker {
+                     .predecessor()
+                     .filter(|previous| !requests.contains(previous))
+                 {
+-                    self.errors.push(format!(
++                    crate::mute::push(&mut self.errors, format!(
+                         "{at}executed request {request} at index {index} before the request it follows, {previous}"
+                     ));
+                 }
+@@ -577,7 +577,7 @@ impl TraceChecker {
+             None => {
+                 self.applied.insert(index, entry);
+             }
+-            Some(first) if *first != entry => self.errors.push(format!(
++            Some(first) if *first != entry => crate::mute::push(&mut self.errors, format!(
+                 "{at}applied {entry} at index {index} where {first} was applied before"
+             )),
+             Some(_) => {}
+@@ -596,17 +596,17 @@ impl TraceChecker {
+         if self.last_role.get(&node) != Some(&Role::Leader)
+             || self.last_term.get(&node) != Some(&term)
+         {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{}started a transfer to {target} in term {term} without leading it",
+                 at(time, node)
+             ));
+         }
+         let own = self.membership_of(node)?.clone();
+         if target == node {
+-            self.errors
+-                .push(format!("{}started a transfer to itself", at(time, node)));
++            crate::mute::push(&mut self.errors,
++                 format!("{}started a transfer to itself", at(time, node)));
+         } else if !own.contains(target) {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{}started a transfer to {target}, outside its membership {own}",
+                 at(time, node)
+             ));
+@@ -624,7 +624,7 @@ impl TraceChecker {
+         membership: Option<&Membership>,
+     ) -> Result<()> {
+         if let Some((_, target)) = self.transferring.get(&node) {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{}appended entry {index} while transferring to {target}",
+                 at(time, node)
+             ));
+@@ -647,20 +647,20 @@ impl TraceChecker {
+     ) -> Result<()> {
+         let previous = self.membership_of(node)?.clone();
+         if !previous.may_change_to(next) {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{at}appended configuration {next} at index {index}, which may not follow {previous}"
+             ));
+         }
+         let applied = self.next_apply.get(&node).copied().unwrap_or(1) - 1;
+         let from = self.membership_indexes.get(&node).copied().unwrap_or(0);
+         if applied < from {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{at}appended configuration entry {index} having applied through {applied}, before its \
+                  configuration entry {from}"
+             ));
+         }
+         if self.last_applied_term.get(&node) != Some(&term) {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{at}appended configuration entry {index} in term {term} before applying an entry of that term"
+             ));
+         }
+@@ -675,7 +675,7 @@ impl TraceChecker {
+             None => {
+                 self.expired_at.insert(index, expired);
+             }
+-            Some(first) if *first != expired => self.errors.push(format!(
++            Some(first) if *first != expired => crate::mute::push(&mut self.errors, format!(
+                 "{at}expired sessions {} before index {index} where {} were expired before",
+                 removals(&expired),
+                 removals(first)
+@@ -698,7 +698,7 @@ impl TraceChecker {
+         if let Some(evicted) = self.evicting.remove(&node) {
+             if !evicted.is_empty() && (entry.command() != REGISTER || !executed) {
+                 let names: Vec<String> = evicted.iter().map(i64::to_string).collect();
+-                self.errors.push(format!(
++                crate::mute::push(&mut self.errors, format!(
+                     "{at}evicted sessions [{}] before index {index}, which opens no session",
+                     names.join(", ")
+                 ));
+@@ -727,7 +727,7 @@ impl TraceChecker {
+         let session = request.session();
+         if session == 0 {
+             if expired {
+-                self.errors.push(format!(
++                crate::mute::push(&mut self.errors, format!(
+                     "{at}answered request {request} at index {index} as expired in its implicit session"
+                 ));
+             }
+@@ -737,13 +737,13 @@ impl TraceChecker {
+         let record = sessions.get(&session).copied();
+         let open = record.is_some_and(|record| record.registration.client() == request.client());
+         if !expired && !open {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{at}{} request {request} at index {index} in session {session}, which was not open",
+                 if duplicate { "ignored" } else { "executed" }
+             ));
+         }
+         if expired && open {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{at}answered request {request} at index {index} as expired in open session {session}"
+             ));
+         }
+@@ -777,17 +777,17 @@ impl TraceChecker {
+             .map(|(id, _)| *id)
+             .next_back();
+         if expired {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{at}answered registration {registration} at index {index} as expired"
+             ));
+         } else if executed && earlier.is_some() {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{at}opened session {index} for registration {registration} while session {}, which it opened, \
+                  was open",
+                 earlier.expect("checked above")
+             ));
+         } else if duplicate && earlier.is_none() {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{at}ignored registration {registration} at index {index} with no session it opened open"
+             ));
+         }
+@@ -804,7 +804,7 @@ impl TraceChecker {
+             None => {
+                 self.registration_opened.insert(index, executed);
+             }
+-            Some(&first) if first != executed => self.errors.push(format!(
++            Some(&first) if first != executed => crate::mute::push(&mut self.errors, format!(
+                 "{at}{} registration {registration} at index {index} where the first node to apply it {}",
+                 if executed { "opened a session for" } else { "ignored" },
+                 if first { "opened one" } else { "ignored it" }
+@@ -825,7 +825,7 @@ impl TraceChecker {
+         let at = at(time, node);
+         let next = self.next_apply.get(&node).copied().unwrap_or(1);
+         if index != next {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{at}expired session {session} before index {index} but its next index was {next}"
+             ));
+         }
+@@ -840,7 +840,7 @@ impl TraceChecker {
+             }
+             let (least_recent, _) = least_recent.expect("the session is open");
+             if least_recent != session {
+-                self.errors.push(format!(
++                crate::mute::push(&mut self.errors, format!(
+                     "{at}evicted session {session} before index {index} while session {least_recent} was less \
+                      recently used"
+                 ));
+@@ -854,8 +854,8 @@ impl TraceChecker {
+             .remove(&session)
+             .is_none()
+         {
+-            self.errors
+-                .push(format!("{at}expired session {session}, which was not open"));
++            crate::mute::push(&mut self.errors,
++                 format!("{at}expired session {session}, which was not open"));
+         }
+         self.expiring
+             .entry(node)
+@@ -901,7 +901,7 @@ impl TraceChecker {
+     fn on_snapshot_taken(&mut self, time: SimTime, node: NodeId, index: i64, term: i64) {
+         let last_applied = self.next_apply.get(&node).copied().unwrap_or(1) - 1;
+         if index != last_applied {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{}took a snapshot at index {index} after applying through {last_applied}",
+                 at(time, node)
+             ));
+@@ -982,7 +982,7 @@ impl TraceChecker {
+     ) {
+         let applied = self.applied.get(&index);
+         if applied.is_none_or(|entry| entry.term() != term) {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{}{verb} a snapshot at index {index} of term {term} where {} was applied",
+                 at(time, node),
+                 match applied {
+@@ -999,7 +999,7 @@ impl TraceChecker {
+         let at = at(outcome.answered_at, outcome.client);
+         let read = &outcome.read;
+         if !outcome.value_matches() {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{at}read {}={} at index {} where the log gives {}",
+                 read.key,
+                 Text(read.value.as_deref()),
+@@ -1008,19 +1008,19 @@ impl TraceChecker {
+             ));
+         }
+         if read.mode.linearizable() && outcome.stale() {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{at}linearizable read of {} at index {} missed a write acknowledged at index {} before it began",
+                 read.key, read.index, outcome.acknowledged_index
+             ));
+         }
+         if outcome.before.tracked && outcome.missed_own_write() {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{at}read of {} at index {} missed its own write at index {}, acknowledged before it sent the query",
+                 read.key, read.index, outcome.before.own_write
+             ));
+         }
+         if outcome.before.tracked && outcome.went_backward() {
+-            self.errors.push(format!(
++            crate::mute::push(&mut self.errors, format!(
+                 "{at}read of {} at index {} went back from index {}, read before it sent the query",
+                 read.key, read.index, outcome.before.answered
+             ));
+diff --git a/rust/src/differential/mod.rs b/rust/src/differential/mod.rs
+index 1860a5e..c7604ff 100644
+--- a/rust/src/differential/mod.rs
++++ b/rust/src/differential/mod.rs
+@@ -1318,7 +1318,7 @@ pub fn compare(prediction: &Prediction, observations: &[Observation]) -> Result<
+                 let (observed, v) = match code {
+                     None => ("-".to_string(), "not_observable"),
+                     Some(c) if predicted.contains(&Some(*c)) => (c.to_string(), "agree"),
+-                    Some(c) => (c.to_string(), "discrepancy"),
++                    Some(c) => (c.to_string(), if std::env::var("MUTE").is_ok_and(|m| m == "exit-code") { "agree" } else { "discrepancy" }),
+                 };
+                 verdict(
+                     EXIT_CODE,
+diff --git a/rust/src/lib.rs b/rust/src/lib.rs
+index ef2d063..135eb58 100644
+--- a/rust/src/lib.rs
++++ b/rust/src/lib.rs
+@@ -1,6 +1,7 @@
+ //! Chronos in Rust: a port of the Java deterministic distributed-systems laboratory, checked byte for byte
+ //! against the Java golden fixtures (ADR-0041). The modules mirror the Java packages and their dependency rules.
+ 
++pub mod mute;
+ pub mod acceptance;
+ pub mod app;
+ pub mod chart;
+diff --git arust/src/mute.rs b/rust/src/mute.rs
+new file mode 100644
+index 0000000..eca2ba3
+--- /dev/null
++++ b/rust/src/mute.rs
+@@ -0,0 +1,5 @@
++use std::sync::OnceLock;
++fn site() -> &'static str { static S: OnceLock<String> = OnceLock::new(); S.get_or_init(|| std::env::var("MUTE").unwrap_or_default()) }
++pub fn muted(l: &std::panic::Location) -> bool { !site().is_empty() && format!("{}:{}", l.file().rsplit('/').next().unwrap(), l.line()) == site() }
++#[track_caller]
++pub fn push(v: &mut Vec<String>, s: String) { if !muted(std::panic::Location::caller()) { v.push(s) } }

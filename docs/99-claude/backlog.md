@@ -488,8 +488,12 @@ plans record.
         - [ ] ComputeMesh's maintainer decides whether the code or the document changes. Never merge or fix it from here.
       - [ ] Ask ComputeMesh's maintainer whether `restarts` may count a failed start that the
         coordinator never heard of (`s3c-restart-bound`).
-      - [ ] Phase 2, one toolkit for several repositories: proposed 2026-12-22 as
-        [ADR-0066](../05-decisions/0066-shared-reliability-infrastructure.md), P1 to P6. Waits for the owner.
+      - [ ] Phase 2, one toolkit for several repositories
+        ([ADR-0066](../05-decisions/0066-shared-reliability-infrastructure.md), accepted 2026-12-23), P1 to P6.
+        - [x] P1: a negative control for every check ([EXP-0070](../06-experiments/EXP-0070-negative-controls.md)).
+        - [ ] The owner decides on correcting `i7`, which misses a cancelled job assigned again after a restart. It
+          needs a new model version. P2 waits for this.
+        - [ ] P2 to P5, without asking at each. P6's pull request to IntelligenceOS must be asked for.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.
   - [ ] A differential campaign against ComputeMesh 1.3.0-rc.4, per the owner's

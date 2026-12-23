@@ -25,6 +25,8 @@ pub mod version;
 pub mod worker;
 
 #[cfg(test)]
+mod control_tests;
+#[cfg(test)]
 mod rc9_m2_tests;
 #[cfg(test)]
 mod service_tests;

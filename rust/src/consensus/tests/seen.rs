@@ -488,7 +488,7 @@ fn answer_of(value: Option<&str>, index: i64, invoked_at: i64) -> QueryAnswered 
 const N7: NodeId = NodeId::of(7);
 const N8: NodeId = NodeId::of(8);
 
-fn n7_read(
+pub(super) fn n7_read(
     tick: u64,
     sequence: i64,
     seen: Option<i64>,
