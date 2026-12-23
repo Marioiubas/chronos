@@ -27,8 +27,10 @@ P1 to P5 follow one another without asking, **stopping if P1 finds a wrong check
   finding gets an entry. The test in `rust/src/app/corpus_run_tests.rs` counts them.
 - **P6:** `campaign FILE OBSERVATIONS DIR` ([EXP-0073](../06-experiments/EXP-0073-campaign-file.md)). Files go in
   `rust/campaigns/`. Commit the next one **before** its runs, with `"when": "before any run"`.
-- **Next:** ask the owner before opening P6's draft pull request in IntelligenceOS (based on PR #12's branch, marked "no
-  consumer yet"). Then the Phase 3 ADR for CodeProof.
+- **Proposed:** draft [IntelligenceOS#17](https://github.com/Marioiubas/intelligenceos/pull/17), on PR #12's branch, adds the format to
+  `contracts/`. It is not merged before it has a consumer, and then only by the owner. A change to what `campaign` reads must
+  be made there too.
+- **Next:** the Phase 3 ADR for CodeProof.
 - New checks need a control in `computemesh/control_tests.rs` or `consensus/tests/controls.rs`; a test counts them.
 
 Chronos draft PRs #3 and #5 (Sandbox models with their own formats) are left alone until the Phase 3 ADR for Sandbox.

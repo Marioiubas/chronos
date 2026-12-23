@@ -19,7 +19,9 @@ The owner approved both steps.
 - **Changed on the way.** My first rule called any unknown directory beside the platforms extra. EXP-0069's data has one,
   with C1-1's saved contract, which is no run. The rule is now about runs: a `run-N.json` that no platform states is
   extra, wherever it is.
-- **Not done.** The pull request that proposes the format to IntelligenceOS. It needs the owner's word first.
+- **Proposed** to IntelligenceOS with the owner's word, as draft [IntelligenceOS#17](https://github.com/Marioiubas/intelligenceos/pull/17). Nothing there
+  reads it yet. Of 1,655 changed files, `campaign` accepted none that the proposed schema refuses. It refused 94 that the
+  schema accepts, all under rules a schema cannot express.
 - **To explain.** Why a missing run may not be ignored: the run that is missing can be the one that failed.
 
 AI assistance: Claude wrote the code, the tests, the records and this page.

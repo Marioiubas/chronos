@@ -14,7 +14,8 @@ tags: [chronos]
 [ADR-0067](0067-i7-across-restarts.md). P2 is [built](#p2-as-built),
 and so are P3 ([EXP-0071](../06-experiments/EXP-0071-minimize-by-component.md)), P4
 ([EXP-0072](../06-experiments/EXP-0072-generated-schedules.md)), P5 (as built, below) and
-P6 ([EXP-0073](../06-experiments/EXP-0073-campaign-file.md)). P6's pull request to IntelligenceOS is not opened.** This ADR
+P6 ([EXP-0073](../06-experiments/EXP-0073-campaign-file.md)). The format is proposed as draft
+[IntelligenceOS#17](https://github.com/Marioiubas/intelligenceos/pull/17).** This ADR
 covers Phase 2 of the owner's directive of 2026-12-20. Phase 1,
 the ComputeMesh campaigns, ended with
 [EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md).
@@ -209,7 +210,8 @@ The test suite checks them on every run.
   before a campaign has used it. It is merged by the owner or not at all.
 
 **As built** ([EXP-0073](../06-experiments/EXP-0073-campaign-file.md)). EXP-0069 is reproduced and the same campaign without
-one observation is `incomplete`. The pull request to IntelligenceOS is not opened: the owner is asked first.
+one observation is `incomplete`. The owner approved the proposal: draft
+[IntelligenceOS#17](https://github.com/Marioiubas/intelligenceos/pull/17) adds the format to `contracts/`, marked "no consumer yet". It is not merged.
 
 - **Three statuses**: `agrees`, `differs`, `incomplete`. A gap comes before a discrepancy. None is called a pass.
 - **Four kinds of gap**: missing, extra, inconclusive, and refused. A run is refused if its binary, archive, revision, harness,

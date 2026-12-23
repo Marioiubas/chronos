@@ -503,7 +503,8 @@ plans record.
           did not save before it restarted?
         - [x] P5: `rust/corpus/` and `corpus-check`.
         - [x] P6, the campaign file ([EXP-0073](../06-experiments/EXP-0073-campaign-file.md)).
-        - [ ] For the owner: open a draft pull request in IntelligenceOS with `chronos-campaign/1`, marked "no consumer yet"?
+        - [x] `chronos-campaign/1` proposed as draft [IntelligenceOS#17](https://github.com/Marioiubas/intelligenceos/pull/17), "no consumer yet".
+        - [ ] For the owner: what reads a campaign first? Until then the proposal is not merged.
         - [ ] Phase 3: an ADR for the first campaign, CodeProof.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.
