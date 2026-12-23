@@ -3,6 +3,7 @@
 //! report (`chronos-invariants/1`). Everything here is a simulated result about one finite seeded run: evidence, not a
 //! proof, and not a measurement of any real system. File I/O stays in `app`.
 
+pub(crate) mod fields;
 pub mod file;
 pub mod report;
 pub mod trace_json;

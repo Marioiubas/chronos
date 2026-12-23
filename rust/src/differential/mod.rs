@@ -77,7 +77,7 @@ pub const PREDICTION_LIMITATIONS: [&str; 4] = [
     "A prediction is the set of what finite seeded runs of a model produced: simulated results, not a proof and not \
      a measurement.",
     "The sweep varies the seed only; the scenario's own jitter and loss apply to every run.",
-    "The outcome is the final status of each task as a client would list it, rebuilt from the trace's notes.",
+    target::JOB_OUTCOME,
     "The model is a reading of {title}'s source at the named revision, not its code (ADR-0047).",
 ];
 
@@ -405,6 +405,9 @@ impl Prediction {
     }
 
     pub fn to_json(&self) -> Json {
+        let outcome_is = target::ALL
+            .of_model(&self.model)
+            .map_or(target::JOB_OUTCOME, |t| t.outcome_is());
         Json::object([
             ("schema", Json::str(PREDICTION)),
             ("evidence_class", Json::str(PREDICTED_CLASS)),
@@ -446,6 +449,8 @@ impl Prediction {
                     PREDICTION_LIMITATIONS.iter().map(|s| {
                         if self.swept.is_some() && s.starts_with("The sweep varies the seed only") {
                             &SWEPT_LIMITATION
+                        } else if *s == target::JOB_OUTCOME {
+                            &outcome_is
                         } else {
                             s
                         }

@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "codeproof-gate-cannot-lock",
+  "model": "codeproof-log-1.0.0-rc.5",
+  "scenario": "gate-cannot-lock",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"writers": 2, "lock_wait": 200},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "append": {"kind": "policy"}},
+    {"at": 20, "node": "n1", "append": {"kind": "policy"}},
+    {"at": 40, "node": "n2", "gate": {"verdict": "accept", "key": "k1"}},
+    {"at": 300, "node": "n1", "verify": {}}
+  ],
+  "faults": [
+    {"at": 20, "kind": "kill", "node": "n1", "during": "write-lock"}
+  ],
+  "description": "A gate decides, writes its decision file, and cannot take the lock to log it (trial after T5)."
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "codeproof-t5-unreadable-lock",
+  "model": "codeproof-log-1.0.0-rc.5",
+  "scenario": "unreadable-lock",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"writers": 1, "lock_wait": 200},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "append": {"kind": "policy"}},
+    {"at": 20, "node": "n1", "append": {"kind": "policy"}},
+    {"at": 40, "node": "n1", "append": {"kind": "policy"}},
+    {"at": 300, "node": "n1", "verify": {}}
+  ],
+  "faults": [
+    {"at": 20, "kind": "kill", "node": "n1", "during": "write-lock"}
+  ],
+  "description": "Trial T5: a lock file that names no process and host. The trial made it by hand; here a writer dies while writing it."
+}

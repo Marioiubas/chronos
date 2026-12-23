@@ -14,6 +14,7 @@ use crate::digest::sha256;
 use crate::error::{argument, Result};
 use crate::evidence::Json;
 use crate::network::{trace_format, NetworkConditions, NodeBehavior, SimulatedNetwork, Topology};
+use crate::scenario::fields::{at_of, int, only_keys, ranged, text};
 use crate::scenario::report::{InvariantReport, ModelExtra};
 use crate::scenario::SCHEMA;
 use std::collections::BTreeMap;
@@ -591,32 +592,6 @@ impl CmScenario {
     }
 }
 
-fn text(json: &Json, key: &str) -> Result<String> {
-    match json.get(key) {
-        None => argument(format!("Missing the key {key}")),
-        Some(Json::Str(text)) => Ok(text.clone()),
-        Some(_) => argument(format!("{key} must be text")),
-    }
-}
-
-fn int(json: &Json, key: &str) -> Result<i64> {
-    match json.get(key) {
-        None => argument(format!("Missing the key {key}")),
-        Some(Json::Int(value)) => {
-            i64::try_from(*value).or_else(|_| argument(format!("{key} is out of range: {value}")))
-        }
-        Some(_) => argument(format!("{key} must be an integer")),
-    }
-}
-
-fn ranged(json: &Json, key: &str, low: i64, high: i64) -> Result<i64> {
-    let value = int(json, key)?;
-    if !(low..=high).contains(&value) {
-        return argument(format!("{key} must be {low} to {high}: {value}"));
-    }
-    Ok(value)
-}
-
 fn cluster(json: Option<&Json>, version: Version) -> Result<Config> {
     let mut config = Config::default();
     let Some(json) = json else {
@@ -690,26 +665,6 @@ fn cluster(json: Option<&Json>, version: Version) -> Result<Config> {
         config.start_fails_until = ranged(json, START_FAILS_UNTIL, 0, MAX_HORIZON)?;
     }
     Ok(config)
-}
-
-fn at_of(entry: &Json, horizon: i64) -> Result<i64> {
-    let at = int(entry, "at")?;
-    if !(1..=horizon).contains(&at) {
-        return argument(format!("at must be 1 to the horizon {horizon}: {at}"));
-    }
-    Ok(at)
-}
-
-fn only_keys(entry: &Json, keys: &[&str], what: &str) -> Result<()> {
-    let Json::Object(fields) = entry else {
-        return argument(format!("A {what} entry is an object"));
-    };
-    for (key, _) in fields {
-        if !keys.contains(&key.as_str()) {
-            return argument(format!("Unknown key {key} in a {what} entry"));
-        }
-    }
-    Ok(())
 }
 
 fn work(entry: &Json, horizon: i64, version: Version) -> Result<Work> {

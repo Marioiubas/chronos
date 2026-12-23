@@ -107,6 +107,16 @@ fn agree() -> String {
     std::fs::read_to_string(format!("{DIR}/worker-kill-fixture-agree.json")).unwrap()
 }
 
+/// CodeProof has a model of its own, so its observations are read, but never against another system's prediction.
+#[test]
+fn one_systems_runs_are_not_compared_with_anothers_prediction() {
+    let text = agree().replacen("\"name\": \"computemesh\"", "\"name\": \"codeproof\"", 1);
+    let other = Observation::parse(&text).unwrap();
+    let error = compare(&prediction("worker-kill", 2), &[other]).unwrap_err();
+    let says = "ran codeproof, but the prediction models computemesh";
+    assert!(error.to_string().contains(says), "{error}");
+}
+
 #[test]
 fn an_observation_is_read_strictly() {
     let o = Observation::parse(&agree()).unwrap();
@@ -125,7 +135,7 @@ fn an_observation_is_read_strictly() {
             "production observation",
         ),
         ("\"revision\": \"4108eea", "\"revision\": \"4108eeg"),
-        ("\"name\": \"computemesh\"", "\"name\": \"codeproof\""),
+        ("\"name\": \"computemesh\"", "\"name\": \"sandbox\""),
         ("\"time_mapping\"", "\"time_map\""),
         ("\"outcome\": null", "\"outcome\": 3"),
         ("\"injected\": [\"none", "\"injected\": [\"\", \"none"),

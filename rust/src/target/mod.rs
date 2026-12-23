@@ -5,6 +5,7 @@
 //! observations, predictions and reports are the shared ones, and a target that needs more proposes a new version of
 //! them. A harness for a real system stays in that system's repository; Chronos starts no process.
 
+mod codeproof;
 mod components;
 mod computemesh;
 mod raft;
@@ -22,7 +23,11 @@ use crate::exploration::minimize::Search;
 use crate::scenario::InvariantReport;
 
 /// The targets of this build. Models are listed in this order.
-pub static ALL: Targets = Targets(&[&raft::Raft, &computemesh::Mesh]);
+pub static ALL: Targets = Targets(&[&raft::Raft, &computemesh::Mesh, &codeproof::Log]);
+
+/// What the outcome of a target that runs jobs is.
+pub const JOB_OUTCOME: &str =
+    "The outcome is the final status of each task as a client would list it, rebuilt from the trace's notes.";
 
 /// One round of a set of reductions; true if any candidate was kept.
 pub type Round = fn(&mut Search<'_>) -> bool;
@@ -45,6 +50,11 @@ pub trait Target: Sync {
     /// about it. The scenarios of such a target are [`Predictable`].
     fn observable(&self) -> bool {
         self.models().into_iter().any(|m| self.source(m).is_some())
+    }
+
+    /// What a prediction's `outcome` is, for the prediction's limitations.
+    fn outcome_is(&self) -> &'static str {
+        JOB_OUTCOME
     }
 
     /// The documented exit status of the target's own wait command for one job's part of an outcome, if it has such a

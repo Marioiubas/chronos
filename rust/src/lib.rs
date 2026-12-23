@@ -4,6 +4,7 @@
 pub mod acceptance;
 pub mod app;
 pub mod chart;
+pub mod codeproof;
 pub mod computemesh;
 pub mod consensus;
 pub mod core;

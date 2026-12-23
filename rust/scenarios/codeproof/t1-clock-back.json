@@ -1,0 +1,22 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "codeproof-t1-clock-back",
+  "model": "codeproof-log-1.0.0-rc.5",
+  "scenario": "clock-back",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"writers": 1, "lock_wait": 200},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "append": {"kind": "policy"}},
+    {"at": 51, "node": "n1", "append": {"kind": "policy"}},
+    {"at": 70, "node": "n1", "verify": {}},
+    {"at": 91, "node": "n1", "append": {"kind": "policy"}},
+    {"at": 110, "node": "n1", "verify": {}}
+  ],
+  "faults": [
+    {"at": 50, "kind": "clock", "node": "n1", "by": -60},
+    {"at": 90, "kind": "clock", "node": "n1", "by": 60}
+  ],
+  "description": "Trial T1 of ADR-0069: one append while the writer's clock is behind the last entry."
+}

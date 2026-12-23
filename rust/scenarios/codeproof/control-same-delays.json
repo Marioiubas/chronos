@@ -1,0 +1,21 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "codeproof-control-same-delays",
+  "model": "codeproof-log-1.0.0-rc.5",
+  "scenario": "same-delays",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"writers": 3, "lock_wait": 200},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "append": {"kind": "policy"}},
+    {"at": 40, "node": "n2", "append": {"kind": "policy"}},
+    {"at": 50, "node": "n3", "append": {"kind": "policy"}},
+    {"at": 600, "node": "n1", "verify": {}}
+  ],
+  "faults": [
+    {"at": 40, "kind": "pause", "node": "n2", "before": "remove-lock", "ticks": 100},
+    {"at": 50, "kind": "pause", "node": "n3", "before": "write-entry", "ticks": 200}
+  ],
+  "description": "Control for T4: the same two pauses and no dead lock. The first removal of the paused writer is then of its own lock."
+}
