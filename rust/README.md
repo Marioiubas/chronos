@@ -198,6 +198,16 @@ A `chronos-space/2` file ([EXP-0072](../docs/06-experiments/EXP-0072-generated-s
 schedules: it names kinds of event, ticks, and at most how many together. `explore` then writes two more tables. One
 counts what was covered, and one lists each combination skipped as invalid, with the reason. Coverage is not correctness.
 
+`corpus-check FILE|DIR` checks the regression corpus in [`corpus/`](corpus/), one `chronos-corpus/1` file per
+confirmed finding ([ADR-0066](../docs/05-decisions/0066-shared-reliability-infrastructure.md) P5):
+
+```sh
+rust/target/release/chronos corpus-check rust/corpus      # 0 as recorded, 1 not, 2 refused
+```
+
+It checks the digests of the files an entry names. Then it runs the scenario on the version with the defect, which must
+fail, and on the fixed one, which must pass. It tests Chronos's models, not ComputeMesh.
+
 ## IntelligenceOS evidence envelopes (IntelligenceOS I6)
 
 ```sh

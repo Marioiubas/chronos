@@ -10,6 +10,7 @@ pub mod catch_up;
 mod catch_up_tests;
 pub mod client;
 pub mod client_metrics;
+pub mod corpus_run;
 pub mod differential_run;
 #[cfg(test)]
 mod differential_run_tests;

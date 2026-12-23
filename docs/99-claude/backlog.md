@@ -500,7 +500,8 @@ plans record.
         - [ ] For the owner: `s5` misjudges a replica that ends in the tick it starts. Fix it in a new model version?
         - [ ] For ComputeMesh's maintainer: may `restarts` also count a failed start that the coordinator heard of and
           did not save before it restarted?
-        - [ ] P5, without asking at each. P6's pull request to IntelligenceOS must be asked for.
+        - [x] P5: `rust/corpus/` and `corpus-check`.
+        - [ ] P6, the campaign file. Its pull request to IntelligenceOS must be asked for.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.
   - [ ] A differential campaign against ComputeMesh 1.3.0-rc.4, per the owner's

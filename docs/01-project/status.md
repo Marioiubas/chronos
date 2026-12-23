@@ -133,7 +133,8 @@ tags: [chronos]
     passes=2` removes events by component and group
     ([EXP-0071](../06-experiments/EXP-0071-minimize-by-component.md)). P4 is done: `chronos-space/2`
     generates schedules, and its first sample found three of the four known defects
-    ([EXP-0072](../06-experiments/EXP-0072-generated-schedules.md)). P5 and P6 are not built.
+    ([EXP-0072](../06-experiments/EXP-0072-generated-schedules.md)). P5 is done: `rust/corpus/` holds the
+    four confirmed findings and `corpus-check` reruns them. P6 is not built.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,

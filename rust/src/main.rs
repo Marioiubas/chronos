@@ -975,6 +975,32 @@ fn select(demo: &str, options: &[String]) -> Result<Selection> {
                 Ok(())
             })
         }
+        // ADR-0066 P5: exits 1 when an entry no longer behaves as recorded, 2 when one is refused.
+        "corpus-check" => {
+            let [path] = options else {
+                return Err(Error::Argument(
+                    "The corpus-check command needs a corpus entry or a directory of them".into(),
+                ));
+            };
+            let path = path.clone();
+            Box::new(move || {
+                let build = chronos::provenance::current();
+                let checked = match app::corpus_run::corpus_check(&path, &build) {
+                    Ok(checked) => checked,
+                    Err(e) => {
+                        eprintln!("{e}");
+                        std::process::exit(2);
+                    }
+                };
+                print(checked.lines)?;
+                if checked.status != 0 {
+                    use std::io::Write;
+                    std::io::stdout().flush().ok();
+                    std::process::exit(checked.status);
+                }
+                Ok(())
+            })
+        }
         // ADR-0042, Rust only: the build provenance compiled into this executable.
         "provenance" => match options {
             [] => Box::new(|| {

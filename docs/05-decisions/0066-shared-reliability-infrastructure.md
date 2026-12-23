@@ -13,7 +13,7 @@ tags: [chronos]
 ([EXP-0070](../06-experiments/EXP-0070-negative-controls.md)) and found one wrong check, corrected in
 [ADR-0067](0067-i7-across-restarts.md). P2 is [built](#p2-as-built),
 and so are P3 ([EXP-0071](../06-experiments/EXP-0071-minimize-by-component.md)) and P4
-([EXP-0072](../06-experiments/EXP-0072-generated-schedules.md)).** This ADR covers Phase 2 of the owner's directive of 2026-12-20. Phase 1,
+([EXP-0072](../06-experiments/EXP-0072-generated-schedules.md)) and P5 (as built, below).** This ADR covers Phase 2 of the owner's directive of 2026-12-20. Phase 1,
 the ComputeMesh campaigns, ended with
 [EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md).
 
@@ -178,6 +178,19 @@ comes closer, so no hold gets longer.
   It points to committed files and copies nothing. What was not recorded at the time is written as `not recorded`.
 - **`corpus-check`** runs every scenario again: the affected version must still fail and the fixed one must
   pass. It is a test of Chronos's models, not of ComputeMesh.
+
+**As built.** `rust/corpus/` holds CM13-04, CM13-05, CM13-06 and C1-1 as `chronos-corpus/1`, and all four behave as recorded.
+The test suite checks them on every run.
+
+- **One scenario, two models.** The same file runs on the affected and the fixed version, with only the model's name changed.
+- **The failure must be the recorded one.** The affected version fails its check and no other. The fixed one fails
+  none, and must really exercise its check.
+- **The revision must be the model's.** An entry that names another source revision than the model was read from is refused.
+- **C1-1 has no fixed version**, so only its failure is checked.
+- **Real runs of rc.4 to rc.7 are not committed.** The entries give the digests of the kept observations, read on
+  2026-12-23. Chronos cannot check those. It checks the digests of committed files.
+- **`not recorded`** stands 9 times in CM13-06, for an rc.6 run known only from a remark in ADR-0057, and once in
+  CM13-04, for the rc.4 archive. The command counts them.
 
 ### P6. The campaign file
 

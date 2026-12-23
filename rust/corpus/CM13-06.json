@@ -1,0 +1,115 @@
+{
+  "schema": "chronos-corpus/1",
+  "finding": "CM13-06",
+  "title": "A try that fails before the replica's process starts is counted as a restart",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/rc7/service-start-fails.json",
+    "sha256": "6715b623b7767cf7533f41e7169e4b6dd3743fda2815e4f9c940ae5d29a3ffcb"
+  },
+  "affected": {
+    "model": "computemesh-1.3.0-rc.6",
+    "revision": "f5f01e22b87cca1e3b07bdcba2b449b331be98ba",
+    "fix_commit": "none",
+    "check": "s3b-restart-bound"
+  },
+  "fixed": {
+    "model": "computemesh-1.3.0-rc.7",
+    "revision": "aceac04239ef3ecf24b111331f604a01ceb236d6",
+    "fix_commit": "c7793969d5818b49dd58d1a9c3d22db792a31614",
+    "check": "s3b-restart-bound"
+  },
+  "real_runs": [
+    {
+      "version": "1.3.0-rc.6",
+      "revision": "f5f01e22b87cca1e3b07bdcba2b449b331be98ba",
+      "check": "not recorded",
+      "result": "fail",
+      "runs": "not recorded",
+      "evidence_class": "not recorded",
+      "host": "not recorded",
+      "binary_sha256": "not recorded",
+      "archive_sha256": "not recorded",
+      "harness_revision": "not recorded",
+      "scenario_sha256": "not recorded",
+      "observations_sha256": "not recorded",
+      "file": "not committed"
+    },
+    {
+      "version": "1.3.0-rc.7",
+      "revision": "aceac04239ef3ecf24b111331f604a01ceb236d6",
+      "check": "s3b-restart-bound",
+      "result": "pass",
+      "runs": 3,
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "host": "Darwin 25.5.0 arm64",
+      "binary_sha256": "f8694fa1188c64a9b85e219cf81ea7cc06de268ca89d56d2ffa0fa544a426e71",
+      "archive_sha256": "4d22821ef2b62bb7f85097950d914b691e516636fe52203cdaeb02bb31c92636",
+      "harness_revision": "33dfb3f1cd83056f25eede595b4c218a98dc7252",
+      "scenario_sha256": "6715b623b7767cf7533f41e7169e4b6dd3743fda2815e4f9c940ae5d29a3ffcb",
+      "observations_sha256": [
+        "4253eff1db897d507c6aadb343be382918cb3067d66b86561b8d721cbf1ac7ad",
+        "c8146cf2176efefe928628ebffac643be0ee6470866b504d9c4b61ab00cb48df",
+        "c6a9029cfac40e003aebe163ec52aa9b9a62dbf74d8969f6390e27946445928e"
+      ],
+      "file": "not committed"
+    },
+    {
+      "version": "1.3.0",
+      "revision": "95f7339c7f9099fa372057793c5578b85b93ba39",
+      "check": "s3c-restart-bound",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "host": "Linux 6.8.0-1077-azure x86_64",
+      "binary_sha256": "1628cc346ac918b8427ff85e3eac9c0d043f54b2a5941f64c2b205ed8607024c",
+      "archive_sha256": "30ab149efbc6ba40959e2d34ffde42723eed52727553d381eaf92805161b364e",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "scenario_sha256": "a7c568225ddfd136dc1e16ccce2615d8850ded0e7697ef21a2cd17e922fcd30f",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0069/linux/differentials/service-start-fails-differential.json",
+        "sha256": "3d481a051952f2668f983496e76b34cb9e0ef863745a1798cf074e61a6fde31a"
+      }
+    },
+    {
+      "version": "1.3.0",
+      "revision": "95f7339c7f9099fa372057793c5578b85b93ba39",
+      "check": "s3c-restart-bound",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "host": "Darwin 25.5.0 arm64",
+      "binary_sha256": "a395a37a9923a8e263194e154b8f000ad5aa510dbee55c19edce7c2fca88576d",
+      "archive_sha256": "e1f280896b605464460b9252c725b0fd3befb7c471246b5e76610c5dc5c4d66f",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "scenario_sha256": "a7c568225ddfd136dc1e16ccce2615d8850ded0e7697ef21a2cd17e922fcd30f",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0069/macos/differentials/service-start-fails-differential.json",
+        "sha256": "a644cd6c7e232e1b67d763c455d03874c565ce8484c20b74ec69e55cca82ca61"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "c7793969d5818b49dd58d1a9c3d22db792a31614",
+      "file": "src/scheduler.rs",
+      "test": "service_attempts_that_never_started_are_not_restarts"
+    },
+    {
+      "revision": "c7793969d5818b49dd58d1a9c3d22db792a31614",
+      "file": "tests/mesh.rs",
+      "test": "service_attempts_that_never_start_are_not_restarts"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0057-computemesh-1.3.0-rc.7-model.md",
+    "../../docs/06-experiments/EXP-0069-computemesh-1.3.0-campaign.md"
+  ],
+  "limitations": [
+    "The real runs of the release candidates are not committed; their digests were read from the kept observations on 2026-12-23",
+    "An independent verification of rc.6 found the defect. ADR-0057 gives one example, 1 start and 6 restarts, and nothing else about that run",
+    "The scenario was written for rc.7"
+  ]
+}

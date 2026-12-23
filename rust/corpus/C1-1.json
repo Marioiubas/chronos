@@ -1,0 +1,81 @@
+{
+  "schema": "chronos-corpus/1",
+  "finding": "C1-1",
+  "title": "A stop that ComputeMesh reports as not saved still takes effect for good after a restart",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/1.3.0/service-stop-not-saved.json",
+    "sha256": "34f7e971bfaa58e31c88f2e840562dde808677990a146bc4810069efa2262af6"
+  },
+  "affected": {
+    "model": "computemesh-1.3.0",
+    "revision": "95f7339c7f9099fa372057793c5578b85b93ba39",
+    "fix_commit": "none",
+    "check": "s1-replicas-stay-up"
+  },
+  "fixed": "not fixed",
+  "real_runs": [
+    {
+      "version": "1.3.0",
+      "revision": "95f7339c7f9099fa372057793c5578b85b93ba39",
+      "check": "s1-replicas-stay-up",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "host": "Linux 6.8.0-1077-azure x86_64",
+      "binary_sha256": "1628cc346ac918b8427ff85e3eac9c0d043f54b2a5941f64c2b205ed8607024c",
+      "archive_sha256": "30ab149efbc6ba40959e2d34ffde42723eed52727553d381eaf92805161b364e",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "scenario_sha256": "34f7e971bfaa58e31c88f2e840562dde808677990a146bc4810069efa2262af6",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0069/linux/differentials/service-stop-not-saved-differential.json",
+        "sha256": "b21fd977edb06250153d96e998d834e304c9b75ccbfdabd8a7c1ba2a96cf3126"
+      }
+    },
+    {
+      "version": "1.3.0",
+      "revision": "95f7339c7f9099fa372057793c5578b85b93ba39",
+      "check": "s1-replicas-stay-up",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "host": "Darwin 25.5.0 arm64",
+      "binary_sha256": "a395a37a9923a8e263194e154b8f000ad5aa510dbee55c19edce7c2fca88576d",
+      "archive_sha256": "e1f280896b605464460b9252c725b0fd3befb7c471246b5e76610c5dc5c4d66f",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "scenario_sha256": "34f7e971bfaa58e31c88f2e840562dde808677990a146bc4810069efa2262af6",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0069/macos/differentials/service-stop-not-saved-differential.json",
+        "sha256": "3458393229b300e260e3df301372d4296efca0f85126fb062894eab77dc4e32b"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "f74aaeef2a6d42b0334daa502d147307ed0aec2a",
+      "file": "tests/mesh.rs",
+      "test": "service_runs_again_after_a_cancel_that_did_not_commit"
+    },
+    {
+      "revision": "f74aaeef2a6d42b0334daa502d147307ed0aec2a",
+      "file": "tests/mesh.rs",
+      "test": "service_gets_all_replicas_back_after_a_cancel_that_did_not_commit"
+    },
+    {
+      "revision": "f74aaeef2a6d42b0334daa502d147307ed0aec2a",
+      "file": "tests/mesh.rs",
+      "test": "batch_job_runs_every_task_after_a_cancel_that_did_not_commit"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0064-computemesh-rc9-service-checks.md",
+    "../../docs/06-experiments/EXP-0069-computemesh-1.3.0-campaign.md"
+  ],
+  "limitations": [
+    "Whether the program or its document should change is for ComputeMesh's maintainer",
+    "The upstream tests are in a draft pull request and fail on purpose",
+    "Without a fixed version, nothing here shows that the check can also pass on this scenario"
+  ]
+}

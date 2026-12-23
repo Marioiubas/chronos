@@ -1,0 +1,118 @@
+{
+  "schema": "chronos-corpus/1",
+  "finding": "CM13-05",
+  "title": "A worker lost before a replica's start was sent to it counts a restart for a start that never happened",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/rc5/service-worker-kill-while-committing.json",
+    "sha256": "dffe3babf9a252867ff0d84eb45734b2950053bd6fc8c72e828c5017fc54ceb8"
+  },
+  "affected": {
+    "model": "computemesh-1.3.0-rc.5",
+    "revision": "7dfe920a9c07eb8a6747f9e0a356aeb78317a27b",
+    "fix_commit": "none",
+    "check": "s3b-restart-bound"
+  },
+  "fixed": {
+    "model": "computemesh-1.3.0-rc.6",
+    "revision": "f5f01e22b87cca1e3b07bdcba2b449b331be98ba",
+    "fix_commit": "464280262d188ae652f1f11862e3d07c1a1b7236",
+    "check": "s3b-restart-bound"
+  },
+  "real_runs": [
+    {
+      "version": "1.3.0-rc.5",
+      "revision": "7dfe920a9c07eb8a6747f9e0a356aeb78317a27b",
+      "check": "s3b-restart-bound",
+      "result": "fail",
+      "runs": 3,
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "host": "Darwin 25.5.0 arm64",
+      "binary_sha256": "002fe32409c6644a04060b0a76ef23e80cdb39320473ac11ff5f98d0b633b946",
+      "archive_sha256": "714aac399e348c72cf217a9700fd5bfe1477dd162cc65e1a99da66fb496d27a3",
+      "harness_revision": "91f265de5ffc688f0a1ffddc9c5ae2d56295460f",
+      "scenario_sha256": "dffe3babf9a252867ff0d84eb45734b2950053bd6fc8c72e828c5017fc54ceb8",
+      "observations_sha256": [
+        "1cc6b1015ea727c5638839613406121827c1cdfb1897fc8a1e3033b010051816",
+        "119de9d8bfb4213d1c72c0bd50068f5e9c6997798f98f27db865dfafcab7e09b",
+        "a1bdab49b57bb27c2c38fd69ea20e58c4c3586725a164d126b0198b02be79c6d"
+      ],
+      "file": "not committed"
+    },
+    {
+      "version": "1.3.0-rc.6",
+      "revision": "f5f01e22b87cca1e3b07bdcba2b449b331be98ba",
+      "check": "s3b-restart-bound",
+      "result": "pass",
+      "runs": 3,
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "host": "Darwin 25.5.0 arm64",
+      "binary_sha256": "c271b60c8c4bc418aafac837e12bae738c63f5bdb44f6055d361c5a2d73d06b4",
+      "archive_sha256": "5fe91109232faad746a4c14b68eb6b4f56076d979349edb98ed2f7e5f541e919",
+      "harness_revision": "a104ecb1ef42690e2c1b747575b0dce12d332052",
+      "scenario_sha256": "ff1b79274571d6c595bce9d8662841e847fce9fb40e2139f9768bacb61ed4767",
+      "observations_sha256": [
+        "63fc78f172db200c7694c52501e36998e198a4de3c99ec05531c9b15089f1836",
+        "9ed651e9886d438a07fbba5b8d78c999b74a7c9bac041f076fc0bac012a384de",
+        "9a6c177cf4d918cf24dd25e41781d5a9d0e6d2ce72eb2ebd0472eba59e3a0d14"
+      ],
+      "file": "not committed"
+    },
+    {
+      "version": "1.3.0",
+      "revision": "95f7339c7f9099fa372057793c5578b85b93ba39",
+      "check": "s3c-restart-bound",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "host": "Linux 6.8.0-1077-azure x86_64",
+      "binary_sha256": "1628cc346ac918b8427ff85e3eac9c0d043f54b2a5941f64c2b205ed8607024c",
+      "archive_sha256": "30ab149efbc6ba40959e2d34ffde42723eed52727553d381eaf92805161b364e",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "scenario_sha256": "97e5472cb88df29c0d5f587b3f8a2984702225e65124d7fbb8d27e2b8db0399d",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0069/linux/differentials/service-worker-kill-while-committing-differential.json",
+        "sha256": "65f5ac58f886b11aecf12f86fa7d7d29eed246f7448cef89d12550ef01f02e0c"
+      }
+    },
+    {
+      "version": "1.3.0",
+      "revision": "95f7339c7f9099fa372057793c5578b85b93ba39",
+      "check": "s3c-restart-bound",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "host": "Darwin 25.5.0 arm64",
+      "binary_sha256": "a395a37a9923a8e263194e154b8f000ad5aa510dbee55c19edce7c2fca88576d",
+      "archive_sha256": "e1f280896b605464460b9252c725b0fd3befb7c471246b5e76610c5dc5c4d66f",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "scenario_sha256": "97e5472cb88df29c0d5f587b3f8a2984702225e65124d7fbb8d27e2b8db0399d",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0069/macos/differentials/service-worker-kill-while-committing-differential.json",
+        "sha256": "2db9f3b89a883bea0e32c2a3fad97efced2811f33b2ed7b9c5c1f9a9f3f96994"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "464280262d188ae652f1f11862e3d07c1a1b7236",
+      "file": "src/scheduler.rs",
+      "test": "unstarted_dispatches_free_their_slot_and_count_nothing"
+    },
+    {
+      "revision": "464280262d188ae652f1f11862e3d07c1a1b7236",
+      "file": "tests/mesh.rs",
+      "test": "service_worker_lost_while_its_start_record_commits"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0061-computemesh-1.3.0-rc.5-model.md",
+    "../../docs/05-decisions/0056-computemesh-1.3.0-rc.6-model.md",
+    "../../docs/06-experiments/EXP-0069-computemesh-1.3.0-campaign.md"
+  ],
+  "limitations": [
+    "The real runs of the release candidates are not committed; their digests were read from the kept observations on 2026-12-23"
+  ]
+}

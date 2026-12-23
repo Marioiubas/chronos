@@ -1,0 +1,119 @@
+{
+  "schema": "chronos-corpus/1",
+  "finding": "CM13-04",
+  "title": "A coordinator killed before a replica's start is saved starts the replica again and counts no restart",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/rc4/service-coordinator-kill-before-commit.json",
+    "sha256": "64beffd5b123ea956ca26596156f8394d4c4dcbb8cb386da190461071fdda5ac"
+  },
+  "affected": {
+    "model": "computemesh-1.3.0-rc.4",
+    "revision": "0ed3df1a42be0f71a21c2c16446e9127dac5c575",
+    "fix_commit": "none",
+    "check": "s3-restart-accounting"
+  },
+  "fixed": {
+    "model": "computemesh-1.3.0-rc.5",
+    "revision": "7dfe920a9c07eb8a6747f9e0a356aeb78317a27b",
+    "fix_commit": "7e1d1b7368fee520ab235ab07dfed6443cad7f22",
+    "check": "s3b-restart-bound"
+  },
+  "real_runs": [
+    {
+      "version": "1.3.0-rc.4",
+      "revision": "0ed3df1a42be0f71a21c2c16446e9127dac5c575",
+      "check": "s3-restart-accounting",
+      "result": "fail",
+      "runs": 3,
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "host": "Darwin 25.5.0 arm64",
+      "binary_sha256": "f904abb1fa4b98e8d2b5990f7aaa9a172a1336d5f38f104f19039fb1b014b9c9",
+      "archive_sha256": "not recorded",
+      "harness_revision": "9a670301aba1a3e90f8db9ad5059adc8690616ed",
+      "scenario_sha256": "64beffd5b123ea956ca26596156f8394d4c4dcbb8cb386da190461071fdda5ac",
+      "observations_sha256": [
+        "bd0a65c7484e924c891afc6ae78cb2c7746ac3d1deda8c512b71acb9bdcf754d",
+        "9eb3a006d52ba30d1ef55d7b7d6d395d51ea3d2987b59815c0cc72d69b2ecb69",
+        "d9b05001bed0e5f0aafa98bddd115f152cdc8a14a4b0d9e1e5457939da5fca97"
+      ],
+      "file": "not committed"
+    },
+    {
+      "version": "1.3.0-rc.5",
+      "revision": "7dfe920a9c07eb8a6747f9e0a356aeb78317a27b",
+      "check": "s3b-restart-bound",
+      "result": "pass",
+      "runs": 3,
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "host": "Darwin 25.5.0 arm64",
+      "binary_sha256": "002fe32409c6644a04060b0a76ef23e80cdb39320473ac11ff5f98d0b633b946",
+      "archive_sha256": "714aac399e348c72cf217a9700fd5bfe1477dd162cc65e1a99da66fb496d27a3",
+      "harness_revision": "91f265de5ffc688f0a1ffddc9c5ae2d56295460f",
+      "scenario_sha256": "1fa13df6f1159d1cf1554dd1f16345efeebabba17e37f3082fc9a167ea332b1a",
+      "observations_sha256": [
+        "a3c9a233430f77a79e967ae66f491221e5dcd71679b06bc468da6bbbbb3bc07e",
+        "eb6f8b026f0ca511d8decb87de10c01d70a4a2a559043338a19ba007250cca54",
+        "737cc05a934cb6c4847a154b1cd6293cb076dd583824facf35ed38760bd2b3ca"
+      ],
+      "file": "not committed"
+    },
+    {
+      "version": "1.3.0",
+      "revision": "95f7339c7f9099fa372057793c5578b85b93ba39",
+      "check": "s3c-restart-bound",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "host": "Linux 6.8.0-1077-azure x86_64",
+      "binary_sha256": "1628cc346ac918b8427ff85e3eac9c0d043f54b2a5941f64c2b205ed8607024c",
+      "archive_sha256": "30ab149efbc6ba40959e2d34ffde42723eed52727553d381eaf92805161b364e",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "scenario_sha256": "cfa6f49a0836ad4909c6f5fdcd02091cf295bbdcd71cb6d3c2a3b9c2242f6fcb",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0069/linux/differentials/service-coordinator-kill-before-commit-differential.json",
+        "sha256": "ca91b1a22d5e1f54e3f4566a612713769e7e8613d4fe58150d4da8ed1c5c882e"
+      }
+    },
+    {
+      "version": "1.3.0",
+      "revision": "95f7339c7f9099fa372057793c5578b85b93ba39",
+      "check": "s3c-restart-bound",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "host": "Darwin 25.5.0 arm64",
+      "binary_sha256": "a395a37a9923a8e263194e154b8f000ad5aa510dbee55c19edce7c2fca88576d",
+      "archive_sha256": "e1f280896b605464460b9252c725b0fd3befb7c471246b5e76610c5dc5c4d66f",
+      "harness_revision": "4aeee344e895a15e0e85ed10e9d7195a73b72416",
+      "scenario_sha256": "cfa6f49a0836ad4909c6f5fdcd02091cf295bbdcd71cb6d3c2a3b9c2242f6fcb",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0069/macos/differentials/service-coordinator-kill-before-commit-differential.json",
+        "sha256": "316ea8df63ed1a9804607ac6fa2b5c0ef2177591e3d7adf60e2b91480eddd573"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "7e1d1b7368fee520ab235ab07dfed6443cad7f22",
+      "file": "tests/crash_consistency.rs",
+      "test": "service_restarts_stay_consistent_across_coordinator_crashes"
+    },
+    {
+      "revision": "7e1d1b7368fee520ab235ab07dfed6443cad7f22",
+      "file": "tests/mesh.rs",
+      "test": "service_replica_starts_only_after_its_start_record_commits"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0060-computemesh-1.3.0-rc.4-differential-campaign.md",
+    "../../docs/05-decisions/0061-computemesh-1.3.0-rc.5-model.md",
+    "../../docs/06-experiments/EXP-0069-computemesh-1.3.0-campaign.md"
+  ],
+  "limitations": [
+    "The real runs of the release candidates are not committed; their digests were read from the kept observations on 2026-12-23",
+    "The two versions are judged by different checks, because rc.5 changed what it documents about restarts"
+  ]
+}

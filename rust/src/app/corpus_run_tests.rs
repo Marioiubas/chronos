@@ -1,0 +1,202 @@
+//! The committed corpus, and entries that are wrong in one way each.
+
+use super::*;
+use crate::provenance;
+
+const CORPUS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/corpus");
+
+fn check(path: &str) -> Result<Checked> {
+    corpus_check(path, &provenance::current())
+}
+
+/// The committed entry `finding` with `from` replaced by `to`, in a directory where its relative paths still work.
+fn changed(name: &str, finding: &str, from: &str, to: &str) -> Result<Checked> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("target")
+        .join(format!("corpus-{}-{name}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let text = fs::read_to_string(format!("{CORPUS}/{finding}.json")).unwrap();
+    assert!(text.contains(from), "{from}");
+    let text = text
+        .replacen(from, to, 1)
+        .replace("\"../../docs", "\"../../../docs")
+        .replace("\"../differential", "\"../../differential");
+    let file = dir.join(format!("{finding}.json"));
+    fs::write(&file, text).unwrap();
+    let checked = check(&file.to_string_lossy());
+    fs::remove_dir_all(&dir).unwrap();
+    checked
+}
+
+fn refusal(name: &str, finding: &str, from: &str, to: &str) -> String {
+    match changed(name, finding, from, to) {
+        Err(e) => e.to_string(),
+        Ok(c) => panic!("accepted: {:?}", c.lines),
+    }
+}
+
+/// A model that no longer has a recorded defect, or a fixed one that has it again, fails here.
+#[test]
+fn every_committed_entry_behaves_as_recorded() {
+    let checked = check(CORPUS).unwrap();
+    assert_eq!(checked.status, 0, "{:#?}", checked.lines);
+    let met = checked
+        .lines
+        .iter()
+        .filter(|l| l.starts_with("met "))
+        .count();
+    // Three defects on two versions each, and C1-1 on the only version it is known in.
+    assert_eq!(met, 7);
+    for finding in ["C1-1", "CM13-04", "CM13-05", "CM13-06"] {
+        assert!(checked.lines.iter().any(|l| l.contains(finding)));
+    }
+    assert_eq!(checked.lines, check(CORPUS).unwrap().lines);
+}
+
+#[test]
+fn a_wrong_digest_is_refused() {
+    let scenario = refusal("scenario", "CM13-05", "dffe3bab", "dffe3bac");
+    assert!(scenario.contains("has the SHA-256 dffe3bab"), "{scenario}");
+    let evidence = refusal("evidence", "C1-1", "b21fd977", "b21fd978");
+    assert!(evidence.contains("has the SHA-256 b21fd977"), "{evidence}");
+}
+
+#[test]
+fn a_model_that_does_not_behave_as_recorded_is_not_met() {
+    // rc.6 has the fix, so as the affected version it does not fail.
+    let rc5 = "\"computemesh-1.3.0-rc.5\",\n    \"revision\": \"7dfe920a9c07eb8a6747f9e0a356aeb78317a27b\"";
+    let rc6 = "\"computemesh-1.3.0-rc.6\",\n    \"revision\": \"f5f01e22b87cca1e3b07bdcba2b449b331be98ba\"";
+    let checked = changed("fixed", "CM13-05", rc5, rc6).unwrap();
+    assert_eq!(checked.status, 1);
+    assert!(checked.lines[0].starts_with("NOT MET CM13-05 on computemesh-1.3.0-rc.6"));
+    let checked = changed("broken", "CM13-05", rc6, rc5).unwrap();
+    assert_eq!(checked.status, 1);
+    assert!(checked.lines[1].starts_with("NOT MET CM13-05 on computemesh-1.3.0-rc.5"));
+    // A check that the scenario does not exercise is not a pass.
+    let checked = changed(
+        "idle",
+        "CM13-05",
+        "\"s3b-restart-bound\"\n  },\n  \"real",
+        "\"i7-no-requeue-after-cancel\"\n  },\n  \"real",
+    );
+    let lines = checked.unwrap().lines;
+    assert!(
+        lines[1].contains("NOT MET") && lines[1].contains("found not_exercised"),
+        "{lines:?}"
+    );
+    // The failure must be the recorded one.
+    let checked = changed(
+        "other",
+        "C1-1",
+        "\"check\": \"s1-replicas-stay-up\"",
+        "\"check\": \"s2-restart-backoff\"",
+    );
+    assert_eq!(checked.unwrap().status, 1);
+}
+
+#[test]
+fn an_incomplete_or_mistaken_entry_is_refused() {
+    for (name, finding, from, to, why) in [
+        (
+            "schema",
+            "C1-1",
+            "chronos-corpus/1",
+            "chronos-corpus/2",
+            "schema is not",
+        ),
+        (
+            "name",
+            "C1-1",
+            "\"C1-1\"",
+            "\"C1-2\"",
+            "not the file's name",
+        ),
+        (
+            "kind",
+            "C1-1",
+            "\"kind\": 4",
+            "\"kind\": 5",
+            "kind is not 1 to 4",
+        ),
+        (
+            "unknown",
+            "C1-1",
+            "\"kind\": 4",
+            "\"kind\": 4, \"note\": 1",
+            "unknown key note",
+        ),
+        (
+            "missing",
+            "C1-1",
+            "\"kind\": 4,",
+            "",
+            "has no kind; write \"not recorded\"",
+        ),
+        (
+            "revision",
+            "C1-1",
+            "95f7339c",
+            "95f7339d",
+            "was not read from the revision",
+        ),
+        (
+            "model",
+            "C1-1",
+            "\"computemesh-1.3.0\"",
+            "\"computemesh-9\"",
+            "was not read from",
+        ),
+        (
+            "check",
+            "C1-1",
+            "\"check\": \"s1-",
+            "\"check\": \"s0-",
+            "has no check s0-",
+        ),
+        (
+            "result",
+            "C1-1",
+            "\"result\": \"fail\"",
+            "\"result\": \"not recorded\"",
+            "cannot be",
+        ),
+        (
+            "binary",
+            "C1-1",
+            "\"1628cc34",
+            "\"1628CC34",
+            "64 lowercase hex digits",
+        ),
+        (
+            "runs",
+            "CM13-05",
+            "\"runs\": 3",
+            "\"runs\": 4",
+            "one of observations_sha256 per run",
+        ),
+        (
+            "record",
+            "C1-1",
+            "EXP-0069-",
+            "EXP-0000-",
+            "there is no file",
+        ),
+        (
+            "tests",
+            "C1-1",
+            "\"upstream_tests\": [",
+            "\"upstream_tests\": [], \"x\": [",
+            "unknown key x",
+        ),
+        (
+            "both",
+            "C1-1",
+            "\"in file\"",
+            "\"not recorded\"",
+            "either a file and",
+        ),
+    ] {
+        let e = refusal(name, finding, from, to);
+        assert!(e.contains(why), "{name}: {e}");
+    }
+}
