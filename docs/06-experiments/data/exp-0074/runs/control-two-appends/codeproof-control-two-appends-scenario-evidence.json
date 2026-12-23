@@ -1,0 +1,129 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "codeproof-control-two-appends",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "control-two-appends.json",
+      "bytes": 519,
+      "sha256": "434b572d48a5fa3678b6f69d642b1ba6c4ad3e869e86c2c6e48f64e958a155d1",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"codeproof-control-two-appends\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"two-appends\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"writers\": 1, \"lock_wait\": 200},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 20, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 40, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [],\n  \"description\": \"Control: two ordinary appends.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "codeproof-control-two-appends",
+      "model": "codeproof-log-1.0.0-rc.5",
+      "scenario": "two-appends",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "writers": 1,
+        "lock_wait": 200
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "verify": {}
+        }
+      ],
+      "faults": [],
+      "description": "Control: two ordinary appends."
+    },
+    "model_source": "codeproof@17f32201b9972f4e4c2ec7331f5786f0f3831b12 (1.0.0-rc.5, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per writer, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a writer and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0069)"
+  },
+  "identity_sha256": "fe9c18998c7f9f642196cda3f717f6d6211076e1d937072c0c206f265e46513d",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "codeproof-control-two-appends-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 3,
+        "failed": 0,
+        "not_exercised": 5,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "codeproof-control-two-appends-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "25a4b8a973c14417943c19b3de3901656aefd708233a58e9cdec52eb56b6119f",
+        "events": 46
+      },
+      {
+        "path": "codeproof-control-two-appends-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "4d1362430c15521a275d2c81b726830db35e44b5f14e1ec2e246a1228463920e",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "6eb89ba317e0650ece128099832af38ab2bac57c884ee09815e34daa18fbb045",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c917f5ab0739e3d65806ab03af381a999af2395",
+    "tree": "clean",
+    "sources": "4e634a05deeec78aa5512f3e0f5f444443529493c8f0a25cd63cf7e3bceda64b",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "codeproof-control-two-appends-trace.jsonl",
+      "bytes": 6538,
+      "sha256": "25a4b8a973c14417943c19b3de3901656aefd708233a58e9cdec52eb56b6119f"
+    },
+    {
+      "path": "codeproof-control-two-appends-invariants.json",
+      "bytes": 4374,
+      "sha256": "4d1362430c15521a275d2c81b726830db35e44b5f14e1ec2e246a1228463920e"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "47d0ca94ab99c9fe1122fe43ef240393edf645b3532cdba1e86fc7f3cd26399d",
+    "execution_sha256": "92f0f2399b0a565af5c4e52dc8b833d059eb8bbab25dfdf1fc2548317ee287dc",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

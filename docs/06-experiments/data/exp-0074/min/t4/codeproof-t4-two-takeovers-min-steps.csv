@@ -1,0 +1,166 @@
+# chronos-results/1 experiment=codeproof-t4-two-takeovers-min runs=164 revision=5c917f5ab0739e3d65806ab03af381a999af2395 tree=clean sources=4e634a05deeec78aa5512f3e0f5f444443529493c8f0a25cd63cf7e3bceda64b rust=1.97.0
+step,pass,change,result,target_violations
+1,fewer-faults,"remove faults[0] {""at"":20,""kind"":""kill"",""node"":""n1"",""before"":""write-entry""}",rejected,0
+2,fewer-faults,"remove faults[1] {""at"":40,""kind"":""pause"",""node"":""n2"",""before"":""take-over"",""ticks"":100}",rejected,0
+3,fewer-faults,"remove faults[2] {""at"":50,""kind"":""pause"",""node"":""n3"",""before"":""write-entry"",""ticks"":200}",rejected,0
+4,fewer-work,"remove workload[0] {""at"":1,""node"":""n1"",""append"":{""kind"":""policy""}}",kept,2
+5,fewer-work,"remove workload[0] {""at"":20,""node"":""n1"",""append"":{""kind"":""policy""}}",rejected,0
+6,fewer-work,"remove workload[1] {""at"":40,""node"":""n2"",""append"":{""kind"":""policy""}}",rejected,0
+7,fewer-work,"remove workload[2] {""at"":50,""node"":""n3"",""append"":{""kind"":""policy""}}",rejected,0
+8,fewer-work,"remove workload[3] {""at"":400,""node"":""n1"",""verify"":{}}",kept,2
+9,earlier-faults,faults[0].at 20 -> 1,kept,2
+10,earlier-faults,faults[1].at 40 -> 1,kept,2
+11,shorter-pauses,faults[1].ticks 100 -> 1,rejected,0
+12,shorter-pauses,faults[1].ticks 100 -> 50,kept,2
+13,shorter-pauses,faults[1].ticks 50 -> 1,rejected,0
+14,shorter-pauses,faults[1].ticks 50 -> 25,kept,2
+15,shorter-pauses,faults[1].ticks 25 -> 1,rejected,0
+16,shorter-pauses,faults[1].ticks 25 -> 12,kept,2
+17,shorter-pauses,faults[1].ticks 12 -> 1,rejected,0
+18,shorter-pauses,faults[1].ticks 12 -> 6,rejected,0
+19,shorter-pauses,faults[1].ticks 12 -> 11,rejected,0
+20,earlier-faults,faults[2].at 50 -> 1,kept,2
+21,shorter-pauses,faults[2].ticks 200 -> 1,kept,2
+22,earlier-work,workload[0].at 20 -> 1,kept,2
+23,earlier-work,workload[1].at 40 -> 1,rejected,0
+24,earlier-work,workload[1].at 40 -> 20,rejected,0
+25,earlier-work,workload[1].at 40 -> 39,rejected,0
+26,earlier-work,workload[2].at 50 -> 1,rejected,0
+27,earlier-work,workload[2].at 50 -> 25,rejected,0
+28,earlier-work,workload[2].at 50 -> 49,kept,2
+29,earlier-work,workload[2].at 49 -> 1,rejected,0
+30,earlier-work,workload[2].at 49 -> 24,rejected,0
+31,earlier-work,workload[2].at 49 -> 48,kept,2
+32,earlier-work,workload[2].at 48 -> 1,rejected,0
+33,earlier-work,workload[2].at 48 -> 24,rejected,0
+34,earlier-work,workload[2].at 48 -> 47,kept,2
+35,earlier-work,workload[2].at 47 -> 1,rejected,0
+36,earlier-work,workload[2].at 47 -> 23,rejected,0
+37,earlier-work,workload[2].at 47 -> 46,kept,2
+38,earlier-work,workload[2].at 46 -> 1,rejected,0
+39,earlier-work,workload[2].at 46 -> 23,rejected,0
+40,earlier-work,workload[2].at 46 -> 45,kept,2
+41,earlier-work,workload[2].at 45 -> 1,rejected,0
+42,earlier-work,workload[2].at 45 -> 22,rejected,0
+43,earlier-work,workload[2].at 45 -> 44,kept,1
+44,earlier-work,workload[2].at 44 -> 1,rejected,0
+45,earlier-work,workload[2].at 44 -> 22,rejected,0
+46,earlier-work,workload[2].at 44 -> 43,kept,1
+47,earlier-work,workload[2].at 43 -> 1,rejected,0
+48,earlier-work,workload[2].at 43 -> 21,rejected,0
+49,earlier-work,workload[2].at 43 -> 42,rejected,0
+50,shorter-horizon,horizon 1000 -> 44,rejected,0
+51,shorter-horizon,horizon 1000 -> 500,kept,1
+52,shorter-horizon,horizon 500 -> 44,rejected,0
+53,shorter-horizon,horizon 500 -> 250,kept,1
+54,shorter-horizon,horizon 250 -> 44,rejected,0
+55,shorter-horizon,horizon 250 -> 125,kept,1
+56,shorter-horizon,horizon 125 -> 44,rejected,0
+57,shorter-horizon,horizon 125 -> 62,kept,1
+58,shorter-horizon,horizon 62 -> 44,rejected,0
+59,shorter-horizon,horizon 62 -> 61,kept,1
+60,shorter-horizon,horizon 61 -> 44,rejected,0
+61,shorter-horizon,horizon 61 -> 60,kept,1
+62,shorter-horizon,horizon 60 -> 44,rejected,0
+63,shorter-horizon,horizon 60 -> 59,kept,1
+64,shorter-horizon,horizon 59 -> 44,rejected,0
+65,shorter-horizon,horizon 59 -> 58,kept,1
+66,shorter-horizon,horizon 58 -> 44,rejected,0
+67,shorter-horizon,horizon 58 -> 57,kept,1
+68,shorter-horizon,horizon 57 -> 44,rejected,0
+69,shorter-horizon,horizon 57 -> 56,kept,1
+70,shorter-horizon,horizon 56 -> 44,rejected,0
+71,shorter-horizon,horizon 56 -> 55,rejected,0
+72,fewer-writers,cluster.writers 3 -> 1,invalid,0
+73,fewer-writers,cluster.writers 3 -> 2,invalid,0
+74,shorter-lock-wait,cluster.lock_wait 200 -> 0,kept,1
+75,fewer-faults,"remove faults[0] {""at"":1,""kind"":""kill"",""node"":""n1"",""before"":""write-entry""}",rejected,0
+76,fewer-faults,"remove faults[1] {""at"":1,""kind"":""pause"",""node"":""n2"",""before"":""take-over"",""ticks"":12}",rejected,0
+77,fewer-faults,"remove faults[2] {""at"":1,""kind"":""pause"",""node"":""n3"",""before"":""write-entry"",""ticks"":1}",rejected,0
+78,fewer-work,"remove workload[0] {""at"":1,""node"":""n1"",""append"":{""kind"":""policy""}}",rejected,0
+79,fewer-work,"remove workload[1] {""at"":40,""node"":""n2"",""append"":{""kind"":""policy""}}",rejected,0
+80,fewer-work,"remove workload[2] {""at"":43,""node"":""n3"",""append"":{""kind"":""policy""}}",rejected,0
+81,shorter-pauses,faults[1].ticks 12 -> 1,rejected,0
+82,shorter-pauses,faults[1].ticks 12 -> 6,kept,2
+83,shorter-pauses,faults[1].ticks 6 -> 1,rejected,0
+84,shorter-pauses,faults[1].ticks 6 -> 3,rejected,0
+85,shorter-pauses,faults[1].ticks 6 -> 5,kept,2
+86,shorter-pauses,faults[1].ticks 5 -> 1,rejected,0
+87,shorter-pauses,faults[1].ticks 5 -> 2,rejected,0
+88,shorter-pauses,faults[1].ticks 5 -> 4,rejected,0
+89,earlier-work,workload[1].at 40 -> 1,rejected,0
+90,earlier-work,workload[1].at 40 -> 20,rejected,0
+91,earlier-work,workload[1].at 40 -> 39,rejected,0
+92,earlier-work,workload[2].at 43 -> 1,rejected,0
+93,earlier-work,workload[2].at 43 -> 21,rejected,0
+94,earlier-work,workload[2].at 43 -> 42,kept,2
+95,earlier-work,workload[2].at 42 -> 1,rejected,0
+96,earlier-work,workload[2].at 42 -> 21,rejected,0
+97,earlier-work,workload[2].at 42 -> 41,kept,2
+98,earlier-work,workload[2].at 41 -> 1,rejected,0
+99,earlier-work,workload[2].at 41 -> 20,rejected,0
+100,earlier-work,workload[2].at 41 -> 40,kept,2
+101,earlier-work,workload[2].at 40 -> 1,rejected,0
+102,earlier-work,workload[2].at 40 -> 20,rejected,0
+103,earlier-work,workload[2].at 40 -> 39,kept,2
+104,earlier-work,workload[2].at 39 -> 1,rejected,0
+105,earlier-work,workload[2].at 39 -> 19,rejected,0
+106,earlier-work,workload[2].at 39 -> 38,rejected,0
+107,shorter-horizon,horizon 56 -> 41,rejected,0
+108,shorter-horizon,horizon 56 -> 55,kept,2
+109,shorter-horizon,horizon 55 -> 41,rejected,0
+110,shorter-horizon,horizon 55 -> 54,kept,2
+111,shorter-horizon,horizon 54 -> 41,rejected,0
+112,shorter-horizon,horizon 54 -> 53,kept,2
+113,shorter-horizon,horizon 53 -> 41,rejected,0
+114,shorter-horizon,horizon 53 -> 52,kept,2
+115,shorter-horizon,horizon 52 -> 41,rejected,0
+116,shorter-horizon,horizon 52 -> 51,kept,2
+117,shorter-horizon,horizon 51 -> 41,rejected,0
+118,shorter-horizon,horizon 51 -> 50,kept,2
+119,shorter-horizon,horizon 50 -> 41,rejected,0
+120,shorter-horizon,horizon 50 -> 49,kept,1
+121,shorter-horizon,horizon 49 -> 41,rejected,0
+122,shorter-horizon,horizon 49 -> 48,rejected,0
+123,fewer-writers,cluster.writers 3 -> 1,invalid,0
+124,fewer-writers,cluster.writers 3 -> 2,invalid,0
+125,fewer-faults,"remove faults[0] {""at"":1,""kind"":""kill"",""node"":""n1"",""before"":""write-entry""}",rejected,0
+126,fewer-faults,"remove faults[1] {""at"":1,""kind"":""pause"",""node"":""n2"",""before"":""take-over"",""ticks"":5}",rejected,0
+127,fewer-faults,"remove faults[2] {""at"":1,""kind"":""pause"",""node"":""n3"",""before"":""write-entry"",""ticks"":1}",kept,1
+128,fewer-work,"remove workload[0] {""at"":1,""node"":""n1"",""append"":{""kind"":""policy""}}",rejected,0
+129,fewer-work,"remove workload[1] {""at"":40,""node"":""n2"",""append"":{""kind"":""policy""}}",rejected,0
+130,fewer-work,"remove workload[2] {""at"":39,""node"":""n3"",""append"":{""kind"":""policy""}}",rejected,0
+131,shorter-pauses,faults[1].ticks 5 -> 1,kept,2
+132,earlier-work,workload[1].at 40 -> 1,rejected,0
+133,earlier-work,workload[1].at 40 -> 20,rejected,0
+134,earlier-work,workload[1].at 40 -> 39,rejected,0
+135,earlier-work,workload[2].at 39 -> 1,rejected,0
+136,earlier-work,workload[2].at 39 -> 19,rejected,0
+137,earlier-work,workload[2].at 39 -> 38,rejected,0
+138,shorter-horizon,horizon 49 -> 41,rejected,0
+139,shorter-horizon,horizon 49 -> 48,kept,2
+140,shorter-horizon,horizon 48 -> 41,rejected,0
+141,shorter-horizon,horizon 48 -> 47,kept,2
+142,shorter-horizon,horizon 47 -> 41,rejected,0
+143,shorter-horizon,horizon 47 -> 46,kept,2
+144,shorter-horizon,horizon 46 -> 41,rejected,0
+145,shorter-horizon,horizon 46 -> 45,kept,1
+146,shorter-horizon,horizon 45 -> 41,rejected,0
+147,shorter-horizon,horizon 45 -> 44,rejected,0
+148,fewer-writers,cluster.writers 3 -> 1,invalid,0
+149,fewer-writers,cluster.writers 3 -> 2,invalid,0
+150,fewer-faults,"remove faults[0] {""at"":1,""kind"":""kill"",""node"":""n1"",""before"":""write-entry""}",rejected,0
+151,fewer-faults,"remove faults[1] {""at"":1,""kind"":""pause"",""node"":""n2"",""before"":""take-over"",""ticks"":1}",rejected,0
+152,fewer-work,"remove workload[0] {""at"":1,""node"":""n1"",""append"":{""kind"":""policy""}}",rejected,0
+153,fewer-work,"remove workload[1] {""at"":40,""node"":""n2"",""append"":{""kind"":""policy""}}",rejected,0
+154,fewer-work,"remove workload[2] {""at"":39,""node"":""n3"",""append"":{""kind"":""policy""}}",rejected,0
+155,earlier-work,workload[1].at 40 -> 1,rejected,0
+156,earlier-work,workload[1].at 40 -> 20,rejected,0
+157,earlier-work,workload[1].at 40 -> 39,rejected,0
+158,earlier-work,workload[2].at 39 -> 1,rejected,0
+159,earlier-work,workload[2].at 39 -> 19,rejected,0
+160,earlier-work,workload[2].at 39 -> 38,rejected,0
+161,shorter-horizon,horizon 45 -> 41,rejected,0
+162,shorter-horizon,horizon 45 -> 44,rejected,0
+163,fewer-writers,cluster.writers 3 -> 1,invalid,0
+164,fewer-writers,cluster.writers 3 -> 2,invalid,0

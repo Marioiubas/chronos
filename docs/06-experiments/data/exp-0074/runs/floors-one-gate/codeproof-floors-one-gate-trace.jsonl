@@ -1,0 +1,37 @@
+{"schema":"chronos-trace-json/1","trace_schema":"chronos-trace/4","evidence_class":"simulated result","name":"codeproof-floors-one-gate","model":"codeproof-log-1.0.0-rc.5","seed":1,"events":36,"trace_lines":38,"trace_sha256":"abcef97e1278a1da8d427effe46ad9946dbd9e7dd56b774c41d6bb4dade1dfaf"}
+{"seq":0,"tick":1,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=1, line=gate accept decision key k1 layer org@5]","delivered":true,"line":"t=1 INPUT n1 Run[command=1, line=gate accept decision key k1 layer org@5]"}
+{"seq":1,"tick":1,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=1, line=gate accept decision key k1 layer org@5]","line":"t=1 NOTE n1 Started[command=1, line=gate accept decision key k1 layer org@5]"}
+{"seq":2,"tick":2,"event":"TIMER","node":"n1","timer":"step","line":"t=2 TIMER n1 step"}
+{"seq":3,"tick":2,"event":"NOTE","node":"n1","kind":"GateRead","note":"GateRead[command=1, log=none]","line":"t=2 NOTE n1 GateRead[command=1, log=none]"}
+{"seq":4,"tick":3,"event":"TIMER","node":"n1","timer":"step","line":"t=3 TIMER n1 step"}
+{"seq":5,"tick":3,"event":"NOTE","node":"n1","kind":"DecisionWritten","note":"DecisionWritten[command=1]","line":"t=3 NOTE n1 DecisionWritten[command=1]"}
+{"seq":6,"tick":4,"event":"TIMER","node":"n1","timer":"step","line":"t=4 TIMER n1 step"}
+{"seq":7,"tick":4,"event":"NOTE","node":"n1","kind":"LockTried","note":"LockTried[command=1, created=true]","line":"t=4 NOTE n1 LockTried[command=1, created=true]"}
+{"seq":8,"tick":5,"event":"TIMER","node":"n1","timer":"step","line":"t=5 TIMER n1 step"}
+{"seq":9,"tick":5,"event":"NOTE","node":"n1","kind":"LockWritten","note":"LockWritten[command=1, whole=true]","line":"t=5 NOTE n1 LockWritten[command=1, whole=true]"}
+{"seq":10,"tick":6,"event":"TIMER","node":"n1","timer":"step","line":"t=6 TIMER n1 step"}
+{"seq":11,"tick":6,"event":"NOTE","node":"n1","kind":"LogRead","note":"LogRead[command=1, log=none]","line":"t=6 NOTE n1 LogRead[command=1, log=none]"}
+{"seq":12,"tick":7,"event":"TIMER","node":"n1","timer":"step","line":"t=7 TIMER n1 step"}
+{"seq":13,"tick":7,"event":"NOTE","node":"n1","kind":"EntryWritten","note":"EntryWritten[command=1, seq=0, clock=6, parent=none, record=decision key k1 layer org@5, whole=true]","line":"t=7 NOTE n1 EntryWritten[command=1, seq=0, clock=6, parent=none, record=decision key k1 layer org@5, whole=true]"}
+{"seq":14,"tick":8,"event":"TIMER","node":"n1","timer":"step","line":"t=8 TIMER n1 step"}
+{"seq":15,"tick":8,"event":"NOTE","node":"n1","kind":"NewlineWritten","note":"NewlineWritten[command=1]","line":"t=8 NOTE n1 NewlineWritten[command=1]"}
+{"seq":16,"tick":9,"event":"TIMER","node":"n1","timer":"step","line":"t=9 TIMER n1 step"}
+{"seq":17,"tick":9,"event":"NOTE","node":"n1","kind":"Synced","note":"Synced[command=1]","line":"t=9 NOTE n1 Synced[command=1]"}
+{"seq":18,"tick":10,"event":"TIMER","node":"n1","timer":"step","line":"t=10 TIMER n1 step"}
+{"seq":19,"tick":10,"event":"NOTE","node":"n1","kind":"LockReread","note":"LockReread[command=1, own=true]","line":"t=10 NOTE n1 LockReread[command=1, own=true]"}
+{"seq":20,"tick":11,"event":"TIMER","node":"n1","timer":"step","line":"t=11 TIMER n1 step"}
+{"seq":21,"tick":11,"event":"NOTE","node":"n1","kind":"LockRemoved","note":"LockRemoved[command=1, removed=true]","line":"t=11 NOTE n1 LockRemoved[command=1, removed=true]"}
+{"seq":22,"tick":12,"event":"TIMER","node":"n1","timer":"step","line":"t=12 TIMER n1 step"}
+{"seq":23,"tick":12,"event":"NOTE","node":"n1","kind":"Exited","note":"Exited[command=1, code=0, why=done]","line":"t=12 NOTE n1 Exited[command=1, code=0, why=done]"}
+{"seq":24,"tick":40,"event":"INPUT","node":"n2","kind":"Run","body":"Run[command=2, line=gate accept decision key k1 layer org@4]","delivered":true,"line":"t=40 INPUT n2 Run[command=2, line=gate accept decision key k1 layer org@4]"}
+{"seq":25,"tick":40,"event":"NOTE","node":"n2","kind":"Started","note":"Started[command=2, line=gate accept decision key k1 layer org@4]","line":"t=40 NOTE n2 Started[command=2, line=gate accept decision key k1 layer org@4]"}
+{"seq":26,"tick":41,"event":"TIMER","node":"n2","timer":"step","line":"t=41 TIMER n2 step"}
+{"seq":27,"tick":41,"event":"NOTE","node":"n2","kind":"GateRead","note":"GateRead[command=2, log=valid]","line":"t=41 NOTE n2 GateRead[command=2, log=valid]"}
+{"seq":28,"tick":42,"event":"TIMER","node":"n2","timer":"step","line":"t=42 TIMER n2 step"}
+{"seq":29,"tick":42,"event":"NOTE","node":"n2","kind":"Exited","note":"Exited[command=2, code=2, why=rolled-back-layer]","line":"t=42 NOTE n2 Exited[command=2, code=2, why=rolled-back-layer]"}
+{"seq":30,"tick":80,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=3, line=verify]","delivered":true,"line":"t=80 INPUT n1 Run[command=3, line=verify]"}
+{"seq":31,"tick":80,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=3, line=verify]","line":"t=80 NOTE n1 Started[command=3, line=verify]"}
+{"seq":32,"tick":81,"event":"TIMER","node":"n1","timer":"step","line":"t=81 TIMER n1 step"}
+{"seq":33,"tick":81,"event":"NOTE","node":"n1","kind":"Verified","note":"Verified[command=3, log=valid]","line":"t=81 NOTE n1 Verified[command=3, log=valid]"}
+{"seq":34,"tick":82,"event":"TIMER","node":"n1","timer":"step","line":"t=82 TIMER n1 step"}
+{"seq":35,"tick":82,"event":"NOTE","node":"n1","kind":"Exited","note":"Exited[command=3, code=0, why=done]","line":"t=82 NOTE n1 Exited[command=3, code=0, why=done]"}

@@ -1,0 +1,145 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "codeproof-t4-two-takeovers-min",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "codeproof-t4-two-takeovers-min.json",
+      "bytes": 992,
+      "sha256": "714dade08f5230759969cf0ec7201e32fcf554173c90c5c7643ad706ef171371",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"codeproof-t4-two-takeovers-min\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"two-takeovers\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"writers\": 3,\n    \"lock_wait\": 0\n  },\n  \"horizon\": 45,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"append\": {\n        \"kind\": \"policy\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n2\",\n      \"append\": {\n        \"kind\": \"policy\"\n      }\n    },\n    {\n      \"at\": 39,\n      \"node\": \"n3\",\n      \"append\": {\n        \"kind\": \"policy\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 1,\n      \"kind\": \"kill\",\n      \"node\": \"n1\",\n      \"before\": \"write-entry\"\n    },\n    {\n      \"at\": 1,\n      \"kind\": \"pause\",\n      \"node\": \"n2\",\n      \"before\": \"take-over\",\n      \"ticks\": 1\n    }\n  ],\n  \"description\": \"Minimized from codeproof-t4-two-takeovers by chronos minimize (ADR-0049): l2-one-lock-holder still fails with the same seed.\"\n}\n\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "codeproof-t4-two-takeovers-min",
+      "model": "codeproof-log-1.0.0-rc.5",
+      "scenario": "two-takeovers",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "writers": 3,
+        "lock_wait": 0
+      },
+      "horizon": 45,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 40,
+          "node": "n2",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 39,
+          "node": "n3",
+          "append": {
+            "kind": "policy"
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "kill",
+          "node": "n1",
+          "before": "write-entry"
+        },
+        {
+          "at": 1,
+          "kind": "pause",
+          "node": "n2",
+          "before": "take-over",
+          "ticks": 1
+        }
+      ],
+      "description": "Minimized from codeproof-t4-two-takeovers by chronos minimize (ADR-0049): l2-one-lock-holder still fails with the same seed."
+    },
+    "model_source": "codeproof@17f32201b9972f4e4c2ec7331f5786f0f3831b12 (1.0.0-rc.5, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per writer, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a writer and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0069)"
+  },
+  "identity_sha256": "03f7c6f9853a015155e1e2d02769026fc1916b8b3b010d9342aaf10173babd00",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "codeproof-t4-two-takeovers-min-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 8,
+        "passed": 0,
+        "failed": 1,
+        "not_exercised": 7,
+        "violations": 1,
+        "hypothesis_violations": 0
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "codeproof-t4-two-takeovers-min-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "e5c03b6dfe9a485ea1228a9846d8948c4e1856e5d81e90bc9f49b9aff8451a0c",
+        "events": 36
+      },
+      {
+        "path": "codeproof-t4-two-takeovers-min-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "e3a5273a0dc016856ecf9fcbb48e5ad0016a61198261847b9341e8349af29e73",
+        "verdict": "fail",
+        "violations": 1
+      }
+    ]
+  },
+  "results_sha256": "6273414d119864010714a99359e0da92ccd9f690f5e04e3f093bd3caf83f8069",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c917f5ab0739e3d65806ab03af381a999af2395",
+    "tree": "clean",
+    "sources": "4e634a05deeec78aa5512f3e0f5f444443529493c8f0a25cd63cf7e3bceda64b",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "codeproof-t4-two-takeovers-min-trace.jsonl",
+      "bytes": 5287,
+      "sha256": "e5c03b6dfe9a485ea1228a9846d8948c4e1856e5d81e90bc9f49b9aff8451a0c"
+    },
+    {
+      "path": "codeproof-t4-two-takeovers-min-invariants.json",
+      "bytes": 4604,
+      "sha256": "e3a5273a0dc016856ecf9fcbb48e5ad0016a61198261847b9341e8349af29e73"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "47d0ca94ab99c9fe1122fe43ef240393edf645b3532cdba1e86fc7f3cd26399d",
+    "execution_sha256": "a9c8d83068dfaef9730908579aed15c1f4853ba86d1548d5b72e8f1cd4bd25c9",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

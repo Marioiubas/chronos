@@ -1,0 +1,43 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "codeproof-gate-joins-line-min",
+  "model": "codeproof-log-1.0.0-rc.5",
+  "scenario": "gate-joins-line",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "writers": 2,
+    "lock_wait": 0
+  },
+  "horizon": 16,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "append": {
+        "kind": "policy"
+      }
+    },
+    {
+      "at": 1,
+      "node": "n2",
+      "gate": {
+        "verdict": "accept",
+        "key": "k1"
+      }
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "kill",
+      "node": "n1",
+      "after": "write-entry"
+    }
+  ],
+  "description": "Minimized from codeproof-gate-joins-line by chronos minimize (ADR-0049): l6-unlogged-gate-fails still fails with the same seed."
+}
+

@@ -1,7 +1,7 @@
 ---
 title: "ADR-0069 — Phase 3, first campaign: CodeProof's transparency log"
 type: adr
-status: open
+status: accepted
 created: 2026-12-23
 updated: 2026-12-23
 tags: [chronos]
@@ -9,8 +9,8 @@ tags: [chronos]
 
 # ADR-0069 — Phase 3, first campaign: CodeProof's transparency log
 
-**Status: proposed 2026-12-23. Nothing is built.** It waits for the owner's answers to the
-[questions](#questions-for-the-owner). It covers the first item of Phase 3 in the owner's directive of 2026-12-20:
+**Status: accepted 2026-12-23 by the owner, with the recommended answers** to the
+[questions](#questions-for-the-owner). **L1 is done** ([result](#l1-the-model)); L2 to L5 have not started. It covers the first item of Phase 3 in the owner's directive of 2026-12-20:
 "CodeProof: evidence integrity, provenance, freshness and gate consistency."
 
 ## Context
@@ -136,6 +136,21 @@ New are `l5` and `l7` with two gates, three writers, and a kill at every step.
 - **Network file systems and several hosts.** CodeProof forbids them for one log.
 - **Analyzers, isolated execution, packs, importers and AegisQ's gates.**
 
+## L1: the model
+
+Done 2026-12-23 (`5c917f5`, [EXP-0074](../06-experiments/EXP-0074-codeproof-log-model.md)). The model gives T1 to T5 as the
+trials did, breaks no check in the three controls, and uses only rules read in the source. The text above is
+unchanged. Building it showed four things:
+
+- **Eight checks, not seven.** `l7` was two statements. That a gate refuses a serial below one it could read is
+  promised in CodeProof's operations guide, and is `l7`. What happens when two gates run at once is not
+  stated, and is `l7b`, a question. An append that is no gate does not look at serials, so neither check judges it.
+- **Kills alone make T3 and T5.** The trials cut a file and wrote a lock by hand. In the model a writer is killed halfway
+  through its entry, or before its lock has text. That a real kill can stop halfway through one write is an assumption.
+- **`l1`, `l2`, `l5` and `l7` decide the verdict. `l3`, `l4`, `l6` and `l7b` are reported only**, because CodeProof does not state them.
+- **The model predicts three failures that nobody has tried:** a gate that exits 0 although its decision is no readable entry, a
+  record that relies on a key revoked during a double takeover, and an older policy layer logged after a newer one.
+
 ## Alternatives
 
 - **Report T1 to T4 and build no model.** This is the cheapest path, and the trials needed no model. It should happen
@@ -158,6 +173,8 @@ New are `l5` and `l7` with two gates, three writers, and a kill at every step.
 - One host with placed delays shows that something *can* happen, not how often it does.
 
 ## Questions for the owner
+
+**All five were accepted as recommended on 2026-12-23.**
 
 1. **Is the log the right first part, with freshness and the gate in a second ADR after 1.0.0?** Recommended: yes.
 2. **How should T1 to T4 reach CodeProof's maintainer?** CodeProof is public, and its policy asks for private

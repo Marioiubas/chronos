@@ -1,0 +1,151 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "codeproof-control-same-delays",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "control-same-delays.json",
+      "bytes": 841,
+      "sha256": "7e99d03ad2a0f4351e6f6ef42376c129c720fb536093671ef83d27a3f39b7bdb",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"codeproof-control-same-delays\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"same-delays\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"writers\": 3, \"lock_wait\": 200},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 40, \"node\": \"n2\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 50, \"node\": \"n3\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 600, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [\n    {\"at\": 40, \"kind\": \"pause\", \"node\": \"n2\", \"before\": \"remove-lock\", \"ticks\": 100},\n    {\"at\": 50, \"kind\": \"pause\", \"node\": \"n3\", \"before\": \"write-entry\", \"ticks\": 200}\n  ],\n  \"description\": \"Control for T4: the same two pauses and no dead lock. The first removal of the paused writer is then of its own lock.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "codeproof-control-same-delays",
+      "model": "codeproof-log-1.0.0-rc.5",
+      "scenario": "same-delays",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "writers": 3,
+        "lock_wait": 200
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 40,
+          "node": "n2",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 50,
+          "node": "n3",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 600,
+          "node": "n1",
+          "verify": {}
+        }
+      ],
+      "faults": [
+        {
+          "at": 40,
+          "kind": "pause",
+          "node": "n2",
+          "before": "remove-lock",
+          "ticks": 100
+        },
+        {
+          "at": 50,
+          "kind": "pause",
+          "node": "n3",
+          "before": "write-entry",
+          "ticks": 200
+        }
+      ],
+      "description": "Control for T4: the same two pauses and no dead lock. The first removal of the paused writer is then of its own lock."
+    },
+    "model_source": "codeproof@17f32201b9972f4e4c2ec7331f5786f0f3831b12 (1.0.0-rc.5, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per writer, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a writer and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0069)"
+  },
+  "identity_sha256": "ae8388985ad83653b7e07c940ce936a103eb0bcca45e6e3e728ed3314cb7bdcd",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "codeproof-control-same-delays-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 3,
+        "failed": 0,
+        "not_exercised": 5,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "codeproof-control-same-delays-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "f938b3e78625af1565b207687b9032c525d2802b404f7020616f964eb4b6b0ab",
+        "events": 106
+      },
+      {
+        "path": "codeproof-control-same-delays-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "cfa03730c0dcd046e41c1b1fb380f59bef437530780cfc462882b7d3fd758c13",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "b57561046c62471a639df4807a169a3980941dc99660d41968034cc3dfe40971",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c917f5ab0739e3d65806ab03af381a999af2395",
+    "tree": "clean",
+    "sources": "4e634a05deeec78aa5512f3e0f5f444443529493c8f0a25cd63cf7e3bceda64b",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "codeproof-control-same-delays-trace.jsonl",
+      "bytes": 14803,
+      "sha256": "f938b3e78625af1565b207687b9032c525d2802b404f7020616f964eb4b6b0ab"
+    },
+    {
+      "path": "codeproof-control-same-delays-invariants.json",
+      "bytes": 4374,
+      "sha256": "cfa03730c0dcd046e41c1b1fb380f59bef437530780cfc462882b7d3fd758c13"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "47d0ca94ab99c9fe1122fe43ef240393edf645b3532cdba1e86fc7f3cd26399d",
+    "execution_sha256": "fe8c0d83895872802a6f2baecfc5eb6af3de178099fc7c68f7843e7c664ca440",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

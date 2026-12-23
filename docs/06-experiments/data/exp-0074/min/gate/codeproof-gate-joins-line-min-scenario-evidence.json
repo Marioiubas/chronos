@@ -1,0 +1,132 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "codeproof-gate-joins-line-min",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "codeproof-gate-joins-line-min.json",
+      "bytes": 799,
+      "sha256": "4fe5170185869b0393a011f90a723ba125ec3c37e4187fad04608ba4230348c2",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"codeproof-gate-joins-line-min\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"gate-joins-line\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"writers\": 2,\n    \"lock_wait\": 0\n  },\n  \"horizon\": 16,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"append\": {\n        \"kind\": \"policy\"\n      }\n    },\n    {\n      \"at\": 1,\n      \"node\": \"n2\",\n      \"gate\": {\n        \"verdict\": \"accept\",\n        \"key\": \"k1\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 1,\n      \"kind\": \"kill\",\n      \"node\": \"n1\",\n      \"after\": \"write-entry\"\n    }\n  ],\n  \"description\": \"Minimized from codeproof-gate-joins-line by chronos minimize (ADR-0049): l6-unlogged-gate-fails still fails with the same seed.\"\n}\n\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "codeproof-gate-joins-line-min",
+      "model": "codeproof-log-1.0.0-rc.5",
+      "scenario": "gate-joins-line",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "writers": 2,
+        "lock_wait": 0
+      },
+      "horizon": 16,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 1,
+          "node": "n2",
+          "gate": {
+            "verdict": "accept",
+            "key": "k1"
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "kill",
+          "node": "n1",
+          "after": "write-entry"
+        }
+      ],
+      "description": "Minimized from codeproof-gate-joins-line by chronos minimize (ADR-0049): l6-unlogged-gate-fails still fails with the same seed."
+    },
+    "model_source": "codeproof@17f32201b9972f4e4c2ec7331f5786f0f3831b12 (1.0.0-rc.5, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per writer, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a writer and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0069)"
+  },
+  "identity_sha256": "5394b8768d0c6ccefcb72932633752e9d89a0f571ad22329ac63b226e95ffd37",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "codeproof-gate-joins-line-min-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 8,
+        "passed": 2,
+        "failed": 3,
+        "not_exercised": 3,
+        "violations": 1,
+        "hypothesis_violations": 2
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "codeproof-gate-joins-line-min-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "e4ec6e41f671cd4957af449e26a97581c5e511e0279e61f1a62687dfbc626a6f",
+        "events": 43
+      },
+      {
+        "path": "codeproof-gate-joins-line-min-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "cd5de9d82c07d7310d5a05539e265b39a008cf35db27fefb5f4d29d05610ecbf",
+        "verdict": "fail",
+        "violations": 1
+      }
+    ]
+  },
+  "results_sha256": "297e5ccfb60cf98f943ab07dc62327aaec3456e1d9ee852eddd322582e610cc4",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c917f5ab0739e3d65806ab03af381a999af2395",
+    "tree": "clean",
+    "sources": "4e634a05deeec78aa5512f3e0f5f444443529493c8f0a25cd63cf7e3bceda64b",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "codeproof-gate-joins-line-min-trace.jsonl",
+      "bytes": 6233,
+      "sha256": "e4ec6e41f671cd4957af449e26a97581c5e511e0279e61f1a62687dfbc626a6f"
+    },
+    {
+      "path": "codeproof-gate-joins-line-min-invariants.json",
+      "bytes": 4995,
+      "sha256": "cd5de9d82c07d7310d5a05539e265b39a008cf35db27fefb5f4d29d05610ecbf"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "47d0ca94ab99c9fe1122fe43ef240393edf645b3532cdba1e86fc7f3cd26399d",
+    "execution_sha256": "99bee15f5df97b02cd670925125c59c30822d43247c3f689a922f1c0319b0df7",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

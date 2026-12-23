@@ -1,0 +1,139 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "codeproof-gate-after-clock-back",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "gate-after-clock-back.json",
+      "bytes": 651,
+      "sha256": "34a8528e93ed7ab033dca9dabe4332e6deaaf8187349ed863f85ceb415e4fdc8",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"codeproof-gate-after-clock-back\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"gate-after-clock-back\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"writers\": 2, \"lock_wait\": 200},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 51, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 80, \"node\": \"n2\", \"gate\": {\"verdict\": \"accept\", \"key\": \"k1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 50, \"kind\": \"clock\", \"node\": \"n1\", \"by\": -60}\n  ],\n  \"description\": \"A gate reads a log that no longer verifies (trial after T1).\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "codeproof-gate-after-clock-back",
+      "model": "codeproof-log-1.0.0-rc.5",
+      "scenario": "gate-after-clock-back",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "writers": 2,
+        "lock_wait": 200
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 51,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 80,
+          "node": "n2",
+          "gate": {
+            "verdict": "accept",
+            "key": "k1"
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 50,
+          "kind": "clock",
+          "node": "n1",
+          "by": -60
+        }
+      ],
+      "description": "A gate reads a log that no longer verifies (trial after T1)."
+    },
+    "model_source": "codeproof@17f32201b9972f4e4c2ec7331f5786f0f3831b12 (1.0.0-rc.5, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per writer, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a writer and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0069)"
+  },
+  "identity_sha256": "182295e8880a72e70659dd51472d1e63734689e7a3232528784972fe0dbf6978",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "codeproof-gate-after-clock-back-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 3,
+        "failed": 1,
+        "not_exercised": 4,
+        "violations": 0,
+        "hypothesis_violations": 1
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "codeproof-gate-after-clock-back-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "b50725f1634e56d100d0490558d19ff0688844fc21dc26d09176d8b1aab480bc",
+        "events": 47
+      },
+      {
+        "path": "codeproof-gate-after-clock-back-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "87fa907ca5f739bd2d6ee4472be5898e5d13cd7bb68c61e0d20885ef823a0202",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "d9a0bb032be84babb1685bde9d223a582a74fa4096db8477911697eb4d039809",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c917f5ab0739e3d65806ab03af381a999af2395",
+    "tree": "clean",
+    "sources": "4e634a05deeec78aa5512f3e0f5f444443529493c8f0a25cd63cf7e3bceda64b",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "codeproof-gate-after-clock-back-trace.jsonl",
+      "bytes": 6783,
+      "sha256": "b50725f1634e56d100d0490558d19ff0688844fc21dc26d09176d8b1aab480bc"
+    },
+    {
+      "path": "codeproof-gate-after-clock-back-invariants.json",
+      "bytes": 4590,
+      "sha256": "87fa907ca5f739bd2d6ee4472be5898e5d13cd7bb68c61e0d20885ef823a0202"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "47d0ca94ab99c9fe1122fe43ef240393edf645b3532cdba1e86fc7f3cd26399d",
+    "execution_sha256": "01c5e7c711b68c00d4479b17ca2cdc12dfadcb8ed6dcd4f990c67d2900cfaf84",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

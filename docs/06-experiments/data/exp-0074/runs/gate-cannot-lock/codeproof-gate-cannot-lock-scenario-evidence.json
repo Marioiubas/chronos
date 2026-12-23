@@ -1,0 +1,144 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "codeproof-gate-cannot-lock",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "gate-cannot-lock.json",
+      "bytes": 732,
+      "sha256": "0de159897b37d7c1a7f61b2bc430846ca16ae41d002ae34a286196d94024d534",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"codeproof-gate-cannot-lock\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"gate-cannot-lock\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"writers\": 2, \"lock_wait\": 200},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 20, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 40, \"node\": \"n2\", \"gate\": {\"verdict\": \"accept\", \"key\": \"k1\"}},\n    {\"at\": 300, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"kill\", \"node\": \"n1\", \"during\": \"write-lock\"}\n  ],\n  \"description\": \"A gate decides, writes its decision file, and cannot take the lock to log it (trial after T5).\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "codeproof-gate-cannot-lock",
+      "model": "codeproof-log-1.0.0-rc.5",
+      "scenario": "gate-cannot-lock",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "writers": 2,
+        "lock_wait": 200
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 40,
+          "node": "n2",
+          "gate": {
+            "verdict": "accept",
+            "key": "k1"
+          }
+        },
+        {
+          "at": 300,
+          "node": "n1",
+          "verify": {}
+        }
+      ],
+      "faults": [
+        {
+          "at": 20,
+          "kind": "kill",
+          "node": "n1",
+          "during": "write-lock"
+        }
+      ],
+      "description": "A gate decides, writes its decision file, and cannot take the lock to log it (trial after T5)."
+    },
+    "model_source": "codeproof@17f32201b9972f4e4c2ec7331f5786f0f3831b12 (1.0.0-rc.5, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per writer, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a writer and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0069)"
+  },
+  "identity_sha256": "9101ae02cd240c956e616ab9c7ee19232823ac5517dfa71aa5dd820e523bc48a",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "codeproof-gate-cannot-lock-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 4,
+        "failed": 1,
+        "not_exercised": 3,
+        "violations": 0,
+        "hypothesis_violations": 1
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "codeproof-gate-cannot-lock-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "65316d678c39389dba7afcab967fe3c625bb4f35e6b8a1467f287990c74746b1",
+        "events": 121
+      },
+      {
+        "path": "codeproof-gate-cannot-lock-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "88e500b119ddbf4246722adb6061f24b598d79e6659ab72712005dfde50479c8",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "031fe8e39467744ae22e99c239002461df073f36c4f10f5c3fa24f017e20dfed",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c917f5ab0739e3d65806ab03af381a999af2395",
+    "tree": "clean",
+    "sources": "4e634a05deeec78aa5512f3e0f5f444443529493c8f0a25cd63cf7e3bceda64b",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "codeproof-gate-cannot-lock-trace.jsonl",
+      "bytes": 17365,
+      "sha256": "65316d678c39389dba7afcab967fe3c625bb4f35e6b8a1467f287990c74746b1"
+    },
+    {
+      "path": "codeproof-gate-cannot-lock-invariants.json",
+      "bytes": 4579,
+      "sha256": "88e500b119ddbf4246722adb6061f24b598d79e6659ab72712005dfde50479c8"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "47d0ca94ab99c9fe1122fe43ef240393edf645b3532cdba1e86fc7f3cd26399d",
+    "execution_sha256": "ef0bfb9a1adf853c10483afd638c09bda306ecab635803663241481b3de3bd42",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

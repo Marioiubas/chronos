@@ -1,0 +1,143 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "codeproof-t3-half-entry",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t3-half-entry.json",
+      "bytes": 724,
+      "sha256": "ae2e7d087cfe5ce6725858cc01de1f2a000dce4959b357c3946c456d39082315",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"codeproof-t3-half-entry\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"half-entry\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"writers\": 1, \"lock_wait\": 200},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 20, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 40, \"node\": \"n1\", \"verify\": {}},\n    {\"at\": 50, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"kill\", \"node\": \"n1\", \"during\": \"write-entry\"}\n  ],\n  \"description\": \"Trial T3: half an entry at the end of the log. The trial cut the file; here the writer dies during its write.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "codeproof-t3-half-entry",
+      "model": "codeproof-log-1.0.0-rc.5",
+      "scenario": "half-entry",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "writers": 1,
+        "lock_wait": 200
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "verify": {}
+        },
+        {
+          "at": 50,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 20,
+          "kind": "kill",
+          "node": "n1",
+          "during": "write-entry"
+        }
+      ],
+      "description": "Trial T3: half an entry at the end of the log. The trial cut the file; here the writer dies during its write."
+    },
+    "model_source": "codeproof@17f32201b9972f4e4c2ec7331f5786f0f3831b12 (1.0.0-rc.5, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per writer, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a writer and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0069)"
+  },
+  "identity_sha256": "e9362e6460628d3cff79f86f4fcedeae6ced4a16065aa9930b4d4da46d31511d",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "codeproof-t3-half-entry-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 3,
+        "failed": 1,
+        "not_exercised": 4,
+        "violations": 0,
+        "hypothesis_violations": 1
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "codeproof-t3-half-entry-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "1d302862468990ae0d31b03c1cd9bf959a4c0ada55190da971ed42cafa621bb8",
+        "events": 59
+      },
+      {
+        "path": "codeproof-t3-half-entry-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "f80c33d8ca1535b0198c9195779334d620579e79ae46ae4fc1377e4fcf872b38",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "887281863ee0656e38ce0fcd0fcd5ef22d29ec28595789f563f829b6388f3196",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c917f5ab0739e3d65806ab03af381a999af2395",
+    "tree": "clean",
+    "sources": "4e634a05deeec78aa5512f3e0f5f444443529493c8f0a25cd63cf7e3bceda64b",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "codeproof-t3-half-entry-trace.jsonl",
+      "bytes": 8482,
+      "sha256": "1d302862468990ae0d31b03c1cd9bf959a4c0ada55190da971ed42cafa621bb8"
+    },
+    {
+      "path": "codeproof-t3-half-entry-invariants.json",
+      "bytes": 4582,
+      "sha256": "f80c33d8ca1535b0198c9195779334d620579e79ae46ae4fc1377e4fcf872b38"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "47d0ca94ab99c9fe1122fe43ef240393edf645b3532cdba1e86fc7f3cd26399d",
+    "execution_sha256": "8312148351d79f14f2e7b26dbd6f800fd83b969429dbab6050a8891d2f0bb3e6",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "minimize",
+  "experiment": "codeproof-t2-killed-before-newline-min",
+  "identity": {
+    "command": "minimize",
+    "scenario_file": {
+      "file": "t2-killed-before-newline.json",
+      "bytes": 833,
+      "sha256": "dcf22d7a966f73ad58054134ccaaf139f7f81214e5a3fc139c9aaa2ca9322e0a",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"codeproof-t2-killed-before-newline\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"killed-before-newline\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"writers\": 1, \"lock_wait\": 200},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 20, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 40, \"node\": \"n1\", \"verify\": {}},\n    {\"at\": 50, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 70, \"node\": \"n1\", \"verify\": {}},\n    {\"at\": 80, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"kill\", \"node\": \"n1\", \"after\": \"write-entry\"}\n  ],\n  \"description\": \"Trial T2: a writer killed between its entry and the newline. The next append shares the line.\"\n}\n"
+    },
+    "target": "l1-reported-is-logged",
+    "budget": 2000
+  },
+  "identity_sha256": "41a09380d2680df477cbc4996aef6439d6ef728bd392d1bf085cf860b601db7f",
+  "results": {
+    "runs": {
+      "expected": 69,
+      "completed": 69,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "l1-reported-is-logged",
+      "target_violations": 1,
+      "kept": 26,
+      "budget_spent": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "codeproof-t2-killed-before-newline-min-steps.csv",
+        "kind": "minimize-steps-table",
+        "sha256": "a6239f39a6ae6d67314b04bbab707b864c0f2b61c106e3bba37254adf8cebab5",
+        "rows": 69
+      },
+      {
+        "path": "codeproof-t2-killed-before-newline-min.json",
+        "kind": "scenario-file",
+        "sha256": "0eeee6aab4561fc13f0b673d513298f7ddd7da5f1456feccbdb59f14d761656a",
+        "target": "l1-reported-is-logged"
+      }
+    ]
+  },
+  "results_sha256": "01318a379b4db27d6af6d3cba8c4efb04c96ae190f8b250ab59cfdd92da81d4d",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c917f5ab0739e3d65806ab03af381a999af2395",
+    "tree": "clean",
+    "sources": "4e634a05deeec78aa5512f3e0f5f444443529493c8f0a25cd63cf7e3bceda64b",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "codeproof-t2-killed-before-newline-min-steps.csv",
+      "bytes": 3987,
+      "sha256": "c4d80c77a2c9b6ab6360c425009191d31265a1ff9c45da91f0bd982fe5c201f1"
+    },
+    {
+      "path": "codeproof-t2-killed-before-newline-min.json",
+      "bytes": 800,
+      "sha256": "0eeee6aab4561fc13f0b673d513298f7ddd7da5f1456feccbdb59f14d761656a"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "47d0ca94ab99c9fe1122fe43ef240393edf645b3532cdba1e86fc7f3cd26399d",
+    "execution_sha256": "a582626cbd40d49d76f1b8fee61d63f791b7ff0a6c6dd78f847201d14c3db5ab",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

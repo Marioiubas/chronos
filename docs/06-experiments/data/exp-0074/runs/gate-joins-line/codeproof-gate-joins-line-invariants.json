@@ -1,0 +1,156 @@
+{
+  "schema": "chronos-invariants/1",
+  "evidence_class": "simulated result",
+  "name": "codeproof-gate-joins-line",
+  "model": "codeproof-log-1.0.0-rc.5",
+  "model_source": "codeproof@17f32201b9972f4e4c2ec7331f5786f0f3831b12 (1.0.0-rc.5, not tagged)",
+  "scenario": "gate-joins-line",
+  "seed": 1,
+  "trace_sha256": "a44879dac0f88392b55ba3b6048f2213e6c33df9f196c3b103ab22eb793dd78b",
+  "verdict": "fail",
+  "summary": {
+    "checks": 8,
+    "passed": 2,
+    "failed": 3,
+    "not_exercised": 3,
+    "violations": 1,
+    "hypothesis_violations": 2
+  },
+  "checks": [
+    {
+      "id": "l1-reported-is-logged",
+      "kind": "invariant",
+      "title": "An append that reported success is in the log, whole and once, whatever happens later",
+      "status": "fail",
+      "observations": 2,
+      "observed_from": [
+        "Exited",
+        "EntryWritten",
+        "NewlineWritten"
+      ],
+      "violations": [
+        {
+          "tick": 55,
+          "node": "n2",
+          "rule": "l1-reported-is-logged",
+          "message": "t=55 n2: command 3 reported success and is 0 entries of the log"
+        }
+      ]
+    },
+    {
+      "id": "l2-one-lock-holder",
+      "kind": "invariant",
+      "title": "Two writers never hold the lock at once, and a live writer's lock is never removed",
+      "status": "pass",
+      "observations": 3,
+      "observed_from": [
+        "LockTried",
+        "TakenOver",
+        "LockRemoved"
+      ],
+      "violations": []
+    },
+    {
+      "id": "l3-log-stays-valid",
+      "kind": "hypothesis",
+      "title": "A log that verified still verifies after an append that reported success",
+      "status": "fail",
+      "observations": 2,
+      "observed_from": [
+        "Exited"
+      ],
+      "violations": [
+        {
+          "tick": 55,
+          "node": "n2",
+          "rule": "l3-log-stays-valid",
+          "message": "t=55 n2: command 3 reports success on a log that verified and is now unreadable"
+        }
+      ]
+    },
+    {
+      "id": "l4-next-writer-goes-on",
+      "kind": "hypothesis",
+      "title": "After a writer is killed, the next writer can append without repair by hand",
+      "status": "pass",
+      "observations": 1,
+      "observed_from": [
+        "Killed",
+        "Exited"
+      ],
+      "violations": []
+    },
+    {
+      "id": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "title": "No record that relies on a revoked key comes after the revocation",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "EntryWritten",
+        "Exited"
+      ],
+      "violations": []
+    },
+    {
+      "id": "l6-unlogged-gate-fails",
+      "kind": "hypothesis",
+      "title": "A gate that cannot log its decision never exits 0 or 3",
+      "status": "fail",
+      "observations": 1,
+      "observed_from": [
+        "Exited"
+      ],
+      "violations": [
+        {
+          "tick": 55,
+          "node": "n2",
+          "rule": "l6-unlogged-gate-fails",
+          "message": "t=55 n2: command 3, a gate, exits 0 and its decision is no entry of the log"
+        }
+      ]
+    },
+    {
+      "id": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "title": "No gate logs a layer serial below one the log had, for that layer and key, when the gate read it",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "GateRead",
+        "EntryWritten",
+        "Exited"
+      ],
+      "violations": []
+    },
+    {
+      "id": "l7b-serial-order-in-log",
+      "kind": "hypothesis",
+      "title": "No gate's decision comes after one with a higher serial for that layer and key, even when gates run at once",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "EntryWritten"
+      ],
+      "violations": []
+    }
+  ],
+  "measurements": {
+    "commands_started": 4,
+    "appends_reported": 2,
+    "appends_refused": 0,
+    "writers_killed": 1,
+    "dead_locks_removed": 1,
+    "log_lines": 2,
+    "faults_not_struck": 0
+  },
+  "limitations": [
+    "One finite seeded run of a simulation: evidence about this run, not a proof for all runs.",
+    "The model is a reading of CodeProof's source at one commit, not its code; a failure here is a reason to read and test the real code, not a finding about it.",
+    "A tick is one step, an operation on a file. Ticks give an order; they are no lengths of time, and nothing here says how likely an order is.",
+    "Hashes and signatures are assumed to work. Every logged decision sets a layer's floor, as for a gate without --sign-key.",
+    "A writer killed during a write leaves half the text. Losing power, a full disk, several hosts and a reused process id are not modeled.",
+    "A revoked key given to a gate is refused as in --log's own check; checkpoints, witnesses and keyrings are not modeled.",
+    "A not_exercised check had nothing to examine in this run; it is not a pass. A hypothesis is reported but does not decide the verdict."
+  ]
+}

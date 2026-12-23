@@ -1,0 +1,166 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "codeproof-revoked-two-takeovers",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "revoked-two-takeovers.json",
+      "bytes": 1000,
+      "sha256": "985cae5e9fc27c73204d2b8ec847825dcfd2f946090d91461d5919aa19c1fa0b",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"codeproof-revoked-two-takeovers\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"revoked-two-takeovers\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"writers\": 3, \"lock_wait\": 200},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 20, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 40, \"node\": \"n2\", \"append\": {\"kind\": \"revocation\", \"key\": \"k1\"}},\n    {\"at\": 50, \"node\": \"n3\", \"append\": {\"kind\": \"approval\", \"key\": \"k1\"}},\n    {\"at\": 400, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"write-entry\"},\n    {\"at\": 40, \"kind\": \"pause\", \"node\": \"n2\", \"before\": \"take-over\", \"ticks\": 100},\n    {\"at\": 50, \"kind\": \"pause\", \"node\": \"n3\", \"before\": \"write-entry\", \"ticks\": 200}\n  ],\n  \"description\": \"T4 with a revocation in one writer and a record that relies on the key in the other. Not tried by hand.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "codeproof-revoked-two-takeovers",
+      "model": "codeproof-log-1.0.0-rc.5",
+      "scenario": "revoked-two-takeovers",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "writers": 3,
+        "lock_wait": 200
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 40,
+          "node": "n2",
+          "append": {
+            "kind": "revocation",
+            "key": "k1"
+          }
+        },
+        {
+          "at": 50,
+          "node": "n3",
+          "append": {
+            "kind": "approval",
+            "key": "k1"
+          }
+        },
+        {
+          "at": 400,
+          "node": "n1",
+          "verify": {}
+        }
+      ],
+      "faults": [
+        {
+          "at": 20,
+          "kind": "kill",
+          "node": "n1",
+          "before": "write-entry"
+        },
+        {
+          "at": 40,
+          "kind": "pause",
+          "node": "n2",
+          "before": "take-over",
+          "ticks": 100
+        },
+        {
+          "at": 50,
+          "kind": "pause",
+          "node": "n3",
+          "before": "write-entry",
+          "ticks": 200
+        }
+      ],
+      "description": "T4 with a revocation in one writer and a record that relies on the key in the other. Not tried by hand."
+    },
+    "model_source": "codeproof@17f32201b9972f4e4c2ec7331f5786f0f3831b12 (1.0.0-rc.5, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per writer, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a writer and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0069)"
+  },
+  "identity_sha256": "99b63f71691084e4e091ed2e52fdb069d8b30aae4b025e994e0c5269d58feb09",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "codeproof-revoked-two-takeovers-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 8,
+        "passed": 2,
+        "failed": 3,
+        "not_exercised": 3,
+        "violations": 3,
+        "hypothesis_violations": 1
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "codeproof-revoked-two-takeovers-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "7364c980d0937169e9f52276a430e8699f597488fec837cc64c698697d9ae656",
+        "events": 94
+      },
+      {
+        "path": "codeproof-revoked-two-takeovers-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "66394e202db6ba4e53e7d0b9a81c0756f996e4804f943165f6b5a5f66319fe3c",
+        "verdict": "fail",
+        "violations": 3
+      }
+    ]
+  },
+  "results_sha256": "89eca66e284508dc9686da3f5968d7a6da6fa91a6349cea3b1842769647dd8d7",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c917f5ab0739e3d65806ab03af381a999af2395",
+    "tree": "clean",
+    "sources": "4e634a05deeec78aa5512f3e0f5f444443529493c8f0a25cd63cf7e3bceda64b",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "codeproof-revoked-two-takeovers-trace.jsonl",
+      "bytes": 13290,
+      "sha256": "7364c980d0937169e9f52276a430e8699f597488fec837cc64c698697d9ae656"
+    },
+    {
+      "path": "codeproof-revoked-two-takeovers-invariants.json",
+      "bytes": 5216,
+      "sha256": "66394e202db6ba4e53e7d0b9a81c0756f996e4804f943165f6b5a5f66319fe3c"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "47d0ca94ab99c9fe1122fe43ef240393edf645b3532cdba1e86fc7f3cd26399d",
+    "execution_sha256": "b8447d314461df4a6a324817289e38a6ad26d604a4e1a03b261ca2ed424f8111",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

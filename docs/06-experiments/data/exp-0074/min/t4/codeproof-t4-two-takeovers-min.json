@@ -1,0 +1,56 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "codeproof-t4-two-takeovers-min",
+  "model": "codeproof-log-1.0.0-rc.5",
+  "scenario": "two-takeovers",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "writers": 3,
+    "lock_wait": 0
+  },
+  "horizon": 45,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "append": {
+        "kind": "policy"
+      }
+    },
+    {
+      "at": 40,
+      "node": "n2",
+      "append": {
+        "kind": "policy"
+      }
+    },
+    {
+      "at": 39,
+      "node": "n3",
+      "append": {
+        "kind": "policy"
+      }
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "kill",
+      "node": "n1",
+      "before": "write-entry"
+    },
+    {
+      "at": 1,
+      "kind": "pause",
+      "node": "n2",
+      "before": "take-over",
+      "ticks": 1
+    }
+  ],
+  "description": "Minimized from codeproof-t4-two-takeovers by chronos minimize (ADR-0049): l2-one-lock-holder still fails with the same seed."
+}
+

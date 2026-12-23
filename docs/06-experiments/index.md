@@ -93,3 +93,4 @@ Raft correctness, real distributed performance, or a production reliability clai
 | [EXP-0071](EXP-0071-minimize-by-component.md) | Does minimizing by component give smaller failures (ADR-0066 P3)? | Verified (simulated results) |
 | [EXP-0072](EXP-0072-generated-schedules.md) | Do generated schedules find the defects already known (ADR-0066 P4)? | Verified (simulated results): three of four in the first sample |
 | [EXP-0073](EXP-0073-campaign-file.md) | Does a campaign file reproduce EXP-0069, and notice one missing run (ADR-0066 P6)? | Verified: 8,350 verdicts per host, row for row; `incomplete` with one run removed |
+| [EXP-0074](EXP-0074-codeproof-log-model.md) | Does a model of CodeProof's log give what the trials showed (ADR-0069 L1)? | Verified (simulated results): T1 to T5 as observed, no check broken in the controls, three untried predictions |

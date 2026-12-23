@@ -1,0 +1,69 @@
+{"schema":"chronos-trace-json/1","trace_schema":"chronos-trace/4","evidence_class":"simulated result","name":"codeproof-t1-clock-back","model":"codeproof-log-1.0.0-rc.5","seed":1,"events":68,"trace_lines":70,"trace_sha256":"4c7f76c96ca2e8bda4be08be439043d9cb5880df1b1cb74e744fc206bb136507"}
+{"seq":0,"tick":1,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=1, line=append policy]","delivered":true,"line":"t=1 INPUT n1 Run[command=1, line=append policy]"}
+{"seq":1,"tick":1,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=1, line=append policy]","line":"t=1 NOTE n1 Started[command=1, line=append policy]"}
+{"seq":2,"tick":2,"event":"TIMER","node":"n1","timer":"step","line":"t=2 TIMER n1 step"}
+{"seq":3,"tick":2,"event":"NOTE","node":"n1","kind":"LockTried","note":"LockTried[command=1, created=true]","line":"t=2 NOTE n1 LockTried[command=1, created=true]"}
+{"seq":4,"tick":3,"event":"TIMER","node":"n1","timer":"step","line":"t=3 TIMER n1 step"}
+{"seq":5,"tick":3,"event":"NOTE","node":"n1","kind":"LockWritten","note":"LockWritten[command=1, whole=true]","line":"t=3 NOTE n1 LockWritten[command=1, whole=true]"}
+{"seq":6,"tick":4,"event":"TIMER","node":"n1","timer":"step","line":"t=4 TIMER n1 step"}
+{"seq":7,"tick":4,"event":"NOTE","node":"n1","kind":"LogRead","note":"LogRead[command=1, log=none]","line":"t=4 NOTE n1 LogRead[command=1, log=none]"}
+{"seq":8,"tick":5,"event":"TIMER","node":"n1","timer":"step","line":"t=5 TIMER n1 step"}
+{"seq":9,"tick":5,"event":"NOTE","node":"n1","kind":"EntryWritten","note":"EntryWritten[command=1, seq=0, clock=4, parent=none, record=policy, whole=true]","line":"t=5 NOTE n1 EntryWritten[command=1, seq=0, clock=4, parent=none, record=policy, whole=true]"}
+{"seq":10,"tick":6,"event":"TIMER","node":"n1","timer":"step","line":"t=6 TIMER n1 step"}
+{"seq":11,"tick":6,"event":"NOTE","node":"n1","kind":"NewlineWritten","note":"NewlineWritten[command=1]","line":"t=6 NOTE n1 NewlineWritten[command=1]"}
+{"seq":12,"tick":7,"event":"TIMER","node":"n1","timer":"step","line":"t=7 TIMER n1 step"}
+{"seq":13,"tick":7,"event":"NOTE","node":"n1","kind":"Synced","note":"Synced[command=1]","line":"t=7 NOTE n1 Synced[command=1]"}
+{"seq":14,"tick":8,"event":"TIMER","node":"n1","timer":"step","line":"t=8 TIMER n1 step"}
+{"seq":15,"tick":8,"event":"NOTE","node":"n1","kind":"LockReread","note":"LockReread[command=1, own=true]","line":"t=8 NOTE n1 LockReread[command=1, own=true]"}
+{"seq":16,"tick":9,"event":"TIMER","node":"n1","timer":"step","line":"t=9 TIMER n1 step"}
+{"seq":17,"tick":9,"event":"NOTE","node":"n1","kind":"LockRemoved","note":"LockRemoved[command=1, removed=true]","line":"t=9 NOTE n1 LockRemoved[command=1, removed=true]"}
+{"seq":18,"tick":10,"event":"TIMER","node":"n1","timer":"step","line":"t=10 TIMER n1 step"}
+{"seq":19,"tick":10,"event":"NOTE","node":"n1","kind":"Exited","note":"Exited[command=1, code=0, why=done]","line":"t=10 NOTE n1 Exited[command=1, code=0, why=done]"}
+{"seq":20,"tick":50,"event":"INPUT","node":"n1","kind":"Clock","body":"Clock[by=-60]","delivered":true,"line":"t=50 INPUT n1 Clock[by=-60]"}
+{"seq":21,"tick":51,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=2, line=append policy]","delivered":true,"line":"t=51 INPUT n1 Run[command=2, line=append policy]"}
+{"seq":22,"tick":51,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=2, line=append policy]","line":"t=51 NOTE n1 Started[command=2, line=append policy]"}
+{"seq":23,"tick":52,"event":"TIMER","node":"n1","timer":"step","line":"t=52 TIMER n1 step"}
+{"seq":24,"tick":52,"event":"NOTE","node":"n1","kind":"LockTried","note":"LockTried[command=2, created=true]","line":"t=52 NOTE n1 LockTried[command=2, created=true]"}
+{"seq":25,"tick":53,"event":"TIMER","node":"n1","timer":"step","line":"t=53 TIMER n1 step"}
+{"seq":26,"tick":53,"event":"NOTE","node":"n1","kind":"LockWritten","note":"LockWritten[command=2, whole=true]","line":"t=53 NOTE n1 LockWritten[command=2, whole=true]"}
+{"seq":27,"tick":54,"event":"TIMER","node":"n1","timer":"step","line":"t=54 TIMER n1 step"}
+{"seq":28,"tick":54,"event":"NOTE","node":"n1","kind":"LogRead","note":"LogRead[command=2, log=valid]","line":"t=54 NOTE n1 LogRead[command=2, log=valid]"}
+{"seq":29,"tick":55,"event":"TIMER","node":"n1","timer":"step","line":"t=55 TIMER n1 step"}
+{"seq":30,"tick":55,"event":"NOTE","node":"n1","kind":"EntryWritten","note":"EntryWritten[command=2, seq=1, clock=-6, parent=1, record=policy, whole=true]","line":"t=55 NOTE n1 EntryWritten[command=2, seq=1, clock=-6, parent=1, record=policy, whole=true]"}
+{"seq":31,"tick":56,"event":"TIMER","node":"n1","timer":"step","line":"t=56 TIMER n1 step"}
+{"seq":32,"tick":56,"event":"NOTE","node":"n1","kind":"NewlineWritten","note":"NewlineWritten[command=2]","line":"t=56 NOTE n1 NewlineWritten[command=2]"}
+{"seq":33,"tick":57,"event":"TIMER","node":"n1","timer":"step","line":"t=57 TIMER n1 step"}
+{"seq":34,"tick":57,"event":"NOTE","node":"n1","kind":"Synced","note":"Synced[command=2]","line":"t=57 NOTE n1 Synced[command=2]"}
+{"seq":35,"tick":58,"event":"TIMER","node":"n1","timer":"step","line":"t=58 TIMER n1 step"}
+{"seq":36,"tick":58,"event":"NOTE","node":"n1","kind":"LockReread","note":"LockReread[command=2, own=true]","line":"t=58 NOTE n1 LockReread[command=2, own=true]"}
+{"seq":37,"tick":59,"event":"TIMER","node":"n1","timer":"step","line":"t=59 TIMER n1 step"}
+{"seq":38,"tick":59,"event":"NOTE","node":"n1","kind":"LockRemoved","note":"LockRemoved[command=2, removed=true]","line":"t=59 NOTE n1 LockRemoved[command=2, removed=true]"}
+{"seq":39,"tick":60,"event":"TIMER","node":"n1","timer":"step","line":"t=60 TIMER n1 step"}
+{"seq":40,"tick":60,"event":"NOTE","node":"n1","kind":"Exited","note":"Exited[command=2, code=0, why=done]","line":"t=60 NOTE n1 Exited[command=2, code=0, why=done]"}
+{"seq":41,"tick":70,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=3, line=verify]","delivered":true,"line":"t=70 INPUT n1 Run[command=3, line=verify]"}
+{"seq":42,"tick":70,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=3, line=verify]","line":"t=70 NOTE n1 Started[command=3, line=verify]"}
+{"seq":43,"tick":71,"event":"TIMER","node":"n1","timer":"step","line":"t=71 TIMER n1 step"}
+{"seq":44,"tick":71,"event":"NOTE","node":"n1","kind":"Verified","note":"Verified[command=3, log=INVALID]","line":"t=71 NOTE n1 Verified[command=3, log=INVALID]"}
+{"seq":45,"tick":72,"event":"TIMER","node":"n1","timer":"step","line":"t=72 TIMER n1 step"}
+{"seq":46,"tick":72,"event":"NOTE","node":"n1","kind":"Exited","note":"Exited[command=3, code=1, why=log-INVALID]","line":"t=72 NOTE n1 Exited[command=3, code=1, why=log-INVALID]"}
+{"seq":47,"tick":90,"event":"INPUT","node":"n1","kind":"Clock","body":"Clock[by=60]","delivered":true,"line":"t=90 INPUT n1 Clock[by=60]"}
+{"seq":48,"tick":91,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=4, line=append policy]","delivered":true,"line":"t=91 INPUT n1 Run[command=4, line=append policy]"}
+{"seq":49,"tick":91,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=4, line=append policy]","line":"t=91 NOTE n1 Started[command=4, line=append policy]"}
+{"seq":50,"tick":92,"event":"TIMER","node":"n1","timer":"step","line":"t=92 TIMER n1 step"}
+{"seq":51,"tick":92,"event":"NOTE","node":"n1","kind":"LockTried","note":"LockTried[command=4, created=true]","line":"t=92 NOTE n1 LockTried[command=4, created=true]"}
+{"seq":52,"tick":93,"event":"TIMER","node":"n1","timer":"step","line":"t=93 TIMER n1 step"}
+{"seq":53,"tick":93,"event":"NOTE","node":"n1","kind":"LockWritten","note":"LockWritten[command=4, whole=true]","line":"t=93 NOTE n1 LockWritten[command=4, whole=true]"}
+{"seq":54,"tick":94,"event":"TIMER","node":"n1","timer":"step","line":"t=94 TIMER n1 step"}
+{"seq":55,"tick":94,"event":"NOTE","node":"n1","kind":"LogRead","note":"LogRead[command=4, log=INVALID]","line":"t=94 NOTE n1 LogRead[command=4, log=INVALID]"}
+{"seq":56,"tick":95,"event":"TIMER","node":"n1","timer":"step","line":"t=95 TIMER n1 step"}
+{"seq":57,"tick":95,"event":"NOTE","node":"n1","kind":"LockReread","note":"LockReread[command=4, own=true]","line":"t=95 NOTE n1 LockReread[command=4, own=true]"}
+{"seq":58,"tick":96,"event":"TIMER","node":"n1","timer":"step","line":"t=96 TIMER n1 step"}
+{"seq":59,"tick":96,"event":"NOTE","node":"n1","kind":"LockRemoved","note":"LockRemoved[command=4, removed=true]","line":"t=96 NOTE n1 LockRemoved[command=4, removed=true]"}
+{"seq":60,"tick":97,"event":"TIMER","node":"n1","timer":"step","line":"t=97 TIMER n1 step"}
+{"seq":61,"tick":97,"event":"NOTE","node":"n1","kind":"Exited","note":"Exited[command=4, code=2, why=log-INVALID]","line":"t=97 NOTE n1 Exited[command=4, code=2, why=log-INVALID]"}
+{"seq":62,"tick":110,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=5, line=verify]","delivered":true,"line":"t=110 INPUT n1 Run[command=5, line=verify]"}
+{"seq":63,"tick":110,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=5, line=verify]","line":"t=110 NOTE n1 Started[command=5, line=verify]"}
+{"seq":64,"tick":111,"event":"TIMER","node":"n1","timer":"step","line":"t=111 TIMER n1 step"}
+{"seq":65,"tick":111,"event":"NOTE","node":"n1","kind":"Verified","note":"Verified[command=5, log=INVALID]","line":"t=111 NOTE n1 Verified[command=5, log=INVALID]"}
+{"seq":66,"tick":112,"event":"TIMER","node":"n1","timer":"step","line":"t=112 TIMER n1 step"}
+{"seq":67,"tick":112,"event":"NOTE","node":"n1","kind":"Exited","note":"Exited[command=5, code=1, why=log-INVALID]","line":"t=112 NOTE n1 Exited[command=5, code=1, why=log-INVALID]"}

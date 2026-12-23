@@ -1,0 +1,81 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "minimize",
+  "experiment": "codeproof-t4-two-takeovers-min",
+  "identity": {
+    "command": "minimize",
+    "scenario_file": {
+      "file": "t4-two-takeovers.json",
+      "bytes": 953,
+      "sha256": "b314a8e1f7ffcdb5343c19defa0239a2ff77dc7414876a6f5fbf9eaa7f0670cd",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"codeproof-t4-two-takeovers\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"two-takeovers\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"writers\": 3, \"lock_wait\": 200},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 20, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 40, \"node\": \"n2\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 50, \"node\": \"n3\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 400, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"write-entry\"},\n    {\"at\": 40, \"kind\": \"pause\", \"node\": \"n2\", \"before\": \"take-over\", \"ticks\": 100},\n    {\"at\": 50, \"kind\": \"pause\", \"node\": \"n3\", \"before\": \"write-entry\", \"ticks\": 200}\n  ],\n  \"description\": \"Trial T4: two writers take over one dead writer's lock, one of them paused just before it removes it.\"\n}\n"
+    },
+    "target": "l2-one-lock-holder",
+    "budget": 2000
+  },
+  "identity_sha256": "c00b3936e8c7348e8f15f5d58dec071589cd227e47d61dca03c011ca1264538f",
+  "results": {
+    "runs": {
+      "expected": 164,
+      "completed": 164,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "l2-one-lock-holder",
+      "target_violations": 1,
+      "kept": 47,
+      "budget_spent": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "codeproof-t4-two-takeovers-min-steps.csv",
+        "kind": "minimize-steps-table",
+        "sha256": "d8f775f7fe6ff3af259433ad3574f50101aa584c16e41fcdcd628daac00393c4",
+        "rows": 164
+      },
+      {
+        "path": "codeproof-t4-two-takeovers-min.json",
+        "kind": "scenario-file",
+        "sha256": "714dade08f5230759969cf0ec7201e32fcf554173c90c5c7643ad706ef171371",
+        "target": "l2-one-lock-holder"
+      }
+    ]
+  },
+  "results_sha256": "df782830c4cc4c1c8edd1c191ffb9fe40631597efc4e1a1c69983cd7aa026826",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c917f5ab0739e3d65806ab03af381a999af2395",
+    "tree": "clean",
+    "sources": "4e634a05deeec78aa5512f3e0f5f444443529493c8f0a25cd63cf7e3bceda64b",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "codeproof-t4-two-takeovers-min-steps.csv",
+      "bytes": 9909,
+      "sha256": "a72d88f4bf23f86adf1af80fa938ba1bc238c5ddeea4e75a12d4e0b33b258334"
+    },
+    {
+      "path": "codeproof-t4-two-takeovers-min.json",
+      "bytes": 992,
+      "sha256": "714dade08f5230759969cf0ec7201e32fcf554173c90c5c7643ad706ef171371"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "47d0ca94ab99c9fe1122fe43ef240393edf645b3532cdba1e86fc7f3cd26399d",
+    "execution_sha256": "98865fe4dfc85ffe837a816a1b8d3543922757e382c7f4487e022dc6b62a4aed",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

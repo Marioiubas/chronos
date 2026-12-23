@@ -1,0 +1,71 @@
+# chronos-results/1 experiment=codeproof-t2-killed-before-newline-min runs=69 revision=5c917f5ab0739e3d65806ab03af381a999af2395 tree=clean sources=4e634a05deeec78aa5512f3e0f5f444443529493c8f0a25cd63cf7e3bceda64b rust=1.97.0
+step,pass,change,result,target_violations
+1,fewer-faults,"remove faults[0] {""at"":20,""kind"":""kill"",""node"":""n1"",""after"":""write-entry""}",rejected,0
+2,fewer-work,"remove workload[0] {""at"":1,""node"":""n1"",""append"":{""kind"":""policy""}}",kept,1
+3,fewer-work,"remove workload[0] {""at"":20,""node"":""n1"",""append"":{""kind"":""policy""}}",kept,1
+4,fewer-work,"remove workload[0] {""at"":40,""node"":""n1"",""verify"":{}}",kept,1
+5,fewer-work,"remove workload[0] {""at"":50,""node"":""n1"",""append"":{""kind"":""policy""}}",rejected,0
+6,fewer-work,"remove workload[1] {""at"":70,""node"":""n1"",""verify"":{}}",kept,1
+7,fewer-work,"remove workload[1] {""at"":80,""node"":""n1"",""append"":{""kind"":""policy""}}",rejected,0
+8,earlier-faults,faults[0].at 20 -> 1,kept,1
+9,earlier-work,workload[0].at 50 -> 1,kept,1
+10,earlier-work,workload[1].at 80 -> 1,kept,1
+11,shorter-horizon,horizon 1000 -> 2,rejected,0
+12,shorter-horizon,horizon 1000 -> 500,kept,1
+13,shorter-horizon,horizon 500 -> 2,rejected,0
+14,shorter-horizon,horizon 500 -> 250,kept,1
+15,shorter-horizon,horizon 250 -> 2,rejected,0
+16,shorter-horizon,horizon 250 -> 125,kept,1
+17,shorter-horizon,horizon 125 -> 2,rejected,0
+18,shorter-horizon,horizon 125 -> 62,kept,1
+19,shorter-horizon,horizon 62 -> 2,rejected,0
+20,shorter-horizon,horizon 62 -> 31,kept,1
+21,shorter-horizon,horizon 31 -> 2,rejected,0
+22,shorter-horizon,horizon 31 -> 15,rejected,0
+23,shorter-horizon,horizon 31 -> 30,kept,1
+24,shorter-horizon,horizon 30 -> 2,rejected,0
+25,shorter-horizon,horizon 30 -> 15,rejected,0
+26,shorter-horizon,horizon 30 -> 29,kept,1
+27,shorter-horizon,horizon 29 -> 2,rejected,0
+28,shorter-horizon,horizon 29 -> 14,rejected,0
+29,shorter-horizon,horizon 29 -> 28,kept,1
+30,shorter-horizon,horizon 28 -> 2,rejected,0
+31,shorter-horizon,horizon 28 -> 14,rejected,0
+32,shorter-horizon,horizon 28 -> 27,kept,1
+33,shorter-horizon,horizon 27 -> 2,rejected,0
+34,shorter-horizon,horizon 27 -> 13,rejected,0
+35,shorter-horizon,horizon 27 -> 26,kept,1
+36,shorter-horizon,horizon 26 -> 2,rejected,0
+37,shorter-horizon,horizon 26 -> 13,rejected,0
+38,shorter-horizon,horizon 26 -> 25,kept,1
+39,shorter-horizon,horizon 25 -> 2,rejected,0
+40,shorter-horizon,horizon 25 -> 12,rejected,0
+41,shorter-horizon,horizon 25 -> 24,kept,1
+42,shorter-horizon,horizon 24 -> 2,rejected,0
+43,shorter-horizon,horizon 24 -> 12,rejected,0
+44,shorter-horizon,horizon 24 -> 23,kept,1
+45,shorter-horizon,horizon 23 -> 2,rejected,0
+46,shorter-horizon,horizon 23 -> 11,rejected,0
+47,shorter-horizon,horizon 23 -> 22,kept,1
+48,shorter-horizon,horizon 22 -> 2,rejected,0
+49,shorter-horizon,horizon 22 -> 11,rejected,0
+50,shorter-horizon,horizon 22 -> 21,kept,1
+51,shorter-horizon,horizon 21 -> 2,rejected,0
+52,shorter-horizon,horizon 21 -> 10,rejected,0
+53,shorter-horizon,horizon 21 -> 20,kept,1
+54,shorter-horizon,horizon 20 -> 2,rejected,0
+55,shorter-horizon,horizon 20 -> 10,rejected,0
+56,shorter-horizon,horizon 20 -> 19,kept,1
+57,shorter-horizon,horizon 19 -> 2,rejected,0
+58,shorter-horizon,horizon 19 -> 9,rejected,0
+59,shorter-horizon,horizon 19 -> 18,kept,1
+60,shorter-horizon,horizon 18 -> 2,rejected,0
+61,shorter-horizon,horizon 18 -> 9,rejected,0
+62,shorter-horizon,horizon 18 -> 17,rejected,0
+63,shorter-lock-wait,cluster.lock_wait 200 -> 0,kept,1
+64,fewer-faults,"remove faults[0] {""at"":1,""kind"":""kill"",""node"":""n1"",""after"":""write-entry""}",rejected,0
+65,fewer-work,"remove workload[0] {""at"":1,""node"":""n1"",""append"":{""kind"":""policy""}}",rejected,0
+66,fewer-work,"remove workload[1] {""at"":1,""node"":""n1"",""append"":{""kind"":""policy""}}",rejected,0
+67,shorter-horizon,horizon 18 -> 2,rejected,0
+68,shorter-horizon,horizon 18 -> 9,rejected,0
+69,shorter-horizon,horizon 18 -> 17,rejected,0

@@ -1,0 +1,154 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "codeproof-t1-clock-back",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t1-clock-back.json",
+      "bytes": 787,
+      "sha256": "25c56b346d9b679e008496e1cd0412eb2b418afad8c54af8b26c367054c3a8de",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"codeproof-t1-clock-back\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"clock-back\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"writers\": 1, \"lock_wait\": 200},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 51, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 70, \"node\": \"n1\", \"verify\": {}},\n    {\"at\": 91, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 110, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [\n    {\"at\": 50, \"kind\": \"clock\", \"node\": \"n1\", \"by\": -60},\n    {\"at\": 90, \"kind\": \"clock\", \"node\": \"n1\", \"by\": 60}\n  ],\n  \"description\": \"Trial T1 of ADR-0069: one append while the writer's clock is behind the last entry.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "codeproof-t1-clock-back",
+      "model": "codeproof-log-1.0.0-rc.5",
+      "scenario": "clock-back",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "writers": 1,
+        "lock_wait": 200
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 51,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 70,
+          "node": "n1",
+          "verify": {}
+        },
+        {
+          "at": 91,
+          "node": "n1",
+          "append": {
+            "kind": "policy"
+          }
+        },
+        {
+          "at": 110,
+          "node": "n1",
+          "verify": {}
+        }
+      ],
+      "faults": [
+        {
+          "at": 50,
+          "kind": "clock",
+          "node": "n1",
+          "by": -60
+        },
+        {
+          "at": 90,
+          "kind": "clock",
+          "node": "n1",
+          "by": 60
+        }
+      ],
+      "description": "Trial T1 of ADR-0069: one append while the writer's clock is behind the last entry."
+    },
+    "model_source": "codeproof@17f32201b9972f4e4c2ec7331f5786f0f3831b12 (1.0.0-rc.5, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per writer, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a writer and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0069)"
+  },
+  "identity_sha256": "13b2d76dd448cf990b771c8be9a09e9ff17461742a06eef371a014149bea3f2a",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "codeproof-t1-clock-back-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 2,
+        "failed": 1,
+        "not_exercised": 5,
+        "violations": 0,
+        "hypothesis_violations": 1
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "codeproof-t1-clock-back-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "95ba26a569cd5e2feef7477064d2268c5eec16a39ce245703ea0b35241600127",
+        "events": 68
+      },
+      {
+        "path": "codeproof-t1-clock-back-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "5ef922f25c62b715dc90c23c5f13ab3a0e33fc6571105e1041c13e70be22a5ec",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "966db4c253d4833c6ba6030f3f2eb70342edc12acaa5a499a87e966bdc1182e8",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c917f5ab0739e3d65806ab03af381a999af2395",
+    "tree": "clean",
+    "sources": "4e634a05deeec78aa5512f3e0f5f444443529493c8f0a25cd63cf7e3bceda64b",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "codeproof-t1-clock-back-trace.jsonl",
+      "bytes": 9620,
+      "sha256": "95ba26a569cd5e2feef7477064d2268c5eec16a39ce245703ea0b35241600127"
+    },
+    {
+      "path": "codeproof-t1-clock-back-invariants.json",
+      "bytes": 4580,
+      "sha256": "5ef922f25c62b715dc90c23c5f13ab3a0e33fc6571105e1041c13e70be22a5ec"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "47d0ca94ab99c9fe1122fe43ef240393edf645b3532cdba1e86fc7f3cd26399d",
+    "execution_sha256": "c3147378121a26e3f34d7ae3629277afb345bb6badac9da75ed6c610fdff6743",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

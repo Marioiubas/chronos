@@ -113,6 +113,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-23 — The s5 correction and the campaign file](2026-12-23-campaign-file.md)
 - [2026-12-23 — The regression corpus](2026-12-23-regression-corpus.md)
 - [2026-12-23 — Phase 3: the CodeProof ADR](2026-12-23-codeproof-adr.md)
+- [2026-12-23 — A model of CodeProof's log](2026-12-23-codeproof-log-model.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

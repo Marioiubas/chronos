@@ -1,0 +1,17 @@
+scenario,exit,verdict,failed_invariants,failed_hypotheses,passed,not_exercised,faults_not_struck,trace_sha256
+control-no-delays,0,pass,,,l1 l2 l3 l4,l5 l6 l7 l7b,0,262c5cb2991b72e13c3f58e339ffa12c3f55bd810be1aa5ecd0caa76ed9796ba
+control-same-delays,0,pass,,,l1 l2 l3,l4 l5 l6 l7 l7b,0,dd3d48ee08ba223025849f1085ee14c5de01f84fd67a634d7a809a086c088925
+control-two-appends,0,pass,,,l1 l2 l3,l4 l5 l6 l7 l7b,0,17db71313810dcf147aafff0ae15fed4954a9ed9baafc253e8f11c72e8941764
+floors-one-gate,0,pass,,,l1 l2 l3 l6 l7,l4 l5 l7b,0,abcef97e1278a1da8d427effe46ad9946dbd9e7dd56b774c41d6bb4dade1dfaf
+floors-two-gates,0,pass,,l7b,l1 l2 l3 l6 l7,l4 l5,0,caa88ce9ebec448f2f97499989f150be3b04cd8da1c73c4a5e4089ce3a981573
+gate-after-clock-back,0,pass,,l3,l1 l2 l6,l4 l5 l7 l7b,0,17fb9b8a694b6c0bd17003f95cf97461a0acfe0d35ed9845a0fabfec2737564b
+gate-cannot-lock,0,pass,,l4,l1 l2 l3 l6,l5 l7 l7b,0,d88c0c10ead5ae7fc344dc3150061133a2ed26e210ac48106785edff712505da
+gate-joins-line,1,fail,l1,l3 l6,l2 l4,l5 l7 l7b,0,a44879dac0f88392b55ba3b6048f2213e6c33df9f196c3b103ab22eb793dd78b
+revoked-two-takeovers,1,fail,l2 l5,l3,l1 l4,l6 l7 l7b,0,d7dadb3d00cb1db026df307db3d9a2780c92b66b4c43336cf0003c5222e7a561
+revoked-while-waiting,0,pass,,,l1 l2 l3 l5,l4 l6 l7 l7b,0,5b3bc7ee81b631de439d295139870549a7dbd596a330df1406d0fe655cd7e7e6
+t1-clock-back,0,pass,,l3,l1 l2,l4 l5 l6 l7 l7b,0,4c7f76c96ca2e8bda4be08be439043d9cb5880df1b1cb74e744fc206bb136507
+t2-killed-before-newline,1,fail,l1,l3 l4,l2,l5 l6 l7 l7b,0,bd80682543a5f4ff441979282eaa937519e8c0a4f687e6fc918407855fb94d79
+t3-half-entry,0,pass,,l4,l1 l2 l3,l5 l6 l7 l7b,0,3366d791b9e9f98ab157b5ab502fcf53d42edff9a8a8df329dfbcb2dd7a8112c
+t4-two-takeovers,1,fail,l2,l3,l1 l4,l5 l6 l7 l7b,0,380fdc3f0b1cceb4ad6c97ec7b56fba80453f34734af5995617964c3fc421a54
+t5-empty-lock,0,pass,,l4,l1 l2 l3,l5 l6 l7 l7b,0,687659879138c60c949573d3705a1ab271c046baf9cd185b973e4d8f0d11d0e7
+t5-unreadable-lock,0,pass,,l4,l1 l2 l3,l5 l6 l7 l7b,0,6b6a41e32ee9f644ec0649e7fbdc554be0f819f3ad47435991eb6ca840659dec

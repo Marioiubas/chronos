@@ -9,7 +9,18 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-23, ADR-0066 accepted, P1 to P6 done)
+## Latest (2026-12-23, ADR-0069 accepted, L1 done)
+
+- **The model** `codeproof-log-1.0.0-rc.5` is in `rust/src/codeproof/`, its target in `rust/src/target/codeproof.rs`, its 16
+  scenarios in `rust/scenarios/codeproof/` ([EXP-0074](../06-experiments/EXP-0074-codeproof-log-model.md)). New checks need a control in
+  `codeproof/control_tests.rs`.
+- **Publish nothing about T1 to T5 or the model's predictions.** CodeProof is public. The
+  [private report](../06-experiments/codeproof-log-private-report.md) is drafted; only the owner sends it.
+- **Next, only on the owner's word:** L2 (harness; needs write access to CodeProof and its maintainer's agreement) or L3 (generated
+  schedules and predictions, Chronos only). Do not try the three new predictions on the real program before they are
+  committed as predictions.
+
+## Earlier (2026-12-23, ADR-0066 accepted, P1 to P6 done)
 
 The owner accepted [ADR-0066](../05-decisions/0066-shared-reliability-infrastructure.md) with its recommended answers:
 P1 to P5 follow one another without asking, **stopping if P1 finds a wrong check**. P1 did
@@ -32,8 +43,7 @@ P1 to P5 follow one another without asking, **stopping if P1 finds a wrong check
   be made there too.
 - **C1-1 is fixed in ComputeMesh** by its maintainer, [`c5da8ee`](https://github.com/Marioiubas/computemesh/commit/c5da8ee670f34694161bb7f391c5d18aa6f0e460), not released yet. Draft
   computemesh#42 is superseded and conflicts with `main`, which now has its tests. It was closed without merging on 2026-12-23.
-- **Phase 3:** [ADR-0069](../05-decisions/0069-codeproof-log-campaign.md) proposes a campaign on CodeProof's transparency log. It
-  waits for the owner. **Build nothing before that**, and publish nothing about trials T1 to T4: CodeProof is a public repository.
+- **Phase 3:** [ADR-0069](../05-decisions/0069-codeproof-log-campaign.md) is a campaign on CodeProof's transparency log. See above.
 - New checks need a control in `computemesh/control_tests.rs` or `consensus/tests/controls.rs`; a test counts them.
 
 Chronos draft PRs #3 and #5 (Sandbox models with their own formats) are left alone until the Phase 3 ADR for Sandbox.

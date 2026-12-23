@@ -94,6 +94,18 @@ messages classified, never reworded), and a `chronos-evidence/1` manifest. Every
 one seeded run of the educational Raft: evidence, not proof, and not a measurement. This command is Rust's own; Java
 has none.
 
+## The CodeProof log model (ADR-0069)
+
+```sh
+rust/target/release/chronos scenario rust/scenarios/codeproof/t4-two-takeovers.json build/l   # 1: two lock holders
+rust/target/release/chronos scenario rust/scenarios/codeproof/control-two-appends.json build/l # 0: no check fails
+```
+
+A scenario file with `"model": "codeproof-log-1.0.0-rc.5"` runs a model of CodeProof's transparency log, its lock file and
+one to three writers, as read from its source at `17f3220` (`src/codeproof/`). A tick is one operation on a file. The
+workload is `append`, `gate` and `verify`; the faults are `kill`, `pause` and `clock`, and a kill or pause names its step. It is a
+simulated result, not CodeProof's code ([EXP-0074](../docs/06-experiments/EXP-0074-codeproof-log-model.md)).
+
 ## The ComputeMesh 1.2.1 model (IntelligenceOS I3)
 
 ```sh

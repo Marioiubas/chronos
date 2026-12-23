@@ -509,8 +509,12 @@ plans record.
         - [x] `chronos-campaign/1` proposed as draft [IntelligenceOS#17](https://github.com/Marioiubas/intelligenceos/pull/17), "no consumer yet".
         - [ ] For the owner: what reads a campaign first? Until then the proposal is not merged.
         - [x] Phase 3: an ADR for the first campaign, CodeProof, is drafted
-          ([ADR-0069](../05-decisions/0069-codeproof-log-campaign.md), proposed).
-        - [ ] For the owner: accept or change ADR-0069, and decide how trials T1 to T4 reach CodeProof's maintainer.
+          ([ADR-0069](../05-decisions/0069-codeproof-log-campaign.md)), and accepted.
+          - [x] L1: the model `codeproof-log-1.0.0-rc.5` ([EXP-0074](../06-experiments/EXP-0074-codeproof-log-model.md)).
+          - [ ] For the owner: send the [private report](../06-experiments/codeproof-log-private-report.md) to CodeProof's maintainer.
+          - [ ] L2: the harness, a draft pull request in CodeProof. Needs the maintainer's agreement and write access.
+          - [ ] L3: generated schedules, predictions and the campaign file, committed before any run.
+          - [ ] L4: the runs. L5: triage, corpus and report.
         - [ ] After CodeProof 1.0.0: a second ADR for evidence freshness and the gate.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.
