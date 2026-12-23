@@ -1,15 +1,23 @@
-//! ADR-0049: bounded fault exploration over `chronos-space/1` files, the tables that measure it, and the reductions
+//! ADR-0049: bounded fault exploration over `chronos-space/1` files, and over `/2` files, which generate their
+//! schedules (ADR-0066 P4), the tables that measure it, and the reductions
 //! `minimize` tries. Pure: running scenarios and writing files are the app's.
 
+pub mod coverage;
+pub mod generate;
 pub mod minimize;
 
 use crate::error::{argument, Result};
 use crate::evidence::Json;
 use crate::experiment::ResultTable;
 use crate::scenario::report::{InvariantReport, HYPOTHESIS, INVARIANT};
-use std::collections::BTreeMap;
+use crate::target::Strike;
+use generate::Generate;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub const SCHEMA: &str = "chronos-space/1";
+/// `/1` with a `generate` block.
+pub const SCHEMA_2: &str = "chronos-space/2";
+const GENERATE: &str = "generate";
 const KEYS: [&str; 8] = [
     "schema",
     "name",
@@ -96,7 +104,7 @@ pub struct Axis {
 }
 
 /// A space file, read and checked.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct Space {
     pub name: String,
     pub base: Json,
@@ -106,31 +114,41 @@ pub struct Space {
     pub target: Target,
     pub keep: usize,
     pub description: Option<String>,
+    /// The schedules of a `/2` file.
+    pub generate: Option<Generate>,
 }
 
-/// One run of a space: its number from 1, its seed, and the index of each axis's value.
+/// One run of a space: its number from 1, its seed, the index of each axis's value, and that of its schedule in a
+/// `/2` space.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Point {
     pub index: u64,
     pub seed: i64,
     pub choices: Vec<usize>,
+    pub schedule: Option<usize>,
 }
 
 impl Space {
     pub fn parse(text: &str) -> Result<Space> {
         let json = Json::parse(text)?;
+        let generated = json.get("schema").and_then(Json::as_str) == Some(SCHEMA_2);
+        let schema = if generated { SCHEMA_2 } else { SCHEMA };
         let Json::Object(fields) = &json else {
-            return argument(format!("A {SCHEMA} file is one JSON object"));
+            return argument(format!("A {schema} file is one JSON object"));
         };
+        let mut keys = KEYS.to_vec();
+        if generated {
+            keys.push(GENERATE);
+        }
         for (key, _) in fields {
-            if !KEYS.contains(&key.as_str()) {
+            if !keys.contains(&key.as_str()) {
                 return argument(format!(
-                    "Unknown key {key} in a {SCHEMA} file; the keys are {}",
-                    KEYS.join(", ")
+                    "Unknown key {key} in a {schema} file; the keys are {}",
+                    keys.join(", ")
                 ));
             }
         }
-        if json.get("schema").and_then(Json::as_str) != Some(SCHEMA) {
+        if json.get("schema").and_then(Json::as_str) != Some(schema) {
             return argument(format!("Expected the schema {SCHEMA}"));
         }
         let name = json
@@ -188,6 +206,7 @@ impl Space {
                     "runs_to_first_found",
                 ]
                 .contains(&axis.name.as_str())
+                || (generated && axis.name == "schedule")
             {
                 return argument(format!("An axis cannot be named {}", axis.name));
             }
@@ -212,7 +231,7 @@ impl Space {
             Some(Json::Str(text)) => Some(text.clone()),
             Some(_) => return argument("description must be text or null"),
         };
-        let space = Space {
+        let mut space = Space {
             name,
             base,
             from,
@@ -221,7 +240,20 @@ impl Space {
             target,
             keep,
             description,
+            generate: None,
         };
+        if generated {
+            let block = json.get(GENERATE).ok_or_else(|| {
+                crate::error::Error::Argument(format!("A {SCHEMA_2} file has a {GENERATE} block"))
+            })?;
+            let model = space.base.get("model").and_then(Json::as_str).unwrap_or("");
+            let events = crate::target::ALL
+                .of_model(model)
+                .ok_or_else(|| crate::error::Error::Argument(crate::target::ALL.unknown(model)))?
+                .events();
+            let room = MAX_RUNS / space.size().max(1);
+            space.generate = Some(Generate::parse(block, events, room)?);
+        }
         if space.size() > MAX_RUNS {
             return argument(format!(
                 "The space has {} runs; at most {MAX_RUNS}",
@@ -234,24 +266,34 @@ impl Space {
     /// How many runs the space holds.
     pub fn size(&self) -> u64 {
         let seeds = (self.to - self.from) as u64 + 1;
+        let schedules = self.generate.as_ref().map_or(1, |g| g.len() as u64);
         self.axes
             .iter()
-            .fold(seeds, |n, a| n.saturating_mul(a.values.len() as u64))
+            .fold(seeds.saturating_mul(schedules), |n, a| {
+                n.saturating_mul(a.values.len() as u64)
+            })
     }
 
-    /// Every run, the first axis outermost and the seeds innermost.
+    /// Every run, the first axis outermost, the seeds innermost, and a `/2` space's schedules between them.
     pub fn points(&self) -> Vec<Point> {
         let mut out = Vec::new();
         let mut choices = vec![0usize; self.axes.len()];
         let mut index = 0;
         loop {
-            for seed in self.from..=self.to {
-                index += 1;
-                out.push(Point {
-                    index,
-                    seed,
-                    choices: choices.clone(),
-                });
+            let schedules: Vec<Option<usize>> = match &self.generate {
+                Some(generate) => (0..generate.len()).map(Some).collect(),
+                None => vec![None],
+            };
+            for schedule in schedules {
+                for seed in self.from..=self.to {
+                    index += 1;
+                    out.push(Point {
+                        index,
+                        seed,
+                        choices: choices.clone(),
+                        schedule,
+                    });
+                }
             }
             // The last axis moves fastest.
             let mut i = self.axes.len();
@@ -284,7 +326,13 @@ impl Space {
             .collect()
     }
 
-    /// A run's scenario file text.
+    /// A run's schedule as text; `None` in a `/1` space.
+    pub fn schedule(&self, point: &Point) -> Option<String> {
+        let generate = self.generate.as_ref()?;
+        Some(generate.label(point.schedule?))
+    }
+
+    /// A run's scenario file text. In a `/2` space, an error may be the schedule's.
     pub fn scenario(&self, point: &Point) -> Result<String> {
         let Json::Object(base) = &self.base else {
             unreachable!("checked when read")
@@ -311,6 +359,9 @@ impl Space {
         for (axis, &choice) in self.axes.iter().zip(&point.choices) {
             set_path(&mut json, &axis.path, axis.values[choice].clone())?;
         }
+        if let (Some(generate), Some(schedule)) = (&self.generate, point.schedule) {
+            generate.place(schedule, &mut json)?;
+        }
         let mut described = match json {
             Json::Object(f) => f,
             _ => unreachable!(),
@@ -325,12 +376,18 @@ impl Space {
         described.push((
             "description".to_string(),
             Json::str(format!(
-                "Run {} of the space {} (ADR-0049): seed {}{}{}.",
+                "Run {} of the space {} ({}): seed {}{}{}{}.",
                 point.index,
                 self.name,
+                match point.schedule {
+                    None => "ADR-0049",
+                    Some(_) => "ADR-0066",
+                },
                 point.seed,
                 if labels.is_empty() { "" } else { ", " },
-                labels
+                labels,
+                self.schedule(point)
+                    .map_or(String::new(), |s| format!(", events {s}"))
             )),
         ));
         Ok(Json::Object(described).pretty() + "\n")
@@ -462,6 +519,9 @@ pub struct Outcome {
     pub found: bool,
     pub failing: Vec<String>,
     pub trace_sha256: String,
+    /// Each check of the run and whether it examined anything.
+    pub exercised: Vec<(String, bool)>,
+    pub strikes: BTreeSet<Strike>,
 }
 
 impl Outcome {
@@ -470,6 +530,7 @@ impl Outcome {
         point: &Point,
         report: &InvariantReport,
         trace_sha256: &str,
+        strikes: Vec<Strike>,
     ) -> Outcome {
         let failing = report
             .checks
@@ -488,6 +549,13 @@ impl Outcome {
             found: space.target.found(report),
             failing,
             trace_sha256: trace_sha256.to_string(),
+            exercised: report
+                .checks
+                .iter()
+                .filter(|c| c.kind == INVARIANT || c.kind == HYPOTHESIS)
+                .map(|c| (c.id.to_string(), c.status() != "not_exercised"))
+                .collect(),
+            strikes: strikes.into_iter().collect(),
         }
     }
 }
@@ -496,6 +564,9 @@ impl Outcome {
 pub fn runs_table(space: &Space, outcomes: &[Outcome]) -> Result<ResultTable> {
     let mut columns = vec!["run".to_string(), "seed".to_string()];
     columns.extend(space.axes.iter().map(|a| a.name.clone()));
+    if space.generate.is_some() {
+        columns.push("schedule".into());
+    }
     columns.extend(
         [
             "verdict",
@@ -512,6 +583,7 @@ pub fn runs_table(space: &Space, outcomes: &[Outcome]) -> Result<ResultTable> {
         .map(|o| {
             let mut row = vec![o.run.clone(), o.point.seed.to_string()];
             row.extend(o.labels.iter().cloned());
+            row.extend(space.schedule(&o.point));
             row.extend([
                 o.verdict.clone(),
                 o.invariant_violations.to_string(),

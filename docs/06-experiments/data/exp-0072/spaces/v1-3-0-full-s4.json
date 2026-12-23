@@ -1,0 +1,22 @@
+{
+  "schema": "chronos-space/2",
+  "name": "v1-3-0-full-s4",
+  "base": {"model": "computemesh-1.3.0+m2", "scenario": "generated", "conditions": {"jitter": 0, "loss": 0}, "cluster": {"workers": 2, "slots": 1, "sync": "full"}, "horizon": 400, "workload": [{"at": 5, "service": {"replicas": 1}}], "faults": []},
+  "seeds": {"from": 1, "to": 1},
+  "axes": [{"name": "commit", "path": "cluster.commit", "values": [1, 10]}],
+  "generate": {
+    "events": [
+      {"event": "coordinator-crash", "for": [10, 50]},
+      {"event": "coordinator-power-loss", "for": [10, 50]},
+      {"event": "worker-crash", "on": ["n2"], "for": [10, 50]},
+      {"event": "partition", "on": ["n2"], "for": [10, 50]},
+      {"event": "disk-hold", "for": [10, 50]},
+      {"event": "start-failure"},
+      {"event": "replica-exit", "on": ["1/0"]},
+      {"event": "health-fail", "on": ["1/0"], "for": [10, 50]},
+      {"event": "cancel", "on": [1]}
+    ],
+    "ticks": {"from": 10, "to": 160, "step": 15}, "at_most": 3, "sample": {"schedules": 5000, "seed": 4}
+  },
+  "target": "invariants"
+}

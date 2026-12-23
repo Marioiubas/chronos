@@ -31,7 +31,7 @@ pub const SCHEMA: &str = "chronos-evidence/1";
 pub const SUFFIX: &str = "-evidence.json";
 
 /// A table file: the provenance line, then CSV. Its content digest covers the CSV alone.
-pub const CSV_KINDS: [&str; 13] = [
+pub const CSV_KINDS: [&str; 15] = [
     "runs-table",
     "summary-table",
     "timeline-table",
@@ -44,6 +44,9 @@ pub const CSV_KINDS: [&str; 13] = [
     // ADR-0049.
     "exploration-runs-table",
     "exploration-cells-table",
+    // ADR-0066 P4.
+    "exploration-coverage-table",
+    "exploration-skipped-table",
     "minimize-steps-table",
     // ADR-0052.
     "differential-table",

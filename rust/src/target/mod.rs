@@ -8,6 +8,7 @@
 mod components;
 mod computemesh;
 mod raft;
+mod strikes;
 
 #[cfg(test)]
 mod tests;
@@ -16,6 +17,7 @@ use crate::app::run_file::Provenance;
 use crate::differential::ModelRun;
 use crate::error::{Error, Result};
 use crate::evidence::Json;
+use crate::exploration::generate::EventKind;
 use crate::exploration::minimize::Search;
 use crate::scenario::InvariantReport;
 
@@ -65,6 +67,11 @@ pub trait Target: Sync {
     /// The sets of reductions `minimize` may use: `passes=1` is the first. A set never changes once a result names it;
     /// a better one is added after it.
     fn reductions(&self) -> &'static [Round];
+
+    /// The events a `chronos-space/2` file may place in this target's scenarios (ADR-0066 P4).
+    fn events(&self) -> &'static [EventKind] {
+        &[]
+    }
 
     /// What the later sets print about a scenario's size, beside what every target's scenario has.
     fn size(&self, _scenario: &Json) -> String {
@@ -122,6 +129,21 @@ pub struct Outputs {
     pub trace_json: String,
     pub events: usize,
     pub report: InvariantReport,
+    /// Empty for a target without [`events`](Target::events).
+    pub strikes: Vec<Strike>,
+}
+
+/// An event of a run, and the state it struck, in the target's own words.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Strike {
+    pub event: &'static str,
+    pub state: String,
+}
+
+impl Strike {
+    pub fn new(event: &'static str, state: String) -> Strike {
+        Strike { event, state }
+    }
 }
 
 /// A list of targets. Commands use [`ALL`]; tests also use lists of their own.

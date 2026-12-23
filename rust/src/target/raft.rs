@@ -178,6 +178,7 @@ impl Scenario for RaftScenario {
             trace,
         );
         Ok(Outputs {
+            strikes: Vec::new(),
             run_file: Some(file.format()?),
             trace_lines: file.trace_lines,
             trace_sha256: file.trace_digest.clone(),

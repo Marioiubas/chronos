@@ -1,7 +1,7 @@
 //! ComputeMesh, as read from its source at the revisions in `computemesh::version`. The one target with a real system
 //! beside it: its predictions are compared with what harnesses in ComputeMesh's repository observed.
 
-use super::{components, Outputs, Predictable, Round, Scenario, Target, Widened};
+use super::{components, strikes, Outputs, Predictable, Round, Scenario, Target, Widened};
 use crate::app::run_file::Provenance;
 use crate::computemesh::outcome::{exit_code, exit_code_of, outcome};
 use crate::computemesh::scenario::{self as mesh, CmScenario, DEFAULT_HORIZON};
@@ -10,6 +10,7 @@ use crate::computemesh::{Config, Version};
 use crate::differential::{ModelRun, EXIT_CODE, WAIT_EXIT_CODE};
 use crate::error::{Error, Result};
 use crate::evidence::Json;
+use crate::exploration::generate::EventKind;
 use crate::exploration::minimize::{k, last_event, len, set, Key, Search};
 use crate::scenario::trace_json;
 
@@ -62,6 +63,10 @@ impl Target for Mesh {
 
     fn reductions(&self) -> &'static [Round] {
         &[one_by_one, components::round]
+    }
+
+    fn events(&self) -> &'static [EventKind] {
+        &strikes::EVENTS
     }
 
     fn size(&self, scenario: &Json) -> String {
@@ -117,6 +122,7 @@ impl Scenario for CmScenario {
             trace_sha256: run.trace_sha256.clone(),
             trace_json,
             events: trace.len(),
+            strikes: strikes::strikes(scenario, trace),
             report: run.report,
         })
     }

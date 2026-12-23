@@ -421,6 +421,20 @@ fn exploration(input: &Input, identity: &Json, name: &str) -> Result<Parts> {
     let title = format!(
         "Chronos INFO · exploration of {model} · {name} · {target} found in {found} of {runs} runs · simulated, not observed"
     );
+    let mut limitations = vec![
+        SIMULATED.to_string(),
+        "Only the listed schedules and seeds were explored: a cell that found nothing is not a proof".into(),
+        "Exploration is info: a failure that should gate is saved as a contract (ADR-0048)".into(),
+    ];
+    let count = |key| i(field(input.manifest, &["results", "invariants", key]).as_ref());
+    if space.get("generate").is_some() {
+        limitations.push(format!(
+            "The schedules were generated: {} of {} combinations were tried and {} runs were skipped as invalid. Coverage is not correctness (ADR-0066)",
+            count("schedules"),
+            count("combinations"),
+            count("skipped_runs")
+        ));
+    }
     let detail = obj(vec![
         ("model", Json::str(&model)),
         (
@@ -430,19 +444,21 @@ fn exploration(input: &Input, identity: &Json, name: &str) -> Result<Parts> {
                 ("sha256", Json::str(&sha)),
                 ("target", Json::str(&target)),
                 ("seeds", seeds),
-                ("order", identity.get("order").cloned().unwrap_or(Json::Null)),
+                (
+                    "order",
+                    identity.get("order").cloned().unwrap_or(Json::Null),
+                ),
             ]),
         ),
-        ("explored", obj(vec![("runs", Json::int(runs)), ("found", Json::int(found))])),
+        (
+            "explored",
+            obj(vec![("runs", Json::int(runs)), ("found", Json::int(found))]),
+        ),
         ("cells", Json::Array(cells)),
         ("kept", Json::Array(kept)),
         (
             "limitations",
-            strs(&[
-                SIMULATED,
-                "Only the listed schedules and seeds were explored: a cell that found nothing is not a proof",
-                "Exploration is info: a failure that should gate is saved as a contract (ADR-0048)",
-            ]),
+            Json::Array(limitations.into_iter().map(Json::str).collect()),
         ),
     ]);
     Ok(("simulation_exploration", Status::Info, title, detail, model))

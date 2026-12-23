@@ -92,7 +92,7 @@ fn refused(change: &str, from: &str, to: &str) -> String {
 #[test]
 fn bad_spaces_are_refused() {
     for (what, from, to, message) in [
-        ("schema", "chronos-space/1", "chronos-space/2", "schema"),
+        ("schema", "chronos-space/1", "chronos-space/3", "schema"),
         ("seeds", "\"to\": 4", "\"to\": 2", "below"),
         (
             "base seed",
@@ -181,6 +181,8 @@ fn outcome(s: &Space, index: usize, found: bool, failing: &[&str]) -> Outcome {
         found,
         failing: failing.iter().map(|f| f.to_string()).collect(),
         trace_sha256: "t".into(),
+        exercised: Vec::new(),
+        strikes: Default::default(),
     }
 }
 

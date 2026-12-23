@@ -9,11 +9,13 @@ use crate::error::{Error, Result};
 use crate::evidence::bundle::{Artifact, Bundle, Runs, SCENARIO_FILE_KIND};
 use crate::evidence::Json;
 use crate::experiment::ResultTable;
+use crate::exploration::coverage::{self, Skipped};
 use crate::exploration::minimize::{self, Minimized};
-use crate::exploration::{self, Outcome, Space};
+use crate::exploration::{self, Outcome, Point, Space};
 use crate::provenance::BuildProvenance;
 use crate::scenario::report::{InvariantReport, HYPOTHESIS, INVARIANT};
 use crate::target;
+use std::collections::BTreeSet;
 use std::path::Path;
 
 fn table(path: String, kind: &'static str, header: &str, table: &ResultTable) -> Artifact {
@@ -43,28 +45,86 @@ fn run_report(opened: &Opened) -> Result<(InvariantReport, String)> {
     Ok((outputs.report, outputs.trace_sha256))
 }
 
+/// An event that is invalid wherever it is placed is a mistake in the file, such as a worker the scenario does not have,
+/// so it is refused. Skipping it would report a space without it as explored.
+fn refuse_useless_events(
+    space: &Space,
+    valid: &[(Point, String)],
+    skipped: &[(Point, Skipped)],
+) -> Result<()> {
+    let Some(generate) = &space.generate else {
+        return Ok(());
+    };
+    let kinds = |p: &Point| p.schedule.map_or(Vec::new(), |s| generate.kinds(s));
+    let useful: BTreeSet<String> = valid.iter().flat_map(|(p, _)| kinds(p)).collect();
+    for (point, skipped) in skipped {
+        if let [kind] = &kinds(point)[..] {
+            if !useful.contains(kind) {
+                return Err(Error::Argument(format!(
+                    "{kind} is invalid at every tick: {}",
+                    skipped.reason
+                )));
+            }
+        }
+    }
+    Ok(())
+}
+
 /// `explore SPACE DIR`: every run of the space, its tables, and the found runs it keeps.
 pub fn explore(space_file: &str, directory: &str, build: &BuildProvenance) -> Result<Vec<String>> {
     let text = files::read_text("space", space_file)?;
     let space = Space::parse(&text)?;
     let points = space.points();
-    // Every scenario is read before anything runs: one invalid run refuses the whole space.
+    // Every scenario is read before anything runs: one invalid run refuses the whole space. A generated schedule is not
+    // the author's own, so an invalid one is skipped and counted, as long as the same run without events is valid.
     let mut scenarios = Vec::with_capacity(points.len());
-    for point in &points {
-        let scenario = space.scenario(point)?;
-        open_text(space_file, scenario.clone()).map_err(|e| {
-            Error::Argument(format!(
-                "Run {} of the space: {e}",
-                space.run_name(point.index)
-            ))
-        })?;
-        scenarios.push(scenario);
+    let mut skipped = Vec::new();
+    for point in points {
+        let named = |e: Error| {
+            let run = space.run_name(point.index);
+            Error::Argument(format!("Run {run} of the space: {e}"))
+        };
+        let read = |point: &Point| {
+            let scenario = space.scenario(point)?;
+            open_text(space_file, scenario.clone()).map_err(named)?;
+            Ok(scenario)
+        };
+        match read(&point) {
+            Ok(scenario) => scenarios.push((point, scenario)),
+            Err(refused) => {
+                let Some(schedule) = space.schedule(&point) else {
+                    return Err(refused);
+                };
+                let mut plain = point.clone();
+                plain.schedule = None;
+                read(&plain)?;
+                let run = space.run_name(point.index);
+                let reason = refused.to_string();
+                skipped.push((
+                    point,
+                    Skipped {
+                        run,
+                        schedule,
+                        reason,
+                    },
+                ));
+            }
+        }
     }
-    let mut outcomes = Vec::with_capacity(points.len());
-    for (point, scenario) in points.iter().zip(&scenarios) {
-        let opened = open_text(space_file, scenario.clone())?;
-        let (report, trace) = run_report(&opened)?;
-        outcomes.push(Outcome::of(&space, point, &report, &trace));
+    refuse_useless_events(&space, &scenarios, &skipped)?;
+    let mut outcomes = Vec::with_capacity(scenarios.len());
+    for (point, scenario) in &scenarios {
+        let outputs = open_text(space_file, scenario.clone())?
+            .scenario
+            .run(&Provenance::unknown())?;
+        let trace = &outputs.trace_sha256;
+        outcomes.push(Outcome::of(
+            &space,
+            point,
+            &outputs.report,
+            trace,
+            outputs.strikes,
+        ));
     }
     let cells = exploration::cells(&outcomes);
     let header = build.line(&space.name, outcomes.len());
@@ -82,9 +142,23 @@ pub fn explore(space_file: &str, directory: &str, build: &BuildProvenance) -> Re
             &exploration::cells_table(&space, &cells)?,
         ),
     ];
+    if space.generate.is_some() {
+        artifacts.push(table(
+            format!("{}-coverage.csv", space.name),
+            "exploration-coverage-table",
+            &header,
+            &coverage::table(&space, &outcomes, skipped.len())?,
+        ));
+        artifacts.push(table(
+            format!("{}-skipped.csv", space.name),
+            "exploration-skipped-table",
+            &header,
+            &coverage::skipped_table(skipped.iter().map(|(_, s)| s))?,
+        ));
+    }
     // The first `keep` found runs of each cell, in run order.
     let mut kept_in_cell: Vec<(Vec<String>, usize)> = Vec::new();
-    for (outcome, scenario) in outcomes.iter().zip(&scenarios) {
+    for (outcome, (_, scenario)) in outcomes.iter().zip(&scenarios) {
         if !outcome.found {
             continue;
         }
@@ -112,6 +186,32 @@ pub fn explore(space_file: &str, directory: &str, build: &BuildProvenance) -> Re
         }
     }
     let found = outcomes.iter().filter(|o| o.found).count();
+    let mut measured: Vec<(String, Json)> = [
+        ("measured", Json::Bool(true)),
+        ("target", Json::str(space.target.word())),
+        ("found", Json::int(found as u64)),
+        (
+            "invariant_violation_runs",
+            Json::int(
+                outcomes
+                    .iter()
+                    .filter(|o| o.invariant_violations > 0)
+                    .count() as u64,
+            ),
+        ),
+    ]
+    .map(|(key, value)| (key.to_string(), value))
+    .to_vec();
+    if let Some(generate) = &space.generate {
+        for (key, count) in [
+            ("combinations", generate.combinations),
+            ("schedules", generate.len() as u64),
+            ("skipped_runs", skipped.len() as u64),
+        ] {
+            measured.push((key.into(), Json::int(count)));
+        }
+    }
+    let invariants = Json::Object(measured);
     let bundle = Bundle {
         command: "explore",
         experiment: space.name.clone(),
@@ -121,24 +221,20 @@ pub fn explore(space_file: &str, directory: &str, build: &BuildProvenance) -> Re
             ("target", Json::str(space.target.word())),
             (
                 "order",
-                Json::str("the first axis outermost, then each later axis, the seeds innermost (ADR-0049)"),
+                Json::str(if space.generate.is_some() {
+                    "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+                } else {
+                    "the first axis outermost, then each later axis, the seeds innermost (ADR-0049)"
+                }),
             ),
         ]),
         runs: Runs {
-            expected: points.len(),
+            expected: scenarios.len(),
             completed: outcomes.len(),
             failed: 0,
             cancelled: 0,
         },
-        invariants: Json::object([
-            ("measured", Json::Bool(true)),
-            ("target", Json::str(space.target.word())),
-            ("found", Json::int(found as u64)),
-            (
-                "invariant_violation_runs",
-                Json::int(outcomes.iter().filter(|o| o.invariant_violations > 0).count() as u64),
-            ),
-        ]),
+        invariants,
         rendering: Json::Null,
         artifacts,
         build: build.clone(),
@@ -169,6 +265,15 @@ pub fn explore(space_file: &str, directory: &str, build: &BuildProvenance) -> Re
             cell.runs,
             cell.first_found_seed
                 .map_or(String::new(), |s| format!(", first at seed {s}")),
+        ));
+    }
+    if let Some(generate) = &space.generate {
+        lines.push(format!(
+            "# {} combinations, {} tried as schedules, {} runs skipped as invalid; {} distinct traces; coverage is not correctness",
+            generate.combinations,
+            generate.len(),
+            skipped.len(),
+            coverage::distinct_traces(&outcomes)
         ));
     }
     lines.push(format!(
