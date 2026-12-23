@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "gate-after-clock-back",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "gate-after-clock-back.json",
+      "bytes": 717,
+      "sha256": "1452a3be58c8fd46b1ce9c15f3f38f9b4b590416988de5cf6d2162c86323741b",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"gate-after-clock-back\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"gate-after-clock-back\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"writers\": 1, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 400, \"node\": \"n1\", \"gate\": {\"verdict\": \"accept\", \"key\": \"k1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 150, \"kind\": \"clock\", \"node\": \"n1\", \"by\": -60000},\n    {\"at\": 350, \"kind\": \"clock\", \"node\": \"n1\", \"by\": 60000}\n  ],\n  \"description\": \"Known from trial T1. A gate after an append with the clock set back.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "5370cb19fee66f401dc632ca0e31c539501ef05073683969530fd148f211f79a",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "gate-after-clock-back-prediction.json",
+        "kind": "prediction",
+        "sha256": "fa3ec2b53c7bbd699d93631376abc0b1af679b8538a44fcbe7d3843a99940f87",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "48186253cb4af1e2da774c7fd90f1775b42ec9004819ea134400affa31661f27",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "0a9908f1461d180d256fe79e5c4c23d0778d68ec",
+    "tree": "clean",
+    "sources": "cbaa90fa6e5672e0a338e57c2a09f30f965108cab755828e102b335cbaff1bf4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "gate-after-clock-back-prediction.json",
+      "bytes": 3128,
+      "sha256": "fa3ec2b53c7bbd699d93631376abc0b1af679b8538a44fcbe7d3843a99940f87"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "00c22a78cc60a780f3c43d38c36fd0ea382fd3e04e9a26085f71a4cb53ec7771",
+    "execution_sha256": "c358f3be05b215062b2ff7d79ffc3413ba8a95f06f5d8a40f6c629db3c270049",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

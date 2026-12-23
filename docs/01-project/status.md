@@ -142,8 +142,10 @@ tags: [chronos]
     [IntelligenceOS#17](https://github.com/Marioiubas/intelligenceos/pull/17), with no consumer yet.
   - Phase 3, campaigns for other repositories: the first is on CodeProof's transparency log
     ([ADR-0069](../05-decisions/0069-codeproof-log-campaign.md), accepted). L1 is done: a model of the log gives what the
-    trials by hand gave ([EXP-0074](../06-experiments/EXP-0074-codeproof-log-model.md)). These are simulated results. There is
-    no harness yet, and nothing has been sent to CodeProof.
+    trials by hand gave ([EXP-0074](../06-experiments/EXP-0074-codeproof-log-model.md)). Of L3,
+    the generated schedules and 33 predictions are done
+    ([EXP-0075](../06-experiments/EXP-0075-codeproof-log-predictions.md)); the campaign file waits for the harness. These are
+    simulated results. There is no harness yet, and nothing has been sent to CodeProof from here.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,

@@ -9,16 +9,18 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-23, ADR-0069 accepted, L1 done)
+## Latest (2026-12-23, ADR-0069 accepted, L1 and L3's predictions done)
 
 - **The model** `codeproof-log-1.0.0-rc.5` is in `rust/src/codeproof/`, its target in `rust/src/target/codeproof.rs`, its 16
   scenarios in `rust/scenarios/codeproof/` ([EXP-0074](../06-experiments/EXP-0074-codeproof-log-model.md)). New checks need a control in
   `codeproof/control_tests.rs`.
 - **Publish nothing about T1 to T5 or the model's predictions.** CodeProof is public. The
   [private report](../06-experiments/codeproof-log-private-report.md) is drafted; only the owner sends it.
-- **Next, only on the owner's word:** L2 (harness; needs write access to CodeProof and its maintainer's agreement) or L3 (generated
-  schedules and predictions, Chronos only). Do not try the three new predictions on the real program before they are
-  committed as predictions.
+- **The predictions are fixed.** 33 scenarios in `rust/differential/codeproof-1.0.0-rc.5/`, predictions in
+  `docs/06-experiments/data/exp-0075/predictions/` ([EXP-0075](../06-experiments/EXP-0075-codeproof-log-predictions.md)). The model's rules may
+  not change under its name any more; `rust/tests/codeproof_predictions.rs` compares every byte.
+- **Next, only on the owner's word:** L2, the harness. It needs write access to CodeProof and its maintainer's agreement. Then the campaign
+  file, committed before the first run. **Do not run the campaign's scenarios on the real program before that.**
 
 ## Earlier (2026-12-23, ADR-0066 accepted, P1 to P6 done)
 

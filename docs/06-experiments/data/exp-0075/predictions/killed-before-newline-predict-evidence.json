@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "killed-before-newline",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "killed-before-newline.json",
+      "bytes": 806,
+      "sha256": "f6e60509d85ee51a252599f18e7b238b977d9cd3b8c80c3b90921e24920f10c3",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"killed-before-newline\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"killed-before-newline\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"writers\": 1, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 400, \"node\": \"n1\", \"verify\": {}},\n    {\"at\": 600, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 800, \"node\": \"n1\", \"verify\": {}},\n    {\"at\": 1000, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}}\n  ],\n  \"faults\": [\n    {\"at\": 200, \"kind\": \"kill\", \"node\": \"n1\", \"after\": \"write-entry\"}\n  ],\n  \"description\": \"Known from trial T2. A writer killed between its entry and the newline.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "cd8d497c7c9726bfc68f735c5e58d69d8ac7d847c9664d813c50b2f3e791479c",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 1000
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "killed-before-newline-prediction.json",
+        "kind": "prediction",
+        "sha256": "2b90d5c150e1455c5beee46d5bd7f30b7606aac74de2b57840153ae63057528f",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "65419450dd6e8daf2ab3ba68932e4acb5ae436756a5ffe110c226dbb278c8ffd",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "0a9908f1461d180d256fe79e5c4c23d0778d68ec",
+    "tree": "clean",
+    "sources": "cbaa90fa6e5672e0a338e57c2a09f30f965108cab755828e102b335cbaff1bf4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "killed-before-newline-prediction.json",
+      "bytes": 3150,
+      "sha256": "2b90d5c150e1455c5beee46d5bd7f30b7606aac74de2b57840153ae63057528f"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "00c22a78cc60a780f3c43d38c36fd0ea382fd3e04e9a26085f71a4cb53ec7771",
+    "execution_sha256": "c8bd14beccffbcb4888a1df6e9c563e74974f12315be8b77fed0dde8779a2e55",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

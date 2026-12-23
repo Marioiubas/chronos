@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "killed-before-create-lock",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "killed-before-create-lock.json",
+      "bytes": 789,
+      "sha256": "111cf746de7e86d3aa89afb05e8a3bf07ee3c7dafd67318ff921f614b428b68e",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"killed-before-create-lock\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"killed-before-create-lock\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"writers\": 1, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n1\", \"gate\": {\"verdict\": \"accept\", \"key\": \"k1\"}},\n    {\"at\": 400, \"node\": \"n1\", \"gate\": {\"verdict\": \"accept\", \"key\": \"k1\"}},\n    {\"at\": 600, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 800, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [\n    {\"at\": 200, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"create-lock\"}\n  ],\n  \"description\": \"Not tried. A gate killed there; the next gate and append go on.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "38aad206eb261d84dae2b4f90dd8780b3cdfcad9cb0b01138197591e879da6fb",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "killed-before-create-lock-prediction.json",
+        "kind": "prediction",
+        "sha256": "1fbe655ff939f30fa6c292d93e00afd89334e3532f386651ce99652c72d4cf11",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "93cab8c86fb900d1d08edeafc3f9506db001fd4c27afcdf653076fa63ea76806",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "0a9908f1461d180d256fe79e5c4c23d0778d68ec",
+    "tree": "clean",
+    "sources": "cbaa90fa6e5672e0a338e57c2a09f30f965108cab755828e102b335cbaff1bf4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "killed-before-create-lock-prediction.json",
+      "bytes": 3141,
+      "sha256": "1fbe655ff939f30fa6c292d93e00afd89334e3532f386651ce99652c72d4cf11"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "00c22a78cc60a780f3c43d38c36fd0ea382fd3e04e9a26085f71a4cb53ec7771",
+    "execution_sha256": "e3622eeb488b4db1da804af138f5758a55ccc47aa73bd408cf76872d005a0312",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

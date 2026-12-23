@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "unreadable-lock",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "unreadable-lock.json",
+      "bytes": 689,
+      "sha256": "d0df52e0d137f291ff121ba0dbc00e943dc4a801412981591511393ad46584b3",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"unreadable-lock\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"unreadable-lock\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"writers\": 1, \"lock_wait\": 100},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 400, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 900, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [\n    {\"at\": 200, \"kind\": \"kill\", \"node\": \"n1\", \"during\": \"write-lock\"}\n  ],\n  \"description\": \"Known from trial T5. A writer killed halfway through the text of its lock.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "8a9c02c3eafc6725852e6ffe1d645c92cbbf441d45b6ad1fff3f92e296d72b18",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "unreadable-lock-prediction.json",
+        "kind": "prediction",
+        "sha256": "f6409a59e75b25501f6410ae548152c48b9cfa06f46b14fe904f8e204cdc552b",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "3f6225415fa76a8cfbffc071f6206dedd5972d59b0329d3a90a80d10418c8e64",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "0a9908f1461d180d256fe79e5c4c23d0778d68ec",
+    "tree": "clean",
+    "sources": "cbaa90fa6e5672e0a338e57c2a09f30f965108cab755828e102b335cbaff1bf4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "unreadable-lock-prediction.json",
+      "bytes": 3121,
+      "sha256": "f6409a59e75b25501f6410ae548152c48b9cfa06f46b14fe904f8e204cdc552b"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "00c22a78cc60a780f3c43d38c36fd0ea382fd3e04e9a26085f71a4cb53ec7771",
+    "execution_sha256": "982d7cd0797d7290fcf6725d9665a4383339779c698a6a3156dfe1c14fa24605",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

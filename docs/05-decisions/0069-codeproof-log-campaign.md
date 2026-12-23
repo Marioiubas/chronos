@@ -10,7 +10,7 @@ tags: [chronos]
 # ADR-0069 — Phase 3, first campaign: CodeProof's transparency log
 
 **Status: accepted 2026-12-23 by the owner, with the recommended answers** to the
-[questions](#questions-for-the-owner). **L1 is done** ([result](#l1-the-model)); L2 to L5 have not started. It covers the first item of Phase 3 in the owner's directive of 2026-12-20:
+[questions](#questions-for-the-owner). **L1 is done** ([result](#l1-the-model)), and L3 but for the campaign file ([result](#l3-the-predictions)). L2, L4 and L5 have not started. It covers the first item of Phase 3 in the owner's directive of 2026-12-20:
 "CodeProof: evidence integrity, provenance, freshness and gate consistency."
 
 ## Context
@@ -150,6 +150,17 @@ unchanged. Building it showed four things:
 - **`l1`, `l2`, `l5` and `l7` decide the verdict. `l3`, `l4`, `l6` and `l7b` are reported only**, because CodeProof does not state them.
 - **The model predicts three failures that nobody has tried:** a gate that exits 0 although its decision is no readable entry, a
   record that relies on a key revoked during a double takeover, and an older policy layer logged after a newer one.
+
+## L3: the predictions
+
+Done 2026-12-23, before L2, on the owner's word ([EXP-0075](../06-experiments/EXP-0075-codeproof-log-predictions.md)).
+
+- **30,567 generated runs** kill and pause writers at every step. They show no new cause of failure.
+- **33 scenarios with predictions are committed before any run.** Each says what the trials already showed. 20 are not tried. The group
+  without delays has three scenarios.
+- **`l3` was wrong and is corrected.** It blamed an append for damage another writer did before the append had exited. No prediction had used it.
+- **Not done: the campaign file.** `chronos-campaign/1` must name the harness's commit and the binary's digest. It is written after L2 and before
+  the first run of L4.
 
 ## Alternatives
 

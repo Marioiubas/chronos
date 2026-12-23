@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "gate-joins-line",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "gate-joins-line.json",
+      "bytes": 719,
+      "sha256": "ca135229e60e22fb42afdfab54297cf487969613564efe73bcc11e78735e0e98",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"gate-joins-line\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"gate-joins-line\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"writers\": 1, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 400, \"node\": \"n1\", \"gate\": {\"verdict\": \"accept\", \"key\": \"k1\"}},\n    {\"at\": 600, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [\n    {\"at\": 200, \"kind\": \"kill\", \"node\": \"n1\", \"after\": \"write-entry\"}\n  ],\n  \"description\": \"Not tried. T2 with a gate as the next writer: it accepts and its decision cannot be read.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "cc6c8f883b76897a1a317ab8bd68f8f01351c232093450cb9f4ba7e50e621915",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 1000
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "gate-joins-line-prediction.json",
+        "kind": "prediction",
+        "sha256": "f88c4fdd9b97c961c434cde16739c585c1199834f559203ee8a7cb3de2d6717a",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "1a9550ace600556f42bfdfdb72eb2bf13128b242d916893fddd4f26ca7b4dd8f",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "0a9908f1461d180d256fe79e5c4c23d0778d68ec",
+    "tree": "clean",
+    "sources": "cbaa90fa6e5672e0a338e57c2a09f30f965108cab755828e102b335cbaff1bf4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "gate-joins-line-prediction.json",
+      "bytes": 3122,
+      "sha256": "f88c4fdd9b97c961c434cde16739c585c1199834f559203ee8a7cb3de2d6717a"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "00c22a78cc60a780f3c43d38c36fd0ea382fd3e04e9a26085f71a4cb53ec7771",
+    "execution_sha256": "fac396815f27ad82c766e65e13e95b0023e451e0b4fd07809215b0b322e5e44a",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

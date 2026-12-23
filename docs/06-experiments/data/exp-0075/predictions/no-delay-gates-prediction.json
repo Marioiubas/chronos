@@ -1,0 +1,138 @@
+{
+  "schema": "chronos-prediction/1",
+  "evidence_class": "simulated result",
+  "name": "no-delay-gates",
+  "model": "codeproof-log-1.0.0-rc.5",
+  "model_source": "codeproof@17f32201b9972f4e4c2ec7331f5786f0f3831b12 (1.0.0-rc.5, not tagged)",
+  "system_revision": "17f32201b9972f4e4c2ec7331f5786f0f3831b12",
+  "scenario": {
+    "file": "no-delay-gates.json",
+    "sha256": "d097ef73a35771366efe3966ee5715cb2c3c380d46bee1f1d3185255347f7a8b"
+  },
+  "sweep": {
+    "seed_from": 1,
+    "seed_to": 1000,
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "outcomes": [
+    {
+      "outcome": "1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3",
+      "runs": 887
+    },
+    {
+      "outcome": "1:0 2:0 3:2 4:0 5:0 log:valid 0,1,2",
+      "runs": 113
+    }
+  ],
+  "properties": [
+    {
+      "id": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 1000,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 1000,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "l3-log-stays-valid",
+      "kind": "hypothesis",
+      "predicted": "holds",
+      "pass": 1000,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "l4-next-writer-goes-on",
+      "kind": "hypothesis",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "l6-unlogged-gate-fails",
+      "kind": "hypothesis",
+      "predicted": "holds",
+      "pass": 1000,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 1000,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "l7b-serial-order-in-log",
+      "kind": "hypothesis",
+      "predicted": "varies",
+      "pass": 127,
+      "fail": 873,
+      "not_exercised": 0
+    }
+  ],
+  "measurements": [
+    {
+      "name": "commands_started",
+      "min": 5,
+      "max": 5
+    },
+    {
+      "name": "appends_reported",
+      "min": 3,
+      "max": 4
+    },
+    {
+      "name": "appends_refused",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "writers_killed",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "dead_locks_removed",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "log_lines",
+      "min": 3,
+      "max": 4
+    },
+    {
+      "name": "faults_not_struck",
+      "min": 0,
+      "max": 0
+    }
+  ],
+  "limitations": [
+    "A prediction is the set of what finite seeded runs of a model produced: simulated results, not a proof and not a measurement.",
+    "The sweep varies the seed only; the scenario's own jitter and loss apply to every run.",
+    "The outcome is each command's exit status, what audit verify-log would say of the log, and its entries' sequence numbers, rebuilt from the trace's notes.",
+    "The model is a reading of CodeProof's source at the named revision, not its code (ADR-0047)."
+  ]
+}
+

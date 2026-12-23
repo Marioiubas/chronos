@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "no-delay-gates",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "no-delay-gates.json",
+      "bytes": 846,
+      "sha256": "d097ef73a35771366efe3966ee5715cb2c3c380d46bee1f1d3185255347f7a8b",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"no-delay-gates\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"no-delay-gates\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 20, \"loss\": 0},\n  \"cluster\": {\"writers\": 2, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"gate\": {\"verdict\": \"accept\", \"key\": \"k1\", \"layer\": \"org\", \"serial\": 3}},\n    {\"at\": 400, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 400, \"node\": \"n1\", \"gate\": {\"verdict\": \"accept\", \"key\": \"k1\", \"layer\": \"org\", \"serial\": 4}},\n    {\"at\": 400, \"node\": \"n2\", \"gate\": {\"verdict\": \"accept\", \"key\": \"k1\", \"layer\": \"org\", \"serial\": 5}},\n    {\"at\": 2500, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [],\n  \"description\": \"Not tried. No delay: a gate with an older layer follows an append at once, while another gate logs a newer layer.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "da3a902bd92f8475bd4333b92f3d0feedcea279a9cc1c9fbb3680f50d40f61a5",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 2,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "no-delay-gates-prediction.json",
+        "kind": "prediction",
+        "sha256": "6742bf70a2b5e776ce7fb5589334bc21cb9f75116ceecf9570327abc8e091284",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "9f08d9ab4315b7833937522c95854b371cdd35f988fc6b27d3b613c543406a15",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "0a9908f1461d180d256fe79e5c4c23d0778d68ec",
+    "tree": "clean",
+    "sources": "cbaa90fa6e5672e0a338e57c2a09f30f965108cab755828e102b335cbaff1bf4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "no-delay-gates-prediction.json",
+      "bytes": 3196,
+      "sha256": "6742bf70a2b5e776ce7fb5589334bc21cb9f75116ceecf9570327abc8e091284"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "00c22a78cc60a780f3c43d38c36fd0ea382fd3e04e9a26085f71a4cb53ec7771",
+    "execution_sha256": "b5be4f177d00bb3409e29114b1e6224929a50857d3fea3421cb3da1ff8a294cb",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

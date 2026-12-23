@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "gate-cannot-lock",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "gate-cannot-lock.json",
+      "bytes": 690,
+      "sha256": "c50a121872e72c6ba861e78b248c23a806874bfbb9292b52f5c4d7bf07e26e4f",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"gate-cannot-lock\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"gate-cannot-lock\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"writers\": 1, \"lock_wait\": 100},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 400, \"node\": \"n1\", \"gate\": {\"verdict\": \"accept\", \"key\": \"k1\"}},\n    {\"at\": 900, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [\n    {\"at\": 200, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"write-lock\"}\n  ],\n  \"description\": \"Known from trial T5. A gate that finds a lock without text.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "9b7ffac889163fd2d303800e2ca1b8cea1cba5bcccbdc543b067c998e71056f2",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "gate-cannot-lock-prediction.json",
+        "kind": "prediction",
+        "sha256": "e4cdb5d3c445ce91f77a2ba571db9d71839fa7257cfc3e6a71ee33613268e17d",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "cd298b6b18712b7f44f5fed52221860defdc576b1d6fc3049a8e4001dc19f26a",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "0a9908f1461d180d256fe79e5c4c23d0778d68ec",
+    "tree": "clean",
+    "sources": "cbaa90fa6e5672e0a338e57c2a09f30f965108cab755828e102b335cbaff1bf4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "gate-cannot-lock-prediction.json",
+      "bytes": 3115,
+      "sha256": "e4cdb5d3c445ce91f77a2ba571db9d71839fa7257cfc3e6a71ee33613268e17d"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "00c22a78cc60a780f3c43d38c36fd0ea382fd3e04e9a26085f71a4cb53ec7771",
+    "execution_sha256": "3c1d28edbc5b2259c4fd5da6b2cadb2528317745b66b9b8ffe4d2b54c6123c8c",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

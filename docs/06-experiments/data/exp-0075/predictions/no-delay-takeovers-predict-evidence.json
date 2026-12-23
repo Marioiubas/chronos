@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "no-delay-takeovers",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "no-delay-takeovers.json",
+      "bytes": 825,
+      "sha256": "5bcc0a0df8b335a3d6c6aff8e05309f3ae719bac6fd7d631dd77a3cfd71af3e3",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"no-delay-takeovers\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"no-delay-takeovers\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 20, \"loss\": 0},\n  \"cluster\": {\"writers\": 3, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 400, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 800, \"node\": \"n2\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 800, \"node\": \"n3\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 2500, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [\n    {\"at\": 400, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"write-entry\"}\n  ],\n  \"description\": \"Known in part: the trials' third control ran once and its log stayed valid. No delay but the kill: two writers find one dead lock together.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "1a0a92eee4b3d40cf901280a2ad6f9a9e7d2d474d5944bfbfe6913e34884eb01",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 4,
+      "invariant_failure_runs": 125
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "no-delay-takeovers-prediction.json",
+        "kind": "prediction",
+        "sha256": "9a64eab853d8baa87f8df01f4a9107ba497926b1b0afe27382a51f4304d01358",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "152d0599548405053ea92ad3a6240917127e30a3e082fb0310371ed14ca1473f",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "0a9908f1461d180d256fe79e5c4c23d0778d68ec",
+    "tree": "clean",
+    "sources": "cbaa90fa6e5672e0a338e57c2a09f30f965108cab755828e102b335cbaff1bf4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "no-delay-takeovers-prediction.json",
+      "bytes": 3422,
+      "sha256": "9a64eab853d8baa87f8df01f4a9107ba497926b1b0afe27382a51f4304d01358"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "00c22a78cc60a780f3c43d38c36fd0ea382fd3e04e9a26085f71a4cb53ec7771",
+    "execution_sha256": "f0f2385d3d57054036c819d9cca6844c116274fcf77f8bfea9b7b88fad9c1094",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

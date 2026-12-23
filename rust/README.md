@@ -104,7 +104,8 @@ rust/target/release/chronos scenario rust/scenarios/codeproof/control-two-append
 A scenario file with `"model": "codeproof-log-1.0.0-rc.5"` runs a model of CodeProof's transparency log, its lock file and
 one to three writers, as read from its source at `17f3220` (`src/codeproof/`). A tick is one operation on a file. The
 workload is `append`, `gate` and `verify`; the faults are `kill`, `pause` and `clock`, and a kill or pause names its step. It is a
-simulated result, not CodeProof's code ([EXP-0074](../docs/06-experiments/EXP-0074-codeproof-log-model.md)).
+simulated result, not CodeProof's code ([EXP-0074](../docs/06-experiments/EXP-0074-codeproof-log-model.md)). `explore` can place
+`kill`, `pause` and `clock` events in it ([EXP-0075](../docs/06-experiments/EXP-0075-codeproof-log-predictions.md)).
 
 ## The ComputeMesh 1.2.1 model (IntelligenceOS I3)
 

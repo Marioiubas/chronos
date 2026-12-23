@@ -513,7 +513,8 @@ plans record.
           - [x] L1: the model `codeproof-log-1.0.0-rc.5` ([EXP-0074](../06-experiments/EXP-0074-codeproof-log-model.md)).
           - [ ] For the owner: send the [private report](../06-experiments/codeproof-log-private-report.md) to CodeProof's maintainer.
           - [ ] L2: the harness, a draft pull request in CodeProof. Needs the maintainer's agreement and write access.
-          - [ ] L3: generated schedules, predictions and the campaign file, committed before any run.
+          - [x] L3: generated schedules and 33 predictions ([EXP-0075](../06-experiments/EXP-0075-codeproof-log-predictions.md)).
+          - [ ] L3: the campaign file, after L2 and before the first run.
           - [ ] L4: the runs. L5: triage, corpus and report.
         - [ ] After CodeProof 1.0.0: a second ADR for evidence freshness and the gate.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows

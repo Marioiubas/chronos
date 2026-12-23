@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "floors-two-gates",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "floors-two-gates.json",
+      "bytes": 832,
+      "sha256": "81c54a76c94fd7a2dca76091cb0497b4b6d21ef1fe01c6db95e16dc7ae3fcacb",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"floors-two-gates\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"floors-two-gates\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"writers\": 2, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"gate\": {\"verdict\": \"accept\", \"key\": \"k1\", \"layer\": \"org\", \"serial\": 3}},\n    {\"at\": 200, \"node\": \"n1\", \"gate\": {\"verdict\": \"accept\", \"key\": \"k1\", \"layer\": \"org\", \"serial\": 4}},\n    {\"at\": 300, \"node\": \"n2\", \"gate\": {\"verdict\": \"accept\", \"key\": \"k1\", \"layer\": \"org\", \"serial\": 5}},\n    {\"at\": 1200, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [\n    {\"at\": 200, \"kind\": \"pause\", \"node\": \"n1\", \"before\": \"create-lock\", \"ticks\": 600}\n  ],\n  \"description\": \"Not tried. The older layer's gate reads the log first and logs last.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "483c55f88604002775bf04f2178c08f9984b91a03693c95fb3b2e2d7f70425ea",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "floors-two-gates-prediction.json",
+        "kind": "prediction",
+        "sha256": "b0f196c882c124dbc4302fe41af573958fb666005c72c596bee019d97e85c4ec",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "6eb7d13e6b6792c0baaa771334104234c782b5255b7c89c0cb8012ee000dac62",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "0a9908f1461d180d256fe79e5c4c23d0778d68ec",
+    "tree": "clean",
+    "sources": "cbaa90fa6e5672e0a338e57c2a09f30f965108cab755828e102b335cbaff1bf4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "floors-two-gates-prediction.json",
+      "bytes": 3106,
+      "sha256": "b0f196c882c124dbc4302fe41af573958fb666005c72c596bee019d97e85c4ec"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "00c22a78cc60a780f3c43d38c36fd0ea382fd3e04e9a26085f71a4cb53ec7771",
+    "execution_sha256": "d5b58e326e55f718504243ffe4b4a46c50584f0cdcc4404f8293e21ea1898538",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

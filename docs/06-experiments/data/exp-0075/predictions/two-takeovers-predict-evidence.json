@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "two-takeovers",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "two-takeovers.json",
+      "bytes": 950,
+      "sha256": "7ab776f063098e0e934bdf1bea7f637107fce5a68cb81b6ebf6096fe13446c96",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"two-takeovers\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"two-takeovers\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"writers\": 3, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 400, \"node\": \"n2\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 500, \"node\": \"n3\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 1600, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [\n    {\"at\": 200, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"write-entry\"},\n    {\"at\": 400, \"kind\": \"pause\", \"node\": \"n2\", \"before\": \"take-over\", \"ticks\": 400},\n    {\"at\": 500, \"kind\": \"pause\", \"node\": \"n3\", \"before\": \"write-entry\", \"ticks\": 800}\n  ],\n  \"description\": \"Known from trial T4. Two writers take over one dead lock. The paused one removes the other's live lock.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "dd123bbca0f85f6caf4516b3b2d7495de637502b0662d7417ae5011cc69c2afe",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 1000
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "two-takeovers-prediction.json",
+        "kind": "prediction",
+        "sha256": "13c583424500ed6954e570f4d6c8b9bf9e5d734a9b891edd4bea38c893e1c82c",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "5dc9c8fdee21939905a6a2c4549fc157987b1cf1eb94bfbd4afc49196747ca3c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "0a9908f1461d180d256fe79e5c4c23d0778d68ec",
+    "tree": "clean",
+    "sources": "cbaa90fa6e5672e0a338e57c2a09f30f965108cab755828e102b335cbaff1bf4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "two-takeovers-prediction.json",
+      "bytes": 3127,
+      "sha256": "13c583424500ed6954e570f4d6c8b9bf9e5d734a9b891edd4bea38c893e1c82c"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "00c22a78cc60a780f3c43d38c36fd0ea382fd3e04e9a26085f71a4cb53ec7771",
+    "execution_sha256": "de829c907b3e294de96af0d73ae78e29d58fed9fe83540a9e204b02a9e6dd0ef",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "no-delay-appends",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "no-delay-appends.json",
+      "bytes": 658,
+      "sha256": "065bb025c24f2d66f49378536571f74cbb6c3dd4fa015bb63538bc8ca3c1e8df",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"no-delay-appends\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"no-delay-appends\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 20, \"loss\": 0},\n  \"cluster\": {\"writers\": 3, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n2\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n3\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 1500, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [],\n  \"description\": \"Not tried. No delay: three appends start together.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "70e60d297d0d1c148a057900570aaa464ba56bc92e4d36a200ddb4486d9d242c",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "no-delay-appends-prediction.json",
+        "kind": "prediction",
+        "sha256": "1718a0c37d11117d158aea074ef7292c0a384cbb4f61ef2ae3ce8489e432d57e",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "9ad8ab4d156b210e3a26131690d35231843c96b538aa17b93bdc2806462590a2",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "0a9908f1461d180d256fe79e5c4c23d0778d68ec",
+    "tree": "clean",
+    "sources": "cbaa90fa6e5672e0a338e57c2a09f30f965108cab755828e102b335cbaff1bf4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "no-delay-appends-prediction.json",
+      "bytes": 3136,
+      "sha256": "1718a0c37d11117d158aea074ef7292c0a384cbb4f61ef2ae3ce8489e432d57e"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "00c22a78cc60a780f3c43d38c36fd0ea382fd3e04e9a26085f71a4cb53ec7771",
+    "execution_sha256": "8e5932b3d142597c8398c11ad093b045b86d6b8760c4070c77ff871294c57b4c",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

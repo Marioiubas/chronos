@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "clock-corrected",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "clock-corrected.json",
+      "bytes": 842,
+      "sha256": "cee68764c4e1169de14fea1c0bf29a7595137511baffcd02b3d373e938b5419c",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"clock-corrected\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"clock-corrected\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"writers\": 1, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 400, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 600, \"node\": \"n1\", \"verify\": {}},\n    {\"at\": 800, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}}\n  ],\n  \"faults\": [\n    {\"at\": 150, \"kind\": \"clock\", \"node\": \"n1\", \"by\": 60000},\n    {\"at\": 350, \"kind\": \"clock\", \"node\": \"n1\", \"by\": -60000}\n  ],\n  \"description\": \"Not tried. One append while the clock runs ahead. The append after the correction is the one that spoils the log.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "8d77950a530bb359b6a202099961677361a5ab96ca33d65bec2279f6f4141998",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "clock-corrected-prediction.json",
+        "kind": "prediction",
+        "sha256": "19dfda12206dd20b9784ce7192bfce21fe69ecb63bb321456b76b7632f425147",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "c96b10bf983db964faba4d82e005c2ba673547fca6524c701ff3d17ff73c6d20",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "0a9908f1461d180d256fe79e5c4c23d0778d68ec",
+    "tree": "clean",
+    "sources": "cbaa90fa6e5672e0a338e57c2a09f30f965108cab755828e102b335cbaff1bf4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "clock-corrected-prediction.json",
+      "bytes": 3134,
+      "sha256": "19dfda12206dd20b9784ce7192bfce21fe69ecb63bb321456b76b7632f425147"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "00c22a78cc60a780f3c43d38c36fd0ea382fd3e04e9a26085f71a4cb53ec7771",
+    "execution_sha256": "7128b1204085502ec58a80f0319c05185cc60d014a2a97e672237fbd34e9dfa0",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

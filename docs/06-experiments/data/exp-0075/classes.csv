@@ -1,0 +1,30 @@
+space,failing_checks,runs,fewest_events,example
+log-clocks,none,578,0,none
+log-clocks,l3,475,1,clock:n1/-60@20+stays
+log-clocks,l4,138,1,kill:n1/before/write-lock@20
+log-clocks,l1 l3,36,1,kill:n1/before/write-newline@20
+log-clocks,l3 l4,8,2,clock:n2/-60@20+stays kill:n1/before/write-lock@20
+log-kills,none,3225,0,none
+log-kills,l4,1162,1,kill:n1/before/write-lock@1
+log-kills,l1 l3,153,1,kill:n2/before/write-newline@1
+log-kills,l1 l3 l4 l6,107,1,kill:n1/before/write-newline@1
+log-kills,l1 l3 l6,10,2,kill:n1/before/create-lock@81 kill:n1/before/write-newline@41
+log-revocation,none,5850,0,approval none
+log-revocation,l4,1350,1,approval kill:n1/before/write-lock@20
+log-revocation,l1 l3,450,1,approval kill:n1/before/write-newline@20
+log-three-writers,none,6687,0,none
+log-three-writers,l4,1727,1,kill:n2/before/write-lock@20
+log-three-writers,l1 l3 l4,449,1,kill:n2/before/write-newline@20
+log-three-writers,l2,174,2,pause:n2/write-lock@20+60 pause:n3/take-over@20+15
+log-three-writers,l1 l3,143,2,pause:n2/create-lock@20+15 kill:n2/before/write-newline@20
+log-three-writers,l1 l2 l3 l4,100,3,pause:n2/write-lock@20+15 pause:n3/take-over@20+15 kill:n2/before/write-newline@20
+log-three-writers,l2 l4,50,3,pause:n2/write-lock@20+60 pause:n3/take-over@20+15 kill:n2/during/write-entry@20
+log-three-writers,l1 l2 l3,38,2,pause:n2/write-lock@20+15 pause:n3/take-over@20+15
+log-three-writers,l2 l3,7,2,pause:n2/write-entry@20+60 pause:n3/take-over@20+15
+log-two-gates,none,4250,0,older-is-n1 none
+log-two-gates,l7b,1636,0,older-is-n2 none
+log-two-gates,l4,1323,1,older-is-n1 kill:n1/before/write-lock@20
+log-two-gates,l1 l3 l4 l6,186,1,older-is-n1 kill:n1/before/write-newline@20
+log-two-gates,l1 l3 l4 l6 l7b,177,1,older-is-n2 kill:n1/before/write-newline@20
+log-two-gates,l1 l3,48,2,older-is-n2 pause:n1/gate-read@20+60 kill:n1/before/write-newline@20
+log-two-gates,l1 l3 l7b,30,2,older-is-n1 pause:n1/write-decision@20+60 kill:n1/before/write-newline@20

@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "killed-before-take-over",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "killed-before-take-over.json",
+      "bytes": 848,
+      "sha256": "dc76238e45f02fc52c345ac27cb43281f92eea6c94a49900f42b0299414155d4",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"killed-before-take-over\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"killed-before-take-over\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"writers\": 1, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 400, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 600, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 800, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [\n    {\"at\": 200, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"write-entry\"},\n    {\"at\": 400, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"take-over\"}\n  ],\n  \"description\": \"Not tried. A writer killed as it takes over a dead lock; the next one takes it over.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "55bdf074ba0944aeba69edacb989a7e97062945a6112f401437e0d9feca5bef6",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "killed-before-take-over-prediction.json",
+        "kind": "prediction",
+        "sha256": "c4c455c3a068a98c5dd3f46b7d67aace9e3ca28b00fa2425b7491e16eaeef489",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "034a7c99dd50f885f5a40ec6af914896a16470972c02b5d622b76adb0a17b308",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "0a9908f1461d180d256fe79e5c4c23d0778d68ec",
+    "tree": "clean",
+    "sources": "cbaa90fa6e5672e0a338e57c2a09f30f965108cab755828e102b335cbaff1bf4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "killed-before-take-over-prediction.json",
+      "bytes": 3148,
+      "sha256": "c4c455c3a068a98c5dd3f46b7d67aace9e3ca28b00fa2425b7491e16eaeef489"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "00c22a78cc60a780f3c43d38c36fd0ea382fd3e04e9a26085f71a4cb53ec7771",
+    "execution_sha256": "6edb342e271f0673f01c90a1c4de6b145b1a8bd214c808e5d891a66b322f1d52",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

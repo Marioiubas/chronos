@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "floors-newer-gate",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "floors-newer-gate.json",
+      "bytes": 633,
+      "sha256": "33497336fdc5cad7c25c09f73cdb4c5957cbefc4d619a058220207edd5fc62e5",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"floors-newer-gate\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"floors-newer-gate\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"writers\": 1, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"gate\": {\"verdict\": \"accept\", \"key\": \"k1\", \"layer\": \"org\", \"serial\": 4}},\n    {\"at\": 200, \"node\": \"n1\", \"gate\": {\"verdict\": \"accept\", \"key\": \"k1\", \"layer\": \"org\", \"serial\": 5}},\n    {\"at\": 400, \"node\": \"n1\", \"verify\": {}}\n  ],\n  \"faults\": [],\n  \"description\": \"Not tried. A gate with a newer policy layer than the log has.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "907f6dc9443abad8dcb54ee2ab4a43a474acc5888a9cb0b5ae3fb7760d79ff96",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "floors-newer-gate-prediction.json",
+        "kind": "prediction",
+        "sha256": "62cf2d4a11fb69a51e14ef2b6dee5e8c7228b294f4b4f335c32d441c6142abd0",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "777c0b4223b8d806badb76fd29c98208ab3bb6b3f1fc6e9f749c9ea333d30b03",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "0a9908f1461d180d256fe79e5c4c23d0778d68ec",
+    "tree": "clean",
+    "sources": "cbaa90fa6e5672e0a338e57c2a09f30f965108cab755828e102b335cbaff1bf4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "floors-newer-gate-prediction.json",
+      "bytes": 3102,
+      "sha256": "62cf2d4a11fb69a51e14ef2b6dee5e8c7228b294f4b4f335c32d441c6142abd0"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "00c22a78cc60a780f3c43d38c36fd0ea382fd3e04e9a26085f71a4cb53ec7771",
+    "execution_sha256": "9ca0d254902ce1fc9df7e1d95c19220aea63051aeff269754bec32cea85b37ec",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

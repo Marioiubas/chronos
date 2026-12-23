@@ -81,7 +81,7 @@ In [`data/exp-0074/`](data/exp-0074/): every trace, report and manifest, and thr
 - **A tick is not a duration.** The model cannot say how often two takeovers meet.
 - **A step is assumed whole.** Only the lock's text and the entry can be cut short, and always in the middle.
 - **Not modelled:** hashes that fail, power loss, a pid used again, several hosts, and whatever a gate decides without the log.
-- **Generated schedules are not available for this model yet.** They are L3.
+- **Check `l3` was corrected afterwards** ([EXP-0075](EXP-0075-codeproof-log-predictions.md)). No verdict here changes.
 - The model, the checks and this record have one author. An independent review is outstanding.
 
 ## AI assistance
