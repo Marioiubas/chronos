@@ -264,6 +264,24 @@ mod tests {
         );
     }
 
+    /// A harness sets the clock of a process when it starts it, so no campaign scenario may change it in between.
+    #[test]
+    fn the_campaign_changes_clocks_only_between_commands() {
+        let directory = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/differential/codeproof-1.0.0-rc.5"
+        );
+        let mut changes = 0;
+        for file in std::fs::read_dir(directory).unwrap() {
+            let text = std::fs::read_to_string(file.unwrap().path()).unwrap();
+            for strike in struck(&text).iter().filter(|s| s.starts_with(CLOCK)) {
+                assert!(strike.starts_with("clock idle"), "{strike}: {text}");
+                changes += 1;
+            }
+        }
+        assert_eq!(changes, 6);
+    }
+
     fn space(events: &str) -> Result<Space> {
         Space::parse(&format!(
             r#"{{"schema":"chronos-space/2","name":"s","seeds":{{"from":1,"to":1}},"axes":[],"target":"invariants",

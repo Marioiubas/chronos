@@ -272,6 +272,24 @@ fn only_a_dead_lock_lets_two_paused_writers_meet() {
     assert!(forked > 0);
 }
 
+/// ADR-0069 L3: generated schedules showed `l3` blaming an append for what another writer did before it had exited. The
+/// first writer has done its work when the second is killed halfway through an entry.
+#[test]
+fn an_append_is_not_blamed_for_a_later_writers_damage() {
+    let work = [
+        r#"{"at":1,"node":"n1","append":{"kind":"policy"}}"#.to_string(),
+        r#"{"at":20,"node":"n2","append":{"kind":"policy"}}"#.to_string(),
+        r#"{"at":200,"node":"n2","append":{"kind":"policy"}}"#.to_string(),
+    ];
+    let faults = r#"{"at":1,"kind":"pause","node":"n1","before":"exit","ticks":100},
+        {"at":20,"kind":"kill","node":"n2","during":"write-entry"}"#;
+    let expected = "1:0 2:killed 3:2 log:unreadable 0";
+    assert_eq!(
+        result(&with(2, &work, faults)),
+        (expected.into(), "l4".into())
+    );
+}
+
 /// The seed draws how long each step takes, and nothing else.
 #[test]
 fn a_run_is_its_seed() {

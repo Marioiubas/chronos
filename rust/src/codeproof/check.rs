@@ -32,7 +32,7 @@ const L7B: usize = 7;
 const SPECS: [Spec; 8] = [
     Spec { id: "l1-reported-is-logged", kind: INVARIANT, title: "An append that reported success is in the log, whole and once, whatever happens later", observed_from: &["Exited", "EntryWritten", "NewlineWritten"] },
     Spec { id: "l2-one-lock-holder", kind: INVARIANT, title: "Two writers never hold the lock at once, and a live writer's lock is never removed", observed_from: &["LockTried", "TakenOver", "LockRemoved"] },
-    Spec { id: "l3-log-stays-valid", kind: HYPOTHESIS, title: "A log that verified still verifies after an append that reported success", observed_from: &["Exited"] },
+    Spec { id: "l3-log-stays-valid", kind: HYPOTHESIS, title: "A log that verified still verifies after an append that reported success", observed_from: &["LogRead", "NewlineWritten", "Exited"] },
     Spec { id: "l4-next-writer-goes-on", kind: HYPOTHESIS, title: "After a writer is killed, the next writer can append without repair by hand", observed_from: &["Killed", "Exited"] },
     Spec { id: "l5-revoked-key-stays-out", kind: INVARIANT, title: "No record that relies on a revoked key comes after the revocation", observed_from: &["EntryWritten", "Exited"] },
     Spec { id: "l6-unlogged-gate-fails", kind: HYPOTHESIS, title: "A gate that cannot log its decision never exits 0 or 3", observed_from: &["Exited"] },
@@ -185,6 +185,8 @@ pub fn check(trace: &[TraceEvent<CodeProofLog>], faults: usize) -> Checked {
     let (mut exited, mut killed) = (BTreeSet::new(), BTreeSet::new());
     // The log's state when an append read it, and what a gate's log had for its layer.
     let mut read_as: BTreeMap<u64, State> = BTreeMap::new();
+    // The log's state just after an append's own last write. What another writer does later is not its doing.
+    let mut left_as: BTreeMap<u64, State> = BTreeMap::new();
     let mut seen_by_gate: BTreeMap<u64, Rc<Entry>> = BTreeMap::new();
     // Appends that reported success and are still in the log.
     let mut reported: BTreeSet<u64> = BTreeSet::new();
@@ -313,8 +315,9 @@ pub fn check(trace: &[TraceEvent<CodeProofLog>], faults: usize) -> Checked {
                 log.write(entry, *whole);
                 still_logged(&mut tally, &mut reported, &log, at, node);
             }
-            Note::NewlineWritten { .. } => {
+            Note::NewlineWritten { command } => {
                 log.newline();
+                left_as.insert(*command, log.state());
                 still_logged(&mut tally, &mut reported, &log, at, node);
             }
             Note::Paused { .. } => struck += 1,
@@ -357,13 +360,13 @@ pub fn check(trace: &[TraceEvent<CodeProofLog>], faults: usize) -> Checked {
                     still_logged(&mut tally, &mut reported, &log, at, node);
                     if matches!(read_as.get(command), Some(State::None | State::Valid)) {
                         tally.saw(L3);
-                        let state = log.state();
+                        let state = left_as.get(command).copied().unwrap_or(State::None);
                         if state != State::Valid {
                             tally.fail(
                                 L3,
                                 at,
                                 node,
-                                format!("command {command} reports success on a log that verified and is now {}", state.word()),
+                                format!("command {command} reports success on a log that verified and was then {}", state.word()),
                             );
                         }
                     }

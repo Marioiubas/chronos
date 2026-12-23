@@ -151,3 +151,18 @@ invariant `exit-code` and the measurement `wait_exit_code`, derived from the
 outcome (0 for `succeeded`, 2 for `failed` or `cancelled`). A `chronos-observation/1` file may
 list `harness_only` property ids at its top (the rc.4 harness did; `/2` gives them in each run), which `compare` reports as `not_modelled`,
 never `agree`.
+
+## CodeProof's log (ADR-0069 L3)
+
+`codeproof-1.0.0-rc.5/` holds the 32 scenarios that a harness is to run on CodeProof at `17f3220`, under the model
+`codeproof-log-1.0.0-rc.5`. The 16 files in `../scenarios/codeproof/` are the model's own first scenarios and are not part
+of the campaign.
+
+- **Each file says what was known.** Its description begins with "Known", and the trial that showed it, or with "Not tried.".
+- **Pauses fix the order.** Every step takes 1 to 4 ticks, by the seed, and each pause is far longer than a whole command. 29
+  scenarios give one result for all 1,000 seeds.
+- **`no-delay-*` leave the order open.** Their steps take 1 to 21 ticks, and two of the three predict several results.
+- **Clocks change only between commands**, because a harness can set a process's clock only when it starts it.
+
+The predictions are in `docs/06-experiments/data/exp-0075/predictions/` and may not change
+([EXP-0075](../../docs/06-experiments/EXP-0075-codeproof-log-predictions.md)).

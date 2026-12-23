@@ -176,7 +176,7 @@ const CONTROLS: [Control; 10] = [
     ),
     (
         "l3-log-stays-valid",
-        "command 5 reports success on a log that verified and is now INVALID",
+        "command 5 reports success on a log that verified and was then INVALID",
         &[],
         |t| edit(t, 5, |e| e.at = 19),
     ),
