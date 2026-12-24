@@ -1,0 +1,19 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-fix-unfiled-then-retried",
+  "model": "sandbox-authority-5b294e4",
+  "scenario": "fix-unfiled-then-retried",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 100}},
+    {"at": 20, "node": "n1", "revoke": {"attempt": "a1"}},
+    {"at": 60, "node": "n1", "start": {"attempt": "a1", "work": 20}}
+  ],
+  "faults": [
+    {"at": 20, "kind": "records-down", "node": "n1"}
+  ],
+  "description": "ADR-076, 1: as T1, and the revoked attempt is requested again while its file still cannot be replaced."
+}

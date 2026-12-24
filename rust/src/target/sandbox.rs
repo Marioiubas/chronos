@@ -1,4 +1,4 @@
-//! Sandbox's authority records, as read from its source at the commit in `sandbox::MODEL_SOURCE` (ADR-0070). A real
+//! Sandbox's authority records, as read from its source at the commits in `sandbox::Model` (ADR-0070). A real
 //! system stands beside the model, but no harness has run it yet.
 
 use super::{Outputs, Predictable, Round, Scenario, Target, Widened};
@@ -11,7 +11,7 @@ use crate::sandbox::outcome::outcome;
 use crate::sandbox::scenario::{
     self as authority, AuthorityScenario, DEFAULT_HORIZON, DEFAULT_HOSTS, DEFAULT_MARGIN,
 };
-use crate::sandbox::{MODEL, MODEL_SOURCE};
+use crate::sandbox::Model;
 use crate::scenario::trace_json;
 
 pub struct Authority;
@@ -26,11 +26,11 @@ impl Target for Authority {
     }
 
     fn models(&self) -> Vec<&'static str> {
-        vec![MODEL]
+        Model::ALL.map(Model::name).to_vec()
     }
 
     fn source(&self, model: &str) -> Option<&'static str> {
-        (model == MODEL).then_some(MODEL_SOURCE)
+        Model::named(model).map(Model::source)
     }
 
     fn outcome_is(&self) -> &'static str {
@@ -99,7 +99,7 @@ impl Scenario for AuthorityScenario {
         let trace_json = trace_json::lines(
             &trace_json::Header {
                 name: &self.name,
-                model: MODEL,
+                model: self.model.name(),
                 seed: self.seed,
                 trace_sha256: &run.trace_sha256,
                 trace_lines: run.trace_lines,
@@ -120,7 +120,7 @@ impl Scenario for AuthorityScenario {
     fn identity(&self) -> Vec<(&'static str, Json)> {
         vec![
             ("resolved", self.resolved()),
-            ("model_source", Json::str(MODEL_SOURCE)),
+            ("model_source", Json::str(self.model.source())),
             (
                 "randomness",
                 Json::str("SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step"),
@@ -139,11 +139,11 @@ impl Scenario for AuthorityScenario {
 
 impl Predictable for AuthorityScenario {
     fn model(&self) -> &'static str {
-        MODEL
+        self.model.name()
     }
 
     fn source(&self) -> &'static str {
-        MODEL_SOURCE
+        self.model.source()
     }
 
     fn sweep(&self, runs: u64) -> Result<Vec<ModelRun>> {
@@ -162,12 +162,13 @@ impl Predictable for AuthorityScenario {
     }
 
     fn read_as(&self, text: &str, model: &str) -> Result<Box<dyn Predictable>> {
-        if model != MODEL {
+        let Some(model) = Model::named(model) else {
             return argument(format!(
                 "model= names no Sandbox model this build knows: {model}"
             ));
-        }
-        Ok(Box::new(AuthorityScenario::from_json(&Json::parse(text)?)?))
+        };
+        let scenario = AuthorityScenario::read_as(&Json::parse(text)?, model)?;
+        Ok(Box::new(scenario))
     }
 
     /// A sweep file moves a fault in time. Here a fault names the step it strikes, so there is no time to move.

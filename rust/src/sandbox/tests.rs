@@ -3,6 +3,7 @@
 
 use super::outcome::outcome;
 use super::scenario::{run, AuthorityRun, AuthorityScenario};
+use super::Model;
 use crate::evidence::Json;
 use crate::scenario::report::Check;
 use std::collections::BTreeSet;
@@ -17,7 +18,7 @@ fn read(text: &str) -> AuthorityScenario {
     AuthorityScenario::from_json(&Json::parse(text).unwrap()).unwrap()
 }
 
-fn failed(run: &AuthorityRun) -> Vec<&'static str> {
+pub fn failed(run: &AuthorityRun) -> Vec<&'static str> {
     let bad = |c: &&Check| !c.violations.is_empty();
     run.report.checks.iter().filter(bad).map(|c| c.id).collect()
 }
@@ -32,11 +33,11 @@ fn not_struck(run: &AuthorityRun) -> Option<i128> {
 }
 
 /// A scenario's file, what its callers hear and its log holds, and the checks it fails.
-type Expected = (&'static str, &'static str, &'static [&'static str]);
+pub type Expected = (&'static str, &'static str, &'static [&'static str]);
 
-fn as_expected(cases: &[Expected]) {
+pub fn as_expected(model: Model, cases: &[Expected]) {
     for (text, shows, fails) in cases {
-        let scenario = read(text);
+        let scenario = AuthorityScenario::read_as(&Json::parse(text).unwrap(), model).unwrap();
         // The steps' lengths must not decide it: as written, and with up to 2 more ticks for each step.
         for (seed, jitter) in (0..=20).map(|seed| (seed, i64::from(seed > 0) * 2)) {
             let scenario = AuthorityScenario {
@@ -74,7 +75,7 @@ const B15: &str = "b15-no-orphan-beside-an-attempt";
 /// What the trials on Sandbox at the same commit showed; the answers and rows are theirs, not the model's.
 #[test]
 fn the_trials_on_the_real_program_come_out_the_same() {
-    as_expected(&[
+    as_expected(Model::B5bd38c, &[
         (
             committed!("t1-revocation-not-stored"),
             "1:succeeded 2:error log:1.session.start,1.session.ready,2.session.revoked,1.session.stop",
@@ -131,7 +132,7 @@ fn the_trials_on_the_real_program_come_out_the_same() {
 /// Read from the source; no trial has compared them.
 #[test]
 fn what_sandbox_promises_holds_without_a_fault() {
-    as_expected(&[
+    as_expected(Model::B5bd38c, &[
         (
             committed!("control-fences"),
             "1:cancelled/superseded 2:succeeded 3:refused/superseded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,3.launch_refused,2.session.stop",

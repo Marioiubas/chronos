@@ -6,7 +6,7 @@
 //! as Sandbox's documents do.
 
 use super::{
-    Command, End, Note, Reply, Row, SandboxAuthority, Scope, Start, LEASE_CHECK, SUCCEEDED,
+    Command, End, Model, Note, Reply, Row, SandboxAuthority, Scope, Start, LEASE_CHECK, SUCCEEDED,
 };
 use crate::core::NodeId;
 use crate::evidence::Json;
@@ -36,9 +36,10 @@ const B12: usize = 11;
 const B13: usize = 12;
 const B14: usize = 13;
 const B15: usize = 14;
+const B16: usize = 15;
 
 #[rustfmt::skip]
-const SPECS: [Spec; 15] = [
+const SPECS: [Spec; 16] = [
     Spec { id: "b1-revoked-is-over", kind: INVARIANT, title: "After a revocation reported as done, no attempt it covers succeeds, and none requested later starts, until it expires", observed_from: &["Answered", "Sent", "Launched", "Row"] },
     Spec { id: "b2-no-success-after-revoked-row", kind: INVARIANT, title: "No success of an attempt follows a revocation's row that covers it, until the revocation expires", observed_from: &["Row", "Answered"] },
     Spec { id: "b3-extension-has-its-row", kind: INVARIANT, title: "Every extension of a lease has its lease.renewed row", observed_from: &["Extended", "Row"] },
@@ -54,7 +55,16 @@ const SPECS: [Spec; 15] = [
     Spec { id: "b13-granted-row-takes-effect", kind: INVARIANT, title: "Every approval.granted row takes effect in its session, unless the daemon dies", observed_from: &["Row", "Granted", "Answered"] },
     Spec { id: "b14-nothing-after-the-result", kind: INVARIANT, title: "When an attempt's result is reported, nothing of it runs any more", observed_from: &["Launched", "Ended", "Answered"] },
     Spec { id: "b15-no-orphan-beside-an-attempt", kind: INVARIANT, title: "No attempt starts while something an earlier daemon left still runs", observed_from: &["DaemonStarted", "Launched", "Ended"] },
+    Spec { id: "b16-revoked-while-there", kind: INVARIANT, title: "No attempt succeeds that was revoked, on record, between its session.start row and its result, even if the revocation ran out before", observed_from: &["Row", "Answered"] },
 ];
+
+/// The checks of a model's reports. Only the repaired commit promises `b16` (Sandbox's ADR-076).
+fn promised(model: Model) -> usize {
+    match model {
+        Model::B5bd38c => B16,
+        Model::R5b294e4 => SPECS.len(),
+    }
+}
 
 /// The checks and the measurements of one run.
 pub struct Checked {
@@ -68,6 +78,7 @@ pub struct Given {
     pub horizon: i64,
     /// How many faults must show in the trace.
     pub faults: usize,
+    pub model: Model,
 }
 
 #[derive(Default)]
@@ -108,7 +119,8 @@ struct Run {
     start: Start,
     host: NodeId,
     sent: usize,
-    start_row: bool,
+    /// Where in the trace its `session.start` row is.
+    start_row: Option<usize>,
     /// The result on its `session.stop` row.
     stopped: Option<End>,
     launched_at: Option<i64>,
@@ -116,6 +128,13 @@ struct Run {
     /// Which daemon of its host launched it, counted from 1.
     daemon: u32,
     lease_ends: Option<i64>,
+    /// Revocations that had run out when the clock was set after its request. One set back does not forbid its start
+    /// after all, for the daemon may have looked before; its result is judged like any other.
+    ran_out: BTreeSet<u64>,
+    /// Its result is settled; only the row and the answer are left.
+    settled: bool,
+    /// As `ran_out`, for a clock set back after that: nobody looks again, so its success is not judged by these.
+    ran_out_before: BTreeSet<u64>,
 }
 
 struct Revocation {
@@ -123,6 +142,8 @@ struct Revocation {
     host: NodeId,
     scope: Scope,
     until: i64,
+    /// Where in the trace its row is.
+    row: usize,
     /// When its caller heard that it is done.
     done: Option<usize>,
 }
@@ -143,10 +164,15 @@ struct View {
     lines: BTreeMap<u64, Command>,
     revocations: Vec<Revocation>,
     hosts: BTreeMap<NodeId, HostView>,
-    /// Extensions whose row has not been tried yet, and those that have none, by the renewing command.
+    /// The renewals that extended a lease, and those with a row.
     extended: BTreeSet<u64>,
+    renewed_rows: BTreeSet<u64>,
     /// The commands whose `approval.granted` row is written, with their run, until they are answered.
     grant_rows: BTreeMap<u64, u64>,
+    /// How far the host's clock was off when each command was sent.
+    asked: BTreeMap<u64, i64>,
+    /// The run each grant of the whole trace went to.
+    granted: BTreeMap<u64, u64>,
     /// Revocations that could not be put on record while an attempt they cover ran.
     unrecorded: BTreeSet<u64>,
 }
@@ -163,6 +189,20 @@ impl View {
         self.revocations
             .iter()
             .filter(move |r| r.host == host && r.until > clock && r.scope.covers(&start))
+    }
+
+    /// The host's clock is about to move from what it shows at `tick`.
+    fn clock_moves(&mut self, node: NodeId, tick: i64) {
+        let clock = tick + self.host(node).offset;
+        let over = self.revocations.iter();
+        let over = over.filter(|r| r.host == node && r.until <= clock);
+        let over: Vec<u64> = over.map(|r| r.command).collect();
+        for run in self.runs.values_mut().filter(|r| r.host == node) {
+            run.ran_out.extend(&over);
+            if run.settled {
+                run.ran_out_before.extend(&over);
+            }
+        }
     }
 
     /// The newest launched run of an attempt on a host.
@@ -184,10 +224,26 @@ impl View {
     }
 }
 
+impl Run {
+    /// Whether a revocation came on record after its `session.start` row.
+    fn there_for(&self, r: &Revocation) -> bool {
+        let since = self.start_row.is_some_and(|row| row < r.row);
+        since && r.host == self.host && r.scope.covers(&self.start)
+    }
+}
+
 /// An attempt succeeded, on record or, without a row, in its caller's eyes.
 fn success(tally: &mut Tally, view: &View, command: u64, now: Moment) {
     let run = &view.runs[&command];
-    for r in view.revoked(run, now.tick) {
+    for r in view.revocations.iter().filter(|r| run.there_for(r)) {
+        let says = format!(
+            "attempt {command} succeeded although revocation {} came on record while it was there",
+            r.command
+        );
+        tally.fail(B16, now, says);
+    }
+    let over = |r: &&Revocation| run.ran_out_before.contains(&r.command);
+    for r in view.revoked(run, now.tick).filter(|r| !over(r)) {
         if r.done.is_some() {
             let says = format!(
                 "attempt {command} succeeded after revocation {} was reported done",
@@ -208,7 +264,8 @@ fn launched(tally: &mut Tally, view: &mut View, command: u64, policy: u64, now: 
     let (log_down, daemon) = (host.log_down, host.daemons);
     let run = &view.runs[&command];
     for r in view.revoked(run, now.tick) {
-        if r.done.is_some_and(|done| done < run.sent) {
+        let ran_out = run.ran_out.contains(&r.command);
+        if !ran_out && r.done.is_some_and(|done| done < run.sent) {
             let says = format!(
                 "attempt {command}, requested after revocation {} was reported done, started",
                 r.command
@@ -218,7 +275,7 @@ fn launched(tally: &mut Tally, view: &mut View, command: u64, policy: u64, now: 
     }
     if log_down {
         tally.saw(B7);
-        if !run.start_row {
+        if run.start_row.is_none() {
             let says = format!("attempt {command} started without its row while the log is down");
             tally.fail(B7, now, says);
         }
@@ -304,6 +361,9 @@ fn answered(tally: &mut Tally, view: &mut View, command: u64, reply: Reply, now:
             if view.revoked(run, now.tick).next().is_some() {
                 tally.saw(B2);
             }
+            if view.revocations.iter().any(|r| run.there_for(r)) {
+                tally.saw(B16);
+            }
             if reply == Reply::End(SUCCEEDED) {
                 tally.saw(B8);
                 if run.stopped.is_none() {
@@ -384,7 +444,7 @@ fn row(
     match row {
         Row::Start => {
             let run = view.runs.get_mut(&command).expect("it was sent");
-            run.start_row = written;
+            run.start_row = written.then_some(now.place);
         }
         Row::Stop if written => {
             view.runs.get_mut(&command).expect("it was sent").stopped = end;
@@ -403,6 +463,7 @@ fn row(
                     host: now.node,
                     scope,
                     until: until.unwrap_or(i64::MAX),
+                    row: now.place,
                     done: None,
                 });
             } else {
@@ -414,7 +475,9 @@ fn row(
         }
         Row::Renewed => {
             tally.saw(B3);
-            if !written {
+            if written {
+                view.renewed_rows.insert(command);
+            } else if view.extended.contains(&command) {
                 let says = format!(
                     "renewal {command} extended the lease and its row could not be written"
                 );
@@ -425,11 +488,20 @@ fn row(
             let Command::Grant { attempt } = &view.lines[&command] else {
                 return;
             };
-            let Some(run) = view.run_of(now.node, attempt) else {
+            // The row comes first. Which of two attempts of one name it was for is seen when the grant takes effect.
+            // If it never does, nobody can tell, and the row is judged only if one attempt of that name was launched.
+            let effective = view.granted.get(&command).copied();
+            let Some(run) = effective.or_else(|| view.run_of(now.node, attempt)) else {
                 return;
             };
+            let own = |r: &&Run| {
+                r.host == now.node && r.start.attempt == *attempt && r.launched_at.is_some()
+            };
+            let known = effective.is_some() || view.runs.values().filter(own).count() == 1;
+            // The daemon looked between the request and the row, so by both clocks if it was set in between.
+            let asked = now.tick + view.asked[&command];
             for r in view.revoked(&view.runs[&run], now.tick) {
-                if r.done.is_some() {
+                if known && r.done.is_some() && r.until > asked {
                     let says = format!("grant {command} went to attempt {run} after revocation {} was reported done", r.command);
                     tally.fail(B12, now, says);
                 }
@@ -443,6 +515,10 @@ fn row(
 pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
     let mut tally = Tally::default();
     let mut view = View::default();
+    view.granted.extend(trace.iter().filter_map(|e| match e {
+        TraceEvent::Observed(_, _, Note::Granted { command, run }) => Some((*command, *run)),
+        _ => None,
+    }));
     let (mut killed, mut struck, mut rows_lost, mut succeeded) = (0_u64, 0, 0_u64, 0_u64);
     for (place, event) in trace.iter().enumerate() {
         let TraceEvent::Observed(at, node, note) = event else {
@@ -456,17 +532,22 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
         match note {
             Note::Sent { command, line } => {
                 view.lines.insert(*command, line.clone());
+                let offset = view.host(*node).offset;
+                view.asked.insert(*command, offset);
                 if let Command::Start(start) = line {
                     let run = Run {
                         start: start.clone(),
                         host: *node,
                         sent: place,
-                        start_row: false,
+                        start_row: None,
                         stopped: None,
                         launched_at: None,
                         running: false,
                         daemon: 0,
                         lease_ends: start.lease.map(|lease| now.tick + lease),
+                        ran_out: BTreeSet::new(),
+                        settled: false,
+                        ran_out_before: BTreeSet::new(),
                     };
                     view.runs.insert(*command, run);
                 }
@@ -497,11 +578,14 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
             } => {
                 view.extended.insert(*command);
                 view.runs.get_mut(run).expect("it was sent").lease_ends = Some(*until);
+                let on_record = view.renewed_rows.contains(command);
                 if view.host(*node).log_down {
                     tally.saw(B7);
-                    let says =
-                        format!("renewal {command} extended the lease while the log is down");
-                    tally.fail(B7, now, says);
+                    if !on_record {
+                        let says =
+                            format!("renewal {command} extended the lease while the log is down");
+                        tally.fail(B7, now, says);
+                    }
                 }
             }
             Note::Granted { command, run } => {
@@ -524,14 +608,16 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
             Note::Paused { .. } | Note::Slowed { .. } | Note::AnswerLost { .. } => struck += 1,
             Note::LogWritable(yes) => view.host(*node).log_down = !yes,
             Note::ClockMoved { by } => {
+                view.clock_moves(*node, now.tick);
                 let host = view.host(*node);
                 host.offset += by;
                 host.clock_moved_at = now.tick;
             }
-            Note::FenceStored { .. }
-            | Note::BookStored { .. }
-            | Note::Settled { .. }
-            | Note::RecordsWritable(_) => {}
+            Note::FenceStored { .. } | Note::BookStored { .. } | Note::RecordsWritable(_) => {}
+            Note::Settled { command, .. } => {
+                let run = view.runs.get_mut(command).expect("it was sent");
+                run.settled = true;
+            }
         }
     }
     let left: Vec<(u64, NodeId)> = view
@@ -561,7 +647,7 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
             Json::int(given.faults.saturating_sub(struck) as u64),
         ),
     ]);
-    let checks = SPECS
+    let checks = SPECS[..promised(given.model)]
         .iter()
         .zip(tally.observations.into_iter().zip(tally.violations))
         .map(|(spec, (observations, violations))| Check {

@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-fix-result-first",
+  "model": "sandbox-authority-5b294e4",
+  "scenario": "fix-result-first",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 30}},
+    {"at": 70, "node": "n1", "revoke": {"attempt": "a1"}}
+  ],
+  "faults": [
+    {"at": 30, "kind": "slow", "node": "n1", "before": "stop-row", "ticks": 60}
+  ],
+  "description": "ADR-076, 2: a result is being recorded when its attempt is revoked. The revocation waits, and its row comes after."
+}

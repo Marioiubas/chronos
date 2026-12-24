@@ -44,8 +44,8 @@ pub struct Setup {
     pub jitter: i64,
     /// Linux: `--die-with-parent`. macOS has nothing like it.
     pub dies_with_daemon: bool,
-    /// Sandbox's repairs that this run does without.
-    pub without: BTreeSet<Repair>,
+    /// Sandbox's repairs that this run has.
+    pub repairs: BTreeSet<Repair>,
     pub commands: Rc<Vec<Command>>,
 }
 
@@ -103,6 +103,8 @@ struct Task {
     until: i64,
     reply: Reply,
     run: u64,
+    /// How many revocations the daemon had made when it admitted this start.
+    watches_from: usize,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -125,6 +127,14 @@ struct Memory {
     revoking: bool,
     revoking_capability: bool,
     granting: bool,
+    /// Revocations on record that are not in their file, `UNFILED` in the source.
+    unfiled: Vec<(Scope, i64)>,
+    unfiled_capabilities: BTreeSet<String>,
+    /// Every revocation this daemon put on record, for the attempts that were there.
+    made: Vec<Scope>,
+    /// `OneStep`: a revocation or a claimed fence holds the gate alone, results and grants hold it together.
+    gate_alone: bool,
+    gate_shared: BTreeSet<u64>,
 }
 
 pub struct Host {
@@ -136,6 +146,8 @@ pub struct Host {
     sandboxes: BTreeSet<u64>,
     /// `session-revocations.json`: what is revoked, and until when.
     revocations: Vec<(Scope, i64)>,
+    /// Every revocation on the audit log.
+    recorded: Vec<(Scope, i64)>,
     /// The revoked ones in `capabilities.json`.
     capabilities: BTreeSet<String>,
     /// `fences.json`. A fence is held for 7 days, longer than any run.
@@ -166,6 +178,7 @@ impl Host {
             memory: None,
             sandboxes: BTreeSet::new(),
             revocations: Vec::new(),
+            recorded: Vec::new(),
             capabilities: BTreeSet::new(),
             fence: None,
             policy: 1,
@@ -178,7 +191,7 @@ impl Host {
     }
 
     fn has(&self, repair: Repair) -> bool {
-        !self.setup.without.contains(&repair)
+        self.setup.repairs.contains(&repair)
     }
 
     fn line(&self, command: u64) -> Command {
@@ -193,11 +206,16 @@ impl Host {
     /// By its scope, `revocation::is_revoked`.
     fn revoked_by_scope(&self, start: &Start, host_now: i64) -> bool {
         let covers = |(scope, until): &(Scope, i64)| *until > host_now && scope.covers(start);
-        self.revocations.iter().any(covers)
+        let unfiled = self.memory.iter().flat_map(|m| &m.unfiled);
+        self.revocations.iter().chain(unfiled).any(covers)
     }
 
     fn revoked_capability(&self, start: &Start) -> bool {
-        let revoked = |c: &String| self.capabilities.contains(c);
+        let unfiled = |c: &String| {
+            let memory = self.memory.as_ref();
+            memory.is_some_and(|m| m.unfiled_capabilities.contains(c))
+        };
+        let revoked = |c: &String| self.capabilities.contains(c) || unfiled(c);
         start.capability.as_ref().is_some_and(revoked)
     }
 
@@ -206,8 +224,15 @@ impl Host {
             .is_some_and(|mark| start.fence.is_none_or(|own| mark > own))
     }
 
-    fn revoked_now(&self, start: &Start, host_now: i64) -> bool {
-        self.revoked_capability(start)
+    /// `Watch::saw`: revoked since the attempt was admitted, whether or not that is still in force.
+    fn saw(&self, start: &Start, task: &Task) -> bool {
+        let made = self.memory.as_ref().map_or(&[][..], |m| &m.made);
+        self.has(Repair::Watch) && made[task.watches_from..].iter().any(|s| s.covers(start))
+    }
+
+    fn revoked_now(&self, start: &Start, task: &Task, host_now: i64) -> bool {
+        self.saw(start, task)
+            || self.revoked_capability(start)
             || self.revoked_by_scope(start, host_now)
             || self.superseded(start)
     }
@@ -258,7 +283,10 @@ impl Host {
                 if scheduler.counts_asked {
                     scheduler.extend(here, *fence, now + ttl);
                 }
-                Step::ExtendLease
+                match self.has(Repair::RowBeforeLease) {
+                    true => Step::OfferLease,
+                    false => Step::ExtendLease,
+                }
             }
             Command::Grant { .. } => Step::CheckGrant,
             // No command to the daemon: the policy file, and the attempt's own request.
@@ -277,6 +305,9 @@ impl Host {
         if self.memory.is_none() {
             context.observe(Note::DaemonStarted);
             self.memory = Some(Memory::default());
+            if self.has(Repair::ReadTheLog) {
+                self.recover();
+            }
             if self.has(Repair::StartSweep) {
                 self.end_all(context, Ender::StartSweep)?;
             }
@@ -293,10 +324,72 @@ impl Host {
             until: 0,
             reply: Reply::Ok,
             run: 0,
+            watches_from: 0,
         };
         self.memory().tasks.insert(command, task);
         let ticks = self.a_step(context)?;
         self.arm(context, command, ticks)
+    }
+
+    /// `revocation::recover` and `delegation::recover`, before the daemon admits anything.
+    fn recover(&mut self) {
+        for (scope, until) in self.recorded.clone() {
+            let in_file = match &scope {
+                Scope::Capability(name) => self.capabilities.contains(name),
+                _ => self.revocations.contains(&(scope.clone(), until)),
+            };
+            if !in_file {
+                self.unfile(scope, until);
+            }
+        }
+        if self.records_writable {
+            self.file(true);
+            self.file(false);
+        }
+    }
+
+    /// In force from the daemon's memory.
+    fn unfile(&mut self, scope: Scope, until: i64) {
+        match scope {
+            Scope::Capability(name) => {
+                self.memory().unfiled_capabilities.insert(name);
+            }
+            _ => self.memory().unfiled.push((scope, until)),
+        }
+    }
+
+    /// One of the two files is replaced, with what was only in memory.
+    fn file(&mut self, capability: bool) {
+        match capability {
+            true => {
+                let names = std::mem::take(&mut self.memory().unfiled_capabilities);
+                self.capabilities.extend(names);
+            }
+            false => {
+                let revocations = std::mem::take(&mut self.memory().unfiled);
+                self.revocations.extend(revocations);
+            }
+        }
+    }
+
+    /// `revocation::revoking`: true if the command has the gate for itself now, or needs none.
+    fn alone(&mut self) -> bool {
+        let one_step = self.has(Repair::OneStep);
+        let memory = self.memory();
+        let free = !memory.gate_alone && memory.gate_shared.is_empty();
+        memory.gate_alone |= one_step && free;
+        free || !one_step
+    }
+
+    /// `revocation::deciding`: true if the command shares the gate now, or needs none.
+    fn shared(&mut self, command: u64) -> bool {
+        let one_step = self.has(Repair::OneStep);
+        let memory = self.memory();
+        let free = !memory.gate_alone;
+        if one_step && free {
+            memory.gate_shared.insert(command);
+        }
+        free || !one_step
     }
 
     /// The newest registered session of an attempt.
@@ -486,6 +579,7 @@ impl Host {
         };
         Ok(match task.next {
             Step::Admit => {
+                task.watches_from = self.memory().made.len();
                 let lease_ends = start.lease.map(|lease| task.sent_at + lease);
                 if lease_ends.is_some_and(|at| at <= host_now || at > host_now + MAX_LEASE) {
                     return refuse(task, REFUSED_EXPIRED);
@@ -506,6 +600,13 @@ impl Host {
                 Then::Go(Step::ClaimFence)
             }
             Step::ClaimFence => {
+                if start.fence.is_some() && !self.alone() {
+                    return Ok(Then::In(Step::ClaimFence, 1));
+                }
+                // The claim is one step, so nothing else can want the gate before it is free again.
+                if start.fence.is_some() {
+                    self.memory().gate_alone = false;
+                }
                 if !self.may_start(start) {
                     return refuse(task, REFUSED_SUPERSEDED);
                 }
@@ -572,7 +673,9 @@ impl Host {
             }
             Step::Supervise => {
                 if self.sandboxes.contains(&command) {
-                    if std::mem::take(&mut task.signalled) && self.revoked_now(start, host_now) {
+                    if std::mem::take(&mut task.signalled)
+                        && self.revoked_now(start, task, host_now)
+                    {
                         task.end = Some(REVOKED);
                     } else if start.lease.is_some() && self.lapsed(command, host_now) {
                         task.end = Some(LEASE_EXPIRED);
@@ -585,16 +688,7 @@ impl Host {
                 Then::Go(Step::Settle)
             }
             Step::Settle => {
-                let rechecked = self.has(Repair::ResultRecheck) && task.end != Some(REVOKED);
-                if rechecked && self.revoked_now(start, host_now) {
-                    task.end = Some(REVOKED);
-                }
-                if task.end == Some(REVOKED) && self.superseded(start) {
-                    task.end = Some(SUPERSEDED);
-                }
-                if task.end.is_none() && start.lease.is_some() && self.lapsed(command, host_now) {
-                    task.end = Some(LEASE_EXPIRED);
-                }
+                self.last_look(command, start, task, host_now);
                 let end = *task.end.get_or_insert(SUCCEEDED);
                 context.observe(Note::Settled { command, end });
                 match end {
@@ -609,11 +703,29 @@ impl Host {
                 }
                 self.memory().sessions.remove(&command);
                 self.memory().pending.remove(&command);
+                Then::Go(match self.has(Repair::OneStep) {
+                    true => Step::Decide,
+                    false => Step::StopRow,
+                })
+            }
+            Step::Decide => {
+                if !self.shared(command) {
+                    return Ok(Then::In(Step::Decide, 1));
+                }
+                let before = task.end;
+                self.last_look(command, start, task, host_now);
+                if task.end != before {
+                    let end = task.end.expect("a look only adds an end");
+                    context.observe(Note::Settled { command, end });
+                }
                 Then::Go(Step::StopRow)
             }
             Step::StopRow => {
-                // `let _ =` in the source: a row that cannot be written changes nothing.
-                self.row(context, command, Row::Stop, task.clone());
+                // At `b5bd38c` a row that cannot be written changes nothing: `let _ =` in the source.
+                let on_record = self.row(context, command, Row::Stop, task.clone());
+                if !on_record && self.has(Repair::NoRowNoSuccess) && task.end == Some(SUCCEEDED) {
+                    task.end = Some(UNAVAILABLE);
+                }
                 self.memory().slots.remove(&command);
                 Then::Go(Step::Answer)
             }
@@ -629,10 +741,26 @@ impl Host {
                 }
                 let end = task.end.expect("an ended start has a result");
                 self.answer(context, command, Reply::End(end));
+                self.memory().gate_shared.remove(&command);
                 Then::Done
             }
             other => return state(format!("A start has no step {}", other.word())),
         })
+    }
+
+    /// `exec::settle` and the lease: whether something ended the attempt that its loop did not see.
+    fn last_look(&self, command: u64, start: &Start, task: &mut Task, host_now: i64) {
+        let ended = matches!(task.end, Some(REVOKED | SUPERSEDED));
+        if !ended && self.has(Repair::ResultRecheck) && self.revoked_now(start, task, host_now) {
+            task.end = Some(REVOKED);
+        }
+        if task.end == Some(REVOKED) && self.superseded(start) {
+            task.end = Some(SUPERSEDED);
+        }
+        let undecided = matches!(task.end, None | Some(SUCCEEDED));
+        if undecided && start.lease.is_some() && self.lapsed(command, host_now) {
+            task.end = Some(LEASE_EXPIRED);
+        }
     }
 
     /// `fence::admissible`.
@@ -664,9 +792,10 @@ impl Host {
                     task.asked_at = now + self.clock;
                     task.until = ticks.map_or(i64::MAX, |t| task.asked_at + t);
                 }
-                if std::mem::replace(self.book_lock(capability), true) {
+                if *self.book_lock(capability) || !self.alone() {
                     return Ok(Then::In(Step::ReadBook, 1));
                 }
+                *self.book_lock(capability) = true;
                 Then::Go(Step::RevokeRow)
             }
             Step::RevokeRow => {
@@ -677,29 +806,30 @@ impl Host {
                 if !self.row(context, command, row, task.clone()) {
                     return Ok(self.revoke_fails(capability, task));
                 }
+                self.recorded.push((scope.clone(), task.until));
+                self.memory().made.push(scope.clone());
                 Then::Go(Step::StoreBook)
             }
             Step::StoreBook => {
                 let stored = self.records_writable;
                 context.observe(Note::BookStored { command, stored });
-                if !stored {
+                if !stored && !self.has(Repair::RowIsEnough) {
                     return Ok(self.revoke_fails(capability, task));
                 }
-                match scope {
-                    Scope::Capability(name) => {
-                        self.capabilities.insert(name.clone());
-                    }
-                    _ => {
-                        // What has expired is dropped with every write.
-                        let asked_at = task.asked_at;
-                        self.revocations.retain(|(_, until)| *until > asked_at);
-                        self.revocations.push((scope.clone(), task.until));
-                    }
+                if stored && !self.has(Repair::KeepExpired) {
+                    // What has expired is dropped with every write.
+                    let asked_at = task.asked_at;
+                    self.revocations.retain(|(_, until)| *until > asked_at);
+                }
+                self.unfile(scope.clone(), task.until);
+                if stored {
+                    self.file(capability);
                 }
                 Then::Go(Step::Wake)
             }
             Step::Wake => {
                 *self.book_lock(capability) = false;
+                self.memory().gate_alone = false;
                 self.signal(context)?;
                 Then::Go(Step::Answer)
             }
@@ -719,6 +849,7 @@ impl Host {
 
     fn revoke_fails(&mut self, capability: bool, task: &mut Task) -> Then {
         *self.book_lock(capability) = false;
+        self.memory().gate_alone = false;
         task.reply = Reply::Error;
         Then::Go(Step::Answer)
     }
@@ -747,35 +878,62 @@ impl Host {
         task: &mut Task,
         now: i64,
     ) -> Then {
+        let host_now = now + self.clock;
         match task.next {
-            Step::ExtendLease => {
-                let host_now = now + self.clock;
-                let lease = self.memory().lease.as_mut();
-                match lease.filter(|l| l.fence == fence && host_now < l.until) {
-                    Some(lease) => {
-                        lease.until = lease.until.max(host_now + ttl);
-                        (task.until, task.run) = (lease.until, lease.run);
-                        context.observe(Note::Extended {
-                            command,
-                            run: task.run,
-                            until: task.until,
-                        });
-                        Then::Go(Step::RenewRow)
-                    }
-                    None => {
-                        task.reply = Reply::Error;
-                        Then::Go(Step::Answer)
-                    }
+            Step::OfferLease => match self.held(fence, host_now) {
+                Some(lease) => {
+                    task.until = lease.until.max(host_now + ttl);
+                    task.run = lease.run;
+                    Then::Go(Step::RenewRow)
                 }
+                None => self.not_renewed(task),
+            },
+            Step::ExtendLease => {
+                let row_first = self.has(Repair::RowBeforeLease);
+                let held = self.held(fence, host_now);
+                // After its row, only the lease that was offered.
+                let Some(lease) = held.filter(|l| !row_first || l.run == task.run) else {
+                    return self.not_renewed(task);
+                };
+                if !row_first {
+                    (task.until, task.run) = (lease.until.max(host_now + ttl), lease.run);
+                }
+                let until = task.until.max(lease.until);
+                self.memory().lease = Some(Lease { until, ..lease });
+                let run = task.run;
+                context.observe(Note::Extended {
+                    command,
+                    run,
+                    until,
+                });
+                Then::Go(match row_first {
+                    true => Step::Answer,
+                    false => Step::RenewRow,
+                })
             }
             Step::RenewRow => {
-                if !self.row(context, command, Row::Renewed, task.clone()) {
+                let on_record = self.row(context, command, Row::Renewed, task.clone());
+                if !on_record {
                     task.reply = Reply::Error;
                 }
-                Then::Go(Step::Answer)
+                Then::Go(match on_record && self.has(Repair::RowBeforeLease) {
+                    true => Step::ExtendLease,
+                    false => Step::Answer,
+                })
             }
             _ => self.answer_once(context, command, task),
         }
+    }
+
+    /// The running attempt's lease, if it has that fence and has not lapsed.
+    fn held(&self, fence: u64, host_now: i64) -> Option<Lease> {
+        let lease = self.memory.as_ref().and_then(|m| m.lease);
+        lease.filter(|l| l.fence == fence && host_now < l.until)
+    }
+
+    fn not_renewed(&self, task: &mut Task) -> Then {
+        task.reply = Reply::Error;
+        Then::Go(Step::Answer)
     }
 
     fn grant_step(
@@ -788,7 +946,7 @@ impl Host {
     ) -> Then {
         match task.next {
             Step::CheckGrant => {
-                if self.memory().granting {
+                if self.memory().granting || !self.shared(command) {
                     return Then::In(Step::CheckGrant, 1);
                 }
                 let session = self.session_of(attempt);
@@ -806,6 +964,7 @@ impl Host {
                         Then::Go(Step::GrantRow)
                     }
                     None => {
+                        self.memory().gate_shared.remove(&command);
                         task.reply = Reply::Error;
                         Then::Go(Step::Answer)
                     }
@@ -816,12 +975,14 @@ impl Host {
                     return Then::Go(Step::Grant);
                 }
                 self.memory().granting = false;
+                self.memory().gate_shared.remove(&command);
                 task.reply = Reply::Error;
                 Then::Go(Step::Answer)
             }
             Step::Grant => {
                 let run = task.run;
                 self.memory().granting = false;
+                self.memory().gate_shared.remove(&command);
                 if self.memory().sessions.contains(&run) {
                     self.memory().pending.remove(&run);
                     context.observe(Note::Granted { command, run });

@@ -1,0 +1,15 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-fix-fence-while-read",
+  "model": "sandbox-authority-5b294e4",
+  "scenario": "fix-fence-while-read",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "fence": 1, "work": 30, "outputs": 60}},
+    {"at": 50, "node": "n1", "start": {"attempt": "a2", "fence": 2, "work": 30}}
+  ],
+  "description": "ADR-076: a newer attempt takes the fence while the outputs of the older one are read."
+}

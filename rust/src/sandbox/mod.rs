@@ -1,5 +1,5 @@
 //! A model of Sandbox's authority records (ADR-0070, S1), read from `code/crates/brokerd` and `code/crates/broker-cli`
-//! at commit `b5bd38c`. It is modeled behavior: a reading of the source, not the Sandbox code, and a run of it is a
+//! at commit `b5bd38c`, and at `5b294e4`, which repairs what the first reading found ([`Model`]). It is modeled behavior: a reading of the source, not the Sandbox code, and a run of it is a
 //! simulated result, never a measurement of a real system. Whether the sandbox itself holds is not part of it.
 //!
 //! The parts are one or two hosts, each with one broker daemon, its audit log, its record files and its memory; one
@@ -18,16 +18,59 @@ pub mod scenario;
 #[cfg(test)]
 mod control_tests;
 #[cfg(test)]
+mod repaired_tests;
+#[cfg(test)]
 mod tests;
 
 use crate::network::{MessageBody, Protocol};
 use std::fmt;
 
-/// The model's name in a `chronos-scenario/1` file.
-pub const MODEL: &str = "sandbox-authority-b5bd38c";
-/// The source it was read from: a campaign research pin, never an acceptance pin.
-pub const MODEL_SOURCE: &str =
-    "sandbox@b5bd38c9d4ff192a63aa691b94394acd7ed85af7 (main, not tagged)";
+/// A commit of Sandbox that was read. What it has beyond the first one is its [`Repair`]s.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Model {
+    /// `main` on 2026-12-23.
+    B5bd38c,
+    /// The repair of trials T1 to T6 (Sandbox's ADR-076), on a branch that is not published.
+    R5b294e4,
+}
+
+impl Model {
+    pub const ALL: [Model; 2] = [Model::B5bd38c, Model::R5b294e4];
+
+    /// Its name in a `chronos-scenario/1` file.
+    pub fn name(self) -> &'static str {
+        match self {
+            Model::B5bd38c => "sandbox-authority-b5bd38c",
+            Model::R5b294e4 => "sandbox-authority-5b294e4",
+        }
+    }
+
+    /// The source it was read from: a campaign research pin, never an acceptance pin.
+    pub fn source(self) -> &'static str {
+        match self {
+            Model::B5bd38c => "sandbox@b5bd38c9d4ff192a63aa691b94394acd7ed85af7 (main, not tagged)",
+            Model::R5b294e4 => {
+                "sandbox@5b294e4d905a3ffe57aa4fe83411f9487b05aa31 (local branch, not published)"
+            }
+        }
+    }
+
+    pub fn named(name: &str) -> Option<Model> {
+        Model::ALL.into_iter().find(|m| m.name() == name)
+    }
+
+    /// In the order of [`Repair::ALL`]: a later commit keeps the repairs of the earlier ones.
+    pub fn repairs(self) -> &'static [Repair] {
+        match self {
+            Model::B5bd38c => &Repair::ALL[..5],
+            Model::R5b294e4 => Repair::ALL,
+        }
+    }
+
+    pub fn has_step(self, step: Step) -> bool {
+        self == Model::R5b294e4 || !matches!(step, Step::Decide | Step::OfferLease)
+    }
+}
 
 /// How often a session looks at its lease: 250 ms in the source.
 pub const LEASE_CHECK: i64 = 3;
@@ -95,6 +138,8 @@ words! {
         ReadOutputs => "read-outputs",
         /// The session leaves the approvals' registry.
         EndSession => "end-session",
+        /// Since `5b294e4`: the last look, after the outputs. It is one step with the row and the answer for every revocation.
+        Decide => "decide",
         /// The `session.stop` row, with the result.
         StopRow => "stop-row",
         /// The `launch_refused` row.
@@ -109,6 +154,8 @@ words! {
         StoreBook => "store-book",
         /// Running sessions are told to look at the revocations.
         Wake => "wake",
+        /// Since `5b294e4`: whether the lease may be renewed. Nothing changes yet.
+        OfferLease => "offer-lease",
         /// The lease in the daemon's memory gets its new end.
         ExtendLease => "extend-lease",
         /// The `lease.renewed` row.
@@ -136,7 +183,8 @@ words! {
 }
 
 words! {
-    /// One of the repairs Sandbox made after chronos#3, its ADR-063. A scenario can take one away.
+    /// One of Sandbox's repairs. A scenario can take one away. The first five followed chronos#3 (its ADR-063), the others
+    /// trials T1 to T6 (its ADR-076).
     Repair {
         /// A CLI that lost its daemon stops what is left of the session before it reports.
         CliSweep => "cli-sweep",
@@ -148,6 +196,20 @@ words! {
         GrantRecheck => "grant-recheck",
         /// A session cannot end between a grant's row and its effect.
         AtomicGrant => "atomic-grant",
+        /// A revocation on record is in force even if its file cannot be replaced.
+        RowIsEnough => "row-is-enough",
+        /// A starting daemon puts the revocations on record in force.
+        ReadTheLog => "read-the-log",
+        /// A revocation and a claimed fence exclude an attempt's last look with its row and answer, and a grant.
+        OneStep => "one-step",
+        /// A revocation counts for an attempt that was there when it was made, even if it runs out before the result.
+        Watch => "watch",
+        /// Expired revocations are dropped by number, not by age.
+        KeepExpired => "keep-expired",
+        /// A lease is extended after its row, not before.
+        RowBeforeLease => "row-before-lease",
+        /// An attempt whose `session.stop` row cannot be written did not succeed.
+        NoRowNoSuccess => "no-row-no-success",
     }
 }
 

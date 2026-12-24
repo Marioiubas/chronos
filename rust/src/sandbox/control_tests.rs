@@ -4,8 +4,8 @@
 
 use super::check::{check, Given};
 use super::{
-    Command, End, Ender, Note, Reply, Row, SandboxAuthority, Scope, Start, Step, LEASE_EXPIRED,
-    REFUSED_REVOKED, REVOKED, SUCCEEDED,
+    Command, End, Ender, Model, Note, Reply, Row, SandboxAuthority, Scope, Start, Step,
+    LEASE_EXPIRED, REFUSED_REVOKED, REVOKED, SUCCEEDED,
 };
 use crate::core::{NodeId, SimTime};
 use crate::network::TraceEvent;
@@ -78,7 +78,8 @@ fn grant(attempt: &str) -> Command {
     }
 }
 
-/// Two hosts and ten commands. Command 5 is what Sandbox does not do: it revokes while the log is down.
+/// Two hosts and eleven commands. Command 5 is what Sandbox does not do: it revokes while the log is down. Revocation 11
+/// runs out before the attempt it covers has a result.
 fn valid() -> Trace {
     let a1 = || "a1".to_string();
     vec![
@@ -145,6 +146,9 @@ fn valid() -> Trace {
         (97, 1, answered(9, Reply::End(REFUSED_REVOKED))),
         (98, 1, sent(10, grant("a3"))),
         (99, 1, answered(10, Reply::Error)),
+        (106, 2, sent(11, revoke(Scope::Attempt("a2".into())))),
+        (107, 2, row(11, Row::Revoked, true, None, Some(109))),
+        (108, 2, answered(11, Reply::Ok)),
         (112, 2, ended(6, Ender::Daemon)),
         (113, 2, stop(6, LEASE_EXPIRED)),
         (114, 2, answered(6, Reply::End(LEASE_EXPIRED))),
@@ -199,11 +203,11 @@ type Control = (
     fn(&mut Trace),
 );
 
-const CONTROLS: [Control; 19] = [
+const CONTROLS: [Control; 20] = [
     (
         "b1-revoked-is-over",
         "succeeded after revocation 8 was reported done",
-        &["b2-no-success-after-revoked-row"],
+        &["b2-no-success-after-revoked-row", "b16-revoked-while-there"],
         |t| postpone(t, &[81, 82], 92),
     ),
     (
@@ -220,7 +224,7 @@ const CONTROLS: [Control; 19] = [
     (
         "b2-no-success-after-revoked-row",
         "after the row of revocation 8",
-        &[],
+        &["b16-revoked-while-there"],
         |t| postpone(t, &[81, 82], 91),
     ),
     (
@@ -351,9 +355,22 @@ const CONTROLS: [Control; 19] = [
             insert(t, 70, left);
         },
     ),
+    (
+        "b16-revoked-while-there",
+        "although revocation 11 came on record while it was there",
+        &[],
+        |t| {
+            change(t, 113, stop(6, SUCCEEDED));
+            change(t, 114, answered(6, Reply::End(SUCCEEDED)));
+        },
+    ),
 ];
 
 fn checks(trace: Trace) -> Vec<Check> {
+    checks_of(Model::R5b294e4, trace)
+}
+
+fn checks_of(model: Model, trace: Trace) -> Vec<Check> {
     let events: Vec<TraceEvent<SandboxAuthority>> = trace
         .into_iter()
         .map(|(tick, node, note)| {
@@ -364,6 +381,7 @@ fn checks(trace: Trace) -> Vec<Check> {
         jitter: 0,
         horizon: 200,
         faults: 0,
+        model,
     };
     check(&events, &given).checks
 }
@@ -433,5 +451,109 @@ fn an_expired_revocation_covers_nothing() {
     CONTROLS[1].3(&mut trace);
     assert!(failures(&checks(trace.clone())).contains_key(broken));
     insert(&mut trace, 95, vec![Note::ClockMoved { by: 400 }]);
-    assert_eq!(failures(&checks(trace)), BTreeMap::new());
+    assert_eq!(failures(&checks(trace.clone())), BTreeMap::new());
+    // Set right after the request, the clock does not bring it back for that attempt; before the request it does.
+    let mut late = trace.clone();
+    insert(&mut late, 96, vec![Note::ClockMoved { by: -400 }]);
+    assert_eq!(failures(&checks(late)), BTreeMap::new());
+    let request = trace.iter().rposition(|n| n.0 == 95).unwrap();
+    trace.insert(request, (95, 1, Note::ClockMoved { by: -400 }));
+    assert!(failures(&checks(trace)).contains_key(broken));
+}
+
+/// A clock set back brings an expired revocation back for a result that is still open, not for one that is settled.
+#[test]
+fn a_settled_result_is_not_judged_by_a_clock_set_back_later() {
+    let end = SUCCEEDED;
+    let broken = "b1-revoked-is-over";
+    let with = |settled: i64| {
+        let mut trace = valid();
+        trace.truncate(at(&trace, 95));
+        trace.retain(|n| n.1 == 1);
+        let rest = [
+            (200, sent(9, start("a3", Some(4), None, false))),
+            (201, plain(9, Row::Start)),
+            (202, launched(9)),
+            (210, ended(9, Ender::Itself)),
+            (220, Note::ClockMoved { by: -400 }),
+            (230, stop(9, SUCCEEDED)),
+            (231, answered(9, Reply::End(SUCCEEDED))),
+        ];
+        trace.push((150, 1, Note::ClockMoved { by: 400 }));
+        trace.extend(rest.map(|(tick, note)| (tick, 1, note)));
+        let place = trace.iter().position(|n| n.0 > settled).unwrap();
+        trace.insert(place, (settled, 1, Note::Settled { command: 9, end }));
+        failures(&checks(trace))
+    };
+    assert_eq!(with(211), BTreeMap::new());
+    assert!(with(221).contains_key(broken));
+}
+
+/// Two attempts of one name: a grant is judged by the one it went to.
+#[test]
+fn a_grant_is_judged_by_the_attempt_it_went_to() {
+    let broken = "b12-no-grant-after-revocation";
+    let with = |first: Option<&str>, second: Option<&str>, change: &dyn Fn(&mut Trace)| {
+        let named = |capability: Option<&str>| {
+            let Command::Start(mut line) = start("a3", None, None, false) else {
+                unreachable!()
+            };
+            line.capability = capability.map(str::to_string);
+            Command::Start(line)
+        };
+        let trace = [
+            (1, sent(1, named(first))),
+            (2, Note::DaemonStarted),
+            (3, plain(1, Row::Start)),
+            (4, launched(1)),
+            (5, sent(2, named(second))),
+            (6, plain(2, Row::Start)),
+            (7, launched(2)),
+            (8, ended(2, Ender::Itself)),
+            (9, stop(2, SUCCEEDED)),
+            (10, answered(2, Reply::End(SUCCEEDED))),
+            (11, sent(3, revoke(Scope::Capability("c1".into())))),
+            (12, row(3, Row::CapabilityRevoked, true, None, Some(500))),
+            (13, answered(3, Reply::Ok)),
+            (14, sent(4, grant("a3"))),
+            (15, plain(4, Row::Granted)),
+            (16, Note::Granted { command: 4, run: 1 }),
+            (17, answered(4, Reply::Ok)),
+        ];
+        let mut trace = trace.map(|(tick, note)| (tick, 1, note)).to_vec();
+        change(&mut trace);
+        failures(&checks(trace)).contains_key(broken)
+    };
+    let (c1, asis) = (Some("c1"), |_: &mut Trace| {});
+    assert!(!with(None, c1, &asis));
+    assert!(with(c1, None, &asis));
+    // Without its effect nobody can tell which one it was for, unless there is only one.
+    let no_effect = |t: &mut Trace| remove(t, 16);
+    assert!(!with(None, c1, &no_effect));
+    let one_only = |t: &mut Trace| {
+        t.retain(|n| !(5..=10).contains(&n.0));
+        remove(t, 16);
+    };
+    assert!(with(c1, None, &one_only));
+    // The revocation had run out when the daemon looked, and came back with the clock just before the row.
+    let clock = |before_row: i64| {
+        move |t: &mut Trace| {
+            let set = |tick, by| (tick, 1, Note::ClockMoved { by });
+            let asked = at(t, 14);
+            t.insert(asked, set(13, 600));
+            let place = at(t, before_row);
+            t.insert(place, set(before_row, -600));
+        }
+    };
+    assert!(!with(c1, None, &clock(15)));
+    assert!(with(c1, None, &clock(14)));
+}
+
+/// Sandbox promises `b16` only since its ADR-076, so the reports of the first model stay as they were.
+#[test]
+fn the_first_model_is_not_judged_by_what_only_the_repair_promises() {
+    let old = checks_of(Model::B5bd38c, valid());
+    let new = checks(valid());
+    assert_eq!((old.len(), new.len()), (15, 16));
+    assert!(old.iter().zip(&new).all(|(a, b)| a.id == b.id));
 }

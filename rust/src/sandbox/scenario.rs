@@ -3,9 +3,7 @@
 
 use super::check;
 use super::daemon::{Blow, Host, Scheduler, Setup, Strike};
-use super::{
-    Body, Command, Repair, SandboxAuthority, Scope, Start, Step, MAX_LEASE, MODEL, MODEL_SOURCE,
-};
+use super::{Body, Command, Model, Repair, SandboxAuthority, Scope, Start, Step, MAX_LEASE};
 use crate::core::{NodeId, SimTime};
 use crate::digest::sha256;
 use crate::error::{argument, Result};
@@ -93,6 +91,7 @@ pub enum Fault {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AuthorityScenario {
+    pub model: Model,
     pub name: String,
     pub scenario: String,
     pub seed: i64,
@@ -132,15 +131,22 @@ fn either(json: &Json, key: &str, words: [&str; 2]) -> Result<bool> {
 
 impl AuthorityScenario {
     pub fn from_json(json: &Json) -> Result<AuthorityScenario> {
+        let model = text(json, "model")?;
+        let Some(model) = Model::named(&model) else {
+            let names = Model::ALL.map(Model::name).join(" or ");
+            return argument(format!("Expected the model {names} but got {model}"));
+        };
+        AuthorityScenario::read_as(json, model)
+    }
+
+    /// The same file as another commit of Sandbox would run it, whichever model it names (as in ADR-0054).
+    pub fn read_as(json: &Json, model: Model) -> Result<AuthorityScenario> {
         only_keys(json, &KEYS, "scenario")?;
         let schema = text(json, "schema")?;
         if schema != SCHEMA {
             return argument(format!("Expected the schema {SCHEMA} but got {schema}"));
         }
-        let model = text(json, "model")?;
-        if model != MODEL {
-            return argument(format!("Expected the model {MODEL} but got {model}"));
-        }
+        text(json, "model")?;
         let name = text(json, "name")?;
         if !crate::experiment::valid_name(&name) {
             return argument(format!(
@@ -184,7 +190,7 @@ impl AuthorityScenario {
         };
         let without = list(cluster, "without")?
             .iter()
-            .map(repair)
+            .map(|entry| repair(entry, model))
             .collect::<Result<_>>()?;
         let horizon = or(json, "horizon", 1, MAX_HORIZON, DEFAULT_HORIZON)?;
         let workload: Vec<Work> = list(json, "workload")?
@@ -196,7 +202,7 @@ impl AuthorityScenario {
         }
         let faults = list(json, "faults")?
             .iter()
-            .map(|entry| fault(entry, horizon, hosts))
+            .map(|entry| fault(entry, horizon, hosts, model))
             .collect::<Result<_>>()?;
         let description = match json.get("description") {
             None | Some(Json::Null) => None,
@@ -204,6 +210,7 @@ impl AuthorityScenario {
             Some(_) => return argument("description must be text or null"),
         };
         Ok(AuthorityScenario {
+            model,
             name,
             scenario,
             seed,
@@ -228,7 +235,7 @@ impl AuthorityScenario {
         Json::object([
             ("schema", Json::str(SCHEMA)),
             ("name", Json::str(&self.name)),
-            ("model", Json::str(MODEL)),
+            ("model", Json::str(self.model.name())),
             ("scenario", Json::str(&self.scenario)),
             ("seed", Json::int(self.seed)),
             (
@@ -261,6 +268,12 @@ impl AuthorityScenario {
         ])
     }
 
+    /// What the commit has and the run keeps.
+    fn repairs(&self) -> BTreeSet<Repair> {
+        let kept = |r: &&Repair| !self.without.contains(r);
+        self.model.repairs().iter().filter(kept).copied().collect()
+    }
+
     /// The kills, pauses and slow steps, which must each reach the step they name.
     fn strikes(&self) -> impl Iterator<Item = (NodeId, Strike)> + '_ {
         self.faults.iter().filter_map(|f| match f {
@@ -276,13 +289,13 @@ impl AuthorityScenario {
     }
 }
 
-fn repair(json: &Json) -> Result<Repair> {
+fn repair(json: &Json, model: Model) -> Result<Repair> {
     let words = || {
-        let words: Vec<&str> = Repair::ALL.iter().map(|r| r.word()).collect();
+        let words: Vec<&str> = model.repairs().iter().map(|r| r.word()).collect();
         words.join(", ")
     };
     match json {
-        Json::Str(word) => match Repair::named(word) {
+        Json::Str(word) => match Repair::named(word).filter(|r| model.repairs().contains(r)) {
             Some(repair) => Ok(repair),
             None => argument(format!(
                 "Unknown repair {word}; the repairs are {}",
@@ -432,12 +445,17 @@ fn work(entry: &Json, horizon: i64, hosts: i64) -> Result<Work> {
     Ok(Work { at, node, line })
 }
 
-fn step_of(entry: &Json, key: &str) -> Result<Step> {
+fn step_of(entry: &Json, key: &str, model: Model) -> Result<Step> {
     let name = text(entry, key)?;
-    match Step::named(&name) {
+    let known = |s: &Step| model.has_step(*s);
+    match Step::named(&name).filter(known) {
         Some(step) => Ok(step),
         None => {
-            let words: Vec<&str> = Step::ALL.iter().map(|s| s.word()).collect();
+            let words: Vec<&str> = Step::ALL
+                .iter()
+                .filter(|s| known(s))
+                .map(|s| s.word())
+                .collect();
             argument(format!(
                 "Unknown step {name}; the steps are {}",
                 words.join(", ")
@@ -448,7 +466,7 @@ fn step_of(entry: &Json, key: &str) -> Result<Step> {
 
 const FAULTS: &str = "kill, pause, slow, log-down, records-down, lose-answer, clock";
 
-fn fault(entry: &Json, horizon: i64, hosts: i64) -> Result<Fault> {
+fn fault(entry: &Json, horizon: i64, hosts: i64, model: Model) -> Result<Fault> {
     let kind = text(entry, "kind")?;
     let own: &[&str] = match kind.as_str() {
         "kill" => &["before", "after"],
@@ -471,17 +489,20 @@ fn fault(entry: &Json, horizon: i64, hosts: i64) -> Result<Fault> {
     };
     Ok(match kind.as_str() {
         "kill" => match (entry.get("before"), entry.get("after")) {
-            (Some(_), None) => strike(step_of(entry, "before")?, Blow::Kill { after: false }),
-            (None, Some(_)) => strike(step_of(entry, "after")?, Blow::Kill { after: true }),
+            (Some(_), None) => strike(
+                step_of(entry, "before", model)?,
+                Blow::Kill { after: false },
+            ),
+            (None, Some(_)) => strike(step_of(entry, "after", model)?, Blow::Kill { after: true }),
             _ => return argument("A kill names one step, with before or after"),
         },
         "pause" => {
             let ticks = ticks(entry, "ticks")?;
-            strike(step_of(entry, "before")?, Blow::Pause { ticks })
+            strike(step_of(entry, "before", model)?, Blow::Pause { ticks })
         }
         "slow" => {
             let ticks = ticks(entry, "ticks")?;
-            strike(step_of(entry, "before")?, Blow::Slow { ticks })
+            strike(step_of(entry, "before", model)?, Blow::Slow { ticks })
         }
         "log-down" => Fault::LogDown {
             at,
@@ -602,7 +623,7 @@ pub fn run(scenario: &AuthorityScenario) -> Result<AuthorityRun> {
     let setup = Setup {
         jitter: scenario.jitter,
         dies_with_daemon: scenario.dies_with_daemon,
-        without: scenario.without.clone(),
+        repairs: scenario.repairs(),
         commands: Rc::new(lines),
     };
     let scheduler = Rc::new(RefCell::new(Scheduler::new(
@@ -660,17 +681,18 @@ pub fn run(scenario: &AuthorityScenario) -> Result<AuthorityRun> {
         jitter: scenario.jitter,
         horizon: scenario.horizon,
         faults: scenario.to_strike(),
+        model: scenario.model,
     };
     let checked = check::check(network.trace(), &given);
     let report = InvariantReport::from_checks(
         &scenario.name,
-        MODEL,
+        scenario.model.name(),
         &scenario.scenario,
         scenario.seed,
         &trace_sha256,
         checked.checks,
         ModelExtra {
-            model_source: MODEL_SOURCE.to_string(),
+            model_source: scenario.model.source().to_string(),
             limitations: LIMITATIONS.to_vec(),
             measurements: checked.measurements,
         },
