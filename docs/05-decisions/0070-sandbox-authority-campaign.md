@@ -172,6 +172,8 @@ Tested 2026-12-24: [EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md
   revocation or a lease's end. T10: an approval is granted to an attempt whose revocation has run out; the repair itself breaks its promise there. T11: a caller that dies during the start leaves a
   session that never ends. T7 is wider than described: one waiting thread can stop the daemon.
   **The owner decided the same day** that all three are repaired in the same step as T5, T7 and T8. For T9, a revocation, a lease's end and a higher fence end MCP calls at once.
+- **The second repair, `0c6b0cf`,** was tested the same day ([EXP-0081](../06-experiments/EXP-0081-sandbox-second-repair-linux.md)). T1 to T11 hold. T12 is new, on Linux only: the one thread that
+  ends attempts can wait up to 2 seconds for one of them, and the others end late.
 - **Three rules of the checker were made more precise,** before any campaign run. They judged by a guess where the trace does not say. Each has a control.
 
 ### What happens to #3 and #5

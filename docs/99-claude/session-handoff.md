@@ -9,7 +9,14 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-24, Sandbox's repair tested on Linux)
+## Latest (2026-12-24, Sandbox's second repair tested on Linux)
+
+- **`0c6b0cf` holds for T1 to T11** ([EXP-0081](../06-experiments/EXP-0081-sandbox-second-repair-linux.md)). It is private and local; never push it from here.
+- **T12 is new, Linux only:** the one thread that ends attempts waits up to 2 s for a session's cgroup to empty, so others end late.
+- **An AI reviewer that wrote neither side reads the same commit.** Its report and the answers come next, then a short third text for the owner to paste.
+- **The third model waits** for the commit that will be published.
+
+## Before (2026-12-24, Sandbox's repair tested on Linux)
 
 - **Reviews:** an AI agent that wrote neither side is enough, in all repositories ([ADR-0071](../05-decisions/0071-ai-review-counts.md)). Never record it as a human review, and do not
   touch AegisQ's ledger.

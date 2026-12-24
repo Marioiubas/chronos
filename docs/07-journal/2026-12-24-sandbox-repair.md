@@ -28,3 +28,6 @@ The owner then dropped the human review for this campaign: an AI review counts a
 ([ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md)). Records still name the reviewer as an AI.
 
 Then the owner made that the rule for all repositories ([ADR-0071](../05-decisions/0071-ai-review-counts.md)).
+
+**The second repair.** The owner brought commit `0c6b0cf` ([EXP-0081](../06-experiments/EXP-0081-sandbox-second-repair-linux.md)). All old trials end as they should. Reading the code gave one suspicion that a Mac cannot show:
+the thread that must be on time waits for a dying process. A frozen disk confirmed it. To explain: a repair that moves work to one place also moves every wait there.

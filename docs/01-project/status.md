@@ -157,8 +157,9 @@ tags: [chronos]
     `b5bd38c` gives what the trials by hand showed, and it predicted one more failure, which the real program then showed in 3 of 3 trials
     ([EXP-0079](../06-experiments/EXP-0079-sandbox-authority-model.md)). Trials are not campaign evidence, and nothing of this is published.
     Sandbox's session has repaired five of the six in a local commit, and the repair holds on Linux
-    ([EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md)). A lease can still be overrun while the daemon is busy. S2, the harness, waits for the
-    owner's decision about publishing. AegisQ has nothing to model yet.
+    ([EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md)). A second repair, of T5 and T7 to T11, holds on Linux too, but one
+    attempt that cannot die at once now delays the end of others ([EXP-0081](../06-experiments/EXP-0081-sandbox-second-repair-linux.md)). S2, the harness, waits until this
+    is repaired and published. AegisQ has nothing to model yet.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,
