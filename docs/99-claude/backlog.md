@@ -529,7 +529,8 @@ plans record.
         - [ ] Phase 3, second campaign: Sandbox ([ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md), accepted).
           - [x] S1: the model, 15 checks with controls, 31 scenarios ([EXP-0079](../06-experiments/EXP-0079-sandbox-authority-model.md)), and the
             [private report](../06-experiments/sandbox-authority-private-report.md) on T1 to T6.
-          - [ ] The owner decides about the repair of T1 to T6, and when something about them may be public.
+          - [x] The owner wants T1 to T6 repaired first. The [repair prompt](../06-experiments/sandbox-authority-repair-prompt.md) is written.
+          - [ ] The owner pastes it into the Sandbox session on their Mac, since Chronos may not write to it. Then: the repair, and when something may be public.
           - [ ] S2, after that: the harness as a draft pull request in Sandbox. It needs write access there. T6 belongs in it too.
           - [ ] S3: predictions, generated schedules and the campaign file. The untried predictions of EXP-0079 go in.
         - [ ] After AegisQ passes gate P0a and has gateway or vault code: an ADR for it.

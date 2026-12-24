@@ -11,8 +11,9 @@ tags: [chronos]
 
 ## Latest (2026-12-24, ADR-0070 accepted, S1 done)
 
-- **Publish nothing about T1 to T6.** Sandbox is public. The [private report](../06-experiments/sandbox-authority-private-report.md) is for the owner, who decides about the
-  repair first. S2 waits for that, and for write access to Sandbox.
+- **Publish nothing about T1 to T6.** Sandbox is public. The [private report](../06-experiments/sandbox-authority-private-report.md) is for the owner. They want the
+  repair first: the [repair prompt](../06-experiments/sandbox-authority-repair-prompt.md) goes to the Sandbox session through them. S2 waits for the repair, for the
+  owner's word on publishing, and for write access to Sandbox.
 - **The model** `sandbox-authority-b5bd38c` is in `rust/src/sandbox/`, its target in `rust/src/target/sandbox.rs`, its 31 scenarios in `rust/scenarios/sandbox/`
   ([EXP-0079](../06-experiments/EXP-0079-sandbox-authority-model.md)). New checks need a control in `sandbox/control_tests.rs`. Until S3 fixes its predictions, its rules may still
   be corrected under this name; afterwards not.
