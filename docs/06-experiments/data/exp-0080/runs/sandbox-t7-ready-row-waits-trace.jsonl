@@ -1,0 +1,26 @@
+{"schema":"chronos-trace-json/1","trace_schema":"chronos-trace/4","evidence_class":"simulated result","name":"sandbox-t7-ready-row-waits","model":"sandbox-authority-5b294e4","seed":1,"events":25,"trace_lines":27,"trace_sha256":"b8ef16c7dc1f8d3e947841a3f6c16087c6fdc21a389cacb6b6bf0025ef64f9c6"}
+{"seq":0,"tick":1,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=1]","delivered":true,"line":"t=1 INPUT n1 Run[command=1]"}
+{"seq":1,"tick":1,"event":"NOTE","node":"n1","kind":"Sent","note":"Sent[command=1, line=start a1 fence 1 lease 40 policy 1]","line":"t=1 NOTE n1 Sent[command=1, line=start a1 fence 1 lease 40 policy 1]"}
+{"seq":2,"tick":1,"event":"NOTE","node":"n1","kind":"DaemonStarted","note":"DaemonStarted[]","line":"t=1 NOTE n1 DaemonStarted[]"}
+{"seq":3,"tick":2,"event":"TIMER","node":"n1","timer":"task-1","line":"t=2 TIMER n1 task-1"}
+{"seq":4,"tick":3,"event":"TIMER","node":"n1","timer":"task-1","line":"t=3 TIMER n1 task-1"}
+{"seq":5,"tick":3,"event":"NOTE","node":"n1","kind":"FenceStored","note":"FenceStored[command=1, fence=1, stored=true]","line":"t=3 NOTE n1 FenceStored[command=1, fence=1, stored=true]"}
+{"seq":6,"tick":4,"event":"TIMER","node":"n1","timer":"task-1","line":"t=4 TIMER n1 task-1"}
+{"seq":7,"tick":5,"event":"TIMER","node":"n1","timer":"task-1","line":"t=5 TIMER n1 task-1"}
+{"seq":8,"tick":5,"event":"NOTE","node":"n1","kind":"Row","note":"Row[command=1, row=session.start, written=true]","line":"t=5 NOTE n1 Row[command=1, row=session.start, written=true]"}
+{"seq":9,"tick":6,"event":"TIMER","node":"n1","timer":"task-1","line":"t=6 TIMER n1 task-1"}
+{"seq":10,"tick":6,"event":"NOTE","node":"n1","kind":"Launched","note":"Launched[command=1, policy=1]","line":"t=6 NOTE n1 Launched[command=1, policy=1]"}
+{"seq":11,"tick":7,"event":"TIMER","node":"n1","timer":"task-1","line":"t=7 TIMER n1 task-1"}
+{"seq":12,"tick":7,"event":"NOTE","node":"n1","kind":"Slowed","note":"Slowed[command=1, before=ready-row, ticks=80]","line":"t=7 NOTE n1 Slowed[command=1, before=ready-row, ticks=80]"}
+{"seq":13,"tick":87,"event":"TIMER","node":"n1","timer":"task-1","line":"t=87 TIMER n1 task-1"}
+{"seq":14,"tick":87,"event":"NOTE","node":"n1","kind":"Row","note":"Row[command=1, row=session.ready, written=true]","line":"t=87 NOTE n1 Row[command=1, row=session.ready, written=true]"}
+{"seq":15,"tick":88,"event":"TIMER","node":"n1","timer":"task-1","line":"t=88 TIMER n1 task-1"}
+{"seq":16,"tick":88,"event":"NOTE","node":"n1","kind":"Ended","note":"Ended[run=1, by=daemon]","line":"t=88 NOTE n1 Ended[run=1, by=daemon]"}
+{"seq":17,"tick":89,"event":"TIMER","node":"n1","timer":"task-1","line":"t=89 TIMER n1 task-1"}
+{"seq":18,"tick":89,"event":"NOTE","node":"n1","kind":"Settled","note":"Settled[command=1, end=expired/lease_expired]","line":"t=89 NOTE n1 Settled[command=1, end=expired/lease_expired]"}
+{"seq":19,"tick":90,"event":"TIMER","node":"n1","timer":"task-1","line":"t=90 TIMER n1 task-1"}
+{"seq":20,"tick":91,"event":"TIMER","node":"n1","timer":"task-1","line":"t=91 TIMER n1 task-1"}
+{"seq":21,"tick":92,"event":"TIMER","node":"n1","timer":"task-1","line":"t=92 TIMER n1 task-1"}
+{"seq":22,"tick":92,"event":"NOTE","node":"n1","kind":"Row","note":"Row[command=1, row=session.stop, written=true, end=expired/lease_expired]","line":"t=92 NOTE n1 Row[command=1, row=session.stop, written=true, end=expired/lease_expired]"}
+{"seq":23,"tick":93,"event":"TIMER","node":"n1","timer":"task-1","line":"t=93 TIMER n1 task-1"}
+{"seq":24,"tick":93,"event":"NOTE","node":"n1","kind":"Answered","note":"Answered[command=1, reply=expired/lease_expired]","line":"t=93 NOTE n1 Answered[command=1, reply=expired/lease_expired]"}

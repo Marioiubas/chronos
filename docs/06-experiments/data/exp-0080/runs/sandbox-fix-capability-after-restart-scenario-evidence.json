@@ -1,0 +1,147 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-fix-capability-after-restart",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "fix-capability-after-restart.json",
+      "bytes": 680,
+      "sha256": "b2eb245baab000fa77f64b3d68b270b4de92c555d7851c642e16be60e64601d8",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-fix-capability-after-restart\",\n  \"model\": \"sandbox-authority-5b294e4\",\n  \"scenario\": \"fix-capability-after-restart\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"capability\": \"c1\", \"work\": 100}},\n    {\"at\": 20, \"node\": \"n1\", \"revoke\": {\"capability\": \"c1\"}},\n    {\"at\": 40, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"capability\": \"c1\", \"work\": 20}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"kill\", \"node\": \"n1\", \"after\": \"revoke-row\"}\n  ],\n  \"description\": \"ADR-076, 1: as T2, for a capability.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-fix-capability-after-restart",
+      "model": "sandbox-authority-5b294e4",
+      "scenario": "fix-capability-after-restart",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 100,
+            "policy": 1,
+            "capability": "c1"
+          }
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "revoke": {
+            "capability": "c1"
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "start": {
+            "attempt": "a2",
+            "work": 20,
+            "policy": 1,
+            "capability": "c1"
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 20,
+          "kind": "kill",
+          "node": "n1",
+          "after": "revoke-row"
+        }
+      ],
+      "description": "ADR-076, 1: as T2, for a capability."
+    },
+    "model_source": "sandbox@5b294e4d905a3ffe57aa4fe83411f9487b05aa31 (local branch, not published)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "5caec82e77265b607ffbae91ed52a93c1968e1eecbaa0eb48e753c7bd473e415",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-fix-capability-after-restart-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 16,
+        "passed": 4,
+        "failed": 0,
+        "not_exercised": 12,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-fix-capability-after-restart-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "cdfd03f206481c0f8dd83f35e5f92075236fc7cb548b2a5747050f7131f550c3",
+        "events": 34
+      },
+      {
+        "path": "sandbox-fix-capability-after-restart-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "12f93dd4f1f14da244bdc57a118fa1e68cd369b6088f79c40548c4f852b5a1e6",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "fe15d1b734fcef88f0c9e8cf727e8201eec086505862e64f7b21cbd6e10d489e",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a7e10de0d9bb04952008098d69fd4cc05b02591e",
+    "tree": "clean",
+    "sources": "9bbf2e8dae5faccf97b5813d7850077fad9649a7d4b0b8b8077e7e2a9ed72dc1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-fix-capability-after-restart-trace.jsonl",
+      "bytes": 5008,
+      "sha256": "cdfd03f206481c0f8dd83f35e5f92075236fc7cb548b2a5747050f7131f550c3"
+    },
+    {
+      "path": "sandbox-fix-capability-after-restart-invariants.json",
+      "bytes": 7421,
+      "sha256": "12f93dd4f1f14da244bdc57a118fa1e68cd369b6088f79c40548c4f852b5a1e6"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "78365972b332128eba05df5603af85f8eb93fa0bb51eaa6e0cbcdf89f62744b8",
+    "execution_sha256": "c037d269571b17d015a2637dc23f8b3c1bf590499f3fca4b1c87d7858e9aa32d",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

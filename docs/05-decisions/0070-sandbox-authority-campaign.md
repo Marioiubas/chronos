@@ -10,7 +10,8 @@ tags: [chronos]
 # ADR-0070 — Phase 3, second campaign: Sandbox's authority records; AegisQ deferred
 
 **Status: accepted** 2026-12-24 by the owner, with the recommended answer to each of the
-[questions](#questions-for-the-owner). **S1 is done** ([below](#s1-the-model)). S2 waits for the owner's decision about the repair. This ADR
+[questions](#questions-for-the-owner). **S1 is done** ([below](#s1-the-model)), and Sandbox's
+repair has been [tested on Linux](#the-repair-5b294e4). S2 waits for the owner's decision about publishing. This ADR
 covers the second item of Phase 3 in the owner's directive of 2026-12-20: "Sandbox and AegisQ: execution grants, revocation,
 rerouting obligations, audit availability and policy consistency."
 
@@ -153,6 +154,16 @@ shows the old races of #3 and #5 again when Sandbox's repairs are off.
 - **Four checks were added,** `b12` to `b15`. The list had none for four of the old races. Nothing was removed.
 - **Predictions that nobody has tried** are named so in the record. They are not findings.
 - **The [private report](../06-experiments/sandbox-authority-private-report.md)** of answer 3 is written, for the owner only.
+
+### The repair, `5b294e4`
+
+Tested 2026-12-24: [EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md). Sandbox's session repaired T1, T2, T3, T4 and T6 in a local commit. All five hold on Linux.
+
+- **The repaired commit is a second model name,** `sandbox-authority-5b294e4`. The first model, its scenarios and its data stay as they are.
+- **`b16` was added for the second model only:** no attempt succeeds that was revoked while it was there, even if the revocation has run out. Sandbox promises this since its ADR-076.
+- **T7 is new, and older than the repair:** a lease is overrun while the daemon's threads are busy or wait for the log. **T8** is a wrong count in `broker doctor`. Both fall under
+  the same rule as T1 to T6: nothing is published. The [follow-up](../06-experiments/sandbox-authority-followup.md) for Sandbox's session is for the owner to pass on.
+- **Three rules of the checker were made more precise,** before any campaign run. They judged by a guess where the trace does not say. Each has a control.
 
 ### What happens to #3 and #5
 

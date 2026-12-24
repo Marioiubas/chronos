@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-t2-killed-while-revoking",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "t2-killed-while-revoking.json",
+      "bytes": 702,
+      "sha256": "edb9130a5af7fa691454df37316bf66dea7968934f19142e73cbd2d481797bae",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t2-killed-while-revoking\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"t2-killed-while-revoking\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}},\n    {\"at\": 20, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}},\n    {\"at\": 40, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"store-book\"}\n  ],\n  \"description\": \"Trial T2: the daemon is killed before it replaces the revocation file. The same attempt is requested again.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-b5bd38c"
+  },
+  "identity_sha256": "6c96b89b1a030120c5c8030aebae9a85aadb66d4b28e256a9486d23922e94f6b",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 20
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t2-killed-while-revoking-prediction.json",
+        "kind": "prediction",
+        "sha256": "440b7d4f37625c4f17ea9a69594b83000ecafb198db75a9e95dad22c99884cc3",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "28000a324db870eb91166c4ec1a3a4df91f32a080801b73e683216c4187f6295",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a7e10de0d9bb04952008098d69fd4cc05b02591e",
+    "tree": "clean",
+    "sources": "9bbf2e8dae5faccf97b5813d7850077fad9649a7d4b0b8b8077e7e2a9ed72dc1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t2-killed-while-revoking-prediction.json",
+      "bytes": 4386,
+      "sha256": "440b7d4f37625c4f17ea9a69594b83000ecafb198db75a9e95dad22c99884cc3"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "78365972b332128eba05df5603af85f8eb93fa0bb51eaa6e0cbcdf89f62744b8",
+    "execution_sha256": "71a12a93a88b7d0a779965d58417782f8763b09d2ce626822f99091293edc88e",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

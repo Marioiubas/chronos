@@ -1,0 +1,138 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-fix-result-first",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "fix-result-first.json",
+      "bytes": 632,
+      "sha256": "a50a6cad88605d34691ad098ea84f060e7fe9ccaca13da55397da82634d760f3",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-fix-result-first\",\n  \"model\": \"sandbox-authority-5b294e4\",\n  \"scenario\": \"fix-result-first\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 30}},\n    {\"at\": 70, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 30, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"stop-row\", \"ticks\": 60}\n  ],\n  \"description\": \"ADR-076, 2: a result is being recorded when its attempt is revoked. The revocation waits, and its row comes after.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-fix-result-first",
+      "model": "sandbox-authority-5b294e4",
+      "scenario": "fix-result-first",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 30,
+            "policy": 1
+          }
+        },
+        {
+          "at": 70,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a1",
+            "ticks": 100000
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 30,
+          "kind": "slow",
+          "node": "n1",
+          "before": "stop-row",
+          "ticks": 60
+        }
+      ],
+      "description": "ADR-076, 2: a result is being recorded when its attempt is revoked. The revocation waits, and its row comes after."
+    },
+    "model_source": "sandbox@5b294e4d905a3ffe57aa4fe83411f9487b05aa31 (local branch, not published)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "81c1ab8bb7cc2d2f71a81a78414c50f9fb600dd19da699aa1a81c4b96ff0bfaf",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-fix-result-first-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 16,
+        "passed": 3,
+        "failed": 0,
+        "not_exercised": 13,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-fix-result-first-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "fbe4c9b8c50f78783c17a5a5dae0feb06dc81207c1b16b130e2a25e3044e3953",
+        "events": 74
+      },
+      {
+        "path": "sandbox-fix-result-first-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "5dfb0f48e2949253aa1478c562011a02b16f1c4eaba1340c44a49fac0dbc515a",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "f79798dcab3ba59d1a721cbc034f5107d43a5029b75243d3db8018f3ffcc3bea",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a7e10de0d9bb04952008098d69fd4cc05b02591e",
+    "tree": "clean",
+    "sources": "9bbf2e8dae5faccf97b5813d7850077fad9649a7d4b0b8b8077e7e2a9ed72dc1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-fix-result-first-trace.jsonl",
+      "bytes": 8572,
+      "sha256": "fbe4c9b8c50f78783c17a5a5dae0feb06dc81207c1b16b130e2a25e3044e3953"
+    },
+    {
+      "path": "sandbox-fix-result-first-invariants.json",
+      "bytes": 7406,
+      "sha256": "5dfb0f48e2949253aa1478c562011a02b16f1c4eaba1340c44a49fac0dbc515a"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "78365972b332128eba05df5603af85f8eb93fa0bb51eaa6e0cbcdf89f62744b8",
+    "execution_sha256": "8c87de7616683c8d84718d430aa2a9d838def129fb2dfeba9024398c0e899a97",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

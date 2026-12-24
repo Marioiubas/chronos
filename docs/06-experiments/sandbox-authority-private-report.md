@@ -18,6 +18,9 @@ says one thing and the attempt does another. One case needs no fault at all.
 
 Version: `main` at `b5bd38c9d4ff192a63aa691b94394acd7ed85af7`, debug build (`cargo build --locked`), Linux x86_64, bubblewrap 0.9.0.
 
+**Update:** T1 to T4 and T6 are repaired in the local commit `5b294e4`, and it holds on Linux ([EXP-0080](EXP-0080-sandbox-repair-linux.md)). That record also has two new
+findings, T7 and T8.
+
 ## What happens
 
 | | Event | What happens | Seen |

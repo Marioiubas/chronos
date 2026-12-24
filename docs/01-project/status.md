@@ -155,8 +155,10 @@ tags: [chronos]
     independently.
   - Phase 3, the second campaign, on Sandbox, is accepted ([ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md)). S1 is done: a model of Sandbox
     `b5bd38c` gives what the trials by hand showed, and it predicted one more failure, which the real program then showed in 3 of 3 trials
-    ([EXP-0079](../06-experiments/EXP-0079-sandbox-authority-model.md)). Trials are not campaign evidence, and nothing of this is published. S2, the harness, waits for the
-    owner's decision about the repair. AegisQ has nothing to model yet.
+    ([EXP-0079](../06-experiments/EXP-0079-sandbox-authority-model.md)). Trials are not campaign evidence, and nothing of this is published.
+    Sandbox's session has repaired five of the six in a local commit, and the repair holds on Linux
+    ([EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md)). A lease can still be overrun while the daemon is busy. S2, the harness, waits for the
+    owner's decision about publishing. AegisQ has nothing to model yet.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,

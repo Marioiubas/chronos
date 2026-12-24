@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-t4-end-not-recorded",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "t4-end-not-recorded.json",
+      "bytes": 511,
+      "sha256": "355fede7ec34848d870ea0c835c62ea64725170949fb43b678e4c4fe1a6cbbac",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t4-end-not-recorded\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"t4-end-not-recorded\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 80, \"kind\": \"log-down\", \"node\": \"n1\", \"ticks\": 60}\n  ],\n  \"description\": \"Trial T4: the audit log cannot be written when an attempt ends.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-b5bd38c"
+  },
+  "identity_sha256": "943e1e74c64132cd27afca9420661833b6fff1b6aa986eb9f518d244b5202e05",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 20
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t4-end-not-recorded-prediction.json",
+        "kind": "prediction",
+        "sha256": "298dc0ad9681b493d7c38d0f640497f9d68a78c7815c8abcedc31e4e5f186809",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "8ffe64da266acf55f93fe15b8f195857307e137912d417c718909eed1b8e5ca9",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a7e10de0d9bb04952008098d69fd4cc05b02591e",
+    "tree": "clean",
+    "sources": "9bbf2e8dae5faccf97b5813d7850077fad9649a7d4b0b8b8077e7e2a9ed72dc1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t4-end-not-recorded-prediction.json",
+      "bytes": 4285,
+      "sha256": "298dc0ad9681b493d7c38d0f640497f9d68a78c7815c8abcedc31e4e5f186809"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "78365972b332128eba05df5603af85f8eb93fa0bb51eaa6e0cbcdf89f62744b8",
+    "execution_sha256": "6cd2642a72619ae305332e45385df22fae212f461a665aab33b892faf1bc887e",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

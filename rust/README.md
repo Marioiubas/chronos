@@ -118,7 +118,9 @@ A scenario file with `"model": "sandbox-authority-b5bd38c"` runs a model of Sand
 two hosts, as read from its source at `b5bd38c` (`src/sandbox/`). A tick is one step. The workload is `start`, `revoke`, `renew`, `ask`, `grant`
 and `policy`; the faults are `kill`, `pause`, `slow`, `log-down`, `records-down`, `lose-answer` and `clock`. `without` switches off repairs that
 Sandbox has, to show the races they closed. It is a simulated result, not Sandbox's code
-([EXP-0079](../docs/06-experiments/EXP-0079-sandbox-authority-model.md)).
+([EXP-0079](../docs/06-experiments/EXP-0079-sandbox-authority-model.md)). `"model": "sandbox-authority-5b294e4"` is Sandbox's repair of what that
+model and the trials found, with two more steps, `decide` and `offer-lease`, and seven repairs that `without` can switch off
+([EXP-0080](../docs/06-experiments/EXP-0080-sandbox-repair-linux.md)). `predict FILE DIR model=NAME` runs a file under the other model.
 
 ## The ComputeMesh 1.2.1 model (IntelligenceOS I3)
 

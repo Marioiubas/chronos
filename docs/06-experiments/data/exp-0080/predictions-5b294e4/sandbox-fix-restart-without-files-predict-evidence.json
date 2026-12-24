@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-fix-restart-without-files",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "fix-restart-without-files.json",
+      "bytes": 752,
+      "sha256": "3cd036fb4fdc32e5d0f773ed100b06f2bf940203e65e2aec28a2554a4194263f",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-fix-restart-without-files\",\n  \"model\": \"sandbox-authority-5b294e4\",\n  \"scenario\": \"fix-restart-without-files\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}},\n    {\"at\": 20, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}},\n    {\"at\": 40, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 20}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"kill\", \"node\": \"n1\", \"after\": \"revoke-row\"},\n    {\"at\": 20, \"kind\": \"records-down\", \"node\": \"n1\"}\n  ],\n  \"description\": \"ADR-076, 1: the daemon dies after the revocation's row, and the next one still cannot replace the file.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-5b294e4"
+  },
+  "identity_sha256": "62b7f731b14e834599975f4eaa367a4095c09327745063a923566dbfee9d9e2b",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-fix-restart-without-files-prediction.json",
+        "kind": "prediction",
+        "sha256": "8ae25cc470ff0c4f48d3287b56c751e6f7c5ec9206539b8ce261f0d112e1c6e6",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "74c096c665b95f0f343cd08017d3eaaca7763a30fb6ab206a55a800af7592157",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a7e10de0d9bb04952008098d69fd4cc05b02591e",
+    "tree": "clean",
+    "sources": "9bbf2e8dae5faccf97b5813d7850077fad9649a7d4b0b8b8077e7e2a9ed72dc1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-fix-restart-without-files-prediction.json",
+      "bytes": 4558,
+      "sha256": "8ae25cc470ff0c4f48d3287b56c751e6f7c5ec9206539b8ce261f0d112e1c6e6"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "78365972b332128eba05df5603af85f8eb93fa0bb51eaa6e0cbcdf89f62744b8",
+    "execution_sha256": "a887ee436489e842997a2fd7abbd104fc2d69b2c2721b13bbd690ba7538b0163",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

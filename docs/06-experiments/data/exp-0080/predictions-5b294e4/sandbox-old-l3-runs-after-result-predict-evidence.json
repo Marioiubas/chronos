@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-old-l3-runs-after-result",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "old-l3-runs-after-result.json",
+      "bytes": 628,
+      "sha256": "011c375abb4354d0cdb069c76df3729d2e82ba3701af43e5f52f88069d19e8b2",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-old-l3-runs-after-result\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"old-l3-runs-after-result\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1, \"sandbox\": \"outlives-daemon\", \"without\": [\"cli-sweep\"]},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"supervise\"}\n  ],\n  \"description\": \"chronos#3's L3 on macOS, without the CLI's sweep: the daemon dies, and the attempt runs on after its result.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-5b294e4"
+  },
+  "identity_sha256": "968294e9ee6f5cf4a75f59b8a1164a7907e87e370a5830ac96bc049932040c7c",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 20
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-old-l3-runs-after-result-prediction.json",
+        "kind": "prediction",
+        "sha256": "8fc78c696c02d0243f8be08f09694bdb3f7351f484f1250cf4771b71c0548ea6",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "aa39604449b4c6cceffceb3b52a65917e776dbfe8ff876681b606da5f5cc0a2b",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a7e10de0d9bb04952008098d69fd4cc05b02591e",
+    "tree": "clean",
+    "sources": "9bbf2e8dae5faccf97b5813d7850077fad9649a7d4b0b8b8077e7e2a9ed72dc1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-old-l3-runs-after-result-prediction.json",
+      "bytes": 4512,
+      "sha256": "8fc78c696c02d0243f8be08f09694bdb3f7351f484f1250cf4771b71c0548ea6"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "78365972b332128eba05df5603af85f8eb93fa0bb51eaa6e0cbcdf89f62744b8",
+    "execution_sha256": "a11cb8f2e3a12787f78943001b1721ce18959508686e75b925b5186d10022892",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

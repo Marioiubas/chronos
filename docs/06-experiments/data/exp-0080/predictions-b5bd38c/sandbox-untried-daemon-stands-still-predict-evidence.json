@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-untried-daemon-stands-still",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "untried-daemon-stands-still.json",
+      "bytes": 705,
+      "sha256": "415a602c98e46fa3fa9fc013466c92ce7df939865c9481b101617177e4aa9899",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-untried-daemon-stands-still\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"untried-daemon-stands-still\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 2},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"lease\": 60, \"work\": 300}},\n    {\"at\": 20, \"node\": \"n2\", \"start\": {\"attempt\": \"a2\", \"fence\": 2, \"lease\": 100, \"work\": 50, \"hand_over\": true}}\n  ],\n  \"faults\": [\n    {\"at\": 50, \"kind\": \"pause\", \"node\": \"n1\", \"before\": \"supervise\", \"ticks\": 100}\n  ],\n  \"description\": \"Untried: the daemon alone stands still while a lease ends; its sandbox does not.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-b5bd38c"
+  },
+  "identity_sha256": "186dd0948a09fcbd8c4141406896839e91eaf2d5388c264e436c79007879eb05",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 20
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-untried-daemon-stands-still-prediction.json",
+        "kind": "prediction",
+        "sha256": "fc8e656b3343a391d6380205ee45d2048b39aae1ad1117af05fda8d6d30d0952",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "2ca72d05e046d84014b9cba6bb4fee42b2a6324d5d1a3d2591382da51f66f500",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a7e10de0d9bb04952008098d69fd4cc05b02591e",
+    "tree": "clean",
+    "sources": "9bbf2e8dae5faccf97b5813d7850077fad9649a7d4b0b8b8077e7e2a9ed72dc1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-untried-daemon-stands-still-prediction.json",
+      "bytes": 4379,
+      "sha256": "fc8e656b3343a391d6380205ee45d2048b39aae1ad1117af05fda8d6d30d0952"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "78365972b332128eba05df5603af85f8eb93fa0bb51eaa6e0cbcdf89f62744b8",
+    "execution_sha256": "1a5deddcc0ddd1748f84e15081ae0a34c976062d2e0d939ce5b82a17af185f30",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-control-revoked",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "control-revoked.json",
+      "bytes": 556,
+      "sha256": "729d689a91457a417faac9b18777c63dce083ff63a4a544241638288ddca4181",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-control-revoked\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"control-revoked\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}},\n    {\"at\": 20, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}},\n    {\"at\": 40, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}}\n  ],\n  \"description\": \"Trial control: a running attempt is revoked, and its retry refused.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-b5bd38c"
+  },
+  "identity_sha256": "0db24c8bda2588ed0d3a4537dc7a3f196b963855b621a8425cd1d33df0eae422",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-control-revoked-prediction.json",
+        "kind": "prediction",
+        "sha256": "4aa41e18a5ff1f3e7840a7dbca55ccea562882e10f59511521e613a5d13f3831",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "1745c40195a2e5f636a00145bb665c4e8d57e838f6fd87795997dbc39c711a0e",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a7e10de0d9bb04952008098d69fd4cc05b02591e",
+    "tree": "clean",
+    "sources": "9bbf2e8dae5faccf97b5813d7850077fad9649a7d4b0b8b8077e7e2a9ed72dc1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-control-revoked-prediction.json",
+      "bytes": 4358,
+      "sha256": "4aa41e18a5ff1f3e7840a7dbca55ccea562882e10f59511521e613a5d13f3831"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "78365972b332128eba05df5603af85f8eb93fa0bb51eaa6e0cbcdf89f62744b8",
+    "execution_sha256": "814dab978f87852c9c310055e5c8957388940b004cc7fedff23b120e16bd5a18",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

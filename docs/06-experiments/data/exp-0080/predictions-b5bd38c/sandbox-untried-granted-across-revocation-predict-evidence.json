@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-untried-granted-across-revocation",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "untried-granted-across-revocation.json",
+      "bytes": 746,
+      "sha256": "cdf8d903df3418676039a20cb7b73cd8906569afa9067f354e28d4d2590a7b0d",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-untried-granted-across-revocation\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"untried-granted-across-revocation\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}},\n    {\"at\": 20, \"node\": \"n1\", \"ask\": {\"attempt\": \"a1\"}},\n    {\"at\": 25, \"node\": \"n1\", \"grant\": {\"attempt\": \"a1\"}},\n    {\"at\": 26, \"node\": \"n1\", \"revoke\": {}}\n  ],\n  \"faults\": [\n    {\"at\": 25, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"grant-row\", \"ticks\": 20}\n  ],\n  \"description\": \"Untried: a grant has passed its checks when the workload is revoked, and its row comes after.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-b5bd38c"
+  },
+  "identity_sha256": "e9bdaf478e36770f179f05b51ca03506afbe4405fd3959b02bf3c77f12196398",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 20
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-untried-granted-across-revocation-prediction.json",
+        "kind": "prediction",
+        "sha256": "a440c3c4c71e448ead7a896b6ad5f352e96abc6bc4e9acfc62e9e6402418821f",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "db96d5117acac24a7bf3803a302d822874294e2967b3f0766aaef8d87c77057c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a7e10de0d9bb04952008098d69fd4cc05b02591e",
+    "tree": "clean",
+    "sources": "9bbf2e8dae5faccf97b5813d7850077fad9649a7d4b0b8b8077e7e2a9ed72dc1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-untried-granted-across-revocation-prediction.json",
+      "bytes": 4374,
+      "sha256": "a440c3c4c71e448ead7a896b6ad5f352e96abc6bc4e9acfc62e9e6402418821f"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "78365972b332128eba05df5603af85f8eb93fa0bb51eaa6e0cbcdf89f62744b8",
+    "execution_sha256": "f5f1cfdf2a9b4a340318bbec18bb83a7ac6de46e4a88d709b66723c595137dce",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -73,7 +73,8 @@ fn the_trials_on_the_repaired_program_come_out_the_same() {
     ]);
 }
 
-/// Sandbox's ADR-076 beyond the six trials. No trial has compared the model with the program on these.
+/// Sandbox's ADR-076 beyond the six trials. Two were tried on the program afterwards, 3 times each
+/// (EXP-0080): `fix-revocation-ran-out` and `fix-unfiled-then-retried`.
 #[test]
 fn what_the_repair_promises_beyond_the_trials_holds() {
     as_expected(Model::R5b294e4, &[

@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-control-end",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "control-end.json",
+      "bytes": 398,
+      "sha256": "e85c0cbf76033b6a2efb88e7d7b466ebd4061c7f39173d5cda1d877878a1c0ca",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-control-end\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"control-end\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}}\n  ],\n  \"description\": \"Trial control: an attempt that ends on its own.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-b5bd38c"
+  },
+  "identity_sha256": "886408a0245e58480d467fa4b8387dc053574682cc506ae1a4af81cfff2635d9",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-control-end-prediction.json",
+        "kind": "prediction",
+        "sha256": "87a5aef47a9385edb648e68d5d23e89f8b692683699383035894807db4489c45",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "6640ba2bc5d45d5019f61a7b8f307a910225c5ece2067a699884fb87f1c8a909",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a7e10de0d9bb04952008098d69fd4cc05b02591e",
+    "tree": "clean",
+    "sources": "9bbf2e8dae5faccf97b5813d7850077fad9649a7d4b0b8b8077e7e2a9ed72dc1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-control-end-prediction.json",
+      "bytes": 4292,
+      "sha256": "87a5aef47a9385edb648e68d5d23e89f8b692683699383035894807db4489c45"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "78365972b332128eba05df5603af85f8eb93fa0bb51eaa6e0cbcdf89f62744b8",
+    "execution_sha256": "c7325568566414e5fa278c6d36666c7b497d5cdb77cea0275480b2630e8f365a",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

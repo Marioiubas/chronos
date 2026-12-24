@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-control-fences",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "control-fences.json",
+      "bytes": 622,
+      "sha256": "68aea0575352046438be2a3f0f7410f556c59c03898c224d811a773114c028cc",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-control-fences\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"control-fences\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"work\": 100}},\n    {\"at\": 30, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"fence\": 2, \"work\": 100}},\n    {\"at\": 60, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"work\": 100}}\n  ],\n  \"description\": \"No fault: a newer fence ends the older attempt, and the older lease's retry is refused.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-b5bd38c"
+  },
+  "identity_sha256": "6e6bb1ee3da28107ab2b4d7a80677f87a071e2850192ed1e5ef4521124319ce4",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-control-fences-prediction.json",
+        "kind": "prediction",
+        "sha256": "ccac8245845174f6bff25f12a19266d320bc713e336a1e13dbca77f03dd9fef4",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "304b021bd06360235a62d4f5d048caf63a39143671e8ab0b0c4294f8919e5490",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a7e10de0d9bb04952008098d69fd4cc05b02591e",
+    "tree": "clean",
+    "sources": "9bbf2e8dae5faccf97b5813d7850077fad9649a7d4b0b8b8077e7e2a9ed72dc1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-control-fences-prediction.json",
+      "bytes": 4398,
+      "sha256": "ccac8245845174f6bff25f12a19266d320bc713e336a1e13dbca77f03dd9fef4"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "78365972b332128eba05df5603af85f8eb93fa0bb51eaa6e0cbcdf89f62744b8",
+    "execution_sha256": "66979ed0945a1a7e2bbab61e90d0b8190034691cdf9f3b7c9bd652a222af150e",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

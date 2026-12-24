@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-control-macos-daemon-dies",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "control-macos-daemon-dies.json",
+      "bytes": 666,
+      "sha256": "08c97b825f0606a209b4e0383be4eeda29a93ec0203fd2010b8c6df68c7309b5",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-control-macos-daemon-dies\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"control-macos-daemon-dies\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1, \"sandbox\": \"outlives-daemon\"},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}},\n    {\"at\": 60, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"supervise\"}\n  ],\n  \"description\": \"macOS, with Sandbox's repairs: the daemon dies, the CLI stops what is left, and a retry runs alone.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-5b294e4"
+  },
+  "identity_sha256": "b2e97395a707b5dcc33b4da41d1b38d5b6f5f2b403cc7185ccded5ab4a87af4d",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-control-macos-daemon-dies-prediction.json",
+        "kind": "prediction",
+        "sha256": "55c8adf227d53364f084df70b4f1fccaba709248dd7c1d213c62803445f7a773",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "98f8a5766c1decb7a19f9928536f2e5d25bf6a905f871db76fe45d2f777b0968",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a7e10de0d9bb04952008098d69fd4cc05b02591e",
+    "tree": "clean",
+    "sources": "9bbf2e8dae5faccf97b5813d7850077fad9649a7d4b0b8b8077e7e2a9ed72dc1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-control-macos-daemon-dies-prediction.json",
+      "bytes": 4557,
+      "sha256": "55c8adf227d53364f084df70b4f1fccaba709248dd7c1d213c62803445f7a773"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "78365972b332128eba05df5603af85f8eb93fa0bb51eaa6e0cbcdf89f62744b8",
+    "execution_sha256": "213905255c7a54eed79dfdd40e9efa40ad86d5ad80a21d424b6aad36cdae0912",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-old-a2-row-without-grant",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "old-a2-row-without-grant.json",
+      "bytes": 719,
+      "sha256": "e75a9d184b5b50ec6e75a36a39584ba30ce42b5f91ad4b084f00f4f8f49a9ec7",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-old-a2-row-without-grant\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"old-a2-row-without-grant\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1, \"without\": [\"atomic-grant\"]},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 40}},\n    {\"at\": 20, \"node\": \"n1\", \"ask\": {\"attempt\": \"a1\"}},\n    {\"at\": 35, \"node\": \"n1\", \"grant\": {\"attempt\": \"a1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 35, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"grant\", \"ticks\": 30}\n  ],\n  \"description\": \"chronos#3's A2, with Sandbox's repair taken away: the session ends between a grant's row and its effect.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-b5bd38c"
+  },
+  "identity_sha256": "894d16a7d6d28818a3fa9ef2dee80f4ab398f417db79aca8beea7d76819e78b2",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 20
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-old-a2-row-without-grant-prediction.json",
+        "kind": "prediction",
+        "sha256": "679fd9c077836880441082cc3dc24b0d36e27c136eb88450eac82188348ff70d",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "8ce41b3d7d78bbb7a026845e3307805b64eabacc37216fff49fc5256e49b86e7",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a7e10de0d9bb04952008098d69fd4cc05b02591e",
+    "tree": "clean",
+    "sources": "9bbf2e8dae5faccf97b5813d7850077fad9649a7d4b0b8b8077e7e2a9ed72dc1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-old-a2-row-without-grant-prediction.json",
+      "bytes": 4344,
+      "sha256": "679fd9c077836880441082cc3dc24b0d36e27c136eb88450eac82188348ff70d"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "78365972b332128eba05df5603af85f8eb93fa0bb51eaa6e0cbcdf89f62744b8",
+    "execution_sha256": "5c9f49b8bb0a029c88efe1ca10a3ada64d19a480e295819864d64adf05d3b711",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

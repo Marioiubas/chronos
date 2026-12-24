@@ -9,7 +9,17 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-24, ADR-0070 accepted, S1 done)
+## Latest (2026-12-24, Sandbox's repair tested on Linux)
+
+- **The repair** `5b294e4` (branch `audit-agreement`, on the owner's Mac, not published) holds for T1 to T4 and T6
+  ([EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md)). **Never push that branch.** T5 is unchanged and is the owner's decision.
+- **T7 and T8 are new and private.** T7: a lease is overrun while the daemon is busy or waits for its log. The
+  [follow-up](../06-experiments/sandbox-authority-followup.md) is written for the owner to paste into the Sandbox session.
+- **Two models now:** `sandbox-authority-b5bd38c` and `sandbox-authority-5b294e4`, one code, chosen by `Model` in `rust/src/sandbox/mod.rs`. The first must keep giving EXP-0079's
+  bytes. `CHRONOS_DRAWS` and `CHRONOS_FROM` lengthen the search in `repaired_tests.rs`.
+- **If T7 is repaired,** the new commit gets a third model name, or `5b294e4` is replaced before S3, and the search no longer leaves T7 out.
+
+## Before (2026-12-24, ADR-0070 accepted, S1 done)
 
 - **Publish nothing about T1 to T6.** Sandbox is public. The [private report](../06-experiments/sandbox-authority-private-report.md) is for the owner. They want the
   repair first: the [repair prompt](../06-experiments/sandbox-authority-repair-prompt.md) goes to the Sandbox session through them. S2 waits for the repair, for the

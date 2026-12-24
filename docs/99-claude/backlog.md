@@ -530,7 +530,10 @@ plans record.
           - [x] S1: the model, 15 checks with controls, 31 scenarios ([EXP-0079](../06-experiments/EXP-0079-sandbox-authority-model.md)), and the
             [private report](../06-experiments/sandbox-authority-private-report.md) on T1 to T6.
           - [x] The owner wants T1 to T6 repaired first. The [repair prompt](../06-experiments/sandbox-authority-repair-prompt.md) is written.
-          - [ ] The owner pastes it into the Sandbox session on their Mac, since Chronos may not write to it. Then: the repair, and when something may be public.
+          - [x] Sandbox's session repaired T1 to T4 and T6 in a local commit, `5b294e4`. It holds on Linux, and has a model of its own
+            ([EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md)).
+          - [ ] The owner decides: T5; whether T7 and T8 are repaired first ([follow-up](../06-experiments/sandbox-authority-followup.md) to paste); how and when it is published; who
+            reviews it.
           - [ ] S2, after that: the harness as a draft pull request in Sandbox. It needs write access there. T6 belongs in it too.
           - [ ] S3: predictions, generated schedules and the campaign file. The untried predictions of EXP-0079 go in.
         - [ ] After AegisQ passes gate P0a and has gateway or vault code: an ADR for it.

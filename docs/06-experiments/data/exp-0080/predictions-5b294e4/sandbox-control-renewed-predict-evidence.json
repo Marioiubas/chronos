@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-control-renewed",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "control-renewed.json",
+      "bytes": 513,
+      "sha256": "f305e5a3dcb50759bb06eb2a93092b73c8ea42b59a777feed915293bc1f83f46",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-control-renewed\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"control-renewed\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"lease\": 60, \"work\": 100}},\n    {\"at\": 30, \"node\": \"n1\", \"renew\": {\"fence\": 1, \"ttl\": 100}}\n  ],\n  \"description\": \"Trial control: a lease is renewed, and the attempt ends in time.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-5b294e4"
+  },
+  "identity_sha256": "e14abb32794eaa7a9f04f0cb1093844cb689ace463e4acb586e8c52e631053c3",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-control-renewed-prediction.json",
+        "kind": "prediction",
+        "sha256": "93a96e845512b3743347320b0b2ac25d8f73efbf6e24a9a5b219f2d1b035f877",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "ccef0583ee91063fbcd0bb74c0e90d357cfac5b786649fa0a71064a59e3bec6c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a7e10de0d9bb04952008098d69fd4cc05b02591e",
+    "tree": "clean",
+    "sources": "9bbf2e8dae5faccf97b5813d7850077fad9649a7d4b0b8b8077e7e2a9ed72dc1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-control-renewed-prediction.json",
+      "bytes": 4499,
+      "sha256": "93a96e845512b3743347320b0b2ac25d8f73efbf6e24a9a5b219f2d1b035f877"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "78365972b332128eba05df5603af85f8eb93fa0bb51eaa6e0cbcdf89f62744b8",
+    "execution_sha256": "919d20d57395eeb4b2e7d054e8236b2715d1787a061cba32a83a795bbdbaa468",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

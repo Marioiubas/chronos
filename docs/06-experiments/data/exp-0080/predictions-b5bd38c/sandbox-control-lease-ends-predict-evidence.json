@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-control-lease-ends",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "control-lease-ends.json",
+      "bytes": 433,
+      "sha256": "76a773c9267d762dd703d5693a6c261533b854ddfb730bf95f2de4c66c83375f",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-control-lease-ends\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"control-lease-ends\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"lease\": 60, \"work\": 300}}\n  ],\n  \"description\": \"Trial control: a lease that is not renewed.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-b5bd38c"
+  },
+  "identity_sha256": "0f5cbd211a0f6a75a435a8794054b5242df848f9535e0b0fd776b65eacbfa868",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-control-lease-ends-prediction.json",
+        "kind": "prediction",
+        "sha256": "e7e2a7777fb539dba89d604c90a39c25fdc741e1c5ad48f8b1b68678c8d2ea92",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "f6158c4ecbe7141c2011b921f52cd8fdc3a6543a15c4e77c21451676acdf0812",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a7e10de0d9bb04952008098d69fd4cc05b02591e",
+    "tree": "clean",
+    "sources": "9bbf2e8dae5faccf97b5813d7850077fad9649a7d4b0b8b8077e7e2a9ed72dc1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-control-lease-ends-prediction.json",
+      "bytes": 4318,
+      "sha256": "e7e2a7777fb539dba89d604c90a39c25fdc741e1c5ad48f8b1b68678c8d2ea92"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "78365972b332128eba05df5603af85f8eb93fa0bb51eaa6e0cbcdf89f62744b8",
+    "execution_sha256": "6d5d5956d53e114331fea6d13668ec3890acd75acdb0ce113e8db6d2f0da2680",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

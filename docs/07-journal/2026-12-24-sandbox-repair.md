@@ -1,0 +1,22 @@
+---
+title: "2026-12-24 — Sandbox's repair on Linux"
+type: journal
+status: verified
+created: 2026-12-24
+updated: 2026-12-24
+tags: [chronos]
+---
+
+# 2026-12-24 — Sandbox's repair on Linux
+
+The owner brought the Sandbox session's report and asked for a test under a new model name, on Linux first
+([EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md)).
+
+- **The repair holds.** T1 to T4 and T6 end as Sandbox's ADR-076 says, in every trial. T5 is left to the owner.
+- **A lease can still be overrun.** The lease check shares its threads with hashing and with waiting for the log. The model had said so before anybody tried it.
+- **A random search was new.** It ran four million schedules. At first it found faults in our own model and checker, and I corrected those, each with a control.
+- **The search was too weak at first.** It missed T3 in the old model, and did not notice when some of the seven repairs were missing. Now a test demands that it notices all of them.
+- **A full disk misled me for a while.** Two tests of the old commit failed only because my build had filled the disk. They pass now.
+- **To explain.** Why "no failure in four million runs" says little until one knows that the search can fail.
+
+AI assistance: Claude ran the trials, wrote the model, the search and this page. Another Claude session wrote the repair.

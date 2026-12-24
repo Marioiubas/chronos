@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-t3-renewal-not-recorded",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "t3-renewal-not-recorded.json",
+      "bytes": 613,
+      "sha256": "187b9ef502f6d1419cce517813c338650f002f972bb105bb28e8b1744843f3c0",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t3-renewal-not-recorded\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"t3-renewal-not-recorded\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"lease\": 60, \"work\": 300}},\n    {\"at\": 30, \"node\": \"n1\", \"renew\": {\"fence\": 1, \"ttl\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 30, \"kind\": \"log-down\", \"node\": \"n1\", \"ticks\": 10}\n  ],\n  \"description\": \"Trial T3: the audit log cannot be written while a lease is renewed.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-b5bd38c"
+  },
+  "identity_sha256": "ea60c8ca0f047a28d2e76c9194b920286ebfa95e7b5a50e4d7c8d0621b371d5c",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 20
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t3-renewal-not-recorded-prediction.json",
+        "kind": "prediction",
+        "sha256": "a523ed7ff42ac38df5e4d1240034528eedcb2b98a8900f9b0449846b38edfbeb",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "de63fe2a133fa2d7221a080e526690426c34fd9c8495ea76a8d17da59b6668ce",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a7e10de0d9bb04952008098d69fd4cc05b02591e",
+    "tree": "clean",
+    "sources": "9bbf2e8dae5faccf97b5813d7850077fad9649a7d4b0b8b8077e7e2a9ed72dc1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t3-renewal-not-recorded-prediction.json",
+      "bytes": 4312,
+      "sha256": "a523ed7ff42ac38df5e4d1240034528eedcb2b98a8900f9b0449846b38edfbeb"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "78365972b332128eba05df5603af85f8eb93fa0bb51eaa6e0cbcdf89f62744b8",
+    "execution_sha256": "b22c45ea24141862172cc76c4887879ea9891040acf59df619a0e621e5ddd899",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
