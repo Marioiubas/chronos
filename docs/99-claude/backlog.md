@@ -537,11 +537,12 @@ plans record.
           - [x] The owner decided: T7 and T8 first; T5 as option B (end the attempt, do not call it revoked); then a pull request with an AI review.
           - [ ] AI reviews of what waited for a person: the ComputeMesh, CodeProof and Sandbox campaigns ([ADR-0071](../05-decisions/0071-ai-review-counts.md)).
             - [x] CodeProof ([answers](../06-experiments/ai-review-codeproof-log.md)) and ComputeMesh ([answers](../06-experiments/ai-review-computemesh-services.md)).
-            - [ ] Sandbox: running.
+            - [x] Sandbox ([answers](../06-experiments/ai-review-sandbox-authority.md)): T9, T10 and T11 are new, and T7 is wider.
           - [ ] The next ComputeMesh harness: no violation ends as "inconclusive", s3 connects to endpoints, s5 counts failures, s2 after a stable run, and faults put into
             ComputeMesh as a test of the harness.
           - [ ] The owner pastes the [follow-up](../06-experiments/sandbox-authority-followup.md) into the Sandbox session and brings back its commit.
-          - [ ] Test that commit on Linux, with a model of its own that includes T5 as option B and no longer leaves T7 out of the search.
+          - [ ] Test that commit on Linux, with a model of its own that includes T5 as option B and no longer leaves T7 out of the search,
+            and with what the review asks for: a check for T10, a caller that dies, falling fences, a second host.
           - [ ] Then the draft pull request in Sandbox, and an AI review by an agent that wrote neither side. It is labelled as an AI review, and the
             owner needs no human one. No merge without the owner.
           - [ ] S2, after that: the harness as a draft pull request in Sandbox. It needs write access there. T6 belongs in it too.

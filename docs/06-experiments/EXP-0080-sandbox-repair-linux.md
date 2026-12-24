@@ -70,6 +70,8 @@ A renewal, a revocation and an end without a fault work as before.
 
 ### T7: a lease is not enforced while the daemon is busy or waits for its log
 
+**Corrected after the [AI review](ai-review-sandbox-authority.md), 2026-12-24:** the cause is wider than this section says. One waiting thread can be enough, and inputs hashed at the start do it too.
+
 Sandbox's ADR-071 promises that nothing of a leased attempt runs "after `lease_expires_at` plus kill latency (250 ms tick, then teardown)".
 The table shows how long after the end of its lease the attempt still gave a sign of life.
 
@@ -88,7 +90,8 @@ The table shows how long after the end of its lease the attempt still gave a sig
 - **Why it matters.** A scheduler that trusts the lease starts the workload on a second host. Then two run at once. That overlap was not tried.
 - **It is older than the repair**, which made none of it worse.
 
-The model found a and c first: a is the scenario `untried-daemon-stands-still` of [EXP-0079](EXP-0079-sandbox-authority-model.md), and c came out of the random search below.
+c came out of the random search below. For a, the scenario `untried-daemon-stands-still` of [EXP-0079](EXP-0079-sandbox-authority-model.md) had shown what a pause of the daemon does,
+but the pause is put in by hand there, so it did not show the cause. (Corrected.)
 
 ### T8: `broker doctor` can report too few revocations
 
@@ -124,6 +127,8 @@ look at a lease, because that is T7.
 
 - **It can find things.** The first model fails in the first ten seeds, and each missing repair is noticed within 1,200.
 - **It is a search, not a proof.** It covers one host and the faults that the model knows.
+- **It missed a broken promise** (added after the [AI review](ai-review-sandbox-authority.md)): an approval can be granted to a revoked attempt whose revocation has run out. The model does the same, but no check looked.
+  Fences that fall, a caller that dies and MCP servers are never drawn. The 71 "predictions" in the data are results of the model, not predictions fixed before the runs.
 
 ```sh
 CHRONOS_FROM=0 CHRONOS_DRAWS=1000000 cargo test --release --lib no_drawn_schedule

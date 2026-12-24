@@ -1,0 +1,137 @@
+Reviewed by an AI agent that wrote neither side.
+
+Private: this concerns an unpublished repair of Sandbox.
+
+**Read:** Sandbox `b5bd38c` (`sandbox-before`) and `5b294e4` (`sandbox-repair`), mostly `code/crates/brokerd`, `audit`, `broker-cli`, and ADR-038, 063, 071,
+076; Chronos `fccae74` (`rust/src/sandbox`, `rust/src/target/sandbox.rs`, the 40 scenarios, `exp-0079`, `exp-0080`, EXP-0079, EXP-0080, ADR-0070, the private
+report, the follow-up). I read source, model and checks first. I read EXP-0080, the follow-up and ADR-076 before my own trials ran, EXP-0079 and the
+private report while they ran.
+
+**Ran:** both Sandbox builds (debug, `--locked`) on this Linux container, with my own scripts in `out/t/` (start them through `out/t/run.sh`; it binds this folder at
+`/srv` in a private mount namespace, because the sandbox hides `/tmp`). "Overrun" is the last time stamp the leased workload wrote, minus `lease_expires_at`.
+
+## Verdict
+
+EXP-0079 and EXP-0080 stand **with corrections**. T1 to T8 are real, and the repairs of T1 to T4 and T6 held in every trial of mine. But the repair breaks one of its own
+promises (R2), T7's cause and conditions are stated too narrowly (R3), and a leased or revoked attempt's MCP server works on for 20 s without any fault (R1). "No promise was
+broken" in four million schedules is true only for what the checks look at.
+
+## Findings
+
+**R1. An MCP call of a leased attempt works on for 20 s after the lease, and beside the next attempt. No fault. High for ADR-071's promise; not in the campaign. Confirmed.**
+- Claim: ADR-071: "No process of a leased attempt runs on this host after `lease_expires_at` plus kill latency (250 ms tick, then teardown)" and "At most one attempt per workload
+  on this host". The contract tells schedulers to allow "teardown time (a few seconds)".
+- Found: an MCP server runs in a session of its own. After its agent is gone, `mcp/mod.rs` (`serve`) keeps it until open calls are done, up to `DRAIN` = 20 s (`mcp/relay.rs:24`).
+- Real program, one tool call that writes to the server's `writable` directory every 50 ms:
+
+| Case | Result reported | The call still wrote until |
+|---|---|---|
+| `5b294e4`, revoked | 0.1 s after | 20.0 s after |
+| `5b294e4`, lease ended | 0.7 s after | 20.2 s after |
+| `b5bd38c`, lease ended | 0.3 s after | 20.2 s after |
+| `5b294e4`, lease ended, next fence sent | 0.3 s after; the next attempt ran from 0.5 s to 3.6 s | 20.2 s after |
+
+- **Defect or documented?** ADR-038 point 7 says that a server may outlive its agent by the 20 s window, about labels. ADR-063, 068, 071, 076 and the contract's lease section do
+  not mention it. So it is a contradiction between documents that the maintainer must settle, not a new race. It is older than the repair.
+- The model has no MCP servers and does not list this under its limits.
+- Reproduce: `mcprun.py repair revoke`, `mcprun.py repair lease`, `mcptwo.py repair lease`. One run each.
+
+**R2. An approval is granted to an attempt after its revocation. The repair promises that this cannot count. Medium. Confirmed.**
+- Claim: ADR-076, decision 3: "A revocation made while an attempt starts, runs or ends counts for that attempt even if it expires first." ADR-063: "A grant is refused
+  once its session is revoked." EXP-0080: no schedule broke a promise.
+- Found: `approvals.rs`, `grant_json` asks `revocation::is_revoked(.., now())` only. It never asks the attempt's `watch`, which only `server.rs` holds. The approval stays
+  pending until `finish`, so also while outputs are hashed.
+- Real program, `5b294e4`, 3 of 3: attempt with a pending approval and a 400 MB output; `broker revoke --ttl 1`, exit 0; 2.2 s later `broker approve`, **exit 0**. Rows:
+  `session.revoked`, `approval.granted`, `session.stop`; the attempt is reported `cancelled/revoked`. Control with the usual TTL: refused, "was revoked".
+- Impact: the record contradicts itself. I did not see the grant being used: the workload had already ended.
+- Why Chronos missed it: the model has the same gap (`daemon.rs`, `CheckGrant` uses `revoked_by_scope`, not `saw`), and `b12` is worded "until it expires". `b16` covers success
+  only. With one more check ("no grant row for an attempt revoked while there") the author's own generator shows it in 48 of the first 700,000 seeds (first: 3029).
+- Reproduce: `./run.sh python3 apr.py repair --ttl 1`; model: `out/cx/chronos/rust`, `cargo test --release --lib reviewer_counts -- --nocapture`.
+
+**R3. T7 is right, but its cause and its conditions are too narrow. Medium. Confirmed.**
+- Claim: "There is one [thread] per core. When all are taken, no lease is looked at." The follow-up: "as many attempts as there are cores".
+- What holds: with 8 worker threads instead of 4 the overrun of case a goes from 7.6 s to 0.2 s, and with 1 thread one hashing attempt is enough (5.3 s).
+- What does not: **one blocked thread can stop the whole daemon.** One leased attempt, another attempt that opens **one** connection the policy denies, the log held by another
+  program: overrun 2.5 to 2.6 s in 7 of 7 runs, 2.5 s in 3 of 3 **with 16 threads**, also at `b5bd38c` (2 of 2). Without the connection: 0.0 and 0.2 s.
+- `gdb` during the hold (`out/log/stk`): one worker waits in the audit `append` called from `pipeline.rs:173`; the other three are parked on condition variables, and no thread polls tokio's
+  timers and sockets. So no tick, no revocation and no new request is seen. That tokio wakes no other thread here is my reading; the stacks and the timing are observed.
+- **The workload can do it to its own lease:** opening denied connections in a loop while the log was held for 12 s, it lived 8.8 s too long (2 of 2; 0.1 s when quiet).
+- Other places with the same problem, which the record does not name:
+
+| Place | Shown |
+|---|---|
+| Hashing `inputs` at admission (`exec::admit`) | 4 requests with 400 MB: 9.8 s. **3 requests: 7.8 and 8.7 s**, below the number of threads. 2: 0.2 s. 1: 0.1 to 0.2 s (4 runs). No fault |
+| Proxy decision rows (`pipeline.rs`, `l7_pipeline.rs`, `mcp/relay.rs`) | As above, for `pipeline.rs`. The other two by reading |
+| `audit.verify`, `audit.query` in the daemon (`server.rs`, `one_shot`): they hold the recorder's lock while they read | Plausible, reading only |
+| Removing 60,000 files at the end of a session | Tried, no overrun |
+
+- Why it matters: a repair that moves only hashing and operator requests off these threads leaves the easiest case.
+- Reproduce: `t7a.py repair 4 400`, `t7d.py repair proxy 1`, `t7d16.py repair proxy 1`, `t7d.py repair inputs 3`, `self.py repair connects`.
+
+**R4. A caller that dies while its attempt starts leaves a session that never ends. Medium. Confirmed.**
+- Found: `server.rs`, `session()`: after `daemon.start()` the answer is written with `write_all(..).await?`. If the caller is gone, the error returns and `Running` is dropped without
+  `finish`.
+- Real program: `broker exec` killed with SIGKILL while its `session.ready` row waits. The workload stops. The log has `session.start` and `session.ready` and **no `session.stop`, ever**.
+  `broker daemon status` still counts 1 session, `broker daemon stop` refuses ("sessions are running"), and the daemon outlives its idle limit. Control, killed while running: stop row, 0 sessions.
+  3 of 3 runs (the idle limit and the control: 1 run). At `b5bd38c`, 1 run, the row is missing and the session is counted too.
+- I widened the window by holding the log. A start that waits up to 30 s for a superseded attempt should have it without a fault (plausible).
+- ADR-076 says that a missing stop row means a crash or a row that could not be written. Here it is neither. On macOS, where nothing kills the sandbox with its launcher, the
+  workload may run on unwatched (plausible, not tried).
+- The model does not have a caller that dies. Reproduce: `clidies.py repair starting`.
+
+**R5. A checker correction excuses more than its reason covers. Low. Confirmed.**
+- Claim: a success is not judged by a revocation that comes back with the clock once the result is settled, "nobody looks again" (`check.rs`, `ran_out_before`).
+- Found: the repaired daemon does look again, in `Decide`, after the outputs are read. The rule starts at the first `Settled` note, so the time of hashing is excused.
+- Test: I broke the model so that this last look asks only the watch. 1,400,000 schedules (700,000 of the author's, 700,000 of mine): the committed `b2` reports 8, one that starts
+  the excuse at the last look reports 54. The unbroken model passes `b1`, `b2` and `b16` either way, so **no failure of the repair was hidden** there.
+- The other two corrections (grants to one of two attempts of a name; a start that freed a lock) look right. They were committed together with the second model (`a7e10de`), so the
+  history does not show what the checker said before.
+
+**R6. What the four million schedules never contain. Medium for the sentence "no promise was broken". Confirmed by reading `drawn()` and counting.**
+- Not drawn: a second host, `hand_over`, macOS, a policy change, a lost answer, a paused daemon, a slow ready row (disclosed), a caller that dies, MCP servers.
+- Fences always rise with the order of the commands, and a run is all fenced or all unfenced. So the half of `b5` about an older fence after a newer one has almost nothing to judge.
+- In seeds 0 to 699,999 `b11` looked at nothing, and only 10,413 runs (1.5 %) wrote a grant row.
+- My wider generator (mixed and falling fences, more and longer faults, more jitter) broke none of the committed invariants in 700,000 schedules (`out/log/counts700k.log`). So the gaps hid nothing that the model can show.
+
+**R7. Two approvals nobody has decided about. Low, a question. Confirmed.** At `5b294e4` an approval is also granted to an attempt whose fence is superseded or whose lease has lapsed, while its
+outputs are hashed (`aprf.py repair fence`, `aprf.py repair lease`, 1 run each). I found no document that forbids it. No check covers it.
+
+**R8. "The model found a and c first" is too strong for a. Low. Confirmed by reading.** The scenario `untried-daemon-stands-still` pauses the whole daemon as an input. Each command is its own task in the model, so
+it cannot show that hashing or a row stops the others. It predicts the result of a stop, not T7's cause. For c and T6 the order "model first" is the author's word: scenario and result came in one
+commit or minutes apart.
+
+**R9. The trials behind both records cannot be checked. Low, and the records say so.** Scripts and logs are not committed. The 71 "predictions" of `exp-0080` are outputs of the model, and the expected
+answers for the repaired model were written after its trials. They are not predictions in the sense of ADR-0070, S3. That is fair at this stage; the word may mislead later.
+
+## Checked and sound
+
+| What I tried | Result |
+|---|---|
+| T6 on `b5bd38c`, 150 MB, revoked 0.5 s after the last command | `revoke` exit 0, then `succeeded` with its output 3.4 to 3.9 s later: 3 of 3. Row order: revoked, stop |
+| T6 on `5b294e4` | `cancelled/revoked`, no outputs: 3 of 3; with `--ttl 1`: 2 of 2 |
+| T1, T2, T3, T4, T5 on both builds, faults by a blocked file, a SQL trigger and SIGKILL (`t1234.py`) | As the records say on both, 1 run each |
+| T7a | 4 attempts: 7.6 s (repaired), 9.0 s (before). 3 attempts: 0.1 s |
+| T7b | 4 revocations: 2.5 s, 2 of 2, for as long as I held the log. 1 or 2: 0.0 to 0.1 s, 7 of 7 |
+| T7c | 1.9, 2.2, 2.4 s; log free 0.1 s. Before: 1.6 s |
+| T8 | `broker doctor`: "revocations: 0 in force" while the daemon refuses the attempt. At `b5bd38c` doctor says the same, but there nothing is enforced |
+| Does an answer to a caller that does not read hold the gate? | By reading: no, it does not wait |
+| Model tests (`cargo test --release --lib sandbox`) | 23 passed |
+| 800,000 new seeds from 4,000,000 with the committed generator and checker | no violation |
+| All 71 predictions made again from the scenarios | byte for byte the same; one outcome in each of the 71 rows |
+| `verify-evidence` | 41 + 80 manifests, all pass |
+| Negative controls | Each reporting place has one, and each of the seven repairs, when removed, is noticed |
+| Is simulation sold as evidence about the program, or search as proof? | No. Both records keep them apart and say so |
+
+T1 to T4 and T6 contradict Sandbox's own documents, so "defect" is the right word. T5 is rightly called documented behaviour.
+
+## Not checked
+
+- **Release builds**, so the release rows of T7 are unconfirmed. The frozen daemon in R3 does not depend on hashing speed.
+- **macOS**, KVM, copied workspaces, power loss, two real hosts.
+- **The four million seeds themselves.** I ran 0 to 699,999 (in my copy) and 4,000,000 to 4,799,999.
+- **Sandbox's own suite** ("692 passed, 4 failed").
+- A commit that fails and still reaches the disk (a limit that ADR-076 names), and a renewal row that lands after the attempt's stop row.
+- Whether a process can leave the sandbox: out of scope.
+- R1 and R7 rest on one run per case. They follow from the code, not from timing luck.
+
+All daemons I started are stopped. No tracked file in the three repositories changed.

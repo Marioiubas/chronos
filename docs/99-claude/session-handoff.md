@@ -12,7 +12,10 @@ tags: [chronos]
 ## Latest (2026-12-24, Sandbox's repair tested on Linux)
 
 - **Reviews:** an AI agent that wrote neither side is enough, in all repositories ([ADR-0071](../05-decisions/0071-ai-review-counts.md)). Never record it as a human review, and do not
-  touch AegisQ's ledger. The open reviews below can be done that way.
+  touch AegisQ's ledger.
+- **All three campaigns are reviewed:** [CodeProof](../06-experiments/ai-review-codeproof-log.md), [ComputeMesh](../06-experiments/ai-review-computemesh-services.md) and
+  [Sandbox](../06-experiments/ai-review-sandbox-authority.md) (private). All stand with corrections. Open: posting CodeProof's corrections on codeproof#63 (the owner decides), and the
+  [follow-up](../06-experiments/sandbox-authority-followup.md) with T5 and T7 to T11, which the owner pastes into the Sandbox session.
 - **The repair** `5b294e4` (branch `audit-agreement`, on the owner's Mac, not published) holds for T1 to T4 and T6
   ([EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md)). **Do not push that branch**: the owner publishes it
   after T5, T7 and T8 are repaired and tested on Linux.
