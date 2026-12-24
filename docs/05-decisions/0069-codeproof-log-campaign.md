@@ -220,7 +220,13 @@ independent review. It checked the findings against rc.7 (`b8917d5`), where `tra
   Both logs were `VALID` afterwards and accepted appends.
 - **It advises** to correct CodeProof's documents in rc.7 and to fix 1 to 4 in the next candidate, before 1.0, with the regression tests in the same change. So Chronos opens no
   draft with failing tests. The scenarios of the harness then check the fix from outside.
-- **The owner has not decided.** Until then the corpus stays as it is.
+
+**The owner's decision, 2026-12-24:** CodeProof fixes causes 1 to 4 in rc.8 and corrects only its documents in rc.7. The CodeProof session has been told.
+
+- **Causes 3 and 4 will join the corpus with the next model, not now.** An entry's check has to be an invariant. `l3` and `l7b` are hypotheses under the name
+  `codeproof-log-1.0.0-rc.5`, and what that name means is fixed. The model of the fixed version can make them invariants.
+- **The next campaign waits for the fix.** It needs the fixed commit, a new model name, an adapted harness if the order of file operations changes, and a new
+  campaign file before its runs.
 
 ## Alternatives
 

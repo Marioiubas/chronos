@@ -27,8 +27,8 @@ tags: [chronos]
 - **L5 is done** ([EXP-0078](../06-experiments/EXP-0078-codeproof-log-triage.md)): five causes, corpus entries `CPL-1` and `CPL-2`, minimal scenarios in
   `rust/scenarios/codeproof-minimal/`. The predictions in `data/exp-0078/predictions/` are fixed too. An agent's own triage is never acceptance.
 - **The [report to the maintainer](../06-experiments/codeproof-log-report.md) is [posted on codeproof#63](https://github.com/Marioiubas/codeproof/pull/63#issuecomment-8028481669).** The CodeProof session has given
-  advice (ADR-0069, L5); the owner has not decided. Do not open a draft with failing tests: they come with the fix.
-- **Next, only on the owner's word:** the owner's decision on the causes, then a campaign on CodeProof's fix once there is one, or the next campaign's ADR.
+  advice, and the owner decided: causes 1 to 4 are fixed in rc.8 (ADR-0069, L5). Do not open a draft with failing tests: they come with the fix.
+- **Next, only on the owner's word:** a campaign on CodeProof's fix once rc.8 has it, or the next campaign's ADR.
 
 ## Earlier (2026-12-23, ADR-0066 accepted, P1 to P6 done)
 
