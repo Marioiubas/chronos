@@ -1,0 +1,146 @@
+# Review of the ComputeMesh 1.3.0 services campaign (EXP-0068, EXP-0069)
+
+Reviewed by an AI agent that wrote neither side.
+
+**Read:** Chronos at `fccae74` (service model, checks, `differential`, campaign file, the 23 scenarios, predictions, all
+460 observations, EXP-0068, -0069, -0070, ADR-0063 to -0068 in the parts that concern 1.3.0, corpus); ComputeMesh at `95f7339`
+(scheduler, persister, service loop, the relevant parts of the coordinator, `failure-semantics.md`, `services.md`); the harness
+at `4aeee34` (`src/` identical to `95f7339`). Code and raw data were read before the author's conclusions.
+
+**Built and run here, on Linux as root:** Chronos; ComputeMesh 1.3.0 from source (not the released binary: fetching it needs
+GitHub, which my rules forbid); a copy of ComputeMesh with 11 switchable faults.
+
+## Verdict
+
+The main conclusions stand, with corrections. The numbers (460 runs, 0 discrepancies, equal verdicts on both hosts) are exact, and
+finding C1-1 is real: I reproduced it. The idea that each check would notice a violation does **not** hold: several real
+violations that I put into ComputeMesh were reported as "agree", or as a run with no result.
+
+## Findings
+
+### R1. A real violation can end as "inconclusive", with 0 discrepancies (medium, confirmed)
+- **Claim:** the harness calls a run inconclusive when it "missed its moment", and `compare` would show a violation as a discrepancy.
+- **Found:** some guards that lead to "inconclusive" are the violation itself. `settle_status` (`harness.py` 1387-1394)
+  then deletes outcome, properties and measurements.
+  - `service_commit_fails` (1178) and `replica_unhealthy_commit_held`: "a replica was started although its start record had not
+    committed". That is the opposite of the documented CM13-04 rule.
+  - `service_coordinator_kill_before_commit` (1106): the start was sent before its commit.
+  - `settle()` (882-893): the replicas do not come back within 60 s. `wait_killed()` (747-757): the health kill never comes.
+- **Shown with faulty builds:**
+
+| Fault put into ComputeMesh | Scenario | Harness result |
+|---|---|---|
+| starts replicas although their start record failed | `service-commit-fails` | inconclusive, no result |
+| sends the start before the commit | `service-coordinator-kill-before-commit` | inconclusive, no result |
+| the same | `service-replica-exit` | success, all pass |
+| never restarts a replica that exited | `service-replica-exit` | the s1 judge **found** the failure; it was then dropped. `compare`: 24 not_observable, 0 discrepancy, exit 0 |
+
+- **Limits of this finding:** the dropped verdicts stay in `volatile.seen`, the CI step fails on a status other than `success`
+  (workflow line 109), and `campaign` lists such runs. No campaign run was inconclusive, so no published number changes.
+- **Suggestion:** give these guards a check of their own that fails.
+
+### R2. s3 does not test an endpoint, and s5 misses two kinds of wrong health behaviour (medium, confirmed)
+- **s3** (`judges.py`, `s3`) compares the `endpoints` list with the per-replica endpoints of the same `cmesh job` answer. The harness
+  never connects to one. "s3, only ready endpoints: 230 pass" therefore means "the view agrees with itself".
+- **s5** checks the time of a kill with a margin of 2.5 s (2.5 probe intervals), and never asks that a failing replica is shown `unhealthy`.
+  `services.md` line 78 says that it is, and that it leaves the endpoints then.
+
+| Fault put into ComputeMesh | Scenario | Harness and `compare` |
+|---|---|---|
+| every endpoint has a wrong port | `service-replica-exit` | all pass, 17 agree, 0 discrepancy |
+| kill after 4 failures, not 3 | `replica-unhealthy` | s5 pass, 19 agree, 0 discrepancy |
+| `unhealthy` is never reported (0 samples show it; 8 do without the fault) | `replica-unhealthy` | s5 and s3 pass, 19 agree, 0 discrepancy |
+
+- One run each. EXP-0069 should say what s3 and s5 can see. EXP-0069's "24 of 24 deliberate faults in the judges were caught" is
+  about the judges' code; it says nothing about faults in ComputeMesh.
+
+### R3. Health kills happened in four scenarios, not three (low, confirmed)
+- **Claim** (EXP-0069, limits): "Real health kills happened in three scenarios only, with an exec or tcp check. The other s5 passes are
+  runs in which nothing should be killed and nothing was."
+- **Found:** `replica-stale-report` is an s5 pass, and in all 20 runs its processes ended nine times while their check failed (11 starts, 2 still
+  running; see `volatile.replica_processes` and `fails`). Eight of the nine overlap the partition window and one does not. EXP-0069 itself says
+  elsewhere that this scenario has health kills that are not counted.
+- "or tcp" is wrong too: s5 is judged only for the exec check (`harness.py` 1311). All 160 tcp or check-less runs are `not_observable`.
+
+### R4. "4,090 agree" counts the same facts several times (low, confirmed)
+- 2,830 of the 4,090 are measurements. `runs_started`, `replica_starts` and `replica_runs` are all `len(procs)`; `service_restarts` and
+  `reported_restarts` are the same field; `services` is the constant 1; `reruns` is starts minus `tasks_run` (`harness.py`, `meas`).
+  That is 1,150 verdicts per host that cannot disagree on their own. Also, a failing i7 always fails s6 as well.
+- Checks give 1,030 agreements per host and outcomes 230. These are the numbers to quote.
+- 14 of the 23 properties are `not_observable` in every run: s4, `exit-code`, h1, h2 and i1 to i11 without i7. EXP-0069 names only s4.
+
+### R5. What stands behind the clean result is ten repeats of 23 schedules, most of them seen before (low, confirmed)
+- Within a host, all ten runs of a scenario have the same outcome, properties and measurements. So 460 runs are 23 results on two hosts.
+- 19 of the 23 predictions equal those of EXP-0067, for scenarios whose real runs on earlier candidates were already known. `src/` changed by few lines
+  since rc.9. Only four scenarios are new. EXP-0068 and ADR-0065 say so; EXP-0069, which carries the headline, does not.
+
+### R6. The s2 judge is wrong after a stable run (low, confirmed on a hand-made record; no campaign run reaches it)
+- `judges.py`, `s2`: a run of 60 s or more sets `streak = 1`, so the next quick exit is expected to wait 2 s. ComputeMesh waits 1 s
+  (`scheduler.rs` 1555-1561: the streak becomes 0, then 1, and the wait uses streak - 1). Chronos's checker agrees with ComputeMesh.
+- A correct program would fail: runs 0-61 s, 62-62.5 s and a start at 63.5 s give "before its backoff of 2000 ms". No restart in
+  the 460 runs follows a stable run, so no verdict is affected. The judge's own test covers only the first restart after a stable run.
+
+### R7. C1-1 needs its conditions in the title and the corpus (low, confirmed)
+- The document is wrong only if the replica's end is saved after storage recovers and before the restart (`persist.rs` `task_op` stores
+  `Cancelled`; the job's mark is lost). If not, the document is right (from reading, not run). EXP-0069 gives the condition in its text. The corpus title,
+  "still takes effect for good after a restart", does not.
+- `rust/corpus/C1-1.json` still says that the upstream tests "are in a draft pull request and fail on purpose". EXP-0069 says since `70bf529` that
+  the code is fixed on `main` and the tests pass. That commit did not update the corpus.
+- The corpus also says that nothing shows s1 can pass on this scenario. I ran that control: with the trial change, s1 passes and the service comes back.
+  The same run **fails `s3c`**: 2 starts, `restarts` 0. So the trial change breaks the documented restart bound. EXP-0069 says it was
+  never run against the full suite and is no proposed fix; this is a concrete reason. (EXP-0069 says the real fix counts that restart. I did not see it.)
+
+### R8. Some statements cannot be checked from the repository (low, confirmed)
+- Only the harness's verdicts and `volatile` are committed, not `record.json` with the samples. s1, s3, s5 and s6 cannot be judged again, and "judging
+  them again gave the same statuses" cannot be verified. The Linux bundles expire on 2027-03-22, and the macOS ones are on one computer.
+- "The 220 restarts judged per host": the committed process times give 240 with a known backoff. 220 is what remains without the 20 of `service-commit-fails`,
+  and the 40 retried starts of `service-start-fails` are not mentioned. The range given (25 ms before to 3.7 s after) is right for all 240.
+
+### R9. Small harness errors without effect (low)
+- After a coordinator restart, `volatile.dispatches[].worker` names the wrong worker, because names follow the first join order: 35
+  dispatches in two scenarios have `worker` different from `started_on` (confirmed). No scenario combines this with a worker loss, so nothing depends on it.
+- h3 passes if the epoch rises and the final view has as many replica rows as asked (`harness.py` 1333-1336). A service that was still known but had lost its
+  state would pass (plausible). The other checks may see that.
+
+## Checked and sound
+
+- **The counts.** From the 460 files: 230 per host, ten per scenario, all `success`, one harness revision, one binary per host. `chronos campaign` gives
+  8,350 verdicts per host: 4,090 agree, 30 reproduced, 0 discrepancy, 3,380 not observable, 850 not exercised. The tables of checks, starts and restarts
+  in EXP-0069 match. The verdict rows of the two hosts are identical, observed values included.
+- **Predictions came first.** Committed 2026-12-22 17:15 UTC (`a639622`); harness 18:36 to 19:00; first run written 19:00:43. The data did not change afterwards.
+  `cargo test --test v1_3_0_predictions`: 3 of 3. Four predictions made again are byte for byte the same.
+- **The model against the source.** I compared scheduling, completion, backoff, cancel, worker loss, restore, held starts, unstarted dispatches, and the group commit
+  with its two 5 s waits. I found no difference that matters for these scenarios.
+- **The `i7` and `s5` corrections (ADR-0067, -0068)** change none of the 23 predictions (a test shows it).
+- **C1-1.** Source and document disagree as described (`coordinator.rs` 2104, `persist.rs` 141-150, `failure-semantics.md` 263-265). Two runs of my build gave it both
+  times: the stop answered as not saved, `1:C` after the restart, s1 fail. Calling it a disagreement of code and document (kind 4) is right.
+- **Reruns with my build, against the committed observations:** `service-stop-not-saved` (2 runs), `service-stop-while-held`, `service-replica-exit`,
+  `service-coordinator-kill-before-start`, `service-worker-kill`, `service-commit-fails`: the same outcome, properties and measurements in all seven runs.
+- **Checks that do notice faults.** With faulty builds, each seen as a discrepancy or a failed check:
+
+| Fault | Noticed by |
+|---|---|
+| kill after the first failure | s5 and 7 measurements |
+| always 1 s of backoff | s2 in `replica-crash-loop` (not in `service-stop-during-backoff`, where the 5.25 s margin hides it) |
+| lost workers and coordinator restarts not counted | `s3c`, in both scenarios tried |
+| a stop does not stop a replica that waits for its restart | s6 and i7 |
+| a replica is never restarted | s1 in `replica-crash` and `replica-crash-loop` (but see R1) |
+
+- The harness's 42 judge tests and 95 ComputeMesh model tests pass (1 ignored). The unchanged code in my faulty build passes the two scenarios tried.
+- **Honest limits already in EXP-0069:** 40% not observable, s4 never seen, a lock is not a broken disk, repeats are not a search, one AI wrote both sides. I found
+  no place where simulated evidence is presented as evidence about the real program.
+
+## Not checked, and why
+
+- **The released binaries, macOS, the CI run and its bundles, the draft pull requests and the fix `c5da8ee`:** all need GitHub or the owner's computer.
+- **`service-start-fails` here:** it cannot run as root. The other 16 scenarios were not rerun with the plain build, for time.
+- **The three C1-1 tests in ComputeMesh:** only their output is in the repository, not their code. The worse forms (some replicas missing, batch
+  tasks) were read in the source and not run.
+- **s4 and the 13 other properties that no run observes.** A fault in the lease fence was built but not run, because the harness cannot see it.
+- **The author's sweep of 85 check places (EXP-0070)** was read, not repeated.
+- **Earlier campaigns,** except where stated.
+
+## To repeat
+
+In `out/`: `agg.py`, `stats.py`, `s2.py`, `s2c.py`, `synth.py` (recounts and hand-made records); `run1.sh SCENARIO RUNS` (my build);
+`mut.sh FAULT:SCENARIO` (faulty build `cm-mut/`, chosen by `CMESH_MUT`); results in `runs/`, `muts/`, `mycmp/`.

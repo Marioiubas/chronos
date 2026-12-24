@@ -18,6 +18,19 @@ source and simulated, happen on the real program?
 
 A counterexample is any `discrepancy` verdict.
 
+## Corrections, 2026-12-24
+
+From the [AI review](ai-review-computemesh-services.md). No run and no verdict changes.
+
+- **The 460 runs are 23 results on two hosts.** All ten runs of a scenario gave the same. Most scenarios had been seen on earlier candidates; four are new
+  ([EXP-0068](EXP-0068-computemesh-1.3.0-predictions.md)).
+- **Of the 4,090 "agree" per host, 1,030 are checks,** 230 are outcomes and 2,830 are measurements, some of them the same fact twice. 14 of the 23 properties are never observable, not only s4.
+- **s3 and s5 see less than their names say.** s3 compares ComputeMesh's own answers and connects to no endpoint. s5 misses a kill that comes one failed check late, and does not ask that a
+  failing replica is shown `unhealthy`.
+- **An inconclusive run can hide a violation.** No run here was inconclusive.
+- **Real health kills happened in four scenarios, all with an exec check:** `replica-stale-report` has nine per run. The sentence below says three, "exec or tcp".
+- **"24 of 24 deliberate faults"** were faults in the judges, not in ComputeMesh.
+
 ## Kinds of result
 
 - **Simulated:** the predictions, and the saved counterexample below.

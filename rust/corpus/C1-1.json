@@ -75,7 +75,7 @@
   ],
   "limitations": [
     "Whether the program or its document should change is for ComputeMesh's maintainer",
-    "The upstream tests are in a draft pull request and fail on purpose",
-    "Without a fixed version, nothing here shows that the check can also pass on this scenario"
+    "It needs the replica's end to be saved after storage recovers and before the restart; otherwise the document should be right (read in the source, not run)",
+    "ComputeMesh changed the code in c5da8ee on main (2026-12-23), with the three tests; it is in no release yet, so no model has the fix and nothing here shows that the check can also pass on this scenario"
   ]
 }
