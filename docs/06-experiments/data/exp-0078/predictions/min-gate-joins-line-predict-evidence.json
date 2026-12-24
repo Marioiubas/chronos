@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "min-gate-joins-line",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "min-gate-joins-line.json",
+      "bytes": 655,
+      "sha256": "036fd29b0d984ce76161f802ec6fc2ae38cb572d117380951ee20c1adb3e7524",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"min-gate-joins-line\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"min-gate-joins-line\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"writers\": 1, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n1\", \"gate\": {\"verdict\": \"accept\", \"key\": \"k1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"kill\", \"node\": \"n1\", \"after\": \"write-entry\"}\n  ],\n  \"description\": \"Known from gate-joins-line in EXP-0077, cut down to what the failure needs. The gate accepts and its decision cannot be read.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "85acad3dcab5f2b46f2d4b6a39623293d9e92acab458b7557eda1f25b7d1e496",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 1000
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "min-gate-joins-line-prediction.json",
+        "kind": "prediction",
+        "sha256": "51e6341186932593c5fffb4a4f18c7347edc3d9ba06b4aa104edeb870eafa393",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "13432625bc3d86f2231410bba7c1023e21e66cec6c5ca4bcd0065d9736615e06",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "103e63155487810ae40feb0cbfd0df8e990c5ed5",
+    "tree": "clean",
+    "sources": "18bd1d4b1f8096eb20458cc2e7b4ef809f2028f620f114b4de4c03cbc6f4e688",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "min-gate-joins-line-prediction.json",
+      "bytes": 3120,
+      "sha256": "51e6341186932593c5fffb4a4f18c7347edc3d9ba06b4aa104edeb870eafa393"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f13d1adf79585396fcc20230b181943dac1b36189b5238cb65e6435dfdf4ba1e",
+    "execution_sha256": "8d6cb8b54f12f0d75bd99ec3b289a72c682abae0df3ad38a0cf6af5864b42938",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

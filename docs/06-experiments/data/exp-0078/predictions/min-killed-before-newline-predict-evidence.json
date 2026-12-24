@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "min-killed-before-newline",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "min-killed-before-newline.json",
+      "bytes": 670,
+      "sha256": "8e15f3e3a519e216b2cbf78155f1cbc2696ff11d5a6090ef23b41c6cd2ffb9ea",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"min-killed-before-newline\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"min-killed-before-newline\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"writers\": 1, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"kill\", \"node\": \"n1\", \"after\": \"write-entry\"}\n  ],\n  \"description\": \"Known from killed-before-newline in EXP-0077, cut down to what the failure needs. The second append reports success on the dead writer's line.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "b3573688bb0c20695f4d545580257321d2f5dfb052b760d2a19a581c857da56a",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 1000
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "min-killed-before-newline-prediction.json",
+        "kind": "prediction",
+        "sha256": "550c65ded97b44daa9ac396bea228d27ed94a447c815b6467f2217d238ea8eab",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "0edb0aea5daccf3ef3cec571905ca6a2173a2ba32c5f0b467fe575939bcc5671",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "103e63155487810ae40feb0cbfd0df8e990c5ed5",
+    "tree": "clean",
+    "sources": "18bd1d4b1f8096eb20458cc2e7b4ef809f2028f620f114b4de4c03cbc6f4e688",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "min-killed-before-newline-prediction.json",
+      "bytes": 3140,
+      "sha256": "550c65ded97b44daa9ac396bea228d27ed94a447c815b6467f2217d238ea8eab"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f13d1adf79585396fcc20230b181943dac1b36189b5238cb65e6435dfdf4ba1e",
+    "execution_sha256": "438f643e267285ca00aee81edeba3100efb0cb82b9d4bd6a2aade39d0c30b361",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

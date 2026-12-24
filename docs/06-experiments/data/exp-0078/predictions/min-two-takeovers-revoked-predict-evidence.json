@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "min-two-takeovers-revoked",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "min-two-takeovers-revoked.json",
+      "bytes": 928,
+      "sha256": "1d89772851113ae397ff0d44541b37348fcd113a60bc5d25357086667d0f6a11",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"min-two-takeovers-revoked\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"min-two-takeovers-revoked\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"writers\": 3, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n2\", \"append\": {\"kind\": \"revocation\", \"key\": \"k1\"}},\n    {\"at\": 300, \"node\": \"n3\", \"append\": {\"kind\": \"approval\", \"key\": \"k1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"write-entry\"},\n    {\"at\": 200, \"kind\": \"pause\", \"node\": \"n2\", \"before\": \"take-over\", \"ticks\": 400},\n    {\"at\": 300, \"kind\": \"pause\", \"node\": \"n3\", \"before\": \"write-entry\", \"ticks\": 800}\n  ],\n  \"description\": \"Known from revoked-two-takeovers in EXP-0077, cut down to what the failure needs. A record relies on a key that was revoked before it.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "0ec05ae74592c7cc2dca34e253e32932d83debe7f2962151e28a9a59e4bd5e53",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 1000
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "min-two-takeovers-revoked-prediction.json",
+        "kind": "prediction",
+        "sha256": "16fa6df10dab8e4a0f58e5bc3d9ce920fa368c89aedaec05a85bab90d7c68ba3",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "693fcc086bf9888e388adb0d1fec3da986832f42ab40a8e34d9839fb79e98a0e",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "103e63155487810ae40feb0cbfd0df8e990c5ed5",
+    "tree": "clean",
+    "sources": "18bd1d4b1f8096eb20458cc2e7b4ef809f2028f620f114b4de4c03cbc6f4e688",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "min-two-takeovers-revoked-prediction.json",
+      "bytes": 3133,
+      "sha256": "16fa6df10dab8e4a0f58e5bc3d9ce920fa368c89aedaec05a85bab90d7c68ba3"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f13d1adf79585396fcc20230b181943dac1b36189b5238cb65e6435dfdf4ba1e",
+    "execution_sha256": "f72661206efa39b14b1c830fe8a0aef8b4887dbd50a5067d4173b5168e7c4b3e",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
