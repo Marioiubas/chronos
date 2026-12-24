@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-untried-revoked-between-row-and-file",
+  "model": "sandbox-authority-b5bd38c",
+  "scenario": "untried-revoked-between-row-and-file",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 30}},
+    {"at": 33, "node": "n1", "revoke": {"attempt": "a1"}}
+  ],
+  "faults": [
+    {"at": 33, "kind": "slow", "node": "n1", "before": "store-book", "ticks": 20}
+  ],
+  "description": "Untried, no fault: the attempt ends between the revocation's row and its file."
+}

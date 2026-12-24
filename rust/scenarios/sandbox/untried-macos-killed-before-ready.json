@@ -1,0 +1,17 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-untried-macos-killed-before-ready",
+  "model": "sandbox-authority-b5bd38c",
+  "scenario": "untried-macos-killed-before-ready",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1, "sandbox": "outlives-daemon"},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 100}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "kill", "node": "n1", "before": "ready-row"}
+  ],
+  "description": "Untried, macOS: the daemon is killed after the sandbox started and before the CLI knows the session."
+}

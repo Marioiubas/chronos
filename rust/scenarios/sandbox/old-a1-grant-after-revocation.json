@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-old-a1-grant-after-revocation",
+  "model": "sandbox-authority-b5bd38c",
+  "scenario": "old-a1-grant-after-revocation",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1, "without": ["grant-recheck"]},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 100}},
+    {"at": 20, "node": "n1", "ask": {"attempt": "a1"}},
+    {"at": 25, "node": "n1", "revoke": {}},
+    {"at": 35, "node": "n1", "grant": {"attempt": "a1"}}
+  ],
+  "faults": [
+    {"at": 24, "kind": "slow", "node": "n1", "before": "supervise", "ticks": 40}
+  ],
+  "description": "chronos#3's A1, with Sandbox's repair taken away: an approval is granted after the workload was revoked."
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-untried-granted-across-revocation",
+  "model": "sandbox-authority-b5bd38c",
+  "scenario": "untried-granted-across-revocation",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 100}},
+    {"at": 20, "node": "n1", "ask": {"attempt": "a1"}},
+    {"at": 25, "node": "n1", "grant": {"attempt": "a1"}},
+    {"at": 26, "node": "n1", "revoke": {}}
+  ],
+  "faults": [
+    {"at": 25, "kind": "slow", "node": "n1", "before": "grant-row", "ticks": 20}
+  ],
+  "description": "Untried: a grant has passed its checks when the workload is revoked, and its row comes after."
+}

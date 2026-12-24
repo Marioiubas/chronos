@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-control-policy",
+  "model": "sandbox-authority-b5bd38c",
+  "scenario": "control-policy",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 100}},
+    {"at": 12, "node": "n1", "policy": {"version": 2}},
+    {"at": 40, "node": "n1", "start": {"attempt": "a2", "work": 100}},
+    {"at": 60, "node": "n1", "start": {"attempt": "a3", "policy": 2, "work": 100}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "slow", "node": "n1", "before": "start-row", "ticks": 20}
+  ],
+  "description": "No fault, one slow step: the host's policy changes while an attempt starts, and a request for the old one is refused."
+}

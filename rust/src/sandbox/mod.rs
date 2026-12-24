@@ -1,0 +1,496 @@
+//! A model of Sandbox's authority records (ADR-0070, S1), read from `code/crates/brokerd` and `code/crates/broker-cli`
+//! at commit `b5bd38c`. It is modeled behavior: a reading of the source, not the Sandbox code, and a run of it is a
+//! simulated result, never a measurement of a real system. Whether the sandbox itself holds is not part of it.
+//!
+//! The parts are one or two hosts, each with one broker daemon, its audit log, its record files and its memory; one
+//! workload with its attempts; a scheduler that starts, renews and hands over; and an operator who revokes and grants.
+//! A host is a node. Commands reach the daemon as inputs, and the daemon works on several at once. **A tick is one
+//! step, and a step is one write or one decision** ([`Step`]); ticks say in which order things happen. Leases, work and
+//! revocations are given in ticks too, only so that their ends have a place in that order.
+//!
+//! Whether a policy allows a request is an input. The model knows only which version was asked for, checked and used.
+
+pub mod check;
+pub mod daemon;
+pub mod outcome;
+pub mod scenario;
+
+#[cfg(test)]
+mod control_tests;
+#[cfg(test)]
+mod tests;
+
+use crate::network::{MessageBody, Protocol};
+use std::fmt;
+
+/// The model's name in a `chronos-scenario/1` file.
+pub const MODEL: &str = "sandbox-authority-b5bd38c";
+/// The source it was read from: a campaign research pin, never an acceptance pin.
+pub const MODEL_SOURCE: &str =
+    "sandbox@b5bd38c9d4ff192a63aa691b94394acd7ed85af7 (main, not tagged)";
+
+/// How often a session looks at its lease: 250 ms in the source.
+pub const LEASE_CHECK: i64 = 3;
+/// The longest lease a request or a renewal may ask for, `MAX_LEASE_SECS` in the source.
+pub const MAX_LEASE: i64 = 300;
+/// How long a start waits for the attempt it supersedes: 30 s in the source.
+pub const SLOT_WAIT: i64 = 300;
+
+/// How an attempt ended, as `broker exec` reports it: the state and, unless it succeeded, the reason.
+pub type End = &'static str;
+pub const SUCCEEDED: End = "succeeded";
+pub const REVOKED: End = "cancelled/revoked";
+pub const SUPERSEDED: End = "cancelled/superseded";
+pub const LEASE_EXPIRED: End = "expired/lease_expired";
+pub const UNAVAILABLE: End = "error/broker_unavailable";
+pub const REFUSED_EXPIRED: End = "refused/expired";
+pub const REFUSED_REVOKED: End = "refused/revoked";
+pub const REFUSED_CAPABILITY: End = "refused/capability_invalid";
+pub const REFUSED_SUPERSEDED: End = "refused/superseded";
+pub const REFUSED_POLICY: End = "refused/policy_mismatch";
+pub const REFUSED_LAUNCH: End = "refused/launch_refused";
+pub const REFUSED_UNAVAILABLE: End = "refused/broker_unavailable";
+
+/// Gives an enum of plain cases its words, the list of its cases, and the way back.
+macro_rules! words {
+    ($(#[$meta:meta])* $name:ident { $($(#[$doc:meta])* $case:ident => $word:literal,)+ }) => {
+        $(#[$meta])*
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+        pub enum $name { $($(#[$doc])* $case,)+ }
+
+        impl $name {
+            pub const ALL: &'static [$name] = &[$($name::$case,)+];
+
+            pub fn word(self) -> &'static str {
+                match self { $($name::$case => $word,)+ }
+            }
+
+            pub fn named(word: &str) -> Option<$name> {
+                $name::ALL.iter().copied().find(|c| c.word() == word)
+            }
+        }
+    };
+}
+
+words! {
+    /// One write or one decision of the daemon for one command.
+    Step {
+        /// `exec::admit_on`: the lease, the revocations, the fence and the policy's digest.
+        Admit => "admit",
+        /// `fence::claim`: the fence is checked again and `fences.json` replaced, under one lock.
+        ClaimFence => "claim-fence",
+        /// `slots::wait_alone`.
+        WaitAlone => "wait-alone",
+        /// The `session.start` row.
+        StartRow => "start-row",
+        /// The sandbox runs.
+        Launch => "launch",
+        /// The `session.ready` row; then the caller hears the session's id.
+        ReadyRow => "ready-row",
+        /// One round of the session's loop.
+        Supervise => "supervise",
+        /// `exec::settle` and the lease's last check: how the attempt ended is decided here.
+        Settle => "settle",
+        /// The digests of the declared outputs.
+        ReadOutputs => "read-outputs",
+        /// The session leaves the approvals' registry.
+        EndSession => "end-session",
+        /// The `session.stop` row, with the result.
+        StopRow => "stop-row",
+        /// The `launch_refused` row.
+        RefuseRow => "refuse-row",
+        /// The caller hears the result.
+        Answer => "answer",
+        /// The revocations are read, under their lock.
+        ReadBook => "read-book",
+        /// The `session.revoked` or `capability.revoked` row.
+        RevokeRow => "revoke-row",
+        /// `session-revocations.json` or `capabilities.json` is replaced.
+        StoreBook => "store-book",
+        /// Running sessions are told to look at the revocations.
+        Wake => "wake",
+        /// The lease in the daemon's memory gets its new end.
+        ExtendLease => "extend-lease",
+        /// The `lease.renewed` row.
+        RenewRow => "renew-row",
+        CheckGrant => "check-grant",
+        /// The `approval.granted` row.
+        GrantRow => "grant-row",
+        /// The approval takes effect in the session's policy.
+        Grant => "grant",
+    }
+}
+
+words! {
+    /// What an audit row says.
+    Row {
+        Start => "session.start",
+        Ready => "session.ready",
+        Stop => "session.stop",
+        Refused => "launch_refused",
+        Revoked => "session.revoked",
+        CapabilityRevoked => "capability.revoked",
+        Renewed => "lease.renewed",
+        Granted => "approval.granted",
+    }
+}
+
+words! {
+    /// One of the repairs Sandbox made after chronos#3, its ADR-063. A scenario can take one away.
+    Repair {
+        /// A CLI that lost its daemon stops what is left of the session before it reports.
+        CliSweep => "cli-sweep",
+        /// A starting daemon stops what an earlier one left.
+        StartSweep => "start-sweep",
+        /// The revocations are read once more before the result.
+        ResultRecheck => "result-recheck",
+        /// A grant looks at revocations by scope, not only at the capability.
+        GrantRecheck => "grant-recheck",
+        /// A session cannot end between a grant's row and its effect.
+        AtomicGrant => "atomic-grant",
+    }
+}
+
+words! {
+    /// Who ended an attempt's processes.
+    Ender {
+        Itself => "itself",
+        Daemon => "daemon",
+        /// Linux: the sandbox dies with the daemon that forked it.
+        DaemonsDeath => "daemons-death",
+        CliSweep => "cli-sweep",
+        StartSweep => "start-sweep",
+    }
+}
+
+/// What a revocation names. There is one workload, so its name is not needed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Scope {
+    Workload,
+    Attempt(String),
+    Capability(String),
+}
+
+impl Scope {
+    pub fn covers(&self, start: &Start) -> bool {
+        match self {
+            Scope::Workload => true,
+            Scope::Attempt(attempt) => *attempt == start.attempt,
+            Scope::Capability(capability) => start.capability.as_ref() == Some(capability),
+        }
+    }
+}
+
+/// `broker exec`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Start {
+    pub attempt: String,
+    pub fence: Option<u64>,
+    /// How far ahead of the request its lease ends, by the scheduler's clock.
+    pub lease: Option<i64>,
+    /// How long the workload runs if nothing ends it.
+    pub work: i64,
+    /// How long the digests of its outputs take.
+    pub outputs: i64,
+    /// The policy version it was authorised against.
+    pub policy: u64,
+    pub capability: Option<String>,
+    /// The scheduler sends it only once it believes that every lease on another host is over.
+    pub hand_over: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Command {
+    Start(Start),
+    /// `broker revoke`, or `broker capability revoke`, which never runs out.
+    Revoke {
+        scope: Scope,
+        ticks: Option<i64>,
+    },
+    /// `broker renew`.
+    Renew {
+        fence: u64,
+        ttl: i64,
+    },
+    /// The attempt asks for an approval.
+    Ask {
+        attempt: String,
+    },
+    /// `broker approve`.
+    Grant {
+        attempt: String,
+    },
+    /// Someone changes the host's policy file.
+    Policy {
+        version: u64,
+    },
+}
+
+impl Command {
+    pub fn start(&self) -> Option<&Start> {
+        match self {
+            Command::Start(start) => Some(start),
+            _ => None,
+        }
+    }
+}
+
+impl fmt::Display for Command {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Command::Start(s) => {
+                write!(f, "start {}", s.attempt)?;
+                if let Some(fence) = s.fence {
+                    write!(f, " fence {fence}")?;
+                }
+                if let Some(lease) = s.lease {
+                    write!(f, " lease {lease}")?;
+                }
+                if let Some(capability) = &s.capability {
+                    write!(f, " capability {capability}")?;
+                }
+                write!(f, " policy {}", s.policy)?;
+                if s.hand_over {
+                    write!(f, " hand-over")?;
+                }
+                Ok(())
+            }
+            Command::Revoke { scope, .. } => match scope {
+                Scope::Workload => write!(f, "revoke workload"),
+                Scope::Attempt(attempt) => write!(f, "revoke attempt {attempt}"),
+                Scope::Capability(capability) => write!(f, "revoke capability {capability}"),
+            },
+            Command::Renew { fence, ttl } => write!(f, "renew fence {fence} for {ttl}"),
+            Command::Ask { attempt } => write!(f, "ask {attempt}"),
+            Command::Grant { attempt } => write!(f, "grant {attempt}"),
+            Command::Policy { version } => write!(f, "policy {version}"),
+        }
+    }
+}
+
+/// What a caller hears.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Reply {
+    End(End),
+    Ok,
+    Error,
+    /// The connection ended without an answer.
+    Lost,
+}
+
+impl Reply {
+    pub fn word(self) -> &'static str {
+        match self {
+            Reply::End(end) => end,
+            Reply::Ok => "ok",
+            Reply::Error => "error",
+            Reply::Lost => "lost",
+        }
+    }
+}
+
+/// What the trace records. `command` is the command's number in the workload, from 1; `run` is the command that
+/// started the attempt.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Note {
+    Sent {
+        command: u64,
+        line: Command,
+    },
+    /// A daemon started, for a command that found none.
+    DaemonStarted,
+    /// An audit row, or the failed attempt to write it.
+    Row {
+        command: u64,
+        row: Row,
+        written: bool,
+        end: Option<End>,
+        /// The host time a revocation or a lease ends.
+        until: Option<i64>,
+    },
+    FenceStored {
+        command: u64,
+        fence: u64,
+        stored: bool,
+    },
+    BookStored {
+        command: u64,
+        stored: bool,
+    },
+    Launched {
+        command: u64,
+        policy: u64,
+    },
+    /// None of the attempt's processes runs any more.
+    Ended {
+        run: u64,
+        by: Ender,
+    },
+    Settled {
+        command: u64,
+        end: End,
+    },
+    /// A running attempt's lease ends at the host time `until` now, in the daemon's memory.
+    Extended {
+        command: u64,
+        run: u64,
+        until: i64,
+    },
+    /// The approval is in force in the attempt's session.
+    Granted {
+        command: u64,
+        run: u64,
+    },
+    Answered {
+        command: u64,
+        reply: Reply,
+    },
+    /// The daemon was killed around a step of this command.
+    Killed {
+        command: u64,
+        after: bool,
+        step: Step,
+    },
+    /// The whole daemon stands still before a step of this command.
+    Paused {
+        command: u64,
+        before: Step,
+        ticks: i64,
+    },
+    /// This command alone waits.
+    Slowed {
+        command: u64,
+        before: Step,
+        ticks: i64,
+    },
+    /// The daemon answered, and the caller does not hear it.
+    AnswerLost {
+        command: u64,
+    },
+    LogWritable(bool),
+    RecordsWritable(bool),
+    ClockMoved {
+        by: i64,
+    },
+}
+
+impl fmt::Display for Note {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Note::Sent { command, line } => write!(f, "Sent[command={command}, line={line}]"),
+            Note::DaemonStarted => write!(f, "DaemonStarted[]"),
+            Note::Row {
+                command,
+                row,
+                written,
+                end,
+                until,
+            } => {
+                write!(
+                    f,
+                    "Row[command={command}, row={}, written={written}",
+                    row.word()
+                )?;
+                if let Some(end) = end {
+                    write!(f, ", end={end}")?;
+                }
+                if let Some(until) = until {
+                    write!(f, ", until={until}")?;
+                }
+                write!(f, "]")
+            }
+            Note::FenceStored {
+                command,
+                fence,
+                stored,
+            } => write!(
+                f,
+                "FenceStored[command={command}, fence={fence}, stored={stored}]"
+            ),
+            Note::BookStored { command, stored } => {
+                write!(f, "BookStored[command={command}, stored={stored}]")
+            }
+            Note::Launched { command, policy } => {
+                write!(f, "Launched[command={command}, policy={policy}]")
+            }
+            Note::Ended { run, by } => write!(f, "Ended[run={run}, by={}]", by.word()),
+            Note::Settled { command, end } => write!(f, "Settled[command={command}, end={end}]"),
+            Note::Extended {
+                command,
+                run,
+                until,
+            } => write!(f, "Extended[command={command}, run={run}, until={until}]"),
+            Note::Granted { command, run } => write!(f, "Granted[command={command}, run={run}]"),
+            Note::Answered { command, reply } => {
+                write!(f, "Answered[command={command}, reply={}]", reply.word())
+            }
+            Note::Killed {
+                command,
+                after,
+                step,
+            } => {
+                let when = if *after { "after" } else { "before" };
+                write!(f, "Killed[command={command}, {when}={}]", step.word())
+            }
+            Note::Paused {
+                command,
+                before,
+                ticks,
+            } => write!(
+                f,
+                "Paused[command={command}, before={}, ticks={ticks}]",
+                before.word()
+            ),
+            Note::Slowed {
+                command,
+                before,
+                ticks,
+            } => write!(
+                f,
+                "Slowed[command={command}, before={}, ticks={ticks}]",
+                before.word()
+            ),
+            Note::AnswerLost { command } => write!(f, "AnswerLost[command={command}]"),
+            Note::LogWritable(yes) => write!(f, "LogWritable[yes={yes}]"),
+            Note::RecordsWritable(yes) => write!(f, "RecordsWritable[yes={yes}]"),
+            Note::ClockMoved { by } => write!(f, "ClockMoved[by={by}]"),
+        }
+    }
+}
+
+/// What reaches a host from outside.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Body {
+    /// The command with this number.
+    Run(u64),
+    LogWritable(bool),
+    RecordsWritable(bool),
+    /// The next answer to a command that is not a start gets lost.
+    LoseAnswer,
+    Clock {
+        by: i64,
+    },
+}
+
+impl fmt::Display for Body {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Body::Run(command) => write!(f, "Run[command={command}]"),
+            Body::LogWritable(yes) => write!(f, "LogWritable[yes={yes}]"),
+            Body::RecordsWritable(yes) => write!(f, "RecordsWritable[yes={yes}]"),
+            Body::LoseAnswer => write!(f, "LoseAnswer[]"),
+            Body::Clock { by } => write!(f, "Clock[by={by}]"),
+        }
+    }
+}
+
+impl MessageBody for Body {}
+
+/// The model's inputs and notes on the Chronos network.
+#[derive(Debug)]
+pub struct SandboxAuthority;
+
+impl Protocol for SandboxAuthority {
+    type Body = Body;
+    type Note = Note;
+}

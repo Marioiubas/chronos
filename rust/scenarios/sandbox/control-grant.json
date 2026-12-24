@@ -1,0 +1,19 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-control-grant",
+  "model": "sandbox-authority-b5bd38c",
+  "scenario": "control-grant",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 60}},
+    {"at": 20, "node": "n1", "ask": {"attempt": "a1"}},
+    {"at": 25, "node": "n1", "grant": {"attempt": "a1"}},
+    {"at": 35, "node": "n1", "ask": {"attempt": "a1"}},
+    {"at": 40, "node": "n1", "revoke": {}},
+    {"at": 50, "node": "n1", "grant": {"attempt": "a1"}}
+  ],
+  "description": "No fault: an approval is granted; after a revocation another one is not."
+}

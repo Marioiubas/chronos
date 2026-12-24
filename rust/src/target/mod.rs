@@ -10,6 +10,7 @@ mod components;
 mod computemesh;
 mod log_strikes;
 mod raft;
+mod sandbox;
 mod strikes;
 
 #[cfg(test)]
@@ -24,7 +25,12 @@ use crate::exploration::minimize::Search;
 use crate::scenario::InvariantReport;
 
 /// The targets of this build. Models are listed in this order.
-pub static ALL: Targets = Targets(&[&raft::Raft, &computemesh::Mesh, &codeproof::Log]);
+pub static ALL: Targets = Targets(&[
+    &raft::Raft,
+    &computemesh::Mesh,
+    &codeproof::Log,
+    &sandbox::Authority,
+]);
 
 /// What the outcome of a target that runs jobs is.
 pub const JOB_OUTCOME: &str =

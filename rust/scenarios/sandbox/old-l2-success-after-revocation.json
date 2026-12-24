@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-old-l2-success-after-revocation",
+  "model": "sandbox-authority-b5bd38c",
+  "scenario": "old-l2-success-after-revocation",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1, "without": ["result-recheck"]},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 30}},
+    {"at": 33, "node": "n1", "revoke": {"attempt": "a1"}}
+  ],
+  "faults": [
+    {"at": 33, "kind": "slow", "node": "n1", "before": "settle", "ticks": 20}
+  ],
+  "description": "chronos#3's L2, with Sandbox's repair taken away: the attempt exits, the revocation is done, and the result is written without another look."
+}

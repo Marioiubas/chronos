@@ -1512,7 +1512,7 @@ fn observation_check_reads_what_compare_reads_and_refuses_the_rest() {
     assert!(lines[0].contains("chronos-observation/1: computemesh at aaaa"));
     assert!(lines[1].contains("fixture"));
     for (from, to, why) in [
-        ("computemesh", "sandbox", "system.name must be computemesh"),
+        ("computemesh", "aegisq", "system.name must be computemesh"),
         ("observation/1", "observation/3", "schema must be"),
         ("\"run\":1", "\"run\":0", "unique number from 1"),
     ] {

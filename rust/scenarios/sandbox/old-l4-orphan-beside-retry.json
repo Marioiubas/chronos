@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-old-l4-orphan-beside-retry",
+  "model": "sandbox-authority-b5bd38c",
+  "scenario": "old-l4-orphan-beside-retry",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1, "sandbox": "outlives-daemon", "without": ["cli-sweep", "start-sweep"]},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 100}},
+    {"at": 40, "node": "n1", "start": {"attempt": "a1", "work": 100}}
+  ],
+  "faults": [
+    {"at": 20, "kind": "kill", "node": "n1", "before": "supervise"}
+  ],
+  "description": "chronos#3's L4 on macOS, without both sweeps: a retry runs beside what the dead daemon left."
+}

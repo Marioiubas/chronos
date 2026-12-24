@@ -1,0 +1,581 @@
+//! The checks of ADR-0070 on one run, from the trace alone. The checker keeps its own account of what was revoked, which
+//! attempts run and when leases end; it never asks the daemon's code, so it does not share its mistakes.
+//!
+//! A check of kind `invariant` is something Sandbox's documents promise. The others are hypotheses: a failure there is a
+//! question for the maintainer, not a broken promise. Whether something was still in force is judged by the host's clock,
+//! as Sandbox's documents do.
+
+use super::{
+    Command, End, Note, Reply, Row, SandboxAuthority, Scope, Start, LEASE_CHECK, SUCCEEDED,
+};
+use crate::core::NodeId;
+use crate::evidence::Json;
+use crate::network::TraceEvent;
+use crate::scenario::report::{Check, Classified, HYPOTHESIS, INVARIANT};
+use std::collections::{BTreeMap, BTreeSet};
+
+struct Spec {
+    id: &'static str,
+    kind: &'static str,
+    title: &'static str,
+    observed_from: &'static [&'static str],
+}
+
+const B1: usize = 0;
+const B2: usize = 1;
+const B3: usize = 2;
+const B4: usize = 3;
+const B5: usize = 4;
+const B6: usize = 5;
+const B7: usize = 6;
+const B8: usize = 7;
+const B9: usize = 8;
+const B10: usize = 9;
+const B11: usize = 10;
+const B12: usize = 11;
+const B13: usize = 12;
+const B14: usize = 13;
+const B15: usize = 14;
+
+#[rustfmt::skip]
+const SPECS: [Spec; 15] = [
+    Spec { id: "b1-revoked-is-over", kind: INVARIANT, title: "After a revocation reported as done, no attempt it covers succeeds, and none requested later starts, until it expires", observed_from: &["Answered", "Sent", "Launched", "Row"] },
+    Spec { id: "b2-no-success-after-revoked-row", kind: INVARIANT, title: "No success of an attempt follows a revocation's row that covers it, until the revocation expires", observed_from: &["Row", "Answered"] },
+    Spec { id: "b3-extension-has-its-row", kind: INVARIANT, title: "Every extension of a lease has its lease.renewed row", observed_from: &["Extended", "Row"] },
+    Spec { id: "b4-failed-renewal-changes-nothing", kind: HYPOTHESIS, title: "A renewal reported as failed has not extended the lease", observed_from: &["Extended", "Answered"] },
+    Spec { id: "b5-one-fenced-attempt", kind: INVARIANT, title: "On one host two fenced attempts never run at once, and none starts with a fence that is not above every earlier one", observed_from: &["Launched", "Ended"] },
+    Spec { id: "b6-ends-with-its-lease", kind: INVARIANT, title: "A leased attempt has ended soon after its lease, by its host's clock", observed_from: &["Launched", "Extended", "Ended"] },
+    Spec { id: "b7-nothing-new-without-a-log", kind: INVARIANT, title: "While the audit log cannot be written, nothing starts and no authority is added without its row", observed_from: &["LogWritable", "Row", "Launched", "Extended", "Granted"] },
+    Spec { id: "b8-success-has-its-stop-row", kind: INVARIANT, title: "Every attempt reported as succeeded has its session.stop row with that result", observed_from: &["Row", "Answered"] },
+    Spec { id: "b9-runs-under-its-policy", kind: INVARIANT, title: "An attempt runs only under the policy it was authorised against", observed_from: &["Sent", "Launched"] },
+    Spec { id: "b10-revocable-without-a-log", kind: HYPOTHESIS, title: "A running attempt can be revoked while the audit log cannot be written", observed_from: &["Row", "Answered"] },
+    Spec { id: "b11-one-host-at-a-time", kind: HYPOTHESIS, title: "A scheduler that follows the lease rule never has attempts running on two hosts", observed_from: &["Launched", "Ended"] },
+    Spec { id: "b12-no-grant-after-revocation", kind: INVARIANT, title: "After a revocation reported as done, no approval is granted to an attempt it covers, until it expires", observed_from: &["Answered", "Row"] },
+    Spec { id: "b13-granted-row-takes-effect", kind: INVARIANT, title: "Every approval.granted row takes effect in its session, unless the daemon dies", observed_from: &["Row", "Granted", "Answered"] },
+    Spec { id: "b14-nothing-after-the-result", kind: INVARIANT, title: "When an attempt's result is reported, nothing of it runs any more", observed_from: &["Launched", "Ended", "Answered"] },
+    Spec { id: "b15-no-orphan-beside-an-attempt", kind: INVARIANT, title: "No attempt starts while something an earlier daemon left still runs", observed_from: &["DaemonStarted", "Launched", "Ended"] },
+];
+
+/// The checks and the measurements of one run.
+pub struct Checked {
+    pub checks: Vec<Check>,
+    pub measurements: Json,
+}
+
+/// What the checker is told of the scenario.
+pub struct Given {
+    pub jitter: i64,
+    pub horizon: i64,
+    /// How many faults must show in the trace.
+    pub faults: usize,
+}
+
+#[derive(Default)]
+struct Tally {
+    observations: [u64; SPECS.len()],
+    violations: [Vec<Classified>; SPECS.len()],
+}
+
+/// Where in the run something is judged.
+#[derive(Clone, Copy)]
+struct Moment {
+    /// The place of the event in the trace: what came first when ticks are equal.
+    place: usize,
+    tick: i64,
+    node: NodeId,
+}
+
+impl Tally {
+    fn saw(&mut self, check: usize) {
+        self.observations[check] += 1;
+    }
+
+    fn fail(&mut self, check: usize, now: Moment, message: String) {
+        let id = SPECS[check].id;
+        let Moment { tick, node, .. } = now;
+        self.violations[check].push(Classified {
+            tick: Some(tick),
+            node: Some(node.to_string()),
+            rule: id,
+            family: id,
+            message: format!("t={tick} {node}: {message}"),
+        });
+    }
+}
+
+/// An attempt, by the command that started it.
+struct Run {
+    start: Start,
+    host: NodeId,
+    sent: usize,
+    start_row: bool,
+    /// The result on its `session.stop` row.
+    stopped: Option<End>,
+    launched_at: Option<i64>,
+    running: bool,
+    /// Which daemon of its host launched it, counted from 1.
+    daemon: u32,
+    lease_ends: Option<i64>,
+}
+
+struct Revocation {
+    command: u64,
+    host: NodeId,
+    scope: Scope,
+    until: i64,
+    /// When its caller heard that it is done.
+    done: Option<usize>,
+}
+
+/// What the checker knows of a host.
+#[derive(Default)]
+struct HostView {
+    offset: i64,
+    clock_moved_at: i64,
+    log_down: bool,
+    daemons: u32,
+    fences: BTreeSet<u64>,
+}
+
+#[derive(Default)]
+struct View {
+    runs: BTreeMap<u64, Run>,
+    lines: BTreeMap<u64, Command>,
+    revocations: Vec<Revocation>,
+    hosts: BTreeMap<NodeId, HostView>,
+    /// Extensions whose row has not been tried yet, and those that have none, by the renewing command.
+    extended: BTreeSet<u64>,
+    /// The commands whose `approval.granted` row is written, with their run, until they are answered.
+    grant_rows: BTreeMap<u64, u64>,
+    /// Revocations that could not be put on record while an attempt they cover ran.
+    unrecorded: BTreeSet<u64>,
+}
+
+impl View {
+    fn host(&mut self, node: NodeId) -> &mut HostView {
+        self.hosts.entry(node).or_default()
+    }
+
+    /// The revocations in force on the run's host that cover it.
+    fn revoked(&self, run: &Run, tick: i64) -> impl Iterator<Item = &Revocation> {
+        let clock = tick + self.hosts.get(&run.host).map_or(0, |h| h.offset);
+        let (host, start) = (run.host, run.start.clone());
+        self.revocations
+            .iter()
+            .filter(move |r| r.host == host && r.until > clock && r.scope.covers(&start))
+    }
+
+    /// The newest launched run of an attempt on a host.
+    fn run_of(&self, host: NodeId, attempt: &str) -> Option<u64> {
+        let own = |r: &Run| r.host == host && r.start.attempt == attempt && r.launched_at.is_some();
+        self.runs
+            .iter()
+            .rev()
+            .find(|(_, r)| own(r))
+            .map(|(c, _)| *c)
+    }
+
+    /// Since when a run's lease is over at `tick`, in true ticks; `None` if it is not.
+    fn over_since(&self, run: &Run, tick: i64) -> Option<i64> {
+        let host = self.hosts.get(&run.host)?;
+        let due = run.lease_ends? - host.offset;
+        let from = due.max(host.clock_moved_at).max(run.launched_at?);
+        (tick >= due).then_some(from)
+    }
+}
+
+/// An attempt succeeded, on record or, without a row, in its caller's eyes.
+fn success(tally: &mut Tally, view: &View, command: u64, now: Moment) {
+    let run = &view.runs[&command];
+    for r in view.revoked(run, now.tick) {
+        if r.done.is_some() {
+            let says = format!(
+                "attempt {command} succeeded after revocation {} was reported done",
+                r.command
+            );
+            tally.fail(B1, now, says);
+        }
+        let says = format!(
+            "attempt {command} succeeded after the row of revocation {}",
+            r.command
+        );
+        tally.fail(B2, now, says);
+    }
+}
+
+fn launched(tally: &mut Tally, view: &mut View, command: u64, policy: u64, now: Moment) {
+    let host = view.host(now.node);
+    let (log_down, daemon) = (host.log_down, host.daemons);
+    let run = &view.runs[&command];
+    for r in view.revoked(run, now.tick) {
+        if r.done.is_some_and(|done| done < run.sent) {
+            let says = format!(
+                "attempt {command}, requested after revocation {} was reported done, started",
+                r.command
+            );
+            tally.fail(B1, now, says);
+        }
+    }
+    if log_down {
+        tally.saw(B7);
+        if !run.start_row {
+            let says = format!("attempt {command} started without its row while the log is down");
+            tally.fail(B7, now, says);
+        }
+    }
+    tally.saw(B9);
+    if policy != run.start.policy {
+        let says = format!(
+            "attempt {command} is authorised against policy {} and runs under {policy}",
+            run.start.policy
+        );
+        tally.fail(B9, now, says);
+    }
+    let others = || {
+        view.runs
+            .iter()
+            .filter(|(c, r)| **c != command && r.running)
+    };
+    let mut running_fenced =
+        others().filter(|(_, r)| r.host == now.node && r.start.fence.is_some());
+    let fences = &view.hosts[&now.node].fences;
+    if let Some(fence) = run.start.fence {
+        if !fences.is_empty() {
+            tally.saw(B5);
+        }
+        if let Some((other, _)) = running_fenced.next() {
+            let says = format!("attempt {command} started while fenced attempt {other} runs");
+            tally.fail(B5, now, says);
+        }
+        if let Some(newest) = fences.last().filter(|newest| **newest >= fence) {
+            let says = format!("attempt {command} started with fence {fence} after fence {newest}");
+            tally.fail(B5, now, says);
+        }
+    }
+    if run.start.hand_over {
+        tally.saw(B11);
+        if let Some((other, r)) = others().find(|(_, r)| r.host != now.node) {
+            let says = format!(
+                "attempt {command} started while attempt {other} runs on {}",
+                r.host
+            );
+            tally.fail(B11, now, says);
+        }
+    }
+    if daemon > 1 {
+        tally.saw(B15);
+        let left = |r: &Run| r.host == now.node && r.daemon < daemon;
+        if let Some((other, _)) = others().find(|(_, r)| left(r)) {
+            let says = format!(
+                "attempt {command} started beside attempt {other}, which an earlier daemon left"
+            );
+            tally.fail(B15, now, says);
+        }
+    }
+    let run = view.runs.get_mut(&command).expect("it was sent");
+    (run.launched_at, run.running, run.daemon) = (Some(now.tick), true, daemon);
+    run.lease_ends = run.start.lease.and(run.lease_ends);
+    let fence = run.start.fence;
+    view.host(now.node).fences.extend(fence);
+}
+
+/// How long after its lease a run has ended, or not yet ended at the end of the trace.
+fn lease_kept(tally: &mut Tally, view: &View, command: u64, now: Moment, jitter: i64) {
+    let Some(since) = view.over_since(&view.runs[&command], now.tick) else {
+        return;
+    };
+    tally.saw(B6);
+    // The check that finds it, and before the first one the two steps that lead to it.
+    let soon = LEASE_CHECK + 2 * (1 + jitter);
+    let late = now.tick - since;
+    if late > soon {
+        let says = format!("attempt {command} still ran {late} ticks after its lease");
+        tally.fail(B6, now, says);
+    }
+}
+
+fn answered(tally: &mut Tally, view: &mut View, command: u64, reply: Reply, now: Moment) {
+    match &view.lines[&command] {
+        Command::Start(_) => {
+            let run = &view.runs[&command];
+            if view.revoked(run, now.tick).any(|r| r.done.is_some()) {
+                tally.saw(B1);
+            }
+            if view.revoked(run, now.tick).next().is_some() {
+                tally.saw(B2);
+            }
+            if reply == Reply::End(SUCCEEDED) {
+                tally.saw(B8);
+                if run.stopped.is_none() {
+                    success(tally, view, command, now);
+                }
+                if run.stopped != Some(SUCCEEDED) {
+                    let says = format!(
+                        "attempt {command} is reported succeeded and has no row that says so"
+                    );
+                    tally.fail(B8, now, says);
+                }
+            }
+            if run.launched_at.is_some() {
+                tally.saw(B14);
+                if run.running {
+                    let says = format!(
+                        "attempt {command} is reported {} and still runs",
+                        reply.word()
+                    );
+                    tally.fail(B14, now, says);
+                }
+            }
+        }
+        Command::Revoke { .. } => {
+            if reply == Reply::Ok {
+                let own = |r: &&mut Revocation| r.command == command;
+                if let Some(revocation) = view.revocations.iter_mut().find(own) {
+                    revocation.done = Some(now.place);
+                }
+            }
+            if view.unrecorded.remove(&command) {
+                tally.saw(B10);
+                if reply != Reply::Ok {
+                    let says = format!(
+                        "revocation {command} of a running attempt failed because the log is down"
+                    );
+                    tally.fail(B10, now, says);
+                }
+            }
+        }
+        Command::Renew { .. } => {
+            if reply == Reply::Error {
+                tally.saw(B4);
+                if view.extended.contains(&command) {
+                    let says =
+                        format!("renewal {command} is reported failed and extended the lease");
+                    tally.fail(B4, now, says);
+                }
+            }
+        }
+        Command::Grant { attempt } => {
+            let run = view.run_of(now.node, attempt).map(|c| &view.runs[&c]);
+            if run.is_some_and(|run| view.revoked(run, now.tick).any(|r| r.done.is_some())) {
+                tally.saw(B12);
+            }
+            if view.grant_rows.remove(&command).is_some() {
+                tally.saw(B13);
+                if reply == Reply::Error {
+                    let says = format!("grant {command} is on record and had no effect");
+                    tally.fail(B13, now, says);
+                }
+            }
+        }
+        Command::Ask { .. } | Command::Policy { .. } => {}
+    }
+}
+
+fn row(
+    tally: &mut Tally,
+    view: &mut View,
+    note: (u64, Row, bool, Option<End>, Option<i64>),
+    now: Moment,
+) {
+    let (command, row, written, end, until) = note;
+    if !written {
+        tally.saw(B7);
+    }
+    match row {
+        Row::Start => {
+            let run = view.runs.get_mut(&command).expect("it was sent");
+            run.start_row = written;
+        }
+        Row::Stop if written => {
+            view.runs.get_mut(&command).expect("it was sent").stopped = end;
+            if end == Some(SUCCEEDED) {
+                success(tally, view, command, now);
+            }
+        }
+        Row::Ready | Row::Stop | Row::Refused => {}
+        Row::Revoked | Row::CapabilityRevoked => {
+            let Command::Revoke { scope, .. } = view.lines[&command].clone() else {
+                return;
+            };
+            if written {
+                view.revocations.push(Revocation {
+                    command,
+                    host: now.node,
+                    scope,
+                    until: until.unwrap_or(i64::MAX),
+                    done: None,
+                });
+            } else {
+                let covered = |r: &Run| r.running && r.host == now.node && scope.covers(&r.start);
+                if view.runs.values().any(covered) {
+                    view.unrecorded.insert(command);
+                }
+            }
+        }
+        Row::Renewed => {
+            tally.saw(B3);
+            if !written {
+                let says = format!(
+                    "renewal {command} extended the lease and its row could not be written"
+                );
+                tally.fail(B3, now, says);
+            }
+        }
+        Row::Granted if written => {
+            let Command::Grant { attempt } = &view.lines[&command] else {
+                return;
+            };
+            let Some(run) = view.run_of(now.node, attempt) else {
+                return;
+            };
+            for r in view.revoked(&view.runs[&run], now.tick) {
+                if r.done.is_some() {
+                    let says = format!("grant {command} went to attempt {run} after revocation {} was reported done", r.command);
+                    tally.fail(B12, now, says);
+                }
+            }
+            view.grant_rows.insert(command, run);
+        }
+        Row::Granted => {}
+    }
+}
+
+pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
+    let mut tally = Tally::default();
+    let mut view = View::default();
+    let (mut killed, mut struck, mut rows_lost, mut succeeded) = (0_u64, 0, 0_u64, 0_u64);
+    for (place, event) in trace.iter().enumerate() {
+        let TraceEvent::Observed(at, node, note) = event else {
+            continue;
+        };
+        let now = Moment {
+            place,
+            tick: at.ticks() as i64,
+            node: *node,
+        };
+        match note {
+            Note::Sent { command, line } => {
+                view.lines.insert(*command, line.clone());
+                if let Command::Start(start) = line {
+                    let run = Run {
+                        start: start.clone(),
+                        host: *node,
+                        sent: place,
+                        start_row: false,
+                        stopped: None,
+                        launched_at: None,
+                        running: false,
+                        daemon: 0,
+                        lease_ends: start.lease.map(|lease| now.tick + lease),
+                    };
+                    view.runs.insert(*command, run);
+                }
+            }
+            Note::DaemonStarted => view.host(*node).daemons += 1,
+            Note::Row {
+                command,
+                row: what,
+                written,
+                end,
+                until,
+            } => {
+                rows_lost += u64::from(!written);
+                let what = (*command, *what, *written, *end, *until);
+                row(&mut tally, &mut view, what, now);
+            }
+            Note::Launched { command, policy } => {
+                launched(&mut tally, &mut view, *command, *policy, now);
+            }
+            Note::Ended { run, .. } => {
+                lease_kept(&mut tally, &view, *run, now, given.jitter);
+                view.runs.get_mut(run).expect("it was sent").running = false;
+            }
+            Note::Extended {
+                command,
+                run,
+                until,
+            } => {
+                view.extended.insert(*command);
+                view.runs.get_mut(run).expect("it was sent").lease_ends = Some(*until);
+                if view.host(*node).log_down {
+                    tally.saw(B7);
+                    let says =
+                        format!("renewal {command} extended the lease while the log is down");
+                    tally.fail(B7, now, says);
+                }
+            }
+            Note::Granted { command, run } => {
+                if view.host(*node).log_down {
+                    tally.saw(B7);
+                    if !view.grant_rows.contains_key(command) {
+                        let says = format!("grant {command} took effect in attempt {run} without its row while the log is down");
+                        tally.fail(B7, now, says);
+                    }
+                }
+            }
+            Note::Answered { command, reply } => {
+                succeeded += u64::from(*reply == Reply::End(SUCCEEDED));
+                answered(&mut tally, &mut view, *command, *reply, now);
+            }
+            Note::Killed { .. } => {
+                killed += 1;
+                struck += 1;
+            }
+            Note::Paused { .. } | Note::Slowed { .. } | Note::AnswerLost { .. } => struck += 1,
+            Note::LogWritable(yes) => view.host(*node).log_down = !yes,
+            Note::ClockMoved { by } => {
+                let host = view.host(*node);
+                host.offset += by;
+                host.clock_moved_at = now.tick;
+            }
+            Note::FenceStored { .. }
+            | Note::BookStored { .. }
+            | Note::Settled { .. }
+            | Note::RecordsWritable(_) => {}
+        }
+    }
+    let left: Vec<(u64, NodeId)> = view
+        .runs
+        .iter()
+        .filter(|(_, r)| r.running)
+        .map(|(c, r)| (*c, r.host))
+        .collect();
+    for (command, node) in left {
+        let end = Moment {
+            place: trace.len(),
+            tick: given.horizon,
+            node,
+        };
+        lease_kept(&mut tally, &view, command, end, given.jitter);
+    }
+
+    let launches = view.runs.values().filter(|r| r.launched_at.is_some());
+    let measurements = Json::object([
+        ("commands_sent", Json::int(view.lines.len() as u64)),
+        ("attempts_launched", Json::int(launches.count() as u64)),
+        ("attempts_succeeded", Json::int(succeeded)),
+        ("daemons_killed", Json::int(killed)),
+        ("rows_not_written", Json::int(rows_lost)),
+        (
+            "faults_not_struck",
+            Json::int(given.faults.saturating_sub(struck) as u64),
+        ),
+    ]);
+    let checks = SPECS
+        .iter()
+        .zip(tally.observations.into_iter().zip(tally.violations))
+        .map(|(spec, (observations, violations))| Check {
+            id: spec.id,
+            kind: spec.kind,
+            title: spec.title,
+            observed_from: spec.observed_from.to_vec(),
+            // What failed was looked at, even where the run ended before it would have been counted.
+            observations: observations.max(violations.len() as u64),
+            violations,
+        })
+        .collect();
+    Checked {
+        checks,
+        measurements,
+    }
+}

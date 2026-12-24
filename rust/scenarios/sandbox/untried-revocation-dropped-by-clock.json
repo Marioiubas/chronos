@@ -1,0 +1,21 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-untried-revocation-dropped-by-clock",
+  "model": "sandbox-authority-b5bd38c",
+  "scenario": "untried-revocation-dropped-by-clock",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 100}},
+    {"at": 20, "node": "n1", "revoke": {"attempt": "a1", "ticks": 300}},
+    {"at": 60, "node": "n1", "revoke": {"attempt": "a2"}},
+    {"at": 80, "node": "n1", "start": {"attempt": "a1", "work": 20}}
+  ],
+  "faults": [
+    {"at": 50, "kind": "clock", "node": "n1", "by": 400},
+    {"at": 70, "kind": "clock", "node": "n1", "by": -400}
+  ],
+  "description": "Untried: the host's clock jumps ahead, another revocation is written, and the clock is set right."
+}

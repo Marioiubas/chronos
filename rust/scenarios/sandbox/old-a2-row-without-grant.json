@@ -1,0 +1,19 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-old-a2-row-without-grant",
+  "model": "sandbox-authority-b5bd38c",
+  "scenario": "old-a2-row-without-grant",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1, "without": ["atomic-grant"]},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 40}},
+    {"at": 20, "node": "n1", "ask": {"attempt": "a1"}},
+    {"at": 35, "node": "n1", "grant": {"attempt": "a1"}}
+  ],
+  "faults": [
+    {"at": 35, "kind": "slow", "node": "n1", "before": "grant", "ticks": 30}
+  ],
+  "description": "chronos#3's A2, with Sandbox's repair taken away: the session ends between a grant's row and its effect."
+}

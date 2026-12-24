@@ -135,7 +135,7 @@ fn an_observation_is_read_strictly() {
             "production observation",
         ),
         ("\"revision\": \"4108eea", "\"revision\": \"4108eeg"),
-        ("\"name\": \"computemesh\"", "\"name\": \"sandbox\""),
+        ("\"name\": \"computemesh\"", "\"name\": \"aegisq\""),
         ("\"time_mapping\"", "\"time_map\""),
         ("\"outcome\": null", "\"outcome\": 3"),
         ("\"injected\": [\"none", "\"injected\": [\"\", \"none"),
