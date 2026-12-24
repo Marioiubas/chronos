@@ -167,7 +167,7 @@ Tested 2026-12-24: [EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md
   error. Then the repair goes to Sandbox's GitHub repository as a pull request, and an AI that wrote neither side reviews it. This replaces "nothing public" of answer 3 from
   that moment on, not before.
 - **The owner changed answer 5 the same day:** no human review is needed for this repair and this campaign, and an AI review counts as much. The reviewer is an AI agent that wrote
-  neither side. Records say that an AI did it and never suggest a person. The gates that Sandbox (its external review) and AegisQ (P0a) set for themselves are not changed by this.
+  neither side. Records say that an AI did it and never suggest a person. [ADR-0071](0071-ai-review-counts.md) makes this the rule for all repositories.
 - **Three rules of the checker were made more precise,** before any campaign run. They judged by a guess where the trace does not say. Each has a control.
 
 ### What happens to #3 and #5

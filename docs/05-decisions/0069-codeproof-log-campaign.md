@@ -263,6 +263,7 @@ independent review. It checked the findings against rc.7 (`b8917d5`), where `tra
    may be attached, marked as not independent.
 5. **May L1 start before the others are settled?** Recommended: yes. It changes only Chronos's branch. L2 needs write
    access to CodeProof, which this session does not have, and would be asked for separately.
+   **Changed 2026-12-24 by the owner:** an AI agent that wrote neither side is enough ([ADR-0071](0071-ai-review-counts.md)).
 
 ## Relationships
 

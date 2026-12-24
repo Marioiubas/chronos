@@ -26,3 +26,5 @@ AI review. The [follow-up](../06-experiments/sandbox-authority-followup.md) says
 
 The owner then dropped the human review for this campaign: an AI review counts as much
 ([ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md)). Records still name the reviewer as an AI.
+
+Then the owner made that the rule for all repositories ([ADR-0071](../05-decisions/0071-ai-review-counts.md)).

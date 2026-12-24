@@ -533,6 +533,7 @@ plans record.
           - [x] Sandbox's session repaired T1 to T4 and T6 in a local commit, `5b294e4`. It holds on Linux, and has a model of its own
             ([EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md)).
           - [x] The owner decided: T7 and T8 first; T5 as option B (end the attempt, do not call it revoked); then a pull request with an AI review.
+          - [ ] AI reviews of what waited for a person: the ComputeMesh, CodeProof and Sandbox campaigns ([ADR-0071](../05-decisions/0071-ai-review-counts.md)).
           - [ ] The owner pastes the [follow-up](../06-experiments/sandbox-authority-followup.md) into the Sandbox session and brings back its commit.
           - [ ] Test that commit on Linux, with a model of its own that includes T5 as option B and no longer leaves T7 out of the search.
           - [ ] Then the draft pull request in Sandbox, and an AI review by an agent that wrote neither side. It is labelled as an AI review, and the

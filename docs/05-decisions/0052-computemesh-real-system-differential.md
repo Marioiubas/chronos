@@ -474,6 +474,8 @@ These are the owner's answers, recorded as given. They amend §7 and complete
 **Q4: who reviews regression contracts?** They need independent review, with
 the work divided as follows:
 
+**Changed 2026-12-24 by the owner:** an AI agent that wrote neither side is enough for the independent review ([ADR-0071](0071-ai-review-counts.md)).
+
 | Party | Role |
 |---|---|
 | **Chronos** | Owns the failure scenario, the deterministic reproduction, the invariant's definition and the minimisation of the counterexample. |
