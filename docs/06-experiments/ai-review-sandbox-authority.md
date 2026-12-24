@@ -21,7 +21,7 @@ every trial. But the repair at `5b294e4` breaks one promise of its own (T10), T7
 
 | | Finding | Checked | Answer |
 |---|---|---|---|
-| R1, high | An MCP tool call works on for up to 20 s after its attempt was revoked or its lease ended, beside the next attempt | Lease: still writing 20.1 s after its end; the next attempt began after 0.2 s. 1 run | **Right. New: T9.** ADR-038 allows 20 s, ADR-071 allows none. The owner decides |
+| R1, high | An MCP tool call works on for up to 20 s after its attempt was revoked or its lease ended, beside the next attempt | Lease: still writing 20.1 s after its end; the next attempt began after 0.2 s. 1 run | **Right. New: T9.** ADR-038 allows 20 s, ADR-071 allows none. The owner decided: end it at once |
 | R2, medium | An approval is granted to an attempt that was revoked, if the revocation has run out by then | `session.revoked`, then `approval.granted`, then the end. 1 run; with a normal revocation it is refused | **Right. New: T10.** It breaks decision 3 of ADR-076. The model had the same gap and no check for it |
 | R3, medium | T7 needs far less than all threads | One denied network connection with a locked log: 2.5 s, control 0.0 s. A leased attempt can do it to its own lease: 8.8 s. Inputs hashed at the start, 4 requests: 7.7 and 8.2 s | **Right,** and T7 is described again below. With 3 input requests the reviewer saw 7.8 and 8.7 s; here 0.0 to 0.1 s in 3 runs |
 | R4, medium | If the caller dies while its attempt starts, the session never ends on record, and `daemon stop` refuses for good | The same, 1 run | **Right. New: T11** |

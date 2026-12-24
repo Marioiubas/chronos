@@ -9,7 +9,7 @@ tags: [chronos]
 
 # Private follow-up for the Sandbox session: T5 and T7 to T11
 
-The owner decided on 2026-12-24 that T7 and T8 are repaired before anything is published, and chose option B for T5. **For the owner to paste**, because a cloud
+The owner decided on 2026-12-24 that T7 to T11 are repaired before anything is published, and chose option B for T5. **For the owner to paste**, because a cloud
 session may not write to a session on the owner's computer. It is private until the repair is published. The evidence is in
 [EXP-0080](EXP-0080-sandbox-repair-linux.md) and in the [AI review](ai-review-sandbox-authority.md), which found T9 to T11 and more on T7. **This is version 2:** it replaces the one
 with T5, T7 and T8 only.
@@ -23,13 +23,10 @@ T3 and T4 once each with a really full disk. Suite: 692 passed, 4 failed, 4 igno
 (signed git commits, root) and fail on b5bd38c too. clippy and fmt are clean. Not run: KVM, cvc5, your CI.
 
 THE OWNER HAS DECIDED
-1. Repair T7 and T8 (below) before anything is published.
+1. Repair T7 to T11 (below) in one step, before anything is published.
 2. T5: option B of ADR-076.
-3. Then the repair goes to GitHub as a pull request, and an AI that wrote neither side reviews it.
-
-NOT DECIDED YET: ASK THE OWNER BEFORE YOU START ON THESE
-T9, T10 and T11 were found after that decision. Chronos suggests repairing all three in the same step. T9 changes a documented
-behaviour (ADR-038), so it needs a clear yes.
+3. T9: a revocation, the end of a lease and a higher fence end the attempt's MCP calls at once. Only a normal end keeps the 20 s.
+4. Then the repair goes to GitHub as a pull request, and an AI that wrote neither side reviews it.
 
 T5, OPTION B
 When the session.revoked row cannot be written, `broker revoke` ends the attempts in scope all the same. The caller gets an error
@@ -78,7 +75,7 @@ A tool call was running when the attempt was revoked, or when its lease ended. T
 attempt with a higher fence started at once, and the call still wrote to the server's writable directory for 20 s.
 Cause: DRAIN = 20 s (mcp/relay.rs:24). ADR-038 point 7 allows this window. ADR-071 says that no process of a leased attempt runs on
 and that a workload has at most one attempt on a host. Both cannot be true.
-Suggested, if the owner says yes: a revocation, the end of a lease and a higher fence end the attempt's MCP servers like its other processes. An
+Good enough when a revocation, the end of a lease and a higher fence end the attempt's MCP servers like its other processes. An
 attempt that ends normally may keep the window. Say so in ADR-038 and ADR-071. If you see a reason against this, stop and say it.
 
 T10: AN APPROVAL IS GRANTED TO A REVOKED ATTEMPT (your repair's own promise)

@@ -540,6 +540,8 @@ plans record.
             - [x] Sandbox ([answers](../06-experiments/ai-review-sandbox-authority.md)): T9, T10 and T11 are new, and T7 is wider.
           - [ ] The next ComputeMesh harness: no violation ends as "inconclusive", s3 connects to endpoints, s5 counts failures, s2 after a stable run, and faults put into
             ComputeMesh as a test of the harness.
+          - [x] The owner decided: T9, T10 and T11 are repaired in the same step.
+          - [ ] The owner says whether CodeProof's corrections are posted on codeproof#63 (text in the [report](../06-experiments/codeproof-log-report.md)).
           - [ ] The owner pastes the [follow-up](../06-experiments/sandbox-authority-followup.md) into the Sandbox session and brings back its commit.
           - [ ] Test that commit on Linux, with a model of its own that includes T5 as option B and no longer leaves T7 out of the search,
             and with what the review asks for: a check for T10, a caller that dies, falling fences, a second host.

@@ -171,6 +171,7 @@ Tested 2026-12-24: [EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md
 - **The [AI review](../06-experiments/ai-review-sandbox-authority.md) found three more** (2026-12-24), and all three were seen again on the real program. T9: an MCP call works on for 20 s after a
   revocation or a lease's end. T10: an approval is granted to an attempt whose revocation has run out; the repair itself breaks its promise there. T11: a caller that dies during the start leaves a
   session that never ends. T7 is wider than described: one waiting thread can stop the daemon.
+  **The owner decided the same day** that all three are repaired in the same step as T5, T7 and T8. For T9, a revocation, a lease's end and a higher fence end MCP calls at once.
 - **Three rules of the checker were made more precise,** before any campaign run. They judged by a guess where the trace does not say. Each has a control.
 
 ### What happens to #3 and #5
