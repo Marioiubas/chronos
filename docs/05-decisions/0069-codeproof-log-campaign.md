@@ -202,7 +202,8 @@ Done 2026-12-24, on the owner's word ([EXP-0078](../06-experiments/EXP-0078-code
 - **`CPL-1` needs no added delay.** 17 of 1,500 trials of the unchanged program damaged the log.
 - **Seven minimal scenarios.** Five were confirmed on the real program, 10 of 10 runs each. The harness could not judge the other two, an error of the
   harness (kind 2). Their 40 runs are inconclusive and count for nothing.
-- **The [report to the maintainer](../06-experiments/codeproof-log-report.md) is written and not sent.** This triage is an agent's proposal, not an acceptance.
+- **The [report to the maintainer](../06-experiments/codeproof-log-report.md) is [posted on codeproof#63](https://github.com/Marioiubas/codeproof/pull/63#issuecomment-8028481669)** on the owner's word, 2026-12-24.
+  No answer yet. This triage is an agent's proposal, not an acceptance.
 
 ## Alternatives
 

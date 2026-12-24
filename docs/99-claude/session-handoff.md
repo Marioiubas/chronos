@@ -26,8 +26,7 @@ tags: [chronos]
   the campaign. In `no-delay-takeovers` run 3 the log was damaged without an added delay; its raw files are in `data/exp-0077/counterexample/`.
 - **L5 is done** ([EXP-0078](../06-experiments/EXP-0078-codeproof-log-triage.md)): five causes, corpus entries `CPL-1` and `CPL-2`, minimal scenarios in
   `rust/scenarios/codeproof-minimal/`. The predictions in `data/exp-0078/predictions/` are fixed too. An agent's own triage is never acceptance.
-- **The [report to the maintainer](../06-experiments/codeproof-log-report.md) is not sent.** It says that the double takeover needs no delay, which is not public yet. Do
-  not post it, or anything from it, in CodeProof without the owner's word.
+- **The [report to the maintainer](../06-experiments/codeproof-log-report.md) is [posted on codeproof#63](https://github.com/Marioiubas/codeproof/pull/63#issuecomment-8028481669).** Its five questions have no answer yet.
 - **Next, only on the owner's word:** the maintainer's answers, then regression tests in CodeProof as a draft pull request, or the next campaign's ADR.
 
 ## Earlier (2026-12-23, ADR-0066 accepted, P1 to P6 done)

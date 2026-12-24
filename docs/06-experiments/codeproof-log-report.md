@@ -9,8 +9,9 @@ tags: [chronos]
 
 # Report to CodeProof's maintainer: the transparency log (ADR-0069)
 
-For the owner of CodeProof. **Not posted anywhere.** CodeProof is public, and its `docs/SECURITY_REVIEW.md` asks for private reports of a log
-rewrite. The text to pass on starts below the line. It replaces the [first report](codeproof-log-private-report.md).
+For the owner of CodeProof. **It was [posted on codeproof#63](https://github.com/Marioiubas/codeproof/pull/63#issuecomment-8028481669) on 2026-12-24**, on the owner's word. CodeProof is public, and its
+`docs/SECURITY_REVIEW.md` asks for private reports of a log rewrite; the owner of both chose the pull request. There the script is described and not included, because
+Chronos is private. The text starts below the line. It replaces the [first report](codeproof-log-private-report.md).
 
 ---
 
