@@ -449,3 +449,35 @@ fn a_campaign_gets_no_simulation_envelope() {
     let refused = refused.err().unwrap().to_string();
     assert!(refused.contains("was written by \"campaign\""), "{refused}");
 }
+
+/// ADR-0069 L3: CodeProof's campaign, written before its runs. It covers every scenario that has a committed
+/// prediction, and without its runs it is incomplete.
+#[test]
+fn the_codeproof_campaign_states_every_scenario_and_waits_for_its_runs() {
+    let file = at("campaigns/codeproof-1.0.0-rc.5-log.json");
+    let json = Json::parse(&fs::read_to_string(&file).unwrap()).unwrap();
+    let text = |j: &Json, key: &str| j.get(key).and_then(Json::as_str).unwrap().to_string();
+    assert_eq!(text(json.get("written").unwrap(), "when"), "before any run");
+    assert_eq!(json.get("runs_per_scenario"), Some(&Json::int(10u64)));
+    let scenarios = json.get("scenarios").and_then(Json::as_array).unwrap();
+    let mut stated: Vec<String> = scenarios.iter().map(|s| text(s, "name")).collect();
+    let mut there: Vec<String> = fs::read_dir(at("differential/codeproof-1.0.0-rc.5"))
+        .unwrap()
+        .map(|f| f.unwrap().file_name().to_string_lossy().to_string())
+        .filter_map(|f| f.strip_suffix(".json").map(String::from))
+        .collect();
+    stated.sort();
+    there.sort();
+    assert_eq!(stated, there);
+    assert_eq!(stated.len(), 33);
+
+    let dir = Dir::new("codeproof-waits");
+    fs::create_dir(dir.file("no-runs")).unwrap();
+    let done = run(&file, &dir.file("no-runs"), &dir.file("out")).unwrap();
+    assert_eq!(done.status, 1);
+    let last = done.lines.last().unwrap();
+    assert!(
+        last.starts_with("incomplete: 0 of 330 runs compared, 330 gaps"),
+        "{last}"
+    );
+}

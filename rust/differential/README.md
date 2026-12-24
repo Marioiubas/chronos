@@ -154,7 +154,7 @@ never `agree`.
 
 ## CodeProof's log (ADR-0069 L3)
 
-`codeproof-1.0.0-rc.5/` holds the 33 scenarios that a harness is to run on CodeProof at `17f3220`, under the model
+`codeproof-1.0.0-rc.5/` holds the 33 scenarios of the [campaign](../campaigns/codeproof-1.0.0-rc.5-log.json) on CodeProof at `17f3220`, under the model
 `codeproof-log-1.0.0-rc.5`. The 16 files in `../scenarios/codeproof/` are the model's own first scenarios and are not part
 of the campaign.
 

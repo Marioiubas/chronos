@@ -9,7 +9,7 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-23, ADR-0069: L1, L2 and L3's predictions done)
+## Latest (2026-12-24, ADR-0069: L1, L2 and L3 done)
 
 - **The model** `codeproof-log-1.0.0-rc.5` is in `rust/src/codeproof/`, its target in `rust/src/target/codeproof.rs`, its 16
   scenarios in `rust/scenarios/codeproof/` ([EXP-0074](../06-experiments/EXP-0074-codeproof-log-model.md)). New checks need a control in
@@ -20,10 +20,11 @@ tags: [chronos]
 - **The predictions are fixed.** 33 scenarios in `rust/differential/codeproof-1.0.0-rc.5/`, predictions in
   `docs/06-experiments/data/exp-0075/predictions/` ([EXP-0075](../06-experiments/EXP-0075-codeproof-log-predictions.md)). The model's rules may
   not change under its name any more; `rust/tests/codeproof_predictions.rs` compares every byte.
-- **Next, only on the owner's word:** the campaign file. It names the harness's commit and the binary's digest. So first add the 23 untried
-  scenarios to the harness, and see CI build the same binary twice (its digest differs from the one built here). Commit the file before the
-  first run. **Until then the untried scenarios do not run on the real program**; the harness refuses them without `--untried`. L4, the runs,
-  changes only `RUNS` and the command in the workflow, so the harness's commit stays the one the file names.
+- **The [campaign file](../../rust/campaigns/codeproof-1.0.0-rc.5-log.json) is fixed**: harness `654e710`, CI's binary `ddb009e0…`, 33 scenarios, 10 runs each. Do not change
+  anything in CodeProof's `tests/chronos-log/` now. A new harness commit needs a new campaign file, and says why.
+- **Next, only on the owner's word: L4.** Change only the workflow in codeproof#63: stop before the first run if `build.json` does not give the
+  file's binary digest, then `--untried`, 10 runs, more time. Keep the artifact, commit the observations under `linux/observations/`, and run
+  `campaign`. **Until then the 23 untried scenarios do not run on the real program.**
 
 ## Earlier (2026-12-23, ADR-0066 accepted, P1 to P6 done)
 

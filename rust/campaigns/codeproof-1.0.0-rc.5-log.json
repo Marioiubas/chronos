@@ -1,0 +1,418 @@
+{
+  "schema": "chronos-campaign/1",
+  "name": "codeproof-1.0.0-rc.5-log",
+  "title": "CodeProof's decision log under kills, pauses and clock changes (ADR-0069)",
+  "evidence_class": "implementation test (CodeProof, local host)",
+  "accepts": "nothing",
+  "pins": "research",
+  "written": {
+    "when": "before any run",
+    "note": "Written on 2026-12-24, before any run of this campaign. The predictions were committed on 2026-12-23 (EXP-0075). Ten scenarios were already known from trials by hand and had run as checks of the harness, here and in CI (EXP-0076). Those runs are not part of the campaign. The other 23 had not run on the real program."
+  },
+  "target": {
+    "system": "codeproof",
+    "repository": "Marioiubas/codeproof",
+    "version": "1.0.0-rc.5",
+    "revision": "17f32201b9972f4e4c2ec7331f5786f0f3831b12"
+  },
+  "harness": {
+    "repository": "Marioiubas/codeproof",
+    "name": "codeproof tests/chronos-log",
+    "revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0"
+  },
+  "platforms": [
+    {
+      "name": "linux-x86_64",
+      "observations": "linux/observations",
+      "binary_sha256": "ddb009e0f78ba6d06973dc8cb364730520b2313f2f57cec1ee380c95fc73f777",
+      "archive_sha256": "a2526b71e9e36a1b160c58c2749b23721a1c09f03fa3227cc0ba7faf106a39ed"
+    }
+  ],
+  "runs_per_scenario": 10,
+  "scenarios": [
+    {
+      "name": "clock-back",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/clock-back.json",
+        "sha256": "c2dbd981cedd4261bdc8c307334d5459bde18a65c84b6a75a8969b26dfc1d31d"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/clock-back-prediction.json",
+        "sha256": "24b245e3d48e01ce0791967168a8e9185ef394ebd265f4a00574a0f2c7de3245"
+      }
+    },
+    {
+      "name": "clock-corrected",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/clock-corrected.json",
+        "sha256": "cee68764c4e1169de14fea1c0bf29a7595137511baffcd02b3d373e938b5419c"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/clock-corrected-prediction.json",
+        "sha256": "19dfda12206dd20b9784ce7192bfce21fe69ecb63bb321456b76b7632f425147"
+      }
+    },
+    {
+      "name": "control-same-delays",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/control-same-delays.json",
+        "sha256": "6aad82c864eaa87eedd9b483f774ae74e00d1895be121b62dd0f531f6f4c7061"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/control-same-delays-prediction.json",
+        "sha256": "b127053b8303210409b4e7fc17839dffd70143cb9fe7daff2cd5838b0651a9b8"
+      }
+    },
+    {
+      "name": "control-takeover",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/control-takeover.json",
+        "sha256": "336ddb56a285f31464d089c4a28306673758670ab8e68ca53b6eb33b1a658c4d"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/control-takeover-prediction.json",
+        "sha256": "84d08e34af0aa5dc82bd132a01405f7b2517bdb7772612328a9ee2442d083165"
+      }
+    },
+    {
+      "name": "control-two-appends",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/control-two-appends.json",
+        "sha256": "42f8a6f7ef1868b72223831db2bbc590c88e113fb69bee6724c289aaaf6e7da4"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/control-two-appends-prediction.json",
+        "sha256": "39c9c6a0408149a7025460b730c307a300ea14419dce611912150381058a405b"
+      }
+    },
+    {
+      "name": "empty-lock",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/empty-lock.json",
+        "sha256": "1813ad0c41b8090193ed4fa32654610de565425b2ba78e5885ce1b7393bb467c"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/empty-lock-prediction.json",
+        "sha256": "7cfed2cd6dc3aaaf25a1694e0e10eef8135d1f3d99119d54c777d456f7b8f4fe"
+      }
+    },
+    {
+      "name": "floors-newer-gate",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/floors-newer-gate.json",
+        "sha256": "33497336fdc5cad7c25c09f73cdb4c5957cbefc4d619a058220207edd5fc62e5"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/floors-newer-gate-prediction.json",
+        "sha256": "62cf2d4a11fb69a51e14ef2b6dee5e8c7228b294f4b4f335c32d441c6142abd0"
+      }
+    },
+    {
+      "name": "floors-one-gate",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/floors-one-gate.json",
+        "sha256": "517831d96d5be2a6cb634e28af5e111dcd9de5658c062b405c3d5df22c153101"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/floors-one-gate-prediction.json",
+        "sha256": "c5233ee94ad5081d26577709f0805f343356459ed5225a8c1beddbee780e5ed2"
+      }
+    },
+    {
+      "name": "floors-two-gates",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/floors-two-gates.json",
+        "sha256": "81c54a76c94fd7a2dca76091cb0497b4b6d21ef1fe01c6db95e16dc7ae3fcacb"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/floors-two-gates-prediction.json",
+        "sha256": "b0f196c882c124dbc4302fe41af573958fb666005c72c596bee019d97e85c4ec"
+      }
+    },
+    {
+      "name": "gate-after-clock-back",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/gate-after-clock-back.json",
+        "sha256": "1452a3be58c8fd46b1ce9c15f3f38f9b4b590416988de5cf6d2162c86323741b"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/gate-after-clock-back-prediction.json",
+        "sha256": "fa3ec2b53c7bbd699d93631376abc0b1af679b8538a44fcbe7d3843a99940f87"
+      }
+    },
+    {
+      "name": "gate-cannot-lock",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/gate-cannot-lock.json",
+        "sha256": "c50a121872e72c6ba861e78b248c23a806874bfbb9292b52f5c4d7bf07e26e4f"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/gate-cannot-lock-prediction.json",
+        "sha256": "e4cdb5d3c445ce91f77a2ba571db9d71839fa7257cfc3e6a71ee33613268e17d"
+      }
+    },
+    {
+      "name": "gate-joins-line",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/gate-joins-line.json",
+        "sha256": "ca135229e60e22fb42afdfab54297cf487969613564efe73bcc11e78735e0e98"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/gate-joins-line-prediction.json",
+        "sha256": "f88c4fdd9b97c961c434cde16739c585c1199834f559203ee8a7cb3de2d6717a"
+      }
+    },
+    {
+      "name": "half-entry",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/half-entry.json",
+        "sha256": "b345a1bc1f22cdefcd363ba4e0aa99b85ef3c491136400e4520a4c309adf5b7f"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/half-entry-prediction.json",
+        "sha256": "2c2234eb9ace5407529f86f45fe3a02ef9f94f72ba31a04a8c86bae0fabdac46"
+      }
+    },
+    {
+      "name": "killed-before-create-lock",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/killed-before-create-lock.json",
+        "sha256": "111cf746de7e86d3aa89afb05e8a3bf07ee3c7dafd67318ff921f614b428b68e"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/killed-before-create-lock-prediction.json",
+        "sha256": "1fbe655ff939f30fa6c292d93e00afd89334e3532f386651ce99652c72d4cf11"
+      }
+    },
+    {
+      "name": "killed-before-exit",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/killed-before-exit.json",
+        "sha256": "dbb425a841e68563c32eed69d8209189c37ae884350e937d4bedf3b009313c88"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/killed-before-exit-prediction.json",
+        "sha256": "d98f34306f4a97650c40c764627585263c0f0eeef5dcf84b23ebd7414696516f"
+      }
+    },
+    {
+      "name": "killed-before-gate-read",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/killed-before-gate-read.json",
+        "sha256": "ef076e6592ce715c239c3f7039b0110c9e429f50cc069ffed07495287b9bf961"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/killed-before-gate-read-prediction.json",
+        "sha256": "197d009577ada0852e6df1c2f1036f6da0fc73b4e2ceead4ba2a0542458961df"
+      }
+    },
+    {
+      "name": "killed-before-newline",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/killed-before-newline.json",
+        "sha256": "f6e60509d85ee51a252599f18e7b238b977d9cd3b8c80c3b90921e24920f10c3"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/killed-before-newline-prediction.json",
+        "sha256": "2b90d5c150e1455c5beee46d5bd7f30b7606aac74de2b57840153ae63057528f"
+      }
+    },
+    {
+      "name": "killed-before-read-log",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/killed-before-read-log.json",
+        "sha256": "420ae039d7c063e828ae0f9e28890bc0e0c19c62f4bd5c514882487de7c838aa"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/killed-before-read-log-prediction.json",
+        "sha256": "37bc018776d2aa53ec975a0b666945a325a4ab7b1373cb1ec370609bcca8522a"
+      }
+    },
+    {
+      "name": "killed-before-remove-lock",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/killed-before-remove-lock.json",
+        "sha256": "71c619ff8adbcee98075c944d9bc321f0d8f5f8abd2bf0e2248a00cf186869da"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/killed-before-remove-lock-prediction.json",
+        "sha256": "82913a3db98b297b801ac681c646a7e2be126403c206080b2df7b4508d954fda"
+      }
+    },
+    {
+      "name": "killed-before-reread-lock",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/killed-before-reread-lock.json",
+        "sha256": "bcc94c9e62566c1c6f77b0b5518cef5aded1d5de29ca9897d320f7b047b5f020"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/killed-before-reread-lock-prediction.json",
+        "sha256": "a480038d59f95528ae5579d56d87391b3bff030c29468bcde68374924cc20e78"
+      }
+    },
+    {
+      "name": "killed-before-sync",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/killed-before-sync.json",
+        "sha256": "ad93d5a43f3ce75601d6d6bafb077c0c54baad3dbe962934b212ec7f06b0a83e"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/killed-before-sync-prediction.json",
+        "sha256": "4a1d7c806e30dfb0dcbe355591a3cca160bf5284069856f160ed542eed175849"
+      }
+    },
+    {
+      "name": "killed-before-take-over",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/killed-before-take-over.json",
+        "sha256": "dc76238e45f02fc52c345ac27cb43281f92eea6c94a49900f42b0299414155d4"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/killed-before-take-over-prediction.json",
+        "sha256": "c4c455c3a068a98c5dd3f46b7d67aace9e3ca28b00fa2425b7491e16eaeef489"
+      }
+    },
+    {
+      "name": "killed-before-write-decision",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/killed-before-write-decision.json",
+        "sha256": "6631bd27150cc26a139fe9c4a3c687153279576f6d1a1ef2316a11cd13b512e3"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/killed-before-write-decision-prediction.json",
+        "sha256": "e110b1f0497f96f9bd912229b29992bdc81a8e8e8574dba667478a0271598219"
+      }
+    },
+    {
+      "name": "killed-before-write-entry",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/killed-before-write-entry.json",
+        "sha256": "075884452a259c08c8053670161d645af10f785ed93ab4b3216ae2563828d781"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/killed-before-write-entry-prediction.json",
+        "sha256": "3277b2119560415a063208450cad0c513cc8a2713c38b3b0110a5e65ad225d9e"
+      }
+    },
+    {
+      "name": "no-delay-appends",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/no-delay-appends.json",
+        "sha256": "065bb025c24f2d66f49378536571f74cbb6c3dd4fa015bb63538bc8ca3c1e8df"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/no-delay-appends-prediction.json",
+        "sha256": "1718a0c37d11117d158aea074ef7292c0a384cbb4f61ef2ae3ce8489e432d57e"
+      }
+    },
+    {
+      "name": "no-delay-gates",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/no-delay-gates.json",
+        "sha256": "d097ef73a35771366efe3966ee5715cb2c3c380d46bee1f1d3185255347f7a8b"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/no-delay-gates-prediction.json",
+        "sha256": "6742bf70a2b5e776ce7fb5589334bc21cb9f75116ceecf9570327abc8e091284"
+      }
+    },
+    {
+      "name": "no-delay-takeovers",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/no-delay-takeovers.json",
+        "sha256": "5bcc0a0df8b335a3d6c6aff8e05309f3ae719bac6fd7d631dd77a3cfd71af3e3"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/no-delay-takeovers-prediction.json",
+        "sha256": "9a64eab853d8baa87f8df01f4a9107ba497926b1b0afe27382a51f4304d01358"
+      }
+    },
+    {
+      "name": "revoked-two-takeovers",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/revoked-two-takeovers.json",
+        "sha256": "b74b2c0181870d2728eede1e631922f577695d9890d4db10ba5f1d1958a9b4f8"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/revoked-two-takeovers-prediction.json",
+        "sha256": "e4a0bd6dff0071edc81ea3c41c3bb17c7f4111c06cede138ac792fefeddfaa8e"
+      }
+    },
+    {
+      "name": "revoked-while-waiting",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/revoked-while-waiting.json",
+        "sha256": "ab6458e6e30bef67733d9b2e68af8f88940742e88f4e25d502a0e3a275ce5061"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/revoked-while-waiting-prediction.json",
+        "sha256": "d99190e0b8d48e9e29a2b586e4c427f67fcde2505eeafd3d8e99c76c6f14dfd6"
+      }
+    },
+    {
+      "name": "takeover-after-newline",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/takeover-after-newline.json",
+        "sha256": "cd2aaaf16f316b68bc558acd870eb866aca94b0027b9b627c55c7556295c0952"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/takeover-after-newline-prediction.json",
+        "sha256": "fdeedd47f89e78b0aa172df10444e8990c02021367c6d86069d9b1a15fa48800"
+      }
+    },
+    {
+      "name": "takeovers-on-one-line",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/takeovers-on-one-line.json",
+        "sha256": "ae6b689e0fc9bf685c4868f8093814e62052b7ce0cb63ded80eed9aa40b49557"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/takeovers-on-one-line-prediction.json",
+        "sha256": "d122d9f7a38c3bbc92ef8fa9e5f47b5076197895efa9e75d6c62175cf91cc7f0"
+      }
+    },
+    {
+      "name": "two-takeovers",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/two-takeovers.json",
+        "sha256": "7ab776f063098e0e934bdf1bea7f637107fce5a68cb81b6ebf6096fe13446c96"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/two-takeovers-prediction.json",
+        "sha256": "13c583424500ed6954e570f4d6c8b9bf9e5d734a9b891edd4bea38c893e1c82c"
+      }
+    },
+    {
+      "name": "unreadable-lock",
+      "scenario": {
+        "file": "../differential/codeproof-1.0.0-rc.5/unreadable-lock.json",
+        "sha256": "d0df52e0d137f291ff121ba0dbc00e943dc4a801412981591511393ad46584b3"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0075/predictions/unreadable-lock-prediction.json",
+        "sha256": "f6409a59e75b25501f6410ae548152c48b9cfa06f46b14fe904f8e204cdc552b"
+      }
+    }
+  ],
+  "evidence": {
+    "retention_days": 90,
+    "kept_in": "Every log, trace and exit status is an artifact of the CodeProof workflow \"Chronos log harness\". The observations are to be committed in docs/06-experiments/data."
+  },
+  "review": [
+    {
+      "who": "the CodeProof maintainer",
+      "what": "whether each predicted behaviour is the intended one, above all where l3, l4, l6 or l7b fails, which CodeProof's documents do not state"
+    },
+    {
+      "who": "an independent reviewer who wrote neither the model nor the harness",
+      "what": "that the runs can be reproduced, that the evidence is intact, and that the harness detects the faults it claims to. CodeProof cannot verify its own campaign"
+    }
+  ],
+  "limitations": [
+    "Ten scenarios have results that were known before the model was written. They test the model and the harness and are no discoveries. Three more were known in part.",
+    "The binary was built from the pinned commit on a GitHub runner. No release archive exists: archive_sha256 is the digest of git archive --format=tar of that commit.",
+    "Linux x86-64 on one host and one local file system. Power loss, network file systems and other platforms are not tested.",
+    "The three no-delay scenarios leave the order open. A rare order may not turn up in the stated runs, and that is no evidence against it.",
+    "The pin is 1.0.0-rc.5. The campaign says nothing about a later version."
+  ]
+}

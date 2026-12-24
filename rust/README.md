@@ -224,7 +224,8 @@ fail, and on the fixed one, which must pass. It tests Chronos's models, not Comp
 
 `campaign FILE OBSERVATIONS DIR` compares every real run of a campaign with its predictions at once (ADR-0066 P6). The
 file, `chronos-campaign/1`, states the target's revision, the binaries, the scenarios, the predictions, and how many
-runs there must be ([`campaigns/`](campaigns/)):
+runs there must be ([`campaigns/`](campaigns/)). `codeproof-1.0.0-rc.5-log.json` was written before its runs, which have
+not been made yet (ADR-0069):
 
 ```sh
 rust/target/release/chronos campaign rust/campaigns/computemesh-1.3.0-services.json \

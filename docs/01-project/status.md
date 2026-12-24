@@ -147,7 +147,8 @@ tags: [chronos]
     ([EXP-0075](../06-experiments/EXP-0075-codeproof-log-predictions.md)); these are
     simulated results. L2, the harness, is draft [codeproof#63](https://github.com/Marioiubas/codeproof/pull/63). In Linux CI it
     reproduces the trials on real CodeProof processes ([EXP-0076](../06-experiments/EXP-0076-codeproof-log-harness.md)).
-    The campaign file is next, then the runs. Nobody has reviewed either side independently.
+    The [campaign file](../../rust/campaigns/codeproof-1.0.0-rc.5-log.json) is committed before any run
+    of the campaign. The 330 runs (L4) are next. Nobody has reviewed either side independently.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,

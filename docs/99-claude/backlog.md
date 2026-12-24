@@ -514,8 +514,8 @@ plans record.
           - [x] The [private report](../06-experiments/codeproof-log-private-report.md) was dropped by the owner for a public draft pull request.
           - [x] L2: the harness, draft [codeproof#63](https://github.com/Marioiubas/codeproof/pull/63) ([EXP-0076](../06-experiments/EXP-0076-codeproof-log-harness.md)).
           - [x] L3: generated schedules and 33 predictions ([EXP-0075](../06-experiments/EXP-0075-codeproof-log-predictions.md)).
-          - [ ] L3: the campaign file, before the first run. First add the 23 untried scenarios to the harness, and see CI build the same binary twice.
-          - [ ] L4: the runs. L5: triage, corpus and report.
+          - [x] L3: the [campaign file](../../rust/campaigns/codeproof-1.0.0-rc.5-log.json), before the first run.
+          - [ ] L4: the 330 runs in CI, on the owner's word. L5: triage, corpus and report.
         - [ ] After CodeProof 1.0.0: a second ADR for evidence freshness and the gate.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.

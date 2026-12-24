@@ -159,8 +159,11 @@ Done 2026-12-23, before L2, on the owner's word ([EXP-0075](../06-experiments/EX
 - **33 scenarios with predictions are committed before any run.** Each says what the trials already showed. 20 are not tried. The group
   without delays has three scenarios.
 - **`l3` was wrong and is corrected.** It blamed an append for damage another writer did before the append had exited. No prediction had used it.
-- **Not done: the campaign file.** `chronos-campaign/1` must name the harness's commit and the binary's digest. It is written after L2 and before
-  the first run of L4.
+- **The [campaign file](../../rust/campaigns/codeproof-1.0.0-rc.5-log.json) came after L2**, because it names the harness's commit and the binary's digest. Written 2026-12-24, before any run
+  of the campaign: 33 scenarios, 10 runs each, on Linux. The harness is at `654e710`, which holds all 33 scenarios.
+- **CI built the same binary twice**, `ddb009e0…`. It differs from the one built elsewhere, so only CI's runs can count.
+- **A rehearsal found a gap.** `campaign` compares an archive's digest, and the harness wrote none. A commit has no release archive, so both now name the
+  tar of the commit's files. The ten known scenarios, run three times in CI, then pass through `campaign` as `agrees`.
 
 ## L2: the harness
 
