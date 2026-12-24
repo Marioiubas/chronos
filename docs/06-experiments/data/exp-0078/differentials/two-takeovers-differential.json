@@ -1,0 +1,1622 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "two-takeovers",
+  "model": "codeproof-log-1.0.0-rc.5",
+  "model_source": "codeproof@17f32201b9972f4e4c2ec7331f5786f0f3831b12 (1.0.0-rc.5, not tagged)",
+  "system_revision": "17f32201b9972f4e4c2ec7331f5786f0f3831b12",
+  "prediction": {
+    "file": "two-takeovers-prediction.json",
+    "sha256": "13c583424500ed6954e570f4d6c8b9bf9e5d734a9b891edd4bea38c893e1c82c",
+    "runs": 1000
+  },
+  "observations": [
+    {
+      "name": "two-takeovers-run-1",
+      "file": "run-1.json",
+      "sha256": "88ef1ecfd63832030f5eb69a4c175a1a350589365e92bcf4b1ffbd694805d52b",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log",
+      "harness_revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 before write-entry, from tick 200: struck command 2",
+        "pause n2 before take-over for 4 s, from tick 400: struck command 3",
+        "pause n3 before write-entry for 8 s, from tick 500: struck command 4"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-takeovers-run-10",
+      "file": "run-10.json",
+      "sha256": "5fd04dbb50a2b7fb77655aa9ffc327aa6da78472b280713df2704f16fef9e471",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log",
+      "harness_revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 before write-entry, from tick 200: struck command 2",
+        "pause n2 before take-over for 4 s, from tick 400: struck command 3",
+        "pause n3 before write-entry for 8 s, from tick 500: struck command 4"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-takeovers-run-2",
+      "file": "run-2.json",
+      "sha256": "01335b96fe59876140d93ce234941fd32de83e0c17d2ca83c78c4db73899281f",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log",
+      "harness_revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 before write-entry, from tick 200: struck command 2",
+        "pause n2 before take-over for 4 s, from tick 400: struck command 3",
+        "pause n3 before write-entry for 8 s, from tick 500: struck command 4"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-takeovers-run-3",
+      "file": "run-3.json",
+      "sha256": "c763c448c80024664415eaf70ed40482db52f990f2e5ad1d72d82f67761fbc89",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log",
+      "harness_revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 before write-entry, from tick 200: struck command 2",
+        "pause n2 before take-over for 4 s, from tick 400: struck command 3",
+        "pause n3 before write-entry for 8 s, from tick 500: struck command 4"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-takeovers-run-4",
+      "file": "run-4.json",
+      "sha256": "5a911a04d3e4f8e9958ce15608c5ed9f4dfec3ab9c0868e4bdca288056fb0e32",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log",
+      "harness_revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 before write-entry, from tick 200: struck command 2",
+        "pause n2 before take-over for 4 s, from tick 400: struck command 3",
+        "pause n3 before write-entry for 8 s, from tick 500: struck command 4"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-takeovers-run-5",
+      "file": "run-5.json",
+      "sha256": "1beb1145057daa9f38489232573d99c5c4d4f5a21b54ba154fdc4bd27ed7dee0",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log",
+      "harness_revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 before write-entry, from tick 200: struck command 2",
+        "pause n2 before take-over for 4 s, from tick 400: struck command 3",
+        "pause n3 before write-entry for 8 s, from tick 500: struck command 4"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-takeovers-run-6",
+      "file": "run-6.json",
+      "sha256": "9afceceb6ed9dc36fa7c049ac90c7915719b565f06d49eed9c70236e15cf64fe",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log",
+      "harness_revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 before write-entry, from tick 200: struck command 2",
+        "pause n2 before take-over for 4 s, from tick 400: struck command 3",
+        "pause n3 before write-entry for 8 s, from tick 500: struck command 4"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-takeovers-run-7",
+      "file": "run-7.json",
+      "sha256": "fc7760b434c73593cd5f838a895d455064d35eb45c43bd0b7a2c1da36de4ecac",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log",
+      "harness_revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 before write-entry, from tick 200: struck command 2",
+        "pause n2 before take-over for 4 s, from tick 400: struck command 3",
+        "pause n3 before write-entry for 8 s, from tick 500: struck command 4"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-takeovers-run-8",
+      "file": "run-8.json",
+      "sha256": "c97e394531d9cd0bdf8c87921a065587afe985893a08dfb55aa97b1193aefcef",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log",
+      "harness_revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 before write-entry, from tick 200: struck command 2",
+        "pause n2 before take-over for 4 s, from tick 400: struck command 3",
+        "pause n3 before write-entry for 8 s, from tick 500: struck command 4"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-takeovers-run-9",
+      "file": "run-9.json",
+      "sha256": "75179789eca80d32f7fca000729d321eacd6285f3db472b5da1f1debf87934ed",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log",
+      "harness_revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 before write-entry, from tick 200: struck command 2",
+        "pause n2 before take-over for 4 s, from tick 400: struck command 3",
+        "pause n3 before write-entry for 8 s, from tick 500: struck command 4"
+      ],
+      "runs": 1
+    }
+  ],
+  "summary": {
+    "agree": 100,
+    "reproduced": 20,
+    "discrepancy": 0,
+    "not_observable": 0,
+    "not_exercised": 40
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "two-takeovers-run-1",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "observed": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-1",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-1",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-1",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-1",
+      "run": 1,
+      "property": "l4-next-writer-goes-on",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-1",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-1",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-1",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-1",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-1",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "5..5",
+      "observed": "5",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-1",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-1",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-1",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-1",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-1",
+      "run": 1,
+      "property": "dead_locks_removed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-1",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-10",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "observed": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-10",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-10",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-10",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-10",
+      "run": 1,
+      "property": "l4-next-writer-goes-on",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-10",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-10",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-10",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-10",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-10",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "5..5",
+      "observed": "5",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-10",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-10",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-10",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-10",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-10",
+      "run": 1,
+      "property": "dead_locks_removed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-10",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-2",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "observed": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-2",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-2",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-2",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-2",
+      "run": 1,
+      "property": "l4-next-writer-goes-on",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-2",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-2",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-2",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-2",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-2",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "5..5",
+      "observed": "5",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-2",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-2",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-2",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-2",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-2",
+      "run": 1,
+      "property": "dead_locks_removed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-2",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-3",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "observed": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-3",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-3",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-3",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-3",
+      "run": 1,
+      "property": "l4-next-writer-goes-on",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-3",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-3",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-3",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-3",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-3",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "5..5",
+      "observed": "5",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-3",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-3",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-3",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-3",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-3",
+      "run": 1,
+      "property": "dead_locks_removed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-3",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-4",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "observed": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-4",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-4",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-4",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-4",
+      "run": 1,
+      "property": "l4-next-writer-goes-on",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-4",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-4",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-4",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-4",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-4",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "5..5",
+      "observed": "5",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-4",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-4",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-4",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-4",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-4",
+      "run": 1,
+      "property": "dead_locks_removed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-4",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-5",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "observed": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-5",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-5",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-5",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-5",
+      "run": 1,
+      "property": "l4-next-writer-goes-on",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-5",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-5",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-5",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-5",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-5",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "5..5",
+      "observed": "5",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-5",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-5",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-5",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-5",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-5",
+      "run": 1,
+      "property": "dead_locks_removed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-5",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-6",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "observed": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-6",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-6",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-6",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-6",
+      "run": 1,
+      "property": "l4-next-writer-goes-on",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-6",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-6",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-6",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-6",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-6",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "5..5",
+      "observed": "5",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-6",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-6",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-6",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-6",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-6",
+      "run": 1,
+      "property": "dead_locks_removed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-6",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-7",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "observed": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-7",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-7",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-7",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-7",
+      "run": 1,
+      "property": "l4-next-writer-goes-on",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-7",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-7",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-7",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-7",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-7",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "5..5",
+      "observed": "5",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-7",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-7",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-7",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-7",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-7",
+      "run": 1,
+      "property": "dead_locks_removed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-7",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-8",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "observed": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-8",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-8",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-8",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-8",
+      "run": 1,
+      "property": "l4-next-writer-goes-on",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-8",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-8",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-8",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-8",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-8",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "5..5",
+      "observed": "5",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-8",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-8",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-8",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-8",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-8",
+      "run": 1,
+      "property": "dead_locks_removed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-8",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-9",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "observed": "1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-9",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-9",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-9",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-takeovers-run-9",
+      "run": 1,
+      "property": "l4-next-writer-goes-on",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-9",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-9",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-9",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-9",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-takeovers-run-9",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "5..5",
+      "observed": "5",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-9",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-9",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-9",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-9",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-9",
+      "run": 1,
+      "property": "dead_locks_removed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-takeovers-run-9",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of CodeProof on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about CodeProof."
+  ]
+}
+

@@ -1,0 +1,10 @@
+== 1000 together
+    681 exits 0 0, 1 took over, verify-log 0
+    309 exits 0 0, 2 took over, verify-log 0
+      8 exits 0 0, 2 took over, verify-log 1
+      2 exits 0 0, 2 took over, verify-log 2
+== 500 waiting
+    347 exits 0 0, 1 took over, verify-log 0
+    146 exits 0 0, 2 took over, verify-log 0
+      6 exits 0 0, 2 took over, verify-log 1
+      1 exits 0 0, 2 took over, verify-log 2

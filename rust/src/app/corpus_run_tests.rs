@@ -45,9 +45,9 @@ fn every_committed_entry_behaves_as_recorded() {
         .iter()
         .filter(|l| l.starts_with("met "))
         .count();
-    // Three defects on two versions each, and C1-1 on the only version it is known in.
-    assert_eq!(met, 7);
-    for finding in ["C1-1", "CM13-04", "CM13-05", "CM13-06"] {
+    // Three defects on two versions each, and three that no version has a fix for.
+    assert_eq!(met, 9);
+    for finding in ["C1-1", "CM13-04", "CM13-05", "CM13-06", "CPL-1", "CPL-2"] {
         assert!(checked.lines.iter().any(|l| l.contains(finding)));
     }
     assert_eq!(checked.lines, check(CORPUS).unwrap().lines);

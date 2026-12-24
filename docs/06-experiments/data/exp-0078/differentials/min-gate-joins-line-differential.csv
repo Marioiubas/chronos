@@ -1,0 +1,162 @@
+# chronos-results/1 experiment=min-gate-joins-line runs=10 revision=a3167e02a313eb45bd2901b2b78dc2af88497357 tree=clean sources=f97dbb3ddd18a29fdd5fd2525d5f6164f2ebdca909664b20512476c2a611b687 rust=1.97.0
+observation,run,property,kind,predicted,observed,verdict
+min-gate-joins-line-run-1,1,outcome,outcome,"1:killed 2:0 log:unreadable 0,1","1:killed 2:0 log:unreadable 0,1",agree
+min-gate-joins-line-run-1,1,l1-reported-is-logged,invariant,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-1,1,l2-one-lock-holder,invariant,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-1,1,l3-log-stays-valid,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-1,1,l4-next-writer-goes-on,hypothesis,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-1,1,l5-revoked-key-stays-out,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-1,1,l6-unlogged-gate-fails,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-1,1,l7-serial-seen-by-gate,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-1,1,l7b-serial-order-in-log,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-1,1,commands_started,measurement,2..2,2,agree
+min-gate-joins-line-run-1,1,faults_not_struck,measurement,0..0,0,agree
+min-gate-joins-line-run-1,1,appends_reported,measurement,1..1,1,agree
+min-gate-joins-line-run-1,1,appends_refused,measurement,0..0,0,agree
+min-gate-joins-line-run-1,1,writers_killed,measurement,1..1,1,agree
+min-gate-joins-line-run-1,1,dead_locks_removed,measurement,1..1,1,agree
+min-gate-joins-line-run-1,1,log_lines,measurement,1..1,1,agree
+min-gate-joins-line-run-10,1,outcome,outcome,"1:killed 2:0 log:unreadable 0,1","1:killed 2:0 log:unreadable 0,1",agree
+min-gate-joins-line-run-10,1,l1-reported-is-logged,invariant,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-10,1,l2-one-lock-holder,invariant,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-10,1,l3-log-stays-valid,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-10,1,l4-next-writer-goes-on,hypothesis,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-10,1,l5-revoked-key-stays-out,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-10,1,l6-unlogged-gate-fails,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-10,1,l7-serial-seen-by-gate,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-10,1,l7b-serial-order-in-log,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-10,1,commands_started,measurement,2..2,2,agree
+min-gate-joins-line-run-10,1,faults_not_struck,measurement,0..0,0,agree
+min-gate-joins-line-run-10,1,appends_reported,measurement,1..1,1,agree
+min-gate-joins-line-run-10,1,appends_refused,measurement,0..0,0,agree
+min-gate-joins-line-run-10,1,writers_killed,measurement,1..1,1,agree
+min-gate-joins-line-run-10,1,dead_locks_removed,measurement,1..1,1,agree
+min-gate-joins-line-run-10,1,log_lines,measurement,1..1,1,agree
+min-gate-joins-line-run-2,1,outcome,outcome,"1:killed 2:0 log:unreadable 0,1","1:killed 2:0 log:unreadable 0,1",agree
+min-gate-joins-line-run-2,1,l1-reported-is-logged,invariant,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-2,1,l2-one-lock-holder,invariant,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-2,1,l3-log-stays-valid,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-2,1,l4-next-writer-goes-on,hypothesis,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-2,1,l5-revoked-key-stays-out,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-2,1,l6-unlogged-gate-fails,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-2,1,l7-serial-seen-by-gate,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-2,1,l7b-serial-order-in-log,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-2,1,commands_started,measurement,2..2,2,agree
+min-gate-joins-line-run-2,1,faults_not_struck,measurement,0..0,0,agree
+min-gate-joins-line-run-2,1,appends_reported,measurement,1..1,1,agree
+min-gate-joins-line-run-2,1,appends_refused,measurement,0..0,0,agree
+min-gate-joins-line-run-2,1,writers_killed,measurement,1..1,1,agree
+min-gate-joins-line-run-2,1,dead_locks_removed,measurement,1..1,1,agree
+min-gate-joins-line-run-2,1,log_lines,measurement,1..1,1,agree
+min-gate-joins-line-run-3,1,outcome,outcome,"1:killed 2:0 log:unreadable 0,1","1:killed 2:0 log:unreadable 0,1",agree
+min-gate-joins-line-run-3,1,l1-reported-is-logged,invariant,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-3,1,l2-one-lock-holder,invariant,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-3,1,l3-log-stays-valid,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-3,1,l4-next-writer-goes-on,hypothesis,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-3,1,l5-revoked-key-stays-out,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-3,1,l6-unlogged-gate-fails,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-3,1,l7-serial-seen-by-gate,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-3,1,l7b-serial-order-in-log,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-3,1,commands_started,measurement,2..2,2,agree
+min-gate-joins-line-run-3,1,faults_not_struck,measurement,0..0,0,agree
+min-gate-joins-line-run-3,1,appends_reported,measurement,1..1,1,agree
+min-gate-joins-line-run-3,1,appends_refused,measurement,0..0,0,agree
+min-gate-joins-line-run-3,1,writers_killed,measurement,1..1,1,agree
+min-gate-joins-line-run-3,1,dead_locks_removed,measurement,1..1,1,agree
+min-gate-joins-line-run-3,1,log_lines,measurement,1..1,1,agree
+min-gate-joins-line-run-4,1,outcome,outcome,"1:killed 2:0 log:unreadable 0,1","1:killed 2:0 log:unreadable 0,1",agree
+min-gate-joins-line-run-4,1,l1-reported-is-logged,invariant,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-4,1,l2-one-lock-holder,invariant,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-4,1,l3-log-stays-valid,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-4,1,l4-next-writer-goes-on,hypothesis,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-4,1,l5-revoked-key-stays-out,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-4,1,l6-unlogged-gate-fails,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-4,1,l7-serial-seen-by-gate,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-4,1,l7b-serial-order-in-log,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-4,1,commands_started,measurement,2..2,2,agree
+min-gate-joins-line-run-4,1,faults_not_struck,measurement,0..0,0,agree
+min-gate-joins-line-run-4,1,appends_reported,measurement,1..1,1,agree
+min-gate-joins-line-run-4,1,appends_refused,measurement,0..0,0,agree
+min-gate-joins-line-run-4,1,writers_killed,measurement,1..1,1,agree
+min-gate-joins-line-run-4,1,dead_locks_removed,measurement,1..1,1,agree
+min-gate-joins-line-run-4,1,log_lines,measurement,1..1,1,agree
+min-gate-joins-line-run-5,1,outcome,outcome,"1:killed 2:0 log:unreadable 0,1","1:killed 2:0 log:unreadable 0,1",agree
+min-gate-joins-line-run-5,1,l1-reported-is-logged,invariant,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-5,1,l2-one-lock-holder,invariant,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-5,1,l3-log-stays-valid,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-5,1,l4-next-writer-goes-on,hypothesis,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-5,1,l5-revoked-key-stays-out,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-5,1,l6-unlogged-gate-fails,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-5,1,l7-serial-seen-by-gate,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-5,1,l7b-serial-order-in-log,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-5,1,commands_started,measurement,2..2,2,agree
+min-gate-joins-line-run-5,1,faults_not_struck,measurement,0..0,0,agree
+min-gate-joins-line-run-5,1,appends_reported,measurement,1..1,1,agree
+min-gate-joins-line-run-5,1,appends_refused,measurement,0..0,0,agree
+min-gate-joins-line-run-5,1,writers_killed,measurement,1..1,1,agree
+min-gate-joins-line-run-5,1,dead_locks_removed,measurement,1..1,1,agree
+min-gate-joins-line-run-5,1,log_lines,measurement,1..1,1,agree
+min-gate-joins-line-run-6,1,outcome,outcome,"1:killed 2:0 log:unreadable 0,1","1:killed 2:0 log:unreadable 0,1",agree
+min-gate-joins-line-run-6,1,l1-reported-is-logged,invariant,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-6,1,l2-one-lock-holder,invariant,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-6,1,l3-log-stays-valid,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-6,1,l4-next-writer-goes-on,hypothesis,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-6,1,l5-revoked-key-stays-out,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-6,1,l6-unlogged-gate-fails,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-6,1,l7-serial-seen-by-gate,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-6,1,l7b-serial-order-in-log,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-6,1,commands_started,measurement,2..2,2,agree
+min-gate-joins-line-run-6,1,faults_not_struck,measurement,0..0,0,agree
+min-gate-joins-line-run-6,1,appends_reported,measurement,1..1,1,agree
+min-gate-joins-line-run-6,1,appends_refused,measurement,0..0,0,agree
+min-gate-joins-line-run-6,1,writers_killed,measurement,1..1,1,agree
+min-gate-joins-line-run-6,1,dead_locks_removed,measurement,1..1,1,agree
+min-gate-joins-line-run-6,1,log_lines,measurement,1..1,1,agree
+min-gate-joins-line-run-7,1,outcome,outcome,"1:killed 2:0 log:unreadable 0,1","1:killed 2:0 log:unreadable 0,1",agree
+min-gate-joins-line-run-7,1,l1-reported-is-logged,invariant,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-7,1,l2-one-lock-holder,invariant,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-7,1,l3-log-stays-valid,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-7,1,l4-next-writer-goes-on,hypothesis,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-7,1,l5-revoked-key-stays-out,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-7,1,l6-unlogged-gate-fails,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-7,1,l7-serial-seen-by-gate,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-7,1,l7b-serial-order-in-log,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-7,1,commands_started,measurement,2..2,2,agree
+min-gate-joins-line-run-7,1,faults_not_struck,measurement,0..0,0,agree
+min-gate-joins-line-run-7,1,appends_reported,measurement,1..1,1,agree
+min-gate-joins-line-run-7,1,appends_refused,measurement,0..0,0,agree
+min-gate-joins-line-run-7,1,writers_killed,measurement,1..1,1,agree
+min-gate-joins-line-run-7,1,dead_locks_removed,measurement,1..1,1,agree
+min-gate-joins-line-run-7,1,log_lines,measurement,1..1,1,agree
+min-gate-joins-line-run-8,1,outcome,outcome,"1:killed 2:0 log:unreadable 0,1","1:killed 2:0 log:unreadable 0,1",agree
+min-gate-joins-line-run-8,1,l1-reported-is-logged,invariant,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-8,1,l2-one-lock-holder,invariant,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-8,1,l3-log-stays-valid,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-8,1,l4-next-writer-goes-on,hypothesis,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-8,1,l5-revoked-key-stays-out,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-8,1,l6-unlogged-gate-fails,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-8,1,l7-serial-seen-by-gate,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-8,1,l7b-serial-order-in-log,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-8,1,commands_started,measurement,2..2,2,agree
+min-gate-joins-line-run-8,1,faults_not_struck,measurement,0..0,0,agree
+min-gate-joins-line-run-8,1,appends_reported,measurement,1..1,1,agree
+min-gate-joins-line-run-8,1,appends_refused,measurement,0..0,0,agree
+min-gate-joins-line-run-8,1,writers_killed,measurement,1..1,1,agree
+min-gate-joins-line-run-8,1,dead_locks_removed,measurement,1..1,1,agree
+min-gate-joins-line-run-8,1,log_lines,measurement,1..1,1,agree
+min-gate-joins-line-run-9,1,outcome,outcome,"1:killed 2:0 log:unreadable 0,1","1:killed 2:0 log:unreadable 0,1",agree
+min-gate-joins-line-run-9,1,l1-reported-is-logged,invariant,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-9,1,l2-one-lock-holder,invariant,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-9,1,l3-log-stays-valid,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-9,1,l4-next-writer-goes-on,hypothesis,"holds (1000 pass, 0 fail, 0 not exercised)",pass,agree
+min-gate-joins-line-run-9,1,l5-revoked-key-stays-out,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-9,1,l6-unlogged-gate-fails,hypothesis,"fails (0 pass, 1000 fail, 0 not exercised)",fail,reproduced
+min-gate-joins-line-run-9,1,l7-serial-seen-by-gate,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-9,1,l7b-serial-order-in-log,hypothesis,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised
+min-gate-joins-line-run-9,1,commands_started,measurement,2..2,2,agree
+min-gate-joins-line-run-9,1,faults_not_struck,measurement,0..0,0,agree
+min-gate-joins-line-run-9,1,appends_reported,measurement,1..1,1,agree
+min-gate-joins-line-run-9,1,appends_refused,measurement,0..0,0,agree
+min-gate-joins-line-run-9,1,writers_killed,measurement,1..1,1,agree
+min-gate-joins-line-run-9,1,dead_locks_removed,measurement,1..1,1,agree
+min-gate-joins-line-run-9,1,log_lines,measurement,1..1,1,agree

@@ -3,13 +3,13 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-12-23
+updated: 2026-12-24
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Latest (2026-12-24, ADR-0069: L1 to L4 done)
+## Latest (2026-12-24, ADR-0069: L1 to L5 done)
 
 - **The model** `codeproof-log-1.0.0-rc.5` is in `rust/src/codeproof/`, its target in `rust/src/target/codeproof.rs`, its 16
   scenarios in `rust/scenarios/codeproof/` ([EXP-0074](../06-experiments/EXP-0074-codeproof-log-model.md)). New checks need a control in
@@ -24,8 +24,11 @@ tags: [chronos]
   anything in CodeProof's `tests/chronos-log/` now. A new harness commit needs a new campaign file, and says why.
 - **L4 is done** ([EXP-0077](../06-experiments/EXP-0077-codeproof-log-campaign.md)): 330 of 330 runs, no discrepancy, CI run 51508373273 at codeproof `ad04ed0`. No later run counts as
   the campaign. In `no-delay-takeovers` run 3 the log was damaged without an added delay; its raw files are in `data/exp-0077/counterexample/`.
-- **Next, only on the owner's word: L5.** Triage of the reproduced failures, minimal counterexamples, corpus entries, a report to the maintainer. An agent's
-  own review is never acceptance. Also set codeproof#63's workflow back to the known scenarios and 3 runs.
+- **L5 is done** ([EXP-0078](../06-experiments/EXP-0078-codeproof-log-triage.md)): five causes, corpus entries `CPL-1` and `CPL-2`, minimal scenarios in
+  `rust/scenarios/codeproof-minimal/`. The predictions in `data/exp-0078/predictions/` are fixed too. An agent's own triage is never acceptance.
+- **The [report to the maintainer](../06-experiments/codeproof-log-report.md) is not sent.** It says that the double takeover needs no delay, which is not public yet. Do
+  not post it, or anything from it, in CodeProof without the owner's word.
+- **Next, only on the owner's word:** the maintainer's answers, then regression tests in CodeProof as a draft pull request, or the next campaign's ADR.
 
 ## Earlier (2026-12-23, ADR-0066 accepted, P1 to P6 done)
 
@@ -41,7 +44,7 @@ P1 to P5 follow one another without asking, **stopping if P1 finds a wrong check
 - **P4:** `explore` reads `chronos-space/2`. The generator is `rust/src/exploration/generate.rs`, the events and states
   are `rust/src/target/strikes.rs`. It found an error in check `s5`, corrected as
   `computemesh-1.3.0+m3` ([ADR-0068](../05-decisions/0068-s5-counts-the-first-report.md)). Use that name for new scenarios.
-- **P5:** `rust/corpus/` has the four confirmed findings, and `corpus-check rust/corpus` reruns them. A new confirmed
+- **P5:** `rust/corpus/` has the confirmed findings, and `corpus-check rust/corpus` reruns them. A new confirmed
   finding gets an entry. The test in `rust/src/app/corpus_run_tests.rs` counts them.
 - **P6:** `campaign FILE OBSERVATIONS DIR` ([EXP-0073](../06-experiments/EXP-0073-campaign-file.md)). Files go in
   `rust/campaigns/`. Commit the next one **before** its runs, with `"when": "before any run"`.

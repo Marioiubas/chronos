@@ -3,14 +3,15 @@ title: "ADR-0069 — Phase 3, first campaign: CodeProof's transparency log"
 type: adr
 status: accepted
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 tags: [chronos]
 ---
 
 # ADR-0069 — Phase 3, first campaign: CodeProof's transparency log
 
 **Status: accepted 2026-12-23 by the owner, with the recommended answers** to the
-[questions](#questions-for-the-owner). **L1 is done** ([result](#l1-the-model)), and L3 but for the campaign file ([result](#l3-the-predictions)). L2, L4 and L5 have not started. It covers the first item of Phase 3 in the owner's directive of 2026-12-20:
+[questions](#questions-for-the-owner). **L1 to L5 are done**; the last results are [L4](#l4-the-runs) and [L5](#l5-the-triage). Nothing is accepted: the maintainer's answers and an
+independent review are outstanding. It covers the first item of Phase 3 in the owner's directive of 2026-12-20:
 "CodeProof: evidence integrity, provenance, freshness and gate consistency."
 
 ## Context
@@ -188,7 +189,20 @@ Done 2026-12-24, on the owner's word ([EXP-0077](../06-experiments/EXP-0077-code
   exercised, none was not observable. All are kept, and no prediction was changed.
 - **`l5`, `l6` and `l7b` now fail on the real program too**, in scenarios that no trial had tried. `l7` never failed and was never predicted to.
 - **Without any added delay one log was damaged**, in 1 of 10 runs of `no-delay-takeovers`. That is no rate.
-- **There is no discrepancy to explain, so L5 is about the reproduced failures**: which of them CodeProof intends. It has not begun.
+- **There is no discrepancy to explain, so L5 is about the reproduced failures**: which of them CodeProof intends.
+
+## L5: the triage
+
+Done 2026-12-24, on the owner's word ([EXP-0078](../06-experiments/EXP-0078-codeproof-log-triage.md)).
+
+- **No discrepancy needed a kind.** The failures have five causes. Two are proposed as kind 4 of ADR-0052 §7 and are in the corpus: `CPL-1`, two writers
+  taking over one dead lock, and `CPL-2`, a missing newline that nobody notices.
+- **Three causes are questions**, because only checks of Chronos's own expectations fail: a clock set back, serials not checked again under the lock, and half an
+  entry. They join the corpus if the maintainer calls them defects.
+- **`CPL-1` needs no added delay.** 17 of 1,500 trials of the unchanged program damaged the log.
+- **Seven minimal scenarios.** Five were confirmed on the real program, 10 of 10 runs each. The harness could not judge the other two, an error of the
+  harness (kind 2). Their 40 runs are inconclusive and count for nothing.
+- **The [report to the maintainer](../06-experiments/codeproof-log-report.md) is written and not sent.** This triage is an agent's proposal, not an acceptance.
 
 ## Alternatives
 

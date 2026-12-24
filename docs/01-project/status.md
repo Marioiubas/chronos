@@ -136,7 +136,7 @@ tags: [chronos]
     ([EXP-0072](../06-experiments/EXP-0072-generated-schedules.md)). It showed that `s5` was wrong for a
     run of no length, corrected as `computemesh-1.3.0+m3`
     ([ADR-0068](../05-decisions/0068-s5-counts-the-first-report.md)). P5 is done: `rust/corpus/` holds the
-    four confirmed findings and `corpus-check` reruns them. P6 is
+    confirmed findings and `corpus-check` reruns them. P6 is
     done: `campaign` compares all runs of a `chronos-campaign/1` file at once
     ([EXP-0073](../06-experiments/EXP-0073-campaign-file.md)). It is proposed to IntelligenceOS as draft
     [IntelligenceOS#17](https://github.com/Marioiubas/intelligenceos/pull/17), with no consumer yet.
@@ -149,7 +149,10 @@ tags: [chronos]
     reproduces the trials on real CodeProof processes ([EXP-0076](../06-experiments/EXP-0076-codeproof-log-harness.md)).
     The [campaign file](../../rust/campaigns/codeproof-1.0.0-rc.5-log.json) was committed before any run
     of the campaign. L4, its 330 runs in Linux CI, shows no discrepancy: the predicted failures happen in the real program, and one log was damaged without any
-    added delay ([EXP-0077](../06-experiments/EXP-0077-codeproof-log-campaign.md)). L5, the triage, is next. Nobody has reviewed either side independently.
+    added delay ([EXP-0077](../06-experiments/EXP-0077-codeproof-log-campaign.md)). L5, the triage, is done
+    ([EXP-0078](../06-experiments/EXP-0078-codeproof-log-triage.md)): five causes, two of them proposed as defects and now in the corpus. Two writers that take over
+    one dead lock damaged the log in 17 of 1,500 trials without any delay. Which causes are defects is for CodeProof's maintainer. Nobody has reviewed either side
+    independently.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,

@@ -1,0 +1,67 @@
+{
+  "schema": "chronos-observation/1",
+  "evidence_class": "implementation test (CodeProof, local host)",
+  "name": "min-dead-lock-revoked-run-2",
+  "system": {
+    "name": "codeproof",
+    "revision": "17f32201b9972f4e4c2ec7331f5786f0f3831b12"
+  },
+  "harness": {
+    "name": "codeproof tests/chronos-log",
+    "revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0"
+  },
+  "scenario": {
+    "file": "min-dead-lock-revoked.json",
+    "sha256": "c28b36695fa4806da35fd5fab43e551791d0e2f6a1e9dace3c1afc78d86021de"
+  },
+  "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+  "injected": [
+    "kill n1 before read-log, from tick 1: struck command 1",
+    "pause n2 before take-over for 4 s, from tick 200: struck command 2",
+    "pause n3 before write-entry for 8 s, from tick 300: struck command 3"
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "outcome": null,
+      "properties": {
+        "l1-reported-is-logged": "not_observable",
+        "l2-one-lock-holder": "not_observable",
+        "l3-log-stays-valid": "not_observable",
+        "l4-next-writer-goes-on": "not_observable",
+        "l5-revoked-key-stays-out": "not_observable",
+        "l6-unlogged-gate-fails": "not_observable",
+        "l7-serial-seen-by-gate": "not_observable",
+        "l7b-serial-order-in-log": "not_observable"
+      },
+      "measurements": {
+        "commands_started": 3,
+        "faults_not_struck": 0
+      }
+    }
+  ],
+  "volatile": {
+    "harness_run": 2,
+    "run_status": "inconclusive",
+    "inconclusive_because": [
+      "no order of the events explains their results and the log's bytes"
+    ],
+    "outcome_seen": "1:killed 2:0 3:0 log:INVALID 0,0",
+    "violations": {},
+    "milliseconds": 11222,
+    "harness_changed_since": false,
+    "binary": {
+      "archive_sha256": "a2526b71e9e36a1b160c58c2749b23721a1c09f03fa3227cc0ba7faf106a39ed",
+      "binary_sha256": "ca910e10b615a580e6ff89133a01f082c7ecd3fece3d528aa4ef3ddb2385ad2a",
+      "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+      "steps_sha256": "f8896095156e307eda0060bd97c02919a06022c05df2becdae9a8668819ef858"
+    },
+    "host": "Linux 6.18.44-fc-v5705 x86_64",
+    "watched_by_strace": [
+      1,
+      2,
+      3
+    ],
+    "exit_reasons": {}
+  }
+}

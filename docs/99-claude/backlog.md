@@ -516,7 +516,11 @@ plans record.
           - [x] L3: generated schedules and 33 predictions ([EXP-0075](../06-experiments/EXP-0075-codeproof-log-predictions.md)).
           - [x] L3: the [campaign file](../../rust/campaigns/codeproof-1.0.0-rc.5-log.json), before the first run.
           - [x] L4: the 330 runs in CI, no discrepancy ([EXP-0077](../06-experiments/EXP-0077-codeproof-log-campaign.md)).
-          - [ ] L5, on the owner's word: triage, minimal counterexamples, corpus entries and the report to the maintainer.
+          - [x] L5: triage, minimal counterexamples, corpus entries `CPL-1` and `CPL-2`, and a [report](../06-experiments/codeproof-log-report.md) that is not sent
+            ([EXP-0078](../06-experiments/EXP-0078-codeproof-log-triage.md)).
+          - [ ] For the owner: send the report, and answer its five questions. The three open causes join the corpus only if they are defects.
+          - [ ] codeproof#63's description says the double takeover "needs long pauses". That is wrong; correct it once the report is sent.
+          - [ ] The harness does not know an empty log, which CodeProof creates before its first entry. Fixing it needs a new harness commit and campaign file.
           - [ ] Set the workflow in codeproof#63 back to the known scenarios and 3 runs. It still repeats all 330 at every push; those are not the campaign.
         - [ ] After CodeProof 1.0.0: a second ADR for evidence freshness and the gate.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows

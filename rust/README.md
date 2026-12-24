@@ -220,7 +220,8 @@ rust/target/release/chronos corpus-check rust/corpus      # 0 as recorded, 1 not
 ```
 
 It checks the digests of the files an entry names. Then it runs the scenario on the version with the defect, which must
-fail, and on the fixed one, which must pass. It tests Chronos's models, not ComputeMesh.
+fail, and on the fixed one, which must pass. A finding without a fix has only the first run. It
+tests Chronos's models, not the systems they describe.
 
 `campaign FILE OBSERVATIONS DIR` compares every real run of a campaign with its predictions at once (ADR-0066 P6). The
 file, `chronos-campaign/1`, states the target's revision, the binaries, the scenarios, the predictions, and how many

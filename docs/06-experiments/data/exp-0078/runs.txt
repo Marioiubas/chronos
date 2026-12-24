@@ -1,0 +1,132 @@
+min-clock-back run 2: success: 1:0 2:0 log:INVALID 0,1
+min-clock-back run 1: success: 1:0 2:0 log:INVALID 0,1
+min-clock-back run 3: success: 1:0 2:0 log:INVALID 0,1
+min-clock-back run 4: success: 1:0 2:0 log:INVALID 0,1
+min-clock-back run 5: success: 1:0 2:0 log:INVALID 0,1
+min-clock-back run 8: success: 1:0 2:0 log:INVALID 0,1
+min-clock-back run 6: success: 1:0 2:0 log:INVALID 0,1
+min-clock-back run 7: success: 1:0 2:0 log:INVALID 0,1
+min-clock-back run 9: success: 1:0 2:0 log:INVALID 0,1
+min-clock-back run 10: success: 1:0 2:0 log:INVALID 0,1
+min-floors-two-gates run 2: success: 1:0 2:0 log:valid 0,1
+min-floors-two-gates run 1: success: 1:0 2:0 log:valid 0,1
+min-floors-two-gates run 3: success: 1:0 2:0 log:valid 0,1
+min-floors-two-gates run 4: success: 1:0 2:0 log:valid 0,1
+min-floors-two-gates run 6: success: 1:0 2:0 log:valid 0,1
+min-floors-two-gates run 5: success: 1:0 2:0 log:valid 0,1
+min-floors-two-gates run 7: success: 1:0 2:0 log:valid 0,1
+min-floors-two-gates run 8: success: 1:0 2:0 log:valid 0,1
+min-gate-joins-line run 1: success: 1:killed 2:0 log:unreadable 0,1
+min-gate-joins-line run 2: success: 1:killed 2:0 log:unreadable 0,1
+min-floors-two-gates run 10: success: 1:0 2:0 log:valid 0,1
+min-floors-two-gates run 9: success: 1:0 2:0 log:valid 0,1
+min-gate-joins-line run 3: success: 1:killed 2:0 log:unreadable 0,1
+min-gate-joins-line run 4: success: 1:killed 2:0 log:unreadable 0,1
+min-gate-joins-line run 5: success: 1:killed 2:0 log:unreadable 0,1
+min-gate-joins-line run 6: success: 1:killed 2:0 log:unreadable 0,1
+min-gate-joins-line run 7: success: 1:killed 2:0 log:unreadable 0,1
+min-gate-joins-line run 8: success: 1:killed 2:0 log:unreadable 0,1
+min-gate-joins-line run 9: success: 1:killed 2:0 log:unreadable 0,1
+min-gate-joins-line run 10: success: 1:killed 2:0 log:unreadable 0,1
+min-half-entry run 2: success: 1:killed 2:2 log:unreadable
+min-half-entry run 1: success: 1:killed 2:2 log:unreadable
+min-half-entry run 3: success: 1:killed 2:2 log:unreadable
+min-half-entry run 4: success: 1:killed 2:2 log:unreadable
+min-half-entry run 6: success: 1:killed 2:2 log:unreadable
+min-half-entry run 5: success: 1:killed 2:2 log:unreadable
+min-half-entry run 8: success: 1:killed 2:2 log:unreadable
+min-half-entry run 7: success: 1:killed 2:2 log:unreadable
+min-half-entry run 9: success: 1:killed 2:2 log:unreadable
+min-half-entry run 10: success: 1:killed 2:2 log:unreadable
+min-killed-before-newline run 2: success: 1:killed 2:0 log:unreadable 0,1
+min-killed-before-newline run 1: success: 1:killed 2:0 log:unreadable 0,1
+min-killed-before-newline run 3: success: 1:killed 2:0 log:unreadable 0,1
+min-killed-before-newline run 4: success: 1:killed 2:0 log:unreadable 0,1
+min-killed-before-newline run 5: success: 1:killed 2:0 log:unreadable 0,1
+min-killed-before-newline run 6: success: 1:killed 2:0 log:unreadable 0,1
+min-killed-before-newline run 7: success: 1:killed 2:0 log:unreadable 0,1
+min-killed-before-newline run 8: success: 1:killed 2:0 log:unreadable 0,1
+min-killed-before-newline run 10: success: 1:killed 2:0 log:unreadable 0,1
+min-killed-before-newline run 9: success: 1:killed 2:0 log:unreadable 0,1
+min-two-takeovers-revoked run 1: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers-revoked run 2: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers-revoked run 3: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers-revoked run 4: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers-revoked run 5: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers-revoked run 6: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers-revoked run 7: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers-revoked run 8: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers-revoked run 9: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers-revoked run 10: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers run 1: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers run 2: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers run 3: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers run 4: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers run 5: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers run 6: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers run 7: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers run 8: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers run 9: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-two-takeovers run 10: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+50 of 70 runs happened as their scenarios say
+min-dead-lock-revoked run 2: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock-revoked run 1: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock-revoked run 3: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock-revoked run 4: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock-revoked run 6: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock-revoked run 8: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock-revoked run 5: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock-revoked run 7: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock run 1: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock-revoked run 10: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock-revoked run 9: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock run 2: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock run 3: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock run 6: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock run 5: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock run 4: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock run 7: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock run 8: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock run 9: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+min-dead-lock run 10: inconclusive: 1:killed 2:0 3:0 log:INVALID 0,0
+    no order of the events explains their results and the log's bytes
+0 of 20 runs happened as their scenarios say
