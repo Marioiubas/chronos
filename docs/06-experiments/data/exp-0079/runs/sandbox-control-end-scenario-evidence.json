@@ -1,0 +1,122 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-control-end",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "control-end.json",
+      "bytes": 398,
+      "sha256": "e85c0cbf76033b6a2efb88e7d7b466ebd4061c7f39173d5cda1d877878a1c0ca",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-control-end\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"control-end\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}}\n  ],\n  \"description\": \"Trial control: an attempt that ends on its own.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-control-end",
+      "model": "sandbox-authority-b5bd38c",
+      "scenario": "control-end",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 100,
+            "policy": 1
+          }
+        }
+      ],
+      "faults": [],
+      "description": "Trial control: an attempt that ends on its own."
+    },
+    "model_source": "sandbox@b5bd38c9d4ff192a63aa691b94394acd7ed85af7 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "45e5d2a8eac417c1838834d94254bdd8c2eb9855ffa54d0ab5b0e46070ef3a48",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-control-end-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 15,
+        "passed": 3,
+        "failed": 0,
+        "not_exercised": 12,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-control-end-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "d6ad8f844d4b368f7924cc7a520c1d391a0627780f4ae707abd8e21d618d6511",
+        "events": 54
+      },
+      {
+        "path": "sandbox-control-end-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "af2b96b42c31c0b9ef2fdeb2762b1311d11e42bea6a72b7c612a45446895a945",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "9927da76089ef8b9ca2c651f0e2430b288a575c85bdcc546cce826f66a94083b",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "832a39bebb211a02041aa7c9f8e57b8ecaffac1a",
+    "tree": "clean",
+    "sources": "1a5f17ac500e6c7950ff5340b1d799654201f12a16ab073fb1b85ab83e3dd3b7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-control-end-trace.jsonl",
+      "bytes": 6176,
+      "sha256": "d6ad8f844d4b368f7924cc7a520c1d391a0627780f4ae707abd8e21d618d6511"
+    },
+    {
+      "path": "sandbox-control-end-invariants.json",
+      "bytes": 7006,
+      "sha256": "af2b96b42c31c0b9ef2fdeb2762b1311d11e42bea6a72b7c612a45446895a945"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "36488a62656ed19a6f83d71d71fffc63d36b89c979e08a028b327e9923f6f71a",
+    "execution_sha256": "3b44797f1ed35206c329c79498a7e90f6002f067bf5b5162a05df31d0b44d1b9",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

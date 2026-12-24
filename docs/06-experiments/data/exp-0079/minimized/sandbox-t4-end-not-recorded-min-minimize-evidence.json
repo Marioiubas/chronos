@@ -1,0 +1,81 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "minimize",
+  "experiment": "sandbox-t4-end-not-recorded-min",
+  "identity": {
+    "command": "minimize",
+    "scenario_file": {
+      "file": "t4-end-not-recorded.json",
+      "bytes": 511,
+      "sha256": "355fede7ec34848d870ea0c835c62ea64725170949fb43b678e4c4fe1a6cbbac",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t4-end-not-recorded\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"t4-end-not-recorded\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 80, \"kind\": \"log-down\", \"node\": \"n1\", \"ticks\": 60}\n  ],\n  \"description\": \"Trial T4: the audit log cannot be written when an attempt ends.\"\n}\n"
+    },
+    "target": "b8-success-has-its-stop-row",
+    "budget": 2000
+  },
+  "identity_sha256": "9bfbae44e1528f54dc260a5e9b811d1255e64b65730ace67437f0ea7d7838b28",
+  "results": {
+    "runs": {
+      "expected": 244,
+      "completed": 244,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "b8-success-has-its-stop-row",
+      "target_violations": 1,
+      "kept": 72,
+      "budget_spent": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t4-end-not-recorded-min-steps.csv",
+        "kind": "minimize-steps-table",
+        "sha256": "19fe504e2737b37dae776118bb2b0c33d091989cd9572198027c4d51da043c13",
+        "rows": 244
+      },
+      {
+        "path": "sandbox-t4-end-not-recorded-min.json",
+        "kind": "scenario-file",
+        "sha256": "13048bc5d4701c38523b93ef6e2a757399813195e8d630db7f308052c8c50121",
+        "target": "b8-success-has-its-stop-row"
+      }
+    ]
+  },
+  "results_sha256": "fc54d658f9abe9dcfd8f96e1fdbb23ec7f567d4e1abd80f11e07adae62969b16",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "832a39bebb211a02041aa7c9f8e57b8ecaffac1a",
+    "tree": "clean",
+    "sources": "1a5f17ac500e6c7950ff5340b1d799654201f12a16ab073fb1b85ab83e3dd3b7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t4-end-not-recorded-min-steps.csv",
+      "bytes": 13467,
+      "sha256": "265cc0133cb5ebafa2f0e2d68f6b4d35b63186259728f54bd3399caa1e79b387"
+    },
+    {
+      "path": "sandbox-t4-end-not-recorded-min.json",
+      "bytes": 697,
+      "sha256": "13048bc5d4701c38523b93ef6e2a757399813195e8d630db7f308052c8c50121"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "36488a62656ed19a6f83d71d71fffc63d36b89c979e08a028b327e9923f6f71a",
+    "execution_sha256": "f636d0400f8675d734cb1c9d62e7d4721eba782986c162bb6bb2c654798d98f3",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

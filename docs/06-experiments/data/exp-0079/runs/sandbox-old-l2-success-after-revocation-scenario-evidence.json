@@ -1,0 +1,140 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-old-l2-success-after-revocation",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "old-l2-success-after-revocation.json",
+      "bytes": 717,
+      "sha256": "24f832ca691b5897741f2fcd3ffaf61a99c1eeda90727c71bc21ab41db1e2862",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-old-l2-success-after-revocation\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"old-l2-success-after-revocation\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1, \"without\": [\"result-recheck\"]},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 30}},\n    {\"at\": 33, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 33, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"settle\", \"ticks\": 20}\n  ],\n  \"description\": \"chronos#3's L2, with Sandbox's repair taken away: the attempt exits, the revocation is done, and the result is written without another look.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-old-l2-success-after-revocation",
+      "model": "sandbox-authority-b5bd38c",
+      "scenario": "old-l2-success-after-revocation",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": [
+          "result-recheck"
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 30,
+            "policy": 1
+          }
+        },
+        {
+          "at": 33,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a1",
+            "ticks": 100000
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 33,
+          "kind": "slow",
+          "node": "n1",
+          "before": "settle",
+          "ticks": 20
+        }
+      ],
+      "description": "chronos#3's L2, with Sandbox's repair taken away: the attempt exits, the revocation is done, and the result is written without another look."
+    },
+    "model_source": "sandbox@b5bd38c9d4ff192a63aa691b94394acd7ed85af7 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "6e012b8c364d9e6ea0efdae32693b08a5ffe03fdab3cf108247ade9775b4ab69",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-old-l2-success-after-revocation-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 15,
+        "passed": 3,
+        "failed": 2,
+        "not_exercised": 10,
+        "violations": 2,
+        "hypothesis_violations": 0
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-old-l2-success-after-revocation-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "1807f77bfd66fa007f2028cb88a7845aa47902211681c214cc411811a723db06",
+        "events": 43
+      },
+      {
+        "path": "sandbox-old-l2-success-after-revocation-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "6b681cb948950d7d923c6b7962e5dadd4fe87de47f4da45100b8f295d7988447",
+        "verdict": "fail",
+        "violations": 2
+      }
+    ]
+  },
+  "results_sha256": "c501ceb3d2359ffc8abe5b99301c2827e30a545dc7e20d4d06d55ae63999584c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "832a39bebb211a02041aa7c9f8e57b8ecaffac1a",
+    "tree": "clean",
+    "sources": "1a5f17ac500e6c7950ff5340b1d799654201f12a16ab073fb1b85ab83e3dd3b7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-old-l2-success-after-revocation-trace.jsonl",
+      "bytes": 5581,
+      "sha256": "1807f77bfd66fa007f2028cb88a7845aa47902211681c214cc411811a723db06"
+    },
+    {
+      "path": "sandbox-old-l2-success-after-revocation-invariants.json",
+      "bytes": 7438,
+      "sha256": "6b681cb948950d7d923c6b7962e5dadd4fe87de47f4da45100b8f295d7988447"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "36488a62656ed19a6f83d71d71fffc63d36b89c979e08a028b327e9923f6f71a",
+    "execution_sha256": "8f0b26bd5449d032c5fbbcd3e80e298ff06e105ec7b402f56e2fd58bb60317ae",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

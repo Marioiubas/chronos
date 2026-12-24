@@ -1,0 +1,81 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "minimize",
+  "experiment": "sandbox-t1-revocation-not-stored-min",
+  "identity": {
+    "command": "minimize",
+    "scenario_file": {
+      "file": "t1-revocation-not-stored.json",
+      "bytes": 611,
+      "sha256": "1da0291d2d4acc36194b004fc038b093871563b6ebf10ca8ac01f3eacfd53136",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t1-revocation-not-stored\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"t1-revocation-not-stored\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}},\n    {\"at\": 20, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"records-down\", \"node\": \"n1\", \"ticks\": 20}\n  ],\n  \"description\": \"Trial T1: the revocation file cannot be replaced after the session.revoked row is written.\"\n}\n"
+    },
+    "target": "b2-no-success-after-revoked-row",
+    "budget": 2000
+  },
+  "identity_sha256": "5f1e5638f1aa35a06cf0dca3eb5d1e0ef64b4bf46eb356f49e8868e24b7a33d1",
+  "results": {
+    "runs": {
+      "expected": 132,
+      "completed": 132,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "b2-no-success-after-revoked-row",
+      "target_violations": 1,
+      "kept": 39,
+      "budget_spent": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t1-revocation-not-stored-min-steps.csv",
+        "kind": "minimize-steps-table",
+        "sha256": "66664f83c53837468286c75db46822bbd40623397e6841987e70053bf92b8300",
+        "rows": 132
+      },
+      {
+        "path": "sandbox-t1-revocation-not-stored-min.json",
+        "kind": "scenario-file",
+        "sha256": "999185a3430005478c3ce559ff473340453b3ce3b9528d915a9ee0a3c93e4e5b",
+        "target": "b2-no-success-after-revoked-row"
+      }
+    ]
+  },
+  "results_sha256": "a57efb1d2f3a1a72623b253137ca8230ed7c1743b0bec09276060a3b8ca4be16",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "832a39bebb211a02041aa7c9f8e57b8ecaffac1a",
+    "tree": "clean",
+    "sources": "1a5f17ac500e6c7950ff5340b1d799654201f12a16ab073fb1b85ab83e3dd3b7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t1-revocation-not-stored-min-steps.csv",
+      "bytes": 7706,
+      "sha256": "7033e2ea49f658905cbf683af844d94a0289152f7678a20f29c2726a90dd0d33"
+    },
+    {
+      "path": "sandbox-t1-revocation-not-stored-min.json",
+      "bytes": 818,
+      "sha256": "999185a3430005478c3ce559ff473340453b3ce3b9528d915a9ee0a3c93e4e5b"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "36488a62656ed19a6f83d71d71fffc63d36b89c979e08a028b327e9923f6f71a",
+    "execution_sha256": "a9a14a8404b615e886af4b560249457cace985712f0393414b8f43c76571121b",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -9,7 +9,17 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-24, ADR-0069: L1 to L5 done)
+## Latest (2026-12-24, ADR-0070 accepted, S1 done)
+
+- **Publish nothing about T1 to T6.** Sandbox is public. The [private report](../06-experiments/sandbox-authority-private-report.md) is for the owner, who decides about the
+  repair first. S2 waits for that, and for write access to Sandbox.
+- **The model** `sandbox-authority-b5bd38c` is in `rust/src/sandbox/`, its target in `rust/src/target/sandbox.rs`, its 31 scenarios in `rust/scenarios/sandbox/`
+  ([EXP-0079](../06-experiments/EXP-0079-sandbox-authority-model.md)). New checks need a control in `sandbox/control_tests.rs`. Until S3 fixes its predictions, its rules may still
+  be corrected under this name; afterwards not.
+- **T6** was predicted by the model and then seen on the real program. The scenarios named `untried-*` are predictions only.
+- **chronos#3 and #5** are replaced. Keep their branches: Sandbox's tests name commit `e9cbd0c`.
+
+## Before (2026-12-24, ADR-0069: L1 to L5 done)
 
 - **The model** `codeproof-log-1.0.0-rc.5` is in `rust/src/codeproof/`, its target in `rust/src/target/codeproof.rs`, its 16
   scenarios in `rust/scenarios/codeproof/` ([EXP-0074](../06-experiments/EXP-0074-codeproof-log-model.md)). New checks need a control in
@@ -28,8 +38,6 @@ tags: [chronos]
   `rust/scenarios/codeproof-minimal/`. The predictions in `data/exp-0078/predictions/` are fixed too. An agent's own triage is never acceptance.
 - **The [report to the maintainer](../06-experiments/codeproof-log-report.md) is [posted on codeproof#63](https://github.com/Marioiubas/codeproof/pull/63#issuecomment-8028481669).** The CodeProof session has given
   advice, and the owner decided: causes 1 to 4 are fixed in rc.8 (ADR-0069, L5). Do not open a draft with failing tests: they come with the fix.
-- **Proposed:** [ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md), the campaign on Sandbox. **Build nothing before the owner accepts it, and publish nothing about its
-  trials T1 to T5:** Sandbox is public.
 - **Later, only on the owner's word:** a campaign on CodeProof's fix once rc.8 has it.
 
 ## Earlier (2026-12-23, ADR-0066 accepted, P1 to P6 done)

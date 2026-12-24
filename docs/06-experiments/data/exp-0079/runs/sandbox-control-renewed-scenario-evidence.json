@@ -1,0 +1,132 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-control-renewed",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "control-renewed.json",
+      "bytes": 513,
+      "sha256": "f305e5a3dcb50759bb06eb2a93092b73c8ea42b59a777feed915293bc1f83f46",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-control-renewed\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"control-renewed\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"lease\": 60, \"work\": 100}},\n    {\"at\": 30, \"node\": \"n1\", \"renew\": {\"fence\": 1, \"ttl\": 100}}\n  ],\n  \"description\": \"Trial control: a lease is renewed, and the attempt ends in time.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-control-renewed",
+      "model": "sandbox-authority-b5bd38c",
+      "scenario": "control-renewed",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "fence": 1,
+            "lease": 60,
+            "work": 100,
+            "policy": 1
+          }
+        },
+        {
+          "at": 30,
+          "node": "n1",
+          "renew": {
+            "fence": 1,
+            "ttl": 100
+          }
+        }
+      ],
+      "faults": [],
+      "description": "Trial control: a lease is renewed, and the attempt ends in time."
+    },
+    "model_source": "sandbox@b5bd38c9d4ff192a63aa691b94394acd7ed85af7 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "acaab1764a942b03ae82d760302dcbec8adfdab70e2b45357483f1b662a8f68b",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-control-renewed-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 15,
+        "passed": 4,
+        "failed": 0,
+        "not_exercised": 11,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-control-renewed-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "6bd136ad23f7f765bf98b07654192b238e8b1ee7bfcff2c73997269e32eb7bbb",
+        "events": 64
+      },
+      {
+        "path": "sandbox-control-renewed-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "af7fb09726e5edc0b2f2b8eca785377230bbb5807f41dae92e03fb6b7e521728",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "b2357bec88d9de96f797a6cac7f9b3762113faa3d7fb1d23cf1eeed9a588f59d",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "832a39bebb211a02041aa7c9f8e57b8ecaffac1a",
+    "tree": "clean",
+    "sources": "1a5f17ac500e6c7950ff5340b1d799654201f12a16ab073fb1b85ab83e3dd3b7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-control-renewed-trace.jsonl",
+      "bytes": 7646,
+      "sha256": "6bd136ad23f7f765bf98b07654192b238e8b1ee7bfcff2c73997269e32eb7bbb"
+    },
+    {
+      "path": "sandbox-control-renewed-invariants.json",
+      "bytes": 7005,
+      "sha256": "af7fb09726e5edc0b2f2b8eca785377230bbb5807f41dae92e03fb6b7e521728"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "36488a62656ed19a6f83d71d71fffc63d36b89c979e08a028b327e9923f6f71a",
+    "execution_sha256": "b8d1c2226d217f854d6d0ae601c98e64979ae35a19a1d0ef714a81b9129cc274",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

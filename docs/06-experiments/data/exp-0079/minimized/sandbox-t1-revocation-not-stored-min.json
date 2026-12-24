@@ -1,0 +1,43 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-t1-revocation-not-stored-min",
+  "model": "sandbox-authority-b5bd38c",
+  "scenario": "t1-revocation-not-stored",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "hosts": 1,
+    "margin": 20
+  },
+  "horizon": 10,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "start": {
+        "attempt": "a1",
+        "work": 1
+      }
+    },
+    {
+      "at": 1,
+      "node": "n1",
+      "revoke": {
+        "attempt": "a1"
+      }
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "records-down",
+      "node": "n1",
+      "ticks": 4
+    }
+  ],
+  "description": "Minimized from sandbox-t1-revocation-not-stored by chronos minimize (ADR-0049): b2-no-success-after-revoked-row still fails with the same seed."
+}
+

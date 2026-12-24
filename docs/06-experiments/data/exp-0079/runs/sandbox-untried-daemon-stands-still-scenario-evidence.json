@@ -1,0 +1,144 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-untried-daemon-stands-still",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "untried-daemon-stands-still.json",
+      "bytes": 705,
+      "sha256": "415a602c98e46fa3fa9fc013466c92ce7df939865c9481b101617177e4aa9899",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-untried-daemon-stands-still\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"untried-daemon-stands-still\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 2},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"lease\": 60, \"work\": 300}},\n    {\"at\": 20, \"node\": \"n2\", \"start\": {\"attempt\": \"a2\", \"fence\": 2, \"lease\": 100, \"work\": 50, \"hand_over\": true}}\n  ],\n  \"faults\": [\n    {\"at\": 50, \"kind\": \"pause\", \"node\": \"n1\", \"before\": \"supervise\", \"ticks\": 100}\n  ],\n  \"description\": \"Untried: the daemon alone stands still while a lease ends; its sandbox does not.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-untried-daemon-stands-still",
+      "model": "sandbox-authority-b5bd38c",
+      "scenario": "untried-daemon-stands-still",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 2,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "fence": 1,
+            "lease": 60,
+            "work": 300,
+            "policy": 1
+          }
+        },
+        {
+          "at": 20,
+          "node": "n2",
+          "start": {
+            "attempt": "a2",
+            "fence": 2,
+            "lease": 100,
+            "work": 50,
+            "policy": 1,
+            "hand_over": true
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 50,
+          "kind": "pause",
+          "node": "n1",
+          "before": "supervise",
+          "ticks": 100
+        }
+      ],
+      "description": "Untried: the daemon alone stands still while a lease ends; its sandbox does not."
+    },
+    "model_source": "sandbox@b5bd38c9d4ff192a63aa691b94394acd7ed85af7 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "2c20ca35c642289c931200625ea69c2a8d6fa2919bb97d0c6ed79316ae2fcb28",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-untried-daemon-stands-still-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 15,
+        "passed": 3,
+        "failed": 2,
+        "not_exercised": 10,
+        "violations": 1,
+        "hypothesis_violations": 1
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-untried-daemon-stands-still-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "cb8dc60028b6db334ce7b426cde2f163c50dca0dcd81373b65555a60088ec8cf",
+        "events": 78
+      },
+      {
+        "path": "sandbox-untried-daemon-stands-still-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "47ff873dae384936f9672970520069adbefccd11ac0d940ed23b237f49e2b647",
+        "verdict": "fail",
+        "violations": 1
+      }
+    ]
+  },
+  "results_sha256": "a90313dfaacc9e3b4088b741d1610fd45f80363a1a7f59de8c15e9369d1d7aa0",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "832a39bebb211a02041aa7c9f8e57b8ecaffac1a",
+    "tree": "clean",
+    "sources": "1a5f17ac500e6c7950ff5340b1d799654201f12a16ab073fb1b85ab83e3dd3b7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-untried-daemon-stands-still-trace.jsonl",
+      "bytes": 9687,
+      "sha256": "cb8dc60028b6db334ce7b426cde2f163c50dca0dcd81373b65555a60088ec8cf"
+    },
+    {
+      "path": "sandbox-untried-daemon-stands-still-invariants.json",
+      "bytes": 7410,
+      "sha256": "47ff873dae384936f9672970520069adbefccd11ac0d940ed23b237f49e2b647"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "36488a62656ed19a6f83d71d71fffc63d36b89c979e08a028b327e9923f6f71a",
+    "execution_sha256": "6b85c58e0efdb3974e19b59fb2417baadab59b277b1340a1f00f8ba57b5b33af",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

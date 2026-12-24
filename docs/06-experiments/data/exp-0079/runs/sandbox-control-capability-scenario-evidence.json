@@ -1,0 +1,140 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-control-capability",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "control-capability.json",
+      "bytes": 636,
+      "sha256": "e0b229bba234d4b584e66ede8294c9a29dc2cb88de62083e2d2410baff2cd9e8",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-control-capability\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"control-capability\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"capability\": \"c1\", \"work\": 100}},\n    {\"at\": 20, \"node\": \"n1\", \"revoke\": {\"capability\": \"c1\"}},\n    {\"at\": 40, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"capability\": \"c1\", \"work\": 100}}\n  ],\n  \"description\": \"No fault: a capability is revoked, the attempt under it ends, and another one under it is refused.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-control-capability",
+      "model": "sandbox-authority-b5bd38c",
+      "scenario": "control-capability",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 100,
+            "policy": 1,
+            "capability": "c1"
+          }
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "revoke": {
+            "capability": "c1"
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "start": {
+            "attempt": "a2",
+            "work": 100,
+            "policy": 1,
+            "capability": "c1"
+          }
+        }
+      ],
+      "faults": [],
+      "description": "No fault: a capability is revoked, the attempt under it ends, and another one under it is refused."
+    },
+    "model_source": "sandbox@b5bd38c9d4ff192a63aa691b94394acd7ed85af7 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "a294981452b276ca6b80eeaefdc69f1bed4c81a5b688ff7a581f743941afa516",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-control-capability-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 15,
+        "passed": 4,
+        "failed": 0,
+        "not_exercised": 11,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-control-capability-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "fc8259ed03abe6c291b430db6d0d8b588469df635e1ad75feb6a1d149d4da158",
+        "events": 43
+      },
+      {
+        "path": "sandbox-control-capability-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "81970d6159dc0bd05d473091afc8d159fc1375085e67d2fcefb210cb2b6dfce0",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "801d9c4953fd5aa37a066d406bb3101ad3a5610452c25559c0f26cea23b9114a",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "832a39bebb211a02041aa7c9f8e57b8ecaffac1a",
+    "tree": "clean",
+    "sources": "1a5f17ac500e6c7950ff5340b1d799654201f12a16ab073fb1b85ab83e3dd3b7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-control-capability-trace.jsonl",
+      "bytes": 6014,
+      "sha256": "fc8259ed03abe6c291b430db6d0d8b588469df635e1ad75feb6a1d149d4da158"
+    },
+    {
+      "path": "sandbox-control-capability-invariants.json",
+      "bytes": 7011,
+      "sha256": "81970d6159dc0bd05d473091afc8d159fc1375085e67d2fcefb210cb2b6dfce0"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "36488a62656ed19a6f83d71d71fffc63d36b89c979e08a028b327e9923f6f71a",
+    "execution_sha256": "7b162c6f137cc9a767a58620c05cb9026f9dbded1d52e1f56d337f3de6cfe609",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

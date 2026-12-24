@@ -1,0 +1,160 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-untried-revocation-dropped-by-clock",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "untried-revocation-dropped-by-clock.json",
+      "bytes": 833,
+      "sha256": "50b12631066bf9c13879770f841dbc907991cce4e099e8f1b670805671ef8912",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-untried-revocation-dropped-by-clock\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"untried-revocation-dropped-by-clock\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}},\n    {\"at\": 20, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 300}},\n    {\"at\": 60, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a2\"}},\n    {\"at\": 80, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 20}}\n  ],\n  \"faults\": [\n    {\"at\": 50, \"kind\": \"clock\", \"node\": \"n1\", \"by\": 400},\n    {\"at\": 70, \"kind\": \"clock\", \"node\": \"n1\", \"by\": -400}\n  ],\n  \"description\": \"Untried: the host's clock jumps ahead, another revocation is written, and the clock is set right.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-untried-revocation-dropped-by-clock",
+      "model": "sandbox-authority-b5bd38c",
+      "scenario": "untried-revocation-dropped-by-clock",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 100,
+            "policy": 1
+          }
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a1",
+            "ticks": 300
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a2",
+            "ticks": 100000
+          }
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 20,
+            "policy": 1
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 50,
+          "kind": "clock",
+          "node": "n1",
+          "by": 400
+        },
+        {
+          "at": 70,
+          "kind": "clock",
+          "node": "n1",
+          "by": -400
+        }
+      ],
+      "description": "Untried: the host's clock jumps ahead, another revocation is written, and the clock is set right."
+    },
+    "model_source": "sandbox@b5bd38c9d4ff192a63aa691b94394acd7ed85af7 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "65ab65822d8d99f36d508233d2b2c3ae54abec7d8b5b83e74b07b42510785249",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-untried-revocation-dropped-by-clock-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 15,
+        "passed": 3,
+        "failed": 2,
+        "not_exercised": 10,
+        "violations": 3,
+        "hypothesis_violations": 0
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-untried-revocation-dropped-by-clock-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "bb0a54b362273379dbaef7db224c98129725b3f41167b345caad8fc24c112e16",
+        "events": 76
+      },
+      {
+        "path": "sandbox-untried-revocation-dropped-by-clock-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "17295c3dafce2f5b6468c4ed32a019f4cf49d7c11b42e3a52de21ad60edea729",
+        "verdict": "fail",
+        "violations": 3
+      }
+    ]
+  },
+  "results_sha256": "673f1aed9405b3dc49e6c90358d2651e1564701ffdc099c182d581baa75c5846",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "832a39bebb211a02041aa7c9f8e57b8ecaffac1a",
+    "tree": "clean",
+    "sources": "1a5f17ac500e6c7950ff5340b1d799654201f12a16ab073fb1b85ab83e3dd3b7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-untried-revocation-dropped-by-clock-trace.jsonl",
+      "bytes": 9964,
+      "sha256": "bb0a54b362273379dbaef7db224c98129725b3f41167b345caad8fc24c112e16"
+    },
+    {
+      "path": "sandbox-untried-revocation-dropped-by-clock-invariants.json",
+      "bytes": 7656,
+      "sha256": "17295c3dafce2f5b6468c4ed32a019f4cf49d7c11b42e3a52de21ad60edea729"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "36488a62656ed19a6f83d71d71fffc63d36b89c979e08a028b327e9923f6f71a",
+    "execution_sha256": "046c7944034c6fc973df178ab9b0f84afbfd1da4f63f94f11829441cf2e1266a",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

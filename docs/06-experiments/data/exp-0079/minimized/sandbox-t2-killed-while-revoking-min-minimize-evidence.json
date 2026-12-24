@@ -1,0 +1,81 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "minimize",
+  "experiment": "sandbox-t2-killed-while-revoking-min",
+  "identity": {
+    "command": "minimize",
+    "scenario_file": {
+      "file": "t2-killed-while-revoking.json",
+      "bytes": 702,
+      "sha256": "edb9130a5af7fa691454df37316bf66dea7968934f19142e73cbd2d481797bae",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t2-killed-while-revoking\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"t2-killed-while-revoking\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}},\n    {\"at\": 20, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}},\n    {\"at\": 40, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"store-book\"}\n  ],\n  \"description\": \"Trial T2: the daemon is killed before it replaces the revocation file. The same attempt is requested again.\"\n}\n"
+    },
+    "target": "b2-no-success-after-revoked-row",
+    "budget": 2000
+  },
+  "identity_sha256": "c9b9ef27d908b06471bfd818fa399811e760770dfb504974e6291159e4de5d38",
+  "results": {
+    "runs": {
+      "expected": 43,
+      "completed": 43,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "b2-no-success-after-revoked-row",
+      "target_violations": 1,
+      "kept": 14,
+      "budget_spent": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t2-killed-while-revoking-min-steps.csv",
+        "kind": "minimize-steps-table",
+        "sha256": "6314319372f9a51b3581aeb0d4f79e25513ae9b931452e66c1471a4720301e1f",
+        "rows": 43
+      },
+      {
+        "path": "sandbox-t2-killed-while-revoking-min.json",
+        "kind": "scenario-file",
+        "sha256": "781667ddf9d2b41b180b9277531dca2a4417582655a25065fe9d5a8b7d7f4fac",
+        "target": "b2-no-success-after-revoked-row"
+      }
+    ]
+  },
+  "results_sha256": "b905ddcd7905d588dca35528ba75f3d90cc6a7fd383327496eeeff68ecbcf42c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "832a39bebb211a02041aa7c9f8e57b8ecaffac1a",
+    "tree": "clean",
+    "sources": "1a5f17ac500e6c7950ff5340b1d799654201f12a16ab073fb1b85ab83e3dd3b7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t2-killed-while-revoking-min-steps.csv",
+      "bytes": 2742,
+      "sha256": "0eeaa3d036b7ac01d8cb23c411d7fdcdb7b17d8f8b4e459f095e6d073b1efa40"
+    },
+    {
+      "path": "sandbox-t2-killed-while-revoking-min.json",
+      "bytes": 822,
+      "sha256": "781667ddf9d2b41b180b9277531dca2a4417582655a25065fe9d5a8b7d7f4fac"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "36488a62656ed19a6f83d71d71fffc63d36b89c979e08a028b327e9923f6f71a",
+    "execution_sha256": "367006cb743bcde27a527f83944bfefc47d16a0644e36aa56f7083aab1081073",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

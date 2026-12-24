@@ -1,0 +1,15 @@
+{"schema":"chronos-trace-json/1","trace_schema":"chronos-trace/4","evidence_class":"simulated result","name":"sandbox-untried-macos-killed-before-ready","model":"sandbox-authority-b5bd38c","seed":1,"events":14,"trace_lines":16,"trace_sha256":"a53040e9e2bf9fe74a135f2616f608d0e16894b54e2033e43133307fbe062826"}
+{"seq":0,"tick":1,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=1]","delivered":true,"line":"t=1 INPUT n1 Run[command=1]"}
+{"seq":1,"tick":1,"event":"NOTE","node":"n1","kind":"Sent","note":"Sent[command=1, line=start a1 policy 1]","line":"t=1 NOTE n1 Sent[command=1, line=start a1 policy 1]"}
+{"seq":2,"tick":1,"event":"NOTE","node":"n1","kind":"DaemonStarted","note":"DaemonStarted[]","line":"t=1 NOTE n1 DaemonStarted[]"}
+{"seq":3,"tick":2,"event":"TIMER","node":"n1","timer":"task-1","line":"t=2 TIMER n1 task-1"}
+{"seq":4,"tick":3,"event":"TIMER","node":"n1","timer":"task-1","line":"t=3 TIMER n1 task-1"}
+{"seq":5,"tick":4,"event":"TIMER","node":"n1","timer":"task-1","line":"t=4 TIMER n1 task-1"}
+{"seq":6,"tick":4,"event":"NOTE","node":"n1","kind":"Row","note":"Row[command=1, row=session.start, written=true]","line":"t=4 NOTE n1 Row[command=1, row=session.start, written=true]"}
+{"seq":7,"tick":5,"event":"TIMER","node":"n1","timer":"task-1","line":"t=5 TIMER n1 task-1"}
+{"seq":8,"tick":5,"event":"NOTE","node":"n1","kind":"Launched","note":"Launched[command=1, policy=1]","line":"t=5 NOTE n1 Launched[command=1, policy=1]"}
+{"seq":9,"tick":6,"event":"TIMER","node":"n1","timer":"task-1","line":"t=6 TIMER n1 task-1"}
+{"seq":10,"tick":6,"event":"NOTE","node":"n1","kind":"Killed","note":"Killed[command=1, before=ready-row]","line":"t=6 NOTE n1 Killed[command=1, before=ready-row]"}
+{"seq":11,"tick":6,"event":"NOTE","node":"n1","kind":"Answered","note":"Answered[command=1, reply=error/broker_unavailable]","line":"t=6 NOTE n1 Answered[command=1, reply=error/broker_unavailable]"}
+{"seq":12,"tick":105,"event":"TIMER","node":"n1","timer":"work-1","line":"t=105 TIMER n1 work-1"}
+{"seq":13,"tick":105,"event":"NOTE","node":"n1","kind":"Ended","note":"Ended[run=1, by=itself]","line":"t=105 NOTE n1 Ended[run=1, by=itself]"}

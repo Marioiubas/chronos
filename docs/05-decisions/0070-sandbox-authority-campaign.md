@@ -1,7 +1,7 @@
 ---
 title: "ADR-0070 — Phase 3, second campaign: Sandbox's authority records; AegisQ deferred"
 type: adr
-status: proposed
+status: accepted
 created: 2026-12-24
 updated: 2026-12-24
 tags: [chronos]
@@ -9,7 +9,8 @@ tags: [chronos]
 
 # ADR-0070 — Phase 3, second campaign: Sandbox's authority records; AegisQ deferred
 
-**Status: proposed.** Nothing is built until the owner accepts it and answers the [questions](#questions-for-the-owner). It
+**Status: accepted** 2026-12-24 by the owner, with the recommended answer to each of the
+[questions](#questions-for-the-owner). **S1 is done** ([below](#s1-the-model)). S2 waits for the owner's decision about the repair. This ADR
 covers the second item of Phase 3 in the owner's directive of 2026-12-20: "Sandbox and AegisQ: execution grants, revocation,
 rerouting obligations, audit availability and policy consistency."
 
@@ -118,6 +119,10 @@ A new target `sandbox` in `rust/src/target/`, with the model name `sandbox-autho
 | `b9` | An attempt bound to a policy identity runs only under it | Yes |
 | `b10` | A running attempt can be revoked while the audit log cannot be written | Not stated; T5 says no |
 | `b11` | A scheduler that follows the lease rule never has two attempts running on two hosts | Only if its belief about the lease is right |
+| `b12` | After a revocation reported as done, no approval is granted to an attempt it covers | Yes, ADR-063 (added in S1) |
+| `b13` | Every `approval.granted` row takes effect, unless the daemon dies | Yes, ADR-063 (added in S1) |
+| `b14` | When an attempt's result is reported, nothing of it runs any more | Yes, ADR-063 (added in S1) |
+| `b15` | No attempt starts while something an earlier daemon left still runs | Yes, ADR-063 (added in S1) |
 
 Every check gets a negative control. The model must also show the old races of #3 again when Sandbox's ADR-063 fixes are switched off.
 
@@ -135,6 +140,19 @@ Each is finished and reported before the next. S1 and S3 change only Chronos.
 
 **T1 to T5 and the old races cannot be discoveries of the campaign.** New would be: capabilities, fences and starts at every step, a
 clock that moves, lost replies, and `b9` and `b11`.
+
+### S1: the model
+
+Done 2026-12-24: [EXP-0079](../06-experiments/EXP-0079-sandbox-authority-model.md). The model gives T1 to T5 as observed, breaks no check in the fault-free controls, and
+shows the old races of #3 and #5 again when Sandbox's repairs are off.
+
+- **A sixth trial.** The model predicted that an attempt can succeed after its revocation was reported as done, without any fault: Sandbox looks for a
+  revocation, then hashes the outputs, then answers. The real program did it in 3 of 3 runs. **T6 falls under the same rule as T1 to T5:** nothing is published.
+- **`b1` was made more precise, before any campaign run.** It says "no attempt it covers starts". Sandbox's ADR-063 documents that an attempt that was already admitted may
+  start and is then ended. So `b1` judges only starts that were requested after the revocation was reported as done. That is Sandbox's promise, not a weaker one.
+- **Four checks were added,** `b12` to `b15`. The list had none for four of the old races. Nothing was removed.
+- **Predictions that nobody has tried** are named so in the record. They are not findings.
+- **The [private report](../06-experiments/sandbox-authority-private-report.md)** of answer 3 is written, for the owner only.
 
 ### What happens to #3 and #5
 
@@ -185,6 +203,8 @@ reroute gets no permission from the first attempt and keeps the first destinatio
 - If Sandbox repairs T1 to T4 first, the pin stays, and the repaired commit becomes a second model name.
 
 ## Questions for the owner
+
+**Answered 2026-12-24: the owner accepted the recommendation in each.**
 
 1. **Are Sandbox's revocations, fences and leases stable enough to model, although no person has reviewed them?** Recommended: yes. They are in a versioned
    contract with tests, and the pin is a research pin.

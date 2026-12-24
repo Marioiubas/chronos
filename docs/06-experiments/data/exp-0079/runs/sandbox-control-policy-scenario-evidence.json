@@ -1,0 +1,155 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-control-policy",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "control-policy.json",
+      "bytes": 784,
+      "sha256": "4bc5c09b4afff771d0bf9c524be7bf9a7fafb370745cce100b5a3e7f54a69d77",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-control-policy\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"control-policy\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}},\n    {\"at\": 12, \"node\": \"n1\", \"policy\": {\"version\": 2}},\n    {\"at\": 40, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"work\": 100}},\n    {\"at\": 60, \"node\": \"n1\", \"start\": {\"attempt\": \"a3\", \"policy\": 2, \"work\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"start-row\", \"ticks\": 20}\n  ],\n  \"description\": \"No fault, one slow step: the host's policy changes while an attempt starts, and a request for the old one is refused.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-control-policy",
+      "model": "sandbox-authority-b5bd38c",
+      "scenario": "control-policy",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 100,
+            "policy": 1
+          }
+        },
+        {
+          "at": 12,
+          "node": "n1",
+          "policy": {
+            "version": 2
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "start": {
+            "attempt": "a2",
+            "work": 100,
+            "policy": 1
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "start": {
+            "attempt": "a3",
+            "work": 100,
+            "policy": 2
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "slow",
+          "node": "n1",
+          "before": "start-row",
+          "ticks": 20
+        }
+      ],
+      "description": "No fault, one slow step: the host's policy changes while an attempt starts, and a request for the old one is refused."
+    },
+    "model_source": "sandbox@b5bd38c9d4ff192a63aa691b94394acd7ed85af7 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "3252750d856c225c3912aa89ac0306a2c049604196bde25893a1185f3ca27638",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-control-policy-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 15,
+        "passed": 3,
+        "failed": 0,
+        "not_exercised": 12,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-control-policy-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "df08fd35b92eba1a88fbeb808cb8c71ed7b034cab79534b046530b944273fb85",
+        "events": 118
+      },
+      {
+        "path": "sandbox-control-policy-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "e2cb9d981fc5fd04bda77d4c2a7a0eeadfee90f0a53e4714a10ba5f684696827",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "132cc692ba12fc45d5fd07be84bef120fc9e1503ad48d16a292a50f62f7931fa",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "832a39bebb211a02041aa7c9f8e57b8ecaffac1a",
+    "tree": "clean",
+    "sources": "1a5f17ac500e6c7950ff5340b1d799654201f12a16ab073fb1b85ab83e3dd3b7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-control-policy-trace.jsonl",
+      "bytes": 13675,
+      "sha256": "df08fd35b92eba1a88fbeb808cb8c71ed7b034cab79534b046530b944273fb85"
+    },
+    {
+      "path": "sandbox-control-policy-invariants.json",
+      "bytes": 7012,
+      "sha256": "e2cb9d981fc5fd04bda77d4c2a7a0eeadfee90f0a53e4714a10ba5f684696827"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "36488a62656ed19a6f83d71d71fffc63d36b89c979e08a028b327e9923f6f71a",
+    "execution_sha256": "c3350e1429a2d49648d9b32c8392e27a3cf623b0bf95b21f23cffe42b08c2326",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -526,7 +526,12 @@ plans record.
           - [ ] The harness does not know an empty log, which CodeProof creates before its first entry. Fixing it needs a new harness commit and campaign file.
           - [x] The workflow in codeproof#63 runs the known scenarios 3 times again (`b3c292d`).
         - [ ] After CodeProof 1.0.0: a second ADR for evidence freshness and the gate.
-        - [ ] Phase 3, second campaign: [ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md) for Sandbox is drafted. The owner's answers are open, also on how its trials are reported.
+        - [ ] Phase 3, second campaign: Sandbox ([ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md), accepted).
+          - [x] S1: the model, 15 checks with controls, 31 scenarios ([EXP-0079](../06-experiments/EXP-0079-sandbox-authority-model.md)), and the
+            [private report](../06-experiments/sandbox-authority-private-report.md) on T1 to T6.
+          - [ ] The owner decides about the repair of T1 to T6, and when something about them may be public.
+          - [ ] S2, after that: the harness as a draft pull request in Sandbox. It needs write access there. T6 belongs in it too.
+          - [ ] S3: predictions, generated schedules and the campaign file. The untried predictions of EXP-0079 go in.
         - [ ] After AegisQ passes gate P0a and has gateway or vault code: an ADR for it.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.

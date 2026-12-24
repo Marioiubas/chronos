@@ -107,6 +107,19 @@ workload is `append`, `gate` and `verify`; the faults are `kill`, `pause` and `c
 simulated result, not CodeProof's code ([EXP-0074](../docs/06-experiments/EXP-0074-codeproof-log-model.md)). `explore` can place
 `kill`, `pause` and `clock` events in it ([EXP-0075](../docs/06-experiments/EXP-0075-codeproof-log-predictions.md)).
 
+## The Sandbox authority model (ADR-0070)
+
+```sh
+rust/target/release/chronos scenario rust/scenarios/sandbox/t1-revocation-not-stored.json build/s  # 1: success after a revoked row
+rust/target/release/chronos scenario rust/scenarios/sandbox/control-revoked.json build/s           # 0: no check fails
+```
+
+A scenario file with `"model": "sandbox-authority-b5bd38c"` runs a model of Sandbox's audit log, record files and leases on one or
+two hosts, as read from its source at `b5bd38c` (`src/sandbox/`). A tick is one step. The workload is `start`, `revoke`, `renew`, `ask`, `grant`
+and `policy`; the faults are `kill`, `pause`, `slow`, `log-down`, `records-down`, `lose-answer` and `clock`. `without` switches off repairs that
+Sandbox has, to show the races they closed. It is a simulated result, not Sandbox's code
+([EXP-0079](../docs/06-experiments/EXP-0079-sandbox-authority-model.md)).
+
 ## The ComputeMesh 1.2.1 model (IntelligenceOS I3)
 
 ```sh

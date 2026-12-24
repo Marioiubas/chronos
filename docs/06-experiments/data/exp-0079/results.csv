@@ -1,0 +1,32 @@
+scenario,exit,verdict,failed_invariants,failed_hypotheses,passed,not_exercised,faults_not_struck,trace_sha256
+control-capability,0,pass,,,b1 b2 b9 b14,b3 b4 b5 b6 b7 b8 b10 b11 b12 b13 b15,0,c9b4b31e4c9fefad1717493c913d18a2eae62f6d7cde82305100226f1c589f5d
+control-end,0,pass,,,b8 b9 b14,b1 b2 b3 b4 b5 b6 b7 b10 b11 b12 b13 b15,0,82d82b1d0eb6063896bf195e6d639ebd594e25f4f35c460cbed141005d58772e
+control-fences,0,pass,,,b5 b8 b9 b14,b1 b2 b3 b4 b6 b7 b10 b11 b12 b13 b15,0,661ae13d571f4b82b1789cc4a56ab4e9ba2ac00acfe5a29422dc1f5c467a9362
+control-grant,0,pass,,,b1 b2 b9 b12 b13 b14,b3 b4 b5 b6 b7 b8 b10 b11 b15,0,9ff9fdf3d29f15f120991f302dbf34abedff4abe01c01e90651b78c656b72537
+control-hand-over,0,pass,,,b6 b8 b9 b11 b14,b1 b2 b3 b4 b5 b7 b10 b12 b13 b15,0,4429e4860ec083ad63abf8f2c10c631cafcdd593331a7274e97efb8dc0aa6a2f
+control-lease-ends,0,pass,,,b6 b9 b14,b1 b2 b3 b4 b5 b7 b8 b10 b11 b12 b13 b15,0,9ffc8a0ec96767411fa93f942ed9f89c7601748a39e49bc0c065fee2199fa437
+control-macos-daemon-dies,0,pass,,,b8 b9 b14 b15,b1 b2 b3 b4 b5 b6 b7 b10 b11 b12 b13,0,52419632b101b96f271cba12776460816e6f40ca9f37f7ceb5f86b454ade682b
+control-policy,0,pass,,,b8 b9 b14,b1 b2 b3 b4 b5 b6 b7 b10 b11 b12 b13 b15,0,6b41d205a30b6328f27b60d1912df88dca17c2bf2fbab9dc1bb84d51fa2775b0
+control-renewed,0,pass,,,b3 b8 b9 b14,b1 b2 b4 b5 b6 b7 b10 b11 b12 b13 b15,0,6c09d87deb94bd9611a6349fedf1ce3f35659e8868a8933d375c932067728578
+control-revoked,0,pass,,,b1 b2 b9 b14,b3 b4 b5 b6 b7 b8 b10 b11 b12 b13 b15,0,46c452fb6a91a6ea64ad354a8f5a06d70f441e581070eea68f0900a23cc2d48c
+old-a1-grant-after-revocation,1,fail,b12,,b1 b2 b9 b13 b14,b3 b4 b5 b6 b7 b8 b10 b11 b15,0,5d6994625e820603ce35b5c9de3e18740e47c7e074b3e24314e104281011903a
+old-a2-row-without-grant,1,fail,b13,,b8 b9 b14,b1 b2 b3 b4 b5 b6 b7 b10 b11 b12 b15,0,a557faa12c6a66e80f3745ec995fed30edb8b010ccfb7cd89eb47e80e1cc398f
+old-l2-success-after-revocation,1,fail,b1 b2,,b8 b9 b14,b3 b4 b5 b6 b7 b10 b11 b12 b13 b15,0,7f3abad2256238a1b583ca28c4112cae65a218dc27c52ee4216bfcab751103e0
+old-l3-runs-after-result,1,fail,b14,,b9,b1 b2 b3 b4 b5 b6 b7 b8 b10 b11 b12 b13 b15,0,2d8db3b382335b48b2f7c0ffc3cf69b11a6c2692674bdb6922aadfb87fe6fbec
+old-l4-orphan-beside-retry,1,fail,b14 b15,,b8 b9,b1 b2 b3 b4 b5 b6 b7 b10 b11 b12 b13,0,c99f605dff17de48dad6d2ced563a7b498b4410d02f22a1fa3f978c8274291eb
+old-x1-clock-behind,0,pass,,b11,b6 b8 b9 b14,b1 b2 b3 b4 b5 b7 b10 b12 b13 b15,0,91647a9a897aa0695bf0af65b85c6e69f12102322e4b2292f88d62f64059e5f5
+old-x1-early-hand-over,0,pass,,b11,b6 b8 b9 b14,b1 b2 b3 b4 b5 b7 b10 b12 b13 b15,0,9b099edf4bd67196418ac093e834754b232e2ce9356324c3cc1c4fceb31f895c
+t1-revocation-not-stored,1,fail,b2,,b8 b9 b14,b1 b3 b4 b5 b6 b7 b10 b11 b12 b13 b15,0,7ca518b10a28c83df3433c7ced769e893933bc126a3c242122ec594f560993da
+t2-killed-while-revoking,1,fail,b2,,b8 b9 b14 b15,b1 b3 b4 b5 b6 b7 b10 b11 b12 b13,0,85c848131359a58573b635c78f90d2e008490d9c350c8209dd9872827f9f781e
+t3-renewal-not-recorded,1,fail,b3 b7,b4,b6 b9 b14,b1 b2 b5 b8 b10 b11 b12 b13 b15,0,618cc35d919b833f701a0b77dcc74c7ecb5e59d8a26d0643b9a773c775205282
+t4-end-not-recorded,1,fail,b8,,b7 b9 b14,b1 b2 b3 b4 b5 b6 b10 b11 b12 b13 b15,0,6e1032c7b2c913f6d963f64700151b966145524fa9e9a35898ae397e3b0d9cce
+t5-revoked-without-a-log,0,pass,,b10,b7 b8 b9 b14,b1 b2 b3 b4 b5 b6 b11 b12 b13 b15,0,e63a8d8435ef96f674d9c380aac4d1fb72e9fbdf3c21895fb518bfca329b7f57
+t6-revoked-while-outputs-read,1,fail,b1 b2,,b8 b9 b14,b3 b4 b5 b6 b7 b10 b11 b12 b13 b15,0,cadadb39efcc530836be4f9c326d0c932c80cb18cbc6e266188e043a66c4467a
+untried-capability-not-stored,1,fail,b2,,b8 b9 b14,b1 b3 b4 b5 b6 b7 b10 b11 b12 b13 b15,0,83abe069f05f84589f5f645ece885c52a792e9a969a3a711546aecb241f4316e
+untried-daemon-stands-still,1,fail,b6,b11,b8 b9 b14,b1 b2 b3 b4 b5 b7 b10 b12 b13 b15,0,b988ffa684136078d5877282cbade4d3e0e5095060770b6c133ff3aa176431c3
+untried-granted-across-revocation,1,fail,b12,,b1 b2 b9 b13 b14,b3 b4 b5 b6 b7 b8 b10 b11 b15,0,4da3d48019eb0d06d7e56c5465b60079272073e17407a03ca22b794eab6631f8
+untried-macos-killed-before-ready,1,fail,b14,,b9,b1 b2 b3 b4 b5 b6 b7 b8 b10 b11 b12 b13 b15,0,a53040e9e2bf9fe74a135f2616f608d0e16894b54e2033e43133307fbe062826
+untried-renewal-answer-lost,0,pass,,b11,b3 b6 b8 b9 b14,b1 b2 b4 b5 b7 b10 b12 b13 b15,0,0d36ab1ad906368505ebf24d54e5b553fc246328fdec92c6179ec5d47b8c733c
+untried-renewal-counted,0,pass,,,b3 b6 b8 b9 b11 b14,b1 b2 b4 b5 b7 b10 b12 b13 b15,0,53cadc60698d00af13e8419ffaef9813e5daa4d8dc9d0a85885f565d897f037e
+untried-revocation-dropped-by-clock,1,fail,b1 b2,,b8 b9 b14,b3 b4 b5 b6 b7 b10 b11 b12 b13 b15,0,0d6d858f09742bec7890c916d9e809b05b7fb01155fd2dd0e6c7002eec8e063f
+untried-revoked-between-row-and-file,1,fail,b2,,b8 b9 b14,b1 b3 b4 b5 b6 b7 b10 b11 b12 b13 b15,0,789969f4aaf4c61e5e6c290f720f155abb94c538eb6b156aaa1973a31709548a

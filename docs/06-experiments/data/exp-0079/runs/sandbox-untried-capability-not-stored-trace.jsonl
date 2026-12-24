@@ -1,0 +1,68 @@
+{"schema":"chronos-trace-json/1","trace_schema":"chronos-trace/4","evidence_class":"simulated result","name":"sandbox-untried-capability-not-stored","model":"sandbox-authority-b5bd38c","seed":1,"events":67,"trace_lines":69,"trace_sha256":"83abe069f05f84589f5f645ece885c52a792e9a969a3a711546aecb241f4316e"}
+{"seq":0,"tick":1,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=1]","delivered":true,"line":"t=1 INPUT n1 Run[command=1]"}
+{"seq":1,"tick":1,"event":"NOTE","node":"n1","kind":"Sent","note":"Sent[command=1, line=start a1 capability c1 policy 1]","line":"t=1 NOTE n1 Sent[command=1, line=start a1 capability c1 policy 1]"}
+{"seq":2,"tick":1,"event":"NOTE","node":"n1","kind":"DaemonStarted","note":"DaemonStarted[]","line":"t=1 NOTE n1 DaemonStarted[]"}
+{"seq":3,"tick":2,"event":"TIMER","node":"n1","timer":"task-1","line":"t=2 TIMER n1 task-1"}
+{"seq":4,"tick":3,"event":"TIMER","node":"n1","timer":"task-1","line":"t=3 TIMER n1 task-1"}
+{"seq":5,"tick":4,"event":"TIMER","node":"n1","timer":"task-1","line":"t=4 TIMER n1 task-1"}
+{"seq":6,"tick":4,"event":"NOTE","node":"n1","kind":"Row","note":"Row[command=1, row=session.start, written=true]","line":"t=4 NOTE n1 Row[command=1, row=session.start, written=true]"}
+{"seq":7,"tick":5,"event":"TIMER","node":"n1","timer":"task-1","line":"t=5 TIMER n1 task-1"}
+{"seq":8,"tick":5,"event":"NOTE","node":"n1","kind":"Launched","note":"Launched[command=1, policy=1]","line":"t=5 NOTE n1 Launched[command=1, policy=1]"}
+{"seq":9,"tick":6,"event":"TIMER","node":"n1","timer":"task-1","line":"t=6 TIMER n1 task-1"}
+{"seq":10,"tick":6,"event":"NOTE","node":"n1","kind":"Row","note":"Row[command=1, row=session.ready, written=true]","line":"t=6 NOTE n1 Row[command=1, row=session.ready, written=true]"}
+{"seq":11,"tick":7,"event":"TIMER","node":"n1","timer":"task-1","line":"t=7 TIMER n1 task-1"}
+{"seq":12,"tick":10,"event":"TIMER","node":"n1","timer":"task-1","line":"t=10 TIMER n1 task-1"}
+{"seq":13,"tick":13,"event":"TIMER","node":"n1","timer":"task-1","line":"t=13 TIMER n1 task-1"}
+{"seq":14,"tick":16,"event":"TIMER","node":"n1","timer":"task-1","line":"t=16 TIMER n1 task-1"}
+{"seq":15,"tick":19,"event":"TIMER","node":"n1","timer":"task-1","line":"t=19 TIMER n1 task-1"}
+{"seq":16,"tick":20,"event":"INPUT","node":"n1","kind":"RecordsWritable","body":"RecordsWritable[yes=false]","delivered":true,"line":"t=20 INPUT n1 RecordsWritable[yes=false]"}
+{"seq":17,"tick":20,"event":"NOTE","node":"n1","kind":"RecordsWritable","note":"RecordsWritable[yes=false]","line":"t=20 NOTE n1 RecordsWritable[yes=false]"}
+{"seq":18,"tick":20,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=2]","delivered":true,"line":"t=20 INPUT n1 Run[command=2]"}
+{"seq":19,"tick":20,"event":"NOTE","node":"n1","kind":"Sent","note":"Sent[command=2, line=revoke capability c1]","line":"t=20 NOTE n1 Sent[command=2, line=revoke capability c1]"}
+{"seq":20,"tick":21,"event":"TIMER","node":"n1","timer":"task-2","line":"t=21 TIMER n1 task-2"}
+{"seq":21,"tick":22,"event":"TIMER","node":"n1","timer":"task-1","line":"t=22 TIMER n1 task-1"}
+{"seq":22,"tick":22,"event":"TIMER","node":"n1","timer":"task-2","line":"t=22 TIMER n1 task-2"}
+{"seq":23,"tick":22,"event":"NOTE","node":"n1","kind":"Row","note":"Row[command=2, row=capability.revoked, written=true, until=9223372036854775807]","line":"t=22 NOTE n1 Row[command=2, row=capability.revoked, written=true, until=9223372036854775807]"}
+{"seq":24,"tick":23,"event":"TIMER","node":"n1","timer":"task-2","line":"t=23 TIMER n1 task-2"}
+{"seq":25,"tick":23,"event":"NOTE","node":"n1","kind":"BookStored","note":"BookStored[command=2, stored=false]","line":"t=23 NOTE n1 BookStored[command=2, stored=false]"}
+{"seq":26,"tick":24,"event":"TIMER","node":"n1","timer":"task-2","line":"t=24 TIMER n1 task-2"}
+{"seq":27,"tick":24,"event":"NOTE","node":"n1","kind":"Answered","note":"Answered[command=2, reply=error]","line":"t=24 NOTE n1 Answered[command=2, reply=error]"}
+{"seq":28,"tick":25,"event":"TIMER","node":"n1","timer":"task-1","line":"t=25 TIMER n1 task-1"}
+{"seq":29,"tick":28,"event":"TIMER","node":"n1","timer":"task-1","line":"t=28 TIMER n1 task-1"}
+{"seq":30,"tick":31,"event":"TIMER","node":"n1","timer":"task-1","line":"t=31 TIMER n1 task-1"}
+{"seq":31,"tick":34,"event":"TIMER","node":"n1","timer":"task-1","line":"t=34 TIMER n1 task-1"}
+{"seq":32,"tick":37,"event":"TIMER","node":"n1","timer":"task-1","line":"t=37 TIMER n1 task-1"}
+{"seq":33,"tick":40,"event":"INPUT","node":"n1","kind":"RecordsWritable","body":"RecordsWritable[yes=true]","delivered":true,"line":"t=40 INPUT n1 RecordsWritable[yes=true]"}
+{"seq":34,"tick":40,"event":"NOTE","node":"n1","kind":"RecordsWritable","note":"RecordsWritable[yes=true]","line":"t=40 NOTE n1 RecordsWritable[yes=true]"}
+{"seq":35,"tick":40,"event":"TIMER","node":"n1","timer":"task-1","line":"t=40 TIMER n1 task-1"}
+{"seq":36,"tick":43,"event":"TIMER","node":"n1","timer":"task-1","line":"t=43 TIMER n1 task-1"}
+{"seq":37,"tick":46,"event":"TIMER","node":"n1","timer":"task-1","line":"t=46 TIMER n1 task-1"}
+{"seq":38,"tick":49,"event":"TIMER","node":"n1","timer":"task-1","line":"t=49 TIMER n1 task-1"}
+{"seq":39,"tick":52,"event":"TIMER","node":"n1","timer":"task-1","line":"t=52 TIMER n1 task-1"}
+{"seq":40,"tick":55,"event":"TIMER","node":"n1","timer":"task-1","line":"t=55 TIMER n1 task-1"}
+{"seq":41,"tick":58,"event":"TIMER","node":"n1","timer":"task-1","line":"t=58 TIMER n1 task-1"}
+{"seq":42,"tick":61,"event":"TIMER","node":"n1","timer":"task-1","line":"t=61 TIMER n1 task-1"}
+{"seq":43,"tick":64,"event":"TIMER","node":"n1","timer":"task-1","line":"t=64 TIMER n1 task-1"}
+{"seq":44,"tick":67,"event":"TIMER","node":"n1","timer":"task-1","line":"t=67 TIMER n1 task-1"}
+{"seq":45,"tick":70,"event":"TIMER","node":"n1","timer":"task-1","line":"t=70 TIMER n1 task-1"}
+{"seq":46,"tick":73,"event":"TIMER","node":"n1","timer":"task-1","line":"t=73 TIMER n1 task-1"}
+{"seq":47,"tick":76,"event":"TIMER","node":"n1","timer":"task-1","line":"t=76 TIMER n1 task-1"}
+{"seq":48,"tick":79,"event":"TIMER","node":"n1","timer":"task-1","line":"t=79 TIMER n1 task-1"}
+{"seq":49,"tick":82,"event":"TIMER","node":"n1","timer":"task-1","line":"t=82 TIMER n1 task-1"}
+{"seq":50,"tick":85,"event":"TIMER","node":"n1","timer":"task-1","line":"t=85 TIMER n1 task-1"}
+{"seq":51,"tick":88,"event":"TIMER","node":"n1","timer":"task-1","line":"t=88 TIMER n1 task-1"}
+{"seq":52,"tick":91,"event":"TIMER","node":"n1","timer":"task-1","line":"t=91 TIMER n1 task-1"}
+{"seq":53,"tick":94,"event":"TIMER","node":"n1","timer":"task-1","line":"t=94 TIMER n1 task-1"}
+{"seq":54,"tick":97,"event":"TIMER","node":"n1","timer":"task-1","line":"t=97 TIMER n1 task-1"}
+{"seq":55,"tick":100,"event":"TIMER","node":"n1","timer":"task-1","line":"t=100 TIMER n1 task-1"}
+{"seq":56,"tick":103,"event":"TIMER","node":"n1","timer":"task-1","line":"t=103 TIMER n1 task-1"}
+{"seq":57,"tick":105,"event":"TIMER","node":"n1","timer":"work-1","line":"t=105 TIMER n1 work-1"}
+{"seq":58,"tick":105,"event":"NOTE","node":"n1","kind":"Ended","note":"Ended[run=1, by=itself]","line":"t=105 NOTE n1 Ended[run=1, by=itself]"}
+{"seq":59,"tick":106,"event":"TIMER","node":"n1","timer":"task-1","line":"t=106 TIMER n1 task-1"}
+{"seq":60,"tick":107,"event":"TIMER","node":"n1","timer":"task-1","line":"t=107 TIMER n1 task-1"}
+{"seq":61,"tick":107,"event":"NOTE","node":"n1","kind":"Settled","note":"Settled[command=1, end=succeeded]","line":"t=107 NOTE n1 Settled[command=1, end=succeeded]"}
+{"seq":62,"tick":108,"event":"TIMER","node":"n1","timer":"task-1","line":"t=108 TIMER n1 task-1"}
+{"seq":63,"tick":109,"event":"TIMER","node":"n1","timer":"task-1","line":"t=109 TIMER n1 task-1"}
+{"seq":64,"tick":109,"event":"NOTE","node":"n1","kind":"Row","note":"Row[command=1, row=session.stop, written=true, end=succeeded]","line":"t=109 NOTE n1 Row[command=1, row=session.stop, written=true, end=succeeded]"}
+{"seq":65,"tick":110,"event":"TIMER","node":"n1","timer":"task-1","line":"t=110 TIMER n1 task-1"}
+{"seq":66,"tick":110,"event":"NOTE","node":"n1","kind":"Answered","note":"Answered[command=1, reply=succeeded]","line":"t=110 NOTE n1 Answered[command=1, reply=succeeded]"}

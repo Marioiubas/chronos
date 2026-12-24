@@ -1,0 +1,137 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-t5-revoked-without-a-log",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t5-revoked-without-a-log.json",
+      "bytes": 587,
+      "sha256": "0bffa5a81238f1ca91b32de3761a0dc9ad0bd6717eb6ec5b4f9632277b8b0c5e",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t5-revoked-without-a-log\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"t5-revoked-without-a-log\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}},\n    {\"at\": 20, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"log-down\", \"node\": \"n1\", \"ticks\": 20}\n  ],\n  \"description\": \"Trial T5: the audit log cannot be written while an attempt is revoked.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-t5-revoked-without-a-log",
+      "model": "sandbox-authority-b5bd38c",
+      "scenario": "t5-revoked-without-a-log",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 100,
+            "policy": 1
+          }
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a1",
+            "ticks": 100000
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 20,
+          "kind": "log-down",
+          "node": "n1",
+          "ticks": 20
+        }
+      ],
+      "description": "Trial T5: the audit log cannot be written while an attempt is revoked."
+    },
+    "model_source": "sandbox@b5bd38c9d4ff192a63aa691b94394acd7ed85af7 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "ef6c55bd87ae470e509cc03d5e6aa2487c161dc487b8c0da1d325fe36eabcbd7",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-t5-revoked-without-a-log-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 15,
+        "passed": 4,
+        "failed": 1,
+        "not_exercised": 10,
+        "violations": 0,
+        "hypothesis_violations": 1
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t5-revoked-without-a-log-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "710714b42203ecb4fbe1ed16e6f54fec4f7f8ecfccf1659d21a8a1101a6a1925",
+        "events": 65
+      },
+      {
+        "path": "sandbox-t5-revoked-without-a-log-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "8b22bed1b2e8da739bf6829beed120070f1718c272def1e1460dad9fae50097a",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "427829822b0c39abbf1081a9a9fa80644d8fd61e084a5cf43302ecbf26c70cf3",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "832a39bebb211a02041aa7c9f8e57b8ecaffac1a",
+    "tree": "clean",
+    "sources": "1a5f17ac500e6c7950ff5340b1d799654201f12a16ab073fb1b85ab83e3dd3b7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t5-revoked-without-a-log-trace.jsonl",
+      "bytes": 7794,
+      "sha256": "710714b42203ecb4fbe1ed16e6f54fec4f7f8ecfccf1659d21a8a1101a6a1925"
+    },
+    {
+      "path": "sandbox-t5-revoked-without-a-log-invariants.json",
+      "bytes": 7233,
+      "sha256": "8b22bed1b2e8da739bf6829beed120070f1718c272def1e1460dad9fae50097a"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "36488a62656ed19a6f83d71d71fffc63d36b89c979e08a028b327e9923f6f71a",
+    "execution_sha256": "d27dd4681e6ec8b2570bc9fcfd0b1a57ff3e57e445e39a46bb9c46b0ab8aa3de",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-untried-macos-killed-before-ready",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "untried-macos-killed-before-ready.json",
+      "bytes": 611,
+      "sha256": "b300bc9ddcedfdcc14617ffbef6d766f4b50f928b9622fb68cd7ce607623b108",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-untried-macos-killed-before-ready\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"untried-macos-killed-before-ready\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1, \"sandbox\": \"outlives-daemon\"},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"ready-row\"}\n  ],\n  \"description\": \"Untried, macOS: the daemon is killed after the sandbox started and before the CLI knows the session.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-untried-macos-killed-before-ready",
+      "model": "sandbox-authority-b5bd38c",
+      "scenario": "untried-macos-killed-before-ready",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "outlives-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 100,
+            "policy": 1
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "kill",
+          "node": "n1",
+          "before": "ready-row"
+        }
+      ],
+      "description": "Untried, macOS: the daemon is killed after the sandbox started and before the CLI knows the session."
+    },
+    "model_source": "sandbox@b5bd38c9d4ff192a63aa691b94394acd7ed85af7 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "7488fab75687e95100f5449be04e66aa29f7c78a31341196b711450c6af6d140",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-untried-macos-killed-before-ready-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 15,
+        "passed": 1,
+        "failed": 1,
+        "not_exercised": 13,
+        "violations": 1,
+        "hypothesis_violations": 0
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-untried-macos-killed-before-ready-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "3493c5ea16a9192e18a0fe7e66fcd43961a461420122960ef5c190fd7ca5cd3e",
+        "events": 14
+      },
+      {
+        "path": "sandbox-untried-macos-killed-before-ready-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "4061bc7c90cd01c24dd7fa9ffdd996941fd6f1ec2601e2226b51efb3ab8ba99c",
+        "verdict": "fail",
+        "violations": 1
+      }
+    ]
+  },
+  "results_sha256": "f0da5add55a6e36883efbd1bbc522b82f0be4460c10b6f59a3d126dd4925a0a4",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "832a39bebb211a02041aa7c9f8e57b8ecaffac1a",
+    "tree": "clean",
+    "sources": "1a5f17ac500e6c7950ff5340b1d799654201f12a16ab073fb1b85ab83e3dd3b7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-untried-macos-killed-before-ready-trace.jsonl",
+      "bytes": 2159,
+      "sha256": "3493c5ea16a9192e18a0fe7e66fcd43961a461420122960ef5c190fd7ca5cd3e"
+    },
+    {
+      "path": "sandbox-untried-macos-killed-before-ready-invariants.json",
+      "bytes": 7274,
+      "sha256": "4061bc7c90cd01c24dd7fa9ffdd996941fd6f1ec2601e2226b51efb3ab8ba99c"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "36488a62656ed19a6f83d71d71fffc63d36b89c979e08a028b327e9923f6f71a",
+    "execution_sha256": "fd62b684cd66bab0dc1dbabafea6e12ca38425f915a58a39ad6b030d02cd1aea",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

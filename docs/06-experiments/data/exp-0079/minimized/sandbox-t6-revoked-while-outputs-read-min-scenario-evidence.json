@@ -1,0 +1,131 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-t6-revoked-while-outputs-read-min",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "sandbox-t6-revoked-while-outputs-read-min.json",
+      "bytes": 729,
+      "sha256": "72f3fc08c216a70a0c990bfed08381e2b0ffc638c771237439fd4efc407594f1",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t6-revoked-while-outputs-read-min\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"t6-revoked-while-outputs-read\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"hosts\": 1,\n    \"margin\": 20\n  },\n  \"horizon\": 11,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"start\": {\n        \"attempt\": \"a1\",\n        \"work\": 1,\n        \"outputs\": 1\n      }\n    },\n    {\n      \"at\": 6,\n      \"node\": \"n1\",\n      \"revoke\": {\n        \"attempt\": \"a1\"\n      }\n    }\n  ],\n  \"description\": \"Minimized from sandbox-t6-revoked-while-outputs-read by chronos minimize (ADR-0049): b1-revoked-is-over still fails with the same seed.\"\n}\n\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-t6-revoked-while-outputs-read-min",
+      "model": "sandbox-authority-b5bd38c",
+      "scenario": "t6-revoked-while-outputs-read",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 11,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 1,
+            "outputs": 1,
+            "policy": 1
+          }
+        },
+        {
+          "at": 6,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a1",
+            "ticks": 100000
+          }
+        }
+      ],
+      "faults": [],
+      "description": "Minimized from sandbox-t6-revoked-while-outputs-read by chronos minimize (ADR-0049): b1-revoked-is-over still fails with the same seed."
+    },
+    "model_source": "sandbox@b5bd38c9d4ff192a63aa691b94394acd7ed85af7 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "2961cf3d5a6f1020274b2b3fba6200ce266b2485645bb7154c414b88bb17d443",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-t6-revoked-while-outputs-read-min-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 15,
+        "passed": 1,
+        "failed": 2,
+        "not_exercised": 12,
+        "violations": 2,
+        "hypothesis_violations": 0
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t6-revoked-while-outputs-read-min-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "f7ba9ea4606e25554f1ed95d5dfbb7aed5f43a3734b717613473d465ec7b8568",
+        "events": 30
+      },
+      {
+        "path": "sandbox-t6-revoked-while-outputs-read-min-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "b4790c55131e04057e40923a62a2885b1ac3d6065eae34d112d31d22cb455a78",
+        "verdict": "fail",
+        "violations": 2
+      }
+    ]
+  },
+  "results_sha256": "6fadc694c2029a827d19fac3ef11c10bb64fadc537ab89aef3b0947183bbd175",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "832a39bebb211a02041aa7c9f8e57b8ecaffac1a",
+    "tree": "clean",
+    "sources": "1a5f17ac500e6c7950ff5340b1d799654201f12a16ab073fb1b85ab83e3dd3b7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t6-revoked-while-outputs-read-min-trace.jsonl",
+      "bytes": 4151,
+      "sha256": "f7ba9ea4606e25554f1ed95d5dfbb7aed5f43a3734b717613473d465ec7b8568"
+    },
+    {
+      "path": "sandbox-t6-revoked-while-outputs-read-min-invariants.json",
+      "bytes": 7456,
+      "sha256": "b4790c55131e04057e40923a62a2885b1ac3d6065eae34d112d31d22cb455a78"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "36488a62656ed19a6f83d71d71fffc63d36b89c979e08a028b327e9923f6f71a",
+    "execution_sha256": "f1d5ed4361130e8399926ba2d85655b8262942d348a059ca23f84eb1fb2db375",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
