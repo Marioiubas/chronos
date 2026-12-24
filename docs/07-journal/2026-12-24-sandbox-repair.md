@@ -20,3 +20,6 @@ The owner brought the Sandbox session's report and asked for a test under a new 
 - **To explain.** Why "no failure in four million runs" says little until one knows that the search can fail.
 
 AI assistance: Claude ran the trials, wrote the model, the search and this page. Another Claude session wrote the repair.
+
+**Later that day.** The owner decided: T7 and T8 are repaired before anything is published, T5 ends the attempt without calling it revoked, and then the repair goes to GitHub with an
+AI review. The [follow-up](../06-experiments/sandbox-authority-followup.md) says so to the Sandbox session.

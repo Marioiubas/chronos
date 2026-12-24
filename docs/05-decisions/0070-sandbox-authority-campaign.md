@@ -163,6 +163,10 @@ Tested 2026-12-24: [EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md
 - **`b16` was added for the second model only:** no attempt succeeds that was revoked while it was there, even if the revocation has run out. Sandbox promises this since its ADR-076.
 - **T7 is new, and older than the repair:** a lease is overrun while the daemon's threads are busy or wait for the log. **T8** is a wrong count in `broker doctor`. Both fall under
   the same rule as T1 to T6: nothing is published. The [follow-up](../06-experiments/sandbox-authority-followup.md) for Sandbox's session is for the owner to pass on.
+- **The owner decided on 2026-12-24:** T7 and T8 are repaired first. T5 becomes option B of Sandbox's ADR-076: the attempt is ended, but not called revoked, and the caller gets an
+  error. Then the repair goes to Sandbox's GitHub repository as a pull request, and an AI that wrote neither side reviews it. This replaces "nothing public" of answer 3 from
+  that moment on, not before.
+- **An AI review is not the review of answer 5.** It is recorded as what it is. The campaign's independent review by a person stays open, and so does Sandbox's own external review.
 - **Three rules of the checker were made more precise,** before any campaign run. They judged by a guess where the trace does not say. Each has a control.
 
 ### What happens to #3 and #5

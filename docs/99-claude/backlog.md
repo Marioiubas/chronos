@@ -532,8 +532,10 @@ plans record.
           - [x] The owner wants T1 to T6 repaired first. The [repair prompt](../06-experiments/sandbox-authority-repair-prompt.md) is written.
           - [x] Sandbox's session repaired T1 to T4 and T6 in a local commit, `5b294e4`. It holds on Linux, and has a model of its own
             ([EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md)).
-          - [ ] The owner decides: T5; whether T7 and T8 are repaired first ([follow-up](../06-experiments/sandbox-authority-followup.md) to paste); how and when it is published; who
-            reviews it.
+          - [x] The owner decided: T7 and T8 first; T5 as option B (end the attempt, do not call it revoked); then a pull request with an AI review.
+          - [ ] The owner pastes the [follow-up](../06-experiments/sandbox-authority-followup.md) into the Sandbox session and brings back its commit.
+          - [ ] Test that commit on Linux, with a model of its own that includes T5 as option B and no longer leaves T7 out of the search.
+          - [ ] Then the draft pull request in Sandbox, and an AI review by an agent that wrote neither side. It is labelled as an AI review. No merge without the owner.
           - [ ] S2, after that: the harness as a draft pull request in Sandbox. It needs write access there. T6 belongs in it too.
           - [ ] S3: predictions, generated schedules and the campaign file. The untried predictions of EXP-0079 go in.
         - [ ] After AegisQ passes gate P0a and has gateway or vault code: an ADR for it.

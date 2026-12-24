@@ -1,42 +1,71 @@
 ---
-title: "Private follow-up for the Sandbox session: T7 and T8"
+title: "Private follow-up for the Sandbox session: T5, T7 and T8"
 type: reference
-status: draft
+status: verified
 created: 2026-12-24
 updated: 2026-12-24
 tags: [chronos]
 ---
 
-# Private follow-up for the Sandbox session: T7 and T8
+# Private follow-up for the Sandbox session: T5, T7 and T8
 
-**For the owner to paste, if they want T7 and T8 repaired.** It is as private as the [first report](sandbox-authority-private-report.md). The evidence is in
+The owner decided on 2026-12-24 that T7 and T8 are repaired before anything is published, and chose option B for T5. **For the owner to paste**, because a cloud
+session may not write to a session on the owner's computer. It is private until the repair is published. The evidence is in
 [EXP-0080](EXP-0080-sandbox-repair-linux.md).
 
 ```text
+Second repair request from the Chronos session: T5, T7 and T8. Private for now: push nothing yet.
+
 Your repair of T1-T6 (audit-agreement, 5b294e4) holds on Linux x86_64. T1, T2, T3, T4 and T6: 3 of 3 each,
-T3 and T4 also with a really full disk. T5 is unchanged. Suite: 692 passed, 4 failed, 4 ignored; the 4 failures come from
-my container (signed git commits, root) and fail on b5bd38c too. clippy and fmt are clean. Not run: KVM, cvc5, CI.
+T3 and T4 once each with a really full disk. Suite: 692 passed, 4 failed, 4 ignored; the 4 failures come from my container
+(signed git commits, root) and fail on b5bd38c too. clippy and fmt are clean. Not run: KVM, cvc5, your CI.
 
-Two new findings. Both are private like T1-T6: push nothing, open nothing public.
+THE OWNER HAS DECIDED
+1. Repair T7 and T8 (below) before anything is published.
+2. T5: option B of ADR-076.
+3. Then the repair goes to GitHub as a pull request, and an AI that wrote neither side reviews it.
 
-T7: a lease is overrun while brokerd is busy or waits for its log. Older than your repair; b5bd38c does it too.
-ADR-071 promises: nothing runs after lease_expires_at plus kill latency (250 ms tick, then teardown).
+T5, OPTION B
+When the session.revoked row cannot be written, `broker revoke` ends the attempts in scope all the same. The caller gets an error
+that says: they were ended, nothing is on record, and later starts are not refused.
+Good enough when:
+- No attempt that was ended this way is `succeeded`, and its result does not say `revoked`.
+- Nothing is added to the revocations in force, neither in memory nor in the file.
+- A result that was on record before the request stands, as in your point 2.
+- The same holds for revoking a capability, or you say why it should not.
+- I9 gets the exception in writing, for ending work only. Starting, extending and granting stay "row first".
+- The test that pins today's T5 changes because the owner decided so. Say that in the ADR.
+
+T7: A LEASE IS OVERRUN WHILE brokerd IS BUSY OR WAITS FOR ITS LOG
+Older than your repair; b5bd38c does it too. ADR-071 promises: nothing runs after lease_expires_at plus kill latency
+(250 ms tick, then teardown).
  a) As many attempts as there are cores have large outputs hashed at once. 4 cores, 4 x 400 MB, debug: the leased attempt
     lived 5.3 and 6.2 s too long. Release, 4 x 4000 MB: 0.9 and 1.5 s, and a revocation took 3.8 s.
-    With 3 such attempts: 0.1 s.
- b) As many operator requests as cores wait for a locked audit.db: 1.8 s. With 2: 0.0 s.
-    Cause of a and b: hashing (exec/ending.rs) and operator requests run on tokio's worker threads (main.rs:48),
-    so the 250 ms lease tick and the revocation watch do not run.
+    With 3 such attempts: at most 0.1 s.
+ b) As many operator requests as cores wait for a locked audit.db: 1.8 s, release 1.6 s. With 2: 0.0 s.
+    Cause of a and b, as I read it: hashing (exec/ending.rs) and operator requests run on tokio's worker threads
+    (main.rs:48), so neither the 250 ms lease tick nor the revocation watch runs.
  c) audit.db is locked right after the session.start row: 1.8 to 2.5 s.
     Cause: the session.ready row (session/launch.rs:313) is written before the loop that watches the lease starts (:344),
     and may wait 5 s.
 Reproduce a: start 4 `broker exec` that each declare one output made with `truncate -s 400M`, start a fifth with a fence and a
-lease of 4 s, then let all four end together. Compare the last write of the fifth with lease_expires_at.
+lease of 4 s, then let the four end together. Compare the last write of the fifth with lease_expires_at.
+Good enough when:
+- The end of a lease does not depend on how much other work the daemon has, on the size of outputs, or on the log.
+  More threads only move the limit. Look for other slow work on those threads too, not only these three places.
+- The same is true for a revocation that is on record: it ends its attempts without waiting for somebody's hashing.
+- ADR-071's promise stays as it is written. Do not widen it to fit the behaviour.
 
 T8 (small, new with your repair): after a revocation whose file could not be replaced, `broker doctor` says
 "revocations: 0 in force" (broker-cli/src/cmd/doctor.rs:112 reads the file, not the daemon). The revocation is enforced.
+Good enough when doctor never shows fewer than are in force, or says that it cannot know.
 
-Please: reproduce first with tests that fail on 5b294e4, then repair or say why it is intended. Keep the lease promise as it is
-written; do not change ADR-071 to fit the behaviour. Commit locally on audit-agreement, do not push.
-Report the commit, what changed, and what you did not test.
+HOW
+1. Reproduce each first, with tests that fail on 5b294e4. If one does not reproduce, say so and do not repair it.
+2. Commit locally on audit-agreement, on top of 5b294e4. Weaken no invariant, no check and no other test.
+3. Run the full suite, clippy, fmt and your deliberate breaks. Say what you did not run.
+4. Report the commit to the owner, who brings it to me. I test it on Linux again.
+5. Only after that test, and when the owner tells you: push the branch and open a DRAFT pull request. Its text says what was
+   wrong and what is repaired, and that it was reviewed by an AI and by no person. Do not merge it.
+   Before the push, check that no commit, note or log in it holds a token, a private path or personal data.
 ```
