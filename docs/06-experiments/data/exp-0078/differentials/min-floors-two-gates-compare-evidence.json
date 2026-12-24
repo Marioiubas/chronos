@@ -113,9 +113,9 @@
     "schema": "chronos-build/1",
     "package": "chronos",
     "version": "0.1.0",
-    "revision": "a3167e02a313eb45bd2901b2b78dc2af88497357",
+    "revision": "4d1f86f2d1ac895a82b818c587afb3a2cc382795",
     "tree": "clean",
-    "sources": "f97dbb3ddd18a29fdd5fd2525d5f6164f2ebdca909664b20512476c2a611b687",
+    "sources": "25d4d600742844468f9ed4ec788a8c13dc0ab28f1fb501c82f074cb514403c3d",
     "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
     "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
     "rustc_release": "1.97.0",
@@ -134,12 +134,12 @@
     {
       "path": "min-floors-two-gates-differential.csv",
       "bytes": 16389,
-      "sha256": "b34341f1dbd70845006ac9f0e8265d061c8318efa6e63c91f31340c20d96a2fe"
+      "sha256": "173f17182a05c9236489a2df4a9c130d262800a3a24ab962e5ef80e3e22716db"
     }
   ],
   "execution": {
-    "executable_sha256": "89c7a603e444d18b1e599effdbaade03804a3c3303eda7bb7daf745ef72257ef",
-    "execution_sha256": "25964f24ea73486abd3f989b0ceb3edf40b4d450e84b8313d8f1a3d45311ebeb",
+    "executable_sha256": "ee60e36ff6dbca1108028dc77dce21f836c949d1aacba52968b39d99b56aec36",
+    "execution_sha256": "74b622edf289eb8081a60440082e8a8991c584b152023586fb5522011e35d474",
     "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
   }
 }

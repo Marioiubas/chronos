@@ -1,4 +1,4 @@
-# chronos-results/1 experiment=min-half-entry runs=10 revision=a3167e02a313eb45bd2901b2b78dc2af88497357 tree=clean sources=f97dbb3ddd18a29fdd5fd2525d5f6164f2ebdca909664b20512476c2a611b687 rust=1.97.0
+# chronos-results/1 experiment=min-half-entry runs=10 revision=4d1f86f2d1ac895a82b818c587afb3a2cc382795 tree=clean sources=25d4d600742844468f9ed4ec788a8c13dc0ab28f1fb501c82f074cb514403c3d rust=1.97.0
 observation,run,property,kind,predicted,observed,verdict
 min-half-entry-run-1,1,outcome,outcome,1:killed 2:2 log:unreadable,1:killed 2:2 log:unreadable,agree
 min-half-entry-run-1,1,l1-reported-is-logged,invariant,"not_exercised (0 pass, 0 fail, 1000 not exercised)",not_exercised,not_exercised

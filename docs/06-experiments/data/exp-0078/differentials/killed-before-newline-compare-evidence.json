@@ -113,9 +113,9 @@
     "schema": "chronos-build/1",
     "package": "chronos",
     "version": "0.1.0",
-    "revision": "a3167e02a313eb45bd2901b2b78dc2af88497357",
+    "revision": "4d1f86f2d1ac895a82b818c587afb3a2cc382795",
     "tree": "clean",
-    "sources": "f97dbb3ddd18a29fdd5fd2525d5f6164f2ebdca909664b20512476c2a611b687",
+    "sources": "25d4d600742844468f9ed4ec788a8c13dc0ab28f1fb501c82f074cb514403c3d",
     "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
     "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
     "rustc_release": "1.97.0",
@@ -134,12 +134,12 @@
     {
       "path": "killed-before-newline-differential.csv",
       "bytes": 17460,
-      "sha256": "a8da280591817b5268c9ac37497a71f6fe82f054c3a47b785bc52922730fbb59"
+      "sha256": "c1057e7cbe9242cfa20d303f7a3225a901f098865f12acb1b9052b31dab8b496"
     }
   ],
   "execution": {
-    "executable_sha256": "89c7a603e444d18b1e599effdbaade03804a3c3303eda7bb7daf745ef72257ef",
-    "execution_sha256": "56695afa1267a74bcc8ee68d2f908628c01a3d07bf279d48d04986d1c396bde1",
+    "executable_sha256": "ee60e36ff6dbca1108028dc77dce21f836c949d1aacba52968b39d99b56aec36",
+    "execution_sha256": "b2981d14d5dcdd9479dccb5958ac8e239f416f76606539710b25cbcbf3dfb348",
     "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
   }
 }
