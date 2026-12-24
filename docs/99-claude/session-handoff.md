@@ -9,7 +9,7 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-24, ADR-0069: L1, L2 and L3 done)
+## Latest (2026-12-24, ADR-0069: L1 to L4 done)
 
 - **The model** `codeproof-log-1.0.0-rc.5` is in `rust/src/codeproof/`, its target in `rust/src/target/codeproof.rs`, its 16
   scenarios in `rust/scenarios/codeproof/` ([EXP-0074](../06-experiments/EXP-0074-codeproof-log-model.md)). New checks need a control in
@@ -22,9 +22,10 @@ tags: [chronos]
   not change under its name any more; `rust/tests/codeproof_predictions.rs` compares every byte.
 - **The [campaign file](../../rust/campaigns/codeproof-1.0.0-rc.5-log.json) is fixed**: harness `654e710`, CI's binary `ddb009e0…`, 33 scenarios, 10 runs each. Do not change
   anything in CodeProof's `tests/chronos-log/` now. A new harness commit needs a new campaign file, and says why.
-- **Next, only on the owner's word: L4.** Change only the workflow in codeproof#63: stop before the first run if `build.json` does not give the
-  file's binary digest, then `--untried`, 10 runs, more time. Keep the artifact, commit the observations under `linux/observations/`, and run
-  `campaign`. **Until then the 23 untried scenarios do not run on the real program.**
+- **L4 is done** ([EXP-0077](../06-experiments/EXP-0077-codeproof-log-campaign.md)): 330 of 330 runs, no discrepancy, CI run 51508373273 at codeproof `ad04ed0`. No later run counts as
+  the campaign. In `no-delay-takeovers` run 3 the log was damaged without an added delay; its raw files are in `data/exp-0077/counterexample/`.
+- **Next, only on the owner's word: L5.** Triage of the reproduced failures, minimal counterexamples, corpus entries, a report to the maintainer. An agent's
+  own review is never acceptance. Also set codeproof#63's workflow back to the known scenarios and 3 runs.
 
 ## Earlier (2026-12-23, ADR-0066 accepted, P1 to P6 done)
 

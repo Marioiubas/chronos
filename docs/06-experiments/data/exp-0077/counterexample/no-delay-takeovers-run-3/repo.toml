@@ -1,0 +1,5 @@
+[policy]
+name = "repo"
+version = "1"
+subjects = ["software"]
+require_all_checks_pass = true

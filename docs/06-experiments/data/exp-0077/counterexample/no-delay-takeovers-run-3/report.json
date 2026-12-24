@@ -1,0 +1,1 @@
+{"schema_version": "1.0.0", "tool_version": "chronos-log harness", "generated_at": "2026-12-20T12:00:00Z", "subject": {"kind": "software", "name": "harness/fixture", "version": "1"}, "verdict": "pass", "checks": [{"id": "fixture.ok", "title": "A check that passed", "kind": "observed", "verdict": "pass"}]}

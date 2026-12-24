@@ -481,3 +481,54 @@ fn the_codeproof_campaign_states_every_scenario_and_waits_for_its_runs() {
         "{last}"
     );
 }
+
+/// ADR-0069 L4: the 330 runs of CodeProof that EXP-0077 recorded.
+#[test]
+fn exp_0077_is_reproduced() {
+    let file = at("campaigns/codeproof-1.0.0-rc.5-log.json");
+    let data = at("../docs/06-experiments/data/exp-0077");
+    let dir = Dir::new("exp-0077");
+    let done = run(&file, &data, &dir.0).unwrap();
+    assert_eq!(done.status, 0, "{:#?}", done.lines);
+    let said = |what: &str| done.lines.iter().any(|l| l.contains(what));
+    assert!(said(
+        "5280 verdicts: 3868 agree, 242 reproduced, 0 discrepancy, 0 not_observable, 1170 not_exercised"
+    ));
+    assert!(said(
+        "no-delay-takeovers: l3-log-stays-valid reproduced in 1 runs"
+    ));
+    assert!(said("this accepts nothing"));
+    let last = done.lines.last().unwrap();
+    assert_eq!(
+        last,
+        "agrees: 330 of 330 runs compared, 0 gaps, 0 discrepancies"
+    );
+}
+
+/// The same runs with one log called invalid where every prediction says valid: that is a discrepancy.
+#[test]
+fn a_changed_codeproof_outcome_is_a_discrepancy() {
+    let file = at("campaigns/codeproof-1.0.0-rc.5-log.json");
+    let dir = Dir::new("codeproof-changed");
+    let from = at("../docs/06-experiments/data/exp-0077/linux/observations");
+    for scenario in fs::read_dir(from).unwrap() {
+        let scenario = scenario.unwrap();
+        let to = dir.file("linux/observations").join(scenario.file_name());
+        fs::create_dir_all(&to).unwrap();
+        for item in fs::read_dir(scenario.path()).unwrap() {
+            let item = item.unwrap();
+            fs::copy(item.path(), to.join(item.file_name())).unwrap();
+        }
+    }
+    let one = dir.file("linux/observations/control-two-appends/run-4.json");
+    let text = fs::read_to_string(&one).unwrap();
+    assert!(text.contains("log:valid 0,1"));
+    fs::write(&one, text.replace("log:valid 0,1", "log:INVALID 0,1")).unwrap();
+    let done = run(&file, &dir.0, &dir.file("out")).unwrap();
+    assert_eq!(done.status, 1);
+    let last = done.lines.last().unwrap();
+    assert_eq!(
+        last,
+        "differs: 330 of 330 runs compared, 0 gaps, 1 discrepancies"
+    );
+}

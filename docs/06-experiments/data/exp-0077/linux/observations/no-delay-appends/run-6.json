@@ -1,0 +1,62 @@
+{
+  "schema": "chronos-observation/1",
+  "evidence_class": "implementation test (CodeProof, local host)",
+  "name": "no-delay-appends-run-6",
+  "system": {
+    "name": "codeproof",
+    "revision": "17f32201b9972f4e4c2ec7331f5786f0f3831b12"
+  },
+  "harness": {
+    "name": "codeproof tests/chronos-log",
+    "revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0"
+  },
+  "scenario": {
+    "file": "no-delay-appends.json",
+    "sha256": "065bb025c24f2d66f49378536571f74cbb6c3dd4fa015bb63538bc8ca3c1e8df"
+  },
+  "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+  "injected": [],
+  "runs": [
+    {
+      "run": 1,
+      "outcome": "1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3",
+      "properties": {
+        "l1-reported-is-logged": "pass",
+        "l2-one-lock-holder": "pass",
+        "l3-log-stays-valid": "pass",
+        "l4-next-writer-goes-on": "not_exercised",
+        "l5-revoked-key-stays-out": "not_exercised",
+        "l6-unlogged-gate-fails": "not_exercised",
+        "l7-serial-seen-by-gate": "not_exercised",
+        "l7b-serial-order-in-log": "not_exercised"
+      },
+      "measurements": {
+        "commands_started": 5,
+        "faults_not_struck": 0,
+        "appends_reported": 4,
+        "appends_refused": 0,
+        "writers_killed": 0,
+        "dead_locks_removed": 0,
+        "log_lines": 4
+      }
+    }
+  ],
+  "volatile": {
+    "harness_run": 6,
+    "run_status": "success",
+    "inconclusive_because": [],
+    "outcome_seen": "1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3",
+    "violations": {},
+    "milliseconds": 15116,
+    "harness_changed_since": false,
+    "binary": {
+      "archive_sha256": "a2526b71e9e36a1b160c58c2749b23721a1c09f03fa3227cc0ba7faf106a39ed",
+      "binary_sha256": "ddb009e0f78ba6d06973dc8cb364730520b2313f2f57cec1ee380c95fc73f777",
+      "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+      "steps_sha256": "fec555efd2f833b8ddc05045a5f4a425033230574177cff1619f2da167a48934"
+    },
+    "host": "Linux 7.0.0-1020-azure x86_64",
+    "watched_by_strace": [],
+    "exit_reasons": {}
+  }
+}

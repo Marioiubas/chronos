@@ -1,0 +1,15 @@
+17402 1798087246.011575 openat(AT_FDCWD</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3>, "/home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl.lock", O_WRONLY|O_CREAT|O_EXCL|O_CLOEXEC, 0666) = 6</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl.lock>
+17402 1798087246.011878 write(6</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl.lock>, "17400 runnervmdxvd2 2026-12-24T0"..., 68) = 68
+17402 1798087246.012048 fsync(6</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl.lock>) = 0
+17402 1798087246.305892 statx(AT_FDCWD</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3>, "/home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f44b2dfaff0) = -1 ENOENT (No such file or directory)
+17402 1798087246.308123 statx(AT_FDCWD</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3>, "/home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl", AT_STATX_SYNC_AS_STAT|AT_SYMLINK_NOFOLLOW, STATX_ALL, 0x7f44b2dfaf00) = -1 ENOENT (No such file or directory)
+17402 1798087246.308204 openat(AT_FDCWD</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3>, "/home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl", O_WRONLY|O_CREAT|O_APPEND|O_NOFOLLOW|O_CLOEXEC, 0666) = 6</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl>
+17402 1798087246.308461 write(6</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl>, "{\"schema\":\"codeproof-log/1\",\"seq"..., 352) = 352
+17402 1798087246.308714 write(6</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl>, "\n", 1) = 1
+17402 1798087246.308957 fsync(6</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl>) = 0
+17402 1798087246.309826 openat(AT_FDCWD</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3>, "/home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl.lock", O_RDONLY|O_CLOEXEC) = 6</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl.lock>
+17402 1798087246.310011 statx(6</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl.lock>, "", AT_STATX_SYNC_AS_STAT|AT_EMPTY_PATH, STATX_ALL, {stx_mask=STATX_ALL|STATX_MNT_ID, stx_attributes=0, stx_mode=S_IFREG|0644, stx_size=68, ...}) = 0
+17402 1798087246.310298 unlink("/home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl.lock") = 0
+17402 1798087246.311394 +++ exited with 0 +++
+17401 1798087246.312181 +++ exited with 0 +++
+17400 1798087246.312186 +++ exited with 0 +++

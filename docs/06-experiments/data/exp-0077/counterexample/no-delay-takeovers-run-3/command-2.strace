@@ -1,0 +1,11 @@
+17423 1798087250.002621 openat(AT_FDCWD</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3>, "/home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl.lock", O_WRONLY|O_CREAT|O_EXCL|O_CLOEXEC, 0666) = 6</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl.lock>
+17423 1798087250.002905 write(6</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl.lock>, "17421 runnervmdxvd2 2026-12-24T0"..., 67) = 67
+17423 1798087250.003080 fsync(6</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl.lock>) = 0
+17423 1798087250.003876 statx(AT_FDCWD</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3>, "/home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl", AT_STATX_SYNC_AS_STAT, STATX_ALL, {stx_mask=STATX_ALL|STATX_MNT_ID, stx_attributes=0, stx_mode=S_IFREG|0644, stx_size=353, ...}) = 0
+17423 1798087250.003991 openat(AT_FDCWD</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3>, "/home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl", O_RDONLY|O_CLOEXEC) = 6</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl>
+17423 1798087250.004212 statx(6</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl>, "", AT_STATX_SYNC_AS_STAT|AT_EMPTY_PATH, STATX_ALL, {stx_mask=STATX_ALL|STATX_MNT_ID, stx_attributes=0, stx_mode=S_IFREG|0644, stx_size=353, ...}) = 0
+17423 1798087250.005936 statx(AT_FDCWD</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3>, "/home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl", AT_STATX_SYNC_AS_STAT|AT_SYMLINK_NOFOLLOW, STATX_ALL, {stx_mask=STATX_ALL|STATX_MNT_ID, stx_attributes=0, stx_mode=S_IFREG|0644, stx_size=353, ...}) = 0
+17423 1798087250.006002 openat(AT_FDCWD</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3>, "/home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl", O_WRONLY|O_CREAT|O_APPEND|O_NOFOLLOW|O_CLOEXEC, 0666) = 6</home/runner/work/_temp/results/runs/raw/no-delay-takeovers/run-3/log.jsonl>
+17423 1798087250.006362 +++ killed by SIGKILL +++
+17422 1798087250.006615 +++ killed by SIGKILL +++
+17421 1798087250.006622 +++ killed by SIGKILL +++

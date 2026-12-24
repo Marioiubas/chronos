@@ -1,0 +1,964 @@
+{
+  "schema": "chronos-campaign-report/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "codeproof-1.0.0-rc.5-log",
+  "campaign": {
+    "file": "codeproof-1.0.0-rc.5-log.json",
+    "sha256": "d1b6ba0c39b13ac30032ddcfec4859b5654e4b4e95c7b1af2a1ce072aa7e2220"
+  },
+  "written": {
+    "when": "before any run",
+    "note": "Written on 2026-12-24, before any run of this campaign. The predictions were committed on 2026-12-23 (EXP-0075). Ten scenarios were already known from trials by hand and had run as checks of the harness, here and in CI (EXP-0076). Those runs are not part of the campaign. The other 23 had not run on the real program."
+  },
+  "accepts": "nothing",
+  "system": "codeproof",
+  "system_revision": "17f32201b9972f4e4c2ec7331f5786f0f3831b12",
+  "harness": "codeproof tests/chronos-log",
+  "harness_revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0",
+  "status": "agrees",
+  "runs_expected": 330,
+  "runs_compared": 330,
+  "gaps": [],
+  "verdicts": {
+    "agree": 3868,
+    "reproduced": 242,
+    "discrepancy": 0,
+    "not_observable": 0,
+    "not_exercised": 1170
+  },
+  "discrepancies": 0,
+  "notable": [
+    {
+      "platform": "linux-x86_64",
+      "scenario": "clock-back",
+      "property": "l3-log-stays-valid",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "clock-back-run-1",
+        "clock-back-run-2",
+        "clock-back-run-3",
+        "clock-back-run-4",
+        "clock-back-run-5",
+        "clock-back-run-6",
+        "clock-back-run-7",
+        "clock-back-run-8",
+        "clock-back-run-9",
+        "clock-back-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "clock-corrected",
+      "property": "l3-log-stays-valid",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "clock-corrected-run-1",
+        "clock-corrected-run-2",
+        "clock-corrected-run-3",
+        "clock-corrected-run-4",
+        "clock-corrected-run-5",
+        "clock-corrected-run-6",
+        "clock-corrected-run-7",
+        "clock-corrected-run-8",
+        "clock-corrected-run-9",
+        "clock-corrected-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "empty-lock",
+      "property": "l4-next-writer-goes-on",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "empty-lock-run-1",
+        "empty-lock-run-2",
+        "empty-lock-run-3",
+        "empty-lock-run-4",
+        "empty-lock-run-5",
+        "empty-lock-run-6",
+        "empty-lock-run-7",
+        "empty-lock-run-8",
+        "empty-lock-run-9",
+        "empty-lock-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "floors-two-gates",
+      "property": "l7b-serial-order-in-log",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "floors-two-gates-run-1",
+        "floors-two-gates-run-2",
+        "floors-two-gates-run-3",
+        "floors-two-gates-run-4",
+        "floors-two-gates-run-5",
+        "floors-two-gates-run-6",
+        "floors-two-gates-run-7",
+        "floors-two-gates-run-8",
+        "floors-two-gates-run-9",
+        "floors-two-gates-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "gate-after-clock-back",
+      "property": "l3-log-stays-valid",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "gate-after-clock-back-run-1",
+        "gate-after-clock-back-run-2",
+        "gate-after-clock-back-run-3",
+        "gate-after-clock-back-run-4",
+        "gate-after-clock-back-run-5",
+        "gate-after-clock-back-run-6",
+        "gate-after-clock-back-run-7",
+        "gate-after-clock-back-run-8",
+        "gate-after-clock-back-run-9",
+        "gate-after-clock-back-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "gate-cannot-lock",
+      "property": "l4-next-writer-goes-on",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "gate-cannot-lock-run-1",
+        "gate-cannot-lock-run-2",
+        "gate-cannot-lock-run-3",
+        "gate-cannot-lock-run-4",
+        "gate-cannot-lock-run-5",
+        "gate-cannot-lock-run-6",
+        "gate-cannot-lock-run-7",
+        "gate-cannot-lock-run-8",
+        "gate-cannot-lock-run-9",
+        "gate-cannot-lock-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "gate-joins-line",
+      "property": "l1-reported-is-logged",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "gate-joins-line-run-1",
+        "gate-joins-line-run-2",
+        "gate-joins-line-run-3",
+        "gate-joins-line-run-4",
+        "gate-joins-line-run-5",
+        "gate-joins-line-run-6",
+        "gate-joins-line-run-7",
+        "gate-joins-line-run-8",
+        "gate-joins-line-run-9",
+        "gate-joins-line-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "gate-joins-line",
+      "property": "l3-log-stays-valid",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "gate-joins-line-run-1",
+        "gate-joins-line-run-2",
+        "gate-joins-line-run-3",
+        "gate-joins-line-run-4",
+        "gate-joins-line-run-5",
+        "gate-joins-line-run-6",
+        "gate-joins-line-run-7",
+        "gate-joins-line-run-8",
+        "gate-joins-line-run-9",
+        "gate-joins-line-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "gate-joins-line",
+      "property": "l6-unlogged-gate-fails",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "gate-joins-line-run-1",
+        "gate-joins-line-run-2",
+        "gate-joins-line-run-3",
+        "gate-joins-line-run-4",
+        "gate-joins-line-run-5",
+        "gate-joins-line-run-6",
+        "gate-joins-line-run-7",
+        "gate-joins-line-run-8",
+        "gate-joins-line-run-9",
+        "gate-joins-line-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "half-entry",
+      "property": "l4-next-writer-goes-on",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "half-entry-run-1",
+        "half-entry-run-2",
+        "half-entry-run-3",
+        "half-entry-run-4",
+        "half-entry-run-5",
+        "half-entry-run-6",
+        "half-entry-run-7",
+        "half-entry-run-8",
+        "half-entry-run-9",
+        "half-entry-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "killed-before-newline",
+      "property": "l1-reported-is-logged",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "killed-before-newline-run-1",
+        "killed-before-newline-run-2",
+        "killed-before-newline-run-3",
+        "killed-before-newline-run-4",
+        "killed-before-newline-run-5",
+        "killed-before-newline-run-6",
+        "killed-before-newline-run-7",
+        "killed-before-newline-run-8",
+        "killed-before-newline-run-9",
+        "killed-before-newline-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "killed-before-newline",
+      "property": "l3-log-stays-valid",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "killed-before-newline-run-1",
+        "killed-before-newline-run-2",
+        "killed-before-newline-run-3",
+        "killed-before-newline-run-4",
+        "killed-before-newline-run-5",
+        "killed-before-newline-run-6",
+        "killed-before-newline-run-7",
+        "killed-before-newline-run-8",
+        "killed-before-newline-run-9",
+        "killed-before-newline-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "killed-before-newline",
+      "property": "l4-next-writer-goes-on",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "killed-before-newline-run-1",
+        "killed-before-newline-run-2",
+        "killed-before-newline-run-3",
+        "killed-before-newline-run-4",
+        "killed-before-newline-run-5",
+        "killed-before-newline-run-6",
+        "killed-before-newline-run-7",
+        "killed-before-newline-run-8",
+        "killed-before-newline-run-9",
+        "killed-before-newline-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "no-delay-gates",
+      "property": "l7b-serial-order-in-log",
+      "verdict": "reproduced",
+      "predicted": "varies (127 pass, 873 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "no-delay-gates-run-1",
+        "no-delay-gates-run-2",
+        "no-delay-gates-run-3",
+        "no-delay-gates-run-4",
+        "no-delay-gates-run-5",
+        "no-delay-gates-run-6",
+        "no-delay-gates-run-7",
+        "no-delay-gates-run-8",
+        "no-delay-gates-run-9",
+        "no-delay-gates-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "no-delay-takeovers",
+      "property": "l2-one-lock-holder",
+      "verdict": "reproduced",
+      "predicted": "varies (875 pass, 125 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "no-delay-takeovers-run-3"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "no-delay-takeovers",
+      "property": "l3-log-stays-valid",
+      "verdict": "reproduced",
+      "predicted": "varies (951 pass, 49 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "no-delay-takeovers-run-3"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "revoked-two-takeovers",
+      "property": "l2-one-lock-holder",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "revoked-two-takeovers-run-1",
+        "revoked-two-takeovers-run-2",
+        "revoked-two-takeovers-run-3",
+        "revoked-two-takeovers-run-4",
+        "revoked-two-takeovers-run-5",
+        "revoked-two-takeovers-run-6",
+        "revoked-two-takeovers-run-7",
+        "revoked-two-takeovers-run-8",
+        "revoked-two-takeovers-run-9",
+        "revoked-two-takeovers-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "revoked-two-takeovers",
+      "property": "l3-log-stays-valid",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "revoked-two-takeovers-run-1",
+        "revoked-two-takeovers-run-2",
+        "revoked-two-takeovers-run-3",
+        "revoked-two-takeovers-run-4",
+        "revoked-two-takeovers-run-5",
+        "revoked-two-takeovers-run-6",
+        "revoked-two-takeovers-run-7",
+        "revoked-two-takeovers-run-8",
+        "revoked-two-takeovers-run-9",
+        "revoked-two-takeovers-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "revoked-two-takeovers",
+      "property": "l5-revoked-key-stays-out",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "revoked-two-takeovers-run-1",
+        "revoked-two-takeovers-run-2",
+        "revoked-two-takeovers-run-3",
+        "revoked-two-takeovers-run-4",
+        "revoked-two-takeovers-run-5",
+        "revoked-two-takeovers-run-6",
+        "revoked-two-takeovers-run-7",
+        "revoked-two-takeovers-run-8",
+        "revoked-two-takeovers-run-9",
+        "revoked-two-takeovers-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "takeover-after-newline",
+      "property": "l2-one-lock-holder",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "takeover-after-newline-run-1",
+        "takeover-after-newline-run-2",
+        "takeover-after-newline-run-3",
+        "takeover-after-newline-run-4",
+        "takeover-after-newline-run-5",
+        "takeover-after-newline-run-6",
+        "takeover-after-newline-run-7",
+        "takeover-after-newline-run-8",
+        "takeover-after-newline-run-9",
+        "takeover-after-newline-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "takeovers-on-one-line",
+      "property": "l1-reported-is-logged",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "takeovers-on-one-line-run-1",
+        "takeovers-on-one-line-run-2",
+        "takeovers-on-one-line-run-3",
+        "takeovers-on-one-line-run-4",
+        "takeovers-on-one-line-run-5",
+        "takeovers-on-one-line-run-6",
+        "takeovers-on-one-line-run-7",
+        "takeovers-on-one-line-run-8",
+        "takeovers-on-one-line-run-9",
+        "takeovers-on-one-line-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "takeovers-on-one-line",
+      "property": "l2-one-lock-holder",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "takeovers-on-one-line-run-1",
+        "takeovers-on-one-line-run-2",
+        "takeovers-on-one-line-run-3",
+        "takeovers-on-one-line-run-4",
+        "takeovers-on-one-line-run-5",
+        "takeovers-on-one-line-run-6",
+        "takeovers-on-one-line-run-7",
+        "takeovers-on-one-line-run-8",
+        "takeovers-on-one-line-run-9",
+        "takeovers-on-one-line-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "takeovers-on-one-line",
+      "property": "l3-log-stays-valid",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "takeovers-on-one-line-run-1",
+        "takeovers-on-one-line-run-2",
+        "takeovers-on-one-line-run-3",
+        "takeovers-on-one-line-run-4",
+        "takeovers-on-one-line-run-5",
+        "takeovers-on-one-line-run-6",
+        "takeovers-on-one-line-run-7",
+        "takeovers-on-one-line-run-8",
+        "takeovers-on-one-line-run-9",
+        "takeovers-on-one-line-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "two-takeovers",
+      "property": "l2-one-lock-holder",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-takeovers-run-1",
+        "two-takeovers-run-2",
+        "two-takeovers-run-3",
+        "two-takeovers-run-4",
+        "two-takeovers-run-5",
+        "two-takeovers-run-6",
+        "two-takeovers-run-7",
+        "two-takeovers-run-8",
+        "two-takeovers-run-9",
+        "two-takeovers-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "two-takeovers",
+      "property": "l3-log-stays-valid",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-takeovers-run-1",
+        "two-takeovers-run-2",
+        "two-takeovers-run-3",
+        "two-takeovers-run-4",
+        "two-takeovers-run-5",
+        "two-takeovers-run-6",
+        "two-takeovers-run-7",
+        "two-takeovers-run-8",
+        "two-takeovers-run-9",
+        "two-takeovers-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "unreadable-lock",
+      "property": "l4-next-writer-goes-on",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "unreadable-lock-run-1",
+        "unreadable-lock-run-2",
+        "unreadable-lock-run-3",
+        "unreadable-lock-run-4",
+        "unreadable-lock-run-5",
+        "unreadable-lock-run-6",
+        "unreadable-lock-run-7",
+        "unreadable-lock-run-8",
+        "unreadable-lock-run-9",
+        "unreadable-lock-run-10"
+      ]
+    }
+  ],
+  "platforms": [
+    {
+      "platform": "linux-x86_64",
+      "binary_sha256": "ddb009e0f78ba6d06973dc8cb364730520b2313f2f57cec1ee380c95fc73f777",
+      "archive_sha256": "a2526b71e9e36a1b160c58c2749b23721a1c09f03fa3227cc0ba7faf106a39ed",
+      "runs_expected": 330,
+      "runs_compared": 330,
+      "verdicts": {
+        "agree": 3868,
+        "reproduced": 242,
+        "discrepancy": 0,
+        "not_observable": 0,
+        "not_exercised": 1170
+      },
+      "scenarios": [
+        {
+          "scenario": "clock-back",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 100,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "clock-corrected",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 100,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "control-same-delays",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "control-takeover",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "control-two-appends",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "empty-lock",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "floors-newer-gate",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "floors-one-gate",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "floors-two-gates",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "gate-after-clock-back",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "gate-cannot-lock",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "gate-joins-line",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 100,
+            "reproduced": 30,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "half-entry",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "killed-before-create-lock",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "killed-before-exit",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "killed-before-gate-read",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "killed-before-newline",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 90,
+            "reproduced": 30,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "killed-before-read-log",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "killed-before-remove-lock",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "killed-before-reread-lock",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "killed-before-sync",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "killed-before-take-over",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "killed-before-write-decision",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "killed-before-write-entry",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "no-delay-appends",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "no-delay-gates",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "no-delay-takeovers",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 118,
+            "reproduced": 2,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "revoked-two-takeovers",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 100,
+            "reproduced": 30,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "revoked-while-waiting",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "takeover-after-newline",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "takeovers-on-one-line",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 90,
+            "reproduced": 30,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "two-takeovers",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 100,
+            "reproduced": 20,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "unreadable-lock",
+          "model": "codeproof-log-1.0.0-rc.5",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        }
+      ]
+    }
+  ],
+  "review_required": [
+    {
+      "who": "the CodeProof maintainer",
+      "what": "whether each predicted behaviour is the intended one, above all where l3, l4, l6 or l7b fails, which CodeProof's documents do not state"
+    },
+    {
+      "who": "an independent reviewer who wrote neither the model nor the harness",
+      "what": "that the runs can be reproduced, that the evidence is intact, and that the harness detects the faults it claims to. CodeProof cannot verify its own campaign"
+    }
+  ],
+  "limitations": [
+    "No status accepts a release or replaces a review. The reviews the campaign requires are not recorded here.",
+    "agrees means that every stated run is there and none differs from its prediction. It is not a proof.",
+    "A binary's digest is what the harness wrote in the observation. Nothing here ran or hashed a binary.",
+    "Observed runs are implementation tests on the stated platforms, not production observations or benchmarks."
+  ]
+}

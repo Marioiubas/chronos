@@ -1,0 +1,33 @@
+# campaign codeproof-1.0.0-rc.5-log: CodeProof 17f32201b9972f4e4c2ec7331f5786f0f3831b12, 1 platforms, 33 scenarios, 10 runs of each: 330 runs expected
+# linux-x86_64: 330 of 330 runs compared, 5280 verdicts: 3868 agree, 242 reproduced, 0 discrepancy, 0 not_observable, 1170 not_exercised
+# linux-x86_64 clock-back: l3-log-stays-valid reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 clock-corrected: l3-log-stays-valid reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 empty-lock: l4-next-writer-goes-on reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 floors-two-gates: l7b-serial-order-in-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 gate-after-clock-back: l3-log-stays-valid reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 gate-cannot-lock: l4-next-writer-goes-on reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 gate-joins-line: l1-reported-is-logged reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 gate-joins-line: l3-log-stays-valid reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 gate-joins-line: l6-unlogged-gate-fails reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 half-entry: l4-next-writer-goes-on reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 killed-before-newline: l1-reported-is-logged reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 killed-before-newline: l3-log-stays-valid reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 killed-before-newline: l4-next-writer-goes-on reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 no-delay-gates: l7b-serial-order-in-log reproduced in 10 runs (predicted varies (127 pass, 873 fail, 0 not exercised), observed fail)
+# linux-x86_64 no-delay-takeovers: l2-one-lock-holder reproduced in 1 runs (predicted varies (875 pass, 125 fail, 0 not exercised), observed fail)
+# linux-x86_64 no-delay-takeovers: l3-log-stays-valid reproduced in 1 runs (predicted varies (951 pass, 49 fail, 0 not exercised), observed fail)
+# linux-x86_64 revoked-two-takeovers: l2-one-lock-holder reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 revoked-two-takeovers: l3-log-stays-valid reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 revoked-two-takeovers: l5-revoked-key-stays-out reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 takeover-after-newline: l2-one-lock-holder reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 takeovers-on-one-line: l1-reported-is-logged reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 takeovers-on-one-line: l2-one-lock-holder reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 takeovers-on-one-line: l3-log-stays-valid reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 two-takeovers: l2-one-lock-holder reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 two-takeovers: l3-log-stays-valid reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 unreadable-lock: l4-next-writer-goes-on reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+wrote OUT/codeproof-1.0.0-rc.5-log-campaign.json
+wrote OUT/codeproof-1.0.0-rc.5-log-verdicts.csv
+wrote OUT/codeproof-1.0.0-rc.5-log-campaign-evidence.json (evidence manifest)
+# this accepts nothing; still to be reviewed by: the CodeProof maintainer; an independent reviewer who wrote neither the model nor the harness
+agrees: 330 of 330 runs compared, 0 gaps, 0 discrepancies

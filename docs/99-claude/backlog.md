@@ -515,7 +515,9 @@ plans record.
           - [x] L2: the harness, draft [codeproof#63](https://github.com/Marioiubas/codeproof/pull/63) ([EXP-0076](../06-experiments/EXP-0076-codeproof-log-harness.md)).
           - [x] L3: generated schedules and 33 predictions ([EXP-0075](../06-experiments/EXP-0075-codeproof-log-predictions.md)).
           - [x] L3: the [campaign file](../../rust/campaigns/codeproof-1.0.0-rc.5-log.json), before the first run.
-          - [ ] L4: the 330 runs in CI, on the owner's word. L5: triage, corpus and report.
+          - [x] L4: the 330 runs in CI, no discrepancy ([EXP-0077](../06-experiments/EXP-0077-codeproof-log-campaign.md)).
+          - [ ] L5, on the owner's word: triage, minimal counterexamples, corpus entries and the report to the maintainer.
+          - [ ] Set the workflow in codeproof#63 back to the known scenarios and 3 runs. It still repeats all 330 at every push; those are not the campaign.
         - [ ] After CodeProof 1.0.0: a second ADR for evidence freshness and the gate.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.

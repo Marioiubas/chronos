@@ -117,6 +117,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-23 — Predictions for CodeProof's log](2026-12-23-codeproof-log-predictions.md)
 - [2026-12-23 — A harness for CodeProof's log](2026-12-23-codeproof-log-harness.md)
 - [2026-12-24 — The campaign file for CodeProof's log](2026-12-24-codeproof-log-campaign-file.md)
+- [2026-12-24 — The campaign on CodeProof's log](2026-12-24-codeproof-log-campaign.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

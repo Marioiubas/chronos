@@ -180,6 +180,16 @@ Done 2026-12-23 ([EXP-0076](../06-experiments/EXP-0076-codeproof-log-harness.md)
   the model, which was built from these trials.
 - **Nothing untried has run.** The harness refuses such a scenario unless told otherwise.
 
+## L4: the runs
+
+Done 2026-12-24, on the owner's word ([EXP-0077](../06-experiments/EXP-0077-codeproof-log-campaign.md)).
+
+- **330 of 330 runs count, and no verdict differs from its prediction.** 5,280 verdicts: 3,868 agree, 242 reproduce a predicted failure, 1,170 were not
+  exercised, none was not observable. All are kept, and no prediction was changed.
+- **`l5`, `l6` and `l7b` now fail on the real program too**, in scenarios that no trial had tried. `l7` never failed and was never predicted to.
+- **Without any added delay one log was damaged**, in 1 of 10 runs of `no-delay-takeovers`. That is no rate.
+- **There is no discrepancy to explain, so L5 is about the reproduced failures**: which of them CodeProof intends. It has not begun.
+
 ## Alternatives
 
 - **Report T1 to T4 and build no model.** This is the cheapest path, and the trials needed no model. It should happen
