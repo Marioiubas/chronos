@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "min-dead-lock",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "min-dead-lock.json",
+      "bytes": 880,
+      "sha256": "095353ab72297154cde715077333618c06648e7bf6ab7c6cb235b86e31ebdc21",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"min-dead-lock\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"min-dead-lock\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"writers\": 3, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n2\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 300, \"node\": \"n3\", \"append\": {\"kind\": \"policy\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"read-log\"},\n    {\"at\": 200, \"kind\": \"pause\", \"node\": \"n2\", \"before\": \"take-over\", \"ticks\": 400},\n    {\"at\": 300, \"kind\": \"pause\", \"node\": \"n3\", \"before\": \"write-entry\", \"ticks\": 800}\n  ],\n  \"description\": \"Known from two-takeovers in EXP-0077, cut down to what the failure needs. Two writers hold the lock, both report success, and the log is invalid.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "d02829e81a0791201ec4ab21f26c7a7cc5b854ccf9929dd1a42c09fe6fe3720e",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 1000
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "min-dead-lock-prediction.json",
+        "kind": "prediction",
+        "sha256": "f1c941cbd79abd6cf341a56a68619a4c3e9cc1aa798ee51955ba16b4ea5cf67f",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "808df1d2a35f02fd3d6bfdf7b3c2d82a1c5528e18c1385b24b2c3d5fe55225e7",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a3167e02a313eb45bd2901b2b78dc2af88497357",
+    "tree": "clean",
+    "sources": "f97dbb3ddd18a29fdd5fd2525d5f6164f2ebdca909664b20512476c2a611b687",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "min-dead-lock-prediction.json",
+      "bytes": 3117,
+      "sha256": "f1c941cbd79abd6cf341a56a68619a4c3e9cc1aa798ee51955ba16b4ea5cf67f"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "89c7a603e444d18b1e599effdbaade03804a3c3303eda7bb7daf745ef72257ef",
+    "execution_sha256": "26757d35808feb7ca92a238a486a1ccb4e136669893d842eba3632e5f0fdb1e7",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

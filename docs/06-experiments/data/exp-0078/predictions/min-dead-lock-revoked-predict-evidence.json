@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "min-dead-lock-revoked",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "min-dead-lock-revoked.json",
+      "bytes": 917,
+      "sha256": "c28b36695fa4806da35fd5fab43e551791d0e2f6a1e9dace3c1afc78d86021de",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"min-dead-lock-revoked\",\n  \"model\": \"codeproof-log-1.0.0-rc.5\",\n  \"scenario\": \"min-dead-lock-revoked\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"writers\": 3, \"lock_wait\": 2000},\n  \"horizon\": 5000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"append\": {\"kind\": \"policy\"}},\n    {\"at\": 200, \"node\": \"n2\", \"append\": {\"kind\": \"revocation\", \"key\": \"k1\"}},\n    {\"at\": 300, \"node\": \"n3\", \"append\": {\"kind\": \"approval\", \"key\": \"k1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"read-log\"},\n    {\"at\": 200, \"kind\": \"pause\", \"node\": \"n2\", \"before\": \"take-over\", \"ticks\": 400},\n    {\"at\": 300, \"kind\": \"pause\", \"node\": \"n3\", \"before\": \"write-entry\", \"ticks\": 800}\n  ],\n  \"description\": \"Known from revoked-two-takeovers in EXP-0077, cut down to what the failure needs. A record relies on a key that was revoked before it.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "identity_sha256": "ccf48f698fd9bcbb0fa1625ad76631b3da4ad47604aed1fa717a024c877bf617",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 1000
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "min-dead-lock-revoked-prediction.json",
+        "kind": "prediction",
+        "sha256": "d9aa057a22ab3df3da067c5b2b1df5d0ddbd08a05309593d295452c63c22cc9c",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "1902171916cd7ecafa7d5435736b9946eba14fedf27c6252b8091a5721ac0ba8",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a3167e02a313eb45bd2901b2b78dc2af88497357",
+    "tree": "clean",
+    "sources": "f97dbb3ddd18a29fdd5fd2525d5f6164f2ebdca909664b20512476c2a611b687",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "min-dead-lock-revoked-prediction.json",
+      "bytes": 3125,
+      "sha256": "d9aa057a22ab3df3da067c5b2b1df5d0ddbd08a05309593d295452c63c22cc9c"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "89c7a603e444d18b1e599effdbaade03804a3c3303eda7bb7daf745ef72257ef",
+    "execution_sha256": "29bf64a2acb5bf2a79a94c5428e2621ed7a39a1a7ef10ed73b9fa6fe7d93d793",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
