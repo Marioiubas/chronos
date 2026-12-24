@@ -12,12 +12,12 @@ const SCENARIOS: &str = "rust/scenarios/codeproof-minimal";
 const COMMITTED: &str = "docs/06-experiments/data/exp-0078/predictions";
 const CASES: [(&str, &str); 7] = [
     ("min-clock-back", "l3-log-stays-valid"),
+    ("min-dead-lock", "l3-log-stays-valid"),
+    ("min-dead-lock-revoked", "l5-revoked-key-stays-out"),
     ("min-floors-two-gates", "l7b-serial-order-in-log"),
     ("min-gate-joins-line", "l6-unlogged-gate-fails"),
     ("min-half-entry", "l4-next-writer-goes-on"),
     ("min-killed-before-newline", "l1-reported-is-logged"),
-    ("min-two-takeovers", "l3-log-stays-valid"),
-    ("min-two-takeovers-revoked", "l5-revoked-key-stays-out"),
 ];
 
 fn root() -> PathBuf {
