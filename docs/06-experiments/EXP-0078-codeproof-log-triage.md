@@ -31,8 +31,8 @@ real defect or a gap in the documents ([ADR-0052](../05-decisions/0052-computeme
 | Two writers take over one dead lock | `two-takeovers`, `takeover-after-newline`, `revoked-two-takeovers`, `takeovers-on-one-line`, `no-delay-takeovers` | `l2`, and with it `l1`, `l3`, `l5` | Kind 4, corpus [CPL-1](../../rust/corpus/CPL-1.json) |
 | A missing newline is not noticed | `killed-before-newline`, `gate-joins-line` | `l1`, and with it `l3`, `l4`, `l6` | Kind 4, corpus [CPL-2](../../rust/corpus/CPL-2.json) |
 | An append does not compare its time with the last entry | `clock-back`, `clock-corrected`, `gate-after-clock-back` | `l3` | Question |
-| Serials are not checked again under the lock | `floors-two-gates`, `no-delay-gates` | `l7b` | Question |
-| Nothing repairs half an entry | `half-entry` | `l4` | Question |
+| Serials are not checked again under the lock | `floors-two-gates`, `no-delay-gates` | `l7b` | Kind 4 (corrected; it was "Question"): the threat model states the rule without exception |
+| Nothing repairs half an entry. The harness wrote the half itself; a failed write does it too (added) | `half-entry` | `l4` | Question |
 | An empty or unreadable lock is never broken | `empty-lock`, `unreadable-lock`, `gate-cannot-lock` | `l4` | **Intended**: `docs/OPERATIONS.md` says so |
 
 `l1`, `l2` and `l5` are promises of CodeProof's documents or follow from them. `l3`, `l4`, `l6` and `l7b` are Chronos's own expectations, so a failure there is only a
@@ -57,7 +57,8 @@ question. The corpus takes confirmed findings and leaves these out. **Which of t
 
 **The harness cannot judge the last two.** CodeProof creates the log file before it writes. The harness expects no file until the first entry, so it finds no order of events that
 fits and calls the run inconclusive. I first blamed the killed writer and moved the kill, but the paused writer creates the file as well. All 40 runs, of both versions,
-stay on record and count for nothing. This is an error of the harness (kind 2). The campaign is not touched: its scenarios begin with an entry, and there the same race is
+stay on record and count for nothing. This is an error of the harness (kind 2). **Corrected after the [AI review](ai-review-codeproof-log.md):** the model has the same
+error (kind 1). If the first append is killed before its entry, the model says that `verify-log` exits 2, and the real one exits 0. The campaign is not touched: its scenarios begin with an entry, and there the same race is
 conclusive in 10 of 10 runs each.
 
 ## How often without delays
@@ -70,7 +71,8 @@ conclusive in 10 of 10 runs each.
 | Two appends wait for a live writer, then it is killed | 500 | 153 | **7** | 1 |
 
 In all 1,500 trials both appends reported success. **About 1 in 100 is a number for this container and this script.** It is not a rate for CodeProof in use, where a writer must first die
-and two others must meet its lock. But it contradicts the threat model's "not reproduced in 300 trials", and my own words in codeproof#63 that long pauses are needed.
+and two others must meet its lock. It shows that the race is not only theoretical. (Corrected: it does not contradict the threat model's
+"not reproduced in 300 trials", which happens about 3 times in 100 at this rate.) It does contradict my own words in codeproof#63 that long pauses are needed.
 
 ## Data
 

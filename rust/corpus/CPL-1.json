@@ -50,6 +50,7 @@
     "The pauses of the scenario make the race happen every time; 17 of 1,500 trials of the unchanged program without any delay damaged the log too (EXP-0078)",
     "The model needs one command less, but the harness cannot judge two writers on a log without entries, so the campaign's scenario stands here",
     "The upstream file is in a draft pull request; its harness records the result and does not fail on it, so CodeProof has no regression test yet",
+    "CodeProof's threat model lists this race as a residual (\"not reproduced in 300 trials\"), while its operations guide promises that a live lock is never broken",
     "Whether the program or its documents should change is for CodeProof's maintainer",
     "Without a fixed version, nothing here shows that the check can also pass on this scenario"
   ]

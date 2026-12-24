@@ -523,6 +523,8 @@ plans record.
           - [ ] When rc.8 has the fix: its commit, a new model name in which `l3` and `l7b` are invariants, predictions, an adapted harness, a campaign file and its
             runs. Then `CPL-1` and `CPL-2` get a fixed side, and causes 3 and 4 get entries.
           - [x] codeproof#63's description said the double takeover "needs long pauses". Corrected.
+          - [ ] For that model, from the [AI review](../06-experiments/ai-review-codeproof-log.md): `l4` for an `INVALID` log, the file before the first entry, failed writes, and a
+            logged append that exits 2.
           - [ ] The harness does not know an empty log, which CodeProof creates before its first entry. Fixing it needs a new harness commit and campaign file.
           - [x] The workflow in codeproof#63 runs the known scenarios 3 times again (`b3c292d`).
         - [ ] After CodeProof 1.0.0: a second ADR for evidence freshness and the gate.

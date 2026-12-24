@@ -131,6 +131,7 @@ New are `l5` and `l7` with two gates, three writers, and a kill at every step.
 
 ### Left out
 
+- **A failed write or sync** (added after the [AI review](../06-experiments/ai-review-codeproof-log.md)): an append can exit 2 with its entry, or half of it, in the log.
 - **Cryptography:** signatures, keys, signers, whether SHA-256 holds. That is a security review.
 - **An attacker who rewrites the log,** and what checkpoints and witnesses detect. CodeProof states those limits.
 - **Power loss.** The file is synced, but no sync of its directory was seen. A test host cannot cut power faithfully, so nothing is claimed.

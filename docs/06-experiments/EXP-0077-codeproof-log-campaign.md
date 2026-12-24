@@ -28,6 +28,16 @@ relied on again and a gate whose decision is lost, happen in the real program. *
   job first compared the harness, the binary and the source with the campaign file, then ran the 84 checks of the harness.
 - **One campaign, no repeats.** This was the first job, and it is the only one that counts.
 
+## Corrections, 2026-12-24
+
+From the [AI review](ai-review-codeproof-log.md). No run and no verdict changes.
+
+- **20 scenarios were untried, not 23.** Three of the 23 say "Known in part".
+- **"No discrepancy" holds for logs that already have an entry.** Before the first entry the model is wrong: CodeProof creates the file first.
+- **The harness makes the half entry itself:** it writes half of the bytes and then kills the writer. That a real kill does this is an assumption. A failed write does it.
+- **An "agree" is not always a check.** Of 3,868, 1,228 are checks that passed. The others are outcomes and measurements.
+- **`l4` can miss a violation** when the clock went back. No scenario of this campaign has that case.
+
 ## Results
 
 | | Runs | Verdicts | Agree | Predicted failure reproduced | Not exercised | Not observable | Discrepancies |

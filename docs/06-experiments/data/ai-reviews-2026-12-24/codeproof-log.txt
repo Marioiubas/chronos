@@ -1,0 +1,129 @@
+Reviewed by an AI agent that wrote neither side.
+
+# Review: the campaign on CodeProof's decision log (ADR-0069, EXP-0074 to EXP-0078)
+
+**Read:** Chronos at `fccae74` (model, checks, target, scenarios, campaign file, data, corpus `CPL-1` and `CPL-2`); CodeProof at `17f3220`
+(`src/accept/translog.rs`, the log's part of `src/accept_cli.rs`, `src/output.rs`, `docs/`); the harness at `654e710`.
+The code and data were read first, the EXP and ADR texts last. The task named `src/translog.rs`; the file is `src/accept/translog.rs`.
+
+**Run:** both programs built here on Linux x86-64. My CodeProof binary has the digest `ca910e10…`, the same as the author's local build.
+The campaign's CI binary is `ddb009e0…`; I did not have it.
+
+## Verdict
+
+The conclusions may stand **with corrections**. The 330 runs, the five causes and "17 of 1,500" hold up: I recounted them, and saw all five causes on the
+real program. Not correct as written: that each check would notice a violation (`l4` misses one, in the model and in the harness), and that the 40 inconclusive runs
+are an error of the harness alone (the model has the same error, and there it disagrees with the real program).
+
+## Findings
+
+### R1 (medium, confirmed): `l4` passes when a killed writer leaves a log that nobody can append to
+
+- **Claim:** `l4` says "After a writer is killed, the next writer can append without repair by hand". EXP-0074 says each reporting place has a control.
+- **Found:** the check only fails for a refusal because of the lock or because the log is *unreadable*. A refusal because the log is *INVALID* is ignored:
+  `chronos/rust/src/codeproof/check.rs:375-393`, and the same in the harness, `harness.py:663-668`. The refused command is even counted as an observation
+  (`check.rs:349`), so the check reports `pass`, not `not_exercised`.
+- **Example:** one append; the clock goes back 60 s; the second append is killed before its sync; then an append, a gate, `verify-log`.
+  The model and the **real program** both give `1:0 2:killed 3:2 4:2 5:1 log:INVALID 0,1`. Everything is refused from then on. **No check fails, and `l4` is `pass`**, on both sides.
+  `l3` is silent by its definition, because the killed append never reported success.
+- **It is in the committed data.** In `log-clocks`, 50 of the 578 runs that `classes.csv` files under `none` end with an INVALID log after a kill.
+- **Why nobody saw it:** the two implementations of the checks share one definition, so they agree on the same mistake. The controls show that each *reporting place*
+  can speak. They do not show that a violation always reaches one.
+- **Effect:** no campaign scenario has this case, so no verdict of the 330 changes. The cause is the known one (earlier clock). But "none" in `classes.csv` does not mean "no harm".
+- **Reproduce:** `out/probes/clock-kill.json` with `chronos scenario`, and with `harness.py bd OUT --untried --runs 3` (3 of 3). The count: `out/hole.py`.
+
+### R2 (medium, confirmed): the model is wrong about a log's first append, and the harness hides the disagreement
+
+- **Claim:** EXP-0078: the 40 inconclusive runs are "an error of the harness (kind 2)", and "nothing had to be explained as an error of the model".
+- **Found:** CodeProof creates the file (`translog.rs:171`, `output.rs:81`) before it writes the entry. In the model the file exists only from the write on
+  (`rust/src/codeproof/file.rs:26-27`). So the model has the same error as the harness's ordering (`harness.py:314`).
+- **It changes a result.** The first append of a log is killed before its entry, then `verify-log` runs:
+  - model, 1,000 of 1,000 seeds: `1:killed 2:2 3:0 4:0 log:valid 0` (no log, exit 2)
+  - real program, 3 of 3: `1:killed 2:0 3:0 4:0 log:valid 0` (`VALID: 0 entries`, exit 0)
+- The harness calls these runs inconclusive, and `chronos compare` then reports **0 discrepancies**. A true disagreement between model and program is hidden.
+- By ADR-0052's kinds this is an error of the model (kind 1) as well as of the harness.
+- **Effect:** every campaign scenario starts with a completed entry, so the 330 runs are not affected. The statement "no discrepancy" is only true for logs that already have an entry. EXP-0077 should say so.
+- **Reproduce:** `out/probes/first-killed.json`, as above.
+
+### R3 (medium, confirmed): cause 5 was made by the harness, and the report to the maintainer does not say so
+
+- **Claim:** "A writer dies halfway through its entry", seen "20 of 20" (`codeproof-log-report.md:32`; also EXP-0077 and EXP-0078).
+- **Found:** no kill cut a write in half. `steps.c:198` asks the kernel for only half of the bytes (`n / 2`) and then kills the process.
+  ADR-0069 says that a real kill can do this "is an assumption", and the harness's README describes the half write. EXP-0077, EXP-0078 and the maintainer's report do not repeat it.
+  The same holds for `unreadable-lock`.
+- **The effect on the log is real**, and there is a way to it without any kill. With a file-size limit of 1,024 bytes (it stands in for a full disk) a live append
+  printed `File too large`, exited 2 and left half an entry. After that `verify-log` and every append exit 2.
+- So the cause is described too narrowly: any failed write does it, not only a dying writer. The model's own limits exclude a full disk, but the EXP documents and the report do not mention it.
+
+### R4 (low, confirmed): cause 4 is called "not stated", but CodeProof's documents state it
+
+- **Claim:** ADR-0069 (L1) says that two gates at once are "not stated", so `l7b` is only a hypothesis and cause 4 only a question.
+- **Found:** `docs/THREAT_MODEL.md:131` says without a condition: "A layer's serial must not fall below the highest the log has recorded". `OPERATIONS.md`, "Policy-layer
+  rollback", says the same of `gate --log`. Neither names concurrent gates as an exception, although the threat model lists other exceptions there.
+- The author's own report quotes this sentence beside finding 4. The two texts should agree. By the author's rule (a broken promise is kind 4) cause 4 belongs with kind 4,
+  as a defect or a gap in the documents.
+
+### R5 (low, confirmed): `CPL-1` does not say that its check is a documented exception
+
+- `THREAT_MODEL.md:133` lists exactly this race as a residual: "two writers taking over the same stale lock at the same instant can both proceed (not reproduced in 300 trials)".
+  ADR-0069 and the report say so. The corpus entry `rust/corpus/CPL-1.json`, which can be read alone, does not. EXP-0078's triage table does not either; it is said further down.
+- Kind 4 can still be right: `OPERATIONS.md:301` promises that a live process's lock "is never broken", and the comment on `Lock` in `translog.rs` says the same.
+
+### R6 (low, confirmed): "contradicts the threat model" is too strong
+
+- EXP-0078 says that 17 of 1,500 "contradicts" the "not reproduced in 300 trials". At that rate, 300 trials without a hit happen about 3 times in 100.
+  ADR-0069 itself records another 0 of 300. The new number shows that the race is not only theoretical. It does not make the old sentence false.
+- `takeover-trials.txt` has only the counts. It names no binary digest, host or date, unlike the other evidence.
+
+### R7 (low, confirmed): "23 untried" scenarios include three that were known in part
+
+- EXP-0077 says that 23 scenarios "had never run on the real program", and the campaign file says "the other 23 had not run". Three of them (`control-takeover`, `killed-before-write-entry`,
+  `no-delay-takeovers`) say "Known in part" in their own description. EXP-0075 counts correctly: 20 not tried.
+- The 12 predicted failures that came true are all in truly untried scenarios, so the main result does not depend on this.
+
+### R8 (low, confirmed): "5,280 verdicts" counts much that is not a check
+
+- There are 16 verdicts per run. Only 8 are checks; 1 is the outcome and 7 are measurements such as `commands_started`. Of the 3,868 "agree", 2,640 are of these other kinds;
+  1,228 are checks that passed.
+- 40 verdicts were predicted as "varies". `differential/mod.rs:1111-1113` accepts both results there, so they could not disagree. EXP-0077 says this about the scenarios; the summary number does not.
+
+### R9 (low, confirmed): an append that fails but is logged is not checked
+
+- `l1` looks at one direction only: reported success, so it must be logged. With an injected `fsync` error the real append exits 2, yet its entry is in the log and `verify-log` says
+  `VALID: 2 entries`. For a gate that means a logged decision and exit 2. It is outside the campaign's faults, but I found no document that lists it as left out.
+
+## Checked and sound
+
+- **Order of work.** Predictions committed once, in `c614f97` (2026-12-23 16:13 UTC), never changed later. Harness `654e710` (12-24 04:05), campaign file `3044693` (04:19). The one raw log in
+  the data has entries from 04:40. The minimal scenarios also have their predictions committed before their data.
+- **Predictions reproduce.** `chronos predict` gives all 33 and all 7 committed files again, byte for byte.
+- **330 of 330.** Recounted from the observations: 330 `success`, 10 per scenario, one binary, one harness revision, unchanged harness, all scenario digests right. `chronos campaign` writes the
+  committed `campaign.json` byte for byte: 3,868 / 242 / 1,170 / 0. Outside `no-delay-*` one outcome per scenario, always the predicted one.
+- **The search.** All five spaces run again: 30,567 runs, and every class count in `classes.csv` is the same (but see R1 for what "none" means).
+- **The harness on this machine.** 8 scenarios, 3 runs each (`two-takeovers`, `killed-before-newline`, `gate-joins-line`, `no-delay-takeovers`, `floors-two-gates`, `half-entry`,
+  `clock-back`, `revoked-two-takeovers`): 24 of 24 conclusive. 21 have the one committed outcome; the 3 runs of `no-delay-takeovers` were valid, as 9 of 10 were.
+  `check_harness.py` passes all 84 checks here.
+- **"17 of 1,500".** The committed table adds up (10 + 7). I ran the script again on my binary: **16 of 1,000** (3 unreadable) and **6 of 500** (1 unreadable), so 22 of 1,500. In every
+  damaged trial both writers took over and both exited 0. The program is started as it is; only the dead lock is written by the script, as EXP-0078 says.
+- **Three causes without the harness, on the real program:**
+  - Double takeover: the trials above.
+  - Missing newline: `strace` killed the append at its second write to the log. `verify-log`: `VALID: 2 entries`, exit 0. Next append: exit 0. Then: `not a log entry`, exit 2.
+  - Earlier clock: a small library of my own that takes 5 s off the clock. The append exits 0, then `INVALID: entry 1: appended before the entry it follows`, and the next append exits 2.
+  - Half an entry was also reached without the harness, by a failed write (R3). Cause 4 I ran only with the harness (3 of 3).
+- **The causes in the source.** I agree with all five: remove after a second read in `Lock::acquire`; `writeln!` makes two writes and `parse` accepts a last line without a newline; the time is
+  compared in `verify_entries` but not in `append`; serials are read before the lock, while revoked keys are checked again under it; nothing repairs a cut line.
+- **Run 3 of `no-delay-takeovers`.** The raw events and the two entries with number 1 support the table in EXP-0077.
+- **The model against the source.** Apart from R2, the order of steps, the lock wait, the takeover rule, the refusals and the exit codes match.
+- **Looking for more holes like R1.** 8,000 random runs of the model, with up to three faults and three writers. Runs in which no check failed although a later writer was refused by a damaged
+  log: 40, all of the kind in R1. The 16 tests that match `codeproof` pass.
+- **Simulated and real evidence** are kept apart in the documents. I found no sentence that presents a model run as a run of CodeProof, and no finite search called a proof.
+
+## Not checked, and why
+
+- **The CI run and its artifact:** no network calls were allowed. "First job, no repeats" and "the untried scenarios had not run before" rest on the author's word. Only one raw run is committed.
+- **The CI binary** `ddb009e0…`: not in my folder.
+- **The other 25 scenarios on the real program,** and the minimal ones: time. Their data were recounted, not repeated.
+- **Whether a real `SIGKILL` can cut one write in half.** I did not try to provoke it. For short entries I think it is unlikely; for records larger than a page it may be possible (from general knowledge, not tested).
+- **macOS, Windows, power loss, network file systems, reused process ids.** "On Windows cause 1 should not exist" is plausible from `process_gone`, which always returns false there; not run.
+- **Statements about rc.7 and rc.8,** and the text posted on the pull request: not in my folder.
+- **Mutations of the check code:** I tested the checks with new schedules instead.

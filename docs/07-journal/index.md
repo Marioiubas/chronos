@@ -121,6 +121,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-24 — The triage of CodeProof's log](2026-12-24-codeproof-log-triage.md)
 - [2026-12-24 — An ADR for Sandbox and AegisQ](2026-12-24-sandbox-adr.md)
 - [2026-12-24 — Sandbox's repair on Linux](2026-12-24-sandbox-repair.md)
+- [2026-12-24 — AI reviews](2026-12-24-ai-reviews.md)
 - [2026-12-24 — A model of Sandbox's authority records](2026-12-24-sandbox-model.md)
 
 [Journal template](../90-templates/journal-template.md) ·

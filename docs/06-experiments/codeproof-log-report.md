@@ -13,6 +13,14 @@ For the owner of CodeProof. **It was [posted on codeproof#63](https://github.com
 `docs/SECURITY_REVIEW.md` asks for private reports of a log rewrite; the owner of both chose the pull request. There the script is described and not included, because
 Chronos is private. The text starts below the line. It replaces the [first report](codeproof-log-private-report.md).
 
+**Corrections, 2026-12-24**, from an [AI review](ai-review-codeproof-log.md). They are not on the pull request yet; that is for the owner to say.
+
+> An AI agent that wrote neither side has reviewed this campaign. The findings stand, with three corrections:
+> - **Finding 5:** the harness produced the half entry itself. It wrote half of the bytes and then killed the writer. That a real kill stops there is an assumption. But no kill is needed:
+>   when the write fails partway (a file-size limit here, standing in for a full disk), the append exits 2, half an entry stays, and every later command refuses the log.
+> - **Finding 4:** the threat model states this rule without an exception for gates that run at once, so I propose it as a defect or a gap in the documents, not only as a question.
+> - **New, a question:** when `fsync` fails after the entry was written, the append exits 2 but the entry is in the log and `verify-log` says `VALID`. Is that intended?
+
 ---
 
 **Two writers can damage the log without any unusual delay, and four other events damage or block it**
